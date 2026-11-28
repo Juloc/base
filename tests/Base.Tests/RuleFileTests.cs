@@ -397,5 +397,37 @@ public partial class RuleFileTests
         Assert.Contains("rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"", page);
         Assert.Contains("pwa();", Repo.Read("samples", "StartApp", "wwwroot", "app.js"));
     }
+
+    // ---- DOC ----
+
+    [Fact]
+    public void The_readme_of_a_new_app_is_a_product_page()
+    {
+        // DOC-01 to DOC-03: the README that new-app.sh writes says what the app is and does, how to install it and where the rest is, in this order,
+        // and has no part of a work log; what a developer needs is its own file (docs/DEVELOPMENT.md), which new-app.sh writes too
+        var readme = Repo.Read("templates", "app", "README.md");
+        var heads = Regex.Matches(readme, @"^#+ +(.+)$", RegexOptions.Multiline).Select(m => m.Groups[1].Value.Trim()).ToArray();
+        Assert.Equal(["{{TITLE}}", "What it does", "Install", "More"], heads);
+        Assert.Matches(@"^# \{\{TITLE\}\}\n\n\{\{TITLE\}\} is [^\n]+\.\n", readme);                        // the name and one sentence
+        var points = Regex.Matches(readme.Split("## What it does")[1].Split("## Install")[0], @"^- ", RegexOptions.Multiline).Count;
+        Assert.InRange(points, 3, 7);
+        var install = readme.Split("## Install")[1].Split("## More")[0];
+        Assert.Contains("docker compose up -d", install);
+        Assert.Contains("setup code", install);
+        Assert.Contains("**Update:**", install);
+        Assert.Contains("**Backup:**", install);
+        Assert.DoesNotMatch(@"(?im)^#+ +(state|status|plan|roadmap|phases?|structure|map|decisions|notes|todo)\b", readme);
+        Assert.DoesNotMatch(@"[äöüÄÖÜß]", readme);                                                          // English
+        Assert.True(readme.Split('\n').Length <= 150);
+        // every link of the README points to a file a new app has
+        string[] made = ["docs/DEVELOPMENT.md", "CHANGELOG.md", "base/RULES.md"];
+        var links = Regex.Matches(readme, @"\]\(([^)\s#]+)").Select(m => m.Groups[1].Value).ToArray();
+        Assert.NotEmpty(links);
+        Assert.All(links, l => Assert.Contains(l, made));
+        var newApp = Repo.Read("scripts", "new-app.sh");
+        Assert.Contains("templates/app/DEVELOPMENT.md\" \"$target/docs/DEVELOPMENT.md\"", newApp);
+        Assert.Contains("templates/app/CHANGELOG.md\" \"$target/CHANGELOG.md\"", newApp);
+        Assert.Contains("DOC-01", Repo.Read("templates", "CLAUDE.app.md"));
+    }
 }
 

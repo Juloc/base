@@ -122,6 +122,22 @@ fi
 if [ -f "$app/CLAUDE.md" ]; then
   grep -q "base version: \*\*$app_version\*\*" "$app/CLAUDE.md" || bad CODE-07 "CLAUDE.md does not name the base version $app_version of the copy"
 else bad CODE-07 "CLAUDE.md is missing"; fi
+# DOC-01 to DOC-04: the README is the product page. It has an Install part, no headings of a work log, and its links point to files that exist;
+# a missing picture and a README longer than 150 lines are said as hints.
+readme="$app/README.md"
+if [ -f "$readme" ]; then
+  grep -qiE '^##+ +install' "$readme" || bad DOC-02 "README.md has no Install part (## Install)"
+  log_heads="$(grep -iE '^#+ +(state|status|stand|plan|plans|roadmap|phases?|structure|folder structure|struktur|aufbau|map|decisions|entscheidungen|notes|notizen|todo|open questions|offene fragen)\b' "$readme" | head -3 | paste -sd'|' -)"
+  [ -z "$log_heads" ] || bad DOC-03 "README.md has headings of a work log ($log_heads): move them to docs/"
+  broken=""
+  while IFS= read -r link; do
+    path="${link%%#*}"
+    [ -z "$path" ] || [ -e "$app/$path" ] || broken="$broken $path"
+  done < <(grep -oE '\]\([^)[:space:]]+\)' "$readme" | sed -E 's/^\]\(//; s/\)$//' | grep -vE '^(https?:|mailto:|#)')
+  [ -z "$broken" ] || bad DOC-02 "README.md links to files that do not exist:$broken"
+  grep -qE '!\[[^]]*\]\(|<img ' "$readme" || note "hint DOC-04: README.md has no screenshot yet (docs/screenshots/, made-up data)"
+  [ "$(wc -l < "$readme")" -le 150 ] || note "hint DOC-04: README.md has $(wc -l < "$readme") lines; move the long parts into docs/"
+else bad DOC-01 "README.md is missing"; fi
 [ "$problems" -gt "$before" ] || note "nothing found by the file checks (the tests of the base cover the rest)"
 
 echo
