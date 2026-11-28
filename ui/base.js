@@ -808,7 +808,8 @@ export function navBadge(path, value) {
  *   menu     extra entries of the person menu, in front of "sign out"
  *   onSignOut
  * Returns { el, show(view, path) }. A view is { title, sub, body, back, actions }: sub is a second line under the title, back is the hash to go back to,
- * actions are nodes at the right of the title (the main action first). A nav place with foot: true goes into a second group at the bottom of the side list.
+ * actions are nodes at the right of the title (the main action first). A view with title '' and no back, sub or actions draws no page head at all (0.4.7);
+ * head: true keeps an empty one (the router's grey lines while a page loads). A nav place with foot: true goes into a second group at the bottom of the side list.
  */
 export function shell({ app, nav, person, menu = [], onSignOut }) {
   const title = h('div', { class: 'shell-title', 'aria-hidden': 'true' });       // the small title in the bar: it appears when the page has scrolled
@@ -868,12 +869,14 @@ export function shell({ app, nav, person, menu = [], onSignOut }) {
     backSlot.replaceChildren(view.back ? back() : '');
     backSlot.hidden = !view.back;
     head.classList.toggle('has-back', !!view.back);
-    // the head of the page: the big title, a second line, the main action at the right (the start page of JulOS)
-    const pageHead = h('div', { class: 'page-head' },
+    // the head of the page: the big title, a second line, the main action at the right (the start page of JulOS);
+    // a view with no title, no back, no second line and no actions draws none (0.4.7, finance): its body starts at the top
+    const hasHead = !!(view.head || view.title || view.back || view.sub || (view.actions && view.actions.length));
+    const pageHead = !hasHead ? null : h('div', { class: 'page-head' },
       view.back ? h('span', { class: 'page-back' }, back()) : null,
       h('div', { class: 'page-head-text' }, h('h1', { class: 'page-title', text: view.title || '' }), view.sub ? h('p', { class: 'page-sub', text: view.sub }) : null),
       view.actions && view.actions.length ? h('div', { class: 'page-actions' }, view.actions) : null);
-    main.replaceChildren(pageHead, view.body);
+    replace(main, pageHead, view.body);
     // the place in the menu that contains this page is marked (the longest matching start wins)
     const current = nav.map((n) => n.href.replace(/^#/, '')).filter((p) => path === p || path.startsWith(p.replace(/\/$/, '') + '/') || p === path + '/').sort((a, b) => b.length - a.length)[0];
     for (const a of el.querySelectorAll('[data-nav]')) {
@@ -904,7 +907,7 @@ export function router(routes, frame, { fallback = '/' } = {}) {
     for (const r of table) { const m = r.re.exec(path); if (m) { match = { fn: r.fn, params: Object.fromEntries(r.names.map((n, i) => [n, m[i + 1]])) }; break; } }
     if (!match) { if (path !== fallback) location.replace('#' + fallback); return; }
     const mine = ++run;
-    const wait = setTimeout(() => { if (mine === run) frame.show({ title: '', body: h('div', { class: 'page' }, skeleton(4)) }, path); }, 180);
+    const wait = setTimeout(() => { if (mine === run) frame.show({ title: '', head: true, body: h('div', { class: 'page' }, skeleton(4)) }, path); }, 180);
     try {
       const view = await match.fn(match.params);
       if (mine !== run) return;

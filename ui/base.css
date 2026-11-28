@@ -42,6 +42,7 @@ img, svg { display: block; max-width: 100%; }
 .muted { color: var(--text-2); }
 .small { font-size: var(--text-s); }
 .mono { font-family: var(--font-mono); font-size: 0.92em; }
+.income { color: var(--income); }     /* money that comes in, as text (0.4.7) */
 .nowrap { white-space: nowrap; }
 .pre { white-space: pre-wrap; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -107,6 +108,8 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--t
   position: fixed; z-index: 20; left: var(--s3); right: var(--s3); bottom: calc(var(--s3) + env(safe-area-inset-bottom)); max-width: 420px; margin-inline: auto;
   padding: 6px; border-radius: 30px; background: var(--surface); box-shadow: var(--shadow-float);
 }
+/* while a text field has focus the pill steps aside (0.4.7, JulOS): with interactive-widget=resizes-content it would otherwise sit on the keyboard */
+body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [type=image])):focus) .shell-tabs { display: none; }
 .tabs-scroll {
   display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
   --fade-l: 0px; --fade-r: 0px;
@@ -674,12 +677,13 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
 
 /* folding card */
 .fold-head { display: flex; align-items: center; gap: var(--s2); padding-right: var(--s3); }
-.fold-toggle { display: flex; align-items: center; flex: 1 1 auto; gap: var(--s3); min-width: 0; min-height: 64px; padding: 10px var(--s2) 10px var(--s4); border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+/* the chevron stands before the name (0.4.7): right while closed, down while open, as the fold button of a table row */
+.fold-toggle { display: flex; align-items: center; flex: 1 1 auto; gap: var(--s3); min-width: 0; min-height: 64px; padding: 10px var(--s2) 10px var(--s3); border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
 .fold-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 .fold-text b { font: 700 var(--text-m)/1.3 var(--font); }
 .fold-text span { font-size: var(--text-xs); color: var(--text-2); }
-.fold-toggle > .icon { flex: none; width: 20px; height: 20px; color: var(--text-2); transition: transform var(--dur) var(--ease); }
-.fold-toggle[aria-expanded="true"] > .icon { transform: rotate(180deg); }
+.fold-toggle > .fold-chevron { flex: none; width: 20px; height: 20px; color: var(--text-2); transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+.fold-toggle[aria-expanded="true"] > .fold-chevron { transform: none; }
 .fold-toggle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: 22px; }
 .fold-extra { display: flex; align-items: center; gap: var(--s2); flex: none; }
 .fold-body { padding: var(--s3) var(--s4) var(--s4); background: var(--surface-1); border-top: 1px solid var(--hair); }
