@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 0.4.7 (not released yet)
+## 0.4.7 (2026-11-28)
 
 - **Breaking, look: the chevron of `foldCard()` stands before the name** (finance's wish). Until 0.4.6 it stood at the right end of the head, after the text; now it is the first thing in the head (before a `lead` and the title), points right while the card is closed and down while it is open, like the fold button of a table row. The head starts 4 px further left. The markup changes: the chevron is the first child of `.fold-toggle` and has the class `fold-chevron`. An app that styled `.fold-toggle > .icon` should use `.fold-chevron`. The catalogue's entry says so.
 - **New: `--income`**, the stronger green of money that comes in (finance's wish; finance used `--ok`), light `oklch(0.50 0.15 150)`, dark `oklch(0.80 0.18 150)`, at least 4.5:1 on the page and the cards (`--bg`, `--surface` to `--surface-2`) in both schemes; `class="income"` gives a text that colour.
