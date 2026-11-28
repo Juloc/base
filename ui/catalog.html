@@ -450,6 +450,13 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
         <div class="cat-demo" data-run="ask"></div>
       </section>
 
+      <section class="cat-item" id="stepup">
+        <h2 class="h1">Confirm it is you</h2>
+        <p class="muted"><code class="mono">confirmIdentity({ purpose, text })</code> of <code class="mono">account.js</code> (0.4.7, AUTH-15) asks before a dangerous step (a bank key, the keys of a DNS provider). The server says how: the password, a code of the authenticator (a person of the hub with one here), or a new sign-in at the hub, which leaves the page and comes back to it. It resolves true once confirmed, at once while a confirmation of the last five minutes stands on this device. On the server an endpoint says <code class="mono">.RequireStepUp("bank.key")</code> (403 <code class="mono">stepup.needed</code> until confirmed); <code class="mono">withStepUp(() =&gt; api(...), { purpose })</code> asks and tries again by itself. Here the way is given; in an app the server answers (the button then really checks).</p>
+        <div class="cat-demo" data-run="stepUp"></div>
+        <div class="cat-demo" data-run="stepUpHub"></div>
+      </section>
+
       <section class="cat-item" id="menus">
         <h2 class="h1">Menu</h2>
         <p class="muted">A few actions at a button. Arrow keys move, Escape closes.</p>

@@ -3,6 +3,7 @@
 import { h, icon, hydrateIcons, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
 import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf } from './parts.js';
 import { authCard, stateCard } from './gate.js';
+import { confirmIdentity } from './account.js';
 import { GLYPHS } from './icons.js';
 import { fmtNumber, fmtTime, fmtDayLabel, fmtDate, t } from './i18n.js';
 
@@ -56,6 +57,14 @@ const demos = {
     return h('div', { class: 'cluster' },
       splitButton({ label: 'Save and apply', icon: 'check', run: () => toast('Saved and applied', { kind: 'ok' }), more: [{ label: 'Only save', icon: 'download', run: () => toast('Saved') }, { label: 'Apply later', icon: 'clock', run: () => toast('Planned') }] }),
       splitButton({ label: 'Export', icon: 'download', kind: '', run: () => toast('CSV'), more: [{ label: 'As JSON', run: () => toast('JSON') }] }));
+  },
+  async stepUp() {
+    // in an app: if (await confirmIdentity({ purpose: 'bank.key' })) ... ; here the way is given, the server would say it
+    const yes = await confirmIdentity({ purpose: 'bank.key', text: 'Changing the bank key.', state: { way: 'password', fresh: false } });
+    toast(yes ? 'Confirmed' : 'Not confirmed');
+  },
+  async stepUpHub() {
+    await confirmIdentity({ purpose: 'dns.key', state: { way: 'hub', fresh: false, hub: 'JulOS' } });
   },
   async ask() {
     const yes = await confirmDialog({ title: 'Delete this entry?', text: '“Buy milk” is deleted for good.', confirmLabel: 'Delete', icon: 'trash', danger: true });

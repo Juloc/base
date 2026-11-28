@@ -222,7 +222,7 @@ export function dayKey(date = new Date()) {
 }
 /**
  * The label dayList() gives a day by default (0.4.7, exported for finance): "Heute", "Gestern", "Morgen", else the weekday and the date (the year only when it is
- * not this year). An app with keys of its own wraps it: dayLabel: (d) => d === 'none' ? t('app.noDate') : dayLabelOf(d).
+ * not this year). An app with keys of its own wraps it: dayLabel: (d) => d === 'none' ? noDate : dayLabelOf(d).
  */
 export function dayLabelOf(key) {
   const [y, m, d] = key.split('-').map(Number);
