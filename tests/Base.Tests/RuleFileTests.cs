@@ -86,7 +86,7 @@ public partial class RuleFileTests
     public void Nothing_private_is_in_the_repository()
     {
         var files = Directory.EnumerateFiles(Repo.Root, "*", SearchOption.AllDirectories)
-            .Where(f => !Regex.IsMatch(Rel(f), @"(^|/)(\.git|\.claude|bin|obj|data|node_modules|TestResults|shots)/") && new FileInfo(f).Length < 2_000_000).ToArray();
+            .Where(f => !Regex.IsMatch(Rel(f), @"(^|/)(\.git|\.claude|bin|obj|data|node_modules|TestResults|shots)/") && Rel(f) != ".git" /* in a worktree .git is a file that names the local folder */ && new FileInfo(f).Length < 2_000_000).ToArray();
         Assert.DoesNotContain(files, f => Path.GetFileName(f) is ".env" or "secret.key" || Path.GetExtension(f) is ".pem" or ".pfx" or ".key");
         var findings = new List<string>();
         foreach (var file in files)
@@ -150,7 +150,9 @@ public partial class RuleFileTests
 
         var dockerfile = Repo.Read("samples", "StartApp", "Dockerfile");
         Assert.Contains("USER $APP_UID", dockerfile);                                      // not root
-        Assert.Matches(@"(?m)^HEALTHCHECK .*""health""", dockerfile);
+        // the container asks /api/health itself (OPS-04), with bash over /dev/tcp: no runtime is started for it (0.4.7)
+        Assert.Matches(@"(?m)^HEALTHCHECK .*CMD \[""bash"", ""-c"", "".*/dev/tcp/127\.0\.0\.1/8080 .*GET /api/health .*= 200 \]""\]$", dockerfile);
+        Assert.DoesNotMatch(@"(?m)^HEALTHCHECK .*""dotnet""", dockerfile);
         Assert.Single(Regex.Matches(dockerfile, @"(?m)^ENTRYPOINT"));
     }
 
