@@ -342,9 +342,9 @@ const demos = {
   },
   foldCard() {
     return h('div', { class: 'stack' },
-      foldCard({ title: 'example.com', sub: 'Certificate until 12 March', lead: ring(21, 30), actions: [h('button', { class: 'btn mini', type: 'button', text: 'Renew', onclick: () => toast('Renewed', { kind: 'ok' }) })], body: () => h('p', { class: 'muted', text: 'Made when the card is opened the first time.' }) }),
-      foldCard({ title: 'example.org', sub: 'Opened to begin with', open: true, body: h('p', { class: 'muted', text: 'Any node can be the body.' }) }),
-      foldCard({ title: 'Girokonto', sub: 'Without a lead', body: h('p', { class: 'muted', text: 'Only the chevron before the name.' }) }));
+      foldCard({ title: 'example.com', sub: 'Certificate until 12 March', lead: ring(21, 30), actions: [h('button', { class: 'btn mini', type: 'button', text: 'Renew', onclick: () => toast('Renewed', { kind: 'ok' }) })], body: () => h('p', { class: 'muted', text: 'Made when the card is opened the first time.' }) }).el,
+      foldCard({ title: 'example.org', sub: 'Opened to begin with', open: true, body: h('p', { class: 'muted', text: 'Any node can be the body.' }) }).el,
+      foldCard({ title: 'Girokonto', sub: 'Without a lead', body: h('p', { class: 'muted', text: 'Only the chevron before the name.' }) }).el);
   },
   flash() {
     const box = h('div', { class: 'panel stack' }, h('p', { class: 'muted', text: 'Something happened here.' }));
