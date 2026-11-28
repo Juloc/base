@@ -113,6 +113,12 @@ while IFS= read -r -d '' prog; do
   hue_css="$(grep -oE -e '--accent-hue: [0-9]+' "$css" | grep -oE '[0-9]+' | head -1 || true)"
   [ -n "$hue_code" ] && [ "$hue_code" = "$hue_css" ] || bad CONTRACT-02 "${prog#"$app/"}: AccentHue ($hue_code) is not the --accent-hue of app.css ($hue_css)"
 done < <(find "$app/src" -maxdepth 2 -name Program.cs -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+# OPS-04: the app's image (the Dockerfile at its root) checks its own health; since 0.4.7 with bash over /dev/tcp, not by starting a runtime every 30 seconds
+df="$app/Dockerfile"
+if [ -f "$df" ]; then
+  if ! grep -qE '^HEALTHCHECK ' "$df"; then bad OPS-04 "Dockerfile has no HEALTHCHECK (the container asks /api/health)"
+  elif grep -qE '^HEALTHCHECK .*"dotnet"' "$df"; then note "hint: the Dockerfile starts dotnet for its health check; the start app's asks with bash (0.4.7, much less CPU when idle)"; fi
+fi
 if [ -f "$app/CLAUDE.md" ]; then
   grep -q "base version: \*\*$app_version\*\*" "$app/CLAUDE.md" || bad CODE-07 "CLAUDE.md does not name the base version $app_version of the copy"
 else bad CODE-07 "CLAUDE.md is missing"; fi
