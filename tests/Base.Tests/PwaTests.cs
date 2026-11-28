@@ -167,4 +167,41 @@ public class PwaTests
         Assert.Contains("'/fonts/'", Pwa.ServiceWorker(info, Options() with { ShellPaths = ["/fonts/", "/logo.png"] }));
         Assert.Contains("'/logo.png'", Pwa.ServiceWorker(info, Options() with { ShellPaths = ["/fonts/", "/logo.png"] }));
     }
+
+    [Fact]
+    public async Task An_app_with_live_data_answers_a_page_without_network_with_its_offline_page()
+    {
+        await using var db = await TestDb.CreateAsync();
+        // off by default: no page, and the worker keeps the start page as its fallback
+        await using (var plain = new TestApp(db))
+        {
+            var c0 = plain.Http();
+            Assert.NotEqual(HttpStatusCode.OK, (await c0.GetAsync("/offline.html")).StatusCode);
+            Assert.DoesNotContain("OFFLINE", await c0.GetStringAsync("/sw.js"));
+        }
+        await using var app = new TestApp(db) { Options = o => o with { OfflinePage = true } };
+        var c = app.Http();
+        var page = await c.GetAsync("/offline.html");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Equal("text/html", page.Content.Headers.ContentType!.MediaType);
+        var html = await page.Content.ReadAsStringAsync();
+        Assert.Contains("<title>Start App</title>", html);
+        // static and within the content policy (SEC-02): scripts only by src, no style attribute or element
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=)[^>]*>", html);
+        Assert.DoesNotMatch(@"<[^>]+\sstyle\s*=|<style[\s>]", html);
+        var sw = await c.GetStringAsync("/sw.js");
+        // the worker keeps the page and what it needs at its install (and does not take over by itself), and answers a page without network with it
+        Assert.Contains("const OFFLINE = '/offline.html'", sw);
+        Assert.Contains("addEventListener('install'", sw);
+        Assert.DoesNotContain("skipWaiting();\n  e.waitUntil", sw);
+        Assert.Contains("req.mode === 'navigate'", sw);
+        Assert.Contains("caches.match(OFFLINE)", sw);
+        // SEC-08: everything it keeps is static and served without a session
+        Assert.DoesNotContain("'/api", sw);
+        foreach (var path in Pwa.OfflineFiles)
+        {
+            var r = await c.GetAsync(path);
+            Assert.True(r.StatusCode == HttpStatusCode.OK, $"{path}: {r.StatusCode}");
+        }
+    }
 }
