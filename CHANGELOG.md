@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.6 (not released yet)
+
+- **Fix: a split button in a wide dialog keeps its own width** (found by caddy). It grew across the free width of the foot and looked like a bar; now it is as wide as its label, like the other buttons. On a phone the foot's buttons still share the width.
+
 ## 0.4.5 (2026-11-28)
 
 - **Scripts: an app gets the newest release, not the working tree** (found by finance; decision 90). `sync-base.sh`, `new-app.sh` and `check-app.sh` take the base from the tag `v*` with the highest version, unpacked from git; until now they copied the working tree, unreleased changes included. `--head` takes the working tree on purpose (to try something in an app before the release). `check-app.sh` names what it compared with.
