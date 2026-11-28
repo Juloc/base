@@ -976,17 +976,17 @@ export function toolbar({ label, search, filters = [], menu, menuLabel, chips = 
     input.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => search.onInput && search.onInput(input.value), 250); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(wait); if (search.onInput) search.onInput(input.value); } });
   }
-  const counts = filters.map(() => h('span', { class: 'toolbar-count', hidden: true }));
+  const counts = filters.map(() => h('span', { class: 'list-bar-count', hidden: true }));
   const buttons = filters.map((f, i) => h('button', { class: 'btn', type: 'button', onclick: (e) => f.run && f.run(e.currentTarget) }, f.icon ? icon(f.icon) : null, h('span', { text: f.label }), counts[i]));
   const more = menu ? h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': menuLabel || t('common.moreChoices'), 'aria-haspopup': 'menu', 'aria-expanded': 'false',
     onclick: (e) => openMenu(e.currentTarget, typeof menu === 'function' ? menu() : menu) }, icon('more')) : null;
-  const chipRow = h('div', { class: 'toolbar-chips', role: 'list', 'aria-label': t('toolbar.active') });
+  const chipRow = h('div', { class: 'list-bar-chips', role: 'list', 'aria-label': t('toolbar.active') });
   let extraEl = null;
-  const el = h('div', { class: 'toolbar', role: 'search', 'aria-label': label },
-    h('div', { class: 'toolbar-row' }, input ? h('div', { class: 'search toolbar-search' }, icon('search'), input) : h('span', { class: 'grow' }), buttons, more),
+  const el = h('div', { class: 'list-bar', role: 'search', 'aria-label': label },
+    h('div', { class: 'list-bar-row' }, input ? h('div', { class: 'search list-bar-search' }, icon('search'), input) : h('span', { class: 'grow' }), buttons, more),
     chipRow);
   function paint(list) {
-    chipRow.replaceChildren(...list.map((c) => h('span', { class: 'chip on toolbar-chip', role: 'listitem' },
+    chipRow.replaceChildren(...list.map((c) => h('span', { class: 'chip on list-bar-chip', role: 'listitem' },
       h('span', { text: c.label }),
       h('button', { class: 'chip-x', type: 'button', 'aria-label': t('toolbar.remove', { name: c.label }), onclick: () => c.onRemove && c.onRemove() }, icon('x')))));
     if (extraEl) chipRow.append(extraEl);

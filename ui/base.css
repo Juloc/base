@@ -995,41 +995,41 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 }
 
 /* ---------- toolbar (0.4.8, finance): search, filters and ⋯ in frosted glass, sticky under the shell's head; the active filters as chips below ---------- */
-.toolbar {
+.list-bar {
   position: sticky; top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); z-index: 15; display: flex; flex-direction: column; gap: var(--s2);
   margin-bottom: var(--s3); padding: var(--s2); border-radius: var(--r-l); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar);
   box-shadow: var(--shadow-float);
 }
-@media (min-width: 900px) { .toolbar { top: var(--s3); padding: var(--s3); } }     /* no head on a wide screen: the bar keeps a little room to the window's edge */
-.toolbar-row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.toolbar-search { flex: 1 1 auto; min-width: 0; }
-.toolbar-search .input { width: 100%; min-height: var(--input-h); background: var(--surface); }
-.toolbar-row > .btn { flex: none; }
-.toolbar-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent-ink); color: var(--surface); font: 700 11px/1 var(--font); }
-.toolbar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-.toolbar-chips[hidden] { display: none; }
-.toolbar-chip { padding-right: 2px; }
+@media (min-width: 900px) { .list-bar { top: var(--s3); padding: var(--s3); } }     /* no head on a wide screen: the bar keeps a little room to the window's edge */
+.list-bar-row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.list-bar-search { flex: 1 1 auto; min-width: 0; }
+.list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--surface); }
+.list-bar-row > .btn { flex: none; }
+.list-bar-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent-ink); color: var(--surface); font: 700 11px/1 var(--font); }
+.list-bar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.list-bar-chips[hidden] { display: none; }
+.list-bar-chip { padding-right: 2px; }
 .chip-x { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .chip-x::after { content: ""; position: absolute; inset: -6px; }     /* a 44 px target around the small × (MOBILE-01) */
 .chip-x .icon { width: 16px; height: 16px; }
 .chip-x:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
 .chip-x:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
-@media (max-width: 599px) { .toolbar-row > .btn > span:not(.toolbar-count) { display: none; } .toolbar-row > .btn { padding-inline: var(--s3); } }     /* the phone: filter buttons show their symbol (and count), the search keeps the room */
+@media (max-width: 599px) { .list-bar-row > .btn > span:not(.list-bar-count) { display: none; } .list-bar-row > .btn { padding-inline: var(--s3); } }     /* the phone: filter buttons show their symbol (and count), the search keeps the room */
 
 /* ---------- steps (0.4.8, finance): where a flow stands; done steps carry a check, the current one is filled ---------- */
 .flow-steps { display: flex; gap: var(--s2); margin: 0 0 var(--s4); padding: 4px 2px; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .flow-steps::-webkit-scrollbar { display: none; }
 .flow-step { flex: none; }
-.step-in { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--control-h); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--shadow-field); color: var(--text-2); font: 650 var(--text-s)/1.2 var(--font); white-space: nowrap; }
-.step-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); font: 700 var(--text-xs)/1 var(--font); font-variant-numeric: tabular-nums; }
-.step-mark .icon { width: 16px; height: 16px; }
+.flow-steps .step-in { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--control-h); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--shadow-field); color: var(--text-2); font: 650 var(--text-s)/1.2 var(--font); white-space: nowrap; }
+.flow-steps .step-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); font: 700 var(--text-xs)/1 var(--font); font-variant-numeric: tabular-nums; }
+.flow-steps .step-mark .icon { width: 16px; height: 16px; }
 .flow-step.done .step-in { color: var(--text); }
 .flow-step.done .step-mark { background: var(--ok-soft); color: var(--on-ok-soft); }
 .flow-step.now .step-in { background: var(--accent-soft); color: var(--on-accent-soft); box-shadow: none; }
 .flow-step.now .step-mark { background: var(--accent); color: var(--on-accent); }
-button.step-in { cursor: pointer; }
-button.step-in:hover { background: var(--surface-1); }
-button.step-in:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.flow-steps button.step-in { cursor: pointer; }
+.flow-steps button.step-in:hover { background: var(--surface-1); }
+.flow-steps button.step-in:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* ---------- file drop field (0.4.8, finance) ---------- */
 .drop { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s6) var(--s4); border: 2px dashed var(--line); border-radius: var(--r-l); text-align: center; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
