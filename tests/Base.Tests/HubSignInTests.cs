@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Base.Accounts;
+using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
@@ -509,5 +510,70 @@ public class HubSignInTests
         Assert.Contains("frame-ancestors 'none'", page.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("DENY", page.Headers.GetValues("X-Frame-Options").Single());
         Assert.False((await w.GetAsync("/api/about")).GetProperty("embed").GetProperty("hub").GetBoolean());
+    }
+
+    // ---- AUTH-15: a person of the hub confirms it is them with a fresh sign-in there ----
+
+    private static long Unix() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+    private static async Task<(string Url, string FlowCookie)> ConfirmBeginAsync(World w, string session, object body)
+    {
+        var begin = await w.Http.SendAsync(w.App.Req(HttpMethod.Post, "/api/auth/hub/confirm", session, body));
+        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
+        var flow = begin.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("startapp_hubflow=", StringComparison.Ordinal)).Split(';')[0];
+        return ((await TestApp.Json(begin)).GetProperty("url").GetString()!, flow);
+    }
+
+    [Fact]
+    public async Task A_person_of_the_hub_confirms_with_a_fresh_sign_in_there()
+    {
+        await using var w = await World.CreateAsync();
+        // a sign-in the hub let through without asking (its own session is an hour old) is no proof
+        var (_, old) = await w.SignInAsync("sub-anna", "member", tamper: c => c["auth_time"] = Unix() - 3600);
+        var state = await w.GetAsync("/api/auth/step-up", old);
+        Assert.Equal("hub", state.GetProperty("way").GetString());
+        Assert.False(state.GetProperty("fresh").GetBoolean());
+        Assert.Equal("Test Hub", state.GetProperty("hub").GetString());
+        // she has no password here: whatever is typed confirms nothing
+        var typed = await w.Http.SendAsync(w.App.Req(HttpMethod.Post, "/api/auth/step-up", old, new { proof = TestAccounts.Password, purpose = "dns.key" }));
+        Assert.Equal(HttpStatusCode.Forbidden, typed.StatusCode);
+        Assert.Equal("stepup.hub", (await TestApp.Json(typed)).GetProperty("error").GetString());
+
+        // the hub is asked to sign her in again, not to pass an old sign-in through
+        var (url, flow) = await ConfirmBeginAsync(w, old!, new { purpose = "dns.key", back = "#/items" });
+        var q = System.Web.HttpUtility.ParseQueryString(new Uri(url).Query);
+        Assert.Equal("login", q["prompt"]);
+        Assert.Equal("0", q["max_age"]);
+
+        // another person signs in at the hub: refused, nothing changes, she is signed in as before and back on her page
+        var (location, session) = await w.CallbackAsync(w.Hub.Authorize(url, "sub-ben", "member", "ben"), flow);
+        Assert.Equal("/?hub_error=hub.other#/items", location);
+        Assert.Null(session);
+        Assert.Equal("anna", await w.UserOf(old!));
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub = 'sub-ben'"));
+
+        // the hub answers with an old sign-in again: no proof
+        (url, flow) = await ConfirmBeginAsync(w, old!, new { purpose = "dns.key", back = "#/items" });
+        (location, session) = await w.CallbackAsync(w.Hub.Authorize(url, "sub-anna", "member", tamper: c => c["auth_time"] = Unix() - 600), flow);
+        Assert.Equal("/?hub_error=hub.stale#/items", location);
+        Assert.Null(session);
+
+        // a fresh sign-in of the same person: her new session carries the proof and replaces the old one
+        (url, flow) = await ConfirmBeginAsync(w, old!, new { purpose = "dns.key", back = "#/items" });
+        (location, session) = await w.CallbackAsync(w.Hub.Authorize(url, "sub-anna", "member"), flow);
+        Assert.Equal("/?stepup=ok#/items", location);
+        Assert.NotNull(session);
+        Assert.Null(await w.UserOf(old!));
+        Assert.True((await w.GetAsync("/api/auth/step-up", session)).GetProperty("fresh").GetBoolean());
+        Assert.Equal(1, await w.CountAsync("select count(*) from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'"));
+        Assert.Equal("dns.key", await w.Db.ScalarAsync<string>("select detail from account_audit where event = 'stepup.hub' and user_name = 'anna'"));
+
+        // a back address that leaves the page is dropped; a person with an own password confirms with it, not at the hub
+        Assert.Null(HubSignIn.SafeBack("https://example.com/"));
+        Assert.Null(HubSignIn.SafeBack("#/a\"><b>"));
+        Assert.Equal("#/items/3?tab=x", HubSignIn.SafeBack("#/items/3?tab=x"));
+        var local = await w.Http.SendAsync(w.App.Req(HttpMethod.Post, "/api/auth/hub/confirm", w.Admin, new { purpose = "x" }));
+        Assert.Equal(HttpStatusCode.Conflict, local.StatusCode);
+        Assert.Equal("stepup.way", (await TestApp.Json(local)).GetProperty("error").GetString());
     }
 }

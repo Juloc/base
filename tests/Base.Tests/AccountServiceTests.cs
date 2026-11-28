@@ -250,5 +250,74 @@ public class AccountServiceTests
         Assert.Equal("setup.done", refused.Error!.Code);
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from users"));
     }
+
+    // ---- AUTH-15: confirm it is you ----
+
+    [Fact]
+    public async Task A_dangerous_step_needs_a_confirmation_of_the_last_minutes()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var (_, token, _) = await a.SetUpAsync();
+        var who = await a.WhoAsync(token);
+
+        // the sign-in with password and code is a proof of its own: right after it the step passes without asking
+        Assert.True((await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Ok);
+        var state = (await a.Service.StepUpStateAsync(who))!;
+        Assert.Equal((StepUpWays.Password, true), (state.Way, state.Fresh));
+        Assert.InRange(state.Until!.Value, a.Clock.GetUtcNow() + AccountService.StepUpWindow - TimeSpan.FromSeconds(1), a.Clock.GetUtcNow() + AccountService.StepUpWindow);
+        // five minutes later it does not
+        a.Clock.Advance(AccountService.StepUpWindow + TimeSpan.FromSeconds(1));
+        var needed = await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key");
+        Assert.Equal("stepup.needed", needed.Error!.Code);
+        Assert.Equal(403, needed.Error.Status);
+        Assert.False((await a.Service.StepUpStateAsync(who))!.Fresh);
+
+        // the password sent with the request confirms, and the proof then stands for this session for five minutes
+        Assert.True((await a.Service.RequireConfirmedAsync(who, TestAccounts.Password, TestAccounts.Ip, "bank.key")).Ok);
+        a.Clock.Advance(TimeSpan.FromMinutes(4));
+        Assert.True((await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Ok);
+        // ... for this session only: another device has its own proof (here its sign-in two minutes ago), the first one's ran out
+        a.NextStep();
+        var other = (await a.Service.LoginAsync("jul", TestAccounts.Password, a.Code(await SecretOf(a)), "192.0.2.8", "other")).Value.Token;
+        a.Clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.True((await a.Service.RequireConfirmedAsync(await a.WhoAsync(other), null, "192.0.2.8", "bank.key")).Ok);
+        Assert.Equal("stepup.needed", (await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Error!.Code);
+
+        // the history says what it was for; never the password
+        var history = await a.Audit.ListForUserAsync("jul", 20);
+        var ok = Assert.Single(history, e => e.Event == "stepup.ok");
+        Assert.Equal("bank.key", ok.Detail);
+        Assert.DoesNotContain(history, e => (e.Detail ?? "").Contains(TestAccounts.Password, StringComparison.Ordinal));
+    }
+
+    private static async Task<string> SecretOf(TestAccounts a) =>
+        (await a.Users.FindByNameAsync("jul"))!.TotpSecret;
+
+    [Fact]
+    public async Task A_wrong_password_when_confirming_counts_and_locks()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var (_, token, _) = await a.SetUpAsync();
+        var who = await a.WhoAsync(token);
+
+        for (var i = 0; i < 5; i++)
+        {
+            var wrong = await a.Service.ConfirmAsync(who, "not the password", TestAccounts.Ip, "dns.key");
+            Assert.Equal("password.current", wrong.Error!.Code);
+            Assert.Equal("password.current", wrong.Error.Fields!["current"]);
+        }
+        // locked, also for the right password, and it counted against the same account as the account's own page (AUTH-05)
+        var locked = await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key");
+        Assert.Equal("too_many", locked.Error!.Code);
+        Assert.Equal("too_many", (await a.Service.ChangePasswordAsync(who, TestAccounts.Password, "another long password", TestAccounts.Ip)).Error!.Code);
+        Assert.Equal(5, (await a.Audit.ListForUserAsync("jul", 20)).Count(e => e.Event == "stepup.failed" && e.Detail == "dns.key"));
+
+        a.Clock.Advance(TimeSpan.FromSeconds(31));
+        Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key")).Ok);
+        // the lock of the account is lifted by the success; nothing of a confirmation is a way in by itself (no session, no cookie)
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions"));
+    }
 }
 
