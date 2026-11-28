@@ -45,9 +45,10 @@ const demos = {
           field({ label: 'Certificate', name: 'cert', type: 'select', value: 'auto', options: [['auto', 'Automatic'], ['own', 'Own certificate'], ['none', 'None']] }))),
       actions: [
         { label: 'Deactivate', icon: 'power', side: 'start', run: () => { toast('Route switched off'); } },
+        { label: 'Delete', icon: 'trash', kind: 'danger', side: 'start', run: () => { toast('Route deleted'); } },
         { label: 'Cancel', kind: 'ghost' },
         { label: 'Save and apply', icon: 'check', kind: 'primary', run: () => { toast('Route saved and applied', { kind: 'ok' }); },
-          more: [{ label: 'Only save', icon: 'download', run: () => { toast('Route saved, not applied yet'); } }] },
+          more: [{ label: 'Only save', icon: 'download', run: () => { toast('Route saved, not applied yet'); } }, { label: 'Save as draft', icon: 'edit', run: () => { toast('Draft kept'); } }] },
       ],
     });
   },

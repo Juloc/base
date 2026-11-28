@@ -242,12 +242,12 @@ export function openDialog({ title, body, actions = [], onClose, wide = false, s
   };
   let enterButton = null;
   const button = (a) => {
-    // with a symbol the name is also the button's label: on a phone a button at the start shows only its symbol (base.css)
-    const btn = h('button', { class: `btn ${a.kind || ''}`.trim(), type: 'button', 'aria-label': a.icon ? a.label : null, title: a.icon && a.side === 'start' ? a.label : null }, a.icon ? icon(a.icon) : null, h('span', { text: a.label }));
+    // symbol and name both stay, also on a phone (0.4.7, the owner's wish): the start-side buttons get a row of their own there (base.css)
+    const btn = h('button', { class: `btn ${a.kind || ''}`.trim(), type: 'button' }, a.icon ? icon(a.icon) : null, h('span', { text: a.label }));
     btn.addEventListener('click', () => perform(btn, a.run));
     if (a.enter || (a.more && a.more.length)) enterButton = btn;
     if (!a.more || !a.more.length) return btn;
-    // a split button (0.4.5): the main action and a small arrow with a menu of alternatives; the menu items run like actions of the dialog
+    // a split button (0.4.5): the main action and a small arrow that shows the alternatives above it; they run like actions of the dialog
     return splitOf(btn, a, (item) => perform(btn, item.run));
   };
   const foot = actions.length ? h('div', { class: 'dialog-foot' },
@@ -366,9 +366,12 @@ export function openMenu(anchor, items) {
 }
 
 /**
- * A split button (0.4.5): a main action and a small arrow beside it that opens a menu of alternatives, e.g. "Speichern und anwenden" with "Nur speichern".
+ * A split button (0.4.5): a main action and a small arrow beside it that shows the alternatives, e.g. "Speichern und anwenden" with "Nur speichern".
  * splitButton({ label, icon?, kind?: 'primary' | 'danger' | 'ghost', run, more: [{ label, icon?, danger?, run }] }) returns the element.
- * The arrow is a button of its own (aria-haspopup=menu) and opens openMenu(). In a dialog write the same as an action: { label, kind, run, more }.
+ * Opened (0.4.7, the owner's wish), every alternative is a button of the same shape, width and height as the whole split button, stacked directly above it
+ * (below it when there is no room above), the first one nearest; no menu and no check mark. The arrow is a button of its own with aria-expanded;
+ * Escape, a click outside, Tab out or choosing closes it, the arrow keys move between the alternatives and the main button.
+ * In a dialog write the same as an action: { label, kind, run, more }.
  */
 export function splitButton({ label, icon: symbol, kind = 'primary', run, more = [] }) {
   const btn = h('button', { class: `btn ${kind}`.trim(), type: 'button' }, symbol ? icon(symbol) : null, h('span', { text: label }));
@@ -377,9 +380,42 @@ export function splitButton({ label, icon: symbol, kind = 'primary', run, more =
 }
 
 function splitOf(main, { kind, more }, choose) {
-  const arrow = h('button', { class: `btn ${kind || ''} split-more`.trim(), type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': t('common.moreChoices') }, icon('down'));
-  arrow.addEventListener('click', () => openMenu(arrow, more.map((m) => ({ label: m.label, icon: m.icon, danger: m.danger, run: () => choose(m) }))));
-  return h('div', { class: 'btn-split' }, main, arrow);
+  const popId = nextId('split');
+  const arrow = h('button', { class: `btn ${kind || ''} split-more`.trim(), type: 'button', 'aria-expanded': 'false', 'aria-controls': popId, 'aria-label': t('common.moreChoices') }, icon('down'));
+  const wrap = h('div', { class: 'btn-split' }, main, arrow);
+  let pop = null;
+  const outside = (e) => { if (!wrap.contains(e.target)) close(); };
+  function close(focusArrow = false) {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    wrap.classList.remove('open', 'below');
+    arrow.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', outside, true);
+    if (focusArrow) arrow.focus();
+  }
+  function open() {
+    pop = h('div', { class: 'split-pop', id: popId, role: 'group', 'aria-label': t('common.moreChoices') }, more.map((m) =>
+      h('button', { class: `btn ${m.danger ? 'danger' : kind || ''}`.trim(), type: 'button', onclick: () => { close(); choose(m); } }, m.icon ? icon(m.icon) : null, h('span', { text: m.label }))));
+    wrap.append(pop);
+    wrap.classList.add('open');
+    // above the main button; below it when the window has no room above (a split button high on a page)
+    if (pop.getBoundingClientRect().top < 8) wrap.classList.add('below');
+    arrow.setAttribute('aria-expanded', 'true');
+    setTimeout(() => document.addEventListener('pointerdown', outside, true));
+    pop.querySelector('button').focus();
+  }
+  arrow.addEventListener('click', () => (pop ? close(true) : open()));
+  wrap.addEventListener('keydown', (e) => {
+    if (!pop) return;
+    // the order on screen from the main button outwards: the main button, then the alternatives (the first one nearest)
+    const list = [main, ...pop.querySelectorAll('button')], i = list.indexOf(document.activeElement);
+    const outward = wrap.classList.contains('below') ? 'ArrowDown' : 'ArrowUp', inward = outward === 'ArrowUp' ? 'ArrowDown' : 'ArrowUp';
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+    else if (e.key === outward) { e.preventDefault(); list[(i + 1 + list.length) % list.length].focus(); }
+    else if (e.key === inward) { e.preventDefault(); list[(Math.max(i, 0) - 1 + list.length) % list.length].focus(); }
+  });
+  wrap.addEventListener('focusout', (e) => { if (pop && e.relatedTarget && !wrap.contains(e.relatedTarget)) close(); });
+  return wrap;
 }
 
 /* ---------- forms ---------- */
