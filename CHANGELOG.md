@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.7 (not released yet)
+
+- **Breaking, look: the chevron of `foldCard()` stands before the name** (finance's wish). Until 0.4.6 it stood at the right end of the head, after the text; now it is the first thing in the head (before a `lead` and the title), points right while the card is closed and down while it is open, like the fold button of a table row. The head starts 4 px further left. The markup changes: the chevron is the first child of `.fold-toggle` and has the class `fold-chevron`. An app that styled `.fold-toggle > .icon` should use `.fold-chevron`. The catalogue's entry says so.
+- **New: `--income`**, the stronger green of money that comes in (finance's wish; finance used `--ok`), light `oklch(0.50 0.15 150)`, dark `oklch(0.80 0.18 150)`, at least 4.5:1 on the page and the cards (`--bg`, `--surface` to `--surface-2`) in both schemes; `class="income"` gives a text that colour.
+- **`shell()`: no empty head** (finance's wish). A view with `title: ''` and no `back`, `sub` or `actions` draws no `.page-head` at all, so its body starts at the top; `head: true` keeps an empty one (the router does that for its grey lines while a page loads).
+- **`dayList()`: `dayLabelOf(day)` and `onChoose(on)`** (finance's wish). The default label of a day ("Heute", "Gestern", "Morgen", the weekday and the date) is exported from `parts.js`, so an app can add keys of its own (`dayLabel: (d) => d === 'none' ? t('app.noDate') : dayLabelOf(d)`); `onChoose(on)` is called whenever choosing several starts or ends (the button, a long press, Esc, the bar's ×, unticking the last row), so an app's own "Auswählen" (`selection.button: false`) can turn into "Fertig".
+- **New: `fmtTime(v)` and `fmtDayLabel(v)`** in `i18n.js`, beside `fmtDate` and `fmtDay` (from caddy): the time of day ("18:37"), and the day of a time in words ("Heute", "Gestern", "Morgen", else the date with its weekday). Catalogue entry "Dates and times".
+- **Look, phone: the menu pill steps aside while a text field has focus** (JulOS's wish): with `interactive-widget=resizes-content` it sat on the keyboard. A pure CSS rule (`:has()`); check boxes, switches and buttons do not hide it.
+
 ## 0.4.6 (2026-11-28)
 
 - **Fix: a split button in a wide dialog keeps its own width** (found by caddy). It grew across the free width of the foot and looked like a bar; now it is as wide as its label, like the other buttons. On a phone the foot's buttons still share the width.

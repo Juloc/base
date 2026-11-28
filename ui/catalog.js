@@ -1,10 +1,10 @@
 /* The script of the catalogue page: shows the code of every example (read from the example itself), runs the examples that are
  * JavaScript, and lets one try light, dark and any accent hue. English only: the page is for people who build apps. */
 import { h, icon, hydrateIcons, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
-import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey } from './parts.js';
+import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf } from './parts.js';
 import { authCard, stateCard } from './gate.js';
 import { GLYPHS } from './icons.js';
-import { fmtNumber } from './i18n.js';
+import { fmtNumber, fmtTime, fmtDayLabel, fmtDate, t } from './i18n.js';
 
 /* ---------- the examples that are JavaScript: the source shown is the function itself ---------- */
 const demos = {
@@ -324,15 +324,26 @@ const demos = {
       row: (b) => ({ lead: avatar({ name: b.who, icon: b.symbol, cat: b.cat }), title: b.who, sub: b.planned ? b.what + ' · expected' : b.what, value: euro(b.cents), quiet: b.planned }),
       dayValue: (items) => euro(items.reduce((sum, b) => sum + b.cents, 0)),
       onRowClick: (b) => toast(b.who),
-      selection: { actions: [{ label: 'Category', icon: 'tag', run: (picked) => toast(picked.length + ' to sort') }] },
+      selection: { button: false, actions: [{ label: 'Category', icon: 'tag', run: (picked) => toast(picked.length + ' to sort') }] },
+      // the app's own button (0.4.7): onChoose says when choosing starts or ends, also by Esc, the bar's × or a long press
+      onChoose: (on) => { own.textContent = on ? t('table.selectDone') : t('table.select'); own.setAttribute('aria-pressed', String(on)); },
+      dayLabel: (d) => (d === dayKey() ? dayLabelOf(d) + ' · now' : dayLabelOf(d)),     // the default label, extended
       top: () => document.querySelector('.cat-head').offsetHeight,           // the catalogue's own bar; in an app the shell's bar is found by itself
     });
-    return list.el;
+    const own = h('button', { class: 'btn', type: 'button', 'aria-pressed': 'false', text: t('table.select'), onclick: () => list.choose() });
+    return h('div', { class: 'stack' }, h('div', { class: 'row' }, h('span', { class: 'grow muted', text: 'An own "Select" button' }), own), list.el);
+  },
+  formats() {
+    const now = new Date(), hours = (n) => new Date(now.getTime() + n * 3600000);
+    const rows = [['now', now], ['26 hours ago', hours(-26)], ['in a day', hours(24)], ['ten days ago', hours(-240)]];
+    return h('div', { class: 'stack s' }, rows.map(([what, at]) =>
+      h('div', { class: 'row' }, h('span', { class: 'muted grow', text: what }), h('span', { text: `${fmtDayLabel(at)}, ${fmtTime(at)}` }), h('span', { class: 'muted mono', text: fmtDate(at) }))));
   },
   foldCard() {
     return h('div', { class: 'stack' },
       foldCard({ title: 'example.com', sub: 'Certificate until 12 March', lead: ring(21, 30), actions: [h('button', { class: 'btn mini', type: 'button', text: 'Renew', onclick: () => toast('Renewed', { kind: 'ok' }) })], body: () => h('p', { class: 'muted', text: 'Made when the card is opened the first time.' }) }),
-      foldCard({ title: 'example.org', sub: 'Opened to begin with', open: true, body: h('p', { class: 'muted', text: 'Any node can be the body.' }) }));
+      foldCard({ title: 'example.org', sub: 'Opened to begin with', open: true, body: h('p', { class: 'muted', text: 'Any node can be the body.' }) }),
+      foldCard({ title: 'Girokonto', sub: 'Without a lead', body: h('p', { class: 'muted', text: 'Only the chevron before the name.' }) }));
   },
   flash() {
     const box = h('div', { class: 'panel stack' }, h('p', { class: 'muted', text: 'Something happened here.' }));
@@ -409,7 +420,7 @@ hydrateIcons();
 
 /* ---------- colours, sizes, icons ---------- */
 const COLOURS = ['bg', 'surface', 'surface-1', 'surface-2', 'surface-3', 'surface-4', 'text', 'text-2', 'line', 'line-strong', 'hair', 'edge', 'seg-track', 'seg-on', 'accent-from-hue', 'accent', 'on-accent', 'accent-ink', 'accent-soft', 'on-accent-soft',
-  'secondary-soft', 'on-secondary-soft', 'tertiary-soft', 'on-tertiary-soft', 'danger', 'on-danger', 'danger-soft', 'on-danger-soft', 'ok', 'ok-soft', 'on-ok-soft', 'warn', 'warn-soft', 'on-warn-soft'];
+  'secondary-soft', 'on-secondary-soft', 'tertiary-soft', 'on-tertiary-soft', 'danger', 'on-danger', 'danger-soft', 'on-danger-soft', 'ok', 'ok-soft', 'on-ok-soft', 'income', 'warn', 'warn-soft', 'on-warn-soft'];
 document.getElementById('cat-swatches').append(...COLOURS.map((name) => {
   const chip = h('i');
   chip.style.background = `var(--${name})`;
