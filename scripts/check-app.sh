@@ -82,6 +82,24 @@ while IFS= read -r -d '' de; do
   if [ ! -f "$en" ]; then bad I18N-01 "${de#"$app/"} has no en.js next to it"
   elif ! diff <(keys "$de") <(keys "$en") >/dev/null; then bad I18N-01 "${de#"$app/"} and en.js do not have the same keys"; fi
 done < <(find "$app/src" -path '*/wwwroot/i18n/de.js' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+# CODE-05: the app's own code takes the time from a TimeProvider. Tests, bin/obj and the copy of the base (base/) are not looked at; comments are skipped,
+# and a line that names CODE-05 is an exception written down on purpose.
+app_code() { find "$app/src" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*Tests*' -print0 2>/dev/null; }
+while IFS= read -r -d '' f; do
+  hits="$(grep -nE '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' "$f" | grep -v 'CODE-05' | sed -E 's#//.*$##' | grep -E '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' | cut -d: -f1 | head -5 | paste -sd, -)"
+  [ -z "$hits" ] || bad CODE-05 "${f#"$app/"}:$hits reads the system clock (DateTime.Now/UtcNow, DateTimeOffset.Now/UtcNow); take it from the TimeProvider"
+done < <(app_code)
+# I18N-02: every error code the app's server sends has a text in de and en (the app's i18n files or the base's): err.<code>, or a key of the app's own
+# that ends in .<code> (a page that words some codes itself, as caddy's gate.denied.<code>). A code ending in a dot is built at run time and not checked.
+codes="$(app_code | xargs -0 -r grep -ohE 'Error\.(Invalid|Conflict|Forbidden|NotFound|Unauthorized)\(\s*"[a-z0-9_.]+"|new( Error)?\(\s*ErrorKind\.[A-Za-z]+,\s*"[a-z0-9_.]+"' | grep -oE '"[a-z0-9_.]+"' | tr -d '"' | grep -v '\.$' | sort -u)"
+if [ -n "$codes" ]; then
+  for lang in de en; do
+    keys="$( { find "$app/src" -path "*/wwwroot/i18n/$lang.js" -not -path '*/bin/*' -not -path '*/obj/*' -print0; printf '%s\0' "$app/base/ui/i18n/$lang.js"; } | xargs -0 -r cat 2>/dev/null | grep -oE "^\s*['\"][A-Za-z0-9_.-]+['\"]\s*:" | sed -E "s/^\s*['\"]//; s/['\"]\s*:$//" | sort -u)"
+    missing=""
+    for c in $codes; do grep -qxF "err.$c" <<< "$keys" || grep -qE "\.${c//./\\.}\$" <<< "$keys" || missing="$missing $c"; done
+    [ -z "$missing" ] || bad I18N-02 "no text err.<code> in $lang.js for:$missing"
+  done
+fi
 while IFS= read -r -d '' prog; do
   css="$(dirname "$prog")/wwwroot/app.css"
   [ -f "$css" ] || continue
@@ -95,6 +113,12 @@ while IFS= read -r -d '' prog; do
   hue_css="$(grep -oE -e '--accent-hue: [0-9]+' "$css" | grep -oE '[0-9]+' | head -1 || true)"
   [ -n "$hue_code" ] && [ "$hue_code" = "$hue_css" ] || bad CONTRACT-02 "${prog#"$app/"}: AccentHue ($hue_code) is not the --accent-hue of app.css ($hue_css)"
 done < <(find "$app/src" -maxdepth 2 -name Program.cs -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+# OPS-04: the app's image (the Dockerfile at its root) checks its own health; since 0.4.7 with bash over /dev/tcp, not by starting a runtime every 30 seconds
+df="$app/Dockerfile"
+if [ -f "$df" ]; then
+  if ! grep -qE '^HEALTHCHECK ' "$df"; then bad OPS-04 "Dockerfile has no HEALTHCHECK (the container asks /api/health)"
+  elif grep -qE '^HEALTHCHECK .*"dotnet"' "$df"; then note "hint: the Dockerfile starts dotnet for its health check; the start app's asks with bash (0.4.7, much less CPU when idle)"; fi
+fi
 if [ -f "$app/CLAUDE.md" ]; then
   grep -q "base version: \*\*$app_version\*\*" "$app/CLAUDE.md" || bad CODE-07 "CLAUDE.md does not name the base version $app_version of the copy"
 else bad CODE-07 "CLAUDE.md is missing"; fi
