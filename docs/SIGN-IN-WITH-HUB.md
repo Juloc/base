@@ -54,7 +54,7 @@ with what worked and what did not: [HUB-TRIAL.md](HUB-TRIAL.md).
 - **Name on the button:** read from the hub's anonymous `/api/about`. JulOS answers that only with a session, so its button carries the host name for now.
 - **Sign-out at the hub without a hint:** the hub asks first (a form). JulOS 0.26.0 fails that form in Chromium (`Origin: null`, see the trial); with the hint the base now sends, it is not needed.
 - **Health:** when the app cannot reach the hub during a sign-in, `/api/health` says `degraded` until the next success. Nothing else changes.
-- **Not done:** silent sign-in (`prompt=none`), refresh tokens, a second factor in the app for dangerous actions of hub people (the hub's `amr` and `auth_time` are not used yet), joining a hub person to a local account.
+- **Not done:** silent sign-in (`prompt=none`), refresh tokens, the hub's `amr` (how the person signed in there), joining a hub person to a local account.
 
 ## Checked and not checked
 
@@ -63,3 +63,15 @@ The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a sm
 ## Inside a window of the hub (0.4.4)
 
 An app that may be shown inside a window of the hub sets `Embeddable = true` in its `BaseAppOptions`. While a hub is connected and switched on, the app then names that hub's origin as the one allowed frame ancestor and says `"embed": { "hub": true }` in `/api/about`; the hub offers its window only for such apps. It works when hub and app are the same site (https, subdomains of one domain): the session cookie stays `SameSite=Strict`.
+
+## Confirm it is you (0.4.7, AUTH-15)
+
+Before a dangerous step (finance: the bank key; caddy: the keys of a DNS provider) an app asks the person to confirm it is them; a confirmation holds on that device for five minutes. A person with an own account types the password, a person of the hub has no password here, so:
+
+1. The page asks `GET /api/auth/step-up` and gets `{ way: "hub", fresh: false, hub: "<name>" }`. `confirmIdentity()` of `account.js` shows a dialog with the button "Bei <name> anmelden".
+2. The button calls `POST /api/auth/hub/confirm` with `{ purpose, back }` (needs the session; `back` is a hash of the app's own page, anything else is dropped). The app starts a flow like a sign-in, notes whose session asked, and sends the browser to the hub with **`prompt=login` and `max_age=0`**: the hub must ask for its own sign-in again instead of passing its open session through.
+3. Back at the callback the app checks the ID token as always, and then: the token's **`auth_time`** is at most five minutes old (a hub that does not send it gives no proof: `hub.stale`), and the hub signed in **the same person** (`hub.other` otherwise; nothing changes and the person stays signed in as before). The person gets a new session that carries the proof and replaces the one that asked; the history says `stepup.hub` with the purpose.
+4. The browser lands on `/?stepup=ok#<back>`; the page says "Bestätigt" and the person presses the button of the step again, which now passes. A failure lands on `/?hub_error=<code>#<back>` and is said in words.
+
+Every sign-in through the hub stores its `auth_time` as the session's proof, so right after a sign-in at the hub a step passes without asking again. A person of the hub who has an authenticator here would confirm with its code (`way: "totp"`); the base gives none to people of the hub today. JulOS 0.26.0 knows `prompt=login`, `max_age` and sends `auth_time`; the confirmation against a real JulOS has not been tried yet (the tests use the small hub of the test project).
+

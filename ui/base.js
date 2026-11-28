@@ -897,6 +897,12 @@ export function shell({ app, nav, person, menu = [], onSignOut }) {
     side, h('div', { class: 'shell-body' }, head, main), tabs);
   addEventListener('scroll', () => head.classList.toggle('scrolled', scrollY > 4), { passive: true });
   applyBadges(el);
+  // back from the hub after "confirm it is you" (AUTH-15): ?stepup=ok, or ?hub_error=<code> when it did not work; said once, then the address is clean
+  const back = new URLSearchParams(location.search);
+  if (back.has('stepup') || back.has('hub_error')) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => toast(back.has('hub_error') ? t(hasKey('err.' + back.get('hub_error')) ? 'err.' + back.get('hub_error') : 'err.hub.failed') : t('stepup.done'), { kind: back.has('hub_error') ? 'danger' : 'ok' }));
+  }
 
   function show(view, path = '') {
     title.textContent = view.title || '';
