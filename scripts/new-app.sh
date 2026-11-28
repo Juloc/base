@@ -84,6 +84,8 @@ render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS}}|$ns|g" -e "s|{{TITLE}}|$titl
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"
 render "$BASE_SRC/templates/app/AGENTS.md" "$target/AGENTS.md"
 render "$BASE_SRC/templates/app/README.md" "$target/README.md"
+mkdir -p "$target/docs"
+render "$BASE_SRC/templates/app/DEVELOPMENT.md" "$target/docs/DEVELOPMENT.md"
 render "$BASE_SRC/templates/app/CHANGELOG.md" "$target/CHANGELOG.md"
 render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.props"
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"

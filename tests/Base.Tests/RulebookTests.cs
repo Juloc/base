@@ -6,7 +6,7 @@ namespace Base.Tests;
 /// <summary>The rulebook itself: numbers are well formed and unique, every test it names exists, and every number cited in the code is a rule.</summary>
 public partial class RulebookTests
 {
-    private static readonly string[] Areas = ["CODE", "DATA", "AUTH", "SEC", "OPS", "CONTRACT", "SHELL", "FORM", "LIST", "DIALOG", "COLOR", "MOBILE", "A11Y", "I18N", "KIT", "TEST"];
+    private static readonly string[] Areas = ["CODE", "DATA", "AUTH", "SEC", "OPS", "CONTRACT", "SHELL", "FORM", "LIST", "DIALOG", "COLOR", "MOBILE", "A11Y", "I18N", "KIT", "TEST", "DOC"];
 
     [GeneratedRegex(@"^- \*\*([A-Z0-9]+-\d\d) \((MUST|SHOULD|MAY)\)\*\* (.+)$", RegexOptions.Multiline)]
     private static partial Regex RuleLine();

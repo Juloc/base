@@ -9,7 +9,7 @@ How to read it:
 - *Why* is one sentence. *Test* names the test in `tests/Base.Tests` that checks the rule (`Class.Method`); a test (`RulebookTests`) makes sure every test named here exists. *Check* means `scripts/check-app.sh` looks at it in an app. A rule without either is checked by review and by looking at the running app.
 - Only rules the base itself keeps are in here. A rule is added when the second app needs it, not before (a part of the look is built in the base at once, CODE-07).
 
-The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, SHELL, FORM, LIST, DIALOG, COLOR, MOBILE, A11Y, I18N, KIT, TEST.
+The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, SHELL, FORM, LIST, DIALOG, COLOR, MOBILE, A11Y, I18N, KIT, TEST, DOC.
 
 ## CODE: how an app is built
 
@@ -117,3 +117,10 @@ The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, SHELL, FORM, LIST, DI
 
 - **TEST-01 (MUST)** Automated tests are for what protects (sign-in, sessions, the guard, migrations) and for pure logic; never for how something looks. Database tests run against a real PostgreSQL, each in its own schema (`BASE_TEST_DB`, `scripts/test.sh`). A flaky test is fixed or deleted, not retried. *Why:* few tests that mean something are run and believed.
 - **TEST-02 (MUST)** Work is checked by running it: start the app, look at it in the browser (phone width and wide, light and dark), and say plainly what was not checked. *Why:* green tests do not show a broken page.
+
+## DOC: the README
+
+- **DOC-01 (MUST)** The README is the product page, not a work log. It is written in English for someone who sees the program for the first time and wants to use it: what it is, what it does, how it looks, how to run it. What a developer or an agent needs lives in its own files under `docs/` (`DEVELOPMENT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, …) and is linked from the README. *Why:* the README is the first thing anyone sees; whoever has to read through internals, decisions and notes first walks away. *Test:* `RuleFileTests.The_readme_of_a_new_app_is_a_product_page`
+- **DOC-02 (MUST)** The README has these parts in this order: the name and one sentence (what it is, for whom); one large screenshot of the main page; **What it does**, three to seven points, each a benefit for the person, not a technique; more screenshots (phone and wide, light and dark, the two or three main flows); **Install**, from nothing to running and ready to copy (`docker compose up -d`, the first start, the setup code), with update and backup in two sentences each; **More**, links to the files under `docs/`, `CHANGELOG.md` and `base/RULES.md` that exist; the licence in one sentence when the repository has one. *Why:* every app of the family reads the same way, and the way to a running app is never longer than it has to be. *Test:* `RuleFileTests.The_readme_of_a_new_app_is_a_product_page` *Check:* yes (an Install part, links that point to files)
+- **DOC-03 (MUST)** Not in the README: the state of work, plans and phases, decisions and their reasons, the folder structure, class names, agent rules, dates, open questions, and nothing that repeats what the owner said or asked for. All of that goes to `docs/`. *Why:* a reader needs the product, not our conversation about it. *Test:* `RuleFileTests.The_readme_of_a_new_app_is_a_product_page` *Check:* yes (headings such as State, Plan, Roadmap, Structure, Decisions, Notes)
+- **DOC-04 (MUST)** Screenshots show the real program with made-up data (SEC-06: `example.com`, documentation addresses, invented names). They live in `docs/screenshots/`, are made from the test stack, are renewed with every visible change, and each has an alt text that says what it shows. The README fits on about 150 lines; what grows longer moves into its own file. *Why:* a picture shows in a second what a page of text cannot, and an old or private picture is worse than none. *Check:* a hint while the README has no picture or is longer than 150 lines

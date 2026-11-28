@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.9 (2026-11-28)
+
+A rule for the README. Nothing an app must change in its code.
+
+- **New rules DOC-01 to DOC-04** (the owner's rule, decision 101): the README is the product page, in English: the name and one sentence, a large screenshot, what it does (three to seven benefits), more screenshots, how to install it (with update and backup), links to `docs/`. Work notes, plans, decisions, the folder structure and anything the owner said go to `docs/`. Screenshots show the real app with made-up data and live in `docs/screenshots/`.
+- **`new-app.sh`:** the README of a new app is a product page (the start app's list of things to remember, ready to be rewritten for what the app is for); what was under "Develop" is now `docs/DEVELOPMENT.md`. The app's `CLAUDE.md` gets rule 11 (the README).
+- **`check-app.sh`: the README** (DOC-02, DOC-03). It fails a README without `## Install`, with headings of a work log (State, Plan, Roadmap, Structure, Decisions, Notes, …) or with links to files that do not exist, and hints at a README without a screenshot or longer than 150 lines. **An existing app** gets these findings until its README is rewritten.
+
 ## 0.4.8 (2026-11-28)
 
 Six parts for pages (decision 99) and a page for apps without a network. Nothing an app must change.

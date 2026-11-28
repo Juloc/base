@@ -12,6 +12,7 @@ Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (
 8. **Nothing private in the repository** (SEC-06). **Never type a real password**; test accounts are throwaway values on localhost.
 9. **Verify by running** (TEST-02): `docker compose up -d --build`, then look at the change at 375 px and wide, light and dark. Say what was not checked.
 10. **Docs change with behaviour.** Commits are small with a clear subject.
+11. **The README is the product page** (DOC-01 to DOC-04): in English, what the app is and does, screenshots with made-up data, how to install it, links to `docs/`. Work notes, plans, decisions, structure and anything the owner said go to `docs/`, never into the README. When the example feature is replaced, the README is rewritten for what the app is for.
 
 ## Map
 
