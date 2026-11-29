@@ -53,7 +53,7 @@ An app is a PWA without writing a file: the base serves `/manifest.webmanifest`,
 scripts/check-app.sh ../notes
 ```
 
-shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base, and a few rules it can check from the files.
+shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and a few rules it can check from the files.
 
 ```bash
 scripts/sync-base.sh ../notes
@@ -68,6 +68,12 @@ scripts/test.sh
 ```
 
 runs the tests (it starts a throwaway PostgreSQL in Docker and removes it again; with `BASE_TEST_DB` set it uses that database).
+
+```bash
+scripts/outdated.sh
+```
+
+lists what is out of date (packages within the .NET line the base holds, the actions of the workflows, the images); it runs before every release.
 
 ```bash
 docker compose -f samples/StartApp/docker-compose.yml up -d --build
