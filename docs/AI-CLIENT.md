@@ -39,10 +39,16 @@ Same key store and client. `await notify.SendAsync(person, title, text, link)` p
 2. Build in base as 0.5.0 (minor: a new part, nothing breaks), with tests against a test hub like `TestHub`.
 3. calendar switches from its own client to the base's at its next sync, the first app to do so. Then todo, finance and school-notes.
 
-## Questions to the JulOS chief
+## Answers of the JulOS chief (2026-11-29)
 
-1. Is `POST /api/ai/v1/chat` with `{ model, effort, maxTokens, stream, messages }` and the answer `{ text }` the shape to build on? Is that also true for errors, `{ error: { code, resetsAt } }`?
-2. Is the app key from *Apps, key for an app* the same key that later carries the scopes `notify` and `bindings`? Or is the AI key a key of its own today?
-3. Should the base send `X-Hub-Token` (the person's sign-in token) so the hub can count per person? Or does the app count alone?
-4. Does the hub offer a model choice the admin may pass on (the owner wants admins to offer levels)? If so, what are the names?
-5. When will `POST /api/apps/notify` and the adoption by pairing code (`POST /api/hub/link`) exist, so the base builds the matching half?
+1. **The shape is right.**
+   - Request: `POST {hub}/api/ai/v1/chat`, Bearer app key, `{ model ("provider/model" or "default"), messages, effort? (minimal…xhigh), maxTokens? (1–16384, default 1024), stream? }`.
+   - Answer: `{ id, model, text, usage, budget, warning? }`.
+   - Errors: `{ error: { code, message, scope?, resetsAt? } }`. Map on `code` only.
+   - The hub also has `GET /models` (the models this app may use, each with its efforts and the default) and `GET /usage`.
+2. **The app key is an AI-only key today.** It comes from Settings, AI, Apps, and opens only `/api/ai/v1`. There are no notify or bindings scopes yet. The base builds on it as an AI key.
+3. **No `X-Hub-Token`.** The AI key must never be able to act as a person. The hub counts per app, day, month and model, so the app counts per person itself, as planned above.
+4. **The hub has no named levels.** An admin "level" in the base maps to a model id from `GET /models` plus an effort.
+5. **notify and pairing do not exist yet** and have no date. The base does not build those halves until JulOS schedules them. H5 waits.
+
+So H2 can be built now, with the AI-only key; H5 cannot.
