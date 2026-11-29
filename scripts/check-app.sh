@@ -25,6 +25,11 @@ use_source "$source_mode"
 repo_version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 echo "App:  $app"
 echo "Base: copy is $app_version, the base is $repo_version ($BASE_FROM)"
+# how many releases the copy is behind: said loudly from three on, not failed (an app syncs when its owner says so)
+missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | sed 's/^v//' | awk -v a="$app_version" -v b="$repo_version" '
+  function cmp(x, y,   i, p, q) { split(x, p, "."); split(y, q, "."); for (i = 1; i <= 3; i++) { if (p[i] + 0 != q[i] + 0) return (p[i] + 0 < q[i] + 0) ? -1 : 1 } return 0 }
+  cmp($0, a) > 0 && cmp($0, b) <= 0 { n++ } END { print n + 0 }')"
+[ "$missed" -lt 3 ] || echo "BEHIND: the copy misses $missed releases of the base. Read CHANGELOG.md and run scripts/sync-base.sh soon."
 
 # ---- 1. the copy against its own manifest: was anything in base/ edited in the app? ----
 echo
