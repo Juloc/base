@@ -12,7 +12,8 @@ Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (
 8. **Nothing private in the repository** (SEC-06). **Never type a real password**; test accounts are throwaway values on localhost.
 9. **Verify by running** (TEST-02): `docker compose up -d --build`, then look at the change at 375 px and wide, light and dark. Say what was not checked.
 10. **Docs change with behaviour.** Commits are small with a clear subject.
-11. **The README is the product page** (DOC-01 to DOC-04): in English, what the app is and does, screenshots with made-up data, how to install it, links to `docs/`. Work notes, plans, decisions, structure and anything the owner said go to `docs/`, never into the README. When the example feature is replaced, the README is rewritten for what the app is for.
+11. **The README is the product page** (DOC-01 to DOC-04): in English, written for the person who uses the app (what they get, not how it is built), screenshots with made-up data, how to install it, links to `docs/`. Work notes, plans, decisions, structure and anything the owner said go to `docs/`, never into the README. When the example feature is replaced, the README is rewritten for what the app is for.
+12. **A release renews the README and is a GitHub Release** (DOC-05): read the README against the version, make the screenshots again when something visible changed, tag, then `gh release create vX.Y.Z --notes-file <notes>` with notes for the people who use the app, from `CHANGELOG.md`.
 
 ## Map
 
