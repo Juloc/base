@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.10 (2026-11-29)
+
+A rule for releases. Nothing an app must change in its code.
+
+- **New rule DOC-05** (the owner's rule, decision 102): every release reads the README again against the version, makes the screenshots again with the repository's own script when something visible changed, and becomes a GitHub Release (`gh release create`) with notes for the people who use the app, from `CHANGELOG.md`, not a list of commits.
+- **DOC-01 sharpened:** the README speaks of what a person gets, not of how it is built: no protocols, libraries or storage details outside the Install part.
+- **Template:** the app's `CLAUDE.md` gets rule 12 (the release) and rule 11 says who the README is for.
+
 ## 0.4.9 (2026-11-28)
 
 A rule for the README. Nothing an app must change in its code.
