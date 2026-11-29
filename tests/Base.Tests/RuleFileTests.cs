@@ -147,6 +147,9 @@ public partial class RuleFileTests
         Assert.Matches(@"ports:\s*\n\s*- ""127\.0\.0\.1:\d+:8080""", app);                 // only this machine reaches the port
         Assert.DoesNotMatch(@"(?m)^\s+ports:", db);                                       // the database is not published: that is why its password may stand here
         Assert.Matches(@"POSTGRES_PASSWORD: \S+", db);
+        // truly minimal (0.4.12, the owner): the app sets nothing (it finds the service db by itself), the database only the password its image needs
+        Assert.DoesNotMatch(@"(?m)^\s+environment:", app);
+        Assert.Equal(["POSTGRES_PASSWORD"], Regex.Matches(db, @"(?m)^      ([A-Z_]+):").Select(m => m.Groups[1].Value).ToArray());
 
         var dockerfile = Repo.Read("samples", "StartApp", "Dockerfile");
         Assert.Contains("USER $APP_UID", dockerfile);                                      // not root

@@ -5,6 +5,7 @@
 #   base/src/Base.*   the C# modules, referenced by the app's project
 #   base/ui/          the look, embedded by Base.Web and served under /base/
 #   base/RULES.md     the rulebook of this version
+#   base/LESSONS.md   what went wrong before, so it happens once (DOC-06)
 #   base/VERSION      the version of the base the copy was taken from
 #   base/MANIFEST     SHA-256 of every file of the copy, so drift can be shown
 # Nothing in base/ is edited in the app. A change goes into the base repository and comes back with sync-base.sh.
@@ -39,6 +40,7 @@ copy_base() {
   cp -r "$BASE_SRC/ui" "$dest/ui"
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
+  [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"
   cp "$BASE_SRC/templates/app/base-README.md" "$dest/README.md"
   write_manifest "$dest"
 }
