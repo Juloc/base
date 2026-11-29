@@ -9,7 +9,7 @@ The shared base of the app family: every new app is made from this repository. S
 5. **Nothing private in the repository or its history** (SEC-06): no domain names, real addresses, host names, keys, tokens, passwords or personal paths; examples use `192.0.2.x` and `example.com`. Look at `git diff` before every push.
 6. **Never type a real password.** Test accounts use throwaway values on localhost only.
 7. **Test sparingly, verify by running** (TEST-01, TEST-02): `scripts/test.sh`, then start the start app and look at it (375 px and wide, light and dark). Say what was not checked.
-8. **Everything an app relies on is a promise.** Changing a file under `src/` or `ui/` changes every app at its next sync: bump `VERSION`, write the `CHANGELOG.md` entry, mark what breaks.
+8. **Everything an app relies on is a promise.** Changing a file under `src/` or `ui/` changes every app at its next sync: bump `VERSION`, write the `CHANGELOG.md` entry, mark what breaks. Before a release run `scripts/outdated.sh` (OPS-07): versions are looked up live, never taken from memory.
 9. **Docs change with behaviour**, in the same commit. Small decisions go into [docs/DECISIONS.md](docs/DECISIONS.md), one sentence with its reason.
 10. **Commits** are small with a clear subject. Push only to `main` of this repository, never force.
 
@@ -23,7 +23,7 @@ The shared base of the app family: every new app is made from this repository. S
 | `src/Base.Web` | `BaseApp` (the four calls of an app: `AddBase`, `StartBaseAsync`, `UseBase`, `MapBase`), `SecurityHeaders`, `Auth/` (guard, `RequireRole`, cookie, endpoints, `StepUp` and `.RequireStepUp()`: confirm it is you, AUTH-15), `People/` (admin endpoints, invitation steps), `Hub/` (sign-in through the hub: flow, tokens, directory, settings), `About.cs` and `HealthState` (the contract), `Settings/` (rules, store, endpoints), `ProxyTrust`, `UiFiles` (serves `ui/` under `/base/`), `Pwa` (manifest, icons and service worker from `BaseAppOptions`). |
 | `ui/` | The look, no build: `tokens.css`, `base.css`, `base.js`, `icons.js`, `parts.js` (table, tabs, chips, number box, chart, live feed, timeline, ring, folding card, flash), `i18n.js` + `i18n/`, `auth.js` (setup, sign-in, invitation), `gate.js` (the door's card: `authCard`, `stateCard`), `account.js` (settings cards, `confirmIdentity()`, `withStepUp()`), `people.js` and `hub.js` (admin cards), `qr.js`, `catalog.html` (the living catalogue). |
 | `samples/StartApp` | The start project: a small real app (a list with detail, form, settings, people, central sign-in), its Dockerfile and Compose file. `new-app.sh` copies it. |
-| `scripts/` | `new-app.sh` (make an app), `sync-base.sh` (renew an app's copy), `check-app.sh` (drift and file rules), `test.sh` (tests with a throwaway PostgreSQL). |
+| `scripts/` | `new-app.sh` (make an app), `sync-base.sh` (renew an app's copy), `check-app.sh` (drift and file rules), `test.sh` (tests with a throwaway PostgreSQL), `outdated.sh` (what is out of date, OPS-07). |
 | `templates/` | `CLAUDE.app.md` (the rule file of every app) and `app/` (the other files `new-app.sh` writes). |
 | `tests/Base.Tests` | Security and logic tests; `HubSignInTests` (with `TestHub`, a small hub that signs with a test key) and `PeopleTests`; `RuleFileTests`, `ContrastTests`, `RulebookTests` check rules from the files. |
 | `docs/` | `RULES.md`, `DECISIONS.md`, `SIGN-IN-WITH-HUB.md`; `CONTRACT.md` is the draft of the contract with the hub (stage 1 is built), `HUB-TRIAL.md` the first trial against a real hub. |

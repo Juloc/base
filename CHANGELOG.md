@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.11 (not released yet)
+
+Versions are kept current and looked up live. Nothing an app must change in its code.
+
+- **New rule OPS-07** (the owner's decision, decision 103): the base holds the .NET LTS line (.NET 10) until the owner moves it; within it packages, actions and images stay current. `scripts/outdated.sh` asks NuGet, GitHub and the image tags live and runs before every release; Dependabot proposes new versions every week (no major versions).
+- **Packages:** Npgsql 10.0.3 → 10.0.4, `Microsoft.IdentityModel.JsonWebTokens` 8.19.2 → 8.23.0. **Actions:** `actions/checkout` v4 → v7.0.1 (also in the app template's `build.yml`).
+- **`check-app.sh`** says loudly when an app's copy misses three releases or more (`BEHIND: …`); it still does not fail for that.
+- The rulebook's head no longer names an old version; its version is the base's.
+
 ## 0.4.10 (2026-11-29)
 
 A rule for releases. Nothing an app must change in its code.
