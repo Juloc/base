@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.4.12 (not released yet)
+
+A truly minimal Compose file, a place for lessons, and a new way for parts to reach the base.
+
+- **Compose, truly minimal** (OPS-02, the owner's choice, decision 104): the app needs no `environment` at all. Without `BASE_DB` it connects to the service `db` of its own stack (`BaseApp.DefaultConnection`: the image's defaults and the password `app`). The database only sets `POSTGRES_PASSWORD`. There is no `TZ`: times are UTC inside and the person's local time in the browser. A new app from `new-app.sh` gets this file. **An existing app keeps working:** its `BASE_DB` still wins. Its database keeps the user it was made with, so keep `BASE_DB` there; `TZ` can go. `check-app.sh` says so as a hint.
+- **The database never has a port** (OPS-01 sharpened): not for a test, not for a look inside either (`docker compose exec db psql`). `check-app.sh` fails an app whose database publishes a port.
+- **New rule DOC-06, lessons:** `docs/LESSONS.md` lists what went wrong in the base and the apps, so it happens once. It is copied into every app as `base/LESSONS.md`, and `new-app.sh` writes an app's own `docs/LESSONS.md`. Chats read both before work.
+- **CODE-07 changed** (the owner's rule of 2026-11-29, decision 105): the base knows every part that exists. An app builds a missing part itself as a stopgap, so it is never held up. It tells the base chief chat at once and hands the part over. The base builds it properly for its next release, and the app then switches to the base's part. Parts of the look are always taken over; a server part when a second app needs it.
+
 ## 0.4.11 (2026-11-29)
 
 Versions are kept current and looked up live. Nothing an app must change in its code.
