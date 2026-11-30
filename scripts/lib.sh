@@ -31,12 +31,6 @@ START_APP_ID="startapp"
 START_APP_TITLE="Start App"
 BASE_CALL_ADD="AddBase"; BASE_CALL_START="StartBaseAsync"; BASE_CALL_USE="UseBase"; BASE_CALL_MAP="MapBase"
 
-# ---- the rules of 1.0 that wait for the owner's decision (D6: PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04) ----
-# One switch. Off (0) by default: a check that enforces a NEW rule only prints a hint. BASE_NEW_RULES=1 turns them all into findings (check-app.sh)
-# and the budget step of tools/check.sh (which holds its own copy of this default: an app's check.sh does not source this file) into a gate.
-BASE_NEW_RULES="${BASE_NEW_RULES:-0}"
-new_rules() { [ "$BASE_NEW_RULES" = 1 ]; }
-
 fail() { echo "error: $*" >&2; exit 1; }
 
 # Where the copied files come from (BASE_SRC). By default the newest STABLE release (a tag vX.Y.Z, no suffix) inside the major version

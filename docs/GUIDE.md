@@ -174,7 +174,7 @@ A page that really needs more declares it, with the reason as a comment: `[Budge
 scripts/check-app.sh ../notes
 ```
 
-shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and the rules it can check from the files: no build step for the browser, no inline style or script, Texts complete in both languages, every error code with a text, the four calls, the time from a `TimeProvider`, Compose and Dockerfile, README. The rules of 1.0 that are still proposals (the layers `Data/ Logic/ Service/ Pages/`, no SQL in a page) are printed as hints and become findings with `BASE_NEW_RULES=1`.
+shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and the rules it can check from the files: no build step for the browser, no inline style or script, Texts complete in both languages, every error code with a text, the four calls, the time from a `TimeProvider`, Compose and Dockerfile, README, the layers (SVC-01: `Data/`, `Service/` and `Pages/`, and `Logic/` as soon as a rule needs more than one statement) and no SQL in a page (PAGE-02). All of these are findings; `base/tools/check.sh` also demands that the app has its `PageBudgetTests` (PERF-02).
 
 ```bash
 scripts/sync-base.sh ../notes
