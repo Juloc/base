@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Measures the pages of the walking skeleton of 1.0 (samples/Skeleton) in a release build against a throwaway PostgreSQL
+# Measures the pages of the start app (samples/StartApp) in a release build against a throwaway PostgreSQL
 # with 10 000 made-up items and a real person with a real session row (a made-up password hash that no password matches, so
 # nobody can sign in with it): warms each request, asks it 20 times, prints ONE table (server time by step from Server-Timing,
 # the counts of X-Base-Counts, the time curl saw) with a line for every page of the start app (GET: the list, new entry, the entry, its edit page, the question
@@ -42,7 +42,7 @@ trap cleanup EXIT
 
 echo "measure: load $(cut -d' ' -f1-3 /proc/loadavg), free memory $(free -m | awk '/^Mem:/ {print $7}') MB"
 
-nice -n 10 dotnet build samples/Skeleton -c Release --nologo -v q >/dev/null
+nice -n 10 dotnet build samples/StartApp -c Release --nologo -v q >/dev/null
 
 docker run -d --rm --name "$name" -e POSTGRES_DB=base -e POSTGRES_USER=base -e POSTGRES_PASSWORD=test-throwaway \
   -p 127.0.0.1::5432 postgres:18 -c log_statement=all >/dev/null
@@ -66,7 +66,7 @@ export BASE_SECRET_KEY
 export BASE_DATA="$work/data"
 export ASPNETCORE_URLS="http://127.0.0.1:$port"
 export ASPNETCORE_ENVIRONMENT=Production
-nice -n 10 dotnet "samples/Skeleton/bin/Release/net10.0/Skeleton.dll" >"$work/app.log" 2>&1 &
+nice -n 10 dotnet "samples/StartApp/bin/Release/net10.0/StartApp.dll" >"$work/app.log" 2>&1 &
 app_pid=$!
 url="http://127.0.0.1:$port"
 for _ in $(seq 1 120); do
@@ -94,7 +94,7 @@ insert into sk_items (id, user_id, title)
   select ('00000000-0000-7000-8000-' || lpad(to_hex(4096 + g), 12, '0'))::uuid, '$USER_ID', 'To delete ' || g from generate_series(1, $DELETE_COUNT) g;
 analyze sk_items;
 SQL
-nice -n 10 dotnet "samples/Skeleton/bin/Release/net10.0/Skeleton.dll" seed-person "$SIGNIN_USER" "$SIGNIN_PASSWORD" "$SIGNIN_SECRET" "$RECOVERY_PREFIX" "$RECOVERY_COUNT" >"$work/seed.log" 2>&1 \
+nice -n 10 dotnet "samples/StartApp/bin/Release/net10.0/StartApp.dll" seed-person "$SIGNIN_USER" "$SIGNIN_PASSWORD" "$SIGNIN_SECRET" "$RECOVERY_PREFIX" "$RECOVERY_COUNT" >"$work/seed.log" 2>&1 \
   || { echo "measure: the helper that makes the sign-in person failed:" >&2; cat "$work/seed.log" >&2; exit 1; }
 echo 1 >"$work/recovery-n"
 echo 1 >"$work/delete-n"
@@ -117,22 +117,22 @@ ask() {
       local n id
       n="$(cat "$work/delete-n")"; echo $((n + 1)) >"$work/delete-n"
       id="$(printf '00000000-0000-7000-8000-%012x' $((4096 + n)))"
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url/items/$id/delete" ;;
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: startapp_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url/items/$id/delete" ;;
     "POST /items/new")
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" \
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: startapp_sid=$TOKEN" -H "Origin: $url" \
         --data-urlencode "title=A made-up entry" --data-urlencode "note=Made up by measure.sh" --data-urlencode "_token=$FORM_TOKEN" "$url/items/new" ;;
     "POST /items/{id}/edit")
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" \
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: startapp_sid=$TOKEN" -H "Origin: $url" \
         --data-urlencode "title=The made-up entry" --data-urlencode "note=Changed by measure.sh" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
     "POST /items/{id}/done")
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" \
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: startapp_sid=$TOKEN" -H "Origin: $url" \
         --data-urlencode "done=1" --data-urlencode "next=/" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
     "POST "*)
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: startapp_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
     "GET /people"|"GET /settings/connections")
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$ADMIN_TOKEN" "$url$path" ;;
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: startapp_sid=$ADMIN_TOKEN" "$url$path" ;;
     *)
-      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$TOKEN" "$url$path" ;;
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: startapp_sid=$TOKEN" "$url$path" ;;
   esac
 }
 
@@ -166,7 +166,7 @@ measure_row() {
 }
 
 echo
-echo "Skeleton, release build, $RUNS requests after $WARM warm-up, 10 000 items, 50 rows a page (times in ms, server steps from Server-Timing; a POST has no data and render step)"
+echo "Start app, release build, $RUNS requests after $WARM warm-up, 10 000 items, 50 rows a page (times in ms, server steps from Server-Timing; a POST has no data and render step)"
 echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); its calls and trips are 0 on the read side because the logic owns its connections (Op.Execute)."
 printf '%-25s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
 measure_row GET /

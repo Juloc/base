@@ -9,8 +9,8 @@ internal sealed class DoorBrand(BaseAppOptions options)
 {
     public string Name => options.Name;
 
-    /// <summary>The drawing of the app's icon, the parts of its glyph in <c>ui/icons.js</c> (the same as the installed app's icon).</summary>
-    public string Markup { get; } = Pwa.Glyph(new UiFiles(), options.Icon);
+    /// <summary>The drawing of the app's icon, the parts of its glyph in the icon file of the base (the same as the installed app's icon).</summary>
+    public string Markup { get; } = Pwa.Glyph(options.Icon);
 
     /// <summary>The icon of the app as a component.</summary>
     public Glyph Mark => _mark ??= new Glyph(Markup);

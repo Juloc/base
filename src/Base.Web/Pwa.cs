@@ -15,30 +15,17 @@ namespace Base.Web;
 /// </summary>
 internal static class Pwa
 {
-    /// <summary>The files of the shell the worker keeps (SEC-08): the page and its look. A folder ends with a slash. The app adds its own with <c>ShellPaths</c>.</summary>
-    public static readonly string[] DefaultShell =
-    [
-        "/", "/index.html", "/app.css", "/app.js", "/manifest.webmanifest", "/icon.svg", "/icon-maskable.svg",
-        "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/base/", "/i18n/",
-    ];
-
     public static void Check(BaseAppOptions o)
     {
         if (o.AccentColor is { } c && !Regex.IsMatch(c, "^#[0-9a-fA-F]{6}$")) throw new InvalidOperationException("AccentColor is a colour written #rrggbb.");
-        foreach (var p in o.ShellPaths)
-            if (!Regex.IsMatch(p, "^/[A-Za-z0-9._/-]*$") || p.Contains("..") || p.StartsWith("/api/", StringComparison.Ordinal) || p == "/api")
-                throw new InvalidOperationException($"The shell path '{p}' is not a plain path of a static file or folder (it begins with a slash, a folder ends with one, never under /api).");
     }
 
-    /// <summary>
-    /// The worker and the page without a network of an app on the 1.0 pipeline, made by the caller from the build id of the files (see <see cref="PagesWorker"/>). Without it the 0.x worker, which keeps the shell of a single page app.
-    /// </summary>
+    /// <summary>The worker and the page without a network of an app, made by the caller from the build id of the files (see <see cref="PagesWorker"/>).</summary>
     public sealed record PagesParts(Func<string> Worker, Func<string> OfflineHtml);
 
-    public static void MapPwa(this IEndpointRouteBuilder app, AppInfo info, BaseAppOptions options, UiFiles ui, PagesParts? pages = null, string? glyphMarkup = null)
+    public static void MapPwa(this IEndpointRouteBuilder app, AppInfo info, BaseAppOptions options, PagesParts pages, string glyph)
     {
         var (bg, fg, page) = Colours(options);
-        var glyph = glyphMarkup ?? Glyph(ui, options.Icon);
         var files = new Dictionary<string, (string Type, Lazy<byte[]> Bytes)>(StringComparer.Ordinal)
         {
             ["/manifest.webmanifest"] = ("application/manifest+json; charset=utf-8", new(() => Encoding.UTF8.GetBytes(Manifest(info, options, page)))),
@@ -48,11 +35,10 @@ internal static class Pwa
             ["/icon-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Any))),
             ["/icon-maskable-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Maskable))),
             ["/apple-touch-icon.png"] = ("image/png", new(() => Raster.Png(180, glyph, bg, fg, Raster.Kind.Apple))),
-            ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages is null ? ServiceWorker(info, options) : pages.Worker()))),
+            ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.Worker()))),
         };
-        // an app of pages always has its page without a network (the worker answers a page with it, never with a kept page); an app of 0.x has it when it says so
-        if (pages is not null) files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.OfflineHtml())));
-        else if (options.OfflinePage) files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(OfflineHtml(options))));
+        // an app always has its page without a network: the worker answers a page with it, never with a kept page
+        files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.OfflineHtml())));
         var own = app.ServiceProvider.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
         foreach (var (path, (type, bytes)) in files.Where(f => !own.GetFileInfo(f.Key).Exists))
             app.MapGet(path, (HttpContext ctx) =>
@@ -173,103 +159,7 @@ internal static class Pwa
         return first.Length <= 12 ? first : first[..12];
     }
 
-    // ---------- the service worker ----------
-
-    /// <summary>
-    /// The worker (SEC-08): it keeps only the static shell, never an answer that needs a session. The cache is named after the app, its version and the version of
-    /// the base, so a new version starts with an empty cache and the old caches are deleted when it takes over. A waiting worker does not take over by itself:
-    /// the page offers "new version" and sends 'skip-waiting' when the person agrees.
-    /// </summary>
-    public static string ServiceWorker(AppInfo info, BaseAppOptions o)
-    {
-        var all = DefaultShell.Concat(o.ShellPaths).Concat(o.OfflinePage ? OfflineFiles : []).Distinct().ToArray();
-        string Js(IEnumerable<string> xs) => "[" + string.Join(", ", xs.Select(x => "'" + x + "'")) + "]";
-        var cache = $"{info.Id}-{info.Version}{(info.Commit is null ? "" : "+" + info.Commit)}-base{info.BaseVersion}";
-        // the page without a network (OfflinePage, 0.4.8): kept at the install with what it needs; every page is asked from the network, else that page answers,
-        // never a kept start page that cannot reach its data
-        var offlineInstall = !o.OfflinePage ? "" :
-            "// the page without a network (OfflinePage): kept at the install with what it needs\n" +
-            "const OFFLINE = '/offline.html';\n" +
-            "const PRECACHE = " + Js(OfflineFiles) + ";\n" +
-            "self.addEventListener('install', (e) => {\n" +
-            "  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((p) => c.add(new Request(p, { cache: 'reload' })).catch(() => {})))));\n" +
-            "});";
-        var offlineFetch = !o.OfflinePage ? "" :
-            "if (req.mode === 'navigate' && req.method === 'GET' && url.origin === self.location.origin) { e.respondWith(fetch(req).catch(() => caches.match(OFFLINE).then((m) => m || Response.error()))); return; }";
-        return $$"""
-            /* Service worker of {{info.Name}} (made by the base): the app can be installed and starts without a network.
-             * It keeps ONLY the static shell (the files below), never an answer that needs a session: no API answer and no other page (SEC-08).
-             * The shell is asked from the network first, so a change arrives at once; what was fetched is the fallback without a network.
-             * The cache is named after the versions of the app and of the base; old caches are deleted when this worker takes over. */
-            const CACHE = '{{cache}}';
-            const SHELL = new Set({{Js(all.Where(p => !p.EndsWith('/') || p == "/"))}});
-            const SHELL_FOLDERS = {{Js(all.Where(p => p.EndsWith('/') && p != "/"))}};
-
-            const isShell = (path) => SHELL.has(path) || SHELL_FOLDERS.some((p) => path.startsWith(p));
-
-            // a new worker waits until the person agrees (the page shows "new version" and sends this message)
-            self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); });
-            self.addEventListener('activate', (e) => {
-              e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-            });
-            {{offlineInstall}}
-            self.addEventListener('fetch', (e) => {
-              const req = e.request, url = new URL(req.url);
-              {{offlineFetch}}
-              if (req.method !== 'GET' || url.origin !== self.location.origin || !isShell(url.pathname)) return;
-              e.respondWith(
-                fetch(req).then((res) => {
-                  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
-                  return res;
-                }).catch(() => caches.match(req).then((m) => m || (req.mode === 'navigate' ? caches.match('/') : Response.error())))
-              );
-            });
-
-            """;
-    }
-
-    // ---------- the page without a network (0.4.8, OfflinePage) ----------
-
-    /// <summary>What the page without a network needs, kept by the worker at its install (all static, SEC-08).</summary>
-    public static readonly string[] OfflineFiles =
-        ["/offline.html", "/base/boot.js", "/base/base.css", "/base/tokens.css", "/base/offline.js", "/base/i18n.js", "/base/i18n/de.js", "/base/i18n/en.js", "/app.css", "/icon.svg"];
-
-    /// <summary>The page without a network: static, no inline script or style (SEC-02), the texts in both languages through <c>/base/offline.js</c>.</summary>
-    public static string OfflineHtml(BaseAppOptions o)
-    {
-        var name = System.Net.WebUtility.HtmlEncode(o.Name);
-        return $$"""
-            <!doctype html>
-            <html lang="de">
-            <head>
-              <meta charset="utf-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-              <meta name="color-scheme" content="light dark">
-              <title>{{name}}</title>
-              <link rel="icon" href="/icon.svg" type="image/svg+xml">
-              <script src="/base/boot.js"></script>
-              <link rel="stylesheet" href="/base/base.css">
-              <link rel="stylesheet" href="/app.css">
-              <script type="module" src="/base/offline.js"></script>
-            </head>
-            <body>
-              <main class="auth">
-                <div class="auth-card">
-                  <div class="state" role="status">
-                    <span class="brand-mark offline-mark"><img src="/icon.svg" alt=""></span>
-                    <h1 class="auth-title" data-i18n="offline.title">Keine Verbindung</h1>
-                    <p class="auth-line" data-i18n="offline.text">Die App braucht eine Verbindung zum Server. Sobald sie wieder da ist, geht es hier weiter.</p>
-                    <div class="state-actions"><a class="btn primary" href="/" data-i18n="offline.retry">Erneut versuchen</a></div>
-                  </div>
-                </div>
-              </main>
-            </body>
-            </html>
-
-            """;
-    }
-
-    // ---------- the worker and the page without a network of the pages of 1.0 ----------
+    // ---------- the worker and the page without a network ----------
 
     /// <summary>The files the page without a network needs (all under the build id, so they are kept for good): the look of the base.</summary>
     public static string[] PagesOfflineFiles(string buildId) => [$"/a/{buildId}/tokens.css", $"/a/{buildId}/base.css", $"/a/{buildId}/pages.css"];
@@ -355,20 +245,9 @@ internal static class Pwa
 
     // ---------- the mark ----------
 
-    /// <summary>The drawing of the app's icon: the parts of its glyph in <c>ui/icons.js</c> (a 24 px grid, strokes of 2).</summary>
-    public static string Glyph(UiFiles ui, string name)
-    {
-        if (ui.TryGet("/icons.js", out var bytes))
-        {
-            var text = Encoding.UTF8.GetString(bytes);
-            foreach (var key in new[] { name, "grid" })
-            {
-                var m = Regex.Match(text, "^  " + Regex.Escape(key) + @": (?:'(?<a>.*)'|`(?<b>.*)`),\s*$", RegexOptions.Multiline);
-                if (m.Success) return (m.Groups["a"].Success ? m.Groups["a"].Value : m.Groups["b"].Value).Replace("${F}", "").Replace("${D}", " class=\"d\"");
-            }
-        }
-        return "<circle cx=\"12\" cy=\"12\" r=\"7\"/>";
-    }
+    /// <summary>The drawing of the app's icon: the parts of its glyph in the icon file of the base (a 24 px grid, strokes of 2); the icon "grid" when the name is not there.</summary>
+    public static string Glyph(string name) =>
+        Base.Ui.IconSprite.Glyph(name) ?? Base.Ui.IconSprite.Glyph("grid") ?? "<circle cx=\"12\" cy=\"12\" r=\"7\"/>";
 
     public static string Svg(string glyph, (double R, double G, double B) bg, (double R, double G, double B) fg, bool maskable)
     {

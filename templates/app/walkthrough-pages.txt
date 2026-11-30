@@ -1,2 +1,0 @@
-# More pages for the walkthrough, one path per line; the places of the menu are found by themselves.
-#/items/00000000-0000-7000-8000-000000000001

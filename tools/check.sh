@@ -92,9 +92,6 @@ walk_run() {
   return "$code"
 }
 
-# the 1.0 start app of the base repository: named in scripts/lib.sh, the one place (START_APP_DIR)
-start_app="samples/Skeleton"
-if [ "$is_app" -eq 0 ] && [ -f scripts/lib.sh ]; then start_app="$(sed -n 's/^START_APP_DIR="\(.*\)"$/\1/p' scripts/lib.sh | head -n1)"; fi
 
 sln="$(ls ./*.slnx ./*.sln 2>/dev/null | head -n1)"
 [ -n "$sln" ] || { echo "check: red (no solution file in $root)"; exit 1; }
@@ -122,12 +119,8 @@ if [ ${#failed[@]} -eq 0 ]; then
         grep -E '^- .*the server needs [0-9.]+ ms' "$log" | sed -E 's/^- /       over its time, named and not red: /' | head -n 10
       fi
     }
-    if [ "$is_app" -eq 1 ]; then walk "walkthrough"
-    else
-      # the base walks both start apps until the 0.x one is replaced: the 0.x start app, and the 1.0 start app (server pages, also without script)
-      walk "walkthrough 0.x start app"
-      WALK_PROJECT="$start_app" walk "walkthrough 1.0 start app"
-    fi
+    # in the base repository the walkthrough walks the start app named in scripts/lib.sh (START_APP_DIR)
+    walk "walkthrough"
   fi
 fi
 

@@ -11,7 +11,7 @@ public class LiveChannelTests
 {
     private const string Path = "/api/live/items";
 
-    private static async Task<(HttpResponseMessage Response, StreamReader Lines)> OpenAsync(SkeletonKit kit, TestPerson? who)
+    private static async Task<(HttpResponseMessage Response, StreamReader Lines)> OpenAsync(StartAppKit kit, TestPerson? who)
     {
         var response = await kit.Client.SendAsync(kit.Get(Path, who?.Token), HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken);
         return (response, response.StatusCode == HttpStatusCode.OK ? new StreamReader(await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken)) : null!);
@@ -34,7 +34,7 @@ public class LiveChannelTests
     public async Task A_stream_is_guarded_holds_no_connection_and_carries_two_events_and_a_committed_write()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member");
         var other = await kit.AddPersonAsync("Test Other", "member");
         var guest = await kit.AddPersonAsync("Test Guest", "guest");
@@ -64,7 +64,7 @@ public class LiveChannelTests
 
             // a write that commits tells the stream; a refused one does not
             var post = new HttpRequestMessage(HttpMethod.Post, "/api/v1/items") { Content = new StringContent("{\"title\":\"Buy milk\",\"note\":\"\"}", Encoding.UTF8, "application/json") };
-            post.Headers.Add("Cookie", SkeletonKit.Cookie + "=" + member.Token); post.Headers.Add("Origin", kit.Origin); post.Headers.Add("X-Base", "1");
+            post.Headers.Add("Cookie", StartAppKit.Cookie + "=" + member.Token); post.Headers.Add("Origin", kit.Origin); post.Headers.Add("X-Base", "1");
             Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(post, ct)).StatusCode);
             Assert.Equal("event: changed\ndata:", (await ReadBlockAsync(lines)).Trim());
         }
@@ -78,7 +78,7 @@ public class LiveChannelTests
     public async Task A_person_may_have_only_so_many_streams_and_a_quiet_stream_beats_and_ends_by_its_age()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db, configure: b => b.Services.AddSingleton(new LiveOptions { PerPerson = 2, Heartbeat = TimeSpan.FromMilliseconds(100), MaxAge = TimeSpan.FromMilliseconds(700) }));
+        await using var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton(new LiveOptions { PerPerson = 2, Heartbeat = TimeSpan.FromMilliseconds(100), MaxAge = TimeSpan.FromMilliseconds(700) }));
         var member = await kit.AddPersonAsync("Test Person", "member");
         var a = await OpenAsync(kit, member);
         var b2 = await OpenAsync(kit, member);

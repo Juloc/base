@@ -1,9 +1,5 @@
-using System.Net;
 using Base.Accounts;
 using Base.Core;
-using Base.Web.Auth;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
@@ -188,67 +184,6 @@ public class PeopleTests
         Assert.Contains(events, e => e.Event == "person.role" && e.Detail!.Contains("member to viewer"));
         Assert.Contains(events, e => e.Event == "person.blocked");
         Assert.DoesNotContain(events, e => (e.Detail ?? "").Contains(made.Invite.Token) || (e.Detail ?? "").Contains(TestAccounts.Password));
-    }
-
-    // ---- over HTTP: the role is checked in one place ----
-
-    [Fact]
-    public async Task The_people_endpoints_need_the_role_admin_and_the_invitation_works_over_http()
-    {
-        await using var db = await TestDb.CreateAsync();
-        await using var app = new TestApp(db);
-        var c = app.Http();
-        var (admin, _) = await app.SignedInAsync(c);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await c.SendAsync(app.Req(HttpMethod.Get, "/api/people"))).StatusCode);
-        var created = await c.SendAsync(app.Req(HttpMethod.Post, "/api/people", admin, new { name = "anna", role = "viewer" }));
-        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
-        var token = (await TestApp.Json(created)).GetProperty("invite").GetProperty("token").GetString()!;
-        var id = (await TestApp.Json(created)).GetProperty("person").GetProperty("id").GetString()!;
-
-        // the public steps behind the link (no session)
-        Assert.Equal("anna", (await TestApp.Json(await c.SendAsync(app.Req(HttpMethod.Post, "/api/invite/check", null, new { token })))).GetProperty("user").GetString());
-        var begin = await c.SendAsync(app.Req(HttpMethod.Post, "/api/invite/begin", null, new { token, password = TestAccounts.Password }));
-        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
-        var secret = (await TestApp.Json(begin)).GetProperty("secret").GetString()!;
-        var finish = await c.SendAsync(app.Req(HttpMethod.Post, "/api/invite/finish", null, new { token, totp = Totp.Hotp(Base32.Decode(secret), DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30) }));
-        Assert.Equal(HttpStatusCode.OK, finish.StatusCode);
-        var viewer = TestApp.CookieOf(finish);
-        var me = await TestApp.Json(await c.SendAsync(app.Req(HttpMethod.Get, "/api/auth/me", viewer)));
-        Assert.Equal(["viewer"], me.GetProperty("roles").EnumerateArray().Select(x => x.GetString()).ToArray());
-        Assert.Equal(["admin", "member", "viewer"], me.GetProperty("appRoles").EnumerateArray().Select(x => x.GetProperty("key").GetString()).ToArray());
-
-        // a viewer reaches none of the admin endpoints; the guard answers before any handler runs
-        foreach (var (method, url, body) in new (HttpMethod, string, object?)[]
-        {
-            (HttpMethod.Get, "/api/people", null), (HttpMethod.Post, "/api/people", new { name = "x", role = "member" }), (HttpMethod.Post, $"/api/people/{id}/invite", null),
-            (HttpMethod.Put, $"/api/people/{id}/role", new { role = "admin" }), (HttpMethod.Post, $"/api/people/{id}/block", null), (HttpMethod.Delete, $"/api/people/{id}", null),
-            (HttpMethod.Get, "/api/instance-settings", null), (HttpMethod.Get, "/api/hub-settings", null), (HttpMethod.Put, "/api/hub-settings", new { url = "https://hub.example.test" }),
-            (HttpMethod.Post, "/api/hub-settings/check", null),
-        })
-        {
-            var r = await c.SendAsync(app.Req(method, url, viewer, body));
-            Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode);
-            Assert.Equal("role.missing", (await TestApp.Json(r)).GetProperty("error").GetString());
-        }
-        Assert.Equal("viewer", await db.ScalarAsync<string>("select roles[1] from users where name = 'anna'"));     // and nothing happened
-    }
-
-    [Fact]
-    public async Task Every_endpoint_that_manages_people_or_the_hub_declares_the_role_it_needs()
-    {
-        await using var db = await TestDb.CreateAsync();
-        await using var app = new TestApp(db);
-        _ = app.Http();
-        var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToArray();
-        string[] guarded = ["/api/people", "/api/hub-settings", "/api/hub-connection", "/api/instance-settings"];
-        var admin = endpoints.Where(e => guarded.Any(p => e.RoutePattern.RawText!.StartsWith(p, StringComparison.Ordinal))).ToArray();
-        Assert.True(admin.Length >= 15, "the endpoints of the admin were not found");
-        Assert.All(admin, e => Assert.Equal("admin", e.Metadata.GetMetadata<RoleRequirement>()?.Role));
-        // and the public doors are exactly the ones the guard lists: no other path under /api answers without a session
-        var open = endpoints.Select(e => e.RoutePattern.RawText!).Where(p => p.StartsWith("/api/", StringComparison.Ordinal) && !p.StartsWith("/api/items", StringComparison.Ordinal))
-            .Where(p => ApiGuard.BasePublicPaths.Contains(p)).Order().ToArray();
-        Assert.Equal([.. ApiGuard.BasePublicPaths.Order()], open);
     }
 }
 

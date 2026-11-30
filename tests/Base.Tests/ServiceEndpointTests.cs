@@ -51,13 +51,13 @@ public class ServiceEndpointTests
 
     private static ApiDoor FeedDoor => new("/api/feed", ctx => ValueTask.FromResult(ctx.Request.Headers.Authorization == "Bearer " + Key), 1024);
 
-    private static async Task<SkeletonKit> StartAsync(TestDb db) =>
-        await SkeletonKit.StartAsync(db, options: o => o with { Doors = [FeedDoor] });
+    private static async Task<StartAppKit> StartAsync(TestDb db) =>
+        await StartAppKit.StartAsync(db, options: o => o with { Doors = [FeedDoor] });
 
     private static HttpRequestMessage Api(HttpMethod method, string url, TestPerson? who, string origin = "http://localhost", string? xbase = "1", string? json = null)
     {
         var r = new HttpRequestMessage(method, url);
-        if (who is not null) r.Headers.Add("Cookie", SkeletonKit.Cookie + "=" + who.Token);
+        if (who is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token);
         if (method != HttpMethod.Get)
         {
             if (origin.Length > 0) r.Headers.Add("Origin", origin);
@@ -197,7 +197,7 @@ public class ServiceEndpointTests
     public async Task A_door_service_needs_the_key_and_no_session_origin_or_header_and_keeps_the_limit_of_its_door()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db, options: o => o with { Doors = [FeedDoor] }, configure: b =>
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Doors = [FeedDoor] }, configure: b =>
         {
             b.Services.AddSingleton<DoorPing>();
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<DoorPing>());
@@ -210,7 +210,7 @@ public class ServiceEndpointTests
         {
             var r = new HttpRequestMessage(m, url);
             if (key is not null) r.Headers.Add("Authorization", "Bearer " + key);
-            if (who is not null) r.Headers.Add("Cookie", SkeletonKit.Cookie + "=" + who.Token);
+            if (who is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token);
             if (json is not null) r.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return r;
         }
@@ -251,7 +251,7 @@ public class ServiceEndpointTests
         // a Door service outside every door, and a session service inside one, are refused
         var outside = Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared(Of(new DoorPing()), []));
         Assert.Contains("lies under none of the app's Doors", outside.Message);
-        var inside = Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared(Of(new Skeleton.Items.ApiReadItems()), [new ApiDoor("/api/v1", _ => ValueTask.FromResult(true), 10)]));
+        var inside = Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared(Of(new StartApp.Items.ApiReadItems()), [new ApiDoor("/api/v1", _ => ValueTask.FromResult(true), 10)]));
         Assert.Contains("only Door services", inside.Message);
         // a raw door's path and a path twice
         Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared(Of(new HealthClash()), [door]));

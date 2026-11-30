@@ -153,7 +153,7 @@ public class AccountLogicTests
     [Fact]
     public void A_secret_is_encrypted_bound_to_its_owner_and_never_twice_the_same()
     {
-        var box = new SecretBox(TestApp.Key);
+        var box = new SecretBox(TestKeys.Key);
         var owner = Guid.NewGuid();
         var a = box.Encrypt("JBSWY3DPEHPK3PXP", owner);
         var b = box.Encrypt("JBSWY3DPEHPK3PXP", owner);

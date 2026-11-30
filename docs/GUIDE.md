@@ -61,7 +61,6 @@ await app.StartBaseAsync();              // migrations, the setup code in the lo
 await app.StartAsync();
 ```
 
-(Until the old layer of 0.x is gone from the base, these four are named `AddBasePages`, `UseBasePages`, `MapBasePages` and `StartBasePagesAsync`; `check-app.sh` knows the names of the version it belongs to.)
 The roles and their permissions are the one table of SEC-03: a person has one role, a page and a service name a permission, `admin` holds all of them.
 
 ## A page
@@ -201,7 +200,7 @@ An app is a PWA without writing a file: the base serves `/manifest.webmanifest`,
 
 - **Manifest:** name, short name (the name, or its first word when it is longer than 12 characters), the description (German when given), start path, `standalone`, the page colour of the app as theme and splash colour (from the accent).
 - **Icons:** `/icon.svg` and `/icon-maskable.svg` draw the app's `Icon` (a name of the base's icon file, `Base.Ui/Icons/icons.svg`) on its accent colour; PNGs for 192, 512, maskable 512 and the `apple-touch-icon` (180) are drawn by the base itself from the same shapes (no image library). The colour is `AccentColor = "#rrggbb"` when the app names a colour (the same as `--accent-color`, `check-app.sh` compares), else its `AccentHue`.
-- **Offline shell:** `/sw.js` keeps only the static shell (SEC-08): the files under the build id, the manifest, the icons and the page without a network; an app with more static files adds them with `ShellPaths = ["/fonts/", "/logo.png"]` (a folder ends with a slash). Never a page or an answer that needs a session; `Installable = false` leaves the worker out. The cache is named after the app, its version and the version of the base, and old caches go when the new worker takes over.
+- **Offline shell:** `/sw.js` keeps only the static shell (SEC-08): the files under the build id, the manifest, the icons and the page without a network; a file the app brings itself in its `wwwroot` is served as it is. Never a page or an answer that needs a session; `Installable = false` leaves the worker out. The cache is named after the app, its version and the version of the base, and old caches go when the new worker takes over.
 - **In the page:** the page of a signed-in person loads one small module that registers the worker; it shows a quiet "Offline" line when there is no connection and a "new version" offer when a new worker waits.
 - **An app's own file wins:** a `manifest.webmanifest`, `icon.svg`, PNG or `sw.js` in its `wwwroot` is served instead of the base's (the base maps no endpoint for it), so an app with its own artwork keeps it; for the installed app it brings the PNGs too, since the base cannot draw them from an SVG. An old `sw.js` that calls `skipWaiting()` keeps working, but gets no "new version" offer.
 - Not checked by a browser in the base's tests: installing itself (it needs a real device or Chrome's tools); `PwaTests` check what is served, the icons' pixels and the worker's text.
@@ -210,7 +209,7 @@ An app is a PWA without writing a file: the base serves `/manifest.webmanifest`,
 
 An app that serves a device or another app (a bearer key, no cookie, no `Origin`, paths with ids such as `/api/v1/assets/{id}`) declares a door in `BaseAppOptions.Doors`: `new ApiDoor("/api/v1", ctx => CheckKey(ctx), maxBodyBytes: 1 << 20)`. The check is required. Under a door the base asks for no `X-Base` header, never reads the session cookie and sets no identity; it only limits the body and answers 401 when the check says no. Everything else of `UseBase` stays. The base's own paths cannot be a door (SEC-07).
 
-An endpoint that takes a large body under a path with an id (an upload) declares it where it is mapped: `app.MapPut("/api/sites/{id}/files/{**path}", Upload).WithMaxBody(50 << 20)`. It counts only behind a session (SEC-04); `LargeBodyPaths` stays for exact paths.
+A page that takes a large body (a form with a file) declares it on the class: `[Page("/files", "files.write", MaxBody = 5 << 20)]` (SEC-04; the default is 64 KiB, the door's pages 4 KiB). The 0.x endpoint attribute `WithMaxBody` and `LargeBodyPaths` are gone with the JSON endpoints.
 
 An app that already owns a table called `schema_migrations` sets `MigrationTable` to another name (DATA-04).
 

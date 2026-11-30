@@ -4,7 +4,7 @@ using Base.Core;
 using Base.Data;
 using Base.Service;
 using Npgsql;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -84,9 +84,9 @@ public class StepUpPageTests
         Assert.False(StepUpRule.IsFresh(Now + StepUpRule.Skew + TimeSpan.FromTicks(1), Now));
     }
 
-    private static async Task<(SkeletonKit Kit, RealPerson Admin)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, RealPerson Admin)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         var admin = await kit.AddRealPersonAsync("root", "admin");
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);               // not confirmed: as a session that was started long ago
         return (kit, admin);
@@ -104,7 +104,7 @@ public class StepUpPageTests
 
         var (page, html) = await kit.VisitAsync(confirm, admin.Who);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         Assert.Contains("Confirm it is you", text);
         Assert.Contains("Enter your password. The confirmation then holds on this device for five minutes.", text);
         Assert.Contains("name=\"purpose\" value=\"test.step\"", html);
@@ -120,11 +120,11 @@ public class StepUpPageTests
         // the right password: back to where the person came from, with a hint, and the proof stands
         var ok = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "test.step"), ("next", back));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
-        Assert.Equal(back, SkeletonKit.Location(ok.Response));
+        Assert.Equal(back, StartAppKit.Location(ok.Response));
         Assert.Contains("stepup.ok", string.Join(' ', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
         Assert.True(await db.ScalarAsync<bool>("select confirmed_at is not null from sessions where user_id = $1", admin.Id));
         // while the proof stands the confirm page leads on at once
-        Assert.Equal("/people", SkeletonKit.Location((await kit.VisitAsync("/confirm?next=%2Fpeople", admin.Who)).Response));
+        Assert.Equal("/people", StartAppKit.Location((await kit.VisitAsync("/confirm?next=%2Fpeople", admin.Who)).Response));
     }
 
     [Fact]
@@ -145,10 +145,10 @@ public class StepUpPageTests
             Assert.DoesNotMatch("name=\"next\" value=\"(https?:|//|\\\\|javascript:)", visit.Html);
             Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/\"><input type=\"hidden\" name=\"purpose\" value=\"\">", visit.Html);
             var posted = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", next));
-            Assert.Equal("/", SkeletonKit.Location(posted.Response));
+            Assert.Equal("/", StartAppKit.Location(posted.Response));
         }
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
-        Assert.Equal("/people", SkeletonKit.Location((await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", "/people"))).Response));
+        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", "/people"))).Response));
         // the confirm page is for a person who is signed in
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/confirm", null)).Response.StatusCode);
     }
@@ -175,7 +175,7 @@ public class StepUpPageTests
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = (select id from users where name = 'hubby')");
         var (page, html) = await kit.VisitAsync("/confirm?next=%2F", new TestPerson(Guid.Empty, hubPerson.Value.Token, ""));
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Contains("Signing in through the centre is switched off.", SkeletonKit.Plain(html));
+        Assert.Contains("Signing in through the centre is switched off.", StartAppKit.Plain(html));
         Assert.DoesNotContain("name=\"proof\"", html);
     }
 }

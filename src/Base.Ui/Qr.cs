@@ -3,7 +3,7 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>
-/// A QR code made on the server: a port of <c>ui/qr.js</c> (ISO/IEC 18004, byte mode UTF-8, error correction M, versions 1 to 10, up to 213 bytes: enough for the
+/// A QR code made on the server: a port of <c>qr.js</c> of 0.x (ISO/IEC 18004, byte mode UTF-8, error correction M, versions 1 to 10, up to 213 bytes: enough for the
 /// authenticator address). A QR code is a picture format, not cryptography, so writing it ourselves does not touch CODE-03. The port is the same steps in the same order
 /// as the script, so that the two give the same modules; a test compares them with fixtures made by running the script itself in a browser (TEST-01: never a port
 /// tested against itself).

@@ -20,8 +20,7 @@ public sealed class IconSet(string file, bool filled)
 }
 
 /// <summary>
-/// The icon file of the server pages: one sprite with a <c>symbol</c> per icon and pack (<c>name</c> and <c>name-filled</c>), made from <c>ui/icons.js</c> by
-/// <c>Icons/make-icons.sh</c> and served under the build id. This class only knows which names it holds, so a name that is not there stops the start and not the page.
+/// The icon file of the server pages: one sprite with a <c>symbol</c> per icon and pack (<c>name</c> and <c>name-filled</c>), made once from the 0.x icon file (<c>icons.js</c>, in the history of the repository; the sprite is the source now) and served under the build id. This class only knows which names it holds, so a name that is not there stops the start and not the page.
 /// </summary>
 public static partial class IconSprite
 {
@@ -36,6 +35,23 @@ public static partial class IconSprite
         using var reader = new StreamReader(stream);
         return Symbol().Matches(reader.ReadToEnd()).Select(m => m.Groups["id"].Value).ToHashSet(StringComparer.Ordinal);
     });
+
+    [GeneratedRegex("<symbol id=\"(?<id>[a-z0-9-]+)\" viewBox=\"0 0 24 24\">(?<parts>.*?)</symbol>")]
+    private static partial Regex Whole();
+
+    private static readonly Lazy<Dictionary<string, string>> Parts = new(() =>
+    {
+        using var stream = typeof(IconSprite).Assembly.GetManifestResourceStream(Resource) ?? throw new InvalidOperationException("The icon file is not in the assembly.");
+        using var reader = new StreamReader(stream);
+        return Whole().Matches(reader.ReadToEnd()).ToDictionary(m => m.Groups["id"].Value, m => m.Groups["parts"].Value, StringComparer.Ordinal);
+    });
+
+    /// <summary>
+    /// The parts of an icon of the plain pack as a drawing of its own needs them (the icon of an installed app is drawn from them, as SVG and as PNG): an area has no fill of the page's variable
+    /// (<c>--icon-area</c>, which a sprite lets the page set) and a dot is marked <c>class="d"</c>. Null when the sprite has no such icon.
+    /// </summary>
+    public static string? Glyph(string name) =>
+        Parts.Value.TryGetValue(name, out var parts) ? parts.Replace(" fill=\"var(--icon-area,none)\"", "").Replace(" fill=\"currentColor\" stroke=\"none\"", " class=\"d\"") : null;
 
     /// <summary>Whether the sprite has an icon of this name in the plain pack (every icon is also there as <c>-filled</c>).</summary>
     public static bool Has(string name) => Ids.Value.Contains(name) && Ids.Value.Contains(name + "-filled");

@@ -25,11 +25,11 @@ BASE_MODULES="$BASE_MODULES_10"
 # START_APP_ID      its app id (lower case, in strings: the migration set, the cookie)
 # START_APP_TITLE   the name people see, as written in its BaseAppOptions
 # BASE_CALL_*       the four calls an app makes (check-app.sh looks for them; migrate-1.0.sh writes them into its report)
-START_APP_DIR="samples/Skeleton"
-START_APP_NAME="Skeleton"
-START_APP_ID="skeleton"
-START_APP_TITLE="Skeleton"
-BASE_CALL_ADD="AddBasePages"; BASE_CALL_START="StartBasePagesAsync"; BASE_CALL_USE="UseBasePages"; BASE_CALL_MAP="MapBasePages"
+START_APP_DIR="samples/StartApp"
+START_APP_NAME="StartApp"
+START_APP_ID="startapp"
+START_APP_TITLE="Start App"
+BASE_CALL_ADD="AddBase"; BASE_CALL_START="StartBaseAsync"; BASE_CALL_USE="UseBase"; BASE_CALL_MAP="MapBase"
 
 # ---- the rules of 1.0 that wait for the owner's decision (D6: PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04) ----
 # One switch. Off (0) by default: a check that enforces a NEW rule only prints a hint. BASE_NEW_RULES=1 turns them all into findings (check-app.sh)

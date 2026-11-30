@@ -9,7 +9,6 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/StartApp/StartApp.csproj" />
-    <Project Path="samples/Skeleton/Skeleton.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Base.Tests/Base.Tests.csproj" />
