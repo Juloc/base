@@ -19,6 +19,8 @@ A lesson that keeps coming back becomes a rule.
 - **The health check cost more CPU than the idle app** (until 0.4.7). `dotnet App.dll health` every 30 s started a whole runtime (about 0.7 % of a core). *Prevents it:* the health check asks with bash over `/dev/tcp`; measure idle CPU with and without the check.
 - **A cookie with `SameSite=Strict` does not work in a frame of another site.** *Prevents it:* the hub shows an app in its window only when both are the same site.
 
+- **Plain http was allowed for a name, not for its address** (0.5.0, found by school-notes). A name without a dot counted as a service of the own stack, but it can resolve through the search domain to a public address. *Prevents it:* the connection checks the resolved address (http only to this machine or a private network, never metadata, wrapped IPv4 unwrapped first), with an end-to-end test that resolves names to chosen addresses.
+
 ## The look
 
 - **A control ran out of the phone screen** (0.4.5). Four buttons in a dialog foot were wider than 375 px, and the arrow of a split button was cut off. *Prevents it:* look at every new control at 375 px before calling it done.
