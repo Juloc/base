@@ -67,6 +67,8 @@ public abstract class Page
     protected FormState Form { get; private set; } = FormState.Empty;
 
     internal void SetForm(FormState state) => Form = state;
+
+    internal FormState PostedForm => Form;
 }
 
 /// <summary>What a page knows of its request.</summary>

@@ -346,7 +346,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var uses = new PageUses();
         foreach (var file in ownFiles) uses.Add(file);
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
-        var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller));
+        var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller), page.PostedForm);
         b.Open(Tag.Body);
         var here = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/";
         if (body.IsDoor)

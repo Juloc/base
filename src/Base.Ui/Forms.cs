@@ -30,8 +30,11 @@ public sealed class FormState
     {
         _entered = entered;
         _errors = errors;
-        Problem = problem;
+        _problem = problem;
     }
+
+    private readonly Error? _problem;
+    private bool _problemRead, _noticeClaimed;
 
     /// <summary>
     /// A state as a failed post leaves it, made by hand: what was entered and the code of each wrong field. For the catalogue and for tests of a component; a page never makes one, it
@@ -41,10 +44,19 @@ public sealed class FormState
         new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors);
 
     /// <summary>
-    /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout): the page writes it as a notice. Null on a first visit and when
-    /// every problem has a field.
+    /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout, a name that is taken). Null on a first visit and when every problem has a field.
+    /// A page that does not read this still shows it: the first form written on the page puts it at its top as a notice, with the text of its code (<c>err.&lt;code&gt;</c>, else <c>err.failed</c>; FORM-02). A page that reads it
+    /// (to place the notice itself, or to choose the form) says it shows it, and the forms write nothing of their own.
     /// </summary>
-    public Error? Problem { get; }
+    public Error? Problem { get { _problemRead = true; return _problem; } }
+
+    /// <summary>The problem for the notice the first form writes by itself; null when the page took it into its own hands, when there is none, and after it was given once.</summary>
+    internal Error? ClaimNotice()
+    {
+        if (_problem is null || _problemRead || _noticeClaimed) return null;
+        _noticeClaimed = true;
+        return _problem;
+    }
 
     /// <summary>Whether the person's own entries are shown (an answer to a failed post).</summary>
     public bool Entered => _entered is not null;
