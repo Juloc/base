@@ -2,10 +2,11 @@
  * The settings card "Central sign-in" (role admin): the address of the centre, the client id and the secret the centre made for this app,
  * on or off, and a button that reads the description of the centre. The secret is sent to the server and never comes back (AUTH-13).
  *   hubCard(me)
- * The settings card "Connections" (role admin, 0.5.0, AI-01): the address of the centre's API and the app key it made for this app, the level of the AI
+ * The settings card "Connections" (role admin, 0.5.0, AI-01): the public address of the centre, an optional inner address for the server's calls, the app key
+ * it made for this app, the level of the AI
  * (a model of the centre and an effort), the daily cap for everybody and whether the centre may count per person (a pseudonym, off by default).
  * The key is sent to the server and never comes back.
- *   connectionsCard({ state })      state: { url, keySet, host } instead of asking the server (the catalogue)
+ *   connectionsCard({ state })      state: { url, innerUrl?, keySet, host } instead of asking the server (the catalogue)
  * ===================================================================== */
 import { t } from './i18n.js';
 import { h, icon, api, field, passwordField, switchField, submit, confirmDialog, toast, notice, copyText, errorText, ApiError } from './base.js';
@@ -37,6 +38,7 @@ export function hubCard(me) {
   function show(s) {
     state = s;
     form.elements.url.value = s.url || '';
+    form.elements.innerUrl.value = s.innerUrl || '';
     form.elements.clientId.value = s.clientId || '';
     form.elements.enabled.checked = s.enabled;
     form.elements.secret.placeholder = s.secretSet ? '••••••••' : '';
@@ -81,6 +83,8 @@ export function hubCard(me) {
 export function connectionsCard({ state: given } = {}) {
   const demo = !!given;
   const url = field({ label: t('conn.url'), name: 'url', type: 'url', hint: t('conn.urlHint'), placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
+  // the inner address is the server's way to the same centre inside its own network; the browser and every origin check keep the public one
+  const inner = field({ label: t('conn.innerUrl'), name: 'innerUrl', type: 'url', hint: t('conn.innerUrlHint'), autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
   const key = passwordField({ label: t('conn.key'), name: 'key', hint: t('conn.keyHint'), autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
   const result = h('div', { 'aria-live': 'polite' });
   const status = h('div', { 'aria-live': 'polite' });       // where the connection stands: none, an address without a key, set up
@@ -90,11 +94,11 @@ export function connectionsCard({ state: given } = {}) {
   const removeButton = h('button', { class: 'btn ghost danger', type: 'button', text: t('conn.remove') });
   // two steps that also stand apart in the store: the address, then the key. A later "Connect to JulOS" button (sign in at the centre, which hands the
   // key over) goes next to the key field and fills the same key; the paste stays as the way that always works.
-  const form = submit(h('form', { class: 'form' }, url, key, result,
+  const form = submit(h('form', { class: 'form' }, url, inner, key, result,
     h('div', { class: 'form-actions' }, removeButton, checkButton, h('button', { class: 'btn primary', type: 'submit', text: t('common.save') }))),
   async (v) => {
     if (demo) { toast(t('conn.saved'), { kind: 'ok' }); return; }
-    await api('PUT', '/api/hub-connection', { url: v.url, key: v.key || undefined });
+    await api('PUT', '/api/hub-connection', { url: v.url, innerUrl: v.innerUrl || undefined, key: v.key || undefined });
     form.elements.key.value = '';
     toast(t('conn.saved'), { kind: 'ok' });
     await load();
@@ -103,6 +107,7 @@ export function connectionsCard({ state: given } = {}) {
   function show(s) {
     state = s;
     form.elements.url.value = s.url || '';
+    form.elements.innerUrl.value = s.innerUrl || '';
     form.elements.key.placeholder = s.keySet ? '••••••••' : '';
     const hint = key.querySelector('.field-hint');
     if (hint) hint.textContent = s.keySet ? t('conn.keyKept') : t('conn.keyHint');
