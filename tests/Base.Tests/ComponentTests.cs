@@ -159,6 +159,13 @@ public partial class ComponentTests
     // ---- page head, dialog ----
 
     [Fact]
+    public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        Assert.Matches(@"(?m)^\.dialog-foot-end \{[^}]*flex-wrap: wrap", css);
+    }
+
+    [Fact]
     public void The_page_head_wraps_so_that_two_actions_leave_a_long_title_its_line()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));

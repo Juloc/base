@@ -511,7 +511,8 @@ html:has(.dialog.blocking[open]) { overflow: hidden; }
   .dialog-foot-start .btn { flex: 1 1 0; min-width: 0; }
 }
 .dialog-foot-start, .dialog-foot-end { display: flex; align-items: center; gap: var(--s2); }
-.dialog-foot-end { flex: 1 1 auto; justify-content: flex-end; }
+/* it wraps: a third button (a secondary step with its own address) goes to a second row on a phone instead of widening the page */
+.dialog-foot-end { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 /* two columns in the body: put .dialog-cols in the body and one .dialog-col in each column; below 760 px they stack */
 .dialog-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
 .dialog-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
