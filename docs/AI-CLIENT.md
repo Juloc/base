@@ -61,4 +61,10 @@ The admin types only the hub address in the app, signs in at the hub with a fres
 2. The hub sends the browser back to `return?code=…&state=…`. The code lives 60 s, works once, and is bound to the challenge and to `return`.
 3. The app's server calls `POST {hub}/api/apps/link/token {code, code_verifier, return}` and gets `{appId, scopes, ai:{base,key}|null, oidc:{issuer,clientId,clientSecret}|null}` once.
 
-The app half is built in base after 0.5.0, once JulOS says it is released. Asked of JulOS: two separate logout addresses (back-channel and post-logout), an inner hub address for server calls, and keeping `DELETE /api/apps/me` for unlinking. Manual paste stays as the fallback.
+JulOS's answers (2026-11-30):
+- Two logout addresses: `oidc_post_logout` (the browser's way back) and `oidc_backchannel_logout` (the hub POSTs the logout token), on the same origin as `return`. A local-network back-channel needs the admin's tick "App on the local network".
+- `oidc_roles=member,admin` proposes the app's roles; the admin confirms them.
+- The inner address is the app's own optional field: server calls (token, AI, notify) use it, while the browser and every origin check use public addresses. The token answer has no `api`, so the app puts the inner origin in place of `ai.base`.
+- `DELETE {hub}/api/apps/me` with the key stays. It revokes the key and the sign-in client, and the app's sessions get a logout token.
+
+The app half is built in base after 0.5.0, once JulOS says it is released. Asked of JulOS earlier: two separate logout addresses (back-channel and post-logout), an inner hub address for server calls, and keeping `DELETE /api/apps/me` for unlinking. Manual paste stays as the fallback.
