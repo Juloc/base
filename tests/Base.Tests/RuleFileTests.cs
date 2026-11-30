@@ -106,11 +106,17 @@ public partial class RuleFileTests
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
         None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)");
-        None(scripts, @"\b(XMLHttpRequest|EventSource|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script, no live feed yet)");
-        // a script sends nothing: the one fetch is the loader of a deferred part, which asks this origin only
-        Assert.Equal(["src/Base.Ui/Components/Deferred/Deferred.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).ToArray());
-        Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Deferred", "Deferred.js"));
-        Assert.DoesNotContain("method:", Repo.Read("src", "Base.Ui", "Components", "Deferred", "Deferred.js"));              // a get
+        None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
+        // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
+        Assert.Equal(["src/Base.Ui/Components/LiveFeed/LiveFeed.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
+        Assert.Contains("address.origin === location.origin", Repo.Read("src", "Base.Ui", "Components", "LiveFeed", "LiveFeed.js"));
+        // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
+        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        foreach (var loader in new[] { "Deferred", "DayList" })
+        {
+            Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));
+            Assert.DoesNotContain("method:", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));              // a get
+        }
         // every word a person reads comes from the server (I18N-01): no text, placeholder or label written as a literal in a script
         None(scripts, @"\b(text|placeholder|title|textContent|innerText)['""]?\s*[:=]\s*['""`][A-Za-z]|'aria-label'\s*:\s*['""`][A-Za-z]", "a text for people written in a script (I18N-01: use a data- attribute the server writes)");
         // no inline style or handler made by script either (the CSSOM, as in 0.x, is fine)
@@ -239,7 +245,7 @@ public partial class RuleFileTests
     [Fact]
     public void Actions_are_pinned_by_commit()
     {
-        var workflows = Files([".github", "templates"], "*.yml").Where(f => Path.GetFileName(f) != "dependabot.yml").ToArray();     // the Dependabot settings are not a workflow (OPS-07)
+        var workflows = Files([".github", "templates"], "*.yml").Where(f => Path.GetFileName(f) is not ("dependabot.yml" or "docker-compose.yml")).ToArray();     // the Dependabot settings and the Compose file of a new app are not workflows (OPS-07)
         Assert.NotEmpty(workflows);
         foreach (var file in workflows)
         {

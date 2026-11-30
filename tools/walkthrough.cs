@@ -776,6 +776,57 @@ try
             expect(await Eval(Accent()) == "#1e6fd9" && await Eval("document.querySelector('input[name=accent_custom]').value") == await Eval("document.querySelector('input[name=accent_custom_was]').value"), "a swatch chosen after the free colour did not put the free colour back");
             expect(await Eval("location.pathname") == "/settings", "choosing a colour left the page (nothing is sent by script)");
         });
+
+        // ---- step 7b: the chart, the day list, the category picker and the file drop of the catalogue (the live feed needs a stream of an app; its markup is tested, not walked) ----
+        await Behave("chart: the tip with every value follows the pointer and the keys, and goes away (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            expect(await Eval("document.querySelector('.ch-svg .ch-layer') !== null") == "true", "the server drew no layer");
+            await Eval("document.querySelector('#c-chart').scrollIntoView()");
+            await Eval("(() => { const p = document.querySelector('b-chart .ch-plot'), r = p.getBoundingClientRect(); p.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + 20, pointerType: 'mouse' })); return 1; })()");
+            expect(await Eval("document.querySelector('.ch-tip') && !document.querySelector('.ch-tip').hidden") == "true", "the tip did not show on pointer move");
+            expect(await Eval("document.querySelectorAll('.ch-tip .ch-tip-row').length") == "4", "the tip has not three series and the total");
+            await Shot("chart-tip");
+            await Eval("document.querySelector('b-chart .ch-plot').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'mouse' }))");
+            expect(await Eval("document.querySelector('.ch-tip').hidden") == "true", "the tip stayed after the pointer left");
+            await Eval("document.querySelector('b-chart .ch-plot').focus()");
+            await Press("ArrowLeft");
+            expect(await Eval("document.querySelector('.ch-tip').hidden") == "false", "the arrow key did not show the tip");
+        });
+
+        await Behave("day list: the earlier days load in place through the part, the address stays, the link goes (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            var before = int.Parse(await Eval("document.querySelectorAll('#c-day-list section.day').length"));
+            await Eval("document.querySelector('#c-day-list .day-earlier a').scrollIntoView()");
+            expect(await Until("document.querySelectorAll('#c-day-list section.day').length > " + before, 6000), "no earlier days came in place");
+            expect(await Eval("location.pathname") == "/base/catalog", "loading in place left the page");
+            expect(await Eval("document.querySelector('#c-day-list .day-earlier') === null") == "true", "the link stayed although the part had no further page");
+            expect(await Eval("document.querySelectorAll('#c-day-list section.day').length") == (before + 4).ToString(), "the part did not bring its four days");
+        });
+
+        await Behave("category picker: typing narrows the tree, no match says so (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            await Eval("(() => { const i = document.querySelector('#c-category-picker input[type=search]'); i.value = 'bak'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()");
+            expect(await Eval("[...document.querySelectorAll('#c-category-picker b-picker:first-of-type .cp-row[data-id]')].filter((r) => !r.hidden).map((r) => r.dataset.id).join()") == "food,bakery", "typing 'bak' did not leave Food and Bakery");
+            await Eval("(() => { const i = document.querySelector('#c-category-picker input[type=search]'); i.value = 'zzz'; i.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()");
+            expect(await Eval("document.querySelector('#c-category-picker .cp-nothing').hidden") == "false", "no match did not show its line");
+        });
+
+        await Behave("file drop: a dropped file is listed with its size and can be removed; a file that does not fit is refused", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            expect(await Eval("document.querySelector('#c-file-drop .drop-send').disabled") == "true", "the send button is not disabled without a file");
+            await Eval("(() => { const d = document.querySelector('#c-file-drop b-drop'), t = new DataTransfer(); t.items.add(new File(['a,b'], 'rows.csv', { type: 'text/csv' })); d.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: t })); return 1; })()");
+            expect(await Eval("document.querySelectorAll('#c-file-drop .drop-file').length") == "1", "the dropped file is not in the list");
+            expect(await Eval("document.querySelector('#c-file-drop input[type=file]').files.length") == "1", "the real input does not hold the file");
+            expect(await Eval("document.querySelector('#c-file-drop .drop-send').disabled") == "false", "the send button stays disabled");
+            await Eval("(() => { const d = document.querySelector('#c-file-drop b-drop'), t = new DataTransfer(); t.items.add(new File(['x'], 'pic.png', { type: 'image/png' })); d.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: t })); return 1; })()");
+            expect(await Eval("document.querySelector('#c-file-drop .drop-error').hidden") == "false", "a png was not refused");
+            await Click("#c-file-drop .drop-file button");
+            expect(await Eval("document.querySelectorAll('#c-file-drop .drop-file').length") == "0" && await Eval("document.querySelector('#c-file-drop input[type=file]').files.length") == "0", "removing did not empty the list and the input");
+        });
         await SetView(1440, 900);
     }
 
