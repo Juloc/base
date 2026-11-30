@@ -72,7 +72,7 @@ POST /api/hub/link
 
 ### By hand, in the app (always possible)
 
-*Connections* has three fields: hub address, app key, and an optional OIDC client id and secret. The owner creates the app key in the hub (*Apps, key for an app not yet adopted*, shown once) and pastes it. For the other half the app shows its own generated **hub key** once; the owner pastes it at the app's entry in the hub. Applied at once, no restart.
+*Connections* has three fields: hub address, app key, and an optional OIDC client id and secret. (Built in base 0.5.0: the address and the app key, today an AI-only key, on the card `connectionsCard()`; the OIDC client stays on the card of the central sign-in. The hub key, notify and pairing wait for JulOS. No `HUB_URL` or `HUB_OFF` variable: OPS-03 allows none, and without a key nothing reaches the hub.) The owner creates the app key in the hub (*Apps, key for an app not yet adopted*, shown once) and pastes it. For the other half the app shows its own generated **hub key** once; the owner pastes it at the app's entry in the hub. Applied at once, no restart.
 
 ### What may be in environment variables
 

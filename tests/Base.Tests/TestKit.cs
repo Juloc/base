@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 
@@ -121,6 +123,12 @@ internal sealed class TestApp(TestDb db, bool https = false) : WebApplicationFac
     /// <summary>Another folder as the app's <c>wwwroot</c> for one test (for example an app with its own <c>icon.svg</c>).</summary>
     public string? WebRoot { get; init; }
 
+    /// <summary>A clock the test moves, instead of the system's (for example a new day for the AI limits).</summary>
+    public TimeProvider? Clock { get; init; }
+
+    /// <summary>Collects what the app writes to its log (for example to prove that no text or key of the AI is in it).</summary>
+    public TestLogs? Logs { get; init; }
+
     public HttpClient Http() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false, AllowAutoRedirect = false, BaseAddress = new Uri(Origin) });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -130,6 +138,8 @@ internal sealed class TestApp(TestDb db, bool https = false) : WebApplicationFac
         builder.UseSetting("BASE_SECRET_KEY", Key);
         builder.ConfigureServices(s => s.AddTransient<IStartupFilter, LoopbackFilter>());
         if (WebRoot is { } root) builder.UseWebRoot(root);
+        if (Logs is { } logs) builder.ConfigureLogging(l => { l.AddProvider(logs); l.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace); });
+        if (Clock is { } clock) builder.ConfigureTestServices(s => { s.RemoveAll<TimeProvider>(); s.AddSingleton(clock); });
         if (Options is { } change)
             builder.ConfigureTestServices(s =>
             {
@@ -189,4 +199,25 @@ internal static class Repo
 
     public static string Path_(params string[] parts) => Path.Combine([Root, .. parts]);
     public static string Read(params string[] parts) => File.ReadAllText(Path_(parts));
+}
+
+/// <summary>Every line the app logs, with its exception, for tests that look at what the log holds.</summary>
+internal sealed class TestLogs : ILoggerProvider
+{
+    private readonly System.Collections.Concurrent.ConcurrentQueue<string> _lines = new();
+    public IReadOnlyList<string> Lines => [.. _lines];
+    public string All => string.Join("\n", _lines);
+    public ILogger CreateLogger(string categoryName) => new Logger(this, categoryName);
+    public void Dispose() { }
+
+    private sealed class Logger(TestLogs owner, string category) : ILogger
+    {
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+        public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            var args = state is IEnumerable<KeyValuePair<string, object?>> pairs ? string.Join(" ", pairs.Select(p => p.Key + "=" + p.Value)) : "";
+            owner._lines.Enqueue($"{category}: {formatter(state, exception)} [{args}] {exception}");
+        }
+    }
 }

@@ -4,6 +4,17 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.5.0 (not released yet)
+
+The AI through the hub, in one line. A new part; nothing an app must change, except an app that built its own AI client (calendar, below).
+
+- **New: `HubAi`, the AI client of every app** (hub track H2, new rule AI-01, decisions 106 to 112). `AddBase` registers it; an app asks with `await ai.AskAsync(ctx.Person(), "tasks.sort", system, text)` and gets the text or one of five codes: `ai_off` (the person has not switched it on, or no hub is connected), `ai_limit` (the person's daily limit or the cap for everybody is reached; nothing goes to the hub), `ai_used_up` (the hub's budget, with `resetsAt`), `ai_unavailable` (the hub is away, slow or its provider off), `ai_failed` (no usable answer). Each call is counted before it is made, in one locked statement; it goes to `POST {hub}/api/ai/v1/chat` with the app key, 60 seconds at most, an answer of 200 KB at most. No token of the person goes to the hub. The log says only the purpose and the code. Without a hub every AI feature says "not available" and everything else works (CODE-01).
+- **New: the key store and the card *Connections*** (`connectionsCard()` of `ui/hub.js`, role admin): the hub's address and the app key the hub made for this app, pasted by hand, stored encrypted in the database and never shown again; "Check connection" reads the hub's models; the level (a model and an effort) and the calls a day for everybody. Endpoints `/api/hub-connection` (admin) and `/api/account/ai` (the person's state).
+- **New: `aiCard()` of `ui/account.js`** for the settings page: the person switches the AI on (off by default) and sets their calls a day; without a hub it only says the AI is not available. Both cards are in the catalogue.
+- **New settings** (OPS-03): `ai.enabled` and `ai.daily_calls` (1 to 100, default 20) per person; `ai.daily_calls_cap` (default 60), `ai.model` and `ai.effort` for the installation. **New migration** `web/004_ai_usage` (the table `ai_calls`). **New texts** `err.ai_*`, `conn.*`, `ai.*` in German and English. `ErrorKind` has `BadGateway` (502) and `Unavailable` (503).
+- **The start app** shows the pattern: an `ai.ask` endpoint of one line and a card "Ask the AI" on the settings page, with the person's AI card and, for the admin, *Connections*.
+- **Breaking for calendar only** (an app with its own AI client): the base now defines the settings `ai.enabled`, `ai.daily_calls` and `ai.daily_calls_cap`, so the app's own rules for them must go at the same sync (else the start stops with "defined twice"). Switch `AiGateway` to `HubAi` (the codes and the stored key are the same) and register a `PersonZone` for the person's day. The counts move from `ai_usage` to `ai_calls`. The paths `/api/ai/*` of the app do not collide with the base's.
+
 ## 0.4.12 (2026-11-29)
 
 A truly minimal Compose file, a place for lessons, and a new way for parts to reach the base.

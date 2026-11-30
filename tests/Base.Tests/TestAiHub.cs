@@ -1,0 +1,90 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Base.Tests;
+
+/// <summary>
+/// A small AI gateway of a hub for the tests (<c>POST /api/ai/v1/chat</c>, <c>GET /api/ai/v1/models</c>), shaped as the JulOS chief described it:
+/// Bearer app key, <c>{ id, model, text, usage, budget }</c> or <c>{ error: { code, message, resetsAt? } }</c>. What it answers can be set per test; every call is kept.
+/// </summary>
+internal sealed class TestAiHub : IAsyncDisposable
+{
+    public const string Key = "test-app-key-0000-aaaa";
+    /// <summary>What the hub writes into its error messages: it must never reach the person, the answer or the log.</summary>
+    public const string HubMessage = "HUB-MESSAGE-NOT-FOR-PEOPLE";
+
+    public sealed record Call(Dictionary<string, string> Headers, string Body)
+    {
+        public JsonElement Json => JsonDocument.Parse(Body).RootElement.Clone();
+    }
+
+    private WebApplication? _app;
+    public string Url { get; private set; } = "";
+    public List<Call> Chats { get; } = [];
+    public int ModelCalls { get; private set; }
+
+    /// <summary>The answer to a chat; null: the normal answer with <see cref="Text"/>.</summary>
+    public Func<HttpContext, Task<IResult>>? Answer { get; set; }
+    public string Text { get; set; } = "An answer of the AI.";
+
+    public static async Task<TestAiHub> StartAsync()
+    {
+        var hub = new TestAiHub();
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders();
+        var app = builder.Build();
+        hub.Map(app);
+        await app.StartAsync();
+        hub.Url = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First().TrimEnd('/');
+        hub._app = app;
+        return hub;
+    }
+
+    public static IResult Error(int status, string code, string? resetsAt = null) =>
+        Results.Json(new { error = resetsAt is null ? (object)new { code, message = HubMessage } : new { code, message = HubMessage, resetsAt } }, statusCode: status);
+
+    private bool KeyOk(HttpContext ctx) => ctx.Request.Headers.Authorization.ToString() == "Bearer " + Key;
+
+    private void Map(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/api/ai/v1/chat", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            lock (Chats) Chats.Add(new Call(ctx.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase), body));
+            if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            if (Answer is { } answer) return await answer(ctx);
+            return Results.Json(new { id = "c1", model = "example/fast", text = Text, usage = new { input = 10, output = 5 }, budget = new { left = 100 } });
+        });
+        app.MapGet("/api/ai/v1/models", (HttpContext ctx) =>
+        {
+            ModelCalls++;
+            if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            return Results.Json(new
+            {
+                models = new object[]
+                {
+                    new { id = "example/fast", name = "Fast", efforts = new[] { "low", "medium" }, @default = true },
+                    new { id = "example/deep", name = "Deep", efforts = new[] { "low", "medium", "high", "xhigh", "unknown" }, @default = false },
+                    new { id = "not a model id", name = "Broken", efforts = Array.Empty<string>(), @default = false },
+                },
+            });
+        });
+    }
+
+    /// <summary>The hub goes away (the port stays closed).</summary>
+    public async Task StopAsync()
+    {
+        if (_app is not null) { await _app.StopAsync(); await _app.DisposeAsync(); _app = null; }
+    }
+
+    public async ValueTask DisposeAsync() => await StopAsync();
+}

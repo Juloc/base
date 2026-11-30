@@ -241,7 +241,7 @@ public class PeopleTests
         await using var app = new TestApp(db);
         _ = app.Http();
         var endpoints = app.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().ToArray();
-        string[] guarded = ["/api/people", "/api/hub-settings", "/api/instance-settings"];
+        string[] guarded = ["/api/people", "/api/hub-settings", "/api/hub-connection", "/api/instance-settings"];
         var admin = endpoints.Where(e => guarded.Any(p => e.RoutePattern.RawText!.StartsWith(p, StringComparison.Ordinal))).ToArray();
         Assert.True(admin.Length >= 15, "the endpoints of the admin were not found");
         Assert.All(admin, e => Assert.Equal("admin", e.Metadata.GetMetadata<RoleRequirement>()?.Role));

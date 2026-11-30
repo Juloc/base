@@ -93,7 +93,11 @@ An endpoint that takes a large body under a path with an id (an upload) declares
 
 An app that already owns a table called `schema_migrations` sets `MigrationTable` to another name (DATA-04).
 
+## The AI through the hub
+
+An app asks the AI of the hub in one line and gets the text or a fixed code (AI-01): `await ai.AskAsync(ctx.Person(), "tasks.sort", system, text)` (`HubAi`, registered by `AddBase`). The administrator pastes the hub's address and the app key on the card `connectionsCard()`; each person switches the AI on with `aiCard()`. Without a hub every AI feature says "not available" and everything else works. The prompts and reading the answer stay in the app. The plan and the hub's answers: [docs/AI-CLIENT.md](docs/AI-CLIENT.md).
+
 ## What is not here yet
 
-Passkeys, the keyed calls between hub and app (stages 2 and 3 of the contract), a test of the sign-in against the real JulOS, mail, push, background jobs,
+Passkeys, notify and the pairing of hub and app (stage 2 waits for JulOS), the calls of stage 3, a test of the sign-in against the real JulOS, mail, push, background jobs,
 backup and restore, a test project for the made app. They come when an app needs them (see the changelog).
