@@ -1,6 +1,6 @@
 # Plan: the shared AI client and key store (hub track H2, contract stage 2)
 
-Status: plan, 2026-11-29. Nothing built. Model: the AI client the calendar app built for itself. Questions to the JulOS chief are at the end.
+Status: built in 0.5.0 (not released yet): the key store, `HubAi`, the settings, the cards and rule AI-01. notify (H5) and pairing wait for JulOS. Model: the AI client the calendar app built for itself. Questions to the JulOS chief are at the end.
 
 ## Goal
 
