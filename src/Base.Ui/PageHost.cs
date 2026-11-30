@@ -119,6 +119,9 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
     /// <summary>How long the hint cookie lives: it only has to reach the next page.</summary>
     private static readonly TimeSpan HintAge = TimeSpan.FromSeconds(30);
 
+    /// <summary>What this page may ask for, sent with every page so the walkthrough compares the counts of <c>X-Base-Counts</c> with the page's own budget (TEST-04): <c>calls=3, trips=3, kb=100</c>.</summary>
+    private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}");
+
     private readonly ObjectFactory _make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
 
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
@@ -173,7 +176,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         var ct = ctx.RequestAborted;
 
         // SEC-04 (a) and (b): from the app's own page, by headers alone, before anything is asked of the database
-        if (!RequestChecks.SameOrigin(request) || !RequestChecks.FetchSiteOk(request)) { await Plain(ctx, Refused); return; }
+        if (!RequestChecks.SameOriginForm(request) || !RequestChecks.FetchSiteOk(request)) { await Plain(ctx, Refused); return; }
         if (request.ContentLength > MaxPostBytes) { await Plain(ctx, TooLarge); return; }
 
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
@@ -296,6 +299,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture,
             $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
         SetCountsHeader(response, scope, bytes);
+        response.Headers["X-Base-Budget"] = _budgetHeader;
         response.ContentLength = bytes;
         CheckBudget(scope, bytes);
 

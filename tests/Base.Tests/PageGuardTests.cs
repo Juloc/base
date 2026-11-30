@@ -126,6 +126,24 @@ public class PageGuardTests
     }
 
     [Fact]
+    public async Task A_form_of_the_own_page_sends_Origin_null_under_no_referrer_and_is_accepted_only_with_Sec_Fetch_Site_same_origin()
+    {
+        // found by the walkthrough in a real Chromium: with "Referrer-Policy: no-referrer" (SEC-01) a browser sends "Origin: null" with the form of the page's own address
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: "null"))).StatusCode);                              // no Sec-Fetch-Site
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: "null", extra: ("Sec-Fetch-Site", "cross-site")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: "null", extra: ("Sec-Fetch-Site", "same-site")))).StatusCode);
+        Assert.Equal(0L, await Rows(db));
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("one"), origin: "null", extra: ("Sec-Fetch-Site", "same-origin")))).StatusCode);
+        Assert.Equal(1L, await Rows(db));
+        // the token is still needed
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, "wrong", SkeletonKit.Item("x"), origin: "null", extra: ("Sec-Fetch-Site", "same-origin")))).StatusCode);
+    }
+
+    [Fact]
     public async Task A_valid_post_redirects_writes_the_row_for_the_person_and_leaves_a_hint_that_is_shown_once()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
