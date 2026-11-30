@@ -1,0 +1,2 @@
+/* The title of a timeline entry is a <strong> here (0.x wrote a <b>): the same weight and room as base.css gives .timeline-top b */
+.timeline-top strong { flex: 1 1 auto; min-width: 0; font-weight: 700; }
