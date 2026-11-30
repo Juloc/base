@@ -10,16 +10,39 @@ public sealed class TextSet
     public static readonly TextSet Empty = new("de", FrozenDictionary<string, byte[]>.Empty);
 
     private readonly FrozenDictionary<string, byte[]> _values;
+    private readonly FrozenDictionary<string, byte[]>.AlternateLookup<ReadOnlySpan<char>> _lookup;
+    private FormatSpec? _format;
     public string Language { get; }
 
     internal TextSet(string language, FrozenDictionary<string, byte[]> values)
     {
         Language = language;
         _values = values;
+        _lookup = values.GetAlternateLookup<ReadOnlySpan<char>>();
     }
 
     /// <summary>The text of a key. A missing key throws: it is a mistake in the code, never an empty string on a page.</summary>
     public byte[] Get(string key) => _values.TryGetValue(key, out var v) ? v : throw new KeyNotFoundException($"No text '{key}' in language '{Language}'.");
+
+    /// <summary>The text of a key when there is one: for a key that a server code chooses (<c>err.</c> + the code), where a code the texts do not know falls back to a text of its own.</summary>
+    public bool TryGet(string key, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out byte[]? value) => _values.TryGetValue(key, out value);
+
+    /// <summary>
+    /// The text for a count (the 0.x <c>tp()</c>): <c>key.one</c> for exactly 1, else <c>key.other</c>. The key is joined in a stack buffer and looked up by span, so a count in every row of a list allocates nothing.
+    /// A missing text throws like <see cref="Get"/>.
+    /// </summary>
+    public byte[] GetPlural(string key, int n)
+    {
+        var suffix = n == 1 ? ".one" : ".other";
+        Span<char> joined = key.Length + 6 <= 128 ? stackalloc char[128] : new char[key.Length + 6];
+        key.CopyTo(joined);
+        suffix.CopyTo(joined[key.Length..]);
+        var name = joined[..(key.Length + suffix.Length)];
+        return _lookup.TryGetValue(name, out var v) ? v : throw new KeyNotFoundException($"No text '{name}' in language '{Language}'.");
+    }
+
+    /// <summary>The words and patterns of numbers, sizes, dates and relative times of this language, read once from the <c>fmt.*</c> texts (a text set without them reads as English).</summary>
+    public FormatSpec Format => _format ??= FormatSpec.From(this);
 
     public bool Has(string key) => _values.ContainsKey(key);
     public IEnumerable<string> Keys => _values.Keys;

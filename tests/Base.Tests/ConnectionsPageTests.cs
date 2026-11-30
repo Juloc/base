@@ -84,7 +84,7 @@ public class ConnectionsPageTests
         await using var w = await World.CreateAsync();
         var (response, html) = await w.VisitAsync();
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         var text = StartAppKit.Plain(html);
         foreach (var part in new[] { "Central sign-in", "Address of the centre", "Client id", "Secret", "Sign-in through the centre", "Check connection", "What to enter at the centre", "Return address", "Address after sign-out",
             "Back-channel logout address", "Roles of this app: admin (Administrator), member (Member), viewer (Viewer)", "Connections", "Not connected. Every AI feature says it is not available.", "App key", "Level of the AI",

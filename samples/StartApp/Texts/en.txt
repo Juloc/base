@@ -51,3 +51,6 @@ ask.go = Ask
 ask.switch_on = Switch on the AI in the settings to ask it.
 ask.switch_on_link = Open the settings
 ask.comes_back = It comes back at {when}.
+
+# step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
+items.purge = Remove all finished entries

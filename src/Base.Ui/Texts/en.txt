@@ -113,6 +113,46 @@ period.m9 = Sep
 period.m10 = Oct
 period.m11 = Nov
 period.m12 = Dec
+
+# step 7d: the formats of the server (numbers, sizes, dates, relative times) and the words of a day
+fmt.decimal = .
+fmt.group = ,
+fmt.percent = {n}%
+fmt.compact.k = {n}K
+fmt.compact.m = {n}M
+fmt.compact.b = {n}B
+fmt.unit.b = B
+fmt.unit.k = kB
+fmt.unit.m = MB
+fmt.unit.g = GB
+fmt.unit.t = TB
+fmt.date = {yyyy}-{mm}-{dd}
+fmt.today = Today
+fmt.yesterday = Yesterday
+fmt.tomorrow = Tomorrow
+fmt.now = just now
+fmt.ago.minute.one = {n} minute ago
+fmt.ago.minute.other = {n} minutes ago
+fmt.ago.hour.one = {n} hour ago
+fmt.ago.hour.other = {n} hours ago
+fmt.ago.day.one = {n} day ago
+fmt.ago.day.other = {n} days ago
+fmt.in.minute.one = in {n} minute
+fmt.in.minute.other = in {n} minutes
+fmt.in.hour.one = in {n} hour
+fmt.in.hour.other = in {n} hours
+fmt.in.day.one = in {n} day
+fmt.in.day.other = in {n} days
+
+# step 7d: tables
+table.details = Show the details
+table.active = Active
+table.add = Add
+copy.label = Copy
+copy.done = Copied
+copy.failed = Copying is not possible here. The text is selected.
+shell.badge_new = Something new here
+shell.badge_attention = Needs attention
 # step 7b: the chart, the live feed, the day list, the category picker, the side panel and the file drop
 chart.summary = {n} values from {from} to {to}.
 chart.series = {name}: {total} in total, at most {peak}.

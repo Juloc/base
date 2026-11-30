@@ -42,7 +42,7 @@ class BTable extends HTMLElement {
       return;
     }
     const link = row.querySelector('td.c-title a[href]');
-    if (!link) return;
+    if (!link) { row.querySelector('input.t-fold-in')?.click(); return; }                        // a row with a detail and no link: a click opens the detail
     if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(link.href, '_blank', 'noopener');
     else location.assign(link.href);
   }

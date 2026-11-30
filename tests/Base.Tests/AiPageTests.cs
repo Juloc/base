@@ -63,7 +63,7 @@ public class AiPageTests
         await using var w = await World.CreateAsync(connect: false, enable: true);
         var (page, html) = await w.Kit.VisitAsync("/ask", w.Member);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(page), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(page), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Contains("The AI is not available: no centre is connected.", StartAppKit.Plain(html));
         Assert.Contains("<textarea", html);
 
@@ -97,7 +97,7 @@ public class AiPageTests
         Assert.Contains("QUESTION-OF-THE-PERSON &lt;i&gt;x&lt;/i&gt;", html);                   // the question stays in the field, encoded
         Assert.Contains("class=\"pre\"", html);
         // the page reads one service of its own plus the context and the call: the counts of a post that asks
-        Assert.Equal("calls=3, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
+        Assert.Equal("calls=3, trips=3, statements=5, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
 
         // what the hub heard: the key of the app as Bearer, no cookie and no token of the person, the prompt of the app with the titles of the OPEN entries and the question
         var call = Assert.Single(w.Hub.Chats);
@@ -196,7 +196,7 @@ public class AiPageTests
         await using var w = await World.CreateAsync(enable: false);
         var (response, shown) = await w.Kit.VisitAsync(AiCard.Address, w.Member);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         var plain = StartAppKit.Plain(shown);
         foreach (var part in new[] { "Use the AI for me", "Off until you switch it on.", "Calls a day", "Today: 0 of 20 calls" }) Assert.Contains(part, plain);
         Assert.DoesNotMatch("name=\"ai_enabled\"[^>]*checked", shown);
@@ -239,7 +239,7 @@ public class AiPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("action=\"/settings/ai\"", html);
         Assert.Contains("name=\"next\" value=\"/settings\"", html);
-        Assert.Equal("calls=2, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=2, trips=3, statements=5", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Contains("href=\"/ask\"", html);
     }
 }

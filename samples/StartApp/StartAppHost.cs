@@ -53,6 +53,14 @@ public static class StartAppHost
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
+        // the live channel as an app uses it: a stream of "the list changed" for the person who asks, and a write that publishes it (the notification after a committed write, in this process)
+        app.MapLiveStream("/api/live/items", "items.read", caller => "items:" + caller.UserId);
+        var live = app.Services.GetRequiredService<LiveHub>();
+        app.Services.GetRequiredService<WriteNotifier>().Subscribe(done =>
+        {
+            if (done.UserId is { } user && done.Service.Namespace == typeof(StartAppHost).Namespace + ".Items" && done.Service.Name is "CreateItem" or "UpdateItem" or "DeleteItem" or "SetItemDone" or "DeleteItems" or "ApiCreateItem")
+                live.Publish("items:" + user, "changed");
+        });
         return app;
     }
 
