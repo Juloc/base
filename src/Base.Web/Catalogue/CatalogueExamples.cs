@@ -354,6 +354,16 @@ internal static class CatalogueExamples
         return new AppearanceCard(FormState.Empty, "auto", "system", "", "/base/catalog") { Action = "/base/catalog" };
         // end
     }
+
+    [Example("Building blocks", "AI card", "The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of today are used. Without a hub it says the AI is not available and nothing else. Both states are shown; here the form posts to the catalogue, so trying it saves nothing.", typeof(AiCard))]
+    private static IComponent AiCardExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new AiCard(FormState.Empty, new AiState(true, true, 3, 20), "/base/catalog") { Action = "/base/catalog" },
+            new AiCard(FormState.Empty, new AiState(false, false, 0, 20), "/base/catalog")).Class("stack");
+        // end
+    }
 }
 
 /// <summary>The numbers of the catalogue's deferred example: made-up counts, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>

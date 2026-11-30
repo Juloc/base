@@ -22,3 +22,7 @@
 /people/00000000-0000-7000-8000-0000000000a1/history
 /settings/appearance
 /settings/installation
+# the connections and the AI (1.0 step 6b), as they look without a hub: the connections page empty, the question with the AI off, the person's card
+/settings/connections
+/ask
+/settings/ai

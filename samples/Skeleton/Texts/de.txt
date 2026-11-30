@@ -40,3 +40,14 @@ items.counts = Zahlen der Liste
 items.bulk_delete_title = Diese Einträge löschen?
 items.bulk_delete_text = {n} Einträge werden endgültig gelöscht.
 hint.deleted_many = Einträge gelöscht.
+
+# die KI-Frage (1.0 Schritt 6b; die Worte der 0.x-Startapp)
+nav.ask = KI fragen
+ask.title = KI fragen
+ask.intro = Ein kleines Beispiel: Deine Frage und die Titel deiner offenen Einträge gehen an die KI der Zentrale.
+ask.question = Frage
+ask.example = z. B. Was sollte ich zuerst tun?
+ask.go = Fragen
+ask.switch_on = Schalte die KI in den Einstellungen ein, um sie zu fragen.
+ask.switch_on_link = Einstellungen öffnen
+ask.comes_back = Sie kommt um {when} wieder.
