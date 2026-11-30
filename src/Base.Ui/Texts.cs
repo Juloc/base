@@ -61,47 +61,83 @@ public static partial class Texts
     [GeneratedRegex("^[a-z0-9][a-z0-9._-]*$")]
     private static partial Regex Key();
 
-    /// <summary>Reads the files of every assembly. The same key in two modules is a mistake and stops the start.</summary>
-    public static IReadOnlyDictionary<string, TextSet> Load(params Assembly[] assemblies)
+    /// <summary>
+    /// Reads the files of every assembly, the base's first and the app's last. The same key in two modules is a mistake and stops the start (the error names the key and
+    /// both files), unless the later module says it on purpose: a line <c>#! override</c> right above the key, in both languages (0.x let an app replace single texts
+    /// of the base; here it must be written down, so a key taken by chance is never silently replaced). A key of one module that is marked but replaces nothing also stops the start.
+    /// </summary>
+    public static IReadOnlyDictionary<string, TextSet> Load(params Assembly[] assemblies) =>
+        LoadModules(assemblies.Select(a => (a.GetName().Name!, (Func<string, TextReader>)(l => OpenResource(a, l)))));
+
+    /// <summary>The same from readers (the tests give text without an assembly). A module is its name and a function that opens its file of a language.</summary>
+    internal static IReadOnlyDictionary<string, TextSet> LoadModules(IEnumerable<(string Name, Func<string, TextReader> Open)> modules)
     {
         var result = new Dictionary<string, TextSet>();
-        var perModule = new Dictionary<string, Dictionary<string, string>[]>();
-        foreach (var assembly in assemblies)
+        var perModule = new List<(string Name, Dictionary<string, string>[] Files, HashSet<string>[] Overrides)>();
+        foreach (var (name, open) in modules)
         {
-            var files = Languages.Select(l => Read(assembly, l)).ToArray();
-            var name = assembly.GetName().Name!;
+            var read = Languages.Select(l => Read(name, open(l), l)).ToArray();
+            var files = read.Select(r => r.Values).ToArray();
             var missing = files[0].Keys.Except(files[1].Keys).Select(k => $"'{k}' only in de").Concat(files[1].Keys.Except(files[0].Keys).Select(k => $"'{k}' only in en")).ToArray();
             if (missing.Length > 0) throw new InvalidOperationException($"The texts of {name} differ between languages: {string.Join(", ", missing)}.");
-            perModule[name] = files;
+            for (var i = 0; i < Languages.Length; i++)
+            {
+                var other = read[1 - i].Overrides;
+                var odd = read[i].Overrides.Except(other).FirstOrDefault();
+                if (odd is not null) throw new InvalidOperationException($"The text '{odd}' is marked '#! override' in {name} texts/{Languages[i]}.txt but not in texts/{Languages[1 - i]}.txt.");
+            }
+            perModule.Add((name, files, read.Select(r => r.Overrides).ToArray()));
         }
         for (var i = 0; i < Languages.Length; i++)
         {
             var all = new Dictionary<string, byte[]>();
-            foreach (var (module, files) in perModule)
+            var owner = new Dictionary<string, string>();
+            foreach (var (module, files, overrides) in perModule)
+            {
                 foreach (var (key, value) in files[i])
-                    if (!all.TryAdd(key, Html.EncodeToBytes(value))) throw new InvalidOperationException($"The text '{key}' exists twice (also in {module}).");
+                {
+                    var marked = overrides[i].Contains(key);
+                    if (all.ContainsKey(key))
+                    {
+                        if (!marked) throw new InvalidOperationException($"The text '{key}' exists twice: in {owner[key]} (texts/{Languages[i]}.txt) and in {module} (texts/{Languages[i]}.txt). Give the one of {module} a new name, or write '#! override' on the line above it to replace the text of {owner[key]} on purpose.");
+                    }
+                    else if (marked) throw new InvalidOperationException($"The text '{key}' in {module} (texts/{Languages[i]}.txt) is marked '#! override' but no earlier module has that key.");
+                    all[key] = Html.EncodeToBytes(value);
+                    owner[key] = module;
+                }
+            }
             result[Languages[i]] = new TextSet(Languages[i], all.ToFrozenDictionary());
         }
         return result;
     }
 
-    private static Dictionary<string, string> Read(Assembly assembly, string language)
+    private static TextReader OpenResource(Assembly assembly, string language)
     {
         var resource = $"texts/{language}.txt";
-        using var stream = assembly.GetManifestResourceStream(resource) ?? throw new InvalidOperationException($"{assembly.GetName().Name} has no {resource}.");
-        using var reader = new StreamReader(stream);
+        return new StreamReader(assembly.GetManifestResourceStream(resource) ?? throw new InvalidOperationException($"{assembly.GetName().Name} has no {resource}."));
+    }
+
+    private static (Dictionary<string, string> Values, HashSet<string> Overrides) Read(string module, TextReader reader, string language)
+    {
+        using var _ = reader;
+        var resource = $"{module} texts/{language}.txt";
         var values = new Dictionary<string, string>();
+        var overrides = new HashSet<string>();
         var n = 0;
+        var markNext = false;
         while (reader.ReadLine() is { } line)
         {
             n++;
             var trimmed = line.AsSpan().TrimStart();
-            if (trimmed.IsEmpty || trimmed[0] == '#') continue;
+            if (trimmed.IsEmpty) { markNext = false; continue; }
+            if (trimmed[0] == '#') { if (trimmed.StartsWith("#! override")) markNext = true; continue; }
             var eq = line.IndexOf('=');
             var key = eq > 0 ? line[..eq].Trim() : "";
             if (!Key().IsMatch(key)) throw new InvalidOperationException($"{resource}:{n}: a line is 'key = value' with a key of lower-case letters, digits, dots and dashes.");
             if (!values.TryAdd(key, line[(eq + 1)..].Trim())) throw new InvalidOperationException($"{resource}:{n}: the key '{key}' exists twice.");
+            if (markNext) overrides.Add(key);
+            markNext = false;
         }
-        return values;
+        return (values, overrides);
     }
 }
