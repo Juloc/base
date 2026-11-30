@@ -61,6 +61,7 @@ public static class BasePages
         services.AddSingleton<HealthState>();
         services.AddSingleton<RateLimit>();
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
+        services.AddBaseAi();                            // the AI through the hub (AI-01): the key store and the one client; no code of it is new in 1.0
         services.AddBaseHub();                           // sign-in through the hub: the flow, its tokens, its stores (AUTH-13, AUTH-14); no code of it is new in 1.0
         services.AddSingleton<DoorBrand>();
         services.AddHostedService<IdleTrim>();   // memory back after work, once the app is quiet: the hash of a sign-in needs 64 MiB (LESSONS, 0.4.7)
@@ -83,7 +84,7 @@ public static class BasePages
 
     /// <summary>
     /// The places of the menu: the app's own, with "People" after its working places (for whoever holds <see cref="BasePermissions.People"/>, the role admin always), and in the person menu "Account" (every signed-in person) and "Installation"
-    /// (for whoever holds <see cref="BasePermissions.Settings"/>). Only the groups of the base's pages the app shows (<see cref="BaseAppOptions.BasePages"/>); a place the app already names with the same path is not added again.
+    /// (for whoever holds <see cref="BasePermissions.Settings"/>), and "Connections" beside it. Only the groups of the base's pages the app shows (<see cref="BaseAppOptions.BasePages"/>); a place the app already names with the same path is not added again.
     /// </summary>
     internal static IReadOnlyList<Place> WithBasePlaces(BaseAppOptions options)
     {
@@ -93,6 +94,7 @@ public static class BasePages
         places.AddRange(own.Where(p => p.Foot));
         if (options.BasePages.HasFlag(BasePageSet.Account) && own.All(p => p.Path != "/account")) places.Add(new Place("/account", "account.title", Ic.Shield, Permissions.Session, MenuOnly: true));
         if (options.BasePages.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/installation")) places.Add(new Place("/settings/installation", "install.title", Ic.Sliders, BasePermissions.Settings, MenuOnly: true));
+        if (options.BasePages.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/connections")) places.Add(new Place("/settings/connections", "conn.title", Ic.Globe, BasePermissions.Settings, MenuOnly: true));
         return places;
     }
 

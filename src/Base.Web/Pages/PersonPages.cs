@@ -46,11 +46,11 @@ internal abstract class PersonDialogPage(ReadPerson read) : Page
 /// The link as text that wraps and that a tap or a click selects whole (<c>user-select: all</c> in pages.css): an address of 70 characters does not fit a phone in a text field, and nothing is copied by script. A person long-presses it, or
 /// selects it, and copies it.
 /// </summary>
-internal sealed class LinkField(string link) : IComponent
+internal sealed class LinkField(string link, string labelKey = "people.link_title") : IComponent
 {
     public void Write(ref Html h)
     {
-        h.Open(Tag.Code); h.Class("secret"u8); h.Class("link-box"u8); h.AttrT(Attr.AriaLabel, "people.link_title"); h.Text(link); h.Close(Tag.Code);
+        h.Open(Tag.Code); h.Class("secret"u8); h.Class("link-box"u8); h.AttrT(Attr.AriaLabel, labelKey); h.Text(link); h.Close(Tag.Code);
     }
 }
 
