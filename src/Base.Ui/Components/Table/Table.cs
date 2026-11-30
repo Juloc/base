@@ -42,6 +42,9 @@ public enum ColumnFrom { Always, M, L, Xl }
 public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 {
     public RowLink<TRow>? Link { get; init; }
+
+    /// <summary>The link of <see cref="Link"/> opens in a new tab (<c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>); a click on the row does the same.</summary>
+    public bool NewTab { get; init; }
     public ColumnFrom From { get; init; }
     public bool End { get; init; }
     public bool PhoneHide { get; init; }
@@ -408,7 +411,7 @@ public sealed class Table<TRow> : IComponent
 
     private static void WriteCell(ref Html h, Column<TRow> col, TRow row, bool withLink)
     {
-        if (withLink && col.Link is { } link) { h.Open(Tag.A); link(ref h, row); col.Write(ref h, row); h.Close(Tag.A); }
+        if (withLink && col.Link is { } link) { h.Open(Tag.A); link(ref h, row); if (col.NewTab) h.NewTab(); col.Write(ref h, row); h.Close(Tag.A); }
         else col.Write(ref h, row);
     }
 
@@ -461,10 +464,10 @@ public static class RowAction
         if (kind == RowKind.Main) h.T(labelKey);
     }
 
-    /// <summary>A button that leads to another page (a way to the row's edit page).</summary>
-    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet)
+    /// <summary>A button that leads to another page (a way to the row's edit page); <paramref name="newTab"/> opens it in a new tab.</summary>
+    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false)
     {
-        h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, id, end);
+        h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, id, end); if (newTab) h.NewTab();
         Inside(ref h, kind, labelKey, icon);
         h.Close(Tag.A);
     }

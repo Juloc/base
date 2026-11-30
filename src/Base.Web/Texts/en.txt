@@ -67,6 +67,7 @@ catalog.btn.danger = Delete
 catalog.btn.quiet_danger = Remove
 catalog.btn.icon = With an icon
 catalog.btn.link = A link button
+catalog.btn.new_tab = Help in a new tab
 catalog.btn.wide = Wide button
 catalog.field.title = Title
 catalog.field.title_ph = What is it about?

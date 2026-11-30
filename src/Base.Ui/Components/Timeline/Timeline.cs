@@ -29,7 +29,7 @@ public readonly record struct TimelineEntry(string? Day, string State, string? T
 }
 
 /// <summary>A link button of a timeline entry: where it leads, the key of its text, and an optional icon. A struct, so the actions of an entry are one array.</summary>
-public readonly record struct TimelineAction(string Href, string LabelKey, string? IconName = null);
+public readonly record struct TimelineAction(string Href, string LabelKey, string? IconName = null, bool NewTab = false);
 
 /// <summary>
 /// A timeline (<c>timeline()</c> of 0.x): day headings and cards on a line, each with a round node that tells the state, in words for a screen reader too (colour is never the only signal). The entries come
@@ -89,7 +89,7 @@ public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entri
             h.Open(Tag.Div); h.Class("timeline-actions"u8);
             for (var a = 0; a < actions.Length; a++)
             {
-                h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("mini"u8); h.Set(Attr.Href, actions[a].Href);
+                h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("mini"u8); h.Set(Attr.Href, actions[a].Href); if (actions[a].NewTab) h.NewTab();
                 ButtonLook.Inside(ref h, actions[a].LabelKey, actions[a].IconName, false);
                 h.Close(Tag.A);
             }

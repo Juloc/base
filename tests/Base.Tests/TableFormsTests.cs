@@ -146,6 +146,16 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_column_link_may_open_in_a_new_tab_and_a_click_on_the_row_follows_it_there()
+    {
+        Column<R>[] columns = [new("c.name", static (ref Html h, R r) => h.Text(r.Name)) { Link = static (ref Html h, R r) => h.SetUrl(Attr.Href, "https://example.com/r/", r.Id), NewTab = true }];
+        var html = Render(new Table<R>([A], columns, "t.empty"));
+        Assert.Contains("<a href=\"https://example.com/r/00000000-0000-7000-8000-000000000001\" target=\"_blank\" rel=\"noopener noreferrer\">alpha</a>", html);
+        Assert.DoesNotContain("target=", Render(new Table<R>([A], [new("c.name", static (ref Html h, R r) => h.Text(r.Name)) { Link = static (ref Html h, R r) => h.SetUrl(Attr.Href, "/r/", r.Id) }], "t.empty")));
+        Assert.Contains("link.target === '_blank'", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Table", "Table.js")));
+    }
+
+    [Fact]
     public void A_row_may_say_it_has_no_switch_or_no_check_box_and_its_cell_stays_empty_and_keeps_its_room()
     {
         var table = new Table<R>([A, B, C], Columns, "t.empty")

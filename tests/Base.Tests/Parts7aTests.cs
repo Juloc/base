@@ -436,6 +436,21 @@ public partial class Parts7aTests
         Assert.Contains("aria-label=\"plain\"", R(new Ring(1, 2) { Label = "plain" }));
     }
 
+    [Fact]
+    public void A_timeline_action_and_a_row_link_may_open_in_a_new_tab_and_the_unsafe_address_is_still_refused()
+    {
+        var timeline = R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("https://example.com/log", "t.a", null, NewTab: true), new TimelineAction("/y", "t.b")] }]));
+        Assert.Contains("href=\"https://example.com/log\" target=\"_blank\" rel=\"noopener noreferrer\">", timeline);
+        Assert.Single(Regex.Matches(timeline, "target=\"_blank\""));
+        var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words));
+        RowAction.Link(ref h, "/items/", id, "/log", "t.b", Ic.Edit, RowKind.Quiet, newTab: true);
+        Assert.Contains("href=\"/items/11111111-2222-3333-4444-555555555555/log\" target=\"_blank\" rel=\"noopener noreferrer\"", Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("javascript:alert(1)", "t.a", null, true)] }])));
+        NoScriptHooks(timeline);
+    }
+
     // ---- post button ----
 
     [Fact]
