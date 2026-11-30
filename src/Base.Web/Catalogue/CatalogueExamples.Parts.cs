@@ -123,6 +123,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Actions", "Post button", "A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the address of the page that asks first (the button is then a link to it). In a list or a table call the static Write: it makes no object and no string per item. A table's row cell uses RowAction.Post, the same form in the look of the row.", typeof(PostButton))]
+    private static IComponent PostButtonExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new PostButton("/base/catalog", "catalog.postbutton.resume") { IconName = Ic.Refresh, Kind = ButtonKind.Tonal, Fields = [("id", "42"), ("next", "/base/catalog")] },
+            new PostButton("/base/catalog", "catalog.postbutton.take_back") { Name = "do", Value = "take-back" },
+            new PostButton("/base/catalog", "catalog.postbutton.forget") { Kind = ButtonKind.QuietDanger, IconName = Ic.Trash, ConfirmHref = "/base/catalog" }).Class("cluster");
+        // end
+    }
+
     [Example("Actions", "Tick button", "A round button that ticks a row off in one tap. It is a small post form: it posts the state it asks for (done true or false), and the page that answers changes the row and goes back.", typeof(TickButton))]
     private static IComponent TickButtonExample()
     {
