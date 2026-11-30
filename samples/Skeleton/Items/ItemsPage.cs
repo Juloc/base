@@ -1,5 +1,6 @@
 using Base.Core;
 using Base.Ui;
+using Base.Web.Door;
 
 namespace Skeleton.Items;
 
@@ -39,7 +40,7 @@ public sealed class ItemsPage(ReadItems read, CreateItem create) : Page
     public override void Define(PageBody page)
     {
         page.Title("items.title")
-            .Add(new El(Tag.Div, new El(Tag.Div, new El(Tag.H1, new T("items.title")).Class("page-title")).Class("page-head-text")).Class("page-head"));
+            .Add(new El(Tag.Div, new El(Tag.Div, new El(Tag.H1, new T("items.title")).Class("page-title")).Class("page-head-text"), new SignOutButton()).Class("page-head"));
         if (_canWrite)
             page.Add(new El(Tag.Section,
                 new El(Tag.Div, new El(Tag.H2, new T("items.new")).Class("card-title")).Class("card-head"),
