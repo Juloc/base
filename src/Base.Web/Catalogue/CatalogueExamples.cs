@@ -114,14 +114,6 @@ internal static class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour and the language. It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
-    private static IComponent AppearanceExample()
-    {
-        // show
-        return new AppearanceCard(FormState.Empty, "auto", "system", "", "/base/catalog") { Action = "/base/catalog" };
-        // end
-    }
-
     [Example("Forms", "A field in error", "A wrong field shows what was entered, its error in words with a mark, and the first one asks for the focus (FORM-02). Every wrong field of one post shows at once.", typeof(FormState))]
     private static IComponent FieldErrorExample()
     {
@@ -351,6 +343,14 @@ internal static class CatalogueExamples
             new El(Tag.P, new T("catalog.t.sample")),
             new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted"),
             new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Skeleton")))).Class("stack");
+        // end
+    }
+
+    [Example("Building blocks", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour and the language. It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
+    private static IComponent AppearanceExample()
+    {
+        // show
+        return new AppearanceCard(FormState.Empty, "auto", "system", "", "/base/catalog") { Action = "/base/catalog" };
         // end
     }
 }
