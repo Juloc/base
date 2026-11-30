@@ -76,9 +76,14 @@ if [ ${#failed[@]} -eq 0 ]; then
   step "tests" tests
   if [ "$quick" -eq 1 ]; then notes+=("walkthrough left out (--quick)")
   else
-    WALK_BUILT=1 step "walkthrough" "$here/walkthrough.sh"
-    # what the walkthrough saw, and the folder of the pictures
-    grep -E '^[0-9]+ views|^Pictures:' "$logs/walkthrough.log" 2>/dev/null | sed 's/^/       /'
+    # what the walkthrough saw, and the folder of the pictures, under the line of its step
+    walk() { WALK_BUILT=1 step "$1" "$here/walkthrough.sh"; grep -E '^[0-9]+ views|^Pictures:' "$logs/${1//[^a-zA-Z0-9]/-}.log" 2>/dev/null | sed 's/^/       /'; }
+    if [ "$is_app" -eq 1 ]; then walk "walkthrough"
+    else
+      # the base walks both start apps until the 0.x one is replaced: the 0.x start app, and the 1.0 start app (server pages, also without script)
+      walk "walkthrough 0.x start app"
+      WALK_PROJECT=samples/Skeleton walk "walkthrough 1.0 start app"
+    fi
   fi
 fi
 
