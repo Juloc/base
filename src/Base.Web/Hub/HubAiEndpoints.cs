@@ -6,7 +6,8 @@ namespace Base.Web;
 
 public sealed record HubConnectionDto(string? Url, bool KeySet, string? Host, string? InnerUrl);
 public sealed record HubConnectionRequest(string? Url, string? Key, string? InnerUrl);
-public sealed record AiModelsDto(AiModel[] Models);
+/// <summary>The models for the card Connections (0.5.1): the hub's answer as it is, after <see cref="HubAi.ParseModels"/>.</summary>
+public sealed record AiModelsDto(AiModel[] Models, string? Default, string[] Unavailable);
 
 /// <summary>
 /// The card <i>Connections</i> (role admin) talks to these: the address of the hub's API and the hub app key, pasted by hand (contract stage 2). The key goes in and never
@@ -59,7 +60,7 @@ internal static class HubAiModule
         });
 
         // asks the hub which models this app may use: it shows that address and key work, and fills the choice of the level
-        admin.MapPost("/check", async (HubAi ai, CancellationToken ct) => (await ai.ModelsAsync(ct)).ToHttp(models => Results.Ok(new AiModelsDto(models))));
+        admin.MapPost("/check", async (HubAi ai, CancellationToken ct) => (await ai.ModelsAsync(ct)).ToHttp(m => Results.Ok(new AiModelsDto(m.Models, m.Default, m.Unavailable))));
     }
 
     public static HubConnectionDto Dto(HubConnection c) => new(c.Url, c.Key is not null, c.Host, c.InnerUrl);

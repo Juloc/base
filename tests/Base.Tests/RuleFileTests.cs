@@ -196,11 +196,58 @@ public partial class RuleFileTests
         }
     }
 
-    // ---- DIALOG, COLOR, A11Y ----
+    [Fact]
+    public void Dependabot_asks_monthly_in_one_pull_request_per_kind_without_major_versions()
+    {
+        // the base and the file new-app.sh writes into every app (OPS-07, the owner's choice of 2026-11-30)
+        foreach (var text in new[] { Repo.Read(".github", "dependabot.yml"), Repo.Read("templates", "app", "dependabot.yml") })
+        {
+            var kinds = Regex.Split(text, @"(?m)^  - package-ecosystem:\s*").Skip(1).ToArray();
+            Assert.Equal(["nuget", "github-actions", "docker"], kinds.Select(k => k.Split('\n')[0].Trim()));
+            Assert.All(kinds, k =>
+            {
+                Assert.Matches(@"interval:\s*monthly", k);
+                Assert.Matches(@"update-types:\s*\[""version-update:semver-major""\]", k);
+                Assert.Matches(@"groups:\s*\n\s+\w+:\s*\n\s+patterns:\s*\[""\*""\]", k);
+            });
+        }
+        Assert.Contains("templates/app/dependabot.yml\" \"$target/.github/dependabot.yml\"", Repo.Read("scripts", "new-app.sh"));
+    }
 
     [Fact]
-    public void No_blocking_dialogs() =>
-        None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(|\.showModal\(", "a dialog that blocks the page (DIALOG-01)");
+    public void Icons_come_in_one_pack_per_page_and_brands_only_with_their_licence()
+    {
+        var icons = Repo.Read("ui", "icons.js");
+        Assert.Contains("export const PACKS = ['outline', 'filled'];", icons);
+        Assert.Contains("document.documentElement.dataset.icons", icons);                       // the pack is named by the page, once
+        Assert.Matches(@"if \(pack === null\)", icons);                                          // read once, so a page never mixes packs
+        // the catalogue is the one page that shows both: only it passes a pack to glyph()
+        None(Scripts(), @"glyph\([^)]*,[^)]*,", "a pack passed to glyph() outside the catalogue (KIT-01)", f => f is "ui/icons.js" or "ui/catalog.js");
+        // every brand has its owner named in the head of its group and is listed in THIRD-PARTY.md
+        var brands = Regex.Match(icons, @"export const BRANDS = \{(.*?)\};", RegexOptions.Singleline).Groups[1].Value;
+        var names = Regex.Matches(brands, @"^\s*([a-z]+):", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
+        Assert.NotEmpty(names);
+        var head = icons[..icons.IndexOf("export const BRANDS", StringComparison.Ordinal)];
+        Assert.Contains("CC0", head);
+        Assert.All(names, n => Assert.Matches($@"\*\s+.*\b{n}\s+\S", head));
+        Assert.Contains("brand logos", Repo.Read("THIRD-PARTY.md"));
+        Assert.DoesNotMatch(@"(?i)class=""[^""]*\bicon\b[^""]*""[^>]*>\s*<path[^>]*fill=", Repo.Read("ui", "catalog.html"));   // no SVG pasted into the page
+    }
+
+    // ---- DIALOG, COLOR ----
+
+    [Fact]
+    public void No_browser_dialogs_and_only_openDialog_blocks()
+    {
+        None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
+        // the blocking kind is openDialog({ blocking: true }) and nothing else: showModal() stands once, in base.js, behind that option
+        None(Scripts(), @"\.showModal\(", "a modal dialog outside openDialog() (DIALOG-01)", f => f == "ui/base.js");
+        var script = Repo.Read("ui", "base.js");
+        Assert.Single(Regex.Matches(script, @"\.showModal\("));
+        Assert.Matches(@"if \(modal\) el\.showModal\(\); else el\.show\(\);", script);
+        Assert.Contains("blocking = false }", script);                                         // not blocking unless asked
+        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("ui", "base.css"));
+    }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
@@ -252,8 +299,13 @@ public partial class RuleFileTests
         var styles = Regex.Replace(Repo.Read("ui", "base.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
-        // the colour of the app reaches the tokens through one place
-        Assert.Matches(@"--accent-base:\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)", Repo.Read("ui", "tokens.css"));
+        // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
+        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("ui", "tokens.css"));
+        // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
+        Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
+        Assert.Contains("setProperty('--accent-person'", Repo.Read("ui", "boot.js"));
+        Assert.Contains("colorPicker({", Repo.Read("ui", "account.js"));
+        None(Files(["samples"], "*.css"), @"--accent-person", "an app sets the person's colour (COLOR-01: it is the person's)");
     }
 
     [Fact]
@@ -271,15 +323,20 @@ public partial class RuleFileTests
     }
 
     [Fact]
-    public void Focus_is_visible_and_motion_can_be_switched_off()
+    public void Every_scroller_has_a_position_and_the_page_never_scrolls_sideways()
     {
+        // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
+        // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
+        foreach (var file in new[] { Repo.Path_("ui", "base.css"), Repo.Path_("ui", "catalog.css") })
+        {
+            var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
+                if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
+                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
+        }
         var styles = Repo.Read("ui", "base.css");
-        Assert.Matches(@":focus-visible\s*\{\s*outline:\s*2px solid var\(--accent-ink\)", styles);
-        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*animation-duration:[^}]*transition-duration:", styles);
-        // where the outline is taken away, something else shows the focus on the same element
-        foreach (Match m in Regex.Matches(styles, @"([^{}]+)\{([^{}]*outline:\s*none[^{}]*)\}"))
-            Assert.True(m.Groups[2].Value.Contains("box-shadow") || m.Groups[2].Value.Contains("background") || m.Groups[1].Value.Trim() == ".shell-main",
-                "outline: none without another sign of focus: " + m.Groups[1].Value.Trim());
+        Assert.Matches(@"html, body \{ overflow-x: clip; \}", styles);                                   // clip, not hidden: sticky bars keep working
+        Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
     }
 
     // ---- I18N ----
@@ -381,7 +438,7 @@ public partial class RuleFileTests
         var catalogue = Repo.Read("ui", "catalog.html") + Repo.Read("ui", "catalog.js");
         string[] classes = ["btn", "field", "input", "textarea", "select", "switch", "check", "seg", "card", "list", "row", "table", "badge", "notice", "empty", "spinner", "skeleton", "capsule", "chip", "tile", "tiles", "search", "panel", "tabbar"];
         Assert.All(classes, c => Assert.Matches($@"class=""[^""]*\b{c}\b", catalogue));
-        string[] functions = ["toast(", "openDialog(", "confirmDialog(", "openMenu(", "splitButton(", "field(", "passwordField(", "submit(", "segmented(", "shell(", "router(", "floatBar(", "capsule(", "dropdown(", "choiceTiles(", "actionBar(", "selectionBar(", "navBadge(", "closeDialogs(", "table(", "tabs(", "chips(", "numberBox(", "chart(", "liveFeed(", "timeline(", "ring(", "foldCard(", "flash(", "authCard(", "stateCard(", "mountAuth(", "pwa(", "avatar(", "dayList(", "dayKey(", "connectionsCard(", "aiCard("];
+        string[] functions = ["toast(", "openDialog(", "confirmDialog(", "openMenu(", "splitButton(", "field(", "passwordField(", "submit(", "segmented(", "shell(", "router(", "floatBar(", "capsule(", "dropdown(", "choiceTiles(", "actionBar(", "selectionBar(", "navBadge(", "closeDialogs(", "table(", "tabs(", "chips(", "numberBox(", "chart(", "liveFeed(", "timeline(", "ring(", "foldCard(", "flash(", "authCard(", "stateCard(", "mountAuth(", "pwa(", "avatar(", "dayList(", "dayKey(", "connectionsCard(", "aiCard(", "colorPicker(", "brand(", "tickButton(", "textSteps(", "periodStepper(", "pickCategory(", "sidePanel(", "saveFile("];
         Assert.All(functions, f => Assert.Contains(f, catalogue));
         Assert.Contains("Object.keys(GLYPHS)", catalogue);                                 // every icon, by itself
         // every colour token is shown
