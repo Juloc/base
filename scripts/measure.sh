@@ -123,7 +123,7 @@ measure_row() {
   bytes="$(sed -E 's/.*bytes=([0-9]+).*/\1/' <<<"$counts")"
   wtrips="$(sed -E 's/.*wtrips=([0-9]+).*/\1/' <<<"$counts")"
   wstmts="$(sed -E 's/.*wstatements=([0-9]+).*/\1/' <<<"$counts")"
-  printf '%-7s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' "$method $path" \
+  printf '%-13s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' "$method $path" \
     "$(pct "$runs" 4 50) / $(pct "$runs" 4 95)" "$(pct "$runs" 1 50) / $(pct "$runs" 1 95)" "$(pct "$runs" 2 50) / $(pct "$runs" 2 95)" \
     "$(pct "$runs" 3 50) / $(pct "$runs" 3 95)" "$(pct "$runs" 5 50) / $(pct "$runs" 5 95)" \
     "$calls" "$trips" "$stmts" "$wtrips" "$wstmts" "$(awk -v b="$bytes" 'BEGIN {if (b == 0) print "-"; else printf "%.1f", b / 1000}')"
@@ -132,7 +132,7 @@ measure_row() {
 echo
 echo "Skeleton, release build, $RUNS requests after $WARM warm-up, 10 000 items, 50 rows a page (times in ms, server steps from Server-Timing; a POST has no data and render step)"
 echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); its calls and trips are 0 on the read side because the logic owns its connections (Op.Execute)."
-printf '%-7s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
+printf '%-13s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
 measure_row GET /
 measure_row POST /
 measure_row GET /sign-in
