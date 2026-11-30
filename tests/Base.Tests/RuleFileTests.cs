@@ -217,8 +217,17 @@ public partial class RuleFileTests
     // ---- DIALOG, COLOR ----
 
     [Fact]
-    public void No_blocking_dialogs() =>
-        None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(|\.showModal\(", "a dialog that blocks the page (DIALOG-01)");
+    public void No_browser_dialogs_and_only_openDialog_blocks()
+    {
+        None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
+        // the blocking kind is openDialog({ blocking: true }) and nothing else: showModal() stands once, in base.js, behind that option
+        None(Scripts(), @"\.showModal\(", "a modal dialog outside openDialog() (DIALOG-01)", f => f == "ui/base.js");
+        var script = Repo.Read("ui", "base.js");
+        Assert.Single(Regex.Matches(script, @"\.showModal\("));
+        Assert.Matches(@"if \(modal\) el\.showModal\(\); else el\.show\(\);", script);
+        Assert.Contains("blocking = false }", script);                                         // not blocking unless asked
+        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("ui", "base.css"));
+    }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()

@@ -5,7 +5,8 @@
  *   api, ApiError, errorText talk to the own server (adds the header the guard asks for, turns error codes into text)
  *   theme, prefs            light or dark, and the person's settings on the server
  *   toast                   a short message that goes away by itself
- *   openDialog, confirmDialog, closeDialogs  a big window that does not block the page, one at a time; a sheet on a phone; closes when the page changes (DIALOG-01);
+ *   openDialog, confirmDialog, closeDialogs  a big window, one at a time; a sheet on a phone; closes when the page changes (DIALOG-01). Two kinds (0.5.1):
+ *                           by default the page stays usable; blocking: true dims and locks the page until it is closed;
  *                           actions: [{ label, icon?, kind?, side?, enter?, run(dialog), more?: [{ label, icon?, danger?, run(dialog) }] }]
  *   openMenu                a small menu at a button
  *   splitButton             a main action with an arrow that opens a menu of alternatives (also as a dialog action with more: [...])
@@ -167,7 +168,8 @@ let toastRegion;
  * For something the person must not miss, use a notice in the page instead.
  */
 export function toast(text, { kind = 'info', action, timeout } = {}) {
-  if (!toastRegion) { toastRegion = h('div', { class: 'toasts', role: 'region', 'aria-live': 'polite', 'aria-label': t('toast.region') }); document.body.append(toastRegion); }
+  if (!toastRegion) toastRegion = h('div', { class: 'toasts', role: 'region', 'aria-live': 'polite', 'aria-label': t('toast.region') });
+  if (toastRegion.parentNode !== layer()) layer().append(toastRegion);       // above a blocking dialog, else it would stand under its dim
   const close = () => { clearTimeout(timer); el.remove(); };
   const el = h('div', { class: `toast ${kind}`, role: kind === 'danger' ? 'alert' : 'status' },
     kind === 'ok' ? icon('check-circle') : kind === 'danger' ? icon('alert') : null,
@@ -192,6 +194,15 @@ let lastPress = null;
 addEventListener('pointerdown', (e) => { lastPress = e.target; }, true);
 addEventListener('keydown', (e) => { lastPress = e.target; }, true);
 
+/**
+ * Where something that floats (a menu, a dropdown's list, the toasts) is put: into the topmost blocking dialog while one is open, because
+ * everything outside it is locked (inert) then; else the page.
+ */
+function layer() {
+  const top = [...openDialogs].reverse().find((d) => d.blocking);
+  return top ? top.el : document.body;
+}
+
 /** Closes every open dialog and dropdown list. The router does it when the page changes; an app may call it before it navigates by other means. */
 export function closeDialogs() {
   for (const d of [...openDialogs]) d.close();
@@ -199,8 +210,11 @@ export function closeDialogs() {
 }
 
 /**
- * Opens a dialog: big and centred on a wide screen (it can be moved by its title and does not block the page behind it), a sheet from below on a phone.
+ * Opens a dialog: big and centred on a wide screen (it can be moved by its title), a sheet from below on a phone.
  * Solid, with a faint scrim; it closes by itself when the page changes (the router calls closeDialogs()).
+ * Two kinds (DIALOG-01, the owner's choice of 2026-11-30): by default the page behind stays usable (look something up, copy a value);
+ * blocking: true dims the page more and locks it (no click, no scrolling, no focus behind it) until the dialog is closed, for a step that must be
+ * finished or cancelled first. A dialog opened while a blocking one is open blocks too.
  *  title    the heading
  *  body     a node, or a function (dialog) => node. Two columns: a .dialog-cols with a .dialog-col in each column.
  *  actions  buttons at the bottom, fixed there on a phone: { label, kind: 'primary' | 'danger' | 'ghost', side: 'start' | 'end', run(dialog) }.
@@ -214,7 +228,7 @@ export function closeDialogs() {
  * an open dialog (the question before deleting), it stands above that one.
  * Returns { el, body, close() }.
  */
-export function openDialog({ title, body, actions = [], onClose, wide = false, size }) {
+export function openDialog({ title, body, actions = [], onClose, wide = false, size, blocking = false }) {
   const opener = document.activeElement;
   const trigger = pressed(opener && opener !== document.body ? opener : lastPress);
   const fromDialog = !!trigger && [...openDialogs].some((d) => d.el.contains(trigger));
@@ -229,7 +243,8 @@ export function openDialog({ title, body, actions = [], onClose, wide = false, s
     for (const d of [...openDialogs]) d.close();
   }
   const titleId = nextId('dlg');
-  const dialog = { el: null, body: null, close, trigger };
+  const modal = blocking || [...openDialogs].some((d) => d.blocking);
+  const dialog = { el: null, body: null, close, trigger, blocking: modal };
   const bodyEl = h('div', { class: 'dialog-body' });
   const head = h('div', { class: 'dialog-head' },
     h('h2', { class: 'dialog-title', id: titleId, text: title }),
@@ -254,8 +269,8 @@ export function openDialog({ title, body, actions = [], onClose, wide = false, s
     actions.some((a) => a.side === 'start') ? h('div', { class: 'dialog-foot-start' }, actions.filter((a) => a.side === 'start').map(button)) : null,
     h('div', { class: 'dialog-foot-end' }, actions.filter((a) => a.side !== 'start').map(button))) : null;
   const sizeClass = { s: ' size-s', l: ' size-l' }[size || (wide ? 'l' : 'm')] || '';
-  const el = h('dialog', { class: 'dialog' + sizeClass, 'aria-labelledby': titleId }, head, bodyEl, foot);
-  const scrim = h('div', { class: 'dialog-scrim' });
+  const el = h('dialog', { class: 'dialog' + sizeClass + (modal ? ' blocking' : ''), 'aria-labelledby': titleId, 'aria-modal': modal ? 'true' : null }, head, bodyEl, foot);
+  const scrim = modal ? null : h('div', { class: 'dialog-scrim' });
   dialog.el = el; dialog.body = bodyEl;
   bodyEl.append(typeof body === 'function' ? body(dialog) : body);
 
@@ -264,11 +279,12 @@ export function openDialog({ title, body, actions = [], onClose, wide = false, s
     if (closed) return;
     closed = true;
     openDialogs.delete(dialog);
-    el.close(); el.remove(); scrim.remove();
+    el.close(); el.remove(); if (scrim) scrim.remove();
     if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
     if (onClose) onClose();
   }
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  el.addEventListener('cancel', (e) => { e.preventDefault(); close(); });      // the browser's own Escape of a blocking dialog: closed our way, with onClose
   // Enter in a field runs the action marked enter (or the one with a menu): one key for the usual way out
   bodyEl.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || !enterButton || e.isComposing || e.defaultPrevented || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -278,8 +294,9 @@ export function openDialog({ title, body, actions = [], onClose, wide = false, s
   });
   makeMovable(el, head);
   openDialogs.add(dialog);
-  document.body.append(scrim, el);
-  el.show();                                   // show(), not showModal(): the page behind stays usable
+  document.body.append(...(scrim ? [scrim] : []), el);
+  // show(): the page behind stays usable; showModal() (only here, DIALOG-01): the browser locks the page and dims it with the backdrop
+  if (modal) el.showModal(); else el.show();
   // into the first field; a dialog without fields starts on its first button (the harmless one), not on the close button
   const first = bodyEl.querySelector(FOCUSABLE) || (foot && foot.querySelector(FOCUSABLE)) || el.querySelector(FOCUSABLE);
   if (first) first.focus();
@@ -352,7 +369,7 @@ export function openMenu(anchor, items) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
     else if (e.key === 'Tab') close();
   });
-  document.body.append(menu);
+  layer().append(menu);
   // place it at the anchor, inside the window
   const a = anchor.getBoundingClientRect(), m = menu.getBoundingClientRect();
   const below = a.bottom + 6 + m.height <= innerHeight - 8;
@@ -590,7 +607,7 @@ export function dropdown({ name, value = '', options, id = nextId('dd'), label, 
     ui = { list, scrim, search: searchEl, none, off };
     if (searchEl) { searchEl.addEventListener('keydown', onKey); searchEl.addEventListener('input', filter); }
     openLists.add(closeNow);
-    document.body.append(...(scrim ? [scrim] : []), list);
+    layer().append(...(scrim ? [scrim] : []), list);
     dd.classList.add('open'); button.setAttribute('aria-expanded', 'true');
     place();
     if (searchEl) { searchEl.focus(); if (first) { searchEl.value = first; } }

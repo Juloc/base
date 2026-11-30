@@ -93,6 +93,7 @@
   --blur: blur(16px) saturate(1.4);
   --blur-bar: blur(20px) saturate(1.4);
   --scrim: oklch(0 0 0 / 0.32);
+  --scrim-block: oklch(0 0 0 / 0.5);       /* behind a blocking dialog (0.5.1): the page is locked, so it is dimmed more */
   --page-bg:
     radial-gradient(120% 52% at 6% -6%, light-dark(var(--accent-soft), color-mix(in oklab, var(--accent-soft) 60%, transparent)), transparent 74%),
     radial-gradient(90% 44% at 106% 16%, light-dark(color-mix(in oklab, var(--tertiary-soft) 75%, transparent), color-mix(in oklab, var(--tertiary-soft) 40%, transparent)), transparent 74%),
