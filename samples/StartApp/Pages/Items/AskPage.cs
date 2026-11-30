@@ -6,15 +6,6 @@ using Base.Web;
 
 namespace StartApp.Items;
 
-/// <summary>The titles of the person's open entries, the context of the question. Only the person's own, by the statement itself (DATA-03); at most 30, newest first.</summary>
-public sealed class ReadOpenTitles : Service<None, string[]>
-{
-    public override ServiceInfo Info => new(Op.Read, "items.read");
-
-    protected override async ValueTask<Result<string[]>> Run(Call<None> c) =>
-        (await c.Sql.QueryAsync("select title from sk_items where user_id = $1 and not done order by id desc limit 30", static r => r.GetString(0), c.Ct, c.UserId)).ToArray();
-}
-
 /// <summary>
 /// The AI through the hub in one page (AI-01), as the 0.x start app showed it in one card: a form with a question; the app builds the prompt (the titles of the open entries and the question) and the base does the rest (<see cref="AskAi"/>: the person's switch,
 /// the count before the call, the call, the fixed codes). The answer is shown on the page after the post: no redirect, because an answer is not kept anywhere. Every fixed code of the AI is its text; without a hub it says the AI is off, in words. A page that

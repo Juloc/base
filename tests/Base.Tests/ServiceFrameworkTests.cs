@@ -1,6 +1,7 @@
 using Base.Core;
 using Base.Data;
 using Base.Service;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace Base.Tests;
@@ -114,5 +115,23 @@ public class ServiceFrameworkTests
         Assert.True(table.Has("no-such-role", Permissions.Session));
         Assert.True(table.Has(Permissions.AdminRole, "anything"));
         Assert.False(table.Has("no-such-role", "a.read"));
+    }
+
+    /// <summary>A service that cannot name its permission (a public one says so on purpose, <see cref="ServiceInfo.Public"/>).</summary>
+    private sealed class NoPermission : Service<None, bool>
+    {
+        public override ServiceInfo Info => new(Op.Read, "");
+
+        protected override ValueTask<Result<bool>> Run(Call<None> c) => ValueTask.FromResult<Result<bool>>(true);
+    }
+
+    [Fact]
+    public void A_service_without_a_permission_stops_the_start()
+    {
+        // SVC-01: VerifyServices makes every service once when the app starts, so a service that names no permission stops the start and is not found by the first request
+        var bad = new ServiceCollection().AddSingleton<IService>(new NoPermission()).BuildServiceProvider();
+        Assert.Throws<ArgumentException>(() => bad.VerifyServices());
+        var good = new ServiceCollection().AddSingleton<IService>(new UserExecute("things.read")).AddSingleton<IService>(new PublicExecute()).BuildServiceProvider();
+        good.VerifyServices();
     }
 }

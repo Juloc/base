@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 1.0.0-dev.1 (pre-release of 1.0.0; 1.0.0 is not released)
 
+- **The rulebook is 1.0 (step 8, the owner's decision D6):** `docs/RULES.md` has the changed rules of 1.0 (CODE-06, DATA-01, AUTH-11, AUTH-15, SEC-01 to SEC-05, SEC-07, SEC-08, SHELL, FORM, LIST, DIALOG-01, COLOR-01, I18N, KIT, TEST-03, TEST-04) and the new ones (SVC-01, PAGE-01, PAGE-02, PERF-01 to PERF-04), each with its real test. The checks of the new rules are always on (the switch `BASE_NEW_RULES` is gone): `check-app.sh` finds a missing layer folder or SQL in a page, and `check.sh` demands a `PageBudgetTests`. The start app's files lie in `Data/`, `Service/` and `Pages/Items/`. `templates/CLAUDE.app.md` describes 1.0.
 - **From the first real app (the pilot of 1.0), what an app notices:**
   - `sessions.form_token` is `not null` (a test that inserts raw session rows must set it).
   - `[ServiceEndpoint]` paths may carry route values (`/api/routes/{id}`): each binds to the property of the same name of the input record, typed; a value that does not parse is a `404`, a body that names it with another value is a `400`, and a route value with no property to bind to stops the start.

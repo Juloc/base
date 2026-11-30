@@ -381,4 +381,4 @@ Answered by the owner on 2026-11-30:
 
 Still open:
 
-- **D6 New rules.** PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04 and the changes of section 4 need the owner's yes, rule by rule or as a whole, before step 8 writes them into the rulebook.
+- **D6 New rules: decided 2026-11-30.** The owner accepted PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04 and the changes of section 4 as a whole; they stand in `docs/RULES.md` (decision 271).

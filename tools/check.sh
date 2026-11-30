@@ -6,7 +6,7 @@
 #
 # An app of 1.0 (its base/ has src/Base.Ui) also gets the budget step: its tests include the app's PageBudgetTests (service calls, trips and size of every page, PERF-02,
 # PERF-04), and the walkthrough prints the table of times. A page over its budget in calls, trips or size is red; a page over 30 ms is named and not red (the time
-# of a shared machine is a measure, not a gate; the counts are the gate). BASE_NEW_RULES=1 also demands that the app HAS a PageBudgetTests (the proposed rules wait for the owner's decision).
+# of a shared machine is a measure, not a gate; the counts are the gate). An app must HAVE a PageBudgetTests.
 # --quick leaves the walkthrough out (for a change no page shows). A step that cannot run on this machine (no Docker, no Chromium) is
 # skipped and named in the last line; it never turns the check red. BASE_REPO names the base repository for the file rules (default: ../base).
 # Logs of a red run stay in ~/.cache/base-check/<app>/ for reading.
@@ -18,7 +18,6 @@ quick=0
 [ "${1:-}" != --quick ] || quick=1
 [ -z "${1:-}" ] || [ "$1" = --quick ] || { echo "usage: check.sh [--quick]" >&2; exit 2; }
 
-BASE_NEW_RULES="${BASE_NEW_RULES:-0}"       # 1 turns the checks of the proposed rules (PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04) into gates; the same switch as scripts/lib.sh
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_UI_LANGUAGE=en
 logs="${XDG_CACHE_HOME:-$HOME/.cache}/base-check/$(basename "$root")"
 rm -rf "$logs"; mkdir -p "$logs"
@@ -71,7 +70,7 @@ rules() {
   "$repo/scripts/check-app.sh" "$root"
 }
 
-# the budget step (1.0): the app must have its page budget test when the proposed rules are on. The test itself runs in "tests" with all the others.
+# the budget step (1.0, PERF-02, PERF-04): the app must have its page budget test. The test itself runs in "tests" with all the others.
 budget_test() {
   grep -rlq 'PageBudgetTests' tests --include=*.cs 2>/dev/null || { echo "the app has no PageBudgetTests (a test that asks every page and compares its calls, trips and size with its budget; new-app.sh writes one)"; return 1; }
 }
@@ -104,7 +103,7 @@ if [ ${#failed[@]} -eq 0 ]; then
     step "new app" scripts/test-new-app.sh
     step "migration" scripts/test-migrate.sh
     step "walkthrough pages" scripts/test-walkthrough-pages.sh
-  elif [ -d base/src/Base.Ui ] && [ "$BASE_NEW_RULES" = 1 ]; then
+  elif [ -d base/src/Base.Ui ]; then
     step "page budgets" budget_test
   fi
   step "tests" tests
