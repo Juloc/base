@@ -80,7 +80,7 @@ sed -e '/^    build:$/,/^      dockerfile: .*$/c\    build: .' "$start/docker-co
 rename_in "$target/docker-compose.yml"
 cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$target/"
 grep -v -e 'xunit' -e 'Mvc.Testing' "$BASE_SRC/Directory.Packages.props" > "$target/Directory.Packages.props"
-render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS}}|$ns|g" -e "s|{{TITLE}}|$title|g" -e "s|{{BASE_VERSION}}|$version|g" -e "s|{{ACCENT}}|$accent|g" "$1" > "$2"; }
+render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS_UPPER}}|$(tr '[:lower:]-' '[:upper:]_' <<< "$name")|g" -e "s|{{NS}}|$ns|g" -e "s|{{TITLE}}|$title|g" -e "s|{{BASE_VERSION}}|$version|g" -e "s|{{ACCENT}}|$accent|g" "$1" > "$2"; }
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"
 render "$BASE_SRC/templates/app/AGENTS.md" "$target/AGENTS.md"
 render "$BASE_SRC/templates/app/README.md" "$target/README.md"
@@ -92,7 +92,8 @@ render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"
 mkdir -p "$target/.github/workflows"
 render "$BASE_SRC/templates/app/build.yml" "$target/.github/workflows/build.yml"
-mkdir -p "$target/dev"
+mkdir -p "$target/tests" "$target/dev"
+[ ! -f "$BASE_SRC/templates/app/tests/TestDbGuard.cs" ] || render "$BASE_SRC/templates/app/tests/TestDbGuard.cs" "$target/tests/TestDbGuard.cs"
 cp "$BASE_SRC/templates/app/screenshots.sh" "$target/dev/screenshots.sh" && chmod +x "$target/dev/screenshots.sh"
 [ ! -f "$BASE_SRC/templates/app/dependabot.yml" ] || cp "$BASE_SRC/templates/app/dependabot.yml" "$target/.github/dependabot.yml"
 
