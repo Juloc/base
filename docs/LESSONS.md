@@ -25,6 +25,7 @@ A lesson that keeps coming back becomes a rule.
 - **A hidden column moved the first column to the edge** (until 0.4.5). The padding rule asked for `:first-child`, which a hidden check-box column still is. *Prevents it:* look at a table with its optional parts on and off.
 - **A catalogue demo showed `[object Object]` for months** (0.4.0 to 0.4.7). *Prevents it:* after a change to a part, open its catalogue entry.
 
+- **The page was wider than the phone because of a hidden label** (caddy and todo, 0.5.0). An absolutely placed child (the hidden input of a switch, a `.sr-only` label in a table head) is placed against its nearest positioned ancestor; the scroller in between had no position, so the child escaped it and stretched the page (1103 px at 1024). *Prevents it:* every scroller in base.css has a position (a test), `.switch` too, and `html, body { overflow-x: clip }`; the screenshot script reports a page wider than the screen.
 - **A fade mask clipped the tiles of a non-scrolling grid** (todo, 0.5.0). `.swipe`, which `numberStrip()` sets, fades the strip's edges with `mask-image`. A mask cuts everything at the element's box (rounded corners, borders, shadows), and `overflow: visible` cannot help. *Prevents it:* set no mask on a strip that does not scroll (`mask-image: none` and the `-webkit-` form); look at a part at 375 px with its edges in view.
 
 ## Tests and tools

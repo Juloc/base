@@ -322,6 +322,23 @@ public partial class RuleFileTests
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
     }
 
+    [Fact]
+    public void Every_scroller_has_a_position_and_the_page_never_scrolls_sideways()
+    {
+        // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
+        // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
+        foreach (var file in new[] { Repo.Path_("ui", "base.css"), Repo.Path_("ui", "catalog.css") })
+        {
+            var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
+                if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
+                    Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
+        }
+        var styles = Repo.Read("ui", "base.css");
+        Assert.Matches(@"html, body \{ overflow-x: clip; \}", styles);                                   // clip, not hidden: sticky bars keep working
+        Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
+    }
+
     // ---- I18N ----
 
     private static Dictionary<string, string> Dictionary(string file)
