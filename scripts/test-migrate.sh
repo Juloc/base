@@ -105,6 +105,7 @@ cat > "$app/src/OldApp/wwwroot/i18n/de.js" <<'JS'
 export default {
   // the list
   'nav.items': 'Liste',
+  'shell.nav': 'Meine Bereiche',
   'items.allItems': 'Alle Einträge',
   'items.it\'s': 'nie',
   'items.quote': 'Er sagte \'ja\'',
@@ -154,6 +155,8 @@ check "report: a service stub for every endpoint (4), the role of a protected on
 check "report: a page stub for every route of the router, with {id}" bash -c '[ "$(grep -c "^public sealed class .* : Page" "$1")" -eq 2 ] && grep -q "\[Page(\"/items/{id}\"" "$1"' _ "$r"
 check "report: the roles, the renamed keys, the line that could not be converted" bash -c 'grep -q "^- \`member\`" "$1" && grep -q "items.allItems\` -> \`items.all_items" "$1" && grep -q "items.tricky" "$1"' _ "$r"
 check "report: the own colour, the inline size and the markup trick are named" bash -c 'grep -q "ff8800" "$1" && grep -q "innerHTML" "$1"' _ "$r"
+check "report: a key the base has too is named with a new name, and check-app.sh finds it" bash -c 'grep -q "\`shell.nav\` -> \`app.shell.nav\`" "$1" && grep -q "I18N-01.*the text .shell.nav. is in" "$1"' _ "$r"
+check "check-app.sh names the 0.x leftovers (wwwroot/app.js, wwwroot/i18n) of an app on 1.0" bash -c 'grep -q "wwwroot/app.js is a leftover of 0.x" "$1" && grep -q "wwwroot/i18n is a leftover of 0.x" "$1"' _ "$r"
 check "report: what check-app.sh says (the four calls are missing)" bash -c 'grep -q "What check-app.sh says now" "$1" && grep -q "CODE-07" "$1"' _ "$r"
 check "the screen says where the report is and that nothing is committed" bash -c 'grep -q "docs/migration-1.0.md" <<< "$1" && grep -q "Nothing is committed" <<< "$1"' _ "$out"
 out="$("$M" "$app" --head 2>&1)"; rc=$?

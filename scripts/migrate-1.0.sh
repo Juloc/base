@@ -179,6 +179,18 @@ else
   say "- note: wwwroot/i18n/de.js or en.js was not found: empty Texts files were written"
 fi
 
+# a key of the app that the base has too stops the start of 1.0 (the base's texts have the names of its own parts: save, cancel, err.*, nav.* ...): the report names each with a new name
+: > "$BASE_TMP/collisions"
+for lang in de en; do
+  [ -f "$proj/Texts/$lang.txt" ] || continue
+  while IFS= read -r key; do
+    f="$(grep -lE "^${key//./\\.}[[:space:]]*=" "$app"/base/src/*/Texts/$lang.txt 2>/dev/null | head -1 || true)"
+    [ -z "$f" ] || printf '%s\t%s\n' "$key" "$(rel "$f")" >> "$BASE_TMP/collisions"
+  done < <(grep -oE '^[A-Za-z0-9_.-]+[[:space:]]*=' "$proj/Texts/$lang.txt" | tr -d ' =')
+done
+sort -u "$BASE_TMP/collisions" -o "$BASE_TMP/collisions"
+[ ! -s "$BASE_TMP/collisions" ] || say "- note: $(wc -l < "$BASE_TMP/collisions") text key(s) of the app are also keys of the base: see Texts below (the start stops on them until they are renamed)"
+
 # ---- 5. the report ----
 steps="$(cat "$report")"
 : > "$report"
@@ -304,6 +316,12 @@ steps="$(cat "$report")"
     echo
     sort -u "$BASE_TMP/renamed" | sed 's/^/- `/; s/ -> /` -> `/; s/$/`/'
   else echo "No key had to change."; fi
+  if [ -s "$BASE_TMP/collisions" ]; then
+    echo
+    echo "**Keys the base has too** (the start stops with the key and both files named; rename the key in both Texts files and in every use, or write \`#! override\` on the line above the key in both files to replace the base's text on purpose). Proposed new name in the second column:"
+    echo
+    while IFS=$'\t' read -r key at; do echo "- \`$key\` -> \`app.$key\`   (the base's: \`$at\`)"; done < "$BASE_TMP/collisions"
+  fi
   if [ -s "$BASE_TMP/unconverted" ]; then
     echo
     echo "Lines that could not be converted (write them into both files by hand):"

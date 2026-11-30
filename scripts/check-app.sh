@@ -158,6 +158,24 @@ rules_10() {
   done < <(find "$app/src" -path '*/Texts/de.txt' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
   while IFS= read -r -d '' en; do [ -f "$(dirname "$en")/de.txt" ] || bad I18N-01 "${en#"$app/"} has no de.txt next to it"
   done < <(find "$app/src" -path '*/Texts/en.txt' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  # I18N-01 (a key is in one module only): a text key of the app that the base has too stops the start (Texts.Load names the key and both files), unless the line above it says '#! override'
+  # in both languages (the app replaces a text of the base on purpose). The first name of the file shows where the key is taken twice.
+  local bf bk
+  for lang in de en; do
+    while IFS= read -r -d '' de; do
+      while IFS=$'\t' read -r key marked; do
+        [ "$marked" = override ] && continue
+        bf="$(grep -lE "^${key//./\\.}[[:space:]]*=" "$app"/base/src/*/Texts/$lang.txt 2>/dev/null | head -1 || true)"
+        [ -z "$bf" ] || bad I18N-01 "the text '$key' is in ${de#"$app/"} and also in ${bf#"$app/"}: give the app's text a new name (for example app.$key), or put '#! override' on the line above it to replace the base's text on purpose"
+      done < <(awk '/^[[:space:]]*#! override/ { m = 1; next } /^[[:space:]]*$/ { m = 0; next } /^[[:space:]]*#/ { next } /^[A-Za-z0-9_.-]+[[:space:]]*=/ { k = $0; sub(/[[:space:]]*=.*/, "", k); print k "\t" (m ? "override" : ""); m = 0 }' "$de")
+    done < <(find "$app/src" -path "*/Texts/$lang.txt" -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  done
+  # CODE-07 / the move: what is left of 0.x in an app that already is on 1.0 (a 0.x page script, its texts or the 0.x kit)
+  for d in "$app"/src/*/; do
+    [ -f "$d/$(basename "$d").csproj" ] || continue
+    for f in wwwroot/app.js wwwroot/i18n wwwroot/index.html; do [ ! -e "$d$f" ] || bad CODE-07 "${d#"$app/"}$f is a leftover of 0.x (pages are C# now; remove it when the move is done)"; done
+  done
+  [ ! -d "$app/base/ui" ] || bad CODE-07 "base/ui is the 0.x copy of the look; a base of 1.0 has none (remove it, and the Dockerfile line that copies it)"
   # I18N-02: every error code the app's server sends has a text in de and en (the app's Texts or the base's): err.<code>, or a key of the app that ends in .<code>
   c="$(app_code | xargs -0 -r grep -ohE 'Error\.(Invalid|Conflict|Forbidden|NotFound|Unauthorized)\(\s*"[a-z0-9_.]+"|new( Error)?\(\s*ErrorKind\.[A-Za-z]+,\s*"[a-z0-9_.]+"' | grep -oE '"[a-z0-9_.]+"' | tr -d '"' | grep -v '\.$' | sort -u)"
   if [ -n "$c" ]; then
