@@ -2,6 +2,7 @@
 
 Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (the copy in `base/`).
 
+0. **The owner's ground rules apply on top** (the agent rules: English, the three-part summary, approvals, nothing private, look versions up live, lessons). On the owner's machine they load by themselves from `~/.claude/CLAUDE.md`.
 1. **The rulebook is [base/RULES.md](base/RULES.md).** Every rule there applies here; cite the numbers (`AUTH-03`) in comments and reviews. A SHOULD rule that this app does not follow is written down with its reason in `docs/DECISIONS.md`.
 2. **`base/` is a copy and is never edited here** (CODE-07). A change to it goes into the base repository and comes back with its `scripts/sync-base.sh`; `scripts/check-app.sh` shows drift. After a sync, the version above changes with it.
 3. **A part of the interface comes from the base** (CODE-07). **Before building a page, look at the catalogue** (`/base/catalog.html`, KIT-02) and use what is there: `shell()`, `field()`, `openDialog()`, `toast()`, `emptyState()`, icons through `icon()`. A part the catalogue lacks: tell the base chief chat at once, build it here as a stopgap with a comment naming the base so your work goes on, then hand it over; when the base has it, switch to the base's part and remove your own. The AI goes only through the base's `HubAi` (AI-01), never through a client of the app's own.
