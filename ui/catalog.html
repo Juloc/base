@@ -231,7 +231,7 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
 
       <section class="cat-item" id="capsules">
         <h2 class="h1">Capsule and chip</h2>
-        <p class="muted">A capsule holds a group in one round outline, the chosen part is a soft accent pill inside it (from Jularr), as the current menu entry and the chosen tab. <code class="mono">segmented()</code> makes one for choices; <code class="mono">capsule({ label, items })</code> makes one for places, for example in the head of a page. A chip is a rounded rectangle with a fine edge for categories and filters; it can be a button (<code class="mono">aria-pressed</code>), a link or plain text.</p>
+        <p class="muted">A capsule holds a group in one round outline, the chosen part is a soft accent pill inside it (from Jularr), as the current menu entry and the chosen tab. <code class="mono">segmented()</code> makes one for choices; <code class="mono">capsule({ label, items })</code> makes one for places, for example in the head of a page; an entry with <code class="mono">when: false</code> is left out (0.5.1, an entry that shows only while a feature is on). A chip is a rounded rectangle with a fine edge for categories and filters; it can be a button (<code class="mono">aria-pressed</code>), a link or plain text.</p>
         <div class="cat-demo">
           <div class="stack">
             <nav class="capsule" aria-label="Kinds">
@@ -408,6 +408,37 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
         <h2 class="h1">Toolbar</h2>
         <p class="muted"><code class="mono">toolbar({ label, search, filters, menu, chips })</code> (0.4.8): the bar above a long list. A big search field, filter buttons and a ⋯ at the right; the active filters below as chips with ×. Frosted glass, as wide as the list, sticky under the shell's head (on a wide screen at the top of the window). On a phone a filter button shows only its symbol and its count. <code class="mono">setChips(list)</code> changes the chips, <code class="mono">setCount(i, n)</code> the number on a filter, <code class="mono">slot</code> (0.5.1) is a node in the bar's own row after the buttons, hidden until <code class="mono">showSlot(true)</code>: a chip like "Today" that comes and goes without the bar or the list under it changing height. A <code class="mono">dayList()</code> standing after the bar in the same page finds it by itself and sticks its day bands under it, where it really sticks (0.5.1; 12 px below the window's top on a wide screen); <code class="mono">height()</code> stays for a list that wants its own <code class="mono">top</code>.</p>
         <div class="cat-demo" data-run="toolbar" data-inline></div>
+      </section>
+
+      <section class="cat-item" id="text-steps">
+        <h2 class="h1">Numbered steps in a text</h2>
+        <p class="muted"><code class="mono">textSteps(items, { label })</code> (0.5.1, finance): steps of an instruction in a dialog or a card, each a sentence or a node, the numbers in small round marks. Not <code class="mono">flowSteps()</code>, which shows where a flow stands.</p>
+        <div class="cat-demo on-surface" data-run="textSteps" data-inline></div>
+      </section>
+
+      <section class="cat-item" id="period">
+        <h2 class="h1">Period stepper</h2>
+        <p class="muted"><code class="mono">periodStepper({ label, kind, day, kinds, max, onchange })</code> (0.5.1, finance): ‹ Nov. 2026 › with 44 px arrows; the name opens a small menu of the kinds (month, quarter, year), and a new kind keeps the first day of the old period in view. <code class="mono">max</code> (a day) stops the arrow before a period that starts after it. <code class="mono">onchange({ kind, from, to })</code> gets the first and the last day. <code class="mono">periodOf(kind, day, step)</code> and <code class="mono">periodLabel(period)</code> are there for the app's own use (the address of a page).</p>
+        <div class="cat-demo" data-run="period" data-inline></div>
+      </section>
+
+      <section class="cat-item" id="category-picker">
+        <h2 class="h1">Category picker</h2>
+        <p class="muted"><code class="mono">pickCategory({ items, value, multiple, onNew, always })</code> (0.5.1, finance): a dialog (a sheet on a phone) with a search field (a match shows its parent in grey), the six latest used as chips, then the tree (a root folds; each row its round mark, the category's symbol on its <code class="mono">--cat-n</code> colour), "New category …" last when <code class="mono">onNew(name)</code> is given (it returns the new item, which becomes the choice). One choice: a tap chooses and closes, "No category" first. Several: round ticks, a root ticks its whole subtree, "Done (3)" ends. <code class="mono">always: 'Always like this'</code> adds a check box whose state comes back with the choice. The app gives its categories flat: <code class="mono">{ id, name, parentId, colour, icon }</code>. Resolves to <code class="mono">{ value, always }</code>, or <code class="mono">undefined</code> when closed.</p>
+        <div class="cat-demo" data-run="categoryOne"></div>
+        <div class="cat-demo" data-run="categoryMany"></div>
+      </section>
+
+      <section class="cat-item" id="side-panel">
+        <h2 class="h1">Side panel</h2>
+        <p class="muted"><code class="mono">sidePanel({ title, label, body, foot, stay, onClose })</code> (0.5.1, finance's coach): on a wide screen docked at the right, the page narrows beside it and stays usable; on a phone a full sheet with a back arrow. <code class="mono">title</code> may be empty (then <code class="mono">label</code> names it); <code class="mono">foot</code> stands at the bottom (a field and a send button). One at a time; it closes when the page changes (unless <code class="mono">stay: true</code>), by Escape and by its button.</p>
+        <div class="cat-demo" data-run="sidePanel"></div>
+      </section>
+
+      <section class="cat-item" id="save-file">
+        <h2 class="h1">Save a large file</h2>
+        <p class="muted"><code class="mono">await saveFile({ url, method, body, filename })</code> of <code class="mono">base.js</code> (0.5.1, finance's export): where the browser has a save dialog (Chrome, Edge) it asks for the place first and streams the server's answer straight into the file, so a large export is never held in memory; elsewhere (Safari, Firefox) the answer becomes a Blob and is downloaded. Call it from the click (the save dialog needs it). Resolves to <code class="mono">false</code> when the person cancelled; a refusal of the server throws an <code class="mono">ApiError</code> like <code class="mono">api()</code>. Here: the about answer of this app.</p>
+        <div class="cat-demo" data-run="saveFile"></div>
       </section>
 
       <section class="cat-item" id="flowsteps">
@@ -601,7 +632,7 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
 
       <section class="cat-item" id="shell">
         <h2 class="h1">Shell</h2>
-        <p class="muted">The frame of every app (SHELL-01): on a phone a head and a floating white pill at the bottom that holds all places and is swiped sideways (the current one is scrolled to the middle, the edges fade), thought of first (MOBILE-02); on a wide screen the menu on the left. A dot or a count on a place: <code class="mono">navBadge(path, value)</code>. The person menu (settings, light or dark, sign out) is the same everywhere (SHELL-01). <a href="/">Open the app</a> to see it live.</p>
+        <p class="muted">The frame of every app (SHELL-01): on a phone a head and a floating white pill at the bottom that holds all places and is swiped sideways (the current one is scrolled to the middle, the edges fade), thought of first (MOBILE-02); on a wide screen the menu on the left. A dot or a count on a place: <code class="mono">navBadge(path, value)</code> (it covers "a badge on a menu entry", in the side menu and the pill). A place may count as current for more paths: <code class="mono">{ label, icon, href: '#/contracts', also: ['/budgets', '/forecast'] }</code> (0.5.1), so the pages of its capsule mark it too; the longest matching path wins. The person menu (settings, light or dark, sign out) is the same everywhere (SHELL-01). <a href="/">Open the app</a> to see it live.</p>
         <div class="cat-demo" data-nocode>
           <div class="shell-sketch">
             <div class="sketch sketch-phone"><div class="sk-head">head · title · person</div><div class="sk-main">page</div><div class="sk-tabs">menu pill: all places, swipe</div></div>

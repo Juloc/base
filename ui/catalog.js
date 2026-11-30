@@ -1,7 +1,7 @@
 /* The script of the catalogue page: shows the code of every example (read from the example itself), runs the examples that are
  * JavaScript, and lets one try light, dark and any accent hue. English only: the page is for people who build apps. */
-import { h, icon, brand, svg, hydrateIcons, colorPicker, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
-import { table, tabs, chips, numberBox, numberStrip, tickButton, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
+import { h, icon, brand, svg, hydrateIcons, colorPicker, saveFile, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
+import { table, tabs, chips, numberBox, numberStrip, tickButton, textSteps, periodStepper, pickCategory, sidePanel, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
 import { authCard, stateCard } from './gate.js';
 import { confirmIdentity, aiCard } from './account.js';
 import { connectionsCard } from './hub.js';
@@ -282,6 +282,46 @@ const demos = {
       ], 'Today'),
       numberStrip(['Income', 'Spending', 'Set aside', 'Saving rate', 'Transfers', 'Refunds'].map((label, i) => numberBox({ icon: ['coins', 'cart', 'piggy', 'chart', 'arrows', 'refund'][i], value: [3200, 2140, 600, '19 %', 4, 2][i], label, note: i === 0 ? 'until 14 Dec' : null })), 'This month'),
       h('div', { class: 'cluster' }, ring(21, 30, '', { label: '21 of 30 days left' }), ring(9, 30, 'warn'), ring(2, 30, 'danger'), ring(30, 30, 'ok', { text: 'OK', label: 'valid' })));
+  },
+  textSteps() {
+    return textSteps(['Open the online banking of your bank.', 'Go to Settings › Access and choose “New access for apps”.', h('span', null, 'Paste the code here and press ', h('b', { text: 'Connect' }), '.')]);
+  },
+  period() {
+    const out = h('span', { class: 'muted' });
+    const show = (p) => { out.textContent = `${p.from} to ${p.to}`; };
+    const stepper = periodStepper({ label: 'Period of the report', kind: 'month', max: new Date().toISOString().slice(0, 10), onchange: show });
+    show(stepper.value());
+    return h('div', { class: 'cluster' }, stepper.el, out);
+  },
+  async categoryOne() {
+    const items = [
+      { id: 'food', name: 'Food', colour: 2, icon: 'cart' }, { id: 'bakery', name: 'Bakery', parentId: 'food', colour: 2, icon: 'coffee' }, { id: 'market', name: 'Market', parentId: 'food', colour: 2, icon: 'bag' },
+      { id: 'move', name: 'Getting around', colour: 0, icon: 'car' }, { id: 'fuel', name: 'Fuel', parentId: 'move', colour: 0, icon: 'fuel' }, { id: 'bus', name: 'Bus and train', parentId: 'move', colour: 0, icon: 'bus' },
+      { id: 'home', name: 'Home', colour: 5, icon: 'home' }, { id: 'power', name: 'Power', parentId: 'home', colour: 5, icon: 'plug' },
+      { id: 'pay', name: 'Income', colour: 7, icon: 'coins' },
+    ];
+    const chosen = await pickCategory({ items, value: 'bakery', always: 'Always like this', onNew: async (name) => ({ id: 'n' + Date.now(), name: name || 'New', colour: 3, icon: 'tag' }) });
+    toast(chosen === undefined ? 'Closed' : `Chosen: ${chosen.value}${chosen.always ? ', always' : ''}`);
+  },
+  async categoryMany() {
+    const items = [
+      { id: 'food', name: 'Food', colour: 2, icon: 'cart' }, { id: 'bakery', name: 'Bakery', parentId: 'food', colour: 2, icon: 'coffee' }, { id: 'market', name: 'Market', parentId: 'food', colour: 2, icon: 'bag' },
+      { id: 'move', name: 'Getting around', colour: 0, icon: 'car' }, { id: 'fuel', name: 'Fuel', parentId: 'move', colour: 0, icon: 'fuel' },
+      { id: 'home', name: 'Home', colour: 5, icon: 'home' },
+    ];
+    const chosen = await pickCategory({ items, multiple: true, selected: ['fuel'], title: 'Categories of the budget' });
+    toast(chosen === undefined ? 'Closed' : `Chosen: ${chosen.value.join(', ') || 'none'}`);
+  },
+  sidePanel() {
+    const question = h('input', { class: 'input', type: 'text', placeholder: 'Ask about your numbers', 'aria-label': 'Question' });
+    const log = h('div', { class: 'stack s' }, h('p', { class: 'muted', text: 'The conversation is not kept.' }));
+    const send = () => { if (question.value.trim()) { log.append(h('div', { class: 'notice', text: question.value.trim() })); question.value = ''; } };
+    question.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+    sidePanel({ label: 'Coach', body: log, foot: h('div', { class: 'input-group' }, question, h('button', { class: 'btn primary', type: 'button', text: 'Send', onclick: send })) });
+  },
+  async saveFile() {
+    const saved = await saveFile({ url: '/api/about', method: 'GET', filename: 'about.json', type: 'application/json' });
+    toast(saved ? 'Saved' : 'Cancelled');
   },
   tick() {
     const row = (title, done) => h('li', null, h('div', { class: 'row' }, tickButton({ label: 'Done: ' + title, done, run: (on) => new Promise((r) => setTimeout(r, 300)).then(() => toast(on ? title + ' done' : title + ' open again')) }), h('span', { class: 'row-main' }, h('span', { class: 'row-title', text: title }))));
