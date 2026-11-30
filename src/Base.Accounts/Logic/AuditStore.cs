@@ -28,6 +28,9 @@ public sealed class AuditStore(NpgsqlDataSource db, TimeProvider time)
     /// <summary>The statement of <see cref="ListForUserAsync"/>, for the 1.0 services that read a history on the request's read connection.</summary>
     internal const string ListForUserSql = "select id, at, user_name, event, detail, ip from account_audit where user_name = $1 order by id desc limit $2";
 
+    /// <summary>The history of one person by their id (the name is found inside the statement), for the page read of an administrator's view of a person.</summary>
+    internal const string ListForPersonSql = "select id, at, user_name, event, detail, ip from account_audit where user_name = (select name from users where id = $1) order by id desc limit $2";
+
     public async Task<IReadOnlyList<AuditEntry>> ListAsync(int limit, CancellationToken ct = default) =>
         await db.QueryAsync("select id, at, user_name, event, detail, ip from account_audit order by id desc limit $1", Read, ct, Math.Clamp(limit, 1, 200));
 }

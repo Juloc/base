@@ -206,7 +206,7 @@ public partial class PageBudgetTests
 
     /// <summary>
     /// The pages of the base itself (step 6a): the account, the people, the invitation, the confirm page and the settings, asked once with made-up rows in bulk (300 people), keep the budget each declares (the default of 3 calls, 3 trips and
-    /// 100 kB, the account with one trip more for its three small reads) and these exact counts. The services that hash a password or own their statements are Execute: they cost a call and no trip the scope can count.
+    /// 100 kB, the account too, since its three reads travel as one batch) and these exact counts. The services that hash a password or own their statements are Execute: they cost a call and no trip the scope can count.
     /// </summary>
     [Fact]
     public async Task Every_page_of_the_base_keeps_its_budget_with_300_people_and_these_exact_counts()
@@ -248,7 +248,7 @@ public partial class PageBudgetTests
         const string Default = "[calls=3, trips=3, kb=100]";
         string[] expected =
         [
-            "GET /account => calls=3, trips=4, statements=4, wtrips=0, wstatements=0 [calls=3, trips=4, kb=100]",                    // three small reads, each a service; one trip more than the default, declared
+            "GET /account => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                                    // one page read: the recovery codes left, the devices and the history in ONE batch (the caller is the other trip)
             "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
             "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
@@ -257,11 +257,11 @@ public partial class PageBudgetTests
             "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                                 // the roles are in memory: a call, no trip
             "GET /people/PERSON => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/PERSON/role => calls=2, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/role => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                          // one page read: the person and the roles of the app (in memory)
             "GET /people/PERSON/block => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/unblock => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/delete => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/PERSON/history => calls=2, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                      // the person, then their history (the logic owns its statements: no trip the scope counts)
+            "GET /people/PERSON/history => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                     // one page read: the person and their history in ONE batch
             "GET /settings/appearance => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/installation => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /confirm?next=%2F => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // the state of the proof: the logic owns its statements

@@ -20,7 +20,7 @@ internal sealed class InviteLinkDialog(string name, string link, DateTimeOffset 
 /// <summary>Loads the one person a page of the people is about (a 404 when the id is none) so each of those pages need only say what it asks and what it does.</summary>
 internal abstract class PersonDialogPage(ReadPerson read) : Page
 {
-    protected PersonListed Person { get; private set; } = new(new PersonRow(Guid.Empty, "", null, PersonState.Active, false, default, null), null);
+    protected PersonListed Person { get; set; } = new(new PersonRow(Guid.Empty, "", null, PersonState.Active, false, default, null), null);
     protected Guid Id => Person.Person.Id;
 
     /// <summary>The id of the person the address names; the post reads it again, a post keeps nothing of the visit.</summary>
@@ -134,17 +134,17 @@ internal sealed class PersonInvitePage(ReadPerson read, InvitePersonAgain invite
 
 /// <summary>Changes the one role of a person. The last administrator cannot lose the role and the role of a person of the hub comes from the hub (AUTH-12): each stands as the problem of the form. The change applies at once.</summary>
 [Page("/people/{id:guid}/role", BasePermissions.People, MaxBody = 4096)]
-internal sealed class PersonRolePage(ReadPerson read, ReadRoles readRoles, SetPersonRole setRole) : PersonDialogPage(read)
+internal sealed class PersonRolePage(ReadPerson read, ReadPersonWithRoles readWithRoles, SetPersonRole setRole) : PersonDialogPage(read)
 {
     private IReadOnlyList<AppRole> _roles = [];
 
     public override async ValueTask Load(PageContext c)
     {
-        await base.Load(c);
-        if (c.Error is not null) return;
-        var roles = await c.Run(readRoles, default);
-        if (!roles.Ok) { c.Fail(roles.Error!); return; }
-        _roles = roles.Value;
+        // one page read: the person and the roles of the app in one call (the base's own read of the person is not asked a second time)
+        var result = await c.Run(readWithRoles, IdOf(c));
+        if (!result.Ok) { c.Fail(result.Error!); return; }
+        Person = result.Value.Person;
+        _roles = result.Value.Roles;
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
@@ -221,7 +221,7 @@ internal sealed class PersonDeletePage(ReadPerson read, DeletePerson delete) : P
 
 /// <summary>The security history of one person (the newest 50 entries, AUTH-10) for the administrator: what happened to the account, never a secret.</summary>
 [Page("/people/{id:guid}/history", BasePermissions.People)]
-internal sealed class PersonHistoryPage(ReadPerson read, ReadPersonHistory history) : PersonDialogPage(read)
+internal sealed class PersonHistoryPage(ReadPerson read, ReadPersonWithHistory readWithHistory) : PersonDialogPage(read)
 {
     private IReadOnlyList<AuditEntry> _entries = [];
 
@@ -240,11 +240,11 @@ internal sealed class PersonHistoryPage(ReadPerson read, ReadPersonHistory histo
 
     public override async ValueTask Load(PageContext c)
     {
-        await base.Load(c);
-        if (c.Error is not null) return;
-        var result = await c.Run(history, Id);
+        // one page read: the person and their history in one call and one batch
+        var result = await c.Run(readWithHistory, IdOf(c));
         if (!result.Ok) { c.Fail(result.Error!); return; }
-        _entries = result.Value;
+        Person = result.Value.Person;
+        _entries = result.Value.History;
     }
 
     public override void Define(PageBody page)
