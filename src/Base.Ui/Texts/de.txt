@@ -143,3 +143,8 @@ fmt.in.hour.one = in {n} Stunde
 fmt.in.hour.other = in {n} Stunden
 fmt.in.day.one = in {n} Tag
 fmt.in.day.other = in {n} Tagen
+
+# step 7d: tables
+table.details = Details anzeigen
+table.active = Aktiv
+table.add = Hinzufügen

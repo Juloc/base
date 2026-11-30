@@ -422,3 +422,8 @@ catalog.p7a.tiles.never = Nie
 catalog.p7a.tiles.never_line = Nur wenn du den Knopf drückst.
 catalog.p7a.flash.text = Dieser Eintrag wurde gerade hinzugefügt.
 catalog.p7a.meter.storage = Speicher
+
+# step 7d: the examples of the framework parts
+catalog.p7d.table.label = Beispiel-Routen
+catalog.p7d.table.name = Name
+catalog.p7d.table.target = Ziel
