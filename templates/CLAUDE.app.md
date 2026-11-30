@@ -12,7 +12,7 @@ Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (
 7. **No new packages, no build step in the browser, no variables in the Compose file** (CODE-02, CODE-06, OPS-02).
 8. **Nothing private in the repository** (SEC-06). **Never type a real password**; test accounts are throwaway values on localhost.
 9. **Verify by running** (TEST-02): `docker compose up -d --build`, then look at the change at 375 px and wide, light and dark. Say what was not checked.
-10. **Docs change with behaviour.** Commits are small with a clear subject.
+10. **Docs change with behaviour.** Commits are small with a clear subject. Work goes to `dev` without asking; a release (`dev` into `main`, tag, GitHub Release) needs the owner's yes (agent rules C-04). Build chats run on Sonnet, the chief on Opus (C-20).
 11. **The README is the product page** (DOC-01 to DOC-04): in English, written for the person who uses the app (what they get, not how it is built), screenshots with made-up data, how to install it, links to `docs/`. Work notes, plans, decisions, structure and anything the owner said go to `docs/`, never into the README. When the example feature is replaced, the README is rewritten for what the app is for.
 12. **Read `base/LESSONS.md` and `docs/LESSONS.md` before work** (DOC-06). After a mishap write three lines in `docs/LESSONS.md` (what happened, why, what prevents it now); tell the base chief chat when other apps can learn from it.
 12. **A release renews the README and is a GitHub Release** (DOC-05): read the README against the version, make the screenshots again when something visible changed, tag, then `gh release create vX.Y.Z --notes-file <notes>` with notes for the people who use the app, from `CHANGELOG.md`.
