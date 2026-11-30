@@ -88,12 +88,34 @@ internal static class ItemEndpoints
     }
 }
 CS
+cat > "$app/src/OldApp/Items/RouteEndpoints.cs" <<'CS'
+internal static class RouteEndpoints
+{
+    private const string Prefix = "/api/routes";
+    public static void MapRoutes(this IEndpointRouteBuilder app)
+    {
+        var door = app.MapGroup(Prefix)
+            .RequireRole("editor");
+        door.MapGet("/", ListRoutes);
+        door.MapPut("/{id}", async (Guid id, HttpContext ctx) => Results.Ok());
+        var open = app.MapGroup("/api/open");
+        open.AddEndpointFilter(async (inv, next) => await next(inv));
+        open.MapPost("/ping", async (HttpContext ctx) => Results.Ok());
+        var odd = app.MapGroup(Compute());
+        odd.MapGet("/x", async () => Results.Ok());
+    }
+}
+CS
 cat > "$app/src/OldApp/wwwroot/app.js" <<'JS'
 import { router } from '/base/base.js';
 const pages = router({
   '/': listPage,
   '/items/:id': itemPage,
 }, frame);
+Object.assign(pages, router(Object.fromEntries(Object.entries({
+  '/routes': () => routesPage(pages),
+  '/routes/:id/edit': (p) => routePage(pages, { id: p.id }),
+}).map(([k, fn]) => [k, own(fn)])), frame));
 el.innerHTML = '<b>x</b>';
 JS
 cat > "$app/src/OldApp/wwwroot/app.css" <<'CSS'
@@ -151,8 +173,12 @@ check "Texts: a comment of the script stays a comment" has "# the list" "$d/de.t
 check "Assets/app.css holds the colour of the app and nothing else of the old css" bash -c 'grep -q -e "--accent-hue: 152;" "$1" && ! grep -q "ff8800" "$1"' _ "$app/src/OldApp/Assets/app.css"
 r="$app/docs/migration-1.0.md"
 check "the report exists and names the base versions" bash -c 'grep -q "0.4.12 to" "$1"' _ "$r"
-check "report: a service stub for every endpoint (4), the role of a protected one" bash -c '[ "$(grep -c "^public sealed class .* : Service<TODO, TODO>" "$1")" -eq 4 ] && grep -q "POST /api/items   (role today: admin)" "$1" && grep -q "class ReadItemsOne" "$1"' _ "$r"
-check "report: a page stub for every route of the router, with {id}" bash -c '[ "$(grep -c "^public sealed class .* : Page" "$1")" -eq 2 ] && grep -q "\[Page(\"/items/{id}\"" "$1"' _ "$r"
+check "report: a service stub for every endpoint (4), the role of a protected one" bash -c '[ "$(grep -c "^public sealed class .* : Service<TODO, TODO>" "$1")" -eq 8 ] && grep -q "POST /api/items   (role today: admin)" "$1" && grep -q "class ReadItem " "$1"' _ "$r"
+check "report: a page stub for every route of the router, with {id}" bash -c '[ "$(grep -c "^public sealed class .* : Page" "$1")" -eq 4 ] && grep -q "\[Page(\"/items/{id}\"" "$1"' _ "$r"
+check "report: a MapGroup keeps its prefix and its role, a method group gives the name, a route value is one" bash -c 'grep -q "// GET /api/routes/   (role today: editor)" "$1" && grep -q "class ListRoutes " "$1" && grep -q "// PUT /api/routes/{id}   (role today: editor)" "$1" && grep -q "class UpdateRoute " "$1"' _ "$r"
+check "report: a group with a filter says unknown, a prefix it cannot read says unknown" bash -c 'grep -q "POST /api/open/ping   (role today: unknown (the group open has a filter" "$1" && grep -q "GET <unknown prefix of the group odd>/x" "$1"' _ "$r"
+check "report: the pages of a router that is wrapped (a hash router) are found" bash -c 'grep -q "\[Page(\"/routes/{id}/edit\"" "$1"' _ "$r"
+check "report: no absolute path of the machine in it (SEC-06)" bash -c '! grep -qE "$2|/home/|/tmp/" "$1"' _ "$r" "$tmp"
 check "report: the roles, the renamed keys, the line that could not be converted" bash -c 'grep -q "^- \`member\`" "$1" && grep -q "items.allItems\` -> \`items.all_items" "$1" && grep -q "items.tricky" "$1"' _ "$r"
 check "report: the own colour, the inline size and the markup trick are named" bash -c 'grep -q "ff8800" "$1" && grep -q "innerHTML" "$1"' _ "$r"
 check "report: a key the base has too is named with a new name, and check-app.sh finds it" bash -c 'grep -q "\`shell.nav\` -> \`app.shell.nav\`" "$1" && grep -q "I18N-01.*the text .shell.nav. is in" "$1"' _ "$r"
