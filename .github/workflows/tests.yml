@@ -40,12 +40,14 @@ jobs:
           global-json-file: global.json
       - name: Sync guard (an app never crosses its major version by accident)
         run: scripts/test-sync-guard.sh
+      - name: The move of an app of 0.x (migrate-1.0.sh)
+        run: scripts/test-migrate.sh
       - name: Build
         run: dotnet build base.slnx
       - name: Tests (with database)
         run: dotnet test --project tests/Base.Tests/Base.Tests.csproj --no-build
 
-  # The promise of the base: an app made by the script builds, is clean against the rules, and its image builds.
+  # The promise of the base: an app made by the script builds, is clean against the rules, passes its page budgets and its image builds (scripts/test-new-app.sh does the same in one script).
   new-app:
     runs-on: ubuntu-latest
     steps:
@@ -53,6 +55,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - name: A fresh app is what the base promises (files, names, build, rules, sync, page budgets)
+        run: scripts/test-new-app.sh
       - name: Make an app
         run: scripts/new-app.sh ci-probe "$RUNNER_TEMP/ci-probe" --accent 152 --head
       - name: The made app builds
@@ -61,5 +65,3 @@ jobs:
         run: scripts/check-app.sh "$RUNNER_TEMP/ci-probe" --head
       - name: Its image builds
         run: docker build -t ci-probe:ci "$RUNNER_TEMP/ci-probe"
-      - name: The image of the start app builds
-        run: docker build -f samples/StartApp/Dockerfile -t startapp:ci .

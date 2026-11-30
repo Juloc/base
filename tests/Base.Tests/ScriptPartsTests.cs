@@ -11,13 +11,13 @@ namespace Base.Tests;
 /// </summary>
 public partial class ScriptPartsTests
 {
-    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Other, TestPerson Viewer)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Other, TestPerson Viewer)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddPersonAsync("Test Person", "member", "en"), await kit.AddPersonAsync("Test Other", "member", "en"), await kit.AddPersonAsync("Test Viewer", "viewer", "en"));
     }
 
-    private static HttpRequestMessage Loader(SkeletonKit kit, string url, TestPerson? who)
+    private static HttpRequestMessage Loader(StartAppKit kit, string url, TestPerson? who)
     {
         var request = kit.Get(url, who?.Token);
         request.Headers.Add("X-Base-Part", "1");
@@ -25,14 +25,14 @@ public partial class ScriptPartsTests
         return request;
     }
 
-    private static HttpRequestMessage Browser(SkeletonKit kit, string url, TestPerson? who)
+    private static HttpRequestMessage Browser(StartAppKit kit, string url, TestPerson? who)
     {
         var request = kit.Get(url, who?.Token);
         request.Headers.Add("Accept", "text/html,application/xhtml+xml");
         return request;
     }
 
-    private static Task<HttpResponseMessage> Send(SkeletonKit kit, string url, TestPerson who, params (string Name, string Value)[] fields) =>
+    private static Task<HttpResponseMessage> Send(StartAppKit kit, string url, TestPerson who, params (string Name, string Value)[] fields) =>
         kit.Client.SendAsync(kit.Post(url, who, who.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value))));
 
     // ---- the part's endpoint ----
@@ -84,7 +84,7 @@ public partial class ScriptPartsTests
         Assert.Matches(@"number-value"">2</strong><span class=""number-label"">Done", html);
         Assert.Matches(@"number-value"">7</strong><span class=""number-label"">All", html);
         // a part costs the caller trip plus its own: one call, two trips, two statements (the page's own request is not asked again)
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(response));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         var timing = response.Headers.GetValues("Server-Timing").Single();
         foreach (var step in new[] { "shell;dur=", "data;dur=", "render;dur=", "total;dur=" }) Assert.Contains(step, timing);
         // the budget the part declares: the counts of a page, and 100 ms instead of 30
@@ -109,7 +109,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<div class=\"shell\">", html);                                       // the shell around the part: it works as a link without script
         Assert.Contains("number-strip", html);
         Assert.Contains("<title>", html);
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(response));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
         Assert.Single(Regex.Matches(html, "<script"));                                          // a part with no scripted element needs none but the registration of the worker (step 6a)
         Assert.Contains("/pwa.js\"", html);
@@ -155,7 +155,7 @@ public partial class ScriptPartsTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
-        var page = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var page = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         var css = await kit.Client.GetStringAsync(Regex.Match(page, "href=\"(/a/[0-9a-f]{16}/c/Deferred\\.css)\"").Groups[1].Value);
         var defined = Regex.Matches(css, @"\.(dh|dhp)-(\d+) \{ height: (\d+)px; \}").Select(m => (m.Groups[1].Value, int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value))).ToList();
         Assert.All(defined, d => Assert.Equal(d.Item2, d.Item3));
@@ -184,24 +184,24 @@ public partial class ScriptPartsTests
         static string[] Styles(string html) => [.. Regex.Matches(html, "<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/([^\"]+)\">").Select(m => m.Groups[1].Value)];
 
         // the list: a deferred part, a table whose rows are links and can be chosen; its own file beside it (ItemsPage.css)
-        var list = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal(["c/Deferred.js", "c/Table.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "base.css", "pages.css", "c/Deferred.css", "c/Table.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
-        var settings = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
+        var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
         Assert.Equal(["c/Color.js", "c/Dropdown.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
         foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/about" })
         {
-            var html = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
+            var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
             Assert.Equal(["pwa.js"], Scripts(html));
             Assert.Single(Regex.Matches(html, "<script"));
             Assert.DoesNotContain("c/Deferred", html);
         }
-        Assert.DoesNotContain("<script", await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));
+        Assert.DoesNotContain("<script", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));
         // a viewer's list has the deferred part and the row links, but no choosing of rows
-        var viewerList = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", (await kit.AddPersonAsync("Test Viewer 2", "viewer", "en")).Token)));
+        var viewerList = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", (await kit.AddPersonAsync("Test Viewer 2", "viewer", "en")).Token)));
         Assert.DoesNotContain("has-select", viewerList);
 
         // every file the head names is served, as written, and immutable
@@ -288,7 +288,7 @@ public partial class ScriptPartsTests
         var theirs = await db.Data.QueryAsync("select id from sk_items where user_id = $1 order by title", r => r.GetGuid(0), TestContext.Current.CancellationToken, other.Id);
 
         // the list offers it: a check box per row, in a form beside the table, and the delete action
-        var list = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal(5, Regex.Matches(list, "name=\"id\" value=\"[0-9a-f-]{36}\" form=\"bulk-id\"").Count);
         Assert.Contains("action=\"/items/bulk\"", list);
         Assert.Contains("name=\"do\" value=\"delete\"", list);
@@ -302,13 +302,13 @@ public partial class ScriptPartsTests
         Assert.Contains($"name=\"id\" value=\"{mine[0]}\"", question);
         Assert.DoesNotContain("not-an-id", question);
         Assert.Equal(8, await db.ScalarAsync<long>("select count(*) from sk_items"));
-        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(asked));
+        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(asked));
 
         // step 2: confirmed. ONE call, ONE write transaction (the check of the session, the statement, the commit); only the person's own two go
         var done = await Send(kit, "/items/bulk", member, ("confirm", "1"), ("id", mine[0].ToString()), ("id", mine[1].ToString()), ("id", theirs[0].ToString()));
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         Assert.Equal("/", done.Headers.Location!.OriginalString);
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", SkeletonKit.Numbers(done));
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", StartAppKit.Numbers(done));
         Assert.Equal(3, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", member.Id));
         Assert.Equal(3, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", other.Id));       // another person's id changed nothing
 
@@ -328,7 +328,7 @@ public partial class ScriptPartsTests
         Assert.Equal(3, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", member.Id));
     }
 
-    private const int DeleteItemsLimit = Skeleton.Items.DeleteItems.Most;
+    private const int DeleteItemsLimit = StartApp.Items.DeleteItems.Most;
 
     [Fact]
     public async Task A_viewer_is_refused_the_bulk_delete_and_a_post_needs_the_origin_and_the_token()

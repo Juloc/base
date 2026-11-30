@@ -9,9 +9,9 @@ namespace Base.Tests;
 /// <summary>The pages that say something went wrong (403, 404, 413, 429, 500) in the look of the door's cards: for a browser a page, for anything else the plain text, and always the same status.</summary>
 public class ErrorPageTests
 {
-    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddPersonAsync("Test Person", "member"), await kit.AddPersonAsync("Test Viewer", "viewer", "en"));
     }
 
@@ -32,11 +32,11 @@ public class ErrorPageTests
         Assert.Equal(HttpStatusCode.Forbidden, page.StatusCode);
         Assert.Equal("text/html; charset=utf-8", page.Content.Headers.ContentType!.ToString());
         Assert.Equal("no-store", page.Headers.CacheControl!.ToString());
-        var html = await SkeletonKit.Html(page);
+        var html = await StartAppKit.Html(page);
         Assert.Contains("<main class=\"auth\"><div class=\"auth-card\"><div class=\"state\" role=\"alert\"><span class=\"state-mark danger\">", html);
         Assert.Contains("<h1 class=\"auth-title\">Not allowed</h1>", html);                          // in the language of the person (the viewer reads English)
         Assert.Contains("<a class=\"btn\" href=\"/\">Back to the start</a>", html);
-        Assert.Contains("<title>Not allowed · Skeleton</title>", html);
+        Assert.Contains("<title>Not allowed · Start App</title>", html);
         Assert.Contains("Content-Security-Policy", string.Join(' ', page.Headers.Select(h => h.Key)));
 
         foreach (var accept in new[] { null, "application/json", "*/*", "text/plain" })
@@ -61,11 +61,11 @@ public class ErrorPageTests
         {
             var response = await kit.Client.SendAsync(Html(kit.Get("/no/such/page", who)));
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-            var html = await SkeletonKit.Html(response);
+            var html = await StartAppKit.Html(response);
             Assert.Contains("<h1 class=\"auth-title\">", html);
             Assert.DoesNotContain("/no/such/page", html);
         }
-        var german = await SkeletonKit.Html(await kit.Client.SendAsync(Html(kit.Get("/nope", member.Token))));
+        var german = await StartAppKit.Html(await kit.Client.SendAsync(Html(kit.Get("/nope", member.Token))));
         Assert.Contains("Seite nicht gefunden", german);
         Assert.Contains("<html lang=\"de\">", german);
         // without Accept the answer is as short as it was
@@ -86,11 +86,11 @@ public class ErrorPageTests
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var big = Html(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x", new string('n', 70 * 1024))));
+        var big = Html(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("x", new string('n', 70 * 1024))));
         var response = await kit.Client.SendAsync(big);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
-        Assert.Contains("Zu groß", await SkeletonKit.Html(response));
-        var plain = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x", new string('n', 70 * 1024))));
+        Assert.Contains("Zu groß", await StartAppKit.Html(response));
+        var plain = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("x", new string('n', 70 * 1024))));
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, plain.StatusCode);
         Assert.Equal("413 The request is too large.", await plain.Content.ReadAsStringAsync());
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items"));
@@ -106,7 +106,7 @@ public class ErrorPageTests
 
         var response = await kit.Client.SendAsync(Html(kit.Get("/", member.Token)));
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        var html = await SkeletonKit.Html(response);
+        var html = await StartAppKit.Html(response);
         Assert.Contains("<h1 class=\"auth-title\">Etwas ist schiefgegangen</h1>", html);
         foreach (var leak in new[] { "sk_items", "Npgsql", "relation", "Exception", "   at ", "42P01", "select " }) Assert.DoesNotContain(leak, html);
         Assert.Equal(1, kit.Logs.Lines.Count(l => l.Contains("Unexpected error in GET /")));

@@ -32,7 +32,7 @@ internal static partial class Describe
             options.Icon, options.AccentHue, options.Start, [.. options.Roles], new EmbedInfo(false));
         app.MapGet(RawDoors.About, (HttpContext ctx, RateLimit limit) =>
         {
-            // both hosts have the hub's store; a host without one (a test of the 0.x kind) says the app cannot be shown in the hub's window
+            // a host without the hub's store says the app cannot be shown in the hub's window
             var hub = ctx.RequestServices.GetService<HubSettingsStore>();
             if (!limit.Allow("about", ctx.ClientIp(), PerMinute, out var wait)) return Base.Core.Error.TooMany(wait).ToHttp();
             // the one answer of the API a proxy or hub may keep for a few minutes: it is the same for everybody and holds nothing private

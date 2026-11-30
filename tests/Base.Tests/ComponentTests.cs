@@ -8,7 +8,7 @@ using Microsoft.Extensions.Primitives;
 namespace Base.Tests;
 
 /// <summary>
-/// The components of 1.0 step 4a against the markup the 0.x functions of ui/ make (the same classes and the same element structure, so ui/base.css styles them as before), the text they write is encoded,
+/// The components of 1.0 step 4a against the markup the 0.x functions of ui/ made (the same classes and the same element structure, so base.css styles them as before), the text they write is encoded,
 /// and the icons: every name a component uses is in the sprite, and the sprite is made from the icons.js that is in the repository.
 /// </summary>
 public partial class ComponentTests
@@ -45,22 +45,24 @@ public partial class ComponentTests
         // a place of the menu with an icon the base does not have stops the start
         Assert.Throws<ArgumentException>(() => IconSprite.Require("no-such-icon"));
         Assert.Throws<ArgumentException>(() => new ShellInfo("App", new Glyph("<path d=\"M0 0\"/>"), [new Place("/", "t.a", "no-such-icon", "x")], false));
-        // every icon of ui/icons.js is in the sprite, in both packs, and every brand
-        var js = Repo.Read("ui", "icons.js");
-        var glyphs = Regex.Matches(js[js.IndexOf("export const GLYPHS", StringComparison.Ordinal)..js.IndexOf("export const BRANDS", StringComparison.Ordinal)], @"^  '?([a-z0-9-]+)'?: ", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
-        Assert.True(glyphs.Length > 80);
-        Assert.All(glyphs, g => Assert.True(IconSprite.Has(g), $"the sprite lacks '{g}'"));
+        // the sprite holds every icon of the 0.x icon file (93 when it was removed), each in both packs, and the brands
+        var icons = IconSprite.Names.Where(n => !n.EndsWith("-filled", StringComparison.Ordinal) && !n.StartsWith("brand-", StringComparison.Ordinal)).ToArray();
+        Assert.True(icons.Length >= 93, "the sprite lost icons: " + icons.Length);
+        Assert.All(icons, g => Assert.True(IconSprite.Has(g), $"the sprite lacks the filled form of '{g}'"));
         Assert.All(new[] { "brand-whatsapp", "brand-instagram", "brand-github" }, b => Assert.Contains(b, IconSprite.Names));
     }
 
     [Fact]
-    public void The_sprite_is_made_from_the_icons_js_that_is_in_the_repository()
+    public void The_sprite_is_the_one_icon_file_and_says_where_it_came_from()
     {
-        // make-icons.sh names the hash of ui/icons.js it was made from: changing a drawing without running it again fails here (it needs the machine's Chromium, so the test does not run it)
+        // the file was made once by drawing every icon of the 0.x icon file (ui/icons.js, in the history of the repository) in both packs; it is the source of the icons now, and nothing makes it again
         var sprite = Repo.Read("src", "Base.Ui", "Icons", "icons.svg");
-        var hash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Repo.Path_("ui", "icons.js"))));
-        Assert.Contains("sha256 " + hash + ";", sprite);
-        Assert.Contains("make-icons.sh", sprite);
+        Assert.Contains("ui/icons.js", sprite);
+        Assert.False(File.Exists(Repo.Path_("src", "Base.Ui", "Icons", "make-icons.sh")));
+        // every symbol is a symbol of the 24 px grid, and no id is there twice
+        var ids = Regex.Matches(sprite, "<symbol id=\"([a-z0-9-]+)\" viewBox=\"0 0 24 24\">").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(ids.Length, Regex.Matches(sprite, "<symbol ").Count);
+        Assert.Equal(ids.Length, ids.Distinct().Count());
     }
 
     // ---- small parts ----
@@ -334,12 +336,12 @@ public partial class ComponentTests
     [Fact]
     public void German_and_english_have_the_same_keys_in_every_module_of_1_0_and_every_key_a_component_or_page_names_exists()
     {
-        var all = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BasePages).Assembly, typeof(Skeleton.SkeletonHost).Assembly);     // fails by itself when a module differs between languages or a key is twice
+        var all = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly);     // fails by itself when a module differs between languages or a key is twice
         Assert.Equal(all["de"].Keys.Order().ToArray(), all["en"].Keys.Order().ToArray());
         var keys = all["en"].Keys.ToHashSet();
         // every text key written in the code of the components, the shell, the pages of the base and the start app exists
         var named = new HashSet<string>();
-        foreach (var dir in new[] { "src/Base.Ui", "src/Base.Web/Door", "samples/Skeleton" })
+        foreach (var dir in new[] { "src/Base.Ui", "src/Base.Web/Door", "samples/StartApp" })
             foreach (var file in Directory.EnumerateFiles(Repo.Path_(dir.Split('/')), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("/obj/") && !f.Contains("/bin/")))
                 foreach (Match m in KeyLiteral().Matches(File.ReadAllText(file))) named.Add(m.Groups[1].Value);
         named.ExceptWith(["items.read", "items.write"]);                                         // the permissions of the start app look like keys

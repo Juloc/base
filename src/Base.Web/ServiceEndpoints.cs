@@ -69,7 +69,7 @@ public static class ServiceEndpoints
         return found;
     }
 
-    /// <summary>Maps every declared service. Called by <c>MapBasePages</c>.</summary>
+    /// <summary>Maps every declared service. Called by <c>MapBase</c>.</summary>
     public static IEndpointRouteBuilder MapServiceEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var sp = endpoints.ServiceProvider;
@@ -112,11 +112,15 @@ public static class ServiceEndpoints
                 // an own door (SEC-07): its limit, then its check; no Origin, no X-Base, no cookie, no caller
                 max = door!.MaxBodyBytes;
                 if (!LimitBody(ctx, max)) { await HttpErrors.WriteAsync(ctx, TooLarge); return; }
-                bool pass;
-                try { pass = await door.Check(ctx); }
-                catch (Exception e) when (e is not OperationCanceledException and not BadHttpRequestException) { pass = false; }     // a check that fails never lets anybody in
-                if (!pass) { await HttpErrors.WriteAsync(ctx, Error.Unauthorized()); return; }
-                scope.MarkDoorPassed();
+                // DoorGuard (the middleware of UseBase) has run this very check already and marked the scope; a host without it runs it here, so no way in skips it
+                if (!scope.DoorPassed)
+                {
+                    bool pass;
+                    try { pass = await door.Check(ctx); }
+                    catch (Exception e) when (e is not OperationCanceledException and not BadHttpRequestException) { pass = false; }     // a check that fails never lets anybody in
+                    if (!pass) { await HttpErrors.WriteAsync(ctx, Error.Unauthorized()); return; }
+                    scope.MarkDoorPassed();
+                }
             }
             else
             {

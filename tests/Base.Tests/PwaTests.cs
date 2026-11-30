@@ -2,28 +2,28 @@ using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using Base.Web;
-using Microsoft.Extensions.DependencyInjection;
+using StartApp;
 
 namespace Base.Tests;
 
-/// <summary>The installable frame (0.4): manifest, icons and service worker are made by the base from <see cref="BaseAppOptions"/>; SEC-08 holds for the worker.</summary>
+/// <summary>The installable frame: the manifest and the icons are made by the base from <see cref="BaseAppOptions"/> (the worker of the pages is tested in <c>ContractPwaTests</c>, SEC-08).</summary>
 public class PwaTests
 {
-    private static BaseAppOptions Options(Action<BaseAppOptions>? _ = null) => new("demo", "Demo App", typeof(Program).Assembly);
+    private static BaseAppOptions Options() => StartAppHost.Options;
 
     [Fact]
     public async Task The_manifest_is_served_from_the_options_and_names_installable_icons()
     {
-        await using var db = await TestDb.CreateAsync();
-        await using var app = new TestApp(db);
-        var c = app.Http();
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var c = kit.Client;
         var r = await c.GetAsync("/manifest.webmanifest");
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Equal("application/manifest+json", r.Content.Headers.ContentType!.MediaType);
         Assert.Equal("no-cache", r.Headers.CacheControl!.ToString());
         var m = JsonDocument.Parse(await r.Content.ReadAsStringAsync()).RootElement;
-        Assert.Equal("Start App", m.GetProperty("name").GetString());
-        Assert.Equal("Start App", m.GetProperty("short_name").GetString());
+        Assert.Equal(Options().Name, m.GetProperty("name").GetString());
+        Assert.Equal(Options().Name, m.GetProperty("short_name").GetString());
         Assert.Equal("/", m.GetProperty("start_url").GetString());
         Assert.Equal("standalone", m.GetProperty("display").GetString());
         Assert.Matches("^#[0-9a-f]{6}$", m.GetProperty("theme_color").GetString()!);
@@ -57,9 +57,9 @@ public class PwaTests
             const string own = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1 1\"><!-- the app's own artwork --></svg>";
             File.WriteAllText(Path.Combine(root.FullName, "icon.svg"), own);
             File.WriteAllText(Path.Combine(root.FullName, "sw.js"), "// the app's own worker");
-            await using var db = await TestDb.CreateAsync();
-            await using var app = new TestApp(db) { WebRoot = root.FullName };
-            var c = app.Http();
+            await using var db = await TestDb.CreateAsync(migrate: false);
+            await using var kit = await StartAppKit.StartAsync(db, webRoot: root.FullName);
+            var c = kit.Client;
             Assert.Equal(own, await c.GetStringAsync("/icon.svg"));
             Assert.Equal("// the app's own worker", await c.GetStringAsync("/sw.js"));
             // what the app does not bring is still made by the base
@@ -72,9 +72,9 @@ public class PwaTests
     [Fact]
     public async Task The_png_icons_are_real_pictures_of_the_right_size_with_the_mark_drawn()
     {
-        await using var db = await TestDb.CreateAsync();
-        await using var app = new TestApp(db);
-        var c = app.Http();
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var c = kit.Client;
         foreach (var (path, size) in new[] { ("/icon-192.png", 192), ("/icon-512.png", 512), ("/icon-maskable-512.png", 512), ("/apple-touch-icon.png", 180) })
         {
             var png = await c.GetByteArrayAsync(path);
@@ -121,9 +121,7 @@ public class PwaTests
         Assert.Equal("Proxy", Pwa.ShortName("Proxy Manager Deluxe"));
         Assert.Equal("Supercalifra", Pwa.ShortName("Supercalifragilistic"));
         Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { AccentColor = "cyan" }));
-        Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { ShellPaths = ["/api/items"] }));
-        Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { ShellPaths = ["/../etc"] }));
-        Pwa.Check(Options() with { ShellPaths = ["/fonts/", "/logo.png"], AccentColor = "#00E5FF" });
+        Pwa.Check(Options() with { AccentColor = "#00E5FF" });
     }
 
     [Fact]
@@ -136,72 +134,5 @@ public class PwaTests
         Assert.Equal(24, arc[^1].X, 3);
         Assert.Contains(arc, p => Math.Abs(p.X - 12) < 0.5 && Math.Abs(p.Y) < 0.5);
         Assert.NotEmpty(Raster.Flatten("M4 4c0 8 8 8 8 0s8-8 8 0"));
-    }
-
-    [Fact]
-    public async Task The_service_worker_keeps_only_the_shell_and_is_named_after_the_versions()
-    {
-        await using var db = await TestDb.CreateAsync();
-        await using var app = new TestApp(db);
-        var c = app.Http();
-        var r = await c.GetAsync("/sw.js");
-        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-        Assert.Equal("text/javascript", r.Content.Headers.ContentType!.MediaType);
-        Assert.Equal("no-cache", r.Headers.CacheControl!.ToString());
-        var sw = await r.Content.ReadAsStringAsync();
-        var info = app.Services.GetRequiredService<AppInfo>();
-        // SEC-08: a short list of static files, everything else passes through untouched
-        Assert.Contains("const SHELL = new Set(", sw);
-        Assert.Contains("!isShell(url.pathname)", sw);
-        Assert.DoesNotContain("'/api", sw);
-        Assert.DoesNotContain("addEventListener('install'", sw);                          // a new worker waits until the person agrees
-        Assert.Contains("e.data === 'skip-waiting'", sw);
-        // the cache has the name of the app, its version and the version of the base; the others are deleted when the worker takes over
-        Assert.Contains($"const CACHE = 'startapp-{info.Version}", sw);
-        Assert.Contains($"-base{info.BaseVersion}'", sw);
-        Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", sw);
-        // a new version of the app or of the base is a new cache
-        var other = Pwa.ServiceWorker(info with { Version = "9.9.9" }, Options());
-        Assert.NotEqual(Pwa.ServiceWorker(info with { Version = "1.0.0" }, Options()), other);
-        // the app's own static files go onto the list through the options
-        Assert.Contains("'/fonts/'", Pwa.ServiceWorker(info, Options() with { ShellPaths = ["/fonts/", "/logo.png"] }));
-        Assert.Contains("'/logo.png'", Pwa.ServiceWorker(info, Options() with { ShellPaths = ["/fonts/", "/logo.png"] }));
-    }
-
-    [Fact]
-    public async Task An_app_with_live_data_answers_a_page_without_network_with_its_offline_page()
-    {
-        await using var db = await TestDb.CreateAsync();
-        // off by default: no page, and the worker keeps the start page as its fallback
-        await using (var plain = new TestApp(db))
-        {
-            var c0 = plain.Http();
-            Assert.NotEqual(HttpStatusCode.OK, (await c0.GetAsync("/offline.html")).StatusCode);
-            Assert.DoesNotContain("OFFLINE", await c0.GetStringAsync("/sw.js"));
-        }
-        await using var app = new TestApp(db) { Options = o => o with { OfflinePage = true } };
-        var c = app.Http();
-        var page = await c.GetAsync("/offline.html");
-        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Equal("text/html", page.Content.Headers.ContentType!.MediaType);
-        var html = await page.Content.ReadAsStringAsync();
-        Assert.Contains("<title>Start App</title>", html);
-        // static and within the content policy (SEC-02): scripts only by src, no style attribute or element
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=)[^>]*>", html);
-        Assert.DoesNotMatch(@"<[^>]+\sstyle\s*=|<style[\s>]", html);
-        var sw = await c.GetStringAsync("/sw.js");
-        // the worker keeps the page and what it needs at its install (and does not take over by itself), and answers a page without network with it
-        Assert.Contains("const OFFLINE = '/offline.html'", sw);
-        Assert.Contains("addEventListener('install'", sw);
-        Assert.DoesNotContain("skipWaiting();\n  e.waitUntil", sw);
-        Assert.Contains("req.mode === 'navigate'", sw);
-        Assert.Contains("caches.match(OFFLINE)", sw);
-        // SEC-08: everything it keeps is static and served without a session
-        Assert.DoesNotContain("'/api", sw);
-        foreach (var path in Pwa.OfflineFiles)
-        {
-            var r = await c.GetAsync(path);
-            Assert.True(r.StatusCode == HttpStatusCode.OK, $"{path}: {r.StatusCode}");
-        }
     }
 }

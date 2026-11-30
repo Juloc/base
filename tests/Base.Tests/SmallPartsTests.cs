@@ -8,7 +8,7 @@ namespace Base.Tests;
 /// <summary>The small parts of step 7d: the copy text, the dialog in two columns, the badge on a menu place and the group of settings drawn and read from their fields.</summary>
 public class SmallPartsTests
 {
-    private static readonly IReadOnlyDictionary<string, TextSet> All = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BasePages).Assembly);
+    private static readonly IReadOnlyDictionary<string, TextSet> All = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BaseApp).Assembly);
 
     private static string Render(IComponent c, string language = "en")
     {
