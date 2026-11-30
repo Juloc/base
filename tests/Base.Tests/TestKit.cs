@@ -1,16 +1,7 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Base.Accounts;
 using Base.Core;
 using Base.Data;
 using Base.Web;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
@@ -33,7 +24,7 @@ internal sealed class TestDb : IAsyncDisposable
     public NpgsqlDataSource Data { get; private set; } = null!;
     public string ConnectionString { get; private set; } = "";
 
-    public static IReadOnlyList<MigrationSet> Sets => [AccountsModule.Migrations, BaseApp.Migrations, MigrationSet.FromAssembly(typeof(Program).Assembly, "app")];
+    public static IReadOnlyList<MigrationSet> Sets => [AccountsModule.Migrations, BaseApp.Migrations, Skeleton.SkeletonHost.Migrations];
 
     /// <param name="migrate">false: an empty schema (for the tests of the migrator itself)</param>
     public static async Task<TestDb> CreateAsync(bool migrate = true)
@@ -86,7 +77,7 @@ internal sealed class TestAccounts
 
     public TestAccounts(TestDb db)
     {
-        Users = new UserStore(db.Data, new SecretBox(TestApp.Key));
+        Users = new UserStore(db.Data, new SecretBox(TestKeys.Key));
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
         Limiter = new LoginLimiter(Clock);
@@ -118,80 +109,11 @@ internal sealed class TestAccounts
     public void NextStep() => Clock.Advance(TimeSpan.FromSeconds(Totp.StepSeconds));
 }
 
-/// <summary>The start app as a real server in memory (real middleware, real database).</summary>
-internal sealed class TestApp(TestDb db, bool https = false) : WebApplicationFactory<Program>
+/// <summary>The made-up secret key and setup code the tests give an app (never real ones, SEC-06).</summary>
+internal static class TestKeys
 {
     public const string SetupCode = "TEST-CODE-0000";
     public static readonly string Key = Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray());
-
-    public string Origin => https ? "https://localhost" : "http://localhost";
-
-    /// <summary>Changes the app's <see cref="Base.Web.BaseAppOptions"/> for one test (for example <c>Embeddable</c>).</summary>
-    public Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? Options { get; init; }
-
-    /// <summary>Another folder as the app's <c>wwwroot</c> for one test (for example an app with its own <c>icon.svg</c>).</summary>
-    public string? WebRoot { get; init; }
-
-    /// <summary>A clock the test moves, instead of the system's (for example a new day for the AI limits).</summary>
-    public TimeProvider? Clock { get; init; }
-
-    /// <summary>Collects what the app writes to its log (for example to prove that no text or key of the AI is in it).</summary>
-    public TestLogs? Logs { get; init; }
-
-    public HttpClient Http() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false, AllowAutoRedirect = false, BaseAddress = new Uri(Origin) });
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseSetting("BASE_DB", db.ConnectionString);
-        builder.UseSetting("BASE_SETUP_CODE", SetupCode);
-        builder.UseSetting("BASE_SECRET_KEY", Key);
-        builder.ConfigureServices(s => s.AddTransient<IStartupFilter, LoopbackFilter>());
-        if (WebRoot is { } root) builder.UseWebRoot(root);
-        if (Logs is { } logs) builder.ConfigureLogging(l => { l.AddProvider(logs); l.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace); });
-        if (Clock is { } clock) builder.ConfigureTestServices(s => { s.RemoveAll<TimeProvider>(); s.AddSingleton(clock); });
-        if (Options is { } change)
-            builder.ConfigureTestServices(s =>
-            {
-                var given = s.Single(d => d.ServiceType == typeof(Base.Web.BaseAppOptions));
-                s.Remove(given);
-                s.AddSingleton(change((Base.Web.BaseAppOptions)given.ImplementationInstance!));
-            });
-    }
-
-    private sealed class LoopbackFilter : IStartupFilter
-    {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-        {
-            app.Use((ctx, n) => { ctx.Connection.RemoteIpAddress ??= IPAddress.Loopback; return n(ctx); });
-            next(app);
-        };
-    }
-
-    /// <summary>A request as the app's own page sends it: with the custom header and the matching origin on everything that changes something.</summary>
-    public HttpRequestMessage Req(HttpMethod method, string url, string? cookie = null, object? body = null)
-    {
-        var req = new HttpRequestMessage(method, url);
-        if (body is not null) req.Content = JsonContent.Create(body);
-        if (method != HttpMethod.Get) { req.Headers.Add("X-Base", "1"); req.Headers.Add("Origin", Origin); }
-        if (cookie is not null) req.Headers.Add("Cookie", cookie);
-        return req;
-    }
-
-    public static async Task<JsonElement> Json(HttpResponseMessage r) => JsonDocument.Parse(await r.Content.ReadAsStringAsync()).RootElement.Clone();
-
-    public static string CookieOf(HttpResponseMessage r) => r.Headers.GetValues("Set-Cookie").First().Split(';')[0];
-
-    /// <summary>Runs the setup assistant over HTTP and returns the session cookie ("name=value") and the authenticator secret.</summary>
-    public async Task<(string Cookie, string Secret)> SignedInAsync(HttpClient c, string user = "jul")
-    {
-        var begin = await c.SendAsync(Req(HttpMethod.Post, "/api/setup/begin", null, new { code = SetupCode, user, password = TestAccounts.Password }));
-        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
-        var secret = (await Json(begin)).GetProperty("secret").GetString()!;
-        var totp = Totp.Hotp(Base32.Decode(secret), DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30);
-        var finish = await c.SendAsync(Req(HttpMethod.Post, "/api/setup/finish", null, new { code = SetupCode, user, totp }));
-        Assert.Equal(HttpStatusCode.OK, finish.StatusCode);
-        return (CookieOf(finish), secret);
-    }
 }
 
 /// <summary>Finds the files of the repository from the folder the tests run in.</summary>

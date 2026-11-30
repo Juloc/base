@@ -15,8 +15,7 @@ public partial class RuleFileTests
 
     private static string Rel(string file) => Path.GetRelativePath(Repo.Root, file).Replace('\\', '/');
 
-    private static IEnumerable<string> Scripts() => Files(["ui", "samples", "src"], "*.js");
-    private static IEnumerable<string> Pages() => Files(["ui", "samples"], "*.html");
+    private static IEnumerable<string> Scripts() => Files(["samples", "src"], "*.js");
     private static IEnumerable<string> Code() => Files(["src", "samples"], "*.cs");
 
     private static void None(IEnumerable<string> files, string pattern, string what, Func<string, bool>? except = null)
@@ -49,7 +48,7 @@ public partial class RuleFileTests
     public void The_browser_side_has_no_build_step_and_no_foreign_origin()
     {
         // src holds the scripts and styles of the server pages (Base.Ui/Components): plain modules and plain CSS, served as written
-        var all = Files(["ui", "samples", "src"], "*").ToArray();
+        var all = Files(["samples", "src"], "*").ToArray();
         Assert.DoesNotContain(all, f => Path.GetFileName(f) is "package.json" or "package-lock.json" or "tsconfig.json" or "vite.config.js" or "webpack.config.js");
         Assert.DoesNotContain(all, f => Path.GetExtension(f) is ".ts" or ".tsx" or ".jsx" or ".scss" or ".less");
         // the only address a page may name is the XML namespace of SVG, which is a name, not a request
@@ -64,12 +63,8 @@ public partial class RuleFileTests
     [Fact]
     public void Pages_have_no_inline_script_style_or_handlers()
     {
-        Assert.NotEmpty(Pages());
-        None(Pages(), @"<[^>]+\sstyle\s*=", "inline style attribute (SEC-02)");
-        None(Pages(), @"<[^>]+\son[a-z]+\s*=", "inline event handler (SEC-02)");
-        None(Pages(), @"<style[\s>]", "style element in a page (SEC-02)");
-        None(Pages(), @"<script(?![^>]*\ssrc=)[^>]*>", "script without src (SEC-02)");
-        None(Pages(), @"javascript:", "javascript: address (SEC-02)");
+        // the pages are written by the Html writer, which cannot make a style attribute or a handler at all (Attr, HtmlWriterTests), and the door's pages are read for it (DoorPageTests); the sources hold no HTML page
+        Assert.Empty(Files(["samples", "src"], "*.html"));
         // and scripts do not write style or handler attributes either (setting el.style.x from script is fine, the policy allows it)
         None(Scripts(), @"setAttribute\(\s*['""](style|on[a-z]+)['""]", "style or handler attribute set from script (SEC-02)");
         None(Scripts(), @"[{,]\s*style:\s*['""`]", "style given as an attribute to h() (SEC-02)");
@@ -80,8 +75,8 @@ public partial class RuleFileTests
     {
         None(Scripts(), @"insertAdjacentHTML|document\.write|\beval\(|new Function\(|\.outerHTML\s*=", "markup or code made from text (SEC-05)");
         var writes = Scripts().SelectMany(f => File.ReadLines(f).Where(l => Regex.IsMatch(l, @"\.innerHTML\s*=")).Select(_ => Rel(f))).ToArray();
-        // 0.x: the one function svg(), which only ever gets markup this code made itself. 1.0: the one function fragment() of the scripted parts, which only ever gets a fragment the own server wrote (SEC-05)
-        Assert.Equal(["src/Base.Ui/Components/Script/dom.js", "ui/base.js"], writes.Order(StringComparer.Ordinal).ToArray());
+        // the one function fragment() of the scripted parts, which only ever gets a fragment the own server wrote (SEC-05; the one function of 0.x that parsed icons is gone with the kit)
+        Assert.Equal(["src/Base.Ui/Components/Script/dom.js"], writes.Order(StringComparer.Ordinal).ToArray());
     }
 
     private static IEnumerable<string> PartScripts() => Files(["src"], "*.js");
@@ -167,7 +162,7 @@ public partial class RuleFileTests
                     findings.Add($"{rel}: mail address {m.Value}");
         }
         // in code (not in the prose of docs/) a named server is only this machine, an example name, or the namespace of SVG
-        foreach (var file in Files(["src", "ui", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))
+        foreach (var file in Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"https?://([A-Za-z0-9.-]+)"))
             {
                 var host = m.Groups[1].Value;
@@ -183,7 +178,7 @@ public partial class RuleFileTests
     public void The_compose_file_has_one_app_one_database_one_volume_and_no_variables()
     {
         // OPS-01, OPS-02 (minimal since 0.4.3): two services, two volumes, only the plain keys; the rest is in the image
-        var compose = Repo.Read("samples", "StartApp", "docker-compose.yml");
+        var compose = Repo.Read("templates", "app", "docker-compose.yml");        // the Compose file and the Dockerfile of every new app (decision 247)
         var code = string.Join('\n', compose.Split('\n').Select(l => Regex.Replace(l, @"\s+#.*$", "")).Where(l => !l.TrimStart().StartsWith('#')));
         Assert.DoesNotMatch(@"\$\{|\$[A-Za-z_(]", code);                                  // no variables, no interpolation
         Assert.DoesNotContain("env_file", code);
@@ -207,7 +202,7 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"(?m)^\s+environment:", app);
         Assert.Equal(["POSTGRES_PASSWORD"], Regex.Matches(db, @"(?m)^      ([A-Z_]+):").Select(m => m.Groups[1].Value).ToArray());
 
-        var dockerfile = Repo.Read("samples", "StartApp", "Dockerfile");
+        var dockerfile = Repo.Read("templates", "app", "Dockerfile");
         Assert.Contains("USER $APP_UID", dockerfile);                                      // not root
         // the container asks /api/health itself (OPS-04), with bash over /dev/tcp: no runtime is started for it (0.4.7)
         Assert.Matches(@"(?m)^HEALTHCHECK .*CMD \[""bash"", ""-c"", "".*/dev/tcp/127\.0\.0\.1/8080 .*GET /api/health .*= 200 \]""\]$", dockerfile);
@@ -218,7 +213,7 @@ public partial class RuleFileTests
     [Fact]
     public void Only_the_documented_environment_settings_exist()
     {
-        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "BASE_UI_DIR", "ASPNETCORE_HTTP_PORTS"];
+        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "ASPNETCORE_HTTP_PORTS"];
         var used = Code().SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?:cfg|Configuration|configuration)\[""([^""]+)""\]|GetEnvironmentVariable\(""([^""]+)""\)")
             .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
@@ -273,22 +268,21 @@ public partial class RuleFileTests
     [Fact]
     public void Icons_come_in_one_pack_per_page_and_brands_only_with_their_licence()
     {
-        var icons = Repo.Read("ui", "icons.js");
-        Assert.Contains("export const PACKS = ['outline', 'filled'];", icons);
-        Assert.Contains("document.documentElement.dataset.icons", icons);                       // the pack is named by the page, once
-        Assert.Matches(@"if \(pack === null\)", icons);                                          // read once, so a page never mixes packs
-        // the catalogue is the one page that shows both: only it passes a pack to glyph()
-        None(Scripts(), @"glyph\([^)]*,[^)]*,", "a pack passed to glyph() outside the catalogue (KIT-01)", f => f is "ui/icons.js" or "ui/catalog.js");
-        // every brand has its owner named in the head of its group and is listed in THIRD-PARTY.md
-        var brands = Regex.Match(icons, @"export const BRANDS = \{(.*?)\};", RegexOptions.Singleline).Groups[1].Value;
-        var names = Regex.Matches(brands, @"^\s*([a-z]+):", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
-        Assert.NotEmpty(names);
-        var head = icons[..icons.IndexOf("export const BRANDS", StringComparison.Ordinal)];
-        Assert.Contains("CC0", head);
-        Assert.All(names, n => Assert.Matches($@"\*\s+.*\b{n}\s+\S", head));
-        Assert.Contains("brand logos", Repo.Read("THIRD-PARTY.md"));
-        Assert.DoesNotMatch(@"(?i)class=""[^""]*\bicon\b[^""]*""[^>]*>\s*<path[^>]*fill=", Repo.Read("ui", "catalog.html"));   // no SVG pasted into the page
+        // the pack is named once, by the app (BaseAppOptions.IconPack), and an unknown pack stops the start, so a page never mixes packs
+        Assert.Contains("options.IconPack is not (\"outline\" or \"filled\")", Repo.Read("src", "Base.Web", "BasePages.cs"));
+        // the catalogue is the one page that shows both: only it draws an icon in a pack of its own choice
+        None(Code(), @"\bFilled\s*=\s*(true|false)", "an icon drawn in a pack other than the app's outside the catalogue (KIT-01)", f => f.StartsWith("src/Base.Web/Catalogue/", StringComparison.Ordinal));
+        // the brands are three, each only in the sprite as one symbol, and the owner of the paths and the licence are in THIRD-PARTY.md
+        Assert.Equal(["brand-github", "brand-instagram", "brand-whatsapp"], IconBrands().Order(StringComparer.Ordinal).ToArray());
+        var third = Repo.Read("THIRD-PARTY.md");
+        Assert.Contains("brand logos", third);
+        Assert.Contains("CC0", third);
+        Assert.All(new[] { "WhatsApp", "Instagram", "GitHub" }, n => Assert.Contains(n, third));
+        // no SVG pasted into the catalogue by hand: its icons come from the sprite
+        Assert.DoesNotMatch(@"(?i)class=""[^""]*\bicon\b[^""]*""[^>]*>\s*<path[^>]*fill=", string.Concat(Files(["src/Base.Web/Catalogue"], "*.cs").Select(File.ReadAllText)));
     }
+
+    private static string[] IconBrands() => [.. Regex.Matches(Repo.Read("src", "Base.Ui", "Icons", "icons.svg"), @"<symbol id=""(brand-[a-z]+)""").Select(m => m.Groups[1].Value)];
 
     // ---- DIALOG, COLOR ----
 
@@ -296,12 +290,8 @@ public partial class RuleFileTests
     public void No_browser_dialogs_and_only_openDialog_blocks()
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
-        // the blocking kind is openDialog({ blocking: true }) and nothing else: showModal() stands once, in base.js, behind that option
-        None(Scripts(), @"\.showModal\(", "a modal dialog outside openDialog() (DIALOG-01)", f => f == "ui/base.js");
-        var script = Repo.Read("ui", "base.js");
-        Assert.Single(Regex.Matches(script, @"\.showModal\("));
-        Assert.Matches(@"if \(modal\) el\.showModal\(\); else el\.show\(\);", script);
-        Assert.Contains("blocking = false }", script);                                         // not blocking unless asked
+        // 1.0: a dialog is a page (the confirm page); no script opens a modal at all, and the blocking kind keeps its darker scrim in the look
+        None(Scripts(), @"\.showModal\(", "a modal dialog opened by script (DIALOG-01)");
         Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Theme", "base.css"));
     }
 
@@ -309,20 +299,19 @@ public partial class RuleFileTests
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
         var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
-        var script = Repo.Read("ui", "base.js");
         Assert.Matches(@"\.dialog\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.dialog\s*\{[^}]*(backdrop-filter|--glass)", styles);
-        Assert.Matches(@"addEventListener\('hashchange',\s*\(\)\s*=>\s*\{\s*closeDialogs\(\)", script);   // the router closes dialogs when the page changes
-        Assert.Contains("side === 'start'", script);                                           // delete and deactivate bottom left
         Assert.Matches(@"\.dialog-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
+        // a dialog is a page of its own now, so it closes when the page changes: no script holds one open (the router of 0.x is gone)
+        None(Scripts(), @"hashchange|closeDialogs", "a dialog held open by script");
     }
 
     [Fact]
     public void Selects_are_our_own_dropdown()
     {
-        None(Scripts(), @"h\('select'", "a native select (use dropdown(), KIT-02)");
-        var script = Repo.Read("ui", "base.js");
-        foreach (var word in new[] { "role: 'combobox'", "role: 'listbox'", "role: 'option'", "aria-activedescendant", "'Escape'", "'Home'", "'ArrowDown'" })
+        // a choice with search is the custom element over a real select: the roles and keys of a combobox are in its script
+        var script = Repo.Read("src", "Base.Ui", "Components", "Dropdown", "Dropdown.js");
+        foreach (var word in new[] { "combobox", "listbox", "option", "aria-activedescendant", "Escape", "Home", "ArrowDown" })
             Assert.Contains(word, script);
     }
 
@@ -330,11 +319,9 @@ public partial class RuleFileTests
     public void The_phone_menu_is_a_pill_of_all_places()
     {
         var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
-        var script = Repo.Read("ui", "base.js");
         Assert.Matches(@"\.shell-tabs\s*\{[^}]*background:\s*var\(--surface\)", styles);   // solid white pill, not glass
         Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*1 0 auto;\s*min-width:\s*68px", styles);   // as wide as its name, at least 68 px
-        Assert.DoesNotContain("nav.slice(0, 5)", script);                                      // every place, not the first five
-        Assert.Contains("export function navBadge(", script);
+        Assert.DoesNotContain("Take(5)", Repo.Read("src", "Base.Ui", "Shell.cs"));              // every place, not the first five
     }
 
     [Fact]
@@ -360,8 +347,8 @@ public partial class RuleFileTests
         Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("src", "Base.Ui", "Theme", "tokens.css"));
         // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
         Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
-        Assert.Contains("setProperty('--accent-person'", Repo.Read("ui", "boot.js"));
-        Assert.Contains("colorPicker({", Repo.Read("ui", "account.js"));
+        Assert.Contains("--accent-person", Repo.Read("src", "Base.Ui", "PageHost.cs"));          // the colour is a stylesheet of its own, linked before the first paint (/accent/rrggbb.css)
+        Assert.Contains("new ColorChoice(", Repo.Read("src", "Base.Web", "Pages", "SettingsPages.cs"));
         None(Files(["samples"], "*.css"), @"--accent-person", "an app sets the person's colour (COLOR-01: it is the person's)");
     }
 
@@ -398,64 +385,50 @@ public partial class RuleFileTests
 
     // ---- I18N ----
 
-    private static Dictionary<string, string> Dictionary(string file)
-    {
-        var entries = new Dictionary<string, string>();
-        foreach (var line in File.ReadLines(file).Select(l => l.Trim()))
-        {
-            if (line.Length == 0 || line.StartsWith("/*", StringComparison.Ordinal) || line.StartsWith('*') || line is "export default {" or "};") continue;
-            var m = Regex.Match(line, @"^'([A-Za-z0-9_.-]+)': '((?:[^'\\]|\\.)*)',$");
-            Assert.True(m.Success, $"{Rel(file)}: not of the form 'key': 'text', -> {line}");
-            Assert.True(entries.TryAdd(m.Groups[1].Value, m.Groups[2].Value), $"{Rel(file)}: key twice: {m.Groups[1].Value}");
-        }
-        return entries;
-    }
+    /// <summary>The texts of the base and of the start app as the server loads them (a key in one language only stops the load).</summary>
+    private static IReadOnlyDictionary<string, Base.Ui.TextSet> LoadTexts() =>
+        Base.Ui.Texts.Load(typeof(Base.Ui.Texts).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(Skeleton.SkeletonHost).Assembly);
 
-    private static IEnumerable<string> GermanFiles() => Files(["ui", "samples"], "de.js").Where(f => Rel(f).Contains("/i18n/"));
+    private static string Words(Base.Ui.TextSet set, string key) => System.Text.Encoding.UTF8.GetString(set.Get(key));
 
     [Fact]
     public void German_and_English_have_the_same_keys()
     {
-        Assert.Equal(2, GermanFiles().Count());
-        foreach (var de in GermanFiles())
-        {
-            var german = Dictionary(de);
-            var english = Dictionary(Path.Combine(Path.GetDirectoryName(de)!, "en.js"));
-            Assert.NotEmpty(german);
-            Assert.Empty(german.Keys.Except(english.Keys));
-            Assert.Empty(english.Keys.Except(german.Keys));
-            Assert.All(german, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key));
-            Assert.All(english, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key));
-            // the same placeholders in both languages
-            foreach (var (key, text) in german)
-                Assert.Equal(Regex.Matches(text, @"\{\w+\}").Select(m => m.Value).Order(), Regex.Matches(english[key], @"\{\w+\}").Select(m => m.Value).Order());
-        }
+        var texts = LoadTexts();
+        var german = texts["de"];
+        var english = texts["en"];
+        Assert.True(german.Keys.Count() > 400, "the texts were not found");
+        Assert.Empty(german.Keys.Except(english.Keys));
+        Assert.Empty(english.Keys.Except(german.Keys));
+        Assert.All(german.Keys, k => Assert.False(string.IsNullOrWhiteSpace(Words(german, k)), k));
+        Assert.All(english.Keys, k => Assert.False(string.IsNullOrWhiteSpace(Words(english, k)), k));
+        // the same placeholders in both languages
+        foreach (var key in german.Keys)
+            Assert.Equal(Regex.Matches(Words(german, key), @"\{\w+\}").Select(m => m.Value).Order(), Regex.Matches(Words(english, key), @"\{\w+\}").Select(m => m.Value).Order());
     }
 
-    private static HashSet<string> AllKeys() => [.. GermanFiles().SelectMany(f => Dictionary(f).Keys)];
+    private static HashSet<string> AllKeys() => [.. LoadTexts()["de"].Keys];
 
     [Fact]
     public void Every_key_used_in_the_scripts_exists()
     {
+        // 1.0: the words a person reads are written by the server from keys (I18N-01); every key a component or page names in its code is in the texts, so no page stops at a missing one
         var keys = AllKeys();
         var missing = new List<string>();
         var used = 0;
-        foreach (var file in Scripts().Where(f => Path.GetFileName(f) is not ("catalog.js" or "i18n.js" or "de.js" or "en.js")))
-        {
-            var text = File.ReadAllText(file);
-            foreach (Match m in Regex.Matches(text, @"(?<![\w.])t\('([A-Za-z0-9_.-]+)'[,)]")) { used++; if (!keys.Contains(m.Groups[1].Value)) missing.Add($"{Rel(file)}: {m.Groups[1].Value}"); }
-            foreach (Match m in Regex.Matches(text, @"(?<![\w.])tp\('([A-Za-z0-9_.-]+)'"))
-                foreach (var form in new[] { ".one", ".other" }) { used++; if (!keys.Contains(m.Groups[1].Value + form)) missing.Add($"{Rel(file)}: {m.Groups[1].Value}{form}"); }
-        }
-        Assert.True(used > 100, "the calls of t() were not found");
+        foreach (var file in Code())
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"\bnew T\(""([a-z0-9][a-z0-9._-]*)""(?!\s*\+)|\bh\.T\(""([a-z0-9][a-z0-9._-]*)""(?!\s*\+)"))
+            {
+                var key = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
+                used++;
+                if (!keys.Contains(key)) missing.Add($"{Rel(file)}: {key}");
+            }
+        Assert.True(used > 40, "the keys named in the code were not found");
         Assert.True(missing.Count == 0, "texts that are missing (I18N-01):\n" + string.Join("\n", missing.Distinct()));
         // the events of the account history are shown by their code
         var events = Code().SelectMany(f => Regex.Matches(File.ReadAllText(f), @"AuditAsync\([^,]+, ""([a-z_.]+)""").Select(m => m.Groups[1].Value)).Distinct().ToArray();
         Assert.True(events.Length >= 6);
         Assert.All(events, e => Assert.Contains("history." + e, keys));
-        // a page shows no text of its own: what stands in an HTML page of an app is the title and the noscript line only
-        foreach (var page in Pages().Where(p => Path.GetFileName(p) != "catalog.html"))
-            Assert.DoesNotMatch(@"<(p|h[1-6]|button|label|a|span|li)\b[^>]*>\s*[A-Za-zÄÖÜ]", File.ReadAllText(page));
     }
 
     [Fact]
@@ -478,13 +451,15 @@ public partial class RuleFileTests
                 foreach (Match m in Regex.Matches(text, pattern))
                     foreach (var g in m.Groups.Cast<Group>().Skip(1).Where(g => g.Success)) codes.Add(g.Value);
         }
-        Assert.Superset(new HashSet<string> { "auth.failed", "auth.none", "too_many", "too_large", "input", "invalid", "not_found", "forbidden", "setup.code", "password.short", "totp.wrong", "request.refused", "role.missing", "setting.invalid" }, codes);
-        var missing = codes.Where(c => !keys.Contains("err." + c)).Order().ToArray();
-        Assert.True(missing.Length == 0, "error codes without a text err.<code> (I18N-02):\n" + string.Join("\n", missing));
+        Assert.Superset(new HashSet<string> { "auth.failed", "auth.none", "too_many", "too_large", "input", "invalid", "not_found", "forbidden", "setup.code", "password.short", "totp.wrong", "request.refused" }, codes);   // the scan finds the codes there are
+        // a code has its words as err.<code> (a notice or a card), as form.error.<code> (at its field), or it is one the error pages speak for by their status (error.<status>.title and .text, ErrorPageTests)
+        string[] byStatus = ["auth.none", "forbidden", "not_found", "too_large", "request.refused", "setup.done"];
+        var missing = codes.Where(c => !keys.Contains("err." + c) && !keys.Contains("form.error." + c) && !byStatus.Contains(c)).Order().ToArray();
+        Assert.True(missing.Length == 0, "error codes without a text err.<code> or form.error.<code> (I18N-02):\n" + string.Join("\n", missing));
         // the codes of single fields
         var fieldCodes = Regex.Matches(Repo.Read("src", "Base.Core", "Validator.cs"), @"(\w+) = ""([a-z_]+)""").Select(m => m.Groups[2].Value).ToArray();
         Assert.Equal(5, fieldCodes.Length);
-        Assert.All(fieldCodes, c => Assert.Contains("field." + c, keys));
+        Assert.All(fieldCodes, c => Assert.Contains("form.error." + c, keys));
     }
 
     // ---- KIT, MOBILE ----
@@ -492,27 +467,26 @@ public partial class RuleFileTests
     [Fact]
     public void Every_part_of_the_look_is_in_the_catalogue()
     {
-        var catalogue = Repo.Read("ui", "catalog.html") + Repo.Read("ui", "catalog.js");
-        string[] classes = ["btn", "field", "input", "textarea", "select", "switch", "check", "seg", "card", "list", "row", "table", "badge", "notice", "empty", "spinner", "skeleton", "capsule", "chip", "tile", "tiles", "search", "panel", "tabbar"];
-        Assert.All(classes, c => Assert.Matches($@"class=""[^""]*\b{c}\b", catalogue));
-        string[] functions = ["toast(", "openDialog(", "confirmDialog(", "openMenu(", "splitButton(", "field(", "passwordField(", "submit(", "segmented(", "shell(", "router(", "floatBar(", "capsule(", "dropdown(", "choiceTiles(", "actionBar(", "selectionBar(", "navBadge(", "closeDialogs(", "table(", "tabs(", "chips(", "numberBox(", "chart(", "liveFeed(", "timeline(", "ring(", "foldCard(", "flash(", "authCard(", "stateCard(", "mountAuth(", "pwa(", "avatar(", "dayList(", "dayKey(", "connectionsCard(", "aiCard(", "colorPicker(", "brand(", "tickButton(", "textSteps(", "periodStepper(", "pickCategory(", "sidePanel(", "saveFile("];
-        Assert.All(functions, f => Assert.Contains(f, catalogue));
-        Assert.Contains("Object.keys(GLYPHS)", catalogue);                                 // every icon, by itself
-        // every colour token is shown
+        // 1.0: the catalogue is a page of C# examples, and CatalogueTests fails for a public component without an entry (KIT-02). What the files can still show: the look has no colour token that nothing uses,
         var tokens = Regex.Matches(Repo.Read("src", "Base.Ui", "Theme", "tokens.css"), @"^\s*--([a-z0-9-]+):\s*light-dark\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
-        Assert.All(tokens, t => Assert.Contains($"'{t}'", catalogue));
+        Assert.True(tokens.Length > 30);
+        var styles = string.Concat(Files(["src"], "*.css").Where(f => Path.GetFileName(f) != "tokens.css").Select(File.ReadAllText));
+        var unused = tokens.Where(t => !styles.Contains($"var(--{t}") && !Repo.Read("src", "Base.Ui", "Theme", "tokens.css").Replace($"--{t}:", "").Contains($"var(--{t}")).ToArray();
+        Assert.True(unused.Length == 0, "colour tokens nothing uses: " + string.Join(", ", unused));
+        // and the catalogue page names every kind of building block the look has classes for
+        var catalogue = string.Concat(Files(["src/Base.Web/Catalogue"], "*.cs").Select(File.ReadAllText));
+        Assert.True(Regex.Matches(catalogue, @"\[Example\(").Count >= 20);
     }
 
     [Fact]
     public void An_app_has_no_worker_list_of_its_own_and_the_page_names_the_manifest_and_the_icon()
     {
-        // the worker (SEC-08) is made by the base (PwaTests); the start app keeps no copy of it, of the manifest or of the icons
-        var wwwroot = Path.Combine(Repo.Root, "samples", "StartApp", "wwwroot");
-        foreach (var name in new[] { "sw.js", "manifest.webmanifest", "icon.svg", "icon-maskable.svg" }) Assert.False(File.Exists(Path.Combine(wwwroot, name)), name);
-        var page = Repo.Read("samples", "StartApp", "wwwroot", "index.html");
-        Assert.Contains("rel=\"manifest\" href=\"/manifest.webmanifest\"", page);
-        Assert.Contains("rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"", page);
-        Assert.Contains("pwa();", Repo.Read("samples", "StartApp", "wwwroot", "app.js"));
+        // the worker (SEC-08) is made by the base (ContractPwaTests, PwaTests); the start app keeps no copy of it, of the manifest or of the icons, and its pages link the manifest and the icon
+        foreach (var name in new[] { "sw.js", "manifest.webmanifest", "icon.svg", "icon-maskable.svg", "index.html" })
+            Assert.Empty(Files(["samples"], name));
+        var document = Repo.Read("src", "Base.Ui", "PageDocument.cs");
+        Assert.Contains("manifest.webmanifest", document);
+        Assert.Contains("apple-touch-icon", document);
     }
 
     // ---- TEST ----

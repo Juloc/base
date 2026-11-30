@@ -101,7 +101,7 @@ public class ContractPwaTests
         var app = SkeletonHost.Build([], b =>
         {
             b.Configuration["BASE_DB"] = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1";
-            b.Configuration["BASE_SECRET_KEY"] = TestApp.Key;
+            b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
             b.WebHost.UseTestServer();
         });
         await app.StartAsync(TestContext.Current.CancellationToken);

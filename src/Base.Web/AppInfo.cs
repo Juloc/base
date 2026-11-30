@@ -44,17 +44,14 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>The app's own settings (the base brings language, light or dark and the trusted proxies).</summary>
     public IReadOnlyList<SettingRule> Settings { get; init; } = [];
 
-    /// <summary>Paths under /api that answer without a session. Keep this list short; every entry is a door (SEC-03).</summary>
-    public IReadOnlyList<string> PublicPaths { get; init; } = [];
-
     /// <summary>What the app is, in a sentence people read (English required, German expected). The app's name when not given.</summary>
     public Localized? Description { get; init; }
 
-    /// <summary>The icon of the app: a name from the icon file of the base (<c>ui/icons.js</c>).</summary>
+    /// <summary>The icon of the app: a name from the icon file of the base (<c>Base.Ui/Icons/icons.svg</c>).</summary>
     public string Icon { get; init; } = "grid";
 
     /// <summary>
-    /// The places of the app's menu on the 1.0 pipeline (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
+    /// The places of the app's menu (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
     /// settings (in the person menu and at the bottom of the side list). Empty means a shell without places.
     /// </summary>
     public IReadOnlyList<Base.Ui.Place> Places { get; init; } = [];
@@ -72,14 +69,8 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string? AccentColor { get; init; }
 
     /// <summary>
-    /// More static files the offline shell keeps (SEC-08), besides the page, <c>app.css</c>, <c>app.js</c>, <c>/base/</c> and <c>/i18n/</c>: paths that begin with a slash,
-    /// a folder ends with one. Never a page or an answer that needs a session.
-    /// </summary>
-    public IReadOnlyList<string> ShellPaths { get; init; } = [];
-
-    /// <summary>
     /// The app can be installed on a phone or a computer (1.0): its pages link the manifest and the icons and register the worker with one small module, and the base serves <c>/manifest.webmanifest</c>, the icons, <c>/sw.js</c> and
-    /// <c>/offline.html</c>. On by default, as in 0.x. An app that must not be installed says so with false and its pages carry no script at all unless a part needs one.
+    /// <c>/offline.html</c>. On by default. An app that must not be installed says so with false and its pages carry no script at all unless a part needs one.
     /// </summary>
     public bool Installable { get; init; } = true;
 
@@ -99,17 +90,6 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// allow that one origin as frame ancestor (SEC-01, SEC-02); otherwise nobody may frame the app. Declared in code, so the answer belongs to a version.
     /// </summary>
     public bool Embeddable { get; init; }
-
-    /// <summary>
-    /// An app with live data shows a page "Keine Verbindung" when a page is opened without a network (0.4.8, JulOS), instead of the kept start page whose every
-    /// request would then fail. The worker keeps that page (<c>/offline.html</c>, made by the base from the app's name and icon; a file of the same name in the
-    /// app's <c>wwwroot</c> wins) with the files it needs at its install, and answers every page navigation from the network, else with it (SEC-08: static only).
-    /// Off by default: the kept start page stays the fallback.
-    /// </summary>
-    public bool OfflinePage { get; init; }
-
-    /// <summary>Paths under /api that accept large bodies (uploads); each of them checks its own limit.</summary>
-    public IReadOnlyList<string> LargeBodyPaths { get; init; } = [];
 }
 
 /// <summary>

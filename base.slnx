@@ -8,7 +8,6 @@
     <Project Path="src/Base.Ui/Base.Ui.csproj" />
   </Folder>
   <Folder Name="/samples/">
-    <Project Path="samples/StartApp/StartApp.csproj" />
     <Project Path="samples/Skeleton/Skeleton.csproj" />
   </Folder>
   <Folder Name="/tests/">
