@@ -29,5 +29,9 @@ public sealed record PersonCreated(PersonRow Person, Invitation Invite);
 
 public sealed record InviteInfo(string User, string? Role);
 
-/// <summary>One role an app knows: a key (what is stored and what the central sign-in sends) and a name for people.</summary>
-public sealed record AppRole(string Key, Localized Name);
+/// <summary>
+/// One role an app knows: a key (what is stored and what the central sign-in sends), a name for people and, on 1.0, the permissions the role holds (SEC-03: a page and a
+/// service name a permission, and the app maps its roles to permissions in one table). The role <c>admin</c> holds every permission and names none. The permissions are the
+/// app's own business and are never sent out: they stay out of the JSON the 0.x API and <c>/api/about</c> answer with.
+/// </summary>
+public sealed record AppRole(string Key, Localized Name, [property: System.Text.Json.Serialization.JsonIgnore] IReadOnlyList<string>? Permissions = null);

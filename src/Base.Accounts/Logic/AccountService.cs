@@ -322,6 +322,16 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         await AuditAsync(who.UserName, "logout", ip);
     }
 
+    /// <summary>
+    /// The same sign-out for the pages of 1.0 (AUTH-04): the caller of a page knows the id of its session, not the hash of the cookie (which may be a renewed value inside the
+    /// grace time of the old one), so the session is ended by its id, of this person only. The history gets the same event as for <see cref="LogoutAsync"/>.
+    /// </summary>
+    public async Task LogoutSessionAsync(Guid userId, string userName, Guid sessionId, string ip, CancellationToken ct = default)
+    {
+        await sessions.DeleteByIdAsync(userId, sessionId, ct);
+        await AuditAsync(userName, "logout", ip);
+    }
+
     public async Task<int> LogoutOthersAsync(SessionIdentity who, string ip, CancellationToken ct = default)
     {
         var ended = await sessions.DeleteOthersAsync(who.UserId, who.Id, ct);
