@@ -52,3 +52,8 @@ Same key store and client. `await notify.SendAsync(person, title, text, link)` p
 5. **notify and pairing do not exist yet** and have no date. The base does not build those halves until JulOS schedules them. H5 waits.
 
 So H2 can be built now, with the AI-only key; H5 cannot.
+
+## Decisions of the owner (2026-11-30)
+
+1. **The store is named neutrally.** The app key will later carry several scopes (AI, notify, bindings), so it is the "hub app key" (`hub.api_url`, `hub.app_key`), not an AI key.
+2. **The hub may count per person through `X-AI-Person`.** A stable random id per person, stored per app, never the user id, a name or a token. Behind a switch that is off by default (`ai.person_header`), because JulOS does not read it yet.

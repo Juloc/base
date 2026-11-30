@@ -323,6 +323,8 @@ export default {
   'conn.effort.xhigh': 'Sehr hoch',
   'conn.cap': 'Aufrufe am Tag für alle',
   'conn.capHint': '1 bis 1000, für alle Personen dieser App zusammen. 60, wenn leer.',
+  'conn.personHeader': 'Pro Person in der Zentrale zählen',
+  'conn.personHeaderHint': 'Sendet bei jedem Aufruf eine zufällige Kennung pro Person, nie einen Namen. Aus lassen, bis die Zentrale sie liest.',
   'conn.saveLevel': 'Stufe speichern',
   'ai.title': 'KI',
   'ai.intro': 'Manche Funktionen dieser App können die KI der Zentrale fragen. Gesendet wird nur, was so eine Funktion braucht, und nur, wenn du sie nutzt.',

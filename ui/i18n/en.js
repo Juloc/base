@@ -322,6 +322,8 @@ export default {
   'conn.effort.xhigh': 'Very high',
   'conn.cap': 'Calls a day for everybody',
   'conn.capHint': '1 to 1000, for all people of this app together. 60 when empty.',
+  'conn.personHeader': 'Count per person at the centre',
+  'conn.personHeaderHint': 'Sends a random id per person with each call, never a name. Leave it off until the centre reads it.',
   'conn.saveLevel': 'Save level',
   'ai.title': 'AI',
   'ai.intro': 'Some features of this app can ask the AI of the centre. Only what such a feature needs is sent, and only when you use it.',

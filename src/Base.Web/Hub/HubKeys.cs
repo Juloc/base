@@ -15,14 +15,16 @@ public sealed record HubConnection(string? Url, string? Key)
 }
 
 /// <summary>
-/// The key store of the base (AI-01, contract stage 2 "by hand"): the address of the hub's API and the app key the hub made for this app (today an AI-only key),
+/// The key store of the base (AI-01, contract stage 2 "by hand"): the address of the hub's API and the hub app key the hub made for this app (today it opens only
+/// the AI; later the same key carries more scopes such as notify and bindings, so nothing here is named after the AI),
 /// kept in <c>instance_settings</c> under keys that no generic rule knows, so the plain settings API can neither read nor write them (OPS-03). The key is encrypted
 /// with the key that is not in the database (<see cref="SecretBox"/>), never sent to a browser, never logged and never read from the environment.
-/// The names and the owner id are the ones calendar used for its own client, so an app that had one keeps its key when it switches to this one.
+/// Calendar's own client kept the key as <c>ai.hub_url</c> and <c>ai.hub_key</c> with the same owner id: the base's migration <c>web/004</c> renames those rows,
+/// so an app that had that client keeps its key when it switches to this one.
 /// </summary>
 public sealed class HubKeyStore(SettingsStore store, SecretBox box)
 {
-    public const string UrlKey = "ai.hub_url", KeyKey = "ai.hub_key";
+    public const string UrlKey = "hub.api_url", KeyKey = "hub.app_key";
 
     // the key is bound to this fixed owner id, so it cannot be moved to another row of the table
     private static readonly Guid KeyOwner = new("3f6c2c4a-5f0e-4f4b-9d5e-0b0a4f1c7a12");
