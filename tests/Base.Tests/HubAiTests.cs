@@ -351,6 +351,33 @@ public class HubAiTests
     }
 
     [Fact]
+    public async Task The_models_answer_of_the_hub_is_read_in_its_confirmed_shape()
+    {
+        // GET {hub}/api/ai/v1/models as JulOS confirmed it (0.5.1): {"models":[{id, provider, name, efforts, default}], "default": id | null, "unavailable": [provider]}
+        await using var w = await World.CreateAsync();
+        var check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
+        var models = check.GetProperty("models").EnumerateArray().ToArray();
+        Assert.Equal(["example", "example", "local"], models.Select(m => m.GetProperty("provider").GetString()));
+        Assert.Empty(models[2].GetProperty("efforts").EnumerateArray());                                   // efforts may be empty
+        Assert.Equal("example/fast", check.GetProperty("default").GetString());
+        Assert.Equal(["other"], check.GetProperty("unavailable").EnumerateArray().Select(e => e.GetString()));   // a provider that is away, never an error; a malformed id is dropped
+
+        // the default at the top may be null; a model's own flag still counts, and nothing is unavailable
+        w.Hub.ModelsAnswer = _ => Results.Json(new { models = new object[] { new { id = "a/one", provider = "a", name = "One", efforts = Array.Empty<string>(), @default = false } }, @default = (string?)null, unavailable = Array.Empty<string>() });
+        check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
+        Assert.Equal(JsonValueKind.Null, check.GetProperty("default").ValueKind);
+        Assert.False(Assert.Single(check.GetProperty("models").EnumerateArray()).GetProperty("default").GetBoolean());
+        Assert.Empty(check.GetProperty("unavailable").EnumerateArray());
+
+        // the hub switched its AI off: 503 ai_disabled is ai_unavailable, for the check as for a call
+        w.Hub.ModelsAnswer = _ => TestAiHub.Error(503, "ai_disabled");
+        var off = await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, off.StatusCode);
+        Assert.Equal(AiCodes.Unavailable, (await TestApp.Json(off)).GetProperty("error").GetString());
+        Assert.Equal(0L, await w.CountedAsync());                                                         // asking for the models is no AI call
+    }
+
+    [Fact]
     public async Task The_level_and_the_limits_are_settings_with_rules()
     {
         await using var w = await World.CreateAsync();
@@ -366,7 +393,7 @@ public class HubAiTests
         // the models of the hub, for the choice of the level: only well-formed ids and known efforts
         var check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
         var models = check.GetProperty("models").EnumerateArray().ToArray();
-        Assert.Equal(["example/fast", "example/deep"], models.Select(m => m.GetProperty("id").GetString()));
+        Assert.Equal(["example/fast", "example/deep", "local/small"], models.Select(m => m.GetProperty("id").GetString()));
         Assert.True(models[0].GetProperty("default").GetBoolean());
         Assert.Equal(["low", "medium", "high", "xhigh"], models[1].GetProperty("efforts").EnumerateArray().Select(e => e.GetString()));
         Assert.Empty(w.Hub.Chats);                                                     // asking for the models is no AI call

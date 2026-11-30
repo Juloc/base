@@ -32,6 +32,9 @@ internal sealed class TestAiHub : IAsyncDisposable
 
     /// <summary>The answer to a chat; null: the normal answer with <see cref="Text"/>.</summary>
     public Func<HttpContext, Task<IResult>>? Answer { get; set; }
+
+    /// <summary>Another answer of <c>GET /api/ai/v1/models</c> (0.5.1): a refusal, or another body.</summary>
+    public Func<HttpContext, IResult>? ModelsAnswer { get; set; }
     public string Text { get; set; } = "An answer of the AI.";
 
     public static async Task<TestAiHub> StartAsync()
@@ -73,14 +76,19 @@ internal sealed class TestAiHub : IAsyncDisposable
         {
             ModelCalls++;
             if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            if (ModelsAnswer is { } other) return other(ctx);
+            // the exact shape JulOS confirmed (0.5.1): provider and efforts per model (efforts may be empty), the default at the top (may be null), and the providers that are away
             return Results.Json(new
             {
                 models = new object[]
                 {
-                    new { id = "example/fast", name = "Fast", efforts = new[] { "low", "medium" }, @default = true },
-                    new { id = "example/deep", name = "Deep", efforts = new[] { "low", "medium", "high", "xhigh", "unknown" }, @default = false },
-                    new { id = "not a model id", name = "Broken", efforts = Array.Empty<string>(), @default = false },
+                    new { id = "example/fast", provider = "example", name = "Fast", efforts = new[] { "low", "medium" }, @default = true },
+                    new { id = "example/deep", provider = "example", name = "Deep", efforts = new[] { "low", "medium", "high", "xhigh", "unknown" }, @default = false },
+                    new { id = "local/small", provider = "local", name = "Small", efforts = Array.Empty<string>(), @default = false },
+                    new { id = "not a model id", provider = "x", name = "Broken", efforts = Array.Empty<string>(), @default = false },
                 },
+                @default = "example/fast",
+                unavailable = new[] { "other", "not a provider" },
             });
         });
     }

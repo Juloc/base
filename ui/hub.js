@@ -132,10 +132,18 @@ export function connectionsCard({ state: given } = {}) {
     if (effortBox.value && !list.includes(effortBox.value)) effortBox.value = '';
   }
   modelBox.input.addEventListener('change', fitEfforts);
-  function showModels(list) {
+  // what JulOS answers (0.5.1): { models: [{ id, provider, name, efforts, default }], default: id | null, unavailable: [provider ids] }; a provider
+  // that is away is said quietly under the choice, never as an error
+  const away = h('p', { class: 'field-hint', hidden: true });
+  modelField.append(away);
+  function showModels(answer) {
+    const list = (answer && answer.models) || [];
+    const unavailable = (answer && answer.unavailable) || [];
+    away.hidden = !unavailable.length;
+    away.textContent = unavailable.length ? t('conn.unavailable', { list: unavailable.join(', ') }) : '';
     models = list;
     const current = modelBox.value;
-    const options = [['default', t('conn.modelDefault')], ...list.map((m) => [m.id, (m.name || m.id) + (m.default ? ' · ' + t('conn.modelIsDefault') : ''), m.name ? m.id : undefined])];
+    const options = [['default', t('conn.modelDefault')], ...list.map((m) => [m.id, (m.name || m.id) + (m.default || m.id === answer.default ? ' · ' + t('conn.modelIsDefault') : ''), m.name ? m.id : undefined])];
     if (current !== 'default' && !list.some((m) => m.id === current)) options.push([current, current]);
     modelBox.setOptions(options);
     modelBox.value = current;
@@ -165,9 +173,9 @@ export function connectionsCard({ state: given } = {}) {
   checkButton.addEventListener('click', async () => {
     result.replaceChildren();
     if (!state.url || !state.keySet) { result.replaceChildren(notice(t('conn.checkSaveFirst'), 'danger')); return; }
-    if (demo) { showModels([{ id: 'example/fast', name: 'Fast', efforts: ['low', 'medium'], default: true }, { id: 'example/deep', name: 'Deep', efforts: EFFORTS, default: false }]); result.replaceChildren(notice(t('conn.checkOk', { host: state.host }), 'ok')); return; }
+    if (demo) { showModels({ models: [{ id: 'example/fast', provider: 'example', name: 'Fast', efforts: ['low', 'medium'], default: true }, { id: 'example/deep', provider: 'example', name: 'Deep', efforts: EFFORTS, default: false }, { id: 'local/small', provider: 'local', name: 'Small', efforts: [], default: false }], default: 'example/fast', unavailable: ['other'] }); result.replaceChildren(notice(t('conn.checkOk', { host: state.host }), 'ok')); return; }
     checkButton.disabled = true;
-    try { const r = await api('POST', '/api/hub-connection/check'); showModels(r.models || []); result.replaceChildren(notice(t('conn.checkOk', { host: state.host }), 'ok')); }
+    try { const r = await api('POST', '/api/hub-connection/check'); showModels(r || {}); result.replaceChildren(notice(t('conn.checkOk', { host: state.host }), 'ok')); }
     catch (e) { result.replaceChildren(notice(errorText(e), 'danger')); }
     finally { checkButton.disabled = false; }
   });
