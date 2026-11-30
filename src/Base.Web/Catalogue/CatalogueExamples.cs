@@ -78,6 +78,7 @@ internal static class CatalogueExamples
                 new Button("catalog.btn.tonal", ButtonKind.Tonal),
                 new Button("catalog.btn.quiet", ButtonKind.Quiet),
                 new Button("catalog.btn.outline", ButtonKind.Outline),
+                new Button("catalog.btn.neutral", ButtonKind.Neutral),
                 new Button("catalog.btn.danger", ButtonKind.Danger),
                 new Button("catalog.btn.quiet_danger", ButtonKind.QuietDanger)).Class("cluster"),
             new El(Tag.Div,

@@ -3,6 +3,7 @@ using Base.Accounts;
 using Base.Data;
 using Base.Service;
 using Base.Ui;
+using Base.Web.Auth;
 using Base.Web.Door;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -23,7 +24,7 @@ internal sealed class WebClientReader : IClientReader
 /// The four calls of an app on the 1.0 pipeline (pages, services, Data/Logic/Service): <see cref="AddBasePages"/>, <see cref="StartBasePagesAsync"/>, <see cref="UseBasePages"/>,
 /// <see cref="MapBasePages"/>. They stand beside the four of 0.x (<see cref="BaseApp"/>) under names that cannot be confused with them, and take over the names of the 0.x calls when
 /// 0.x goes. The same settings come from outside, and only these (OPS-02, OPS-03): <c>BASE_DB</c>, <c>BASE_DB_PASSWORD_FILE</c>, <c>BASE_DATA</c>, and for tests <c>BASE_SECRET_KEY</c> and
-/// <c>BASE_SETUP_CODE</c>. Not in these calls yet (later steps of 1.0): the hub, the AI, people, the settings pages, the PWA, health and about.
+/// <c>BASE_SETUP_CODE</c>. Not in these calls yet (later steps of 1.0): the AI and the connections page.
 /// </summary>
 public static class BasePages
 {
@@ -59,6 +60,8 @@ public static class BasePages
         services.AddSingleton<ProxyTrust>();
         services.AddSingleton<HealthState>();
         services.AddSingleton<RateLimit>();
+        services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
+        services.AddBaseHub();                           // sign-in through the hub: the flow, its tokens, its stores (AUTH-13, AUTH-14); no code of it is new in 1.0
         services.AddSingleton<DoorBrand>();
         services.AddHostedService<IdleTrim>();   // memory back after work, once the app is quiet: the hash of a sign-in needs 64 MiB (LESSONS, 0.4.7)
         services.AddUi(typeof(BasePages).Assembly, options.Assembly);
@@ -121,6 +124,7 @@ public static class BasePages
         var proxies = app.Services.GetRequiredService<ProxyTrust>();
         (await app.Services.GetRequiredService<SettingsStore>().GetInstanceAsync()).TryGetValue(ProxyTrust.SettingKey, out var trusted);
         proxies.Apply(trusted);
+        await app.Services.GetRequiredService<HubSettingsStore>().RefreshAsync();      // the origin the security headers name while the hub is connected
         if (proxies.Unset)
             log.LogInformation("Trusted proxies are not set: X-Forwarded-* is believed from every private network. Behind a reverse proxy, restrict it in the app (Installation).");
 
@@ -135,7 +139,10 @@ public static class BasePages
         app.UseWhen(ctx => proxies.IsTrusted(ctx.Connection.RemoteIpAddress), branch => branch.UseForwardedHeaders());
         app.UseMiddleware<PagesErrorBoundary>();
         app.UseMiddleware<UnknownAddress>();
-        app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx); return next(ctx); });
+        // the hub may frame the app only while the app allows it and the hub is connected and switched on (SEC-01); the pages that apply the headers again keep that origin (SecurityHeaders.FrameKey)
+        var embeddable = app.Services.GetRequiredService<BaseAppOptions>().Embeddable;
+        var hub = app.Services.GetRequiredService<HubSettingsStore>();
+        app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
         app.UseResponseCompression();
     }
 
@@ -150,6 +157,7 @@ public static class BasePages
         app.MapPages(t => Shown(t, options.BasePages), typeof(BasePages).Assembly, options.Assembly);
         app.MapHealth(info);
         app.MapAbout(info, options);
+        app.MapHubDoors();
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
         app.MapPwa(info, options, new UiFiles(), new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);

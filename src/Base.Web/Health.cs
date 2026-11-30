@@ -11,7 +11,7 @@ namespace Base.Web;
 internal static class HealthEndpoint
 {
     public static void MapHealth(this IEndpointRouteBuilder app, AppInfo info) =>
-        app.MapGet("/api/health", async (NpgsqlDataSource data, HealthState state, TimeProvider clock, CancellationToken ct) =>
+        app.MapGet(RawDoors.Health, async (NpgsqlDataSource data, HealthState state, TimeProvider clock, CancellationToken ct) =>
         {
             var dbOk = false;
             try

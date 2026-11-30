@@ -75,3 +75,13 @@ Before a dangerous step (finance: the bank key; caddy: the keys of a DNS provide
 
 Every sign-in through the hub stores its `auth_time` as the session's proof, so right after a sign-in at the hub a step passes without asking again. A person of the hub who has an authenticator here would confirm with its code (`way: "totp"`); the base gives none to people of the hub today. JulOS 0.26.0 knows `prompt=login`, `max_age` and sends `auth_time`; the confirmation against a real JulOS has not been tried yet (the tests use the small hub of the test project).
 
+
+## In the 1.0 host (step 6b)
+
+An app on the pages of 1.0 (`AddBasePages`) uses the same flow and the same code; what the hub knows does not change: the return address, the address after sign-out and the back-channel logout address are the ones above (`/api/auth/hub/callback`, `/`, `/api/auth/hub/backchannel-logout`). What changed is how the person's browser meets it, because there is no script:
+
+- **The button** on the sign-in page is a form that posts to `/api/auth/hub/begin` (with the next stop, `next`, a path of the app) and gets a 303 to the hub, or back to `/sign-in?hub_error=<code>` with the words of what went wrong. It stands there only while a hub is switched on and nobody is signed in. The own form is always there.
+- **The callback** signs in, sets the session cookie and answers with a tiny page that moves on by itself (to `next`, else `/`), not with a redirect: the session cookie is `SameSite=Strict`, and a browser withholds such a cookie from a request that follows a visit from another site (a redirect does), but not from one that a page of the app starts. A failure of a sign-in is a plain redirect to `/sign-in?hub_error=<code>`.
+- **Confirm it is you** is the page `/confirm` (the `?purpose=` and `?next=` of its address): for a person of the hub without an authenticator here it shows the button "Sign in at <name>", a form that posts to `/api/auth/hub/confirm` with the session's form token. The rest is as above (`prompt=login`, `max_age=0`, the same person, a fresh `auth_time`, the old session replaced); the person lands on `next` with the hint "Confirmed", and a failure lands on `/confirm?...&hub_error=<code>`. `back` is now a path of the app, not a hash.
+- **Sign-out** of a person of the hub goes on to the hub's `end-session` with the hint, as before.
+- **Which of these endpoints exist** is one list, `RawDoors` in `Base.Web`, with the proof each one answers with (the own origin, the session and its form token, the state of the flow, a signed token); a test fails for an endpoint under `/api` that is not on it.
