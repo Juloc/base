@@ -26,7 +26,10 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 
     /// <summary>True when an account exists that can sign in at all: one whose own sign-in is confirmed, or a person of the central sign-in. The first setup is open only while there is none (AUTH-09).</summary>
     public async Task<bool> AnyCanSignInAsync(CancellationToken ct = default) =>
-        await db.ScalarAsync<bool>("select exists (select 1 from users where totp_confirmed or hub_sub is not null)", ct);
+        await db.ScalarAsync<bool>(AnyCanSignInSql, ct);
+
+    /// <summary>The statement of <see cref="AnyCanSignInAsync"/>, one text for both ways to ask it (the 0.x code on its own connection, the 1.0 service on the request's read connection).</summary>
+    public const string AnyCanSignInSql = "select exists (select 1 from users where totp_confirmed or hub_sub is not null)";
 
     public Task<UserRow?> FindByNameAsync(string name, CancellationToken ct = default) =>
         db.FirstAsync($"select {Columns} from users where lower(name) = lower($1)", Read, ct, name);
