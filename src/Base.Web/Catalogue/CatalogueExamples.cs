@@ -8,7 +8,7 @@ namespace Base.Web.Catalogue;
 /// <c>// show</c> and <c>// end</c> of its method, read from this very file (it is embedded), so the code on the page and the code that runs cannot differ. An example names the components it covers in
 /// its <see cref="ExampleAttribute"/>; the test <c>CatalogueTests</c> fails when a public component of Base.Ui is covered by none. Texts are keys of <c>catalog.*</c> (English only, the page is for people who build apps).
 /// </summary>
-internal static class CatalogueExamples
+internal static partial class CatalogueExamples
 {
     private static FormState Wrong(string field, string code, string entered = "") =>
         FormState.Failed(new Dictionary<string, string> { [field] = entered }, new Dictionary<string, string> { [field] = code });

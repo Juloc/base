@@ -382,3 +382,14 @@ form.error.hub.secret = The secret has 8 to 200 characters.
 form.error.hub.incomplete = Address, client id and secret are still missing.
 form.error.hub.inner_url = The inner address is https, or http inside your own network (a private address or a name without a dot), without a path.
 form.error.hub.key = The key has 8 to 300 characters, without spaces.
+
+# step 7b: the examples of the chart, the feed, the day list, the picker, the side panel and the file drop
+catalog.live.chart.title = Spending by month
+catalog.live.feed.label = Recent events
+catalog.live.feed.title = Activity
+catalog.live.days.label = Spending by day
+catalog.live.picker.always = Always like this
+catalog.live.panel.title = Help
+catalog.live.panel.text = The address opened this panel, and its close link is the address without it. On a wide screen the page narrows beside it and stays usable.
+catalog.live.panel.foot = Press Escape or the close button to leave.
+catalog.live.drop.hint = Text or CSV files, up to 64 KB here
