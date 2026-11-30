@@ -92,12 +92,17 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) != "dom.js"))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
             Assert.Contains("extends HTMLElement", text);
         }
+        // the one exception, named here (step 6a): the module that registers the worker of an installable app is no part of a page; it registers /sw.js and offers a new version, with its texts from the attributes of its own tag
+        var pwa = File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "pwa.js"));
+        Assert.Contains("register('/sw.js')", pwa);
+        Assert.Contains("skip-waiting", pwa);
+        Assert.Contains("dataset.update", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
         None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)");

@@ -9,8 +9,13 @@ internal sealed class DoorBrand(BaseAppOptions options)
 {
     public string Name => options.Name;
 
-    /// <summary>The icon of the app, drawn from the same glyphs as the installed app's icon (ui/icons.js).</summary>
-    public Glyph Mark { get; } = new(Pwa.Glyph(new UiFiles(), options.Icon));
+    /// <summary>The drawing of the app's icon, the parts of its glyph in <c>ui/icons.js</c> (the same as the installed app's icon).</summary>
+    public string Markup { get; } = Pwa.Glyph(new UiFiles(), options.Icon);
+
+    /// <summary>The icon of the app as a component.</summary>
+    public Glyph Mark => _mark ??= new Glyph(Markup);
+
+    private Glyph? _mark;
 
     /// <summary>The one line under the title: what the app is, in the language of the page; the name of the app when it says nothing (as the 0.x door did).</summary>
     public Localized Line { get; } = options.Description ?? new Localized(options.Name);

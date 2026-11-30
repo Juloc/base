@@ -186,8 +186,11 @@ internal static class FieldFrame
     }
 }
 
-/// <summary>An option of a choice: the value that is posted and the key of its text.</summary>
-public readonly record struct Choice(string Value, string TextKey, string? IconName = null);
+/// <summary>
+/// An option of a choice: the value that is posted and the key of its text. <paramref name="Text"/> is for a choice whose words are not a text of the base but of the app or of the data (the name of a role, written in the
+/// language of the page by the caller): it is written, encoded, in place of the key.
+/// </summary>
+public readonly record struct Choice(string Value, string TextKey, string? IconName = null, string? Text = null);
 
 /// <summary>
 /// A choice in the look of <c>.select</c> (FORM-01: label above, hint, error in words). It is a native <c>select</c>, so the browser's own list opens and it works without script. With
@@ -230,7 +233,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         foreach (var c in choices)
         {
             h.Open(Tag.Option); h.Set(Attr.Value, c.Value); if (c.Value == chosen) h.Flag(Attr.Selected);
-            h.T(c.TextKey);
+            if (c.Text is not null) h.Text(c.Text); else h.T(c.TextKey);
             h.Close(Tag.Option);
         }
         h.Close(Tag.Select);

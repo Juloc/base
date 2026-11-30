@@ -183,8 +183,9 @@ public partial class PageBudgetTests
         await Post("/items/new", ("title", "New"), ("note", ""));
         await Post($"/items/{id}/edit", ("title", "Changed"), ("note", "x"));
         await Post($"/items/{id}/done", ("done", "1"), ("next", "/"));
-        await Post("/settings", ("scheme", "dark"), ("lang", "en"), ("accent", "#1e6fd9"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));
-        await Post("/settings", ("scheme", "dark"), ("lang", "en"), ("accent", ""), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));       // the app's colour: the setting goes away
+        await Post("/settings/appearance", ("scheme", "dark"), ("lang", "en"), ("accent", "#1e6fd9"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));       // the base's card posts to the base's own address (step 6a)
+        await Post("/settings/appearance", ("scheme", "dark"), ("lang", "en"), ("accent", ""), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));       // the app's colour: the setting goes away
+        await Post("/settings", ("hideDone", "1"));                                                                                                                  // the app's own card
         await Post("/preferences", ("scheme", "light"), ("next", "/"));
         await Post($"/items/{id}/delete");
 
@@ -198,7 +199,74 @@ public partial class PageBudgetTests
             "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
             "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => " + Read, "GET /about => " + Nothing, "GET /items/counts => " + Read,           // the part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
             "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
-            "POST /settings => " + Write, "POST /settings => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
+            "POST /settings/appearance => " + Write, "POST /settings/appearance => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /settings => " + Write, "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
+        ];
+        Assert.Equal(expected, table);
+    }
+
+    /// <summary>
+    /// The pages of the base itself (step 6a): the account, the people, the invitation, the confirm page and the settings, asked once with made-up rows in bulk (300 people), keep the budget each declares (the default of 3 calls, 3 trips and
+    /// 100 kB, the account with one trip more for its three small reads) and these exact counts. The services that hash a password or own their statements are Execute: they cost a call and no trip the scope can count.
+    /// </summary>
+    [Fact]
+    public async Task Every_page_of_the_base_keeps_its_budget_with_300_people_and_these_exact_counts()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var kit = await SkeletonKit.StartAsync(db);
+        await using var _ = kit;
+        var admin = await kit.AddRealPersonAsync("root", "admin");
+        var member = await kit.AddPersonAsync("mia", "member");               // a session that was never confirmed: the confirm page asks
+        await db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state) select gen_random_uuid(), 'person' || g, '', '', true, array['member'], 'active' from generate_series(1, 300) g");
+        var someone = await db.ScalarAsync<Guid>("select id from users where name = 'person7'");
+        var invited = (await kit.Accounts.People.CreateAsync(await kit.Accounts.WhoAsync(admin.Token), "ivy", "member", TestAccounts.Ip)).Value;
+        var deviceId = await db.ScalarAsync<Guid>("select id from sessions where user_id = $1", admin.Id);
+
+        var asked = new List<(string Name, string Counts, string Budget)>();
+        async Task Get(string url, TestPerson? who, HttpStatusCode expect = HttpStatusCode.OK)
+        {
+            var response = await kit.Client.SendAsync(kit.Get(url, who?.Token));
+            Assert.True(response.StatusCode == expect, $"{url} answered {(int)response.StatusCode}");
+            var counts = Counts().Match(response.Headers.GetValues("X-Base-Counts").Single());
+            var budget = Regex.Match(response.Headers.GetValues("X-Base-Budget").Single(), @"calls=(\d+), trips=(\d+), kb=(\d+)");
+            Assert.InRange(int.Parse(counts.Groups[1].Value), 0, int.Parse(budget.Groups[1].Value));      // service calls
+            Assert.InRange(int.Parse(counts.Groups[2].Value), 0, int.Parse(budget.Groups[2].Value));      // trips
+            Assert.InRange(int.Parse(counts.Groups[4].Value), 1, int.Parse(budget.Groups[3].Value) * 1000);   // bytes
+            asked.Add(("GET " + url, SkeletonKit.Numbers(response), $"calls={budget.Groups[1]}, trips={budget.Groups[2]}, kb={budget.Groups[3]}"));
+        }
+        foreach (var url in new[]
+        {
+            "/account", "/account/password", "/account/authenticator", $"/account/devices/{deviceId}/end", "/account/devices/end-others",
+            "/people", "/people/new", $"/people/{someone}", $"/people/{invited.Person.Id}/invite", $"/people/{someone}/role", $"/people/{someone}/block", $"/people/{someone}/unblock", $"/people/{someone}/delete", $"/people/{someone}/history",
+            "/settings/appearance", "/settings/installation",
+        }) await Get(url, admin.Who);
+        await Get("/confirm?next=%2F", member);
+        await Get($"/invite/{invited.Invite.Token}", null);
+        await Get("/invite/a-link-that-leads-nowhere", null, HttpStatusCode.NotFound);               // the card of a dead link: a 404 that costs the same
+
+        var table = asked.Select(a => $"{a.Name.Replace(deviceId.ToString(), "DEVICE").Replace(someone.ToString(), "PERSON").Replace(invited.Person.Id.ToString(), "IVY").Replace(invited.Invite.Token, "TOKEN")} => {a.Counts} [{a.Budget}]").ToArray();
+        TestContext.Current.SendDiagnosticMessage(string.Join("\n", table));
+        const string Default = "[calls=3, trips=3, kb=100]";
+        string[] expected =
+        [
+            "GET /account => calls=3, trips=4, statements=4, wtrips=0, wstatements=0 [calls=3, trips=4, kb=100]",                    // three small reads, each a service; one trip more than the default, declared
+            "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
+            "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /account/devices/end-others => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /people => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                                     // one page of the list with the open invitations in ONE statement, whatever the number of people
+            "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                                 // the roles are in memory: a call, no trip
+            "GET /people/PERSON => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/role => calls=2, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/block => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/unblock => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/delete => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /people/PERSON/history => calls=2, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                      // the person, then their history (the logic owns its statements: no trip the scope counts)
+            "GET /settings/appearance => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/installation => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /confirm?next=%2F => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // the state of the proof: the logic owns its statements
+            "GET /invite/TOKEN => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,                              // public: no session, so no caller to read
+            "GET /invite/a-link-that-leads-nowhere => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,
         ];
         Assert.Equal(expected, table);
     }

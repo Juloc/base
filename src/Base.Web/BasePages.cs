@@ -6,6 +6,7 @@ using Base.Ui;
 using Base.Web.Door;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 
@@ -41,6 +42,8 @@ public static class BasePages
 
         var connection = cfg["BASE_DB"] is { Length: > 0 } given ? given : BaseApp.DefaultConnection;     // the minimal Compose file sets nothing (OPS-02)
         var info = AppInfo.From(options);
+        Describe.Check(options);        // the description and the colours the contract and the installed app publish: a wrong one stops the start, as in 0.x
+        Pwa.Check(options);
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(_ => Database.CreatePair(connection, cfg["BASE_DB_PASSWORD_FILE"]));
@@ -54,12 +57,14 @@ public static class BasePages
         services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, typeof(BasePages).Assembly, options.Assembly);
         services.AddSingleton<IClientReader, WebClientReader>();
         services.AddSingleton<ProxyTrust>();
+        services.AddSingleton<HealthState>();
+        services.AddSingleton<RateLimit>();
         services.AddSingleton<DoorBrand>();
         services.AddHostedService<IdleTrim>();   // memory back after work, once the app is quiet: the hash of a sign-in needs 64 MiB (LESSONS, 0.4.7)
         services.AddUi(typeof(BasePages).Assembly, options.Assembly);
         if (options.IconPack is not ("outline" or "filled")) throw new ArgumentException($"The icon pack '{options.IconPack}' is not one of outline and filled.", nameof(options));
         // the shell: the app's name, its mark (the same drawing as at the door), the places of its menu and its icon pack; a place with an icon the base does not have stops the start
-        services.AddSingleton(sp => new ShellInfo(options.Name, sp.GetRequiredService<DoorBrand>().Mark, options.Places, options.IconPack == "filled"));
+        services.AddSingleton(sp => new ShellInfo(options.Name, sp.GetRequiredService<DoorBrand>().Mark, WithBasePlaces(options), options.IconPack == "filled", options.Installable));
         // The middleware itself believes any address, but only requests from a trusted proxy reach it at all (UseWhen in UseBasePages, ProxyTrust).
         services.Configure<ForwardedHeadersOptions>(o =>
         {
@@ -73,6 +78,33 @@ public static class BasePages
         return info;
     }
 
+    /// <summary>
+    /// The places of the menu: the app's own, with "People" after its working places (for whoever holds <see cref="BasePermissions.People"/>, the role admin always), and in the person menu "Account" (every signed-in person) and "Installation"
+    /// (for whoever holds <see cref="BasePermissions.Settings"/>). Only the groups of the base's pages the app shows (<see cref="BaseAppOptions.BasePages"/>); a place the app already names with the same path is not added again.
+    /// </summary>
+    internal static IReadOnlyList<Place> WithBasePlaces(BaseAppOptions options)
+    {
+        var own = options.Places;
+        var places = new List<Place>(own.Where(p => !p.Foot));
+        if (options.BasePages.HasFlag(BasePageSet.People) && own.All(p => p.Path != "/people")) places.Add(new Place("/people", "people.title", Ic.User, BasePermissions.People));
+        places.AddRange(own.Where(p => p.Foot));
+        if (options.BasePages.HasFlag(BasePageSet.Account) && own.All(p => p.Path != "/account")) places.Add(new Place("/account", "account.title", Ic.Shield, Permissions.Session, MenuOnly: true));
+        if (options.BasePages.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/installation")) places.Add(new Place("/settings/installation", "install.title", Ic.Sliders, BasePermissions.Settings, MenuOnly: true));
+        return places;
+    }
+
+    /// <summary>Whether a page of the base belongs to a group the app left out: by the start of its route (the door and the confirm page are in no group).</summary>
+    internal static bool Shown(Type type, BasePageSet shown)
+    {
+        if (type.Assembly != typeof(BasePages).Assembly) return true;
+        var route = type.GetCustomAttributes(typeof(PageAttribute), false).Cast<PageAttribute>().FirstOrDefault()?.Route ?? "";
+        bool Under(string prefix) => route == prefix || route.StartsWith(prefix + "/", StringComparison.Ordinal);
+        if (Under("/account")) return shown.HasFlag(BasePageSet.Account);
+        if (Under("/people") || Under("/invite")) return shown.HasFlag(BasePageSet.People);
+        if (Under("/settings")) return shown.HasFlag(BasePageSet.Settings);
+        return true;
+    }
+
     /// <summary>The one table from role to permissions (SEC-03): what each role of the app names; <c>admin</c> holds every permission and names none.</summary>
     internal static IReadOnlyDictionary<string, string[]> PermissionTable(IReadOnlyList<AppRole> roles) =>
         roles.Where(r => r.Permissions is { Count: > 0 }).ToDictionary(r => r.Key, r => r.Permissions!.ToArray(), StringComparer.Ordinal);
@@ -84,6 +116,14 @@ public static class BasePages
         var info = app.Services.GetRequiredService<AppInfo>();
         log.LogInformation("{Name} {Version} (base {Base})", info.Name, info.Version, info.BaseVersion);
         await Database.MigrateWithRetryAsync(app.Services.GetRequiredService<Migrator>(), log);
+
+        // the trusted proxies of the installation (a setting of the app, changed on /settings/installation) take effect from the first request after a restart
+        var proxies = app.Services.GetRequiredService<ProxyTrust>();
+        (await app.Services.GetRequiredService<SettingsStore>().GetInstanceAsync()).TryGetValue(ProxyTrust.SettingKey, out var trusted);
+        proxies.Apply(trusted);
+        if (proxies.Unset)
+            log.LogInformation("Trusted proxies are not set: X-Forwarded-* is believed from every private network. Behind a reverse proxy, restrict it in the app (Installation).");
+
         if (await app.Services.GetRequiredService<AccountService>().SetupNeededAsync())
             log.LogWarning("FIRST SETUP: there is no account yet. Open the page in a browser and enter this setup code: {Code}", app.Services.GetRequiredService<SetupCode>().Value);
     }
@@ -99,9 +139,21 @@ public static class BasePages
         app.UseResponseCompression();
     }
 
-    /// <summary>Maps the pages of the base (the door) and of the app, and the files under the build id.</summary>
-    public static void MapBasePages(this WebApplication app) =>
-        app.MapPages(typeof(BasePages).Assembly, app.Services.GetRequiredService<BaseAppOptions>().Assembly);
+    /// <summary>
+    /// Maps the pages of the base (the door, the account, the people, the settings, the confirm page) and of the app, the files under the build id, the contract of the family (<c>/api/health</c> and <c>/api/about</c>, the same
+    /// answers as 0.x, CONTRACT-01, CONTRACT-02) and the installable frame (the manifest, the icons, <c>/sw.js</c>, <c>/offline.html</c>, OPS-04).
+    /// </summary>
+    public static void MapBasePages(this WebApplication app)
+    {
+        var options = app.Services.GetRequiredService<BaseAppOptions>();
+        var info = app.Services.GetRequiredService<AppInfo>();
+        app.MapPages(t => Shown(t, options.BasePages), typeof(BasePages).Assembly, options.Assembly);
+        app.MapHealth(info);
+        app.MapAbout(info, options);
+        var assets = app.Services.GetRequiredService<Assets>();
+        var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
+        app.MapPwa(info, options, new UiFiles(), new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
+    }
 }
 
 /// <summary>
@@ -131,7 +183,9 @@ internal sealed class PagesErrorBoundary(RequestDelegate next, ILogger<PagesErro
         }
         catch (Exception e) when (e is not OperationCanceledException && !ctx.Response.HasStarted)
         {
-            log.LogError(e, "Unexpected error in {Method} {Path}", ctx.Request.Method, ctx.Request.Path);
+            // the ROUTE of the page ("/invite/{token}"), never the path: the path of an invitation holds its token, which the base's own log must never hold (AUTH-11, 1.0 step 6a)
+            var route = (ctx.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(no page)";
+            log.LogError(e, "Unexpected error in {Method} {Route}", ctx.Request.Method, route);
             await ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, StatusCodes.Status500InternalServerError, 0, "Something went wrong on the server.");
         }
     }

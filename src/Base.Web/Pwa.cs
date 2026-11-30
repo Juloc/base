@@ -30,10 +30,15 @@ internal static class Pwa
                 throw new InvalidOperationException($"The shell path '{p}' is not a plain path of a static file or folder (it begins with a slash, a folder ends with one, never under /api).");
     }
 
-    public static void MapPwa(this IEndpointRouteBuilder app, AppInfo info, BaseAppOptions options, UiFiles ui)
+    /// <summary>
+    /// The worker and the page without a network of an app on the 1.0 pipeline, made by the caller from the build id of the files (see <see cref="PagesWorker"/>). Without it the 0.x worker, which keeps the shell of a single page app.
+    /// </summary>
+    public sealed record PagesParts(Func<string> Worker, Func<string> OfflineHtml);
+
+    public static void MapPwa(this IEndpointRouteBuilder app, AppInfo info, BaseAppOptions options, UiFiles ui, PagesParts? pages = null, string? glyphMarkup = null)
     {
         var (bg, fg, page) = Colours(options);
-        var glyph = Glyph(ui, options.Icon);
+        var glyph = glyphMarkup ?? Glyph(ui, options.Icon);
         var files = new Dictionary<string, (string Type, Lazy<byte[]> Bytes)>(StringComparer.Ordinal)
         {
             ["/manifest.webmanifest"] = ("application/manifest+json; charset=utf-8", new(() => Encoding.UTF8.GetBytes(Manifest(info, options, page)))),
@@ -43,9 +48,11 @@ internal static class Pwa
             ["/icon-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Any))),
             ["/icon-maskable-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Maskable))),
             ["/apple-touch-icon.png"] = ("image/png", new(() => Raster.Png(180, glyph, bg, fg, Raster.Kind.Apple))),
-            ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(ServiceWorker(info, options)))),
+            ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages is null ? ServiceWorker(info, options) : pages.Worker()))),
         };
-        if (options.OfflinePage) files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(OfflineHtml(options))));
+        // an app of pages always has its page without a network (the worker answers a page with it, never with a kept page); an app of 0.x has it when it says so
+        if (pages is not null) files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.OfflineHtml())));
+        else if (options.OfflinePage) files["/offline.html"] = ("text/html; charset=utf-8", new(() => Encoding.UTF8.GetBytes(OfflineHtml(options))));
         var own = app.ServiceProvider.GetRequiredService<IWebHostEnvironment>().WebRootFileProvider;
         foreach (var (path, (type, bytes)) in files.Where(f => !own.GetFileInfo(f.Key).Exists))
             app.MapGet(path, (HttpContext ctx) =>
@@ -253,6 +260,90 @@ internal static class Pwa
                     <h1 class="auth-title" data-i18n="offline.title">Keine Verbindung</h1>
                     <p class="auth-line" data-i18n="offline.text">Die App braucht eine Verbindung zum Server. Sobald sie wieder da ist, geht es hier weiter.</p>
                     <div class="state-actions"><a class="btn primary" href="/" data-i18n="offline.retry">Erneut versuchen</a></div>
+                  </div>
+                </div>
+              </main>
+            </body>
+            </html>
+
+            """;
+    }
+
+    // ---------- the worker and the page without a network of the pages of 1.0 ----------
+
+    /// <summary>The files the page without a network needs (all under the build id, so they are kept for good): the look of the base.</summary>
+    public static string[] PagesOfflineFiles(string buildId) => [$"/a/{buildId}/tokens.css", $"/a/{buildId}/base.css", $"/a/{buildId}/pages.css"];
+
+    /// <summary>
+    /// The worker of an app of pages (SEC-08 in the words of 1.0): it keeps ONLY the files under the build id (they never change, so the copy is as good as the file and is answered without the network) and the page without a network,
+    /// and it NEVER keeps a page, an answer of the API or anything that needs a session. A page that cannot be had from the network is answered with the page without a network. The cache is named after the versions and the build id, so a new build
+    /// starts with an empty cache and the old ones are deleted when the new worker takes over. A new worker waits until the person agrees (decision 78): the page offers it and sends <c>skip-waiting</c>.
+    /// </summary>
+    public static string PagesWorker(AppInfo info, string buildId)
+    {
+        var cache = $"{info.Id}-{info.Version}{(info.Commit is null ? "" : "+" + info.Commit)}-base{info.BaseVersion}-{buildId}";
+        string Js(IEnumerable<string> xs) => "[" + string.Join(", ", xs.Select(x => "'" + x + "'")) + "]";
+        return $$"""
+            /* Service worker of {{info.Name}} (made by the base): the app can be installed and says so when there is no network.
+             * It keeps ONLY the files under /a/{{buildId}}/ (they never change) and the page without a network, never a page and never an answer that needs a session (SEC-08).
+             * The cache is named after the versions and the build id; old caches are deleted when this worker takes over. */
+            const CACHE = '{{cache}}';
+            const FILES = '/a/{{buildId}}/';
+            const OFFLINE = '/offline.html';
+            const PRECACHE = {{Js(["/offline.html", .. PagesOfflineFiles(buildId)])}};
+
+            self.addEventListener('install', (e) => {
+              e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((p) => c.add(new Request(p, { cache: 'reload' })).catch(() => {})))));
+            });
+            // a new worker waits until the person agrees (the page offers "new version" and sends this message)
+            self.addEventListener('message', (e) => { if (e.data === 'skip-waiting') self.skipWaiting(); });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+            });
+            self.addEventListener('fetch', (e) => {
+              const req = e.request, url = new URL(req.url);
+              if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+              // a file under the build id: the kept copy, else the network (and kept for the next time)
+              if (url.pathname.startsWith(FILES)) {
+                e.respondWith(caches.match(req).then((m) => m || fetch(req).then((res) => {
+                  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+                  return res;
+                })));
+                return;
+              }
+              // a page: always from the network; without one, the page that says there is no connection
+              if (req.mode === 'navigate') { e.respondWith(fetch(req).catch(() => caches.match(OFFLINE).then((m) => m || Response.error()))); return; }
+              // anything else (a part that arrives later, the colour of the person, the API): the network, never kept
+            });
+
+            """;
+    }
+
+    /// <summary>The page without a network of an app of pages: static, no script and no inline style (SEC-02), the mark drawn inline, both languages (it cannot know the person's), the look from the files under the build id.</summary>
+    public static string PagesOfflineHtml(BaseAppOptions o, string buildId, string glyph)
+    {
+        var name = System.Net.WebUtility.HtmlEncode(o.Name);
+        return $$"""
+            <!doctype html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta name="color-scheme" content="light dark">
+              <title>{{name}}</title>
+              <link rel="stylesheet" href="/a/{{buildId}}/tokens.css">
+              <link rel="stylesheet" href="/a/{{buildId}}/base.css">
+              <link rel="stylesheet" href="/a/{{buildId}}/pages.css">
+            </head>
+            <body>
+              <main class="auth">
+                <div class="auth-card">
+                  <div class="state" role="status">
+                    <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{glyph}}</svg></span>
+                    <h1 class="auth-title">Keine Verbindung <span class="muted">/ No connection</span></h1>
+                    <p class="auth-line">Die App braucht eine Verbindung zum Server. Sobald sie wieder da ist, geht es hier weiter.</p>
+                    <p class="auth-line">The app needs a connection to its server. As soon as it is back, it goes on here.</p>
+                    <div class="state-actions"><a class="btn primary" href="/">Erneut versuchen / Try again</a></div>
                   </div>
                 </div>
               </main>

@@ -113,7 +113,25 @@ public sealed class PageContext
     /// <summary>The path and the query of this request, where a form of the page returns to (the 0.x person menu came back to the same page too).</summary>
     public string Here => RequestChecks.LocalOrNull(_request.Path.ToUriComponent() + _request.QueryString.ToUriComponent()) ?? "/";
 
-    public ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input) => _scope.Run(service, input, Ct);
+    public async ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input)
+    {
+        var result = await _scope.Run(service, input, Ct);
+        // a service with a step-up that the session has not confirmed: the pipeline, not the page, leads to the confirm page and back (AUTH-15), whatever the page does with the error
+        if (!result.Ok && result.Error!.Code == StepUpRule.NeededCode) StepUp = result.Error;
+        return result;
+    }
+
+    /// <summary>Set when a service refused the call because the session has no fresh proof (see <see cref="StepUpRule"/>); the answer is then a redirect to the confirm page.</summary>
+    internal Error? StepUp { get; private set; }
+
+    /// <summary>The status of the page when it is shown (200 unless the page says otherwise: a link that leads nowhere is 404). Set by <see cref="Respond"/>.</summary>
+    internal int? StatusCode { get; private set; }
+
+    /// <summary>Shows the page with this status instead of 200 (the card of a dead invitation link is a 404, as the page shows it).</summary>
+    public void Respond(int status) => StatusCode = status;
+
+    /// <summary>The address of this server as the client reached it, <c>scheme://host</c>: what a page needs to show a full link (the invitation link of an administrator).</summary>
+    public string Origin => $"{_request.Scheme}://{_request.Host}";
 
     /// <summary>Gives up: the request ends with this error (a status and a short text).</summary>
     public void Fail(Error error) => Error = error;
@@ -209,6 +227,15 @@ public sealed class PageBody
 
     /// <summary>The page is a dialog written as a page (DIALOG-01): no page head, the <see cref="DialogCard"/> is the page. Use <see cref="AddDialog"/>.</summary>
     public PageBody AddDialog(DialogCard dialog)
+    {
+        IsDialog = true;
+        NoHead = true;
+        Children.Add(dialog);
+        return this;
+    }
+
+    /// <summary>The same for a dialog a page makes of its own components (the question with a name in it, the page that shows a link once).</summary>
+    public PageBody AddDialog(IComponent dialog)
     {
         IsDialog = true;
         NoHead = true;

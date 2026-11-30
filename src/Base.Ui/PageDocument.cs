@@ -22,7 +22,7 @@ internal static class PageDocument
     /// <summary>Whether the client asks for a page: a browser's <c>Accept</c> names <c>text/html</c>. A script or a tool that does not keeps the short plain text.</summary>
     public static bool AcceptsHtml(HttpRequest request) => request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
 
-    public static void WriteHead(Html h, string? titleKey, string? titleText, string? appName, TextSet set, Caller? caller, Assets assets, PageUses uses)
+    public static void WriteHead(Html h, string? titleKey, string? titleText, string? appName, TextSet set, Caller? caller, Assets assets, PageUses uses, bool installable = false)
     {
         h.Raw("<!doctype html>"u8);
         h.Open(Tag.Html); h.Set(Attr.Lang, set.Language);
@@ -35,6 +35,13 @@ internal static class PageDocument
         if (titleKey is not null) h.T(titleKey); else if (titleText is not null) h.Text(titleText);
         if (appName is not null) { if (titleKey is not null || titleText is not null) h.Text(" · "); h.Text(appName); }
         h.Close(Tag.Title);
+        // an installable app (the default) names its manifest, its icons, and registers its worker with one small module: the only script a page without scripted parts has (1.0 step 6a). Only for a signed-in person's pages.
+        if (installable && caller is not null)
+        {
+            h.Open(Tag.Link); h.Set(Attr.Rel, "manifest"); h.Set(Attr.Href, "/manifest.webmanifest");
+            h.Open(Tag.Link); h.Set(Attr.Rel, "icon"); h.Set(Attr.Type, "image/svg+xml"); h.Set(Attr.Href, "/icon.svg");
+            h.Open(Tag.Link); h.Set(Attr.Rel, "apple-touch-icon"); h.Set(Attr.Href, "/apple-touch-icon.png");
+        }
         foreach (var file in Always) Style(ref h, assets, file);
         // a part that names a file the build does not have is a mistake of the code: it stops here, not in the browser as a 404
         foreach (var file in uses.Files) if (!assets.Has(file)) throw new InvalidOperationException($"A part of the page uses the file '{file}', which is not in the build.");
@@ -52,8 +59,17 @@ internal static class PageDocument
             {
                 h.Open(Tag.Script); h.Set(Attr.Type, "module"); h.Set(Attr.Src, assets.Url(file)); h.Close(Tag.Script);
             }
+        if (installable && caller is not null)
+        {
+            // the texts of the offer "new version" come as attributes, as every script gets its texts (I18N-01); the module registers /sw.js and shows the offer when a new worker waits (decision 78)
+            h.Open(Tag.Script); h.Set(Attr.Type, "module"); h.Set(Attr.Src, assets.Url("pwa.js"));
+            h.AttrT(DataUpdate, "pwa.update"); h.AttrT(DataUpdateNow, "pwa.update_now");
+            h.Close(Tag.Script);
+        }
         h.Close(Tag.Head);
     }
+
+    private static readonly Attr DataUpdate = Attr.Data("update"), DataUpdateNow = Attr.Data("update-now");
 
     private static bool IsStyle(string file) => file.EndsWith(".css", StringComparison.Ordinal);
 

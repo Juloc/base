@@ -64,8 +64,14 @@ public static class PageHost
     }
 
     /// <summary>Maps every class with <see cref="PageAttribute"/> as a plain endpoint (no MVC, no Razor), and the files under the build id.</summary>
-    public static IEndpointRouteBuilder MapPages(this IEndpointRouteBuilder endpoints, params Assembly[] assemblies)
+    public static IEndpointRouteBuilder MapPages(this IEndpointRouteBuilder endpoints, params Assembly[] assemblies) => endpoints.MapPages(null, assemblies);
+
+    /// <summary>
+    /// The same, for the pages and parts whose class <paramref name="include"/> accepts (an app that leaves out some of the base's pages): a page that is not mapped is a 404. Null takes every one.
+    /// </summary>
+    public static IEndpointRouteBuilder MapPages(this IEndpointRouteBuilder endpoints, Func<Type, bool>? include, params Assembly[] assemblies)
     {
+        include ??= static _ => true;
         var sp = endpoints.ServiceProvider;
         sp.VerifyServices();
         var assets = sp.GetRequiredService<Assets>();
@@ -76,7 +82,7 @@ public static class PageHost
         var shell = sp.GetService<ShellInfo>();
         var errors = sp.GetRequiredService<ErrorPages>();
         MapAccent(endpoints);
-        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page))))
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page)) && include(t)))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
             var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors);
@@ -85,7 +91,7 @@ public static class PageHost
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
         }
         // a part is a page that answers its component alone (a fragment) when the loader asks, and a small whole page when a person opens its address
-        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Part))))
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Part)) && include(t)))
         {
             var part = type.GetCustomAttribute<PartAttribute>() ?? throw new InvalidOperationException($"The part {type.Name} has no [Part(route, permission)].");
             var make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
@@ -176,11 +182,12 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var page = (Page)_make(ctx.RequestServices, null);
         var pc = new PageContext(scope, caller, ctx.Request, ct);
         await page.Load(pc);
+        if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1); return; }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
         if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
         var t2 = Stopwatch.GetTimestamp();
 
-        await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
+        await RenderAsync(ctx, scope, caller, page, pc.StatusCode ?? StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
     }
 
     // ---- a part asked for by the loader ----
@@ -278,6 +285,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var page = (Page)_make(ctx.RequestServices, null);
         var pc = new PageContext(scope, caller, request, ct);
         var result = await page.Post(pc, form);
+        if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1); return; }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
 
         switch (result.Which)
@@ -294,12 +302,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
             case PageResult.Kind.Show:
                 // the answer is the page as the post left it: nothing is loaded again, nothing is kept
-                await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, null, t0, t1, Stopwatch.GetTimestamp());
+                await RenderAsync(ctx, scope, caller, page, result.ShowStatus, null, t0, t1, Stopwatch.GetTimestamp());
                 return;
 
             case PageResult.Kind.ShowAgain:
                 // the page is rendered again: its data is loaded as for a visit, the fields show what was entered and each error stands at its field
                 await page.Load(pc);
+                if (pc.StepUp is { } confirmAgain) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirmAgain), t0, t1); return; }
                 if (pc.Error is { } loadFailed) { await Plain(ctx, loadFailed, caller); return; }
                 if (pc.RedirectTo is { } elsewhere) { SeeOther(ctx, scope, elsewhere, t0, t1); return; }
                 page.SetForm(new FormState(form, result.Error!.Fields, result.Error.Fields is { Count: > 0 } ? null : result.Error));
@@ -361,7 +370,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
         b.Close(Tag.Body);
         b.Close(Tag.Html);
-        PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses);
+        PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses, shell?.Installable ?? false);
         var t3 = Stopwatch.GetTimestamp();
 
         var bytes = head.WrittenCount + content.WrittenCount;
@@ -398,6 +407,20 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
         ctx.Response.Headers.Location = next is null ? "/sign-in" : "/sign-in?next=" + Uri.EscapeDataString(next);
         ctx.Response.Headers.CacheControl = "no-store";
+    }
+
+    /// <summary>
+    /// Where a step that needs a fresh proof leads (AUTH-15): the confirm page, with what the proof is for and the page to come back to, which is this request's own address (a page of a step has a get).
+    /// Only a path of this server is ever passed on.
+    /// </summary>
+    private static string ConfirmAddress(HttpContext ctx, Error needed)
+    {
+        var back = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent());
+        var purpose = needed.Fields is { } f && f.TryGetValue(StepUpRule.PurposeField, out var p) ? p : null;
+        var parts = new List<string>(2);
+        if (purpose is not null) parts.Add("purpose=" + Uri.EscapeDataString(purpose));
+        if (back is not null) parts.Add("next=" + Uri.EscapeDataString(back));
+        return parts.Count == 0 ? StepUpRule.ConfirmPath : StepUpRule.ConfirmPath + "?" + string.Join('&', parts);
     }
 
     private static void SeeOther(HttpContext ctx, RequestScope scope, string to, long t0, long t1)

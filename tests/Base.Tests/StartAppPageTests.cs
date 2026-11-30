@@ -242,18 +242,18 @@ public partial class StartAppPageTests
             Assert.Contains(part, page);
         Assert.Contains("swatches.css", page);                                                      // the dots of the presets are a file of their own, linked where the colour choice is
 
-        // appearance: a preset colour, dark, English
-        var saved = await Send(kit, "/settings", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));
+        // appearance (the base's card, which posts to the base's own address and leads back to the page it was on): a preset colour, dark, English
+        var saved = await Send(kit, "/settings/appearance", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"), ("next", "/settings"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.StatusCode);
         Assert.Equal("/settings", saved.Headers.Location!.OriginalString);
         Assert.Equal(["\"#2e7d32\"", "\"dark\"", "\"en\""], (await Settings(db, member)).OrderBy(x => x).ToArray());
         // the free colour wins when it was changed; the app's own colour takes the setting away
-        await Send(kit, "/settings", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "#Aa11bb"), ("accent_custom_was", "#888888"));
+        await Send(kit, "/settings/appearance", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "#Aa11bb"), ("accent_custom_was", "#888888"));
         Assert.Contains("\"#aa11bb\"", await Settings(db, member));
         var page2 = await Page(kit, "/settings", member);
         Assert.Contains("<link rel=\"stylesheet\" href=\"/accent/aa11bb.css\">", page2);
         Assert.Contains("class=\"swatch-dot free chosen\"", page2);
-        await Send(kit, "/settings", member, ("scheme", "light"), ("lang", "system"), ("accent", ""), ("accent_custom", "#aa11bb"), ("accent_custom_was", "#aa11bb"));
+        await Send(kit, "/settings/appearance", member, ("scheme", "light"), ("lang", "system"), ("accent", ""), ("accent_custom", "#aa11bb"), ("accent_custom_was", "#aa11bb"));
         Assert.DoesNotContain("accent", string.Join(' ', await db.Data.QueryAsync("select key from user_settings where user_id = $1", r => r.GetString(0), TestContext.Current.CancellationToken, member.Id)));
         // the list setting
         await Send(kit, "/settings", member, ("list", "1"), ("hideDone", "1"));
@@ -262,10 +262,10 @@ public partial class StartAppPageTests
         await Send(kit, "/settings", member, ("list", "1"));                                        // an unticked box posts nothing: off
         Assert.DoesNotContain("name=\"hideDone\" value=\"1\" checked", await Page(kit, "/settings", member));
         // a colour that is none is refused and nothing changes
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Send(kit, "/settings", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "red"), ("accent_custom_was", "#888888"))).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Send(kit, "/settings/appearance", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "red"), ("accent_custom_was", "#888888"))).StatusCode);
         // every signed-in person has settings, whatever the role, and only their own
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/settings", viewer.Token))).StatusCode);
-        Assert.Equal(HttpStatusCode.SeeOther, (await Send(kit, "/settings", viewer, ("scheme", "dark"), ("lang", "de"), ("accent", ""), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await Send(kit, "/settings/appearance", viewer, ("scheme", "dark"), ("lang", "de"), ("accent", ""), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"))).StatusCode);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(distinct user_id) from user_settings where key = 'scheme' and value = '\"dark\"'::jsonb and user_id = $1", viewer.Id));
     }
 
