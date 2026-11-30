@@ -111,7 +111,7 @@ public partial class RuleFileTests
                     findings.Add($"{rel}: mail address {m.Value}");
         }
         // in code (not in the prose of docs/) a named server is only this machine, an example name, or the namespace of SVG
-        foreach (var file in Files(["src", "ui", "samples", "scripts", "templates", "tests", ".github"], "*"))
+        foreach (var file in Files(["src", "ui", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"https?://([A-Za-z0-9.-]+)"))
             {
                 var host = m.Groups[1].Value;
@@ -399,6 +399,32 @@ public partial class RuleFileTests
         Assert.Contains("rel=\"manifest\" href=\"/manifest.webmanifest\"", page);
         Assert.Contains("rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\"", page);
         Assert.Contains("pwa();", Repo.Read("samples", "StartApp", "wwwroot", "app.js"));
+    }
+
+    // ---- TEST ----
+
+    [Fact]
+    public void An_app_carries_the_check_and_the_walkthrough_and_they_need_no_package()
+    {
+        // TEST-03, TEST-04: the tools travel inside the copy of the base, so every app has them after its sync
+        Assert.Contains("cp -r \"$BASE_SRC/tools\" \"$dest/tools\"", Repo.Read("scripts", "lib.sh"));
+        var check = Repo.Read("tools", "check.sh");
+        Assert.Contains("echo \"check: green", check);                     // one answer in the last line, and the exit code with it
+        Assert.Matches(@"echo ""check: red [^\n]+\n\s+exit 1", check);
+        Assert.Contains("return 3", check);                                // a step that cannot run here is skipped and named, not failed
+        // CODE-02: the walkthrough drives the browser with .NET alone; it references only the base's own module (for the one-time code, CODE-03)
+        var walk = Repo.Read("tools", "walkthrough.cs");
+        Assert.DoesNotContain("#:package", walk);
+        Assert.Equal(["#:project ../src/Base.Accounts"], Regex.Matches(walk, @"^#:project .+$", RegexOptions.Multiline).Select(m => m.Value.Trim()));
+        Assert.DoesNotMatch(@"HMACSHA1|new Random\(", walk);
+        // the account of the walkthrough is made on this machine only, and nothing of it is written anywhere
+        Assert.Contains("\"localhost\" or \"127.0.0.1\" or \"[::1]\"", walk);
+        Assert.DoesNotMatch(@"(WriteLine|WriteAllText|Append)[^\n]*password", walk);
+        // pictures stay outside the repository, and only the last three runs are kept
+        var sh = Repo.Read("tools", "walkthrough.sh");
+        Assert.Contains("${XDG_DATA_HOME:-$HOME/.local/share}/base-walkthrough", sh);
+        Assert.Contains("tail -n +4", sh);
+        Assert.Contains("docker rm -f -v", sh);                            // the throwaway database goes with its volume
     }
 
     // ---- DOC ----

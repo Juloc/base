@@ -4,7 +4,16 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 0.5.0 (2026-11-30)
+## 0.5.1 (not released yet)
+
+One check before every push, and a walkthrough that measures every page. Nothing an app must change; the tools arrive with the sync.
+
+- **New: `base/tools/check.sh`, the one check before a push** (new rule TEST-03, decision 117). It builds, runs the file rules of `check-app.sh` (when the base repository is beside the app, or `BASE_REPO` names it), the app's tests (`scripts/test.sh`, or its test projects with a throwaway PostgreSQL) and the walkthrough. One line per step, then `check: green` or `check: red (what failed)` and the exit code. `--quick` leaves the walkthrough out. A step that cannot run on a machine is skipped and named.
+- **New: `base/tools/walkthrough.sh`, the fixed walkthrough** (new rule TEST-04, decisions 118, 119, 121). It starts the app from its build with a throwaway PostgreSQL, makes a test account, opens the door and every place of the menu at 375, 820 and 1440 px (phone and wide also dark), and reports per view: wider than the window, a table that scrolls the page, the layout shift while loading, console errors, failed requests, the load time. Pictures and `summary.md` go to `~/.local/share/base-walkthrough/<app>/`, the last three runs are kept. It needs Docker and a Chromium on the machine and no package: the browser is driven with .NET alone.
+- **For an app, optional:** `scripts/walkthrough-seed.sql` (made-up rows for the test account, so lists are not walked empty) and `scripts/walkthrough-pages.txt` (deeper pages, one path per line). `new-app.sh` writes both for the example feature.
+- **New rule SHELL-02:** a page shows at once and does not jump; what still loads holds its final room (`skeleton()`), and no value is shown and then swapped. The walkthrough measures it.
+- **Rules sharpened:** MOBILE-02 (a table that stays wide scrolls inside its own wrapper, never the page), TEST-01 (a test that is red without a cause in the code is taken out the same day and gets its own fix). Working rules in the rule file of a new app: one change is one result, and nothing is merged into a red branch.
+- **For an existing app:** after the sync, run `base/tools/check.sh` once and fix or write down what it finds; add the sentences of points 3, 9 and 10 of `templates/CLAUDE.app.md` to the app's `CLAUDE.md`. The new rules are SHOULD (decision 120).
 
 The AI through the hub, in one line. A new part; nothing an app must change, except an app that built its own AI client (calendar, below).
 
