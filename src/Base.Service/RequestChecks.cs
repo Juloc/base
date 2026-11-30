@@ -45,6 +45,14 @@ public static class RequestChecks
         return string.Equals(uri.Authority, request.Host.Value, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// The origin check for a form the browser sends itself. Under <c>Referrer-Policy: no-referrer</c> (SEC-01) a browser sends <c>Origin: null</c> with the form of the page's own address (found by the walkthrough in
+    /// a real Chromium; <see cref="SameOrigin"/> alone refused every form). That is accepted only when the browser also says <c>Sec-Fetch-Site: same-origin</c>, a header a page cannot set or forge and
+    /// that a form from another site or a sandboxed frame never carries with that value. Any other <c>null</c> is refused, as is a foreign origin.
+    /// </summary>
+    public static bool SameOriginForm(HttpRequest request) =>
+        SameOrigin(request) || (request.Headers.Origin.ToString() == "null" && request.Headers.TryGetValue("Sec-Fetch-Site", out var site) && site.ToString() == "same-origin");
+
     /// <summary>When the browser sent <c>Sec-Fetch-Site</c>, it says <c>same-origin</c>. A browser that does not send it passes here and is held to the Origin check.</summary>
     public static bool FetchSiteOk(HttpRequest request) =>
         !request.Headers.TryGetValue("Sec-Fetch-Site", out var site) || site.ToString() == "same-origin";
