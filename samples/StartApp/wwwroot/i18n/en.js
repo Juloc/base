@@ -44,4 +44,10 @@ export default {
   'items.deleteManyText': 'They are deleted for good.',
   'items.deletedMany.one': '{n} entry deleted',
   'items.deletedMany.other': '{n} entries deleted',
+  'ask.title': 'Ask the AI',
+  'ask.intro': 'A small example: your question and the titles of your open entries go to the AI of the centre.',
+  'ask.question': 'Question',
+  'ask.example': 'e.g. What should I do first?',
+  'ask.go': 'Ask',
+  'ask.switchOn': 'Switch on the AI above to ask it.',
 };

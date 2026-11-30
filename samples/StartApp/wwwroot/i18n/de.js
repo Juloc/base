@@ -44,4 +44,10 @@ export default {
   'items.deleteManyText': 'Sie werden endgültig gelöscht.',
   'items.deletedMany.one': '{n} Eintrag gelöscht',
   'items.deletedMany.other': '{n} Einträge gelöscht',
+  'ask.title': 'Die KI fragen',
+  'ask.intro': 'Ein kleines Beispiel: Deine Frage und die Titel deiner offenen Einträge gehen an die KI der Zentrale.',
+  'ask.question': 'Frage',
+  'ask.example': 'z. B. Was sollte ich zuerst tun?',
+  'ask.go': 'Fragen',
+  'ask.switchOn': 'Schalte oben die KI ein, um sie zu fragen.',
 };
