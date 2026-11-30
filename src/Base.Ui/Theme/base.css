@@ -952,6 +952,8 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
   .has-folds .table.rich .t-sub-m { margin-left: calc(var(--depth, 0) * var(--t-step) + 34px); }     /* under the text, not under the fold button (wrong since 0.4: the rule lost to the one above) */
   .t-sub-m > span:not(:first-child)::before { content: "·"; margin-right: 8px; }
   .table.rich .t-sub-m.t-own { flex-wrap: wrap; white-space: normal; overflow: visible; }     /* a column with OwnLine: its cell is one line of its own and may wrap, with its parts side by side */
+  .table.rich .t-sub-m.t-own > span { display: flex; flex-wrap: wrap; gap: 0 8px; }     /* the parts of an own-line cell (spans) stand side by side with a dot between, as the columns of the shared line do */
+  .table.rich .t-sub-m.t-own > span > span:not(:first-child)::before { content: "·"; margin-right: 8px; }
   .table.rich tr.t-row > td.c-sel { grid-area: ck; display: none; width: auto; margin-right: 12px; }
   .table-panel.selecting tr.t-row > td.c-sel { display: block; }
   .table.rich td.c-act { grid-area: acts; width: auto; }
