@@ -1,9 +1,10 @@
 /* =====================================================================
- * The parts of the settings page that are the same in every app: appearance, account and safety, devices, history, the installation, about.
+ * The parts of the settings page that are the same in every app: appearance, account and safety, devices, history, the installation, about,
+ * and the person's own switch for the AI through the centre (aiCard, 0.5.0).
  * Each function returns a card; the app puts them on its settings page and adds its own cards in between.
  * ===================================================================== */
 import { t, tp, LANG_CHOICES, getPref, setPref, fmtAgo, fmtDate } from './i18n.js';
-import { h, icon, api, field, passwordField, submit, formValues, showErrors, clearErrors, segmented, openDialog, confirmDialog, toast, theme, prefs, badge, skeleton, notice, errorText, ApiError } from './base.js';
+import { h, icon, api, field, passwordField, switchField, submit, formValues, showErrors, clearErrors, segmented, openDialog, confirmDialog, toast, theme, prefs, badge, skeleton, notice, errorText, ApiError } from './base.js';
 import { authenticator, recoveryCodes } from './auth.js';
 import { roleName } from './people.js';
 
@@ -171,6 +172,33 @@ export function installationCard() {
   });
   api('GET', '/api/instance-settings').then((r) => { proxies.querySelector('textarea').value = (r.settings['proxy.trusted'] || []).join('\n'); }).catch(() => {});
   return card(t('install.title'), form);
+}
+
+/**
+ * The AI through the centre, for the signed-in person (AI-01): on or off (off until they switch it on), their calls a day (1 to 100) and how many are used today.
+ * Without a connected centre it says the AI is not available, and nothing else (CODE-01). state: { configured, enabled, usedToday, limit } for the catalogue.
+ */
+export function aiCard({ state: given } = {}) {
+  const body = h('div', { class: 'stack' }, skeleton(2));
+  const draw = (s) => {
+    if (!s.configured) { body.replaceChildren(notice(t('ai.notAvailable'))); return; }
+    const today = h('p', { class: 'field-hint', text: t('ai.today', { used: s.usedToday, limit: s.limit }) });
+    const save = (k, value) => (given ? Promise.resolve() : prefs.set(k, value));
+    const on = switchField({ label: t('ai.enable'), hint: t('ai.enableHint'), name: 'aiEnabled', checked: s.enabled,
+      onchange: (e) => { save('ai.enabled', e.target.checked).then(() => { limit.hidden = !e.target.checked; }).catch((err) => { e.target.checked = !e.target.checked; toast(errorText(err), { kind: 'danger' }); }); } });
+    const limit = field({ label: t('ai.limit'), name: 'aiLimit', type: 'number', min: 1, max: 100, inputmode: 'numeric', value: String(s.limit), hint: t('ai.limitHint') });
+    limit.hidden = !s.enabled;
+    limit.querySelector('input').addEventListener('change', async (e) => {
+      const n = Number(e.target.value);
+      if (!Number.isInteger(n) || n < 1 || n > 100) { e.target.value = String(s.limit); toast(t('ai.limitHint'), { kind: 'danger' }); return; }
+      try { await save('ai.daily_calls', n); s.limit = n; today.textContent = t('ai.today', { used: s.usedToday, limit: n }); toast(t('common.saved'), { kind: 'ok' }); }
+      catch (err) { toast(errorText(err), { kind: 'danger' }); }
+    });
+    body.replaceChildren(on, limit, today);
+  };
+  if (given) draw(given);
+  else api('GET', '/api/account/ai').then(draw).catch((e) => body.replaceChildren(notice(errorText(e), 'danger')));
+  return card(t('ai.title'), h('p', { class: 'muted', text: t('ai.intro') }), body);
 }
 
 /** Name and versions of the app, and the way to the catalogue of the look. */
