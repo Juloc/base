@@ -9,6 +9,9 @@
 //
 // No package (CODE-02): the Chromium of the machine is driven over its DevTools protocol, a WebSocket of .NET. WALK_CHROME names the binary,
 // WALK_PAGES a file with more paths (one per line, "#/items/1"), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
+// WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
+// (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
+// the door is not taken. The checks still run and are reported.
 // The test account is made here with a random password that is never printed or stored, and only on this machine (localhost).
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -28,10 +31,11 @@ var chrome = Environment.GetEnvironmentVariable("WALK_CHROME") is { Length: > 0 
 const double ShiftLimit = 0.05;
 Directory.CreateDirectory(output);
 
-var views = new (string Name, int Width, int Height, bool Dark)[]
-{
-    ("phone", 375, 812, false), ("phone-dark", 375, 812, true), ("tablet", 820, 1180, false), ("wide", 1440, 900, false), ("wide-dark", 1440, 900, true),
-};
+var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(x => x.Split('=', 2)).Where(x => x.Length == 2 && x[0].Length > 0 && x[1].Length > 0).Select(x => (Name: x[0], Path: x[1])).ToList();
+var views = pictures.Count > 0
+    ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
+    : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
 var results = new List<View>();
 View? current = null;
 var inflight = new ConcurrentDictionary<string, bool>();
@@ -111,7 +115,8 @@ try
     });
 
     // ---- the door, before anybody is signed in ----
-    foreach (var view in views) await Visit("door", "/", view);
+    if (pictures.Count == 0) foreach (var view in views) await Visit("door", "/", view);
+    else await Open(address + "/");                 // the README pictures leave the door out; the browser still has to stand on the app
 
     // ---- the test account (a fresh instance has none, AUTH-09) ----
     var me = await Me();
@@ -137,7 +142,14 @@ try
 
     // ---- every place of the menu, and what the app lists in its pages file ----
     var note = "";
-    if (signedIn)
+    if (signedIn && pictures.Count > 0)
+    {
+        // the README is in English (DOC-01); the setting follows the account, so every page is drawn in English
+        await Eval("fetch('/api/settings/lang', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Base': '1' }, body: JSON.stringify({ value: 'en' }) }).then((r) => r.status)");
+        foreach (var (name, path) in pictures)
+            foreach (var view in views) await Visit(name, path.StartsWith('#') ? "/" + path : path, view);
+    }
+    else if (signedIn)
     {
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
         await Open(address + "/");
@@ -174,7 +186,7 @@ try
     if (note.Length > 0) text.AppendLine(note);
     text.AppendLine();
     text.AppendLine("Pictures: " + output + " (look at them: the numbers do not show a page that is merely ugly, TEST-02)");
-    File.WriteAllText(Path.Combine(output, "summary.md"), text.ToString());
+    if (pictures.Count == 0) File.WriteAllText(Path.Combine(output, "summary.md"), text.ToString());     // the README's folder gets only its pictures
     Console.Write(text);
     return faults.Count == 0 ? 0 : 1;
 
@@ -218,15 +230,15 @@ try
         return ms;
     }
 
-    async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark) view)
+    async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark, int Scale) view)
     {
         var r = new View(page, view.Name, view.Width);
         results.Add(r);
-        var picture = Path.Combine(output, $"{page}-{view.Name}-{view.Width}.png");
+        var picture = Path.Combine(output, pictures.Count > 0 ? $"{page}-{view.Name}.png" : $"{page}-{view.Name}-{view.Width}.png");
         try
         {
             // a narrow window, not the browser's phone mode: in that mode Chromium reports no layout shift at all (tried with a page that jumps on purpose)
-            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = view.Height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
+            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = view.Height, ["deviceScaleFactor"] = view.Scale, ["mobile"] = false });
             await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = view.Dark ? "dark" : "light" }) });
             current = r;
             r.LoadMs = await Open(address + path);
@@ -254,9 +266,13 @@ try
             r.Wide = r.ScrollWidth > (int)m["view"]! + 1;
             r.Tables = (int)m["tables"]!;
             r.Shift = (double)m["shift"]!;
-            // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end
-            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = 1, ["mobile"] = false });
-            await Task.Delay(150);
+            // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
+            // a README picture shows the window as a person sees it
+            if (pictures.Count == 0)
+            {
+                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = 1, ["mobile"] = false });
+                await Task.Delay(150);
+            }
             var shot = await cdp.Send("Page.captureScreenshot", new JsonObject { ["format"] = "png" });
             File.WriteAllBytes(picture, Convert.FromBase64String((string)shot!["data"]!));
         }
