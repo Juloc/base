@@ -12,7 +12,7 @@
 # What an app changes: PAGES (name and address of each page) and the function seed() in the Python part (the made-up data, through the API).
 # The rest stays as it is. Made from the base (templates/app/screenshots.sh); a page that is wider than the screen is reported (MOBILE-02).
 set -euo pipefail
-repo="$(git rev-parse --show-toplevel)"
+repo="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/.." && pwd))"     # the repository; dev/.. when it is no git repository yet
 cd "$repo"
 
 # ---- the pages: "name=address" (an address of the app: a path, with #/ for a page of the router) ----
