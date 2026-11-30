@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Base.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The look of the base is linked, not copied: ui/ stays the one place (the 0.x pages serve the same files) -->
+    <EmbeddedResource Include="..\..\ui\tokens.css" LogicalName="assets/tokens.css" />
+    <EmbeddedResource Include="..\..\ui\base.css" LogicalName="assets/base.css" />
+    <EmbeddedResource Include="Texts\*.txt" LogicalName="texts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Base.Service\Base.Service.csproj" />
+  </ItemGroup>
+</Project>

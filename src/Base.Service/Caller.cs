@@ -14,3 +14,9 @@ public interface ICallerReader
     /// <summary>The caller, or null when there is no such session.</summary>
     ValueTask<Caller?> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct);
 }
+
+/// <summary>Where the session token travels. A stand-in until the guard of step 2 owns the cookie.</summary>
+public static class SessionCookieName
+{
+    public const string Value = "session";
+}
