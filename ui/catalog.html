@@ -195,6 +195,12 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
         </div>
       </section>
 
+      <section class="cat-item" id="colour-picker">
+        <h2 class="h1">Colour picker</h2>
+        <p class="muted"><code class="mono">colorPicker({ name, label, value, onchange })</code> (0.5.1, COLOR-01): round swatches of 44 px, the first the app's own colour (value <code class="mono">''</code>), then calm presets, last a free choice through the device's own picker. The settings card <code class="mono">appearanceCard()</code> uses it for the person's own colour: it is kept as the setting <code class="mono">accent</code> (<code class="mono">#rrggbb</code>, checked by the server), set on the page as <code class="mono">--accent-person</code> (<code class="mono">accentColor.set()</code>, and by <code class="mono">boot.js</code> before the first paint) and wins over the app's <code class="mono">--accent-color</code>; every other colour derives from it with readable text, as from the app's. Here it only says what was chosen.</p>
+        <div class="cat-demo on-surface" data-run="colourPicker" data-inline></div>
+      </section>
+
       <section class="cat-item" id="choices">
         <h2 class="h1">Switch, checkbox, segmented choice, choice tiles</h2>
         <p class="muted">A switch (46 × 28, a white knob, the accent when on) applies at once; a checkbox waits for "Save". The checkbox is our own drawing on a real <code class="mono">&lt;input type="checkbox"&gt;</code> (keyboard, forms and screen readers as before): a 22 px box with a 44 px target, filled with the ink of the accent and a tick when on, a dash when <code class="mono">indeterminate</code> (the head of a table when some rows are chosen). <code class="mono">&lt;label class="check"&gt;</code> with a text, <code class="mono">.t-check</code> alone in a table cell; both look the same. Two to four short options side by side: the segmented choice, the chosen part white on a light track. Two to four options that each need a sentence: <code class="mono">choiceTiles()</code>, the chosen tile tinted with an ink border (radio buttons inside, so the arrow keys work).</p>
