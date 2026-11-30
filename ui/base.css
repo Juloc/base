@@ -3,7 +3,7 @@
  * glass over a soft gradient, filled and tonal controls, round buttons, radii of 20 and 28 px.
  * Order: reset, type, layout helpers, shell, controls, lists and tables, cards, dialog, menu, toast, states, sign-in.
  * Rules: colours and sizes only from tokens.css; phone first, wide screens add to it (MOBILE-02); every control is at least
- * --control-h high (44 px for a finger, MOBILE-01); focus is always visible and motion stops for people who ask for it (A11Y-02).
+ * --control-h high (44 px for a finger, MOBILE-01); focus is always visible and motion stops for people who ask for it.
  * The catalogue (/base/catalog.html) shows every part with its markup.
  * ===================================================================== */
 @import url("tokens.css");
