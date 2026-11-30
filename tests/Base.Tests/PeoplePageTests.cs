@@ -193,7 +193,6 @@ public class PeoplePageTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
-        await kit.ConfirmedAsync(admin.Who);                                                                 // deleting asks for a proof of the last minutes: this one is fresh
 
         var demote = await kit.SendFormAsync($"/people/{admin.Id}/role", admin.Who, ("role", "member"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, demote.Response.StatusCode);
@@ -241,29 +240,23 @@ public class PeoplePageTests
     }
 
     [Fact]
-    public async Task Deleting_a_person_asks_to_confirm_it_is_you_first_then_removes_the_person_for_good()
+    public async Task Deleting_a_person_names_them_and_removes_the_person_for_good_without_a_new_proof()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
         await kit.AddDeviceAsync(mia.Id);
-        // the session of the administrator was confirmed by its sign-in; let that proof run out
+        // the session of the administrator was confirmed long ago: as in 0.x, deleting asks for no new proof (the question is the safeguard)
         await db.ExecAsync("update sessions set confirmed_at = $2 where user_id = $1", admin.Id, kit.Accounts.Clock.GetUtcNow() - TimeSpan.FromMinutes(6));
 
-        // the question names the person; a visit asks nothing of the proof
+        // the question names the person; a visit changes nothing
         var question = await kit.VisitAsync($"/people/{mia.Id}/delete", admin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
         Assert.Contains("mia", SkeletonKit.Plain(question.Html));
         Assert.Contains("This cannot be undone.", SkeletonKit.Plain(question.Html));
-
-        // the post without a fresh proof leads to the confirm page and back to this question; nothing was deleted
-        var detour = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, detour.Response.StatusCode);
-        Assert.Equal($"/confirm?purpose=people.delete&next=%2Fpeople%2F{mia.Id}%2Fdelete", SkeletonKit.Location(detour.Response));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
 
-        await kit.ConfirmedAsync(admin.Who);
         var done = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/people", SkeletonKit.Location(done.Response));

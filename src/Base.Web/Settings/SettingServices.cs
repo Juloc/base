@@ -34,12 +34,11 @@ public sealed class ReadInstallationSettings(SettingRules rules) : Service<None,
 
 /// <summary>
 /// Writes settings of the installation. Every key must be a setting of the installation that the app declared and every value must pass the rule of its key, so a form cannot make the server store anything it likes (OPS-03); unknown keys are
-/// refused before anything is written. A null value takes the setting back to its default. The trusted proxies take effect at once (the server's own memory is told, as in 0.x). A dangerous step: a wrong list lets another machine say whose address
-/// a request has, so it asks the administrator to confirm it is them first (AUTH-15, <c>installation.settings</c>). Execute, not Write: the logic of the store owns its statements and the proxy list in memory is changed after them.
+/// refused before anything is written. A null value takes the setting back to its default. The trusted proxies take effect at once (the server's own memory is told, as in 0.x). It asks for no new proof, as in 0.x. Execute, not Write: the logic of the store owns its statements and the proxy list in memory is changed after them.
 /// </summary>
 public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore store, ProxyTrust proxies) : Service<SaveSettingsInput, None>
 {
-    public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "installation.settings" };
+    public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin);
 
     /// <summary>The checked values by key (null: back to the default), and the wrong keys.</summary>
     private (string[] Keys, string?[] Values, Validator Check) Clean(SaveSettingsInput input)

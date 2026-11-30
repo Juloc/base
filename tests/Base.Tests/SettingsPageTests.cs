@@ -13,7 +13,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// The settings of the base (step 6a, OPS-03, SEC-03): the person's appearance card of every app, the installation's settings for the administrator, and the services under them: unknown keys are refused, a member cannot write the
-/// installation's, and the dangerous step asks to confirm it is you (AUTH-15).
+/// installation's. Saving the installation asks for no new proof, as in 0.x.
 /// </summary>
 public class SettingsPageTests
 {
@@ -60,6 +60,8 @@ public class SettingsPageTests
         Assert.Contains("not an address", bad.Html);                                                         // what was typed stays
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
 
+        // a session that was confirmed long ago saves it all the same: no step-up on this page (as 0.x)
+        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
         var saved = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\n192.0.2.0/24, 2001:db8::/32"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
         Assert.Equal("/settings/installation", SkeletonKit.Location(saved.Response));
@@ -116,7 +118,7 @@ public class SettingsPageTests
             Assert.Equal(ErrorKind.Invalid, refused.Error!.Kind);
         }
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
-        Assert.True((await scope.Run(saveInstallation, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.0/24\"]")]), ct)).Ok);   // the proof of the sign-in is fresh
+        Assert.True((await scope.Run(saveInstallation, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.0/24\"]")]), ct)).Ok);
         Assert.Equal(["proxy.trusted"], (await scope.Run(readInstallation, default, ct)).Value.Keys.ToArray());
 
         // a member holds no permission of the installation: refused before anything is looked at

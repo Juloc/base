@@ -203,8 +203,7 @@ internal sealed class PersonUnblockPage(ReadPerson read, BlockPerson block) : Pe
 }
 
 /// <summary>
-/// The question before a person is deleted for good: the person, their devices and their settings go, and it cannot be undone; the question names the person. A dangerous step, so the administrator first confirms it is them (AUTH-15):
-/// without a fresh proof the post leads to the confirm page and back to this question. Nobody deletes themselves; the last administrator stays (AUTH-12).
+/// The question before a person is deleted for good: the person, their devices and their settings go, and it cannot be undone; the question names the person. It asks no new proof, as in 0.x: the question is the safeguard. Nobody deletes themselves; the last administrator stays (AUTH-12).
 /// </summary>
 [Page("/people/{id:guid}/delete", BasePermissions.People, MaxBody = 4096)]
 internal sealed class PersonDeletePage(ReadPerson read, DeletePerson delete) : PersonDialogPage(read)

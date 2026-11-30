@@ -93,42 +93,36 @@ public class StepUpPageTests
     }
 
     [Fact]
-    public async Task The_confirm_page_asks_for_the_password_leads_back_and_the_step_then_passes()
+    public async Task The_confirm_page_asks_for_the_password_leads_back_and_counts_a_wrong_one()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
-        var mia = await kit.AddPersonAsync("mia", "member");
-        var delete = $"/people/{mia.Id}/delete";
-
-        var detour = await kit.SendFormAsync(delete, admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, detour.Response.StatusCode);
-        var confirm = SkeletonKit.Location(detour.Response);
-        Assert.Equal($"/confirm?purpose=people.delete&next=%2Fpeople%2F{mia.Id}%2Fdelete", confirm);
+        var back = "/people";
+        // (no step of the base asks for a proof except the secrets of the connections, which have their own tests; here the page is reached as the pipeline leads to it)
+        var confirm = $"/confirm?purpose=test.step&next={Uri.EscapeDataString(back)}";
 
         var (page, html) = await kit.VisitAsync(confirm, admin.Who);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         var text = SkeletonKit.Plain(html);
         Assert.Contains("Confirm it is you", text);
         Assert.Contains("Enter your password. The confirmation then holds on this device for five minutes.", text);
-        Assert.Contains("name=\"purpose\" value=\"people.delete\"", html);
-        Assert.Contains($"name=\"next\" value=\"/people/{mia.Id}/delete\"", html);
+        Assert.Contains("name=\"purpose\" value=\"test.step\"", html);
+        Assert.Contains($"name=\"next\" value=\"{back}\"", html);
 
         // a wrong password stands at its field and is counted: written to the history and, in the end, locked like a sign-in
-        var wrong = await kit.SendFormAsync("/confirm", admin.Who, ("proof", "not the password"), ("purpose", "people.delete"), ("next", delete));
+        var wrong = await kit.SendFormAsync("/confirm", admin.Who, ("proof", "not the password"), ("purpose", "test.step"), ("next", back));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The current password is not right.", wrong.Html);
         Assert.Contains("stepup.failed", string.Join(' ', await db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
-        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync(delete, admin.Who)).Response.StatusCode);   // still not confirmed: still the detour
+        Assert.Null(await db.ScalarAsync<DateTimeOffset?>("select confirmed_at from sessions where user_id = $1", admin.Id));
 
-        // the right password: back to where the person came from, with a hint, and the step passes now
-        var ok = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "people.delete"), ("next", delete));
+        // the right password: back to where the person came from, with a hint, and the proof stands
+        var ok = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "test.step"), ("next", back));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
-        Assert.Equal(delete, SkeletonKit.Location(ok.Response));
+        Assert.Equal(back, SkeletonKit.Location(ok.Response));
         Assert.Contains("stepup.ok", string.Join(' ', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync(delete, admin.Who)).Response.StatusCode);
-        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
+        Assert.True(await db.ScalarAsync<bool>("select confirmed_at is not null from sessions where user_id = $1", admin.Id));
         // while the proof stands the confirm page leads on at once
         Assert.Equal("/people", SkeletonKit.Location((await kit.VisitAsync("/confirm?next=%2Fpeople", admin.Who)).Response));
     }

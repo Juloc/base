@@ -136,12 +136,12 @@ public sealed class BlockPerson(PeopleService people) : Service<BlockInput, None
 }
 
 /// <summary>
-/// Deletes a person for good: the person, their devices, their settings and invitations go with the row. Nobody deletes themselves and the last active administrator stays (AUTH-12). A dangerous step: it asks the administrator to confirm
-/// it is them first (AUTH-15, <c>people.delete</c>).
+/// Deletes a person for good: the person, their devices, their settings and invitations go with the row. Nobody deletes themselves and the last active administrator stays (AUTH-12). It asks for no new proof, as in 0.x (the page asks "Delete anna?"
+/// and says it cannot be undone); the mechanism of AUTH-15 is used where 0.x had it, the secrets of the connections.
 /// </summary>
 public sealed class DeletePerson(PeopleService people) : Service<Guid, None>
 {
-    public override ServiceInfo Info => new(Op.Execute, BasePermissions.People, Area.Admin) { StepUp = "people.delete" };
+    public override ServiceInfo Info => new(Op.Execute, BasePermissions.People, Area.Admin);
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {

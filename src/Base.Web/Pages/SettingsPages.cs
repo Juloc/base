@@ -70,7 +70,7 @@ internal sealed class AppearancePage(SaveSettings save) : Page
 
 /// <summary>
 /// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>). One address or network per line; an empty
-/// list takes the setting back to its default (every private network counts as a proxy). A wrong line stands at the field. A dangerous step: saving asks the administrator to confirm it is them first (AUTH-15).
+/// list takes the setting back to its default (every private network counts as a proxy). A wrong line stands at the field.
 /// </summary>
 [Page("/settings/installation", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class InstallationSettingsPage(ReadInstallationSettings read, SaveInstallationSettings save) : Page
