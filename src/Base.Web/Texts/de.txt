@@ -281,8 +281,6 @@ form.error.install.proxies_bad = Jede Zeile muss eine Adresse oder ein Netz sein
 # Anmeldung über die Zentrale (1.0 Schritt 6b; der Wortlaut von 0.x: ui/i18n)
 auth.hub = Mit {name} anmelden
 auth.or = oder
-hub.landing_title = Einen Moment
-hub.landing_go = Weiter
 err.hub.unreachable = Die Zentrale ist nicht erreichbar. Das eigene Formular geht weiter.
 err.hub.metadata = Die Beschreibung der Zentrale passt nicht (Aussteller, Adressen oder Schlüssel).
 err.hub.exchange = Die Zentrale hat die Anmeldung nicht bestätigt.

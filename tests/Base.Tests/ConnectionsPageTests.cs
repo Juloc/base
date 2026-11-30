@@ -93,6 +93,10 @@ public class ConnectionsPageTests
         // the three addresses are those of this very server: where the hub sends the browser back, where it sends it after sign-out, and the logout of its server
         foreach (var address in new[] { "http://localhost/api/auth/hub/callback", "http://localhost/", "http://localhost/api/auth/hub/backchannel-logout" })
             Assert.Contains(">" + address + "<", html);
+        // every button names its own step and no form has a second "do" (a browser would send both): the first button of each form is Save, which Enter presses
+        Assert.DoesNotContain("type=\"hidden\" name=\"do\"", html);
+        foreach (var step in new[] { "hub-save", "hub-check", "ai-save", "ai-check", "level-save" }) Assert.Contains($"name=\"do\" value=\"{step}\"", html);
+        Assert.Matches("<button[^>]*name=\"do\" value=\"hub-save\".*?name=\"do\" value=\"hub-check\"", html.Replace("\n", " "));
         // the secret and the key are password fields that are never filled; nothing to remove yet
         Assert.Matches("<input[^>]*type=\"password\"[^>]*name=\"hub_secret\"|<input[^>]*name=\"hub_secret\"[^>]*type=\"password\"", html);
         Assert.DoesNotContain("/hub/remove", html);
@@ -144,7 +148,7 @@ public class ConnectionsPageTests
         Assert.Contains("Sign in with Test Hub", SkeletonKit.Plain((await w.Kit.VisitAsync("/sign-in", null)).Html));
         // and a person of the hub signs in with it, through the same pages
         var begin = await w.Kit.Client.SendAsync(w.Kit.Post(HubPaths.Begin, null, null, []), TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.SeeOther, begin.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);                                                    // the page that moves on to the hub
     }
 
     [Fact]

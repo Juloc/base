@@ -107,7 +107,7 @@ public sealed class PageResult
         RequestChecks.IsLocalPath(to) ? new(Kind.Redirect, to) { EndSession = true } : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
 
     /// <summary>
-    /// The session ended and the person goes on to another server: 303 to an absolute address and the session cookie is cleared. Only for an address the server made from its own settings (the sign-out of the hub, which then ends its own session
+    /// The session ended and the person goes on to another server: the session cookie is cleared and the answer is a page that moves on by itself to the absolute address (<see cref="GoOn"/>; a 303 from a form to another server is refused by the content policy's <c>form-action</c>). Only for an address the server made from its own settings (the sign-out of the hub, which then ends its own session
     /// and comes back), never from what a request said: it must be <c>https</c>, or <c>http</c> for this machine, and hold no control character.
     /// </summary>
     public static PageResult SignedOutAway(string url) =>
