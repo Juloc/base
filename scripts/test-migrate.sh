@@ -62,7 +62,7 @@ cat > "$app/Directory.Packages.props" <<'XML'
   <ItemGroup>
     <PackageVersion Include="Npgsql" Version="9.0.0" />
     <!-- the column store of the statistics -->
-    <PackageVersion Include="DuckDB.NET.Data.Full" Version="1.5.6.1" />
+    <PackageVersion Include="DuckDB.NET.Data.Full" Version="1.5.6" />
   </ItemGroup>
 </Project>
 XML

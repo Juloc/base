@@ -246,7 +246,7 @@ public class RouteValueEndpointTests
             v6.Headers.Add("X-Forwarded-For", "2001:db8:1:2:3:4:5:6");
             Assert.Equal((HttpStatusCode.OK, "\"2001:db8:1:2:3:4:5:6|2001:db8:1:2::/64\""), await SendAsync(kit, v6));
             // no forwarded header: the proxy's own address
-            Assert.Equal((HttpStatusCode.OK, "\"10.0.0.5|10.0.0.5\""), await SendAsync(kit, Api(HttpMethod.Get, "/api/probe-ip", member)));
+            Assert.Equal((HttpStatusCode.OK, "\"10.0.0.1|10.0.0.1\""), await SendAsync(kit, Api(HttpMethod.Get, "/api/probe-ip", member)));
         }
     }
 
@@ -254,7 +254,7 @@ public class RouteValueEndpointTests
     {
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
-            app.Use((ctx, n) => { ctx.Connection.RemoteIpAddress = IPAddress.Parse("10.0.0.5"); return n(ctx); });
+            app.Use((ctx, n) => { ctx.Connection.RemoteIpAddress = IPAddress.Parse("10.0.0.1"); return n(ctx); });
             next(app);
         };
     }
