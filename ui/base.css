@@ -12,6 +12,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; }
 html { background: var(--bg); }
+/* nothing ever makes the page wider than the screen (0.5.1, MOBILE-02): clip, not hidden, so position: sticky keeps working */
+html, body { overflow-x: clip; }
 body {
   margin: 0; min-height: 100%; color: var(--text);
   font: 400 var(--text-m)/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-wrap: anywhere;
@@ -113,7 +115,7 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--t
 /* while a text field has focus the pill steps aside (0.4.7, JulOS): with interactive-widget=resizes-content it would otherwise sit on the keyboard */
 body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range], [type=color], [type=file], [type=image])):focus) .shell-tabs { display: none; }
 .tabs-scroll {
-  display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  position: relative; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
   --fade-l: 0px; --fade-r: 0px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%);
@@ -324,7 +326,7 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
 }
 
 /* ---------- switch, checkbox, segmented choice, choice tiles ---------- */
-.switch { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); cursor: pointer; }
+.switch { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 /* the toggle (0.4): 46 x 28, a light track, a white knob with a small shadow, the accent when on */
 .switch-track { position: relative; flex: none; width: 46px; height: 28px; border-radius: var(--r-full); background: color-mix(in oklab, var(--text) 14%, transparent); transition: background var(--dur) var(--ease); }
@@ -366,8 +368,8 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
 .swatch-pick:hover .swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 30%, transparent); }
 .swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 
-.seg { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-btn); background: var(--seg-track); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.capsule { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--glass-edge); border-radius: var(--r-full); background: var(--glass); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-btn); background: var(--seg-track); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.capsule { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--glass-edge); border-radius: var(--r-full); background: var(--glass); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg::-webkit-scrollbar, .capsule::-webkit-scrollbar { display: none; }
 .seg label { position: relative; display: flex; flex: 1 1 auto; }
 .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -446,7 +448,7 @@ a.tile:hover, button.tile:hover { border-color: color-mix(in oklab, var(--accent
 .tile-sub { margin-top: 2px; font-size: var(--text-s); color: var(--text-2); }
 
 /* ---------- table: rows on wide screens; with the class "cards" each row becomes a small card on a phone (MOBILE-02) ---------- */
-.table-wrap { overflow-x: auto; }
+.table-wrap { position: relative; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-m); }
 .table th { text-align: left; font: 500 var(--text-s)/1.4 var(--font); color: var(--text-2); padding: var(--s2) var(--s4); white-space: nowrap; }
 .table td { padding: var(--s3) var(--s4); border-top: 1px solid var(--hair); vertical-align: middle; }
@@ -658,7 +660,7 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .panel.pad { padding: var(--s4); }
 
 /* a row you swipe sideways: the soft edge where there is more (swipeFade() sets more-left and more-right) */
-.swipe { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; --fade-l: 0px; --fade-r: 0px;
+.swipe { position: relative; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; --fade-l: 0px; --fade-r: 0px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%); }
 .swipe::-webkit-scrollbar { display: none; }
@@ -1039,7 +1041,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 @media (max-width: 599px) { .list-bar-row > .btn > span:not(.list-bar-count) { display: none; } .list-bar-row > .btn { padding-inline: var(--s3); } }     /* the phone: filter buttons show their symbol (and count), the search keeps the room */
 
 /* ---------- steps (0.4.8, finance): where a flow stands; done steps carry a check, the current one is filled ---------- */
-.flow-steps { display: flex; gap: var(--s2); margin: 0 0 var(--s4); padding: 4px 2px; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.flow-steps { position: relative; display: flex; gap: var(--s2); margin: 0 0 var(--s4); padding: 4px 2px; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .flow-steps::-webkit-scrollbar { display: none; }
 .flow-step { flex: none; }
 .flow-steps .step-in { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--control-h); padding: 0 var(--s4) 0 6px; border: 0; border-radius: var(--r-full); background: var(--surface); box-shadow: var(--shadow-field); color: var(--text-2); font: 650 var(--text-s)/1.2 var(--font); white-space: nowrap; }
@@ -1099,7 +1101,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .t-choice-label { padding-left: 4px; font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
 .t-choice .dd-button { min-height: 40px; }
 .table.choosy td { white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
-@container t-table (max-width: 639px) { .table-panel.has-choice .table-wrap { overflow-x: auto; } }
+@container t-table (max-width: 639px) { .table-panel.has-choice .table-wrap { position: relative; overflow-x: auto; } }
 
 /* the page without a network (0.4.8, OfflinePage): the app's icon in the door's card */
 .offline-mark { width: 64px; height: 64px; border-radius: 20px; overflow: hidden; }

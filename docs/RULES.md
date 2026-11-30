@@ -102,7 +102,7 @@ The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, AI, SHELL, FORM, LIST
 ## MOBILE: phones
 
 - **MOBILE-01 (MUST)** Everything a finger presses is at least 44 px high and wide. *Why:* smaller targets are missed. *Test:* `ContrastTests.The_touch_target_is_at_least_44_px`
-- **MOBILE-02 (MUST)** A page is designed for the phone first and gains on wide screens; nothing scrolls sideways (a table turns into two-line rows when its own room is narrow, a container query). Every page is looked at in 375 px width before it is called done. *Why:* the phone is where the apps are used most, and it is the harder case.
+- **MOBILE-02 (MUST)** A page is designed for the phone first and gains on wide screens; nothing scrolls sideways and the page is never wider than the screen (a table turns into two-line rows when its own room is narrow, a container query; every scroller has a position, so nothing placed inside it escapes; the owner's rule of 2026-11-30: phone and desktop both perfect). Every page is looked at in 375 px width before it is called done. *Why:* the phone is where the apps are used most, and it is the harder case. *Test:* `RuleFileTests.Every_scroller_has_a_position_and_the_page_never_scrolls_sideways`
 
 ## A11Y: accessibility
 
