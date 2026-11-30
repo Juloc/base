@@ -14,8 +14,8 @@ set -euo pipefail
 root="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$(dirname "$0")/.." && pwd))"
 cd "$root"
 
-# ---- the pages: "name=address" (a path, or #/ for a page of the router) ----
-PAGES="${SHOTS_PAGES:-list=#/ days=#/days settings=#/settings}"
+# ---- the pages: "name=address" (a path of the app) ----
+PAGES="${SHOTS_PAGES:-list=/ new=/items/new settings=/settings}"
 
 walk="base/tools/walkthrough.sh"
 [ -x "$walk" ] || walk="tools/walkthrough.sh"          # in the base repository itself

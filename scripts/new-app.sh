@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Makes a new app from the base: a copy of the base (base/) and of the start project, with its own name, namespace and colour.
+# Makes a new app of 1.0 from the base: a copy of the base (base/) and of the start project (server pages from C# components, services, texts files),
+# with its own name, namespace and colour, its tests (with the page budgets), its Docker files, its CI workflow and its docs.
 #
 #   scripts/new-app.sh <name> <target folder> [--accent <hue 0-359> | --color <#rrggbb>] [--title "Name people see"] [--head] [--pre]
 #
-#   name     short technical name: lower case, digits, dash (it names the Compose project, the cookie, the repository)
-#   target   a folder that does not exist yet or is empty
+#   name     short technical name in kebab-case (C-18): lower case, digits, dash. It names the repository, the folder, the image, the Compose project and the cookie.
+#   target   a folder that does not exist yet or is empty; its own name is kebab-case too (C-18)
 #   --accent the colour of the app as an angle on the colour wheel (COLOR-01), default 299
-#   --color  the colour of the app as a colour (#rrggbb, since 0.4.0): written as --accent-color and AccentColor; AccentHue becomes its hue
+#   --color  the colour of the app as a colour (#rrggbb): written as --accent-color (and as AccentColor where the app's definition names an accent)
+#   --title  the name people see: free text ("My App"); default: the name with capitals
 #   --head   make it from this working tree as it is, unreleased changes included (to try them); by default from the newest stable release (tag vX.Y.Z, highest major)
 #   --pre    pre-release tags (vX.Y.Z-dev.1) are candidates too
 #
+# Which project is the start project, and what it is called, stands in lib.sh (START_APP_*): this script knows nothing else about it.
 # Afterwards: cd <target> && docker compose up -d --build, open http://localhost:8080, read the setup code with docker compose logs app.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -29,6 +32,7 @@ done
 
 [[ "$name" =~ ^[a-z][a-z0-9-]{1,30}$ ]] || fail "usage: new-app.sh <name> <target folder> [--accent <hue>] [--title <text>]   (name: lower case, digits, dash)"
 [ -n "$target" ] || fail "the target folder is missing"
+[[ "$(basename "$target")" =~ ^[a-z0-9][a-z0-9-]*$ ]] || fail "the name of the target folder is kebab-case (C-18): lower case letters, digits and dashes, like $name"
 [[ "$accent" =~ ^[0-9]{1,3}$ ]] && [ "$accent" -lt 360 ] || fail "--accent is an angle from 0 to 359"
 if [ -n "$color" ]; then
   [[ "$color" =~ ^#[0-9a-f]{6}$ ]] || fail "--color is a colour like #00e5ff"
@@ -48,41 +52,55 @@ for p in "${parts[@]}"; do
   cap="$(tr '[:lower:]' '[:upper:]' <<< "${p:0:1}")${p:1}"
   ns+="$cap"; words+="${words:+ }$cap"
 done
+[[ "$ns" =~ ^[A-Z] ]] || fail "the name must start with a letter"
 [ -n "$title" ] || title="$words"
 [[ "$title" != *[\"\\\&\|\<\>]* ]] || fail "--title must not contain quotes, backslash, &, | or angle brackets"
 [ "$ns" != "Base" ] || fail "the name 'base' is taken"
 use_source "$source_mode" any "$pre"
+[ "$(layout_of_source)" -eq 1 ] || fail "$BASE_FROM is a base of 0.x (no src/Base.Ui): new-app.sh makes apps of 1.0; use --head, or a release of 1.0"
+start="$BASE_SRC/$START_APP_DIR"
+[ -f "$start/$START_APP_NAME.csproj" ] || fail "the start app is not at $START_APP_DIR in $BASE_FROM (START_APP_* in scripts/lib.sh)"
 version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 
 mkdir -p "$target"
 target="$(cd "$target" && pwd)"
-start="$BASE_SRC/samples/StartApp"
 app="$target/src/$ns"
+tests="$target/tests/$ns.Tests"
 
 # 1. the base
 copy_base "$target"
 
-# 2. the start project under its new name
+# 2. the start project under its new name. The files of its walkthrough and of its page budget go where an app keeps them (scripts/, tests/).
 mkdir -p "$app"
-(cd "$start" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './data/*' -not -name Dockerfile -not -name docker-compose.yml -print0 | xargs -0 -I{} cp --parents {} "$app/")
-mv "$app/StartApp.csproj" "$app/$ns.csproj"
-rename_in() { sed -i -e "s/StartApp/$ns/g" -e "s/startapp/$name/g" -e "s|Start App|$title|g" "$@"; }
-grep -rlZ -e 'StartApp' -e 'startapp' -e 'Start App' "$app" | xargs -0 -r sed -i -e "s/StartApp/$ns/g" -e "s/startapp/$name/g" -e "s|Start App|$title|g"
-sed -i 's|\.\.\\\.\.\\src\\Base\.Web\\|..\\..\\base\\src\\Base.Web\\|' "$app/$ns.csproj"
-sed -i "s/--accent-hue: [0-9]*;/--accent-hue: $accent;/" "$app/wwwroot/app.css"
-sed -i "s/AccentHue = [0-9]*,/AccentHue = $accent,/" "$app/Program.cs"
-if [ -n "$color" ]; then
-  sed -i "s/--accent-hue: [0-9]*;/--accent-color: $color;/" "$app/wwwroot/app.css"
-  sed -i "s|^\(  *\)AccentHue = $accent,.*|\1AccentColor = \"$color\",                        // the same colour as --accent-color in wwwroot/app.css\n\1AccentHue = $accent,                              // its hue, for what still reads a hue|" "$app/Program.cs"
+(cd "$start" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './data/*' -not -name Dockerfile -not -name docker-compose.yml \
+    -not -name walkthrough-pages.txt -not -name walkthrough-seed.sql -not -name budget-seed.sql -print0 | xargs -0 -I{} cp --parents {} "$app/")
+for f in $(cd "$app" && find . -name "*$START_APP_NAME*" -not -path './obj/*' | sort -r); do   # deepest first: a folder is renamed after what is in it
+  d="$(dirname "$f")"; b="$(basename "$f")"; mv "$app/$f" "$app/$d/${b//$START_APP_NAME/$ns}"
+done
+sed -i '/<!--.*[Ww]alking skeleton.*-->/d' "$app/$ns.csproj"        # the start project's own remark about being temporary
+# the display name is the one quoted word; every other occurrence is a name (class, namespace, folder, id)
+grep -rlZ -e "$START_APP_NAME" -e "$START_APP_ID" "$app" | xargs -0 -r sed -i \
+  -e "s|\"$START_APP_TITLE\"|\"$title\"|g" -e "s/$START_APP_NAME/$ns/g" -e "s/$START_APP_ID/$name/g"
+sed -i -e 's#\.\.\\\.\.\\src\\#..\\..\\base\\src\\#' "$app/$ns.csproj"
+css="$app/Assets/app.css"
+[ -f "$css" ] || css="$app/wwwroot/app.css"
+if [ -f "$css" ]; then
+  sed -i "s/--accent-hue: [0-9]*;/--accent-hue: $accent;/" "$css"
+  [ -z "$color" ] || sed -i "s/--accent-hue: [0-9]*;/--accent-color: $color;/" "$css"
+fi
+# an app definition that names its accent in code carries the same colour (CONTRACT-02)
+host="$(grep -rlE 'AccentHue = [0-9]+' "$app" --include=*.cs | head -1 || true)"
+if [ -n "$host" ]; then
+  sed -i "s/AccentHue = [0-9]*,/AccentHue = $accent,/" "$host"
+  [ -z "$color" ] || sed -i "s|^\(  *\)AccentHue = $accent,.*|\1AccentColor = \"$color\",                        // the same colour as --accent-color in its app.css\n\1AccentHue = $accent,                              // its hue, for what still reads a hue|" "$host"
 fi
 
 # 3. the files at the root
-sed -e 's|^#   docker build -f .*|#   docker build .|' -e "s|samples/StartApp|src/$ns|g" -e 's|^ARG BASE_DIR=\.$|ARG BASE_DIR=base|' -e "s/StartApp/$ns/g" "$start/Dockerfile" > "$target/Dockerfile"
-sed -e '/^    build:$/,/^      dockerfile: .*$/c\    build: .' "$start/docker-compose.yml" > "$target/docker-compose.yml"
-rename_in "$target/docker-compose.yml"
-cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$target/"
-grep -v -e 'xunit' -e 'Mvc.Testing' "$BASE_SRC/Directory.Packages.props" > "$target/Directory.Packages.props"
 render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS_UPPER}}|$(tr '[:lower:]-' '[:upper:]_' <<< "$name")|g" -e "s|{{NS}}|$ns|g" -e "s|{{TITLE}}|$title|g" -e "s|{{BASE_VERSION}}|$version|g" -e "s|{{ACCENT}}|$accent|g" "$1" > "$2"; }
+render "$BASE_SRC/templates/app/Dockerfile" "$target/Dockerfile"
+[ -d "$target/base/ui" ] || sed -i '/^COPY .*\/ui /d' "$target/Dockerfile"       # a base of 1.0 whose modules carry their own look has no ui/ to copy
+render "$BASE_SRC/templates/app/docker-compose.yml" "$target/docker-compose.yml"
+cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$BASE_SRC/Directory.Packages.props" "$target/"
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"
 render "$BASE_SRC/templates/app/AGENTS.md" "$target/AGENTS.md"
 render "$BASE_SRC/templates/app/README.md" "$target/README.md"
@@ -92,13 +110,20 @@ render "$BASE_SRC/templates/app/DEVELOPMENT.md" "$target/docs/DEVELOPMENT.md"
 render "$BASE_SRC/templates/app/CHANGELOG.md" "$target/CHANGELOG.md"
 # rows and pages for the walkthrough of the example feature (TEST-04); the app replaces them together with the feature
 mkdir -p "$target/scripts"
-for f in walkthrough-seed.sql walkthrough-pages.txt; do [ ! -f "$BASE_SRC/templates/app/$f" ] || render "$BASE_SRC/templates/app/$f" "$target/scripts/$f"; done
+for f in walkthrough-seed.sql walkthrough-pages.txt; do [ ! -f "$start/$f" ] || render "$start/$f" "$target/scripts/$f"; done
 render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.props"
+# the solution: the app, its tests and every module the copy of the base has
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"
+for m in "$target"/base/src/*/; do printf '    <Project Path="base/src/%s/%s.csproj" />\n' "$(basename "$m")" "$(basename "$m")"; done > "$BASE_TMP/projects"
+sed -i -e "/<!--BASE_PROJECTS-->/{r $BASE_TMP/projects" -e 'd}' "$target/$ns.slnx"
 mkdir -p "$target/.github/workflows"
 render "$BASE_SRC/templates/app/build.yml" "$target/.github/workflows/build.yml"
-mkdir -p "$target/tests" "$target/dev"
+# the tests: the guard of the database tests (TEST-01) at the root of tests/, linked into the project; the page budgets (PERF-02, PERF-04) ask every page of the app
+mkdir -p "$tests" "$target/dev"
 [ ! -f "$BASE_SRC/templates/app/tests/TestDbGuard.cs" ] || render "$BASE_SRC/templates/app/tests/TestDbGuard.cs" "$target/tests/TestDbGuard.cs"
+render "$BASE_SRC/templates/app/tests/App.Tests.csproj" "$tests/$ns.Tests.csproj"
+for f in AppKit.cs PageBudgetTests.cs; do render "$BASE_SRC/templates/app/tests/$f" "$tests/$f"; done
+if [ -f "$start/budget-seed.sql" ]; then render "$start/budget-seed.sql" "$tests/budget-seed.sql"; else render "$BASE_SRC/templates/app/tests/budget-seed.sql" "$tests/budget-seed.sql"; fi
 cp "$BASE_SRC/templates/app/screenshots.sh" "$target/dev/screenshots.sh" && chmod +x "$target/dev/screenshots.sh"
 [ ! -f "$BASE_SRC/templates/app/dependabot.yml" ] || cp "$BASE_SRC/templates/app/dependabot.yml" "$target/.github/dependabot.yml"
 
@@ -106,5 +131,5 @@ echo "Made $title ($name) in $target from base $version."
 echo "  cd $target && docker compose up -d --build"
 echo "  docker compose logs app        (the setup code for the first account)"
 echo "  open http://localhost:8080"
-echo "  base/tools/check.sh            (the one check before every push: build, rules, tests, walkthrough)"
-echo "Then write what the app is for in Description (src/$ns/Program.cs): /api/about, the sign-in card and the manifest show it."
+echo "  base/tools/check.sh            (the one check before every push: build, rules, tests with the page budgets, walkthrough)"
+echo "Then write what the app is for in its definition (src/$ns/${ns}Host.cs): /api/about, the sign-in card and the manifest show it."
