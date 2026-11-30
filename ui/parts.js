@@ -660,13 +660,35 @@ export function chart({ title, series, data, format = (n) => fmtNumber(n), actio
       layer.style.fill = s.color;
       svgEl.append(layer);
     }
-    const labelCount = Math.min(n, 6);
-    for (let k = 0; k < labelCount; k++) {
-      const i = labelCount === 1 ? 0 : Math.round((k * (n - 1)) / (labelCount - 1));
-      const span = h('span', { class: k === 0 ? 'first' : k === labelCount - 1 ? 'last' : '', text: points[i].label });
-      span.style.left = xs[i] + '%';
-      axis.append(span);
+    fit();
+  }
+  /* On a narrow card (a phone, a year of months) the labels must fit (0.5.1): the y numbers never wrap and the room left of the plot is as wide as
+   * the widest of them; the x labels are thinned out (first and last always stay) until no two run into each other. Runs again when the card's width changes. */
+  function fit() {
+    const n = points.length;
+    if (!n || !plot.isConnected) return;
+    const wide = Math.max(0, ...[...yLabels.children].map((x) => x.getBoundingClientRect().width));
+    if (wide) el.style.setProperty('--ch-y-w', Math.ceil(wide) + 'px');
+    for (let count = Math.min(n, 6); count >= 1; count--) {
+      axis.replaceChildren();
+      const spans = [];
+      for (let k = 0; k < count; k++) {
+        const i = count === 1 ? 0 : Math.round((k * (n - 1)) / (count - 1));
+        const span = h('span', { class: k === 0 ? 'first' : k === count - 1 ? 'last' : '', text: points[i].label });
+        span.style.left = (n === 1 ? 50 : (i / (n - 1)) * 100) + '%';
+        axis.append(span);
+        spans.push(span);
+      }
+      const boxes = spans.map((x) => x.getBoundingClientRect());
+      if (count <= 2 || boxes.every((b, k) => k === 0 || b.left >= boxes[k - 1].right + 8)) {
+        if (count === 2 && boxes[1].left < boxes[0].right + 8) spans[1].remove();         // two that still collide: the first one is enough
+        return;
+      }
     }
+  }
+  if (typeof ResizeObserver === 'function') {
+    let last = -1;
+    new ResizeObserver(() => { const w = Math.round(plot.getBoundingClientRect().width); if (w !== last) { last = w; fit(); } }).observe(plot);
   }
   function showTip(i) {
     if (!points.length) return;
