@@ -4,29 +4,6 @@ using Npgsql;
 
 namespace Base.Accounts;
 
-public static class PersonState
-{
-    public const string Active = "active", Blocked = "blocked", Invited = "invited";
-}
-
-public sealed record UserRow(Guid Id, string Name, string PasswordHash, string TotpSecret, bool TotpConfirmed, long TotpLastStep, string[] Roles, string State = PersonState.Active, string? HubSub = null)
-{
-    /// <summary>The one role of the person (SEC-03), or null.</summary>
-    public string? Role => Roles.Length > 0 ? Roles[0] : null;
-
-    /// <summary>A person who signs in with password and authenticator: set up, and not blocked.</summary>
-    public bool CanSignInLocally => TotpConfirmed && State == PersonState.Active;
-}
-
-/// <summary>A row of the list of people (no secret in it).</summary>
-public sealed record PersonRow(Guid Id, string Name, string? Role, string State, bool ViaHub, DateTimeOffset CreatedAt, DateTimeOffset? LastSeen);
-
-/// <summary>Names of the roles the base itself knows. A role is a plain word in a person's list; an app may add its own (SEC-03).</summary>
-public static class Roles
-{
-    public const string Admin = "admin";
-}
-
 /// <summary>
 /// The people of an app. The authenticator secret is stored encrypted (<see cref="SecretBox"/>, Base64 of AES-256-GCM with the id of the person
 /// bound in), so a dump of the database shows only Argon2 hashes and encrypted values.

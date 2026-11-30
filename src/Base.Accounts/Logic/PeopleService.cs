@@ -3,12 +3,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Base.Accounts;
 
-public sealed record Invitation(string Token, DateTimeOffset ExpiresAt);
-
-public sealed record PersonCreated(PersonRow Person, Invitation Invite);
-
-public sealed record InviteInfo(string User, string? Role);
-
 /// <summary>
 /// Managing people (admin only, checked at the endpoint with <c>RequireRole</c>): create by invitation link, change the role, block, delete.
 /// One role per person, from the list of the app. Somebody must always be able to administer the app, so the last active admin can neither lose the
