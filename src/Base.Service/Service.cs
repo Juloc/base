@@ -27,6 +27,12 @@ public readonly record struct ServiceInfo
     public Area Area { get; }
     public string Permission { get; }
 
+    /// <summary>
+    /// The purpose of a dangerous step (<c>people.delete</c>, a short key of the app): the service then runs only while the session was confirmed in the last five minutes (AUTH-15, <see cref="StepUpRule"/>), else the
+    /// call is refused with <c>stepup.needed</c> before anything is read or written, and a page sends the person to confirm and back. Null: no confirmation asked (the default).
+    /// </summary>
+    public string? StepUp { get; init; }
+
     public ServiceInfo(Op op, string permission, Area area = Area.User)
     {
         if (area == Area.Public) throw new ArgumentException("A public service has no permission: use ServiceInfo.Public.", nameof(area));

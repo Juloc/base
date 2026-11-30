@@ -6,9 +6,10 @@ namespace Base.Service;
 /// Who asks: the person behind the session, with what the page frame and the guard need. A person has exactly one role (SEC-03). Language, theme and
 /// colour are the person's own settings (<c>lang</c>, <c>scheme</c>, <c>accent</c>), with their defaults when none is stored. <see cref="FormToken"/> is the
 /// session's token for plain forms (SEC-04); it is a secret of the session and is never written anywhere but into the hidden field of a form.
+/// <see cref="ConfirmedAt"/> is when the person last proved who they are in this session (AUTH-15), the one fact a service with a step-up asks of the caller.
 /// </summary>
 public sealed record Caller(
-    Guid UserId, string Role, string Name, string Language, string Theme, string? Accent, Guid SessionId, string FormToken, bool ViaHub)
+    Guid UserId, string Role, string Name, string Language, string Theme, string? Accent, Guid SessionId, string FormToken, bool ViaHub, DateTimeOffset? ConfirmedAt = null)
 {
     public const string DefaultLanguage = "system", DefaultTheme = "auto";
 }
