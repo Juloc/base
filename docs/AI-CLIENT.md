@@ -52,3 +52,13 @@ Same key store and client. `await notify.SendAsync(person, title, text, link)` p
 5. **notify and pairing do not exist yet** and have no date. The base does not build those halves until JulOS schedules them. H5 waits.
 
 So H2 can be built now, with the AI-only key; H5 cannot.
+
+## Later: the easy link (the owner's wish, 2026-11-30; JulOS milestone 2, part e)
+
+The admin types only the hub address in the app, signs in at the hub with a fresh second factor, and ticks the scopes. The app then gets its key and, if it wants, its sign-in client, without pasting anything.
+
+1. The browser goes to `{hub}/apps/link?name=…&return=…&state=…&code_challenge=…[&oidc_redirect=…&oidc_logout=…]`. The addresses share one origin and are https only.
+2. The hub sends the browser back to `return?code=…&state=…`. The code lives 60 s, works once, and is bound to the challenge and to `return`.
+3. The app's server calls `POST {hub}/api/apps/link/token {code, code_verifier, return}` and gets `{appId, scopes, ai:{base,key}|null, oidc:{issuer,clientId,clientSecret}|null}` once.
+
+The app half is built in base after 0.5.0, once JulOS says it is released. Asked of JulOS: two separate logout addresses (back-channel and post-logout), an inner hub address for server calls, and keeping `DELETE /api/apps/me` for unlinking. Manual paste stays as the fallback.
