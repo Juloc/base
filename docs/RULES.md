@@ -115,7 +115,7 @@ The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, AI, SHELL, FORM, LIST
 
 ## KIT: the parts of the look
 
-- **KIT-01 (MUST)** Icons come from the one icon file of the base (`icon()`): own drawings in one style, no brand logos, no icon font, no SVG pasted into a page. *Why:* one family of icons, and no licence to track.
+- **KIT-01 (MUST)** Icons come from the one icon file of the base (`icon()`): own drawings in one style, in one of its packs (`outline`, the default, or `filled`), which the app names once in its page (`<html data-icons="filled">`) and never mixes on a page; no icon font, no SVG pasted into a page. Brand logos are a group of their own (`brand()`, the owner's choice of 2026-11-30): only inside a link to that service, in its official shape and one colour, its source and licence noted in `icons.js` and `THIRD-PARTY.md`. *Why:* one family of icons, one look per app, and a logo that only ever says where a link goes. *Test:* `RuleFileTests.Icons_come_in_one_pack_per_page_and_brands_only_with_their_licence`
 - **KIT-02 (MUST)** Every part of the look has an entry in the catalogue (`/base/catalog.html`) with a living example and its code; a new part arrives together with its entry. Before building something new, look there. *Why:* what cannot be found is built twice. *Test:* `RuleFileTests.Every_part_of_the_look_is_in_the_catalogue`
 
 ## TEST: tests and checking

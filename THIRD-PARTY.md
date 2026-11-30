@@ -12,6 +12,8 @@ In the browser there is no third-party code at all: no framework, no library, no
 
 The icons (`ui/icons.js`) are own drawings, taken from JulOS and extended in the same style. The older everyday ones (folder, cloud, globe, shield ...)
 follow the style of the Feather set by Cole Bemis (MIT License); where they match it, its MIT licence applies.
+The brand logos (`BRANDS` in `ui/icons.js`: WhatsApp, Instagram, GitHub, since 0.5.1) are the paths of Simple Icons 16.39.0 (CC0 1.0); the marks
+are trademarks of their owners (Meta Platforms; GitHub Inc.) and are shown only to link to their service.
 
 The QR code generator (`ui/qr.js`) and the sign-in code under `src/Base.Accounts` were taken from JulOS (same owner, MIT).
 
