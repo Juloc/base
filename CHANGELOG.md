@@ -22,6 +22,8 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 - **New: `tickButton({ label, run, done })`** (todo, decision 127): a round button that ticks a row off in one tap, 44 px, a ring in the ink of the accent; it fills at once while `run(done)` works and goes back with a toast when it fails. todo's stopgap can go.
 - **`numberStrip()` on a phone** (todo, decision 127): up to four boxes stand as two columns (nothing hidden, no fade mask; the mask cut the boxes' corners, docs/LESSONS.md); more boxes stay a strip you swipe, the next box peeking in and a wider soft edge as the cue. **Look:** a strip of four boxes on a phone is a 2×2 grid now; todo's own `.stats-grid` rules can go.
 - **`numberBox({ note })`** (finance): a second, quiet line under the label.
+- **`toolbar({ slot })`** (finance, decision 128): a node in the bar's own row that costs no height, hidden until `showSlot(true)` (the chip "Heute" while today is out of sight). finance's stopgap (`.bk-today.off`) can go.
+- **`dayList()` finds the toolbar before it** (finance, decision 128): without `top`, the day bands stick under a `toolbar()` that stands before the list in the same page, read from where the bar really sticks (its computed top, 12 px below the window's top on a wide screen) plus its height; without a toolbar under the shell's head as before. An app that passed `top: () => head + bar.height()` may drop it.
 
 ## 0.5.0 (2026-11-30)
 

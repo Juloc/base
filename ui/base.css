@@ -1050,6 +1050,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .list-bar-search { flex: 1 1 auto; min-width: 0; }
 .list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--surface); }
 .list-bar-row > .btn { flex: none; }
+.list-bar-slot { flex: none; display: inline-flex; align-items: center; }      /* in the row, so it costs no height (0.5.1) */
+.list-bar-slot[hidden] { display: none; }
 .list-bar-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent-ink); color: var(--surface); font: 700 11px/1 var(--font); }
 .list-bar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .list-bar-chips[hidden] { display: none; }

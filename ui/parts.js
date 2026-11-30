@@ -285,7 +285,8 @@ export function dayLabelOf(key) {
  *              the tick takes the place of the lead, a tap toggles a row, the selection bar shows; Esc, "Done", the × of the bar or unticking the last row end it
  *   shape      'round' (default) | 'square'   of every mark in the list (avatars and the tick); one list never mixes them
  *   empty      { icon?, title, text?, action? }   when both directions are at their end without a row
- *   limit      the size of a page (default 50);  top  px or () => px where the band sticks (default: under the shell's top bar, 0 when it has none)
+ *   limit      the size of a page (default 50);  top  px or () => px where the band sticks (default, 0.5.1: under a toolbar() standing before the list,
+ *              read from where it really sticks; else under the shell's top bar, 0 when it has none)
  *   onTopDay   (day) => void   when the day whose band is at the top changes (e.g. to show "Today" when today is out of sight)
  *   onChoose   (on) => void   when choosing several starts or ends, however (0.4.7): an app with its own button (selection.button: false) turns "Auswählen" into "Fertig"
  * Returns { el, reload(), update(item), remove(key), flash(key), scrollToDay(day), selected(), clearSelection(), choose(on), choosing(), destroy() }.
@@ -307,9 +308,24 @@ export function dayList(options) {
     selectBtn ? h('div', { class: 'day-tools' }, selectBtn) : null, edge.newer, daysEl, edge.older, emptyEl);
 
   /* ---- where the band sticks ---- */
+  // without top: under the toolbar (toolbar()) that stands before the list in the same page, read from where it really sticks (its computed top,
+  // 12 px on a wide screen, under the head on a phone) plus its height (0.5.1, finance); without a toolbar under the shell's top bar
+  const listBar = () => {
+    for (let node = el.previousElementSibling; node; node = node.previousElementSibling) {
+      if (node.classList.contains('list-bar')) return node;
+      const inner = node.querySelector && node.querySelector(':scope > .list-bar');
+      if (inner) return inner;
+    }
+    return null;
+  };
   const topPx = () => {
     if (typeof top === 'number') return top;
     if (typeof top === 'function') return top();
+    const lb = listBar();
+    if (lb) {
+      const st = getComputedStyle(lb);
+      if (st.position === 'sticky' && st.display !== 'none') return Math.round((parseFloat(st.top) || 0) + lb.getBoundingClientRect().height);
+    }
     const bar = document.querySelector('.shell-head');
     return bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0;
   };
@@ -1016,11 +1032,13 @@ export function table(options) {
  *   search   { label, placeholder, value, onInput(value) }   the big search field; onInput waits until typing pauses (250 ms)
  *   filters  [{ label, icon, run(button), count? }]   buttons beside the search ("Filter"); count shows a small number on it
  *   menu     [items of openMenu()] or () => items   the ⋯ at the right, with label menuLabel
- *   chips    [{ label, onRemove }]   the active filters; each is a chip with ×; extra: a node at the end of the chip row ("Heute")
- * Returns { el, setChips(chips), setExtra(node), setCount(index, n), value(), setValue(v), focus(), height() }.
+ *   chips    [{ label, onRemove }]   the active filters; each is a chip with ×; extra: a node at the end of the chip row
+ *   slot     a node in the bar's own row, after the buttons, that costs no height (0.5.1, finance: the chip "Heute" that shows only while today is
+ *            out of sight); hidden until showSlot(true), so the bar and the list under it never jump
+ * Returns { el, setChips(chips), setExtra(node), setCount(index, n), showSlot(on), value(), setValue(v), focus(), height() }.
  * height() is what a list under it adds to its own top (dayList: top: () => shellHead + bar.height()).
  */
-export function toolbar({ label, search, filters = [], menu, menuLabel, chips = [], extra } = {}) {
+export function toolbar({ label, search, filters = [], menu, menuLabel, chips = [], extra, slot } = {}) {
   let wait = 0;
   const input = search ? h('input', { class: 'input', type: 'search', placeholder: search.placeholder || '', 'aria-label': search.label || search.placeholder || t('common.search'), enterkeyhint: 'search', autocomplete: 'off' }) : null;
   if (input) {
@@ -1033,9 +1051,10 @@ export function toolbar({ label, search, filters = [], menu, menuLabel, chips = 
   const more = menu ? h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': menuLabel || t('common.moreChoices'), 'aria-haspopup': 'menu', 'aria-expanded': 'false',
     onclick: (e) => openMenu(e.currentTarget, typeof menu === 'function' ? menu() : menu) }, icon('more')) : null;
   const chipRow = h('div', { class: 'list-bar-chips', role: 'list', 'aria-label': t('toolbar.active') });
+  const slotEl = slot ? h('span', { class: 'list-bar-slot', hidden: true }, slot) : null;
   let extraEl = null;
   const el = h('div', { class: 'list-bar', role: 'search', 'aria-label': label },
-    h('div', { class: 'list-bar-row' }, input ? h('div', { class: 'search list-bar-search' }, icon('search'), input) : h('span', { class: 'grow' }), buttons, more),
+    h('div', { class: 'list-bar-row' }, input ? h('div', { class: 'search list-bar-search' }, icon('search'), input) : h('span', { class: 'grow' }), buttons, slotEl, more),
     chipRow);
   function paint(list) {
     chipRow.replaceChildren(...list.map((c) => h('span', { class: 'chip on list-bar-chip', role: 'listitem' },
@@ -1051,6 +1070,7 @@ export function toolbar({ label, search, filters = [], menu, menuLabel, chips = 
     setChips(list) { chips = list; paint(list); },
     setExtra(node) { extraEl = node || null; paint(chips); },
     setCount(i, n) { const c = counts[i]; if (c) { c.hidden = !n; c.textContent = n ? String(n) : ''; } },
+    showSlot(on) { if (slotEl) slotEl.hidden = !on; },
     value: () => (input ? input.value : ''),
     setValue(v) { if (input) input.value = v; },
     focus() { if (input) input.focus(); },
