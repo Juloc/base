@@ -77,7 +77,6 @@ mkdir -p "$app"
 for f in $(cd "$app" && find . -name "*$START_APP_NAME*" -not -path './obj/*' | sort -r); do   # deepest first: a folder is renamed after what is in it
   d="$(dirname "$f")"; b="$(basename "$f")"; mv "$app/$f" "$app/$d/${b//$START_APP_NAME/$ns}"
 done
-sed -i '/<!--.*[Ww]alking skeleton.*-->/d' "$app/$ns.csproj"        # the start project's own remark about being temporary
 # the display name is the one quoted word; every other occurrence is a name (class, namespace, folder, id)
 grep -rlZ -e "$START_APP_NAME" -e "$START_APP_ID" "$app" | xargs -0 -r sed -i \
   -e "s|\"$START_APP_TITLE\"|\"$title\"|g" -e "s/$START_APP_NAME/$ns/g" -e "s/$START_APP_ID/$name/g"

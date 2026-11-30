@@ -18,14 +18,14 @@ public class AiPageTests
     private sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
-        public required SkeletonKit Kit;
+        public required StartAppKit Kit;
         public required TestPerson Member;
         public TestAiHub? Hub;
 
         public static async Task<World> CreateAsync(bool connect = true, bool enable = true)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await SkeletonKit.StartAsync(db);
+            var kit = await StartAppKit.StartAsync(db);
             var w = new World { Db = db, Kit = kit, Member = await kit.AddPersonAsync("mia", "member", "en") };
             await kit.SeedItemsAsync(w.Member.Id, 3);                                           // g % 3 = 0 is done: two open ones, titles "Item <1> & more" and "Item <2> & more"
             if (connect)
@@ -63,21 +63,21 @@ public class AiPageTests
         await using var w = await World.CreateAsync(connect: false, enable: true);
         var (page, html) = await w.Kit.VisitAsync("/ask", w.Member);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(page), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
-        Assert.Contains("The AI is not available: no centre is connected.", SkeletonKit.Plain(html));
+        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(page), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Contains("The AI is not available: no centre is connected.", StartAppKit.Plain(html));
         Assert.Contains("<textarea", html);
 
         var (answered, answer) = await w.AskAsync();
         Assert.Equal(HttpStatusCode.OK, answered.StatusCode);                                   // the words stand on the page, not in an error page
-        Assert.Contains("The AI is off. Switch it on in the settings; everything else works without it.", SkeletonKit.Plain(answer));
+        Assert.Contains("The AI is off. Switch it on in the settings; everything else works without it.", StartAppKit.Plain(answer));
         Assert.Contains("QUESTION-OF-THE-PERSON", answer);                                      // the person's own words stay in the field
         Assert.Equal(0L, await w.CountedAsync());
         Assert.Contains("AI items-ask: ai_off", w.Logs);
 
         // a hub, but the person has not switched it on: off as well, and the hub hears nothing
         await using var other = await World.CreateAsync(connect: true, enable: false);
-        Assert.Contains("Switch on the AI in the settings to ask it.", SkeletonKit.Plain((await other.Kit.VisitAsync("/ask", other.Member)).Html));
-        Assert.Contains("The AI is off.", SkeletonKit.Plain((await other.AskAsync()).Html));
+        Assert.Contains("Switch on the AI in the settings to ask it.", StartAppKit.Plain((await other.Kit.VisitAsync("/ask", other.Member)).Html));
+        Assert.Contains("The AI is off.", StartAppKit.Plain((await other.AskAsync()).Html));
         Assert.Empty(other.Hub!.Chats);
         Assert.Equal(0L, await other.CountedAsync());
     }
@@ -97,7 +97,7 @@ public class AiPageTests
         Assert.Contains("QUESTION-OF-THE-PERSON &lt;i&gt;x&lt;/i&gt;", html);                   // the question stays in the field, encoded
         Assert.Contains("class=\"pre\"", html);
         // the page reads one service of its own plus the context and the call: the counts of a post that asks
-        Assert.Equal("calls=3, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(response));
+        Assert.Equal("calls=3, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
 
         // what the hub heard: the key of the app as Bearer, no cookie and no token of the person, the prompt of the app with the titles of the OPEN entries and the question
         var call = Assert.Single(w.Hub.Chats);
@@ -120,7 +120,7 @@ public class AiPageTests
         // an empty question or one that is too long stands at its field and asks nothing
         var empty = await w.AskAsync("   ");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.Response.StatusCode);
-        Assert.Contains("Please fill this in.", SkeletonKit.Plain(empty.Html));
+        Assert.Contains("Please fill this in.", StartAppKit.Plain(empty.Html));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.AskAsync(new string('a', 501))).Response.StatusCode);
         Assert.Single(w.Hub.Chats);
     }
@@ -131,7 +131,7 @@ public class AiPageTests
         await using var w = await World.CreateAsync();
         await w.SwitchAsync(true, 4);
         var seenInside = -1L;
-        string Words(string html) => SkeletonKit.Plain(html);
+        string Words(string html) => StartAppKit.Plain(html);
 
         // the count is in the table while the hub is still working on the call
         w.Hub!.Answer = async ctx => { seenInside = await w.CountedAsync(); return TestAiHub.Error(401, "invalid_key"); };
@@ -189,15 +189,15 @@ public class AiPageTests
     {
         await using var none = await World.CreateAsync(connect: false, enable: false);
         var (_, html) = await none.Kit.VisitAsync(AiCard.Address, none.Member);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         Assert.Contains("The AI is not available: no centre is connected. Everything else works without it.", text);
         Assert.DoesNotContain("name=\"ai_enabled\"", html);
 
         await using var w = await World.CreateAsync(enable: false);
         var (response, shown) = await w.Kit.VisitAsync(AiCard.Address, w.Member);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
-        var plain = SkeletonKit.Plain(shown);
+        Assert.Equal("calls=1, trips=1, statements=1", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        var plain = StartAppKit.Plain(shown);
         foreach (var part in new[] { "Use the AI for me", "Off until you switch it on.", "Calls a day", "Today: 0 of 20 calls" }) Assert.Contains(part, plain);
         Assert.DoesNotMatch("name=\"ai_enabled\"[^>]*checked", shown);
         Assert.Contains("value=\"20\"", shown);
@@ -205,16 +205,16 @@ public class AiPageTests
         // on, with a limit of 5: stored through the rules of the settings, back to the page that showed the card, with a hint
         var saved = await w.Kit.SendFormAsync(AiCard.Address, w.Member, ("next", "/settings"), ("ai_enabled", "1"), ("ai_limit", "5"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
-        Assert.Equal("/settings", SkeletonKit.Location(saved.Response));
-        Assert.Equal("settings.saved", SkeletonKit.SetCookie(saved.Response, "skeleton_hint").Value);
+        Assert.Equal("/settings", StartAppKit.Location(saved.Response));
+        Assert.Equal("settings.saved", StartAppKit.SetCookie(saved.Response, "skeleton_hint").Value);
         Assert.Equal("true", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.enabled'", w.Member.Id));
         Assert.Equal("5", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.daily_calls'", w.Member.Id));
         var again = (await w.Kit.VisitAsync(AiCard.Address, w.Member)).Html;
         Assert.Matches("name=\"ai_enabled\"[^>]*checked", again);
-        Assert.Contains("Today: 0 of 5 calls", SkeletonKit.Plain(again));
+        Assert.Contains("Today: 0 of 5 calls", StartAppKit.Plain(again));
         // the switch off posts nothing: off; a way on that leaves this server is dropped
         var off = await w.Kit.SendFormAsync(AiCard.Address, w.Member, ("next", "https://evil.example/"), ("ai_limit", "5"));
-        Assert.Equal(AiCard.Address, SkeletonKit.Location(off.Response));
+        Assert.Equal(AiCard.Address, StartAppKit.Location(off.Response));
         Assert.Equal("false", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.enabled'", w.Member.Id));
 
         // a limit outside 1 to 100 stands at its field in words and changes nothing
@@ -222,7 +222,7 @@ public class AiPageTests
         {
             var r = await w.Kit.SendFormAsync(AiCard.Address, w.Member, ("ai_enabled", "1"), ("ai_limit", bad));
             Assert.Equal(HttpStatusCode.UnprocessableEntity, r.Response.StatusCode);
-            Assert.Contains("Out of the allowed range.", SkeletonKit.Plain(r.Html));
+            Assert.Contains("Out of the allowed range.", StartAppKit.Plain(r.Html));
         }
         Assert.Equal("5", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.daily_calls'", w.Member.Id));
         // the card is every signed-in person's, whatever the role, and only about themselves
@@ -239,7 +239,7 @@ public class AiPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("action=\"/settings/ai\"", html);
         Assert.Contains("name=\"next\" value=\"/settings\"", html);
-        Assert.Equal("calls=2, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=2, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Contains("href=\"/ask\"", html);
     }
 }

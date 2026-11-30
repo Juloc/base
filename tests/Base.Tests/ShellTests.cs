@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Base.Ui;
-using Skeleton.Items;
+using StartApp.Items;
 
 namespace Base.Tests;
 
@@ -16,13 +16,13 @@ public partial class ShellTests
     private static Base.Web.BaseAppOptions WithWritePlace(Base.Web.BaseAppOptions o) =>
         o with { Places = [.. o.Places, new Place("/items/new", "items.new", Ic.Plus, "items.write")] };
 
-    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
     {
-        var kit = await SkeletonKit.StartAsync(db, options: options);
+        var kit = await StartAppKit.StartAsync(db, options: options);
         return (kit, await kit.AddPersonAsync("Test Person", "member"), await kit.AddPersonAsync("Test Viewer", "viewer", "en"));
     }
 
-    private static async Task<string> Page(SkeletonKit kit, string url, TestPerson who) => await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
+    private static async Task<string> Page(StartAppKit kit, string url, TestPerson who) => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
 
     [GeneratedRegex("""<a class="nav-item" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
     private static partial Regex NavItems();
@@ -43,13 +43,13 @@ public partial class ShellTests
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
         Assert.Contains("<h1 class=\"page-title\">Merkliste</h1><p class=\"page-sub\">", html);
-        Assert.Contains("<title>Merkliste · Skeleton</title>", html);
+        Assert.Contains("<title>Merkliste · Start App</title>", html);
 
-        var door = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in")));
+        var door = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in")));
         Assert.DoesNotContain("shell", door);
         var notFound = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
         notFound.Headers.Add("Accept", "text/html");
-        Assert.DoesNotContain("class=\"shell", await SkeletonKit.Html(await kit.Client.SendAsync(notFound)));
+        Assert.DoesNotContain("class=\"shell", await StartAppKit.Html(await kit.Client.SendAsync(notFound)));
     }
 
     [Fact]
@@ -214,12 +214,12 @@ public partial class ShellTests
         foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" })
             pages.Add(await Page(kit, url, member));
         pages.Add(await Page(kit, "/", viewer));
-        foreach (var url in new[] { "/sign-in", "/about" }) pages.Add(await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url))));
+        foreach (var url in new[] { "/sign-in", "/about" }) pages.Add(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url))));
         foreach (var path in new[] { "/missing", $"/items/{Guid.NewGuid()}" })
         {
             var req = kit.Get(path, viewer.Token);
             req.Headers.Add("Accept", "text/html");
-            pages.Add(await SkeletonKit.Html(await kit.Client.SendAsync(req)));
+            pages.Add(await StartAppKit.Html(await kit.Client.SendAsync(req)));
         }
         Assert.All(pages, html => Assert.StartsWith("<!doctype html>", html));
         foreach (var html in pages)
@@ -242,9 +242,9 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 200);
 
         var list = await kit.Client.SendAsync(kit.Get("/", member.Token));
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(list));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(list));
         // the shell reads nothing of its own: a page that reads nothing is the caller statement and no more
         var form = await kit.Client.SendAsync(kit.Get("/items/new", member.Token));
-        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(form));
+        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(form));
     }
 }

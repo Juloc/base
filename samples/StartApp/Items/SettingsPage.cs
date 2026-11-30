@@ -5,7 +5,7 @@ using Base.Web;
 using Base.Web.Pages;
 using Base.Web.Settings;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// The settings of the start app: the base's appearance card (light or dark, the colour of their own, the language: it posts to the base's own address and leads back here with a hint) and the one setting of the list, the card of

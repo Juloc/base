@@ -78,7 +78,7 @@ Every sign-in through the hub stores its `auth_time` as the session's proof, so 
 
 ## In the 1.0 host (step 6b)
 
-An app on the pages of 1.0 (`AddBasePages`) uses the same flow and the same code; what the hub knows does not change: the return address, the address after sign-out and the back-channel logout address are the ones above (`/api/auth/hub/callback`, `/`, `/api/auth/hub/backchannel-logout`). What changed is how the person's browser meets it, because there is no script:
+An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; what the hub knows does not change: the return address, the address after sign-out and the back-channel logout address are the ones above (`/api/auth/hub/callback`, `/`, `/api/auth/hub/backchannel-logout`). What changed is how the person's browser meets it, because there is no script:
 
 - **The button** on the sign-in page is a form that posts to `/api/auth/hub/begin` (with the next stop, `next`, a path of the app) and gets a small page that moves on to the hub by itself (not a 303: see decision 239), or a 303 back to `/sign-in?hub_error=<code>` with the words of what went wrong. It stands there only while a hub is switched on and nobody is signed in. The own form is always there.
 - **The callback** signs in, sets the session cookie and answers with a tiny page that moves on by itself (to `next`, else `/`), not with a redirect: the session cookie is `SameSite=Strict`, and a browser withholds such a cookie from a request that follows a visit from another site (a redirect does), but not from one that a page of the app starts. A failure of a sign-in is a plain redirect to `/sign-in?hub_error=<code>`.

@@ -12,7 +12,7 @@ internal sealed record RealPerson(TestPerson Who, string Secret, string[] Recove
 }
 
 /// <summary>What the page tests of step 6a share: people with real passwords, forms as the pages' own forms send them, and the few things read out of a page.</summary>
-internal sealed partial class SkeletonKit
+internal sealed partial class StartAppKit
 {
     /// <summary>A person with the throwaway password of the tests, a real authenticator secret and recovery codes, and a session that was confirmed just now (as a sign-in is).</summary>
     public async Task<RealPerson> AddRealPersonAsync(string name, string role, string? language = "en")

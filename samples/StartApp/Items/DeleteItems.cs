@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Service;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>The entries to delete together: the ids the person chose in the list.</summary>
 public sealed record ItemIds(IReadOnlyList<Guid> Ids);

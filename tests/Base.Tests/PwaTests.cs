@@ -2,20 +2,20 @@ using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
 using Base.Web;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
 /// <summary>The installable frame: the manifest and the icons are made by the base from <see cref="BaseAppOptions"/> (the worker of the pages is tested in <c>ContractPwaTests</c>, SEC-08).</summary>
 public class PwaTests
 {
-    private static BaseAppOptions Options() => SkeletonHost.Options;
+    private static BaseAppOptions Options() => StartAppHost.Options;
 
     [Fact]
     public async Task The_manifest_is_served_from_the_options_and_names_installable_icons()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var c = kit.Client;
         var r = await c.GetAsync("/manifest.webmanifest");
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
@@ -58,7 +58,7 @@ public class PwaTests
             File.WriteAllText(Path.Combine(root.FullName, "icon.svg"), own);
             File.WriteAllText(Path.Combine(root.FullName, "sw.js"), "// the app's own worker");
             await using var db = await TestDb.CreateAsync(migrate: false);
-            await using var kit = await SkeletonKit.StartAsync(db, webRoot: root.FullName);
+            await using var kit = await StartAppKit.StartAsync(db, webRoot: root.FullName);
             var c = kit.Client;
             Assert.Equal(own, await c.GetStringAsync("/icon.svg"));
             Assert.Equal("// the app's own worker", await c.GetStringAsync("/sw.js"));
@@ -73,7 +73,7 @@ public class PwaTests
     public async Task The_png_icons_are_real_pictures_of_the_right_size_with_the_mark_drawn()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var c = kit.Client;
         foreach (var (path, size) in new[] { ("/icon-192.png", 192), ("/icon-512.png", 512), ("/icon-maskable-512.png", 512), ("/apple-touch-icon.png", 180) })
         {

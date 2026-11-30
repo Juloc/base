@@ -5,7 +5,7 @@ using Base.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -21,7 +21,7 @@ public class ContractPwaTests
     public async Task About_describes_the_app_without_a_session_and_holds_nothing_private()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var r = await kit.Client.GetAsync("/api/about", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
         Assert.Equal("public, max-age=300", r.Headers.CacheControl!.ToString());
@@ -31,8 +31,8 @@ public class ContractPwaTests
         // exactly the fields of 0.x, nothing else: a new field is a decision
         Assert.Equal(["accentHue", "base", "contract", "description", "embed", "icon", "id", "name", "roles", "start", "version"], about.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(1, about.GetProperty("contract").GetInt32());
-        Assert.Equal("skeleton", about.GetProperty("id").GetString());
-        Assert.Equal("Skeleton", about.GetProperty("name").GetString());
+        Assert.Equal("startapp", about.GetProperty("id").GetString());
+        Assert.Equal("Start App", about.GetProperty("name").GetString());
         Assert.False(string.IsNullOrWhiteSpace(about.GetProperty("description").GetProperty("en").GetString()));
         Assert.False(string.IsNullOrWhiteSpace(about.GetProperty("description").GetProperty("de").GetString()));
         Assert.Equal("bookmark", about.GetProperty("icon").GetString());
@@ -55,7 +55,7 @@ public class ContractPwaTests
     public async Task About_is_limited_per_address_and_health_is_not()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         for (var i = 0; i < 60; i++) Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync("/api/about", TestContext.Current.CancellationToken)).StatusCode);
         var refused = await kit.Client.GetAsync("/api/about", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
@@ -68,7 +68,7 @@ public class ContractPwaTests
     public async Task Health_tells_ok_degraded_or_down_with_the_contract_version()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var response = await kit.Client.GetAsync("/api/health", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
@@ -78,7 +78,7 @@ public class ContractPwaTests
         Assert.Equal(1, ok.GetProperty("contract").GetInt32());
         Assert.True(ok.GetProperty("ok").GetBoolean());
         Assert.True(ok.GetProperty("db").GetBoolean());
-        Assert.Equal("skeleton", ok.GetProperty("app").GetString());
+        Assert.Equal("startapp", ok.GetProperty("app").GetString());
         Assert.Equal(Repo.Read("VERSION").Trim(), ok.GetProperty("base").GetString());
         Assert.Matches(@"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", ok.GetProperty("time").GetString());
 
@@ -98,7 +98,7 @@ public class ContractPwaTests
     public async Task Health_is_503_and_down_when_the_database_does_not_answer()
     {
         // an app whose database is not there: it starts (nothing asks the database at the start here) and says so
-        var app = SkeletonHost.Build([], b =>
+        var app = StartAppHost.Build([], b =>
         {
             b.Configuration["BASE_DB"] = "Host=127.0.0.1;Port=1;Database=none;Username=none;Password=none;Timeout=1";
             b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
@@ -122,12 +122,12 @@ public class ContractPwaTests
     public async Task The_manifest_and_the_icons_are_made_from_the_options_and_are_anonymous()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var manifest = await kit.Client.GetAsync("/manifest.webmanifest", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, manifest.StatusCode);
         Assert.Equal("application/manifest+json", manifest.Content.Headers.ContentType!.MediaType);
         var json = JsonDocument.Parse(await manifest.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement;
-        Assert.Equal("Skeleton", json.GetProperty("name").GetString());
+        Assert.Equal("Start App", json.GetProperty("name").GetString());
         Assert.Equal("/", json.GetProperty("start_url").GetString());
         Assert.Equal("standalone", json.GetProperty("display").GetString());
         Assert.Contains(json.GetProperty("icons").EnumerateArray(), i => i.GetProperty("purpose").GetString() == "maskable");
@@ -145,7 +145,7 @@ public class ContractPwaTests
     public async Task The_worker_keeps_only_the_files_under_the_build_id_and_the_offline_page_and_never_a_page()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("mia", "member");
         var buildId = Regex.Match((await kit.VisitAsync("/", member)).Html, "/a/([0-9a-f]{16})/").Groups[1].Value;
 
@@ -182,7 +182,7 @@ public class ContractPwaTests
     public async Task The_page_without_a_network_is_static_in_both_languages_with_the_look_under_the_build_id()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var response = await kit.Client.GetAsync("/offline.html", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
@@ -193,14 +193,14 @@ public class ContractPwaTests
         Assert.Contains("Keine Verbindung", html);
         Assert.Contains("No connection", html);
         Assert.Contains("<svg", html);                                           // the mark of the app, drawn in place: no further file
-        Assert.Contains("Skeleton", html);
+        Assert.Contains("Start App", html);
     }
 
     [Fact]
     public async Task A_signed_in_page_links_the_manifest_and_the_one_module_that_registers_the_worker_and_no_other_page_does()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("mia", "member");
 
         var html = (await kit.VisitAsync("/items/new", member)).Html;
@@ -230,7 +230,7 @@ public class ContractPwaTests
     public async Task An_app_that_is_not_installable_has_no_manifest_link_and_no_script_on_a_page_without_scripted_parts()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db, options: o => o with { Installable = false });
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Installable = false });
         var member = await kit.AddPersonAsync("mia", "member");
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.DoesNotContain("manifest", html);

@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// "Edit entry" as a dialog page. The entry is read for the person only: another person's entry (or one that does not exist) is 404 for the page and for the post. Delete is the question

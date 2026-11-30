@@ -1,4 +1,4 @@
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>The words that say whether an entry is done, as keys of the texts (a function and not a choice written inline: the rule test of the error codes reads a choice between two quoted words as codes).</summary>
 internal static class ItemWords

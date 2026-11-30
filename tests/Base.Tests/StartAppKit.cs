@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.TestHost;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -16,12 +16,12 @@ internal sealed record TestPerson(Guid Id, string Token, string FormToken);
 /// The skeleton of 1.0 as a real server in memory on a test database: its migrations (the accounts', the web module's, its own) and the real people and
 /// sessions of the accounts (<see cref="TestAccounts"/>). A person has a made-up password hash that no password matches, so nobody can sign in with it.
 /// </summary>
-internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
+internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
 {
     public TestDb Db => db;
 
-    public const string Cookie = "skeleton_sid";
-    public const string SecureCookie = "__Host-skeleton_sid";
+    public const string Cookie = "startapp_sid";
+    public const string SecureCookie = "__Host-startapp_sid";
 
     public WebApplication App { get; private set; } = null!;
     public HttpClient Client { get; private set; } = null!;
@@ -31,10 +31,10 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, string? webRoot = null, Action<WebApplication>? map = null)
+    public static async Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, string? webRoot = null, Action<WebApplication>? map = null)
     {
-        var kit = new SkeletonKit(db);
-        kit.App = SkeletonHost.Build(webRoot is null ? [] : ["--webroot", webRoot], b =>
+        var kit = new StartAppKit(db);
+        kit.App = StartAppHost.Build(webRoot is null ? [] : ["--webroot", webRoot], b =>
         {
             b.Configuration["BASE_DB"] = db.ConnectionString;
             b.Configuration["BASE_SECRET_KEY"] = TestKeys.Key;
@@ -48,7 +48,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
             b.Services.AddTransient<IStartupFilter, ClientFilter>();
         }, options);
         map?.Invoke(kit.App);                                  // the app's own routes of a test, mapped after the base's
-        await SkeletonHost.StartAsync(kit.App);
+        await StartAppHost.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();
         if (https)
         {

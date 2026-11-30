@@ -1,7 +1,7 @@
 using Base.Service;
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// What the tick of a row and the button of the entry's page post: <c>done=1</c> ticks the entry off, <c>done=0</c> opens it again, and <c>next</c> is the page the person was on, so the list keeps its

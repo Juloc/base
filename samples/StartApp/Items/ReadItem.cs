@@ -2,7 +2,7 @@ using Base.Core;
 using Base.Service;
 using Npgsql;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>One entry of the person, for the detail, the form and the question before deleting it. The statement names the owner (DATA-03): another person's entry is "not found".</summary>
 public sealed class ReadItem : Service<Guid, ItemRow>

@@ -343,7 +343,7 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new El(Tag.P, new T("catalog.t.sample")),
             new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted"),
-            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Skeleton")))).Class("stack");
+            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Start App")))).Class("stack");
         // end
     }
 

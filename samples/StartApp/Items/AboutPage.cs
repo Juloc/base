@@ -1,6 +1,6 @@
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>A page that needs no session: it says so with <see cref="PageAttribute.Public"/>. It greets a signed-in person by name.</summary>
 [Page("/about", PageAttribute.Public)]

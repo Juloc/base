@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// The question before an entry is deleted for good (DIALOG-01): the button names the action, cancel leads back to the entry. The entry is read for the person only, so another person's entry is 404 here

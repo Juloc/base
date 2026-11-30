@@ -1,6 +1,6 @@
 using Base.Core;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>What the forms of an entry check, once, for the create and the update: the title is required and at most 200 long, the note is optional and at most 4000 long.</summary>
 internal static class ItemInput
