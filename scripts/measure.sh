@@ -3,7 +3,7 @@
 # with 10 000 made-up items and a real person with a real session row (a made-up password hash that no password matches, so
 # nobody can sign in with it): warms each request, asks it 20 times, prints ONE table (server time by step from Server-Timing,
 # the counts of X-Base-Counts, the time curl saw) with a line for every page of the start app (GET: the list, new entry, the entry, its edit page, the question
-# before deleting it, the settings, and the base's own /account and /people (an administrator's page of 50 of 200 made-up people)) and for the four actions (create, edit, tick, delete: each a POST of the page's own form, as the browser sends it; a delete
+# before deleting it, the settings, and the base's own /account, /people (an administrator's page of 50 of 200 made-up people) and /settings/connections, and the question page /ask) and for the four actions (create, edit, tick, delete: each a POST of the page's own form, as the browser sends it; a delete
 # uses a fresh made-up entry every time), for the door
 # (GET /sign-in, no session) and for a real sign-in (POST /sign-in: a second person whose password is hashed by the base's own hasher, a made-up
 # authenticator secret, and many made-up one-time recovery codes, because a code of the app works once per 30 seconds; the skeleton's own
@@ -129,7 +129,7 @@ ask() {
         --data-urlencode "done=1" --data-urlencode "next=/" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
     "POST "*)
       curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
-    "GET /people")
+    "GET /people"|"GET /settings/connections")
       curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$ADMIN_TOKEN" "$url$path" ;;
     *)
       curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$TOKEN" "$url$path" ;;
@@ -178,6 +178,8 @@ measure_row GET '/items/{id}/delete'
 measure_row GET /settings
 measure_row GET /account
 measure_row GET /people
+measure_row GET /settings/connections     # the connections of the two hubs, an administrator's page (1.0 step 6b): the settings are read by the logic's own statements
+measure_row GET /ask                      # the question page without a hub (the AI itself is a call to another server, exempt from the 30 ms)
 measure_row POST /items/new
 measure_row POST '/items/{id}/edit'
 measure_row POST '/items/{id}/done'
@@ -186,7 +188,7 @@ measure_row GET /sign-in
 measure_row POST /sign-in
 
 # what PostgreSQL logged for one request of each kind
-for request in "GET /" "GET /items/counts" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "GET /account" "GET /people" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
+for request in "GET /" "GET /items/counts" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "GET /account" "GET /people" "GET /settings/connections" "GET /ask" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
   before="$(docker logs "$name" 2>&1 | wc -l)"
   ask "$work/h" "${request% *}" "${request#* }" >/dev/null
   sleep 0.5
