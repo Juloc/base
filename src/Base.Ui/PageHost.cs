@@ -360,13 +360,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         {
             // the frame of every page of a signed-in person (SHELL-01): it reads nothing, everything it shows came with the caller
             var path = ctx.Request.Path.ToString();
-            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText);
+            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText, body.Badges);
             new Hint(hintKey).Write(ref b);
             if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
             b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
             foreach (var c in body.Children) c.Write(ref b);
             b.Close(Tag.Div);
-            ShellFrame.End(ref b, shell, scope, caller, path, here);
+            ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges);
         }
         else
         {
