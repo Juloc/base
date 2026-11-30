@@ -3,9 +3,6 @@ using Base.Core;
 
 namespace Base.Accounts;
 
-/// <summary>One role an app knows: a key (what is stored and what the central sign-in sends) and a name for people.</summary>
-public sealed record AppRole(string Key, Localized Name);
-
 /// <summary>
 /// The small, fixed list of roles of one app, named by the app at one place (<c>BaseAppOptions.Roles</c>). A person holds exactly one of them (SEC-03).
 /// The list always has <see cref="Roles.Admin"/>: the first person of the setup is an admin and somebody must always be able to administer the app.

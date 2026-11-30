@@ -3,8 +3,6 @@ using Npgsql;
 
 namespace Base.Accounts;
 
-public sealed record AuditEntry(long Id, DateTimeOffset At, string UserName, string Event, string? Detail, string? Ip);
-
 /// <summary>
 /// The security history of the accounts (AUTH-10): who, what, when, from where. Short event codes only; never a password, a code or a key.
 /// The newest <see cref="Keep"/> entries stay.

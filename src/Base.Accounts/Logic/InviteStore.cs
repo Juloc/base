@@ -5,8 +5,6 @@ using Npgsql;
 
 namespace Base.Accounts;
 
-public sealed record InviteRow(Guid Id, Guid UserId, DateTimeOffset ExpiresAt);
-
 /// <summary>
 /// Invitation links (AUTH-11): 256 random bits in the link, only their SHA-256 in the table. One link per person at a time, valid for
 /// <see cref="Lifetime"/>, and it works once: the row is marked used in the same step that finishes the setup.

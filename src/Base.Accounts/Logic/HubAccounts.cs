@@ -3,13 +3,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Base.Accounts;
 
-/// <summary>What the central sign-in vouched for: who (<c>sub</c>, stable), for which of its sessions (<c>sid</c>), the name and the role in this app.
-/// <c>AuthTime</c> is when the person last signed in at the hub (its <c>auth_time</c>), the time of their proof here (AUTH-15).</summary>
-public sealed record HubIdentity(string Sub, string Sid, string? Name, string? Role, string? Hint = null, DateTimeOffset? AuthTime = null);
-
-/// <summary>A sign-in at the hub that only confirms the person of a session (AUTH-15): whose session asked. Their new session takes the place of that one.</summary>
-public sealed record HubConfirm(Guid UserId, Guid SessionId, string? Purpose);
-
 /// <summary>
 /// The accounts side of "Sign in through the hub" (AUTH-13): the person of the centre becomes a person here, by <c>sub</c> only (never by name or mail),
 /// the role comes from the centre at every sign-in, and then the app makes its OWN session, exactly as after a password. Of the centre's token only the ID token stays, as the hint for its sign-out (AUTH-14).

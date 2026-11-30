@@ -14,17 +14,6 @@ public static class SessionTokens
     public static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }
 
-/// <summary>Who a request comes from. <see cref="Id"/> is the stable id of the session (the device), <see cref="NewToken"/> a rotated cookie value to send back.</summary>
-public sealed record SessionIdentity(Guid UserId, string UserName, string[] Roles, string Hash, string? NewToken, Guid Id, string? HubSid = null)
-{
-    public bool Has(string role) => Roles.Contains(role, StringComparer.Ordinal);
-
-    /// <summary>The person signed in through the central sign-in (they have no password here).</summary>
-    public bool ViaHub => HubSid is not null;
-}
-
-public sealed record SessionListItem(Guid Id, bool Current, DateTimeOffset CreatedAt, DateTimeOffset LastSeen, string? UserAgent, string? Ip);
-
 /// <summary>
 /// Sessions in PostgreSQL (AUTH-03, AUTH-04). The cookie holds 256 random bits; stored is only their SHA-256 value, so the table cannot be used to sign in.
 /// Nothing lives in memory and nothing depends on a key made at start: an update or a restart signs nobody out.

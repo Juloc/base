@@ -4,25 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Base.Accounts;
 
-/// <summary>The name of the app as an authenticator app shows it next to the code.</summary>
-public sealed record AccountOptions(string Issuer);
-
-public sealed record SignedIn(string User, string[] Roles, string Token, int RecoveryLeft);
-
-public sealed record SetupStart(string Secret, string Uri, string[] Recovery);
-
-public sealed record TotpStart(string Secret, string Uri);
-
-/// <summary>How the person of a session confirms it is them (AUTH-15): <c>password</c>, <c>totp</c> (a person of the hub with an authenticator here) or <c>hub</c> (a fresh
-/// sign-in at the hub). <c>Fresh</c> is true while a proof of the last <see cref="AccountService.StepUpWindow"/> stands, until <c>Until</c>.</summary>
-public sealed record StepUpState(string Way, bool Fresh, DateTimeOffset? Until);
-
-/// <summary>The ways of <see cref="StepUpState"/>.</summary>
-public static class StepUpWays
-{
-    public const string Password = "password", Totp = "totp", Hub = "hub";
-}
-
 /// <summary>
 /// First setup, sign-in, sessions and the account of a signed-in person. An answer never tells whether the user name, the password or the code was wrong (AUTH-08).
 /// Every failure counts against the address and the account (AUTH-05); every change of an account is written to the history (AUTH-10).
