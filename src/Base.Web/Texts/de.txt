@@ -442,3 +442,13 @@ catalog.p7d.set.email = Kontaktadresse für Zertifikate
 catalog.p7d.set.level = Stufe
 catalog.p7d.set.level_low = Niedrig
 catalog.p7d.set.level_high = Hoch
+# step 7b: the examples of the chart, the feed, the day list, the picker, the side panel and the file drop
+catalog.live.chart.title = Ausgaben je Monat
+catalog.live.feed.label = Letzte Ereignisse
+catalog.live.feed.title = Aktivität
+catalog.live.days.label = Ausgaben je Tag
+catalog.live.picker.always = Immer so zuordnen
+catalog.live.panel.title = Hilfe
+catalog.live.panel.text = Die Adresse hat dieses Fenster geöffnet, und sein Schließen-Link ist die Adresse ohne es. Auf einem breiten Bildschirm wird die Seite daneben schmaler und bleibt benutzbar.
+catalog.live.panel.foot = Mit Escape oder dem Schließen-Knopf verlassen.
+catalog.live.drop.hint = Text- oder CSV-Dateien, hier bis 64 KB
