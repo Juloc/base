@@ -247,7 +247,7 @@ internal static partial class CatalogueExamples
 
     // ---- Dialogs ----
 
-    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId. On a phone the foot is fixed (held here).", typeof(DialogCard))]
+    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId, and a secondary one may send the form to an address of its own (FormAction; the form's token travels with it). On a phone the foot is fixed (held here).", typeof(DialogCard))]
     private static IComponent DialogExample()
     {
         // show
@@ -255,7 +255,7 @@ internal static partial class CatalogueExamples
         return new DialogCard("catalog.dialog.title", "/base/catalog",
             [new Form("/base/catalog", new FormControl("title", "catalog.field.title", FormState.Empty, start: "Buy milk")) { Id = id }],
             [new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
-            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("common.save", ButtonKind.Primary) { FormId = id, IconName = Ic.Check }],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("catalog.dialog.save_more", ButtonKind.Tonal) { FormId = id, FormAction = "/base/catalog?more=1" }, new Button("common.save", ButtonKind.Primary) { FormId = id, IconName = Ic.Check }],
             size: 's');
         // end
     }

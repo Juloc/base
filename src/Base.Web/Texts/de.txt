@@ -107,6 +107,7 @@ catalog.notice.ok = It worked.
 catalog.notice.warn = Check this before you go on.
 catalog.notice.danger = This did not work and needs your attention.
 catalog.dialog.title = Edit entry
+catalog.dialog.save_more = Speichern und weiteres
 catalog.confirm.title = Delete this entry?
 catalog.confirm.question = {name} is deleted for good.
 catalog.icons.outline = Outline pack

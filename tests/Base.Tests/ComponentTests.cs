@@ -141,6 +141,11 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn primary wide\" type=\"submit\">Beta</button>", Render(new Button("t.b") { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
         Assert.Equal("<button class=\"btn danger\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
+        // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
+        Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", primary: false) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://other.example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//other.example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "javascript:alert(1)" }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
         Assert.Equal("<a class=\"btn primary\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
