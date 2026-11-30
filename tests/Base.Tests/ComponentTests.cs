@@ -143,8 +143,8 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn danger\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
         Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", primary: false) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
-        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://other.example.com/x" }));
-        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//other.example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//example.com/x" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "javascript:alert(1)" }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
@@ -153,6 +153,21 @@ public partial class ComponentTests
     }
 
     // ---- page head, dialog ----
+
+    [Fact]
+    public void The_page_head_wraps_so_that_two_actions_leave_a_long_title_its_line()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        var head = Regex.Match(css, @"^\.page-head \{[^}]*\}", RegexOptions.Multiline).Value;
+        Assert.Contains("flex-wrap: wrap", head);
+        Assert.Matches(@"(?m)^\.page-head-text \{[^}]*flex: 1 1 auto; min-width: 0;", css);                // the title may shrink to its own line, never to nothing beside the actions
+        var actions = Regex.Match(css, @"^\.page-actions \{[^}]*\}", RegexOptions.Multiline).Value;
+        Assert.Contains("flex-wrap: wrap", actions);
+        Assert.DoesNotContain("flex: none", actions);                                                     // the actions no longer refuse to shrink or wrap: that crushed the title
+        // the markup the rule styles: the title and the actions are two children of the head, in this order
+        var html = Render(new PageHead(null, "A very long title that needs the line", null, null, null, [new LinkButton("/a", "t.a"), new LinkButton("/b", "t.b", true)]));
+        Assert.Matches(@"^<div class=""page-head""><div class=""page-head-text"">.*</div><div class=""page-actions"">.*</div></div>$", html);
+    }
 
     [Fact]
     public void The_page_head_has_a_way_back_one_title_a_second_line_and_the_main_action()

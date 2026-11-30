@@ -24,6 +24,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Page head with two actions", "The head wraps: a long title keeps its line and the actions go under it when they do not fit beside it (a phone), and stand at the right when they do. Look at this at 375 px.", typeof(PageHead))]
+    private static IComponent PageHeadTwoActionsExample()
+    {
+        // show
+        return new PageHead(null, "Quarterly report of the whole family of shared accounts", "catalog.page.sub", null, "/base/catalog",
+            [new LinkButton("/base/catalog", "common.edit", ButtonKind.Quiet) { IconName = Ic.Edit }, new LinkButton("/base/catalog", "catalog.page.action", ButtonKind.Primary) { IconName = Ic.Plus }]);
+        // end
+    }
+
     [Example("Frame", "Card", "A card with a title and its children stacked. Flush takes the padding away, for a table or a list inside.", typeof(Card))]
     private static IComponent CardExample()
     {

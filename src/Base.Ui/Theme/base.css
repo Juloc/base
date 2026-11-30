@@ -97,11 +97,12 @@ img, svg { display: block; max-width: 100%; }
 .shell-head.scrolled .shell-title { display: block; }
 
 /* the head of a page, in the page: a big title, a second line, the main action at the right (the start page of JulOS) */
-.page-head { display: flex; align-items: center; gap: var(--s3); margin: var(--s2) var(--s1) var(--s4); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: var(--s2) var(--s1) var(--s4); }
 .page-head-text { flex: 1 1 auto; min-width: 0; }
 .page-title { font: 700 var(--text-xl)/1.2 var(--font); letter-spacing: -0.4px; }
 .page-sub { margin-top: var(--s1); color: var(--text-2); font-size: var(--text-s); }
-.page-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
+/* the head wraps: a title that does not leave room for its actions keeps its own line and the actions go under it (two actions crushed a long title on a phone); when all fit, the actions stand at the right */
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); flex: 0 1 auto; }
 .page-back { display: none; margin-left: calc(var(--s3) * -1); }
 .shell-main { flex: 1 1 auto; padding: var(--s2) var(--s4) calc(var(--tabs-h) + var(--s7) + env(safe-area-inset-bottom)); outline: none; }
 /* while a bar floats above the menu the page leaves room for it */
