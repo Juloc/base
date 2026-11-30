@@ -17,7 +17,7 @@ cd "$repo"
 
 # ---- the pages: "name=address" (an address of the app: a path, with #/ for a page of the router) ----
 PAGES="${SHOTS_PAGES:-list=/#/ days=/#/days settings=/#/settings}"
-# the image of the runner: look up the newest tag before changing it (C-17), https://mcr.microsoft.com/v2/playwright/python/tags/list
+# the image of the runner: look up the newest tag before changing it (C-17): the tag list of playwright/python at Microsoft's registry
 IMAGE="mcr.microsoft.com/playwright/python:v1.65.2-noble"
 
 compose="${SHOTS_COMPOSE:-docker-compose.yml}"

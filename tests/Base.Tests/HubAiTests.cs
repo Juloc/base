@@ -365,7 +365,7 @@ public class HubAiTests
         // the default at the top may be null; a model's own flag still counts, and nothing is unavailable
         w.Hub.ModelsAnswer = _ => Results.Json(new { models = new object[] { new { id = "a/one", provider = "a", name = "One", efforts = Array.Empty<string>(), @default = false } }, @default = (string?)null, unavailable = Array.Empty<string>() });
         check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
-        Assert.Equal(JsonValueKind.Null, check.GetProperty("default").ValueKind);
+        Assert.False(check.TryGetProperty("default", out var none) && none.ValueKind != JsonValueKind.Null);   // null (the base leaves a null field out)
         Assert.False(Assert.Single(check.GetProperty("models").EnumerateArray()).GetProperty("default").GetBoolean());
         Assert.Empty(check.GetProperty("unavailable").EnumerateArray());
 
