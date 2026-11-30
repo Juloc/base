@@ -77,7 +77,7 @@ internal static partial class CatalogueExamples
 
     // ---- Actions ----
 
-    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader) and wide (the door).", typeof(Button), typeof(LinkButton), typeof(ButtonKind))]
+    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader), wide (the door) and a link that opens in a new tab (NewTab: with rel noopener noreferrer).", typeof(Button), typeof(LinkButton), typeof(ButtonKind))]
     private static IComponent ButtonsExample()
     {
         // show
@@ -93,7 +93,8 @@ internal static partial class CatalogueExamples
             new El(Tag.Div,
                 new Button("catalog.btn.icon", ButtonKind.Primary) { IconName = Ic.Check },
                 new Button("common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true },
-                new LinkButton("/base/catalog", "catalog.btn.link", ButtonKind.Tonal) { IconName = Ic.Right }).Class("cluster"),
+                new LinkButton("/base/catalog", "catalog.btn.link", ButtonKind.Tonal) { IconName = Ic.Right },
+                new LinkButton("https://example.com/help", "catalog.btn.new_tab", ButtonKind.Outline) { NewTab = true }).Class("cluster"),
             new Button("catalog.btn.wide", ButtonKind.Primary) { Wide = true }).Class("stack");
         // end
     }

@@ -146,6 +146,10 @@ public partial class ComponentTests
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://example.com/x" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//example.com/x" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "javascript:alert(1)" }));
+        // a link may open in a new tab; then it never hands the other page the window or the address, and an unsafe address is refused as ever
+        Assert.Equal("<a class=\"btn ghost\" href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener noreferrer\">Beta</a>", Render(new LinkButton("https://example.com/a?b=1&c=2", "t.b") { NewTab = true }));
+        Assert.DoesNotContain("target=", Render(new LinkButton("/x", "t.b")));
+        Assert.Throws<ArgumentException>(() => Render(new LinkButton("javascript:alert(1)", "t.b") { NewTab = true }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
         Assert.Equal("<a class=\"btn primary\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
