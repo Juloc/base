@@ -3,7 +3,7 @@
 # with 10 000 made-up items and a real person with a real session row (a made-up password hash that no password matches, so
 # nobody can sign in with it): warms each request, asks it 20 times, prints ONE table (server time by step from Server-Timing,
 # the counts of X-Base-Counts, the time curl saw) with a line for every page of the start app (GET: the list, new entry, the entry, its edit page, the question
-# before deleting it, the settings) and for the four actions (create, edit, tick, delete: each a POST of the page's own form, as the browser sends it; a delete
+# before deleting it, the settings, and the base's own /account and /people (an administrator's page of 50 of 200 made-up people)) and for the four actions (create, edit, tick, delete: each a POST of the page's own form, as the browser sends it; a delete
 # uses a fresh made-up entry every time), for the door
 # (GET /sign-in, no session) and for a real sign-in (POST /sign-in: a second person whose password is hashed by the base's own hasher, a made-up
 # authenticator secret, and many made-up one-time recovery codes, because a code of the app works once per 30 seconds; the skeleton's own
@@ -18,6 +18,10 @@ WARM=5
 RUNS=20
 TOKEN="measure-token"
 FORM_TOKEN="measure-form-token"
+ADMIN_TOKEN="measure-admin-token"                    # an administrator, for the pages of the people (they need the permission of the base)
+ADMIN_FORM_TOKEN="measure-admin-form-token"
+ADMIN_ID="00000000-0000-7000-8000-000000000002"
+PEOPLE_COUNT=200                                      # made-up people behind /people
 USER_ID="00000000-0000-7000-8000-000000000001"
 ITEM_ID="00000000-0000-7000-8000-0000000000aa"        # one made-up entry for the pages of an entry, its edit and its tick
 DELETE_COUNT=60                                       # made-up entries that the delete line removes one by one (warm-up, runs and the statement log)
@@ -75,6 +79,13 @@ insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles)
   values ('$USER_ID', 'Measure Person', '!no-password-matches-this', 'made-up-secret', true, '{member}');
 insert into sessions (id, hash, user_id, created_at, last_seen, rotated_at, form_token)
   values (gen_random_uuid(), encode(sha256(convert_to('$TOKEN', 'UTF8')), 'hex'), '$USER_ID', now(), now(), now(), '$FORM_TOKEN');
+insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles)
+  values ('$ADMIN_ID', 'Measure Admin', '!no-password-matches-this', 'made-up-secret', true, '{admin}');
+insert into sessions (id, hash, user_id, created_at, last_seen, rotated_at, form_token)
+  values (gen_random_uuid(), encode(sha256(convert_to('$ADMIN_TOKEN', 'UTF8')), 'hex'), '$ADMIN_ID', now(), now(), now(), '$ADMIN_FORM_TOKEN');
+insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state)
+  select gen_random_uuid(), 'person' || lpad(g::text, 4, '0'), '', '', true, '{member}', 'active' from generate_series(1, $PEOPLE_COUNT) g;
+analyze users;
 insert into sk_items (id, user_id, title, note, done, created_at)
   select gen_random_uuid(), '$USER_ID', 'Item ' || g, 'A made-up note for item ' || g, g % 3 = 0, now() - g * interval '1 minute'
   from generate_series(1, 10000) g;
@@ -118,6 +129,8 @@ ask() {
         --data-urlencode "done=1" --data-urlencode "next=/" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
     "POST "*)
       curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" --data-urlencode "_token=$FORM_TOKEN" "$url$path" ;;
+    "GET /people")
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$ADMIN_TOKEN" "$url$path" ;;
     *)
       curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$TOKEN" "$url$path" ;;
   esac
@@ -163,6 +176,8 @@ measure_row GET '/items/{id}'
 measure_row GET '/items/{id}/edit'
 measure_row GET '/items/{id}/delete'
 measure_row GET /settings
+measure_row GET /account
+measure_row GET /people
 measure_row POST /items/new
 measure_row POST '/items/{id}/edit'
 measure_row POST '/items/{id}/done'
@@ -171,7 +186,7 @@ measure_row GET /sign-in
 measure_row POST /sign-in
 
 # what PostgreSQL logged for one request of each kind
-for request in "GET /" "GET /items/counts" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
+for request in "GET /" "GET /items/counts" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "GET /account" "GET /people" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
   before="$(docker logs "$name" 2>&1 | wc -l)"
   ask "$work/h" "${request% *}" "${request#* }" >/dev/null
   sleep 0.5

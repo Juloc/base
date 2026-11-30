@@ -1,0 +1,167 @@
+using System.Net;
+using System.Text.Json;
+using Base.Accounts;
+using Base.Core;
+using Base.Data;
+using Base.Service;
+using Base.Web;
+using Base.Web.Settings;
+using Microsoft.Extensions.DependencyInjection;
+using Skeleton;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The settings of the base (step 6a, OPS-03, SEC-03): the person's appearance card of every app, the installation's settings for the administrator, and the services under them: unknown keys are refused, a member cannot write the
+/// installation's, and the dangerous step asks to confirm it is you (AUTH-15).
+/// </summary>
+public class SettingsPageTests
+{
+    private static async Task<(SkeletonKit Kit, RealPerson Admin)> StartAsync(TestDb db)
+    {
+        var kit = await SkeletonKit.StartAsync(db);
+        return (kit, await kit.AddRealPersonAsync("root", "admin"));
+    }
+
+    [Fact]
+    public async Task The_installation_settings_are_for_the_administrator_and_a_member_can_neither_read_nor_write_them()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("mia", "member");
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/installation", member)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.SendFormAsync("/settings/installation", member, ("proxies", "192.0.2.10"))).Response.StatusCode);
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
+
+        var (response, html) = await kit.VisitAsync("/settings/installation", admin.Who);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("calls=1, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        var text = SkeletonKit.Plain(html);
+        Assert.Contains("Trusted proxies", text);
+        Assert.Contains("Addresses or networks of the reverse proxy in front of this app", text);          // the 0.x explanation
+        Assert.Contains("<textarea", html);
+    }
+
+    [Fact]
+    public async Task The_trusted_proxies_are_checked_line_by_line_saved_applied_at_once_and_taken_back_by_an_empty_list()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var proxies = kit.App.Services.GetRequiredService<ProxyTrust>();
+        Assert.True(proxies.Unset);
+
+        // a line that is no address or network stands at the field in words, and nothing is stored
+        var bad = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\nnot an address"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.Response.StatusCode);
+        Assert.Contains("Every line must be an address or a network.", bad.Html);
+        Assert.Contains("not an address", bad.Html);                                                         // what was typed stays
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
+
+        var saved = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\n192.0.2.0/24, 2001:db8::/32"));
+        Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
+        Assert.Equal("/settings/installation", SkeletonKit.Location(saved.Response));
+        Assert.Equal(["192.0.2.10", "192.0.2.0/24", "2001:db8::/32"], JsonSerializer.Deserialize<string[]>(await db.ScalarAsync<string>("select value::text from instance_settings where key = 'proxy.trusted'"))!);
+        Assert.False(proxies.Unset);                                                                         // effective at once
+        Assert.True(proxies.IsTrusted(System.Net.IPAddress.Parse("192.0.2.77")));
+        Assert.False(proxies.IsTrusted(System.Net.IPAddress.Parse("198.51.100.9")));
+        Assert.Contains("192.0.2.10\n192.0.2.0/24\n2001:db8::/32", (await kit.VisitAsync("/settings/installation", admin.Who)).Html.Replace("\r", ""));
+
+        var emptied = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", " \n "));
+        Assert.Equal(HttpStatusCode.SeeOther, emptied.Response.StatusCode);
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
+        Assert.True(proxies.Unset);
+    }
+
+    [Fact]
+    public async Task The_stored_proxies_are_applied_when_the_app_starts()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10"));
+        await kit.DisposeAsync();
+
+        await using var again = await SkeletonKit.StartAsync(db);
+        Assert.False(again.App.Services.GetRequiredService<ProxyTrust>().Unset);
+        Assert.True(again.App.Services.GetRequiredService<ProxyTrust>().IsTrusted(System.Net.IPAddress.Parse("192.0.2.10")));
+    }
+
+    [Fact]
+    public async Task The_services_refuse_unknown_keys_and_values_and_a_member_cannot_run_the_installations_service()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("mia", "member");
+        var ct = TestContext.Current.CancellationToken;
+
+        async Task<RequestScope> ScopeOf(string token)
+        {
+            var scope = kit.App.Services.CreateScope().ServiceProvider.GetRequiredService<RequestScope>();
+            await scope.ResolveCallerAsync(token, ct);
+            return scope;
+        }
+        var saveInstallation = kit.App.Services.GetRequiredService<SaveInstallationSettings>();
+        var savePerson = kit.App.Services.GetRequiredService<SaveSettings>();
+        var readInstallation = kit.App.Services.GetRequiredService<ReadInstallationSettings>();
+        var readPerson = kit.App.Services.GetRequiredService<ReadPersonSettings>();
+
+        // the installation's: only the keys of the installation, only values the rule takes; a person's key is no key of the installation
+        var scope = await ScopeOf(admin.Token);
+        foreach (var change in new[] { new SettingChange("nonsense", "\"x\""), new SettingChange("lang", "\"de\""), new SettingChange(ProxyTrust.SettingKey, "\"not a list\""), new SettingChange(ProxyTrust.SettingKey, "[\"nope\"]"), new SettingChange(ProxyTrust.SettingKey, "{") })
+        {
+            var refused = await scope.Run(saveInstallation, new SaveSettingsInput([change]), ct);
+            Assert.Equal(ErrorKind.Invalid, refused.Error!.Kind);
+        }
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
+        Assert.True((await scope.Run(saveInstallation, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.0/24\"]")]), ct)).Ok);   // the proof of the sign-in is fresh
+        Assert.Equal(["proxy.trusted"], (await scope.Run(readInstallation, default, ct)).Value.Keys.ToArray());
+
+        // a member holds no permission of the installation: refused before anything is looked at
+        var memberScope = await ScopeOf(member.Token);
+        Assert.Equal(ErrorKind.Forbidden, (await memberScope.Run(saveInstallation, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.0/24\"]")]), ct)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await memberScope.Run(readInstallation, default, ct)).Error!.Kind);
+
+        // the person's own: an unknown key and a value the rule refuses change nothing; the installation's key is no key of a person
+        Assert.Equal(ErrorKind.Invalid, (await memberScope.Run(savePerson, new SaveSettingsInput([new SettingChange("nonsense", "true")]), ct)).Error!.Kind);
+        Assert.Equal(ErrorKind.Invalid, (await memberScope.Run(savePerson, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.1\"]")]), ct)).Error!.Kind);
+        Assert.Equal(ErrorKind.Invalid, (await memberScope.Run(savePerson, new SaveSettingsInput([SettingChange.Text("scheme", "purple")]), ct)).Error!.Kind);
+        Assert.True((await memberScope.Run(savePerson, new SaveSettingsInput([SettingChange.Text("scheme", "dark")]), ct)).Ok);
+        // a leftover key of an old version is stored but not shown
+        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'old.key', 'true')", member.Id);
+        Assert.Equal(["scheme"], (await memberScope.Run(readPerson, default, ct)).Value.Keys.OrderBy(k => k).ToArray());
+        // and only their own: the administrator has their language, not the member's colour scheme
+        Assert.Equal(["lang"], (await (await ScopeOf(admin.Token)).Run(readPerson, default, ct)).Value.Keys.ToArray());
+    }
+
+    [Fact]
+    public async Task The_appearance_card_posts_to_the_base_and_leads_back_only_to_a_path_of_this_server()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("mia", "member");
+
+        // the page of the base shows the card alone, and the app's settings page shows it with its own card
+        var alone = await kit.VisitAsync("/settings/appearance", member);
+        Assert.Equal(HttpStatusCode.OK, alone.Response.StatusCode);
+        Assert.Contains("action=\"/settings/appearance\"", alone.Html);
+        Assert.Contains("name=\"scheme\" value=\"dark\"", alone.Html);
+        var inApp = (await kit.VisitAsync("/settings", member)).Html;
+        Assert.Contains("action=\"/settings/appearance\"", inApp);
+        Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/settings\">", inApp);
+        Assert.Contains("name=\"hideDone\"", inApp);
+
+        string[] fields = ["scheme", "dark", "lang", "en", "accent", "", "accent_custom", "#888888", "accent_custom_was", "#888888"];
+        (string, string)[] Form(string next) => [.. Enumerable.Range(0, fields.Length / 2).Select(i => (fields[i * 2], fields[i * 2 + 1])), ("next", next)];
+        Assert.Equal("/settings", SkeletonKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form("/settings"))).Response));
+        // an address of another server, a protocol-relative one and nothing at all lead to the base's own page
+        foreach (var next in new[] { "https://evil.example/x", "//evil.example", "javascript:alert(1)", "\\evil.example", "" })
+            Assert.Equal("/settings/appearance", SkeletonKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form(next))).Response));
+        // every signed-in person has an appearance, whatever the role
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/settings/appearance", await kit.AddPersonAsync("vic", "viewer"), Form("/settings"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/settings/appearance", null)).Response.StatusCode);
+    }
+}
