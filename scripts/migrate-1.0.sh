@@ -63,9 +63,36 @@ copy_base "$app"
 new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
 did "base/ renewed: $old -> $new ($BASE_FROM)"
-for f in global.json Directory.Packages.props; do
-  if [ -f "$BASE_SRC/$f" ] && ! cmp -s "$BASE_SRC/$f" "$app/$f"; then cp "$BASE_SRC/$f" "$app/$f"; did "$f taken from the base (package versions and the SDK stand there)"; fi
-done
+if [ -f "$BASE_SRC/global.json" ] && ! cmp -s "$BASE_SRC/global.json" "$app/global.json"; then cp "$BASE_SRC/global.json" "$app/global.json"; did "global.json taken from the base (the SDK stands there)"; fi
+# Directory.Packages.props is merged: the base's versions win for the base's packages, a package that only the app names stays (with the comment right above it)
+merge_packages() {   # merge_packages <base file> <app file>: writes the merge to stdout, the names of the kept packages to $BASE_TMP/kept-packages
+  local b="$1" a="$2"
+  : > "$BASE_TMP/kept-packages"
+  if [ ! -f "$a" ]; then cat "$b"; return; fi
+  awk -v keptfile="$BASE_TMP/kept-packages" -v basefile="$b" '
+    function pname(l) { if (match(l, /PackageVersion[[:space:]]+Include="[^"]+"/) == 0) return ""; l = substr(l, RSTART, RLENGTH); sub(/^.*Include="/, "", l); sub(/"$/, "", l); return l }
+    BEGIN { while ((getline l < basefile) > 0) { if ((n = pname(l)) != "") have[n] = 1 } }
+    { prev2 = prev; prev = cur; cur = $0
+      n = pname($0)
+      if (n != "" && !(n in have)) {
+        if (prev ~ /^[[:space:]]*<!--.*-->[[:space:]]*$/) extra = extra prev "\n"
+        extra = extra $0 "\n"; print n >> keptfile
+      } }
+    END { printf "%s", extra > "/dev/stderr" }' "$a" 2> "$BASE_TMP/extra-lines"
+  if [ -s "$BASE_TMP/extra-lines" ]; then
+    awk -v extrafile="$BASE_TMP/extra-lines" '
+      { lines[NR] = $0 }
+      END { last = 0; for (i = 1; i <= NR; i++) if (lines[i] ~ /<\/ItemGroup>/) last = i
+        for (i = 1; i <= NR; i++) { if (i == last) { while ((getline l < extrafile) > 0) print l } print lines[i] } }' "$b"
+  else cat "$b"; fi
+}
+if [ -f "$BASE_SRC/Directory.Packages.props" ]; then
+  merge_packages "$BASE_SRC/Directory.Packages.props" "$app/Directory.Packages.props" > "$BASE_TMP/packages.merged"
+  if ! cmp -s "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"; then
+    cp "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"
+    did "Directory.Packages.props merged: the base's versions for the base's packages$([ -s "$BASE_TMP/kept-packages" ] && echo "; the app's own stay: $(paste -sd, "$BASE_TMP/kept-packages" | sed 's/,/, /g')")"
+  fi
+fi
 if [ ! -d "$app/base/ui" ] && [ -f "$app/Dockerfile" ] && grep -q '^COPY .*/ui ' "$app/Dockerfile"; then
   sed -i '/^COPY .*\/ui /d' "$app/Dockerfile"; did "Dockerfile: the line that copies base/ui is gone (the 1.0 modules carry their own look)"
 fi
@@ -152,6 +179,18 @@ else
   say "- note: wwwroot/i18n/de.js or en.js was not found: empty Texts files were written"
 fi
 
+# a key of the app that the base has too stops the start of 1.0 (the base's texts have the names of its own parts: save, cancel, err.*, nav.* ...): the report names each with a new name
+: > "$BASE_TMP/collisions"
+for lang in de en; do
+  [ -f "$proj/Texts/$lang.txt" ] || continue
+  while IFS= read -r key; do
+    f="$(grep -lE "^${key//./\\.}[[:space:]]*=" "$app"/base/src/*/Texts/$lang.txt 2>/dev/null | head -1 || true)"
+    [ -z "$f" ] || printf '%s\t%s\n' "$key" "$(rel "$f")" >> "$BASE_TMP/collisions"
+  done < <(grep -oE '^[A-Za-z0-9_.-]+[[:space:]]*=' "$proj/Texts/$lang.txt" | tr -d ' =')
+done
+sort -u "$BASE_TMP/collisions" -o "$BASE_TMP/collisions"
+[ ! -s "$BASE_TMP/collisions" ] || say "- note: $(wc -l < "$BASE_TMP/collisions") text key(s) of the app are also keys of the base: see Texts below (the start stops on them until they are renamed)"
+
 # ---- 5. the report ----
 steps="$(cat "$report")"
 : > "$report"
@@ -186,38 +225,85 @@ steps="$(cat "$report")"
   eps=0
   while IFS= read -r -d '' f; do
     awk -v file="$(rel "$f")" '
-      { line[NR] = $0 }
+      function strarg(t,   m) {   # the first string literal of t when it is the first argument; a constant of the file; else unknown
+        if (match(t, /^[[:space:]]*"[^"]*"/)) { m = substr(t, RSTART, RLENGTH); gsub(/^[[:space:]]*"|"$/, "", m); return m }
+        if (match(t, /^[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[,)]/)) { m = substr(t, RSTART, RLENGTH); gsub(/^[[:space:]]+|[[:space:]]*[,)]$/, "", m); sub(/^.*\./, "", m); if (m in const) return const[m] }
+        return "\001"
+      }
+      { line[NR] = $0
+        if (match($0, /const[[:space:]]+string[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*"[^"]*"/)) {
+          c = substr($0, RSTART, RLENGTH); name = c; sub(/^const[[:space:]]+string[[:space:]]+/, "", name); sub(/[[:space:]]*=.*$/, "", name)
+          val = c; sub(/^[^"]*"/, "", val); sub(/"$/, "", val); const[name] = val } }
       END {
+        # groups: var g = <x>.MapGroup(arg) with what is chained to it (until the end of the statement); a group of a group adds its prefix
         for (i = 1; i <= NR; i++) {
-          if (match(line[i], /\.Map(Get|Post|Put|Delete|Patch)\(/) == 0) continue
+          if (!match(line[i], /(var|[A-Za-z_]+)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\.MapGroup\(/)) continue
+          decl = substr(line[i], RSTART, RLENGTH); gv = decl; sub(/[[:space:]]*=.*$/, "", gv); sub(/^.*[[:space:]]/, "", gv)
+          parent = decl; sub(/\.MapGroup\($/, "", parent); sub(/^.*=[[:space:]]*/, "", parent)
+          arg = substr(line[i], RSTART + RLENGTH); p = strarg(arg)
+          pre = (p == "\001") ? "\001" : ((parent in gpre && gpre[parent] != "\001") ? gpre[parent] p : (parent in gpre ? "\001" : p))
+          gpre[gv] = pre; grole[gv] = (parent in grole) ? grole[parent] : ""
+          for (j = i; j <= NR && j < i + 15; j++) {
+            if (match(line[j], /RequireRole\("[^"]+"\)/)) grole[gv] = substr(line[j], RSTART + 13, RLENGTH - 15)
+            if (line[j] ~ /AllowAnonymous/) grole[gv] = "nobody (public)"
+            if (line[j] ~ /RequireStepUp/) gstep[gv] = " (step-up)"
+            if (j > i && line[j] ~ /;[[:space:]]*(\/\/.*)?$/) break
+            if (j == i && line[j] ~ /;[[:space:]]*(\/\/.*)?$/) break
+          }
+        }
+        for (g in gpre) for (k = 1; k <= NR; k++) {   # anything else done to a group: a filter or a policy the stub cannot read
+          if (match(line[k], "(^|[^A-Za-z0-9_])" g "\\.(AddEndpointFilter|RequireAuthorization|WithMetadata|AddEndpointFilterFactory)")) gother[g] = "unknown (the group " g " has a filter or policy: " file ":" k ")"
+        }
+        for (i = 1; i <= NR; i++) {
+          if (!match(line[i], /[A-Za-z_][A-Za-z0-9_]*\.Map(Get|Post|Put|Delete|Patch)\(/)) continue
+          recv = substr(line[i], RSTART, RLENGTH); sub(/\..*$/, "", recv)
           verb = line[i]; sub(/^.*\.Map/, "", verb); sub(/\(.*$/, "", verb)
           rest = line[i]; sub(/^.*\.Map(Get|Post|Put|Delete|Patch)\(/, "", rest)
-          if (match(rest, /"[^"]*"/) == 0) continue
-          route = substr(rest, RSTART + 1, RLENGTH - 2)
-          role = "any signed-in person"; step = ""
+          route = strarg(rest)
+          if (route == "\001") continue
+          prefix = ""; role = "any signed-in person"; step = ""
+          if (recv in gpre) {
+            prefix = gpre[recv]
+            if (prefix == "\001") prefix = "<unknown prefix of the group " recv ">"
+            if (recv in gother) role = gother[recv]
+            else if (grole[recv] != "") role = grole[recv]
+            step = gstep[recv]
+          }
+          handler = rest; sub(/^[[:space:]]*"[^"]*"[[:space:]]*,[[:space:]]*/, "", handler)
+          hname = ""; if (match(handler, /^[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[,)]/)) { hname = substr(handler, RSTART, RLENGTH); gsub(/[[:space:]]*[,)]$/, "", hname); sub(/^.*\./, "", hname) }
           for (j = i; j <= NR && j < i + 60; j++) {
             if (j > i && match(line[j], /\.Map(Get|Post|Put|Delete|Patch)\(/)) break
             if (match(line[j], /RequireRole\("[^"]+"\)/)) { role = substr(line[j], RSTART + 13, RLENGTH - 15) }
             if (line[j] ~ /RequireStepUp/) step = " (step-up)"
             if (line[j] ~ /AllowAnonymous/) role = "nobody (public)"
           }
-          print toupper(verb) "\t" route "\t" role step "\t" file ":" i
+          print toupper(verb) "\t" prefix route "\t" role step "\t" file ":" i "\t" hname
         }
       }' "$f"
   done < <(find "$proj" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0) | sort -t$'\t' -k4,4V > "$BASE_TMP/endpoints"
   if [ ! -s "$BASE_TMP/endpoints" ]; then echo "No mapped endpoint found (\`MapGet\`, \`MapPost\`, \`MapPut\`, \`MapDelete\`) in the project."; echo; fi
-  while IFS=$'\t' read -r verb route role at; do
+  while IFS=$'\t' read -r verb route role at hname; do
     op=Write; [ "$verb" != GET ] || op=Read
     case "$verb" in GET) vn=Read ;; POST) vn=Write ;; PUT) vn=Update ;; DELETE) vn=Delete ;; *) vn=Write ;; esac
-    segs=""; last=""
+    segs=""; last=""; prev=""
     IFS='/' read -ra parts <<< "$route"
     for p in "${parts[@]}"; do
       [ -n "$p" ] || continue; last="$p"
       case "$p" in api|v1|\{*) continue ;; esac
-      p="${p//[^A-Za-z0-9]/ }"; for w in $p; do segs+="$(tr '[:lower:]' '[:upper:]' <<< "${w:0:1}")${w:1}"; done
+      prev="$p"
     done
-    [[ "$last" != \{* ]] || segs+="One"
-    cls="$vn$segs"; n=1; base_cls="$cls"
+    for p in "${parts[@]}"; do
+      [ -n "$p" ] || continue
+      case "$p" in api|v1|\{*|\<*) continue ;; esac
+      w0="$p"
+      # the last word of the path before a route value is the one thing: routes/{id} is one Route (the stub is named for one, not for a list)
+      if [[ "$last" == \{* && "$p" == "$prev" ]]; then case "$w0" in *ies) w0="${w0%ies}y" ;; *ss|*us) ;; *s) w0="${w0%s}" ;; esac; fi
+      p="${w0//[^A-Za-z0-9]/ }"; for w in $p; do segs+="$(tr '[:lower:]' '[:upper:]' <<< "${w:0:1}")${w:1}"; done
+    done
+    cls="$vn$segs"
+    # a handler that has a name (a method group, MapGet("/x", ListRoutes)) is the better name
+    if [ -n "$hname" ] && [[ "$hname" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then cls="$(tr '[:lower:]' '[:upper:]' <<< "${hname:0:1}")${hname:1}"; fi
+    n=1; base_cls="$cls"
     while grep -qxF "$cls" "$BASE_TMP/names"; do n=$((n + 1)); cls="$base_cls$n"; done
     echo "$cls" >> "$BASE_TMP/names"
     eps=$((eps + 1))
@@ -235,13 +321,15 @@ steps="$(cat "$report")"
   echo "## Pages to page classes"
   echo
   : > "$BASE_TMP/pagenames"
-  find "$proj/wwwroot" -name '*.js' -not -path '*/i18n/*' -print0 2>/dev/null | sort -z | xargs -0 -r awk -v root="$app/" '
-    FNR == 1 { inrouter = 0 }
-    /router\(\{/ { inrouter = 1; next }
-    inrouter && /^[[:space:]]*\}/ { inrouter = 0 }
-    inrouter && match($0, /^[[:space:]]*\x27\/[^\x27]*\x27[[:space:]]*:/) {
-      r = $0; sub(/^[[:space:]]*\x27/, "", r); sub(/\x27[[:space:]]*:.*$/, "", r)
-      f = FILENAME; sub(root, "", f); print r "\t" f ":" FNR
+  # a file with a call router( is read: every line that is a path key of an object, '/path': <function or name> (the table of the page, however it is wrapped; a hash router too)
+  find "$proj/wwwroot" -name '*.js' -not -path '*/i18n/*' -print0 2>/dev/null | sort -z | xargs -0 -r -n1 awk -v root="$app/" '
+    { line[FNR] = $0; if ($0 ~ /(^|[^A-Za-z0-9_])router\(/) has = 1 }
+    END {
+      if (!has) exit
+      f = FILENAME; if (index(f, root) == 1) f = substr(f, length(root) + 1)
+      for (i = 1; i <= FNR; i++) if (match(line[i], /^[[:space:]]*[\x27"`]\/[^\x27"`]*[\x27"`][[:space:]]*:[[:space:]]*(\(|async|[A-Za-z_])/)) {
+        r = line[i]; sub(/^[[:space:]]*[\x27"`]/, "", r); sub(/[\x27"`][[:space:]]*:.*$/, "", r); print r "\t" f ":" i
+      }
     }' > "$BASE_TMP/pages" || true
   if [ ! -s "$BASE_TMP/pages" ]; then
     echo "No \`router({ '/path': page })\` table found in the scripts of wwwroot. Pages of the app by file:"
@@ -277,6 +365,12 @@ steps="$(cat "$report")"
     echo
     sort -u "$BASE_TMP/renamed" | sed 's/^/- `/; s/ -> /` -> `/; s/$/`/'
   else echo "No key had to change."; fi
+  if [ -s "$BASE_TMP/collisions" ]; then
+    echo
+    echo "**Keys the base has too** (the start stops with the key and both files named; rename the key in both Texts files and in every use, or write \`#! override\` on the line above the key in both files to replace the base's text on purpose). Proposed new name in the second column:"
+    echo
+    while IFS=$'\t' read -r key at; do echo "- \`$key\` -> \`app.$key\`   (the base's: \`$at\`)"; done < "$BASE_TMP/collisions"
+  fi
   if [ -s "$BASE_TMP/unconverted" ]; then
     echo
     echo "Lines that could not be converted (write them into both files by hand):"
@@ -323,7 +417,9 @@ checks="$("$(dirname "$0")/check-app.sh" "$app" "${checkflags[@]}" 2>&1 || true)
   echo '```'
   sed -n '/^Rules/,$p' <<< "$checks"
   echo '```'
-} > "$app/docs/migration-1.0.md"
+} > "$BASE_TMP/migration-1.0.md"
+# SEC-06: the report holds paths relative to the app, never a folder of the machine (the app's own folder, the base's, a home folder)
+sed -e "s#$app/#./#g" -e "s#$app#.#g" -e "s#$BASE_ROOT/#<base repository>/#g" -e "s#$BASE_ROOT#<base repository>#g" -e "s#$HOME/#~/#g" -e "s#$HOME#~#g" "$BASE_TMP/migration-1.0.md" > "$app/docs/migration-1.0.md"
 
 echo
 echo "Report: docs/migration-1.0.md ($eps endpoint(s) with a service stub, $(grep -c . "$BASE_TMP/pages" || true) router page(s) with a page stub)"

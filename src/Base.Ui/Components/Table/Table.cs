@@ -34,7 +34,7 @@ public enum ColumnFrom { Always, M, L, Xl }
 
 /// <summary>
 /// A column: the key of its header text, and how a row writes its cell. <see cref="Link"/> turns the cell into a link to the row's page; <see cref="From"/> shows the column only from a width on;
-/// <see cref="End"/> aligns numbers to the right; <see cref="PhoneHide"/> keeps a column out of the second line of a phone row. The first column is the title of a phone row, the others its second line.
+/// <see cref="End"/> aligns numbers to the right; <see cref="PhoneHide"/> keeps a column out of the second line of a phone row; <see cref="OwnLine"/> gives a column a line of its own there. The first column is the title of a phone row, the others its second line.
 /// </summary>
 public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 {
@@ -42,6 +42,9 @@ public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
     public ColumnFrom From { get; init; }
     public bool End { get; init; }
     public bool PhoneHide { get; init; }
+
+    /// <summary>On a phone row this column stands on a line of its own under the title (the others share one line, side by side with dots): for a cell that is a sentence or a status with its own parts, so each cell of a row has one line.</summary>
+    public bool OwnLine { get; init; }
 }
 
 /// <summary>Writes a piece of a group's head (the buttons at its right: add, a menu) straight into the writer.</summary>
@@ -398,10 +401,21 @@ public sealed class Table<TRow> : IComponent
 
     private void WriteSecondLine(ref Html h, TRow row)
     {
+        // the second line of a phone row: the columns side by side in one block; a column that says OwnLine closes that block and stands in a block of its own (class t-own), the next ones start a new block
         var opened = false;
         for (var c = 1; c < columns.Length; c++)
         {
             if (columns[c].PhoneHide) continue;
+            if (columns[c].OwnLine)
+            {
+                if (opened) { h.Close(Tag.Div); opened = false; }
+                h.Open(Tag.Div); h.Class("t-sub-m"u8); h.Class("t-own"u8);
+                h.Open(Tag.Span);
+                WriteCell(ref h, columns[c], row, withLink: false);
+                h.Close(Tag.Span);
+                h.Close(Tag.Div);
+                continue;
+            }
             if (!opened) { h.Open(Tag.Div); h.Class("t-sub-m"u8); opened = true; }
             h.Open(Tag.Span);
             WriteCell(ref h, columns[c], row, withLink: false);

@@ -81,11 +81,12 @@ public static class PageHost
         var app = sp.GetRequiredService<AppId>();
         var shell = sp.GetService<ShellInfo>();
         var errors = sp.GetRequiredService<ErrorPages>();
+        var typed = new StepUpMemory(sp.GetService<TimeProvider>());
         MapAccent(endpoints);
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page)) && include(t)))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
-            var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors);
+            var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, typed);
             if (!info.PostOnly) endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
             // a page takes a post only when it overrides Post: any other page answers 405 to it
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
@@ -96,7 +97,7 @@ public static class PageHost
             var part = type.GetCustomAttribute<PartAttribute>() ?? throw new InvalidOperationException($"The part {type.Name} has no [Part(route, permission)].");
             var make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
             var info = new PageAttribute(part.Route, part.Permission);
-            var runner = new PageRunner((sp, _) => new PartPage((Part)make(sp, null)), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, isPart: true);
+            var runner = new PageRunner((sp, _) => new PartPage((Part)make(sp, null)), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, typed, isPart: true);
             endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
         }
         return endpoints;
@@ -133,7 +134,7 @@ public static class PageHost
 /// The steps of one request for one page. Made once per page at start; holds nothing of a request. This is the one place where a page is guarded
 /// (SEC-03): the session, the permission and, for a changing request, the origin and the form token (SEC-04).
 /// </summary>
-internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log, ShellInfo? shell, ErrorPages errors, bool isPart = false)
+internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log, ShellInfo? shell, ErrorPages errors, StepUpMemory typed, bool isPart = false)
 {
     /// <summary>The body of a posted page at most (SEC-04), unless the page declares its own limit: a form is small; a larger body is refused while it is read.</summary>
     private int MaxPostBytes => info.MaxBody;
@@ -145,6 +146,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}") + (isPart || budget.Ms > 0 ? string.Create(CultureInfo.InvariantCulture, $", ms={(budget.Ms > 0 ? budget.Ms : Part.Milliseconds)}") : "");
 
     private readonly ObjectFactory _make = make;
+
+    /// <summary>The fields the page keeps across a step-up (its attribute); null when it names none, which is the default: nothing is kept.</summary>
+    private readonly HashSet<string>? _keep = info.KeepOnStepUp.Length == 0 ? null : [.. info.KeepOnStepUp];
 
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
 
@@ -162,7 +166,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
     {
         var request = ctx.Request;
-        scope.SetClient(ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString()));
+        scope.SetClient(ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress)));
         var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted);
         if (scope.NewSessionToken is { } fresh)
             ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
@@ -187,12 +191,15 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
         // load: all data, before the first byte is written
         var page = (Page)_make(ctx.RequestServices, null);
+        page.Begin(_keep);
         var pc = new PageContext(scope, caller, ctx.Request, ct);
         await page.Load(pc);
         if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1); return; }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
         if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
         var t2 = Stopwatch.GetTimestamp();
+        // back from the confirm page: the form shows what was typed before the step-up asked for a proof (once)
+        if (caller is not null && typed.Take(caller.SessionId, ctx.Request.Path.Value ?? "/") is { } back) page.SetForm(new FormState(back, null));
 
         await RenderAsync(ctx, scope, caller, page, pc.StatusCode ?? StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
     }
@@ -290,9 +297,16 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
 
         var page = (Page)_make(ctx.RequestServices, null);
+        page.Begin(_keep);
         var pc = new PageContext(scope, caller, request, ct);
         var result = await page.Post(pc, form);
-        if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1); return; }
+        if (pc.StepUp is { } confirm)
+        {
+            // the person is sent to confirm and back to this page: what they typed (but nothing secret) waits for them in the memory of this server, for this session and this page
+            if (caller is not null) if (_keep is not null) typed.Keep(caller.SessionId, request.Path.Value ?? "/", form.Raw, _keep);
+            SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1);
+            return;
+        }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
 
         switch (result.Which)
@@ -346,7 +360,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var uses = new PageUses();
         foreach (var file in ownFiles) uses.Add(file);
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
-        var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller));
+        var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller), page.PostedForm);
         b.Open(Tag.Body);
         var here = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/";
         if (body.IsDoor)

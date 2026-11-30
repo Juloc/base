@@ -57,6 +57,15 @@ COPY base/VERSION base/VERSION
 COPY base/src base/src
 COPY base/ui base/ui
 EOF2
+cat > "$app/Directory.Packages.props" <<'XML'
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="Npgsql" Version="9.0.0" />
+    <!-- the column store of the statistics -->
+    <PackageVersion Include="DuckDB.NET.Data.Full" Version="1.5.6" />
+  </ItemGroup>
+</Project>
+XML
 echo "create table items (id uuid primary key);" > "$app/src/OldApp/Migrations/001_items.sql"
 cat > "$app/src/OldApp/Program.cs" <<'CS'
 builder.AddBase(new BaseAppOptions("old", "Old", typeof(Program).Assembly)
@@ -79,12 +88,34 @@ internal static class ItemEndpoints
     }
 }
 CS
+cat > "$app/src/OldApp/Items/RouteEndpoints.cs" <<'CS'
+internal static class RouteEndpoints
+{
+    private const string Prefix = "/api/routes";
+    public static void MapRoutes(this IEndpointRouteBuilder app)
+    {
+        var door = app.MapGroup(Prefix)
+            .RequireRole("editor");
+        door.MapGet("/", ListRoutes);
+        door.MapPut("/{id}", async (Guid id, HttpContext ctx) => Results.Ok());
+        var open = app.MapGroup("/api/open");
+        open.AddEndpointFilter(async (inv, next) => await next(inv));
+        open.MapPost("/ping", async (HttpContext ctx) => Results.Ok());
+        var odd = app.MapGroup(Compute());
+        odd.MapGet("/x", async () => Results.Ok());
+    }
+}
+CS
 cat > "$app/src/OldApp/wwwroot/app.js" <<'JS'
 import { router } from '/base/base.js';
 const pages = router({
   '/': listPage,
   '/items/:id': itemPage,
 }, frame);
+Object.assign(pages, router(Object.fromEntries(Object.entries({
+  '/routes': () => routesPage(pages),
+  '/routes/:id/edit': (p) => routePage(pages, { id: p.id }),
+}).map(([k, fn]) => [k, own(fn)])), frame));
 el.innerHTML = '<b>x</b>';
 JS
 cat > "$app/src/OldApp/wwwroot/app.css" <<'CSS'
@@ -96,6 +127,7 @@ cat > "$app/src/OldApp/wwwroot/i18n/de.js" <<'JS'
 export default {
   // the list
   'nav.items': 'Liste',
+  'shell.nav': 'Meine Bereiche',
   'items.allItems': 'Alle Einträge',
   'items.it\'s': 'nie',
   'items.quote': 'Er sagte \'ja\'',
@@ -131,6 +163,7 @@ check "the Dockerfile follows base/ui" bash -c 'if [ -d "$1/base/ui" ]; then gre
 check "the version in CLAUDE.md follows" bash -c '! grep -q "0.4.12" "$1/CLAUDE.md"' _ "$app"
 check "the layers and Texts exist" bash -c 'for d in Data Logic Service Pages Components Texts Assets; do [ -d "$1/src/OldApp/$d" ] || exit 1; done' _ "$app"
 check "the migrations are untouched" bash -c '[ -z "$(git -C "$1" status --porcelain -- src/OldApp/Migrations)" ]' _ "$app"
+check "Directory.Packages.props is merged: the base's version wins, the app's own package stays with its comment" bash -c 'f="$1/Directory.Packages.props"; grep -q "DuckDB.NET.Data.Full" "$f" && grep -q "the column store of the statistics" "$f" && grep -q "Npgsql\" Version=\"$(grep -o "Npgsql\" Version=\"[^\"]*" "$2/Directory.Packages.props" | sed "s/.*\"//")" "$f" && ! grep -q "9.0.0" "$f" && [ "$(grep -c "Include=\"Npgsql\"" "$f")" -eq 1 ] && [ "$(grep -c "</Project>" "$f")" -eq 1 ]' _ "$app" "$src"
 check "the old files stay for the hand work (wwwroot, Program.cs)" test -f "$app/src/OldApp/wwwroot/app.js" -a -f "$app/src/OldApp/Program.cs"
 d="$app/src/OldApp/Texts"
 check "Texts: de and en have the same keys, all lower case" bash -c 'diff <(grep -oE "^[A-Za-z0-9._-]+ =" "$1/de.txt" | sort) <(grep -oE "^[A-Za-z0-9._-]+ =" "$1/en.txt" | sort) >/dev/null && ! grep -qE "^[a-z0-9._-]*[A-Z]" "$1/de.txt"' _ "$d"
@@ -140,10 +173,16 @@ check "Texts: a comment of the script stays a comment" has "# the list" "$d/de.t
 check "Assets/app.css holds the colour of the app and nothing else of the old css" bash -c 'grep -q -e "--accent-hue: 152;" "$1" && ! grep -q "ff8800" "$1"' _ "$app/src/OldApp/Assets/app.css"
 r="$app/docs/migration-1.0.md"
 check "the report exists and names the base versions" bash -c 'grep -q "0.4.12 to" "$1"' _ "$r"
-check "report: a service stub for every endpoint (4), the role of a protected one" bash -c '[ "$(grep -c "^public sealed class .* : Service<TODO, TODO>" "$1")" -eq 4 ] && grep -q "POST /api/items   (role today: admin)" "$1" && grep -q "class ReadItemsOne" "$1"' _ "$r"
-check "report: a page stub for every route of the router, with {id}" bash -c '[ "$(grep -c "^public sealed class .* : Page" "$1")" -eq 2 ] && grep -q "\[Page(\"/items/{id}\"" "$1"' _ "$r"
+check "report: a service stub for every endpoint (4), the role of a protected one" bash -c '[ "$(grep -c "^public sealed class .* : Service<TODO, TODO>" "$1")" -eq 8 ] && grep -q "POST /api/items   (role today: admin)" "$1" && grep -q "class ReadItem " "$1"' _ "$r"
+check "report: a page stub for every route of the router, with {id}" bash -c '[ "$(grep -c "^public sealed class .* : Page" "$1")" -eq 4 ] && grep -q "\[Page(\"/items/{id}\"" "$1"' _ "$r"
+check "report: a MapGroup keeps its prefix and its role, a method group gives the name, a route value is one" bash -c 'grep -q "// GET /api/routes/   (role today: editor)" "$1" && grep -q "class ListRoutes " "$1" && grep -q "// PUT /api/routes/{id}   (role today: editor)" "$1" && grep -q "class UpdateRoute " "$1"' _ "$r"
+check "report: a group with a filter says unknown, a prefix it cannot read says unknown" bash -c 'grep -q "POST /api/open/ping   (role today: unknown (the group open has a filter" "$1" && grep -q "GET <unknown prefix of the group odd>/x" "$1"' _ "$r"
+check "report: the pages of a router that is wrapped (a hash router) are found" bash -c 'grep -q "\[Page(\"/routes/{id}/edit\"" "$1"' _ "$r"
+check "report: no absolute path of the machine in it (SEC-06)" bash -c '! grep -qE "$2|/home/|/tmp/" "$1"' _ "$r" "$tmp"
 check "report: the roles, the renamed keys, the line that could not be converted" bash -c 'grep -q "^- \`member\`" "$1" && grep -q "items.allItems\` -> \`items.all_items" "$1" && grep -q "items.tricky" "$1"' _ "$r"
 check "report: the own colour, the inline size and the markup trick are named" bash -c 'grep -q "ff8800" "$1" && grep -q "innerHTML" "$1"' _ "$r"
+check "report: a key the base has too is named with a new name, and check-app.sh finds it" bash -c 'grep -q "\`shell.nav\` -> \`app.shell.nav\`" "$1" && grep -q "I18N-01.*the text .shell.nav. is in" "$1"' _ "$r"
+check "check-app.sh names the 0.x leftovers (wwwroot/app.js, wwwroot/i18n) of an app on 1.0" bash -c 'grep -q "wwwroot/app.js is a leftover of 0.x" "$1" && grep -q "wwwroot/i18n is a leftover of 0.x" "$1"' _ "$r"
 check "report: what check-app.sh says (the four calls are missing)" bash -c 'grep -q "What check-app.sh says now" "$1" && grep -q "CODE-07" "$1"' _ "$r"
 check "the screen says where the report is and that nothing is committed" bash -c 'grep -q "docs/migration-1.0.md" <<< "$1" && grep -q "Nothing is committed" <<< "$1"' _ "$out"
 out="$("$M" "$app" --head 2>&1)"; rc=$?

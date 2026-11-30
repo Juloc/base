@@ -62,10 +62,16 @@ public readonly record struct ServiceInfo
 }
 
 /// <summary>
-/// Where the request comes from: the key of the client address (for lockouts and the list of devices, the forwarded headers already applied through
-/// <c>ProxyTrust</c>) and the user agent. Set once per request in the <see cref="RequestScope"/>, so the logic that limits and records sees what the 0.x endpoints gave it.
+/// Where the request comes from: the key of the client address (for lockouts and the list of devices; an IPv6 counts as its /64), the real address itself and the user agent.
+/// <see cref="Ip"/> is the address the connection has after <c>ProxyTrust</c> ran: the forwarded address when the request came from a trusted proxy, else the address of the connection;
+/// never a raw header (an untrusted caller cannot say who it is), null when there is none. A service that must know the real address ("this change would block you out") reads it here.
+/// Set once per request in the <see cref="RequestScope"/>.
 /// </summary>
-public readonly record struct ClientInfo(string Address, string? UserAgent);
+public readonly record struct ClientInfo(string Address, string? UserAgent, string? Ip = null)
+{
+    /// <summary>The text of an address as a person writes it: an IPv4 address inside an IPv6 one (<c>::ffff:192.0.2.1</c>) is the IPv4 address.</summary>
+    public static string? Plain(System.Net.IPAddress? address) => address is null ? null : (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address).ToString();
+}
 
 /// <summary>Reads <see cref="ClientInfo"/> from a request. The web host registers the one that uses the address key of the accounts; without one the plain remote address is used.</summary>
 public interface IClientReader
@@ -87,6 +93,18 @@ public readonly struct Call<TIn>
     private readonly SqlScope? _sql;
     private readonly SqlTx? _tx;
     private readonly Caller? _caller;
+    private readonly Action? _wrote;
+
+    private Call(Call<TIn> from, Action wrote)
+    {
+        In = from.In;
+        _caller = from._caller;
+        _sql = from._sql;
+        _tx = from._tx;
+        Ct = from.Ct;
+        Client = from.Client;
+        _wrote = wrote;
+    }
 
     public Call(TIn input, Caller? caller, SqlScope sql, CancellationToken ct, ClientInfo client = default)
     {
@@ -129,6 +147,18 @@ public readonly struct Call<TIn>
     /// <summary>The address key and user agent of the client.</summary>
     public ClientInfo Client { get; }
 
+    internal Call<TIn> WithWrote(Action wrote) => new(this, wrote);
+
+    /// <summary>
+    /// An <see cref="Op.Execute"/> service that wrote through its own transaction says so after the commit, so the live listeners hear of it as they do after an <see cref="Op.Write"/> service (which the framework tells itself).
+    /// Call it once, only after the commit; it never throws. A read or write service must not call it (it throws: the framework tells for a write, a read changed nothing).
+    /// </summary>
+    public void Wrote()
+    {
+        if (_wrote is null) throw new InvalidOperationException("Only an execute service tells its own writes (the framework tells after the commit of a write service; a read service changed nothing).");
+        _wrote();
+    }
+
     /// <summary>The read connection of the request. Only a read service has it.</summary>
     public SqlScope Sql => _sql ?? throw new InvalidOperationException("Only a read service has c.Sql (a write service uses c.Tx, an execute service has neither).");
 
@@ -170,7 +200,8 @@ public abstract class Service<TIn, TOut> : IService
 /// For a GET the input is read from the query (the values as text or number); any other method reads a JSON body.
 /// </summary>
 /// <param name="method">GET, POST, PUT, PATCH or DELETE.</param>
-/// <param name="path">Starts with <c>/api/</c>; a plain path of segments (a route parameter is not supported: the input is the body or the query).</param>
+/// <param name="path">Starts with <c>/api/</c>; segments of letters, digits, dash and underscore. A segment may be a route value, <c>{id}</c>: it binds to the property <c>Id</c> of the input record (any case), typed by that property (a value that does
+/// not parse is a 404, as for no such address); the body or query must not name it with another value (a mismatch is refused with 400, the route wins when they agree). A route value without such a property stops the start.</param>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
 public sealed class ServiceEndpointAttribute(string method, string path) : Attribute
 {

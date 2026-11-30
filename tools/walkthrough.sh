@@ -10,7 +10,8 @@
 #                                      made-up rows of walkthrough-seed.sql, into <folder> (docs/screenshots); dev/screenshots.sh calls it
 #
 # Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; the last 3 runs are kept.
-# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>") and scripts/walkthrough-seed.sql
+# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
+# start app's own pages and wants their behaviours run too) and scripts/walkthrough-seed.sql
 # (rows for the test account, run with psql once the account exists; "select id from users limit 1" is its person).
 # The app is walked with script and without it (PAGE-01), with the time and the counts of every page read from its headers. In the base repository the files of the start app lie in its project
 # folder (walkthrough-pages.txt, walkthrough-seed.sql); a line of the pages file may hold "{{select ...}}" for an id from the seed.
@@ -92,6 +93,7 @@ done
 
 export WALK_SQL="docker exec -i $pg psql -U postgres -At -q -v ON_ERROR_STOP=1"
 [ ! -f "$extras/walkthrough-pages.txt" ] || export WALK_PAGES="$extras/walkthrough-pages.txt"
+export WALK_IN_BASE="$in_base"          # the behaviours of the start app's own pages run in the base repository, or where the pages file says @behaviours
 [ ! -f "$extras/walkthrough-seed.sql" ] || export WALK_AFTER_SETUP="docker exec -i $pg psql -U postgres -q -v ON_ERROR_STOP=1 < '$extras/walkthrough-seed.sql' >/dev/null"
 [ -z "$pictures_dir" ] || { out="$pictures_dir"; export WALK_PICTURES="$pictures"; }
 mkdir -p "$out"

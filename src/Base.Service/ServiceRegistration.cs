@@ -20,6 +20,8 @@ public static class ServiceRegistration
         services.AddSingleton<ICallerReader>(sp => sp.GetRequiredService<TSessions>());
         services.AddSingleton<ISessionGate>(sp => sp.GetRequiredService<TSessions>());
         services.AddSingleton<WriteNotifier>();
+        services.AddSingleton<PersonRequestNotifier>();
+        services.AddHostedService<PersonRequestPump>();
         services.AddScoped<RequestScope>();
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(IsService))
         {

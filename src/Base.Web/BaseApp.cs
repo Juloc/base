@@ -13,11 +13,11 @@ using Npgsql;
 
 namespace Base.Web;
 
-/// <summary>Reads where a request comes from: the key of the client address (the forwarded headers already applied by <see cref="ProxyTrust"/>) and the user agent.</summary>
+/// <summary>Reads where a request comes from: the key of the client address and the address itself (the forwarded headers already applied by <see cref="ProxyTrust"/>, only for a trusted proxy) and the user agent.</summary>
 internal sealed class WebClientReader : IClientReader
 {
     public ClientInfo Read(HttpContext ctx) =>
-        new(ClientAddress.Key(ctx.Connection.RemoteIpAddress), ctx.Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null);
+        new(ClientAddress.Key(ctx.Connection.RemoteIpAddress), ctx.Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null, ClientInfo.Plain(ctx.Connection.RemoteIpAddress));
 }
 
 /// <summary>

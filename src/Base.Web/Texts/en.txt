@@ -32,9 +32,7 @@ setup.recovery_saved = I have saved the codes
 setup.finish = Done
 
 err.auth.failed = Sign-in failed. Check user name, password and code.
-err.too_many = Too many attempts. Please try again in {seconds} seconds.
 err.setup.order = Please enter user name and password first.
-err.failed = Something went wrong. Please try again.
 
 form.error.setup.code = The setup code is not right. It stands in the log of the server.
 form.error.account.name = 1 to 32 characters of a-z, 0-9, dot, dash and underscore.
@@ -427,6 +425,7 @@ catalog.p7a.meter.storage = Storage
 catalog.p7d.table.label = Example routes
 catalog.p7d.table.name = Name
 catalog.p7d.table.target = Target
+catalog.p7d.table.state = State
 catalog.p7d.dialog.title = A route
 catalog.p7d.dialog.name = Name
 catalog.p7d.dialog.target = Target

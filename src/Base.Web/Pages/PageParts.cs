@@ -19,7 +19,7 @@ internal sealed class ProblemNotice(Error? problem) : IComponent
     public void Write(ref Html h)
     {
         if (problem is null) return;
-        new Notice("danger", new Web.Door.ProblemText(problem)).Write(ref h);
+        new Notice("danger", new ProblemText(problem)).Write(ref h);
     }
 }
 

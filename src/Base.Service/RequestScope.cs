@@ -6,9 +6,9 @@ namespace Base.Service;
 /// <summary>
 /// One per request, made by the framework (scoped in DI). It resolves the caller once, owns the request's read scope and counts what the request
 /// asked for. Pages and the JSON door both call services through it, so both are checked and counted the same way.
-/// The order of a call: the caller, the permission (in memory), the input, then a read on the one read connection or a write in its own transaction.
+/// The order of a call: the caller, the permission (in memory), the input, the step-up proof, then a read on the one read connection or a write in its own transaction.
 /// </summary>
-public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions, TimeProvider? clock = null, WriteNotifier? notifier = null) : IAsyncDisposable
+public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions, TimeProvider? clock = null, WriteNotifier? notifier = null, PersonRequestNotifier? personRequests = null) : IAsyncDisposable
 {
     private bool _resolved;
 
@@ -61,20 +61,25 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         {
             if (Caller is not { } known) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
             if (!permissions.Has(known.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());
-            // a dangerous step asks for a proof of the last minutes before anything else is looked at (AUTH-15): refused with its own code, so the page can lead to the confirm page and back
+            // the input is checked first (as in 0.x, and it is pure: no database, no side effect), so a wrong input is told as wrong and never asks for a proof
+            if (service.Check(input) is { } wrong) return ValueTask.FromResult<Result<TOut>>(wrong);
+            // a dangerous step asks for a proof of the last minutes before anything is read or written (AUTH-15): refused with its own code, so the page can lead to the confirm page and back
             if (info.StepUp is { } purpose && !StepUpRule.IsFresh(known.ConfirmedAt, (clock ?? TimeProvider.System).GetUtcNow()))
                 return ValueTask.FromResult<Result<TOut>>(StepUpRule.Needed(purpose));
             caller = known;
         }
-        if (service.Check(input) is { } invalid) return ValueTask.FromResult<Result<TOut>>(invalid);
+        else if (service.Check(input) is { } invalid) return ValueTask.FromResult<Result<TOut>>(invalid);
         ServiceCalls++;
         return info.Op switch
         {
             Op.Write => RunWrite(service, input, caller, ct),
-            Op.Execute => service.Execute(new Call<TIn>(input, caller, ct, Client)),
+            Op.Execute => service.Execute(new Call<TIn>(input, caller, ct, Client).WithWrote(() => PublishWrite(service.GetType(), caller))),
             _ => service.Execute(new Call<TIn>(input, caller, Sql, ct, Client)),
         };
     }
+
+    /// <summary>Tells the live listeners that a write committed (the same news the framework sends after a <see cref="Op.Write"/> service): for an <see cref="Op.Execute"/> service that wrote through its own transaction, called as <c>c.Wrote()</c> after its commit.</summary>
+    private void PublishWrite(Type service, Caller? caller) => notifier?.Publish(new WriteDone(service, caller?.UserId));
 
     /// <summary>
     /// One call, one transaction: begin, check that the session and the role still hold (AUTH-12; a public service has no session to check), run the service,
@@ -88,7 +93,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
             Result<TOut> result;
             if (caller is not null && !await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
             else result = await service.Execute(new Call<TIn>(input, caller, tx, ct, Client));
-            if (result.Ok) { await tx.CommitAsync(ct); notifier?.Publish(new WriteDone(service.GetType(), caller?.UserId)); }
+            if (result.Ok) { await tx.CommitAsync(ct); PublishWrite(service.GetType(), caller); }
             else await tx.RollbackAsync();
             return result;
         }
@@ -104,5 +109,17 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         }
     }
 
-    public ValueTask DisposeAsync() => Sql.DisposeAsync();
+    /// <summary>
+    /// The end of the request (the host disposes the scope after the answer has gone out): tells <see cref="PersonRequestNotifier"/> that a signed-in person's request was answered. The hand-over is a write into a bounded queue, never awaited,
+    /// and guarded by its own try, so nothing the hook does can fail or slow the request.
+    /// </summary>
+    public ValueTask DisposeAsync()
+    {
+        if (Caller is { } person && personRequests is not null)
+        {
+            try { personRequests.Publish(new PersonRequest(person.UserId, Client)); }
+            catch { /* the hook must never fail the request */ }
+        }
+        return Sql.DisposeAsync();
+    }
 }
