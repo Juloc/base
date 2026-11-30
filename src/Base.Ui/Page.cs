@@ -93,6 +93,23 @@ public sealed class PageContext
 
     public string? Query(string name) => _request.Query.TryGetValue(name, out var v) ? v.ToString() : null;
 
+    /// <summary>A value of the page's route (<c>/items/{id:guid}</c>), as text; null when the route has no such value.</summary>
+    public string? Route(string name) => _request.RouteValues.TryGetValue(name, out var v) ? Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) : null;
+
+    /// <summary>A route value that is an id; null when it is missing or not an id (a route written with <c>:guid</c> never lets one through).</summary>
+    public Guid? RouteGuid(string name) => Guid.TryParse(Route(name), out var id) ? id : null;
+
+    public Guid? QueryGuid(string name) => Guid.TryParse(Query(name), out var id) ? id : null;
+
+    /// <summary>A whole number of the query, or null when it is missing or not a number.</summary>
+    public int? QueryInt(string name) => int.TryParse(Query(name), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : null;
+
+    /// <summary>A yes or no of the query: <c>1</c> is true, <c>0</c> is false, anything else (or nothing) is null.</summary>
+    public bool? QueryFlag(string name) => Query(name) switch { "1" => true, "0" => false, _ => null };
+
+    /// <summary>The path and the query of this request, where a form of the page returns to (the 0.x person menu came back to the same page too).</summary>
+    public string Here => RequestChecks.LocalOrNull(_request.Path.ToUriComponent() + _request.QueryString.ToUriComponent()) ?? "/";
+
     public ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input) => _scope.Run(service, input, Ct);
 
     /// <summary>Gives up: the request ends with this error (a status and a short text).</summary>
@@ -109,11 +126,22 @@ public sealed class PageContext
         RedirectTo = RequestChecks.IsLocalPath(to) ? to : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
 }
 
-/// <summary>The page being built: its title (a text key) and the parts of its body.</summary>
+/// <summary>
+/// The page being built: its heading (a text key, or a text of the page itself such as the title of an entry), the way back, the actions at the right of the heading, and the parts of its body.
+/// A page of a signed-in person gets the shell around it by itself (SHELL-01); <see cref="Door"/> and the error pages do not.
+/// </summary>
 public sealed class PageBody
 {
     internal readonly List<IComponent> Children = [];
+    internal readonly List<IComponent> ActionList = [];
     internal string? TitleKey { get; private set; }
+    internal string? TitleText { get; private set; }
+    internal string? SubKey { get; private set; }
+    internal string? SubText { get; private set; }
+    internal string? BackHref { get; private set; }
+    internal string LayoutClasses { get; private set; } = "stack";
+    internal bool IsDialog { get; private set; }
+    internal bool NoHead { get; private set; }
 
     /// <summary>The frame of the door: the page is one card in the middle of an empty page (<c>main.auth</c>), as sign-in and setup have always looked.</summary>
     internal bool IsDoor { get; private set; }
@@ -124,9 +152,80 @@ public sealed class PageBody
         return this;
     }
 
+    /// <summary>The heading and the title of the browser tab, a text key.</summary>
     public PageBody Title(string key)
     {
         TitleKey = key;
+        TitleText = null;
+        return this;
+    }
+
+    /// <summary>The heading and the title of the tab as a text the page has itself (the title of an entry); it is encoded.</summary>
+    public PageBody TitleOf(string text)
+    {
+        TitleText = text;
+        TitleKey = null;
+        return this;
+    }
+
+    /// <summary>The second line under the heading, a text key.</summary>
+    public PageBody Sub(string key)
+    {
+        SubKey = key;
+        SubText = null;
+        return this;
+    }
+
+    public PageBody SubOf(string text)
+    {
+        SubText = text;
+        SubKey = null;
+        return this;
+    }
+
+    /// <summary>A deep page's way back: a path of this server (SHELL-01).</summary>
+    public PageBody Back(string href)
+    {
+        BackHref = href;
+        return this;
+    }
+
+    /// <summary>The main action of the page, at the right of the heading (the first one is the main one).</summary>
+    public PageBody Action(IComponent action)
+    {
+        ActionList.Add(action);
+        return this;
+    }
+
+    /// <summary>The layout classes of the page: <c>stack</c> (the default), <c>narrow stack</c> (a form, a detail: lines stay readable), <c>columns</c> (cards side by side, the settings).</summary>
+    public PageBody Layout(string classes)
+    {
+        LayoutClasses = classes;
+        return this;
+    }
+
+    /// <summary>The page is a dialog written as a page (DIALOG-01): no page head, the <see cref="DialogCard"/> is the page. Use <see cref="AddDialog"/>.</summary>
+    public PageBody AddDialog(DialogCard dialog)
+    {
+        IsDialog = true;
+        NoHead = true;
+        Children.Add(dialog);
+        return this;
+    }
+
+    /// <summary>The same for the question before something that cannot be undone.</summary>
+    public PageBody AddDialog(Confirm confirm)
+    {
+        IsDialog = true;
+        NoHead = true;
+        Children.Add(confirm);
+        return this;
+    }
+
+    /// <summary>A page whose body starts at the top, with no page head (0.4.7: a view with no title draws none).</summary>
+    public PageBody WithoutHead()
+    {
+        NoHead = true;
         return this;
     }
 

@@ -32,7 +32,7 @@ public class UiPartsTests
     public void A_danger_notice_is_announced_and_carries_its_icon()
     {
         var html = Render((ref Html h) => new Notice("danger", new Text("Sign-in <failed>")).Write(ref h));
-        Assert.StartsWith("<div class=\"notice danger\" role=\"alert\"><svg class=\"icon\" viewbox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">", html);
+        Assert.StartsWith("<div class=\"notice danger\" role=\"alert\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\"></use></svg>", html);
         Assert.EndsWith("<div class=\"notice-text\">Sign-in &lt;failed&gt;</div></div>", html);
     }
 

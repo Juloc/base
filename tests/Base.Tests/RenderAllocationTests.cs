@@ -43,6 +43,51 @@ public class RenderAllocationTests
         Assert.True(a200 <= a2 + 128, $"2 rows allocated {a2} bytes, 200 rows {a200} bytes: rows are not streamed");
     }
 
+    private sealed record Item(Guid Id, string Title, bool Done, DateTimeOffset At);
+
+    private static readonly Column<Item>[] ItemColumns =
+    [
+        new("c.name", static (ref Html h, Item r) => h.Text(r.Title)) { Link = static (ref Html h, Item r) => h.SetUrl(Attr.Href, "/items/", r.Id) },
+        new("c.state", static (ref Html h, Item r) => Badge.Write(ref h, "c.state", r.Done ? "ok" : "accent")),
+        new("c.at", static (ref Html h, Item r) => h.Moment(r.At)) { From = ColumnFrom.M, End = true },
+        new("c.id", static (ref Html h, Item r) => h.Number(r.Title.Length)) { From = ColumnFrom.Xl, PhoneHide = true },
+    ];
+
+    private static long Allocated(Table<Item> table, TextSet texts, out int bytes)
+    {
+        using var buffer = new PooledBuffer(1024 * 1024);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var h = new Html(buffer, texts, "form-token");
+        table.Write(ref h);
+        var after = GC.GetAllocatedBytesForCurrentThread();
+        bytes = buffer.WrittenCount;
+        return after - before;
+    }
+
+    /// <summary>The same proof for what a real list needs on top: a link to the row's page, a second line, columns from a width on, and an action cell with a small form and a link in every row.</summary>
+    [Fact]
+    public void A_table_with_links_second_lines_and_row_buttons_of_200_rows_still_allocates_no_more_than_one_of_2_rows()
+    {
+        var texts = HtmlWriterTests.Texts(("c.name", "Name"), ("c.state", "State"), ("c.at", "At"), ("c.id", "Id"), ("empty", "Nothing"), ("table.actions", "Actions"), ("items.tick", "Tick"), ("items.edit", "Edit"));
+        var now = DateTimeOffset.UnixEpoch.AddYears(50);
+        var rows = Enumerable.Range(1, 200).Select(i => new Item(Guid.NewGuid(), "Item <" + i + "> & more", i % 3 == 0, now.AddMinutes(i))).ToList();
+        Cell<Item> actions = static (ref Html h, Item r) =>
+        {
+            RowAction.Post(ref h, "/items/", r.Id, "/done", "items.tick", Ic.Check, RowKind.Main, "done", "1", "/?q=x");
+            RowAction.Link(ref h, "/items/", r.Id, "/edit", "items.edit", Ic.Edit);
+        };
+        var small = new Table<Item>(rows.Take(2).ToList(), ItemColumns, "empty") { LabelKey = "c.name", Actions = actions };
+        var large = new Table<Item>(rows, ItemColumns, "empty") { LabelKey = "c.name", Actions = actions };
+
+        for (var i = 0; i < 5; i++) { Allocated(small, texts, out _); Allocated(large, texts, out _); }
+        var a2 = Allocated(small, texts, out var bytes2);
+        var a200 = Allocated(large, texts, out var bytes200);
+
+        TestContext.Current.SendDiagnosticMessage($"allocated with links, second lines and row buttons: 2 rows {a2} bytes, 200 rows {a200} bytes (HTML {bytes2} and {bytes200} bytes)");
+        Assert.True(bytes200 > 50 * bytes2 / 2, "the 200 rows were really written");
+        Assert.True(a200 <= a2 + 128, $"2 rows allocated {a2} bytes, 200 rows {a200} bytes: a link, a second line or a row button is made of objects or strings");
+    }
+
     [Fact]
     public void No_rows_is_an_empty_state_and_no_table()
     {

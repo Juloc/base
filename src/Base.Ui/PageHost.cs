@@ -51,7 +51,8 @@ public static class PageHost
     {
         Assembly[] all = [typeof(Page).Assembly, .. appAssemblies];
         services.AddSingleton(new TextCatalog(Texts.Load(all)));
-        services.AddSingleton(new Assets(all));
+        services.AddSingleton(new Assets(all, new Dictionary<string, byte[]> { [AccentPresets.SwatchFile] = AccentPresets.SwatchCss() }));
+        services.AddSingleton(sp => new ErrorPages(sp.GetRequiredService<TextCatalog>(), sp.GetRequiredService<Assets>(), sp.GetService<ShellInfo>()));
         services.AddResponseCompression(o =>
         {
             o.Providers.Add<BrotliCompressionProvider>();
@@ -72,23 +73,45 @@ public static class PageHost
         var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("Base.Ui.Pages");
         var texts = sp.GetRequiredService<TextCatalog>();
         var app = sp.GetRequiredService<AppId>();
+        var shell = sp.GetService<ShellInfo>();
+        var errors = sp.GetRequiredService<ErrorPages>();
+        MapAccent(endpoints);
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page))))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
-            var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log);
+            var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors);
             if (!info.PostOnly) endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
             // a page takes a post only when it overrides Post: any other page answers 405 to it
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
         }
         return endpoints;
     }
+
+    /// <summary>
+    /// The person's colour as a tiny stylesheet: <c>/accent/rrggbb.css</c> answers <c>:root{--accent-person:#rrggbb}</c> (COLOR-01). It holds nothing private (a colour is in the address), so it needs no session and is
+    /// kept for good. Only six hex digits pass; anything else is 404, so no other text can ever be made into a stylesheet.
+    /// </summary>
+    private static void MapAccent(IEndpointRouteBuilder endpoints) =>
+        endpoints.MapGet("/accent/{file}", (HttpContext ctx, string file) =>
+        {
+            Base.Service.SecurityHeaders.Apply(ctx);
+            var hex = file.EndsWith(".css", StringComparison.Ordinal) ? file[..^4] : "";
+            if (hex.Length != 6 || hex.AsSpan().IndexOfAnyExcept("0123456789abcdefABCDEF") >= 0)
+            {
+                ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+                return Task.CompletedTask;
+            }
+            ctx.Response.ContentType = "text/css; charset=utf-8";
+            ctx.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+            return ctx.Response.WriteAsync($":root{{--accent-person:#{hex.ToLowerInvariant()}}}", ctx.RequestAborted);
+        }).ExcludeFromDescription();
 }
 
 /// <summary>
 /// The steps of one request for one page. Made once per page at start; holds nothing of a request. This is the one place where a page is guarded
 /// (SEC-03): the session, the permission and, for a changing request, the origin and the form token (SEC-04).
 /// </summary>
-internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log)
+internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log, ShellInfo? shell, ErrorPages errors)
 {
     /// <summary>The body of a posted page at most (SEC-04), unless the page declares its own limit: a form is small; a larger body is refused while it is read.</summary>
     private int MaxPostBytes => info.MaxBody;
@@ -126,14 +149,14 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         // the shell: the caller, one trip; then the permission, in memory
         var caller = await ResolveAsync(ctx, scope);
         if (caller is null && !info.IsPublic) { ToSignIn(ctx); return; }
-        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden()); return; }
+        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
         var t1 = Stopwatch.GetTimestamp();
 
         // load: all data, before the first byte is written
         var page = (Page)_make(ctx.RequestServices, null);
         var pc = new PageContext(scope, caller, ctx.Request, ct);
         await page.Load(pc);
-        if (pc.Error is { } failed) { await Plain(ctx, failed); return; }
+        if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
         if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
         var t2 = Stopwatch.GetTimestamp();
 
@@ -156,7 +179,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
         var caller = await ResolveAsync(ctx, scope);
         if (caller is null && !info.IsPublic) { await Plain(ctx, Error.Unauthorized()); return; }
-        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden()); return; }
+        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
         var t1 = Stopwatch.GetTimestamp();
 
         // the body, cut off at the limit however it is sent
@@ -180,7 +203,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         var page = (Page)_make(ctx.RequestServices, null);
         var pc = new PageContext(scope, caller, request, ct);
         var result = await page.Post(pc, form);
-        if (pc.Error is { } failed) { await Plain(ctx, failed); return; }
+        if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
 
         switch (result.Which)
         {
@@ -202,7 +225,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
             case PageResult.Kind.ShowAgain:
                 // the page is rendered again: its data is loaded as for a visit, the fields show what was entered and each error stands at its field
                 await page.Load(pc);
-                if (pc.Error is { } loadFailed) { await Plain(ctx, loadFailed); return; }
+                if (pc.Error is { } loadFailed) { await Plain(ctx, loadFailed, caller); return; }
                 if (pc.RedirectTo is { } elsewhere) { SeeOther(ctx, scope, elsewhere, t0, t1); return; }
                 page.SetForm(new FormState(form, result.Error!.Fields, result.Error.Fields is { Count: > 0 } ? null : result.Error));
                 if (result.Error.RetryAfter > 0) ctx.Response.Headers.RetryAfter = result.Error.RetryAfter.ToString(CultureInfo.InvariantCulture);
@@ -210,7 +233,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
                 return;
 
             default:
-                await Plain(ctx, result.Error!);
+                await Plain(ctx, result.Error!, caller);
                 return;
         }
     }
@@ -222,21 +245,47 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
 
     private async Task RenderAsync(HttpContext ctx, RequestScope scope, Caller? caller, Page page, int status, string? hintKey, long t0, long t1, long t2)
     {
-        // render: the body into a pooled buffer, then the head (it knows the title), then one write
+        // render: the body into a pooled buffer, then the head (it knows the title and which files the parts used), then one write
         var set = SetFor(ctx, caller);
         var body = new PageBody();
         page.Define(body);
         using var content = new PooledBuffer(16 * 1024);
-        using var head = new PooledBuffer(1024);
-        var b = new Html(content, set, caller?.FormToken);
+        using var head = new PooledBuffer(2048);
+        var uses = new PageUses();
+        var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
+        var b = new Html(content, set, caller?.FormToken, icons, uses);
         b.Open(Tag.Body);
-        b.Open(Tag.Main); b.Class(body.IsDoor ? "auth"u8 : "page"u8);
-        new Hint(hintKey).Write(ref b);
-        foreach (var c in body.Children) c.Write(ref b);
-        b.Close(Tag.Main);
+        var here = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/";
+        if (body.IsDoor)
+        {
+            b.Open(Tag.Main); b.Class("auth"u8);
+            new Hint(hintKey).Write(ref b);
+            foreach (var c in body.Children) c.Write(ref b);
+            b.Close(Tag.Main);
+        }
+        else if (caller is not null && shell is not null)
+        {
+            // the frame of every page of a signed-in person (SHELL-01): it reads nothing, everything it shows came with the caller
+            var path = ctx.Request.Path.ToString();
+            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText);
+            new Hint(hintKey).Write(ref b);
+            if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
+            b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
+            foreach (var c in body.Children) c.Write(ref b);
+            b.Close(Tag.Div);
+            ShellFrame.End(ref b, shell, scope, caller, path, here);
+        }
+        else
+        {
+            b.Open(Tag.Main); b.Class("page"u8); b.Class(body.LayoutClasses);
+            new Hint(hintKey).Write(ref b);
+            if (!body.NoHead && (body.TitleKey is not null || body.TitleText is not null)) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
+            foreach (var c in body.Children) c.Write(ref b);
+            b.Close(Tag.Main);
+        }
         b.Close(Tag.Body);
         b.Close(Tag.Html);
-        WriteHead(new Html(head, set), body.TitleKey, set);
+        PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses);
         var t3 = Stopwatch.GetTimestamp();
 
         var bytes = head.WrittenCount + content.WrittenCount;
@@ -292,21 +341,6 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
             $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}");
 
-    private void WriteHead(Html h, string? titleKey, TextSet set)
-    {
-        h.Raw("<!doctype html>"u8);
-        h.Open(Tag.Html); h.Set(Attr.Lang, set.Language);
-        h.Open(Tag.Head);
-        h.Open(Tag.Meta); h.Set(Attr.Charset, "utf-8");
-        h.Open(Tag.Meta); h.Set(Attr.NameOf, "viewport"); h.Set(Attr.Content, "width=device-width, initial-scale=1");
-        if (titleKey is not null) { h.Open(Tag.Title); h.T(titleKey); h.Close(Tag.Title); }
-        foreach (var file in (ReadOnlySpan<string>)["tokens.css", "base.css"])
-        {
-            h.Open(Tag.Link); h.Set(Attr.Rel, "stylesheet"); h.Set(Attr.Href, assets.Url(file));
-        }
-        h.Close(Tag.Head);
-    }
-
     private void CheckBudget(RequestScope scope, int bytes)
     {
         if (scope.ServiceCalls <= budget.Calls && scope.Trips <= budget.Trips && bytes <= budget.Kb * 1000) return;
@@ -314,11 +348,6 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
             info.Route, scope.ServiceCalls, budget.Calls, scope.Trips, budget.Trips, bytes, budget.Kb * 1000);
     }
 
-    private static Task Plain(HttpContext ctx, Error error)
-    {
-        ctx.Response.StatusCode = error.Status;
-        ctx.Response.ContentType = "text/plain; charset=utf-8";
-        ctx.Response.Headers.CacheControl = "no-store";
-        return ctx.Response.WriteAsync($"{error.Status} {error.Message}", ctx.RequestAborted);
-    }
+    /// <summary>The answer to an error: a page in the look of the base for a browser, the short plain text for anything else.</summary>
+    private Task Plain(HttpContext ctx, Error error, Caller? caller = null) => errors.WriteAsync(ctx, error, caller);
 }

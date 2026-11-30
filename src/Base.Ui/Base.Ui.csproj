@@ -9,6 +9,9 @@
     <!-- The look of the base is linked, not copied: ui/ stays the one place (the 0.x pages serve the same files) -->
     <EmbeddedResource Include="..\..\ui\tokens.css" LogicalName="assets/tokens.css" />
     <EmbeddedResource Include="..\..\ui\base.css" LogicalName="assets/base.css" />
+    <!-- the icon sprite (made by Icons/make-icons.sh from ui/icons.js) and the few rules the server's markup needs that 0.x's stylesheets did not -->
+    <EmbeddedResource Include="Icons\icons.svg" LogicalName="assets/icons.svg" />
+    <EmbeddedResource Include="Theme\pages.css" LogicalName="assets/pages.css" />
     <EmbeddedResource Include="Texts\*.txt" LogicalName="texts/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

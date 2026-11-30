@@ -77,9 +77,9 @@ public class PageGuardTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var noCookie = await kit.Client.SendAsync(kit.Post("/", null, member.FormToken, SkeletonKit.Item("x")));
+        var noCookie = await kit.Client.SendAsync(kit.Post("/items/new", null, member.FormToken, SkeletonKit.Item("x")));
         Assert.Equal(HttpStatusCode.Unauthorized, noCookie.StatusCode);
-        var unknown = await kit.Client.SendAsync(kit.Post("/", new TestPerson(Guid.NewGuid(), "no-such-session", ""), member.FormToken, SkeletonKit.Item("x")));
+        var unknown = await kit.Client.SendAsync(kit.Post("/items/new", new TestPerson(Guid.NewGuid(), "no-such-session", ""), member.FormToken, SkeletonKit.Item("x")));
         Assert.Equal(HttpStatusCode.Unauthorized, unknown.StatusCode);
         Assert.Equal(0L, await Rows(db));
     }
@@ -94,13 +94,13 @@ public class PageGuardTests
         await using var _ = kit;
         var second = await kit.AddPersonAsync("Other Member", "member");
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, null, SkeletonKit.Item("x")))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, "wrong-token", SkeletonKit.Item("x")))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, "", SkeletonKit.Item("x")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, null, SkeletonKit.Item("x")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, "wrong-token", SkeletonKit.Item("x")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, "", SkeletonKit.Item("x")))).StatusCode);
         // another person's valid token (a form copied from a page of somebody else)
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, second.FormToken, SkeletonKit.Item("x")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, second.FormToken, SkeletonKit.Item("x")))).StatusCode);
         // the token is not the cookie value
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.Token, SkeletonKit.Item("x")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.Token, SkeletonKit.Item("x")))).StatusCode);
         Assert.Equal(0L, await Rows(db));
     }
 
@@ -111,17 +111,17 @@ public class PageGuardTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
 
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), origin: "https://evil.example"))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), origin: "http://localhost.evil.example"))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), origin: null))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "cross-site")))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "same-site")))).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "none")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: "https://evil.example"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: "http://localhost.evil.example"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), origin: null))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "cross-site")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "same-site")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), extra: ("Sec-Fetch-Site", "none")))).StatusCode);
         Assert.Equal(0L, await Rows(db));
 
         // the same request from the own page is fine, with and without Sec-Fetch-Site (an old browser does not send it)
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("one"), extra: ("Sec-Fetch-Site", "same-origin")))).StatusCode);
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("two")))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("one"), extra: ("Sec-Fetch-Site", "same-origin")))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("two")))).StatusCode);
         Assert.Equal(2L, await Rows(db));
     }
 
@@ -132,7 +132,7 @@ public class PageGuardTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("  Buy milk  ", "two <litres>")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("  Buy milk  ", "two <litres>")));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
         Assert.Equal("/", post.Headers.Location!.OriginalString);
         Assert.Equal("no-store", post.Headers.CacheControl?.ToString());
@@ -189,13 +189,13 @@ public class PageGuardTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var post = await kit.Client.SendAsync(kit.Post("/", member, null, SkeletonKit.Item("by script"), extra: ("X-Base", "1")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, null, SkeletonKit.Item("by script"), extra: ("X-Base", "1")));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
         Assert.Equal(1L, await Rows(db));
         // not any value of the header
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, null, SkeletonKit.Item("x"), extra: ("X-Base", "0")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, null, SkeletonKit.Item("x"), extra: ("X-Base", "0")))).StatusCode);
         // the header does not replace the origin check
-        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/", member, null, SkeletonKit.Item("x"), origin: "https://evil.example", extra: ("X-Base", "1")))).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/items/new", member, null, SkeletonKit.Item("x"), origin: "https://evil.example", extra: ("X-Base", "1")))).StatusCode);
         Assert.Equal(1L, await Rows(db));
     }
 
@@ -206,7 +206,7 @@ public class PageGuardTests
         var (kit, member, viewer, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var html = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
+        var html = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/items/new", member.Token)));        // the form of a new entry is a dialog page of its own
         Assert.Contains($"name=\"_token\" value=\"{member.FormToken}\"", html);
         Assert.Contains("method=\"post\"", html);
         Assert.DoesNotContain(member.Token, html);                                  // the cookie value never reaches the page
@@ -223,12 +223,12 @@ public class PageGuardTests
         var (kit, _, viewer, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var post = await kit.Client.SendAsync(kit.Post("/", viewer, viewer.FormToken, SkeletonKit.Item("sneaky")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", viewer, viewer.FormToken, SkeletonKit.Item("sneaky")));
         Assert.Equal(HttpStatusCode.Forbidden, post.StatusCode);
         Assert.Equal(0L, await Rows(db));
         var page = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", viewer.Token)));
         Assert.Contains("lang=\"en\"", page);
-        Assert.DoesNotContain("action=\"/\"", page);      // no form of a new entry (the only form left is the sign-out button, which posts to /sign-out)
+        Assert.DoesNotContain("/items/new", page);      // no form and no link of a new entry (the forms left are the sign-out and the preferences of the person menu, and the search, which asks)
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public class PageGuardTests
         var get = await kit.Client.SendAsync(kit.Get("/", member.Token));
         Assert.Equal(HttpStatusCode.SeeOther, get.StatusCode);
         Assert.StartsWith("/sign-in", get.Headers.Location!.OriginalString);
-        var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x")));
         Assert.Equal(HttpStatusCode.Unauthorized, post.StatusCode);
         Assert.Equal(0L, await Rows(db));
 
@@ -264,11 +264,11 @@ public class PageGuardTests
         await using var _ = kit;
 
         // declared: the length is known before a byte is read
-        var big = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x", new string('n', 70 * 1024))));
+        var big = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x", new string('n', 70 * 1024))));
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
 
         // not declared (chunked): cut off while it is read
-        var chunked = kit.Post("/", member, null, []);
+        var chunked = kit.Post("/items/new", member, null, []);
         chunked.Content = new StreamContent(new MemoryStream(Encoding.UTF8.GetBytes("title=x&note=" + new string('n', 70 * 1024) + "&_token=" + member.FormToken)));
         chunked.Content.Headers.ContentType = new("application/x-www-form-urlencoded");
         chunked.Headers.TransferEncodingChunked = true;
@@ -276,7 +276,7 @@ public class PageGuardTests
 
         Assert.Equal(0L, await Rows(db));
         // a body just under the limit is taken (and refused as too long by its field)
-        var under = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x", new string('n', 60 * 1024))));
+        var under = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x", new string('n', 60 * 1024))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, under.StatusCode);
     }
 
@@ -289,12 +289,12 @@ public class PageGuardTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var r = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("  ", new string('n', 4001))));
+        var r = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("  ", new string('n', 4001))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, r.StatusCode);
         var html = await SkeletonKit.Html(r);
         // both errors at once, in the person's language, each under its own field
-        Assert.Matches("(?s)id=\"f-title\".*?<p class=\"field-error\" id=\"f-title-error\">Bitte ausfüllen\\.</p>", html);
-        Assert.Matches("(?s)id=\"f-note\".*?<p class=\"field-error\" id=\"f-note-error\">Zu lang\\.</p>", html);
+        Assert.Matches("(?s)id=\"f-title\".*?<p class=\"field-error\" id=\"f-title-error\"><svg [^>]*>.*?</svg><span>Bitte ausfüllen\\.</span></p>", html);
+        Assert.Matches("(?s)id=\"f-note\".*?<p class=\"field-error\" id=\"f-note-error\"><svg [^>]*>.*?</svg><span>Zu lang\\.</span></p>", html);
         Assert.Contains("aria-invalid=\"true\"", html);
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "field invalid").Count);
         // the entered values are kept (the note is cut at the limit only in the service, the form shows what was typed)
@@ -303,7 +303,7 @@ public class PageGuardTests
         Assert.Equal(0L, await Rows(db));
 
         // the title is kept and encoded when only the other field is wrong
-        var kept = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("A \"title\" <b>", new string('n', 4001)))));
+        var kept = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("A \"title\" <b>", new string('n', 4001)))));
         Assert.Contains("value=\"A &quot;title&quot; &lt;b&gt;\"", kept);
         Assert.DoesNotContain("<b>", kept);
         Assert.DoesNotContain("id=\"f-title-error\"", kept);
@@ -321,7 +321,7 @@ public class PageGuardTests
         var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
         var css = System.Text.RegularExpressions.Regex.Match(await SkeletonKit.Html(page), "href=\"(/a/[0-9a-f]{16}/tokens\\.css)\"").Groups[1].Value;
         var file = await kit.Client.GetAsync(css);
-        var denied = await kit.Client.SendAsync(kit.Post("/", member, "wrong", SkeletonKit.Item("x")));
+        var denied = await kit.Client.SendAsync(kit.Post("/items/new", member, "wrong", SkeletonKit.Item("x")));
         var redirect = await kit.Client.SendAsync(kit.Get("/"));
         var missing = await kit.Client.GetAsync("/a/0000000000000000/tokens.css");
 
@@ -352,7 +352,7 @@ public class PageGuardTests
         // the cookie without the prefix is not accepted over https (another service of the host could have set it)
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Get("/", member.Token))).StatusCode);
 
-        var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("x"), cookieName: SkeletonKit.SecureCookie));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("x"), cookieName: SkeletonKit.SecureCookie));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
         var (hint, hintHeader) = SkeletonKit.SetCookie(post, "__Host-skeleton_hint");
         Assert.Equal("hint.saved", hint);
@@ -392,7 +392,7 @@ public class PageGuardTests
         Assert.Contains("samesite=strict", header, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(SessionTokens.Hash(fresh), await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));
         // the form token belongs to the session, not to the cookie value: a page loaded before the renewal can still be sent
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("late form")))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("late form")))).StatusCode);
 
         // the old value still works inside the grace time and sets no cookie; the new one works
         var viaOld = await kit.Client.SendAsync(kit.Get("/", member.Token));

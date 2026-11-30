@@ -1,0 +1,250 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Base.Ui;
+using Skeleton.Items;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The shell of 1.0 (SHELL-01): the frame every page of a signed-in person gets by default, its places that follow the permissions, the person menu that needs no script, the person's light, language and colour
+/// that arrive with the first byte, and the budget of the list page with the shell around it (the shell reads nothing of its own).
+/// </summary>
+public partial class ShellTests
+{
+    private static readonly Guid Mine = Guid.Parse("01930000-0000-7000-8000-000000000001");
+
+    private static Base.Web.BaseAppOptions WithWritePlace(Base.Web.BaseAppOptions o) =>
+        o with { Places = [.. o.Places, new Place("/items/new", "items.new", Ic.Plus, "items.write")] };
+
+    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+    {
+        var kit = await SkeletonKit.StartAsync(db, options: options);
+        return (kit, await kit.AddPersonAsync("Test Person", "member"), await kit.AddPersonAsync("Test Viewer", "viewer", "en"));
+    }
+
+    private static async Task<string> Page(SkeletonKit kit, string url, TestPerson who) => await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
+
+    [GeneratedRegex("""<a class="nav-item" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
+    private static partial Regex NavItems();
+
+    [GeneratedRegex("""<a class="tab" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
+    private static partial Regex Tabs();
+
+    [Fact]
+    public async Task A_page_of_a_signed_in_person_gets_the_shell_and_a_door_page_and_an_error_page_do_not()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"shell-side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs\"", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+            Assert.Contains(part, html);
+        // the page head: one title (h1), a second line
+        Assert.Single(Regex.Matches(html, "<h1 "));
+        Assert.Contains("<h1 class=\"page-title\">Merkliste</h1><p class=\"page-sub\">", html);
+        Assert.Contains("<title>Merkliste · Skeleton</title>", html);
+
+        var door = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in")));
+        Assert.DoesNotContain("shell", door);
+        var notFound = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
+        notFound.Headers.Add("Accept", "text/html");
+        Assert.DoesNotContain("class=\"shell", await SkeletonKit.Html(await kit.Client.SendAsync(notFound)));
+    }
+
+    [Fact]
+    public async Task The_places_follow_the_permissions_and_the_current_place_is_marked()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, viewer) = await StartAsync(db, WithWritePlace);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 1);
+
+        // the member may write: the place "New entry" is there; the viewer may not: it is not shown, in the side menu and in the pill alike
+        var memberPage = await Page(kit, "/", member);
+        var viewerPage = await Page(kit, "/", viewer);
+        Assert.Equal(["/", "/items/new", "/settings"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/settings"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/items/new", "/settings"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/settings"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+
+        // the current place: the list holds the list and the entry's page; the settings hold themselves; the longest matching path decides
+        string[] Current(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(["/"], Current(memberPage));
+        Assert.Equal(["/settings"], Current(await Page(kit, "/settings", member)));
+        Assert.Equal(["/"], Current(await Page(kit, "/items/" + await db.ScalarAsync<Guid>("select id from sk_items limit 1"), member)));
+        Assert.Equal(["/items/new"], Current(await Page(kit, "/items/new", member)));
+        // the same place is marked in the pill of the phone
+        Assert.Single(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success && m.Groups[1].Value == "/settings");
+    }
+
+    [Fact]
+    public async Task The_person_menu_opens_without_script_and_holds_the_forms_of_light_and_language_and_sign_out()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        Assert.Contains("<div class=\"menu\" id=\"person-menu\" popover=\"\" role=\"menu\">", html);
+        Assert.Equal(2, Regex.Matches(html, "popovertarget=\"person-menu\"").Count);                  // the head's button (phone) and the side list's (wide)
+        // light or dark: three small forms; language: two; sign out: one; each posts with the token of the session
+        foreach (var (name, value) in new[] { ("scheme", "auto"), ("scheme", "light"), ("scheme", "dark"), ("lang", "de"), ("lang", "en") })
+            Assert.Matches($"<form method=\"post\" action=\"/preferences\"><input type=\"hidden\" name=\"_token\" value=\"{member.FormToken}\"><input type=\"hidden\" name=\"next\" value=\"/\"><button class=\"menu-item\" type=\"submit\" name=\"{name}\" value=\"{value}\"", html);
+        Assert.Contains($"<form method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"{member.FormToken}\">", html);
+        // the choice in force is marked: the system's light, and the language of the page
+        Assert.Matches("name=\"scheme\" value=\"auto\" role=\"menuitemradio\" aria-checked=\"true\"", html);
+        Assert.Matches("name=\"lang\" value=\"de\" role=\"menuitemradio\" aria-checked=\"true\"", html);
+        // the menu knows the page it is on, so the answer is that page again
+        Assert.Contains("name=\"next\" value=\"/settings\"", await Page(kit, "/settings", member));
+    }
+
+    [Fact]
+    public async Task The_light_and_the_language_forms_write_the_setting_and_the_next_page_carries_them_on_the_root_element()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        Assert.Contains("<html lang=\"de\">", await Page(kit, "/", member));         // no choice yet: the default language, the device's light (no attribute)
+
+        var dark = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "dark"), new("next", "/settings")]));
+        Assert.Equal(HttpStatusCode.SeeOther, dark.StatusCode);
+        Assert.Equal("/settings", dark.Headers.Location!.OriginalString);
+        Assert.Equal("\"dark\"", await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'scheme'", member.Id));
+        var page = await Page(kit, "/settings", member);
+        Assert.Contains("<html lang=\"de\" data-scheme=\"dark\">", page);           // from the first byte: no flash, no script
+
+        var english = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "en"), new("next", "/")]));
+        Assert.Equal(HttpStatusCode.SeeOther, english.StatusCode);
+        Assert.Equal("\"en\"", await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'lang'", member.Id));
+        var again = await Page(kit, "/", member);
+        Assert.Contains("<html lang=\"en\" data-scheme=\"dark\">", again);
+        Assert.Contains("Things to remember", again);
+        Assert.Matches("name=\"scheme\" value=\"dark\" role=\"menuitemradio\" aria-checked=\"true\"", again);
+        Assert.Matches("name=\"lang\" value=\"en\" role=\"menuitemradio\" aria-checked=\"true\"", again);
+
+        // back to the device's light: "auto" writes no attribute
+        await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "auto"), new("next", "/")]));
+        Assert.Contains("<html lang=\"en\">", await Page(kit, "/", member));
+    }
+
+    [Fact]
+    public async Task A_choice_that_is_none_a_next_page_that_is_not_ours_and_a_form_without_the_token_change_nothing_or_go_home()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        var forged = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "purple"), new("next", "/")]));
+        Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from user_settings where user_id = $1", member.Id));
+
+        var elsewhere = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "light"), new("next", "https://evil.example/")]));
+        Assert.Equal("/", elsewhere.Headers.Location!.OriginalString);                    // an address that is not of this server leads home
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/preferences", member, null, [new("scheme", "dark")]))).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client.SendAsync(kit.Post("/preferences", null, member.FormToken, [new("scheme", "dark")]))).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await kit.Client.SendAsync(kit.Get("/preferences", member.Token))).StatusCode);
+        Assert.Equal("\"light\"", await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'scheme'", member.Id));   // only the good one was written
+    }
+
+    [Theory]
+    [InlineData("1e6fd9", true)]
+    [InlineData("1E6FD9", true)]
+    [InlineData("000000", true)]
+    [InlineData("1e6fd", false)]
+    [InlineData("1e6fd9a", false)]
+    [InlineData("1e6fdg", false)]
+    [InlineData("%231e6fd", false)]
+    [InlineData("1e6f d9", false)]
+    [InlineData("..", false)]
+    public async Task The_accent_stylesheet_answers_only_for_six_hex_digits_needs_no_session_and_holds_nothing_private(string hex, bool good)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        var response = await kit.Client.GetAsync($"/accent/{hex}.css");                     // no session
+        if (!good) { Assert.Equal(HttpStatusCode.NotFound, response.StatusCode); return; }
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal($":root{{--accent-person:#{hex.ToLowerInvariant()}}}", await response.Content.ReadAsStringAsync());
+        Assert.Equal("text/css", response.Content.Headers.ContentType!.MediaType);
+        Assert.Contains("immutable", response.Headers.CacheControl!.ToString());           // kept for good: the colour is in the address
+        Assert.Contains("max-age=31536000", response.Headers.CacheControl.ToString());
+    }
+
+    [Fact]
+    public async Task Anything_else_under_the_accent_address_is_404()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        foreach (var path in new[] { "/accent/1e6fd9.js", "/accent/1e6fd9", "/accent/.css", "/accent/1e6fd9.css.map", "/accent/a/b.css" })
+            Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.GetAsync(path)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_colour_of_a_person_is_linked_as_a_stylesheet_and_nothing_is_linked_without_one()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, viewer) = await StartAsync(db);
+        await using var _ = kit;
+
+        Assert.DoesNotContain("/accent/", await Page(kit, "/", member));
+        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'accent', '\"#1e6fd9\"')", member.Id);
+        var html = await Page(kit, "/", member);
+        Assert.Contains("<link rel=\"stylesheet\" href=\"/accent/1e6fd9.css\">", html);
+        Assert.DoesNotContain("/accent/", await Page(kit, "/", viewer));                      // another person's page never carries it
+        // a stored value that is no colour never reaches the address
+        await db.ExecAsync("update user_settings set value = '\"#1e6fd9;}body{\"' where user_id = $1 and key = 'accent'", member.Id);
+        Assert.DoesNotContain("/accent/", await Page(kit, "/", member));
+    }
+
+    [Fact]
+    public async Task No_page_has_script_an_inline_style_or_a_handler_and_every_icon_it_draws_is_in_the_sprite()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, viewer) = await StartAsync(db, WithWritePlace);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 3);
+        var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
+
+        var sprite = Repo.Read("src", "Base.Ui", "Icons", "icons.svg");
+        var pages = new List<string>();
+        foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" })
+            pages.Add(await Page(kit, url, member));
+        pages.Add(await Page(kit, "/", viewer));
+        foreach (var url in new[] { "/sign-in", "/about" }) pages.Add(await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url))));
+        foreach (var path in new[] { "/missing", $"/items/{Guid.NewGuid()}" })
+        {
+            var req = kit.Get(path, viewer.Token);
+            req.Headers.Add("Accept", "text/html");
+            pages.Add(await SkeletonKit.Html(await kit.Client.SendAsync(req)));
+        }
+        Assert.All(pages, html => Assert.StartsWith("<!doctype html>", html));
+        foreach (var html in pages)
+        {
+            Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(@"\sstyle\s*=", html);
+            Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
+            Assert.DoesNotMatch(@"(?i)(href|src|action)\s*=\s*""\s*(javascript|data):", html);
+            foreach (Match m in Regex.Matches(html, "icons\\.svg#([a-z0-9-]+)\"")) Assert.Contains($"<symbol id=\"{m.Groups[1].Value}\"", sprite);
+        }
+    }
+
+    [Fact]
+    public async Task The_list_page_with_the_shell_is_still_one_call_two_trips_and_two_statements()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 200);
+
+        var list = await kit.Client.SendAsync(kit.Get("/", member.Token));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(list));
+        // the shell reads nothing of its own: a page that reads nothing is the caller statement and no more
+        var form = await kit.Client.SendAsync(kit.Get("/items/new", member.Token));
+        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(form));
+    }
+}

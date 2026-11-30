@@ -1,0 +1,58 @@
+/* =====================================================================
+ * The few rules the server's markup needs that ui/base.css (written for the script that built the same markup in the browser) did not have.
+ * Everything else about the look is base.css and tokens.css, untouched. Tokens only (COLOR-01): no colour value is written here, and nothing here is script.
+ * ===================================================================== */
+
+/* ---------- icons from the sprite ----------
+ * An icon is <svg><use href="icons.svg#name">: the drawing lives in another document, which the page's rules (.icon .f, .icon.duo .f) cannot reach. The sprite
+ * paints an area with var(--icon-area), and a variable does pass into it, so the two looks of 0.x are set here as that variable. */
+.icon.duo { --icon-area: color-mix(in oklab, currentColor 16%, transparent); }
+.icon.filled { --icon-area: currentColor; }
+
+/* ---------- the person menu (a popover: it opens, closes and takes the Escape key without script) ----------
+ * base.css positions .menu by script, beside its button. A popover sits in the top layer with the browser's own box, so its place is set here: under the person
+ * button of the head on a phone, above the person button at the foot of the side list on a wide screen (where the head is hidden). */
+.menu[popover] { inset: auto; margin: 0; overflow: visible; color: var(--text); top: calc(var(--head-h) + env(safe-area-inset-top)); right: var(--s2); }
+.menu[popover] form { display: block; }
+@media (min-width: 900px) { .menu[popover] { top: auto; right: auto; left: var(--s3); bottom: calc(var(--s4) + var(--touch) + var(--s2)); } }
+
+/* ---------- the line after an action ("Saved") ----------
+ * A toast of 0.x goes away by a timer. Without script the stylesheet takes the line away after a few seconds, and it never takes a click from the page behind it. */
+.toast.hint { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 6s forwards; }
+@keyframes hint-away { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- a dialog written as a page (DIALOG-01) ----------
+ * The dialog of 0.x is fixed to the window (a sheet from below on a phone, a window in the middle on a wide screen). As a page of its own it stands in the flow of the page, centred,
+ * with the same head, body and foot; on a phone its foot is fixed at the bottom, as in the sheet, and the pill of the menu steps aside for it. */
+.dialog.as-page { position: static; inset: auto; translate: none; width: min(720px, 100%); max-height: none; margin: var(--s4) auto; border-radius: var(--r-xl); animation: none; box-shadow: var(--shadow-3); }
+.dialog.as-page.size-s { width: min(480px, 100%); }
+.dialog.as-page.size-l { width: min(940px, 100%); }
+.dialog.as-page::before { display: none; }
+.dialog.as-page .dialog-head { cursor: default; }
+@media (max-width: 599px) {
+  .dialog.as-page, .dialog.as-page.size-s, .dialog.as-page.size-l { margin: 0 calc(var(--s4) * -1); width: auto; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: calc(var(--touch) + var(--s7) + env(safe-area-inset-bottom)); }
+  /* as tall as the room under the head, so the fixed foot sits at the bottom of the sheet and not under a gap */
+  .dialog.as-page { min-height: calc(100dvh - var(--head-h) - var(--s2) - env(safe-area-inset-top)); }
+  .dialog.as-page .dialog-foot { position: fixed; inset: auto 0 0 0; z-index: 25; background: var(--surface); border-top-color: var(--hair); }
+}
+body:has(.dialog.as-page) .shell-tabs { display: none; }
+body:has(.dialog.as-page) .shell-main { padding-bottom: var(--s6); }
+
+/* ---------- a table of the server ----------
+ * The title of a row is a link (a new tab, the keyboard); it reads as the row's name and not as a link in a text. */
+.table .t-text a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .table .t-text a:hover { text-decoration: underline; } }
+/* the small form of a row button (a tick): it adds no box of its own to the row of buttons */
+.t-acts > form { display: contents; }
+/* on two-line rows 0.x showed the main action beside the row and put the rest into a menu that needs script; here the main action stays and the quiet ones are reached on the row's page */
+@container t-table (max-width: 639px) {
+  .table.rich .t-acts { display: inline-flex; }
+  .table.rich .t-acts .btn.quiet { display: none; }
+}
+
+/* ---------- the colour of the person ----------
+ * A colour of their own (not one of the presets) shows in the last swatch; the stylesheet of the person (/accent/rrggbb.css) holds it as --accent-person. */
+.swatch-dot.free.chosen { background: var(--accent-person); }
+
+/* ---------- small things ---------- */
+.pager { display: flex; margin-top: var(--s3); }
