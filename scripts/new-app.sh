@@ -92,6 +92,8 @@ render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"
 mkdir -p "$target/.github/workflows"
 render "$BASE_SRC/templates/app/build.yml" "$target/.github/workflows/build.yml"
+mkdir -p "$target/dev"
+cp "$BASE_SRC/templates/app/screenshots.sh" "$target/dev/screenshots.sh" && chmod +x "$target/dev/screenshots.sh"
 [ ! -f "$BASE_SRC/templates/app/dependabot.yml" ] || cp "$BASE_SRC/templates/app/dependabot.yml" "$target/.github/dependabot.yml"
 
 echo "Made $title ($name) in $target from base $version."
