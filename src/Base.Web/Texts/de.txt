@@ -1,0 +1,46 @@
+# The texts of the door (sign-in, setup, sign-out). The wording is that of the 0.x door (ui/i18n), so the family keeps one voice.
+common.back = Zurück
+
+auth.title = Anmelden
+auth.user = Benutzername
+auth.password = Passwort
+auth.code = Code aus der App
+auth.code_placeholder = Code aus der App (6 Ziffern)
+auth.recovery_code = Wiederherstellungscode
+auth.recovery_placeholder = Wiederherstellungscode
+auth.use_recovery = Stattdessen Wiederherstellungscode
+auth.use_app = Stattdessen Code aus der App
+auth.sign_in = Anmelden
+auth.sign_out = Abmelden
+auth.recovery_few = Nur noch wenige Wiederherstellungscodes übrig. Richte in den Einstellungen den Authenticator neu ein, dann gibt es neue.
+
+setup.title = Einrichten
+setup.intro = Erster Start: dein Konto für {name}. Es verwaltet die Installation.
+setup.code = Setup-Code
+setup.code_placeholder = Einrichtungscode aus dem Log
+setup.user_placeholder = Benutzername (a-z, 0-9, . - _)
+setup.password_placeholder = Passwort, mindestens 12 Zeichen
+setup.next = Weiter: zweiter Faktor
+setup.totp_title = Zweiter Faktor
+setup.totp_intro = Scanne den Code mit einer Authenticator-App und gib die sechs Ziffern ein, die sie zeigt.
+setup.totp_retry = Der Schlüssel, den du gescannt hast, gilt noch. Gib den Code ein, den die App jetzt zeigt, oder fange neu an für einen neuen Schlüssel.
+setup.qr_label = QR-Code für die Authenticator-App
+setup.secret_hint = Ohne Kamera: diesen Schlüssel in die App tippen.
+setup.totp_code = Code aus der App
+setup.recovery_title = Wiederherstellungscodes
+setup.recovery_intro = Jeder Code ersetzt einmal den Code aus der App, wenn das Handy fehlt. Sie werden nur jetzt gezeigt: sicher aufbewahren, nicht auf diesem Gerät allein.
+setup.recovery_saved = Ich habe die Codes gesichert
+setup.finish = Fertig
+
+err.auth.failed = Anmeldung fehlgeschlagen. Benutzername, Passwort und Code prüfen.
+err.too_many = Zu viele Versuche. Bitte in {seconds} Sekunden erneut versuchen.
+err.setup.order = Bitte zuerst Benutzername und Passwort eingeben.
+err.failed = Etwas ist schiefgegangen. Bitte noch einmal versuchen.
+
+form.error.setup.code = Der Setup-Code stimmt nicht. Er steht im Log des Servers.
+form.error.account.name = 1 bis 32 Zeichen aus a-z, 0-9, Punkt, Strich und Unterstrich.
+form.error.password.short = Das Passwort braucht mindestens 12 Zeichen.
+form.error.password.long = Das Passwort ist zu lang.
+form.error.password.contains_name = Das Passwort darf den Benutzernamen nicht enthalten.
+form.error.password.simple = Das Passwort ist zu einfach.
+form.error.totp.wrong = Der Code stimmt nicht. Prüfe die Uhrzeit des Handys; ein Code gilt nur einmal.

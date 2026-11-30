@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- The walking skeleton of 1.0 (steps 1 and 2): pages, services, a real session. Temporary: it becomes the start app in step 4. -->
+  <!-- The walking skeleton of 1.0 (steps 1 to 3): pages, services, a real session, the door. Temporary: it becomes the start app in step 4. -->
   <PropertyGroup>
     <AssemblyName>Skeleton</AssemblyName>
     <RootNamespace>Skeleton</RootNamespace>

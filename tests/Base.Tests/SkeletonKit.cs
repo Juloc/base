@@ -1,6 +1,9 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.TestHost;
 using Skeleton;
 
@@ -15,6 +18,8 @@ internal sealed record TestPerson(Guid Id, string Token, string FormToken);
 /// </summary>
 internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
 {
+    public TestDb Db => db;
+
     public const string Cookie = "skeleton_sid";
     public const string SecureCookie = "__Host-skeleton_sid";
 
@@ -23,13 +28,24 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
     public TestAccounts Accounts { get; } = new(db);
     public string Origin { get; private set; } = "http://localhost";
 
+    /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
+    public TestLogs Logs { get; } = new();
+
     public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false)
     {
         var kit = new SkeletonKit(db);
         kit.App = SkeletonHost.Build([], b =>
         {
             b.Configuration["BASE_DB"] = db.ConnectionString;
+            b.Configuration["BASE_SECRET_KEY"] = TestApp.Key;
+            b.Configuration["BASE_SETUP_CODE"] = TestApp.SetupCode;
             b.WebHost.UseTestServer();
+            b.Logging.AddProvider(kit.Logs);
+            b.Logging.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace);
+            // the app's clock is the one of the accounts of the test: a test moves it to the next time step for the next code
+            b.Services.AddSingleton<TimeProvider>(kit.Accounts.Clock);
+            // the test server knows no client address: every request comes from the same made-up one, as it would from one browser
+            b.Services.AddTransient<IStartupFilter, ClientFilter>();
         });
         await SkeletonHost.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();
@@ -39,6 +55,15 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
             kit.Client.BaseAddress = new Uri(kit.Origin);
         }
         return kit;
+    }
+
+    private sealed class ClientFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((ctx, n) => { ctx.Connection.RemoteIpAddress ??= IPAddress.Parse(TestAccounts.Ip); return n(ctx); });
+            next(app);
+        };
     }
 
     public async Task<TestPerson> AddPersonAsync(string name, string role, string? language = null)

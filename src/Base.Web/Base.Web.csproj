@@ -17,6 +17,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Migrations\*.sql" LogicalName="migrations/web/%(Filename)%(Extension)" />
+    <!-- the texts of the base's own pages on 1.0 (the door), read by Base.Ui at start -->
+    <EmbeddedResource Include="Texts\*.txt" LogicalName="texts/%(Filename)%(Extension)" />
     <!-- The look (ui/) and the version of the base travel inside this library: an app serves them under /base/ without copying files around -->
     <EmbeddedResource Include="..\..\ui\**\*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\VERSION" LogicalName="base/VERSION" />
@@ -27,5 +29,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Base.Accounts\Base.Accounts.csproj" />
+    <!-- the pages of the base on 1.0 (the door) are written with its components -->
+    <ProjectReference Include="..\Base.Ui\Base.Ui.csproj" />
   </ItemGroup>
 </Project>
