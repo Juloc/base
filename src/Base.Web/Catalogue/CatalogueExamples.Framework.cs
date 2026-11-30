@@ -68,6 +68,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Problem of a form", "A failure that belongs to no field (a name that is taken, a lockout) is the answer PageResult.Again(error) gives: the first form of the page shows it at its top as a danger notice, in the words of err.<code> of the texts (err.failed when there is none), without the page mapping it by hand. ProblemText writes those words, for a page that places the notice itself (it then reads Form.Problem).", typeof(ProblemText))]
+    private static IComponent ProblemTextExample()
+    {
+        // show
+        return new Notice("danger", new ProblemText(Base.Core.Error.Conflict("people.last_admin", "The last administrator cannot lose the role.")));
+        // end
+    }
+
     [Example("Lists", "Table with a line of its own on a phone", "On a phone a row is two lines: the title and the other columns side by side. A column with OwnLine stands on a line of its own under the title, so a cell that is a status with parts (a name, a state, a time) has a line each instead of one that runs on. Wide, it is a column like the others.", typeof(Table<>), typeof(Column<>))]
     private static IComponent TableOwnLineExample()
     {
