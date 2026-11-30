@@ -20,6 +20,8 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     public void Write(ref Html h)
     {
         Begin(ref h, action, Layout, Id, Get);
+        // a failure that belongs to no field ("this name is taken") stands at the top of the first form of the page, in words (FORM-02), unless the page took it into its own hands (read Form.Problem)
+        if (!Get && h.Posted?.ClaimNotice() is { } problem) new Notice("danger", new ProblemText(problem)).Write(ref h);
         foreach (var child in children) child.Write(ref h);
         h.Close(Tag.Form);
     }
