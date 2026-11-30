@@ -10,3 +10,7 @@ Things found while apps moved onto the base. Nothing here is built until it gets
 - **Two administrators demoting each other in the same moment.** The last-administrator check and the change are one statement, but two such statements running at once can each still see two administrators. The window is tiny; a row lock on the administrators would close it.
 - **The bottom bar on the phone lets the list shine through** (seen in the first app in dark mode: rows stay readable behind the labels of the bar). The bar is glass; a stronger fill for `.shell-tabs` would fix it for every app.
 - **The session cookie without its `__Host-` prefix.** When an app does not see HTTPS (the proxy in front is not in the trusted list) the cookie is set under a plain name; a page on a sibling host of the same domain could then set a cookie of that name (lock-out, or fixation). Possible: say so loudly in the health answer and the settings page when the app is reached under a real host name without HTTPS, or refuse the plain cookie outside `localhost`.
+
+## What is not here yet
+
+Passkeys, notify and the pairing of hub and app (stage 2 waits for JulOS), the calls of stage 3, a test of the sign-in against the real JulOS, mail, push, background jobs, backup and restore, a test project for the made app. They come when an app needs them (see the changelog).
