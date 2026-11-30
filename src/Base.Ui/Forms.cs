@@ -31,6 +31,13 @@ public sealed class FormState
     }
 
     /// <summary>
+    /// A state as a failed post leaves it, made by hand: what was entered and the code of each wrong field. For the catalogue and for tests of a component; a page never makes one, it
+    /// gets its state from the pipeline (<see cref="Page.Form"/>).
+    /// </summary>
+    public static FormState Failed(IReadOnlyDictionary<string, string> entered, IReadOnlyDictionary<string, string> errors) =>
+        new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors);
+
+    /// <summary>
     /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout): the page writes it as a notice. Null on a first visit and when
     /// every problem has a field.
     /// </summary>

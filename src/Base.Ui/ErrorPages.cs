@@ -13,19 +13,6 @@ namespace Base.Ui;
 /// </summary>
 public sealed class ErrorPages(TextCatalog texts, Assets assets, ShellInfo? shell)
 {
-    private static (string Key, string Icon, string Tone) Look(int status) => status switch
-    {
-        400 => ("400", Ic.Alert, "danger"),
-        401 => ("401", Ic.Lock, "danger"),
-        403 => ("403", Ic.Lock, "danger"),
-        404 => ("404", Ic.Search, ""),
-        405 => ("405", Ic.Alert, "danger"),
-        413 => ("413", Ic.Alert, "danger"),
-        429 => ("429", Ic.Clock, ""),
-        500 => ("500", Ic.Alert, "danger"),
-        _ => ("other", Ic.Alert, "danger"),
-    };
-
     /// <summary>Whether this client takes a page: the <c>Accept</c> of a browser names <c>text/html</c>.</summary>
     public static bool Wants(HttpRequest request) => PageDocument.AcceptsHtml(request);
 
@@ -47,7 +34,7 @@ public sealed class ErrorPages(TextCatalog texts, Assets assets, ShellInfo? shel
         }
 
         var set = texts.For(caller?.Language, ctx.Request.Headers.AcceptLanguage);
-        var (key, icon, tone) = Look(status);
+        var key = ErrorCard.Look(status).Key;
         using var content = new PooledBuffer(4 * 1024);
         using var head = new PooledBuffer(1024);
         var uses = new PageUses();
@@ -55,18 +42,7 @@ public sealed class ErrorPages(TextCatalog texts, Assets assets, ShellInfo? shel
         var h = new Html(content, set, null, icons, uses);
         h.Open(Tag.Body);
         h.Open(Tag.Main); h.Class("auth"u8);
-        h.Open(Tag.Div); h.Class("auth-card"u8);
-        h.Open(Tag.Div); h.Class("state"u8); h.Set(Attr.Role, tone == "danger" ? "alert" : "status");
-        h.Open(Tag.Span); h.Class("state-mark"u8); if (tone.Length > 0) h.Class(tone); Icon.Write(ref h, icon); h.Close(Tag.Span);
-        h.Open(Tag.H1); h.Class("auth-title"u8); h.T("error." + key + ".title"); h.Close(Tag.H1);
-        h.Open(Tag.P); h.Class("auth-line"u8);
-        if (status == 429) h.T("error.429.text", ("seconds", Math.Max(1, retryAfter))); else h.T("error." + key + ".text");
-        h.Close(Tag.P);
-        h.Open(Tag.Div); h.Class("state-actions"u8);
-        h.Open(Tag.A); h.Class("btn"u8); h.Set(Attr.Href, "/"); h.T("error.home"); h.Close(Tag.A);
-        h.Close(Tag.Div);
-        h.Close(Tag.Div);
-        h.Close(Tag.Div);
+        new ErrorCard(status, retryAfter).Write(ref h);
         h.Close(Tag.Main);
         h.Close(Tag.Body);
         h.Close(Tag.Html);
@@ -79,5 +55,42 @@ public sealed class ErrorPages(TextCatalog texts, Assets assets, ShellInfo? shel
         writer.Write(head.WrittenSpan);
         writer.Write(content.WrittenSpan);
         return writer.FlushAsync(ctx.RequestAborted).AsTask();
+    }
+}
+
+/// <summary>
+/// The card of an error page (<c>stateCard()</c> of 0.x): a mark, one sentence and a way back to the start, in the middle of an empty page. <see cref="ErrorPages"/> writes it for a status; it is a
+/// component of its own so the catalogue can show it. <paramref name="retryAfter"/> is the wait of a 429, in seconds.
+/// </summary>
+public sealed class ErrorCard(int status, int retryAfter = 0) : IComponent
+{
+    internal static (string Key, string Icon, string Tone) Look(int status) => status switch
+    {
+        400 => ("400", Ic.Alert, "danger"),
+        401 => ("401", Ic.Lock, "danger"),
+        403 => ("403", Ic.Lock, "danger"),
+        404 => ("404", Ic.Search, ""),
+        405 => ("405", Ic.Alert, "danger"),
+        413 => ("413", Ic.Alert, "danger"),
+        429 => ("429", Ic.Clock, ""),
+        500 => ("500", Ic.Alert, "danger"),
+        _ => ("other", Ic.Alert, "danger"),
+    };
+
+    public void Write(ref Html h)
+    {
+        var (key, icon, tone) = Look(status);
+        h.Open(Tag.Div); h.Class("auth-card"u8);
+        h.Open(Tag.Div); h.Class("state"u8); h.Set(Attr.Role, tone == "danger" ? "alert" : "status");
+        h.Open(Tag.Span); h.Class("state-mark"u8); if (tone.Length > 0) h.Class(tone); Icon.Write(ref h, icon); h.Close(Tag.Span);
+        h.Open(Tag.H1); h.Class("auth-title"u8); h.T("error." + key + ".title"); h.Close(Tag.H1);
+        h.Open(Tag.P); h.Class("auth-line"u8);
+        if (status == 429) h.T("error.429.text", ("seconds", Math.Max(1, retryAfter))); else h.T("error." + key + ".text");
+        h.Close(Tag.P);
+        h.Open(Tag.Div); h.Class("state-actions"u8);
+        h.Open(Tag.A); h.Class("btn"u8); h.Set(Attr.Href, "/"); h.T("error.home"); h.Close(Tag.A);
+        h.Close(Tag.Div);
+        h.Close(Tag.Div);
+        h.Close(Tag.Div);
     }
 }

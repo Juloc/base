@@ -1,0 +1,151 @@
+using System.Reflection;
+using Base.Service;
+using Base.Ui;
+
+namespace Base.Web.Catalogue;
+
+/// <summary>One living example of the catalogue: <paramref name="Covers"/> are the public types of Base.Ui it shows (a type is covered when some example names it).</summary>
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+internal sealed class ExampleAttribute(string group, string title, string note, params Type[] covers) : Attribute
+{
+    public string Group => group;
+    public string Title => title;
+    public string Note => note;
+    public Type[] Covers => covers;
+}
+
+/// <summary>
+/// The catalogue (KIT-02): the examples, found by their attribute in the order they are written, and the C# of each, cut out of the source file that is embedded in the assembly. Which public types of
+/// Base.Ui need an example is <see cref="Required"/>.
+/// </summary>
+internal static class Catalogue
+{
+    internal sealed record Entry(string Group, string Id, string Title, string Note, Type[] Covers, Func<IComponent> Make, string Code);
+
+    /// <summary>The groups, in the order the page shows them.</summary>
+    public static readonly string[] Groups = ["Frame", "Actions", "Forms", "Lists", "Messages", "Dialogs", "Icons and marks", "Building blocks"];
+
+    /// <summary>
+    /// What needs an entry: every public type of Base.Ui that is a component (it implements <see cref="IComponent"/>), and the few public types that are not components but are part of what a page is
+    /// built from: the row buttons, the icon names and the sprite, the QR matrix, the colour presets and the error pages. Everything else public in Base.Ui (the writer, the texts, the pipeline) is
+    /// plumbing, not a thing a page is made of.
+    /// </summary>
+    public static IEnumerable<Type> Required(Assembly ui) =>
+        ui.GetExportedTypes().Where(t => !t.IsInterface && (!t.IsAbstract || t.IsSealed) && (t.GetInterfaces().Contains(typeof(IComponent)) || Extra.Contains(t.Name)) && !t.IsAssignableTo(typeof(Attribute)));
+
+    private static readonly HashSet<string> Extra = ["RowAction", "Ic", "IconSprite", "IconSet", "Qr", "AccentPresets", "ErrorPages", "ButtonKind", "ColumnFrom", "RowKind", "ControlKind", "Choice", "NavLink", "FormState"];
+
+    private static readonly Lazy<IReadOnlyList<Entry>> All = new(Build);
+
+    public static IReadOnlyList<Entry> Entries => All.Value;
+
+    /// <summary>The generic type a covered type stands for (<c>Table&lt;&gt;</c> for <c>Table&lt;Row&gt;</c>).</summary>
+    public static Type Open(Type t) => t.IsGenericType ? t.GetGenericTypeDefinition() : t;
+
+    private static IReadOnlyList<Entry> Build()
+    {
+        var source = Source();
+        var found = typeof(CatalogueExamples)
+            .GetMethods(BindingFlags.NonPublic | BindingFlags.Static)
+            .Select(m => (Method: m, Attr: m.GetCustomAttribute<ExampleAttribute>()))
+            .Where(x => x.Attr is not null)
+            .OrderBy(x => Array.IndexOf(Groups, x.Attr!.Group) is var g && g >= 0 ? g : throw new InvalidOperationException($"The group '{x.Attr.Group}' is not in the list of groups."))
+            .ThenBy(x => x.Method.MetadataToken)
+            .Select(x => new Entry(x.Attr!.Group, Slug(x.Attr.Title), x.Attr.Title, x.Attr.Note, x.Attr.Covers,
+                () => (IComponent)x.Method.Invoke(null, null)!, CodeOf(source, x.Method.Name)))
+            .ToArray();
+        var twice = found.GroupBy(e => e.Id).FirstOrDefault(g => g.Count() > 1);
+        return twice is null ? found : throw new InvalidOperationException($"Two examples have the title '{twice.First().Title}'.");
+    }
+
+    private static string Slug(string title) => string.Concat(title.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-')).Trim('-');
+
+    private static string Source()
+    {
+        using var stream = typeof(Catalogue).Assembly.GetManifestResourceStream("catalogue/examples.cs") ?? throw new InvalidOperationException("The source of the examples is not in the assembly.");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>The lines between <c>// show</c> and <c>// end</c> in the method of this name, without their common indent.</summary>
+    internal static string CodeOf(string source, string method)
+    {
+        var lines = source.Replace("\r\n", "\n").Split('\n');
+        var start = Array.FindIndex(lines, l => l.Contains(" IComponent " + method + "()", StringComparison.Ordinal));
+        if (start < 0) throw new InvalidOperationException($"The example {method} is not in the source.");
+        var from = Array.FindIndex(lines, start, l => l.Trim() == "// show");
+        var to = from < 0 ? -1 : Array.FindIndex(lines, from, l => l.Trim() == "// end");
+        if (from < 0 || to < 0) throw new InvalidOperationException($"The example {method} has no // show ... // end.");
+        var code = lines[(from + 1)..to];
+        var indent = code.Where(l => l.Trim().Length > 0).Min(l => l.Length - l.TrimStart().Length);
+        return string.Join('\n', code.Select(l => l.Length >= indent ? l[indent..] : l));
+    }
+}
+
+/// <summary>The files of the catalogue's own look: the stylesheet of the 0.x catalogue, linked from <c>ui/</c>.</summary>
+internal static class CatalogueFiles
+{
+    public const string Style = "catalog.css";
+}
+
+/// <summary>Writes the examples with their code, grouped; the page's one component.</summary>
+internal sealed class CatalogueView : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Use(CatalogueFiles.Style);
+        h.Open(Tag.Nav); h.Class("cat-index"u8); h.Set(Attr.AriaLabel, "Groups");
+        foreach (var group in Catalogue.Groups)
+        {
+            h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Set(Attr.Href, "#" + GroupId(group)); h.Text(group); h.Close(Tag.A);
+        }
+        h.Close(Tag.Nav);
+        foreach (var group in Catalogue.Groups)
+        {
+            h.Open(Tag.Section); h.Class("cat-group"u8); h.Set(Attr.Id, GroupId(group));
+            h.Open(Tag.H2); h.Class("cat-group-title"u8); h.Text(group); h.Close(Tag.H2);
+            foreach (var e in Catalogue.Entries.Where(e => e.Group == group)) Entry(ref h, e);
+            h.Close(Tag.Section);
+        }
+    }
+
+    private static string GroupId(string group) => "g-" + string.Concat(group.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-'));
+
+    private static void Entry(ref Html h, Catalogue.Entry e)
+    {
+        h.Open(Tag.Section); h.Class("cat-item"u8); h.Set(Attr.Id, "c-" + e.Id);
+        h.Open(Tag.H3); h.Class("cat-title"u8); h.Text(e.Title); h.Close(Tag.H3);
+        h.Open(Tag.P); h.Class("muted"u8); h.Text(e.Note); h.Close(Tag.P);
+        h.Open(Tag.P); h.Class("cat-covers"u8);
+        for (var i = 0; i < e.Covers.Length; i++)
+        {
+            if (i > 0) h.Text(" ");
+            h.Open(Tag.Code); h.Text(Name(e.Covers[i])); h.Close(Tag.Code);
+        }
+        h.Close(Tag.P);
+        h.Open(Tag.Div); h.Class("cat-pair"u8);
+        h.Open(Tag.Div); h.Class("cat-demo"u8);
+        e.Make().Write(ref h);
+        h.Close(Tag.Div);
+        h.Open(Tag.Pre); h.Class("cat-code"u8); h.Text(e.Code); h.Close(Tag.Pre);
+        h.Close(Tag.Div);
+        h.Close(Tag.Section);
+    }
+
+    private static string Name(Type t) => t.IsGenericTypeDefinition ? t.Name[..t.Name.IndexOf('`')] + "<>" : t.Name;
+}
+
+/// <summary>
+/// The catalogue of the base at <c>/base/catalog</c> (KIT-02): every component of <c>Base.Ui</c> with a living example and the C# that makes it, for the people and agents who build apps. It needs a session
+/// (any role). English only. A sent form of the page comes back to it with a hint, so the forms and the hint can be tried.
+/// </summary>
+[Page("/base/catalog", Permissions.Session)]
+[Budget(Kb = 300)]   // a developer's page: every component, both icon packs (about 190 symbols) and the code of each example; it is not a page of an app's people
+internal sealed class CataloguePage : Page
+{
+    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+
+    public override ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.Redirect("/base/catalog", "catalog.hint"));
+
+    public override void Define(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Add(new CatalogueView());
+}

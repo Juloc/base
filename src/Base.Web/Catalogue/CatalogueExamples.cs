@@ -1,0 +1,317 @@
+using Base.Ui;
+
+namespace Base.Web.Catalogue;
+
+/// <summary>
+/// The examples of the catalogue (KIT-02): every method is one living example, the real component with made-up data, in its kinds and states. The C# shown under an example is the text between
+/// <c>// show</c> and <c>// end</c> of its method, read from this very file (it is embedded), so the code on the page and the code that runs cannot differ. An example names the components it covers in
+/// its <see cref="ExampleAttribute"/>; the test <c>CatalogueTests</c> fails when a public component of Base.Ui is covered by none. Texts are keys of <c>catalog.*</c> (English only, the page is for people who build apps).
+/// </summary>
+internal static class CatalogueExamples
+{
+    private static FormState Wrong(string field, string code, string entered = "") =>
+        FormState.Failed(new Dictionary<string, string> { [field] = entered }, new Dictionary<string, string> { [field] = code });
+
+    // ---- Frame ----
+
+    [Example("Frame", "Page head", "The one heading of a page, a way back, a second line and the main action. A page does not make it: it calls Title, Sub, Back and Action on its PageBody.", typeof(PageHead))]
+    private static IComponent PageHeadExample()
+    {
+        // show
+        return new PageHead("catalog.page.title", null, "catalog.page.sub", null, "/base/catalog",
+            [new LinkButton("/base/catalog", "catalog.page.action", ButtonKind.Primary) { IconName = Ic.Plus }]);
+        // end
+    }
+
+    [Example("Frame", "Card", "A card with a title and its children stacked. Flush takes the padding away, for a table or a list inside.", typeof(Card))]
+    private static IComponent CardExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new Card("catalog.card.title", new El(Tag.P, new T("catalog.card.text")).Class("muted")),
+            new Card("catalog.card.flush", new EmptyState(Ic.Inbox, "catalog.empty.title")) { Flush = true }).Class("stack");
+        // end
+    }
+
+    [Example("Frame", "Action bar", "The main step of a page or something that waits for a decision. On a phone it floats above the menu, on a wide screen it sits at the bottom of the content (here it is held in its box).", typeof(ActionBar))]
+    private static IComponent ActionBarExample()
+    {
+        // show
+        return new ActionBar("catalog.bar.text", Ic.Info,
+            new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet),
+            new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary));
+        // end
+    }
+
+    [Example("Frame", "Capsule and tabs", "A bar of links to states (capsule) or to pages (tabs). The page says which one is current, so it works without script and after a reload.", typeof(Capsule), typeof(Tabs), typeof(NavLink))]
+    private static IComponent CapsuleTabsExample()
+    {
+        // show
+        NavLink[] items =
+        [
+            new("/base/catalog", "catalog.nav.all", Current: true),
+            new("/base/catalog?open=1", "catalog.nav.open"),
+            new("/base/catalog?done=1", "catalog.nav.done"),
+        ];
+        return new El(Tag.Div, new Capsule("catalog.nav.label", items), new Tabs("catalog.nav.label", items)).Class("stack");
+        // end
+    }
+
+    [Example("Frame", "Pager", "The link to the next rows of a list: a cursor in the address, never an offset. Nothing is written without a next page.", typeof(Pager))]
+    private static IComponent PagerExample()
+    {
+        // show
+        return new Pager("/base/catalog?after=0194f0a0-0000-7000-8000-000000000001");
+        // end
+    }
+
+    // ---- Actions ----
+
+    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader) and wide (the door).", typeof(Button), typeof(LinkButton), typeof(ButtonKind))]
+    private static IComponent ButtonsExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Div,
+                new Button("catalog.btn.primary", ButtonKind.Primary),
+                new Button("catalog.btn.tonal", ButtonKind.Tonal),
+                new Button("catalog.btn.quiet", ButtonKind.Quiet),
+                new Button("catalog.btn.outline", ButtonKind.Outline),
+                new Button("catalog.btn.danger", ButtonKind.Danger),
+                new Button("catalog.btn.quiet_danger", ButtonKind.QuietDanger)).Class("cluster"),
+            new El(Tag.Div,
+                new Button("catalog.btn.icon", ButtonKind.Primary) { IconName = Ic.Check },
+                new Button("common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true },
+                new LinkButton("/base/catalog", "catalog.btn.link", ButtonKind.Tonal) { IconName = Ic.Right }).Class("cluster"),
+            new Button("catalog.btn.wide", ButtonKind.Primary) { Wide = true }).Class("stack");
+        // end
+    }
+
+    [Example("Actions", "Quiet link", "A link that looks like a quiet text button (a second way at the door, a way on without a form).", typeof(QuietLink))]
+    private static IComponent QuietLinkExample()
+    {
+        // show
+        return new QuietLink("/base/catalog", "catalog.btn.link");
+        // end
+    }
+
+    // ---- Forms ----
+
+    [Example("Forms", "Form with fields", "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04). The label stands above its field (FORM-01); a hidden field carries what travels with the form.", typeof(Form), typeof(FormControl), typeof(ControlKind), typeof(HiddenField))]
+    private static IComponent FormExample()
+    {
+        // show
+        var state = FormState.Empty;
+        return new Form("/base/catalog",
+            new FormControl("title", "catalog.field.title", state, maxLength: 100).Placeholder("catalog.field.title_ph").Required(),
+            new FormControl("amount", "catalog.field.amount", state, ControlKind.Number).Range("0", "100").Hint("catalog.field.hint"),
+            new FormControl("date", "catalog.field.date", state, ControlKind.Date),
+            new FormControl("note", "catalog.field.note", state, ControlKind.Multiline, maxLength: 500),
+            new FormControl("q", "common.search", state, ControlKind.Search).LabelHidden("catalog.field.search"),
+            new HiddenField("next", "/base/catalog"),
+            new Button("common.save"));
+        // end
+    }
+
+    [Example("Forms", "A field in error", "A wrong field shows what was entered, its error in words with a mark, and the first one asks for the focus (FORM-02). Every wrong field of one post shows at once.", typeof(FormState))]
+    private static IComponent FieldErrorExample()
+    {
+        // show
+        var state = FormState.Failed(
+            new Dictionary<string, string> { ["title"] = "", ["amount"] = "500" },
+            new Dictionary<string, string> { ["title"] = "required", ["amount"] = "out_of_range" });
+        return new Form("/base/catalog",
+            new FormControl("title", "catalog.field.title", state, maxLength: 100).Required(),
+            new FormControl("amount", "catalog.field.amount", state, ControlKind.Number).Range("0", "100").Hint("catalog.field.hint"),
+            new Button("common.save"));
+        // end
+    }
+
+    [Example("Forms", "Choices", "A native choice, a check box, a switch and a segmented choice. All are real inputs, so they work and post without script.", typeof(FormSelect), typeof(FormCheck), typeof(FormSwitch), typeof(FormSegmented), typeof(Choice))]
+    private static IComponent ChoicesExample()
+    {
+        // show
+        var state = FormState.Empty;
+        return new Form("/base/catalog",
+            new FormSelect("list", "catalog.field.list", state,
+                [new("home", "catalog.field.home"), new("work", "catalog.field.work"), new("later", "catalog.field.later")], start: "work").Hint("catalog.field.hint"),
+            new FormCheck("remind", "catalog.field.check", state, start: true),
+            new FormSwitch("notify", "catalog.field.switch", state, start: true, hintKey: "catalog.field.switch_hint"),
+            new FormSegmented("view", "catalog.field.view", state,
+                [new("list", "catalog.field.list_view", Ic.List), new("grid", "catalog.field.grid_view", Ic.Sliders)], start: "list"),
+            new Button("common.save"));
+        // end
+    }
+
+    [Example("Forms", "Colour choice", "The person's own colour without script: the app's colour, the presets, and a free choice through the browser's own colour input. The page reads the answer with ColorChoice.Read.", typeof(ColorChoice), typeof(AccentPresets))]
+    private static IComponent ColourExample()
+    {
+        // show
+        return new Form("/base/catalog", new ColorChoice("catalog.colour.label", "catalog.colour.hint", FormState.Empty, current: "#00897b"), new Button("common.save"));
+        // end
+    }
+
+    // ---- Lists ----
+
+    private sealed record Row(Guid Id, string Title, bool Done, DateTimeOffset At);
+
+    private static readonly Row[] Rows =
+    [
+        new(new Guid("00000000-0000-7000-8000-000000000001"), "Water the plants", false, new DateTimeOffset(2026, 11, 28, 9, 30, 0, TimeSpan.Zero)),
+        new(new Guid("00000000-0000-7000-8000-000000000002"), "Call the plumber about the kitchen tap", true, new DateTimeOffset(2026, 11, 27, 18, 5, 0, TimeSpan.Zero)),
+        new(new Guid("00000000-0000-7000-8000-000000000003"), "A long title that has to wrap on a phone because it says rather more than a title usually does", false, new DateTimeOffset(2026, 11, 26, 7, 45, 0, TimeSpan.Zero)),
+    ];
+
+    [Example("Lists", "Table", "A table over rows. Every row is written straight into the buffer (no object per row). On a narrow panel a row becomes two lines; a column may link, show from a width on, or align to the right. Row buttons come from RowAction.", typeof(Table<>), typeof(Column<>), typeof(ColumnFrom), typeof(RowAction), typeof(RowKind))]
+    private static IComponent TableExample()
+    {
+        // show
+        Column<Row>[] columns =
+        [
+            new("catalog.table.name", static (ref Html h, Row r) => h.Text(r.Title)) { Link = static (ref Html h, Row r) => h.SetUrl(Attr.Href, "/items/", r.Id) },
+            new("catalog.table.state", static (ref Html h, Row r) =>
+            {
+                if (r.Done) Badge.Write(ref h, "catalog.badge.done", "ok");
+                else Badge.Write(ref h, "catalog.badge.open", "");
+            }),
+            new("catalog.table.created", static (ref Html h, Row r) => h.Moment(r.At)) { From = ColumnFrom.M },
+        ];
+        return new Table<Row>(Rows, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.table.label",
+            Actions = static (ref Html h, Row r) =>
+            {
+                if (r.Done) RowAction.Link(ref h, "/items/", r.Id, "/edit", "common.edit", Ic.Edit, RowKind.Quiet);
+                else RowAction.Post(ref h, "/items/", r.Id, "/done", "catalog.table.tick", Ic.Check, RowKind.Main, "done", "1", "/base/catalog");
+            },
+        };
+        // end
+    }
+
+    [Example("Lists", "Empty state", "What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02). Without a link when the person may not write. The same component, as a table's Empty.", typeof(EmptyState))]
+    private static IComponent EmptyExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new EmptyState(Ic.Bookmark, "catalog.empty.title", "catalog.empty.text", "/base/catalog", "catalog.page.action"),
+            new EmptyState(Ic.Search, "catalog.empty.none", "catalog.empty.none_text")).Class("stack");
+        // end
+    }
+
+    // ---- Messages ----
+
+    [Example("Messages", "Notices and badges", "A notice stays in the page, in four tones (a danger notice is announced at once). A badge is a small label with a state.", typeof(Notice), typeof(Badge))]
+    private static IComponent NoticeExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new Notice("", new T("catalog.notice.info")),
+            new Notice("ok", new T("catalog.notice.ok")),
+            new Notice("warn", new T("catalog.notice.warn")),
+            new Notice("danger", new T("catalog.notice.danger")),
+            new El(Tag.Div,
+                new Badge("catalog.badge.open"), new Badge("catalog.badge.done", "ok"), new Badge("catalog.badge.late", "warn"),
+                new Badge("catalog.badge.failed", "danger"), new Badge("catalog.badge.new", "accent")).Class("cluster")).Class("stack");
+        // end
+    }
+
+    [Example("Messages", "Hint", "The short line a page shows once after an action. It is a text key the previous request left in a cookie; the pipeline places it, a page does not. Send any form of this page to see it at the bottom.", typeof(Hint))]
+    private static IComponent HintExample()
+    {
+        // show
+        return new Form("/base/catalog", new Button("catalog.hint.try", ButtonKind.Tonal));
+        // a page answers a post with PageResult.Redirect("/base/catalog", "catalog.hint");
+        // end
+    }
+
+    [Example("Messages", "Error card", "The card of an error page, here for 404, 429 and 500. The base writes it for every failure a browser sees; the status code stays.", typeof(ErrorCard), typeof(ErrorPages))]
+    private static IComponent ErrorCardExample()
+    {
+        // show
+        return new El(Tag.Div, new ErrorCard(404), new ErrorCard(429, retryAfter: 30), new ErrorCard(500)).Class("cat-grid");
+        // end
+    }
+
+    // ---- Dialogs ----
+
+    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId. On a phone the foot is fixed (held here).", typeof(DialogCard))]
+    private static IComponent DialogExample()
+    {
+        // show
+        const string id = "demo-dialog-form";
+        return new DialogCard("catalog.dialog.title", "/base/catalog",
+            [new Form("/base/catalog", new FormControl("title", "catalog.field.title", FormState.Empty, start: "Buy milk")) { Id = id }],
+            [new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("common.save", ButtonKind.Primary) { FormId = id, IconName = Ic.Check }],
+            size: 's');
+        // end
+    }
+
+    [Example("Dialogs", "Confirm", "The question before something that cannot be undone. The button names the action, never just OK; the question may hold a word of the page itself, encoded.", typeof(Confirm))]
+    private static IComponent ConfirmExample()
+    {
+        // show
+        return new Confirm("catalog.confirm.title", "catalog.confirm.question", "name", "Buy <milk>", "common.delete", "/base/catalog", "/base/catalog");
+        // end
+    }
+
+    // ---- Icons and marks ----
+
+    [Example("Icons and marks", "Icons", "One icon per name from the sprite, in two packs (outline and filled); an app picks one for the whole app. Larger with the class l. Names are checked: an unknown one stops the start.", typeof(Icon), typeof(Ic), typeof(IconSprite), typeof(IconSet))]
+    private static IComponent IconsExample()
+    {
+        // show
+        return new IconGrid();
+        // end
+    }
+
+    [Example("Icons and marks", "Mark of an app", "A drawn mark from the parts of a glyph, as the door and the shell show an app's icon.", typeof(Glyph))]
+    private static IComponent GlyphExample()
+    {
+        // show
+        return new El(Tag.Span, Glyph.Alert).Class("brand-mark");
+        // end
+    }
+
+    [Example("Icons and marks", "QR code and steps", "A QR code drawn on the server as one SVG (no script), and the marker of a setup in steps.", typeof(QrCode), typeof(Qr), typeof(Steps))]
+    private static IComponent QrExample()
+    {
+        // show
+        return new El(Tag.Div, new Steps(1, 2), new QrCode("https://example.com/", "catalog.qr.label")).Class("stack");
+        // end
+    }
+
+    // ---- Building blocks ----
+
+    [Example("Building blocks", "El, Text and T", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key.", typeof(El), typeof(Text), typeof(T))]
+    private static IComponent BuildingExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.P, new T("catalog.t.sample")),
+            new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted")).Class("stack");
+        // end
+    }
+}
+
+/// <summary>Every icon of the sprite with its name, in the outline pack and in the filled one. A part of the catalogue, not of the kit.</summary>
+internal sealed class IconGrid : IComponent
+{
+    public void Write(ref Html h)
+    {
+        var names = IconSprite.Names.Where(n => !n.EndsWith("-filled", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
+        foreach (var filled in new[] { false, true })
+        {
+            h.Open(Tag.H3); h.Class("cat-sub"u8); h.T(filled ? "catalog.icons.filled" : "catalog.icons.outline"); h.Close(Tag.H3);
+            h.Open(Tag.Div); h.Class("icon-grid"u8);
+            foreach (var name in names)
+            {
+                h.Open(Tag.Div); h.Class("icon-cell"u8);
+                Icon.Write(ref h, name, "l", filled);
+                h.Open(Tag.Span); h.Text(name); h.Close(Tag.Span);
+                h.Close(Tag.Div);
+            }
+            h.Close(Tag.Div);
+        }
+    }
+}
