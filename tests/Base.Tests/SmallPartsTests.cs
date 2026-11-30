@@ -1,0 +1,135 @@
+using System.Text.RegularExpressions;
+using Base.Core;
+using Base.Ui;
+using Base.Web.Settings;
+
+namespace Base.Tests;
+
+/// <summary>The small parts of step 7d: the copy text, the dialog in two columns, the badge on a menu place and the group of settings drawn and read from their fields.</summary>
+public class SmallPartsTests
+{
+    private static readonly IReadOnlyDictionary<string, TextSet> All = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BasePages).Assembly);
+
+    private static string Render(IComponent c, string language = "en")
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, All[language], "form-token");
+        c.Write(ref h);
+        return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    [Fact]
+    public void A_copy_text_is_the_text_itself_encoded_with_a_hidden_button_that_only_script_shows()
+    {
+        var html = Render(new CopyText("a <key> & more"));
+        Assert.StartsWith("<b-copy class=\"copy\" data-icons=\"", html);
+        Assert.Contains("<code class=\"secret copy-text\">a &lt;key&gt; &amp; more</code>", html);                 // the text is in the page, selectable, encoded
+        Assert.Contains("class=\"btn mini quiet icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\" hidden>", html);
+        Assert.Contains("data-done=\"Copied\"", html);
+        Assert.Contains("data-failed=\"Copying is not possible here. The text is selected.\"", html);
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+        Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
+        Assert.Contains("Kopiert", Render(new CopyText("x"), "de"));
+        // the files of the part exist and the script holds no text of its own (I18N-01)
+        var assets = new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>());
+        Assert.True(assets.Has("c/Copy.js"));
+        Assert.True(assets.Has("c/Copy.css"));
+    }
+
+    [Fact]
+    public void A_dialog_of_size_l_holds_two_columns_in_the_order_they_are_given()
+    {
+        var html = Render(new DialogCard("common.save", "/back", [new DialogCols([new Text("one")], [new Text("two"), new Text("three")])], [], [], 'l'));
+        Assert.Contains("<dialog class=\"dialog as-page size-l\"", html);
+        Assert.Contains("<div class=\"dialog-cols\"><div class=\"dialog-col\">one</div><div class=\"dialog-col\">twothree</div></div>", html);
+        Assert.DoesNotContain("size-s", html);
+        Assert.Contains("class=\"dialog as-page size-s\"", Render(new DialogCard("common.save", "/back", [], [], [], 's')));
+    }
+
+    [Fact]
+    public void A_menu_badge_is_a_dot_a_count_or_a_mark_with_words_for_a_screen_reader_and_none_is_nothing()
+    {
+        string W(MenuBadge b) { var buffer = new System.Buffers.ArrayBufferWriter<byte>(); var h = new Html(buffer, All["en"]); b.Write(ref h); return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan); }
+        Assert.Equal("<span class=\"nav-badge dot\"><span class=\"sr-only\">Something new here</span></span>", W(MenuBadge.Dot));
+        Assert.Equal("<span class=\"nav-badge count\"><span aria-hidden=\"true\">12</span><span class=\"sr-only\">12 Needs attention</span></span>", W(MenuBadge.Of(12)));
+        Assert.Contains("<span aria-hidden=\"true\">99+</span>", W(MenuBadge.Of(250)));
+        Assert.Equal("<span class=\"nav-badge count\"><span aria-hidden=\"true\">!</span><span class=\"sr-only\">Needs attention</span></span>", W(MenuBadge.Mark));
+        Assert.Equal("", W(MenuBadge.None));
+        Assert.True(MenuBadge.Of(0).IsNone);
+        Assert.True(MenuBadge.Of(-4).IsNone);
+        Assert.Equal(7, MenuBadge.Of(7).Count);
+    }
+
+    private static readonly SettingField[] Fields =
+    [
+        SettingField.Number("p.days", "set.days", 1, 90, 14, "set.days_hint"),
+        SettingField.Switch("p.stats", "set.stats", true),
+        SettingField.Text("p.email", "set.email", 20),
+        SettingField.OneOf("p.level", "set.level", [new("low", "set.low"), new("high", "set.high")], "low"),
+    ];
+
+    private static TextSet SetTexts => HtmlWriterTests.Texts(("set.title", "Group"), ("set.days", "Days"), ("set.days_hint", "1 to 90"), ("set.stats", "Stats"), ("set.email", "Email"), ("set.level", "Level"), ("set.low", "Low"), ("set.high", "High"),
+        ("common.save", "Save"), ("form.error.out_of_range", "Out of range."), ("form.error.invalid", "Not valid."), ("form.error.too_long", "Too long."));
+
+    private static string Group(IReadOnlyDictionary<string, string> stored, FormState? state = null)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, SetTexts, "form-token");
+        new SettingsGroup("set.title", Fields, stored, state ?? FormState.Empty, "/settings/proxy").Write(ref h);
+        return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static FormData Posted(params (string, string)[] fields) =>
+        new(new Microsoft.AspNetCore.Http.FormCollection(fields.ToDictionary(f => f.Item1, f => new Microsoft.Extensions.Primitives.StringValues(f.Item2))));
+
+    [Fact]
+    public void A_settings_group_shows_the_stored_values_or_the_defaults_in_the_control_each_field_declares()
+    {
+        var defaults = Group(new Dictionary<string, string>());
+        Assert.Contains("<form class=\"stack\" method=\"post\" action=\"/settings/proxy\">", defaults);
+        Assert.Contains("name=\"p.days\"", defaults);
+        Assert.Contains("type=\"number\"", defaults);
+        Assert.Contains("value=\"14\"", defaults);                                  // the default
+        Assert.Contains("min=\"1\" max=\"90\"", defaults);
+        Assert.Contains("name=\"p.stats\" value=\"1\" checked", defaults);       // the switch default is on
+        Assert.Contains("<option value=\"low\" selected>Low</option>", defaults);
+
+        var stored = Group(new Dictionary<string, string> { ["p.days"] = "30", ["p.stats"] = "false", ["p.email"] = "\"ops@example.com\"", ["p.level"] = "\"high\"" });
+        Assert.Contains("value=\"30\"", stored);
+        Assert.DoesNotContain("name=\"p.stats\" value=\"1\" checked", stored);
+        Assert.Contains("value=\"ops@example.com\"", stored);
+        Assert.Contains("<option value=\"high\" selected>High</option>", stored);
+        // a stored value that is not what the field takes falls back to the default
+        Assert.Contains("value=\"14\"", Group(new Dictionary<string, string> { ["p.days"] = "{broken" }));
+
+        // an answer to a failed post keeps what was entered and says what was wrong at the field
+        var again = Group(new Dictionary<string, string>(), FormState.Failed(new Dictionary<string, string> { ["p.days"] = "99" }, new Dictionary<string, string> { ["p.days"] = "out_of_range" }));
+        Assert.Contains("value=\"99\"", again);
+        Assert.Contains("Out of range.", again);
+    }
+
+    [Fact]
+    public void A_posted_group_becomes_the_changes_of_the_service_and_a_wrong_field_stands_at_its_key()
+    {
+        var (input, error) = SettingsGroup.Read(Posted(("p.days", " 30 "), ("p.stats", "1"), ("p.email", "ops@example.com"), ("p.level", "high")), Fields);
+        Assert.Null(error);
+        Assert.Equal(["p.days=30", "p.stats=true", "p.email=\"ops@example.com\"", "p.level=\"high\""], input!.Changes.Select(c => c.Key + "=" + c.Json).ToArray());
+
+        // a switch that was not posted is off; an empty number or text takes the setting back to its default
+        (input, error) = SettingsGroup.Read(Posted(("p.days", ""), ("p.email", ""), ("p.level", "low")), Fields);
+        Assert.Null(error);
+        Assert.Equal(["p.days=<default>", "p.stats=false", "p.email=<default>", "p.level=\"low\""], input!.Changes.Select(c => c.Key + "=" + (c.Json ?? "<default>")).ToArray());
+
+        // wrong: a number out of range or no number, a text too long, a choice that is none of the options: every one at its own key, nothing to save
+        (input, error) = SettingsGroup.Read(Posted(("p.days", "500"), ("p.email", new string('x', 21)), ("p.level", "extreme")), Fields);
+        Assert.Null(input);
+        Assert.Equal(ErrorKind.Invalid, error!.Kind);
+        Assert.Equal(new Dictionary<string, string> { ["p.days"] = "out_of_range", ["p.email"] = "too_long", ["p.level"] = "invalid" }, error.Fields);
+        (input, error) = SettingsGroup.Read(Posted(("p.days", "ten"), ("p.level", "low")), Fields);
+        Assert.Equal("invalid", error!.Fields!["p.days"]);
+
+        // a value the form could make is still checked by the rule of the setting: the group is the way a form looks, the rule decides (OPS-03)
+        var rules = new SettingRules([SettingRule.Int("p.days", SettingScope.Instance, 1, 20)]);
+        Assert.Null(rules.Find(SettingScope.Instance, "p.days")!.Normalize(System.Text.Json.JsonDocument.Parse("30").RootElement));
+    }
+}

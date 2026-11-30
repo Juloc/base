@@ -154,5 +154,6 @@ internal sealed class CataloguePage : Page
 
     public override ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.Redirect("/base/catalog", "catalog.hint"));
 
-    public override void Define(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Add(new CatalogueView());
+    // the badges are the catalogue's own example of MenuBadge: a count on the first place and a dot on the second, whatever the app calls them
+    public override void Define(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new CatalogueView());
 }
