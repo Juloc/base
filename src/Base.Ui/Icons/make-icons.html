@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Run by make-icons.sh in the machine's Chromium: draws every icon of ui/icons.js in both packs and prints the sprite into the element with the id out. -->
+<pre id="out"></pre>
+<script type="module">
+import { GLYPHS, BRANDS, PACKS, glyph } from './icons.js';
+
+// glyph() writes a whole <svg>; a symbol needs what is inside it. Inside a sprite the page's stylesheet cannot reach the parts (it is another
+// document), so the two classes of a part become attributes: an area takes the colour of --icon-area (the page sets it for "duo" and "filled"), a dot is filled.
+const inner = (svg) => svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')
+  .replaceAll(' class="f"', ' fill="var(--icon-area,none)"')
+  .replaceAll(' class="d"', ' fill="currentColor" stroke="none"');
+
+const symbols = [];
+for (const name of Object.keys(GLYPHS)) {
+  for (const pack of PACKS) {
+    const id = pack === 'filled' ? name + '-filled' : name;
+    symbols.push(`<symbol id="${id}" viewBox="0 0 24 24">${inner(glyph(name, '', pack))}</symbol>`);
+  }
+}
+for (const [name, markup] of Object.entries(BRANDS)) symbols.push(`<symbol id="brand-${name}" viewBox="0 0 24 24">${markup}</symbol>`);
+document.getElementById('out').textContent = symbols.join('\n');
+</script>

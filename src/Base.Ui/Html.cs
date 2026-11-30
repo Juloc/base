@@ -4,6 +4,14 @@ using System.Text;
 
 namespace Base.Ui;
 
+/// <summary>The files of the look the components of one page asked for (a handful, so a list).</summary>
+public sealed class PageUses
+{
+    private readonly List<string> _files = [];
+    public IReadOnlyList<string> Files => _files;
+    internal void Add(string file) { if (!_files.Contains(file)) _files.Add(file); }
+}
+
 /// <summary>
 /// The writer of a page: a <c>ref struct</c> over the answer's buffer, UTF-8 from the start. Text is encoded straight into the buffer (no string is built to
 /// be written), tags and attribute names are values made once, an address is checked where it is set. Nothing here uses LINQ or an iterator.
@@ -16,18 +24,29 @@ public ref struct Html
 
     private readonly IBufferWriter<byte> _w;
     private readonly TextSet _texts;
+    private readonly PageUses? _uses;
     private bool _inTag;
     private bool _classOpen, _classDone;
 
     /// <param name="formToken">The session's token for plain forms (SEC-04): the <c>Form</c> component writes it into its hidden field. Null on a page without a session.</param>
-    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null)
+    /// <param name="icons">Where the icon file lies and which pack the app uses; a page without it draws icons of the plain pack from a made-up address (a test of a part).</param>
+    /// <param name="uses">Collects the files of the look a component needs beyond the always loaded ones (the head names them, because it is written after the body).</param>
+    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null, IconSet? icons = null, PageUses? uses = null)
     {
         _w = writer;
+        _uses = uses;
         _texts = texts;
         FormToken = formToken;
+        Icons = icons ?? IconSet.Default;
     }
 
     public readonly string? FormToken { get; }
+
+    /// <summary>Says that this page needs a file of the look (<c>swatches.css</c>); the head links it. A page without a collector (a test of a part) ignores it.</summary>
+    public readonly void Use(string file) => _uses?.Add(file);
+
+    /// <summary>The icon file and the pack of the app (KIT-01).</summary>
+    public readonly IconSet Icons { get; }
 
     public readonly TextSet Texts => _texts;
 
@@ -104,6 +123,50 @@ public ref struct Html
         BeforeAttr();
         Put(attr.Prefix);
         Put(_texts.Get(key));
+        Put("\""u8);
+    }
+
+    /// <summary>
+    /// The address of one icon of the sprite: the file, <c>#</c>, the name (and <c>-filled</c> in the filled pack). Written piece by piece, so an icon in a row of a list allocates nothing.
+    /// The name must be one of the sprite (the icons of the components are constants, the places of the app are checked at start).
+    /// </summary>
+    internal void IconHref(IconSet icons, string name)
+    {
+        BeforeAttr();
+        Put(Attr.Href.Prefix);
+        EncodeText(icons.File);
+        Put("#"u8);
+        EncodeText(name);
+        if (icons.Filled) Put("-filled"u8);
+        Put("\""u8);
+    }
+
+    /// <summary>
+    /// An address made of a fixed start, the id of a row and a fixed end (<c>/items/</c>, the id, <c>/edit</c>), written without building a string: a link in every row of a list costs
+    /// nothing per row. The start is checked as any address is; the id is hex and dashes and cannot change the scheme.
+    /// </summary>
+    public void SetUrl(Attr attr, string start, Guid id, string end = "")
+    {
+        BeforeAttr();
+        if (!attr.IsUrl) throw new ArgumentException($"'{attr.Name}' is not an address attribute.", nameof(attr));
+        if (!IsSafeUrl(start)) throw new ArgumentException("The address has a scheme that is not allowed here (only relative, http, https and mailto).", nameof(start));
+        Put(attr.Prefix);
+        EncodeText(start);
+        var span = _w.GetSpan(36);
+        if (!Utf8Formatter.TryFormat(id, span, out var n)) throw new InvalidOperationException("id");
+        _w.Advance(n);
+        if (end.Length > 0) EncodeText(end);
+        Put("\""u8);
+    }
+
+    /// <summary>The id of a row as text (<c>d</c> format), for a value a form posts back.</summary>
+    public void SetValue(Attr attr, Guid id)
+    {
+        BeforeAttr();
+        Put(attr.Prefix);
+        var span = _w.GetSpan(36);
+        if (!Utf8Formatter.TryFormat(id, span, out var n)) throw new InvalidOperationException("id");
+        _w.Advance(n);
         Put("\""u8);
     }
 

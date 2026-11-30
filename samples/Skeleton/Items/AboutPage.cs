@@ -17,7 +17,6 @@ public sealed class AboutPage : Page
     public override void Define(PageBody page)
     {
         page.Title("about.title")
-            .Add(new El(Tag.H1, new T("about.title")).Class("page-title"))
             .Add(new El(Tag.P, new T("about.text")));
         if (_name is not null) page.Add(new El(Tag.P, new Text(_name)));
     }

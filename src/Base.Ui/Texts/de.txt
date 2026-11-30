@@ -1,7 +1,63 @@
-# The texts of the base's own parts (German is the default language).
+# The texts of the base's own parts.
 form.error.required = Bitte ausfüllen.
 form.error.too_long = Zu lang.
 form.error.too_short = Zu kurz.
 form.error.invalid = Das ist nicht gültig.
 form.error.out_of_range = Außerhalb des erlaubten Bereichs.
 steps.label = Schritt {n} von {of}
+
+# the shell (SHELL-01), the same words as the 0.x shell
+shell.nav = Bereiche
+shell.skip = Zum Inhalt springen
+shell.person_menu = Menü der Person
+shell.sign_out = Abmelden
+settings.scheme_auto = System
+settings.scheme_light = Hell
+settings.scheme_dark = Dunkel
+lang.de = Deutsch
+lang.en = English
+lang.system = System
+toast.region = Meldungen
+bar.actions = Aktionen
+table.actions = Aktionen
+
+# the settings every app has (the person's own appearance), the same words as the 0.x settings page
+settings.title = Einstellungen
+settings.appearance = Darstellung
+settings.scheme = Design
+settings.language = Sprache
+settings.accent = Farbe
+settings.accent_hint = Deine eigene Farbe für diese App. Alle anderen Farben richten sich danach.
+
+# common words of buttons and lists
+common.back = Zurück
+common.close = Schließen
+common.cancel = Abbrechen
+common.next = Weiter
+common.save = Speichern
+common.delete = Löschen
+common.search = Suchen
+common.edit = Bearbeiten
+color.app = Farbe der App
+color.custom = Eigene Farbe wählen
+
+# the pages that say something went wrong (403, 404, ...)
+error.home = Zur Startseite
+error.400.title = Das hat nicht geklappt
+error.400.text = Die Anfrage wurde nicht verstanden. Geh zurück und versuch es noch einmal.
+error.401.title = Bitte anmelden
+error.401.text = Du bist nicht angemeldet, oder die Sitzung ist zu Ende.
+error.403.title = Nicht erlaubt
+error.403.text = Das darfst du nicht öffnen oder tun.
+error.404.title = Seite nicht gefunden
+error.404.text = Diese Seite gibt es nicht oder nicht mehr.
+error.405.title = So nicht möglich
+error.405.text = Diese Adresse nimmt diese Anfrage nicht an.
+error.413.title = Zu groß
+error.413.text = Was du geschickt hast, ist zu groß. Schick weniger und versuch es noch einmal.
+error.429.title = Bitte einen Moment warten
+error.429.text = Zu viele Versuche. Bitte in {seconds} Sekunden erneut versuchen.
+error.500.title = Etwas ist schiefgegangen
+error.500.text = Der Server konnte das nicht tun. Es steht im Protokoll. Bitte versuch es später noch einmal.
+error.other.title = Etwas ist schiefgegangen
+error.other.text = Das hat nicht geklappt. Bitte noch einmal versuchen.

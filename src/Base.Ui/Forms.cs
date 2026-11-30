@@ -42,6 +42,18 @@ public sealed class FormState
     /// <summary>The value to show in a field: what was entered, else the starting value.</summary>
     public string Value(string name, string start = "") => _entered is { } e ? e.Get(name) : start;
 
+    private bool _focusClaimed;
+
+    /// <summary>
+    /// The first wrong control of a form, in the order the page writes them, asks for the focus (FORM-02) and the others do not: true once. A state without errors never gives it.
+    /// </summary>
+    internal bool ClaimFocus()
+    {
+        if (_errors is null || _focusClaimed) return false;
+        _focusClaimed = true;
+        return true;
+    }
+
     /// <summary>The code of the problem of a field (<c>required</c>, <c>too_long</c>, ...), or null.</summary>
     public string? Error(string name) => _errors is not null && _errors.TryGetValue(name, out var code) ? code : null;
 }

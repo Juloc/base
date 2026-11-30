@@ -39,6 +39,15 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>The icon of the app: a name from the icon file of the base (<c>ui/icons.js</c>).</summary>
     public string Icon { get; init; } = "grid";
 
+    /// <summary>
+    /// The places of the app's menu on the 1.0 pipeline (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
+    /// settings (in the person menu and at the bottom of the side list). Empty means a shell without places.
+    /// </summary>
+    public IReadOnlyList<Base.Ui.Place> Places { get; init; } = [];
+
+    /// <summary>The icon pack of the whole app, named once (KIT-01): <c>outline</c> (the default) or <c>filled</c>. The two are never mixed on a page.</summary>
+    public string IconPack { get; init; } = "outline";
+
     /// <summary>The colour of the app as an angle on the colour wheel (0 to 359): the same number as <c>--accent-hue</c> in its stylesheet (COLOR-01).</summary>
     public int AccentHue { get; init; } = 250;
 

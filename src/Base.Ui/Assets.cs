@@ -30,7 +30,10 @@ public sealed class Assets
     public bool Has(string path) => _files.ContainsKey(path);
 
     /// <summary>Reads the embedded files (<c>assets/...</c>) of the assemblies.</summary>
-    public Assets(params Assembly[] assemblies)
+    public Assets(params Assembly[] assemblies) : this(assemblies, null) { }
+
+    /// <param name="generated">Files made at start from data of the code (the dots of the colour presets), not read from the assembly.</param>
+    public Assets(Assembly[] assemblies, IReadOnlyDictionary<string, byte[]>? generated)
     {
         var raw = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (var assembly in assemblies)
@@ -44,6 +47,10 @@ public sealed class Assets
                 stream.CopyTo(ms);
                 if (!raw.TryAdd(path, ms.ToArray())) throw new InvalidOperationException($"The file '{path}' exists twice.");
             }
+
+        if (generated is not null)
+            foreach (var (path, bytes) in generated)
+                if (!raw.TryAdd(path, bytes)) throw new InvalidOperationException($"The file '{path}' exists twice.");
 
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (var (path, bytes) in raw)
@@ -61,7 +68,8 @@ public sealed class Assets
 
     private static string? ContentTypeOf(string path) =>
         path.EndsWith(".css", StringComparison.Ordinal) ? "text/css; charset=utf-8" :
-        path.EndsWith(".js", StringComparison.Ordinal) ? "text/javascript; charset=utf-8" : null;
+        path.EndsWith(".js", StringComparison.Ordinal) ? "text/javascript; charset=utf-8" :
+        path.EndsWith(".svg", StringComparison.Ordinal) ? "image/svg+xml" : null;
 
     private static byte[] Compress(byte[] bytes, bool brotli)
     {

@@ -68,54 +68,6 @@ public sealed class El(Tag tag, params IComponent[] children) : IComponent
     }
 }
 
-/// <summary>The cell of a column: writes the content of one cell straight into the writer. Make it <c>static</c>, so a row costs no object.</summary>
-public delegate void Cell<in TRow>(ref Html h, TRow row);
-
-/// <summary>A column: the key of its header text, and how a row writes its cell.</summary>
-public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write);
-
-/// <summary>
-/// A table over rows. It holds the rows and the columns and writes every row straight into the writer: no object is made per row or cell,
-/// so a list of 200 rows allocates what a list of 2 does. Without rows it writes an empty state instead of a table (LIST-02).
-/// On a narrow screen each row becomes a small card (<c>cards</c>, MOBILE-02); the label of each cell is its header.
-/// </summary>
-public sealed class Table<TRow>(IReadOnlyList<TRow> rows, Column<TRow>[] columns, string emptyKey) : IComponent
-{
-    public void Write(ref Html h)
-    {
-        if (rows.Count == 0)
-        {
-            h.Open(Tag.Div); h.Class("empty"u8);
-            h.Open(Tag.P); h.Class("empty-text"u8); h.T(emptyKey); h.Close(Tag.P);
-            h.Close(Tag.Div);
-            return;
-        }
-        h.Open(Tag.Div); h.Class("table-wrap"u8);
-        h.Open(Tag.Table); h.Class("table"u8); h.Class("cards"u8);
-        h.Open(Tag.Thead); h.Open(Tag.Tr);
-        for (var c = 0; c < columns.Length; c++)
-        {
-            h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.T(columns[c].HeaderKey); h.Close(Tag.Th);
-        }
-        h.Close(Tag.Tr); h.Close(Tag.Thead);
-        h.Open(Tag.Tbody);
-        for (var r = 0; r < rows.Count; r++)
-        {
-            var row = rows[r];
-            h.Open(Tag.Tr);
-            for (var c = 0; c < columns.Length; c++)
-            {
-                h.Open(Tag.Td);
-                h.AttrT(Attr.DataLabel, columns[c].HeaderKey);
-                columns[c].Write(ref h, row);
-                h.Close(Tag.Td);
-            }
-            h.Close(Tag.Tr);
-        }
-        h.Close(Tag.Tbody); h.Close(Tag.Table); h.Close(Tag.Div);
-    }
-}
-
 /// <summary>
 /// A drawn icon from the parts of a glyph (the format of <c>ui/icons.js</c>: <c>path</c>, <c>circle</c>, <c>ellipse</c> and <c>rect</c> elements on a 24 px grid, drawn with the
 /// current colour). The markup is read once, in the constructor, into elements with attributes of a fixed set; anything else in it is an error of the code. The icon sprite of the
@@ -170,20 +122,6 @@ public sealed partial class Glyph : IComponent
     }
 }
 
-/// <summary>A message that stays in the page. <paramref name="kind"/> is <c>danger</c>, <c>warn</c>, <c>ok</c> or empty for a quiet note; a danger notice is announced at once (<c>role="alert"</c>).</summary>
-public sealed class Notice(string kind, params IComponent[] content) : IComponent
-{
-    public void Write(ref Html h)
-    {
-        h.Open(Tag.Div); h.Class("notice"u8); if (kind.Length > 0) h.Class(kind); h.Set(Attr.Role, kind == "danger" ? "alert" : "note");
-        Glyph.Alert.Write(ref h);
-        h.Open(Tag.Div); h.Class("notice-text"u8);
-        foreach (var c in content) c.Write(ref h);
-        h.Close(Tag.Div);
-        h.Close(Tag.Div);
-    }
-}
-
 /// <summary>The marker of a setup in steps: <c>n</c> of <c>of</c> bars are filled (SHELL-style progress of the door).</summary>
 public sealed class Steps(int n, int of) : IComponent
 {
@@ -214,14 +152,5 @@ public sealed class QuietLink(string href, string labelKey) : IComponent
     public void Write(ref Html h)
     {
         h.Open(Tag.A); h.Class("quiet"u8); h.Set(Attr.Href, href); h.T(labelKey); h.Close(Tag.A);
-    }
-}
-
-/// <summary>A link that looks like a button (a way back, a way on that needs no form). <paramref name="href"/> must be an address the writer accepts.</summary>
-public sealed class LinkButton(string href, string labelKey, bool primary = false) : IComponent
-{
-    public void Write(ref Html h)
-    {
-        h.Open(Tag.A); h.Class("btn"u8); h.Class(primary ? "primary"u8 : "ghost"u8); h.Set(Attr.Href, href); h.T(labelKey); h.Close(Tag.A);
     }
 }

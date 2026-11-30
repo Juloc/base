@@ -48,11 +48,11 @@ public partial class PageBudgetTests
         foreach (var part in new[] { "shell;dur=", "data;dur=", "render;dur=", "total;dur=" }) Assert.Contains(part, response.Headers.GetValues("Server-Timing").Single());
 
         // 50 rows and a way to the next ones; the person's language is German
-        Assert.Equal(51, Regex.Matches(html, "<tr>").Count); // the head row and 50 rows
+        Assert.Equal(50, Regex.Matches(html, "<tr class=\"t-row\">").Count); // 50 rows (and the head row, which has no class)
         Assert.Matches("href=\"\\?after=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("lang=\"de\"", html);
-        Assert.Contains("Note &lt;", html);
-        Assert.DoesNotContain("Note <", html);
+        Assert.Matches("Item &lt;[0-9]+&gt; &amp; more", html);      // a title is encoded (the list shows no note any more, as the 0.x list did not)
+        Assert.DoesNotContain("Item <", html);
 
         // no script, no inline style, no handler (SEC-02, PAGE-01 of the design)
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
@@ -65,7 +65,7 @@ public partial class PageBudgetTests
         var second = await client.SendAsync(kit.Get("/" + next, member.Token));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.StartsWith("calls=1, trips=2, statements=2, ", second.Headers.GetValues("X-Base-Counts").Single());
-        Assert.Equal(51, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr>").Count);
+        Assert.Equal(50, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr class=\"t-row\">").Count);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public partial class PageBudgetTests
         // a viewer may read the list but sees no form
         var viewerPage = await (await client.SendAsync(kit.Get("/", viewer.Token))).Content.ReadAsStringAsync();
         Assert.Contains("Nothing on the list yet.", viewerPage);         // the viewer's own list is empty (the items belong to the member)
-        Assert.DoesNotContain("action=\"/\"", viewerPage);      // no form of a new entry (the only form left is the sign-out button, which posts to /sign-out)
+        Assert.DoesNotContain("/items/new", viewerPage);      // no form and no link of a new entry (the forms left are the sign-out and the preferences of the person menu, and the search, which asks)
     }
 
     [Fact]
@@ -132,20 +132,74 @@ public partial class PageBudgetTests
         var (kit, member, _) = await StartAsync(db, items: 10);
         await using var _ = kit;
 
-        var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("Buy milk", "two litres")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("Buy milk", "two litres")));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
         // the read side: the caller statement is the only trip. The write side: the check of the session (AUTH-12) with BEGIN in the same send,
         // the insert, COMMIT: BEGIN (and the reset of the pooled connection) travel with the first command, so they are not trips of their own (decision 159).
         Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", SkeletonKit.Numbers(post));
 
-        // an invalid input is refused before any transaction: no write trip at all; the page is loaded again for the answer (one read call, one more trip)
-        var invalid = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("")));
+        // an invalid input is refused before any transaction: no write trip at all; the page of the form is shown again for the answer (it reads nothing of its own, so no call and no trip beyond the caller)
+        var invalid = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("")));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(invalid));
+        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(invalid));
 
         // and the page itself still costs what it did, with the new row in it
         var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
         Assert.Contains("Buy milk", await page.Content.ReadAsStringAsync());
+    }
+
+    /// <summary>
+    /// Every page of the start app, asked once with 10 000 made-up rows behind the list, keeps the default budgets (calls at most 3, trips at most 3, HTML at most 100 kB), and the exact counts are the ones written here:
+    /// a page that starts asking in a loop, or grows by one small service at a time, is red here. The shell around each page reads nothing, so a page that reads one thing is two trips: the caller and the page's batch.
+    /// </summary>
+    [Fact]
+    public async Task Every_page_of_the_start_app_keeps_the_default_budgets_with_10000_rows_and_these_exact_counts()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
+
+        var asked = new List<(string Name, string Counts)>();
+        async Task Get(string url)
+        {
+            var response = await kit.Client.SendAsync(kit.Get(url, member.Token));
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var m = Counts().Match(response.Headers.GetValues("X-Base-Counts").Single());
+            Assert.InRange(int.Parse(m.Groups[1].Value), 0, 3);                       // service calls
+            Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);                       // trips
+            Assert.InRange(int.Parse(m.Groups[4].Value), 1, 100_000);                 // bytes
+            asked.Add(("GET " + url, SkeletonKit.Numbers(response)));
+        }
+        foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" }) await Get(url);
+
+        async Task Post(string url, params (string, string)[] fields)
+        {
+            var response = await kit.Client.SendAsync(kit.Post(url, member, member.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2))));
+            Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+            asked.Add(("POST " + url, SkeletonKit.Numbers(response)));
+        }
+        await Post("/items/new", ("title", "New"), ("note", ""));
+        await Post($"/items/{id}/edit", ("title", "Changed"), ("note", "x"));
+        await Post($"/items/{id}/done", ("done", "1"), ("next", "/"));
+        await Post("/settings", ("scheme", "dark"), ("lang", "en"), ("accent", "#1e6fd9"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));
+        await Post("/settings", ("scheme", "dark"), ("lang", "en"), ("accent", ""), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));       // the app's colour: the setting goes away
+        await Post("/preferences", ("scheme", "light"), ("next", "/"));
+        await Post($"/items/{id}/delete");
+
+        var table = asked.Select(a => $"{a.Name.Replace(id.ToString(), "ID")} => {a.Counts}").ToArray();
+        TestContext.Current.SendDiagnosticMessage(string.Join("\n", table));
+        const string Read = "calls=1, trips=2, statements=2, wtrips=0, wstatements=0";          // the caller, then the page's one batch
+        const string Nothing = "calls=0, trips=1, statements=1, wtrips=0, wstatements=0";        // a page that reads nothing of its own: the caller only
+        const string Write = "calls=1, trips=1, statements=1, wtrips=3, wstatements=2";          // the check of the session, the statement, the commit (BEGIN travels with the first)
+        string[] expected =
+        [
+            "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
+            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => " + Read, "GET /about => " + Nothing,
+            "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
+            "POST /settings => " + Write, "POST /settings => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
+        ];
+        Assert.Equal(expected, table);
     }
 }

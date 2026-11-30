@@ -1,7 +1,10 @@
 using Base.Accounts;
 using Base.Core;
 using Base.Data;
+using Base.Service;
+using Base.Ui;
 using Base.Web;
+using Base.Web.Settings;
 
 namespace Skeleton;
 
@@ -20,6 +23,15 @@ public static class SkeletonHost
     {
         Migrations = [Migrations],
         Description = new Localized("A small list of things to remember.", "Eine kleine Liste von Dingen, die man nicht vergessen will."),
+        Icon = "bookmark",
+        // the one setting of the list: the person's own filter, which is also the default of the "open only" choice
+        Settings = [SettingRule.Bool("items.hideDone", SettingScope.Person)],
+        // the menu: the list, and the settings at the foot (and in the person menu)
+        Places =
+        [
+            new("/", "nav.items", "list", "items.read"),
+            new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
+        ],
         Roles =
         [
             new(Roles.Admin, new Localized("Administrator", "Administration")),
@@ -28,12 +40,15 @@ public static class SkeletonHost
         ],
     };
 
-    /// <summary>Makes the app. The connection string comes from the setting BASE_DB. <paramref name="configure"/> lets a test change the host (for example the test server).</summary>
-    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
+    /// <summary>
+    /// Makes the app. The connection string comes from the setting BASE_DB. <paramref name="configure"/> lets a test change the host (for example the test server); <paramref name="options"/> lets it
+    /// change the app's definition (a place of the menu that only some roles may open).
+    /// </summary>
+    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null, Func<BaseAppOptions, BaseAppOptions>? options = null)
     {
         var builder = WebApplication.CreateSlimBuilder(args);
         configure?.Invoke(builder);
-        builder.AddBasePages(Options);
+        builder.AddBasePages(options is null ? Options : options(Options));
         var app = builder.Build();
         app.UseBasePages();
         app.MapBasePages();

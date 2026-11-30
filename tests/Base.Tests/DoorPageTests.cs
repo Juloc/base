@@ -458,8 +458,8 @@ public partial class DoorPageTests
 
         // the page has the button: a small form with the token of the session
         var (_, home) = await Send(kit, Get(kit, "/", cookie));
-        Assert.Contains("<form class=\"stack\" method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"" + token + "\">", home);
-        Assert.Contains("Sign out</button>", home);
+        Assert.Contains("<form method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"" + token + "\">", home);       // in the person menu of the shell
+        Assert.Contains("Sign out</span></button>", home);
 
         // a get is no sign-out (a link must never do it)
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await kit.Client.SendAsync(Get(kit, "/sign-out", cookie))).StatusCode);

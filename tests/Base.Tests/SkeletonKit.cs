@@ -31,7 +31,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false)
+    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
     {
         var kit = new SkeletonKit(db);
         kit.App = SkeletonHost.Build([], b =>
@@ -46,7 +46,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
             b.Services.AddSingleton<TimeProvider>(kit.Accounts.Clock);
             // the test server knows no client address: every request comes from the same made-up one, as it would from one browser
             b.Services.AddTransient<IStartupFilter, ClientFilter>();
-        });
+        }, options);
         await SkeletonHost.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();
         if (https)
@@ -77,7 +77,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
 
     public async Task SeedItemsAsync(Guid user, int count) =>
         await db.ExecAsync(
-            "insert into sk_items (id, user_id, title, note, done, created_at) select gen_random_uuid(), $1, 'Item ' || g, 'Note <' || g || '>', g % 3 = 0, now() - g * interval '1 minute' from generate_series(1, $2) g",
+            "insert into sk_items (id, user_id, title, note, done, created_at) select gen_random_uuid(), $1, 'Item <' || g || '> & more', 'Note <' || g || '>', g % 3 = 0, now() - g * interval '1 minute' from generate_series(1, $2) g",
             user, count);
 
     public HttpRequestMessage Get(string url, string? token = null, string? cookieName = null, string? extraCookie = null)

@@ -1,8 +1,10 @@
+using Base.Core;
 using Base.Accounts;
 using Base.Data;
 using Base.Service;
 using Base.Ui;
 using Base.Web.Door;
+using Base.Web.Settings;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -47,12 +49,17 @@ public static class BasePages
         services.AddSingleton(sp => new Migrator(sp.GetRequiredService<DataSources>().Write, [AccountsModule.Migrations, BaseApp.Migrations, .. options.Migrations], options.MigrationTable));
         services.TryAddSingleton(TimeProvider.System);   // time from one place (CODE-05); a test registers its own clock before these calls
         services.AddBaseAccounts(options.Name, SecretBox.ResolveKey(cfg["BASE_SECRET_KEY"], cfg["BASE_DATA"] ?? "data"), cfg["BASE_SETUP_CODE"], options.Roles);
-        services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, options.Assembly);
+        services.AddSingleton(new SettingRules([.. SettingRules.OfTheBase, .. options.Settings]));
+        services.AddSingleton<SettingsStore>();
+        services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, typeof(BasePages).Assembly, options.Assembly);
         services.AddSingleton<IClientReader, WebClientReader>();
         services.AddSingleton<ProxyTrust>();
         services.AddSingleton<DoorBrand>();
         services.AddHostedService<IdleTrim>();   // memory back after work, once the app is quiet: the hash of a sign-in needs 64 MiB (LESSONS, 0.4.7)
         services.AddUi(typeof(BasePages).Assembly, options.Assembly);
+        if (options.IconPack is not ("outline" or "filled")) throw new ArgumentException($"The icon pack '{options.IconPack}' is not one of outline and filled.", nameof(options));
+        // the shell: the app's name, its mark (the same drawing as at the door), the places of its menu and its icon pack; a place with an icon the base does not have stops the start
+        services.AddSingleton(sp => new ShellInfo(options.Name, sp.GetRequiredService<DoorBrand>().Mark, options.Places, options.IconPack == "filled"));
         // The middleware itself believes any address, but only requests from a trusted proxy reach it at all (UseWhen in UseBasePages, ProxyTrust).
         services.Configure<ForwardedHeadersOptions>(o =>
         {
@@ -87,6 +94,7 @@ public static class BasePages
         var proxies = app.Services.GetRequiredService<ProxyTrust>();
         app.UseWhen(ctx => proxies.IsTrusted(ctx.Connection.RemoteIpAddress), branch => branch.UseForwardedHeaders());
         app.UseMiddleware<PagesErrorBoundary>();
+        app.UseMiddleware<UnknownAddress>();
         app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx); return next(ctx); });
         app.UseResponseCompression();
     }
@@ -96,7 +104,21 @@ public static class BasePages
         app.MapPages(typeof(BasePages).Assembly, app.Services.GetRequiredService<BaseAppOptions>().Assembly);
 }
 
-/// <summary>Catches what nobody expected on a page: logs it and answers with a plain short text, never with a stack trace.</summary>
+/// <summary>
+/// An address that no page and no file answers (404) shows the page of the base for a browser, in the look of the others, instead of an empty answer. A request that is not for HTML, and an answer that
+/// a page or a file made itself (a 404 of its own with an endpoint), stay as they are.
+/// </summary>
+internal sealed class UnknownAddress(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        await next(ctx);
+        if (ctx.Response.StatusCode != StatusCodes.Status404NotFound || ctx.Response.HasStarted || ctx.GetEndpoint() is not null || ctx.Response.ContentLength is > 0 || !ErrorPages.Wants(ctx.Request)) return;
+        await ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, Error.NotFound());
+    }
+}
+
+/// <summary>Catches what nobody expected on a page: logs it (one line with the error) and answers with a page that says only that something went wrong, never with a stack trace or the message of the exception.</summary>
 internal sealed class PagesErrorBoundary(RequestDelegate next, ILogger<PagesErrorBoundary> log)
 {
     public async Task InvokeAsync(HttpContext ctx)
@@ -104,17 +126,13 @@ internal sealed class PagesErrorBoundary(RequestDelegate next, ILogger<PagesErro
         try { await next(ctx); }
         catch (BadHttpRequestException e) when (!ctx.Response.HasStarted)
         {
-            ctx.Response.StatusCode = e.StatusCode == StatusCodes.Status413PayloadTooLarge ? StatusCodes.Status413PayloadTooLarge : StatusCodes.Status400BadRequest;
-            ctx.Response.ContentType = "text/plain; charset=utf-8";
-            await ctx.Response.WriteAsync($"{ctx.Response.StatusCode} The request is not valid.");
+            var status = e.StatusCode == StatusCodes.Status413PayloadTooLarge ? StatusCodes.Status413PayloadTooLarge : StatusCodes.Status400BadRequest;
+            await ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, status, 0, "The request is not valid.");
         }
         catch (Exception e) when (e is not OperationCanceledException && !ctx.Response.HasStarted)
         {
             log.LogError(e, "Unexpected error in {Method} {Path}", ctx.Request.Method, ctx.Request.Path);
-            ctx.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            ctx.Response.ContentType = "text/plain; charset=utf-8";
-            ctx.Response.Headers.CacheControl = "no-store";
-            await ctx.Response.WriteAsync("500 Something went wrong on the server.");
+            await ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, StatusCodes.Status500InternalServerError, 0, "Something went wrong on the server.");
         }
     }
 }
