@@ -177,15 +177,16 @@ export function installationCard() {
 /**
  * The AI through the centre, for the signed-in person (AI-01): on or off (off until they switch it on), their calls a day (1 to 100) and how many are used today.
  * Without a connected centre it says the AI is not available, and nothing else (CODE-01). state: { configured, enabled, usedToday, limit } for the catalogue.
+ * onchange(state) is called after the person switched it on or off, so an AI feature on the same page can follow at once.
  */
-export function aiCard({ state: given } = {}) {
+export function aiCard({ state: given, onchange } = {}) {
   const body = h('div', { class: 'stack' }, skeleton(2));
   const draw = (s) => {
     if (!s.configured) { body.replaceChildren(notice(t('ai.notAvailable'))); return; }
     const today = h('p', { class: 'field-hint', text: t('ai.today', { used: s.usedToday, limit: s.limit }) });
     const save = (k, value) => (given ? Promise.resolve() : prefs.set(k, value));
     const on = switchField({ label: t('ai.enable'), hint: t('ai.enableHint'), name: 'aiEnabled', checked: s.enabled,
-      onchange: (e) => { save('ai.enabled', e.target.checked).then(() => { limit.hidden = !e.target.checked; }).catch((err) => { e.target.checked = !e.target.checked; toast(errorText(err), { kind: 'danger' }); }); } });
+      onchange: (e) => { save('ai.enabled', e.target.checked).then(() => { s.enabled = e.target.checked; limit.hidden = !s.enabled; onchange?.({ ...s }); }).catch((err) => { e.target.checked = !e.target.checked; toast(errorText(err), { kind: 'danger' }); }); } });
     const limit = field({ label: t('ai.limit'), name: 'aiLimit', type: 'number', min: 1, max: 100, inputmode: 'numeric', value: String(s.limit), hint: t('ai.limitHint') });
     limit.hidden = !s.enabled;
     limit.querySelector('input').addEventListener('change', async (e) => {

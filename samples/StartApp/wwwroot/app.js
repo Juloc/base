@@ -182,9 +182,10 @@ function run(me) {
     const own = h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('settings.list') }),
       switchField({ label: t('items.hideDone'), hint: t('settings.hideDoneHint'), name: 'hideDone', checked: prefs.get('items.hideDone', false),
         onchange: (e) => prefs.set('items.hideDone', e.target.checked).catch((err) => toast(errorText(err), { kind: 'danger' })) }));
+    const ask = askCard();
     return {
       title: t('settings.title'),
-      body: h('div', { class: 'page columns' }, appearanceCard(), own, aiCard(), askCard(), securityCard(me), devicesCard(), historyCard(),
+      body: h('div', { class: 'page columns' }, appearanceCard(), own, aiCard({ onchange: ask.draw }), ask.el, securityCard(me), devicesCard(), historyCard(),
         me.roles.includes('admin') ? peopleCard(me) : null, me.roles.includes('admin') ? hubCard(me) : null,
         me.roles.includes('admin') ? connectionsCard() : null, me.roles.includes('admin') ? installationCard() : null, aboutCard(me)),
     };
@@ -202,8 +203,9 @@ function run(me) {
       const r = await api('POST', '/api/items/ask', v);
       answer.replaceChildren(h('p', { class: 'pre', text: r.answer }));     // the answer is text, never markup (SEC-05)
     });
-    api('GET', '/api/account/ai').then((s) => body.replaceChildren(
-      !s.configured ? notice(t('ai.notAvailable')) : !s.enabled ? notice(t('ask.switchOn')) : form)).catch((e) => body.replaceChildren(notice(errorText(e), 'danger')));
-    return h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('ask.title') }), h('p', { class: 'muted', text: t('ask.intro') }), body);
+    // what the person's AI card says decides what this card shows; it follows the switch at once (aiCard's onchange)
+    const draw = (s) => body.replaceChildren(!s.configured ? notice(t('ai.notAvailable')) : !s.enabled ? notice(t('ask.switchOn')) : form);
+    api('GET', '/api/account/ai').then(draw).catch((e) => body.replaceChildren(notice(errorText(e), 'danger')));
+    return { el: h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('ask.title') }), h('p', { class: 'muted', text: t('ask.intro') }), body), draw };
   }
 }
