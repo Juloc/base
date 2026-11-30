@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -54,13 +55,16 @@ public sealed record AiState(bool Configured, bool Enabled, int UsedToday, int L
 /// the daily cap for everybody, in one locked statement (else <c>ai_limit</c>, nothing goes to the hub); then <c>POST {hub}/api/ai/v1/chat</c> with the app key as
 /// Bearer, 60 seconds at most and an answer of 200 KB at most; the hub's error code becomes <c>ai_used_up</c>, <c>ai_unavailable</c> or <c>ai_failed</c>.
 /// It never sends a token of the person (no <c>X-Hub-Token</c>: the key acts for the app, never as a person) and logs only the purpose and the code.
+/// While the administrator switches on <c>ai.person_header</c> (off by default: JulOS does not read it yet), it sends <c>X-AI-Person</c>, a random pseudonym
+/// per person made and kept here, so the hub can count per person without knowing who it is.
 /// The prompts, the context and reading the answer stay in the app.
 /// </summary>
 public sealed partial class HubAi : IDisposable
 {
     public const int DefaultMaxTokens = 1024, MaxTokens = 16384, MaxAnswerBytes = 200_000, MaxRequestChars = 200_000;
     public const int DefaultDailyCalls = 20, DefaultCap = 60;
-    public const string EnabledKey = "ai.enabled", CallsKey = "ai.daily_calls", CapKey = "ai.daily_calls_cap", ModelKey = "ai.model", EffortKey = "ai.effort";
+    public const string EnabledKey = "ai.enabled", CallsKey = "ai.daily_calls", CapKey = "ai.daily_calls_cap", ModelKey = "ai.model", EffortKey = "ai.effort", PersonHeaderKey = "ai.person_header";
+    public const string PersonHeader = "X-AI-Person";
     public static readonly string[] Efforts = ["minimal", "low", "medium", "high", "xhigh"];
 
     [GeneratedRegex("^[a-z][a-z0-9._-]{0,39}$")]
@@ -77,6 +81,7 @@ public sealed partial class HubAi : IDisposable
         SettingRule.Int(CapKey, SettingScope.Instance, 1, 1000),
         new SettingRule(ModelKey, SettingScope.Instance, v => v.ValueKind == JsonValueKind.String && v.GetString() is { } s && ModelPattern().IsMatch(s) ? JsonSerializer.Serialize(s) : null),
         SettingRule.OneOf(EffortKey, SettingScope.Instance, Efforts),
+        SettingRule.Bool(PersonHeaderKey, SettingScope.Instance),
     ];
 
     private readonly HubKeyStore _keys;
@@ -161,6 +166,13 @@ public sealed partial class HubAi : IDisposable
         }, ct);
     }
 
+    /// <summary>The person's pseudonym towards the hub: 128 random bits, made at the first call and kept (one per person and app); never derived from the id or the name.</summary>
+    internal async Task<string> PseudonymAsync(Guid userId, CancellationToken ct)
+    {
+        await _db.ExecAsync("insert into ai_people (user_id, pseudonym) values ($1, $2) on conflict (user_id) do nothing", ct, userId, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
+        return (await _db.ScalarAsync<string>("select pseudonym from ai_people where user_id = $1", ct, userId))!;
+    }
+
     private async Task<Result<string>> CallAsync(Guid userId, string system, string text, int maxTokens, CancellationToken ct)
     {
         if (!await EnabledAsync(userId, ct)) return AiCodes.OffError();
@@ -176,6 +188,7 @@ public sealed partial class HubAi : IDisposable
         using var req = new HttpRequestMessage(HttpMethod.Post, hub.Url + "/api/ai/v1/chat") { Content = new ByteArrayContent(ChatBody(model, effort, maxTokens, system, text)) };
         req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", hub.Key);
+        if (instance.TryGetValue(PersonHeaderKey, out var pseudonymOn) && pseudonymOn == "true") req.Headers.Add(PersonHeader, await PseudonymAsync(userId, ct));
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(Timeout);
         try

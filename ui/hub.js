@@ -3,7 +3,8 @@
  * on or off, and a button that reads the description of the centre. The secret is sent to the server and never comes back (AUTH-13).
  *   hubCard(me)
  * The settings card "Connections" (role admin, 0.5.0, AI-01): the address of the centre's API and the app key it made for this app, the level of the AI
- * (a model of the centre and an effort) and the daily cap for everybody. The key is sent to the server and never comes back.
+ * (a model of the centre and an effort), the daily cap for everybody and whether the centre may count per person (a pseudonym, off by default).
+ * The key is sent to the server and never comes back.
  *   connectionsCard({ state })      state: { url, keySet, host } instead of asking the server (the catalogue)
  * ===================================================================== */
 import { t } from './i18n.js';
@@ -110,6 +111,8 @@ export function connectionsCard({ state: given } = {}) {
   const modelField = field({ label: t('conn.model'), name: 'model', type: 'select', value: 'default', options: [['default', t('conn.modelDefault')]] });
   const effortField = field({ label: t('conn.effort'), name: 'effort', type: 'select', value: '', options: efforts(EFFORTS) });
   const cap = field({ label: t('conn.cap'), name: 'cap', type: 'number', min: 1, max: 1000, inputmode: 'numeric', hint: t('conn.capHint'), placeholder: '60' });
+  const person = switchField({ label: t('conn.personHeader'), hint: t('conn.personHeaderHint'), name: 'personHeader' });
+  person.classList.remove('reverse');
   const modelBox = modelField.querySelector('.dd'), effortBox = effortField.querySelector('.dd');
   let models = [];
   function efforts(list) { return [['', t('conn.effortDefault')], ...list.map((e) => [e, t('conn.effort.' + e)])]; }
@@ -130,7 +133,7 @@ export function connectionsCard({ state: given } = {}) {
     fitEfforts();
   }
   const levelForm = submit(h('form', { class: 'form' }, h('h3', { class: 'h3', text: t('conn.level') }), h('p', { class: 'field-hint', text: t('conn.levelHint') }),
-    modelField, effortField, cap, h('div', { class: 'form-actions' }, h('button', { class: 'btn primary', type: 'submit', text: t('conn.saveLevel') }))),
+    modelField, effortField, cap, person, h('div', { class: 'form-actions' }, h('button', { class: 'btn primary', type: 'submit', text: t('conn.saveLevel') }))),
   async (v) => {
     if (demo) { toast(t('conn.saved'), { kind: 'ok' }); return; }
     const put = (k, value) => (value === '' || value === 'default' || value === null ? api('DELETE', '/api/instance-settings/' + k) : api('PUT', '/api/instance-settings/' + k, { value }));
@@ -138,6 +141,7 @@ export function connectionsCard({ state: given } = {}) {
       await put('ai.model', v.model);
       await put('ai.effort', v.effort);
       await put('ai.daily_calls_cap', v.cap === '' ? null : Number(v.cap));
+      await put('ai.person_header', levelForm.elements.personHeader.checked ? true : null);
     } catch (e) { if (e instanceof ApiError && e.code === 'setting.invalid') e.fields = { cap: 'conn.capBad' }; throw e; }
     toast(t('conn.saved'), { kind: 'ok' });
   });
@@ -145,6 +149,7 @@ export function connectionsCard({ state: given } = {}) {
     const s = r.settings || {};
     if (s['ai.model']) { if (!models.some((m) => m.id === s['ai.model'])) modelBox.setOptions([['default', t('conn.modelDefault')], [s['ai.model'], s['ai.model']]]); modelBox.value = s['ai.model']; }
     effortBox.value = s['ai.effort'] || '';
+    levelForm.elements.personHeader.checked = s['ai.person_header'] === true;
     cap.querySelector('input').value = s['ai.daily_calls_cap'] ?? '';
   }).catch(() => {});
 

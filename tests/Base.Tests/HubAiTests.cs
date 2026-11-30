@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Base.Core;
+using Base.Data;
 using Base.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -315,6 +316,52 @@ public class HubAiTests
         // the check without a connection
         Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Delete, "/api/hub-connection")).StatusCode);
         Assert.Equal("ai_off", (await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"))).GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task The_pseudonym_of_a_person_goes_only_when_switched_on_and_is_never_who_they_are()
+    {
+        await using var w = await World.CreateAsync();
+        var ben = await w.PersonAsync("ben");
+        // off by default: the hub learns nothing about the person
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.False(Assert.Single(w.Hub.Chats).Headers.ContainsKey(HubAi.PersonHeader));
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from ai_people"));
+        // on: a random value per person, the same at every call, never the id or the name
+        await w.SetInstanceAsync(HubAi.PersonHeaderKey, true);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.True((await w.AskAsync(ben)).Ok);
+        var sent = w.Hub.Chats.Skip(1).Select(c => c.Headers[HubAi.PersonHeader]).ToArray();
+        Assert.Equal(sent[0], sent[1]);
+        Assert.NotEqual(sent[0], sent[2]);
+        Assert.All(sent, p => Assert.Matches("^[0-9a-f]{32}$", p));
+        foreach (var who in new[] { w.AdminId, ben })
+            Assert.All(sent, p => { Assert.DoesNotContain(who.ToString("N"), p); Assert.NotEqual(who.ToString(), p); });
+        Assert.All(w.Hub.Chats, c => Assert.False(c.Headers.ContainsKey("X-Hub-Token")));
+        Assert.DoesNotContain(sent[0], w.Logs.All);
+        // it goes with the person
+        await w.Db.ExecAsync("delete from users where id = $1", ben);
+        Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from ai_people"));
+    }
+
+    [Fact]
+    public async Task A_key_that_calendar_stored_for_its_own_client_moves_into_the_key_store()
+    {
+        // an installation of calendar before its sync: the base's scripts up to 003, and the key under calendar's own names, encrypted with the same owner id
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var web = BaseApp.Migrations;
+        var before = MigrationSet.From("web", [.. web.Scripts.Where(s => string.CompareOrdinal(s.Id, "web/004") < 0)]);
+        await new Migrator(db.Data, [Base.Accounts.AccountsModule.Migrations, before]).RunAsync(TestContext.Current.CancellationToken);
+        var box = new Base.Accounts.SecretBox(TestApp.Key);
+        var sealedKey = Convert.ToBase64String(box.Encrypt(TestAiHub.Key, new Guid("3f6c2c4a-5f0e-4f4b-9d5e-0b0a4f1c7a12")));
+        await db.ExecAsync("insert into instance_settings (key, value) values ('ai.hub_url', to_jsonb($1::text)), ('ai.hub_key', to_jsonb($2::text))", "https://hub.example", sealedKey);
+        await new Migrator(db.Data, TestDb.Sets).RunAsync(TestContext.Current.CancellationToken);
+        var store = new HubKeyStore(new Base.Web.Settings.SettingsStore(db.Data), box);
+        var moved = await store.GetAsync();
+        Assert.Equal("https://hub.example", moved.Url);
+        Assert.Equal(TestAiHub.Key, moved.Key);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.hub_%'"));
     }
 
     [Fact]
