@@ -205,7 +205,7 @@ public sealed partial class HubAi : IDisposable
         var model = instance.TryGetValue(ModelKey, out var m) && JsonDocument.Parse(m).RootElement.GetString() is { } chosen ? chosen : "default";
         var effort = instance.TryGetValue(EffortKey, out var e) ? JsonDocument.Parse(e).RootElement.GetString() : null;
 
-        using var req = new HttpRequestMessage(HttpMethod.Post, hub.Url + "/api/ai/v1/chat") { Content = new ByteArrayContent(ChatBody(model, effort, maxTokens, system, text)) };
+        using var req = new HttpRequestMessage(HttpMethod.Post, hub.CallUrl + "/api/ai/v1/chat") { Content = new ByteArrayContent(ChatBody(model, effort, maxTokens, system, text)) };
         req.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", hub.Key);
         if (instance.TryGetValue(PersonHeaderKey, out var pseudonymOn) && pseudonymOn == "true") req.Headers.Add(PersonHeader, await PseudonymAsync(userId, ct));
@@ -231,7 +231,7 @@ public sealed partial class HubAi : IDisposable
     {
         var hub = await _keys.GetAsync(ct);
         if (!hub.Complete) return AiCodes.OffError();
-        using var req = new HttpRequestMessage(HttpMethod.Get, hub.Url + "/api/ai/v1/models");
+        using var req = new HttpRequestMessage(HttpMethod.Get, hub.CallUrl + "/api/ai/v1/models");
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", hub.Key);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(TimeSpan.FromSeconds(10));

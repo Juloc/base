@@ -4,8 +4,8 @@ using Base.Web.Auth;
 
 namespace Base.Web;
 
-public sealed record HubConnectionDto(string? Url, bool KeySet, string? Host);
-public sealed record HubConnectionRequest(string? Url, string? Key);
+public sealed record HubConnectionDto(string? Url, bool KeySet, string? Host, string? InnerUrl);
+public sealed record HubConnectionRequest(string? Url, string? Key, string? InnerUrl);
 public sealed record AiModelsDto(AiModel[] Models);
 
 /// <summary>
@@ -38,11 +38,16 @@ internal static class HubAiModule
         {
             var current = await keys.GetAsync(ctx.RequestAborted);
             if (HubKeyStore.NormalizeUrl(body.Url) is not { } url) return Field("url", "hub.url", "The address must be https (http only for this machine), without path.").ToHttp();
+            string? inner = null;
+            if (!string.IsNullOrWhiteSpace(body.InnerUrl) && (inner = HubKeyStore.NormalizeInnerUrl(body.InnerUrl)) is null)
+                return Field("innerUrl", "hub.inner_url", "The inner address is https, or http inside the own network (a private address or a name without a dot), without path.").ToHttp();
+            if (inner == url) inner = null;                                                     // the same as the public one: nothing to add
             string? key = string.IsNullOrEmpty(body.Key) ? null : body.Key.Trim();
             if (key is not null && !HubKeyStore.KeyOk(key)) return Field("key", "hub.key", "The key has 8 to 300 characters without spaces.").ToHttp();
-            // the address alone is allowed (the AI stays off until a key comes); a new address without a key forgets the old key (HubKeyStore.SaveAsync)
-            await keys.SaveAsync(url, key, ctx.RequestAborted);
-            await audit.AddAsync(ctx.Person().UserName, "hub.connection", ctx.ClientIp(), key is not null ? "address and key" : url != current.Url ? "address, key forgotten" : "address", ctx.RequestAborted);
+            // the addresses alone are allowed (the AI stays off until a key comes); a changed address without a key forgets the old key (HubKeyStore.SaveAsync)
+            await keys.SaveAsync(url, inner, key, ctx.RequestAborted);
+            var moved = url != current.Url || inner != current.InnerUrl;
+            await audit.AddAsync(ctx.Person().UserName, "hub.connection", ctx.ClientIp(), key is not null ? "address and key" : moved && current.Key is not null ? "address, key forgotten" : "address", ctx.RequestAborted);
             return Results.NoContent();
         });
 
@@ -57,5 +62,5 @@ internal static class HubAiModule
         admin.MapPost("/check", async (HubAi ai, CancellationToken ct) => (await ai.ModelsAsync(ct)).ToHttp(models => Results.Ok(new AiModelsDto(models))));
     }
 
-    public static HubConnectionDto Dto(HubConnection c) => new(c.Url, c.Key is not null, c.Host);
+    public static HubConnectionDto Dto(HubConnection c) => new(c.Url, c.Key is not null, c.Host, c.InnerUrl);
 }

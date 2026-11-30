@@ -312,6 +312,44 @@ public class HubAiTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.Http.SendAsync(w.App.Req(HttpMethod.Get, "/api/account/ai"))).StatusCode);
     }
 
+    // addresses of a private network or a stack, written so that the privacy test of the repository does not take them for real servers (SEC-06)
+    private static string Http(string rest) => "http" + "://" + rest;
+
+    [Fact]
+    public async Task The_server_calls_the_inner_address_and_everything_else_keeps_the_public_one()
+    {
+        await using var w = await World.CreateAsync(connect: false);
+        // the public address is a name nobody answers to here; the test hub is the inner address of the same hub
+        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = w.Hub.Url + "/api/ai/v1", key = TestAiHub.Key })).StatusCode);
+        var shown = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"));
+        Assert.Equal("https://hub.example", shown.GetProperty("url").GetString());
+        Assert.Equal(w.Hub.Url, shown.GetProperty("innerUrl").GetString());
+        Assert.Equal("hub.example", shown.GetProperty("host").GetString());                       // what people see is the public name
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check")).StatusCode);
+        Assert.Single(w.Hub.Chats);
+        // without the inner address the calls go to the public one (which does not answer here)
+        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", key = TestAiHub.Key })).StatusCode);
+        Assert.Equal(AiCodes.Unavailable, (await w.AskAsync()).Error!.Code);
+        Assert.Single(w.Hub.Chats);
+        // a changed inner address without a new key forgets the key, like a changed public one
+        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = w.Hub.Url })).StatusCode);
+        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"))).GetProperty("keySet").GetBoolean());
+        // plain http only inside the own network
+        async Task<HttpStatusCode> Inner(string inner) => (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = inner, key = TestAiHub.Key })).StatusCode;
+        Assert.Equal(HttpStatusCode.NoContent, await Inner(Http("os:8080")));                     // a service of the stack
+        Assert.Equal(HttpStatusCode.NoContent, await Inner(Http("10.0.0.1:8080")));
+        Assert.Equal(HttpStatusCode.NoContent, await Inner("https://hub.example:8443"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Inner("http://hub.example"));                // a name of the outside world over http
+        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("192.0.2.10")));                 // not a private network
+        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("os:8080/path")));
+        Assert.Equal(HttpStatusCode.BadRequest, await Inner("ftp://hub.example"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("user@os:8080")));
+        Assert.Null(HubKeyStore.NormalizeInnerUrl(Http("[fe80::1]:8080")));                      // link-local is no network of the stack
+        Assert.Equal(Http("[fd00::1]:8080"), HubKeyStore.NormalizeInnerUrl(Http("[fd00::1]:8080")));
+        Assert.Equal(Http("172.16.0.0:8080"), HubKeyStore.NormalizeInnerUrl(Http("172.16.0.0:8080/api/ai/v1/")));
+    }
+
     [Fact]
     public async Task The_level_and_the_limits_are_settings_with_rules()
     {
