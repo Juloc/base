@@ -44,14 +44,20 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         return Caller;
     }
 
+    /// <summary>Set by the host once the check of an <c>ApiDoor</c> passed for this request: only then does a service of the area <see cref="Area.Door"/> run. A page never sets it.</summary>
+    public bool DoorPassed { get; private set; }
+
+    public void MarkDoorPassed() => DoorPassed = true;
+
     public bool Allows(string permission) => Caller is { } c && permissions.Has(c.Role, permission);
 
     public ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input, CancellationToken ct)
     {
         var info = service.Info;
-        // a public service needs no session and gets no caller, whoever happens to be signed in; any other one needs the caller and the permission (in memory)
+        // a public service needs no session and gets no caller, whoever happens to be signed in; a door service runs only behind the check of its door; any other one needs the caller and the permission (in memory)
         Caller? caller = null;
-        if (info.Area != Area.Public)
+        if (info.Area == Area.Door && !DoorPassed) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
+        if (info.Area is Area.User or Area.Admin)
         {
             if (Caller is not { } known) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
             if (!permissions.Has(known.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());

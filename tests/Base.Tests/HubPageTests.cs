@@ -366,7 +366,9 @@ public partial class HubPageTests
             .Where(e => e.RoutePattern.RawText!.StartsWith("/api", StringComparison.Ordinal))
             .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["*"]).Select(m => m + " " + e.RoutePattern.RawText))
             .Order().ToArray();
-        Assert.Equal(RawDoors.All.Select(d => d.Method + " " + d.Path).Order().ToArray(), mapped);
+        // the ONE list: the raw doors, and the services that carry [ServiceEndpoint] (a System service is never on it, a mapped one never missing)
+        var declared = ServiceEndpoints.Declared(w.Kit.App.Services, w.Kit.App.Services.GetRequiredService<BaseAppOptions>().Doors).Select(d => d.Method + " " + d.Path);
+        Assert.Equal(RawDoors.All.Select(d => d.Method + " " + d.Path).Concat(declared).Order().ToArray(), mapped);
         // the hub's three paths are the ones 0.x had: the hub knows them
         Assert.Equal("/api/auth/hub/begin", HubPaths.Begin);
         Assert.Equal("/api/auth/hub/callback", HubPaths.Callback);

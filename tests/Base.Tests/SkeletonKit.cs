@@ -31,7 +31,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<WebApplicationBuilder>? configure = null)
     {
         var kit = new SkeletonKit(db);
         kit.App = SkeletonHost.Build([], b =>
@@ -46,6 +46,7 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
             b.Services.AddSingleton<TimeProvider>(kit.Accounts.Clock);
             // the test server knows no client address: every request comes from the same made-up one, as it would from one browser
             b.Services.AddTransient<IStartupFilter, ClientFilter>();
+            configure?.Invoke(b);
         }, options);
         await SkeletonHost.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();
