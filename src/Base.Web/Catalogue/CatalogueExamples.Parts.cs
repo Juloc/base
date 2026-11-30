@@ -174,12 +174,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Icons and marks", "Ring, meter and spark", "A ring with a number inside (days left, a share), a bar that shows a share of a total, and a small line of values. Sizes are classes, because a page may not write a style; every one has its numbers in words for a screen reader.", typeof(Ring), typeof(Meter), typeof(Spark))]
+    [Example("Icons and marks", "Ring, meter and spark", "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may be a key too), a bar that shows a share of a total, and a small line of values. Sizes are classes, because a page may not write a style; every one has its numbers in words for a screen reader.", typeof(Ring), typeof(Meter), typeof(Spark))]
     private static IComponent RingMeterSparkExample()
     {
         // show
         return new El(Tag.Div,
-            new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
+            new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn", LabelKey = "catalog.p7a.ring.left", TextKey = "catalog.p7a.ring.short" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
             new Meter(3200, 10000) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(92, 100) { LabelKey = "catalog.p7a.meter.storage", Tone = "danger" },
             new Meter(1, 1000) { LabelKey = "catalog.p7a.meter.storage", Cat = 4 },
