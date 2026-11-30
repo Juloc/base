@@ -46,6 +46,8 @@ Same key store and client. `await notify.SendAsync(person, title, text, link)` p
    - Answer: `{ id, model, text, usage, budget, warning? }`.
    - Errors: `{ error: { code, message, scope?, resetsAt? } }`. Map on `code` only.
    - The hub also has `GET /models` (the models this app may use, each with its efforts and the default) and `GET /usage`.
+     Its exact answer, confirmed by JulOS (built in 0.5.1): `{"models":[{"id":"provider/model","provider":"…","name":"…","efforts":["low",…],"default":false}],"default":"<id>"|null,"unavailable":["<provider id>"]}`.
+     `efforts` may be empty, the top-level `default` may be null, the providers in `unavailable` are shown as "not available" on the card *Connections* (never as an error), and a 503 `ai_disabled` is `ai_unavailable`.
 2. **The app key is an AI-only key today.** It comes from Settings, AI, Apps, and opens only `/api/ai/v1`. There are no notify or bindings scopes yet. The base builds on it as an AI key.
 3. **No `X-Hub-Token`.** The AI key must never be able to act as a person. The hub counts per app, day, month and model, so the app counts per person itself, as planned above.
 4. **The hub has no named levels.** An admin "level" in the base maps to a model id from `GET /models` plus an effort.

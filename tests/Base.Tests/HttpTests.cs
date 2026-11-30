@@ -220,6 +220,9 @@ public class HttpTests
         Assert.Equal(HttpStatusCode.NoContent, (await Put("lang", "en")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Put("scheme", "dark")).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await Put("items.hideDone", true)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await Put("accent", "#00E5FF")).StatusCode);                 // the person's own colour (COLOR-01)
+        foreach (var bad in new object[] { "red", "#00e5f", "#00e5ffaa", "url(x)", "#00e5fg", 5 })
+            Assert.Equal(HttpStatusCode.BadRequest, (await Put("accent", bad)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Put("lang", "klingon")).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Put("scheme", 5)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await Put("items.hideDone", "yes")).StatusCode);
@@ -230,6 +233,7 @@ public class HttpTests
         Assert.Equal("en", all.GetProperty("lang").GetString());
         Assert.Equal("dark", all.GetProperty("scheme").GetString());
         Assert.True(all.GetProperty("items.hideDone").GetBoolean());
+        Assert.Equal("#00e5ff", all.GetProperty("accent").GetString());                                     // stored in lower case
 
         Assert.Equal(HttpStatusCode.NoContent, (await c.SendAsync(app.Req(HttpMethod.Delete, "/api/settings/lang", cookie))).StatusCode);
         all = (await TestApp.Json(await c.SendAsync(app.Req(HttpMethod.Get, "/api/settings", cookie)))).GetProperty("settings");

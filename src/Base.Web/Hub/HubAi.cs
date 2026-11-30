@@ -62,8 +62,15 @@ public static class AiCodes
 /// <summary>The time zone a person's day is counted in. The base counts in UTC; an app that knows its people's zones registers its own after <c>AddBase</c>.</summary>
 public delegate Task<TimeZoneInfo> PersonZone(Guid userId, CancellationToken ct);
 
-/// <summary>One model the hub lets this app use (<c>GET /api/ai/v1/models</c>): its id ("provider/model"), a name to show, its efforts, and whether it is the hub's default.</summary>
-public sealed record AiModel(string Id, string? Name, string[] Efforts, bool Default);
+/// <summary>One model the hub lets this app use (<c>GET /api/ai/v1/models</c>): its id ("provider/model"), its provider, a name to show, its efforts (may be empty), and whether it is the hub's default.</summary>
+public sealed record AiModel(string Id, string? Provider, string? Name, string[] Efforts, bool Default);
+
+/// <summary>
+/// The answer of <c>GET /api/ai/v1/models</c> as JulOS confirmed it (0.5.1): the models, the hub's default model (null when it has none) and the providers that
+/// are not available right now, which the card shows as "not available", never as an error.
+/// <c>{"models":[{"id":"provider/model","provider":"…","name":"…","efforts":["low",…],"default":false}],"default":"&lt;id&gt;"|null,"unavailable":["&lt;provider id&gt;"]}</c>
+/// </summary>
+public sealed record AiModels(AiModel[] Models, string? Default, string[] Unavailable);
 
 /// <summary>What a person's settings page shows: whether a hub is set up, whether the person switched the AI on, and the calls of today against the limit.</summary>
 public sealed record AiState(bool Configured, bool Enabled, int UsedToday, int Limit);
@@ -91,6 +98,9 @@ public sealed partial class HubAi : IDisposable
 
     [GeneratedRegex("^(default|[A-Za-z0-9._-]{1,40}/[A-Za-z0-9._:-]{1,80})$")]
     private static partial Regex ModelPattern();
+
+    [GeneratedRegex("^[A-Za-z0-9._-]{1,40}$")]
+    private static partial Regex ProviderPattern();
 
     /// <summary>The settings of the AI (OPS-03): on or off and the daily limit per person, the cap for everybody and the level (model and effort) for the installation.</summary>
     public static IReadOnlyList<SettingRule> Rules =>
@@ -227,7 +237,7 @@ public sealed partial class HubAi : IDisposable
     }
 
     /// <summary>The models the hub lets this app use, for the administrator's choice of the level. Not counted: it is no AI call.</summary>
-    public async Task<Result<AiModel[]>> ModelsAsync(CancellationToken ct = default)
+    public async Task<Result<AiModels>> ModelsAsync(CancellationToken ct = default)
     {
         var hub = await _keys.GetAsync(ct);
         if (!hub.Complete) return AiCodes.OffError();
@@ -290,16 +300,20 @@ public sealed partial class HubAi : IDisposable
         catch (JsonException) { return null; }
     }
 
-    /// <summary>The list of models in the forms a hub may send: <c>{ models: [...] }</c>, <c>{ data: [...] }</c> or a bare list; a model needs a well-formed id.</summary>
-    internal static AiModel[]? ParseModels(string body)
+    /// <summary>
+    /// The models in the shape JulOS confirmed (<see cref="AiModels"/>); a model needs a well-formed id, efforts may be empty and only known ones are kept,
+    /// the top-level default may be null, and a provider id that is not a plain word is left out. An older bare list is still read.
+    /// </summary>
+    internal static AiModels? ParseModels(string body)
     {
         try
         {
             using var doc = JsonDocument.Parse(body);
             var root = doc.RootElement;
-            string? defaultId = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("default", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
+            var obj = root.ValueKind == JsonValueKind.Object;
+            string? defaultId = obj && root.TryGetProperty("default", out var d) && d.ValueKind == JsonValueKind.String && d.GetString() is { } dv && dv != "default" && ModelPattern().IsMatch(dv) ? dv : null;
             var list = root.ValueKind == JsonValueKind.Array ? root
-                : root.ValueKind == JsonValueKind.Object && (root.TryGetProperty("models", out var l) || root.TryGetProperty("data", out l)) && l.ValueKind == JsonValueKind.Array ? l
+                : obj && root.TryGetProperty("models", out var l) && l.ValueKind == JsonValueKind.Array ? l
                 : (JsonElement?)null;
             if (list is null) return null;
             var models = new List<AiModel>();
@@ -307,14 +321,17 @@ public sealed partial class HubAi : IDisposable
             {
                 if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("id", out var idEl) || idEl.ValueKind != JsonValueKind.String || idEl.GetString() is not { } id
                     || id == "default" || !ModelPattern().IsMatch(id)) continue;
-                var name = (item.TryGetProperty("name", out var n) || item.TryGetProperty("label", out n)) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+                var name = item.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
                 if (name is { Length: > 80 } || name?.Any(char.IsControl) == true) name = null;
+                var provider = item.TryGetProperty("provider", out var p) && p.ValueKind == JsonValueKind.String && p.GetString() is { } pv && ProviderPattern().IsMatch(pv) ? pv : id.Split('/')[0];
                 var efforts = item.TryGetProperty("efforts", out var ef) && ef.ValueKind == JsonValueKind.Array
-                    ? ef.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(Efforts.Contains).ToArray() : [];
+                    ? ef.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(Efforts.Contains).Distinct().ToArray() : [];
                 var isDefault = (item.TryGetProperty("default", out var df) && df.ValueKind == JsonValueKind.True) || id == defaultId;
-                models.Add(new AiModel(id, name, efforts, isDefault));
+                models.Add(new AiModel(id, provider, name, efforts, isDefault));
             }
-            return [.. models];
+            var unavailable = obj && root.TryGetProperty("unavailable", out var u) && u.ValueKind == JsonValueKind.Array
+                ? u.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => ProviderPattern().IsMatch(x)).Distinct().Take(50).ToArray() : [];
+            return new AiModels([.. models], defaultId, unavailable);
         }
         catch (JsonException) { return null; }
     }
