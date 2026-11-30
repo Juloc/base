@@ -385,6 +385,12 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
     public bool IconOnly { get; init; }
     public string? FormId { get; init; }
 
+    /// <summary>
+    /// The button sends its form to this address instead of the form's own (<c>formaction</c>): the secondary step of a form or a dialog ("Save and add another", "Save as draft"). It must be a path of this server (a
+    /// token of the form must never travel to another one); anything else throws. The form's session token (SEC-04) is the form's and travels as always.
+    /// </summary>
+    public string? FormAction { get; init; }
+
     /// <summary>Words of the data that fill places of the label (<c>Sign in with {name}</c>); each is encoded.</summary>
     public (string Name, string Value)[]? Words { get; init; }
 
@@ -397,6 +403,11 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
         h.Open(Tag.Button); ButtonLook.Classes(ref h, kind, IconOnly, Wide);
         h.Set(Attr.Type, "submit");
         if (FormId is not null) h.Set(Attr.FormId, FormId);
+        if (FormAction is not null)
+        {
+            if (!RequestChecks.IsLocalPath(FormAction)) throw new ArgumentException("The address a button posts to is a path of this server.", nameof(FormAction));
+            h.Set(Attr.FormAction, FormAction);
+        }
         if (Name is not null) { h.Set(Attr.NameOf, Name); h.Set(Attr.Value, Value ?? ""); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly, Words);
