@@ -2,10 +2,12 @@
 # The pictures of the README (DOC-04, DOC-05), made again from nothing:
 #   a throwaway stack under its own Compose project (no published port, so it runs next to anything else), the first account with a
 #   random password nobody keeps, made-up data, and every page of PAGES at 375 px and wide, light and dark. Playwright for Python runs
-#   in its own image inside the app's network; nothing is installed in the repository. The pictures land in docs/screenshots/, and the
+#   in its own image inside the app's network (Microsoft's image with the browsers, plus the library of the same version, built once and
+#   kept as <project>:shots); nothing is installed in the repository. The pictures land in docs/screenshots/, and the
 #   stack is removed with its volumes. Every name and text below is invented (SEC-06).
 #
 # Usage: dev/screenshots.sh                 keep the stack afterwards: SHOTS_KEEP=1 dev/screenshots.sh     remove it: dev/screenshots.sh down
+#   The runner image stays for the next run; remove it with: docker image rm <project>:shots-<version>
 #   SHOTS_COMPOSE  the Compose file (default: docker-compose.yml of the repository)       SHOTS_OUT  where the pictures go (default: docs/screenshots)
 #   SHOTS_ONLY     only these pages, by name (e.g. "list settings")
 #
@@ -17,8 +19,10 @@ cd "$repo"
 
 # ---- the pages: "name=address" (an address of the app: a path, with #/ for a page of the router) ----
 PAGES="${SHOTS_PAGES:-list=/#/ days=/#/days settings=/#/settings}"
-# the image of the runner: look up the newest tag before changing it (C-17): the tag list of playwright/python at Microsoft's registry
-IMAGE="mcr.microsoft.com/playwright/python:v1.65.2-noble"
+# the runner: Microsoft's image brings the browsers, the library of the SAME version comes from PyPI. Look both up before changing them
+# (C-17): the tag list of playwright/python at Microsoft's registry, and the package playwright at PyPI.
+PLAYWRIGHT="1.65.2"
+BASE_IMAGE="mcr.microsoft.com/playwright/python:v$PLAYWRIGHT-noble"
 
 compose="${SHOTS_COMPOSE:-docker-compose.yml}"
 out="${SHOTS_OUT:-docs/screenshots}"
@@ -42,6 +46,9 @@ for _ in $(seq 1 90); do
 done
 [ -n "$code" ] || { echo "No setup code in the log: the app did not come up (docker compose -p $project logs app)." >&2; exit 2; }
 app="$(dc ps -q app)"
+IMAGE="$project:shots-$PLAYWRIGHT"
+docker image inspect "$IMAGE" >/dev/null 2>&1 || printf 'FROM %s\nRUN pip install --no-cache-dir --break-system-packages playwright==%s\n' "$BASE_IMAGE" "$PLAYWRIGHT" \
+  | docker build -q -t "$IMAGE" - >"$work/image.log" 2>&1 || { cat "$work/image.log" >&2; echo "The runner image did not build." >&2; exit 1; }
 
 # rootless Docker: root in the container is this user on the host; otherwise run as this user, so the pictures belong to them
 user="$(id -u):$(id -g)"
