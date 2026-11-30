@@ -89,6 +89,7 @@ ring.of = {value} von {max}
 timeline.ok = In Ordnung
 timeline.warn = Warnung
 timeline.danger = Fehlgeschlagen
+timeline.details = Details anzeigen
 steps.done = (erledigt)
 toolbar.active = Aktive Filter
 toolbar.remove = Filter {name} entfernen
