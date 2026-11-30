@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.5.1 (not released yet)
+
+The look: two kinds of dialog, icon packs and brand logos, a colour per person, new parts for finance and todo, and phone fixes.
+
+- **Dependabot once a month** (OPS-07, the owner's choice, decision 117): one grouped pull request per kind (packages, actions, images), never a major version. `new-app.sh` writes the same file into a new app (`.github/dependabot.yml`, the image in the app's root). **An existing app** copies `base/../templates/app/dependabot.yml` by hand, or keeps its own.
+
 ## 0.5.0 (2026-11-30)
 
 The AI through the hub, in one line. A new part; nothing an app must change, except an app that built its own AI client (calendar, below).
