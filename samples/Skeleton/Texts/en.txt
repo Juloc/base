@@ -1,0 +1,9 @@
+items.title = Things to remember
+items.col.title = Title
+items.col.note = Note
+items.col.done = Done
+items.col.created = Created
+items.yes = Yes
+items.no = No
+items.empty = Nothing on the list yet.
+items.next = Next

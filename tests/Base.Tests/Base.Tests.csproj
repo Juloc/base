@@ -14,5 +14,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <ProjectReference Include="..\..\src\Base.Web\Base.Web.csproj" />
     <ProjectReference Include="..\..\samples\StartApp\StartApp.csproj" />
+    <ProjectReference Include="..\..\src\Base.Ui\Base.Ui.csproj" />
+    <ProjectReference Include="..\..\samples\Skeleton\Skeleton.csproj" />
   </ItemGroup>
 </Project>
