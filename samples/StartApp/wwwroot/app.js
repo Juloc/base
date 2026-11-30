@@ -2,15 +2,16 @@
  *   texts through t() (I18N-01), the frame from shell(), pages from router(), data through api(), forms with field() and submit(),
  *   a list as a table() with chips() above it and the add button in the actionBar() (design 0.4, /base/catalog.html), choosing several after "Select",
  *   the same entries by day in an endless dayList() with an avatar() per row,
- *   a dialog for adding and editing, a confirmation before deleting, an empty state, settings that follow the person.
+ *   a dialog for adding and editing, a confirmation before deleting, an empty state, settings that follow the person,
+ *   and a tiny use of the AI through the hub (askCard), which says "not available" while no hub is connected (CODE-01).
  * Replace the list by what the app is for; keep the pattern. */
 import { addMessages, t, tp, fmtAgo, fmtDate } from '/base/i18n.js';
-import { h, icon, api, pwa, shell, router, openDialog, confirmDialog, actionBar, toast, field, switchField, formValues, showErrors, clearErrors, emptyState, badge, prefs, errorText, ApiError } from '/base/base.js';
+import { h, icon, api, pwa, shell, router, openDialog, confirmDialog, actionBar, toast, field, switchField, formValues, showErrors, clearErrors, submit, notice, emptyState, badge, prefs, errorText, ApiError } from '/base/base.js';
 import { table, chips, dayList, dayKey, avatar } from '/base/parts.js';
 import { start } from '/base/auth.js';
-import { appearanceCard, securityCard, devicesCard, historyCard, installationCard, aboutCard } from '/base/account.js';
+import { appearanceCard, securityCard, devicesCard, historyCard, installationCard, aboutCard, aiCard } from '/base/account.js';
 import { peopleCard } from '/base/people.js';
-import { hubCard } from '/base/hub.js';
+import { hubCard, connectionsCard } from '/base/hub.js';
 import de from '/i18n/de.js';
 import en from '/i18n/en.js';
 
@@ -181,11 +182,30 @@ function run(me) {
     const own = h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('settings.list') }),
       switchField({ label: t('items.hideDone'), hint: t('settings.hideDoneHint'), name: 'hideDone', checked: prefs.get('items.hideDone', false),
         onchange: (e) => prefs.set('items.hideDone', e.target.checked).catch((err) => toast(errorText(err), { kind: 'danger' })) }));
+    const ask = askCard();
     return {
       title: t('settings.title'),
-      body: h('div', { class: 'page columns' }, appearanceCard(), own, securityCard(me), devicesCard(), historyCard(),
+      body: h('div', { class: 'page columns' }, appearanceCard(), own, aiCard({ onchange: ask.draw }), ask.el, securityCard(me), devicesCard(), historyCard(),
         me.roles.includes('admin') ? peopleCard(me) : null, me.roles.includes('admin') ? hubCard(me) : null,
-        me.roles.includes('admin') ? installationCard() : null, aboutCard(me)),
+        me.roles.includes('admin') ? connectionsCard() : null, me.roles.includes('admin') ? installationCard() : null, aboutCard(me)),
     };
+  }
+
+  /* ---------- the AI in one line: a question about the list goes to the server, which asks the hub (AI-01) ---------- */
+  function askCard() {
+    const body = h('div', { class: 'stack' });
+    const answer = h('div', { 'aria-live': 'polite' });
+    const form = submit(h('form', { class: 'form' },
+      field({ label: t('ask.question'), name: 'question', type: 'textarea', rows: 2, maxlength: 500, placeholder: t('ask.example') }), answer,
+      h('div', { class: 'form-actions' }, h('button', { class: 'btn primary', type: 'submit' }, icon('spark'), t('ask.go')))),
+    async (v) => {
+      answer.replaceChildren();
+      const r = await api('POST', '/api/items/ask', v);
+      answer.replaceChildren(h('p', { class: 'pre', text: r.answer }));     // the answer is text, never markup (SEC-05)
+    });
+    // what the person's AI card says decides what this card shows; it follows the switch at once (aiCard's onchange)
+    const draw = (s) => body.replaceChildren(!s.configured ? notice(t('ai.notAvailable')) : !s.enabled ? notice(t('ask.switchOn')) : form);
+    api('GET', '/api/account/ai').then(draw).catch((e) => body.replaceChildren(notice(errorText(e), 'danger')));
+    return { el: h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('ask.title') }), h('p', { class: 'muted', text: t('ask.intro') }), body), draw };
   }
 }

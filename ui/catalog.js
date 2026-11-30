@@ -3,7 +3,8 @@
 import { h, icon, hydrateIcons, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
 import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
 import { authCard, stateCard } from './gate.js';
-import { confirmIdentity } from './account.js';
+import { confirmIdentity, aiCard } from './account.js';
+import { connectionsCard } from './hub.js';
 import { GLYPHS } from './icons.js';
 import { fmtNumber, fmtTime, fmtDayLabel, fmtDate, t } from './i18n.js';
 
@@ -413,6 +414,17 @@ const demos = {
   flash() {
     const box = h('div', { class: 'panel stack' }, h('p', { class: 'muted', text: 'Something happened here.' }));
     return h('div', { class: 'stack' }, h('button', { class: 'btn', type: 'button', text: 'Light it up', onclick: () => flash(box) }), box);
+  },
+  connections() {
+    // a centre is connected; "Check connection" shows two made-up models, saving only says so
+    return connectionsCard({ state: { url: 'http://localhost:8090', keySet: true, host: 'localhost' } });
+  },
+  aiCardOn() {
+    return aiCard({ state: { configured: true, enabled: true, usedToday: 3, limit: 20 } });
+  },
+  aiCardOff() {
+    // no centre: the card says the AI is not available, nothing else
+    return aiCard({ state: { configured: false } });
   },
   authCard() {
     return authCard({ icon: 'shield', title: 'Sign in', line: 'Proxy for example.com',
