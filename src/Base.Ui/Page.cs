@@ -17,6 +17,14 @@ public sealed class PageAttribute : Attribute
     public string Permission { get; }
     public bool IsPublic => Permission == Public;
 
+    /// <summary>The largest body of a post to this page. A form is small; the door's pages take 4 KiB, as the 0.x door did.</summary>
+    public int MaxBody { get; init; } = DefaultMaxBody;
+
+    public const int DefaultMaxBody = 64 * 1024;
+
+    /// <summary>The page takes a post and shows nothing at a get (a sign-out button has no page of its own): a get answers 405.</summary>
+    public bool PostOnly { get; init; }
+
     public PageAttribute(string route, string permission)
     {
         if (string.IsNullOrWhiteSpace(route) || route[0] != '/') throw new ArgumentException("A page route starts with a slash.", nameof(route));
@@ -89,6 +97,16 @@ public sealed class PageContext
 
     /// <summary>Gives up: the request ends with this error (a status and a short text).</summary>
     public void Fail(Error error) => Error = error;
+
+    /// <summary>Set by <see cref="Redirect"/>: the answer is then a 303 to this path and nothing is rendered.</summary>
+    public string? RedirectTo { get; private set; }
+
+    /// <summary>
+    /// Does not show this page: the person goes to another page of this server (a signed-in person at the sign-in page, a setup that is over). Only a path of this server;
+    /// anything else is a mistake of the code, as in <see cref="PageResult.Redirect"/>.
+    /// </summary>
+    public void Redirect(string to) =>
+        RedirectTo = RequestChecks.IsLocalPath(to) ? to : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
 }
 
 /// <summary>The page being built: its title (a text key) and the parts of its body.</summary>
@@ -96,6 +114,15 @@ public sealed class PageBody
 {
     internal readonly List<IComponent> Children = [];
     internal string? TitleKey { get; private set; }
+
+    /// <summary>The frame of the door: the page is one card in the middle of an empty page (<c>main.auth</c>), as sign-in and setup have always looked.</summary>
+    internal bool IsDoor { get; private set; }
+
+    public PageBody Door()
+    {
+        IsDoor = true;
+        return this;
+    }
 
     public PageBody Title(string key)
     {

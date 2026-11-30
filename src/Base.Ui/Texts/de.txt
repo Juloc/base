@@ -4,3 +4,4 @@ form.error.too_long = Zu lang.
 form.error.too_short = Zu kurz.
 form.error.invalid = Das ist nicht gültig.
 form.error.out_of_range = Außerhalb des erlaubten Bereichs.
+steps.label = Schritt {n} von {of}

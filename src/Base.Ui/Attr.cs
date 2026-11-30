@@ -45,5 +45,13 @@ public sealed class Attr
         DataLabel = Data("label"), AriaLabel = Of("aria-label"), AriaCurrent = Of("aria-current"),
         For = Of("for"), Maxlength = Of("maxlength"), Rows = Of("rows"), AriaDescribedBy = Of("aria-describedby"), AriaInvalid = Of("aria-invalid"), Href = UrlOf("href"), Src = UrlOf("src"), Action = UrlOf("action");
 
-    public static readonly Attr Disabled = Of("disabled"), Checked = Of("checked");
+    // the attributes of a form control that help the browser and the keyboard of a phone (the door's fields)
+    public static readonly Attr Placeholder = Of("placeholder"), Autocomplete = Of("autocomplete"), Autocapitalize = Of("autocapitalize"), Spellcheck = Of("spellcheck"),
+        Inputmode = Of("inputmode"), Minlength = Of("minlength");
+
+    // the attributes of the SVG elements of the fixed set (Tag.Svg and the others)
+    public static readonly Attr Viewbox = Of("viewbox"), D = Of("d"), Fill = Of("fill"), Cx = Of("cx"), Cy = Of("cy"), R = Of("r"), Rx = Of("rx"), Ry = Of("ry"),
+        X = Of("x"), Y = Of("y"), Width = Of("width"), Height = Of("height"), ShapeRendering = Of("shape-rendering"), Focusable = Of("focusable"), AriaHidden = Of("aria-hidden");
+
+    public static readonly Attr Disabled = Of("disabled"), Checked = Of("checked"), Required = Of("required"), Autofocus = Of("autofocus");
 }
