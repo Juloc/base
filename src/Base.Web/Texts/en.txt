@@ -425,6 +425,7 @@ catalog.p7a.meter.storage = Storage
 catalog.p7d.table.label = Example routes
 catalog.p7d.table.name = Name
 catalog.p7d.table.target = Target
+catalog.p7d.table.state = State
 catalog.p7d.dialog.title = A route
 catalog.p7d.dialog.name = Name
 catalog.p7d.dialog.target = Target
