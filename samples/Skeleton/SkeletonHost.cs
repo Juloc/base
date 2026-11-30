@@ -30,6 +30,7 @@ public static class SkeletonHost
         Places =
         [
             new("/", "nav.items", "list", "items.read"),
+            new("/ask", "nav.ask", "spark", "items.read"),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
         ],
         Roles =

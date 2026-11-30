@@ -40,3 +40,14 @@ items.counts = Numbers of the list
 items.bulk_delete_title = Delete these entries?
 items.bulk_delete_text = {n} entries are deleted for good.
 hint.deleted_many = Entries deleted.
+
+# the AI question (1.0 step 6b; the words of the 0.x start app)
+nav.ask = Ask the AI
+ask.title = Ask the AI
+ask.intro = A small example: your question and the titles of your open entries go to the AI of the centre.
+ask.question = Question
+ask.example = e.g. What should I do first?
+ask.go = Ask
+ask.switch_on = Switch on the AI in the settings to ask it.
+ask.switch_on_link = Open the settings
+ask.comes_back = It comes back at {when}.
