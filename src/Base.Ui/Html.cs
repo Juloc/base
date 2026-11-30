@@ -236,6 +236,31 @@ public ref struct Html
         Put(rest);
     }
 
+    /// <summary>
+    /// A text of the page with several places for words of the page itself (<c>{user}</c>, <c>{app}</c>, ...): each value is encoded. A place without a value is a mistake of the code and throws, as it does for numbers.
+    /// </summary>
+    public void T(string key, params ReadOnlySpan<(string Name, string Value)> values)
+    {
+        EndStart();
+        var rest = _texts.Get(key).AsSpan();
+        while (!rest.IsEmpty)
+        {
+            var open = rest.IndexOf((byte)'{');
+            var close = open < 0 ? -1 : rest[open..].IndexOf((byte)'}');
+            if (open < 0 || close < 0) { Put(rest); return; }
+            var name = Encoding.ASCII.GetString(rest.Slice(open + 1, close - 1));
+            string? value = null;
+            foreach (var (n, v) in values) if (n == name) { value = v; break; }
+            if (value is null) throw new KeyNotFoundException($"The text has the placeholder '{{{name}}}' and no value was given for it.");
+            Put(rest[..open]);
+            EncodeText(value);
+            rest = rest[(open + close + 1)..];
+        }
+    }
+
+    /// <summary>A moment as the page writes it, for a text that holds one (<c>yyyy-MM-dd HH:mm</c> in UTC, the same as <see cref="Moment"/>).</summary>
+    public static string MomentText(DateTimeOffset value) => value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+
     private readonly void PutFilled(byte[] text, ReadOnlySpan<(string Name, int Value)> values)
     {
         var rest = text.AsSpan();

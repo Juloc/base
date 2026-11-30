@@ -75,6 +75,7 @@ public sealed class PageResult
 
     internal Kind Which { get; }
     internal string? To { get; }
+    internal int ShowStatus { get; private init; } = StatusCodes.Status200OK;
     internal string? Hint { get; }
     internal Error? Error { get; }
 
@@ -109,7 +110,7 @@ public sealed class PageResult
     /// The page is rendered now, as the answer to the post, with the state the post left in the page (status 200). Its data is not loaded again: it is what the post
     /// produced (the second step of a setup, which shows what must be shown once). Nothing is kept for a later request.
     /// </summary>
-    public static PageResult Render() => new(Kind.Show);
+    public static PageResult Render(int status = StatusCodes.Status200OK) => new(Kind.Show) { ShowStatus = status };
 
     /// <summary>
     /// The form is shown again with what was entered, and the error as the notice of the form or at its fields (status 422; a lockout is 429). Unlike

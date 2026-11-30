@@ -111,7 +111,8 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.DoesNotContain("<script", html);                                                // a part with no scripted element needs none
+        Assert.Single(Regex.Matches(html, "<script"));                                          // a part with no scripted element needs none but the registration of the worker (step 6a)
+        Assert.Contains("/pwa.js\"", html);
     }
 
     // ---- Deferred ----
@@ -179,22 +180,23 @@ public partial class ScriptPartsTests
         await kit.SeedItemsAsync(member.Id, 3);
         var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
 
-        static string[] Scripts(string html) => [.. Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"></script>").Select(m => m.Groups[1].Value)];
+        static string[] Scripts(string html) => [.. Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"[^>]*></script>").Select(m => m.Groups[1].Value)];
         static string[] Styles(string html) => [.. Regex.Matches(html, "<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/([^\"]+)\">").Select(m => m.Groups[1].Value)];
 
         // the list: a deferred part, a table whose rows are links and can be chosen; its own file beside it (ItemsPage.css)
         var list = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/Deferred.js", "c/Table.js"], Scripts(list).Order(StringComparer.Ordinal));
+        Assert.Equal(["c/Deferred.js", "c/Table.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "base.css", "pages.css", "c/Deferred.css", "c/Table.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
-        Assert.Equal(["c/Color.js", "c/Dropdown.js"], Scripts(settings).Order(StringComparer.Ordinal));
+        Assert.Equal(["c/Color.js", "c/Dropdown.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
-        // pages whose parts need no script ship none at all
+        // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
         foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/about" })
         {
             var html = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
-            Assert.DoesNotContain("<script", html);
+            Assert.Equal(["pwa.js"], Scripts(html));
+            Assert.Single(Regex.Matches(html, "<script"));
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotContain("<script", await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));

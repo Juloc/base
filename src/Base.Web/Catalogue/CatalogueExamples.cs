@@ -1,4 +1,5 @@
 using Base.Ui;
+using Base.Web.Pages;
 
 namespace Base.Web.Catalogue;
 
@@ -110,6 +111,14 @@ internal static class CatalogueExamples
             new FormControl("q", "common.search", state, ControlKind.Search).LabelHidden("catalog.field.search"),
             new HiddenField("next", "/base/catalog"),
             new Button("common.save"));
+        // end
+    }
+
+    [Example("Forms", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour and the language. It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
+    private static IComponent AppearanceExample()
+    {
+        // show
+        return new AppearanceCard(FormState.Empty, "auto", "system", "", "/base/catalog") { Action = "/base/catalog" };
         // end
     }
 
@@ -334,13 +343,14 @@ internal static class CatalogueExamples
 
     // ---- Building blocks ----
 
-    [Example("Building blocks", "El, Text and T", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key.", typeof(El), typeof(Text), typeof(T))]
+    [Example("Building blocks", "El, Text, T and Say", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key; Say is such a text with words of the page itself in it, each encoded.", typeof(El), typeof(Text), typeof(T), typeof(Say))]
     private static IComponent BuildingExample()
     {
         // show
         return new El(Tag.Div,
             new El(Tag.P, new T("catalog.t.sample")),
-            new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted")).Class("stack");
+            new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted"),
+            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Skeleton")))).Class("stack");
         // end
     }
 }

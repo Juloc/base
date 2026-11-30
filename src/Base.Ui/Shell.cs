@@ -6,14 +6,14 @@ namespace Base.Ui;
 /// <summary>
 /// A place of the app's menu (SHELL-01): where it leads, the key of its text, its icon, and the permission a person needs to see it (a place the caller may not open is not shown). <paramref name="Also"/> names
 /// more paths that count as this place (the pages of a capsule, a detail page); the longest matching path decides which place is current. A place with <paramref name="Foot"/> stands in a second group at the bottom of the
-/// side list and in the person menu (the settings).
+/// side list and in the person menu (the settings). A place with <paramref name="MenuOnly"/> stands only in the person menu (the person's account, the installation): it is not a place to work in, so neither the side list nor the pill of the phone shows it.
 /// </summary>
-public sealed record Place(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string>? Also = null, bool Foot = false);
+public sealed record Place(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string>? Also = null, bool Foot = false, bool MenuOnly = false);
 
 /// <summary>What the shell knows of the app, made once at start: its name, its mark (the app's icon), the places of its menu and its icon pack.</summary>
 public sealed class ShellInfo
 {
-    public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons)
+    public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons, bool installable = false)
     {
         foreach (var p in places)
         {
@@ -24,12 +24,16 @@ public sealed class ShellInfo
         Mark = mark;
         Places = places;
         FilledIcons = filledIcons;
+        Installable = installable;
     }
 
     public string AppName { get; }
     public Glyph Mark { get; }
     public IReadOnlyList<Place> Places { get; }
     public bool FilledIcons { get; }
+
+    /// <summary>The app can be installed: the pages of a signed-in person link the manifest and register the worker (a small module). The default of an app; one that is not installable says so.</summary>
+    public bool Installable { get; }
 }
 
 /// <summary>
@@ -68,7 +72,7 @@ internal static class ShellFrame
     private static string FirstPath(ShellInfo info, RequestScope scope)
     {
         for (var i = 0; i < info.Places.Count; i++)
-            if (Visible(scope, info.Places[i]) && !info.Places[i].Foot) return info.Places[i].Path;
+            if (Visible(scope, info.Places[i]) && !info.Places[i].Foot && !info.Places[i].MenuOnly) return info.Places[i].Path;
         return "/";
     }
 
@@ -112,7 +116,7 @@ internal static class ShellFrame
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (!Visible(scope, p)) continue;
+            if (!Visible(scope, p) || p.MenuOnly) continue;
             if (p.Foot) { anyFoot = true; continue; }
             NavItem(ref h, p, i == current);
         }
@@ -121,7 +125,7 @@ internal static class ShellFrame
         {
             h.Open(Tag.Nav); h.Class("nav"u8); h.Class("nav-foot"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
             for (var i = 0; i < info.Places.Count; i++)
-                if (info.Places[i].Foot && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current);
+                if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current);
             h.Close(Tag.Nav);
         }
         h.Open(Tag.Button); h.Class("person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, MenuId); h.Set(Attr.AriaHasPopup, "menu");
@@ -158,7 +162,7 @@ internal static class ShellFrame
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (!Visible(scope, p)) continue;
+            if (!Visible(scope, p) || p.MenuOnly) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
@@ -178,7 +182,7 @@ internal static class ShellFrame
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (!p.Foot || !Visible(scope, p)) continue;
+            if (!(p.Foot || p.MenuOnly) || !Visible(scope, p)) continue;
             h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem");
             Icon.Write(ref h, p.Icon);
             h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);

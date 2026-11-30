@@ -96,6 +96,9 @@ internal sealed class TestAccounts
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
 
+    /// <summary>A real hash of a password (one hasher for all tests: its warm-up is paid once), for a person a test signs in or confirms with their password.</summary>
+    public Task<string> HashAsync(string password) => Hasher.HashAsync(password);
+
     /// <summary>The person behind a session token, as the guard sees them.</summary>
     public async Task<SessionIdentity> WhoAsync(string token) => (await Sessions.ResolveAsync(token, rotate: false))!;
 

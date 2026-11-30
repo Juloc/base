@@ -6,6 +6,20 @@ using Base.Web.Settings;
 
 namespace Base.Web;
 
+/// <summary>The groups of the base's own pages an app may leave out (1.0).</summary>
+[Flags]
+public enum BasePageSet
+{
+    None = 0,
+    /// <summary>The account of the person: password, authenticator, devices and the history (<c>/account</c>).</summary>
+    Account = 1,
+    /// <summary>The people of the app and the invitation behind a link (<c>/people</c>, <c>/invite</c>).</summary>
+    People = 2,
+    /// <summary>The settings every app has: the person's appearance and the installation's settings (<c>/settings/appearance</c>, <c>/settings/installation</c>).</summary>
+    Settings = 4,
+    All = Account | People | Settings,
+}
+
 /// <summary>What an app tells the base about itself.</summary>
 /// <param name="Id">Short technical name (lower case, digits, dash): names the session cookie, so two apps on one host do not collide.</param>
 /// <param name="Name">The name people see; also shown by authenticator apps.</param>
@@ -62,6 +76,17 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// a folder ends with one. Never a page or an answer that needs a session.
     /// </summary>
     public IReadOnlyList<string> ShellPaths { get; init; } = [];
+
+    /// <summary>
+    /// The app can be installed on a phone or a computer (1.0): its pages link the manifest and the icons and register the worker with one small module, and the base serves <c>/manifest.webmanifest</c>, the icons, <c>/sw.js</c> and
+    /// <c>/offline.html</c>. On by default, as in 0.x. An app that must not be installed says so with false and its pages carry no script at all unless a part needs one.
+    /// </summary>
+    public bool Installable { get; init; } = true;
+
+    /// <summary>
+    /// Which of the base's own pages the app shows (1.0): by default all of them. A page the app does not show is not there (404) and not in its menu. The pages of the door and the confirm page that a step with a step-up leads to are always there.
+    /// </summary>
+    public BasePageSet BasePages { get; init; } = BasePageSet.All;
 
     /// <summary>Where the app starts, a path on its own address.</summary>
     public string Start { get; init; } = "/";

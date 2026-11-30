@@ -18,6 +18,12 @@ public sealed class T(string key) : IComponent
     public void Write(ref Html h) => h.T(key);
 }
 
+/// <summary>A text of the page by key with words of the page itself in it (<c>{name}</c> in the text), each encoded: <c>new Say("people.link_text", ("name", p.Name), ("date", when))</c>.</summary>
+public sealed class Say(string key, params (string Name, string Value)[] values) : IComponent
+{
+    public void Write(ref Html h) => h.T(key, values);
+}
+
 /// <summary>
 /// An element with attributes and children, for the frame of a page (a tree of a few dozen objects). What repeats, such as the rows of a list,
 /// does not become a tree: it is written by a component over rows (see <see cref="Table{TRow}"/>).

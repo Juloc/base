@@ -124,20 +124,7 @@ public static class BaseApp
     {
         var info = app.Services.GetRequiredService<AppInfo>();
         var options = app.Services.GetRequiredService<BaseAppOptions>();
-        app.MapGet("/api/health", async (NpgsqlDataSource data, HealthState state, TimeProvider clock, CancellationToken ct) =>
-        {
-            var dbOk = false;
-            try
-            {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timeout.CancelAfter(TimeSpan.FromSeconds(2));
-                dbOk = await data.ScalarAsync<int>("select 1", timeout.Token) == 1;
-            }
-            catch (Exception) { /* database not reachable: ok = false */ }
-            var status = !dbOk ? "down" : state.Degraded ? "degraded" : "ok";
-            return Results.Json(new Health(dbOk, dbOk, info.Id, info.Version, info.BaseVersion, status, AppInfo.ContractVersion,
-                clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)), statusCode: dbOk ? 200 : 503);
-        });
+        app.MapHealth(info);
         app.MapAbout(info, options);
         app.MapPwa(info, options, app.Services.GetRequiredService<UiFiles>());
         app.MapBasePeople();
