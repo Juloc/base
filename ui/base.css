@@ -435,6 +435,7 @@ a.row:hover, button.row:hover, .row.link:hover { border-color: color-mix(in okla
 .row.wrap .row-main { flex-basis: 10rem; }
 .row.wrap .row-title, .row.wrap .row-sub { white-space: normal; overflow-wrap: break-word; }
 .row.wrap > .btn { margin-left: auto; }
+.row.wrap > .row-end { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }     /* its buttons wrap too when there are more than the row holds (0.5.1) */
 .row.done .row-title { color: var(--text-2); text-decoration: line-through; }
 @media (min-width: 900px) { .row { padding-inline: var(--s4); } }
 
