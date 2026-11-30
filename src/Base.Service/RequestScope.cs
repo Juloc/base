@@ -8,7 +8,7 @@ namespace Base.Service;
 /// asked for. Pages and the JSON door both call services through it, so both are checked and counted the same way.
 /// The order of a call: the caller, the permission (in memory), the input, then a read on the one read connection or a write in its own transaction.
 /// </summary>
-public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions, TimeProvider? clock = null) : IAsyncDisposable
+public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions, TimeProvider? clock = null, WriteNotifier? notifier = null) : IAsyncDisposable
 {
     private bool _resolved;
 
@@ -88,7 +88,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
             Result<TOut> result;
             if (caller is not null && !await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
             else result = await service.Execute(new Call<TIn>(input, caller, tx, ct, Client));
-            if (result.Ok) await tx.CommitAsync(ct);
+            if (result.Ok) { await tx.CommitAsync(ct); notifier?.Publish(new WriteDone(service.GetType(), caller?.UserId)); }
             else await tx.RollbackAsync();
             return result;
         }
