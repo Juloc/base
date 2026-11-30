@@ -59,4 +59,20 @@ So H2 can be built now, with the AI-only key; H5 cannot.
 2. **The hub may count per person through `X-AI-Person`.** A stable random id per person, stored per app, never the user id, a name or a token. Behind a switch that is off by default (`ai.person_header`), because JulOS does not read it yet.
 3. **JulOS accepted both** (its `docs/AI-GATEWAY.md`, "Owner decisions (2026-11-30)"): `400 bad_person` for a pseudonym of the wrong shape (22 to 64 of `A-Z a-z 0-9 _ -`), `403 scope_missing` for a key without the scope `ai`, `budget_exceeded` with the scopes `person_day` and `person_month`. The base maps them (decision 110) and keeps `ai.person_header` off until JulOS says it is released.
 4. **Linking is to be easy later:** type the hub's address, sign in there as its administrator, and the key arrives without pasting. JulOS designs its half; the base keeps the manual paste and has the address and the key as two steps in the store and on the card (decision 114). The button is not built yet.
+5. **Public and inner address** (agreed with JulOS, below): the store and the card keep the hub's public address and an optional inner address; the server's calls go to the inner one when it is set, the browser and every origin check use the public one (decision 116). Built in 0.5.0.
 
+## Later: the easy link (the owner's wish, 2026-11-30; JulOS milestone 2, part e)
+
+The admin types only the hub address in the app, signs in at the hub with a fresh second factor, and ticks the scopes. The app then gets its key and, if it wants, its sign-in client, without pasting anything.
+
+1. The browser goes to `{hub}/apps/link?name=…&return=…&state=…&code_challenge=…[&oidc_redirect=…&oidc_logout=…]`. The addresses share one origin and are https only.
+2. The hub sends the browser back to `return?code=…&state=…`. The code lives 60 s, works once, and is bound to the challenge and to `return`.
+3. The app's server calls `POST {hub}/api/apps/link/token {code, code_verifier, return}` and gets `{appId, scopes, ai:{base,key}|null, oidc:{issuer,clientId,clientSecret}|null}` once.
+
+JulOS's answers (2026-11-30):
+- Two logout addresses: `oidc_post_logout` (the browser's way back) and `oidc_backchannel_logout` (the hub POSTs the logout token), on the same origin as `return`. A local-network back-channel needs the admin's tick "App on the local network".
+- `oidc_roles=member,admin` proposes the app's roles; the admin confirms them.
+- The inner address is the app's own optional field: server calls (token, AI, notify) use it, while the browser and every origin check use public addresses. The token answer has no `api`, so the app puts the inner origin in place of `ai.base`.
+- `DELETE {hub}/api/apps/me` with the key stays. It revokes the key and the sign-in client, and the app's sessions get a logout token.
+
+The app half is built in base after 0.5.0, once JulOS says it is released. Asked of JulOS earlier: two separate logout addresses (back-channel and post-logout), an inner hub address for server calls, and keeping `DELETE /api/apps/me` for unlinking. Manual paste stays as the fallback.
