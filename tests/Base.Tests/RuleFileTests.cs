@@ -293,7 +293,7 @@ public partial class RuleFileTests
     // ---- DIALOG, COLOR ----
 
     [Fact]
-    public void No_browser_dialogs_and_only_openDialog_blocks()
+    public void No_browser_dialogs_and_no_script_opens_a_modal()
     {
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // 1.0: a dialog is a page (the confirm page); no script opens a modal at all, and the blocking kind keeps its darker scrim in the look
@@ -416,7 +416,7 @@ public partial class RuleFileTests
     private static HashSet<string> AllKeys() => [.. LoadTexts()["de"].Keys];
 
     [Fact]
-    public void Every_key_used_in_the_scripts_exists()
+    public void Every_key_the_code_names_exists()
     {
         // 1.0: the words a person reads are written by the server from keys (I18N-01); every key a component or page names in its code is in the texts, so no page stops at a missing one
         var keys = AllKeys();

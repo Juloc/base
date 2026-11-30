@@ -7,8 +7,7 @@
 # The copy is compared with the newest stable release (tag vX.Y.Z) of its own major version (the first number of base/VERSION); when a
 # newer major exists one line says so. --major compares with the highest major, --pre also takes pre-release tags, --head takes this
 # working tree as it is.
-# An app of 1.0 (its base/ has src/Base.Ui) is checked with the rules of 1.0: texts files, layers, the four calls. A rule that is still a proposal is only a hint
-# unless BASE_NEW_RULES=1 is set (lib.sh).
+# An app of 1.0 (its base/ has src/Base.Ui) is checked with the rules of 1.0: texts files, layers, the four calls, no SQL in a page.
 # Exit code 0: clean (the base may still be newer; that is said, not failed). 1: files of the base were edited in the app, or a rule is broken.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -129,8 +128,6 @@ while IFS= read -r -d '' prog; do
 done < <(find "$app/src" -maxdepth 2 -name Program.cs -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
 }
 # ---- the rules of an app of 1.0: server pages (Texts/*.txt, Assets, no wwwroot page), a project with Data/Logic/Service/Pages ----
-# A rule that is still a proposal (PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04, docs/DESIGN-1.0.md section 4) is a finding only when BASE_NEW_RULES=1 (lib.sh); else a hint.
-newrule() { if new_rules; then bad "$1" "$2"; else note "hint $1 (a proposed rule, not enforced yet): $2"; fi; }
 rules_10() {
   local f rel proj de en lang c keys missing css prog col_code col_css hue_code hue_css d miss
   # CODE-06: no build step for the browser: no package.json (above), no source that needs a compiler or a bundler
@@ -187,15 +184,15 @@ rules_10() {
   for c in "$BASE_CALL_ADD" "$BASE_CALL_START" "$BASE_CALL_USE" "$BASE_CALL_MAP"; do
     app_code | xargs -0 -r grep -lE "\.$c\(" >/dev/null 2>&1 || bad CODE-07 "no call of $c in the app's code (the four calls: $BASE_CALL_ADD, $BASE_CALL_START, $BASE_CALL_USE, $BASE_CALL_MAP)"
   done
-  # the layers of an app (docs/DESIGN-1.0.md section 2; SVC-01, PAGE-02): the project has Data, Logic, Service, Pages (and Components when it has parts of its own),
+  # the layers of an app (SVC-01, PAGE-02): the project has Data, Service and Pages (Logic as soon as a rule needs more than one statement; Components when it has parts of its own),
   # and a page or a part never reaches the database: no Sql, no Tx, no connection in Pages/ and Components/
   for proj in "$app"/src/*/; do
     [ -f "$proj/$(basename "$proj").csproj" ] || continue
-    miss=""; for d in Data Logic Service Pages; do [ -d "$proj/$d" ] || miss="$miss $d/"; done
-    [ -z "$miss" ] || newrule SVC-01 "${proj#"$app/"} has no folder:$miss (the layers are Data, Logic, Service, Pages)"
+    miss=""; for d in Data Service Pages; do [ -d "$proj/$d" ] || miss="$miss $d/"; done
+    [ -z "$miss" ] || bad SVC-01 "${proj#"$app/"} has no folder:$miss (the layers are Data, Logic, Service, Pages; Logic as soon as a rule needs more than one statement)"
     while IFS= read -r -d '' f; do
       hits="$(grep -nE '\b(Sql|Tx|NpgsqlDataSource|NpgsqlConnection|NpgsqlCommand|DataSources)\b|"[[:space:]]*(select|insert|update|delete)[[:space:]]' "$f" | grep -v '^\s*[0-9]*:\s*//' | cut -d: -f1 | head -3 | paste -sd, -)"
-      [ -z "$hits" ] || newrule PAGE-02 "${f#"$app/"}:$hits touches the database (a page calls a service, never SQL)"
+      [ -z "$hits" ] || bad PAGE-02 "${f#"$app/"}:$hits touches the database (a page calls a service, never SQL)"
     done < <(find "${proj%/}/Pages" "${proj%/}/Components" -name '*.cs' -print0 2>/dev/null)
   done
 }
