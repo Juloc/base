@@ -25,6 +25,8 @@ A lesson that keeps coming back becomes a rule.
 - **A hidden column moved the first column to the edge** (until 0.4.5). The padding rule asked for `:first-child`, which a hidden check-box column still is. *Prevents it:* look at a table with its optional parts on and off.
 - **A catalogue demo showed `[object Object]` for months** (0.4.0 to 0.4.7). *Prevents it:* after a change to a part, open its catalogue entry.
 
+- **A fade mask clipped the tiles of a non-scrolling grid** (todo, 0.5.0). `.swipe`, which `numberStrip()` sets, fades the strip's edges with `mask-image`. A mask cuts everything at the element's box (rounded corners, borders, shadows), and `overflow: visible` cannot help. *Prevents it:* set no mask on a strip that does not scroll (`mask-image: none` and the `-webkit-` form); look at a part at 375 px with its edges in view.
+
 ## Tests and tools
 
 - **A test read the Dependabot settings as a workflow** (0.4.11). It took every `*.yml` under `.github`. *Prevents it:* a test selects exactly the files it means.
