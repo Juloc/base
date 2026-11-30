@@ -37,5 +37,8 @@ public sealed class Tag
     // step 7a: the browser's own disclosure (a folding card, a menu, a split button) and the one custom element that closes it on a press outside
     public static readonly Tag Details = E("details"), Summary = E("summary"), BMenu = E("b-menu");
 
+    // step 7d: the element of a time (a moment the page names, with its machine-readable form)
+    public static readonly Tag Time = E("time");
+
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }

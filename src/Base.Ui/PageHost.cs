@@ -151,6 +151,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     /// <summary>The texts of this request: the person's language, else the browser's.</summary>
     private TextSet SetFor(HttpContext ctx, Caller? caller) => texts.For(caller?.Language, ctx.Request.Headers.AcceptLanguage);
 
+    /// <summary>
+    /// The zone and the moment "now" of this request, for the server's formats (<c>h.At</c>, <c>h.Ago</c>, ...). The clock is the app's (CODE-05). The base keeps no zone of the person (0.x had none: only the app's <c>PersonZone</c> delegate for the AI's
+    /// day), so times are in UTC; a zone on the caller is the one change that gives every page the person's own.
+    /// </summary>
+    private static FormatContext FormatFor(HttpContext ctx, Caller? caller) =>
+        FormatContext.Utc((ctx.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow());
+
     /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed. Also where the request's client (address, user agent) is read, once.</summary>
     private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
     {
@@ -218,7 +225,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
         var set = SetFor(ctx, caller);
         using var content = new PooledBuffer(2 * 1024);
-        var b = new Html(content, set, caller?.FormToken, new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false), new PageUses());
+        var b = new Html(content, set, caller?.FormToken, new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false), new PageUses(), FormatFor(ctx, caller));
         page.Part.Define().Write(ref b);
         var t3 = Stopwatch.GetTimestamp();
 
@@ -339,7 +346,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var uses = new PageUses();
         foreach (var file in ownFiles) uses.Add(file);
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
-        var b = new Html(content, set, caller?.FormToken, icons, uses);
+        var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller));
         b.Open(Tag.Body);
         var here = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/";
         if (body.IsDoor)
