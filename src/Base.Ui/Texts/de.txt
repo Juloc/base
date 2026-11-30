@@ -61,3 +61,17 @@ error.500.title = Etwas ist schiefgegangen
 error.500.text = Der Server konnte das nicht tun. Es steht im Protokoll. Bitte versuch es später noch einmal.
 error.other.title = Etwas ist schiefgegangen
 error.other.text = Das hat nicht geklappt. Bitte noch einmal versuchen.
+
+# die Teile, die Skript brauchen (Schritt 5): ein Teil, der später kommt, die Auswahl mit Suche, mehrere Zeilen wählen
+deferred.failed = Dieser Teil konnte nicht geladen werden.
+deferred.retry = Nochmal versuchen
+deferred.open = Diesen Teil anzeigen
+dropdown.search = Suchen
+dropdown.nothing = Nichts gefunden
+table.select = Auswählen
+table.done = Fertig
+table.selected = {n} ausgewählt
+table.select_row = Diese Zeile auswählen
+table.select_all = Alle Zeilen auswählen
+table.clear = Auswahl aufheben
+number.strip = Zahlen

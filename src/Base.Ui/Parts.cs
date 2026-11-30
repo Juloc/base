@@ -279,11 +279,12 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
 
     public void Write(ref Html h)
     {
-        h.Use(AccentPresets.SwatchFile);
+        h.Use(AccentPresets.SwatchFile); h.Use("c/Color.css"); h.Use("c/Color.js");
         // after a failed post: what was entered; else the colour the person has now
         var shown = state.Entered ? (Decide(state.Value(Custom), state.Value(CustomWas), state.Value(Name)) ?? "") : current;
         var preset = shown.Length == 0 || Array.IndexOf(AccentPresets.All, shown) >= 0;
-        h.Open(Tag.Div); h.Class("field"u8);
+        // <b-color> is the field itself: with script a choice shows at once on the page (Color.js); without it the choice shows after saving
+        h.Open(Tag.BColor); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(labelKey); h.Close(Tag.Span);
         h.Open(Tag.Div); h.Class("swatches"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
         Swatch(ref h, "", null, shown.Length == 0);
@@ -297,7 +298,7 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
         h.Close(Tag.Div);
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, CustomWas); h.Set(Attr.Value, preset ? FreeStart : shown);
         h.Open(Tag.Span); h.Class("field-hint"u8); h.T(hintKey); h.Close(Tag.Span);
-        h.Close(Tag.Div);
+        h.Close(Tag.BColor);
     }
 
     private static void Swatch(ref Html h, string value, string? colour, bool on)

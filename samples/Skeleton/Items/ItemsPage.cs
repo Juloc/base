@@ -66,9 +66,14 @@ public sealed class ItemsPage(ReadItems read) : Page
             : new EmptyState(Ic.Bookmark, "items.empty", EmptyText(), _canWrite ? "/items/new" : null, "items.new");
         var firstStepShown = !filtered && _list.Items.Items.Count == 0;
         var here = _here;
+        // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The boxes are one row of 80 px on a wide screen and two rows of 120 px on a phone.
+        page.Add(new Deferred("/items/counts", 80, 120));
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
         {
             LabelKey = "items.title",
+            // several entries can be chosen and deleted together; only a person who may write is offered it
+            Selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
+                new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) : null,
             Empty = empty,
             Actions = _canWrite ? (ref Html h, ItemRow r) =>
             {

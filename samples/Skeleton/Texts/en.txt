@@ -36,3 +36,7 @@ hint.saved = Saved.
 hint.deleted = Entry deleted.
 about.title = About this page
 about.text = This page is open to everybody, signed in or not.
+items.counts = Numbers of the list
+items.bulk_delete_title = Delete these entries?
+items.bulk_delete_text = {n} entries are deleted for good.
+hint.deleted_many = Entries deleted.

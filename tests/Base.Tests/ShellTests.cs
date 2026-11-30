@@ -224,7 +224,7 @@ public partial class ShellTests
         Assert.All(pages, html => Assert.StartsWith("<!doctype html>", html));
         foreach (var html in pages)
         {
-            Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);        // no inline script: a script is a module file under the build id (a page with no scripted part has none at all: ScriptPartsTests)
             Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotMatch(@"\sstyle\s*=", html);
             Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
