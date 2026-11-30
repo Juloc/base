@@ -19,11 +19,15 @@ namespace Base.Tests;
 
 /// <summary>
 /// An own schema per test in the test database (BASE_TEST_DB; scripts/test.sh starts a throwaway PostgreSQL and sets it).
-/// Without it the database tests are skipped.
+/// Without it the database tests are skipped on a developer's machine and fail in CI (CI=true, 0.5.1, TEST-01): a workflow without its
+/// database must never pass by skipping what protects. The same guard reaches every app as templates/app/tests/TestDbGuard.cs.
 /// </summary>
 internal sealed class TestDb : IAsyncDisposable
 {
     public static string? Admin => Environment.GetEnvironmentVariable("BASE_TEST_DB");
+
+    /// <summary>Whether the tests run in CI: every CI sets CI=true (GitHub Actions does).</summary>
+    public static bool InCi(string? ci) => string.Equals(ci, "true", StringComparison.OrdinalIgnoreCase) || ci == "1";
 
     private readonly string _schema = "t_" + Guid.NewGuid().ToString("N");
     public NpgsqlDataSource Data { get; private set; } = null!;
@@ -34,7 +38,9 @@ internal sealed class TestDb : IAsyncDisposable
     /// <param name="migrate">false: an empty schema (for the tests of the migrator itself)</param>
     public static async Task<TestDb> CreateAsync(bool migrate = true)
     {
-        Assert.SkipWhen(Admin is null, "BASE_TEST_DB is not set (use scripts/test.sh)");
+        if (string.IsNullOrEmpty(Admin) && InCi(Environment.GetEnvironmentVariable("CI")))
+            Assert.Fail("BASE_TEST_DB is not set, and in CI a database test never skips (TEST-01).");
+        Assert.SkipWhen(string.IsNullOrEmpty(Admin), "BASE_TEST_DB is not set (use scripts/test.sh)");
         var t = new TestDb();
         await using (var admin = NpgsqlDataSource.Create(Admin!))
             await admin.ExecAsync($"create schema {t._schema}", TestContext.Current.CancellationToken);

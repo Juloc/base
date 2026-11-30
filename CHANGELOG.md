@@ -18,6 +18,7 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 - **A11Y-02 withdrawn** (the owner's decision, decision 123): the family has no accessibility rule of its own any more; the number is never used again, its test is gone. The focus styles and the reduced motion of the look stay as they were. A rule can now be marked "withdrawn" in the rulebook.
 - **The page is never wider than the screen** (MOBILE-02, caddy and todo, decision 124): every scroller in `base.css` has `position: relative` (`.table-wrap`, `.swipe`, `.seg`, `.capsule`, `.tabs-scroll`, `.flow-steps`), `.switch` too, and `html, body { overflow-x: clip }`. A hidden label or input inside a scroller had escaped it and stretched the page sideways (1103 px at 1024). A test fails for a scroller without a position. Lesson in `docs/LESSONS.md`.
 - **`chart()` on a phone** (finance, decision 125): the y numbers never wrap, and the room left of the plot is as wide as the widest of them; the x labels are thinned out (the first and the last stay) until none run into each other, measured again when the card's width changes. A year of months on a 375 px phone reads now.
+- **CI guard for the database tests** (TEST-01 changed, todo, decision 126): with `CI=true` a missing `BASE_TEST_DB` fails the database tests instead of skipping them. `new-app.sh` writes `tests/TestDbGuard.cs` with the same guard for the app's own test project. **An existing app** with database tests copies the guard into its test kit (todo, finance).
 
 ## 0.5.0 (2026-11-30)
 

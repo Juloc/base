@@ -88,4 +88,21 @@ public class CoreTests
         Assert.Equal(43, Ids.Token().Length);           // 256 bit as Base64 without padding
         Assert.False(Ids.TryParse(Guid.Empty.ToString(), out _));
     }
+
+    [Fact]
+    public void In_ci_a_missing_test_database_fails_instead_of_skipping()
+    {
+        // TEST-01 (0.5.1): the guard of TestDb and of the app template's TestDbGuard read CI the same way
+        Assert.True(TestDb.InCi("true"));
+        Assert.True(TestDb.InCi("TRUE"));
+        Assert.True(TestDb.InCi("1"));
+        Assert.False(TestDb.InCi(null));
+        Assert.False(TestDb.InCi(""));
+        Assert.False(TestDb.InCi("false"));
+        Assert.Contains("Assert.Fail(", Repo.Read("tests", "Base.Tests", "TestKit.cs"));
+        var guard = Repo.Read("templates", "app", "tests", "TestDbGuard.cs");
+        Assert.Contains("Assert.Fail(", guard);
+        Assert.Contains("string.Equals(ci, \"true\", StringComparison.OrdinalIgnoreCase) || ci == \"1\"", guard);
+        Assert.Contains("templates/app/tests/TestDbGuard.cs\" \"$target/tests/TestDbGuard.cs\"", Repo.Read("scripts", "new-app.sh"));
+    }
 }

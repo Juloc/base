@@ -120,7 +120,7 @@ The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, AI, SHELL, FORM, LIST
 
 ## TEST: tests and checking
 
-- **TEST-01 (MUST)** Automated tests are for what protects (sign-in, sessions, the guard, migrations) and for pure logic; never for how something looks. Database tests run against a real PostgreSQL, each in its own schema (`BASE_TEST_DB`, `scripts/test.sh`). A flaky test is fixed or deleted, not retried. *Why:* few tests that mean something are run and believed.
+- **TEST-01 (MUST)** Automated tests are for what protects (sign-in, sessions, the guard, migrations) and for pure logic; never for how something looks. Database tests run against a real PostgreSQL, each in its own schema (`BASE_TEST_DB`, `scripts/test.sh`); without one they are skipped on a developer's machine and fail in CI (`CI=true`), in the base and in every app (`TestDbGuard`). A flaky test is fixed or deleted, not retried. *Why:* few tests that mean something are run and believed, and a CI that skips them says green for nothing. *Test:* `CoreTests.In_ci_a_missing_test_database_fails_instead_of_skipping`
 - **TEST-02 (MUST)** Work is checked by running it: start the app, look at it in the browser (phone width and wide, light and dark), and say plainly what was not checked. *Why:* green tests do not show a broken page.
 
 ## DOC: the README
