@@ -50,6 +50,21 @@ public sealed class ReadRoles(AppRoles roles) : Service<None, IReadOnlyList<AppR
     protected override ValueTask<Result<IReadOnlyList<AppRole>>> Run(Call<None> c) => ValueTask.FromResult<Result<IReadOnlyList<AppRole>>>(roles.All.ToArray());
 }
 
+/// <summary>One person and the roles of the app: what the page that changes a role shows.</summary>
+public sealed record PersonWithRoles(PersonListed Person, IReadOnlyList<AppRole> Roles);
+
+/// <summary>The page read of "change the role": the person (as the list shows them) and the roles of the app, which are in memory, so it is one call and one statement (design 6, one page read).</summary>
+public sealed class ReadPersonWithRoles(TimeProvider clock, AppRoles roles) : Service<Guid, PersonWithRoles>
+{
+    public override ServiceInfo Info => new(Op.Read, BasePermissions.People, Area.Admin);
+
+    protected override async ValueTask<Result<PersonWithRoles>> Run(Call<Guid> c)
+    {
+        var rows = await c.Sql.QueryAsync(UserStore.PersonSql, UserStore.ReadListed, c.Ct, clock.GetUtcNow(), c.In);
+        return rows.Count == 1 ? new PersonWithRoles(rows[0], roles.All.ToArray()) : Error.NotFound("people.unknown", "No such person.");
+    }
+}
+
 /// <summary>The name and the role of a new person.</summary>
 public sealed record AddPersonInput(string Name, string Role);
 
@@ -135,11 +150,23 @@ public sealed class DeletePerson(PeopleService people) : Service<Guid, None>
     }
 }
 
-/// <summary>The security history of one person (the newest 50 entries), for the administrator; "no such person" when the id is none. Never a secret in it (AUTH-10).</summary>
-public sealed class ReadPersonHistory(PeopleService people) : Service<Guid, IReadOnlyList<AuditEntry>>
-{
-    public override ServiceInfo Info => new(Op.Execute, BasePermissions.People, Area.Admin);
+/// <summary>One person and the newest entries of their security history: what the page of the history shows.</summary>
+public sealed record PersonWithHistory(PersonListed Person, IReadOnlyList<AuditEntry> History);
 
-    protected override async ValueTask<Result<IReadOnlyList<AuditEntry>>> Run(Call<Guid> c) =>
-        await people.HistoryAsync(c.In, c.Ct) is { } entries ? entries.ToArray() : Error.NotFound("people.unknown", "No such person.");
+/// <summary>
+/// The page read of the security history of one person (the newest 50 entries, AUTH-10) for the administrator: the person (as the list shows them) and their history travel as ONE batch, so the page is one call and two trips; "no such person"
+/// when the id is none. The history is found by the name inside the statement, so it needs no second round to learn it. Never a secret in it (AUTH-10).
+/// </summary>
+public sealed class ReadPersonWithHistory(TimeProvider clock) : Service<Guid, PersonWithHistory>
+{
+    public override ServiceInfo Info => new(Op.Read, BasePermissions.People, Area.Admin);
+
+    protected override async ValueTask<Result<PersonWithHistory>> Run(Call<Guid> c)
+    {
+        var batch = c.Sql.Batch();
+        var person = batch.Add(UserStore.PersonSql, UserStore.ReadListed, clock.GetUtcNow(), c.In);
+        var history = batch.Add(AuditStore.ListForPersonSql, AuditStore.Read, c.In, 50);
+        await batch.RunAsync(c.Ct);
+        return person.Items.Count == 1 ? new PersonWithHistory(person.Items[0], history.Items) : Error.NotFound("people.unknown", "No such person.");
+    }
 }

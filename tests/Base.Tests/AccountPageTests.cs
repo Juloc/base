@@ -22,7 +22,7 @@ public class AccountPageTests
     }
 
     [Fact]
-    public async Task The_account_page_shows_password_authenticator_devices_and_history_with_three_calls_and_no_script_of_its_own()
+    public async Task The_account_page_shows_password_authenticator_devices_and_history_with_one_page_read_and_no_script_of_its_own()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, jul) = await StartAsync(db);
@@ -32,8 +32,8 @@ public class AccountPageTests
         var (response, html) = await kit.VisitAsync("/account", jul.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
-        Assert.Equal("calls=3, trips=4, statements=4", Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
-        Assert.Equal("calls=3, trips=4, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.Equal("calls=1, trips=2, statements=4", Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
         var text = SkeletonKit.Plain(html);
         foreach (var part in new[] { "Account and safety", "Password", "Authenticator", $"{RecoveryCodes.Count} recovery codes left", "Devices", "This device", "Firefox on Linux", "Safari on iOS", "Security history", "Sign out all others" })
             Assert.Contains(part, text);

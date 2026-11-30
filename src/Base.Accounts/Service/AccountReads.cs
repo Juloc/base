@@ -4,13 +4,27 @@ using Base.Service;
 
 namespace Base.Accounts;
 
-/// <summary>How many recovery codes of the person are left (AUTH-07): a number, never the codes.</summary>
-public sealed class ReadRecoveryLeft : Service<None, int>
+/// <summary>What the page of the account shows: how many recovery codes are left (a number, never the codes, AUTH-07), the devices (this one marked) and the newest entries of the security history.</summary>
+public sealed record AccountView(int RecoveryLeft, IReadOnlyList<SessionListItem> Devices, IReadOnlyList<AuditEntry> History);
+
+/// <summary>
+/// The one read of the page of the account (design 6, "one page read"): the recovery codes left, the devices and the newest entries of the person's own security history (AUTH-10) travel to the database as ONE batch, so the page is one call and,
+/// with the trip of the caller, two trips. Only the person's own rows, by the statements themselves (DATA-03): the id and the name are the caller's, never an input. The limit of the history is the page's; the statement clamps it.
+/// </summary>
+public sealed class ReadAccount : Service<int, AccountView>
 {
     public override ServiceInfo Info => new(Op.Read, Permissions.Session);
 
-    protected override async ValueTask<Result<int>> Run(Call<None> c) =>
-        (int)(await c.Sql.QueryAsync(UserStore.RecoveryLeftSql, static r => r.GetInt64(0), c.Ct, c.UserId))[0];
+    protected override async ValueTask<Result<AccountView>> Run(Call<int> c)
+    {
+        var current = c.Caller.SessionId;
+        var batch = c.Sql.Batch();
+        var recovery = batch.Add(UserStore.RecoveryLeftSql, static r => r.GetInt64(0), c.UserId);
+        var devices = batch.Add(SessionStore.ListSql, r => SessionStore.ReadItem(r, current), c.UserId);
+        var history = batch.Add(AuditStore.ListForUserSql, AuditStore.Read, c.Caller.Name, Math.Clamp(c.In, 1, 200));
+        await batch.RunAsync(c.Ct);
+        return new AccountView((int)recovery.Items[0], devices.Items, history.Items);
+    }
 }
 
 /// <summary>
@@ -25,13 +39,4 @@ public sealed class ReadDevices : Service<None, IReadOnlyList<SessionListItem>>
         var current = c.Caller.SessionId;
         return await c.Sql.QueryAsync(SessionStore.ListSql, r => SessionStore.ReadItem(r, current), c.Ct, c.UserId);
     }
-}
-
-/// <summary>The newest entries of the person's own security history (AUTH-10): the name is the caller's, never an input. The limit is the page's; the statement clamps it.</summary>
-public sealed class ReadHistory : Service<int, IReadOnlyList<AuditEntry>>
-{
-    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
-
-    protected override async ValueTask<Result<IReadOnlyList<AuditEntry>>> Run(Call<int> c) =>
-        await c.Sql.QueryAsync(AuditStore.ListForUserSql, AuditStore.Read, c.Ct, c.Caller.Name, Math.Clamp(c.In, 1, 200));
 }

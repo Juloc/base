@@ -10,10 +10,9 @@ namespace Base.Web.Pages;
 /// table. Every change is a page of its own with its own form (<c>/account/password</c>, <c>/account/authenticator</c>, the two device pages): this page only shows and leads there. A person who signed in through the hub has no password or
 /// authenticator here, which the card says. Any signed-in person, whatever the role (<see cref="Permissions.Session"/>).
 /// </summary>
-/// <remarks>Budget: the three reads (recovery codes left, devices, history) are three services of their own, so the page makes three calls and, with the one trip of the caller, four trips. That is declared: one trip more than the default, for the clarity of three small services.</remarks>
+/// <remarks>One page read: <see cref="ReadAccount"/> sends the recovery codes left, the devices and the history as ONE batch, so the page is one call and two trips (the caller, then the batch), inside the default budget.</remarks>
 [Page("/account", Permissions.Session)]
-[Budget(Calls = 3, Trips = 4)]
-internal sealed class AccountPage(ReadRecoveryLeft readRecovery, ReadDevices readDevices, ReadHistory readHistory, AppRoles roles) : Page
+internal sealed class AccountPage(ReadAccount read, AppRoles roles) : Page
 {
     private int _recoveryLeft;
     private IReadOnlyList<SessionListItem> _devices = [];
@@ -39,15 +38,11 @@ internal sealed class AccountPage(ReadRecoveryLeft readRecovery, ReadDevices rea
         _name = c.Caller!.Name;
         _role = c.Caller.Role;
         _viaHub = c.Caller.ViaHub;
-        var recovery = await c.Run(readRecovery, default);
-        var devices = await c.Run(readDevices, default);
-        var history = await c.Run(readHistory, 15);
-        if (!recovery.Ok) { c.Fail(recovery.Error!); return; }
-        if (!devices.Ok) { c.Fail(devices.Error!); return; }
-        if (!history.Ok) { c.Fail(history.Error!); return; }
-        _recoveryLeft = recovery.Value;
-        _devices = devices.Value;
-        _history = history.Value;
+        var account = await c.Run(read, 15);
+        if (!account.Ok) { c.Fail(account.Error!); return; }
+        _recoveryLeft = account.Value.RecoveryLeft;
+        _devices = account.Value.Devices;
+        _history = account.Value.History;
     }
 
     public override void Define(PageBody page)
