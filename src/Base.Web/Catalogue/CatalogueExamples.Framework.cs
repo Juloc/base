@@ -114,7 +114,7 @@ internal static partial class CatalogueExamples
     {
         // show
         return new El(Tag.Div,
-            new CopyText("https://app.example.com/invite/4f9c2a7e"),
+            new CopyText("https://example.com/invite/4f9c2a7e"),
             new CopyText("bk_live_192.0.2.1_9c3f2e7a41d5")).Class("stack");
         // end
     }
