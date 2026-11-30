@@ -85,7 +85,7 @@ public partial class PageBudgetTests
         // a viewer may read the list but sees no form
         var viewerPage = await (await client.SendAsync(kit.Get("/", viewer.Token))).Content.ReadAsStringAsync();
         Assert.Contains("Nothing on the list yet.", viewerPage);         // the viewer's own list is empty (the items belong to the member)
-        Assert.DoesNotContain("<form", viewerPage);
+        Assert.DoesNotContain("action=\"/\"", viewerPage);      // no form of a new entry (the only form left is the sign-out button, which posts to /sign-out)
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public partial class PageBudgetTests
     }
 
     [Fact]
-    public async Task A_post_is_one_service_call_one_read_trip_and_one_write_transaction_of_four_trips()
+    public async Task A_post_is_one_service_call_one_read_trip_and_one_write_transaction_of_three_trips()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db, items: 10);
@@ -134,8 +134,9 @@ public partial class PageBudgetTests
 
         var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("Buy milk", "two litres")));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
-        // the read side: the caller statement is the only trip. The write side: BEGIN, the check of the session (AUTH-12), the insert, COMMIT.
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=4, wstatements=2", SkeletonKit.Numbers(post));
+        // the read side: the caller statement is the only trip. The write side: the check of the session (AUTH-12) with BEGIN in the same send,
+        // the insert, COMMIT: BEGIN (and the reset of the pooled connection) travel with the first command, so they are not trips of their own (decision 159).
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", SkeletonKit.Numbers(post));
 
         // an invalid input is refused before any transaction: no write trip at all; the page is loaded again for the answer (one read call, one more trip)
         var invalid = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("")));
