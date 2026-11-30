@@ -174,8 +174,18 @@ public class HubAiTests
             (_ => Task.FromResult(TestAiHub.Error(500, "something_new")), AiCodes.Unavailable, 503),
             (_ => Task.FromResult(Results.StatusCode(502)), AiCodes.Unavailable, 503),
             (_ => Task.FromResult(TestAiHub.Error(401, "invalid_key")), AiCodes.Unavailable, 503),
+            (_ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", "2026-12-01T00:00:00Z", "person_day")), AiCodes.UsedUp, 429),   // the person's budget at the hub
+            (_ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", "2027-01-01T00:00:00Z", "person_month")), AiCodes.UsedUp, 429),
+            (_ => Task.FromResult(TestAiHub.Error(403, "scope_missing")), AiCodes.Unavailable, 503),                                   // the key lacks the scope ai
+            (_ => Task.FromResult(TestAiHub.Error(403, "model_not_allowed")), AiCodes.Unavailable, 503),
+            (_ => Task.FromResult(TestAiHub.Error(403, "app_disabled")), AiCodes.Unavailable, 503),
+            (_ => Task.FromResult(TestAiHub.Error(400, "unknown_model")), AiCodes.Unavailable, 503),
+            (_ => Task.FromResult(TestAiHub.Error(400, "bad_person")), AiCodes.Failed, 502),                                          // our pseudonym was refused
+            (_ => Task.FromResult(TestAiHub.Error(413, "request_too_large")), AiCodes.Failed, 502),
             (_ => Task.FromResult(TestAiHub.Error(400, "bad_request")), AiCodes.Failed, 502),
-            (_ => Task.FromResult(TestAiHub.Error(404, "model_not_allowed")), AiCodes.Failed, 502),
+            (_ => Task.FromResult(TestAiHub.Error(403, "files_not_allowed")), AiCodes.Failed, 502),                                    // the code wins over the status
+            (_ => Task.FromResult(TestAiHub.Error(403, "something_new")), AiCodes.Unavailable, 503),                                   // an unknown code: the status decides
+            (_ => Task.FromResult(TestAiHub.Error(422, "something_new")), AiCodes.Failed, 502),
             (_ => Task.FromResult(Results.Json(new { id = "c1", model = "m" })), AiCodes.Failed, 502),                   // no text
             (_ => Task.FromResult(Results.Json(new { id = "c1", text = "" })), AiCodes.Failed, 502),                     // an empty text
             (_ => Task.FromResult(Results.Text("not json", "application/json")), AiCodes.Failed, 502),
@@ -190,10 +200,12 @@ public class HubAiTests
             Assert.DoesNotContain(TestAiHub.HubMessage, r.Error.Message);             // the hub's message never reaches anybody
             Assert.DoesNotContain(TestAiHub.HubMessage, string.Join(" ", r.Error.Fields?.Values ?? []));
         }
-        // the budget comes back at the time the hub said, in the field resetsAt
+        // the budget comes back at the time the hub said, in the field resetsAt (also the budget of the person)
         w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", "2026-12-01T00:00:00Z"));
         Assert.Equal("2026-12-01T00:00:00Z", (await w.AskAsync()).Error!.Fields!["resetsAt"]);
-        Assert.Equal(cases.Length + 1, w.Hub.Chats.Count);
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", "2026-12-02T00:00:00Z", "person_day"));
+        Assert.Equal("2026-12-02T00:00:00Z", (await w.AskAsync()).Error!.Fields!["resetsAt"]);
+        Assert.Equal(cases.Length + 2, w.Hub.Chats.Count);
     }
 
     [Fact]
@@ -240,13 +252,17 @@ public class HubAiTests
         Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check")).StatusCode);
         var lines = w.Logs.Lines.Where(l => l.Contains("Base.Web.HubAi", StringComparison.Ordinal)).ToArray();
         Assert.Contains(lines, l => l.Contains("AI test.ask: ok", StringComparison.Ordinal));
-        Assert.Contains(lines, l => l.Contains("AI test.ask: ai_used_up", StringComparison.Ordinal));
+        Assert.Contains(lines, l => l.Contains("AI test.ask: ai_used_up (hub: budget_exceeded)", StringComparison.Ordinal));
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(400, "Bad Code\nwith a line"));                                         // a code that is no plain word is not logged
+        Assert.False((await w.AskAsync()).Ok);
+        Assert.Contains(w.Logs.Lines, l => l.Contains("AI test.ask: ai_failed (hub: other)", StringComparison.Ordinal));
+        Assert.DoesNotContain("Bad Code", w.Logs.All);
         var all = w.Logs.All;
         foreach (var secret in new[] { TestAiHub.Key, System, Text, w.Hub.Text, TestAiHub.HubMessage }) Assert.DoesNotContain(secret, all);
     }
 
     [Fact]
-    public async Task The_key_is_stored_encrypted_never_comes_back_and_needs_the_role_admin()
+    public async Task The_key_is_stored_encrypted_never_comes_back_never_goes_to_another_address_and_needs_the_role_admin()
     {
         await using var w = await World.CreateAsync(connect: false, enable: false);
         // refused: an unsafe address, a key that is not one, no key at all
@@ -260,7 +276,11 @@ public class HubAiTests
         Assert.Equal("hub.url", await Refused(new { url = "https://hub.example/path", key = TestAiHub.Key }));
         Assert.Equal("hub.key", await Refused(new { url = w.Hub.Url, key = "short" }));
         Assert.Equal("hub.key", await Refused(new { url = w.Hub.Url, key = "with a space in it" }));
-        Assert.Equal("hub.key_missing", await Refused(new { url = w.Hub.Url }));
+        // the address alone is a first step (a later "Connect to JulOS" brings the key); the AI stays off until the key is there
+        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url })).StatusCode);
+        var first = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"));
+        Assert.False(first.GetProperty("keySet").GetBoolean());
+        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/account/ai"))).GetProperty("configured").GetBoolean());
         // the address as the hub shows it for its gateway is taken as its root
         Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url + "/api/ai/v1/", key = TestAiHub.Key })).StatusCode);
         var shown = await w.SendAsync(HttpMethod.Get, "/api/hub-connection");
@@ -277,10 +297,16 @@ public class HubAiTests
         Assert.DoesNotContain(HubKeyStore.KeyKey, plain);
         Assert.DoesNotContain(HubKeyStore.UrlKey, plain);
         Assert.Equal(HttpStatusCode.NotFound, (await w.SendAsync(HttpMethod.Put, "/api/instance-settings/" + HubKeyStore.KeyKey, new { value = "x" })).StatusCode);
-        // a new address keeps the key; the key works for the call
+        // the same address saved again keeps the key; the key works for the call
         Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url })).StatusCode);
         await w.SetAsync("ai.enabled", true);
         Assert.True((await w.AskAsync()).Ok);
+        // another address without a new key forgets the key: it never travels to another hub
+        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example" })).StatusCode);
+        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"))).GetProperty("keySet").GetBoolean());
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = $1", HubKeyStore.KeyKey));
+        Assert.Equal(AiCodes.Off, (await w.AskAsync()).Error!.Code);
+        Assert.Single(w.Hub.Chats);
         // without a session nothing; the role admin is declared on every endpoint (PeopleTests)
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.Http.SendAsync(w.App.Req(HttpMethod.Get, "/api/hub-connection"))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.Http.SendAsync(w.App.Req(HttpMethod.Get, "/api/account/ai"))).StatusCode);
@@ -336,6 +362,7 @@ public class HubAiTests
         Assert.Equal(sent[0], sent[1]);
         Assert.NotEqual(sent[0], sent[2]);
         Assert.All(sent, p => Assert.Matches("^[0-9a-f]{32}$", p));
+        Assert.All(sent, p => Assert.Matches("^[A-Za-z0-9_-]{22,64}$", p));                                                              // the shape JulOS accepts
         foreach (var who in new[] { w.AdminId, ben })
             Assert.All(sent, p => { Assert.DoesNotContain(who.ToString("N"), p); Assert.NotEqual(who.ToString(), p); });
         Assert.All(w.Hub.Chats, c => Assert.False(c.Headers.ContainsKey("X-Hub-Token")));

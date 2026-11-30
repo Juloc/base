@@ -9,8 +9,8 @@ public sealed record HubConnectionRequest(string? Url, string? Key);
 public sealed record AiModelsDto(AiModel[] Models);
 
 /// <summary>
-/// The card <i>Connections</i> (role admin) talks to these: the address of the hub's API and the app key, pasted by hand (contract stage 2). The key goes in and never
-/// comes back. A person's own AI state is <c>GET /api/account/ai</c>; switching it on and the daily limit are ordinary settings (<c>ai.enabled</c>, <c>ai.daily_calls</c>).
+/// The card <i>Connections</i> (role admin) talks to these: the address of the hub's API and the hub app key, pasted by hand (contract stage 2). The key goes in and never
+/// comes back. The address and the key are two steps, so a later "Connect to JulOS" (sign in at the hub, which hands the key over) fills the same store. A person's own AI state is <c>GET /api/account/ai</c>; switching it on and the daily limit are ordinary settings (<c>ai.enabled</c>, <c>ai.daily_calls</c>).
 /// </summary>
 internal static class HubAiModule
 {
@@ -40,9 +40,9 @@ internal static class HubAiModule
             if (HubKeyStore.NormalizeUrl(body.Url) is not { } url) return Field("url", "hub.url", "The address must be https (http only for this machine), without path.").ToHttp();
             string? key = string.IsNullOrEmpty(body.Key) ? null : body.Key.Trim();
             if (key is not null && !HubKeyStore.KeyOk(key)) return Field("key", "hub.key", "The key has 8 to 300 characters without spaces.").ToHttp();
-            if (key is null && current.Key is null) return Field("key", "hub.key_missing", "The key of this app is missing.").ToHttp();
+            // the address alone is allowed (the AI stays off until a key comes); a new address without a key forgets the old key (HubKeyStore.SaveAsync)
             await keys.SaveAsync(url, key, ctx.RequestAborted);
-            await audit.AddAsync(ctx.Person().UserName, "hub.connection", ctx.ClientIp(), key is null ? "address" : "address and key", ctx.RequestAborted);
+            await audit.AddAsync(ctx.Person().UserName, "hub.connection", ctx.ClientIp(), key is not null ? "address and key" : url != current.Url ? "address, key forgotten" : "address", ctx.RequestAborted);
             return Results.NoContent();
         });
 
