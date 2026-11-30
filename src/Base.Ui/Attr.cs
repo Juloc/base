@@ -1,0 +1,48 @@
+using System.Text;
+
+namespace Base.Ui;
+
+/// <summary>
+/// An attribute name. It is checked once, when the value is made (lower-case letters, digits and dashes), and `style` and everything that starts
+/// with `on` cannot be made at all (SEC-02: no inline style, no inline handler). Hold an attribute in a static field, so the check happens once
+/// at start and never on the write path.
+/// </summary>
+public sealed class Attr
+{
+    internal readonly byte[] Prefix; // ` name="`
+    internal readonly byte[] Bare;   // ` name`
+    internal readonly bool IsUrl;
+    public string Name { get; }
+
+    private Attr(string name, bool isUrl)
+    {
+        Name = name;
+        IsUrl = isUrl;
+        Prefix = Encoding.ASCII.GetBytes(" " + name + "=\"");
+        Bare = Encoding.ASCII.GetBytes(" " + name);
+    }
+
+    public static Attr Of(string name) => Make(name, false);
+
+    /// <summary>An attribute that holds an address: its value goes through the scheme check of <see cref="Html.Url"/>.</summary>
+    public static Attr UrlOf(string name) => Make(name, true);
+
+    public static Attr Data(string name) => Make("data-" + name, false);
+
+    private static Attr Make(string name, bool isUrl)
+    {
+        if (string.IsNullOrEmpty(name) || name.Any(c => c is not ((>= 'a' and <= 'z') or (>= '0' and <= '9') or '-')))
+            throw new ArgumentException($"The attribute name '{name}' must be lower-case letters, digits and dashes.", nameof(name));
+        if (name == "style" || name.StartsWith("on", StringComparison.Ordinal))
+            throw new ArgumentException($"The attribute '{name}' is not allowed: no inline style and no inline handler (SEC-02).", nameof(name));
+        if (isUrl && name is not ("href" or "src" or "action" or "formaction") && !name.StartsWith("data-", StringComparison.Ordinal))
+            throw new ArgumentException($"'{name}' is not an address attribute.", nameof(name));
+        return new Attr(name, isUrl);
+    }
+
+    public static readonly Attr Id = Of("id"), Rel = Of("rel"), Type = Of("type"), Lang = Of("lang"), Charset = Of("charset"), NameOf = Of("name"),
+        Content = Of("content"), Role = Of("role"), Title = Of("title"), Alt = Of("alt"), Scope = Of("scope"), Value = Of("value"), Method = Of("method"),
+        DataLabel = Data("label"), AriaLabel = Of("aria-label"), AriaCurrent = Of("aria-current"), Href = UrlOf("href"), Src = UrlOf("src"), Action = UrlOf("action");
+
+    public static readonly Attr Disabled = Of("disabled"), Checked = Of("checked");
+}
