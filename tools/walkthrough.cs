@@ -593,6 +593,33 @@ try
 
     async Task BehaveAsync()
     {
+        // the head of a phone lies over the page's text once the page scrolled (found when looking at step 5: the app name stood on top of a row). It must be a glass surface from the first byte, with no script:
+        // the check reads the colour of the head while the page is scrolled and wants it mostly opaque, and takes one more picture of a long page scrolled down. Tried against the see-through head first.
+        await SetView(375, 812);
+        await Behave("the head of a phone is a glass surface over scrolled content (a long page, scrolled down)", async expect =>
+        {
+            await Open(address + "/");
+            await Eval("window.scrollTo(0, 600)");
+            await Task.Delay(150);
+            var head = await Q("""
+                (() => {
+                  const h = document.querySelector('.shell-head');
+                  if (!h) return null;
+                  const s = getComputedStyle(h), c = s.backgroundColor;
+                  let a = 1;
+                  if (c === 'transparent') a = 0;
+                  else { const m = c.match(/\/\s*([\d.]+%?)\s*\)/) || c.match(/rgba\([^)]*,\s*([\d.]+)\s*\)/); if (m) a = m[1].endsWith('%') ? parseFloat(m[1]) / 100 : parseFloat(m[1]); }
+                  return { alpha: a, blur: (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none', top: h.getBoundingClientRect().top, scrolled: scrollY };
+                })()
+                """);
+            expect(head is not null, "the page has no head on a phone");
+            if (head is null) return;
+            expect((double)head["scrolled"]! >= 300, $"the page did not scroll (only {head["scrolled"]} px): it is not long enough to show the head over its content");
+            expect(Math.Abs((double)head["top"]!) < 1, "the head did not stay at the top of the window while scrolled");
+            expect((double)head["alpha"]! >= 0.8, $"the head is see-through over scrolled content (background alpha {head["alpha"]}), so the app name stands on the page's text");
+            expect((bool)head["blur"]!, "the head blurs nothing behind it");
+            await Shot("head-scrolled-phone");
+        });
         await SetView(1440, 900);
 
         await Behave("a click anywhere on a row opens its link (wide)", async expect =>

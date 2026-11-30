@@ -3,6 +3,11 @@
  * Everything else about the look is base.css and tokens.css, untouched. Tokens only (COLOR-01): no colour value is written here, and nothing here is script.
  * ===================================================================== */
 
+/* ---------- the head of a phone ----------
+ * 0.x let a script give the head its glass once the page had scrolled (.shell-head.scrolled). A page of the server has no such script, so the head lay see-through over the page's text and the name of the app
+ * stood on top of a row. The head is the glass surface from the first byte, scrolled or not: tokens only, no script (PAGE-01). Where the device asks for less transparency the token is the plain surface. */
+.shell-head { background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: 0 1px 0 var(--glass-edge); }
+
 /* ---------- icons from the sprite ----------
  * An icon is <svg><use href="icons.svg#name">: the drawing lives in another document, which the page's rules (.icon .f, .icon.duo .f) cannot reach. The sprite
  * paints an area with var(--icon-area), and a variable does pass into it, so the two looks of 0.x are set here as that variable. */
