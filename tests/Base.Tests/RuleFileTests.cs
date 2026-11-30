@@ -85,7 +85,8 @@ public partial class RuleFileTests
     }
 
     private static IEnumerable<string> PartScripts() => Files(["src"], "*.js");
-    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css");
+    // the styles of the components and pages; tokens.css, base.css and catalog.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/
+    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "base.css" or "catalog.css"));
 
     [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
@@ -301,13 +302,13 @@ public partial class RuleFileTests
         Assert.Single(Regex.Matches(script, @"\.showModal\("));
         Assert.Matches(@"if \(modal\) el\.showModal\(\); else el\.show\(\);", script);
         Assert.Contains("blocking = false }", script);                                         // not blocking unless asked
-        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("ui", "base.css"));
+        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Theme", "base.css"));
     }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
-        var styles = Repo.Read("ui", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
         var script = Repo.Read("ui", "base.js");
         Assert.Matches(@"\.dialog\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.dialog\s*\{[^}]*(backdrop-filter|--glass)", styles);
@@ -328,7 +329,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_phone_menu_is_a_pill_of_all_places()
     {
-        var styles = Repo.Read("ui", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
         var script = Repo.Read("ui", "base.js");
         Assert.Matches(@"\.shell-tabs\s*\{[^}]*background:\s*var\(--surface\)", styles);   // solid white pill, not glass
         Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*1 0 auto;\s*min-width:\s*68px", styles);   // as wide as its name, at least 68 px
@@ -352,11 +353,11 @@ public partial class RuleFileTests
             Assert.DoesNotMatch(@"--(?!accent-hue|accent-color|danger-hue)[a-z0-9-]+\s*:", text);        // an app does not redefine tokens (the red of faults may turn by its hue)
         }
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
-        var styles = Regex.Replace(Repo.Read("ui", "base.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
+        var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Theme", "base.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
         // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
-        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("ui", "tokens.css"));
+        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("src", "Base.Ui", "Theme", "tokens.css"));
         // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
         Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
         Assert.Contains("setProperty('--accent-person'", Repo.Read("ui", "boot.js"));
@@ -367,14 +368,14 @@ public partial class RuleFileTests
     [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
-        var styles = Repo.Read("ui", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn\s*\{[^}]*font:\s*700 ", styles);                             // bold
         Assert.Matches(@"\.btn\.mini\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
         Assert.Matches(@"\.btn\.mini::after\s*\{[^}]*inset:\s*-5px", styles);
         Assert.Matches(@"\.nav,[^{]*\.tab,[^{]*\.btn,[^{]*\.chip,[^{]*\.table th[^{]*\{[^}]*user-select:\s*none", styles);
-        Assert.Contains("--hair", Repo.Read("ui", "tokens.css"));
+        Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Theme", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
     }
 
@@ -383,14 +384,14 @@ public partial class RuleFileTests
     {
         // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
         // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
-        foreach (var file in new[] { Repo.Path_("ui", "base.css"), Repo.Path_("ui", "catalog.css") })
+        foreach (var file in new[] { Repo.Path_("src", "Base.Ui", "Theme", "base.css"), Repo.Path_("src", "Base.Ui", "Theme", "catalog.css") })
         {
             var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
             foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
                 if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
                     Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
         }
-        var styles = Repo.Read("ui", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
         Assert.Matches(@"html, body \{ overflow-x: clip; \}", styles);                                   // clip, not hidden: sticky bars keep working
         Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
     }
@@ -498,7 +499,7 @@ public partial class RuleFileTests
         Assert.All(functions, f => Assert.Contains(f, catalogue));
         Assert.Contains("Object.keys(GLYPHS)", catalogue);                                 // every icon, by itself
         // every colour token is shown
-        var tokens = Regex.Matches(Repo.Read("ui", "tokens.css"), @"^\s*--([a-z0-9-]+):\s*light-dark\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
+        var tokens = Regex.Matches(Repo.Read("src", "Base.Ui", "Theme", "tokens.css"), @"^\s*--([a-z0-9-]+):\s*light-dark\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
         Assert.All(tokens, t => Assert.Contains($"'{t}'", catalogue));
     }
 
