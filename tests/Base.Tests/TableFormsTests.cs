@@ -146,6 +146,29 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_row_may_say_it_has_no_switch_or_no_check_box_and_its_cell_stays_empty_and_keeps_its_room()
+    {
+        var table = new Table<R>([A, B, C], Columns, "t.empty")
+        {
+            Active = new TableActive<R>("table.active", static r => r.On, static r => r.Id, "/routes/", "/active", "/routes") { Has = static r => r.Name != "beta" },
+            Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)) { Choosable = static r => r.Name != "gamma <&>" },
+        };
+        var html = Render(table);
+        Assert.Equal(3, Count(html, "<td class=\"c-active\">"));
+        Assert.Equal(2, Count(html, "class=\"switch t-switch"));                      // beta has none
+        Assert.Contains("<td class=\"c-active\"></td>", html);
+        Assert.Equal(3, Count(html, "<td class=\"c-sel\">"));
+        Assert.Equal(2, Count(html, "<input class=\"t-check\""));                    // gamma has none
+        Assert.Contains("<td class=\"c-sel\"></td>", html);
+        // a row without a switch is not greyed by it (it is not asked): beta is "off" in its data but has no switch, so it is not grey
+        Assert.DoesNotContain("t-row off", html);
+        // everything stays the same when no one says anything
+        var plain = Render(new Table<R>([A, B], Columns, "t.empty") { Active = new TableActive<R>("table.active", static r => r.On, static r => r.Id, "/routes/", "/active", "/routes") });
+        Assert.Equal(2, Count(plain, "class=\"switch t-switch"));
+        Assert.Contains("t-row off", plain);
+    }
+
+    [Fact]
     public void A_table_without_groups_or_empty_groups_shows_its_empty_state_and_a_plain_table_is_unchanged()
     {
         Assert.Contains("Nothing", Render(new Table<R>(new TableGroups<R>(new List<TableGroup<R>>()), Columns, "t.empty")));
