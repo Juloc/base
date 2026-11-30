@@ -6,7 +6,7 @@ namespace Base.Web;
 
 /// <summary>
 /// <c>GET /api/about</c>: the app describes itself, once, from the one object that names it (<see cref="BaseAppOptions"/>). Anonymous, so it holds nothing
-/// private: fixed fields only (CONTRACT-02). The 1.0 host has no hub store yet (the hub is a later step), so the app then says it cannot be shown in the hub's window. A hub, a launcher or a monitor builds its tile from this and needs no code that knows the app.
+/// private: fixed fields only (CONTRACT-02). A hub, a launcher or a monitor builds its tile from this and needs no code that knows the app.
 /// </summary>
 internal static partial class Describe
 {
@@ -30,9 +30,9 @@ internal static partial class Describe
     {
         var about = new About(AppInfo.ContractVersion, info.Id, info.Name, options.Description ?? new Base.Core.Localized(info.Name), info.Version, info.BaseVersion,
             options.Icon, options.AccentHue, options.Start, [.. options.Roles], new EmbedInfo(false));
-        app.MapGet("/api/about", (HttpContext ctx, RateLimit limit) =>
+        app.MapGet(RawDoors.About, (HttpContext ctx, RateLimit limit) =>
         {
-            // the hub's store exists only in the 0.x host; the pages of 1.0 have none yet (the hub is a later step), and then the app says it cannot be shown in the hub's window
+            // both hosts have the hub's store; a host without one (a test of the 0.x kind) says the app cannot be shown in the hub's window
             var hub = ctx.RequestServices.GetService<HubSettingsStore>();
             if (!limit.Allow("about", ctx.ClientIp(), PerMinute, out var wait)) return Base.Core.Error.TooMany(wait).ToHttp();
             // the one answer of the API a proxy or hub may keep for a few minutes: it is the same for everybody and holds nothing private

@@ -1,0 +1,653 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Base.Accounts;
+using Base.Data;
+using Base.Web;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Base.Tests;
+
+/// <summary>
+/// "Sign in through the hub" in the 1.0 host (step 6b, AUTH-13, AUTH-14, AUTH-15), page level, against the small hub of the tests (<see cref="TestHub"/>): the same flow and the same ways to fail as <see cref="HubSignInTests"/> proves for
+/// 0.x, now through the sign-in page, the callback door, the confirm page and the sign-out. The flow's own code is unchanged and its proof is that suite; this one proves that the 1.0 pages and doors use it right. Throwaway values only, no real hub.
+/// </summary>
+public partial class HubPageTests
+{
+    private const string FlowCookie = "skeleton_hubflow";
+
+    private sealed class World : IAsyncDisposable
+    {
+        public required TestDb Db;
+        public required SkeletonKit Kit;
+        public required TestHub Hub;
+        public required RealPerson Admin;
+
+        public HttpClient Http => Kit.Client;
+
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false)
+        {
+            var db = await TestDb.CreateAsync(migrate: false);
+            var kit = await SkeletonKit.StartAsync(db, options: embeddable ? o => o with { Embeddable = true } : null);
+            var hub = await TestHub.StartAsync();
+            var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddRealPersonAsync("root", "admin") };
+            if (configure) await w.ConfigureAsync(enabled);
+            return w;
+        }
+
+        /// <summary>What the connections page does when it saves (step 6b, next commit), as the store: the address, the client id, the secret, the switch and the name the hub gives itself.</summary>
+        public async Task ConfigureAsync(bool enabled = true, string? secret = TestHub.Secret)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            var store = Kit.App.Services.GetRequiredService<HubSettingsStore>();
+            await store.SaveAsync(Hub.Url, TestHub.ClientId, secret, enabled, ct);
+            Kit.App.Services.GetRequiredService<HubDirectory>().Forget();
+            await store.SetNameAsync(await Kit.App.Services.GetRequiredService<HubDirectory>().ReadNameAsync(Hub.Url, ct), ct);
+        }
+
+        public Task<long> CountAsync(string sql) => Db.ScalarAsync<long>(sql);
+
+        /// <summary>The button's form as a browser posts it: the own origin, no session (the sign-in page has none).</summary>
+        public Task<HttpResponseMessage> BeginAsync(string? next = null) =>
+            Http.SendAsync(Kit.Post(HubPaths.Begin, null, null, next is null ? [] : [new("next", next)]), TestContext.Current.CancellationToken);
+
+        public static string FlowOf(HttpResponseMessage r) => SkeletonKit.SetCookie(r, FlowCookie).Value ?? throw new InvalidOperationException("no flow cookie");
+
+        /// <summary>The browser's part: begin at the page, go to the hub, come back with the code. Where the app sends the browser afterwards and the new session cookie, if any.</summary>
+        public async Task<Outcome> SignInAsync(string sub = "sub-anna", string? role = "member", string? name = "anna", string sid = "sid-1", string? next = null,
+            Action<Dictionary<string, object>>? tamper = null, ECDsa? signWith = null, string? alg = null, Func<string, string>? changeCallback = null, bool sendFlowCookie = true)
+        {
+            var begin = await BeginAsync(next);
+            Assert.Equal(HttpStatusCode.SeeOther, begin.StatusCode);
+            var callback = Hub.Authorize(begin.Headers.Location!.OriginalString, sub, role, name, sid, tamper, signWith, alg);
+            if (changeCallback is not null) callback = changeCallback(callback);
+            return await CallbackAsync(callback, sendFlowCookie ? FlowOf(begin) : null);
+        }
+
+        public async Task<Outcome> CallbackAsync(string callbackUrl, string? flowCookie)
+        {
+            var req = new HttpRequestMessage(HttpMethod.Get, new Uri(callbackUrl).PathAndQuery);
+            if (flowCookie is not null) req.Headers.Add("Cookie", FlowCookie + "=" + flowCookie);
+            return await Outcome.OfAsync(await Http.SendAsync(req, TestContext.Current.CancellationToken));
+        }
+
+        /// <summary>As the hub's server sends it: a form with the logout token, no cookie, no header of the app's own pages.</summary>
+        public Task<HttpResponseMessage> BackChannelAsync(string? logoutToken) =>
+            Http.SendAsync(new HttpRequestMessage(HttpMethod.Post, HubPaths.BackChannelLogout)
+            { Content = new FormUrlEncodedContent(logoutToken is null ? [] : [new KeyValuePair<string, string>("logout_token", logoutToken)]) }, TestContext.Current.CancellationToken);
+
+        public TestPerson Cookie(string session) => new(Guid.Empty, session, "");
+
+        /// <summary>Whether the cookie is a session: the account page answers 200, anything else goes to the sign-in.</summary>
+        public async Task<bool> AliveAsync(string session) => (await Kit.VisitAsync("/account", Cookie(session))).Response.StatusCode == HttpStatusCode.OK;
+
+        public Task<string> FormTokenAsync(string sid) => Db.ScalarAsync<string>("select form_token from sessions where hub_sid = $1", sid);
+
+        public async ValueTask DisposeAsync() { await Hub.DisposeAsync(); await Kit.DisposeAsync(); await Db.DisposeAsync(); }
+    }
+
+    /// <summary>What the callback answered: where the browser goes on (the address of a redirect, or the one the landing page moves on to) and the session cookie it set.</summary>
+    private sealed partial record Outcome(HttpStatusCode Status, string Where, string? Session, string Body, HttpResponseMessage Response)
+    {
+        [GeneratedRegex("""http-equiv="refresh" content="0;url=([^"]*)""")]
+        private static partial Regex Refresh();
+
+        public static async Task<Outcome> OfAsync(HttpResponseMessage r)
+        {
+            var body = await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            var where = r.StatusCode == HttpStatusCode.SeeOther ? r.Headers.Location!.OriginalString : WebUtility.HtmlDecode(Refresh().Match(body).Groups[1].Value);
+            var session = SkeletonKit.SetCookie(r, SkeletonKit.Cookie).Value;
+            return new Outcome(r.StatusCode, where, string.IsNullOrEmpty(session) ? null : session, body, r);
+        }
+    }
+
+    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+    // ---- the flow ----
+
+    [Fact]
+    public async Task The_sign_in_page_offers_the_hub_only_while_it_is_on_and_nobody_is_signed_in_and_the_own_form_is_always_there()
+    {
+        await using var w = await World.CreateAsync(configure: false);
+        var (plain, plainHtml) = await w.Kit.VisitAsync("/sign-in", null);
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.DoesNotContain(HubPaths.Begin, plainHtml);                                  // no hub: no button
+        Assert.Contains("name=\"user\"", plainHtml);
+
+        await w.ConfigureAsync(enabled: false);
+        Assert.DoesNotContain(HubPaths.Begin, (await w.Kit.VisitAsync("/sign-in", null)).Html);       // set up but switched off: no button
+
+        await w.ConfigureAsync(enabled: true);
+        var (response, html) = await w.Kit.VisitAsync("/sign-in", null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // the button carries the name the hub gave itself, in a form to the begin door, above "or" and the own form; the page knows nothing of the address, the client id or the secret
+        Assert.Contains($"action=\"{HubPaths.Begin}\"", html);
+        Assert.Contains("Sign in with Test Hub", SkeletonKit.Plain(html));
+        Assert.Contains("class=\"auth-or\"", html);
+        Assert.Contains("name=\"user\"", html);
+        Assert.DoesNotContain(w.Hub.Url, html);
+        Assert.DoesNotContain(TestHub.ClientId, html);
+        Assert.DoesNotContain(TestHub.Secret, html);
+        Assert.DoesNotContain("<script", html);
+
+        // the next stop travels with the button
+        var next = await w.Kit.VisitAsync("/sign-in?next=%2Fitems%2Fnew", null);
+        Assert.Contains("name=\"next\" value=\"/items/new\"", next.Html);
+
+        // somebody who is signed in does not see the door at all
+        Assert.Equal("/", SkeletonKit.Location((await w.Kit.VisitAsync("/sign-in", w.Admin.Who)).Response));
+    }
+
+    [Fact]
+    public async Task A_person_of_the_hub_signs_in_through_the_button_and_the_callback_gets_their_own_session_and_the_role_of_the_hub()
+    {
+        await using var w = await World.CreateAsync();
+        var begin = await w.BeginAsync("/items/new");
+        Assert.Equal(HttpStatusCode.SeeOther, begin.StatusCode);
+        Assert.Equal("no-store", begin.Headers.CacheControl?.ToString());
+        var authorize = new Uri(begin.Headers.Location!.OriginalString);
+        var q = System.Web.HttpUtility.ParseQueryString(authorize.Query);
+        Assert.Equal(w.Hub.Url + "/oidc/authorize", authorize.GetLeftPart(UriPartial.Path));
+        Assert.Equal("S256", q["code_challenge_method"]);
+        Assert.Null(q["prompt"]);                                                          // a plain sign-in, not a confirmation
+        var flowHeader = begin.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith(FlowCookie + "=", StringComparison.Ordinal));
+        Assert.Contains("httponly", flowHeader, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=lax", flowHeader, StringComparison.OrdinalIgnoreCase);       // Lax on purpose: the hub sends the browser back with a top-level GET from another site
+
+        var callback = w.Hub.Authorize(authorize.ToString(), "sub-anna", "member");
+        var done = await w.CallbackAsync(callback, World.FlowOf(begin));
+        // the callback signs in and answers with a tiny page that moves on to the stop the person asked for; a redirect right after a visit from another site would withhold the SameSite=Strict cookie
+        Assert.Equal(HttpStatusCode.OK, done.Status);
+        Assert.Equal("/items/new", done.Where);
+        Assert.Contains("<a href=\"/items/new\">", done.Body);
+        Assert.Equal("no-store", done.Response.Headers.CacheControl?.ToString());
+        Assert.DoesNotContain("<script", done.Body);
+        Assert.NotNull(done.Session);
+        var cookie = SkeletonKit.SetCookie(done.Response, SkeletonKit.Cookie).Header!;
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+
+        // the person is in as a member: the list answers 200, what only an administrator may see answers 403
+        var me = w.Cookie(done.Session!);
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync("/", me)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync("/items/new", me)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync("/people", me)).Response.StatusCode);
+
+        // what was kept: the own session with the sid of the hub, the sub on the person. No token of the hub, the flow is gone.
+        Assert.Equal("sid-1", await w.Db.ScalarAsync<string>("select s.hub_sid from sessions s join users u on u.id = s.user_id where u.name = 'anna'"));
+        Assert.Equal("sub-anna", await w.Db.ScalarAsync<string>("select hub_sub from users where name = 'anna'"));
+        Assert.Equal(0, await w.CountAsync("select count(*) from hub_flows"));
+        Assert.Equal(w.Hub.LastIdToken, await w.Db.ScalarAsync<string>("select hub_hint from sessions where hub_sid = 'sid-1'"));      // of the hub's tokens only the ID token stays, as the hint for its sign-out
+        // the session cookie is the app's own: random, and only its hash is in the table
+        Assert.DoesNotContain(done.Session!, await w.Db.ScalarAsync<string>("select string_agg(hash, ',') from sessions") ?? "");
+        var posted = Assert.Single(w.Hub.TokenRequests);
+        Assert.Equal("authorization_code", posted["grant_type"]);
+        Assert.True(posted["code_verifier"].Length >= 43);
+        Assert.Equal("http://localhost" + HubPaths.Callback, posted["redirect_uri"]);
+        Assert.DoesNotContain("client_secret", posted.Keys);                              // the secret travels in the header, not in the body
+        Assert.Contains("hub.login", string.Join(' ', await w.Db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task The_role_comes_from_the_hub_at_every_sign_in_and_an_unknown_role_means_no_access_and_creates_nobody()
+    {
+        await using var w = await World.CreateAsync();
+        var first = await w.SignInAsync("sub-anna", "viewer");
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync("/items/new", w.Cookie(first.Session!))).Response.StatusCode);       // a viewer may not write
+        var second = await w.SignInAsync("sub-anna", "admin", sid: "sid-2");
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync("/people", w.Cookie(second.Session!))).Response.StatusCode);                 // an admin of the hub administers this app too
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-anna'"));                                           // the same person, not a second one
+
+        var before = await w.CountAsync("select count(*) from users");
+        foreach (var role in new string?[] { "superuser", "Admin ", "", null })
+        {
+            var refused = await w.SignInAsync("sub-x", role);
+            Assert.Equal("/sign-in?hub_error=hub.no_access", refused.Where);
+            Assert.Equal(HttpStatusCode.SeeOther, refused.Status);                         // a failure is a plain redirect to the sign-in page
+            Assert.Null(refused.Session);
+        }
+        Assert.Equal(before, await w.CountAsync("select count(*) from users"));
+        // the sign-in page says why, in words
+        var (_, html) = await w.Kit.VisitAsync("/sign-in?hub_error=hub.no_access", null);
+        Assert.Contains("No access: the centre gave you no role in this app", SkeletonKit.Plain(html));
+        // a code that has no text is shown as nothing, and a text of the page is never made from the address
+        var odd = await w.Kit.VisitAsync("/sign-in?hub_error=" + Uri.EscapeDataString("<b>x</b>"), null);
+        Assert.DoesNotContain("<b>x</b>", odd.Html);
+        Assert.DoesNotContain("class=\"auth-note\"", odd.Html);
+    }
+
+    [Fact]
+    public async Task A_wrong_state_a_missing_cookie_and_a_repeated_callback_sign_nobody_in()
+    {
+        await using var w = await World.CreateAsync();
+        var forged = await w.SignInAsync(changeCallback: u => Regex.Replace(u, "state=[^&]+", "state=forged"));
+        Assert.Equal("/sign-in?hub_error=hub.state", forged.Where);
+        Assert.Null(forged.Session);
+        // another browser: the cookie that bound the flow to the browser that began is missing (login CSRF: a code of somebody else)
+        var lost = await w.SignInAsync(sendFlowCookie: false);
+        Assert.Equal("/sign-in?hub_error=hub.state", lost.Where);
+        Assert.Null(lost.Session);
+        // the cookie of another flow does not do either
+        var begin = await w.BeginAsync();
+        var other = await w.CallbackAsync(w.Hub.Authorize(begin.Headers.Location!.OriginalString, "sub-anna", "member"), Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
+        Assert.Equal("/sign-in?hub_error=hub.state", other.Where);
+        Assert.Null(other.Session);
+        // the right browser, once: works; the same address again (a replay, a reload): refused
+        var begin2 = await w.BeginAsync();
+        var url2 = w.Hub.Authorize(begin2.Headers.Location!.OriginalString, "sub-anna", "member", sid: "sid-2");
+        Assert.NotNull((await w.CallbackAsync(url2, World.FlowOf(begin2))).Session);
+        var replay = await w.CallbackAsync(url2, World.FlowOf(begin2));
+        Assert.Equal("/sign-in?hub_error=hub.state", replay.Where);
+        Assert.Null(replay.Session);
+        // a flow that ran out is refused
+        var begin3 = await w.BeginAsync();
+        var url3 = w.Hub.Authorize(begin3.Headers.Location!.OriginalString, "sub-anna", "member", sid: "sid-3");
+        await w.Db.ExecAsync("update hub_flows set expires_at = now() - interval '1 minute'");
+        Assert.Equal("/sign-in?hub_error=hub.state", (await w.CallbackAsync(url3, World.FlowOf(begin3))).Where);
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub is not null and name <> 'anna'"));
+    }
+
+    [Fact]
+    public async Task A_token_that_is_not_exactly_right_and_an_answer_with_an_error_sign_nobody_in()
+    {
+        await using var w = await World.CreateAsync();
+        var cases = new (string Why, Action<Dictionary<string, object>>? Tamper, ECDsa? Key, string? Alg)[]
+        {
+            ("another nonce", c => c["nonce"] = "not-the-nonce-of-this-flow", null, null),
+            ("another issuer", c => c["iss"] = "http://127.0.0.1:1", null, null),
+            ("another audience", c => c["aud"] = "another-app", null, null),
+            ("expired", c => { c["iat"] = Now() - 900; c["exp"] = Now() - 600; }, null, null),
+            ("no subject", c => c.Remove("sub"), null, null),
+            ("signed with another key", null, w.Hub.OtherKey, null),
+            ("not signed at all", null, null, "none"),
+        };
+        foreach (var (why, tamper, key, alg) in cases)
+        {
+            var r = await w.SignInAsync("sub-anna", "member", sid: "sid-" + why.Length, tamper: tamper, signWith: key, alg: alg);
+            Assert.True(r.Where == "/sign-in?hub_error=hub.failed" && r.Session is null, $"{why}: {r.Where}");
+        }
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub is not null"));
+        Assert.Equal(cases.Length, w.Hub.TokenRequests.Count);                              // each one really got as far as the token check
+        var issuer = await w.SignInAsync(changeCallback: u => Regex.Replace(u, "iss=[^&]+", "iss=http%3A%2F%2F127.0.0.1%3A1"));
+        Assert.Equal("/sign-in?hub_error=hub.failed", issuer.Where);
+        var denied = await w.SignInAsync(changeCallback: u => Regex.Replace(u, "code=[^&]+", "error=access_denied"));
+        Assert.Equal("/sign-in?hub_error=hub.denied", denied.Where);
+        Assert.Equal(cases.Length, w.Hub.TokenRequests.Count);                              // the hub said no: nothing else was tried
+    }
+
+    [Fact]
+    public async Task A_person_of_the_hub_is_never_joined_to_a_local_account_by_name_and_a_blocked_one_gets_no_session()
+    {
+        await using var w = await World.CreateAsync();
+        var jul = await w.SignInAsync("sub-root", "admin", name: "root");                 // the local administrator is called "root"
+        Assert.NotNull(jul.Session);
+        Assert.Equal(2, await w.CountAsync("select count(*) from users"));
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub is null and name = 'root'"));
+        Assert.True(await w.AliveAsync(w.Admin.Token));                                    // the local account did not become reachable through the hub
+        // such a person has no password here
+        var login = await w.Kit.SendFormAsync("/sign-in", null, ("user", await w.Db.ScalarAsync<string>("select name from users where hub_sub = 'sub-root'")), ("password", TestAccounts.Password), ("code", "123456"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, login.Response.StatusCode);
+
+        var anna = await w.SignInAsync("sub-anna", "member");
+        var id = await w.Db.ScalarAsync<Guid>("select id from users where hub_sub = 'sub-anna'");
+        var block = await w.Kit.SendFormAsync($"/people/{id}/block", w.Admin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, block.Response.StatusCode);
+        Assert.False(await w.AliveAsync(anna.Session!));
+        var again = await w.SignInAsync("sub-anna", "member", sid: "sid-9");
+        Assert.Equal("/sign-in?hub_error=hub.no_access", again.Where);
+        Assert.Null(again.Session);
+    }
+
+    // ---- the hub is away ----
+
+    [Fact]
+    public async Task When_the_hub_is_away_the_button_says_so_in_words_the_own_form_still_works_and_health_says_degraded()
+    {
+        await using var w = await World.CreateAsync();
+        var begin = await w.BeginAsync();
+        var callback = w.Hub.Authorize(begin.Headers.Location!.OriginalString, "sub-anna", "member");
+        await w.Hub.StopAsync();
+
+        // the button asks the hub itself, so a hub that went away is said in words and the person is not sent to a dead address
+        var again = await w.BeginAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
+        Assert.Equal("/sign-in?hub_error=hub.unreachable", again.Headers.Location!.OriginalString);
+        var (_, page) = await w.Kit.VisitAsync(again.Headers.Location!.OriginalString, null);
+        Assert.Contains("The centre cannot be reached. The own form still works.", SkeletonKit.Plain(page));
+        Assert.DoesNotContain("Exception", page);
+        Assert.Contains("name=\"user\"", page);
+
+        var back = await w.CallbackAsync(callback, World.FlowOf(begin));
+        Assert.Equal("/sign-in?hub_error=hub.unreachable", back.Where);
+        Assert.Null(back.Session);
+        var health = JsonDocument.Parse(await (await w.Http.GetAsync("/api/health", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("degraded", health.RootElement.GetProperty("status").GetString());
+
+        // every session that exists, and the own form, go on as if nothing happened
+        Assert.True(await w.AliveAsync(w.Admin.Token));
+        w.Kit.Accounts.NextStep();
+        var signedIn = await w.Kit.SendFormAsync("/sign-in", null, ("user", "root"), ("password", TestAccounts.Password), ("code", w.Kit.Accounts.Code(w.Admin.Secret)));
+        Assert.Equal(HttpStatusCode.SeeOther, signedIn.Response.StatusCode);
+        Assert.Equal("/", SkeletonKit.Location(signedIn.Response));
+        Assert.NotNull(SkeletonKit.SetCookie(signedIn.Response, SkeletonKit.Cookie).Value);
+    }
+
+    [Fact]
+    public async Task A_hub_that_is_off_cannot_begin_and_a_callback_then_signs_nobody_in()
+    {
+        await using var w = await World.CreateAsync(enabled: false);
+        var begin = await w.BeginAsync();
+        Assert.Equal("/sign-in?hub_error=hub.off", begin.Headers.Location!.OriginalString);
+        var late = await w.CallbackAsync("http://localhost" + HubPaths.Callback + "?code=a&state=b", null);
+        Assert.Equal("/sign-in?hub_error=hub.off", late.Where);
+        Assert.Null(late.Session);
+        // a hub whose description names another issuer is not accepted
+        await w.ConfigureAsync(enabled: true);
+        w.Hub.ReportedIssuer = "http://127.0.0.1:1";
+        w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();
+        var wrong = await w.BeginAsync();
+        Assert.Equal("/sign-in?hub_error=hub.failed", wrong.Headers.Location!.OriginalString);
+    }
+
+    // ---- the doors: what the guard knows as what it is ----
+
+    [Fact]
+    public async Task The_endpoints_that_are_not_pages_are_exactly_the_list_of_raw_doors()
+    {
+        await using var w = await World.CreateAsync();
+        var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(e => e.RoutePattern.RawText!.StartsWith("/api", StringComparison.Ordinal))
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["*"]).Select(m => m + " " + e.RoutePattern.RawText))
+            .Order().ToArray();
+        Assert.Equal(RawDoors.All.Select(d => d.Method + " " + d.Path).Order().ToArray(), mapped);
+        // the hub's three paths are the ones 0.x had: the hub knows them
+        Assert.Equal("/api/auth/hub/begin", HubPaths.Begin);
+        Assert.Equal("/api/auth/hub/callback", HubPaths.Callback);
+        Assert.Equal("/api/auth/hub/backchannel-logout", HubPaths.BackChannelLogout);
+        Assert.Equal(DoorProof.Signature, RawDoors.All.Single(d => d.Path == HubPaths.BackChannelLogout).Proof);
+        Assert.Equal(DoorProof.State, RawDoors.All.Single(d => d.Path == HubPaths.Callback).Proof);
+    }
+
+    [Fact]
+    public async Task The_begin_door_wants_the_own_origin_and_every_door_answers_only_its_own_method()
+    {
+        await using var w = await World.CreateAsync();
+        var ct = TestContext.Current.CancellationToken;
+        HttpRequestMessage Form(string? origin, params (string, string)[] headers)
+        {
+            var r = new HttpRequestMessage(HttpMethod.Post, HubPaths.Begin) { Content = new FormUrlEncodedContent([]) };
+            if (origin is not null) r.Headers.Add("Origin", origin);
+            foreach (var (n, v) in headers) r.Headers.Add(n, v);
+            return r;
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form(null), ct)).StatusCode);                                    // no origin
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("https://evil.example"), ct)).StatusCode);                   // a foreign one
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("null"), ct)).StatusCode);                                  // null alone is not enough
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("http://localhost", ("Sec-Fetch-Site", "cross-site")), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Http.SendAsync(Form("null", ("Sec-Fetch-Site", "same-origin")), ct)).StatusCode);   // what a browser sends under no-referrer
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Http.SendAsync(Form("http://localhost"), ct)).StatusCode);
+        // a body that is too large is refused before it is read
+        var big = new HttpRequestMessage(HttpMethod.Post, HubPaths.Begin) { Content = new FormUrlEncodedContent([new("next", new string('a', 6000))]) };
+        big.Headers.Add("Origin", "http://localhost");
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await w.Http.SendAsync(big, ct)).StatusCode);
+
+        // each door answers its own method only
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Http.GetAsync(HubPaths.Begin, ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Http.PostAsync(HubPaths.Callback, new FormUrlEncodedContent([]), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Http.GetAsync(HubPaths.BackChannelLogout, ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Http.GetAsync(HubPaths.Confirm, ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Http.GetAsync("/api/auth/hub/anything-else", ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_logout_of_the_hub_ends_the_matching_sessions_a_token_works_once_and_needs_no_form_token()
+    {
+        await using var w = await World.CreateAsync();
+        var a1 = (await w.SignInAsync("sub-anna", "member", sid: "sid-A")).Session!;
+        var a2 = (await w.SignInAsync("sub-anna", "member", sid: "sid-B")).Session!;
+        var b1 = (await w.SignInAsync("sub-ben", "member", name: "ben", sid: "sid-A2")).Session!;
+
+        // no cookie, no Origin, no form token: the signed token is the proof
+        var token = w.Hub.LogoutToken("sid-A", "sub-anna", jti: "jti-1");
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(token)).StatusCode);
+        Assert.False(await w.AliveAsync(a1));                       // that central session is over here
+        Assert.True(await w.AliveAsync(a2));                        // another session of the same person goes on
+        Assert.True(await w.AliveAsync(b1));
+
+        // the same token again: refused, and it ends nothing more (here: a session that later gets the same sid)
+        var a3 = (await w.SignInAsync("sub-anna", "member", sid: "sid-A")).Session!;
+        var replay = await w.BackChannelAsync(token);
+        Assert.Equal(HttpStatusCode.BadRequest, replay.StatusCode);
+        Assert.Equal("hub.token", JsonDocument.Parse(await replay.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement.GetProperty("error").GetString());
+        Assert.True(await w.AliveAsync(a3));
+
+        // by person only (no sid): every session of that person, not of others; and the person can sign in again afterwards
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(w.Hub.LogoutToken(null, "sub-anna"))).StatusCode);
+        Assert.False(await w.AliveAsync(a2)); Assert.False(await w.AliveAsync(a3));
+        Assert.True(await w.AliveAsync(b1));
+        Assert.NotNull((await w.SignInAsync("sub-anna", "member", sid: "sid-C")).Session);
+        // a sid that belongs to another person ends nothing; local sessions are never touched by the hub
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(w.Hub.LogoutToken("sid-A2", "sub-anna"))).StatusCode);
+        Assert.True(await w.AliveAsync(b1));
+        Assert.True(await w.AliveAsync(w.Admin.Token));
+        Assert.Contains("hub.logout", string.Join(' ', await w.Db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task A_logout_token_that_is_not_exactly_right_ends_nothing_and_the_ordinary_rule_stays_everywhere_else()
+    {
+        await using var w = await World.CreateAsync();
+        var session = (await w.SignInAsync("sub-anna", "member", sid: "sid-A")).Session!;
+        var cases = new (string Why, string? Token)[]
+        {
+            ("no token", null),
+            ("not a token", "garbage"),
+            ("another key", w.Hub.LogoutToken("sid-A", "sub-anna", signWith: w.Hub.OtherKey)),
+            ("another issuer", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => c["iss"] = "http://127.0.0.1:1")),
+            ("another audience", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => c["aud"] = "another-app")),
+            ("expired", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => { c["iat"] = Now() - 900; c["exp"] = Now() - 600; })),
+            ("no event", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => c.Remove("events"))),
+            ("with a nonce (an ID token is no logout token)", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => c["nonce"] = "n")),
+            ("no jti", w.Hub.LogoutToken("sid-A", "sub-anna", tamper: c => c.Remove("jti"))),
+            ("neither sid nor sub", w.Hub.LogoutToken(null, null)),
+        };
+        foreach (var (why, token) in cases)
+        {
+            var r = await w.BackChannelAsync(token);
+            Assert.True(r.StatusCode == HttpStatusCode.BadRequest, $"{why}: {r.StatusCode}");
+            Assert.True(await w.AliveAsync(session), why);
+        }
+        // a body that is no form is not accepted either, and a body that is too large is cut off
+        var json = await w.Http.PostAsync(HubPaths.BackChannelLogout, new StringContent("{}", System.Text.Encoding.UTF8, "application/json"), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, json.StatusCode);
+        var big = await w.BackChannelAsync(new string('a', 6000));
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
+        Assert.True(await w.AliveAsync(session));
+        // the paths of the hub are no way round the guard of anything else: a plain post to a page still needs its origin and its token
+        var plain = await w.Http.PostAsync("/sign-out", new FormUrlEncodedContent([]), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Forbidden, plain.StatusCode);
+    }
+
+    // ---- sign out ----
+
+    [Fact]
+    public async Task Signing_out_goes_on_to_the_sign_out_of_the_hub_for_its_people_only()
+    {
+        await using var w = await World.CreateAsync();
+        var session = (await w.SignInAsync()).Session!;
+        var who = new TestPerson(Guid.Empty, session, await w.FormTokenAsync("sid-1"));
+        var out1 = await w.Kit.SendFormAsync("/sign-out", who);
+        Assert.Equal(HttpStatusCode.SeeOther, out1.Response.StatusCode);
+        // with the ID token as the hint and the app's own address to come back to: the hub then signs out without asking and returns the person here
+        var url = new Uri(SkeletonKit.Location(out1.Response));
+        var q = System.Web.HttpUtility.ParseQueryString(url.Query);
+        Assert.Equal(w.Hub.Url + "/oidc/end-session", url.GetLeftPart(UriPartial.Path));
+        Assert.Equal(TestHub.ClientId, q["client_id"]);
+        Assert.Equal(w.Hub.LastIdToken, q["id_token_hint"]);
+        Assert.Equal("http://localhost/", q["post_logout_redirect_uri"]);
+        Assert.False(await w.AliveAsync(session));
+        Assert.Contains("max-age=0", SkeletonKit.SetCookie(out1.Response, SkeletonKit.Cookie).Header!, StringComparison.OrdinalIgnoreCase);
+
+        // a person of the own form signs out as before, to the sign-in page, and the hub is not asked
+        var local = await w.Kit.SendFormAsync("/sign-out", w.Admin.Who);
+        Assert.Equal("/sign-in", SkeletonKit.Location(local.Response));
+        // and when the hub went away, the person is signed out here all the same and goes to the sign-in page
+        var again = (await w.SignInAsync(sid: "sid-2")).Session!;
+        var token = await w.FormTokenAsync("sid-2");
+        await w.Hub.StopAsync();
+        w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();                    // (the description is kept for ten minutes; a hub that is gone and not remembered has no sign-out to go to)
+        var gone = await w.Kit.SendFormAsync("/sign-out", new TestPerson(Guid.Empty, again, token));
+        Assert.Equal("/sign-in", SkeletonKit.Location(gone.Response));
+        Assert.False(await w.AliveAsync(again));
+    }
+
+    // ---- the account of a person of the hub ----
+
+    [Fact]
+    public async Task A_person_of_the_hub_has_no_password_and_authenticator_cards_but_keeps_devices_and_history()
+    {
+        await using var w = await World.CreateAsync();
+        var session = (await w.SignInAsync()).Session!;
+        var (response, html) = await w.Kit.VisitAsync("/account", w.Cookie(session));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var text = SkeletonKit.Plain(html);
+        Assert.Contains("signed in through the central sign-in", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("href=\"/account/password\"", html);
+        Assert.DoesNotContain("href=\"/account/authenticator\"", html);
+        Assert.Contains("Devices", text);
+        Assert.Contains("This device", text);
+        Assert.Contains("Security history", text);
+        Assert.Contains("Signed in through the centre", text);
+        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+    }
+
+    // ---- AUTH-15: a person of the hub confirms it is them with a fresh sign-in there ----
+
+    [Fact]
+    public async Task A_person_of_the_hub_confirms_with_a_fresh_sign_in_there_and_the_old_session_is_replaced()
+    {
+        await using var w = await World.CreateAsync();
+        // a sign-in the hub let through without asking (its own session is an hour old) is no proof
+        var old = (await w.SignInAsync("sub-anna", "member", tamper: c => c["auth_time"] = Now() - 3600)).Session!;
+        var who = new TestPerson(Guid.Empty, old, await w.FormTokenAsync("sid-1"));
+        var confirm = "/confirm?purpose=dns.key&next=%2Fitems%2Fnew";
+        var (page, html) = await w.Kit.VisitAsync(confirm, who);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var text = SkeletonKit.Plain(html);
+        Assert.Contains("Sign in at Test Hub once more.", text);
+        Assert.Contains("Sign in at Test Hub", text);
+        Assert.DoesNotContain("name=\"proof\"", html);                                     // she has no password here: nothing to type
+        Assert.Contains($"action=\"{HubPaths.Confirm}\"", html);
+        Assert.Contains("name=\"purpose\" value=\"dns.key\"", html);
+        Assert.Contains("name=\"next\" value=\"/items/new\"", html);
+        // whatever is typed confirms nothing: the password form is not even there, and a post of it is refused as a wrong proof
+        var typed = await w.Kit.SendFormAsync("/confirm", who, ("proof", TestAccounts.Password), ("purpose", "dns.key"), ("next", "/items/new"));
+        Assert.NotEqual(HttpStatusCode.SeeOther, typed.Response.StatusCode);
+
+        // the hub is asked to sign her in again, not to pass an old sign-in through
+        async Task<(string Url, string Flow)> BeginConfirmAsync()
+        {
+            var r = await w.Kit.SendFormAsync(HubPaths.Confirm, who, ("purpose", "dns.key"), ("next", "/items/new"));
+            Assert.Equal(HttpStatusCode.SeeOther, r.Response.StatusCode);
+            var url = SkeletonKit.Location(r.Response);
+            return (url, World.FlowOf(r.Response));
+        }
+        var (url, flow) = await BeginConfirmAsync();
+        var q = System.Web.HttpUtility.ParseQueryString(new Uri(url).Query);
+        Assert.Equal("login", q["prompt"]);
+        Assert.Equal("0", q["max_age"]);
+
+        // another person signs in at the hub: refused, nothing changes, she is signed in as before and back on the confirm page, which says why
+        var other = await w.CallbackAsync(w.Hub.Authorize(url, "sub-ben", "member", "ben"), flow);
+        Assert.Equal("/confirm?purpose=dns.key&next=%2Fitems%2Fnew&hub_error=hub.other", other.Where);
+        Assert.Null(other.Session);
+        Assert.True(await w.AliveAsync(old));
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub = 'sub-ben'"));
+        var (_, shown) = await w.Kit.VisitAsync(other.Where, who);
+        Assert.Contains("Another person signed in at the centre.", SkeletonKit.Plain(shown));
+
+        // the hub answers with an old sign-in again: no proof
+        (url, flow) = await BeginConfirmAsync();
+        var stale = await w.CallbackAsync(w.Hub.Authorize(url, "sub-anna", "member", tamper: c => c["auth_time"] = Now() - 600), flow);
+        Assert.Equal("/confirm?purpose=dns.key&next=%2Fitems%2Fnew&hub_error=hub.stale", stale.Where);
+        Assert.Null(stale.Session);
+        Assert.True(await w.AliveAsync(old));
+
+        // a fresh sign-in of the same person: her new session carries the proof and replaces the old one
+        (url, flow) = await BeginConfirmAsync();
+        var fresh = await w.CallbackAsync(w.Hub.Authorize(url, "sub-anna", "member"), flow);
+        Assert.Equal("/items/new", fresh.Where);
+        Assert.NotNull(fresh.Session);
+        Assert.False(await w.AliveAsync(old));
+        Assert.Equal(1, await w.CountAsync("select count(*) from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'"));
+        Assert.True(await w.Db.ScalarAsync<bool>("select confirmed_at > now() - interval '1 minute' from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'"));
+        Assert.Equal("dns.key", await w.Db.ScalarAsync<string>("select detail from account_audit where event = 'stepup.hub' and user_name = 'anna'"));
+        // the confirm page now leads on at once, and the person sees the hint "Confirmed"
+        Assert.Equal("/items/new", SkeletonKit.Location((await w.Kit.VisitAsync(confirm, w.Cookie(fresh.Session!))).Response));
+        Assert.Equal("stepup.done", SkeletonKit.SetCookie(fresh.Response, "skeleton_hint").Value);
+
+        // a person with an own password confirms with it, not at the hub: the hub door only sends her back to the confirm page
+        var localBegin = await w.Kit.SendFormAsync(HubPaths.Confirm, w.Admin.Who, ("purpose", "x"), ("next", "/people"));
+        Assert.Equal(HttpStatusCode.SeeOther, localBegin.Response.StatusCode);
+        Assert.StartsWith("/confirm?", SkeletonKit.Location(localBegin.Response));
+    }
+
+    [Fact]
+    public async Task The_confirm_door_wants_a_session_and_its_form_token_and_a_next_that_leaves_the_server_is_dropped()
+    {
+        await using var w = await World.CreateAsync();
+        var anna = (await w.SignInAsync()).Session!;
+        var token = await w.FormTokenAsync("sid-1");
+        // nobody signed in: 401; a session without its token: refused; a foreign origin: refused
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.SendFormAsync(HubPaths.Confirm, null)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(w.Kit.Post(HubPaths.Confirm, new TestPerson(Guid.Empty, anna, ""), null, []), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(w.Kit.Post(HubPaths.Confirm, new TestPerson(Guid.Empty, anna, token), token, [], origin: "https://evil.example"), TestContext.Current.CancellationToken)).StatusCode);
+        // a way back that leaves this server is dropped before it is stored
+        await w.Db.ExecAsync("update sessions set confirmed_at = null");
+        var begun = await w.Kit.SendFormAsync(HubPaths.Confirm, new TestPerson(Guid.Empty, anna, token), ("purpose", "x y"), ("next", "https://evil.example/"));
+        Assert.Equal(HttpStatusCode.SeeOther, begun.Response.StatusCode);
+        Assert.Equal("/", await w.Db.ScalarAsync<string>("select coalesce(back, '/') from hub_flows"));
+        Assert.Equal("xy", await w.Db.ScalarAsync<string>("select purpose from hub_flows"));          // the purpose keeps only a short key's characters
+        Assert.Null(HubSignIn.SafePath("https://example.com/"));
+        Assert.Null(HubSignIn.SafePath("//example.com"));
+        Assert.Null(HubSignIn.SafePath("/a\"><b>"));
+        Assert.Null(HubSignIn.SafePath("/" + new string('a', 250)));
+        Assert.Equal("/items/3?tab=x", HubSignIn.SafePath("/items/3?tab=x"));
+    }
+
+    // ---- SEC-01, SEC-02, CONTRACT-02: only the connected hub frames an app that allows it ----
+
+    [Fact]
+    public async Task An_embeddable_app_lets_only_the_connected_hub_frame_it_and_about_says_so()
+    {
+        await using var w = await World.CreateAsync(embeddable: true);
+        var ct = TestContext.Current.CancellationToken;
+        foreach (var url in new[] { "/sign-in", "/", "/offline.html", "/no-such-page" })
+        {
+            var page = await w.Http.SendAsync(w.Kit.Get(url, w.Admin.Token), ct);
+            Assert.Contains("frame-ancestors " + w.Hub.Url + ";", page.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.False(page.Headers.Contains("X-Frame-Options"), url);
+        }
+        async Task<bool> EmbedAsync() => JsonDocument.Parse(await (await w.Http.GetAsync("/api/about", ct)).Content.ReadAsStringAsync(ct)).RootElement.GetProperty("embed").GetProperty("hub").GetBoolean();
+        Assert.True(await EmbedAsync());
+
+        await w.ConfigureAsync(enabled: false);                                            // switched off: back to no framing at all
+        var off = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), ct);
+        Assert.Contains("frame-ancestors 'none'", off.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("DENY", off.Headers.GetValues("X-Frame-Options").Single());
+        Assert.False(await EmbedAsync());
+    }
+
+    [Fact]
+    public async Task An_app_that_does_not_allow_it_is_never_framed_even_with_a_hub()
+    {
+        await using var w = await World.CreateAsync();
+        var page = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), TestContext.Current.CancellationToken);
+        Assert.Contains("frame-ancestors 'none'", page.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("DENY", page.Headers.GetValues("X-Frame-Options").Single());
+        var about = JsonDocument.Parse(await (await w.Http.GetAsync("/api/about", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.False(about.RootElement.GetProperty("embed").GetProperty("hub").GetBoolean());
+    }
+}

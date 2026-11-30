@@ -300,7 +300,7 @@ public sealed class FormSegmented(string name, string labelKey, FormState state,
     }
 }
 
-public enum ButtonKind { Tonal, Primary, Quiet, Danger, QuietDanger, Outline }
+public enum ButtonKind { Tonal, Primary, Quiet, Danger, QuietDanger, Outline, Neutral }
 
 /// <summary>The classes 0.x gives a button of each kind (<c>btn</c>, <c>btn primary</c>, <c>btn ghost</c>, ...).</summary>
 internal static class ButtonLook
@@ -315,6 +315,7 @@ internal static class ButtonLook
             case ButtonKind.Danger: h.Class("danger"u8); break;
             case ButtonKind.QuietDanger: h.Class("ghost"u8); h.Class("danger"u8); break;
             case ButtonKind.Outline: h.Class("outline"u8); break;
+            case ButtonKind.Neutral: h.Class("neutral"u8); break;
         }
         if (iconOnly) h.Class("icon-only"u8);
         if (wide) h.Class("wide"u8);
@@ -326,10 +327,11 @@ internal static class ButtonLook
         if (iconOnly) { h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey); }
     }
 
-    public static void Inside(ref Html h, string labelKey, string? icon, bool iconOnly)
+    public static void Inside(ref Html h, string labelKey, string? icon, bool iconOnly, (string Name, string Value)[]? words = null)
     {
         if (icon is not null) Icon.Write(ref h, icon);
-        if (!iconOnly) h.T(labelKey);
+        if (iconOnly) return;
+        if (words is null) h.T(labelKey); else h.T(labelKey, words);
     }
 }
 
@@ -347,6 +349,9 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
     public bool IconOnly { get; init; }
     public string? FormId { get; init; }
 
+    /// <summary>Words of the data that fill places of the label (<c>Sign in with {name}</c>); each is encoded.</summary>
+    public (string Name, string Value)[]? Words { get; init; }
+
     /// <summary>The button posts this name and value with its form (which of several buttons was pressed).</summary>
     public string? Name { get; init; }
     public string? Value { get; init; }
@@ -358,7 +363,7 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
         if (FormId is not null) h.Set(Attr.FormId, FormId);
         if (Name is not null) { h.Set(Attr.NameOf, Name); h.Set(Attr.Value, Value ?? ""); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
-        ButtonLook.Inside(ref h, labelKey, IconName, IconOnly);
+        ButtonLook.Inside(ref h, labelKey, IconName, IconOnly, Words);
         h.Close(Tag.Button);
     }
 }

@@ -1,4 +1,5 @@
 using Base.Accounts;
+using Base.Core;
 using Base.Service;
 using Base.Ui;
 
@@ -8,13 +9,16 @@ namespace Base.Web.Door;
 /// The sign-in: name, password and code in one form (AUTH-01). A failure shows the same words whatever was wrong (AUTH-08), keeps the name and empties password and code;
 /// a lockout says how long to wait. A recovery code goes in the same field: <c>?recovery=1</c> shows the page with a plain text field instead of the number keyboard (a link, no script).
 /// Success sets the session cookie (the pipeline does it) and leads to <c>next</c> when that is a path of this server, else to the start. A signed-in person goes to the start; while
-/// no account exists the page leads to the setup.
+/// no account exists the page leads to the setup. While a hub is switched on and complete (and nobody is signed in) the button "Sign in with <name>" stands on top, as in 0.x (AUTH-13): a form that posts to the hub's begin door
+/// (<see cref="HubPaths.Begin"/>), with the next stop. The own form works whether the hub is there or not; a flow that failed comes back with <c>?hub_error=&lt;code&gt;</c>, and only a code that has a text is shown.
 /// </summary>
 [Page("/sign-in", PageAttribute.Public, MaxBody = DoorPage.MaxBody)]
-internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, DoorBrand brand) : Page
+internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadHubOffer hubOffer, DoorBrand brand) : Page
 {
     private bool _recovery;
     private string? _next;
+    private string _hub = "";
+    private string? _hubError;
 
     public override async ValueTask Load(PageContext c)
     {
@@ -24,6 +28,10 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, DoorB
         if (open.Value) { c.Redirect("/setup"); return; }
         _recovery = c.Query("recovery") == "1";
         _next = RequestChecks.LocalOrNull(c.Query("next"));
+        _hubError = c.Query("hub_error") is { } code && HubSignIn.IsShown(code) ? code : null;
+        // the name of the hub for the button; a hub that cannot be read is no button, and the own form is all there is
+        var offer = await c.Run(hubOffer, default);
+        if (offer.Ok) _hub = offer.Value;
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
@@ -55,8 +63,16 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, DoorB
         if (recovery) fields.Add(new HiddenField("recovery", "1"));
         fields.Add(new Button("auth.sign_in") { Wide = true });
 
-        page.Door().Title("auth.title")
-            .Add(new DoorCard(brand, "auth.title", new LocalizedText(brand.Line), Form.Problem, 0, 0, new Form("/sign-in", [.. fields]) { Layout = "auth-form" }));
+        // a flow of the hub that failed says why in the head of the card; a failed post of the own form says its own words
+        var problem = Form.Problem ?? (_hubError is null ? null : new Error(ErrorKind.Invalid, _hubError, ""));
+        var body = new List<IComponent>();
+        if (_hub.Length > 0)
+        {
+            body.Add(new Form(HubPaths.Begin, [.. next is null ? [] : new IComponent[] { new HiddenField("next", next) }, new Button("auth.hub", ButtonKind.Neutral) { Wide = true, IconName = Ic.Globe, Words = [("name", _hub)] }]) { Layout = "auth-form" });
+            body.Add(new El(Tag.Div, new T("auth.or")).Class("auth-or").Set(Attr.Role, "separator"));
+        }
+        body.Add(new Form("/sign-in", [.. fields]) { Layout = "auth-form" });
+        page.Door().Title("auth.title").Add(new DoorCard(brand, "auth.title", new LocalizedText(brand.Line), problem, 0, 0, [.. body]));
     }
 }
 

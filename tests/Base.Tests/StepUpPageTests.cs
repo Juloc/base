@@ -10,7 +10,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// "Confirm it is you" (step 6a, AUTH-15), in the two layers. The framework: a service that declares a step-up is refused with its own code unless the session was confirmed in the last five minutes, before anything is read or written.
-/// The pages: the pipeline leads the person to the confirm page and back (<c>next</c> only a path of this server), a wrong password counts and locks like a sign-in, and the hub's own way is not here yet.
+/// The pages: the pipeline leads the person to the confirm page and back (<c>next</c> only a path of this server), a wrong password counts and locks like a sign-in, and the hub's own way is HubPageTests.
 /// </summary>
 public class StepUpPageTests
 {
@@ -154,7 +154,7 @@ public class StepUpPageTests
     }
 
     [Fact]
-    public async Task Wrong_proofs_lock_the_confirmation_like_a_sign_in_and_the_hub_way_says_it_is_not_here_yet()
+    public async Task Wrong_proofs_lock_the_confirmation_like_a_sign_in_and_the_hub_way_without_a_hub_says_it_is_off()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
@@ -170,12 +170,12 @@ public class StepUpPageTests
         Assert.Contains("Too many attempts.", locked.Html);
         Assert.Null(await db.ScalarAsync<DateTimeOffset?>("select confirmed_at from sessions where user_id = $1", admin.Id));
 
-        // a person of the hub without a password here confirms at the hub: not on this page yet, and it says so
+        // a person of the hub without a password here confirms at the hub (the whole way is HubPageTests); while no hub is on, the page says so and only offers the way back
         var hubPerson = await kit.Accounts.Hub.SignInAsync(new HubIdentity("hub-sub-1", "hub-sid-1", "hubby", "member"), TestAccounts.Ip, "agent");
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = (select id from users where name = 'hubby')");
         var (page, html) = await kit.VisitAsync("/confirm?next=%2F", new TestPerson(Guid.Empty, hubPerson.Value.Token, ""));
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Contains("This is not possible from this page yet.", SkeletonKit.Plain(html));
+        Assert.Contains("Signing in through the centre is switched off.", SkeletonKit.Plain(html));
         Assert.DoesNotContain("name=\"proof\"", html);
     }
 }

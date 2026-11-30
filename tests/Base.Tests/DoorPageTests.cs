@@ -594,17 +594,17 @@ public partial class DoorPageTests
         Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(setup));
 
         var (secret, _) = await AccountAsync(kit);
-        // the sign-in page: no session, one read; a cookie that no row knows costs the one trip of the caller more
+        // the sign-in page: no session, one read and the name of the hub (from memory: a call, no trip); a cookie that no row knows costs the one trip of the caller more
         var page = await kit.Client.SendAsync(Get(kit, "/sign-in"));
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
+        Assert.Equal("calls=2, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
         var stale = await kit.Client.SendAsync(Get(kit, "/sign-in", SkeletonKit.Cookie + "=no-such-session"));
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(stale));
+        Assert.Equal("calls=2, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(stale));
         // a sign-in is Op.Execute: the logic owns its connections, so the scope sees no trip (the service is exempt from the budgets, PERF-01)
         var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
         Assert.Equal("calls=1, trips=0, statements=0, wtrips=0, wstatements=0", SkeletonKit.Numbers(ok));
-        // a failed one shows the page again: the page is loaded again for the answer (one read)
+        // a failed one shows the page again: the page is loaded again for the answer (one read and the hub's name)
         var failed = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", "wrong horse battery staple", "000000")));
-        Assert.Equal("calls=2, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(failed));
+        Assert.Equal("calls=3, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(failed));
         // a sign-out: one read for the caller, the logic's own statements
         var cookie = SkeletonKit.Cookie + "=" + CookieValue(ok);
         var token = await db.ScalarAsync<string>("select form_token from sessions");

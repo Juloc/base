@@ -107,6 +107,15 @@ public sealed class PageResult
         RequestChecks.IsLocalPath(to) ? new(Kind.Redirect, to) { EndSession = true } : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
 
     /// <summary>
+    /// The session ended and the person goes on to another server: 303 to an absolute address and the session cookie is cleared. Only for an address the server made from its own settings (the sign-out of the hub, which then ends its own session
+    /// and comes back), never from what a request said: it must be <c>https</c>, or <c>http</c> for this machine, and hold no control character.
+    /// </summary>
+    public static PageResult SignedOutAway(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)) && url.All(c => c >= 0x20 && c != 0x7f)
+            ? new(Kind.Redirect, url) { EndSession = true }
+            : throw new ArgumentException("A redirect to another server is an https address (http for this machine only).", nameof(url));
+
+    /// <summary>
     /// The page is rendered now, as the answer to the post, with the state the post left in the page (status 200). Its data is not loaded again: it is what the post
     /// produced (the second step of a setup, which shows what must be shown once). Nothing is kept for a later request.
     /// </summary>
