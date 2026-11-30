@@ -54,6 +54,20 @@ const demos = {
       ],
     });
   },
+  dialogBlocking() {
+    openDialog({
+      title: 'Restore the backup?',
+      blocking: true,
+      size: 's',
+      body: h('div', { class: 'stack s' },
+        h('p', { class: 'muted', text: 'The page stays locked until you restore or cancel.' }),
+        field({ label: 'Backup', name: 'backup', type: 'select', value: 'today', options: [['today', 'Today, 03:00'], ['yesterday', 'Yesterday, 03:00']] })),
+      actions: [
+        { label: 'Cancel', kind: 'ghost' },
+        { label: 'Restore', icon: 'refresh', kind: 'primary', run: async () => (await confirmDialog({ title: 'Restore now?', text: 'Changes since the backup are lost.', confirmLabel: 'Restore', danger: true })) || false },
+      ],
+    });
+  },
   split() {
     return h('div', { class: 'cluster' },
       splitButton({ label: 'Save and apply', icon: 'check', run: () => toast('Saved and applied', { kind: 'ok' }), more: [{ label: 'Only save', icon: 'download', run: () => toast('Saved') }, { label: 'Apply later', icon: 'clock', run: () => toast('Planned') }] }),
