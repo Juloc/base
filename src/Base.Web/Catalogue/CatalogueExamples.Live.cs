@@ -84,7 +84,7 @@ internal static partial class CatalogueExamples
             Link = static (ref Html h, Spend r) => h.SetUrl(Attr.Href, "/base/catalog?spend=", r.Id),
             Today = Today,
             Earlier = new DayMore("/base/catalog/days", Part: "/base/catalog/days"),
-            Selection = new TableSelection<Spend>("/base/catalog", "id", static (ref Html h, Spend r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
+            Selection = new TableSelection<Spend>("/base/catalog", "spend", static (ref Html h, Spend r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
         };
         // the part that answers the earlier days: a class with [Part(route, permission)] whose Define returns the same list with Fragment = true (see CatalogueDaysPart)
         // end
