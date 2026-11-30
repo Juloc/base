@@ -2,17 +2,21 @@
 # Shows how far an app is from the base: its copy of the base against the version it was taken from and against this repository,
 # and a few rules that can be checked from the files alone.
 #
-#   scripts/check-app.sh <app folder> [--head]
+#   scripts/check-app.sh <app folder> [--head] [--major] [--pre]
 #
-# The copy is compared with the newest release (tag v*), with --head with this working tree as it is.
+# The copy is compared with the newest stable release (tag vX.Y.Z) of its own major version (the first number of base/VERSION); when a
+# newer major exists one line says so. --major compares with the highest major, --pre also takes pre-release tags, --head takes this
+# working tree as it is.
 # Exit code 0: clean (the base may still be newer; that is said, not failed). 1: files of the base were edited in the app, or a rule is broken.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 
-app="${1:-}"; source_mode=release
-[ "${2:-}" != --head ] || source_mode=head
-[ -z "${2:-}" ] || [ "$2" = --head ] || fail "unknown argument: $2"
-[ -n "$app" ] && [ -d "$app" ] || fail "usage: check-app.sh <app folder> [--head]"
+app="${1:-}"; [ $# -eq 0 ] || shift
+source_mode=release; cross=0; pre=""
+for a in "$@"; do
+  case "$a" in --head) source_mode=head ;; --major) cross=1 ;; --pre) pre=pre ;; *) fail "unknown argument: $a" ;; esac
+done
+[ -n "$app" ] && [ -d "$app" ] || fail "usage: check-app.sh <app folder> [--head] [--major] [--pre]"
 app="$(cd "$app" && pwd)"
 [ -f "$app/base/MANIFEST" ] || fail "$app has no base/MANIFEST: it was not made with new-app.sh"
 
@@ -21,12 +25,13 @@ note() { printf '  %s\n' "$*"; }
 bad() { printf '  %-8s %s\n' "$1" "$2"; problems=$((problems + 1)); }
 
 app_version="$(tr -d '[:space:]' < "$app/base/VERSION")"
-use_source "$source_mode"
+use_source "$source_mode" "$([ "$cross" -eq 1 ] && echo any || base_major "$app_version")" "$pre"
 repo_version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 echo "App:  $app"
 echo "Base: copy is $app_version, the base is $repo_version ($BASE_FROM)"
+major_hint
 # how many releases the copy is behind: said loudly from three on, not failed (an app syncs when its owner says so)
-missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | sed 's/^v//' | awk -v a="$app_version" -v b="$repo_version" '
+missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | grep -E "$BASE_STABLE_RE" | sed 's/^v//' | awk -v a="$app_version" -v b="$repo_version" '
   function cmp(x, y,   i, p, q) { split(x, p, "."); split(y, q, "."); for (i = 1; i <= 3; i++) { if (p[i] + 0 != q[i] + 0) return (p[i] + 0 < q[i] + 0) ? -1 : 1 } return 0 }
   cmp($0, a) > 0 && cmp($0, b) <= 0 { n++ } END { print n + 0 }')"
 [ "$missed" -lt 3 ] || echo "BEHIND: the copy misses $missed releases of the base. Read CHANGELOG.md and run scripts/sync-base.sh soon."

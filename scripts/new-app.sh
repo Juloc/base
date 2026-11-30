@@ -1,26 +1,28 @@
 #!/usr/bin/env bash
 # Makes a new app from the base: a copy of the base (base/) and of the start project, with its own name, namespace and colour.
 #
-#   scripts/new-app.sh <name> <target folder> [--accent <hue 0-359> | --color <#rrggbb>] [--title "Name people see"] [--head]
+#   scripts/new-app.sh <name> <target folder> [--accent <hue 0-359> | --color <#rrggbb>] [--title "Name people see"] [--head] [--pre]
 #
 #   name     short technical name: lower case, digits, dash (it names the Compose project, the cookie, the repository)
 #   target   a folder that does not exist yet or is empty
 #   --accent the colour of the app as an angle on the colour wheel (COLOR-01), default 299
 #   --color  the colour of the app as a colour (#rrggbb, since 0.4.0): written as --accent-color and AccentColor; AccentHue becomes its hue
-#   --head   make it from this working tree as it is, unreleased changes included (to try them); by default from the newest release (tag v*)
+#   --head   make it from this working tree as it is, unreleased changes included (to try them); by default from the newest stable release (tag vX.Y.Z, highest major)
+#   --pre    pre-release tags (vX.Y.Z-dev.1) are candidates too
 #
 # Afterwards: cd <target> && docker compose up -d --build, open http://localhost:8080, read the setup code with docker compose logs app.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
 name="${1:-}"; target="${2:-}"; shift $(( $# >= 2 ? 2 : $# ))
-accent=299; color=""; title=""; source_mode=release
+accent=299; color=""; title=""; source_mode=release; pre=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --accent) accent="${2:-}"; shift 2 ;;
     --color) color="$(tr 'A-F' 'a-f' <<< "${2:-}")"; shift 2 ;;
     --title) title="${2:-}"; shift 2 ;;
     --head) source_mode=head; shift ;;
+    --pre) pre=pre; shift ;;
     *) fail "unknown argument: $1" ;;
   esac
 done
@@ -49,7 +51,7 @@ done
 [ -n "$title" ] || title="$words"
 [[ "$title" != *[\"\\\&\|\<\>]* ]] || fail "--title must not contain quotes, backslash, &, | or angle brackets"
 [ "$ns" != "Base" ] || fail "the name 'base' is taken"
-use_source "$source_mode"
+use_source "$source_mode" any "$pre"
 version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 
 mkdir -p "$target"

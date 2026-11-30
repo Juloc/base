@@ -16,18 +16,42 @@ BASE_MODULES="Base.Core Base.Data Base.Accounts Base.Web"
 
 fail() { echo "error: $*" >&2; exit 1; }
 
-# Where the copied files come from (BASE_SRC). By default the newest release, the tag v* with the highest version, unpacked from git:
+# Where the copied files come from (BASE_SRC). By default the newest STABLE release (a tag vX.Y.Z, no suffix) inside the major version
+# of the app, so an app of 0.x is never pulled into 1.0 by a sync (a deliberate step: --major). Unpacked from git:
 # an app never gets what is still being built on main. use_source head takes this working tree as it is (to try out what is not released).
+#
+#   use_source <release|head> [<major>|any] [pre]
+#
+# major: the first number of the app's base/VERSION, or "any" (new-app.sh has no app yet: the highest major). pre: pre-release tags
+# (vX.Y.Z-something) are candidates too. Order: v0.10.0 above v0.9.0, and v1.0.0 above v1.0.0-dev.2 (versionsort.suffix=-).
+# Sets BASE_NEWER_MAJOR to the newest stable tag of a higher major than the one used (empty when there is none).
 BASE_TMP="$(mktemp -d)"; trap 'rm -rf "$BASE_TMP"' EXIT
-BASE_SRC="$BASE_ROOT"; BASE_FROM="this working tree"
+BASE_SRC="$BASE_ROOT"; BASE_FROM="this working tree"; BASE_NEWER_MAJOR=""
+BASE_STABLE_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
+base_tags() { git -C "$BASE_ROOT" -c versionsort.suffix=- tag -l 'v[0-9]*' --sort=-v:refname; }
 use_source() {
-  [ "${1:-release}" != head ] || return 0
-  local tag; tag="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=-v:refname | head -1)"
-  [ -n "$tag" ] || fail "no release tag (v*) in $BASE_ROOT; --head takes the working tree instead"
+  local mode="${1:-release}" major="${2:-any}" pre="${3:-}" tag re="$BASE_STABLE_RE" tags
+  [ "$mode" != head ] || return 0
+  [ "$pre" != pre ] || re='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+  tags="$(base_tags | grep -E "$re" || true)"
+  [ "$major" = any ] || tags="$(grep -E "^v$major\." <<< "$tags" || true)"
+  tag="$(head -1 <<< "$tags")"
+  if [ -z "$tag" ]; then
+    [ "$major" = any ] && fail "no release tag (vX.Y.Z) in $BASE_ROOT; --head takes the working tree instead"
+    fail "no stable release tag of major $major (v$major.Y.Z) in $BASE_ROOT; --pre also takes pre-releases, --head the working tree"
+  fi
+  if [ "$major" != any ]; then
+    local top; top="$(base_tags | grep -E "$BASE_STABLE_RE" | head -1)"
+    [ -z "$top" ] || [ "$(base_major "$top")" -le "$major" ] || BASE_NEWER_MAJOR="$top"
+  fi
   mkdir -p "$BASE_TMP/release"
   git -C "$BASE_ROOT" archive "$tag" | tar -x -C "$BASE_TMP/release"
   BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"
 }
+# base_major <version or tag>: the first number (v1.2.3 and 1.2.3 give 1)
+base_major() { local v="${1#v}"; echo "${v%%.*}"; }
+# major_hint: one line when a newer major exists than the one used
+major_hint() { [ -z "$BASE_NEWER_MAJOR" ] || echo "note: a newer major exists ($BASE_NEWER_MAJOR). This stays inside the app's major; sync-base.sh <app> --major moves to it on purpose."; }
 
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC
 copy_base() {
