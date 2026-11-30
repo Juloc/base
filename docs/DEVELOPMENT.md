@@ -30,10 +30,13 @@ starts the start app on `http://localhost:8080`. While working on the look, run 
 
 ## The README pictures
 
-`templates/app/screenshots.sh` (in an app `dev/screenshots.sh`) makes the pictures of an app's README from nothing: a throwaway stack,
-the first account, made-up data, every page at 375 px and wide, light and dark (DOC-04, DOC-05). The base's own pictures in
-`docs/screenshots/` are made with it from the start app:
+`templates/app/screenshots.sh` (in an app `dev/screenshots.sh`) makes the pictures of the README from nothing with the walkthrough's pictures mode
+(`tools/walkthrough.sh --pictures`): a throwaway instance, a test account, the made-up rows of `walkthrough-seed.sql`, every named page at 375 px
+and 1440 px, light and dark, in English (DOC-04, DOC-05). The base's own four pictures in `docs/screenshots/` come from the start app:
 
 ```bash
-SHOTS_COMPOSE=samples/StartApp/docker-compose.yml SHOTS_PAGES="start=/#/ settings=/#/settings catalog=/base/catalog.html" templates/app/screenshots.sh
+SHOTS_OUT=/tmp/base-pictures SHOTS_PAGES="start=#/ settings=#/settings catalog=/base/catalog.html" templates/app/screenshots.sh
 ```
+
+Then copy the four the README names (`catalog-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`) into `docs/screenshots/`
+and look at them: made-up data only (SEC-06).

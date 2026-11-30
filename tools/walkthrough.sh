@@ -5,6 +5,9 @@
 # Then everything is removed again. Look at the pictures before a push; the numbers do not show a page that is merely ugly (TEST-02).
 #
 #   base/tools/walkthrough.sh          in an app (in the base repository: tools/walkthrough.sh walks the start app)
+#   base/tools/walkthrough.sh --pictures <folder> "name=path ..."
+#                                      the README pictures (0.5.1, DOC-04): the named pages at 375 and 1440 px, light and dark, in English, with the
+#                                      made-up rows of walkthrough-seed.sql, into <folder> (docs/screenshots); dev/screenshots.sh calls it
 #
 # Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; the last 3 runs are kept.
 # An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>") and scripts/walkthrough-seed.sql
@@ -12,6 +15,12 @@
 # WALK_PROJECT names the app's project folder when the script cannot tell; WALK_CHROME the browser; WALK_BUILT=1 skips the build.
 # Exit code 0: nothing found. 1: faults (listed). 2: the walkthrough itself failed. 3: it cannot run here (no Chromium or no Docker).
 set -uo pipefail
+pictures_dir=""; pictures=""
+if [ "${1:-}" = --pictures ]; then
+  pictures_dir="${2:-}"; pictures="${3:-}"
+  [ -n "$pictures_dir" ] && [ -n "$pictures" ] || { echo 'usage: walkthrough.sh --pictures <folder> "name=path name=path"' >&2; exit 2; }
+  mkdir -p "$pictures_dir" && pictures_dir="$(cd "$pictures_dir" && pwd)"
+fi
 here="$(cd "$(dirname "$0")" && pwd)"
 # in an app its own files are in scripts/; in the base repository the start app is walked with the files a new app gets
 if [ -f "$here/../MANIFEST" ]; then root="$(cd "$here/../.." && pwd)"; extras="$root/scripts"; else root="$(cd "$here/.." && pwd)"; extras="$root/templates/app"; fi
@@ -78,9 +87,11 @@ done
 
 [ ! -f "$extras/walkthrough-pages.txt" ] || export WALK_PAGES="$extras/walkthrough-pages.txt"
 [ ! -f "$extras/walkthrough-seed.sql" ] || export WALK_AFTER_SETUP="docker exec -i $pg psql -U postgres -q -v ON_ERROR_STOP=1 < '$extras/walkthrough-seed.sql' >/dev/null"
+[ -z "$pictures_dir" ] || { out="$pictures_dir"; export WALK_PICTURES="$pictures"; }
 mkdir -p "$out"
 status=0
 WALK_CHROME="$chrome" nice -n 10 dotnet run "$here/walkthrough.cs" -- "$address" "$out" "$code" || status=$?
+[ -z "$pictures_dir" ] || exit "$status"           # the README's folder is not pruned
 # keep the last 3 runs
 ls -1dt "$home"/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf
 exit "$status"
