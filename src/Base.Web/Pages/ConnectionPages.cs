@@ -10,12 +10,11 @@ namespace Base.Web.Pages;
 /// <summary>
 /// The connections page (0.x: <c>hubCard()</c> and <c>connectionsCard()</c> of <c>ui/hub.js</c>, in their words and order), for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always). Three cards, each a plain form to this page:
 /// the hub for signing in (address, client id, secret, the switch, what to enter at the hub), the hub for the AI (public address, optional inner address, the app key) and the level of the AI (model, effort, the cap, the pseudonym switch). Which button was
-/// pressed is the field <c>do</c>. Nothing needs script: "Check connection" is a post that shows its result on the page. The secret and the key are stored encrypted, never written into a page again (the field is empty and says "a secret is stored"), and
+/// pressed is the field <c>do</c>: every button carries its own value, the first button of a form (Save) is what Enter presses, and no form has a second <c>do</c> of its own. Nothing needs script: "Check connection" is a post that shows its result on the page. The secret and the key are stored encrypted, never written into a page again (the field is empty and says "a secret is stored"), and
 /// saving one is a step with a step-up (AUTH-15): without a fresh proof the post leads to the confirm page and back, and the page says so above, so the person confirms before typing. A wrong address stands at its field in words. The checks call another
 /// server, which the services mark as exempt from the time budget; the page itself reads one service.
 /// </summary>
 [Page("/settings/connections", BasePermissions.Settings, MaxBody = 8192)]
-[Budget(Calls = 3)]
 internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings saveHub, SetHubSecret setSecret, CheckHubSignIn checkHub, SaveAiAddress saveAi, SetAiKey setKey, CheckAiConnection checkAi,
     SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock) : Page
 {
@@ -155,7 +154,6 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
             new Muted("hub.intro"),
             new ProblemNotice(IsStep("hub-save") ? Form.Problem : null),
             new Form(Address,
-                new HiddenField("do", "hub-save"),
                 new FormControl("hub_url", "hub.url", Form, maxLength: 200, start: hub.Url ?? "").Hint("hub.url_hint").Hints("off").Raw(),
                 new FormControl("hub_client_id", "hub.client_id", Form, maxLength: 100, start: hub.ClientId ?? "").Hints("off").Raw(),
                 Masked(new FormControl("hub_secret", "hub.secret", Form, ControlKind.Password, maxLength: 200).Hint(hub.SecretSet ? "hub.secret_kept" : "hub.secret_hint").Hints("off").NoEcho(), hub.SecretSet),
@@ -163,7 +161,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
                 confirmFirst,
                 hubCheckNotice,
                 new El(Tag.Div,
-                    new Button("common.save"),
+                    new Button("common.save") { Name = "do", Value = "hub-save" },
                     new Button("hub.check", ButtonKind.Outline) { Name = "do", Value = "hub-check", IconName = null },
                     hub.Url is null ? new Nothing() : new LinkButton(Address + "/hub/remove", "hub.remove", ButtonKind.QuietDanger)).Class("form-actions"))));
         page.Add(new Card("hub.enter",
@@ -180,14 +178,13 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
             state,
             new ProblemNotice(IsStep("ai-save") ? Form.Problem : null),
             new Form(Address,
-                new HiddenField("do", "ai-save"),
                 new FormControl("ai_url", "conn.url", Form, maxLength: 200, start: ai.Url ?? "").Hint("conn.url_hint").Hints("off").Raw(),
                 new FormControl("ai_inner_url", "conn.inner_url", Form, maxLength: 200, start: ai.InnerUrl ?? "").Hint("conn.inner_url_hint").Hints("off").Raw(),
                 Masked(new FormControl("ai_key", "conn.key", Form, ControlKind.Password, maxLength: 300).Hint(ai.KeySet ? "conn.key_kept" : "conn.key_hint").Hints("off").NoEcho(), ai.KeySet),
                 confirmFirst,
                 aiCheckNotice,
                 new El(Tag.Div,
-                    new Button("common.save"),
+                    new Button("common.save") { Name = "do", Value = "ai-save" },
                     new Button("conn.check", ButtonKind.Outline) { Name = "do", Value = "ai-check" },
                     ai.Url is null ? new Nothing() : new LinkButton(Address + "/ai/remove", "conn.remove", ButtonKind.QuietDanger)).Class("form-actions"))));
 
@@ -199,18 +196,17 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
             new Muted("conn.level_hint"),
             new ProblemNotice(IsStep("level-save") ? Form.Problem : null),
             new Form(Address,
-                new HiddenField("do", "level-save"),
                 new ModelSelect(Form, _models, Plain(modelJson) ?? "default"),
                 new FormSelect("ai_effort", "conn.effort", Form, EffortChoices, Plain(effortJson) ?? "") { Dropdown = true },
                 new FormControl("ai_cap", "conn.cap", Form, ControlKind.Number, start: cap ?? "").Hint("conn.cap_hint").Range("1", "1000").Placeholder("conn.cap_placeholder"),
                 new FormSwitch("ai_person_header", "conn.person_header", Form, level.TryGetValue(HubAi.PersonHeaderKey, out var ph) && ph == "true", "conn.person_header_hint"),
-                new El(Tag.Div, new Button("conn.save_level")).Class("form-actions"))));
+                new El(Tag.Div, new Button("conn.save_level") { Name = "do", Value = "level-save" }).Class("form-actions"))));
     }
 
     /// <summary>A secret that is stored shows only dots as its placeholder (the field itself stays empty and is never filled from the store).</summary>
     private static FormControl Masked(FormControl field, bool set) => set ? field.Placeholder("hub.secret_mask") : field;
 
-    /// <summary>Whether the form shown again after a failed post is this card's (the field <c>do</c> was entered).</summary>
+    /// <summary>Whether the form shown again after a failed post is this card's (the pressed button's <c>do</c> was entered).</summary>
     private bool IsStep(string step) => Form.Value("do") == step;
 
     private static string? Plain(string? json) => json is null ? null : System.Text.Json.JsonSerializer.Deserialize<string>(json);

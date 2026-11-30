@@ -12,8 +12,8 @@ namespace Base.Web;
 /// The four doors of the hub's flow in the 1.0 host (AUTH-13, AUTH-14), at the paths of 0.x because the hub knows them (<see cref="HubPaths"/>, listed with their proofs in <see cref="RawDoors"/>). They are thin: the steps of the flow, the token checks and the key
 /// store are <see cref="HubSignIn"/> and its stores, unchanged. What is new here is only how a request is guarded and answered, since these are not pages:
 /// <list type="bullet">
-/// <item><c>POST begin</c>: the form of the sign-in page. Its own origin; nobody needs to be signed in. It answers 303 to the hub, or back to the sign-in page with the code of what went wrong.</item>
-/// <item><c>POST confirm</c>: the form of the confirm page of a person of the hub (AUTH-15). The origin, the session and the session's form token, as a page's post; 303 to the hub with <c>prompt=login</c>.</item>
+/// <item><c>POST begin</c>: the form of the sign-in page. Its own origin; nobody needs to be signed in. It answers with a page that moves on to the hub (<see cref="GoOn"/>: a 303 from a form to another server is refused by <c>form-action 'self'</c>), or a 303 back to the sign-in page with the code of what went wrong.</item>
+/// <item><c>POST confirm</c>: the form of the confirm page of a person of the hub (AUTH-15). The origin, the session and the session's form token, as a page's post; the same page to the hub with <c>prompt=login</c>.</item>
 /// <item><c>GET callback</c>: the hub sends the browser here. The state and the cookie of the flow bind it to the browser that began it; a failure signs nobody in.</item>
 /// <item><c>POST backchannel-logout</c>: the hub's server. A signed logout token is the proof; it can carry no origin and no form token.</item>
 /// </list>
@@ -83,7 +83,7 @@ internal static class HubDoors
         var next = HubSignIn.SafePath(OneOf(form, "next"));
         var begun = await hub.BeginAsync(ctx, null, next);
         // a failure goes back to the sign-in page with the code of its text: the own form still works whatever the hub does
-        return begun.Ok ? SeeOther(begun.Value) : SeeOther(WithQuery("/sign-in", ("hub_error", ShownCode(begun.Error!)), ("next", next)));
+        return begun.Ok ? Landing(ctx, begun.Value) : SeeOther(WithQuery("/sign-in", ("hub_error", ShownCode(begun.Error!)), ("next", next)));
     }
 
     // ---- confirm ----
@@ -106,7 +106,7 @@ internal static class HubDoors
         var way = await scope.Run(stepUp, default, ctx.RequestAborted);
         if (!way.Ok || way.Value.Way != StepUpWays.Hub) return SeeOther(confirmPath);
         var begun = await hub.BeginAsync(ctx, new HubConfirm(caller.UserId, caller.SessionId, purpose.Length == 0 ? null : purpose), back);
-        return begun.Ok ? SeeOther(begun.Value) : SeeOther(WithQuery(confirmPath, ("hub_error", ShownCode(begun.Error!))));
+        return begun.Ok ? Landing(ctx, begun.Value) : SeeOther(WithQuery(confirmPath, ("hub_error", ShownCode(begun.Error!))));
     }
 
     private static Task Refuse(HttpContext ctx, Caller caller) => ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, Error.Forbidden("request.refused", "Request refused."), caller);
@@ -135,16 +135,13 @@ internal static class HubDoors
     /// from another site as still coming from that site and then withholds the session cookie, which is <c>SameSite=Strict</c> (AUTH-02); a page of ours that moves on by itself is the app's own, so the cookie comes with the next request.
     /// It needs no script (a plain <c>refresh</c>, and a link for a browser that does not follow it), so the content policy stays as it is.
     /// </summary>
-    private static IResult Landing(HttpContext ctx, string to)
+    private static IResult Landing(HttpContext ctx, string to) => new GoOnResult(to);
+
+    /// <summary>The answer of a door that sends the person on (to the hub, or on into the app): <see cref="GoOn"/>, a page that moves on by itself.</summary>
+    private sealed class GoOnResult(string to) : IResult
     {
-        var set = ctx.RequestServices.GetRequiredService<TextCatalog>().For(null, ctx.Request.Headers.AcceptLanguage);
-        var href = HtmlEncoder.Default.Encode(RequestChecks.LocalOrNull(to) ?? "/");
-        var html = new StringBuilder(512)
-            .Append("<!doctype html><html lang=\"").Append(set.Language).Append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\">")
-            .Append("<meta http-equiv=\"refresh\" content=\"0;url=").Append(href).Append("\"><title>").Append(Encoding.UTF8.GetString(set.Get("hub.landing_title"))).Append("</title></head><body><p><a href=\"").Append(href).Append("\">")
-            .Append(Encoding.UTF8.GetString(set.Get("hub.landing_go"))).Append("</a></p></body></html>").ToString();
-        ctx.Response.Headers.CacheControl = "no-store";
-        return Results.Content(html, "text/html; charset=utf-8");
+        public Task ExecuteAsync(HttpContext ctx) =>
+            GoOn.WriteAsync(ctx, ctx.RequestServices.GetRequiredService<TextCatalog>().For(null, ctx.Request.Headers.AcceptLanguage), to);
     }
 
     // ---- back-channel logout ----

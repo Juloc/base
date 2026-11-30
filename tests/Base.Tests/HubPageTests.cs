@@ -53,6 +53,11 @@ public partial class HubPageTests
         public Task<HttpResponseMessage> BeginAsync(string? next = null) =>
             Http.SendAsync(Kit.Post(HubPaths.Begin, null, null, next is null ? [] : [new("next", next)]), TestContext.Current.CancellationToken);
 
+        /// <summary>Where an answer sends the browser on: the address of a redirect, or the one a page that moves on goes to.</summary>
+        public static async Task<string> TargetAsync(HttpResponseMessage r) =>
+            r.StatusCode == HttpStatusCode.SeeOther ? r.Headers.Location!.OriginalString
+            : WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), "http-equiv=\"refresh\" content=\"0;url=([^\"]*)").Groups[1].Value);
+
         public static string FlowOf(HttpResponseMessage r) => SkeletonKit.SetCookie(r, FlowCookie).Value ?? throw new InvalidOperationException("no flow cookie");
 
         /// <summary>The browser's part: begin at the page, go to the hub, come back with the code. Where the app sends the browser afterwards and the new session cookie, if any.</summary>
@@ -60,8 +65,8 @@ public partial class HubPageTests
             Action<Dictionary<string, object>>? tamper = null, ECDsa? signWith = null, string? alg = null, Func<string, string>? changeCallback = null, bool sendFlowCookie = true)
         {
             var begin = await BeginAsync(next);
-            Assert.Equal(HttpStatusCode.SeeOther, begin.StatusCode);
-            var callback = Hub.Authorize(begin.Headers.Location!.OriginalString, sub, role, name, sid, tamper, signWith, alg);
+            Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
+            var callback = Hub.Authorize((await World.TargetAsync(begin)), sub, role, name, sid, tamper, signWith, alg);
             if (changeCallback is not null) callback = changeCallback(callback);
             return await CallbackAsync(callback, sendFlowCookie ? FlowOf(begin) : null);
         }
@@ -97,7 +102,7 @@ public partial class HubPageTests
         public static async Task<Outcome> OfAsync(HttpResponseMessage r)
         {
             var body = await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-            var where = r.StatusCode == HttpStatusCode.SeeOther ? r.Headers.Location!.OriginalString : WebUtility.HtmlDecode(Refresh().Match(body).Groups[1].Value);
+            var where = r.StatusCode == HttpStatusCode.SeeOther ? (await World.TargetAsync(r)) : WebUtility.HtmlDecode(Refresh().Match(body).Groups[1].Value);
             var session = SkeletonKit.SetCookie(r, SkeletonKit.Cookie).Value;
             return new Outcome(r.StatusCode, where, string.IsNullOrEmpty(session) ? null : session, body, r);
         }
@@ -145,9 +150,9 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync();
         var begin = await w.BeginAsync("/items/new");
-        Assert.Equal(HttpStatusCode.SeeOther, begin.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
         Assert.Equal("no-store", begin.Headers.CacheControl?.ToString());
-        var authorize = new Uri(begin.Headers.Location!.OriginalString);
+        var authorize = new Uri((await World.TargetAsync(begin)));
         var q = System.Web.HttpUtility.ParseQueryString(authorize.Query);
         Assert.Equal(w.Hub.Url + "/oidc/authorize", authorize.GetLeftPart(UriPartial.Path));
         Assert.Equal("S256", q["code_challenge_method"]);
@@ -231,19 +236,19 @@ public partial class HubPageTests
         Assert.Null(lost.Session);
         // the cookie of another flow does not do either
         var begin = await w.BeginAsync();
-        var other = await w.CallbackAsync(w.Hub.Authorize(begin.Headers.Location!.OriginalString, "sub-anna", "member"), Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
+        var other = await w.CallbackAsync(w.Hub.Authorize((await World.TargetAsync(begin)), "sub-anna", "member"), Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16)));
         Assert.Equal("/sign-in?hub_error=hub.state", other.Where);
         Assert.Null(other.Session);
         // the right browser, once: works; the same address again (a replay, a reload): refused
         var begin2 = await w.BeginAsync();
-        var url2 = w.Hub.Authorize(begin2.Headers.Location!.OriginalString, "sub-anna", "member", sid: "sid-2");
+        var url2 = w.Hub.Authorize((await World.TargetAsync(begin2)), "sub-anna", "member", sid: "sid-2");
         Assert.NotNull((await w.CallbackAsync(url2, World.FlowOf(begin2))).Session);
         var replay = await w.CallbackAsync(url2, World.FlowOf(begin2));
         Assert.Equal("/sign-in?hub_error=hub.state", replay.Where);
         Assert.Null(replay.Session);
         // a flow that ran out is refused
         var begin3 = await w.BeginAsync();
-        var url3 = w.Hub.Authorize(begin3.Headers.Location!.OriginalString, "sub-anna", "member", sid: "sid-3");
+        var url3 = w.Hub.Authorize((await World.TargetAsync(begin3)), "sub-anna", "member", sid: "sid-3");
         await w.Db.ExecAsync("update hub_flows set expires_at = now() - interval '1 minute'");
         Assert.Equal("/sign-in?hub_error=hub.state", (await w.CallbackAsync(url3, World.FlowOf(begin3))).Where);
         Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub is not null and name <> 'anna'"));
@@ -307,14 +312,14 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync();
         var begin = await w.BeginAsync();
-        var callback = w.Hub.Authorize(begin.Headers.Location!.OriginalString, "sub-anna", "member");
+        var callback = w.Hub.Authorize((await World.TargetAsync(begin)), "sub-anna", "member");
         await w.Hub.StopAsync();
 
         // the button asks the hub itself, so a hub that went away is said in words and the person is not sent to a dead address
         var again = await w.BeginAsync();
         Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
-        Assert.Equal("/sign-in?hub_error=hub.unreachable", again.Headers.Location!.OriginalString);
-        var (_, page) = await w.Kit.VisitAsync(again.Headers.Location!.OriginalString, null);
+        Assert.Equal("/sign-in?hub_error=hub.unreachable", (await World.TargetAsync(again)));
+        var (_, page) = await w.Kit.VisitAsync((await World.TargetAsync(again)), null);
         Assert.Contains("The centre cannot be reached. The own form still works.", SkeletonKit.Plain(page));
         Assert.DoesNotContain("Exception", page);
         Assert.Contains("name=\"user\"", page);
@@ -339,7 +344,7 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync(enabled: false);
         var begin = await w.BeginAsync();
-        Assert.Equal("/sign-in?hub_error=hub.off", begin.Headers.Location!.OriginalString);
+        Assert.Equal("/sign-in?hub_error=hub.off", (await World.TargetAsync(begin)));
         var late = await w.CallbackAsync("http://localhost" + HubPaths.Callback + "?code=a&state=b", null);
         Assert.Equal("/sign-in?hub_error=hub.off", late.Where);
         Assert.Null(late.Session);
@@ -348,7 +353,7 @@ public partial class HubPageTests
         w.Hub.ReportedIssuer = "http://127.0.0.1:1";
         w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();
         var wrong = await w.BeginAsync();
-        Assert.Equal("/sign-in?hub_error=hub.failed", wrong.Headers.Location!.OriginalString);
+        Assert.Equal("/sign-in?hub_error=hub.failed", (await World.TargetAsync(wrong)));
     }
 
     // ---- the doors: what the guard knows as what it is ----
@@ -386,8 +391,8 @@ public partial class HubPageTests
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("https://evil.example"), ct)).StatusCode);                   // a foreign one
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("null"), ct)).StatusCode);                                  // null alone is not enough
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Http.SendAsync(Form("http://localhost", ("Sec-Fetch-Site", "cross-site")), ct)).StatusCode);
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.Http.SendAsync(Form("null", ("Sec-Fetch-Site", "same-origin")), ct)).StatusCode);   // what a browser sends under no-referrer
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.Http.SendAsync(Form("http://localhost"), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await w.Http.SendAsync(Form("null", ("Sec-Fetch-Site", "same-origin")), ct)).StatusCode);   // what a browser sends under no-referrer
+        Assert.Equal(HttpStatusCode.OK, (await w.Http.SendAsync(Form("http://localhost"), ct)).StatusCode);
         // a body that is too large is refused before it is read
         var big = new HttpRequestMessage(HttpMethod.Post, HubPaths.Begin) { Content = new FormUrlEncodedContent([new("next", new string('a', 6000))]) };
         big.Headers.Add("Origin", "http://localhost");
@@ -479,9 +484,9 @@ public partial class HubPageTests
         var session = (await w.SignInAsync()).Session!;
         var who = new TestPerson(Guid.Empty, session, await w.FormTokenAsync("sid-1"));
         var out1 = await w.Kit.SendFormAsync("/sign-out", who);
-        Assert.Equal(HttpStatusCode.SeeOther, out1.Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, out1.Response.StatusCode);
         // with the ID token as the hint and the app's own address to come back to: the hub then signs out without asking and returns the person here
-        var url = new Uri(SkeletonKit.Location(out1.Response));
+        var url = new Uri(await World.TargetAsync(out1.Response));
         var q = System.Web.HttpUtility.ParseQueryString(url.Query);
         Assert.Equal(w.Hub.Url + "/oidc/end-session", url.GetLeftPart(UriPartial.Path));
         Assert.Equal(TestHub.ClientId, q["client_id"]);
@@ -550,8 +555,8 @@ public partial class HubPageTests
         async Task<(string Url, string Flow)> BeginConfirmAsync()
         {
             var r = await w.Kit.SendFormAsync(HubPaths.Confirm, who, ("purpose", "dns.key"), ("next", "/items/new"));
-            Assert.Equal(HttpStatusCode.SeeOther, r.Response.StatusCode);
-            var url = SkeletonKit.Location(r.Response);
+            Assert.Equal(HttpStatusCode.OK, r.Response.StatusCode);
+            var url = await World.TargetAsync(r.Response);
             return (url, World.FlowOf(r.Response));
         }
         var (url, flow) = await BeginConfirmAsync();
@@ -607,7 +612,7 @@ public partial class HubPageTests
         // a way back that leaves this server is dropped before it is stored
         await w.Db.ExecAsync("update sessions set confirmed_at = null");
         var begun = await w.Kit.SendFormAsync(HubPaths.Confirm, new TestPerson(Guid.Empty, anna, token), ("purpose", "x y"), ("next", "https://evil.example/"));
-        Assert.Equal(HttpStatusCode.SeeOther, begun.Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, begun.Response.StatusCode);
         Assert.Equal("/", await w.Db.ScalarAsync<string>("select coalesce(back, '/') from hub_flows"));
         Assert.Equal("xy", await w.Db.ScalarAsync<string>("select purpose from hub_flows"));          // the purpose keeps only a short key's characters
         Assert.Null(HubSignIn.SafePath("https://example.com/"));
