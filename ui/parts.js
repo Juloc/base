@@ -1378,10 +1378,10 @@ export function pickCategory({ items = [], value = null, selected = [], multiple
     function row(c, depth, note) {
       const on = multiple ? picked.has(c.id) : c.id === value;
       const children = kids(c.id);
-      const fold = !search.value.trim() && !depth && children.length ? h('button', { class: 'btn ghost icon-only cp-fold', type: 'button',
+      const fold = !search.value.trim() && !depth && children.length ? h('button', { class: 'btn ghost icon-only cp-fold', type: 'button', dataset: { focus: 'fold:' + c.id },
         'aria-label': t(open.has(c.id) ? 'picker.fold' : 'picker.unfold', { name: c.name }), 'aria-expanded': String(open.has(c.id)),
         onclick: () => { if (open.has(c.id)) open.delete(c.id); else open.add(c.id); paint(); } }, icon(open.has(c.id) ? 'down' : 'right')) : null;
-      const choose = h('button', { class: 'cp-choose', type: 'button', role: multiple ? 'checkbox' : 'option', 'aria-checked': multiple ? String(on) : null, 'aria-selected': multiple ? null : String(on),
+      const choose = h('button', { class: 'cp-choose', type: 'button', dataset: { focus: 'row:' + c.id }, role: multiple ? 'checkbox' : 'option', 'aria-checked': multiple ? String(on) : null, 'aria-selected': multiple ? null : String(on),
         onclick: () => {
           if (!multiple) { finish(c.id); return; }
           const ids = subtree(c.id);                                   // a root ticks its whole subtree
@@ -1395,6 +1395,8 @@ export function pickCategory({ items = [], value = null, selected = [], multiple
     function paint() {
       const q = search.value.trim().toLowerCase();
       const rows = [];
+      // the list is drawn anew: the row or fold button that had the focus gets it back, so the keys (and Escape) keep working
+      const had = document.activeElement && listEl.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
       if (!q && !multiple && allowNone) rows.push(h('button', { class: 'cp-row cp-plain' + (value === null ? ' on' : ''), type: 'button', role: 'option', 'aria-selected': String(value === null), onclick: () => finish(null) }, h('span', { class: 'cp-none' }, icon('x')), h('span', { text: t('picker.none') })));
       if (!q) {
         const latest = recent().map((id) => index.get(id)).filter(Boolean);
@@ -1418,6 +1420,7 @@ export function pickCategory({ items = [], value = null, selected = [], multiple
         if (multiple) { picked.add(made.id); search.value = ''; paint(); } else finish(made.id);
       } }, h('span', { class: 'cp-none' }, icon('plus')), h('span', { text: search.value.trim() ? t('picker.newNamed', { name: search.value.trim() }) : t('picker.new') })));
       listEl.replaceChildren(...rows);
+      if (had) { const again = [...listEl.querySelectorAll('[data-focus]')].find((x) => x.dataset.focus === had); if (again) again.focus(); else search.focus(); }
       if (doneLabel) doneLabel.textContent = picked.size ? t('picker.doneCount', { n: picked.size }) : t('picker.done');
     }
     search.addEventListener('input', paint);
