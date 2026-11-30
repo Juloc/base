@@ -26,4 +26,8 @@ starts the start app on `http://localhost:8080`. While working on the look, run 
 
 `templates/app/screenshots.sh` (in an app `dev/screenshots.sh`) makes the pictures of an app's README from nothing: a throwaway stack,
 the first account, made-up data, every page at 375 px and wide, light and dark (DOC-04, DOC-05). The base's own pictures in
-`docs/screenshots/` are made with it from the start app.
+`docs/screenshots/` are made with it from the start app:
+
+```bash
+SHOTS_COMPOSE=samples/StartApp/docker-compose.yml SHOTS_PAGES="start=/#/ settings=/#/settings catalog=/base/catalog.html" templates/app/screenshots.sh
+```

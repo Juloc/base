@@ -10,6 +10,7 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 
 - **Dependabot once a month** (OPS-07, the owner's choice, decision 117): one grouped pull request per kind (packages, actions, images), never a major version. `new-app.sh` writes the same file into a new app (`.github/dependabot.yml`, the image in the app's root). **An existing app** copies `templates/app/dependabot.yml` of the base repository by hand, or keeps its own.
 - **The README is a product page** (DOC-01 to DOC-05, decision 118): what the base does, pictures, how to install it. What was there for developers moved: making and updating an app, installing as an app, the token interface and the AI to `docs/GUIDE.md`, working on the base to `docs/DEVELOPMENT.md`, what is not here yet to `docs/IDEAS.md`.
+- **New: the screenshot script** (DOC-05, decision 119): `new-app.sh` writes `dev/screenshots.sh` into a new app. It starts a throwaway stack without a published port, makes the first account with a random password, adds made-up data and takes every page at 375 px and wide, light and dark, into `docs/screenshots/`; it reports a page wider than the screen. Playwright for Python runs in its own image; nothing is installed in the app. **An existing app** copies `templates/app/screenshots.sh` of the base repository to `dev/screenshots.sh` and writes its pages and data into it.
 
 ## 0.5.0 (2026-11-30)
 
