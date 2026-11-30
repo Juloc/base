@@ -8,7 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 The look: two kinds of dialog, icon packs and brand logos, a colour per person, new parts for finance and todo, and phone fixes.
 
-- **Dependabot once a month** (OPS-07, the owner's choice, decision 117): one grouped pull request per kind (packages, actions, images), never a major version. `new-app.sh` writes the same file into a new app (`.github/dependabot.yml`, the image in the app's root). **An existing app** copies `base/../templates/app/dependabot.yml` by hand, or keeps its own.
+- **Dependabot once a month** (OPS-07, the owner's choice, decision 117): one grouped pull request per kind (packages, actions, images), never a major version. `new-app.sh` writes the same file into a new app (`.github/dependabot.yml`, the image in the app's root). **An existing app** copies `templates/app/dependabot.yml` of the base repository by hand, or keeps its own.
+- **The README is a product page** (DOC-01 to DOC-05, decision 118): what the base does, pictures, how to install it. What was there for developers moved: making and updating an app, installing as an app, the token interface and the AI to `docs/GUIDE.md`, working on the base to `docs/DEVELOPMENT.md`, what is not here yet to `docs/IDEAS.md`.
 
 ## 0.5.0 (2026-11-30)
 

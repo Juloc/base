@@ -29,4 +29,4 @@ The shared base of the app family: every new app is made from this repository. S
 | `tests/Base.Tests` | Security and logic tests; `HubSignInTests` (with `TestHub`, a small hub that signs with a test key), `HubAiTests` (with `TestAiHub`, a small AI gateway) and `PeopleTests`; `RuleFileTests`, `ContrastTests`, `RulebookTests` check rules from the files. |
 | `docs/` | `RULES.md`, `DECISIONS.md`, `LESSONS.md` (what went wrong before, DOC-06), `SIGN-IN-WITH-HUB.md`; `CONTRACT.md` is the draft of the contract with the hub (stage 1 is built, of stage 2 the key store and the AI), `AI-CLIENT.md` the plan of the AI client, `HUB-TRIAL.md` the first trial against a real hub. |
 
-How an app uses the base: [README.md](README.md). The agreed design: `docs/BASE.md` in the JulOS repository.
+How an app uses the base: [docs/GUIDE.md](docs/GUIDE.md) (the README is the product page, DOC-01). The agreed design: `docs/BASE.md` in the JulOS repository.

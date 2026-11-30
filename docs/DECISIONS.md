@@ -128,3 +128,4 @@ Small decisions made while building, one sentence each with its reason. Newest l
 ## 0.5.1 (not released yet)
 
 117. **Dependabot asks once a month, in one pull request per kind, without major versions (0.5.1, the owner's choice of 2026-11-30, OPS-07):** a weekly pull request for every small patch was more noise than help for many repositories; once a month with everything of one kind in one pull request is one look per kind, and `outdated.sh` before every release still catches what is urgent.
+118. **The base's README is a product page too, and the reader is a person who wants to make an app (0.5.1, DOC-01 to DOC-05):** the base had kept its own README as a work book (installable, token interface, what is missing) while asking every app for a product page; the developer's parts now live in `docs/GUIDE.md` and `docs/DEVELOPMENT.md`, the missing parts in `docs/IDEAS.md`, and the pictures are made from the start app by the same script every app gets.
