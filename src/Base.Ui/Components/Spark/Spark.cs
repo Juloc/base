@@ -16,6 +16,9 @@ public sealed class Spark(IReadOnlyList<double> values) : IComponent
     [ThreadStatic] private static StringBuilder? _scratch;
 
     public string? Label { get; init; }
+
+    /// <summary>What it shows, as a text key; wins over <see cref="Label"/>.</summary>
+    public string? LabelKey { get; init; }
     public int? Cat { get; init; }
     public string Tone { get; init; } = "";
     public double? Min { get; init; } = 0;
@@ -26,8 +29,9 @@ public sealed class Spark(IReadOnlyList<double> values) : IComponent
         var line = Line(values, Min, out var area);
         h.Open(Tag.Svg); h.Class("spark"u8); if (Tone.Length > 0) h.Class(Tone); if (Cat is { } cat) h.Class(PartWords.Category(cat));
         h.Set(Attr.Viewbox, "0 0 100 32"); h.Set(PreserveAspect, "none"); h.Set(Attr.Focusable, "false");
-        if (Label is not null) { h.Set(Attr.Role, "img"); h.Set(Attr.AriaLabel, Label); } else h.Set(Attr.AriaHidden, "true");
-        if (Label is not null) { h.Open(Tag.Title); h.Text(Label); h.Close(Tag.Title); }
+        var named = PartWords.Has(LabelKey, Label);
+        if (named) { h.Set(Attr.Role, "img"); PartWords.Attribute(ref h, Attr.AriaLabel, LabelKey, Label); } else h.Set(Attr.AriaHidden, "true");
+        if (named) { h.Open(Tag.Title); PartWords.Put(ref h, LabelKey, Label); h.Close(Tag.Title); }
         h.Open(Tag.Path); h.Class("sp-area"u8); h.Set(Attr.D, area); h.Close(Tag.Path);
         h.Open(Tag.Path); h.Class("sp-line"u8); h.Set(Attr.D, line); h.Close(Tag.Path);
         h.Close(Tag.Svg);

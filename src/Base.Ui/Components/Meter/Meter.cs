@@ -13,6 +13,9 @@ public sealed class Meter(int value, int max) : IComponent
     public string? LabelKey { get; init; }
     public string? LabelText { get; init; }
     public string? Text { get; init; }
+
+    /// <summary>The value as words, as a text key (<c>{value}</c> and <c>{max}</c> are filled in); wins over <see cref="Text"/>.</summary>
+    public string? TextKey { get; init; }
     public int? Cat { get; init; }
     public string Tone { get; init; } = "";
     public bool Bare { get; init; }
@@ -30,12 +33,12 @@ public sealed class Meter(int value, int max) : IComponent
         h.Set(Attr.Role, "meter"); PartWords.Attribute(ref h, Attr.AriaLabel, LabelKey, LabelText);
         h.Set(PartWords.AriaValueMin, "0"); h.Set(PartWords.AriaValueMax, PartWords.Number(total));
         h.Set(PartWords.AriaValueNow, PartWords.Number(shown));
-        h.Set(PartWords.AriaValueText, Text ?? PartWords.PercentText[share]);
+        if (TextKey is not null) h.AttrT(PartWords.AriaValueText, TextKey, ("value", shown), ("max", total)); else h.Set(PartWords.AriaValueText, Text ?? PartWords.PercentText[share]);
         if (!Bare)
         {
             h.Open(Tag.Div); h.Class("meter-head"u8);
             if (PartWords.Has(LabelKey, LabelText)) { h.Open(Tag.Span); h.Class("meter-label"u8); PartWords.Put(ref h, LabelKey, LabelText); h.Close(Tag.Span); }
-            h.Open(Tag.Span); h.Class("meter-text"u8); if (Text is not null) h.Text(Text); else h.Text(PartWords.PercentText[share]); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("meter-text"u8); if (TextKey is not null) h.T(TextKey, ("value", shown), ("max", total)); else if (Text is not null) h.Text(Text); else h.Text(PartWords.PercentText[share]); h.Close(Tag.Span);
             h.Close(Tag.Div);
         }
         h.Open(Tag.Span); h.Class("meter-bar"u8);

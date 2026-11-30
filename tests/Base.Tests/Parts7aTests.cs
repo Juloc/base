@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"),
+        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -407,6 +407,33 @@ public partial class Parts7aTests
         var a2 = Allocated(small);
         var a200 = Allocated(large);
         Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
+    }
+
+    [Fact]
+    public void Parts_that_take_a_label_also_take_a_text_key_that_wins_over_the_plain_text()
+    {
+        var ring = R(new Ring(7, 30) { LabelKey = "t.left", Label = "plain", TextKey = "t.left", Text = "plain" });
+        Assert.Contains("aria-label=\"7 left of 30\"", ring);
+        Assert.Contains("aria-hidden=\"true\">7 left of 30</span>", ring);
+        Assert.DoesNotContain("plain", ring);
+        var meter = R(new Meter(3, 10) { LabelKey = "t.label", TextKey = "t.left", Text = "plain" });
+        Assert.Contains("aria-valuetext=\"3 left of 10\"", meter);
+        Assert.Contains("<span class=\"meter-text\">3 left of 10</span>", meter);
+        Assert.DoesNotContain("plain", meter);
+        var spark = R(new Spark([1, 2]) { LabelKey = "t.b", Label = "plain" });
+        Assert.Contains("role=\"img\" aria-label=\"Beta\"", spark);
+        Assert.Contains("<title>Beta</title>", spark);
+        Assert.DoesNotContain("plain", spark);
+        var avatar = R(new Avatar("Maria") { LabelKey = "t.a" });
+        Assert.Contains("role=\"img\" aria-label=\"Alpha &lt;&amp;&gt;\"", avatar);
+        var timeline = R(new Timeline("t.label", [new(null, "ok", null) { DayKey = "t.a", TitleKey = "t.b", MetaKey = "t.label", BodyKey = "t.left" }, new("Plain", "ok", "Plain") { DayKey = "t.a" }, new(null, "ok", "x") { DayKey = "t.label" }]));
+        Assert.Contains("<h3 class=\"timeline-heading\">Alpha &lt;&amp;&gt;</h3>", timeline);
+        Assert.Contains("<strong>Beta</strong>", timeline);
+        Assert.Contains("<div class=\"timeline-meta\">Label</div>", timeline);
+        Assert.Equal(3, Regex.Matches(timeline, "timeline-day\"").Count);     // the day is the key and the plain text together: three different days
+        Assert.Contains("<h3 class=\"timeline-heading\">Label</h3>", timeline);
+        // without a key everything stays as it was
+        Assert.Contains("aria-label=\"plain\"", R(new Ring(1, 2) { Label = "plain" }));
     }
 
     // ---- folding card, steps ----
