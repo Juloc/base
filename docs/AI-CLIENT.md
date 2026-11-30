@@ -10,7 +10,7 @@ An app uses AI through the hub with one line, and without a hub it says "not ava
 var answer = await ai.AskAsync(ctx.Person(), "tasks.sort", system, text);   // Result<string>: the text, or a fixed error code
 ```
 
-Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 holds: an app without a hub works, and every AI feature answers `ai_unavailable`.
+Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 holds: an app without a hub works, and every AI feature answers `ai_off` (as built: no hub or the person's switch off is `ai_off`; `ai_unavailable` is a hub that is set up but away).
 
 ## What the base brings
 
@@ -25,7 +25,7 @@ Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 
    - `ai.enabled`, per person: on or off.
    - `ai.daily_calls`, per person, 1–100, default 20.
    - `ai.daily_calls_cap`, for the installation, default 60.
-   The table `ai_usage` is a migration of the base. Days are counted in the person's time zone, so a person who has none set is counted in UTC.
+   The table is a migration of the base, built as `ai_calls` (calendar already has an `ai_usage`, decision 107). Days are counted in the person's time zone, so a person who has none set is counted in UTC (as built: UTC unless the app registers a `PersonZone`, decision 111).
 4. **Texts**: `err.ai_off`, `err.ai_unavailable`, `err.ai_limit`, `err.ai_used_up` and `err.ai_failed` in German and English.
 5. **What stays in the app**: its prompts, the context it builds, and parsing the answer. The rules for that are a separate topic for later (the owner: allow-lists only, the boundary in the code).
 
