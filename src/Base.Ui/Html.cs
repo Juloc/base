@@ -142,6 +142,62 @@ public ref struct Html
         Put(_texts.Get(key));
     }
 
+    /// <summary>A text of the page with numbers in it: <c>{n}</c> in the text is replaced by the value named <c>n</c> (the text keeps its place in the translation).</summary>
+    public void T(string key, params ReadOnlySpan<(string Name, int Value)> values)
+    {
+        EndStart();
+        PutFilled(_texts.Get(key), values);
+    }
+
+    /// <summary>An attribute whose value is a text of the page with numbers in it (see <see cref="T(string, ReadOnlySpan{ValueTuple{string, int}})"/>).</summary>
+    public void AttrT(Attr attr, string key, params ReadOnlySpan<(string Name, int Value)> values)
+    {
+        BeforeAttr();
+        Put(attr.Prefix);
+        PutFilled(_texts.Get(key), values);
+        Put("\""u8);
+    }
+
+    /// <summary>A text of the page with one place for a word of the page itself (<c>{name}</c> in the text): the value is encoded.</summary>
+    public void T(string key, string name, string value)
+    {
+        EndStart();
+        var marker = Encoding.ASCII.GetBytes("{" + name + "}");
+        var rest = _texts.Get(key).AsSpan();
+        for (var at = rest.IndexOf(marker); at >= 0; at = rest.IndexOf(marker))
+        {
+            Put(rest[..at]);
+            EncodeText(value);
+            rest = rest[(at + marker.Length)..];
+        }
+        Put(rest);
+    }
+
+    private readonly void PutFilled(byte[] text, ReadOnlySpan<(string Name, int Value)> values)
+    {
+        var rest = text.AsSpan();
+        while (!rest.IsEmpty)
+        {
+            var open = rest.IndexOf((byte)'{');
+            var close = open < 0 ? -1 : rest[open..].IndexOf((byte)'}');
+            if (open < 0 || close < 0) { Put(rest); return; }
+            var name = Encoding.ASCII.GetString(rest.Slice(open + 1, close - 1));
+            var found = false;
+            foreach (var (n, v) in values)
+            {
+                if (n != name) continue;
+                Put(rest[..open]);
+                var span = _w.GetSpan(16);
+                if (!Utf8Formatter.TryFormat(v, span, out var written)) throw new InvalidOperationException("number");
+                _w.Advance(written);
+                found = true;
+                break;
+            }
+            if (!found) throw new KeyNotFoundException($"The text has the placeholder '{{{name}}}' and no value was given for it.");
+            rest = rest[(open + close + 1)..];
+        }
+    }
+
     public void Number(int value)
     {
         EndStart();

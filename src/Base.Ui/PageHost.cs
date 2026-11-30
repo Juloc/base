@@ -18,6 +18,27 @@ namespace Base.Ui;
 public sealed class TextCatalog(IReadOnlyDictionary<string, TextSet> sets)
 {
     public TextSet For(string? language) => language is not null && sets.TryGetValue(language, out var s) ? s : sets[Texts.Default];
+
+    /// <summary>
+    /// The language of a request: the person's own choice when they have one (<c>de</c> or <c>en</c>), else what the browser asks for (<c>Accept-Language</c>, the highest
+    /// weight first), else German, the default of the family. A person who is not signed in (the door) so reads the page in the language of their browser.
+    /// </summary>
+    public TextSet For(string? language, string? acceptLanguage)
+    {
+        if (language is not null && sets.TryGetValue(language, out var own)) return own;
+        if (string.IsNullOrEmpty(acceptLanguage) || acceptLanguage.Length > 200) return sets[Texts.Default];
+        TextSet? best = null;
+        var bestWeight = -1.0;
+        foreach (var part in acceptLanguage.Split(','))
+        {
+            var pieces = part.Split(';', 2, StringSplitOptions.TrimEntries);
+            var tag = pieces[0].Split('-')[0].ToLowerInvariant();
+            var weight = 1.0;
+            if (pieces.Length == 2 && pieces[1].StartsWith("q=", StringComparison.Ordinal) && !double.TryParse(pieces[1][2..], System.Globalization.NumberStyles.Float, CultureInfo.InvariantCulture, out weight)) weight = 0;
+            if (weight > bestWeight && weight > 0 && sets.TryGetValue(tag, out var found)) { best = found; bestWeight = weight; }
+        }
+        return best ?? sets[Texts.Default];
+    }
 }
 
 public static class PageHost
@@ -55,7 +76,7 @@ public static class PageHost
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
             var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log);
-            endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
+            if (!info.PostOnly) endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
             // a page takes a post only when it overrides Post: any other page answers 405 to it
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
         }
@@ -69,8 +90,8 @@ public static class PageHost
 /// </summary>
 internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log)
 {
-    /// <summary>The body of a posted page at most (SEC-04): a form is small; a larger body is refused while it is read.</summary>
-    public const int MaxPostBytes = 64 * 1024;
+    /// <summary>The body of a posted page at most (SEC-04), unless the page declares its own limit: a form is small; a larger body is refused while it is read.</summary>
+    private int MaxPostBytes => info.MaxBody;
 
     /// <summary>How long the hint cookie lives: it only has to reach the next page.</summary>
     private static readonly TimeSpan HintAge = TimeSpan.FromSeconds(30);
@@ -79,10 +100,14 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
 
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
 
-    /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed.</summary>
+    /// <summary>The texts of this request: the person's language, else the browser's.</summary>
+    private TextSet SetFor(HttpContext ctx, Caller? caller) => texts.For(caller?.Language, ctx.Request.Headers.AcceptLanguage);
+
+    /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed. Also where the request's client (address, user agent) is read, once.</summary>
     private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
     {
         var request = ctx.Request;
+        scope.SetClient(ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString()));
         var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted);
         if (scope.NewSessionToken is { } fresh)
             ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
@@ -109,6 +134,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         var pc = new PageContext(scope, caller, ctx.Request, ct);
         await page.Load(pc);
         if (pc.Error is { } failed) { await Plain(ctx, failed); return; }
+        if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
         var t2 = Stopwatch.GetTimestamp();
 
         await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
@@ -159,20 +185,28 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         switch (result.Which)
         {
             case PageResult.Kind.Redirect:
-                if (result.Hint is { } key && texts.For(caller?.Language).Has(key))
+                if (result.SessionToken is { } session)
+                    ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+                else if (result.EndSession)
+                    ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
+                if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
                     ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), key, Cookies.Options(request, HintAge));
-                ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
-                ctx.Response.Headers.Location = result.To;
-                ctx.Response.Headers.CacheControl = "no-store";
-                SetCounts(ctx, scope, 0, t0, t1);
+                SeeOther(ctx, scope, result.To!, t0, t1);
+                return;
+
+            case PageResult.Kind.Show:
+                // the answer is the page as the post left it: nothing is loaded again, nothing is kept
+                await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, null, t0, t1, Stopwatch.GetTimestamp());
                 return;
 
             case PageResult.Kind.ShowAgain:
                 // the page is rendered again: its data is loaded as for a visit, the fields show what was entered and each error stands at its field
                 await page.Load(pc);
                 if (pc.Error is { } loadFailed) { await Plain(ctx, loadFailed); return; }
-                page.SetForm(new FormState(form, result.Error!.Fields));
-                await RenderAsync(ctx, scope, caller, page, StatusCodes.Status422UnprocessableEntity, null, t0, t1, Stopwatch.GetTimestamp());
+                if (pc.RedirectTo is { } elsewhere) { SeeOther(ctx, scope, elsewhere, t0, t1); return; }
+                page.SetForm(new FormState(form, result.Error!.Fields, result.Error.Fields is { Count: > 0 } ? null : result.Error));
+                if (result.Error.RetryAfter > 0) ctx.Response.Headers.RetryAfter = result.Error.RetryAfter.ToString(CultureInfo.InvariantCulture);
+                await RenderAsync(ctx, scope, caller, page, result.AgainStatus, null, t0, t1, Stopwatch.GetTimestamp());
                 return;
 
             default:
@@ -189,14 +223,14 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
     private async Task RenderAsync(HttpContext ctx, RequestScope scope, Caller? caller, Page page, int status, string? hintKey, long t0, long t1, long t2)
     {
         // render: the body into a pooled buffer, then the head (it knows the title), then one write
-        var set = texts.For(caller?.Language);
+        var set = SetFor(ctx, caller);
         var body = new PageBody();
         page.Define(body);
         using var content = new PooledBuffer(16 * 1024);
         using var head = new PooledBuffer(1024);
         var b = new Html(content, set, caller?.FormToken);
         b.Open(Tag.Body);
-        b.Open(Tag.Main); b.Class("page"u8);
+        b.Open(Tag.Main); b.Class(body.IsDoor ? "auth"u8 : "page"u8);
         new Hint(hintKey).Write(ref b);
         foreach (var c in body.Children) c.Write(ref b);
         b.Close(Tag.Main);
@@ -238,6 +272,14 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
         ctx.Response.Headers.Location = next is null ? "/sign-in" : "/sign-in?next=" + Uri.EscapeDataString(next);
         ctx.Response.Headers.CacheControl = "no-store";
+    }
+
+    private static void SeeOther(HttpContext ctx, RequestScope scope, string to, long t0, long t1)
+    {
+        ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
+        ctx.Response.Headers.Location = to;
+        ctx.Response.Headers.CacheControl = "no-store";
+        SetCounts(ctx, scope, 0, t0, t1);
     }
 
     private static void SetCounts(HttpContext ctx, RequestScope scope, int bytes, long t0, long t1)

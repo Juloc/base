@@ -25,7 +25,7 @@ public sealed class T(string key) : IComponent
 public sealed class El(Tag tag, params IComponent[] children) : IComponent
 {
     private readonly List<string> _classes = [];
-    private (Attr Attr, string Value)[] _attrs = [];
+    private (Attr Attr, string? Value)[] _attrs = [];
     private IComponent[] _children = children;
 
     public El Class(string name)
@@ -40,6 +40,13 @@ public sealed class El(Tag tag, params IComponent[] children) : IComponent
         return this;
     }
 
+    /// <summary>An attribute without a value (<c>required</c>).</summary>
+    public El Flag(Attr attr)
+    {
+        _attrs = [.. _attrs, (attr, null)];
+        return this;
+    }
+
     public El Add(params IComponent[] more)
     {
         _children = [.. _children, .. more];
@@ -50,7 +57,11 @@ public sealed class El(Tag tag, params IComponent[] children) : IComponent
     {
         h.Open(tag);
         for (var i = 0; i < _classes.Count; i++) h.Class(_classes[i]);
-        foreach (var (attr, value) in _attrs) h.Set(attr, value);
+        foreach (var (attr, value) in _attrs)
+        {
+            if (value is null) h.Flag(attr);
+            else h.Set(attr, value);
+        }
         if (tag.IsVoid) { h.Close(tag); return; }
         foreach (var child in _children) child.Write(ref h);
         h.Close(tag);
@@ -102,5 +113,115 @@ public sealed class Table<TRow>(IReadOnlyList<TRow> rows, Column<TRow>[] columns
             h.Close(Tag.Tr);
         }
         h.Close(Tag.Tbody); h.Close(Tag.Table); h.Close(Tag.Div);
+    }
+}
+
+/// <summary>
+/// A drawn icon from the parts of a glyph (the format of <c>ui/icons.js</c>: <c>path</c>, <c>circle</c>, <c>ellipse</c> and <c>rect</c> elements on a 24 px grid, drawn with the
+/// current colour). The markup is read once, in the constructor, into elements with attributes of a fixed set; anything else in it is an error of the code. The icon sprite of the
+/// base (step 4) replaces the few uses so far.
+/// </summary>
+public sealed partial class Glyph : IComponent
+{
+    private static readonly Dictionary<string, Attr> Allowed = new[] { "d", "cx", "cy", "r", "rx", "ry", "x", "y", "width", "height" }.ToDictionary(n => n, Attr.Of, StringComparer.Ordinal);
+
+    [System.Text.RegularExpressions.GeneratedRegex("""<(?<tag>path|circle|ellipse|rect)\b(?<attrs>[^>]*?)/?>""")]
+    private static partial System.Text.RegularExpressions.Regex Element();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<name>[a-z]+)=""(?<value>[^""]*)""")]
+    private static partial System.Text.RegularExpressions.Regex Attribute();
+
+    private readonly (Tag Tag, string? Class, (Attr Attr, string Value)[] Attrs)[] _parts;
+
+    public Glyph(string markup)
+    {
+        var parts = new List<(Tag, string?, (Attr, string)[])>();
+        foreach (System.Text.RegularExpressions.Match m in Element().Matches(markup))
+        {
+            var tag = m.Groups["tag"].Value switch { "path" => Tag.Path, "circle" => Tag.Circle, "ellipse" => Tag.Ellipse, _ => Tag.Rect };
+            string? cls = null;
+            var attrs = new List<(Attr, string)>();
+            foreach (System.Text.RegularExpressions.Match a in Attribute().Matches(m.Groups["attrs"].Value))
+            {
+                var name = a.Groups["name"].Value;
+                if (name == "class") cls = a.Groups["value"].Value is "d" or "f" ? a.Groups["value"].Value : throw new ArgumentException("A glyph part has a class other than d or f.", nameof(markup));
+                else attrs.Add((Allowed.TryGetValue(name, out var attr) ? attr : throw new ArgumentException($"A glyph part has the attribute '{name}', which is not allowed.", nameof(markup)), a.Groups["value"].Value));
+            }
+            parts.Add((tag, cls, [.. attrs]));
+        }
+        if (parts.Count == 0) throw new ArgumentException("A glyph has at least one part.", nameof(markup));
+        _parts = [.. parts];
+    }
+
+    /// <summary>The triangle with the exclamation mark: a notice that needs attention.</summary>
+    public static readonly Glyph Alert = new("""<path class="f" d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>""");
+
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Svg); h.Class("icon"u8); h.Set(Attr.Viewbox, "0 0 24 24"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false");
+        foreach (var (tag, cls, attrs) in _parts)
+        {
+            h.Open(tag);
+            if (cls is not null) h.Class(cls);
+            foreach (var (attr, value) in attrs) h.Set(attr, value);
+            h.Close(tag);
+        }
+        h.Close(Tag.Svg);
+    }
+}
+
+/// <summary>A message that stays in the page. <paramref name="kind"/> is <c>danger</c>, <c>warn</c>, <c>ok</c> or empty for a quiet note; a danger notice is announced at once (<c>role="alert"</c>).</summary>
+public sealed class Notice(string kind, params IComponent[] content) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("notice"u8); if (kind.Length > 0) h.Class(kind); h.Set(Attr.Role, kind == "danger" ? "alert" : "note");
+        Glyph.Alert.Write(ref h);
+        h.Open(Tag.Div); h.Class("notice-text"u8);
+        foreach (var c in content) c.Write(ref h);
+        h.Close(Tag.Div);
+        h.Close(Tag.Div);
+    }
+}
+
+/// <summary>The marker of a setup in steps: <c>n</c> of <c>of</c> bars are filled (SHELL-style progress of the door).</summary>
+public sealed class Steps(int n, int of) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("steps"u8); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "steps.label", ("n", n), ("of", of));
+        for (var i = 0; i < of; i++)
+        {
+            h.Open(Tag.I); if (i < n) h.Class("on"u8);
+            h.Close(Tag.I);
+        }
+        h.Close(Tag.Div);
+    }
+}
+
+/// <summary>A field the person does not see: a value that travels with the form (where to go next, which step this is). Never a secret of the session, which <see cref="Form"/> writes itself.</summary>
+public sealed class HiddenField(string name, string value) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value);
+    }
+}
+
+/// <summary>A link that looks like a quiet text button. <paramref name="href"/> must be an address the writer accepts.</summary>
+public sealed class QuietLink(string href, string labelKey) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.A); h.Class("quiet"u8); h.Set(Attr.Href, href); h.T(labelKey); h.Close(Tag.A);
+    }
+}
+
+/// <summary>A link that looks like a button (a way back, a way on that needs no form). <paramref name="href"/> must be an address the writer accepts.</summary>
+public sealed class LinkButton(string href, string labelKey, bool primary = false) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.A); h.Class("btn"u8); h.Class(primary ? "primary"u8 : "ghost"u8); h.Set(Attr.Href, href); h.T(labelKey); h.Close(Tag.A);
     }
 }

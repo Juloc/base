@@ -23,11 +23,18 @@ public sealed class FormState
     private readonly FormData? _entered;
     private readonly IReadOnlyDictionary<string, string>? _errors;
 
-    internal FormState(FormData? entered, IReadOnlyDictionary<string, string>? errors)
+    internal FormState(FormData? entered, IReadOnlyDictionary<string, string>? errors, Error? problem = null)
     {
         _entered = entered;
         _errors = errors;
+        Problem = problem;
     }
+
+    /// <summary>
+    /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout): the page writes it as a notice. Null on a first visit and when
+    /// every problem has a field.
+    /// </summary>
+    public Error? Problem { get; }
 
     /// <summary>Whether the person's own entries are shown (an answer to a failed post).</summary>
     public bool Entered => _entered is not null;
@@ -42,12 +49,18 @@ public sealed class FormState
 /// <summary>What a page answers to a post: go to another page, show the form again with its errors, or fail.</summary>
 public sealed class PageResult
 {
-    internal enum Kind { Redirect, ShowAgain, Fail }
+    internal enum Kind { Redirect, ShowAgain, Show, Fail }
 
     internal Kind Which { get; }
     internal string? To { get; }
     internal string? Hint { get; }
     internal Error? Error { get; }
+
+    /// <summary>The value of the session cookie to set with a redirect (a sign-in); never rendered and never logged.</summary>
+    internal string? SessionToken { get; private init; }
+
+    /// <summary>Clear the session cookie with a redirect (a sign-out).</summary>
+    internal bool EndSession { get; private init; }
 
     private PageResult(Kind which, string? to = null, string? hint = null, Error? error = null)
     {
@@ -56,6 +69,31 @@ public sealed class PageResult
         Hint = hint;
         Error = error;
     }
+
+    /// <summary>
+    /// A sign-in succeeded: 303 to a page of this server and the session cookie with it. The pipeline owns the cookie (its name, its rules, AUTH-02); the page
+    /// only hands over the value the service returned.
+    /// </summary>
+    public static PageResult SignedIn(string to, string sessionToken, string? hintKey = null) =>
+        RequestChecks.IsLocalPath(to) && !string.IsNullOrEmpty(sessionToken)
+            ? new(Kind.Redirect, to, hintKey) { SessionToken = sessionToken }
+            : throw new ArgumentException("A sign-in goes to a path of this server and brings a session.", nameof(to));
+
+    /// <summary>The session ended: 303 to a page of this server and the session cookie is cleared.</summary>
+    public static PageResult SignedOut(string to) =>
+        RequestChecks.IsLocalPath(to) ? new(Kind.Redirect, to) { EndSession = true } : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
+
+    /// <summary>
+    /// The page is rendered now, as the answer to the post, with the state the post left in the page (status 200). Its data is not loaded again: it is what the post
+    /// produced (the second step of a setup, which shows what must be shown once). Nothing is kept for a later request.
+    /// </summary>
+    public static PageResult Render() => new(Kind.Show);
+
+    /// <summary>
+    /// The form is shown again with what was entered, and the error as the notice of the form or at its fields (status 422; a lockout is 429). Unlike
+    /// <see cref="ShowAgain"/> the error needs no field: a sign-in that failed names none (AUTH-08).
+    /// </summary>
+    public static PageResult Again(Error error) => new(Kind.ShowAgain, error: error);
 
     /// <summary>
     /// 303 to a page of this server, with an optional hint: the key of a text, shown once by the next page ("Saved"). An address that is not a local
@@ -73,4 +111,7 @@ public sealed class PageResult
 
     /// <summary>The usual answer to the error of a service: wrong fields show the form again, anything else fails.</summary>
     public static PageResult From(Error error) => error.Fields is { Count: > 0 } ? ShowAgain(error) : Fail(error);
+
+    /// <summary>The status of the shown-again form: 429 for a lockout, else 422.</summary>
+    internal int AgainStatus => Error is { Kind: ErrorKind.TooMany } ? StatusCodes.Status429TooManyRequests : StatusCodes.Status422UnprocessableEntity;
 }
