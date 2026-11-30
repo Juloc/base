@@ -15,8 +15,7 @@ public sealed class ReadPersonSettings(SettingRules rules) : Service<None, IRead
 
     protected override async ValueTask<Result<IReadOnlyDictionary<string, string>>> Run(Call<None> c)
     {
-        var rows = await c.Sql.QueryAsync(SettingsStore.PersonSql, static r => (Key: r.GetString(0), Json: r.GetString(1)), c.Ct, c.UserId);
-        return rows.Where(r => rules.Find(SettingScope.Person, r.Key) is not null).ToDictionary(r => r.Key, r => r.Json);
+        return await c.Sql.PersonAsync(rules, c.UserId, c.Ct);
     }
 }
 
@@ -27,8 +26,7 @@ public sealed class ReadInstallationSettings(SettingRules rules) : Service<None,
 
     protected override async ValueTask<Result<IReadOnlyDictionary<string, string>>> Run(Call<None> c)
     {
-        var rows = await c.Sql.QueryAsync(SettingsStore.InstanceSql, static r => (Key: r.GetString(0), Json: r.GetString(1)), c.Ct);
-        return rows.Where(r => rules.Find(SettingScope.Instance, r.Key) is not null).ToDictionary(r => r.Key, r => r.Json);
+        return await c.Sql.InstanceAsync(rules, c.Ct);
     }
 }
 
