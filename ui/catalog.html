@@ -616,7 +616,15 @@ router({ '/': listPage, '/notes/:id': notePage, '/settings': settingsPage }, fra
       <section class="cat-item" id="icons">
         <h2 class="h1">Icons</h2>
         <p class="muted">One file, one style (KIT-01): <code class="mono">icon('name')</code> in JavaScript, <code class="mono">&lt;span data-icon="name"&gt;</code> in markup. Give an icon alone on a button an <code class="mono">aria-label</code>. Since 0.4.4 there are icons for the everyday categories of money (shopping, eating, transport, home, health, family, income and saving).</p>
+        <p class="muted"><strong>Two packs</strong> (0.5.1): <em>outline</em> (lines, the default) and <em>filled</em> (the areas filled, the lines inside them cut out). An app picks one for the whole app in its page, <code class="mono">&lt;html lang="de" data-icons="filled"&gt;</code>, and never mixes them on a page; <code class="mono">icon()</code> draws in that pack by itself. Only this catalogue shows both (switch below).</p>
+        <div class="cat-demo" data-nocode><div id="cat-pack"></div></div>
         <div class="cat-demo on-surface" data-nocode><div class="icon-grid" id="cat-icons"></div></div>
+      </section>
+
+      <section class="cat-item" id="brands">
+        <h2 class="h1">Brand logos</h2>
+        <p class="muted">A group of their own (0.5.1, KIT-01): <code class="mono">brand('whatsapp' | 'instagram' | 'github', label?)</code>. Only inside a link to that service, never as decoration or for anything else; each in its official shape and in one colour (the text colour of the link). The paths are from Simple Icons (CC0), the marks are trademarks of their owners (the head of <code class="mono">icons.js</code> lists them). A new brand comes with its owner in that list and a line in THIRD-PARTY.md.</p>
+        <div class="cat-demo" data-run="brands" data-inline></div>
       </section>
 
     </main>

@@ -2,6 +2,7 @@
  * The one script of the look (CODE-06: plain JavaScript modules, no build step, no framework).
  * What it gives an app:
  *   h, replace, icon, svg   build DOM without innerHTML (SEC-05); replace() swaps children with the rules of h()
+ *   brand                   a brand logo, only in a link to that service (KIT-01)
  *   api, ApiError, errorText talk to the own server (adds the header the guard asks for, turns error codes into text)
  *   theme, prefs            light or dark, and the person's settings on the server
  *   toast                   a short message that goes away by itself
@@ -20,7 +21,7 @@
  * The catalogue (/base/catalog.html) shows each of them with the code.
  * ===================================================================== */
 import { t, hasKey, getPref as getLangPref, setPref as setLangPref } from './i18n.js';
-import { glyph } from './icons.js';
+import { glyph, brandGlyph } from './icons.js';
 
 /* ---------- DOM ---------- */
 
@@ -65,8 +66,18 @@ export function svg(markup) {
   return tpl.content.firstElementChild;
 }
 
-/** An icon of the family as a node. cls: "l" (larger), "duo" (areas tinted). */
+/** An icon of the family as a node, in the pack of the page (<html data-icons="filled">, KIT-01). cls: "l" (larger), "duo" (areas tinted in the outline pack). */
 export const icon = (name, cls) => svg(glyph(name, cls));
+
+/**
+ * A brand logo (0.5.1, KIT-01): only inside a link to that service ("WhatsApp", "Instagram", "GitHub"), never as decoration.
+ * Without label it is decoration beside the service's name; with label it is an image with that name (a link that shows only the logo).
+ */
+export function brand(name, label) {
+  const el = svg(brandGlyph(name));
+  if (label) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', label); el.removeAttribute('aria-hidden'); }
+  return el;
+}
 
 /** Replaces every <span data-icon="name"> below root by its icon (for markup written by hand, as in the catalogue). */
 export function hydrateIcons(root = document) {

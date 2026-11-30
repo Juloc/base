@@ -1,11 +1,11 @@
 /* The script of the catalogue page: shows the code of every example (read from the example itself), runs the examples that are
  * JavaScript, and lets one try light, dark and any accent hue. English only: the page is for people who build apps. */
-import { h, icon, hydrateIcons, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
+import { h, icon, brand, svg, hydrateIcons, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
 import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
 import { authCard, stateCard } from './gate.js';
 import { confirmIdentity, aiCard } from './account.js';
 import { connectionsCard } from './hub.js';
-import { GLYPHS } from './icons.js';
+import { GLYPHS, glyph } from './icons.js';
 import { fmtNumber, fmtTime, fmtDayLabel, fmtDate, t } from './i18n.js';
 
 /* ---------- the examples that are JavaScript: the source shown is the function itself ---------- */
@@ -67,6 +67,13 @@ const demos = {
         { label: 'Restore', icon: 'refresh', kind: 'primary', run: async () => (await confirmDialog({ title: 'Restore now?', text: 'Changes since the backup are lost.', confirmLabel: 'Restore', danger: true })) || false },
       ],
     });
+  },
+  brands() {
+    // in an app the href is the service's address (a profile, a chat, a repository); here they lead nowhere
+    return h('div', { class: 'cluster' },
+      h('a', { class: 'btn', href: '#brands', rel: 'noopener' }, brand('whatsapp'), h('span', { text: 'WhatsApp' })),
+      h('a', { class: 'btn', href: '#brands', rel: 'noopener' }, brand('instagram'), h('span', { text: 'Instagram' })),
+      h('a', { class: 'btn ghost icon-only', href: '#brands', rel: 'noopener', 'aria-label': 'GitHub' }, brand('github')));
   },
   split() {
     return h('div', { class: 'cluster' },
@@ -528,7 +535,10 @@ for (const r of ['r-xs', 'r-s', 'r-m', 'r-row', 'r-btn', 'r-l', 'r-xl', 'r-full'
   box.style.borderRadius = `var(--${r})`;
   scale.append(h('div', { class: 'scale-row' }, h('code', { class: 'mono', text: '--' + r }), box));
 }
-document.getElementById('cat-icons').append(...Object.keys(GLYPHS).map((name) => h('div', { class: 'icon-cell' }, icon(name), name)));
+// both packs, only here: an app draws in the one pack its page names (KIT-01)
+const drawIcons = (pack) => document.getElementById('cat-icons').replaceChildren(...Object.keys(GLYPHS).map((name) => h('div', { class: 'icon-cell' }, svg(glyph(name, '', pack)), name)));
+document.getElementById('cat-pack').append(segmented({ name: 'pack', label: 'Pack', value: 'outline', onchange: drawIcons, options: [['outline', 'Outline'], ['filled', 'Filled']] }));
+drawIcons('outline');
 
 /* ---------- the menu of the page, the scheme, the hue ---------- */
 document.getElementById('cat-nav').append(...[...document.querySelectorAll('.cat-item')].map((s) => h('a', { class: 'nav-item', href: '#' + s.id, text: s.querySelector('h2').textContent })));

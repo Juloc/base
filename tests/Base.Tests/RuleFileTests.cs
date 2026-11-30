@@ -214,6 +214,26 @@ public partial class RuleFileTests
         Assert.Contains("templates/app/dependabot.yml\" \"$target/.github/dependabot.yml\"", Repo.Read("scripts", "new-app.sh"));
     }
 
+    [Fact]
+    public void Icons_come_in_one_pack_per_page_and_brands_only_with_their_licence()
+    {
+        var icons = Repo.Read("ui", "icons.js");
+        Assert.Contains("export const PACKS = ['outline', 'filled'];", icons);
+        Assert.Contains("document.documentElement.dataset.icons", icons);                       // the pack is named by the page, once
+        Assert.Matches(@"if \(pack === null\)", icons);                                          // read once, so a page never mixes packs
+        // the catalogue is the one page that shows both: only it passes a pack to glyph()
+        None(Scripts(), @"glyph\([^)]*,[^)]*,", "a pack passed to glyph() outside the catalogue (KIT-01)", f => f is "ui/icons.js" or "ui/catalog.js");
+        // every brand has its owner named in the head of its group and is listed in THIRD-PARTY.md
+        var brands = Regex.Match(icons, @"export const BRANDS = \{(.*?)\};", RegexOptions.Singleline).Groups[1].Value;
+        var names = Regex.Matches(brands, @"^\s*([a-z]+):", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
+        Assert.NotEmpty(names);
+        var head = icons[..icons.IndexOf("export const BRANDS", StringComparison.Ordinal)];
+        Assert.Contains("CC0", head);
+        Assert.All(names, n => Assert.Matches($@"\*\s+.*\b{n}\s+\S", head));
+        Assert.Contains("brand logos", Repo.Read("THIRD-PARTY.md"));
+        Assert.DoesNotMatch(@"(?i)class=""[^""]*\bicon\b[^""]*""[^>]*>\s*<path[^>]*fill=", Repo.Read("ui", "catalog.html"));   // no SVG pasted into the page
+    }
+
     // ---- DIALOG, COLOR ----
 
     [Fact]
