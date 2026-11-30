@@ -147,6 +147,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     private readonly ObjectFactory _make = make;
 
+    /// <summary>The fields the page keeps across a step-up (its attribute); null when it names none, which is the default: nothing is kept.</summary>
+    private readonly HashSet<string>? _keep = info.KeepOnStepUp.Length == 0 ? null : [.. info.KeepOnStepUp];
+
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
 
     /// <summary>The texts of this request: the person's language, else the browser's.</summary>
@@ -188,6 +191,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
         // load: all data, before the first byte is written
         var page = (Page)_make(ctx.RequestServices, null);
+        page.Begin(_keep);
         var pc = new PageContext(scope, caller, ctx.Request, ct);
         await page.Load(pc);
         if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1); return; }
@@ -293,12 +297,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
 
         var page = (Page)_make(ctx.RequestServices, null);
+        page.Begin(_keep);
         var pc = new PageContext(scope, caller, request, ct);
         var result = await page.Post(pc, form);
         if (pc.StepUp is { } confirm)
         {
             // the person is sent to confirm and back to this page: what they typed (but nothing secret) waits for them in the memory of this server, for this session and this page
-            if (caller is not null) typed.Keep(caller.SessionId, request.Path.Value ?? "/", form.Raw);
+            if (caller is not null) if (_keep is not null) typed.Keep(caller.SessionId, request.Path.Value ?? "/", form.Raw, _keep);
             SeeOther(ctx, scope, ConfirmAddress(ctx, confirm), t0, t1);
             return;
         }

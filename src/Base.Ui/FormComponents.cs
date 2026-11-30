@@ -72,6 +72,7 @@ public sealed class FormControl : IComponent
     /// <param name="start">The value shown when nothing was entered yet.</param>
     public FormControl(string name, string labelKey, FormState state, ControlKind kind = ControlKind.Text, int maxLength = 0, string start = "")
     {
+        if (kind == ControlKind.Password && state.IsKept(name)) throw new InvalidOperationException($"The field '{name}' is a password and cannot be kept across a step-up (KeepOnStepUp).");
         _name = name;
         _labelKey = labelKey;
         _state = state;
@@ -110,10 +111,16 @@ public sealed class FormControl : IComponent
     public FormControl Autofocus() { _autofocus = true; return this; }
 
     /// <summary>The value is never written back into the page, even when the form is shown again (a password, a code: they must be typed anew).</summary>
-    public FormControl NoEcho() { _echo = false; return this; }
+    public FormControl NoEcho()
+    {
+        if (_state.IsKept(_name)) throw new InvalidOperationException($"The field '{_name}' shows no value (NoEcho) and cannot be kept across a step-up (KeepOnStepUp).");
+        _echo = false;
+        return this;
+    }
 
     public void Write(ref Html h)
     {
+        if (_state.IsKept(_name) && (_kind == ControlKind.Password || !_echo)) throw new InvalidOperationException($"The field '{_name}' cannot be kept across a step-up (KeepOnStepUp): it is a password or shows no value.");
         var error = _state.Error(_name);
         var value = _echo ? _state.Value(_name, _start) : "";
         FieldFrame.Begin(ref h, error);
