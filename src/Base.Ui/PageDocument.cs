@@ -36,14 +36,29 @@ internal static class PageDocument
         if (appName is not null) { if (titleKey is not null || titleText is not null) h.Text(" · "); h.Text(appName); }
         h.Close(Tag.Title);
         foreach (var file in Always) Style(ref h, assets, file);
+        // a part that names a file the build does not have is a mistake of the code: it stops here, not in the browser as a 404
+        foreach (var file in uses.Files) if (!assets.Has(file)) throw new InvalidOperationException($"A part of the page uses the file '{file}', which is not in the build.");
+        // the order of the cascade: the base's files, the files of the parts the page used, the app's stylesheet, then the files of the page itself (a later one may refine an earlier one)
+        foreach (var file in uses.Files) if (IsStyle(file) && !IsPageFile(file)) Style(ref h, assets, file);
         if (assets.Has("app.css")) Style(ref h, assets, "app.css");
-        foreach (var file in uses.Files) Style(ref h, assets, file);
+        foreach (var file in uses.Files) if (IsStyle(file) && IsPageFile(file)) Style(ref h, assets, file);
         if (AccentFile(caller?.Accent) is { } accent)
         {
             h.Open(Tag.Link); h.Set(Attr.Rel, "stylesheet"); h.Set(Attr.Href, "/accent/" + accent + ".css");
         }
+        // the modules last: a module is deferred by the browser anyway, and a page that used no scripted part links none (CODE-06, PAGE-01)
+        foreach (var file in uses.Files)
+            if (file.EndsWith(".js", StringComparison.Ordinal))
+            {
+                h.Open(Tag.Script); h.Set(Attr.Type, "module"); h.Set(Attr.Src, assets.Url(file)); h.Close(Tag.Script);
+            }
         h.Close(Tag.Head);
     }
+
+    private static bool IsStyle(string file) => file.EndsWith(".css", StringComparison.Ordinal);
+
+    /// <summary>The file of a page of the app (<c>p/ItemsPage.css</c>): it comes after the app's own stylesheet.</summary>
+    private static bool IsPageFile(string file) => file.StartsWith("p/", StringComparison.Ordinal);
 
     private static void Style(ref Html h, Assets assets, string file)
     {

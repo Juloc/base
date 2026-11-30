@@ -73,7 +73,7 @@ public class CatalogueTests
             Assert.Contains($"icons.svg#{name}-filled\"", html);
         }
         Assert.Contains("lang=\"de\"", html);                                                        // (the frame follows the person; the examples' texts are the same words in both languages)
-        Assert.DoesNotMatch(@"<script", html);
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);                     // the catalogue shows the parts that need script, which are module files under the build id; nothing inline
 
         // its own budget: the declared size and the usual counts
         var m = Regex.Match(SkeletonKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");

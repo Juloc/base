@@ -36,3 +36,7 @@ hint.saved = Gespeichert.
 hint.deleted = Eintrag gelöscht.
 about.title = Über diese Seite
 about.text = Diese Seite ist für alle offen, auch ohne Anmeldung.
+items.counts = Zahlen der Liste
+items.bulk_delete_title = Diese Einträge löschen?
+items.bulk_delete_text = {n} Einträge werden endgültig gelöscht.
+hint.deleted_many = Einträge gelöscht.

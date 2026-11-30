@@ -1,0 +1,52 @@
+/* A part that arrives later (Deferred): a skeleton of a fixed height, so the page does not move when the part comes (SHELL-02). Heights are classes, because a page may not carry an inline style
+ * (SEC-02): dh-40 ... dh-800 in steps of 40 px, dhp-40 ... dhp-800 the same on a phone (under 600 px). The box holds its height; what arrives takes its place and has its own. */
+b-deferred { display: block; }
+.deferred-box { display: flex; flex-direction: column; justify-content: center; gap: var(--s3); padding: var(--s4); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-card); overflow: hidden; box-sizing: border-box; }
+.deferred-box.failed { align-items: flex-start; }
+.deferred-failed { margin: 0; font: 500 var(--text-s)/1.4 var(--font); color: var(--danger); }
+/* without script the box is of no use and the plain link takes its place (the link is inside <noscript>, which the browser draws only without script) */
+@media (scripting: none) { .deferred-box { display: none; } }
+.deferred-link { display: block; padding: var(--s3) 0; }
+
+.dh-40 { height: 40px; }
+.dh-80 { height: 80px; }
+.dh-120 { height: 120px; }
+.dh-160 { height: 160px; }
+.dh-200 { height: 200px; }
+.dh-240 { height: 240px; }
+.dh-280 { height: 280px; }
+.dh-320 { height: 320px; }
+.dh-360 { height: 360px; }
+.dh-400 { height: 400px; }
+.dh-440 { height: 440px; }
+.dh-480 { height: 480px; }
+.dh-520 { height: 520px; }
+.dh-560 { height: 560px; }
+.dh-600 { height: 600px; }
+.dh-640 { height: 640px; }
+.dh-680 { height: 680px; }
+.dh-720 { height: 720px; }
+.dh-760 { height: 760px; }
+.dh-800 { height: 800px; }
+@media (max-width: 599px) {
+  .dhp-40 { height: 40px; }
+  .dhp-80 { height: 80px; }
+  .dhp-120 { height: 120px; }
+  .dhp-160 { height: 160px; }
+  .dhp-200 { height: 200px; }
+  .dhp-240 { height: 240px; }
+  .dhp-280 { height: 280px; }
+  .dhp-320 { height: 320px; }
+  .dhp-360 { height: 360px; }
+  .dhp-400 { height: 400px; }
+  .dhp-440 { height: 440px; }
+  .dhp-480 { height: 480px; }
+  .dhp-520 { height: 520px; }
+  .dhp-560 { height: 560px; }
+  .dhp-600 { height: 600px; }
+  .dhp-640 { height: 640px; }
+  .dhp-680 { height: 680px; }
+  .dhp-720 { height: 720px; }
+  .dhp-760 { height: 760px; }
+  .dhp-800 { height: 800px; }
+}

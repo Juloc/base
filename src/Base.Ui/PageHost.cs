@@ -79,13 +79,29 @@ public static class PageHost
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page))))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
-            var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors);
+            var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors);
             if (!info.PostOnly) endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
             // a page takes a post only when it overrides Post: any other page answers 405 to it
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
         }
+        // a part is a page that answers its component alone (a fragment) when the loader asks, and a small whole page when a person opens its address
+        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Part))))
+        {
+            var part = type.GetCustomAttribute<PartAttribute>() ?? throw new InvalidOperationException($"The part {type.Name} has no [Part(route, permission)].");
+            var make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
+            var info = new PageAttribute(part.Route, part.Permission);
+            var runner = new PageRunner((sp, _) => new PartPage((Part)make(sp, null)), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, isPart: true);
+            endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
+        }
         return endpoints;
     }
+
+    /// <summary>
+    /// The files that sit beside a page or a part of the app, found by the name of its class: <c>ItemsPage.css</c> and <c>ItemsPage.js</c> are embedded as <c>p/ItemsPage.css</c> and <c>p/ItemsPage.js</c> and linked
+    /// exactly when that page is shown (design 5.2). A page without them links nothing extra.
+    /// </summary>
+    internal static string[] OwnFiles(Assets assets, Type type) =>
+        [.. new[] { "p/" + type.Name + ".css", "p/" + type.Name + ".js" }.Where(assets.Has)];
 
     /// <summary>
     /// The person's colour as a tiny stylesheet: <c>/accent/rrggbb.css</c> answers <c>:root{--accent-person:#rrggbb}</c> (COLOR-01). It holds nothing private (a colour is in the address), so it needs no session and is
@@ -111,7 +127,7 @@ public static class PageHost
 /// The steps of one request for one page. Made once per page at start; holds nothing of a request. This is the one place where a page is guarded
 /// (SEC-03): the session, the permission and, for a changing request, the origin and the form token (SEC-04).
 /// </summary>
-internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log, ShellInfo? shell, ErrorPages errors)
+internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log, ShellInfo? shell, ErrorPages errors, bool isPart = false)
 {
     /// <summary>The body of a posted page at most (SEC-04), unless the page declares its own limit: a form is small; a larger body is refused while it is read.</summary>
     private int MaxPostBytes => info.MaxBody;
@@ -120,9 +136,9 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
     private static readonly TimeSpan HintAge = TimeSpan.FromSeconds(30);
 
     /// <summary>What this page may ask for, sent with every page so the walkthrough compares the counts of <c>X-Base-Counts</c> with the page's own budget (TEST-04): <c>calls=3, trips=3, kb=100</c>.</summary>
-    private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}");
+    private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}") + (isPart || budget.Ms > 0 ? string.Create(CultureInfo.InvariantCulture, $", ms={(budget.Ms > 0 ? budget.Ms : Part.Milliseconds)}") : "");
 
-    private readonly ObjectFactory _make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
+    private readonly ObjectFactory _make = make;
 
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
 
@@ -144,6 +160,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
 
     public async Task GetAsync(HttpContext ctx)
     {
+        if (isPart && IsFragment(ctx.Request)) { await FragmentAsync(ctx); return; }
         var t0 = Stopwatch.GetTimestamp();
         Base.Service.SecurityHeaders.Apply(ctx);
         var ct = ctx.RequestAborted;
@@ -164,6 +181,61 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         var t2 = Stopwatch.GetTimestamp();
 
         await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
+    }
+
+    // ---- a part asked for by the loader ----
+
+    /// <summary>The loader of a page sends the marker header; a tool that does not take HTML gets the component too. A browser that opens the address (Accept takes HTML, no marker) gets the small page.</summary>
+    private static bool IsFragment(HttpRequest request) => request.Headers[Part.Marker] == "1" || !PageDocument.AcceptsHtml(request);
+
+    /// <summary>
+    /// The part as the loader asks for it: the same guard as a page (the caller, one trip; the permission, in memory), the data loaded, then the component alone. A failure is a status and one short line
+    /// of text, never a page: the loader shows its own failure and a button to try again.
+    /// </summary>
+    private async Task FragmentAsync(HttpContext ctx)
+    {
+        var t0 = Stopwatch.GetTimestamp();
+        Base.Service.SecurityHeaders.Apply(ctx);
+        var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+        var caller = await ResolveAsync(ctx, scope);
+        if (caller is null && !info.IsPublic) { await FragmentFailed(ctx, Error.Unauthorized()); return; }
+        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await FragmentFailed(ctx, Error.Forbidden()); return; }
+        var t1 = Stopwatch.GetTimestamp();
+
+        var page = (PartPage)_make(ctx.RequestServices, null);
+        var pc = new PageContext(scope, caller, ctx.Request, ctx.RequestAborted);
+        await page.Load(pc);
+        if (pc.Error is { } failed) { await FragmentFailed(ctx, failed); return; }
+        if (pc.RedirectTo is not null) { await FragmentFailed(ctx, Error.NotFound()); return; }
+        var t2 = Stopwatch.GetTimestamp();
+
+        var set = SetFor(ctx, caller);
+        using var content = new PooledBuffer(2 * 1024);
+        var b = new Html(content, set, caller?.FormToken, new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false), new PageUses());
+        page.Part.Define().Write(ref b);
+        var t3 = Stopwatch.GetTimestamp();
+
+        var response = ctx.Response;
+        response.StatusCode = StatusCodes.Status200OK;
+        response.ContentType = "text/html; charset=utf-8";
+        response.Headers.CacheControl = "no-store";
+        response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture,
+            $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
+        SetCountsHeader(response, scope, content.WrittenCount);
+        response.Headers["X-Base-Budget"] = _budgetHeader;
+        response.ContentLength = content.WrittenCount;
+        CheckBudget(scope, content.WrittenCount);
+        var writer = response.BodyWriter;
+        writer.Write(content.WrittenSpan);
+        await writer.FlushAsync(ctx.RequestAborted);
+    }
+
+    private static Task FragmentFailed(HttpContext ctx, Error error)
+    {
+        ctx.Response.StatusCode = error.Status;
+        ctx.Response.Headers.CacheControl = "no-store";
+        ctx.Response.ContentType = "text/plain; charset=utf-8";
+        return ctx.Response.WriteAsync($"{error.Status} {error.Message}", ctx.RequestAborted);
     }
 
     // ---- POST ----
@@ -255,6 +327,7 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         using var content = new PooledBuffer(16 * 1024);
         using var head = new PooledBuffer(2048);
         var uses = new PageUses();
+        foreach (var file in ownFiles) uses.Add(file);
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
         var b = new Html(content, set, caller?.FormToken, icons, uses);
         b.Open(Tag.Body);

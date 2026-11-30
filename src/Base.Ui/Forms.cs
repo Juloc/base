@@ -10,6 +10,9 @@ public sealed class FormData(IFormCollection form)
     public static readonly FormData Empty = new(FormCollection.Empty);
 
     public string Get(string name) => form.TryGetValue(name, out var v) ? v.ToString() : "";
+
+    /// <summary>Every value sent under this name, in order (the check boxes of a list that share one name). Empty when none was sent.</summary>
+    public IReadOnlyList<string> GetAll(string name) => form.TryGetValue(name, out var v) ? [.. v.Where(x => x is not null).Select(x => x!)] : [];
 }
 
 /// <summary>

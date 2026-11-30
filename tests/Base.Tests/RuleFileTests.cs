@@ -15,7 +15,7 @@ public partial class RuleFileTests
 
     private static string Rel(string file) => Path.GetRelativePath(Repo.Root, file).Replace('\\', '/');
 
-    private static IEnumerable<string> Scripts() => Files(["ui", "samples"], "*.js");
+    private static IEnumerable<string> Scripts() => Files(["ui", "samples", "src"], "*.js");
     private static IEnumerable<string> Pages() => Files(["ui", "samples"], "*.html");
     private static IEnumerable<string> Code() => Files(["src", "samples"], "*.cs");
 
@@ -48,7 +48,8 @@ public partial class RuleFileTests
     [Fact]
     public void The_browser_side_has_no_build_step_and_no_foreign_origin()
     {
-        var all = Files(["ui", "samples"], "*").ToArray();
+        // src holds the scripts and styles of the server pages (Base.Ui/Components): plain modules and plain CSS, served as written
+        var all = Files(["ui", "samples", "src"], "*").ToArray();
         Assert.DoesNotContain(all, f => Path.GetFileName(f) is "package.json" or "package-lock.json" or "tsconfig.json" or "vite.config.js" or "webpack.config.js");
         Assert.DoesNotContain(all, f => Path.GetExtension(f) is ".ts" or ".tsx" or ".jsx" or ".scss" or ".less");
         // the only address a page may name is the XML namespace of SVG, which is a name, not a request
@@ -79,7 +80,56 @@ public partial class RuleFileTests
     {
         None(Scripts(), @"insertAdjacentHTML|document\.write|\beval\(|new Function\(|\.outerHTML\s*=", "markup or code made from text (SEC-05)");
         var writes = Scripts().SelectMany(f => File.ReadLines(f).Where(l => Regex.IsMatch(l, @"\.innerHTML\s*=")).Select(_ => Rel(f))).ToArray();
-        Assert.Equal(["ui/base.js"], writes);        // the one function svg(), which only ever gets markup this code made itself
+        // 0.x: the one function svg(), which only ever gets markup this code made itself. 1.0: the one function fragment() of the scripted parts, which only ever gets a fragment the own server wrote (SEC-05)
+        Assert.Equal(["src/Base.Ui/Components/Script/dom.js", "ui/base.js"], writes.Order(StringComparer.Ordinal).ToArray());
+    }
+
+    private static IEnumerable<string> PartScripts() => Files(["src"], "*.js");
+    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css");
+
+    [Fact]
+    public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
+    {
+        var scripts = PartScripts().ToArray();
+        Assert.True(scripts.Length >= 5, "the scripted parts are not found");
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) != "dom.js"))
+        {
+            var text = File.ReadAllText(file);
+            Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
+            Assert.Contains("extends HTMLElement", text);
+        }
+        None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
+        None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
+        None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)");
+        None(scripts, @"\b(XMLHttpRequest|EventSource|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script, no live feed yet)");
+        // a script sends nothing: the one fetch is the loader of a deferred part, which asks this origin only
+        Assert.Equal(["src/Base.Ui/Components/Deferred/Deferred.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).ToArray());
+        Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Deferred", "Deferred.js"));
+        Assert.DoesNotContain("method:", Repo.Read("src", "Base.Ui", "Components", "Deferred", "Deferred.js"));              // a get
+        // every word a person reads comes from the server (I18N-01): no text, placeholder or label written as a literal in a script
+        None(scripts, @"\b(text|placeholder|title|textContent|innerText)['""]?\s*[:=]\s*['""`][A-Za-z]|'aria-label'\s*:\s*['""`][A-Za-z]", "a text for people written in a script (I18N-01: use a data- attribute the server writes)");
+        // no inline style or handler made by script either (the CSSOM, as in 0.x, is fine)
+        None(scripts, @"\.(innerText|outerHTML)\s*=|\.on[a-z]+\s*=\s*[^=]", "a handler property or markup set from script");
+    }
+
+    [Fact]
+    public void The_styles_of_the_server_pages_use_the_tokens_import_nothing_and_every_file_a_part_names_exists()
+    {
+        const string literal = @"#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(";
+        foreach (var css in PartStyles().Append(Repo.Path_("src", "Base.Ui", "Theme", "pages.css")))
+        {
+            var text = Regex.Replace(File.ReadAllText(css), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            Assert.DoesNotMatch(literal, text);                                              // colour values live in tokens.css (COLOR-01)
+            Assert.DoesNotMatch(@"@import|url\(", text);                                    // an import loads one file after another (design 5.2); no address in a style
+        }
+        // a part names its file as "c/Name.css" or "c/Name.js": it is a file beside a component (or a file of the base), or the build would stop at the head
+        var present = Files(["src"], "*").Select(Path.GetFileName).ToHashSet();
+        foreach (var code in Files(["src", "samples"], "*.cs"))
+            foreach (Match m in Regex.Matches(File.ReadAllText(code), @"\.Use\(""(?<f>[^""]+)""\)"))
+            {
+                var file = m.Groups["f"].Value;
+                if (file.StartsWith("c/", StringComparison.Ordinal)) Assert.Contains(file[2..], present);
+            }
     }
 
     [Fact]
@@ -291,7 +341,8 @@ public partial class RuleFileTests
             // exactly one of the two: a colour (any CSS colour, the one place a colour value may stand) or a hue
             var colour = Regex.Matches(text, @"--accent-color:\s*[^;{}]+;");
             var hue = Regex.Matches(text, @"--accent-hue:\s*\d{1,3};");
-            Assert.Equal(1, colour.Count + hue.Count);
+            // the app's own stylesheet (app.css) sets the colour; the styles that sit beside a page (ItemsPage.css) set none and never redefine a token
+            Assert.Equal(Path.GetFileName(css) == "app.css" ? 1 : 0, colour.Count + hue.Count);
             Assert.DoesNotMatch(literal, colour.Count == 1 ? text.Replace(colour[0].Value, "") : text);
             Assert.DoesNotMatch(@"--(?!accent-hue|accent-color|danger-hue)[a-z0-9-]+\s*:", text);        // an app does not redefine tokens (the red of faults may turn by its hue)
         }

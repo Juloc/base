@@ -188,6 +188,17 @@ internal static class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Number boxes", "One to four number boxes in a row: a tonal icon, a big number and a label; a box with a link leads to the list it counts. A grid of two columns on a phone. A count a list must not make itself comes in a deferred part (see Parts with script).", typeof(NumberBox), typeof(NumberStrip))]
+    private static IComponent NumberBoxExample()
+    {
+        // show
+        return new NumberStrip("number.strip",
+            new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1"),
+            new NumberBox(Ic.Check, 5, "catalog.nav.done"),
+            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"));
+        // end
+    }
+
     [Example("Lists", "Empty state", "What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02). Without a link when the person may not write. The same component, as a table's Empty.", typeof(EmptyState))]
     private static IComponent EmptyExample()
     {
@@ -281,6 +292,46 @@ internal static class CatalogueExamples
         // end
     }
 
+    // ---- Parts with script (step 5): script only where a view is live or the browser lacks a control; every one works without it ----
+
+    [Example("Parts with script", "Dropdown with search", "A real select that works without script. With script the base's own list takes the browser's place: a sheet on a phone, hanging at the button on a wide screen, a search field that filters as you type (Search), arrows, Enter, Escape and type-ahead. The select stays the value of the form and holds the same room.", typeof(FormSelect))]
+    private static IComponent DropdownExample()
+    {
+        // show
+        Choice[] months = [.. Enumerable.Range(1, 12).Select(n => new Choice(n.ToString(System.Globalization.CultureInfo.InvariantCulture), "catalog.month." + n))];
+        return new Form("/base/catalog",
+            new FormSelect("month", "catalog.dd.month", FormState.Empty, months, start: "6") { Search = true }.Hint("catalog.dd.hint"),
+            new FormSelect("view", "catalog.dd.view", FormState.Empty, [new("list", "catalog.field.list_view"), new("grid", "catalog.field.grid_view")], start: "list") { Dropdown = true },
+            new Button("common.save"));
+        // end
+    }
+
+    [Example("Parts with script", "Part that arrives later", "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class like a page, one component, its own permission and counts, answered without the shell. A failure keeps the room and offers Try again. Without script it is a plain link to the part's address.", typeof(Deferred), typeof(Part))]
+    private static IComponent DeferredExample()
+    {
+        // show
+        return new Deferred("/base/catalog/numbers", 80, 120);
+        // a part is a class: [Part("/base/catalog/numbers", Permissions.Session)] ... Load(PageContext c) and Define() returns the component
+        // end
+    }
+
+    [Example("Parts with script", "Choosing rows", "A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it. With script the boxes are hidden until Select is pressed, a bar shows the count and the same buttons, and Escape or Done ends it. A click anywhere on a row opens its link. The action is a normal form post.", typeof(TableSelection<>), typeof(BulkAction))]
+    private static IComponent ChoosingExample()
+    {
+        // show
+        Column<Row>[] columns =
+        [
+            new("catalog.table.name", static (ref Html h, Row r) => h.Text(r.Title)) { Link = static (ref Html h, Row r) => h.SetUrl(Attr.Href, "/items/", r.Id) },
+            new("catalog.table.created", static (ref Html h, Row r) => h.Moment(r.At)) { From = ColumnFrom.M },
+        ];
+        return new Table<Row>(Rows, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.table.label",
+            Selection = new TableSelection<Row>("/base/catalog", "id", static (ref Html h, Row r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
+        };
+        // end
+    }
+
     // ---- Building blocks ----
 
     [Example("Building blocks", "El, Text and T", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key.", typeof(El), typeof(Text), typeof(T))]
@@ -292,6 +343,21 @@ internal static class CatalogueExamples
             new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted")).Class("stack");
         // end
     }
+}
+
+/// <summary>The numbers of the catalogue's deferred example: made-up counts, so the example needs no data. A part like any other: its own route, its permission, one component.</summary>
+[Part("/base/catalog/numbers", Base.Service.Permissions.Session)]
+internal sealed class CatalogueNumbersPart : Part
+{
+    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+
+    public override string? TitleKey => "catalog.title";
+
+    public override IComponent Define() =>
+        new NumberStrip("number.strip",
+            new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1"),
+            new NumberBox(Ic.Check, 5, "catalog.nav.done"),
+            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"));
 }
 
 /// <summary>Every icon of the sprite with its name, in the outline pack and in the filled one. A part of the catalogue, not of the kit.</summary>

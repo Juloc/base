@@ -55,7 +55,7 @@ public partial class PageBudgetTests
         Assert.DoesNotContain("Item <", html);
 
         // no script, no inline style, no handler (SEC-02, PAGE-01 of the design)
-        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);        // a script is a module file under the build id, never inline (the list has a deferred part and a table with script)
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
@@ -172,7 +172,7 @@ public partial class PageBudgetTests
             Assert.InRange(int.Parse(m.Groups[4].Value), 1, 100_000);                 // bytes
             asked.Add(("GET " + url, SkeletonKit.Numbers(response)));
         }
-        foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" }) await Get(url);
+        foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about", "/items/counts" }) await Get(url);
 
         async Task Post(string url, params (string, string)[] fields)
         {
@@ -196,7 +196,7 @@ public partial class PageBudgetTests
         string[] expected =
         [
             "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
-            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => " + Read, "GET /about => " + Nothing,
+            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => " + Read, "GET /about => " + Nothing, "GET /items/counts => " + Read,           // the part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
             "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
             "POST /settings => " + Write, "POST /settings => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
         ];

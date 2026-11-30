@@ -190,21 +190,40 @@ internal static class FieldFrame
 public readonly record struct Choice(string Value, string TextKey, string? IconName = null);
 
 /// <summary>
-/// A native choice in the look of <c>.select</c> (FORM-01: label above, hint, error in words). The browser's own list opens, so it works without script; a list with search or many options is
-/// a script part of step 5. The chosen value is what was entered, else <paramref name="start"/>.
+/// A choice in the look of <c>.select</c> (FORM-01: label above, hint, error in words). It is a native <c>select</c>, so the browser's own list opens and it works without script. With
+/// <see cref="Dropdown"/> or <see cref="Search"/> a <c>&lt;b-dropdown&gt;</c> wraps the select and, with script, the base's own list takes the browser's place: a sheet on a phone, hanging at
+/// the button on a wide screen, with a search field that filters as you type (the 0.x <c>dropdown()</c>). The select stays the value of the form either way, and holds the same room. The chosen
+/// value is what was entered, else <paramref name="start"/>.
 /// </summary>
 public sealed class FormSelect(string name, string labelKey, FormState state, Choice[] choices, string start = "") : IComponent
 {
+    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSearch = Attr.Data("search"), DataSearchLabel = Attr.Data("search-label"), DataNothing = Attr.Data("nothing");
+
     private string? _hintKey;
     public FormSelect Hint(string key) { _hintKey = key; return this; }
+
+    /// <summary>The base's own list instead of the browser's (with script). Good for a choice the browser's list shows badly; without script nothing changes.</summary>
+    public bool Dropdown { get; init; }
+
+    /// <summary>The same with a search field in the list, for a long list (more than about ten entries). Implies <see cref="Dropdown"/>.</summary>
+    public bool Search { get; init; }
 
     public void Write(ref Html h)
     {
         var id = "f-" + name;
         var error = state.Error(name);
         var chosen = state.Value(name, start);
+        var scripted = Dropdown || Search;
         FieldFrame.Begin(ref h, error);
         h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
+        if (scripted)
+        {
+            h.Use("c/Dropdown.css"); h.Use("c/Dropdown.js");
+            h.Open(Tag.BDropdown); h.Class("dd"u8); h.Set(DataIcons, h.Icons.File);
+            if (h.Icons.Filled) h.Set(DataPack, "filled");
+            if (Search) h.Flag(DataSearch);
+            h.AttrT(DataSearchLabel, "dropdown.search"); h.AttrT(DataNothing, "dropdown.nothing");
+        }
         h.Open(Tag.Select); h.Class("select"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, name);
         if (error is not null && state.ClaimFocus()) h.Flag(Attr.Autofocus);
         FieldFrame.Described(ref h, id, _hintKey, error);
@@ -215,6 +234,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
             h.Close(Tag.Option);
         }
         h.Close(Tag.Select);
+        if (scripted) h.Close(Tag.BDropdown);
         FieldFrame.End(ref h, id, _hintKey, error);
     }
 }

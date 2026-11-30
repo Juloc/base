@@ -304,7 +304,7 @@ public partial class ComponentTests
         var h = new Html(buffer, T(), "TOK");
         table.Write(ref h);
         var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
-        Assert.StartsWith("<div class=\"panel table-panel\"><div class=\"table-wrap\"><table class=\"table rich\" aria-label=\"Label\"><thead><tr>"
+        Assert.StartsWith("<b-table class=\"panel table-panel rowlink\"><div class=\"table-wrap\"><table class=\"table rich\" aria-label=\"Label\"><thead><tr>"
             + "<th class=\"c-title\" scope=\"col\">Alpha &lt;&amp;&gt;</th><th scope=\"col\">Beta</th><th class=\"r t-from-l\" scope=\"col\">Label</th><th class=\"m-hide t-from-xl\" scope=\"col\">A hint</th><th class=\"c-act\" scope=\"col\"><span class=\"sr-only\">Actions</span></th></tr></thead><tbody>", html);
         // the title: a link to the row's page; the other columns hidden on a two-line row and written again in its second line (not the one that hides on a phone)
         Assert.Contains($"<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/{id}\">&lt;Row&gt; &amp; one</a></span></div>"

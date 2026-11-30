@@ -51,7 +51,7 @@ public sealed class SettingsPage(ReadListSettings readList, SaveSettings save) :
             new Form("/settings",
                 new FormSegmented("scheme", "settings.scheme", Form, schemes, _scheme),
                 new ColorChoice("settings.accent", "settings.accent_hint", Form, _accent),
-                new FormSelect("lang", "settings.language", Form, languages, _language),
+                new FormSelect("lang", "settings.language", Form, languages, _language) { Dropdown = true },
                 new El(Tag.Div, new Button("common.save")).Class("form-actions"))));
         page.Add(new Card("settings.list",
             new Form("/settings",

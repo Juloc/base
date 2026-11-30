@@ -1,0 +1,18 @@
+/* A table with script (Table.js): a click anywhere on a row opens its link, and rows can be chosen together. <b-table> is the panel itself (class panel table-panel), so it adds no box.
+ * What exists only with script shows through (scripting: enabled) from the first paint and holds its room (SHELL-02); without script every row has its check box and the actions stand under the table. */
+b-table { display: block; }
+/* defaults first (without script), then what script changes: a later rule of the same weight wins, so the order matters */
+.bulk-tools { display: none; }
+.bulk-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--hair); }
+@media (scripting: enabled) {
+  b-table.rowlink tr.t-row { cursor: pointer; }
+  .bulk-tools { display: flex; justify-content: flex-end; padding: 10px 14px 6px; }
+  .bulk-actions { display: none; }
+  /* plain rows until "Select" is pressed: the check column is not drawn, and (on a table, not on two-line rows) the title stands at the edge, as in 0.x */
+  b-table.has-select:not(.selecting) :is(th, td).c-sel { display: none; }
+  @container t-table (min-width: 640px) { b-table.has-select:not(.selecting) .table.rich :is(th, td).c-title { padding-left: 20px; --t-pad: 20px; } }
+}
+/* a phone row has two lines and shows its check column only while choosing; without script it is always chosen from, so the column is drawn */
+@container t-table (max-width: 639px) {
+  @media (scripting: none) { b-table.has-select .table.rich tr.t-row > td.c-sel { display: block; } }     /* heavier than the 0.x rule that hides the column on two-line rows */
+}
