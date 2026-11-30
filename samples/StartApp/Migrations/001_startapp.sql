@@ -1,4 +1,4 @@
--- The skeleton's own table. The people and their sessions come from the accounts' migrations, which run before this one.
+-- The start app's own table. The people and their sessions come from the accounts' migrations, which run before this one.
 create table sk_items (
   id          uuid primary key,
   -- a person's items go with the person (AUTH-12): deleting the person deletes what they wrote

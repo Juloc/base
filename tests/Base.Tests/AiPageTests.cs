@@ -206,7 +206,7 @@ public class AiPageTests
         var saved = await w.Kit.SendFormAsync(AiCard.Address, w.Member, ("next", "/settings"), ("ai_enabled", "1"), ("ai_limit", "5"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
         Assert.Equal("/settings", StartAppKit.Location(saved.Response));
-        Assert.Equal("settings.saved", StartAppKit.SetCookie(saved.Response, "skeleton_hint").Value);
+        Assert.Equal("settings.saved", StartAppKit.SetCookie(saved.Response, "startapp_hint").Value);
         Assert.Equal("true", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.enabled'", w.Member.Id));
         Assert.Equal("5", await w.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'ai.daily_calls'", w.Member.Id));
         var again = (await w.Kit.VisitAsync(AiCard.Address, w.Member)).Html;

@@ -71,7 +71,7 @@ public class MigratorTests
     public void The_scripts_of_the_base_and_the_start_app_are_named_and_numbered_properly()
     {
         var sets = TestDb.Sets;
-        Assert.Equal(["accounts", "web", "app"], sets.Select(s => s.Name));
+        Assert.Equal(["accounts", "web", "startapp"], sets.Select(s => s.Name));
         Assert.All(sets, s => Assert.NotEmpty(s.Scripts));
         Assert.All(sets.SelectMany(s => s.Scripts), m => Assert.Matches("^[a-z]+/[0-9]{3}_[a-z0-9_]+$", m.Id));
     }

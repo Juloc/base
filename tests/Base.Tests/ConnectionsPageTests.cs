@@ -119,7 +119,7 @@ public class ConnectionsPageTests
         var saved = await w.PostAsync("hub-save", ("hub_url", w.Hub!.Url), ("hub_client_id", TestHub.ClientId));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
         Assert.Equal(Page, StartAppKit.Location(saved.Response));
-        Assert.Equal("settings.saved", StartAppKit.SetCookie(saved.Response, "skeleton_hint").Value);
+        Assert.Equal("settings.saved", StartAppKit.SetCookie(saved.Response, "startapp_hint").Value);
         Assert.Contains(w.Hub.Url, await w.StoredAsync("hub.url"));
         Assert.DoesNotContain("Sign in with", (await w.Kit.VisitAsync("/sign-in", null)).Html);
 

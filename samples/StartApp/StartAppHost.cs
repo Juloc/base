@@ -9,7 +9,7 @@ using Base.Web.Settings;
 namespace StartApp;
 
 /// <summary>
-/// The skeleton's own part of an app on 1.0: its definition (id, name, roles with their permissions, migrations) and the four calls of the base. Everything else (the data sources,
+/// The start app's own part of an app on 1.0: its definition (id, name, roles with their permissions, migrations) and the four calls of the base. Everything else (the data sources,
 /// the accounts, the door, the guard, the headers, the texts and files) is the base's.
 /// </summary>
 public static class StartAppHost
