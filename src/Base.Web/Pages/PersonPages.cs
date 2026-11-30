@@ -42,13 +42,15 @@ internal abstract class PersonDialogPage(ReadPerson read) : Page
     }
 }
 
-/// <summary>The link as a text field that can be selected and copied (read only; its label is for a screen reader).</summary>
+/// <summary>
+/// The link as text that wraps and that a tap or a click selects whole (<c>user-select: all</c> in pages.css): an address of 70 characters does not fit a phone in a text field, and nothing is copied by script. A person long-presses it, or
+/// selects it, and copies it.
+/// </summary>
 internal sealed class LinkField(string link) : IComponent
 {
     public void Write(ref Html h)
     {
-        h.Open(Tag.Input); h.Class("input"u8); h.Class("mono"u8); h.Class("grow"u8); h.Set(Attr.Type, "text"); h.Flag(Attr.Readonly); h.Set(Attr.Value, link); h.AttrT(Attr.AriaLabel, "people.link_title");
-        h.Set(Attr.Autocomplete, "off"); h.Set(Attr.Spellcheck, "false");
+        h.Open(Tag.Code); h.Class("secret"u8); h.Class("link-box"u8); h.AttrT(Attr.AriaLabel, "people.link_title"); h.Text(link); h.Close(Tag.Code);
     }
 }
 
