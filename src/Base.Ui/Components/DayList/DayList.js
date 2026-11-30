@@ -35,10 +35,10 @@ class BDays extends HTMLElement {
         this.#select.addEventListener('click', () => this.#setSelecting(!this.classList.contains('selecting')));
       }
     }
-    if (typeof IntersectionObserver === 'function') {
+    if (typeof IntersectionObserver === 'function') {      // the margin is below only: an end that lies above the reader (they arrived further down) is not loaded, so nothing moves under them
       this.#watch = new IntersectionObserver((entries) => {
         for (const entry of entries) if (entry.isIntersecting) this.#more(entry.target.querySelector('a[data-part]'));
-      }, { rootMargin: '900px 0px' });
+      }, { rootMargin: '0px 0px 900px 0px' });
       this.#observe();
     }
     addEventListener('scroll', this.#onScroll, { passive: true });
