@@ -7,6 +7,8 @@
 # The copy is compared with the newest stable release (tag vX.Y.Z) of its own major version (the first number of base/VERSION); when a
 # newer major exists one line says so. --major compares with the highest major, --pre also takes pre-release tags, --head takes this
 # working tree as it is.
+# An app of 1.0 (its base/ has src/Base.Ui) is checked with the rules of 1.0: texts files, layers, the four calls. A rule that is still a proposal is only a hint
+# unless BASE_NEW_RULES=1 is set (lib.sh).
 # Exit code 0: clean (the base may still be newer; that is said, not failed). 1: files of the base were edited in the app, or a rule is broken.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -54,6 +56,9 @@ done < <(find "$app/base" -type f -print0)
 # ---- 2. the copy against this repository: what would sync-base.sh bring? ----
 echo
 echo "Copy of the base against $BASE_FROM"
+if [ "$(layout_of_app "$app")" -ne "$(layout_of_source)" ]; then
+  note "not compared: the copy is a base of $([ "$(layout_of_app "$app")" -eq 1 ] && echo 1.0 || echo 0.x) and $BASE_FROM is a base of $([ "$(layout_of_source)" -eq 1 ] && echo 1.0 || echo 0.x) (an app of 0.x moves with scripts/migrate-1.0.sh)"
+else
 tmp="$BASE_TMP/check"; mkdir -p "$tmp"
 copy_base "$tmp"
 behind="$(diff <(sort -k2 "$app/base/MANIFEST") <(sort -k2 "$tmp/base/MANIFEST") | grep '^[<>]' | awk '{print $3}' | sort -u)"
@@ -62,6 +67,7 @@ else
   note "$(wc -l <<< "$behind") file(s) differ from base $repo_version (scripts/sync-base.sh brings them):"
   sed 's/^/    base\//' <<< "$behind" | head -40
   [ "$(wc -l <<< "$behind")" -le 40 ] || note "  ..."
+fi
 fi
 
 # ---- 3. rules that the files alone can show (docs/RULES.md) ----
@@ -77,6 +83,9 @@ if [ -f "$compose" ]; then
   ! grep -qE '^\s+(BASE_DB|TZ):' "$compose" || note "hint OPS-02: since base 0.4.12 a NEW stack needs no BASE_DB and no TZ (the app finds the service db with the image defaults). An existing database keeps the user it was made with: keep BASE_DB there, TZ can go."
 else bad OPS-01 "docker-compose.yml is missing"; fi
 [ -z "$(find "$app" -name package.json -not -path '*/node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' | head -1)" ] || bad CODE-06 "there is a package.json: the browser side has no build step"
+# (the helpers of the rules; rules_0x and rules_10 below choose by the layout of the app's copy of the base)
+app_code() { find "$app/src" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*Tests*' -print0 2>/dev/null; }
+rules_0x() {
 while IFS= read -r -d '' f; do
   rel="${f#"$app/"}"
   ! grep -nE '<[^>]+ style=' "$f" >/dev/null || bad SEC-02 "$rel has an inline style attribute"
@@ -94,13 +103,6 @@ while IFS= read -r -d '' de; do
   if [ ! -f "$en" ]; then bad I18N-01 "${de#"$app/"} has no en.js next to it"
   elif ! diff <(keys "$de") <(keys "$en") >/dev/null; then bad I18N-01 "${de#"$app/"} and en.js do not have the same keys"; fi
 done < <(find "$app/src" -path '*/wwwroot/i18n/de.js' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
-# CODE-05: the app's own code takes the time from a TimeProvider. Tests, bin/obj and the copy of the base (base/) are not looked at; comments are skipped,
-# and a line that names CODE-05 is an exception written down on purpose.
-app_code() { find "$app/src" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*Tests*' -print0 2>/dev/null; }
-while IFS= read -r -d '' f; do
-  hits="$(grep -nE '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' "$f" | grep -v 'CODE-05' | sed -E 's#//.*$##' | grep -E '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' | cut -d: -f1 | head -5 | paste -sd, -)"
-  [ -z "$hits" ] || bad CODE-05 "${f#"$app/"}:$hits reads the system clock (DateTime.Now/UtcNow, DateTimeOffset.Now/UtcNow); take it from the TimeProvider"
-done < <(app_code)
 # I18N-02: every error code the app's server sends has a text in de and en (the app's i18n files or the base's): err.<code>, or a key of the app's own
 # that ends in .<code> (a page that words some codes itself, as caddy's gate.denied.<code>). A code ending in a dot is built at run time and not checked.
 codes="$(app_code | xargs -0 -r grep -ohE 'Error\.(Invalid|Conflict|Forbidden|NotFound|Unauthorized)\(\s*"[a-z0-9_.]+"|new( Error)?\(\s*ErrorKind\.[A-Za-z]+,\s*"[a-z0-9_.]+"' | grep -oE '"[a-z0-9_.]+"' | tr -d '"' | grep -v '\.$' | sort -u)"
@@ -125,6 +127,86 @@ while IFS= read -r -d '' prog; do
   hue_css="$(grep -oE -e '--accent-hue: [0-9]+' "$css" | grep -oE '[0-9]+' | head -1 || true)"
   [ -n "$hue_code" ] && [ "$hue_code" = "$hue_css" ] || bad CONTRACT-02 "${prog#"$app/"}: AccentHue ($hue_code) is not the --accent-hue of app.css ($hue_css)"
 done < <(find "$app/src" -maxdepth 2 -name Program.cs -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+}
+# ---- the rules of an app of 1.0: server pages (Texts/*.txt, Assets, no wwwroot page), a project with Data/Logic/Service/Pages ----
+# A rule that is still a proposal (PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04, docs/DESIGN-1.0.md section 4) is a finding only when BASE_NEW_RULES=1 (lib.sh); else a hint.
+newrule() { if new_rules; then bad "$1" "$2"; else note "hint $1 (a proposed rule, not enforced yet): $2"; fi; }
+rules_10() {
+  local f rel proj de en lang c keys missing css prog col_code col_css hue_code hue_css d miss
+  # CODE-06: no build step for the browser: no package.json (above), no source that needs a compiler or a bundler
+  while IFS= read -r -d '' f; do bad CODE-06 "${f#"$app/"} needs a build step (plain CSS and JavaScript only)"
+  done < <(find "$app" \( -name '*.ts' -o -name '*.tsx' -o -name '*.scss' -o -name '*.sass' -o -name 'vite.config.*' -o -name 'webpack.config.*' -o -name 'tsconfig.json' \) -not -name '*.d.ts' -not -path '*/node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' -not -path "$app/base/*" -print0)
+  # SEC-02: a static page of the app (wwwroot) has no inline style, handler or script and loads nothing from another server; a page written in C# cannot (the writer refuses them)
+  while IFS= read -r -d '' f; do
+    rel="${f#"$app/"}"
+    ! grep -nE '<[^>]+ style=' "$f" >/dev/null || bad SEC-02 "$rel has an inline style attribute"
+    ! grep -niE '<[^>]+ on[a-z]+=' "$f" >/dev/null || bad SEC-02 "$rel has an inline event handler"
+    ! grep -nE '<script(>| [^>]*[^c]>)[^<]' "$f" >/dev/null || bad SEC-02 "$rel has an inline script"
+    ! grep -nE '(src|href)="(https?:)?//' "$f" >/dev/null || bad SEC-02 "$rel loads something from another server"
+  done < <(find "$app/src" -name '*.html' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  # SEC-05: the scripts beside the pages (and in wwwroot) never build markup from text
+  while IFS= read -r -d '' f; do
+    rel="${f#"$app/"}"
+    ! grep -nE '\.innerHTML|insertAdjacentHTML|document\.write|\beval\(' "$f" >/dev/null || bad SEC-05 "$rel builds markup from text (the base's one function for a fragment of the own server is the only way)"
+  done < <(find "$app/src" -name '*.js' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  # I18N-01: every Texts folder has de.txt and en.txt with exactly the same keys (German is the default)
+  while IFS= read -r -d '' de; do
+    en="$(dirname "$de")/en.txt"
+    keys() { grep -oE '^[A-Za-z0-9_.-]+[[:space:]]*=' "$1" | tr -d ' =' | sort; }
+    if [ ! -f "$en" ]; then bad I18N-01 "${de#"$app/"} has no en.txt next to it"
+    elif ! diff <(keys "$de") <(keys "$en") >/dev/null; then bad I18N-01 "${de#"$app/"} and en.txt do not have the same keys: $(diff <(keys "$de") <(keys "$en") | grep '^[<>]' | head -4 | tr '\n' ' ')"; fi
+  done < <(find "$app/src" -path '*/Texts/de.txt' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  while IFS= read -r -d '' en; do [ -f "$(dirname "$en")/de.txt" ] || bad I18N-01 "${en#"$app/"} has no de.txt next to it"
+  done < <(find "$app/src" -path '*/Texts/en.txt' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  # I18N-02: every error code the app's server sends has a text in de and en (the app's Texts or the base's): err.<code>, or a key of the app that ends in .<code>
+  c="$(app_code | xargs -0 -r grep -ohE 'Error\.(Invalid|Conflict|Forbidden|NotFound|Unauthorized)\(\s*"[a-z0-9_.]+"|new( Error)?\(\s*ErrorKind\.[A-Za-z]+,\s*"[a-z0-9_.]+"' | grep -oE '"[a-z0-9_.]+"' | tr -d '"' | grep -v '\.$' | sort -u)"
+  if [ -n "$c" ]; then
+    for lang in de en; do
+      keys="$( { find "$app/src" "$app/base/src" -path "*/Texts/$lang.txt" -not -path '*/bin/*' -not -path '*/obj/*' -print0; } | xargs -0 -r cat 2>/dev/null | grep -oE '^[A-Za-z0-9_.-]+[[:space:]]*=' | tr -d ' =' | sort -u)"
+      missing=""
+      for f in $c; do grep -qxF "err.$f" <<< "$keys" || grep -qE "\.${f//./\\.}\$" <<< "$keys" || missing="$missing $f"; done
+      [ -z "$missing" ] || bad I18N-02 "no text err.<code> in $lang.txt for:$missing"
+    done
+  fi
+  # CONTRACT-02: where the app's definition names an accent in code, it is the one of its app.css (COLOR-01); an app that names none takes the css alone
+  css="$(ls "$app"/src/*/Assets/app.css "$app"/src/*/wwwroot/app.css 2>/dev/null | head -1 || true)"
+  if [ -n "$css" ]; then
+    while IFS= read -r -d '' prog; do
+      if grep -qE -e '--accent-color:' "$css"; then
+        col_code="$(grep -oE 'AccentColor = "#[0-9A-Fa-f]{6}"' "$prog" | grep -oE '#[0-9A-Fa-f]{6}' | head -1 | tr 'A-F' 'a-f' || true)"
+        col_css="$(grep -oE -e '--accent-color: *#[0-9A-Fa-f]{6}' "$css" | grep -oE '#[0-9A-Fa-f]{6}' | head -1 | tr 'A-F' 'a-f' || true)"
+        [ -z "$col_code" ] || [ -z "$col_css" ] || [ "$col_code" = "$col_css" ] || bad CONTRACT-02 "${prog#"$app/"}: AccentColor ($col_code) is not the --accent-color of app.css ($col_css)"
+      else
+        hue_code="$(grep -oE 'AccentHue = [0-9]+' "$prog" | grep -oE '[0-9]+' | head -1 || true)"
+        hue_css="$(grep -oE -e '--accent-hue: [0-9]+' "$css" | grep -oE '[0-9]+' | head -1 || true)"
+        [ -z "$hue_code" ] || [ "$hue_code" = "$hue_css" ] || bad CONTRACT-02 "${prog#"$app/"}: AccentHue ($hue_code) is not the --accent-hue of app.css (${hue_css:-none})"
+      fi
+    done < <(grep -rlZE 'Accent(Hue|Color) = ' "$app/src" --include=*.cs --exclude-dir=bin --exclude-dir=obj 2>/dev/null)
+  fi
+  # CODE-07: the app is built on the four calls of the base
+  for c in "$BASE_CALL_ADD" "$BASE_CALL_START" "$BASE_CALL_USE" "$BASE_CALL_MAP"; do
+    app_code | xargs -0 -r grep -lE "\.$c\(" >/dev/null 2>&1 || bad CODE-07 "no call of $c in the app's code (the four calls: $BASE_CALL_ADD, $BASE_CALL_START, $BASE_CALL_USE, $BASE_CALL_MAP)"
+  done
+  # the layers of an app (docs/DESIGN-1.0.md section 2; SVC-01, PAGE-02): the project has Data, Logic, Service, Pages (and Components when it has parts of its own),
+  # and a page or a part never reaches the database: no Sql, no Tx, no connection in Pages/ and Components/
+  for proj in "$app"/src/*/; do
+    [ -f "$proj/$(basename "$proj").csproj" ] || continue
+    miss=""; for d in Data Logic Service Pages; do [ -d "$proj/$d" ] || miss="$miss $d/"; done
+    [ -z "$miss" ] || newrule SVC-01 "${proj#"$app/"} has no folder:$miss (the layers are Data, Logic, Service, Pages)"
+    while IFS= read -r -d '' f; do
+      hits="$(grep -nE '\b(Sql|Tx|NpgsqlDataSource|NpgsqlConnection|NpgsqlCommand|DataSources)\b|"[[:space:]]*(select|insert|update|delete)[[:space:]]' "$f" | grep -v '^\s*[0-9]*:\s*//' | cut -d: -f1 | head -3 | paste -sd, -)"
+      [ -z "$hits" ] || newrule PAGE-02 "${f#"$app/"}:$hits touches the database (a page calls a service, never SQL)"
+    done < <(find "${proj%/}/Pages" "${proj%/}/Components" -name '*.cs' -print0 2>/dev/null)
+  done
+}
+layout="$(layout_of_app "$app")"
+if [ "$layout" -eq 1 ]; then rules_10; else rules_0x; fi
+# CODE-05: the app's own code takes the time from a TimeProvider. Tests, bin/obj and the copy of the base (base/) are not looked at; comments are skipped,
+# and a line that names CODE-05 is an exception written down on purpose.
+while IFS= read -r -d '' f; do
+  hits="$(grep -nE '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' "$f" | grep -v 'CODE-05' | sed -E 's#//.*$##' | grep -E '\bDateTime(Offset)?\.(Now|UtcNow|Today)\b' | cut -d: -f1 | head -5 | paste -sd, -)"
+  [ -z "$hits" ] || bad CODE-05 "${f#"$app/"}:$hits reads the system clock (DateTime.Now/UtcNow, DateTimeOffset.Now/UtcNow); take it from the TimeProvider"
+done < <(app_code)
 # OPS-04: the app's image (the Dockerfile at its root) checks its own health; since 0.4.7 with bash over /dev/tcp, not by starting a runtime every 30 seconds
 df="$app/Dockerfile"
 if [ -f "$df" ]; then
@@ -139,7 +221,7 @@ else bad CODE-07 "CLAUDE.md is missing"; fi
 readme="$app/README.md"
 if [ -f "$readme" ]; then
   grep -qiE '^##+ +install' "$readme" || bad DOC-02 "README.md has no Install part (## Install)"
-  log_heads="$(grep -iE '^#+ +(state|status|stand|plan|plans|roadmap|phases?|structure|folder structure|struktur|aufbau|map|decisions|entscheidungen|notes|notizen|todo|open questions|offene fragen)\b' "$readme" | head -3 | paste -sd'|' -)"
+  log_heads="$(grep -iE '^##+ +(state|status|stand|plan|plans|roadmap|phases?|structure|folder structure|struktur|aufbau|map|decisions|entscheidungen|notes|notizen|todo|open questions|offene fragen)\b' "$readme" | head -3 | paste -sd'|' -)"
   [ -z "$log_heads" ] || bad DOC-03 "README.md has headings of a work log ($log_heads): move them to docs/"
   broken=""
   while IFS= read -r link; do

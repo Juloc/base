@@ -1,7 +1,8 @@
 # How an app uses the base
 
-What a developer of an app needs beyond the README: the parts that come without writing a file, the interfaces for devices and other apps,
-and the AI. The rules are in [RULES.md](RULES.md); the parts of the interface with their code are at `/base/catalog.html` of every running app.
+What a developer of an app needs beyond the README: how to make an app of 1.0, how a page, a service, a component and the texts are written, how a part arrives late, the budgets,
+the tools, and the parts that come without writing a file. The rules are in [RULES.md](RULES.md); the parts of the interface with their code are at `/base/catalog` of every running app.
+Every file of the start project is an example of what is written here.
 
 ## Make an app
 
@@ -9,8 +10,9 @@ and the AI. The rules are in [RULES.md](RULES.md); the parts of the interface wi
 scripts/new-app.sh notes ../notes --accent 152
 ```
 
-That writes a complete repository: the app's own project (`src/Notes/`, a copy of the start project under its new name), a copy of the base (`base/`),
-Dockerfile, Compose file, the agent rules (`CLAUDE.md`) and a README. Then, in the new folder:
+That writes a complete repository: the app's own project (`src/Notes/`, a copy of the start project under its new name), a copy of the base (`base/`), its tests (`tests/Notes.Tests/`, with the page budgets),
+the Dockerfile and Compose file, the CI workflow, the agent rules (`CLAUDE.md`), a README and `docs/`. Names are kebab-case (`notes`, `school-notes`) for the repository, the folder, the image and the Compose
+project; the name people see is free: `--title "School Notes"`. Then, in the new folder:
 
 ```bash
 docker compose up -d --build
@@ -20,11 +22,150 @@ docker compose up -d --build
 docker compose logs app
 ```
 
-Open `http://localhost:8080`, enter the setup code from the log, create the first account. The app runs. Now replace the example feature
-(a list of things to remember: list, detail, form, settings) by what the app is for, and keep the pattern. The parts of the interface
-with their code are at `/base/catalog.html` of every running app.
+Open `http://localhost:8080`, enter the setup code from the log, create the first account. The app runs. Now replace the example feature (a list of things to remember: list, detail, form, settings) by what
+the app is for, and keep the pattern. `--accent` is the colour of the app as an angle on the colour wheel (0 to 359), or `--color '#00e5ff'` a colour itself; `--title "..."` the name people see. Write what the app is
+for in `Description` of its definition: the sign-in card, `/api/about` and the manifest show it.
 
-`--accent` is the colour of the app as an angle on the colour wheel (0 to 359), or `--color '#00e5ff'` a colour itself (written as `--accent-color` and `AccentColor`); `--title "..."` the name people see. Then write what the app is for in `Description` of `Program.cs`: the sign-in card, `/api/about` and the manifest show it.
+## What an app is made of
+
+```
+my-app/
+  base/                    the copy of the base: never edited (CODE-07)
+  src/MyApp/
+    MyAppHost.cs           the app's definition and the four calls
+    Data/                  records: parameters, inputs, rows; an input checks itself
+    Logic/                 writes and rules that are more than one statement; takes a Tx
+    Service/               one class per operation: the only door into the data
+    Pages/                 one class per page, with its .css and .js beside it when it needs them
+    Components/            the app's own parts (a stopgap until the base has them, CODE-07)
+    Texts/de.txt en.txt    every text a person reads, in both languages
+    Migrations/NNN_name.sql
+    Assets/app.css         the colour of the app (one variable) and what is special to this app
+  tests/MyApp.Tests/       the page budget test and the app's own tests
+  scripts/  dev/  docs/  Dockerfile  docker-compose.yml
+```
+
+Dependencies point one way: a page calls services; a service calls logic; nothing in `Pages/` or `Components/` touches the database. `base/` knows no app.
+
+### The four calls
+
+The app's definition (id, name, colour, menu, roles with their permissions, settings, migrations) is one `BaseAppOptions`; the base does the rest in four calls:
+
+```csharp
+var builder = WebApplication.CreateSlimBuilder(args);
+builder.AddBase(MyAppHost.Options);      // the data sources, accounts, the door, the guard, headers, texts and files
+var app = builder.Build();
+app.UseBase();                           // the pipeline
+app.MapBase();                           // the pages and services of the base and of the app
+await app.StartBaseAsync();              // migrations, the setup code in the log while there is no account
+await app.StartAsync();
+```
+
+(Until the old layer of 0.x is gone from the base, these four are named `AddBasePages`, `UseBasePages`, `MapBasePages` and `StartBasePagesAsync`; `check-app.sh` knows the names of the version it belongs to.)
+The roles and their permissions are the one table of SEC-03: a person has one role, a page and a service name a permission, `admin` holds all of them.
+
+## A page
+
+A page loads, then renders (PAGE-02): all data is there before the first byte is written, and rendering awaits nothing. It calls a service, never SQL.
+
+```csharp
+[Page("/items/{id:guid}", "items.read")]
+public sealed class ItemPage(ReadItem read) : Page
+{
+    private ItemRow _item = default!;
+
+    public override async ValueTask Load(PageContext c)
+    {
+        var result = await c.Run(read, c.RouteGuid("id") ?? Guid.Empty);     // one service call; the permission was checked before the page was made
+        if (!result.Ok) { c.Fail(result.Error!); return; }                    // 404, 403 or the error card
+        _item = result.Value;
+    }
+
+    public override void Define(PageBody page)                               // the frame: a few dozen objects
+    {
+        page.Title("items.title");
+        page.Add(new Card("items.list", new Table<ItemRow>(_rows, Columns, "items.empty")));
+    }
+}
+```
+
+A form is a `Form` of fields (`FormControl`, `FormSelect`, `FormCheck`, ...) that posts to the same page: override `Post(PageContext, FormData)`, call the service, answer `PageResult.Redirect("/", "hint.saved")` or `PageResult.From(error)`, which shows the form again with every wrong field named (FORM-02).
+A page works without script (PAGE-01): links lead somewhere and forms can be sent. A file `ItemPage.css` or `ItemPage.js` beside the class is linked exactly when the page is shown; a script only improves a page that already works.
+Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
+
+## A service
+
+One class, one operation. The framework checks the input, takes the caller, checks the permission in memory, runs a read on the request's one read connection or a write in a transaction of its own (one call, one transaction), commits and counts the call and its trips.
+
+```csharp
+public sealed record NewItem(string Title, string Note);
+
+public sealed class CreateItem : Service<NewItem, Guid>
+{
+    public override ServiceInfo Info => new(Op.Write, "items.write");
+
+    protected override Error? Validate(NewItem input) => ItemInput.Clean(input.Title, input.Note).Check.Error;
+
+    protected override async ValueTask<Result<Guid>> Run(Call<NewItem> c)
+    {
+        var id = Ids.New();
+        await c.Tx.ExecAsync("insert into items (id, user_id, title, note) values ($1, $2, $3, $4)", c.Ct, id, c.UserId, c.In.Title, c.In.Note);
+        return id;
+    }
+}
+```
+
+SQL stands in the service or in a `Logic/` method it calls (DATA-01); every statement names the owner (DATA-03). A list is one bounded page by cursor (LIST-01), never a count. Expected failures are a `Result`, not an exception (CODE-04). A page that needs several facts reads them in one service, whose statements travel as one batch.
+
+## A component of your own
+
+A part the base lacks is built in `Components/` as a stopgap, and the base chief is told at once (CODE-07). A component writes into the answer's buffer, so a row of a list is never an object:
+
+```csharp
+public sealed class Rating(string labelKey, string stars) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Span); h.Class("rating"u8);
+        h.T(labelKey);                      // a text of the Texts files, encoded once at start
+        h.Text(stars);                      // a value: encoded when it is written
+        h.Close(Tag.Span);
+    }
+}
+```
+
+No LINQ and no string building on the write path. The writer encodes every value and refuses an `on...` attribute, a `style` and an unsafe address, so a page cannot be written against SEC-02. Sizes and colours come from classes and the tokens; the colour of the app is one variable in `Assets/app.css` (COLOR-01).
+
+## Texts
+
+`Texts/de.txt` and `Texts/en.txt`, lines `key = value`, lower-case keys (letters, digits, dots, dashes), `#` for a comment. Both files hold exactly the same keys (the start fails and `check-app.sh` says so otherwise); German is the default. Use `h.T("key")` or the key where a component takes one; a number or a word goes in as `{name}`. A code the server sends (`Error.Invalid("too_many", ...)`) needs `err.too_many` in both files (I18N-02).
+
+## A part that arrives late
+
+What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:
+
+```csharp
+[Part("/items/counts", "items.read")]
+public sealed class ItemCountsPart(CountItems count) : Part { /* Load calls the service, Define returns the component */ }
+
+page.Add(new Deferred("/items/counts", 80, 120));      // 80 px on a wide screen, 120 px on a phone: a multiple of 40
+```
+
+The part is asked after the page, counted as its own request, and has 100 ms. Without script its place is a plain link to the part's address (PAGE-01). The page never jumps when it arrives (SHELL-02).
+
+## Budgets
+
+Every page has four: service calls, trips to the database, HTML size, and server time.
+
+| Budget | Default | Guarded by |
+|---|---|---|
+| Service calls | 3 | `PageBudgetTests`, in CI |
+| Trips to the database | 3 (the session with the shell, two for the page) | `PageBudgetTests`, in CI |
+| HTML, uncompressed | 100 kB | `PageBudgetTests`, in CI |
+| Server time, warm | 30 ms (a part 100 ms) | the walkthrough of `check.sh`: named, never a gate |
+
+A page that really needs more declares it, with the reason as a comment: `[Budget(Calls = 5, Trips = 4)]` on the class. `tests/MyApp.Tests/PageBudgetTests.cs` asks every page with a fixed address as an administrator with 10 000 made-up rows behind it (`budget-seed.sql`: put the rows of each new list there) and compares the counts in its answer headers (`X-Base-Counts`, `X-Base-Budget`) with its budget. Counts are the gate, time is the measure: a count is the same on every machine, milliseconds on a shared machine are not.
+`scripts/measure.sh` in the base repository prints the table of times and counts of a release build.
 
 ## Keep an app up to date
 
@@ -32,13 +173,19 @@ with their code are at `/base/catalog.html` of every running app.
 scripts/check-app.sh ../notes
 ```
 
-shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and a few rules it can check from the files.
+shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and the rules it can check from the files: no build step for the browser, no inline style or script, Texts complete in both languages, every error code with a text, the four calls, the time from a `TimeProvider`, Compose and Dockerfile, README. The rules of 1.0 that are still proposals (the layers `Data/ Logic/ Service/ Pages/`, no SQL in a page) are printed as hints and become findings with `BASE_NEW_RULES=1`.
 
 ```bash
 scripts/sync-base.sh ../notes
 ```
 
-renews the copy from the newest stable release (a tag `vX.Y.Z`) of the app's own major version (the first number of `base/VERSION`), never from what is still being built on `main`, and never into a higher major by accident: when one exists, sync and `check-app.sh` say so in one line, and `sync-base.sh <app> --major` is the deliberate move to it. `--pre` also takes pre-release tags (`v1.0.0-dev.1`), inside the app's major unless `--major` is given too. Read [CHANGELOG.md](../CHANGELOG.md) first; then build and look at the app. `new-app.sh` makes an app from the newest stable release of the highest major (`--pre`: pre-releases too). To try something not yet released in an app, all three take `--head`: the working tree as it is; sync again after the release.
+renews the copy from the newest stable release (a tag `vX.Y.Z`) of the app's own major version, never from what is still being built on `main`, and never into another layout: an app of 0.x is refused with a hint. `--pre` also takes pre-release tags, `--head` the working tree as it is (to try something unreleased; sync again after the release). Read [CHANGELOG.md](../CHANGELOG.md) first; then build and look at the app.
+
+```bash
+scripts/migrate-1.0.sh ../old-app
+```
+
+moves an app of 0.x to 1.0 on a branch `migrate-1.0` of its repository (a clean tree is required; it never commits). It renews `base/`, rewrites the project references and the solution, makes the folders, turns `i18n/de.js` and `en.js` into `Texts/de.txt` and `en.txt`, and writes `docs/migration-1.0.md`: a service stub for every mapped endpoint, a page stub for every page of the router, every own colour, inline size and script trick, and what `check-app.sh` finds. The rest is hand work, in the order the report gives. The database does not change, so the old version can start again from the old branch.
 
 ## Check an app before a push
 
@@ -46,16 +193,16 @@ renews the copy from the newest stable release (a tag `vX.Y.Z`) of the app's own
 base/tools/check.sh
 ```
 
-run inside an app, is the one check before every push: the build, the file rules above, the app's tests and a walkthrough in a browser. Every step answers in one line, the last line is `check: green` or `check: red (...)`. The walkthrough (`base/tools/walkthrough.sh`, also on its own) starts a throwaway instance of the app, opens every place of the menu at 375, 820 and 1440 px, and reports a page wider than its window, a table that scrolls the page, layout that jumps while loading, console errors and failed requests; its pictures go to `~/.local/share/base-walkthrough/`. It needs Docker and a Chromium on the machine, and is skipped with a note where they are missing.
+run inside an app, is the one check before every push: the build, the file rules above, the app's tests (the page budgets among them) and a walkthrough in a browser. Every step answers in one line, the last line is `check: green` or `check: red (...)`. The walkthrough (`base/tools/walkthrough.sh`, also on its own) starts a throwaway instance of the app, opens every place of the menu at 375, 820 and 1440 px, with script and without, and reports a page wider than its window, a table that scrolls the page, layout that jumps while loading, console errors and failed requests. It reads the server time of every page (the median of ten warm requests) and prints one table with the calls, trips and size; a page over its budget in calls, trips or size is red, a page over 30 ms is named and not red. Its pictures go to `~/.local/share/base-walkthrough/`. It needs Docker and a Chromium on the machine, and is skipped with a note where they are missing. Rows for it are in `scripts/walkthrough-seed.sql`, deeper pages in `scripts/walkthrough-pages.txt`; `dev/screenshots.sh` makes the README's pictures from the same rows.
 
 ## Installable: manifest, icons, offline
 
-An app is a PWA without writing a file: the base serves `/manifest.webmanifest`, the icons and `/sw.js`, all made from the one `BaseAppOptions` of `Program.cs`.
+An app is a PWA without writing a file: the base serves `/manifest.webmanifest`, the icons and `/sw.js`, all made from the one `BaseAppOptions` of the app's definition.
 
 - **Manifest:** name, short name (the name, or its first word when it is longer than 12 characters), the description (German when given), start path, `standalone`, the page colour of the app as theme and splash colour (from the accent).
-- **Icons:** `/icon.svg` and `/icon-maskable.svg` draw the app's `Icon` (a name from `ui/icons.js`) on its accent colour; PNGs for 192, 512, maskable 512 and the `apple-touch-icon` (180) are drawn by the base itself from the same shapes (no image library). The colour is `AccentColor = "#rrggbb"` when the app names a colour (the same as `--accent-color`, `check-app.sh` compares), else its `AccentHue`.
-- **Offline shell:** `/sw.js` keeps only the static shell (SEC-08): the page, `app.css`, `app.js`, `/base/`, `/i18n/`, the manifest and the icons; an app with more static files adds them with `ShellPaths = ["/fonts/", "/logo.png"]` (a folder ends with a slash). Never a page or an answer that needs a session. The cache is named after the app, its version and the version of the base, and old caches go when the new worker takes over.
-- **In the page:** `index.html` names the manifest, the icon and `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`; `app.js` calls `pwa()` once. It registers the worker, shows a quiet "Offline" line when there is no connection (the shell still loads, data says so in words) and "Neue Version · Neu laden" when a new worker waits.
+- **Icons:** `/icon.svg` and `/icon-maskable.svg` draw the app's `Icon` (a name of the base's icon file, `Base.Ui/Icons/icons.svg`) on its accent colour; PNGs for 192, 512, maskable 512 and the `apple-touch-icon` (180) are drawn by the base itself from the same shapes (no image library). The colour is `AccentColor = "#rrggbb"` when the app names a colour (the same as `--accent-color`, `check-app.sh` compares), else its `AccentHue`.
+- **Offline shell:** `/sw.js` keeps only the static shell (SEC-08): the files under the build id, the manifest, the icons and the page without a network; an app with more static files adds them with `ShellPaths = ["/fonts/", "/logo.png"]` (a folder ends with a slash). Never a page or an answer that needs a session; `Installable = false` leaves the worker out. The cache is named after the app, its version and the version of the base, and old caches go when the new worker takes over.
+- **In the page:** the page of a signed-in person loads one small module that registers the worker; it shows a quiet "Offline" line when there is no connection and a "new version" offer when a new worker waits.
 - **An app's own file wins:** a `manifest.webmanifest`, `icon.svg`, PNG or `sw.js` in its `wwwroot` is served instead of the base's (the base maps no endpoint for it), so an app with its own artwork keeps it; for the installed app it brings the PNGs too, since the base cannot draw them from an SVG. An old `sw.js` that calls `skipWaiting()` keeps working, but gets no "new version" offer.
 - Not checked by a browser in the base's tests: installing itself (it needs a real device or Chrome's tools); `PwaTests` check what is served, the icons' pixels and the worker's text.
 
@@ -69,4 +216,4 @@ An app that already owns a table called `schema_migrations` sets `MigrationTable
 
 ## The AI through the hub
 
-An app asks the AI of the hub in one line and gets the text or a fixed code (AI-01): `await ai.AskAsync(ctx.Person(), "tasks.sort", system, text)` (`HubAi`, registered by `AddBase`). The administrator pastes the hub's address and the app key on the card `connectionsCard()`; each person switches the AI on with `aiCard()`. Without a hub every AI feature says "not available" and everything else works. The prompts and reading the answer stay in the app. The plan and the hub's answers: [docs/AI-CLIENT.md](AI-CLIENT.md).
+An app asks the AI of the hub in one line and gets the text or a fixed code (AI-01): `await ai.AskAsync(person, "tasks.sort", system, text)` (`HubAi`, registered by the base; the start app's question page shows it in a service and a page). The administrator pastes the hub's address and the app key on the connections page of the base (`/settings/connections`); each person switches the AI on in the account. Without a hub every AI feature says "not available" and everything else works. The prompts and reading the answer stay in the app. The plan and the hub's answers: [docs/AI-CLIENT.md](AI-CLIENT.md).

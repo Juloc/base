@@ -1,7 +1,7 @@
 // Made from the base (templates/app/tests/TestDbGuard.cs, base {{BASE_VERSION}}): the guard of the database tests (TEST-01).
-// Move it into the app's test project when it has one, and call it where a test asks for its database:
-//     var admin = TestDbGuard.Require("{{NS_UPPER}}_TEST_DB");
-// On a developer's machine a missing database skips the database tests (scripts/test.sh starts one); in CI (CI=true, which every CI sets)
+// The test project links this file (its csproj) and asks for its database through it, as AppKit does:
+//     var admin = TestDbGuard.Require("BASE_TEST_DB");
+// On a developer's machine a missing database skips the database tests (base/tools/check.sh starts one); in CI (CI=true, which every CI sets)
 // it fails them, so a workflow without its database can never pass by skipping what protects.
 namespace {{NS}}.Tests;
 
