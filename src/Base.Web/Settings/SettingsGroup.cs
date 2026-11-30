@@ -32,7 +32,7 @@ public sealed record SettingField(string Key, SettingKind Kind, string LabelKey)
         new(key, SettingKind.Number, labelKey) { Min = min, Max = max, Default = @default.ToString(CultureInfo.InvariantCulture), HintKey = hintKey };
 
     public static SettingField Switch(string key, string labelKey, bool @default = false, string? hintKey = null) =>
-        new(key, SettingKind.Switch, labelKey) { Default = @default ? "true" : "false", HintKey = hintKey };
+        new(key, SettingKind.Switch, labelKey) { HintKey = hintKey, Default = @default ? "true" : "false" };
 
     public static SettingField Text(string key, string labelKey, int maxLength = 200, string @default = "", string? hintKey = null) =>
         new(key, SettingKind.Text, labelKey) { MaxLength = maxLength, Default = @default, HintKey = hintKey };
