@@ -57,6 +57,15 @@ COPY base/VERSION base/VERSION
 COPY base/src base/src
 COPY base/ui base/ui
 EOF2
+cat > "$app/Directory.Packages.props" <<'XML'
+<Project>
+  <ItemGroup>
+    <PackageVersion Include="Npgsql" Version="9.0.0" />
+    <!-- the column store of the statistics -->
+    <PackageVersion Include="DuckDB.NET.Data.Full" Version="1.5.6.1" />
+  </ItemGroup>
+</Project>
+XML
 echo "create table items (id uuid primary key);" > "$app/src/OldApp/Migrations/001_items.sql"
 cat > "$app/src/OldApp/Program.cs" <<'CS'
 builder.AddBase(new BaseAppOptions("old", "Old", typeof(Program).Assembly)
@@ -131,6 +140,7 @@ check "the Dockerfile follows base/ui" bash -c 'if [ -d "$1/base/ui" ]; then gre
 check "the version in CLAUDE.md follows" bash -c '! grep -q "0.4.12" "$1/CLAUDE.md"' _ "$app"
 check "the layers and Texts exist" bash -c 'for d in Data Logic Service Pages Components Texts Assets; do [ -d "$1/src/OldApp/$d" ] || exit 1; done' _ "$app"
 check "the migrations are untouched" bash -c '[ -z "$(git -C "$1" status --porcelain -- src/OldApp/Migrations)" ]' _ "$app"
+check "Directory.Packages.props is merged: the base's version wins, the app's own package stays with its comment" bash -c 'f="$1/Directory.Packages.props"; grep -q "DuckDB.NET.Data.Full" "$f" && grep -q "the column store of the statistics" "$f" && grep -q "Npgsql\" Version=\"$(grep -o "Npgsql\" Version=\"[^\"]*" "$2/Directory.Packages.props" | sed "s/.*\"//")" "$f" && ! grep -q "9.0.0" "$f" && [ "$(grep -c "Include=\"Npgsql\"" "$f")" -eq 1 ] && [ "$(grep -c "</Project>" "$f")" -eq 1 ]' _ "$app" "$src"
 check "the old files stay for the hand work (wwwroot, Program.cs)" test -f "$app/src/OldApp/wwwroot/app.js" -a -f "$app/src/OldApp/Program.cs"
 d="$app/src/OldApp/Texts"
 check "Texts: de and en have the same keys, all lower case" bash -c 'diff <(grep -oE "^[A-Za-z0-9._-]+ =" "$1/de.txt" | sort) <(grep -oE "^[A-Za-z0-9._-]+ =" "$1/en.txt" | sort) >/dev/null && ! grep -qE "^[a-z0-9._-]*[A-Z]" "$1/de.txt"' _ "$d"
