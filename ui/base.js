@@ -12,7 +12,8 @@
  *   openMenu                a small menu at a button
  *   splitButton             a main action with an arrow that opens a menu of alternatives (also as a dialog action with more: [...])
  *   field, passwordField, submit, showErrors   forms with errors at the fields (FORM-01, FORM-02)
- *   dropdown, switchField, segmented, choiceTiles   the choosing controls of the family
+ *   dropdown, switchField, segmented, choiceTiles, colorPicker   the choosing controls of the family
+ *   accentColor             the person's own colour (0.5.1): get, set, apply
  *   actionBar, selectionBar, floatBar   the bars above the content; navBadge  a dot or a count on a place of the menu
  *   swipeFade               the soft edge of a row you swipe sideways
  *   emptyState, loading, skeleton, notice, badge
@@ -156,6 +157,30 @@ export const theme = {
   isDark: () => (theme.get() === 'auto' ? matchMedia('(prefers-color-scheme: dark)').matches : theme.get() === 'dark'),
 };
 
+/* ---------- the person's own colour (0.5.1, COLOR-01) ---------- */
+
+const ACCENT_KEY = 'base.accent';
+const HEX = /^#[0-9a-f]{6}$/;
+/**
+ * The accent colour a person chose for themself ('#rrggbb'), or '' for the app's colour (--accent-color of app.css). It is set on the page as
+ * --accent-person, which wins over the app's colour; every other colour derives from it as from the app's (tokens.css). Kept on the server
+ * (the setting 'accent', so it follows the person) and on the device (boot.js applies it before the first paint).
+ */
+export const accentColor = {
+  get() { try { const v = localStorage.getItem(ACCENT_KEY) || ''; return HEX.test(v) ? v : ''; } catch { return ''; } },
+  set(value) {
+    const v = HEX.test(String(value || '').toLowerCase()) ? String(value).toLowerCase() : '';
+    try { v ? localStorage.setItem(ACCENT_KEY, v) : localStorage.removeItem(ACCENT_KEY); } catch { /* no storage */ }
+    accentColor.apply();
+    return v;
+  },
+  apply() {
+    const v = accentColor.get(), style = document.documentElement.style;
+    if (v) style.setProperty('--accent-person', v); else style.removeProperty('--accent-person');
+    theme.apply();                                              // the browser's bar follows the page
+  },
+};
+
 /* ---------- the person's settings on the server (they follow to every device) ---------- */
 
 let settings = {};
@@ -164,11 +189,14 @@ export const prefs = {
   async load() {
     settings = (await api('GET', '/api/settings')).settings || {};
     if (settings.scheme && settings.scheme !== theme.get()) theme.set(settings.scheme);
+    if ((settings.accent || '') !== accentColor.get()) accentColor.set(settings.accent || '');
     if (settings.lang && settings.lang !== getLangPref()) { setLangPref(settings.lang); return true; }
     return false;
   },
   get: (key, fallback) => (settings[key] === undefined ? fallback : settings[key]),
   async set(key, value) { await api('PUT', '/api/settings/' + encodeURIComponent(key), { value }); settings[key] = value; },
+  /** Takes a setting back to its default (0.5.1). */
+  async remove(key) { await api('DELETE', '/api/settings/' + encodeURIComponent(key)); delete settings[key]; },
 };
 
 /* ---------- toast ---------- */
@@ -668,6 +696,43 @@ export function segmented({ name, label, value, options, onchange }) {
     input.checked = v === value;
     return h('label', null, input, h('span', null, ic ? icon(ic) : null, l));
   }));
+}
+
+/** The colours offered beside the app's own and a free choice (0.5.1): calm, far apart on the wheel, each readable with its derived text. */
+export const ACCENT_PRESETS = ['#1e6fd9', '#00897b', '#2e7d32', '#f9a825', '#ef6c00', '#d32f2f', '#c2185b', '#7b1fa2', '#546e7a'];
+
+/**
+ * A colour picker (0.5.1, COLOR-01): round swatches in a radio group, the first one the app's own colour (value ''), then presets, last a free
+ * choice through the device's colour picker. onchange(value) with '#rrggbb' or ''. Returns the field; .value() reads it.
+ */
+export function colorPicker({ name = 'accent', label, value = '', presets = ACCENT_PRESETS, onchange, appLabel = t('color.app'), customLabel = t('color.custom') }) {
+  let current = HEX.test(value) ? value : '';
+  const radios = [];
+  const pick = (v) => { current = v; paint(); if (onchange) onchange(v); };
+  const swatch = (v, text) => {
+    const input = h('input', { type: 'radio', name, value: v, 'aria-label': text, onchange: () => pick(v) });
+    radios.push(input);
+    const dot = h('span', { class: 'swatch-dot' + (v ? '' : ' app') });
+    if (v) dot.style.background = v;
+    return h('label', { class: 'swatch-pick', title: text }, input, dot);
+  };
+  const free = h('input', { type: 'color', class: 'swatch-free', 'aria-label': customLabel, value: current || '#888888' });
+  const freeDot = h('span', { class: 'swatch-dot free' }, icon('plus'));
+  free.addEventListener('input', () => pick(free.value.toLowerCase()));
+  const freeEl = h('label', { class: 'swatch-pick', title: customLabel }, free, freeDot);
+  function paint() {
+    const preset = current === '' || presets.includes(current);
+    for (const r of radios) r.checked = preset && r.value === current;
+    freeEl.classList.toggle('on', !preset);
+    freeDot.classList.toggle('chosen', !preset);
+    if (preset) freeDot.style.removeProperty('background'); else { freeDot.style.background = current; free.value = current; }
+    freeDot.replaceChildren(icon(preset ? 'plus' : 'edit'));
+  }
+  const group = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': label }, swatch('', appLabel), presets.map((v) => swatch(v, v)), freeEl);
+  paint();
+  const el = h('div', { class: 'field' }, label ? h('span', { class: 'field-label', 'aria-hidden': 'true', text: label }) : null, group);
+  el.value = () => current;
+  return el;
 }
 
 /**

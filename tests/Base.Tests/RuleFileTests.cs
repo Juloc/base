@@ -299,8 +299,13 @@ public partial class RuleFileTests
         var styles = Regex.Replace(Repo.Read("ui", "base.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
-        // the colour of the app reaches the tokens through one place
-        Assert.Matches(@"--accent-base:\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)", Repo.Read("ui", "tokens.css"));
+        // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
+        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("ui", "tokens.css"));
+        // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
+        Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
+        Assert.Contains("setProperty('--accent-person'", Repo.Read("ui", "boot.js"));
+        Assert.Contains("colorPicker({", Repo.Read("ui", "account.js"));
+        None(Files(["samples"], "*.css"), @"--accent-person", "an app sets the person's colour (COLOR-01: it is the person's)");
     }
 
     [Fact]
@@ -428,7 +433,7 @@ public partial class RuleFileTests
         var catalogue = Repo.Read("ui", "catalog.html") + Repo.Read("ui", "catalog.js");
         string[] classes = ["btn", "field", "input", "textarea", "select", "switch", "check", "seg", "card", "list", "row", "table", "badge", "notice", "empty", "spinner", "skeleton", "capsule", "chip", "tile", "tiles", "search", "panel", "tabbar"];
         Assert.All(classes, c => Assert.Matches($@"class=""[^""]*\b{c}\b", catalogue));
-        string[] functions = ["toast(", "openDialog(", "confirmDialog(", "openMenu(", "splitButton(", "field(", "passwordField(", "submit(", "segmented(", "shell(", "router(", "floatBar(", "capsule(", "dropdown(", "choiceTiles(", "actionBar(", "selectionBar(", "navBadge(", "closeDialogs(", "table(", "tabs(", "chips(", "numberBox(", "chart(", "liveFeed(", "timeline(", "ring(", "foldCard(", "flash(", "authCard(", "stateCard(", "mountAuth(", "pwa(", "avatar(", "dayList(", "dayKey(", "connectionsCard(", "aiCard("];
+        string[] functions = ["toast(", "openDialog(", "confirmDialog(", "openMenu(", "splitButton(", "field(", "passwordField(", "submit(", "segmented(", "shell(", "router(", "floatBar(", "capsule(", "dropdown(", "choiceTiles(", "actionBar(", "selectionBar(", "navBadge(", "closeDialogs(", "table(", "tabs(", "chips(", "numberBox(", "chart(", "liveFeed(", "timeline(", "ring(", "foldCard(", "flash(", "authCard(", "stateCard(", "mountAuth(", "pwa(", "avatar(", "dayList(", "dayKey(", "connectionsCard(", "aiCard(", "colorPicker(", "brand("];
         Assert.All(functions, f => Assert.Contains(f, catalogue));
         Assert.Contains("Object.keys(GLYPHS)", catalogue);                                 // every icon, by itself
         // every colour token is shown

@@ -101,6 +101,10 @@ export default {
   'settings.schemeLight': 'Hell',
   'settings.schemeDark': 'Dunkel',
   'settings.language': 'Sprache',
+  'settings.accent': 'Farbe',
+  'settings.accentHint': 'Deine eigene Farbe für diese App. Alle anderen Farben richten sich danach.',
+  'color.app': 'Farbe der App',
+  'color.custom': 'Eigene Farbe wählen',
 
   'account.security': 'Konto und Sicherheit',
   'account.password': 'Passwort',
