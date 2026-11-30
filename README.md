@@ -61,7 +61,21 @@ scripts/sync-base.sh ../notes
 
 renews the copy from the newest release (the tag `v*` with the highest version), never from what is still being built on `main`. Read [CHANGELOG.md](CHANGELOG.md) first; then build and look at the app. `new-app.sh` makes an app from that release too. To try something not yet released in an app, all three take `--head`: the working tree as it is; sync again after the release.
 
+## Check an app before a push
+
+```bash
+base/tools/check.sh
+```
+
+run inside an app, is the one check before every push: the build, the file rules above, the app's tests and a walkthrough in a browser. Every step answers in one line, the last line is `check: green` or `check: red (...)`. The walkthrough (`base/tools/walkthrough.sh`, also on its own) starts a throwaway instance of the app, opens every place of the menu at 375, 820 and 1440 px, and reports a page wider than its window, a table that scrolls the page, layout that jumps while loading, console errors and failed requests; its pictures go to `~/.local/share/base-walkthrough/`. It needs Docker and a Chromium on the machine, and is skipped with a note where they are missing.
+
 ## Work on the base
+
+```bash
+tools/check.sh
+```
+
+is the same check for the base itself: the build, the tests and the walkthrough of the start app.
 
 ```bash
 scripts/test.sh
