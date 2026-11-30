@@ -16,7 +16,7 @@ namespace Base.Tests;
 /// </summary>
 public partial class HubPageTests
 {
-    private const string FlowCookie = "skeleton_hubflow";
+    private const string FlowCookie = "startapp_hubflow";
 
     private sealed class World : IAsyncDisposable
     {
@@ -591,7 +591,7 @@ public partial class HubPageTests
         Assert.Equal("dns.key", await w.Db.ScalarAsync<string>("select detail from account_audit where event = 'stepup.hub' and user_name = 'anna'"));
         // the confirm page now leads on at once, and the person sees the hint "Confirmed"
         Assert.Equal("/items/new", StartAppKit.Location((await w.Kit.VisitAsync(confirm, w.Cookie(fresh.Session!))).Response));
-        Assert.Equal("stepup.done", StartAppKit.SetCookie(fresh.Response, "skeleton_hint").Value);
+        Assert.Equal("stepup.done", StartAppKit.SetCookie(fresh.Response, "startapp_hint").Value);
 
         // a person with an own password confirms with it, not at the hub: the hub door only sends her back to the confirm page
         var localBegin = await w.Kit.SendFormAsync(HubPaths.Confirm, w.Admin.Who, ("purpose", "x"), ("next", "/people"));

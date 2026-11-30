@@ -177,7 +177,7 @@ public class PageGuardTests
         Assert.Equal(member.Id, await db.ScalarAsync<Guid>("select user_id from sk_items where title = 'Buy milk' and note = 'two <litres>'"));
 
         // the hint travels as a cookie that holds only a text key
-        var (key, header) = StartAppKit.SetCookie(post, "skeleton_hint");
+        var (key, header) = StartAppKit.SetCookie(post, "startapp_hint");
         Assert.Equal("hint.saved", key);
         Assert.Contains("httponly", header!, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=strict", header, StringComparison.OrdinalIgnoreCase);
@@ -186,12 +186,12 @@ public class PageGuardTests
         Assert.DoesNotContain("secure", header, StringComparison.OrdinalIgnoreCase);                  // plain http on localhost
 
         // the next page shows it once, in words, with the role status, and clears the cookie
-        var next = await kit.Client.SendAsync(kit.Get("/", member.Token, extraCookie: "skeleton_hint=" + key));
+        var next = await kit.Client.SendAsync(kit.Get("/", member.Token, extraCookie: "startapp_hint=" + key));
         var html = await StartAppKit.Html(next);
         Assert.Contains("role=\"status\"", html);
         Assert.Contains("Gespeichert.", html);
         Assert.Contains("Buy milk", html);
-        var (cleared, clearHeader) = StartAppKit.SetCookie(next, "skeleton_hint");
+        var (cleared, clearHeader) = StartAppKit.SetCookie(next, "startapp_hint");
         Assert.Equal("", cleared);
         Assert.Matches("(?i)max-age=0|expires=", clearHeader!);
 
@@ -210,12 +210,12 @@ public class PageGuardTests
 
         foreach (var junk in new[] { "not.a.text", "<script>x</script>", new string('a', 500) })
         {
-            var r = await kit.Client.SendAsync(kit.Get("/", member.Token, extraCookie: "skeleton_hint=" + Uri.EscapeDataString(junk)));
+            var r = await kit.Client.SendAsync(kit.Get("/", member.Token, extraCookie: "startapp_hint=" + Uri.EscapeDataString(junk)));
             Assert.Equal(HttpStatusCode.OK, r.StatusCode);
             var html = await StartAppKit.Html(r);
             Assert.DoesNotContain("role=\"status\"", html);
             Assert.DoesNotContain("<script>x", html);
-            Assert.Equal("", StartAppKit.SetCookie(r, "skeleton_hint").Value);
+            Assert.Equal("", StartAppKit.SetCookie(r, "startapp_hint").Value);
         }
     }
 
@@ -391,7 +391,7 @@ public class PageGuardTests
 
         var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("x"), cookieName: StartAppKit.SecureCookie));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
-        var (hint, hintHeader) = StartAppKit.SetCookie(post, "__Host-skeleton_hint");
+        var (hint, hintHeader) = StartAppKit.SetCookie(post, "__Host-startapp_hint");
         Assert.Equal("hint.saved", hint);
         Assert.Contains("secure", hintHeader!, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("httponly", hintHeader, StringComparison.OrdinalIgnoreCase);

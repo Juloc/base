@@ -155,7 +155,7 @@ public class ContractPwaTests
         var worker = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         // the cache is named after the versions and the build id, so a new build starts empty and the old ones are deleted when it takes over
-        Assert.Matches($"const CACHE = 'skeleton-[^']+-base[^']+-{buildId}';", worker);
+        Assert.Matches($"const CACHE = 'startapp-[^']+-base[^']+-{buildId}';", worker);
         Assert.Contains($"const FILES = '/a/{buildId}/';", worker);
         Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", worker);
         // what it keeps at its install: the page without a network and the look under the build id, nothing else

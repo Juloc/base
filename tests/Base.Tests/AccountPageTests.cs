@@ -103,7 +103,7 @@ public class AccountPageTests
         Assert.Equal("/account", StartAppKit.Location(changed.Response));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", jul.Id));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", other)).Response.StatusCode);            // the other device has to sign in again
-        var back = await kit.Client.SendAsync(kit.Get("/account", jul.Token, extraCookie: StartAppKit.SetCookie(changed.Response, "skeleton_hint").Value is { } hint ? "skeleton_hint=" + hint : null), TestContext.Current.CancellationToken);
+        var back = await kit.Client.SendAsync(kit.Get("/account", jul.Token, extraCookie: StartAppKit.SetCookie(changed.Response, "startapp_hint").Value is { } hint ? "startapp_hint=" + hint : null), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, back.StatusCode);
         Assert.Contains("Password changed, other devices signed out.", await back.Content.ReadAsStringAsync());
 
