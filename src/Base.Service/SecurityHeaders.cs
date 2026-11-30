@@ -1,7 +1,9 @@
-namespace Base.Web;
+using Microsoft.AspNetCore.Http;
+
+namespace Base.Service;
 
 /// <summary>
-/// The security headers of every answer (SEC-01). The content policy allows only what the app itself serves: no inline script, no inline style,
+/// The security headers of every answer (SEC-01), for the 0.x API and for the pages and files of 1.0 alike (it lives here so both layers reach it). The content policy allows only what the app itself serves: no inline script, no inline style,
 /// no foreign origin, no framing except by the connected hub when the app allows it (SEC-02). That is why the look has no build step and no CDN: everything comes from this server.
 /// </summary>
 public static class SecurityHeaders
@@ -9,7 +11,7 @@ public static class SecurityHeaders
     public const string Csp = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; "
                             + "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 
-    /// <summary>The policy when the app may be shown in a window of the connected hub: only that origin may frame it (an origin from <see cref="HubUrl.Normalize"/>, so it holds no space or semicolon).</summary>
+    /// <summary>The policy when the app may be shown in a window of the connected hub: only that origin may frame it (an origin from <c>HubUrl.Normalize</c> in Base.Web, so it holds no space or semicolon).</summary>
     public static string CspFramedBy(string origin) => Csp.Replace("frame-ancestors 'none'", "frame-ancestors " + origin, StringComparison.Ordinal);
 
     public const string Permissions = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";

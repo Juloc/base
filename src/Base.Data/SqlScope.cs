@@ -9,7 +9,7 @@ namespace Base.Data;
 /// <see cref="Statements"/> and <see cref="DbTime"/>, so a page that asks too often is seen by number, not by feeling.
 /// There is no explicit <c>BEGIN</c> and <c>COMMIT</c>: a batch is one implicit transaction, and an explicit one would add a trip to every page.
 /// </summary>
-public sealed class SqlScope(NpgsqlDataSource read) : IAsyncDisposable
+public sealed class SqlScope(NpgsqlDataSource read) : IBatchSender, IAsyncDisposable
 {
     private NpgsqlConnection? _conn;
     private long _ticks;
@@ -30,7 +30,9 @@ public sealed class SqlScope(NpgsqlDataSource read) : IAsyncDisposable
         return rows.Items;
     }
 
-    internal async ValueTask SendAsync(NpgsqlBatch batch, List<SqlBatch.Part> parts, CancellationToken ct)
+    ValueTask IBatchSender.SendAsync(NpgsqlBatch batch, List<SqlBatch.Part> parts, CancellationToken ct) => SendCoreAsync(batch, parts, ct);
+
+    private async ValueTask SendCoreAsync(NpgsqlBatch batch, List<SqlBatch.Part> parts, CancellationToken ct)
     {
         var start = Stopwatch.GetTimestamp();
         try
@@ -39,17 +41,18 @@ public sealed class SqlScope(NpgsqlDataSource read) : IAsyncDisposable
             batch.Connection = _conn;
             Trips++;
             Statements += parts.Count;
-            await using var r = await batch.ExecuteReaderAsync(ct);
-            for (var i = 0; i < parts.Count; i++)
-            {
-                if (i > 0 && !await r.NextResultAsync(ct)) throw new InvalidOperationException("The server sent fewer result sets than statements.");
-                await parts[i].ReadAsync(r, ct);
-            }
+            await SqlBatch.ExecuteAsync(batch, parts, ct);
         }
         finally { _ticks += Stopwatch.GetTimestamp() - start; }
     }
 
     public ValueTask DisposeAsync() => _conn is { } c ? c.DisposeAsync() : ValueTask.CompletedTask;
+}
+
+/// <summary>What sends a batch: the read scope of a request, or a write transaction. Each counts its own trips.</summary>
+internal interface IBatchSender
+{
+    ValueTask SendAsync(NpgsqlBatch batch, List<SqlBatch.Part> parts, CancellationToken ct);
 }
 
 /// <summary>
@@ -58,12 +61,12 @@ public sealed class SqlScope(NpgsqlDataSource read) : IAsyncDisposable
 /// </summary>
 public sealed class SqlBatch
 {
-    private readonly SqlScope _scope;
+    private readonly IBatchSender _scope;
     private readonly NpgsqlBatch _batch = new();
     private readonly List<Part> _parts = [];
     private bool _sent;
 
-    internal SqlBatch(SqlScope scope) => _scope = scope;
+    internal SqlBatch(IBatchSender scope) => _scope = scope;
 
     public Rows<T> Add<T>(string sql, Func<NpgsqlDataReader, T> map, params object?[] args)
     {
@@ -82,6 +85,17 @@ public sealed class SqlBatch
         _sent = true;
         if (_parts.Count == 0) return;
         await _scope.SendAsync(_batch, _parts, ct);
+    }
+
+    /// <summary>Sends the batch and reads the result set of every part, in order. Shared by the read scope and the write transaction.</summary>
+    internal static async ValueTask ExecuteAsync(NpgsqlBatch batch, List<Part> parts, CancellationToken ct)
+    {
+        await using var r = await batch.ExecuteReaderAsync(ct);
+        for (var i = 0; i < parts.Count; i++)
+        {
+            if (i > 0 && !await r.NextResultAsync(ct)) throw new InvalidOperationException("The server sent fewer result sets than statements.");
+            await parts[i].ReadAsync(r, ct);
+        }
     }
 
     public abstract class Part

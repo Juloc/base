@@ -78,6 +78,7 @@ public sealed class Assets
     private Task Serve(HttpContext ctx, string id, string path)
     {
         var response = ctx.Response;
+        Base.Service.SecurityHeaders.Apply(ctx);
         if (id != BuildId || !_files.TryGetValue(path, out var file))
         {
             response.StatusCode = StatusCodes.Status404NotFound;

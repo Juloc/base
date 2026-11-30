@@ -19,11 +19,15 @@ public ref struct Html
     private bool _inTag;
     private bool _classOpen, _classDone;
 
-    public Html(IBufferWriter<byte> writer, TextSet texts)
+    /// <param name="formToken">The session's token for plain forms (SEC-04): the <c>Form</c> component writes it into its hidden field. Null on a page without a session.</param>
+    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null)
     {
         _w = writer;
         _texts = texts;
+        FormToken = formToken;
     }
+
+    public readonly string? FormToken { get; }
 
     public readonly TextSet Texts => _texts;
 
