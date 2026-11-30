@@ -351,6 +351,45 @@ public class HubAiTests
     }
 
     [Fact]
+    public async Task Plain_http_goes_only_to_what_resolves_inside_and_never_to_a_metadata_address()
+    {
+        // 0.5.1, a finding of school-notes: http was judged on the typed name, not on the resolved address; a name without a dot can resolve through the
+        // search domain to a public address, and the key would travel in clear. Now the connection itself checks what the name resolves to.
+        await using var w = await World.CreateAsync(connect: false);
+        var port = new Uri(w.Hub.Url).Port;
+        async Task<string?> Through(string inner, Func<string, IPAddress[]> resolve)
+        {
+            Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = inner, key = TestAiHub.Key })).StatusCode);
+            HubDirectory.TestResolve.Value = resolve;
+            try { var r = await w.AskAsync(); return r.Ok ? null : r.Error!.Code; }
+            finally { HubDirectory.TestResolve.Value = null; }
+        }
+        // allowed: plain http to a service of the stack that resolves to this machine; the hub gets the call
+        Assert.Null(await Through(Http($"hubbox:{port}"), _ => [IPAddress.Loopback]));
+        Assert.Single(w.Hub.Chats);
+        // refused: the same name resolving to a public address (and to nothing private beside it); nothing reaches the hub
+        Assert.Equal(AiCodes.Unavailable, await Through(Http($"hubbox:{port}"), _ => [IPAddress.Parse("203.0.113.7")]));
+        // refused: metadata, also over https and inside the private IPv6 range, and IPv4 metadata wrapped in NAT64 or mapped forms
+        var metadataV4 = new IPAddress(new byte[] { 169, 254, 169, 254 });                              // built from bytes: no such literal in the repository (SEC-06)
+        foreach (var meta in new[] { IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("64:ff9b::a9fe:a9fe"), IPAddress.Parse("64:ff9b:1::a9fe:a9fe"), IPAddress.Parse("::ffff:a9fe:a9fe"), metadataV4, IPAddress.Parse("fe80::1") })
+            Assert.Equal(AiCodes.Unavailable, await Through($"https://meta.box:{port}", _ => [meta]));
+        // refused for http, though allowed as such: a public address wrapped in NAT64 is still public
+        Assert.Equal(AiCodes.Unavailable, await Through(Http($"hubbox:{port}"), _ => [IPAddress.Parse("64:ff9b::cb00:7107")]));
+        // a name with a public and a private address: only the private one is used, and the call arrives
+        Assert.Null(await Through(Http($"hubbox:{port}"), _ => [IPAddress.Parse("203.0.113.7"), IPAddress.Loopback]));
+        Assert.Equal(2, w.Hub.Chats.Count);                                                            // only the two allowed calls arrived
+
+        // the rules themselves
+        foreach (var inside in new[] { "127.0.0.1", "::1", "10.0.0.1", "172.16.0.0", "192.168.0.0", "fd12::1", "::ffff:10.0.0.1", "64:ff9b::a00:1" })
+            Assert.True(HubDirectory.Inside(IPAddress.Parse(inside)) && HubDirectory.Allowed(IPAddress.Parse(inside)), inside);
+        foreach (var outside in new[] { IPAddress.Parse("203.0.113.7"), IPAddress.Parse("198.51.100.1"), new IPAddress(new byte[] { 172, 32, 0, 1 }), IPAddress.Parse("2001:db8::1"), IPAddress.Parse("64:ff9b::cb00:7107") })
+            Assert.False(HubDirectory.Inside(outside), outside.ToString());
+        foreach (var never in new[] { metadataV4, IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("fd00:ec2::23"), IPAddress.Parse("64:ff9b::a9fe:a9fe"), IPAddress.Parse("::a9fe:a9fe"), IPAddress.Parse("fe80::1"), IPAddress.Any, IPAddress.IPv6Any, new IPAddress(new byte[] { 224, 0, 0, 1 }), IPAddress.Parse("ff02::1") })
+            Assert.False(HubDirectory.Allowed(never), never.ToString());
+        Assert.Null(HubKeyStore.NormalizeInnerUrl(Http("[fd00:ec2::254]:8080")));                     // and it cannot even be typed as the inner address
+    }
+
+    [Fact]
     public async Task The_models_answer_of_the_hub_is_read_in_its_confirmed_shape()
     {
         // GET {hub}/api/ai/v1/models as JulOS confirmed it (0.5.1): {"models":[{id, provider, name, efforts, default}], "default": id | null, "unavailable": [provider]}
