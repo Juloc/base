@@ -2,7 +2,8 @@
  * The pieces of pages (0.4, steps 4 and 5): what an app builds its pages from once it has the shell and the controls of base.js.
  *   table           a white table that turns into two-line rows on a phone: one action column, rows that fold open, a tree of groups, selection
  *   tabs, chips     a bar of tabs and a row of filter chips; on a phone one row you swipe sideways (periods are tabs({ size: 's' }))
- *   numberBox, numberStrip   a tonal icon, a big number, a label, an optional change; the strip is a row you swipe on a phone
+ *   numberBox, numberStrip   a tonal icon, a big number, a label, an optional change and quiet line; up to four boxes a 2×2 grid on a phone, more a strip you swipe
+ *   tickButton      a round button that ticks a row off in one tap (0.5.1)
  *   chart           a stacked area chart in SVG, a legend that hides a series, a dark box with every value on hover and on tap
  *   liveFeed        rows that arrive at the top without anything being rebuilt; pause and resume
  *   timeline        day headings and cards on a line with a round state node (a short history)
@@ -141,18 +142,47 @@ export function avatar({ name = '', image, icon: symbol, cat, size = 'row', shap
 
 /**
  * A number box (0.4): a tonal icon square, a big number, a small label, an optional change.
- * { icon, value (number or text), label, change?: { text, dir: 'up' | 'down' | 'flat', tone?: 'ok' | 'danger' }, href? }. With href the box is a link.
+ * { icon, value (number or text), label, change?: { text, dir: 'up' | 'down' | 'flat', tone?: 'ok' | 'danger' }, note?, href? }. With href the box is a link.
+ * note (0.5.1, finance): a second, quiet line under the label ("bis zum 14. Dez.", "ohne 3 vorgemerkte"); it never pushes the number.
  * The change has an arrow and a text, so colour is never the only signal.
  */
-export function numberBox({ icon: name, value, label, change, href }) {
+export function numberBox({ icon: name, value, label, change, note, href }) {
   return h(href ? 'a' : 'div', { class: 'number-box', href }, name ? h('span', { class: 'number-icon' }, icon(name)) : null,
     h('span', { class: 'number-text' },
       h('b', { class: 'number-value' }, typeof value === 'number' ? fmtNumber(value) : value, change ? h('span', { class: `number-change ${change.dir || 'flat'} ${change.tone || ''}`.trim() }, change.dir === 'up' ? icon('up') : change.dir === 'down' ? icon('down') : null, change.text) : null),
-      h('span', { class: 'number-label', text: label })));
+      h('span', { class: 'number-label', text: label }),
+      note ? h('span', { class: 'number-note' }, content(note)) : null));
 }
-/** Number boxes in a row: a grid on a wide screen, a strip you swipe on a phone. boxes: nodes from numberBox(). */
+/**
+ * Number boxes in a row: a grid on a wide screen. On a phone (0.5.1, todo) up to four boxes stand as a grid of two columns, so none is hidden;
+ * more are a strip you swipe, the next box peeking in and the edge fading as the cue that there is more. A grid never gets the fade mask:
+ * a mask cuts the boxes' corners and shadows (docs/LESSONS.md). boxes: nodes from numberBox().
+ */
 export function numberStrip(boxes, label) {
-  return swipeFade(h('div', { class: 'number-strip swipe', role: label ? 'group' : null, 'aria-label': label }, boxes));
+  const list = (Array.isArray(boxes) ? boxes : [boxes]).filter(Boolean);
+  const props = { role: label ? 'group' : null, 'aria-label': label };
+  if (list.length <= 4) return h('div', { ...props, class: 'number-strip grid' }, list);
+  return swipeFade(h('div', { ...props, class: 'number-strip swipe' }, list));
+}
+
+/**
+ * A round button that ticks a row off in one tap (0.5.1, todo): 44 px to press, a 26 px ring in the ink of the accent; hovered it shows the tick,
+ * pressed it fills at once while run() works, and goes back with a toast when run() fails. { label (what it does, for a screen reader), run, done? }.
+ * A click does not reach the row around it. Returns the button; .set(done) shows a state the app learnt otherwise.
+ */
+export function tickButton({ label, run, done = false }) {
+  const b = h('button', { class: 'tick-button' + (done ? ' done' : ''), type: 'button', 'aria-label': label, 'aria-pressed': String(done) }, icon('check'));
+  const set = (on) => { b.classList.toggle('done', on); b.setAttribute('aria-pressed', String(on)); };
+  b.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    if (b.disabled || !run) return;
+    const was = b.classList.contains('done');
+    b.disabled = true; set(!was);
+    try { await run(!was); } catch (err) { set(was); toast(err instanceof ApiError ? errorText(err) : t('err.failed'), { kind: 'danger' }); if (!(err instanceof ApiError)) console.error(err); }
+    finally { b.disabled = false; }
+  });
+  b.set = set;
+  return b;
 }
 
 /**

@@ -1,7 +1,7 @@
 /* The script of the catalogue page: shows the code of every example (read from the example itself), runs the examples that are
  * JavaScript, and lets one try light, dark and any accent hue. English only: the page is for people who build apps. */
 import { h, icon, brand, svg, hydrateIcons, colorPicker, toast, openDialog, confirmDialog, openMenu, splitButton, floatBar, actionBar, selectionBar, navBadge, dropdown, choiceTiles, switchField, field, passwordField, submit, segmented, theme, badge, ApiError } from './base.js';
-import { table, tabs, chips, numberBox, numberStrip, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
+import { table, tabs, chips, numberBox, numberStrip, tickButton, chart, liveFeed, timeline, ring, foldCard, flash, avatar, dayList, dayKey, dayLabelOf, toolbar, flowSteps, fileDrop, spark, meter } from './parts.js';
 import { authCard, stateCard } from './gate.js';
 import { confirmIdentity, aiCard } from './account.js';
 import { connectionsCard } from './hub.js';
@@ -278,9 +278,14 @@ const demos = {
         numberBox({ icon: 'activity', value: 18420, label: 'Requests', change: { text: '12 %', dir: 'up', tone: 'ok' } }),
         numberBox({ icon: 'shield', value: 37, label: 'Blocked', change: { text: '5 %', dir: 'down' } }),
         numberBox({ icon: 'alert', value: 4, label: 'Errors', change: { text: '2', dir: 'up', tone: 'danger' } }),
-        numberBox({ icon: 'clock', value: '48 ms', label: 'Median time' }),
+        numberBox({ icon: 'clock', value: '48 ms', label: 'Median time', note: 'without the 3 slowest' }),
       ], 'Today'),
+      numberStrip(['Income', 'Spending', 'Set aside', 'Saving rate', 'Transfers', 'Refunds'].map((label, i) => numberBox({ icon: ['coins', 'cart', 'piggy', 'chart', 'arrows', 'refund'][i], value: [3200, 2140, 600, '19 %', 4, 2][i], label, note: i === 0 ? 'until 14 Dec' : null })), 'This month'),
       h('div', { class: 'cluster' }, ring(21, 30, '', { label: '21 of 30 days left' }), ring(9, 30, 'warn'), ring(2, 30, 'danger'), ring(30, 30, 'ok', { text: 'OK', label: 'valid' })));
+  },
+  tick() {
+    const row = (title, done) => h('li', null, h('div', { class: 'row' }, tickButton({ label: 'Done: ' + title, done, run: (on) => new Promise((r) => setTimeout(r, 300)).then(() => toast(on ? title + ' done' : title + ' open again')) }), h('span', { class: 'row-main' }, h('span', { class: 'row-title', text: title }))));
+    return h('ul', { class: 'list card flush' }, row('Take out the bins', false), row('Water the plants', true), row('Call the plumber', false));
   },
   checks() {
     const some = h('input', { type: 'checkbox', 'aria-label': 'All rows' });

@@ -195,6 +195,12 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
         </div>
       </section>
 
+      <section class="cat-item" id="tick-button">
+        <h2 class="h1">Tick button</h2>
+        <p class="muted"><code class="mono">tickButton({ label, run, done })</code> (0.5.1, todo): a round button that ticks a row off in one tap, 44 px to press, a ring in the ink of the accent. It fills at once while <code class="mono">run(done)</code> works and goes back with a toast when it fails; a click does not reach the row. <code class="mono">label</code> says what it does ("Done: Take out the bins").</p>
+        <div class="cat-demo" data-run="tick" data-inline></div>
+      </section>
+
       <section class="cat-item" id="colour-picker">
         <h2 class="h1">Colour picker</h2>
         <p class="muted"><code class="mono">colorPicker({ name, label, value, onchange })</code> (0.5.1, COLOR-01): round swatches of 44 px, the first the app's own colour (value <code class="mono">''</code>), then calm presets, last a free choice through the device's own picker. The settings card <code class="mono">appearanceCard()</code> uses it for the person's own colour: it is kept as the setting <code class="mono">accent</code> (<code class="mono">#rrggbb</code>, checked by the server), set on the page as <code class="mono">--accent-person</code> (<code class="mono">accentColor.set()</code>, and by <code class="mono">boot.js</code> before the first paint) and wins over the app's <code class="mono">--accent-color</code>; every other colour derives from it with readable text, as from the app's. Here it only says what was chosen.</p>
@@ -369,7 +375,7 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
 
       <section class="cat-item wide" id="numbers">
         <h2 class="h1">Number box</h2>
-        <p class="muted"><code class="mono">numberBox({ icon, value, label, change })</code>: a tonal icon square, a big number, a small label, an optional change (an arrow and a text). <code class="mono">numberStrip()</code> lays them in a grid; on a phone it is a strip you swipe. <code class="mono">ring(value, max, state)</code> is a ring with a number for days left.</p>
+        <p class="muted"><code class="mono">numberBox({ icon, value, label, change })</code>: a tonal icon square, a big number, a small label, an optional change (an arrow and a text). <code class="mono">note</code> (0.5.1) is a second, quiet line under the label. <code class="mono">numberStrip()</code> lays them in a grid; on a phone up to four boxes stand as two columns (0.5.1, nothing hidden, no fade mask), more are a strip you swipe with the next box peeking in and a soft edge as the cue (the second strip; look at it at 375 px). <code class="mono">ring(value, max, state)</code> is a ring with a number for days left.</p>
         <div class="cat-demo" data-run="numbers" data-inline></div>
       </section>
 
