@@ -75,6 +75,7 @@ catalog.field.date = Date
 catalog.field.note = Note
 catalog.field.search = Search the entries
 catalog.field.hint = A number from 0 to 100.
+catalog.field.note_hint = Höchstens {n} Zeichen.
 catalog.field.list = List
 catalog.field.home = Home
 catalog.field.work = Work
