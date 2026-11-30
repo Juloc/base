@@ -225,38 +225,85 @@ steps="$(cat "$report")"
   eps=0
   while IFS= read -r -d '' f; do
     awk -v file="$(rel "$f")" '
-      { line[NR] = $0 }
+      function strarg(t,   m) {   # the first string literal of t when it is the first argument; a constant of the file; else unknown
+        if (match(t, /^[[:space:]]*"[^"]*"/)) { m = substr(t, RSTART, RLENGTH); gsub(/^[[:space:]]*"|"$/, "", m); return m }
+        if (match(t, /^[[:space:]]*[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[,)]/)) { m = substr(t, RSTART, RLENGTH); gsub(/^[[:space:]]+|[[:space:]]*[,)]$/, "", m); sub(/^.*\./, "", m); if (m in const) return const[m] }
+        return "\001"
+      }
+      { line[NR] = $0
+        if (match($0, /const[[:space:]]+string[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*"[^"]*"/)) {
+          c = substr($0, RSTART, RLENGTH); name = c; sub(/^const[[:space:]]+string[[:space:]]+/, "", name); sub(/[[:space:]]*=.*$/, "", name)
+          val = c; sub(/^[^"]*"/, "", val); sub(/"$/, "", val); const[name] = val } }
       END {
+        # groups: var g = <x>.MapGroup(arg) with what is chained to it (until the end of the statement); a group of a group adds its prefix
         for (i = 1; i <= NR; i++) {
-          if (match(line[i], /\.Map(Get|Post|Put|Delete|Patch)\(/) == 0) continue
+          if (!match(line[i], /(var|[A-Za-z_]+)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*[A-Za-z_][A-Za-z0-9_]*\.MapGroup\(/)) continue
+          decl = substr(line[i], RSTART, RLENGTH); gv = decl; sub(/[[:space:]]*=.*$/, "", gv); sub(/^.*[[:space:]]/, "", gv)
+          parent = decl; sub(/\.MapGroup\($/, "", parent); sub(/^.*=[[:space:]]*/, "", parent)
+          arg = substr(line[i], RSTART + RLENGTH); p = strarg(arg)
+          pre = (p == "\001") ? "\001" : ((parent in gpre && gpre[parent] != "\001") ? gpre[parent] p : (parent in gpre ? "\001" : p))
+          gpre[gv] = pre; grole[gv] = (parent in grole) ? grole[parent] : ""
+          for (j = i; j <= NR && j < i + 15; j++) {
+            if (match(line[j], /RequireRole\("[^"]+"\)/)) grole[gv] = substr(line[j], RSTART + 13, RLENGTH - 15)
+            if (line[j] ~ /AllowAnonymous/) grole[gv] = "nobody (public)"
+            if (line[j] ~ /RequireStepUp/) gstep[gv] = " (step-up)"
+            if (j > i && line[j] ~ /;[[:space:]]*(\/\/.*)?$/) break
+            if (j == i && line[j] ~ /;[[:space:]]*(\/\/.*)?$/) break
+          }
+        }
+        for (g in gpre) for (k = 1; k <= NR; k++) {   # anything else done to a group: a filter or a policy the stub cannot read
+          if (match(line[k], "(^|[^A-Za-z0-9_])" g "\\.(AddEndpointFilter|RequireAuthorization|WithMetadata|AddEndpointFilterFactory)")) gother[g] = "unknown (the group " g " has a filter or policy: " file ":" k ")"
+        }
+        for (i = 1; i <= NR; i++) {
+          if (!match(line[i], /[A-Za-z_][A-Za-z0-9_]*\.Map(Get|Post|Put|Delete|Patch)\(/)) continue
+          recv = substr(line[i], RSTART, RLENGTH); sub(/\..*$/, "", recv)
           verb = line[i]; sub(/^.*\.Map/, "", verb); sub(/\(.*$/, "", verb)
           rest = line[i]; sub(/^.*\.Map(Get|Post|Put|Delete|Patch)\(/, "", rest)
-          if (match(rest, /"[^"]*"/) == 0) continue
-          route = substr(rest, RSTART + 1, RLENGTH - 2)
-          role = "any signed-in person"; step = ""
+          route = strarg(rest)
+          if (route == "\001") continue
+          prefix = ""; role = "any signed-in person"; step = ""
+          if (recv in gpre) {
+            prefix = gpre[recv]
+            if (prefix == "\001") prefix = "<unknown prefix of the group " recv ">"
+            if (recv in gother) role = gother[recv]
+            else if (grole[recv] != "") role = grole[recv]
+            step = gstep[recv]
+          }
+          handler = rest; sub(/^[[:space:]]*"[^"]*"[[:space:]]*,[[:space:]]*/, "", handler)
+          hname = ""; if (match(handler, /^[A-Za-z_][A-Za-z0-9_.]*[[:space:]]*[,)]/)) { hname = substr(handler, RSTART, RLENGTH); gsub(/[[:space:]]*[,)]$/, "", hname); sub(/^.*\./, "", hname) }
           for (j = i; j <= NR && j < i + 60; j++) {
             if (j > i && match(line[j], /\.Map(Get|Post|Put|Delete|Patch)\(/)) break
             if (match(line[j], /RequireRole\("[^"]+"\)/)) { role = substr(line[j], RSTART + 13, RLENGTH - 15) }
             if (line[j] ~ /RequireStepUp/) step = " (step-up)"
             if (line[j] ~ /AllowAnonymous/) role = "nobody (public)"
           }
-          print toupper(verb) "\t" route "\t" role step "\t" file ":" i
+          print toupper(verb) "\t" prefix route "\t" role step "\t" file ":" i "\t" hname
         }
       }' "$f"
   done < <(find "$proj" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0) | sort -t$'\t' -k4,4V > "$BASE_TMP/endpoints"
   if [ ! -s "$BASE_TMP/endpoints" ]; then echo "No mapped endpoint found (\`MapGet\`, \`MapPost\`, \`MapPut\`, \`MapDelete\`) in the project."; echo; fi
-  while IFS=$'\t' read -r verb route role at; do
+  while IFS=$'\t' read -r verb route role at hname; do
     op=Write; [ "$verb" != GET ] || op=Read
     case "$verb" in GET) vn=Read ;; POST) vn=Write ;; PUT) vn=Update ;; DELETE) vn=Delete ;; *) vn=Write ;; esac
-    segs=""; last=""
+    segs=""; last=""; prev=""
     IFS='/' read -ra parts <<< "$route"
     for p in "${parts[@]}"; do
       [ -n "$p" ] || continue; last="$p"
       case "$p" in api|v1|\{*) continue ;; esac
-      p="${p//[^A-Za-z0-9]/ }"; for w in $p; do segs+="$(tr '[:lower:]' '[:upper:]' <<< "${w:0:1}")${w:1}"; done
+      prev="$p"
     done
-    [[ "$last" != \{* ]] || segs+="One"
-    cls="$vn$segs"; n=1; base_cls="$cls"
+    for p in "${parts[@]}"; do
+      [ -n "$p" ] || continue
+      case "$p" in api|v1|\{*|\<*) continue ;; esac
+      w0="$p"
+      # the last word of the path before a route value is the one thing: routes/{id} is one Route (the stub is named for one, not for a list)
+      if [[ "$last" == \{* && "$p" == "$prev" ]]; then case "$w0" in *ies) w0="${w0%ies}y" ;; *ss|*us) ;; *s) w0="${w0%s}" ;; esac; fi
+      p="${w0//[^A-Za-z0-9]/ }"; for w in $p; do segs+="$(tr '[:lower:]' '[:upper:]' <<< "${w:0:1}")${w:1}"; done
+    done
+    cls="$vn$segs"
+    # a handler that has a name (a method group, MapGet("/x", ListRoutes)) is the better name
+    if [ -n "$hname" ] && [[ "$hname" =~ ^[A-Za-z][A-Za-z0-9_]*$ ]]; then cls="$(tr '[:lower:]' '[:upper:]' <<< "${hname:0:1}")${hname:1}"; fi
+    n=1; base_cls="$cls"
     while grep -qxF "$cls" "$BASE_TMP/names"; do n=$((n + 1)); cls="$base_cls$n"; done
     echo "$cls" >> "$BASE_TMP/names"
     eps=$((eps + 1))
@@ -274,13 +321,15 @@ steps="$(cat "$report")"
   echo "## Pages to page classes"
   echo
   : > "$BASE_TMP/pagenames"
-  find "$proj/wwwroot" -name '*.js' -not -path '*/i18n/*' -print0 2>/dev/null | sort -z | xargs -0 -r awk -v root="$app/" '
-    FNR == 1 { inrouter = 0 }
-    /router\(\{/ { inrouter = 1; next }
-    inrouter && /^[[:space:]]*\}/ { inrouter = 0 }
-    inrouter && match($0, /^[[:space:]]*\x27\/[^\x27]*\x27[[:space:]]*:/) {
-      r = $0; sub(/^[[:space:]]*\x27/, "", r); sub(/\x27[[:space:]]*:.*$/, "", r)
-      f = FILENAME; sub(root, "", f); print r "\t" f ":" FNR
+  # a file with a call router( is read: every line that is a path key of an object, '/path': <function or name> (the table of the page, however it is wrapped; a hash router too)
+  find "$proj/wwwroot" -name '*.js' -not -path '*/i18n/*' -print0 2>/dev/null | sort -z | xargs -0 -r -n1 awk -v root="$app/" '
+    { line[FNR] = $0; if ($0 ~ /(^|[^A-Za-z0-9_])router\(/) has = 1 }
+    END {
+      if (!has) exit
+      f = FILENAME; if (index(f, root) == 1) f = substr(f, length(root) + 1)
+      for (i = 1; i <= FNR; i++) if (match(line[i], /^[[:space:]]*[\x27"`]\/[^\x27"`]*[\x27"`][[:space:]]*:[[:space:]]*(\(|async|[A-Za-z_])/)) {
+        r = line[i]; sub(/^[[:space:]]*[\x27"`]/, "", r); sub(/[\x27"`][[:space:]]*:.*$/, "", r); print r "\t" f ":" i
+      }
     }' > "$BASE_TMP/pages" || true
   if [ ! -s "$BASE_TMP/pages" ]; then
     echo "No \`router({ '/path': page })\` table found in the scripts of wwwroot. Pages of the app by file:"
@@ -368,7 +417,9 @@ checks="$("$(dirname "$0")/check-app.sh" "$app" "${checkflags[@]}" 2>&1 || true)
   echo '```'
   sed -n '/^Rules/,$p' <<< "$checks"
   echo '```'
-} > "$app/docs/migration-1.0.md"
+} > "$BASE_TMP/migration-1.0.md"
+# SEC-06: the report holds paths relative to the app, never a folder of the machine (the app's own folder, the base's, a home folder)
+sed -e "s#$app/#./#g" -e "s#$app#.#g" -e "s#$BASE_ROOT/#<base repository>/#g" -e "s#$BASE_ROOT#<base repository>#g" -e "s#$HOME/#~/#g" -e "s#$HOME#~#g" "$BASE_TMP/migration-1.0.md" > "$app/docs/migration-1.0.md"
 
 echo
 echo "Report: docs/migration-1.0.md ($eps endpoint(s) with a service stub, $(grep -c . "$BASE_TMP/pages" || true) router page(s) with a page stub)"
