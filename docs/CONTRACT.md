@@ -152,6 +152,13 @@ A capability is a name, a whole version and a small API under `/api/cap/{name}/v
 
 **Whose data (the owner's rule, 2026-11-30):** a pair key opens the data of **all** people in the two linked apps. There is no consent step per person, and no header names a person to grant access. A person appears only as a **filter**: a call may add the query parameter `person=<hub sub>`, and the provider answers only that person's rows (for example receipts asking finance for the bookings near one receipt of person A). Without it, the provider answers every person's rows. Every row a capability returns carries `person` (the owner's hub `sub`, or `null` for a local-only account), so the consumer can map rows to its own people. The filter is never the protection: whoever holds the pair key may ask for anybody. A capability file names which data it opens, and the owner decides that when he binds the pair.
 
+**Each person sees only their own linked data (the owner, 2026-11-30, confirmed in the finance chat):** only the admin binds two apps; after that every person automatically sees their own linked data and no other. Because the filter is never the protection, this guarantee lives in the **consumer**, which MUST:
+- always ask with `person=<hub sub>` of the signed-in person;
+- show a row only when its `person` equals that sub, and drop every row with another person or none;
+- have a test that person B never sees a row of person A, even when the provider sends it.
+
+A provider MUST mark every row with its `person`, never return the data of a share (only the person's own rows), and return only the fields the capability file names. A person without a hub `sub` (a local account) sees no linked data.
+
 ## 5. Security
 
 - **Anonymous:** `health` and `about` only, fixed fields (name, version, colours, capability words). No paths, hosts, user names, database names, counts, error text or absolute URLs. The version is visible on purpose and permits nothing; the proxy may hide both routes from the Internet, the hub reads them from inside.
