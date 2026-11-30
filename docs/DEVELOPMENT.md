@@ -4,7 +4,7 @@
 tools/check.sh
 ```
 
-is the one check before a push: the build, the tests and the walkthrough of the start app (every page at 375, 820 and 1440 px). Its last line is `check: green` or `check: red (...)`.
+is the one check before a push: the build, the tests and the walkthrough of the start app (every page at 375, 820 and 1440 px, light and dark; an app of server pages, 1.0, also without script, with the server time and the counts of every page against their budgets, and one table at the end). In the base repository it walks the 0.x start app and the 1.0 one, each with its own line. Its last line is `check: green` or `check: red (...)`.
 
 ```bash
 scripts/test.sh
