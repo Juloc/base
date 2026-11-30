@@ -32,7 +32,7 @@ public ref struct Html
     /// <param name="icons">Where the icon file lies and which pack the app uses; a page without it draws icons of the plain pack from a made-up address (a test of a part).</param>
     /// <param name="uses">Collects the files of the look a component needs beyond the always loaded ones (the head names them, because it is written after the body).</param>
     /// <param name="format">The zone and the moment "now" of this request, for the times and the relative times (<see cref="Format"/>); a page without one (a test of a part) reads in UTC at the moment of the system clock.</param>
-    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null, IconSet? icons = null, PageUses? uses = null, FormatContext? format = null)
+    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null, IconSet? icons = null, PageUses? uses = null, FormatContext? format = null, FormState? posted = null)
     {
         Context = format ?? FormatContext.Utc(TimeProvider.System.GetUtcNow());
         _w = writer;
@@ -40,9 +40,13 @@ public ref struct Html
         _texts = texts;
         FormToken = formToken;
         Icons = icons ?? IconSet.Default;
+        Posted = posted;
     }
 
     public readonly string? FormToken { get; }
+
+    /// <summary>The state of the form the page was answered again with (a failed post), so the first form of the page can show a problem that belongs to no field by itself.</summary>
+    internal readonly FormState? Posted { get; }
 
     /// <summary>The time zone and the moment "now" of the request: what <see cref="Format"/> writes times and relative times by.</summary>
     public readonly FormatContext Context { get; }

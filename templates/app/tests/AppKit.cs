@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Npgsql;
 
 namespace {{NS}}.Tests;
@@ -16,6 +17,19 @@ namespace {{NS}}.Tests;
 /// </summary>
 internal sealed class AppKit : IAsyncDisposable
 {
+    /// <summary>The one name of the test database's setting. A test of its own that needs the database calls <see cref="Database"/> instead of reading a variable of its own.</summary>
+    public const string DatabaseVariable = "BASE_TEST_DB";
+
+    /// <summary>The connection string of the test database; skips the test without one on a developer's machine and fails it in CI (TEST-01).</summary>
+    public static string Database() => TestDbGuard.Require(DatabaseVariable);
+
+    /// <summary>
+    /// The app's hosted services that are background work (a scheduler, an importer, a poller: anything that does something by itself while the app runs). The app lists their classes here;
+    /// <c>AppKit.StartAsync(background: false)</c> starts the app without them, so a test of a page or a service is not disturbed by work that nobody asked for. The base's own hosted services are not
+    /// background work in this sense and always run. Only a service registered by its class (<c>AddHostedService&lt;T&gt;()</c>) can be named.
+    /// </summary>
+    private static readonly Type[] BackgroundWork = [];
+
     private static readonly string Key = Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray());
     private const string Ip = "192.0.2.7";
 
@@ -24,9 +38,9 @@ internal sealed class AppKit : IAsyncDisposable
     public WebApplication App { get; private set; } = null!;
     public HttpClient Client { get; private set; } = null!;
 
-    public static async Task<AppKit> StartAsync()
+    public static async Task<AppKit> StartAsync(bool background = true)
     {
-        var admin = TestDbGuard.Require("BASE_TEST_DB");
+        var admin = Database();
         var kit = new AppKit();
         await using (var source = NpgsqlDataSource.Create(admin)) await using (var cmd = source.CreateCommand($"create schema {kit._schema}")) await cmd.ExecuteNonQueryAsync();
         var connection = new NpgsqlConnectionStringBuilder(admin) { SearchPath = kit._schema, MaxPoolSize = 20, ConnectionIdleLifetime = 15 }.ConnectionString;
@@ -39,10 +53,23 @@ internal sealed class AppKit : IAsyncDisposable
             b.WebHost.UseTestServer();
             // the test server knows no client address: every request comes from the same made-up one, as it would from one browser
             b.Services.AddTransient<IStartupFilter, ClientFilter>();
+            if (!background && BackgroundWork.Length > 0) b.Host.UseServiceProviderFactory(new WithoutBackgroundWork(BackgroundWork));
         });
         await {{NS}}Host.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();
         return kit;
+    }
+
+    /// <summary>Takes the listed hosted services out of the registrations at the moment the container is made, after the app has registered everything (so the app's own Build need not know).</summary>
+    private sealed class WithoutBackgroundWork(Type[] types) : IServiceProviderFactory<IServiceCollection>
+    {
+        public IServiceCollection CreateBuilder(IServiceCollection services) => services;
+
+        public IServiceProvider CreateServiceProvider(IServiceCollection services)
+        {
+            foreach (var d in services.Where(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType is { } t && types.Contains(t)).ToList()) services.Remove(d);
+            return new DefaultServiceProviderFactory().CreateServiceProvider(services);
+        }
     }
 
     private sealed class ClientFilter : IStartupFilter
@@ -83,7 +110,7 @@ internal sealed class AppKit : IAsyncDisposable
         Client?.Dispose();
         if (App is not null) await App.DisposeAsync();
         await _data.DisposeAsync();
-        await using var admin = NpgsqlDataSource.Create(TestDbGuard.Require("BASE_TEST_DB"));
+        await using var admin = NpgsqlDataSource.Create(Database());
         await using var cmd = admin.CreateCommand($"drop schema {_schema} cascade");
         await cmd.ExecuteNonQueryAsync();
     }

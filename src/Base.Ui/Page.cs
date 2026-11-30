@@ -25,6 +25,12 @@ public sealed class PageAttribute : Attribute
     /// <summary>The page takes a post and shows nothing at a get (a sign-out button has no page of its own): a get answers 405.</summary>
     public bool PostOnly { get; init; }
 
+    /// <summary>
+    /// The fields of this page's form that are kept when a post is answered with "confirm it is you first" and shown again when the person comes back (AUTH-15). Nothing is kept unless it is named here: the page says on purpose which fields are
+    /// plain text of the person's own (a name, a note, a host). A password, a control that shows no value (<c>NoEcho</c>) or a hidden field can never be named: the page fails when it is written.
+    /// </summary>
+    public string[] KeepOnStepUp { get; init; } = [];
+
     public PageAttribute(string route, string permission)
     {
         if (string.IsNullOrWhiteSpace(route) || route[0] != '/') throw new ArgumentException("A page route starts with a slash.", nameof(route));
@@ -66,7 +72,18 @@ public abstract class Page
     /// <summary>The entered values and the errors of a failed post, while <see cref="Define"/> runs (empty on a first visit). Give it to the fields.</summary>
     protected FormState Form { get; private set; } = FormState.Empty;
 
-    internal void SetForm(FormState state) => Form = state;
+    /// <summary>The fields the page's attribute keeps across a step-up; set by the pipeline when the page is made.</summary>
+    internal IReadOnlySet<string>? KeepNames { get; set; }
+
+    internal void SetForm(FormState state) { Form = state; state.Keep = KeepNames; }
+
+    internal void Begin(IReadOnlySet<string>? keep)
+    {
+        KeepNames = keep;
+        if (keep is not null) SetForm(new FormState(null, null));
+    }
+
+    internal FormState PostedForm => Form;
 }
 
 /// <summary>What a page knows of its request.</summary>

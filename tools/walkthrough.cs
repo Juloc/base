@@ -17,7 +17,7 @@
 // before and after, the sheet on a phone), a deferred part that fails and is tried again, and the colour that shows at once. They are listed in the summary and a failed one is a fault.
 //
 // No package (CODE-02): the Chromium of the machine is driven over its DevTools protocol, a WebSocket of .NET. WALK_CHROME names the binary,
-// WALK_PAGES a file with more paths (one per line, "#/items/1"), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
+// WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
 // (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
 // the door is not taken. The checks still run and are reported.
@@ -31,6 +31,15 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Base.Accounts;
 
+// the page list logic alone, for a test: dotnet run walkthrough.cs -- --parse-pages <pages file> [in-base]
+if (args.Length >= 2 && args[0] == "--parse-pages")
+{
+    var parsed = ReadPageList(File.ReadAllLines(args[1]), args.Length > 2 && args[2] == "in-base");
+    Console.WriteLine($"start={parsed.Start}");
+    Console.WriteLine($"behaviours={(parsed.OwnBehaviours ? "yes" : "no")}");
+    foreach (var path in parsed.Paths) Console.WriteLine(path);
+    return 0;
+}
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
 var address = args[0].TrimEnd('/');
 var output = args[1];
@@ -39,6 +48,9 @@ var chrome = Environment.GetEnvironmentVariable("WALK_CHROME") is { Length: > 0 
 // more than this much of the window moving while a page loads is a fault (the layout shift score of the browser; 0 is a page that never jumps)
 const double ShiftLimit = 0.05;
 Directory.CreateDirectory(output);
+// the pages file of the app: its start page and whether the behaviours of the start app's own pages run (only in the base repository, or when the file says "@behaviours")
+var pageList = ReadPageList(Environment.GetEnvironmentVariable("WALK_PAGES") is { Length: > 0 } listFile && File.Exists(listFile) ? File.ReadAllLines(listFile) : [], Environment.GetEnvironmentVariable("WALK_IN_BASE") == "1");
+var startPath = pageList.Start;
 
 var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     .Select(x => x.Split('=', 2)).Where(x => x.Length == 2 && x[0].Length > 0 && x[1].Length > 0).Select(x => (Name: x[0], Path: x[1])).ToList();
@@ -139,6 +151,7 @@ try
     });
 
     var note = "";
+var behaviourNote = "";
     if (await WalkPagesAsync() is { } failure) { Console.Error.WriteLine(failure); return 2; }
 
     // ---- the summary: one line per view, then the faults, then one table of what the server said ----
@@ -182,6 +195,7 @@ try
     text.AppendLine($"{results.Count} views, {distinct.Count} fault(s), slowest load {results.Max(r => r.LoadMs ?? 0)} ms.");
     foreach (var f in distinct) text.AppendLine("- " + f.Text);
     if (note.Length > 0) text.AppendLine(note);
+    if (behaviourNote.Length > 0) text.AppendLine(behaviourNote);
     if (behaviours.Count > 0)
     {
         // what only a browser can show, driven with real mouse and key events (step 5)
@@ -355,7 +369,7 @@ try
         var scripts = new[] { true, false };
 
         // the door before there is an account: the first setup, on an instance that has none (AUTH-09)
-        await Open(address + "/");
+        await Open(address + startPath);
         var recovery = new List<string>();
         string? secretOfAccount = null, who = null, pass = null;
         if (await Eval("location.pathname") == "/setup")
@@ -375,7 +389,7 @@ try
             await Fill(("totp", totp));
             await Eval("document.querySelector('main form input[name=saved]').checked = true");
             await Navigate("document.querySelector('main form button[type=submit]').click()");
-            if (await Eval("!!document.querySelector('.shell')") != "true") return "The setup did not sign the test account in.";
+            if (!await Shell()) return "The setup did not sign the test account in.";
             if (Environment.GetEnvironmentVariable("WALK_AFTER_SETUP") is { Length: > 0 } after)
             {
                 using var seed = Process.Start(new ProcessStartInfo("bash") { ArgumentList = { "-c", after } })!;
@@ -394,12 +408,12 @@ try
             await Open(address + "/sign-in?recovery=1");
             await Fill(("user", who), ("password", pass), ("code", recovery[0]));
             await Navigate("document.querySelector('main form button[type=submit]').click()");
-            if (await Eval("!!document.querySelector('.shell')") != "true") return "The sign-in with a recovery code did not work.";
+            if (!await Shell()) return "The sign-in with a recovery code did not work.";
         }
         else
         {
-            await Open(address + "/");
-            if (await Eval("!!document.querySelector('.shell')") != "true") return "Nobody is signed in and the instance is already set up: the pages cannot be walked.";
+            await Open(address + startPath);
+            if (!await Shell()) return "Nobody is signed in and the instance is already set up: the pages cannot be walked.";
         }
 
         if (pictures.Count > 0)
@@ -411,17 +425,24 @@ try
             return null;
         }
 
+        // the page a person lands on after signing in need not be "/" (an app whose home is elsewhere): the shell is looked for there when the landing page has none
+        async Task<bool> Shell()
+        {
+            if (await Eval("!!document.querySelector('.shell')") == "true") return true;
+            await Open(address + startPath);
+            return await Eval("!!document.querySelector('.shell')") == "true";
+        }
+
         // every place of the menu, then what the app lists in its pages file
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
-        await Open(address + "/");
+        await Open(address + startPath);
         var pages = JsonNode.Parse(await Eval("JSON.stringify([...new Set([...document.querySelectorAll('a[data-nav]')].map((a) => a.getAttribute('href')))])"))!.AsArray().Select(n => (string)n!).ToList();
-        if (Environment.GetEnvironmentVariable("WALK_PAGES") is { Length: > 0 } file && File.Exists(file))
-            foreach (var line in File.ReadLines(file).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("# ", StringComparison.Ordinal)))
-                pages.Add(await Resolve(line));
+        foreach (var line in pageList.Paths) pages.Add(await Resolve(line));
         foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path);
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         await BehaveAsync();
+        if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
         // every view of one page, with script and without, and what the server says of it
@@ -523,12 +544,15 @@ try
         behaviours.Add((name, fault));
     }
 
+    // a behaviour of the start app's own pages (its list of rows): only where those pages are (the base repository, or an app that names them with @behaviours)
+    async Task BehaveOwn(string name, Func<Action<bool, string>, Task> steps) { if (pageList.OwnBehaviours) await Behave(name, steps); }
+
     async Task BehaveAsync()
     {
         // the head of a phone lies over the page's text once the page scrolled (found when looking at step 5: the app name stood on top of a row). It must be a glass surface from the first byte, with no script:
         // the check reads the colour of the head while the page is scrolled and wants it mostly opaque, and takes one more picture of a long page scrolled down. Tried against the see-through head first.
         await SetView(375, 812);
-        await Behave("the head of a phone is a glass surface over scrolled content (a long page, scrolled down)", async expect =>
+        await BehaveOwn("the head of a phone is a glass surface over scrolled content (a long page, scrolled down)", async expect =>
         {
             await Open(address + "/");
             await Eval("window.scrollTo(0, 600)");
@@ -554,7 +578,7 @@ try
         });
         await SetView(1440, 900);
 
-        await Behave("a click anywhere on a row opens its link (wide)", async expect =>
+        await BehaveOwn("a click anywhere on a row opens its link (wide)", async expect =>
         {
             await Open(address + "/");
             var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
@@ -563,7 +587,7 @@ try
             expect(await Eval("location.pathname") == href, $"the click on the row went to {await Eval("location.pathname")}, not to {href}");
         });
 
-        await Behave("choosing rows: hidden until Select, a bar with the count, Escape ends it (wide)", async expect =>
+        await BehaveOwn("choosing rows: hidden until Select, a bar with the count, Escape ends it (wide)", async expect =>
         {
             await Open(address + "/");
             expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") == "none", "the check boxes are visible before Select was pressed");
@@ -586,7 +610,7 @@ try
             expect(await Eval("document.querySelectorAll('tbody input.t-check:checked').length") == "0", "Escape did not clear the choice");
         });
 
-        await Behave("the bar's button sends the chosen rows to the confirmation page", async expect =>
+        await BehaveOwn("the bar's button sends the chosen rows to the confirmation page", async expect =>
         {
             await Open(address + "/");
             await Click("[data-select]");
@@ -601,7 +625,7 @@ try
         });
 
         await SetView(375, 812);
-        await Behave("choosing rows on a phone: the boxes appear on two-line rows after Select", async expect =>
+        await BehaveOwn("choosing rows on a phone: the boxes appear on two-line rows after Select", async expect =>
         {
             await Open(address + "/");
             expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") == "none", "the check boxes are visible on a phone before Select was pressed");
@@ -670,7 +694,7 @@ try
         });
 
         await SetView(1440, 900);
-        await Behave("a deferred part that fails keeps its room and shows the failure, and Try again brings it", async expect =>
+        await BehaveOwn("a deferred part that fails keeps its room and shows the failure, and Try again brings it", async expect =>
         {
             failParts = true;
             await cdp.Send("Fetch.enable", new JsonObject { ["patterns"] = new JsonArray(new JsonObject { ["urlPattern"] = "*/items/counts*" }) });
@@ -826,6 +850,22 @@ finally
     for (var i = 0; i < 20 && Directory.Exists(profile); i++) { try { Directory.Delete(profile, true); } catch (IOException) { await Task.Delay(100); } catch (UnauthorizedAccessException) { await Task.Delay(100); } }
 }
 
+// The pages file of an app: one path per line ("# " starts a comment; "{{select ...}}" is resolved later), "@start /path" the page a signed-in person lands on (default "/"), "@behaviours" asks for the behaviours of the
+// start app's own pages (they always run in the base repository, where in-base is true).
+static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
+{
+    var start = "/"; var own = inBase; var paths = new List<string>();
+    foreach (var raw in lines)
+    {
+        var line = raw.Trim();
+        if (line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal) || line == "#") continue;
+        if (line.StartsWith("@start ", StringComparison.Ordinal)) { var p = line[7..].Trim(); if (p.StartsWith('/')) start = p; continue; }
+        if (line == "@behaviours") { own = true; continue; }
+        paths.Add(line);
+    }
+    return new PageList(start, own, paths);
+}
+
 static string Short(string s) => (s.Length > 200 ? s[..200] + "..." : s).Replace('\n', ' ').Replace("|", "\\|");
 
 // "#/" is home, "#/days" days, "#/items/1" items-1
@@ -834,6 +874,8 @@ static string PageName(string path)
     var name = new string([.. path.Trim('#', '/').Select(ch => char.IsAsciiLetterOrDigit(ch) ? char.ToLowerInvariant(ch) : '-')]).Trim('-');
     return name.Length == 0 ? "home" : name;
 }
+
+sealed record PageList(string Start, bool OwnBehaviours, List<string> Paths);
 
 sealed class View(string page, string name, int width)
 {

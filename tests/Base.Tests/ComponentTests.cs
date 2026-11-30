@@ -321,6 +321,29 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_column_with_OwnLine_stands_in_a_block_of_its_own_in_the_second_line_and_the_others_keep_theirs()
+    {
+        Column<Row>[] columns =
+        [
+            new("t.a", static (ref Html h, Row r) => h.Text(r.Name)),
+            new("t.b", static (ref Html h, Row r) => h.Text("before")),
+            new("t.label", static (ref Html h, Row r) => { h.Open(Tag.Span); h.Text("one"); h.Close(Tag.Span); h.Open(Tag.Span); h.Text("two"); h.Close(Tag.Span); }) { OwnLine = true },
+            new("t.hint", static (ref Html h, Row r) => h.Text("after")),
+        ];
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, T(), "TOK");
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], columns, "t.empty") { LabelKey = "t.label" }.Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        // the title, then: the block of the columns before it, the block of its own, the block of the columns after it
+        Assert.Contains("<div class=\"t-sub-m\"><span>before</span></div><div class=\"t-sub-m t-own\"><span><span>one</span><span>two</span></span></div><div class=\"t-sub-m\"><span>after</span></div>", html);
+        // without the property nothing changes: one block for all
+        var plain = new System.Buffers.ArrayBufferWriter<byte>();
+        var h2 = new Html(plain, T(), "TOK");
+        new Table<Row>([new Row(Guid.NewGuid(), "Alpha", 1, false)], [columns[0], columns[1], columns[3]], "t.empty") { LabelKey = "t.label" }.Write(ref h2);
+        Assert.Contains("<div class=\"t-sub-m\"><span>before</span><span>after</span></div>", System.Text.Encoding.UTF8.GetString(plain.WrittenSpan));
+    }
+
+    [Fact]
     public void A_table_without_rows_is_its_empty_state_and_the_pager_is_a_link_only_when_there_is_more()
     {
         Assert.Equal("<div class=\"empty\"><p class=\"empty-text\">Nothing</p></div>", Render(new Table<Row>([], Columns, "t.empty")));
