@@ -83,3 +83,33 @@ pwa.update_now = Aktualisieren
 # a page that moves on by itself (GoOn)
 goon.title = Einen Moment
 goon.go = Weiter
+
+# step 7a
+ring.of = {value} von {max}
+timeline.ok = In Ordnung
+timeline.warn = Warnung
+timeline.danger = Fehlgeschlagen
+steps.done = (erledigt)
+toolbar.active = Aktive Filter
+toolbar.remove = Filter {name} entfernen
+common.more_choices = Weitere Möglichkeiten
+period.label = Zeitraum
+period.previous = Vorheriger Zeitraum
+period.next = Nächster Zeitraum
+period.choose = Art des Zeitraums wählen
+period.month = Monat
+period.quarter = Quartal
+period.year = Jahr
+period.quarter_short = Q{q} {year}
+period.m1 = Jan.
+period.m2 = Feb.
+period.m3 = März
+period.m4 = Apr.
+period.m5 = Mai
+period.m6 = Juni
+period.m7 = Juli
+period.m8 = Aug.
+period.m9 = Sept.
+period.m10 = Okt.
+period.m11 = Nov.
+period.m12 = Dez.

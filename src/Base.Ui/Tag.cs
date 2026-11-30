@@ -34,5 +34,8 @@ public sealed class Tag
     // the script of a page (a module file under the build id; never inline, SEC-02) and the custom elements of the parts that need script (CODE-06: the element wraps working markup, no shadow DOM)
     public static readonly Tag Script = E("script"), BDeferred = E("b-deferred"), Noscript = E("noscript"), BDropdown = E("b-dropdown"), BTable = E("b-table"), BColor = E("b-color");
 
+    // step 7a: the browser's own disclosure (a folding card, a menu, a split button) and the one custom element that closes it on a press outside
+    public static readonly Tag Details = E("details"), Summary = E("summary"), BMenu = E("b-menu");
+
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }

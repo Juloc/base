@@ -62,9 +62,16 @@ internal static class Catalogue
 
     private static string Source()
     {
-        using var stream = typeof(Catalogue).Assembly.GetManifestResourceStream("catalogue/examples.cs") ?? throw new InvalidOperationException("The source of the examples is not in the assembly.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        // the examples may lie in several files of the partial class (CatalogueExamples.cs, CatalogueExamples.Parts.cs, ...): each is embedded as catalogue/<file>
+        var assembly = typeof(Catalogue).Assembly;
+        var source = new System.Text.StringBuilder();
+        foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith("catalogue/", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        {
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            using var reader = new StreamReader(stream);
+            source.Append(reader.ReadToEnd()).Append('\n');
+        }
+        return source.Length > 0 ? source.ToString() : throw new InvalidOperationException("The source of the examples is not in the assembly.");
     }
 
     /// <summary>The lines between <c>// show</c> and <c>// end</c> in the method of this name, without their common indent.</summary>

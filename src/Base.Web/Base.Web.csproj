@@ -23,7 +23,7 @@
     <EmbeddedResource Include="..\..\ui\**\*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\VERSION" LogicalName="base/VERSION" />
     <!-- the catalogue shows the C# of its examples, read from the very file that runs them (KIT-02) -->
-    <EmbeddedResource Include="Catalogue\CatalogueExamples.cs" LogicalName="catalogue/examples.cs" />
+    <EmbeddedResource Include="Catalogue\CatalogueExamples*.cs" LogicalName="catalogue/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- checks the signed tokens of the central sign-in (CODE-03: signatures are never checked by our own code) -->
