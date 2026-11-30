@@ -9,6 +9,8 @@ public sealed class FormData(IFormCollection form)
 {
     public static readonly FormData Empty = new(FormCollection.Empty);
 
+    internal IFormCollection Raw => form;
+
     public string Get(string name) => form.TryGetValue(name, out var v) ? v.ToString() : "";
 
     /// <summary>Every value sent under this name, in order (the check boxes of a list that share one name). Empty when none was sent.</summary>
