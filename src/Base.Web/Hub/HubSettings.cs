@@ -71,6 +71,10 @@ public sealed class HubSettingsStore(SettingsStore store, SecretBox box)
         await RefreshAsync(ct);
     }
 
+    /// <summary>Stores a new secret alone (encrypted, as in <see cref="SaveAsync"/>); the address, the client id and the switch stay as they are.</summary>
+    public Task SaveSecretAsync(string secret, CancellationToken ct = default) =>
+        store.SetInstanceAsync(SecretKey, Json(Convert.ToBase64String(box.Encrypt(secret, SecretOwner))), ct);
+
     /// <summary>Keeps the name the hub gave itself, or forgets it (null: the hub has none to show now).</summary>
     public async Task SetNameAsync(string? name, CancellationToken ct = default)
     {
