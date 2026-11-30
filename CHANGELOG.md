@@ -19,6 +19,9 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 - **The page is never wider than the screen** (MOBILE-02, caddy and todo, decision 124): every scroller in `base.css` has `position: relative` (`.table-wrap`, `.swipe`, `.seg`, `.capsule`, `.tabs-scroll`, `.flow-steps`), `.switch` too, and `html, body { overflow-x: clip }`. A hidden label or input inside a scroller had escaped it and stretched the page sideways (1103 px at 1024). A test fails for a scroller without a position. Lesson in `docs/LESSONS.md`.
 - **`chart()` on a phone** (finance, decision 125): the y numbers never wrap, and the room left of the plot is as wide as the widest of them; the x labels are thinned out (the first and the last stay) until none run into each other, measured again when the card's width changes. A year of months on a 375 px phone reads now.
 - **CI guard for the database tests** (TEST-01 changed, todo, decision 126): with `CI=true` a missing `BASE_TEST_DB` fails the database tests instead of skipping them. `new-app.sh` writes `tests/TestDbGuard.cs` with the same guard for the app's own test project. **An existing app** with database tests copies the guard into its test kit (todo, finance).
+- **New: `tickButton({ label, run, done })`** (todo, decision 127): a round button that ticks a row off in one tap, 44 px, a ring in the ink of the accent; it fills at once while `run(done)` works and goes back with a toast when it fails. todo's stopgap can go.
+- **`numberStrip()` on a phone** (todo, decision 127): up to four boxes stand as two columns (nothing hidden, no fade mask; the mask cut the boxes' corners, docs/LESSONS.md); more boxes stay a strip you swipe, the next box peeking in and a wider soft edge as the cue. **Look:** a strip of four boxes on a phone is a 2×2 grid now; todo's own `.stats-grid` rules can go.
+- **`numberBox({ note })`** (finance): a second, quiet line under the label.
 
 ## 0.5.0 (2026-11-30)
 
