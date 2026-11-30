@@ -72,6 +72,7 @@ sln="$(ls ./*.slnx ./*.sln 2>/dev/null | head -n1)"
 step "build" nice -n 10 dotnet build "$sln" -clp:ErrorsOnly
 if [ ${#failed[@]} -eq 0 ]; then
   [ "$is_app" -eq 0 ] || step "file rules" rules
+  [ "$is_app" -eq 1 ] || step "sync guard" scripts/test-sync-guard.sh   # the base only: an app does not have this script
   step "tests" tests
   if [ "$quick" -eq 1 ]; then notes+=("walkthrough left out (--quick)")
   else

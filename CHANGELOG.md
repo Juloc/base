@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.0.0 (not released)
+
+- **`sync-base.sh` and `check-app.sh` stay inside the major version of the app** (decision 140). They take the newest stable tag (`vX.Y.Z`) of the major of `base/VERSION`, not the highest tag. A newer major is named in one line; `sync-base.sh <app> --major` moves to it on purpose. `--pre` (also in `new-app.sh`) takes pre-release tags too. `new-app.sh` takes the newest stable release of the highest major. Version order is right now: `v0.10.0` above `v0.9.0`, `v1.0.0` above `v1.0.0-dev.2`. **Breaking for nobody:** an app of 0.x syncs as before. New: `scripts/test-sync-guard.sh`, run by `tools/check.sh` in the base repository and by the tests workflow.
+
 ## 0.5.1 (2026-11-30)
 
 One check before every push and a walkthrough that measures every page; the look: two kinds of dialog, icon packs and brand logos, a colour per person, new parts for finance and todo, and phone fixes.

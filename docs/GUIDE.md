@@ -38,7 +38,7 @@ shows whether the app's copy of the base was edited there, how far it is behind 
 scripts/sync-base.sh ../notes
 ```
 
-renews the copy from the newest release (the tag `v*` with the highest version), never from what is still being built on `main`. Read [CHANGELOG.md](../CHANGELOG.md) first; then build and look at the app. `new-app.sh` makes an app from that release too. To try something not yet released in an app, all three take `--head`: the working tree as it is; sync again after the release.
+renews the copy from the newest stable release (a tag `vX.Y.Z`) of the app's own major version (the first number of `base/VERSION`), never from what is still being built on `main`, and never into a higher major by accident: when one exists, sync and `check-app.sh` say so in one line, and `sync-base.sh <app> --major` is the deliberate move to it. `--pre` also takes pre-release tags (`v1.0.0-dev.1`), inside the app's major unless `--major` is given too. Read [CHANGELOG.md](../CHANGELOG.md) first; then build and look at the app. `new-app.sh` makes an app from the newest stable release of the highest major (`--pre`: pre-releases too). To try something not yet released in an app, all three take `--head`: the working tree as it is; sync again after the release.
 
 ## Check an app before a push
 
