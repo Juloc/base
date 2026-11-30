@@ -14,8 +14,10 @@ public enum Op { Read, Write, Execute }
 /// <summary>
 /// Who may call a service. <see cref="Public"/>: nobody needs a session; the service has no permission and gets no caller. <see cref="User"/>: a session and the permission.
 /// <see cref="Admin"/>: the same check as User; kept apart so a reader of the code sees which services only administrators run (the permission still decides).
+/// <see cref="Door"/>: a caller that proves itself with a key instead of a session (SEC-07): the check of an <c>ApiDoor</c> of the app, run by the host's <see cref="ServiceEndpointAttribute"/> mapping before the service; no caller, no permission.
+/// <see cref="System"/>: start and background work, callable only from inside the server; it is never mapped to an address (a <see cref="ServiceEndpointAttribute"/> on one stops the start).
 /// </summary>
-public enum Area { Public, User, Admin }
+public enum Area { Public, User, Admin, Door, System }
 
 /// <summary>
 /// What a service is: a read, a write or an execute, who may call it, and the permission it needs. A service of the area User or Admin without a permission
@@ -35,22 +37,28 @@ public readonly record struct ServiceInfo
 
     public ServiceInfo(Op op, string permission, Area area = Area.User)
     {
-        if (area == Area.Public) throw new ArgumentException("A public service has no permission: use ServiceInfo.Public.", nameof(area));
+        if (area is Area.Public or Area.Door or Area.System) throw new ArgumentException($"A {area} service has no permission: use ServiceInfo.{area}.", nameof(area));
         if (string.IsNullOrWhiteSpace(permission)) throw new ArgumentException("A service names its permission.", nameof(permission));
         Op = op;
         Area = area;
         Permission = permission;
     }
 
-    private ServiceInfo(Op op)
+    private ServiceInfo(Op op, Area area)
     {
         Op = op;
-        Area = Area.Public;
+        Area = area;
         Permission = "";
     }
 
     /// <summary>A service that needs no session and no permission (the door: sign-in, setup). It gets no caller.</summary>
-    public static ServiceInfo Public(Op op) => new(op);
+    public static ServiceInfo Public(Op op) => new(op, Area.Public);
+
+    /// <summary>A service for a caller that proves itself with a key of the app's <c>Doors</c> (SEC-07), not with a session. It gets no caller and runs only after the host's door check passed.</summary>
+    public static ServiceInfo Door(Op op) => new(op, Area.Door);
+
+    /// <summary>A service of the server itself (start, background work): no session, no permission, never mapped to an address.</summary>
+    public static ServiceInfo System(Op op) => new(op, Area.System);
 }
 
 /// <summary>
@@ -153,4 +161,24 @@ public abstract class Service<TIn, TOut> : IService
     internal Error? Check(TIn input) => Validate(input);
 
     internal ValueTask<Result<TOut>> Execute(Call<TIn> c) => Run(c);
+}
+
+/// <summary>
+/// Marks a service that something other than a page calls (a phone app, another server): the host maps it to <c>METHOD /api/...</c> with the same guard as a page (the session and the permission, for a changing request the Origin and
+/// <c>X-Base: 1</c>, a body limit, a step-up the service declares), the input and the answer as JSON, an error as its code plus an English message (I18N-02). A service of the area <see cref="Area.Door"/> must lie under a door of the app's
+/// <c>Doors</c>; a service of the area <see cref="Area.System"/> must not carry this at all. Every address it maps is on the one list a test compares (<c>RawDoors</c> and <c>ServiceEndpoints.Declared</c>).
+/// For a GET the input is read from the query (the values as text or number); any other method reads a JSON body.
+/// </summary>
+/// <param name="method">GET, POST, PUT, PATCH or DELETE.</param>
+/// <param name="path">Starts with <c>/api/</c>; a plain path of segments (a route parameter is not supported: the input is the body or the query).</param>
+[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+public sealed class ServiceEndpointAttribute(string method, string path) : Attribute
+{
+    public const int DefaultMaxBody = 64 * 1024;
+
+    public string Method { get; } = method;
+    public string Path { get; } = path;
+
+    /// <summary>The largest body in bytes. Above the default it counts only for a caller who passed the session and the permission, so an anonymous request never gets the larger limit (SEC-04). Under a door the door's own limit counts.</summary>
+    public int MaxBody { get; init; } = DefaultMaxBody;
 }
