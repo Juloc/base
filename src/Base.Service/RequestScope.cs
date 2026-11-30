@@ -17,6 +17,11 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     /// <summary>The new value of the session cookie when the session was renewed while the caller was read; the page pipeline sends it back.</summary>
     public string? NewSessionToken { get; private set; }
 
+    /// <summary>The address key and user agent of the client, set once when the request starts (see <see cref="IClientReader"/>).</summary>
+    public ClientInfo Client { get; private set; }
+
+    public void SetClient(ClientInfo client) => Client = client;
+
     public SqlScope Sql { get; } = new(data.Read);
     public int ServiceCalls { get; private set; }
     public int Trips => Sql.Trips;
@@ -44,25 +49,36 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     public ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input, CancellationToken ct)
     {
         var info = service.Info;
-        if (Caller is not { } caller) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
-        if (!permissions.Has(caller.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());
+        // a public service needs no session and gets no caller, whoever happens to be signed in; any other one needs the caller and the permission (in memory)
+        Caller? caller = null;
+        if (info.Area != Area.Public)
+        {
+            if (Caller is not { } known) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
+            if (!permissions.Has(known.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());
+            caller = known;
+        }
         if (service.Check(input) is { } invalid) return ValueTask.FromResult<Result<TOut>>(invalid);
         ServiceCalls++;
-        return info.Op == Op.Write ? RunWrite(service, input, caller, ct) : service.Execute(new Call<TIn>(input, caller, Sql, ct));
+        return info.Op switch
+        {
+            Op.Write => RunWrite(service, input, caller, ct),
+            Op.Execute => service.Execute(new Call<TIn>(input, caller, ct, Client)),
+            _ => service.Execute(new Call<TIn>(input, caller, Sql, ct, Client)),
+        };
     }
 
     /// <summary>
-    /// One call, one transaction: begin, check that the session and the role still hold (AUTH-12), run the service, then commit on a success and roll
-    /// back on an error result or an exception.
+    /// One call, one transaction: begin, check that the session and the role still hold (AUTH-12; a public service has no session to check), run the service,
+    /// then commit on a success and roll back on an error result or an exception.
     /// </summary>
-    private async ValueTask<Result<TOut>> RunWrite<TIn, TOut>(Service<TIn, TOut> service, TIn input, Caller caller, CancellationToken ct)
+    private async ValueTask<Result<TOut>> RunWrite<TIn, TOut>(Service<TIn, TOut> service, TIn input, Caller? caller, CancellationToken ct)
     {
         await using var tx = await SqlTx.BeginAsync(data.Write, ct);
         try
         {
             Result<TOut> result;
-            if (!await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
-            else result = await service.Execute(new Call<TIn>(input, caller, tx, ct));
+            if (caller is not null && !await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
+            else result = await service.Execute(new Call<TIn>(input, caller, tx, ct, Client));
             if (result.Ok) await tx.CommitAsync(ct);
             else await tx.RollbackAsync();
             return result;

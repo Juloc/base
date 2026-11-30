@@ -28,8 +28,8 @@ public static class Database
     /// <summary>
     /// The write source (as <see cref="Create"/>) and a read source for the pages (1.0). The read source differs in three ways:
     /// the server refuses every write on its sessions (<c>default_transaction_read_only</c> is a start option of the connection, so it costs no
-    /// command of its own); the connection is not reset when it returns to the pool, which saves the <c>DISCARD ALL</c> trip (nothing sets session
-    /// state on it, so there is nothing to undo); and statements used twice are prepared by the driver, per connection.
+    /// command of its own); the connection is not reset when it returns to the pool, which saves the server the <c>DISCARD ALL</c> (the driver would send it with the next
+    /// command, so it is not a trip of its own either way; nothing sets session state on this source, so there is nothing to undo); and statements used twice are prepared by the driver, per connection.
     /// </summary>
     public static DataSources CreatePair(string connectionString, string? passwordFile = null)
     {

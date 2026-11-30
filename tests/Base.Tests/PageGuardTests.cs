@@ -228,7 +228,7 @@ public class PageGuardTests
         Assert.Equal(0L, await Rows(db));
         var page = await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get("/", viewer.Token)));
         Assert.Contains("lang=\"en\"", page);
-        Assert.DoesNotContain("<form", page);
+        Assert.DoesNotContain("action=\"/\"", page);      // no form of a new entry (the only form left is the sign-out button, which posts to /sign-out)
     }
 
     [Fact]
@@ -514,7 +514,7 @@ public class PageGuardTests
             Assert.False(result.Ok);
             Assert.Equal(ErrorKind.Unauthorized, result.Error!.Kind);
             Assert.Equal(1, request.ServiceCalls);
-            Assert.Equal(3, request.WriteTrips);              // BEGIN, the check, ROLLBACK
+            Assert.Equal(2, request.WriteTrips);              // the check (BEGIN travels with it), ROLLBACK
             Assert.Equal(1, request.WriteStatements);
         }
         Assert.Equal(0L, await Rows(db));

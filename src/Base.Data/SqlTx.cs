@@ -6,7 +6,9 @@ namespace Base.Data;
 /// <summary>
 /// The writes of one service call: its own connection from the write source and one transaction (one call, one transaction). The framework opens it,
 /// commits it when the result is a success and rolls it back otherwise; a service only uses it. Everything is counted as for reads: a trip is one
-/// send to the server (<c>BEGIN</c>, each statement or batch, <c>COMMIT</c> or <c>ROLLBACK</c>), a statement is one the service or the framework issued.
+/// send to the server (each statement or batch, <c>COMMIT</c> or <c>ROLLBACK</c>), a statement is one the service or the framework issued.
+/// <c>BEGIN</c> is not a trip of its own: the driver (Npgsql 10) writes it into the same send as the first command of the transaction, and so it does the reset of a
+/// pooled connection (<c>DISCARD ALL</c>); both were seen on the wire (docs/DECISIONS.md, 1.0 step 3).
 /// </summary>
 public sealed class SqlTx : IBatchSender, IAsyncDisposable
 {
@@ -24,7 +26,7 @@ public sealed class SqlTx : IBatchSender, IAsyncDisposable
     public int Statements { get; private set; }
     public TimeSpan DbTime => Stopwatch.GetElapsedTime(0, _ticks);
 
-    /// <summary>Takes a connection of the write source and begins the transaction (one trip).</summary>
+    /// <summary>Takes a connection of the write source and begins the transaction (no trip: the driver sends <c>BEGIN</c> with the first command).</summary>
     public static async ValueTask<SqlTx> BeginAsync(NpgsqlDataSource write, CancellationToken ct)
     {
         var start = Stopwatch.GetTimestamp();
@@ -32,7 +34,7 @@ public sealed class SqlTx : IBatchSender, IAsyncDisposable
         try
         {
             var tx = await conn.BeginTransactionAsync(ct);
-            return new SqlTx(conn, tx) { Trips = 1, _ticks = Stopwatch.GetTimestamp() - start };
+            return new SqlTx(conn, tx) { _ticks = Stopwatch.GetTimestamp() - start };
         }
         catch
         {
