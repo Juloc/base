@@ -240,7 +240,7 @@ public partial class RuleFileTests
     [Fact]
     public void Actions_are_pinned_by_commit()
     {
-        var workflows = Files([".github", "templates"], "*.yml").Where(f => Path.GetFileName(f) != "dependabot.yml").ToArray();     // the Dependabot settings are not a workflow (OPS-07)
+        var workflows = Files([".github", "templates"], "*.yml").Where(f => Path.GetFileName(f) is not ("dependabot.yml" or "docker-compose.yml")).ToArray();     // the Dependabot settings (OPS-07) and the Compose file of the app template are no workflow
         Assert.NotEmpty(workflows);
         foreach (var file in workflows)
         {
