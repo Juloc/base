@@ -9,7 +9,7 @@ namespace Base.Web;
 /// <summary>
 /// The services under the connections page (step 6b): the hub for signing in (AUTH-13) and the hub for the AI (AI-01), for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always). They are thin: the checks of an address, the stores that
 /// keep a secret or a key encrypted, the check of a connection and the history are the 0.x classes and rules (<c>HubUrl</c>, <c>HubKeyStore</c>, <c>HubSettingsStore</c>, <c>HubDirectory</c>, <c>HubAi</c>), the same as <c>HubEndpoints</c> and <c>HubAiEndpoints</c> use for
-/// the 0.x card. Every one is <see cref="Op.Execute"/>: the stores own their statements, and a check calls another server, which is exempt from the time budget (PERF-01). A secret or a key never leaves a service and never goes into a log or a history.
+/// the 0.x card. Every one but the read is <see cref="Op.Execute"/>: the stores own their statements, and a check calls another server, which is exempt from the time budget (PERF-01). A secret or a key never leaves a service and never goes into a log or a history.
 /// A secret and a key are saved by services of their own that declare a step-up (AUTH-15): a stolen session cannot point the app's sign-in or AI at another hub.
 /// </summary>
 internal static partial class ConnectionRules
@@ -43,16 +43,18 @@ public sealed record AiAddressInput(string? Url, string? InnerUrl);
 public sealed record ConnectionsView(HubSettingsDto Hub, HubConnectionDto Ai, IReadOnlyDictionary<string, string> Level);
 
 /// <summary>The settings, the connections and the level: one read for the page of the connections. The level is only the four keys of the AI (never a key of the hub's settings).</summary>
-public sealed class ReadConnections(HubSettingsStore hub, HubKeyStore ai, SettingsStore settings) : Service<None, ConnectionsView>
+public sealed class ReadConnections(HubSettingsStore hub, HubKeyStore ai) : Service<None, ConnectionsView>
 {
     private static readonly string[] LevelKeys = [HubAi.ModelKey, HubAi.EffortKey, HubAi.CapKey, HubAi.PersonHeaderKey];
 
-    public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin);
+    /// <summary>A real read (1.0 step 7d): the instance's rows are read once on the request's read connection, and the two connections and the level are made from them in memory (the secret and the key are decrypted here, never shown).</summary>
+    public override ServiceInfo Info => new(Op.Read, BasePermissions.Settings, Area.Admin);
 
     protected override async ValueTask<Result<ConnectionsView>> Run(Call<None> c)
     {
-        var instance = await settings.GetInstanceAsync(c.Ct);
-        return new ConnectionsView(HubModule.Dto(await hub.GetAsync(c.Ct)), HubAiModule.Dto(await ai.GetAsync(c.Ct)), instance.Where(kv => LevelKeys.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
+        var rows = await c.Sql.QueryAsync(SettingsStore.InstanceSql, static r => (Key: r.GetString(0), Json: r.GetString(1)), c.Ct);
+        var instance = rows.ToDictionary(r => r.Key, r => r.Json);
+        return new ConnectionsView(HubModule.Dto(hub.From(instance)), HubAiModule.Dto(ai.From(instance)), instance.Where(kv => LevelKeys.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
     }
 }
 

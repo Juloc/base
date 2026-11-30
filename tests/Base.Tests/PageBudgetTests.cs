@@ -193,12 +193,12 @@ public partial class PageBudgetTests
         TestContext.Current.SendDiagnosticMessage(string.Join("\n", table));
         const string Read = "calls=1, trips=2, statements=2, wtrips=0, wstatements=0";          // the caller, then the page's one batch
         const string Nothing = "calls=0, trips=1, statements=1, wtrips=0, wstatements=0";        // a page that reads nothing of its own: the caller only
-        const string Exempt = "calls=1, trips=1, statements=1, wtrips=0, wstatements=0";         // one call of a service that owns its statements (Op.Execute): the caller is the only trip the scope sees
+        const string Ai = "calls=1, trips=2, statements=4, wtrips=0, wstatements=0";             // the AI state: the hub's rows, the person's two settings and the calls of today in ONE batch (1.0 step 7d: a real read), after the caller
         const string Write = "calls=1, trips=1, statements=1, wtrips=3, wstatements=2";          // the check of the session, the statement, the commit (BEGIN travels with the first)
         string[] expected =
         [
             "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
-            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=2, statements=2, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Exempt, "GET /settings/ai => " + Exempt,           // the settings page: its own setting and the AI card's state (a call of the logic's own, no trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
+            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai,           // the settings page: its own setting (one trip) and the AI card's state (one batch, one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
             "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
             "POST /settings/appearance => " + Write, "POST /settings/appearance => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /settings => " + Write, "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
         ];
@@ -265,10 +265,10 @@ public partial class PageBudgetTests
             "GET /people/PERSON/history => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                     // one page read: the person and their history in ONE batch
             "GET /settings/appearance => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/installation => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/connections => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                       // the settings of the two hubs are read by the logic's own statements (Op.Execute): the caller is the only trip the scope sees
+            "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/ai => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
             "GET /confirm?next=%2F => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // the state of the proof: the logic owns its statements
             "GET /invite/TOKEN => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,                              // public: no session, so no caller to read
             "GET /invite/a-link-that-leads-nowhere => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,
