@@ -30,14 +30,33 @@ public static class AiCodes
     public static Error UsedUpError(DateTimeOffset? resetsAt) => new Error(ErrorKind.TooMany, "ai_used_up", "The AI is used up for now.",
         resetsAt is { } t ? new Dictionary<string, string> { ["resetsAt"] = t.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) } : null);
 
-    /// <summary>The hub's error <c>code</c> (and its HTTP status when the code says nothing) as one of ours. The hub's message is never read.</summary>
+    // the codes of the hub (JulOS docs/AI-GATEWAY.md, with the owner's decisions of 2026-11-30); a code wins over the HTTP status
+    private static readonly HashSet<string> UsedUpCodes = ["budget_exceeded", "rate_limited", "too_many_requests", "plan_limit"];
+    // the hub, its provider or this app's key is not ready: the person can only wait, the administrator can act
+    private static readonly HashSet<string> UnavailableCodes =
+    [
+        "missing_key", "invalid_key", "app_disabled", "scope_missing", "model_not_allowed", "no_default_model", "unknown_model",
+        "provider_error", "provider_unavailable", "provider_not_ready", "provider_off", "provider_unverified", "ai_disabled", "timeout",
+    ];
+    // the request could not be used (a bug of the app or a text too large): no answer
+    private static readonly HashSet<string> FailedCodes = ["bad_request", "bad_person", "request_too_large", "files_not_allowed"];
+
+    /// <summary>
+    /// The hub's error <c>code</c> as one of ours; the HTTP status decides only for a code we do not know. The hub's message is never read.
+    /// <c>budget_exceeded</c> is used up whatever its scope (<c>day</c>, <c>month</c>, <c>person_day</c>, <c>person_month</c>), with its <c>resetsAt</c>.
+    /// </summary>
     public static Error FromHub(int status, string? hubCode, DateTimeOffset? resetsAt)
     {
-        if (hubCode is "budget_exceeded" or "rate_limited" or "too_many_requests" or "plan_limit" or "quota_exceeded" || (hubCode is null && status == 429)) return UsedUpError(resetsAt);
-        if (hubCode is "ai_disabled" or "provider_off" or "provider_unverified" or "provider_not_ready" or "provider_unavailable" or "provider_error" or "timeout"
-            or "unauthorized" or "invalid_key" or "forbidden" or "not_signed_in" || status is >= 500 or 401 or 403) return UnavailableError();
+        if (hubCode is not null && UsedUpCodes.Contains(hubCode)) return UsedUpError(resetsAt);
+        if (hubCode is not null && UnavailableCodes.Contains(hubCode)) return UnavailableError();
+        if (hubCode is not null && FailedCodes.Contains(hubCode)) return FailedError();
+        if (status == 429) return UsedUpError(resetsAt);
+        if (status is >= 500 or 401 or 403) return UnavailableError();
         return FailedError();
     }
+
+    /// <summary>The hub's code as it may stand in the log: a short word of a-z, digits and underscore, else "other" (never the hub's text).</summary>
+    public static string LogCode(string? hubCode) => hubCode is { Length: > 0 and <= 40 } c && c.All(ch => ch is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_') ? c : "other";
 }
 
 /// <summary>The time zone a person's day is counted in. The base counts in UTC; an app that knows its people's zones registers its own after <c>AddBase</c>.</summary>
@@ -116,8 +135,9 @@ public sealed partial class HubAi : IDisposable
     public async Task<Result<string>> AskAsync(Guid userId, string purpose, string system, string text, CancellationToken ct = default, int maxTokens = DefaultMaxTokens)
     {
         if (!PurposePattern().IsMatch(purpose ?? "")) throw new ArgumentException("The purpose is a short key: a-z, digits, dot, dash, underscore, at most 40 characters.", nameof(purpose));
-        var result = await CallAsync(userId, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct);
-        _log.LogInformation("AI {Purpose}: {Code}", purpose, result.Ok ? "ok" : result.Error!.Code);
+        var (result, hubCode) = await CallAsync(userId, system ?? "", text ?? "", Math.Clamp(maxTokens, 1, MaxTokens), ct);
+        if (hubCode is null) _log.LogInformation("AI {Purpose}: {Code}", purpose, result.Ok ? "ok" : result.Error!.Code);
+        else _log.LogInformation("AI {Purpose}: {Code} (hub: {HubCode})", purpose, result.Error!.Code, AiCodes.LogCode(hubCode));
         return result;
     }
 
@@ -173,13 +193,13 @@ public sealed partial class HubAi : IDisposable
         return (await _db.ScalarAsync<string>("select pseudonym from ai_people where user_id = $1", ct, userId))!;
     }
 
-    private async Task<Result<string>> CallAsync(Guid userId, string system, string text, int maxTokens, CancellationToken ct)
+    private async Task<(Result<string> Result, string? HubCode)> CallAsync(Guid userId, string system, string text, int maxTokens, CancellationToken ct)
     {
-        if (!await EnabledAsync(userId, ct)) return AiCodes.OffError();
+        if (!await EnabledAsync(userId, ct)) return (AiCodes.OffError(), null);
         var hub = await _keys.GetAsync(ct);
-        if (!hub.Complete) return AiCodes.OffError();
-        if (system.Length + text.Length > MaxRequestChars) return AiCodes.FailedError();       // a bug of the caller: nothing is sent, nothing counted
-        if (!await TakeCallAsync(userId, ct)) return AiCodes.LimitError();                    // nothing goes to the hub
+        if (!hub.Complete) return (AiCodes.OffError(), null);
+        if (system.Length + text.Length > MaxRequestChars) return (AiCodes.FailedError(), null);       // a bug of the caller: nothing is sent, nothing counted
+        if (!await TakeCallAsync(userId, ct)) return (AiCodes.LimitError(), null);                    // nothing goes to the hub
 
         var instance = await _settings.GetInstanceAsync(ct);
         var model = instance.TryGetValue(ModelKey, out var m) && JsonDocument.Parse(m).RootElement.GetString() is { } chosen ? chosen : "default";
@@ -198,12 +218,12 @@ public sealed partial class HubAi : IDisposable
             if (!res.IsSuccessStatusCode)
             {
                 var (code, resetsAt) = HubError(body);
-                return AiCodes.FromHub((int)res.StatusCode, code, resetsAt);
+                return (AiCodes.FromHub((int)res.StatusCode, code, resetsAt), code);
             }
-            return body is not null && AnswerText(body) is { Length: > 0 } answer ? answer : AiCodes.FailedError();
+            return (body is not null && AnswerText(body) is { Length: > 0 } answer ? answer : AiCodes.FailedError(), null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }                // the caller gave up: no code, the call is cancelled
-        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return AiCodes.UnavailableError(); }   // away, or our own time limit
+        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException) { return (AiCodes.UnavailableError(), null); }   // away, or our own time limit
     }
 
     /// <summary>The models the hub lets this app use, for the administrator's choice of the level. Not counted: it is no AI call.</summary>

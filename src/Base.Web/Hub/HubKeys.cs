@@ -44,12 +44,22 @@ public sealed class HubKeyStore(SettingsStore store, SecretBox box)
         return new HubConnection(Text(all, UrlKey), key);
     }
 
-    /// <summary>Saves the address and, when given, a new key (null keeps the stored one).</summary>
+    /// <summary>
+    /// Saves the address and, when given, a new key. The two are separate steps on purpose: the address comes first (typed by hand), the key after it
+    /// (pasted by hand today; later handed over by the hub when the administrator links the app by signing in there). A key belongs to the hub that made it:
+    /// when the address changes and no new key comes with it, the stored key is forgotten, so it never travels to another address.
+    /// </summary>
     public async Task SaveAsync(string url, string? newKey, CancellationToken ct = default)
     {
+        var current = await GetAsync(ct);
         await store.SetInstanceAsync(UrlKey, JsonSerializer.Serialize(url), ct);
-        if (newKey is not null) await store.SetInstanceAsync(KeyKey, JsonSerializer.Serialize(Convert.ToBase64String(box.Encrypt(newKey, KeyOwner))), ct);
+        if (newKey is not null) await SaveKeyAsync(newKey, ct);
+        else if (current.Url != url) await store.DeleteInstanceAsync(KeyKey, ct);
     }
+
+    /// <summary>Stores a new key for the address that is set (a key without an address is no connection).</summary>
+    public Task SaveKeyAsync(string key, CancellationToken ct = default) =>
+        store.SetInstanceAsync(KeyKey, JsonSerializer.Serialize(Convert.ToBase64String(box.Encrypt(key, KeyOwner))), ct);
 
     public async Task ClearAsync(CancellationToken ct = default)
     {

@@ -83,10 +83,13 @@ export function connectionsCard({ state: given } = {}) {
   const url = field({ label: t('conn.url'), name: 'url', type: 'url', hint: t('conn.urlHint'), placeholder: 'https://', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
   const key = passwordField({ label: t('conn.key'), name: 'key', hint: t('conn.keyHint'), autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false' });
   const result = h('div', { 'aria-live': 'polite' });
+  const status = h('div', { 'aria-live': 'polite' });       // where the connection stands: none, an address without a key, set up
   let state = { keySet: false };
 
   const checkButton = h('button', { class: 'btn outline', type: 'button', text: t('conn.check') });
   const removeButton = h('button', { class: 'btn ghost danger', type: 'button', text: t('conn.remove') });
+  // two steps that also stand apart in the store: the address, then the key. A later "Connect to JulOS" button (sign in at the centre, which hands the
+  // key over) goes next to the key field and fills the same key; the paste stays as the way that always works.
   const form = submit(h('form', { class: 'form' }, url, key, result,
     h('div', { class: 'form-actions' }, removeButton, checkButton, h('button', { class: 'btn primary', type: 'submit', text: t('common.save') }))),
   async (v) => {
@@ -104,6 +107,7 @@ export function connectionsCard({ state: given } = {}) {
     const hint = key.querySelector('.field-hint');
     if (hint) hint.textContent = s.keySet ? t('conn.keyKept') : t('conn.keyHint');
     removeButton.hidden = !s.url;
+    status.replaceChildren(!s.url ? notice(t('conn.stateNone')) : !s.keySet ? notice(t('conn.stateNoKey'), 'warn') : notice(t('conn.stateReady', { host: s.host }), 'ok'));
   }
   const load = () => api('GET', '/api/hub-connection').then(show).catch((e) => result.replaceChildren(notice(errorText(e), 'danger')));
 
@@ -171,5 +175,5 @@ export function connectionsCard({ state: given } = {}) {
   });
 
   if (demo) show(given); else { load(); loadLevel(); }
-  return h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('conn.title') }), h('p', { class: 'muted', text: t('conn.intro') }), form, levelForm);
+  return h('section', { class: 'card stack' }, h('h2', { class: 'card-title', text: t('conn.title') }), h('p', { class: 'muted', text: t('conn.intro') }), status, form, levelForm);
 }

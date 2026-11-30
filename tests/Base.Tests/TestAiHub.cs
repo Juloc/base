@@ -48,8 +48,13 @@ internal sealed class TestAiHub : IAsyncDisposable
         return hub;
     }
 
-    public static IResult Error(int status, string code, string? resetsAt = null) =>
-        Results.Json(new { error = resetsAt is null ? (object)new { code, message = HubMessage } : new { code, message = HubMessage, resetsAt } }, statusCode: status);
+    public static IResult Error(int status, string code, string? resetsAt = null, string? scope = null)
+    {
+        var error = new Dictionary<string, string> { ["code"] = code, ["message"] = HubMessage };
+        if (resetsAt is not null) error["resetsAt"] = resetsAt;
+        if (scope is not null) error["scope"] = scope;
+        return Results.Json(new { error }, statusCode: status);
+    }
 
     private bool KeyOk(HttpContext ctx) => ctx.Request.Headers.Authorization.ToString() == "Bearer " + Key;
 
