@@ -384,9 +384,12 @@ const demos = {
       menu: [{ label: 'Import a file', icon: 'upload', run: () => toast('Import') }, { label: 'Export', icon: 'download', run: () => toast('Export') }],
       menuLabel: 'More for this list',
       chips: chipsOf(),
+      // a chip in the bar's own row that costs no height: here it shows after a search, in an app while today is out of sight (0.5.1)
+      slot: h('button', { class: 'chip', type: 'button', onclick: () => { toast('Back to today'); bar.showSlot(false); } }, icon('clock'), h('span', { text: 'Today' })),
     });
     bar.setCount(0, 1);
-    return bar.el;
+    const show = h('button', { class: 'btn mini', type: 'button', text: 'Today is out of sight', onclick: () => bar.showSlot(true) });
+    return h('div', { class: 'stack s' }, bar.el, h('div', { class: 'cluster' }, show));
   },
   flowSteps() {
     const items = [{ key: 'file', label: 'Datei' }, { key: 'columns', label: 'Spalten und Konto' }, { key: 'dry', label: 'Probelauf' }];
