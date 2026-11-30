@@ -24,7 +24,7 @@ internal sealed class TestDb : IAsyncDisposable
     public NpgsqlDataSource Data { get; private set; } = null!;
     public string ConnectionString { get; private set; } = "";
 
-    public static IReadOnlyList<MigrationSet> Sets => [AccountsModule.Migrations, BaseApp.Migrations, Skeleton.SkeletonHost.Migrations];
+    public static IReadOnlyList<MigrationSet> Sets => [AccountsModule.Migrations, BaseApp.Migrations, StartApp.StartAppHost.Migrations];
 
     /// <param name="migrate">false: an empty schema (for the tests of the migrator itself)</param>
     public static async Task<TestDb> CreateAsync(bool migrate = true)

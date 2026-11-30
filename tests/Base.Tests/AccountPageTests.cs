@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Base.Accounts;
 using Base.Data;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -15,9 +15,9 @@ public class AccountPageTests
     private const string Password = TestAccounts.Password;
     private const string NewPassword = "another throwaway phrase 42";
 
-    private static async Task<(SkeletonKit Kit, RealPerson Jul)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, RealPerson Jul)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddRealPersonAsync("jul", "member"));
     }
 
@@ -32,9 +32,9 @@ public class AccountPageTests
         var (response, html) = await kit.VisitAsync("/account", jul.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
-        Assert.Equal("calls=1, trips=2, statements=4", Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=4", Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         foreach (var part in new[] { "Account and safety", "Password", "Authenticator", $"{RecoveryCodes.Count} recovery codes left", "Devices", "This device", "Firefox on Linux", "Safari on iOS", "Security history", "Sign out all others" })
             Assert.Contains(part, text);
         foreach (var link in new[] { "href=\"/account/password\"", "href=\"/account/authenticator\"", "href=\"/account/devices/end-others\"" })
@@ -59,7 +59,7 @@ public class AccountPageTests
         {
             var anonymous = (await kit.VisitAsync(url, null)).Response;
             Assert.Equal(HttpStatusCode.SeeOther, anonymous.StatusCode);
-            Assert.StartsWith("/sign-in?next=", SkeletonKit.Location(anonymous));
+            Assert.StartsWith("/sign-in?next=", StartAppKit.Location(anonymous));
         }
         // a post without the form token is refused, whoever sends it; the list itself takes no post
         foreach (var url in new[] { "/account/password", "/account/authenticator", "/account/devices/end-others" })
@@ -100,10 +100,10 @@ public class AccountPageTests
         // the right current password: back on the account with a hint, the other device is signed out, this one stays
         var changed = await kit.SendFormAsync("/account/password", jul.Who, ("current", Password), ("next", NewPassword));
         Assert.Equal(HttpStatusCode.SeeOther, changed.Response.StatusCode);
-        Assert.Equal("/account", SkeletonKit.Location(changed.Response));
+        Assert.Equal("/account", StartAppKit.Location(changed.Response));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", jul.Id));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", other)).Response.StatusCode);            // the other device has to sign in again
-        var back = await kit.Client.SendAsync(kit.Get("/account", jul.Token, extraCookie: SkeletonKit.SetCookie(changed.Response, "skeleton_hint").Value is { } hint ? "skeleton_hint=" + hint : null), TestContext.Current.CancellationToken);
+        var back = await kit.Client.SendAsync(kit.Get("/account", jul.Token, extraCookie: StartAppKit.SetCookie(changed.Response, "skeleton_hint").Value is { } hint ? "skeleton_hint=" + hint : null), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, back.StatusCode);
         Assert.Contains("Password changed, other devices signed out.", await back.Content.ReadAsStringAsync());
 
@@ -115,7 +115,7 @@ public class AccountPageTests
 
         // the history says so, and no password is in it
         var history = (await kit.VisitAsync("/account", jul.Who)).Html;
-        Assert.Contains("Password changed", SkeletonKit.Plain(history));
+        Assert.Contains("Password changed", StartAppKit.Plain(history));
         var audit = string.Join('\n', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') || ' ' || coalesce(ip, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken));
         Assert.Contains("password.changed", audit);
         Assert.DoesNotContain(Password, audit);
@@ -155,29 +155,29 @@ public class AccountPageTests
         // step 1 asks for the current password; a wrong one makes no key
         var refused = await kit.SendFormAsync("/account/authenticator", jul.Who, ("current", "not the password"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
-        Assert.Null(SkeletonKit.SecretOf(refused.Html));
+        Assert.Null(StartAppKit.SecretOf(refused.Html));
 
         // the right one: the answer (not a redirect) is step 2 with the key as text and as a QR code drawn by the server, and no recovery codes yet
         var started = await kit.SendFormAsync("/account/authenticator", jul.Who, ("current", Password));
         Assert.Equal(HttpStatusCode.OK, started.Response.StatusCode);
-        var secret = SkeletonKit.SecretOf(started.Html);
+        var secret = StartAppKit.SecretOf(started.Html);
         Assert.NotNull(secret);
         Assert.Matches("<path d=\"[^\"]+\" fill=\"#000\">", started.Html);
-        Assert.Empty(SkeletonKit.CodesOf(started.Html));
+        Assert.Empty(StartAppKit.CodesOf(started.Html));
         Assert.Contains("name=\"step\" value=\"2\"", started.Html);
 
         // a wrong first code: step 2 again, no key and no codes, the error at the field; the key the person scanned stays valid
         var wrong = await kit.SendFormAsync("/account/authenticator", jul.Who, ("step", "2"), ("code", "000000"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The code is not right.", wrong.Html);
-        Assert.Null(SkeletonKit.SecretOf(wrong.Html));
-        Assert.Empty(SkeletonKit.CodesOf(wrong.Html));
+        Assert.Null(StartAppKit.SecretOf(wrong.Html));
+        Assert.Empty(StartAppKit.CodesOf(wrong.Html));
 
         // the right code: the NEW recovery codes, shown on this answer only
         kit.Accounts.NextStep();
         var done = await kit.SendFormAsync("/account/authenticator", jul.Who, ("step", "2"), ("code", kit.Accounts.Code(secret!)));
         Assert.Equal(HttpStatusCode.OK, done.Response.StatusCode);
-        var codes = SkeletonKit.CodesOf(done.Html);
+        var codes = StartAppKit.CodesOf(done.Html);
         Assert.Equal(RecoveryCodes.Count, codes.Length);
         Assert.Empty(codes.Intersect(jul.Recovery));                                       // new codes, not the old ones
         Assert.Equal(RecoveryCodes.Count, await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = $1", jul.Id));
@@ -189,7 +189,7 @@ public class AccountPageTests
         {
             var again = (await kit.VisitAsync(url, jul.Who)).Html;
             Assert.DoesNotContain(codes[1], again);
-            Assert.Empty(SkeletonKit.CodesOf(again));
+            Assert.Empty(StartAppKit.CodesOf(again));
         }
         // the other devices were signed out, and the old key no longer signs in
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", other)).Response.StatusCode);
@@ -215,7 +215,7 @@ public class AccountPageTests
         // the question names the device
         var (question, html) = await kit.VisitAsync($"/account/devices/{phoneId}/end", jul.Who);
         Assert.Equal(HttpStatusCode.OK, question.StatusCode);
-        Assert.Contains("Safari on iOS", SkeletonKit.Plain(html));
+        Assert.Contains("Safari on iOS", StartAppKit.Plain(html));
 
         // another person's device is "not found" for a visit and for a post, the same as one that does not exist, and stays as it was
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/account/devices/{annaId}/end", jul.Who)).Response.StatusCode);
@@ -226,7 +226,7 @@ public class AccountPageTests
         // ending the phone: back on the account with a hint; the phone has to sign in again, this device does not
         var ended = await kit.SendFormAsync($"/account/devices/{phoneId}/end", jul.Who);
         Assert.Equal(HttpStatusCode.SeeOther, ended.Response.StatusCode);
-        Assert.Equal("/account", SkeletonKit.Location(ended.Response));
+        Assert.Equal("/account", StartAppKit.Location(ended.Response));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", phone)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/account", jul.Who)).Response.StatusCode);
 
@@ -240,8 +240,8 @@ public class AccountPageTests
         // ending the own device signs out: the cookie is cleared and the sign-in follows
         var own = await kit.SendFormAsync($"/account/devices/{thisId}/end", jul.Who);
         Assert.Equal(HttpStatusCode.SeeOther, own.Response.StatusCode);
-        Assert.Equal("/sign-in", SkeletonKit.Location(own.Response));
-        Assert.Contains("skeleton_sid=;", own.Response.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("skeleton_sid=", StringComparison.Ordinal)));
+        Assert.Equal("/sign-in", StartAppKit.Location(own.Response));
+        Assert.Contains("startapp_sid=;", own.Response.Headers.GetValues("Set-Cookie").First(c => c.StartsWith("startapp_sid=", StringComparison.Ordinal)));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", jul.Id));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", jul.Who)).Response.StatusCode);
     }

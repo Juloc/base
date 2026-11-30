@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// The list of the start app: a search in the title (a form that asks), the choice "open only" (two links), the entries newest first by cursor, the title of a row a link to its page, a tick that is a small

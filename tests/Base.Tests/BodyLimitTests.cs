@@ -2,7 +2,7 @@ using System.Net;
 using Base.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -20,8 +20,8 @@ public class BodyLimitTests
 
     private static async Task<IResult> ReadBody(HttpContext ctx) => Results.Json(new { length = (await new StreamReader(ctx.Request.Body).ReadToEndAsync()).Length });
 
-    private static Task<SkeletonKit> StartAsync(TestDb db, params ApiDoor[] doors) =>
-        SkeletonKit.StartAsync(db, options: o => o with { Doors = doors }, map: app => { app.MapPut("/api/sites/{id}/files/{**path}", (Delegate)ReadBody); app.MapPut("/api/big/{id}", (Delegate)ReadBody); });
+    private static Task<StartAppKit> StartAsync(TestDb db, params ApiDoor[] doors) =>
+        StartAppKit.StartAsync(db, options: o => o with { Doors = doors }, map: app => { app.MapPut("/api/sites/{id}/files/{**path}", (Delegate)ReadBody); app.MapPut("/api/big/{id}", (Delegate)ReadBody); });
 
     private static HttpRequestMessage Put(string url, HttpContent content, string? key = Key)
     {
@@ -61,7 +61,7 @@ public class BodyLimitTests
         var member = await kit.AddPersonAsync("mia", "member");
         var pageBody = new FormUrlEncodedContent([new("title", new string('x', 70_000)), new("_token", member.FormToken)]);
         var page = new HttpRequestMessage(HttpMethod.Post, "/items/new") { Content = pageBody };
-        page.Headers.Add("Cookie", SkeletonKit.Cookie + "=" + member.Token); page.Headers.Add("Origin", kit.Origin);
+        page.Headers.Add("Cookie", StartAppKit.Cookie + "=" + member.Token); page.Headers.Add("Origin", kit.Origin);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await c.SendAsync(page)).StatusCode);
         var signIn = new HttpRequestMessage(HttpMethod.Post, "/sign-in") { Content = new FormUrlEncodedContent([new("user", "jul"), new("password", new string('x', 5000))]) };
         signIn.Headers.Add("Origin", kit.Origin);
@@ -84,7 +84,7 @@ public class BodyLimitTests
         var big = () => new FormUrlEncodedContent([new("title", "x")]);
         Assert.Equal(HttpStatusCode.Unauthorized, (await c.SendAsync(new HttpRequestMessage(HttpMethod.Post, "/items/new") { Content = big() }.WithOrigin(kit.Origin))).StatusCode);
         var noToken = new HttpRequestMessage(HttpMethod.Post, "/items/new") { Content = big() }.WithOrigin(kit.Origin);
-        noToken.Headers.Add("Cookie", SkeletonKit.Cookie + "=" + member.Token);
+        noToken.Headers.Add("Cookie", StartAppKit.Cookie + "=" + member.Token);
         Assert.Equal(HttpStatusCode.Forbidden, (await c.SendAsync(noToken)).StatusCode);
     }
 

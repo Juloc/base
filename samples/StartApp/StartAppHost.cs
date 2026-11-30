@@ -6,20 +6,20 @@ using Base.Ui;
 using Base.Web;
 using Base.Web.Settings;
 
-namespace Skeleton;
+namespace StartApp;
 
 /// <summary>
 /// The skeleton's own part of an app on 1.0: its definition (id, name, roles with their permissions, migrations) and the four calls of the base. Everything else (the data sources,
 /// the accounts, the door, the guard, the headers, the texts and files) is the base's.
 /// </summary>
-public static class SkeletonHost
+public static class StartAppHost
 {
-    public const string AppIdValue = "skeleton";
+    public const string AppIdValue = "startapp";
 
-    public static MigrationSet Migrations => MigrationSet.FromAssembly(typeof(SkeletonHost).Assembly, "skeleton");
+    public static MigrationSet Migrations => MigrationSet.FromAssembly(typeof(StartAppHost).Assembly, "startapp");
 
     /// <summary>The app's definition. The roles and their permissions are the one table of SEC-03; the role "admin" holds every permission and names none.</summary>
-    public static BaseAppOptions Options => new(AppIdValue, "Skeleton", typeof(SkeletonHost).Assembly)
+    public static BaseAppOptions Options => new(AppIdValue, "Start App", typeof(StartAppHost).Assembly)
     {
         Migrations = [Migrations],
         Description = new Localized("A small list of things to remember.", "Eine kleine Liste von Dingen, die man nicht vergessen will."),
@@ -49,31 +49,31 @@ public static class SkeletonHost
     {
         var builder = WebApplication.CreateSlimBuilder(args);
         configure?.Invoke(builder);
-        builder.AddBasePages(options is null ? Options : options(Options));
+        builder.AddBase(options is null ? Options : options(Options));
         var app = builder.Build();
-        app.UseBasePages();
-        app.MapBasePages();
+        app.UseBase();
+        app.MapBase();
         return app;
     }
 
     /// <summary>Brings the schema up to date, writes the setup code to the log while there is no account, then starts.</summary>
     public static async Task StartAsync(WebApplication app)
     {
-        await app.StartBasePagesAsync();
+        await app.StartBaseAsync();
         await app.StartAsync();
     }
 }
 
-public static class SkeletonProgram
+public static class StartAppProgram
 {
     public static async Task Main(string[] args)
     {
         // two helpers for scripts/measure.sh, throwaway data only: a person with a real password hash and known one-time codes, and the code of the moment for a made-up secret
-        if (args is ["seed-person", var name, var password, var secret, var recoveryPrefix, var count]) { await SkeletonTools.SeedPersonAsync(name, password, secret, recoveryPrefix, int.Parse(count)); return; }
-        if (args is ["code", var key]) { Console.WriteLine(SkeletonTools.CodeNow(key)); return; }
+        if (args is ["seed-person", var name, var password, var secret, var recoveryPrefix, var count]) { await StartAppTools.SeedPersonAsync(name, password, secret, recoveryPrefix, int.Parse(count)); return; }
+        if (args is ["code", var key]) { Console.WriteLine(StartAppTools.CodeNow(key)); return; }
 
-        var app = SkeletonHost.Build(args);
-        await SkeletonHost.StartAsync(app);
+        var app = StartAppHost.Build(args);
+        await StartAppHost.StartAsync(app);
         await app.WaitForShutdownAsync();
     }
 }
@@ -82,12 +82,12 @@ public static class SkeletonProgram
 /// What scripts/measure.sh needs to sign in for real: a person whose password is hashed by the base's own hasher, a made-up authenticator secret, and many one-time recovery
 /// codes (a code of the app works once per 30 seconds, so a measurement of twenty sign-ins could not use it). Never a real person: the values come from the script.
 /// </summary>
-internal static class SkeletonTools
+internal static class StartAppTools
 {
     public static async Task SeedPersonAsync(string name, string password, string secret, string recoveryPrefix, int count)
     {
-        var app = SkeletonHost.Build([]);
-        await app.StartBasePagesAsync();
+        var app = StartAppHost.Build([]);
+        await app.StartBaseAsync();
         var users = app.Services.GetRequiredService<UserStore>();
         var hasher = app.Services.GetRequiredService<PasswordHasher>();
         var codes = Enumerable.Range(1, count).Select(i => RecoveryCodes.Hash($"{recoveryPrefix}-{i:0000}"));

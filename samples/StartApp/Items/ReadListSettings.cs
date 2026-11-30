@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Service;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>The person's own setting of the list (<c>items.hideDone</c>), for the settings page. Any signed-in person may read their own settings. The statement names the person (DATA-03).</summary>
 public sealed class ReadListSettings : Service<None, bool>

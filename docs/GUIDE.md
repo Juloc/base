@@ -61,7 +61,6 @@ await app.StartBaseAsync();              // migrations, the setup code in the lo
 await app.StartAsync();
 ```
 
-(Until the old layer of 0.x is gone from the base, these four are named `AddBasePages`, `UseBasePages`, `MapBasePages` and `StartBasePagesAsync`; `check-app.sh` knows the names of the version it belongs to.)
 The roles and their permissions are the one table of SEC-03: a person has one role, a page and a service name a permission, `admin` holds all of them.
 
 ## A page

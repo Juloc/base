@@ -24,7 +24,7 @@ public class HubAiTests
     private sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
-        public required SkeletonKit Kit;
+        public required StartAppKit Kit;
         public required TestAiHub Hub;
         public required TestPerson Admin;
         public Guid AdminId => Admin.Id;
@@ -35,7 +35,7 @@ public class HubAiTests
         public static async Task<World> CreateAsync(bool connect = true, bool enable = true)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await SkeletonKit.StartAsync(db);
+            var kit = await StartAppKit.StartAsync(db);
             var hub = await TestAiHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddPersonAsync("jul", "admin") };
             if (connect) await w.ConnectAsync(hub.Url, null, TestAiHub.Key);
@@ -533,12 +533,12 @@ public class HubAiTests
         await w.Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'ai.enabled', 'true'::jsonb)", mia.Id);
         var off = await w.Kit.SendFormAsync("/ask", mia, ("question", "What first?"));
         Assert.Equal(HttpStatusCode.OK, off.Response.StatusCode);                          // the words stand on the page, not in an error page
-        Assert.Contains("The AI is off.", SkeletonKit.Plain(off.Html));
+        Assert.Contains("The AI is off.", StartAppKit.Plain(off.Html));
         Assert.Empty(w.Hub.Chats);
         Assert.True((await w.ConnectAsync(w.Hub.Url, null, TestAiHub.Key)).Ok);
         var on = await w.Kit.SendFormAsync("/ask", mia, ("question", "What first?"));
         Assert.Equal(HttpStatusCode.OK, on.Response.StatusCode);
-        Assert.Contains(w.Hub.Text, SkeletonKit.Plain(on.Html));
+        Assert.Contains(w.Hub.Text, StartAppKit.Plain(on.Html));
         Assert.Contains("What first?", Assert.Single(w.Hub.Chats).Body);
     }
 }

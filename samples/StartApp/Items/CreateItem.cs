@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Service;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 public sealed record NewItem(string Title, string Note, bool Done = false);
 

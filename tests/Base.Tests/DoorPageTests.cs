@@ -16,10 +16,10 @@ public partial class DoorPageTests
 
     // ---- helpers ----
 
-    private static async Task<(SkeletonKit Kit, TestDb Db)> StartAsync(TestDb db, bool https = false) => (await SkeletonKit.StartAsync(db, https), db);
+    private static async Task<(StartAppKit Kit, TestDb Db)> StartAsync(TestDb db, bool https = false) => (await StartAppKit.StartAsync(db, https), db);
 
     /// <summary>A get as a browser sends it; the language is English so the tests read the English texts.</summary>
-    private static HttpRequestMessage Get(SkeletonKit kit, string url, string? cookie = null, string language = "en")
+    private static HttpRequestMessage Get(StartAppKit kit, string url, string? cookie = null, string language = "en")
     {
         var req = kit.Get(url, cookie is null ? null : "x", extraCookie: null);
         req.Headers.Remove("Cookie");
@@ -29,7 +29,7 @@ public partial class DoorPageTests
     }
 
     /// <summary>A form post as the door's own page sends it: the origin of this server and no token (a public page has none).</summary>
-    private static HttpRequestMessage Post(SkeletonKit kit, string url, IEnumerable<KeyValuePair<string, string>> fields, string? origin = "default", string? cookie = null)
+    private static HttpRequestMessage Post(StartAppKit kit, string url, IEnumerable<KeyValuePair<string, string>> fields, string? origin = "default", string? cookie = null)
     {
         var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };
         if (origin is not null) req.Headers.Add("Origin", origin == "default" ? kit.Origin : origin);
@@ -40,13 +40,13 @@ public partial class DoorPageTests
 
     private static KeyValuePair<string, string>[] Fields(params (string, string)[] pairs) => [.. pairs.Select(p => new KeyValuePair<string, string>(p.Item1, p.Item2))];
 
-    private static async Task<(HttpResponseMessage Response, string Html)> Send(SkeletonKit kit, HttpRequestMessage req)
+    private static async Task<(HttpResponseMessage Response, string Html)> Send(StartAppKit kit, HttpRequestMessage req)
     {
         var response = await kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
         return (response, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
-    private static string CookieValue(HttpResponseMessage r, string name = SkeletonKit.Cookie) => SkeletonKit.SetCookie(r, name).Value ?? "";
+    private static string CookieValue(HttpResponseMessage r, string name = StartAppKit.Cookie) => StartAppKit.SetCookie(r, name).Value ?? "";
 
     [GeneratedRegex("""<div class="notice-text">(.*?)</div>""")]
     private static partial Regex NoticeText();
@@ -68,7 +68,7 @@ public partial class DoorPageTests
     private static Dictionary<string, string> HiddenFields(string html) => Hidden().Matches(html).ToDictionary(m => m.Groups[1].Value, m => WebUtility.HtmlDecode(m.Groups[2].Value));
 
     /// <summary>The first account made by the logic itself, as a person who has been through the setup; the shared clock then moves to the next step, so the next code is fresh.</summary>
-    private static async Task<(string Secret, string[] Recovery)> AccountAsync(SkeletonKit kit, string user = "jul")
+    private static async Task<(string Secret, string[] Recovery)> AccountAsync(StartAppKit kit, string user = "jul")
     {
         var (secret, _, recovery) = await kit.Accounts.SetUpAsync(user);
         await kit.Db.ExecAsync("delete from sessions");                          // the logic signed the person in; the tests sign in through the page
@@ -104,7 +104,7 @@ public partial class DoorPageTests
         Assert.Contains("<form class=\"auth-form\" method=\"post\" action=\"/setup\">", html);
         Assert.Contains("<main class=\"auth\"><div class=\"auth-card\">", html);
         Assert.Contains("Set up", html);
-        Assert.Contains("First start: your account for Skeleton.", html);
+        Assert.Contains("First start: your account for Start App.", html);
         Assert.Contains("aria-label=\"Step 1 of 2\"", html);
         // the labels are hidden and repeated as placeholders (FORM-01)
         Assert.Contains("<label class=\"sr-only\" for=\"f-code\">Setup code</label>", html);
@@ -131,7 +131,7 @@ public partial class DoorPageTests
         Assert.Matches("^[A-Z2-7]{20,}$", secret);
         var recovery = RecoveryCode().Matches(step2).Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(RecoveryCodes.Count, recovery.Length);
-        Assert.Equal(Qr.PathData(Qr.Matrix(Totp.Uri("Skeleton", "jul", secret))), WebUtility.HtmlDecode(QrPath().Match(step2).Groups[1].Value));
+        Assert.Equal(Qr.PathData(Qr.Matrix(Totp.Uri("Start App", "jul", secret))), WebUtility.HtmlDecode(QrPath().Match(step2).Groups[1].Value));
         Assert.Contains("role=\"img\" aria-label=\"QR code for the authenticator app\"", step2);
         Assert.DoesNotContain("<script", step2);
 
@@ -160,7 +160,7 @@ public partial class DoorPageTests
         var cookie = CookieValue(done.Response);
         Assert.NotEmpty(cookie);
 
-        var home = await Send(kit, Get(kit, "/", SkeletonKit.Cookie + "=" + cookie));
+        var home = await Send(kit, Get(kit, "/", StartAppKit.Cookie + "=" + cookie));
         Assert.Equal(HttpStatusCode.OK, home.Response.StatusCode);              // the first person is the administrator: every permission
         Assert.Contains("Things to remember", home.Html);
         Assert.Equal(1L, await Sessions(db));
@@ -245,7 +245,7 @@ public partial class DoorPageTests
         Assert.Equal("/?after=abc", ok.Response.Headers.Location!.OriginalString);
         Assert.Equal("no-store", ok.Response.Headers.CacheControl?.ToString());
 
-        var (value, header) = SkeletonKit.SetCookie(ok.Response, SkeletonKit.Cookie);
+        var (value, header) = StartAppKit.SetCookie(ok.Response, StartAppKit.Cookie);
         Assert.False(string.IsNullOrEmpty(value));
         Assert.Contains("httponly", header!.ToLowerInvariant());
         Assert.Contains("samesite=strict", header.ToLowerInvariant());
@@ -253,7 +253,7 @@ public partial class DoorPageTests
         Assert.Contains("max-age=", header.ToLowerInvariant());
         Assert.DoesNotContain("secure", header.ToLowerInvariant());              // plain http on this machine
         Assert.Equal(1L, await Sessions(db));
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Get(kit, "/", SkeletonKit.Cookie + "=" + value))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Get(kit, "/", StartAppKit.Cookie + "=" + value))).StatusCode);
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public partial class DoorPageTests
 
         var ok = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
-        var (_, header) = SkeletonKit.SetCookie(ok.Response, SkeletonKit.SecureCookie);
+        var (_, header) = StartAppKit.SetCookie(ok.Response, StartAppKit.SecureCookie);
         Assert.NotNull(header);
         var lower = header!.ToLowerInvariant();
         Assert.Contains("secure", lower);
@@ -321,7 +321,7 @@ public partial class DoorPageTests
             Assert.DoesNotContain(code, attempt.Html);
             Assert.DoesNotContain("000000", attempt.Html);
             Assert.DoesNotContain("<script", attempt.Html);
-            Assert.Null(SkeletonKit.SetCookie(attempt.Response, SkeletonKit.Cookie).Value);
+            Assert.Null(StartAppKit.SetCookie(attempt.Response, StartAppKit.Cookie).Value);
         }
         Assert.Contains("value=\"nobody\"", wrongName.Html);
         Assert.Contains("value=\"jul\"", wrongPassword.Html);
@@ -402,7 +402,7 @@ public partial class DoorPageTests
         await using var _ = kit;
         var (secret, _) = await AccountAsync(kit);
         var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
-        var cookie = SkeletonKit.Cookie + "=" + CookieValue(ok);
+        var cookie = StartAppKit.Cookie + "=" + CookieValue(ok);
 
         var signIn = await kit.Client.SendAsync(Get(kit, "/sign-in?next=%2Fabout", cookie));
         Assert.Equal(HttpStatusCode.SeeOther, signIn.StatusCode);
@@ -452,7 +452,7 @@ public partial class DoorPageTests
         await using var _ = kit;
         var (secret, _) = await AccountAsync(kit);
         var signIn = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
-        var cookie = SkeletonKit.Cookie + "=" + CookieValue(signIn);
+        var cookie = StartAppKit.Cookie + "=" + CookieValue(signIn);
         var token = await db.ScalarAsync<string>("select form_token from sessions");
 
         // the page has the button: a small form with the token of the session
@@ -473,7 +473,7 @@ public partial class DoorPageTests
         Assert.Equal(HttpStatusCode.SeeOther, out_.Response.StatusCode);
         Assert.Equal("/sign-in", out_.Response.Headers.Location!.OriginalString);
         Assert.Equal(0L, await Sessions(db));
-        var (cleared, header) = SkeletonKit.SetCookie(out_.Response, SkeletonKit.Cookie);
+        var (cleared, header) = StartAppKit.SetCookie(out_.Response, StartAppKit.Cookie);
         Assert.Equal("", cleared);                                                // the cookie is cleared ...
         Assert.Contains("max-age=0", header!.ToLowerInvariant());
         Assert.Contains("httponly", header.ToLowerInvariant());
@@ -588,27 +588,27 @@ public partial class DoorPageTests
 
         // while the setup is open the sign-in page asks one read (is the setup open) and leads on
         var open = await kit.Client.SendAsync(Get(kit, "/sign-in"));
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(open));
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(open));
         var setup = await kit.Client.SendAsync(Get(kit, "/setup"));
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(setup));
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(setup));
 
         var (secret, _) = await AccountAsync(kit);
         // the sign-in page: no session, one read and the name of the hub (from memory: a call, no trip); a cookie that no row knows costs the one trip of the caller more
         var page = await kit.Client.SendAsync(Get(kit, "/sign-in"));
-        Assert.Equal("calls=2, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
-        var stale = await kit.Client.SendAsync(Get(kit, "/sign-in", SkeletonKit.Cookie + "=no-such-session"));
-        Assert.Equal("calls=2, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(stale));
+        Assert.Equal("calls=2, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(page));
+        var stale = await kit.Client.SendAsync(Get(kit, "/sign-in", StartAppKit.Cookie + "=no-such-session"));
+        Assert.Equal("calls=2, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(stale));
         // a sign-in is Op.Execute: the logic owns its connections, so the scope sees no trip (the service is exempt from the budgets, PERF-01)
         var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
-        Assert.Equal("calls=1, trips=0, statements=0, wtrips=0, wstatements=0", SkeletonKit.Numbers(ok));
+        Assert.Equal("calls=1, trips=0, statements=0, wtrips=0, wstatements=0", StartAppKit.Numbers(ok));
         // a failed one shows the page again: the page is loaded again for the answer (one read and the hub's name)
         var failed = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", "wrong horse battery staple", "000000")));
-        Assert.Equal("calls=3, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(failed));
+        Assert.Equal("calls=3, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(failed));
         // a sign-out: one read for the caller, the logic's own statements
-        var cookie = SkeletonKit.Cookie + "=" + CookieValue(ok);
+        var cookie = StartAppKit.Cookie + "=" + CookieValue(ok);
         var token = await db.ScalarAsync<string>("select form_token from sessions");
         var signOut = await kit.Client.SendAsync(Post(kit, "/sign-out", Fields(("_token", token)), cookie: cookie));
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(signOut));
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(signOut));
     }
 
     // ---- what the log must not hold ----
@@ -641,7 +641,7 @@ public partial class DoorPageTests
         secrets.AddRange([code, cookie, token]);
         var byRecovery = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, recovery[3])));
         secrets.Add(CookieValue(byRecovery));
-        await kit.Client.SendAsync(Post(kit, "/sign-out", Fields(("_token", token)), cookie: SkeletonKit.Cookie + "=" + cookie));
+        await kit.Client.SendAsync(Post(kit, "/sign-out", Fields(("_token", token)), cookie: StartAppKit.Cookie + "=" + cookie));
 
         var log = kit.Logs.All;
         Assert.Contains("Signed in: jul", log);                                   // the log does say that somebody signed in ...

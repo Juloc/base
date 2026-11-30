@@ -336,12 +336,12 @@ public partial class ComponentTests
     [Fact]
     public void German_and_english_have_the_same_keys_in_every_module_of_1_0_and_every_key_a_component_or_page_names_exists()
     {
-        var all = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BasePages).Assembly, typeof(Skeleton.SkeletonHost).Assembly);     // fails by itself when a module differs between languages or a key is twice
+        var all = Texts.Load(typeof(Page).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly);     // fails by itself when a module differs between languages or a key is twice
         Assert.Equal(all["de"].Keys.Order().ToArray(), all["en"].Keys.Order().ToArray());
         var keys = all["en"].Keys.ToHashSet();
         // every text key written in the code of the components, the shell, the pages of the base and the start app exists
         var named = new HashSet<string>();
-        foreach (var dir in new[] { "src/Base.Ui", "src/Base.Web/Door", "samples/Skeleton" })
+        foreach (var dir in new[] { "src/Base.Ui", "src/Base.Web/Door", "samples/StartApp" })
             foreach (var file in Directory.EnumerateFiles(Repo.Path_(dir.Split('/')), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("/obj/") && !f.Contains("/bin/")))
                 foreach (Match m in KeyLiteral().Matches(File.ReadAllText(file))) named.Add(m.Groups[1].Value);
         named.ExceptWith(["items.read", "items.write"]);                                         // the permissions of the start app look like keys

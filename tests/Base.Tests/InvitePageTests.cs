@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -20,17 +20,17 @@ namespace Base.Tests;
 /// </summary>
 public class InvitePageTests
 {
-    private static async Task<(SkeletonKit Kit, RealPerson Admin)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, RealPerson Admin)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddRealPersonAsync("root", "admin"));
     }
 
     /// <summary>The way an administrator makes a link: through the page, which is the one place that shows it.</summary>
-    private static async Task<string> InviteAsync(SkeletonKit kit, RealPerson admin, string name = "anna", string role = "member")
+    private static async Task<string> InviteAsync(StartAppKit kit, RealPerson admin, string name = "anna", string role = "member")
     {
         var made = await kit.SendFormAsync("/people/new", admin.Who, ("name", name), ("role", role));
-        return SkeletonKit.InviteTokenOf(made.Html)!;
+        return StartAppKit.InviteTokenOf(made.Html)!;
     }
 
     [Fact]
@@ -46,8 +46,8 @@ public class InvitePageTests
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal("no-store", first.Headers.CacheControl?.ToString());
         Assert.Equal("no-referrer", first.Headers.GetValues("Referrer-Policy").Single());
-        var text = SkeletonKit.Plain(html);
-        Assert.Contains("anna was invited to Skeleton (role: Viewer).", text);
+        var text = StartAppKit.Plain(html);
+        Assert.Contains("anna was invited to Start App (role: Viewer).", text);
         Assert.Contains($"<form class=\"auth-form\" method=\"post\" action=\"/invite/{token}\">", html);
         Assert.Contains("type=\"password\"", html);
         Assert.Contains("aria-label=\"Step 1 of 2\"", html);
@@ -62,15 +62,15 @@ public class InvitePageTests
         // the answer to the right password is step 2: the key (text and QR code) and the recovery codes, shown once
         var second = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
         Assert.Equal(HttpStatusCode.OK, second.Response.StatusCode);
-        var secret = SkeletonKit.SecretOf(second.Html);
+        var secret = StartAppKit.SecretOf(second.Html);
         Assert.NotNull(secret);
         Assert.Matches("<path d=\"[^\"]+\" fill=\"#000\">", second.Html);
-        Assert.Equal(RecoveryCodes.Count, SkeletonKit.CodesOf(second.Html).Length);
+        Assert.Equal(RecoveryCodes.Count, StartAppKit.CodesOf(second.Html).Length);
         Assert.Contains("aria-label=\"Step 2 of 2\"", second.Html);
         Assert.Contains("name=\"saved\"", second.Html);
         Assert.DoesNotContain(TestAccounts.Password, second.Html);
         // the codes were shown once: a visit shows step 1 again and no codes, and nothing counts before the first code
-        Assert.Empty(SkeletonKit.CodesOf((await kit.VisitAsync($"/invite/{token}", null)).Html));
+        Assert.Empty(StartAppKit.CodesOf((await kit.VisitAsync($"/invite/{token}", null)).Html));
         Assert.Equal("invited", await db.ScalarAsync<string>("select state from users where name = 'anna'"));
 
         // a wrong code stands at its field and shows step 2 again without the key and the codes
@@ -78,8 +78,8 @@ public class InvitePageTests
         var wrong = await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("saved", "1"), ("totp", "000000"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The code is not right.", wrong.Html);
-        Assert.Null(SkeletonKit.SecretOf(wrong.Html));
-        Assert.Empty(SkeletonKit.CodesOf(wrong.Html));
+        Assert.Null(StartAppKit.SecretOf(wrong.Html));
+        Assert.Empty(StartAppKit.CodesOf(wrong.Html));
         // "I have saved the codes" is asked before the person is let in
         var unsaved = await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("totp", kit.Accounts.Code(secret!)));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unsaved.Response.StatusCode);
@@ -88,8 +88,8 @@ public class InvitePageTests
         // the first code: signed in, the person is active with the chosen role
         var done = await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("saved", "1"), ("totp", kit.Accounts.Code(secret!)));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
-        Assert.Equal("/", SkeletonKit.Location(done.Response));
-        var cookie = SkeletonKit.SetCookie(done.Response, SkeletonKit.Cookie).Value;
+        Assert.Equal("/", StartAppKit.Location(done.Response));
+        var cookie = StartAppKit.SetCookie(done.Response, StartAppKit.Cookie).Value;
         Assert.False(string.IsNullOrEmpty(cookie));
         Assert.Equal("active viewer", await db.ScalarAsync<string>("select state || ' ' || roles[1] from users where name = 'anna'"));
         var home = await kit.Client.SendAsync(kit.Get("/", cookie), TestContext.Current.CancellationToken);
@@ -113,7 +113,7 @@ public class InvitePageTests
 
         var replaced = await InviteAsync(kit, admin, "bea");
         var id = await db.ScalarAsync<Guid>("select id from users where name = 'bea'");
-        var current = SkeletonKit.InviteTokenOf((await kit.SendFormAsync($"/people/{id}/invite", admin.Who)).Html)!;
+        var current = StartAppKit.InviteTokenOf((await kit.SendFormAsync($"/people/{id}/invite", admin.Who)).Html)!;
         var used = await InviteAsync(kit, admin, "cam");
         await kit.Accounts.People.BeginInviteAsync(used, TestAccounts.Password, TestAccounts.Ip);
         var usedPerson = await kit.Accounts.Users.FindByNameAsync("cam");
@@ -136,11 +136,11 @@ public class InvitePageTests
             Assert.Equal(response.StatusCode, posted.Response.StatusCode);
             Assert.Equal(html.Replace(token, "T"), posted.Html.Replace(token, "T"));
             // nothing about which kind of dead it was: no word of expiry, use or replacement
-            Assert.DoesNotMatch("(?i)expired|used|replaced|unknown|no such", SkeletonKit.Plain(html));
+            Assert.DoesNotMatch("(?i)expired|used|replaced|unknown|no such", StartAppKit.Plain(html));
         }
         Assert.All(seen, s => Assert.Equal(HttpStatusCode.NotFound, s.Status));
         Assert.Single(seen.Select(s => s.Html.Replace(Regex.Match(s.Html, "/a/[0-9a-f]{16}/").Value, "")).Distinct());          // byte for byte the same card
-        Assert.Contains("This invitation link is not valid (anymore). Ask for a new one.", SkeletonKit.Plain(seen[0].Html));
+        Assert.Contains("This invitation link is not valid (anymore). Ask for a new one.", StartAppKit.Plain(seen[0].Html));
         Assert.Contains("href=\"/sign-in\"", seen[0].Html);
     }
 
@@ -185,7 +185,7 @@ public class InvitePageTests
         var begun = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
         kit.Accounts.NextStep();
         await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("saved", "1"), ("totp", "000000"));
-        await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("saved", "1"), ("totp", kit.Accounts.Code(SkeletonKit.SecretOf(begun.Html)!)));
+        await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("saved", "1"), ("totp", kit.Accounts.Code(StartAppKit.SecretOf(begun.Html)!)));
         await kit.VisitAsync($"/invite/{token}", null);                                                       // used now
         // a body that is too large is a 413 with the path in the request
         var big = new HttpRequestMessage(HttpMethod.Post, $"/invite/{token}") { Content = new StringContent(new string('x', 100_000), System.Text.Encoding.UTF8, "application/x-www-form-urlencoded") };

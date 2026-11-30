@@ -275,7 +275,7 @@ public partial class RuleFileTests
     public void Icons_come_in_one_pack_per_page_and_brands_only_with_their_licence()
     {
         // the pack is named once, by the app (BaseAppOptions.IconPack), and an unknown pack stops the start, so a page never mixes packs
-        Assert.Contains("options.IconPack is not (\"outline\" or \"filled\")", Repo.Read("src", "Base.Web", "BasePages.cs"));
+        Assert.Contains("options.IconPack is not (\"outline\" or \"filled\")", Repo.Read("src", "Base.Web", "BaseApp.cs"));
         // the catalogue is the one page that shows both: only it draws an icon in a pack of its own choice
         None(Code(), @"\bFilled\s*=\s*(true|false)", "an icon drawn in a pack other than the app's outside the catalogue (KIT-01)", f => f.StartsWith("src/Base.Web/Catalogue/", StringComparison.Ordinal));
         // the brands are three, each only in the sprite as one symbol, and the owner of the paths and the licence are in THIRD-PARTY.md
@@ -393,7 +393,7 @@ public partial class RuleFileTests
 
     /// <summary>The texts of the base and of the start app as the server loads them (a key in one language only stops the load).</summary>
     private static IReadOnlyDictionary<string, Base.Ui.TextSet> LoadTexts() =>
-        Base.Ui.Texts.Load(typeof(Base.Ui.Texts).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(Skeleton.SkeletonHost).Assembly);
+        Base.Ui.Texts.Load(typeof(Base.Ui.Texts).Assembly, typeof(Base.Web.BaseApp).Assembly, typeof(StartApp.StartAppHost).Assembly);
 
     private static string Words(Base.Ui.TextSet set, string key) => System.Text.Encoding.UTF8.GetString(set.Get(key));
 

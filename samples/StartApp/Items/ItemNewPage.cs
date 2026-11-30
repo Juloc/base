@@ -1,6 +1,6 @@
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// "New entry" as a dialog page (DIALOG-01): title, note and done, sent by the browser itself. Cancel leads back to the list. A wrong input shows the form again with every wrong field named (FORM-02);

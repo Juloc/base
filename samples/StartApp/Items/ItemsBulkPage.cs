@@ -1,6 +1,6 @@
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// Deleting the chosen entries of the list together. The list posts its chosen rows (<c>id</c>, one per row) and the pressed action (<c>do=delete</c>) here; the answer is the question first, as a page (DIALOG-01):

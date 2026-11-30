@@ -1,7 +1,7 @@
 using Base.Core;
 using Base.Service;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>Deletes an entry of the person for good. The statement names the owner (DATA-03).</summary>
 public sealed class DeleteItem : Service<Guid, None>

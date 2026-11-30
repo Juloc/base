@@ -2,7 +2,7 @@ using Base.Core;
 using Base.Service;
 using Npgsql;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <param name="After">The cursor: only entries after this id (the start of the list when it is <see cref="ReadItems.Start"/>).</param>
 /// <param name="Search">Part of a title, or null.</param>

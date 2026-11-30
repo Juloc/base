@@ -1,6 +1,6 @@
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>
 /// One entry: its note, its state and when it was made, with a way back to the list. A person who may write sees the edit icon, the question before deleting, and the button that ticks it off or opens it again

@@ -4,7 +4,7 @@ using Base.Service;
 using Base.Ui;
 using Base.Web;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>The titles of the person's open entries, the context of the question. Only the person's own, by the statement itself (DATA-03); at most 30, newest first.</summary>
 public sealed class ReadOpenTitles : Service<None, string[]>

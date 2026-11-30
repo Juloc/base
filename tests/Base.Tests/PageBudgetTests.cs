@@ -4,7 +4,7 @@ using Base.Data;
 using Base.Ui;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -17,9 +17,9 @@ public partial class PageBudgetTests
     [GeneratedRegex(@"calls=(\d+), trips=(\d+), statements=(\d+), bytes=(\d+)")]
     private static partial Regex Counts();
 
-    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, int items = 10_000)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, int items = 10_000)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member");
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
         await kit.SeedItemsAsync(member.Id, items);
@@ -132,20 +132,20 @@ public partial class PageBudgetTests
         var (kit, member, _) = await StartAsync(db, items: 10);
         await using var _ = kit;
 
-        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("Buy milk", "two litres")));
+        var post = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("Buy milk", "two litres")));
         Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
         // the read side: the caller statement is the only trip. The write side: the check of the session (AUTH-12) with BEGIN in the same send,
         // the insert, COMMIT: BEGIN (and the reset of the pooled connection) travel with the first command, so they are not trips of their own (decision 159).
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", SkeletonKit.Numbers(post));
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=3, wstatements=2", StartAppKit.Numbers(post));
 
         // an invalid input is refused before any transaction: no write trip at all; the page of the form is shown again for the answer (it reads nothing of its own, so no call and no trip beyond the caller)
-        var invalid = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, SkeletonKit.Item("")));
+        var invalid = await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("")));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
-        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", SkeletonKit.Numbers(invalid));
+        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(invalid));
 
         // and the page itself still costs what it did, with the new row in it
         var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(page));
         Assert.Contains("Buy milk", await page.Content.ReadAsStringAsync());
     }
 
@@ -170,7 +170,7 @@ public partial class PageBudgetTests
             Assert.InRange(int.Parse(m.Groups[1].Value), 0, 3);                       // service calls
             Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);                       // trips
             Assert.InRange(int.Parse(m.Groups[4].Value), 1, 100_000);                 // bytes
-            asked.Add(("GET " + url, SkeletonKit.Numbers(response)));
+            asked.Add(("GET " + url, StartAppKit.Numbers(response)));
         }
         foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about", "/items/counts", "/ask", "/settings/ai" }) await Get(url);
 
@@ -178,7 +178,7 @@ public partial class PageBudgetTests
         {
             var response = await kit.Client.SendAsync(kit.Post(url, member, member.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2))));
             Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-            asked.Add(("POST " + url, SkeletonKit.Numbers(response)));
+            asked.Add(("POST " + url, StartAppKit.Numbers(response)));
         }
         await Post("/items/new", ("title", "New"), ("note", ""));
         await Post($"/items/{id}/edit", ("title", "Changed"), ("note", "x"));
@@ -213,7 +213,7 @@ public partial class PageBudgetTests
     public async Task Every_page_of_the_base_keeps_its_budget_with_300_people_and_these_exact_counts()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         await using var _ = kit;
         var admin = await kit.AddRealPersonAsync("root", "admin");
         var member = await kit.AddPersonAsync("mia", "member");               // a session that was never confirmed: the confirm page asks
@@ -232,7 +232,7 @@ public partial class PageBudgetTests
             Assert.InRange(int.Parse(counts.Groups[1].Value), 0, int.Parse(budget.Groups[1].Value));      // service calls
             Assert.InRange(int.Parse(counts.Groups[2].Value), 0, int.Parse(budget.Groups[2].Value));      // trips
             Assert.InRange(int.Parse(counts.Groups[4].Value), 1, int.Parse(budget.Groups[3].Value) * 1000);   // bytes
-            asked.Add(("GET " + url, SkeletonKit.Numbers(response), $"calls={budget.Groups[1]}, trips={budget.Groups[2]}, kb={budget.Groups[3]}"));
+            asked.Add(("GET " + url, StartAppKit.Numbers(response), $"calls={budget.Groups[1]}, trips={budget.Groups[2]}, kb={budget.Groups[3]}"));
         }
         foreach (var url in new[]
         {

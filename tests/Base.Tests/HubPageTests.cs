@@ -21,7 +21,7 @@ public partial class HubPageTests
     private sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
-        public required SkeletonKit Kit;
+        public required StartAppKit Kit;
         public required TestHub Hub;
         public required RealPerson Admin;
 
@@ -30,7 +30,7 @@ public partial class HubPageTests
         public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await SkeletonKit.StartAsync(db, options: embeddable ? o => o with { Embeddable = true } : null);
+            var kit = await StartAppKit.StartAsync(db, options: embeddable ? o => o with { Embeddable = true } : null);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddRealPersonAsync("root", "admin") };
             if (configure) await w.ConfigureAsync(enabled);
@@ -58,7 +58,7 @@ public partial class HubPageTests
             r.StatusCode == HttpStatusCode.SeeOther ? r.Headers.Location!.OriginalString
             : WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), "http-equiv=\"refresh\" content=\"0;url=([^\"]*)").Groups[1].Value);
 
-        public static string FlowOf(HttpResponseMessage r) => SkeletonKit.SetCookie(r, FlowCookie).Value ?? throw new InvalidOperationException("no flow cookie");
+        public static string FlowOf(HttpResponseMessage r) => StartAppKit.SetCookie(r, FlowCookie).Value ?? throw new InvalidOperationException("no flow cookie");
 
         /// <summary>The browser's part: begin at the page, go to the hub, come back with the code. Where the app sends the browser afterwards and the new session cookie, if any.</summary>
         public async Task<Outcome> SignInAsync(string sub = "sub-anna", string? role = "member", string? name = "anna", string sid = "sid-1", string? next = null,
@@ -103,7 +103,7 @@ public partial class HubPageTests
         {
             var body = await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
             var where = r.StatusCode == HttpStatusCode.SeeOther ? (await World.TargetAsync(r)) : WebUtility.HtmlDecode(Refresh().Match(body).Groups[1].Value);
-            var session = SkeletonKit.SetCookie(r, SkeletonKit.Cookie).Value;
+            var session = StartAppKit.SetCookie(r, StartAppKit.Cookie).Value;
             return new Outcome(r.StatusCode, where, string.IsNullOrEmpty(session) ? null : session, body, r);
         }
     }
@@ -129,7 +129,7 @@ public partial class HubPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         // the button carries the name the hub gave itself, in a form to the begin door, above "or" and the own form; the page knows nothing of the address, the client id or the secret
         Assert.Contains($"action=\"{HubPaths.Begin}\"", html);
-        Assert.Contains("Sign in with Test Hub", SkeletonKit.Plain(html));
+        Assert.Contains("Sign in with Test Hub", StartAppKit.Plain(html));
         Assert.Contains("class=\"auth-or\"", html);
         Assert.Contains("name=\"user\"", html);
         Assert.DoesNotContain(w.Hub.Url, html);
@@ -142,7 +142,7 @@ public partial class HubPageTests
         Assert.Contains("name=\"next\" value=\"/items/new\"", next.Html);
 
         // somebody who is signed in does not see the door at all
-        Assert.Equal("/", SkeletonKit.Location((await w.Kit.VisitAsync("/sign-in", w.Admin.Who)).Response));
+        Assert.Equal("/", StartAppKit.Location((await w.Kit.VisitAsync("/sign-in", w.Admin.Who)).Response));
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public partial class HubPageTests
         Assert.Equal("no-store", done.Response.Headers.CacheControl?.ToString());
         Assert.DoesNotContain("<script", done.Body);
         Assert.NotNull(done.Session);
-        var cookie = SkeletonKit.SetCookie(done.Response, SkeletonKit.Cookie).Header!;
+        var cookie = StartAppKit.SetCookie(done.Response, StartAppKit.Cookie).Header!;
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
 
@@ -216,7 +216,7 @@ public partial class HubPageTests
         Assert.Equal(before, await w.CountAsync("select count(*) from users"));
         // the sign-in page says why, in words
         var (_, html) = await w.Kit.VisitAsync("/sign-in?hub_error=hub.no_access", null);
-        Assert.Contains("No access: the centre gave you no role in this app", SkeletonKit.Plain(html));
+        Assert.Contains("No access: the centre gave you no role in this app", StartAppKit.Plain(html));
         // a code that has no text is shown as nothing, and a text of the page is never made from the address
         var odd = await w.Kit.VisitAsync("/sign-in?hub_error=" + Uri.EscapeDataString("<b>x</b>"), null);
         Assert.DoesNotContain("<b>x</b>", odd.Html);
@@ -320,7 +320,7 @@ public partial class HubPageTests
         Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
         Assert.Equal("/sign-in?hub_error=hub.unreachable", (await World.TargetAsync(again)));
         var (_, page) = await w.Kit.VisitAsync((await World.TargetAsync(again)), null);
-        Assert.Contains("The centre cannot be reached. The own form still works.", SkeletonKit.Plain(page));
+        Assert.Contains("The centre cannot be reached. The own form still works.", StartAppKit.Plain(page));
         Assert.DoesNotContain("Exception", page);
         Assert.Contains("name=\"user\"", page);
 
@@ -335,8 +335,8 @@ public partial class HubPageTests
         w.Kit.Accounts.NextStep();
         var signedIn = await w.Kit.SendFormAsync("/sign-in", null, ("user", "root"), ("password", TestAccounts.Password), ("code", w.Kit.Accounts.Code(w.Admin.Secret)));
         Assert.Equal(HttpStatusCode.SeeOther, signedIn.Response.StatusCode);
-        Assert.Equal("/", SkeletonKit.Location(signedIn.Response));
-        Assert.NotNull(SkeletonKit.SetCookie(signedIn.Response, SkeletonKit.Cookie).Value);
+        Assert.Equal("/", StartAppKit.Location(signedIn.Response));
+        Assert.NotNull(StartAppKit.SetCookie(signedIn.Response, StartAppKit.Cookie).Value);
     }
 
     [Fact]
@@ -493,18 +493,18 @@ public partial class HubPageTests
         Assert.Equal(w.Hub.LastIdToken, q["id_token_hint"]);
         Assert.Equal("http://localhost/", q["post_logout_redirect_uri"]);
         Assert.False(await w.AliveAsync(session));
-        Assert.Contains("max-age=0", SkeletonKit.SetCookie(out1.Response, SkeletonKit.Cookie).Header!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("max-age=0", StartAppKit.SetCookie(out1.Response, StartAppKit.Cookie).Header!, StringComparison.OrdinalIgnoreCase);
 
         // a person of the own form signs out as before, to the sign-in page, and the hub is not asked
         var local = await w.Kit.SendFormAsync("/sign-out", w.Admin.Who);
-        Assert.Equal("/sign-in", SkeletonKit.Location(local.Response));
+        Assert.Equal("/sign-in", StartAppKit.Location(local.Response));
         // and when the hub went away, the person is signed out here all the same and goes to the sign-in page
         var again = (await w.SignInAsync(sid: "sid-2")).Session!;
         var token = await w.FormTokenAsync("sid-2");
         await w.Hub.StopAsync();
         w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();                    // (the description is kept for ten minutes; a hub that is gone and not remembered has no sign-out to go to)
         var gone = await w.Kit.SendFormAsync("/sign-out", new TestPerson(Guid.Empty, again, token));
-        Assert.Equal("/sign-in", SkeletonKit.Location(gone.Response));
+        Assert.Equal("/sign-in", StartAppKit.Location(gone.Response));
         Assert.False(await w.AliveAsync(again));
     }
 
@@ -517,7 +517,7 @@ public partial class HubPageTests
         var session = (await w.SignInAsync()).Session!;
         var (response, html) = await w.Kit.VisitAsync("/account", w.Cookie(session));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         Assert.Contains("signed in through the central sign-in", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("href=\"/account/password\"", html);
         Assert.DoesNotContain("href=\"/account/authenticator\"", html);
@@ -525,7 +525,7 @@ public partial class HubPageTests
         Assert.Contains("This device", text);
         Assert.Contains("Security history", text);
         Assert.Contains("Signed in through the centre", text);
-        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
     }
 
     // ---- AUTH-15: a person of the hub confirms it is them with a fresh sign-in there ----
@@ -540,7 +540,7 @@ public partial class HubPageTests
         var confirm = "/confirm?purpose=dns.key&next=%2Fitems%2Fnew";
         var (page, html) = await w.Kit.VisitAsync(confirm, who);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         Assert.Contains("Sign in at Test Hub once more.", text);
         Assert.Contains("Sign in at Test Hub", text);
         Assert.DoesNotContain("name=\"proof\"", html);                                     // she has no password here: nothing to type
@@ -571,7 +571,7 @@ public partial class HubPageTests
         Assert.True(await w.AliveAsync(old));
         Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub = 'sub-ben'"));
         var (_, shown) = await w.Kit.VisitAsync(other.Where, who);
-        Assert.Contains("Another person signed in at the centre.", SkeletonKit.Plain(shown));
+        Assert.Contains("Another person signed in at the centre.", StartAppKit.Plain(shown));
 
         // the hub answers with an old sign-in again: no proof
         (url, flow) = await BeginConfirmAsync();
@@ -590,13 +590,13 @@ public partial class HubPageTests
         Assert.True(await w.Db.ScalarAsync<bool>("select confirmed_at > now() - interval '1 minute' from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'"));
         Assert.Equal("dns.key", await w.Db.ScalarAsync<string>("select detail from account_audit where event = 'stepup.hub' and user_name = 'anna'"));
         // the confirm page now leads on at once, and the person sees the hint "Confirmed"
-        Assert.Equal("/items/new", SkeletonKit.Location((await w.Kit.VisitAsync(confirm, w.Cookie(fresh.Session!))).Response));
-        Assert.Equal("stepup.done", SkeletonKit.SetCookie(fresh.Response, "skeleton_hint").Value);
+        Assert.Equal("/items/new", StartAppKit.Location((await w.Kit.VisitAsync(confirm, w.Cookie(fresh.Session!))).Response));
+        Assert.Equal("stepup.done", StartAppKit.SetCookie(fresh.Response, "skeleton_hint").Value);
 
         // a person with an own password confirms with it, not at the hub: the hub door only sends her back to the confirm page
         var localBegin = await w.Kit.SendFormAsync(HubPaths.Confirm, w.Admin.Who, ("purpose", "x"), ("next", "/people"));
         Assert.Equal(HttpStatusCode.SeeOther, localBegin.Response.StatusCode);
-        Assert.StartsWith("/confirm?", SkeletonKit.Location(localBegin.Response));
+        Assert.StartsWith("/confirm?", StartAppKit.Location(localBegin.Response));
     }
 
     [Fact]

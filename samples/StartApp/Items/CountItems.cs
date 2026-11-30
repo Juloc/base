@@ -2,7 +2,7 @@ using Base.Core;
 using Base.Service;
 using Base.Ui;
 
-namespace Skeleton.Items;
+namespace StartApp.Items;
 
 /// <summary>How many entries the person has: open, done and all.</summary>
 public sealed record ItemCounts(int Open, int Done, int All);

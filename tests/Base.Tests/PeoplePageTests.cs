@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Base.Accounts;
 using Base.Data;
 using Base.Core;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -13,9 +13,9 @@ namespace Base.Tests;
 /// </summary>
 public class PeoplePageTests
 {
-    private static async Task<(SkeletonKit Kit, RealPerson Admin)> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+    private static async Task<(StartAppKit Kit, RealPerson Admin)> StartAsync(TestDb db, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
     {
-        var kit = await SkeletonKit.StartAsync(db, options: options);
+        var kit = await StartAppKit.StartAsync(db, options: options);
         return (kit, await kit.AddRealPersonAsync("root", "admin"));
     }
 
@@ -86,9 +86,9 @@ public class PeoplePageTests
 
         var (response, html) = await kit.VisitAsync("/people", admin.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("calls=1, trips=2, statements=2", Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=2", Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Equal(3, Regex.Matches(html, "<tr class=\"t-row\">").Count);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         foreach (var part in new[] { "root", "mia", "ines", "Administrator", "Member", "Viewer", "Active", "Invited", "This installation" })
             Assert.Contains(part, text);
         Assert.Matches("href=\"/people/[0-9a-f-]{36}\"", html);
@@ -123,11 +123,11 @@ public class PeoplePageTests
         var made = await kit.SendFormAsync("/people/new", admin.Who, ("name", "Anna"), ("role", "viewer"));
         Assert.Equal(HttpStatusCode.OK, made.Response.StatusCode);
         Assert.Equal("no-store", made.Response.Headers.CacheControl?.ToString());
-        var token = SkeletonKit.InviteTokenOf(made.Html);
+        var token = StartAppKit.InviteTokenOf(made.Html);
         Assert.NotNull(token);
         Assert.Equal(43, token!.Length);                                                               // 256 random bits, URL-safe
         Assert.Contains($"<code class=\"secret link-box\" aria-label=\"Invitation link\">http://localhost/invite/{token}</code>", made.Html);
-        Assert.Contains("It works once and until", SkeletonKit.Plain(made.Html));
+        Assert.Contains("It works once and until", StartAppKit.Plain(made.Html));
         var anna = await db.Data.QueryAsync("select state || ' ' || roles[1] from users where name = 'anna'", r => r.GetString(0), TestContext.Current.CancellationToken);
         Assert.Equal(["invited viewer"], anna);
         // only its hash is stored
@@ -139,7 +139,7 @@ public class PeoplePageTests
             Assert.DoesNotContain(token, (await kit.VisitAsync(url, admin.Who)).Html);
         // the history of the person names the administrator and holds no token
         var history = await kit.VisitAsync($"/people/{await db.ScalarAsync<Guid>("select id from users where name = 'anna'")}/history", admin.Who);
-        Assert.Contains("Person invited", SkeletonKit.Plain(history.Html));
+        Assert.Contains("Person invited", StartAppKit.Plain(history.Html));
         Assert.DoesNotContain(token, history.Html);
     }
 
@@ -150,15 +150,15 @@ public class PeoplePageTests
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var first = (await kit.SendFormAsync("/people/new", admin.Who, ("name", "anna"), ("role", "member"))).Html;
-        var oldToken = SkeletonKit.InviteTokenOf(first)!;
+        var oldToken = StartAppKit.InviteTokenOf(first)!;
         var id = await db.ScalarAsync<Guid>("select id from users where name = 'anna'");
 
         var question = await kit.VisitAsync($"/people/{id}/invite", admin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
-        Assert.Null(SkeletonKit.InviteTokenOf(question.Html));                                           // a visit makes nothing
+        Assert.Null(StartAppKit.InviteTokenOf(question.Html));                                           // a visit makes nothing
         var again = await kit.SendFormAsync($"/people/{id}/invite", admin.Who);
         Assert.Equal(HttpStatusCode.OK, again.Response.StatusCode);
-        var newToken = SkeletonKit.InviteTokenOf(again.Html)!;
+        var newToken = StartAppKit.InviteTokenOf(again.Html)!;
         Assert.NotEqual(oldToken, newToken);
         Assert.False((await kit.Accounts.People.CheckInviteAsync(oldToken, TestAccounts.Ip)).Ok);
         Assert.True((await kit.Accounts.People.CheckInviteAsync(newToken, TestAccounts.Ip)).Ok);
@@ -180,11 +180,11 @@ public class PeoplePageTests
         Assert.Contains("This role does not exist.", (await kit.SendFormAsync($"/people/{mia.Id}/role", admin.Who, ("role", "root"))).Html);
         var saved = await kit.SendFormAsync($"/people/{mia.Id}/role", admin.Who, ("role", "viewer"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
-        Assert.Equal($"/people/{mia.Id}", SkeletonKit.Location(saved.Response));
+        Assert.Equal($"/people/{mia.Id}", StartAppKit.Location(saved.Response));
         // the open session of the person sees it on the next request
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/items/new", mia)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/", mia)).Response.StatusCode);
-        Assert.Contains("Role changed", SkeletonKit.Plain((await kit.VisitAsync($"/people/{mia.Id}/history", admin.Who)).Html));
+        Assert.Contains("Role changed", StartAppKit.Plain((await kit.VisitAsync($"/people/{mia.Id}/history", admin.Who)).Html));
     }
 
     [Fact]
@@ -199,10 +199,10 @@ public class PeoplePageTests
 
         var refused = await kit.SendFormAsync($"/people/{anna.Id}/role", admin.Who, ("role", "viewer"));
         Assert.NotEqual(HttpStatusCode.SeeOther, refused.Response.StatusCode);
-        Assert.Contains("The role of this person comes from the central sign-in.", SkeletonKit.Plain(refused.Html));
+        Assert.Contains("The role of this person comes from the central sign-in.", StartAppKit.Plain(refused.Html));
         Assert.Equal(["member"], await db.Data.QueryAsync("select roles[1] from users where name = 'anna'", r => r.GetString(0), TestContext.Current.CancellationToken));
         // the list says where the person comes from
-        Assert.Contains("Central sign-in", SkeletonKit.Plain((await kit.VisitAsync("/people", admin.Who)).Html));
+        Assert.Contains("Central sign-in", StartAppKit.Plain((await kit.VisitAsync("/people", admin.Who)).Html));
     }
 
     [Fact]
@@ -214,11 +214,11 @@ public class PeoplePageTests
 
         var demote = await kit.SendFormAsync($"/people/{admin.Id}/role", admin.Who, ("role", "member"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, demote.Response.StatusCode);
-        Assert.Contains("The last administrator cannot lose the role, be blocked or be deleted.", SkeletonKit.Plain(demote.Html));
+        Assert.Contains("The last administrator cannot lose the role, be blocked or be deleted.", StartAppKit.Plain(demote.Html));
         var block = await kit.SendFormAsync($"/people/{admin.Id}/block", admin.Who);
-        Assert.Contains("You cannot do this to yourself.", SkeletonKit.Plain(block.Html));
+        Assert.Contains("You cannot do this to yourself.", StartAppKit.Plain(block.Html));
         var delete = await kit.SendFormAsync($"/people/{admin.Id}/delete", admin.Who);
-        Assert.Contains("You cannot do this to yourself.", SkeletonKit.Plain(delete.Html));
+        Assert.Contains("You cannot do this to yourself.", StartAppKit.Plain(delete.Html));
         Assert.Equal(["admin"], await db.Data.QueryAsync("select roles[1] from users where name = 'root'", r => r.GetString(0), TestContext.Current.CancellationToken));
 
         // the actions that would be refused are not even offered on the person's own page
@@ -244,12 +244,12 @@ public class PeoplePageTests
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/", phone)).Response.StatusCode);
 
         var question = await kit.VisitAsync($"/people/{mia.Id}/block", admin.Who);
-        Assert.Contains("mia", SkeletonKit.Plain(question.Html));
+        Assert.Contains("mia", StartAppKit.Plain(question.Html));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{mia.Id}/block", admin.Who)).Response.StatusCode);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", mia.Id));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/", mia)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/", phone)).Response.StatusCode);
-        Assert.Contains("Blocked", SkeletonKit.Plain((await kit.VisitAsync("/people", admin.Who)).Html));
+        Assert.Contains("Blocked", StartAppKit.Plain((await kit.VisitAsync("/people", admin.Who)).Html));
         // a blocked person cannot sign in with anything they know
         Assert.Equal("blocked", await db.ScalarAsync<string>("select state from users where id = $1", mia.Id));
 
@@ -271,13 +271,13 @@ public class PeoplePageTests
         // the question names the person; a visit changes nothing
         var question = await kit.VisitAsync($"/people/{mia.Id}/delete", admin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
-        Assert.Contains("mia", SkeletonKit.Plain(question.Html));
-        Assert.Contains("This cannot be undone.", SkeletonKit.Plain(question.Html));
+        Assert.Contains("mia", StartAppKit.Plain(question.Html));
+        Assert.Contains("This cannot be undone.", StartAppKit.Plain(question.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
 
         var done = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
-        Assert.Equal("/people", SkeletonKit.Location(done.Response));
+        Assert.Equal("/people", StartAppKit.Location(done.Response));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", mia.Id));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/people/{mia.Id}", admin.Who)).Response.StatusCode);
@@ -290,14 +290,14 @@ public class PeoplePageTests
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var made = await kit.SendFormAsync("/people/new", admin.Who, ("name", "anna"), ("role", "member"));
-        var token = SkeletonKit.InviteTokenOf(made.Html)!;
+        var token = StartAppKit.InviteTokenOf(made.Html)!;
         var id = await db.ScalarAsync<Guid>("select id from users where name = 'anna'");
         await kit.SendFormAsync($"/people/{id}/invite", admin.Who);
         await kit.SendFormAsync($"/people/{id}/role", admin.Who, ("role", "viewer"));
 
         var (response, html) = await kit.VisitAsync($"/people/{id}/history", admin.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var text = SkeletonKit.Plain(html);
+        var text = StartAppKit.Plain(html);
         foreach (var part in new[] { "Person invited", "New invitation link", "Role changed" }) Assert.Contains(part, text);
         Assert.DoesNotContain(token, html);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/people/{Guid.NewGuid()}/history", admin.Who)).Response.StatusCode);
@@ -307,7 +307,7 @@ public class PeoplePageTests
     public async Task An_app_may_leave_out_the_people_pages_and_they_are_then_not_there()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, admin) = await StartAsync(db, o => o with { BasePages = Base.Web.BasePageSet.Account | Base.Web.BasePageSet.Settings });
+        var (kit, admin) = await StartAsync(db, o => o with { BaseApp = Base.Web.BasePageSet.Account | Base.Web.BasePageSet.Settings });
         await using var _ = kit;
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/people", admin.Who)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/invite/anything", null)).Response.StatusCode);
@@ -329,7 +329,7 @@ public class PeoplePageTests
         {
             var (response, html) = await kit.VisitAsync(url, admin.Who);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            Assert.StartsWith("calls=1, trips=2, statements=2, ", SkeletonKit.Counts(response));                       // the same on every page
+            Assert.StartsWith("calls=1, trips=2, statements=2, ", StartAppKit.Counts(response));                       // the same on every page
             names.AddRange(Regex.Matches(html, "<a href=\"/people/[0-9a-f-]{36}\">([^<]+)</a>").Select(m => m.Groups[1].Value));
             var next = Regex.Match(html, "href=\"(\\?after=[A-Za-z0-9_-]+)\"");
             if (!next.Success) break;

@@ -4,7 +4,7 @@ using Base.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -30,7 +30,7 @@ public class DoorTests
         app.MapGet("/api/v10/x", () => "outside");
     }
 
-    private static Task<SkeletonKit> StartAsync(TestDb db, params ApiDoor[] doors) => SkeletonKit.StartAsync(db, options: o => o with { Doors = doors }, map: MapRoutes);
+    private static Task<StartAppKit> StartAsync(TestDb db, params ApiDoor[] doors) => StartAppKit.StartAsync(db, options: o => o with { Doors = doors }, map: MapRoutes);
 
     private static HttpRequestMessage Door(HttpMethod method, string url = "/api/v1/assets/7", string? key = Key, string? cookie = null, HttpContent? content = null)
     {
@@ -82,7 +82,7 @@ public class DoorTests
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
-        var cookie = SkeletonKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
+        var cookie = StartAppKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Door(HttpMethod.Get, "/", key: null, cookie: cookie))).StatusCode);   // the cookie is good: a page opens
 
         foreach (var m in Methods)
@@ -101,7 +101,7 @@ public class DoorTests
         // Routing ignores case, so /api/V1/... reaches the same endpoint. The door must cover it too: otherwise a session cookie would be all it takes.
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
-        var cookie = SkeletonKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
+        var cookie = StartAppKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
 
         foreach (var url in new[] { "/api/V1/assets/7", "/API/v1/assets/7", "/Api/V1/Assets/7" })
         {

@@ -5,20 +5,20 @@ using System.Text.RegularExpressions;
 namespace Base.Tests;
 
 /// <summary>
-/// The pages of the start app on 1.0 (samples/Skeleton): create, edit, tick and delete through the browser's own forms without script, the entries of another person (404 for read and for every write), the viewer who
+/// The pages of the start app on 1.0 (samples/StartApp): create, edit, tick and delete through the browser's own forms without script, the entries of another person (404 for read and for every write), the viewer who
 /// sees no write action, search, "open only", the pager, and every wrong field at once (FORM-02).
 /// </summary>
 public partial class StartAppPageTests
 {
-    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Other, TestPerson Viewer)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Other, TestPerson Viewer)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddPersonAsync("Test Person", "member", "en"), await kit.AddPersonAsync("Test Other", "member", "en"), await kit.AddPersonAsync("Test Viewer", "viewer", "en"));
     }
 
-    private static async Task<string> Page(SkeletonKit kit, string url, TestPerson who) => await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
+    private static async Task<string> Page(StartAppKit kit, string url, TestPerson who) => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, who.Token)));
 
-    private static Task<HttpResponseMessage> Send(SkeletonKit kit, string url, TestPerson who, params (string, string)[] fields) =>
+    private static Task<HttpResponseMessage> Send(StartAppKit kit, string url, TestPerson who, params (string, string)[] fields) =>
         kit.Client.SendAsync(kit.Post(url, who, who.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2))));
 
     private static async Task<Guid> OneId(TestDb db, string title) => await db.ScalarAsync<Guid>("select id from sk_items where title = $1", title);
@@ -103,7 +103,7 @@ public partial class StartAppPageTests
         Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/done", member, ("done", "1"))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/delete", member)).StatusCode);
         // the answer says nothing about the entry
-        Assert.DoesNotContain("Private", await SkeletonKit.Html(await kit.Client.SendAsync(kit.Get($"/items/{id}", member.Token))));
+        Assert.DoesNotContain("Private", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get($"/items/{id}", member.Token))));
         Assert.DoesNotContain("Private", await Page(kit, "/", member));
         // an id that does not exist is the same answer, and a text that is no id is no page at all
         Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(kit.Get($"/items/{Guid.NewGuid()}", member.Token))).StatusCode);
@@ -147,7 +147,7 @@ public partial class StartAppPageTests
 
         var response = await Send(kit, "/items/new", member, ("title", "   "), ("note", new string('n', 4001)), ("done", "1"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        var html = await SkeletonKit.Html(response);
+        var html = await StartAppKit.Html(response);
         Assert.Equal(2, Regex.Matches(html, "class=\"field invalid\"").Count);                 // both wrong fields at once, each with its error in words
         Assert.Equal(2, Regex.Matches(html, "class=\"field-error\"").Count);
         Assert.Matches("(?s)id=\"f-title\"[^>]*autofocus[^>]*>", html);                          // the first wrong field takes the focus
@@ -159,7 +159,7 @@ public partial class StartAppPageTests
         var id = await OneId(db, "Keep me");
         var edit = await Send(kit, $"/items/{id}/edit", member, ("title", ""), ("note", "x"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, edit.StatusCode);
-        Assert.Contains("class=\"field invalid\"", await SkeletonKit.Html(edit));
+        Assert.Contains("class=\"field invalid\"", await StartAppKit.Html(edit));
         Assert.Equal("Keep me", await db.ScalarAsync<string>("select title from sk_items where id = $1", id));
     }
 

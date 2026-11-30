@@ -77,7 +77,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>
     /// Which of the base's own pages the app shows (1.0): by default all of them. A page the app does not show is not there (404) and not in its menu. The pages of the door and the confirm page that a step with a step-up leads to are always there.
     /// </summary>
-    public BasePageSet BasePages { get; init; } = BasePageSet.All;
+    public BasePageSet BaseApp { get; init; } = BasePageSet.All;
 
     /// <summary>Where the app starts, a path on its own address.</summary>
     public string Start { get; init; } = "/";

@@ -41,7 +41,7 @@ public class CatalogueTests
     public async Task The_page_needs_a_session_and_shows_every_example_living_with_its_code()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await SkeletonKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db);
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "de");        // any role; the page is English whatever the person's language
 
         var anonymous = await kit.Client.SendAsync(kit.Get("/base/catalog"));
@@ -50,7 +50,7 @@ public class CatalogueTests
 
         var response = await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var html = await SkeletonKit.Html(response);
+        var html = await StartAppKit.Html(response);
         foreach (var e in Catalogue.Entries)
         {
             Assert.Contains($"id=\"c-{e.Id}\"", html);
@@ -76,7 +76,7 @@ public class CatalogueTests
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/)", html);                     // the catalogue shows the parts that need script, which are module files under the build id; nothing inline
 
         // its own budget: the declared size and the usual counts
-        var m = Regex.Match(SkeletonKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
+        var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
         Assert.InRange(int.Parse(m.Groups[3].Value), 1, 300_000);

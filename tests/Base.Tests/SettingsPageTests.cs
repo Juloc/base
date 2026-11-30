@@ -7,7 +7,7 @@ using Base.Service;
 using Base.Web;
 using Base.Web.Settings;
 using Microsoft.Extensions.DependencyInjection;
-using Skeleton;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -17,9 +17,9 @@ namespace Base.Tests;
 /// </summary>
 public class SettingsPageTests
 {
-    private static async Task<(SkeletonKit Kit, RealPerson Admin)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, RealPerson Admin)> StartAsync(TestDb db)
     {
-        var kit = await SkeletonKit.StartAsync(db);
+        var kit = await StartAppKit.StartAsync(db);
         return (kit, await kit.AddRealPersonAsync("root", "admin"));
     }
 
@@ -37,8 +37,8 @@ public class SettingsPageTests
 
         var (response, html) = await kit.VisitAsync("/settings/installation", admin.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("calls=1, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(SkeletonKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
-        var text = SkeletonKit.Plain(html);
+        Assert.Equal("calls=1, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        var text = StartAppKit.Plain(html);
         Assert.Contains("Trusted proxies", text);
         Assert.Contains("Addresses or networks of the reverse proxy in front of this app", text);          // the 0.x explanation
         Assert.Contains("<textarea", html);
@@ -64,7 +64,7 @@ public class SettingsPageTests
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
         var saved = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\n192.0.2.0/24, 2001:db8::/32"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
-        Assert.Equal("/settings/installation", SkeletonKit.Location(saved.Response));
+        Assert.Equal("/settings/installation", StartAppKit.Location(saved.Response));
         Assert.Equal(["192.0.2.10", "192.0.2.0/24", "2001:db8::/32"], JsonSerializer.Deserialize<string[]>(await db.ScalarAsync<string>("select value::text from instance_settings where key = 'proxy.trusted'"))!);
         Assert.False(proxies.Unset);                                                                         // effective at once
         Assert.True(proxies.IsTrusted(System.Net.IPAddress.Parse("192.0.2.77")));
@@ -85,7 +85,7 @@ public class SettingsPageTests
         await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10"));
         await kit.DisposeAsync();
 
-        await using var again = await SkeletonKit.StartAsync(db);
+        await using var again = await StartAppKit.StartAsync(db);
         Assert.False(again.App.Services.GetRequiredService<ProxyTrust>().Unset);
         Assert.True(again.App.Services.GetRequiredService<ProxyTrust>().IsTrusted(System.Net.IPAddress.Parse("192.0.2.10")));
     }
@@ -173,10 +173,10 @@ public class SettingsPageTests
 
         string[] fields = ["scheme", "dark", "lang", "en", "accent", "", "accent_custom", "#888888", "accent_custom_was", "#888888"];
         (string, string)[] Form(string next) => [.. Enumerable.Range(0, fields.Length / 2).Select(i => (fields[i * 2], fields[i * 2 + 1])), ("next", next)];
-        Assert.Equal("/settings", SkeletonKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form("/settings"))).Response));
+        Assert.Equal("/settings", StartAppKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form("/settings"))).Response));
         // an address of another server, a protocol-relative one and nothing at all lead to the base's own page
         foreach (var next in new[] { "https://evil.example/x", "//evil.example", "javascript:alert(1)", "\\evil.example", "" })
-            Assert.Equal("/settings/appearance", SkeletonKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form(next))).Response));
+            Assert.Equal("/settings/appearance", StartAppKit.Location((await kit.SendFormAsync("/settings/appearance", member, Form(next))).Response));
         // every signed-in person has an appearance, whatever the role
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/settings/appearance", await kit.AddPersonAsync("vic", "viewer"), Form("/settings"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/settings/appearance", null)).Response.StatusCode);
