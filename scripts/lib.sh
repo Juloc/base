@@ -6,6 +6,7 @@
 #   base/ui/          the look, embedded by Base.Web and served under /base/
 #   base/RULES.md     the rulebook of this version
 #   base/LESSONS.md   what went wrong before, so it happens once (DOC-06)
+#   base/tools/       what an app runs on itself: check.sh before a push (TEST-03), the walkthrough (TEST-04)
 #   base/VERSION      the version of the base the copy was taken from
 #   base/MANIFEST     SHA-256 of every file of the copy, so drift can be shown
 # Nothing in base/ is edited in the app. A change goes into the base repository and comes back with sync-base.sh.
@@ -38,6 +39,7 @@ copy_base() {
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 -I{} cp --parents {} "$dest/src/$m/")
   done
   cp -r "$BASE_SRC/ui" "$dest/ui"
+  [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
   [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"

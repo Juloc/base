@@ -64,7 +64,7 @@ public partial class RulebookTests
         var ids = Rules().Select(r => r.Id).ToHashSet();
         var cite = new Regex(@"\b(" + string.Join('|', Areas) + @")-\d\d\b");
         var unknown = new List<string>();
-        foreach (var file in RuleFileTests.Files(["src", "ui", "samples", "scripts", "templates", "tests", ".github"], "*"))
+        foreach (var file in RuleFileTests.Files(["src", "ui", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))
             foreach (Match m in cite.Matches(File.ReadAllText(file)))
                 if (!ids.Contains(m.Value)) unknown.Add($"{Path.GetRelativePath(Repo.Root, file)}: {m.Value}");
         foreach (var name in new[] { "README.md", "CLAUDE.md", "AGENTS.md" })

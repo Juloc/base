@@ -1,6 +1,12 @@
 # Working on the base
 
 ```bash
+tools/check.sh
+```
+
+is the one check before a push: the build, the tests and the walkthrough of the start app (every page at 375, 820 and 1440 px). Its last line is `check: green` or `check: red (...)`.
+
+```bash
 scripts/test.sh
 ```
 
