@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 0.5.0 (not released yet)
+## 0.5.0 (2026-11-30)
 
 The AI through the hub, in one line. A new part; nothing an app must change, except an app that built its own AI client (calendar, below).
 
