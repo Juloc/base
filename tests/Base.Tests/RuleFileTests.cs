@@ -196,7 +196,25 @@ public partial class RuleFileTests
         }
     }
 
-    // ---- DIALOG, COLOR, A11Y ----
+    [Fact]
+    public void Dependabot_asks_monthly_in_one_pull_request_per_kind_without_major_versions()
+    {
+        // the base and the file new-app.sh writes into every app (OPS-07, the owner's choice of 2026-11-30)
+        foreach (var text in new[] { Repo.Read(".github", "dependabot.yml"), Repo.Read("templates", "app", "dependabot.yml") })
+        {
+            var kinds = Regex.Split(text, @"(?m)^  - package-ecosystem:\s*").Skip(1).ToArray();
+            Assert.Equal(["nuget", "github-actions", "docker"], kinds.Select(k => k.Split('\n')[0].Trim()));
+            Assert.All(kinds, k =>
+            {
+                Assert.Matches(@"interval:\s*monthly", k);
+                Assert.Matches(@"update-types:\s*\[""version-update:semver-major""\]", k);
+                Assert.Matches(@"groups:\s*\n\s+\w+:\s*\n\s+patterns:\s*\[""\*""\]", k);
+            });
+        }
+        Assert.Contains("templates/app/dependabot.yml\" \"$target/.github/dependabot.yml\"", Repo.Read("scripts", "new-app.sh"));
+    }
+
+    // ---- DIALOG, COLOR ----
 
     [Fact]
     public void No_blocking_dialogs() =>

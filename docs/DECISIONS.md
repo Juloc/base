@@ -125,3 +125,6 @@ Small decisions made while building, one sentence each with its reason. Newest l
 115. **The log names the hub's code beside ours when it is a plain word (0.5.0):** `ai_unavailable` alone does not tell a revoked key from a provider that is off; the hub's code is a fixed word, never its message, and anything else is logged as `other`.
 116. **The store keeps the hub's public address and an optional inner address; server calls use the inner one when it is set (0.5.0, agreed with JulOS for the easy link):** an app often reaches the hub inside its stack by another name (a container), while people, the browser and every origin check know only the public address; plain http is allowed for the inner address only inside the own network (this machine, a private address, a name without a dot), and a changed inner address forgets the key like a changed public one.
 
+## 0.5.1 (not released yet)
+
+117. **Dependabot asks once a month, in one pull request per kind, without major versions (0.5.1, the owner's choice of 2026-11-30, OPS-07):** a weekly pull request for every small patch was more noise than help for many repositories; once a month with everything of one kind in one pull request is one look per kind, and `outdated.sh` before every release still catches what is urgent.

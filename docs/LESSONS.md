@@ -9,7 +9,7 @@ A lesson that keeps coming back becomes a rule.
 
 - **An app got unreleased code from a sync** (0.4.5). `sync-base.sh` copied the working tree of the base, not a release. Now it takes the newest release tag; `--head` only on purpose. *Prevents it:* decision 90.
 - **Two chats released the same repository and did not know of each other** (0.4.10). The chief learned of a release only from `git log`. *Prevents it:* a chat that releases a shared repository tells its chief chat; versions and state are looked up live, never remembered.
-- **Versions came from memory and were months old** (0.4.11). Packages and actions were behind, and nobody noticed. *Prevents it:* OPS-07, `scripts/outdated.sh` before every release, Dependabot every week.
+- **Versions came from memory and were months old** (0.4.11). Packages and actions were behind, and nobody noticed. *Prevents it:* OPS-07, `scripts/outdated.sh` before every release, Dependabot once a month.
 - **An approval was passed on by another chat.** A yes that another chat reports is not the owner's yes. *Prevents it:* ask the owner in your own chat before a push or a release.
 
 ## Server
