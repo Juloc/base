@@ -1,3 +1,4 @@
+using Base.Web.Settings;
 using Base.Ui;
 
 namespace Base.Web.Catalogue;
@@ -103,6 +104,59 @@ internal static partial class CatalogueExamples
             LabelKey = "catalog.p7d.table.label",
             Active = new TableActive<Route>("table.active", static r => r.On, static r => r.Id, "/base/catalog/", "/active", "/base/catalog"),
         };
+        // end
+    }
+
+    // ---- Small parts ----
+
+    [Example("Forms", "Copy text", "A text with a button that copies it, for a key or a link that is shown once. The text is always selectable with one press; with script a button appears and says Copied in place, and when copying is not allowed it selects the text.", typeof(CopyText))]
+    private static IComponent CopyTextExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new CopyText("https://app.example.com/invite/4f9c2a7e"),
+            new CopyText("bk_live_192.0.2.1_9c3f2e7a41d5")).Class("stack");
+        // end
+    }
+
+    [Example("Frame", "Dialog in two columns", "The body of a large dialog (size l, 940 px) in two columns. Wide the columns stand side by side; below 760 px the second stands under the first.", typeof(DialogCard), typeof(DialogCols))]
+    private static IComponent DialogColsExample()
+    {
+        // show
+        var state = FormState.Empty;
+        return new DialogCard("catalog.p7d.dialog.title", "/base/catalog",
+            [new DialogCols(
+                [new FormControl("a", "catalog.p7d.dialog.name", state, start: "files.example.com"), new FormControl("b", "catalog.p7d.dialog.target", state, start: "192.0.2.10:8080")],
+                [new FormSwitch("c", "catalog.p7d.dialog.tls", state, true, "catalog.p7d.dialog.tls_hint"), new FormControl("d", "catalog.p7d.dialog.note", state, ControlKind.Multiline)])],
+            [],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("common.save")],
+            'l');
+        // end
+    }
+
+    [Example("Frame", "Menu badge", "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge). It costs no trip. This page gives a count of 3 to the first place and a dot to the second: look at the side list, or at the pill of a phone.", typeof(MenuBadge))]
+    private static IComponent MenuBadgeExample()
+    {
+        // show
+        // a page says it from its own data, in Define:   page.Badge("/inbox", MenuBadge.Of(unread));   page.Badge("/jobs", MenuBadge.Dot);   page.Badge("/alerts", MenuBadge.Mark);
+        return new Notice("", new T("catalog.p7d.badge.text"));
+        // end
+    }
+
+    private static readonly SettingField[] ProxyFields =
+    [
+        SettingField.Number("proxy.cert_warn_days", "catalog.p7d.set.warn", 1, 90, 14, "catalog.p7d.set.warn_hint"),
+        SettingField.Switch("proxy.stats", "catalog.p7d.set.stats", true),
+        SettingField.Text("proxy.email", "catalog.p7d.set.email", 120),
+        SettingField.OneOf("proxy.level", "catalog.p7d.set.level", [new("low", "catalog.p7d.set.level_low"), new("high", "catalog.p7d.set.level_high")], "low"),
+    ];
+
+    [Example("Forms", "Settings group", "A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice) with what is stored or the default; SettingsGroup.Read turns the form back into the changes the service takes, whose rules decide what is stored.", typeof(SettingsGroup), typeof(SettingField), typeof(SettingKind))]
+    private static IComponent SettingsGroupExample()
+    {
+        // show
+        var stored = new Dictionary<string, string> { ["proxy.cert_warn_days"] = "30", ["proxy.email"] = "\"ops@example.com\"" };
+        return new SettingsGroup("catalog.p7d.set.title", ProxyFields, stored, FormState.Empty, "/base/catalog");
         // end
     }
 }

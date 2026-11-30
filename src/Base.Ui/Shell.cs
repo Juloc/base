@@ -92,16 +92,25 @@ internal static class ShellFrame
         h.Close(Tag.A);
     }
 
-    private static void NavItem(ref Html h, Place p, bool current)
+    /// <summary>The badge a page gave for a place (the last one given wins), none when it gave none.</summary>
+    private static MenuBadge BadgeOf(List<(string Path, MenuBadge Badge)>? badges, Place p)
+    {
+        if (badges is null) return MenuBadge.None;
+        for (var i = badges.Count - 1; i >= 0; i--) if (badges[i].Path == p.Path) return badges[i].Badge;
+        return MenuBadge.None;
+    }
+
+    private static void NavItem(ref Html h, Place p, bool current, MenuBadge badge)
     {
         h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
         Icon.Write(ref h, p.Icon);
         h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
+        badge.Write(ref h);
         h.Close(Tag.A);
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
-    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText)
+    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null)
     {
         var current = Current(info, scope, path);
         var home = FirstPath(info, scope);
@@ -118,14 +127,14 @@ internal static class ShellFrame
             var p = info.Places[i];
             if (!Visible(scope, p) || p.MenuOnly) continue;
             if (p.Foot) { anyFoot = true; continue; }
-            NavItem(ref h, p, i == current);
+            NavItem(ref h, p, i == current, BadgeOf(badges, p));
         }
         h.Close(Tag.Nav);
         if (anyFoot)
         {
             h.Open(Tag.Nav); h.Class("nav"u8); h.Class("nav-foot"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
             for (var i = 0; i < info.Places.Count; i++)
-                if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current);
+                if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i]));
             h.Close(Tag.Nav);
         }
         h.Open(Tag.Button); h.Class("person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, MenuId); h.Set(Attr.AriaHasPopup, "menu");
@@ -150,7 +159,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything after the content: the end of <c>main</c>, the pill of the phone with every place, and the person menu.</summary>
-    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next)
+    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null)
     {
         var current = Current(info, scope, path);
         h.Close(Tag.Main);
@@ -164,7 +173,7 @@ internal static class ShellFrame
             var p = info.Places[i];
             if (!Visible(scope, p) || p.MenuOnly) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
-            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
