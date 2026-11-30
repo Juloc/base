@@ -221,7 +221,7 @@ else bad CODE-07 "CLAUDE.md is missing"; fi
 readme="$app/README.md"
 if [ -f "$readme" ]; then
   grep -qiE '^##+ +install' "$readme" || bad DOC-02 "README.md has no Install part (## Install)"
-  log_heads="$(grep -iE '^#+ +(state|status|stand|plan|plans|roadmap|phases?|structure|folder structure|struktur|aufbau|map|decisions|entscheidungen|notes|notizen|todo|open questions|offene fragen)\b' "$readme" | head -3 | paste -sd'|' -)"
+  log_heads="$(grep -iE '^##+ +(state|status|stand|plan|plans|roadmap|phases?|structure|folder structure|struktur|aufbau|map|decisions|entscheidungen|notes|notizen|todo|open questions|offene fragen)\b' "$readme" | head -3 | paste -sd'|' -)"
   [ -z "$log_heads" ] || bad DOC-03 "README.md has headings of a work log ($log_heads): move them to docs/"
   broken=""
   while IFS= read -r link; do
