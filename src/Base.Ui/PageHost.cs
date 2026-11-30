@@ -162,7 +162,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
     {
         var request = ctx.Request;
-        scope.SetClient(ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString()));
+        scope.SetClient(ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress)));
         var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted);
         if (scope.NewSessionToken is { } fresh)
             ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));

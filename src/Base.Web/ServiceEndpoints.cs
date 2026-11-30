@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Base.Core;
 using Base.Service;
@@ -22,11 +23,18 @@ public static class ServiceEndpoints
 {
     private static readonly string[] Methods = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
-    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    internal static readonly JsonSerializerOptions Json = MakeJson();
+
+    private static JsonSerializerOptions MakeJson()
     {
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        NumberHandling = JsonNumberHandling.AllowReadingFromString,
-    };
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            NumberHandling = JsonNumberHandling.AllowReadingFromString,
+        };
+        options.MakeReadOnly(populateMissingResolver: true);          // the route values read the type's metadata at start (RouteBinding)
+        return options;
+    }
 
     /// <summary>
     /// Every service the container knows that carries <see cref="ServiceEndpointAttribute"/> (the services of the base and of the app are registered from their assemblies, a test adds its own), in the order found. A wrong declaration stops the
@@ -57,11 +65,12 @@ public static class ServiceEndpoints
         {
             var name = e.Service.Name;
             if (!Methods.Contains(e.Method)) throw new InvalidOperationException($"{name}: the method '{e.Method}' is not one of {string.Join(", ", Methods)}.");
-            if (!e.Path.StartsWith("/api/", StringComparison.Ordinal) || e.Path.Length == 5 || e.Path.EndsWith('/') || e.Path.Contains("//") || e.Path.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.')))
-                throw new InvalidOperationException($"{name}: the path '{e.Path}' must start with /api/ and be a plain path of segments (letters, digits, dash, underscore).");
+            if (!e.Path.StartsWith("/api/", StringComparison.Ordinal) || e.Path.Length == 5 || e.Path.EndsWith('/') || e.Path.Contains("//") || e.Path.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.' or '{' or '}')))
+                throw new InvalidOperationException($"{name}: the path '{e.Path}' must start with /api/ and be a plain path of segments (letters, digits, dash, underscore; a route value is a whole segment {{name}}).");
+            RouteBinding.Plan(ServiceTypes(e.Service)!.Value.In, e.Path, name, Json);          // a route value with no property to bind to stops the start
             if (e.Area == Area.System) throw new InvalidOperationException($"{name} is a System service: it is only called from inside the server and is never mapped to an address.");
-            if (RawDoors.All.Any(d => string.Equals(d.Path, e.Path, StringComparison.OrdinalIgnoreCase))) throw new InvalidOperationException($"{name}: the path '{e.Path}' is one of the raw doors of the base.");
-            if (!seen.Add(e.Method + " " + e.Path)) throw new InvalidOperationException($"{name}: {e.Method} {e.Path} is declared twice.");
+            if (RawDoors.All.Any(d => string.Equals(d.Path, e.Path, StringComparison.OrdinalIgnoreCase) || RouteBinding.Shape(d.Path) == RouteBinding.Shape(e.Path))) throw new InvalidOperationException($"{name}: the path '{e.Path}' is one of the raw doors of the base.");
+            if (!seen.Add(e.Method + " " + RouteBinding.Shape(e.Path))) throw new InvalidOperationException($"{name}: {e.Method} {e.Path} is declared twice.");
             var door = doors.FirstOrDefault(d => d.Covers(e.Path));
             if (e.Area == Area.Door && door is null) throw new InvalidOperationException($"{name} is a Door service but '{e.Path}' lies under none of the app's Doors.");
             if (e.Area != Area.Door && door is not null) throw new InvalidOperationException($"{name}: '{e.Path}' lies under the door '{door.Prefix}', where only Door services may be (the door skips the session).");
@@ -95,6 +104,7 @@ public static class ServiceEndpoints
     private sealed class Handler<TIn, TOut>(Service<TIn, TOut> service, ServiceEndpointAttribute at, ApiDoor? door, AppId app, IClientReader? clients) : IEndpointHandler
     {
         private readonly ServiceInfo _info = service.Info;
+        private readonly RouteBinding _route = RouteBinding.Plan(typeof(TIn), at.Path, service.GetType().Name, Json);
         private readonly bool _changes = !HttpMethods.IsGet(at.Method);
 
         public async Task HandleAsync(HttpContext ctx)
@@ -104,7 +114,7 @@ public static class ServiceEndpoints
             ctx.Response.Headers.CacheControl = "no-store";
             var ct = ctx.RequestAborted;
             var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
-            scope.SetClient(clients?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString()));
+            scope.SetClient(clients?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress)));
             long max = Math.Min(at.MaxBody, ServiceEndpointAttribute.DefaultMaxBody);
 
             if (_info.Area == Area.Door)
@@ -138,8 +148,12 @@ public static class ServiceEndpoints
                 }
             }
 
+            (RouteBinding.Slot Slot, string Text, object Value)[] bound = [];
+            if (_route.Any && !_route.TryRead(request.RouteValues, out bound)) { await HttpErrors.WriteAsync(ctx, Error.NotFound()); return; }          // a value that does not parse is no such address
+
             TIn input;
-            try { input = await ReadInputAsync(request, ct); }
+            try { input = await ReadInputAsync(request, bound, ct); }
+            catch (RouteMismatch e) { await HttpErrors.WriteAsync(ctx, Error.Invalid("invalid", e.Message)); return; }
             catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge) { await HttpErrors.WriteAsync(ctx, TooLarge); return; }
             catch (Exception e) when (e is JsonException or BadHttpRequestException or InvalidDataException or NotSupportedException) { await HttpErrors.WriteAsync(ctx, Error.Invalid("invalid", "The input is not valid JSON of the expected shape.")); return; }
             if (input is null && typeof(TIn) != typeof(None)) { await HttpErrors.WriteAsync(ctx, Error.Invalid("invalid", "The input is missing.")); return; }
@@ -163,9 +177,36 @@ public static class ServiceEndpoints
             return true;
         }
 
-        private async ValueTask<TIn> ReadInputAsync(HttpRequest request, CancellationToken ct)
+        private sealed class RouteMismatch(string message) : Exception(message);
+
+        private async ValueTask<TIn> ReadInputAsync(HttpRequest request, (RouteBinding.Slot Slot, string Text, object Value)[] bound, CancellationToken ct)
         {
             if (typeof(TIn) == typeof(None)) return default!;
+            if (_route.Any)
+            {
+                // the values of the address are put into the input: the body (or the query) may name them again, but only with the same value
+                JsonObject node;
+                if (!_changes)
+                {
+                    node = new JsonObject();
+                    foreach (var (key, value) in request.Query) node[key] = value.ToString();
+                }
+                else if (request.ContentType is null)
+                {
+                    if (request.ContentLength is > 0) throw new InvalidDataException("Not JSON.");
+                    node = new JsonObject();                  // a call that carries everything in its address (DELETE /api/routes/{id}) has no body
+                }
+                else
+                {
+                    if (!request.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Not JSON.");
+                    node = await JsonSerializer.DeserializeAsync<JsonObject>(request.Body, Json, ct) ?? throw new JsonException("Not an object.");
+                }
+                string? mismatch;
+                try { mismatch = RouteBinding.Merge(node, bound, Json); }
+                catch (ArgumentException) { mismatch = "A name is written twice in the input (two spellings of one name)."; }          // the object is read lazily: a body with two spellings of one name fails here
+                if (mismatch is not null) throw new RouteMismatch(mismatch);
+                return node.Deserialize<TIn>(Json)!;
+            }
             if (!_changes)
             {
                 // a GET: the query as one object of text values, read as the type asks (numbers from their text)
