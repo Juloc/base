@@ -60,11 +60,19 @@ internal static class Catalogue
 
     private static string Slug(string title) => string.Concat(title.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-')).Trim('-');
 
+    /// <summary>The source of every file of the examples (the class is partial: one file per step of the kit), one after the other.</summary>
     private static string Source()
     {
-        using var stream = typeof(Catalogue).Assembly.GetManifestResourceStream("catalogue/examples.cs") ?? throw new InvalidOperationException("The source of the examples is not in the assembly.");
-        using var reader = new StreamReader(stream);
-        return reader.ReadToEnd();
+        var assembly = typeof(Catalogue).Assembly;
+        var names = assembly.GetManifestResourceNames().Where(n => n.StartsWith("catalogue/examples", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
+        if (names.Length == 0) throw new InvalidOperationException("The source of the examples is not in the assembly.");
+        var all = new System.Text.StringBuilder();
+        foreach (var name in names)
+        {
+            using var reader = new StreamReader(assembly.GetManifestResourceStream(name)!);
+            all.Append(reader.ReadToEnd()).Append('\n');
+        }
+        return all.ToString();
     }
 
     /// <summary>The lines between <c>// show</c> and <c>// end</c> in the method of this name, without their common indent.</summary>
