@@ -103,7 +103,7 @@ internal static partial class CatalogueExamples
             MenuItem.Link("catalog.p7a.menu.rename", "/base/catalog", Ic.Edit),
             MenuItem.Link("catalog.p7a.menu.share", "/base/catalog", Ic.Copy),
             MenuItem.Separator(),
-            MenuItem.Post("catalog.p7a.menu.delete", "/base/catalog", Ic.Trash, danger: true));
+            MenuItem.Post("catalog.p7a.menu.delete", "/base/catalog", Ic.Trash, danger: true)) { AlignStart = true };
         // end
     }
 
