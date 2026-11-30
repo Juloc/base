@@ -2,16 +2,19 @@ using System.Net;
 using System.Text.Json;
 using Base.Core;
 using Base.Data;
+using Base.Service;
 using Base.Web;
+using Base.Web.Settings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
 /// <summary>
-/// The AI through the hub (AI-01) against the small gateway of the tests (<see cref="TestAiHub"/>): the key store, the order of a call (off, counted, sent, mapped),
-/// every code, the limits, a hub that is away, slow or talks too much, and a log that holds nothing but the purpose and the code.
-/// What is not tested here: JulOS itself (a run against the real hub is a manual check).
+/// The AI through the hub (AI-01) against the small gateway of the tests (<see cref="TestAiHub"/>), in the 1.0 host: the key store, the order of a call (off, counted, sent, mapped),
+/// every code, the limits, a hub that is away, slow or talks too much, and a log that holds nothing but the purpose and the code. The connection and the settings are set through the
+/// services of the base (as the pages do, behind a session and the fresh proof the key asks for); the client itself is the 0.x class, unchanged. What is not tested here: JulOS itself
+/// (a run against the real hub is a manual check).
 /// </summary>
 public class HubAiTests
 {
@@ -21,51 +24,68 @@ public class HubAiTests
     private sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
-        public required TestApp App;
+        public required SkeletonKit Kit;
         public required TestAiHub Hub;
-        public required HttpClient Http;
-        public required string Admin;
-        public required Guid AdminId;
-        public required TestLogs Logs;
-        public required ManualTime Clock;
-
-        public HubAi Ai => App.Services.GetRequiredService<HubAi>();
+        public required TestPerson Admin;
+        public Guid AdminId => Admin.Id;
+        public TestLogs Logs => Kit.Logs;
+        public ManualTime Clock => Kit.Accounts.Clock;
+        public HubAi Ai => Kit.App.Services.GetRequiredService<HubAi>();
 
         public static async Task<World> CreateAsync(bool connect = true, bool enable = true)
         {
-            var db = await TestDb.CreateAsync();
-            var logs = new TestLogs();
-            var clock = new ManualTime(DateTimeOffset.UtcNow);
-            var app = new TestApp(db) { Logs = logs, Clock = clock };
+            var db = await TestDb.CreateAsync(migrate: false);
+            var kit = await SkeletonKit.StartAsync(db);
             var hub = await TestAiHub.StartAsync();
-            var http = app.Http();
-            var (admin, _) = await app.SignedInAsync(http);
-            var w = new World { Db = db, App = app, Hub = hub, Http = http, Admin = admin, AdminId = await db.ScalarAsync<Guid>("select id from users where name = 'jul'"), Logs = logs, Clock = clock };
-            if (connect) Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = hub.Url, key = TestAiHub.Key })).StatusCode);
+            var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddPersonAsync("jul", "admin") };
+            if (connect) await w.ConnectAsync(hub.Url, null, TestAiHub.Key);
             if (enable) await w.SetAsync("ai.enabled", true);
             return w;
         }
 
-        public Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, object? body = null, string? cookie = null) => Http.SendAsync(App.Req(method, url, cookie ?? Admin, body));
+        /// <summary>A service of the base as a person's request calls it: the caller of their session, the permission, the proof of the last minutes when the person has one.</summary>
+        public async Task<Result<TOut>> RunAsync<TIn, TOut>(Service<TIn, TOut> service, TIn input, TestPerson? who = null)
+        {
+            var ct = TestContext.Current.CancellationToken;
+            await using var scope = Kit.App.Services.CreateAsyncScope();
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            await request.ResolveCallerAsync((who ?? Admin).Token, ct);
+            return await request.Run(service, input, ct);
+        }
 
-        public async Task SetAsync(string key, object value) => Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(HttpMethod.Put, "/api/settings/" + key, new { value })).StatusCode);
+        public T Get<T>() where T : notnull => Kit.App.Services.GetRequiredService<T>();
 
-        public async Task SetInstanceAsync(string key, object value) => Assert.Equal(HttpStatusCode.NoContent, (await SendAsync(HttpMethod.Put, "/api/instance-settings/" + key, new { value })).StatusCode);
+        /// <summary>Saves the addresses and, with a key, the key (which asks for a fresh proof: the administrator has just signed in).</summary>
+        public async Task<Result<None>> ConnectAsync(string url, string? inner, string? key)
+        {
+            var address = await RunAsync(Get<SaveAiAddress>(), new AiAddressInput(url, inner));
+            if (!address.Ok || key is null) return address;
+            await Kit.ConfirmedAsync(Admin);
+            return await RunAsync(Get<SetAiKey>(), key);
+        }
+
+        public Task<Result<None>> SaveAsync(string key, string? json, bool instance = false, TestPerson? who = null) =>
+            instance ? RunAsync(Get<SaveInstallationSettings>(), new SaveSettingsInput([new SettingChange(key, json)]), who) : RunAsync(Get<SaveSettings>(), new SaveSettingsInput([new SettingChange(key, json)]), who);
+
+        public async Task SetAsync(string key, object value) => Assert.True((await SaveAsync(key, JsonSerializer.Serialize(value))).Ok);
+
+        public async Task SetInstanceAsync(string key, object value) => Assert.True((await SaveAsync(key, JsonSerializer.Serialize(value), instance: true)).Ok);
+
+        public async Task<ConnectionsView> ViewAsync() => (await RunAsync(Get<ReadConnections>(), default(None))).Value;
 
         public Task<Result<string>> AskAsync(Guid? user = null) => Ai.AskAsync(user ?? AdminId, "test.ask", System, Text);
 
-        /// <summary>Another person of the app, straight into the table (the AI needs only the row).</summary>
+        /// <summary>Another person of the app, with the AI switched on (the AI needs only the row).</summary>
         public async Task<Guid> PersonAsync(string name)
         {
-            var id = Guid.NewGuid();
-            await Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, roles) values ($1, $2, 'x', 'x', '{member}')", id, name);
+            var id = (await Kit.AddPersonAsync(name, "member")).Id;
             await Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'ai.enabled', 'true'::jsonb)", id);
             return id;
         }
 
         public Task<long> CountedAsync() => Db.ScalarAsync<long>("select coalesce(sum(calls), 0)::bigint from ai_calls");
 
-        public async ValueTask DisposeAsync() { Http.Dispose(); await App.DisposeAsync(); await Hub.DisposeAsync(); await Db.DisposeAsync(); }
+        public async ValueTask DisposeAsync() { await Kit.DisposeAsync(); await Hub.DisposeAsync(); await Db.DisposeAsync(); }
     }
 
     [Fact]
@@ -77,9 +97,9 @@ public class HubAiTests
             var r = await w.AskAsync();
             Assert.Equal(AiCodes.Off, r.Error!.Code);
             Assert.Equal(503, r.Error.Status);
-            var state = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/account/ai"));
-            Assert.False(state.GetProperty("configured").GetBoolean());
-            Assert.True(state.GetProperty("enabled").GetBoolean());
+            var state = await w.Ai.StateAsync(w.AdminId);
+            Assert.False(state.Configured);
+            Assert.True(state.Enabled);
             Assert.Equal(0L, await w.CountedAsync());
         }
         // a hub, but the person has not switched it on: off as well, and the hub hears nothing
@@ -93,7 +113,7 @@ public class HubAiTests
             // the connection removed: off again, also for a person who switched it on
             await w.SetAsync("ai.enabled", true);
             Assert.True((await w.AskAsync()).Ok);
-            Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Delete, "/api/hub-connection")).StatusCode);
+            Assert.True((await w.RunAsync(w.Get<RemoveAiConnection>(), default(None))).Ok);
             Assert.Equal(AiCodes.Off, (await w.AskAsync()).Error!.Code);
             Assert.Single(w.Hub.Chats);
         }
@@ -136,9 +156,9 @@ public class HubAiTests
         Assert.Equal(AiCodes.Limit, limited.Error!.Code);
         Assert.Equal(429, limited.Error.Status);
         Assert.Equal(3, w.Hub.Chats.Count);                                             // the fourth never reached the hub
-        var state = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/account/ai"));
-        Assert.Equal(3, state.GetProperty("usedToday").GetInt32());
-        Assert.Equal(3, state.GetProperty("limit").GetInt32());
+        var state = (await w.RunAsync(w.Get<ReadAiState>(), default(None))).Value;
+        Assert.Equal(3, state.UsedToday);
+        Assert.Equal(3, state.Limit);
         // a new day (UTC unless the app knows the person's zone) starts again
         w.Clock.Advance(TimeSpan.FromDays(1));
         Assert.True((await w.AskAsync()).Ok);
@@ -249,7 +269,7 @@ public class HubAiTests
         Assert.True((await w.AskAsync()).Ok);
         w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", "2026-12-01T00:00:00Z"));
         Assert.False((await w.AskAsync()).Ok);
-        Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check")).StatusCode);
+        Assert.True((await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Ok);
         var lines = w.Logs.Lines.Where(l => l.Contains("Base.Web.HubAi", StringComparison.Ordinal)).ToArray();
         Assert.Contains(lines, l => l.Contains("AI test.ask: ok", StringComparison.Ordinal));
         Assert.Contains(lines, l => l.Contains("AI test.ask: ai_used_up (hub: budget_exceeded)", StringComparison.Ordinal));
@@ -265,51 +285,58 @@ public class HubAiTests
     public async Task The_key_is_stored_encrypted_never_comes_back_never_goes_to_another_address_and_needs_the_role_admin()
     {
         await using var w = await World.CreateAsync(connect: false, enable: false);
+        await w.Kit.ConfirmedAsync(w.Admin);
         // refused: an unsafe address, a key that is not one, no key at all
-        async Task<string> Refused(object body)
+        async Task<string> Refused<TIn>(Service<TIn, None> service, TIn input)
         {
-            var r = await w.SendAsync(HttpMethod.Put, "/api/hub-connection", body);
-            Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
-            return (await TestApp.Json(r)).GetProperty("error").GetString()!;
+            var r = await w.RunAsync(service, input);
+            Assert.Equal(ErrorKind.Invalid, r.Error!.Kind);
+            return r.Error.Code;
         }
-        Assert.Equal("hub.url", await Refused(new { url = "http://hub.example", key = TestAiHub.Key }));          // plain http only for this machine
-        Assert.Equal("hub.url", await Refused(new { url = "https://hub.example/path", key = TestAiHub.Key }));
-        Assert.Equal("hub.key", await Refused(new { url = w.Hub.Url, key = "short" }));
-        Assert.Equal("hub.key", await Refused(new { url = w.Hub.Url, key = "with a space in it" }));
+        Assert.Equal("hub.url", await Refused(w.Get<SaveAiAddress>(), new AiAddressInput("http://hub.example", null)));          // plain http only for this machine
+        Assert.Equal("hub.url", await Refused(w.Get<SaveAiAddress>(), new AiAddressInput("https://hub.example/path", null)));
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
         // the address alone is a first step (a later "Connect to JulOS" brings the key); the AI stays off until the key is there
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url })).StatusCode);
-        var first = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"));
-        Assert.False(first.GetProperty("keySet").GetBoolean());
-        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/account/ai"))).GetProperty("configured").GetBoolean());
+        Assert.True((await w.ConnectAsync(w.Hub.Url, null, null)).Ok);
+        Assert.False((await w.ViewAsync()).Ai.KeySet);
+        Assert.Equal("hub.key", await Refused(w.Get<SetAiKey>(), "short"));
+        Assert.Equal("hub.key", await Refused(w.Get<SetAiKey>(), "with a space in it"));
+        Assert.False((await w.Ai.StateAsync(w.AdminId)).Configured);
         // the address as the hub shows it for its gateway is taken as its root
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url + "/api/ai/v1/", key = TestAiHub.Key })).StatusCode);
-        var shown = await w.SendAsync(HttpMethod.Get, "/api/hub-connection");
-        var text = await shown.Content.ReadAsStringAsync();
-        Assert.DoesNotContain(TestAiHub.Key, text);
-        var dto = JsonDocument.Parse(text).RootElement;
-        Assert.Equal(w.Hub.Url, dto.GetProperty("url").GetString());
-        Assert.True(dto.GetProperty("keySet").GetBoolean());
+        Assert.True((await w.ConnectAsync(w.Hub.Url + "/api/ai/v1/", null, TestAiHub.Key)).Ok);
+        var dto = (await w.ViewAsync()).Ai;
+        Assert.DoesNotContain(TestAiHub.Key, JsonSerializer.Serialize(await w.ViewAsync()));                          // the key never comes back
+        Assert.Equal(w.Hub.Url, dto.Url);
+        Assert.True(dto.KeySet);
         // in the database only encrypted, and not reachable through the plain settings
         var stored = await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = $1", HubKeyStore.KeyKey);
         Assert.DoesNotContain(TestAiHub.Key, stored);
         Assert.DoesNotContain(TestAiHub.Key, await w.Db.ScalarAsync<string>("select coalesce(string_agg(value::text, ' '), '') from instance_settings"));
-        var plain = await (await w.SendAsync(HttpMethod.Get, "/api/instance-settings")).Content.ReadAsStringAsync();
+        var plain = JsonSerializer.Serialize((await w.RunAsync(w.Get<ReadInstallationSettings>(), default(None))).Value);
         Assert.DoesNotContain(HubKeyStore.KeyKey, plain);
         Assert.DoesNotContain(HubKeyStore.UrlKey, plain);
-        Assert.Equal(HttpStatusCode.NotFound, (await w.SendAsync(HttpMethod.Put, "/api/instance-settings/" + HubKeyStore.KeyKey, new { value = "x" })).StatusCode);
+        Assert.Equal(ErrorKind.Invalid, (await w.SaveAsync(HubKeyStore.KeyKey, "\"x\"", instance: true)).Error!.Kind);   // no setting rule knows the key
         // the same address saved again keeps the key; the key works for the call
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url })).StatusCode);
+        Assert.True((await w.ConnectAsync(w.Hub.Url, null, null)).Ok);
+        Assert.True((await w.ViewAsync()).Ai.KeySet);
         await w.SetAsync("ai.enabled", true);
         Assert.True((await w.AskAsync()).Ok);
         // another address without a new key forgets the key: it never travels to another hub
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example" })).StatusCode);
-        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"))).GetProperty("keySet").GetBoolean());
+        Assert.True((await w.ConnectAsync("https://hub.example", null, null)).Ok);
+        Assert.False((await w.ViewAsync()).Ai.KeySet);
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = $1", HubKeyStore.KeyKey));
         Assert.Equal(AiCodes.Off, (await w.AskAsync()).Error!.Code);
         Assert.Single(w.Hub.Chats);
-        // without a session nothing; the role admin is declared on every endpoint (PeopleTests)
-        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Http.SendAsync(w.App.Req(HttpMethod.Get, "/api/hub-connection"))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Http.SendAsync(w.App.Req(HttpMethod.Get, "/api/account/ai"))).StatusCode);
+        // without a session nothing, and a member holds no permission of the connections: the role admin decides
+        await using (var scope = w.Kit.App.Services.CreateAsyncScope())
+        {
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            Assert.Equal(ErrorKind.Unauthorized, (await request.Run(w.Get<ReadConnections>(), default(None), TestContext.Current.CancellationToken)).Error!.Kind);
+        }
+        var member = await w.Kit.AddPersonAsync("mia", "member");
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<ReadConnections>(), default(None), member)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<SaveAiAddress>(), new AiAddressInput(w.Hub.Url, null), member)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<CheckAiConnection>(), default(None), member)).Error!.Kind);
     }
 
     // addresses of a private network or a stack, written so that the privacy test of the repository does not take them for real servers (SEC-06)
@@ -320,31 +347,31 @@ public class HubAiTests
     {
         await using var w = await World.CreateAsync(connect: false);
         // the public address is a name nobody answers to here; the test hub is the inner address of the same hub
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = w.Hub.Url + "/api/ai/v1", key = TestAiHub.Key })).StatusCode);
-        var shown = await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"));
-        Assert.Equal("https://hub.example", shown.GetProperty("url").GetString());
-        Assert.Equal(w.Hub.Url, shown.GetProperty("innerUrl").GetString());
-        Assert.Equal("hub.example", shown.GetProperty("host").GetString());                       // what people see is the public name
+        Assert.True((await w.ConnectAsync("https://hub.example", w.Hub.Url + "/api/ai/v1", TestAiHub.Key)).Ok);
+        var shown = (await w.ViewAsync()).Ai;
+        Assert.Equal("https://hub.example", shown.Url);
+        Assert.Equal(w.Hub.Url, shown.InnerUrl);
+        Assert.Equal("hub.example", shown.Host);                       // what people see is the public name
         Assert.True((await w.AskAsync()).Ok);
-        Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check")).StatusCode);
+        Assert.True((await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Ok);
         Assert.Single(w.Hub.Chats);
         // without the inner address the calls go to the public one (which does not answer here)
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", key = TestAiHub.Key })).StatusCode);
+        Assert.True((await w.ConnectAsync("https://hub.example", null, TestAiHub.Key)).Ok);
         Assert.Equal(AiCodes.Unavailable, (await w.AskAsync()).Error!.Code);
         Assert.Single(w.Hub.Chats);
         // a changed inner address without a new key forgets the key, like a changed public one
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = w.Hub.Url })).StatusCode);
-        Assert.False((await TestApp.Json(await w.SendAsync(HttpMethod.Get, "/api/hub-connection"))).GetProperty("keySet").GetBoolean());
+        Assert.True((await w.ConnectAsync("https://hub.example", w.Hub.Url, null)).Ok);
+        Assert.False((await w.ViewAsync()).Ai.KeySet);
         // plain http only inside the own network
-        async Task<HttpStatusCode> Inner(string inner) => (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = inner, key = TestAiHub.Key })).StatusCode;
-        Assert.Equal(HttpStatusCode.NoContent, await Inner(Http("os:8080")));                     // a service of the stack
-        Assert.Equal(HttpStatusCode.NoContent, await Inner(Http("10.0.0.1:8080")));
-        Assert.Equal(HttpStatusCode.NoContent, await Inner("https://hub.example:8443"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Inner("http://hub.example"));                // a name of the outside world over http
-        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("192.0.2.10")));                 // not a private network
-        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("os:8080/path")));
-        Assert.Equal(HttpStatusCode.BadRequest, await Inner("ftp://hub.example"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Inner(Http("user@os:8080")));
+        async Task<bool> Inner(string inner) => (await w.ConnectAsync("https://hub.example", inner, TestAiHub.Key)).Ok;
+        Assert.True(await Inner(Http("os:8080")));                     // a service of the stack
+        Assert.True(await Inner(Http("10.0.0.1:8080")));
+        Assert.True(await Inner("https://hub.example:8443"));
+        Assert.False(await Inner("http://hub.example"));                // a name of the outside world over http
+        Assert.False(await Inner(Http("192.0.2.10")));                 // not a private network
+        Assert.False(await Inner(Http("os:8080/path")));
+        Assert.False(await Inner("ftp://hub.example"));
+        Assert.False(await Inner(Http("user@os:8080")));
         Assert.Null(HubKeyStore.NormalizeInnerUrl(Http("[fe80::1]:8080")));                      // link-local is no network of the stack
         Assert.Equal(Http("[fd00::1]:8080"), HubKeyStore.NormalizeInnerUrl(Http("[fd00::1]:8080")));
         Assert.Equal(Http("172.16.0.0:8080"), HubKeyStore.NormalizeInnerUrl(Http("172.16.0.0:8080/api/ai/v1/")));
@@ -362,7 +389,7 @@ public class HubAiTests
 
         async Task<string?> Through(string inner, Func<string, IPAddress[]> resolve)
         {
-            Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = "https://hub.example", innerUrl = inner, key = TestAiHub.Key })).StatusCode);
+            Assert.True((await w.ConnectAsync("https://hub.example", inner, TestAiHub.Key)).Ok);
             HubDirectory.TestResolve.Value = resolve;
             try { var r = await w.AskAsync(); return r.Ok ? null : r.Error!.Code; }
             finally { HubDirectory.TestResolve.Value = null; }
@@ -397,25 +424,25 @@ public class HubAiTests
     {
         // GET {hub}/api/ai/v1/models as JulOS confirmed it (0.5.1): {"models":[{id, provider, name, efforts, default}], "default": id | null, "unavailable": [provider]}
         await using var w = await World.CreateAsync();
-        var check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
-        var models = check.GetProperty("models").EnumerateArray().ToArray();
-        Assert.Equal(["example", "example", "local"], models.Select(m => m.GetProperty("provider").GetString()));
-        Assert.Empty(models[2].GetProperty("efforts").EnumerateArray());                                   // efforts may be empty
-        Assert.Equal("example/fast", check.GetProperty("default").GetString());
-        Assert.Equal(["other"], check.GetProperty("unavailable").EnumerateArray().Select(e => e.GetString()));   // a provider that is away, never an error; a malformed id is dropped
+        var check = (await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Value;
+        var models = check.Models;
+        Assert.Equal(["example", "example", "local"], models.Select(m => m.Provider));
+        Assert.Empty(models[2].Efforts);                                                                   // efforts may be empty
+        Assert.Equal("example/fast", check.Default);
+        Assert.Equal(["other"], check.Unavailable);   // a provider that is away, never an error; a malformed id is dropped
 
         // the default at the top may be null; a model's own flag still counts, and nothing is unavailable
         w.Hub.ModelsAnswer = _ => Results.Json(new { models = new object[] { new { id = "a/one", provider = "a", name = "One", efforts = Array.Empty<string>(), @default = false } }, @default = (string?)null, unavailable = Array.Empty<string>() });
-        check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
-        Assert.False(check.TryGetProperty("default", out var none) && none.ValueKind != JsonValueKind.Null);   // null (the base leaves a null field out)
-        Assert.False(Assert.Single(check.GetProperty("models").EnumerateArray()).GetProperty("default").GetBoolean());
-        Assert.Empty(check.GetProperty("unavailable").EnumerateArray());
+        check = (await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Value;
+        Assert.Null(check.Default);
+        Assert.False(Assert.Single(check.Models).Default);
+        Assert.Empty(check.Unavailable);
 
         // the hub switched its AI off: 503 ai_disabled is ai_unavailable, for the check as for a call
         w.Hub.ModelsAnswer = _ => TestAiHub.Error(503, "ai_disabled");
-        var off = await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, off.StatusCode);
-        Assert.Equal(AiCodes.Unavailable, (await TestApp.Json(off)).GetProperty("error").GetString());
+        var off = await w.RunAsync(w.Get<CheckAiConnection>(), default(None));
+        Assert.Equal(503, off.Error!.Status);
+        Assert.Equal(AiCodes.Unavailable, off.Error.Code);
         Assert.Equal(0L, await w.CountedAsync());                                                         // asking for the models is no AI call
     }
 
@@ -423,21 +450,21 @@ public class HubAiTests
     public async Task The_level_and_the_limits_are_settings_with_rules()
     {
         await using var w = await World.CreateAsync();
-        async Task Bad(string url, object value) => Assert.Equal(HttpStatusCode.BadRequest, (await w.SendAsync(HttpMethod.Put, url, new { value })).StatusCode);
-        await Bad("/api/settings/ai.daily_calls", 0);
-        await Bad("/api/settings/ai.daily_calls", 101);
-        await Bad("/api/settings/ai.enabled", "yes");
-        await Bad("/api/instance-settings/ai.daily_calls_cap", 0);
-        await Bad("/api/instance-settings/ai.model", "not a model");
-        await Bad("/api/instance-settings/ai.effort", "extreme");
+        async Task Bad(string key, object value, bool instance) => Assert.Equal(ErrorKind.Invalid, (await w.SaveAsync(key, JsonSerializer.Serialize(value), instance)).Error!.Kind);
+        await Bad("ai.daily_calls", 0, false);
+        await Bad("ai.daily_calls", 101, false);
+        await Bad("ai.enabled", "yes", false);
+        await Bad("ai.daily_calls_cap", 0, true);
+        await Bad("ai.model", "not a model", true);
+        await Bad("ai.effort", "extreme", true);
         // the cap and the level are the installation's, not a person's
-        Assert.Equal(HttpStatusCode.NotFound, (await w.SendAsync(HttpMethod.Put, "/api/settings/ai.daily_calls_cap", new { value = 10 })).StatusCode);
+        await Bad("ai.daily_calls_cap", 10, false);
         // the models of the hub, for the choice of the level: only well-formed ids and known efforts
-        var check = await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"));
-        var models = check.GetProperty("models").EnumerateArray().ToArray();
-        Assert.Equal(["example/fast", "example/deep", "local/small"], models.Select(m => m.GetProperty("id").GetString()));
-        Assert.True(models[0].GetProperty("default").GetBoolean());
-        Assert.Equal(["low", "medium", "high", "xhigh"], models[1].GetProperty("efforts").EnumerateArray().Select(e => e.GetString()));
+        var check = (await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Value;
+        var models = check.Models;
+        Assert.Equal(["example/fast", "example/deep", "local/small"], models.Select(m => m.Id));
+        Assert.True(models[0].Default);
+        Assert.Equal(["low", "medium", "high", "xhigh"], models[1].Efforts);
         Assert.Empty(w.Hub.Chats);                                                     // asking for the models is no AI call
         Assert.Equal(0L, await w.CountedAsync());
         await w.SetInstanceAsync("ai.model", "example/deep");
@@ -447,8 +474,8 @@ public class HubAiTests
         Assert.Equal("example/deep", body.GetProperty("model").GetString());
         Assert.Equal("high", body.GetProperty("effort").GetString());
         // the check without a connection
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Delete, "/api/hub-connection")).StatusCode);
-        Assert.Equal("ai_off", (await TestApp.Json(await w.SendAsync(HttpMethod.Post, "/api/hub-connection/check"))).GetProperty("error").GetString());
+        Assert.True((await w.RunAsync(w.Get<RemoveAiConnection>(), default(None))).Ok);
+        Assert.Equal("ai_off", (await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Error!.Code);
     }
 
     [Fact]
@@ -502,13 +529,16 @@ public class HubAiTests
     public async Task The_start_app_asks_in_one_line_and_says_ai_off_without_a_hub()
     {
         await using var w = await World.CreateAsync(connect: false);
-        var off = await w.SendAsync(HttpMethod.Post, "/api/items/ask", new { question = "What first?" });
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, off.StatusCode);
-        Assert.Equal("ai_off", (await TestApp.Json(off)).GetProperty("error").GetString());
-        Assert.Equal(HttpStatusCode.NoContent, (await w.SendAsync(HttpMethod.Put, "/api/hub-connection", new { url = w.Hub.Url, key = TestAiHub.Key })).StatusCode);
-        var on = await w.SendAsync(HttpMethod.Post, "/api/items/ask", new { question = "What first?" });
-        Assert.Equal(HttpStatusCode.OK, on.StatusCode);
-        Assert.Equal(w.Hub.Text, (await TestApp.Json(on)).GetProperty("answer").GetString());
+        var mia = await w.Kit.AddPersonAsync("mia", "member", "en");
+        await w.Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'ai.enabled', 'true'::jsonb)", mia.Id);
+        var off = await w.Kit.SendFormAsync("/ask", mia, ("question", "What first?"));
+        Assert.Equal(HttpStatusCode.OK, off.Response.StatusCode);                          // the words stand on the page, not in an error page
+        Assert.Contains("The AI is off.", SkeletonKit.Plain(off.Html));
+        Assert.Empty(w.Hub.Chats);
+        Assert.True((await w.ConnectAsync(w.Hub.Url, null, TestAiHub.Key)).Ok);
+        var on = await w.Kit.SendFormAsync("/ask", mia, ("question", "What first?"));
+        Assert.Equal(HttpStatusCode.OK, on.Response.StatusCode);
+        Assert.Contains(w.Hub.Text, SkeletonKit.Plain(on.Html));
         Assert.Contains("What first?", Assert.Single(w.Hub.Chats).Body);
     }
 }

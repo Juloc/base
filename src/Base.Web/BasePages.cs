@@ -146,6 +146,9 @@ public static class BasePages
         var hub = app.Services.GetRequiredService<HubSettingsStore>();
         app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
         app.UseResponseCompression();
+        // the app's own files in its wwwroot (its icon, its worker): the base maps no endpoint for a name the app brings itself (Pwa.MapPwa), so these serve it; the browser asks every time (ETag)
+        if (app.Environment.WebRootPath is { } webRoot && Directory.Exists(webRoot))
+            app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache" });
     }
 
     /// <summary>
