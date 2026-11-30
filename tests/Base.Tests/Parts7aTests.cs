@@ -436,6 +436,55 @@ public partial class Parts7aTests
         Assert.Contains("aria-label=\"plain\"", R(new Ring(1, 2) { Label = "plain" }));
     }
 
+    // ---- post button ----
+
+    [Fact]
+    public void A_post_button_is_a_form_with_the_token_hidden_values_and_one_button_or_a_link_to_the_page_that_asks_first()
+    {
+        var html = R(new PostButton("/items/1/resume", "t.a") { Kind = ButtonKind.Tonal, IconName = Ic.Refresh, Fields = [("id", "<1>"), ("next", "/list?a=1&b=2")], Name = "do", Value = "x\"y" }, token: "tok");
+        Assert.StartsWith("<form method=\"post\" action=\"/items/1/resume\"><input type=\"hidden\" name=\"_token\"", html);
+        Assert.Contains("value=\"tok\"", html);
+        Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"&lt;1&gt;\">", html);
+        Assert.Contains("name=\"next\" value=\"/list?a=1&amp;b=2\"", html);
+        Assert.Contains("<button class=\"btn mini\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
+        Assert.EndsWith("Alpha &lt;&amp;&gt;</button></form>", html);
+        // a step that cannot be undone leads to the page that asks: a link, no form, no token
+        var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
+        Assert.DoesNotContain("<form", ask);
+        Assert.DoesNotContain("tok", ask);
+        Assert.Contains("<a class=\"btn ghost danger icon-only mini\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
+        Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
+        NoScriptHooks(html + ask);
+    }
+
+    [Fact]
+    public void The_static_post_button_of_a_list_makes_the_same_form_and_200_of_them_allocate_what_2_do()
+    {
+        var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok");
+        PostButton.Write(ref h, "/items/", id, "/resume", "t.b", ButtonKind.Tonal, null, false, ("next", "/list"));
+        PostButton.Write(ref h, "/resume", "t.b");
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("action=\"/items/11111111-2222-3333-4444-555555555555/resume\"", html);
+        Assert.Contains("name=\"next\" value=\"/list\"", html);
+        Assert.Contains("<form method=\"post\" action=\"/resume\">", html);
+        var texts = HtmlWriterTests.Texts(Words);
+        long Allocated(int n)
+        {
+            using var big = new PooledBuffer(2 * 1024 * 1024);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var w = new Html(big, texts, "tok");
+            for (var i = 0; i < n; i++) PostButton.Write(ref w, "/items/", id, "/resume", "t.b", ButtonKind.Quiet, Ic.Refresh, false, ("next", "/list"), ("id", "x"));
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        for (var i = 0; i < 5; i++) { Allocated(2); Allocated(200); }
+        var a2 = Allocated(2);
+        var a200 = Allocated(200);
+        Assert.True(a200 <= a2 + 128, $"2 buttons allocated {a2} bytes, 200 buttons {a200} bytes");
+    }
+
     // ---- folding card, steps ----
 
     [Fact]
