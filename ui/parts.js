@@ -17,10 +17,14 @@
  *   flowSteps       named steps of a flow: done ones with a check, the current one marked (0.4.8)
  *   fileDrop        a field to drop files on or choose them, with the list of what was chosen (0.4.8)
  *   spark, meter    a small line of values; a value of a total as a bar with its label (0.4.8)
+ *   textSteps       numbered steps in a text, e.g. in a dialog (0.5.1)
+ *   sidePanel       a panel docked at the right on a wide screen, a full sheet on a phone (0.5.1, the coach)
+ *   periodStepper   ‹ Nov. 2026 › with month, quarter or year; periodOf, periodLabel (0.5.1)
+ *   pickCategory    choose one or several categories from a tree: search, the latest, new (0.5.1)
  * Everything is built with h() (SEC-05) and styled by base.css (CODE-06); colours of a chart are given by the app.
  * The catalogue (/base/catalog.html) shows each of them with the code.
  * ===================================================================== */
-import { h, icon, swipeFade, openMenu, selectionBar, emptyState, loading, toast, errorText, ApiError, dropdown } from './base.js';
+import { h, icon, swipeFade, openMenu, openDialog, selectionBar, emptyState, loading, toast, errorText, ApiError, dropdown } from './base.js';
 import { t, fmtNumber, locale } from './i18n.js';
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1222,4 +1226,210 @@ export function meter({ value = 0, max = 100, label, text, cat, tone, bare = fal
   }
   set(value, max, text);
   return { el, set };
+}
+
+/* ---------- numbered steps in a text (0.5.1, finance) ---------- */
+
+/**
+ * Numbered steps for a text in a dialog or a card ("1 Open your bank's site, 2 …"): a list whose numbers stand in small round marks, each
+ * step a sentence or a node. textSteps(items, { label? }). Not flowSteps(), which is where a flow stands.
+ */
+export function textSteps(items, { label } = {}) {
+  return h('ol', { class: 'text-steps', 'aria-label': label || null }, items.filter((x) => x !== null && x !== undefined && x !== false).map((x, i) =>
+    h('li', { class: 'text-step' }, h('span', { class: 'text-step-n', 'aria-hidden': 'true', text: String(i + 1) }), h('span', { class: 'text-step-body' }, content(x)))));
+}
+
+/* ---------- side panel (0.5.1, finance: the coach) ---------- */
+
+let openPanel = null;
+/**
+ * A panel at the side (0.5.1): on a wide screen docked at the right, the page narrows beside it and stays usable; on a phone a full sheet with
+ * a back arrow. One at a time; it closes when the page changes (unless stay: true), by Escape, and by its close button.
+ *   sidePanel({ title?, label?, body (a node or (panel) => node), foot? (a node at the bottom: a field and a send button), stay?, onClose? })
+ * title may be empty (the coach has none); label then names it for a screen reader. Returns { el, body, foot, close(), setTitle(text) }.
+ */
+export function sidePanel({ title = '', label, body, foot, stay = false, onClose } = {}) {
+  if (openPanel) openPanel.close();
+  const titleEl = h('h2', { class: 'side-panel-title', text: title });
+  const bodyEl = h('div', { class: 'side-panel-body' });
+  const footEl = foot ? h('div', { class: 'side-panel-foot' }, foot) : null;
+  const panel = { el: null, body: bodyEl, foot: footEl, close, setTitle: (text) => { titleEl.textContent = text || ''; } };
+  const el = h('aside', { class: 'side-panel', role: 'complementary', 'aria-label': label || title || null, tabindex: '-1' },
+    h('div', { class: 'side-panel-head' },
+      h('button', { class: 'btn ghost icon-only side-panel-back', type: 'button', 'aria-label': t('common.back'), onclick: () => close() }, icon('left')),
+      titleEl,
+      h('button', { class: 'btn ghost icon-only side-panel-x', type: 'button', 'aria-label': t('common.close'), onclick: () => close() }, icon('x'))),
+    bodyEl, footEl);
+  panel.el = el;
+  bodyEl.append(typeof body === 'function' ? body(panel) : body || '');
+  const opener = document.activeElement;
+  const onKey = (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.dialog[open]')) close(); };
+  const onPage = () => { if (!stay) close(); };
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    if (openPanel === panel) openPanel = null;
+    el.remove();
+    document.body.classList.remove('has-side-panel');
+    document.removeEventListener('keydown', onKey);
+    removeEventListener('hashchange', onPage);
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+    if (onClose) onClose();
+  }
+  document.body.append(el);
+  document.body.classList.add('has-side-panel');
+  document.addEventListener('keydown', onKey);
+  addEventListener('hashchange', onPage);
+  openPanel = panel;
+  (el.querySelector('.side-panel-foot input, .side-panel-foot textarea') || el).focus();
+  return panel;
+}
+
+/* ---------- period stepper (0.5.1, finance) ---------- */
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+/**
+ * The period of a kind that contains a day: { kind, from, to } (days 'YYYY-MM-DD', both inside). kind: 'month' | 'quarter' | 'year'.
+ * step moves it by whole periods (-1 the one before).
+ */
+export function periodOf(kind, day = dayKey(), step = 0) {
+  const [y, m] = day.split('-').map(Number);
+  const months = kind === 'year' ? 12 : kind === 'quarter' ? 3 : 1;
+  const first = kind === 'year' ? 0 : kind === 'quarter' ? Math.floor((m - 1) / 3) * 3 : m - 1;
+  const start = new Date(Date.UTC(y, first + step * months, 1));
+  const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months, 0));
+  return { kind, from: ymd(start), to: ymd(end) };
+}
+/** The name of a period in words: "Nov. 2026", "Q4 2026", "2026". */
+export function periodLabel({ kind, from }) {
+  const d = new Date(from + 'T12:00:00Z');
+  if (kind === 'year') return String(d.getUTCFullYear());
+  if (kind === 'quarter') return t('period.quarterShort', { q: Math.floor(d.getUTCMonth() / 3) + 1, year: d.getUTCFullYear() });
+  return d.toLocaleDateString(locale(), { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+/**
+ * ‹ Nov. 2026 › (0.5.1, finance): a period you step through, its kind (month, quarter, year) chosen in a small menu on its name.
+ *   periodStepper({ label, kind = 'month', day = today, kinds = ['month', 'quarter', 'year'], max?, onchange({ kind, from, to }) })
+ *   max: a day; a period that starts after it cannot be reached (the future of a report). The arrows are 44 px.
+ * Returns { el, value(), set(kind, day) }.
+ */
+export function periodStepper({ label, kind = 'month', day = dayKey(), kinds = ['month', 'quarter', 'year'], max, onchange } = {}) {
+  let value = periodOf(kind, day);
+  const name = h('button', { class: 'period-name', type: 'button', 'aria-haspopup': kinds.length > 1 ? 'menu' : null, 'aria-expanded': 'false', disabled: kinds.length < 2 },
+    h('span', { class: 'period-text' }), kinds.length > 1 ? icon('down') : null);
+  const prev = h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': t('period.previous') }, icon('left'));
+  const next = h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': t('period.next') }, icon('right'));
+  const el = h('div', { class: 'period', role: 'group', 'aria-label': label || t('period.label') }, prev, name, next);
+  const paint = () => {
+    name.firstChild.textContent = periodLabel(value);
+    name.setAttribute('aria-label', t('period.of', { kind: t('period.' + value.kind), name: periodLabel(value) }));
+    next.disabled = !!max && periodOf(value.kind, value.from, 1).from > max;
+  };
+  const go = (v) => { value = v; paint(); if (onchange) onchange(value); };
+  prev.addEventListener('click', () => go(periodOf(value.kind, value.from, -1)));
+  next.addEventListener('click', () => { if (!next.disabled) go(periodOf(value.kind, value.from, 1)); });
+  name.addEventListener('click', () => openMenu(name, kinds.map((k) => ({ label: t('period.' + k), checked: k === value.kind, run: () => {
+    // the new kind keeps the day in view: the period of that kind that holds the first day of the old one (and not past max)
+    let v = periodOf(k, value.from);
+    if (max && v.from > max) v = periodOf(k, max);
+    go(v);
+  } }))));
+  paint();
+  return { el, value: () => ({ ...value }), set(k, d) { value = periodOf(k, d); paint(); } };
+}
+
+/* ---------- category picker (0.5.1, finance; its pickCategory was the model) ---------- */
+
+/**
+ * Choose a category from a tree (a dialog, a sheet on a phone): a search field first (it narrows the tree and shows a match with its parent in
+ * grey, "Lebensmittel › Bäckerei"), the six latest used as chips, then the tree (a root folds; every row has its round mark: the category's
+ * symbol on its --cat-n colour), "new category" last.
+ *   items     [{ id, name, parentId?, colour? (0 to 9, the --cat-n), icon? (a name of icons.js), archived? }]   the app's categories, flat
+ *   value     the chosen id (one choice); selected: [ids] (several)
+ *   multiple  several: each row has a round tick, a root's tick ticks its whole subtree, "Done (3)" ends
+ *   allowNone one choice starts with "No category" (default true)
+ *   onNew     async (name) => item | null   offers "New category …" with the typed text; the new one becomes the choice
+ *   always    a label ("Always like this"): a check box above the tree, its state comes back with the choice
+ *   title, recentKey (where the latest are kept on this device; default 'base.recentCategories')
+ * Resolves to { value, always } (value: an id or null, or an array of ids) or to undefined when it was closed without a choice.
+ */
+export function pickCategory({ items = [], value = null, selected = [], multiple = false, allowNone = true, onNew, always, title, recentKey = 'base.recentCategories' } = {}) {
+  return new Promise((resolve) => {
+    let list = items.filter((c) => !c.archived);
+    const byId = () => new Map(list.map((c) => [c.id, c]));
+    let index = byId();
+    const kids = (id) => list.filter((c) => c.parentId === id);
+    const roots = () => list.filter((c) => !c.parentId || !index.has(c.parentId));
+    const subtree = (id) => [id, ...kids(id).flatMap((k) => subtree(k.id))];
+    const path = (c) => { const names = []; for (let x = c, n = 0; x && n < 8; x = index.get(x.parentId), n++) names.unshift(x.name); return names.join(' › '); };
+    const recent = () => { try { return JSON.parse(localStorage.getItem(recentKey) || '[]').filter((id) => index.has(id)); } catch { return []; } };
+    const remember = (ids) => { try { localStorage.setItem(recentKey, JSON.stringify([...ids, ...recent().filter((x) => !ids.includes(x))].slice(0, 6))); } catch { /* a private window */ } };
+    const picked = new Set(selected);
+    const open = new Set();
+    for (const id of multiple ? selected : [value]) { const c = index.get(id); if (c && c.parentId) open.add(c.parentId); }
+    let answer, done = false;
+    const alwaysBox = always ? h('input', { type: 'checkbox', name: 'always' }) : null;
+    const finish = (v) => { answer = { value: v, always: !!(alwaysBox && alwaysBox.checked) }; done = true; remember(v === null ? [] : [].concat(v).slice(0, 6)); dialog.close(); };
+    const mark = (c) => avatar({ name: c.name, icon: c.icon, cat: c.colour, size: 's' });
+    const search = h('input', { class: 'input', type: 'search', placeholder: t('picker.search'), 'aria-label': t('picker.search'), autocomplete: 'off', enterkeyhint: 'search' });
+    const listEl = h('div', { class: 'cp-list', role: multiple ? 'group' : 'listbox', 'aria-label': title || t('picker.title') });
+    function row(c, depth, note) {
+      const on = multiple ? picked.has(c.id) : c.id === value;
+      const children = kids(c.id);
+      const fold = !search.value.trim() && !depth && children.length ? h('button', { class: 'btn ghost icon-only cp-fold', type: 'button',
+        'aria-label': t(open.has(c.id) ? 'picker.fold' : 'picker.unfold', { name: c.name }), 'aria-expanded': String(open.has(c.id)),
+        onclick: () => { if (open.has(c.id)) open.delete(c.id); else open.add(c.id); paint(); } }, icon(open.has(c.id) ? 'down' : 'right')) : null;
+      const choose = h('button', { class: 'cp-choose', type: 'button', role: multiple ? 'checkbox' : 'option', 'aria-checked': multiple ? String(on) : null, 'aria-selected': multiple ? null : String(on),
+        onclick: () => {
+          if (!multiple) { finish(c.id); return; }
+          const ids = subtree(c.id);                                   // a root ticks its whole subtree
+          if (picked.has(c.id)) ids.forEach((x) => picked.delete(x)); else ids.forEach((x) => picked.add(x));
+          paint();
+        } },
+        multiple ? h('span', { class: 'cp-tick', 'aria-hidden': 'true' }, icon('check')) : null, mark(c),
+        h('span', { class: 'cp-name' }, h('span', { text: c.name }), note ? h('span', { class: 'cp-path', text: note }) : null));
+      return h('div', { class: `cp-row${on ? ' on' : ''}${depth ? ' child' : ' root'}` }, choose, fold);
+    }
+    function paint() {
+      const q = search.value.trim().toLowerCase();
+      const rows = [];
+      if (!q && !multiple && allowNone) rows.push(h('button', { class: 'cp-row cp-plain' + (value === null ? ' on' : ''), type: 'button', role: 'option', 'aria-selected': String(value === null), onclick: () => finish(null) }, h('span', { class: 'cp-none' }, icon('x')), h('span', { text: t('picker.none') })));
+      if (!q) {
+        const latest = recent().map((id) => index.get(id)).filter(Boolean);
+        if (latest.length) rows.push(h('div', { class: 'cp-recent' }, h('span', { class: 'cp-head', text: t('picker.recent') }),
+          h('div', { class: 'chips' }, latest.map((c) => h('button', { class: 'chip' + ((multiple ? picked.has(c.id) : c.id === value) ? ' on' : ''), type: 'button', 'aria-pressed': multiple ? String(picked.has(c.id)) : null,
+            onclick: () => { if (!multiple) { finish(c.id); return; } if (picked.has(c.id)) picked.delete(c.id); else picked.add(c.id); paint(); } }, mark(c), h('span', { text: c.name }))))));
+        for (const r of roots()) {
+          rows.push(row(r, 0));
+          if (open.has(r.id)) for (const k of kids(r.id)) rows.push(row(k, 1));
+        }
+      } else {
+        const hits = list.filter((c) => path(c).toLowerCase().includes(q));
+        for (const c of hits.slice(0, 60)) rows.push(row(c, c.parentId && index.has(c.parentId) ? 1 : 0, c.parentId && index.has(c.parentId) ? path(index.get(c.parentId)) : ''));
+        if (!hits.length) rows.push(h('p', { class: 'cp-nothing', text: t('picker.nothing') }));
+      }
+      if (onNew) rows.push(h('button', { class: 'cp-row cp-plain cp-new', type: 'button', onclick: async () => {
+        let made = null;
+        try { made = await onNew(search.value.trim()); } catch (e) { if (e instanceof ApiError) toast(errorText(e), { kind: 'danger' }); else throw e; }
+        if (!made) return;
+        list = [...list.filter((c) => c.id !== made.id), made]; index = byId();
+        if (multiple) { picked.add(made.id); search.value = ''; paint(); } else finish(made.id);
+      } }, h('span', { class: 'cp-none' }, icon('plus')), h('span', { text: search.value.trim() ? t('picker.newNamed', { name: search.value.trim() }) : t('picker.new') })));
+      listEl.replaceChildren(...rows);
+      if (doneLabel) doneLabel.textContent = picked.size ? t('picker.doneCount', { n: picked.size }) : t('picker.done');
+    }
+    search.addEventListener('input', paint);
+    let doneLabel = null;
+    const dialog = openDialog({
+      title: title || t('picker.title'), size: 's',
+      body: h('div', { class: 'cp' }, h('div', { class: 'search' }, icon('search'), search),
+        alwaysBox ? h('label', { class: 'check cp-always' }, alwaysBox, h('span', { text: always === true ? t('picker.always') : always })) : null, listEl),
+      actions: multiple ? [{ label: t('common.cancel'), kind: 'ghost' }, { label: t('picker.done'), kind: 'primary', run: () => { finish([...picked]); } }] : [],
+      onClose: () => resolve(done ? answer : undefined),
+    });
+    if (multiple) doneLabel = dialog.el.querySelector('.dialog-foot .btn.primary span');
+    paint();
+  });
 }

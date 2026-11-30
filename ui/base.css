@@ -1129,3 +1129,64 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* the page without a network (0.4.8, OfflinePage): the app's icon in the door's card */
 .offline-mark { width: 64px; height: 64px; border-radius: 20px; overflow: hidden; }
 .offline-mark img { display: block; width: 100%; height: 100%; }
+
+/* ---------- numbered steps in a text (0.5.1, finance; textSteps()) ---------- */
+.text-steps { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.text-step { display: flex; align-items: flex-start; gap: var(--s3); }
+.text-step-n { display: grid; place-items: center; flex: none; width: 26px; height: 26px; margin-top: -1px; border-radius: 50%; background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-s)/1 var(--font); font-variant-numeric: tabular-nums; }
+.text-step-body { flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+
+/* ---------- side panel (0.5.1, finance's coach; sidePanel()): a full sheet on a phone, docked at the right on a wide screen beside a narrower page ---------- */
+:root { --panel-w: 400px; }
+.side-panel { position: fixed; z-index: 35; inset: 0; display: flex; flex-direction: column; background: var(--surface); color: var(--text); outline: none; animation: sheet-in var(--dur-l) var(--ease-out); }
+.side-panel-head { display: flex; align-items: center; gap: var(--s2); min-height: var(--head-h); padding: env(safe-area-inset-top, 0px) var(--s2) 0; border-bottom: 1px solid var(--hair); }
+.side-panel-title { flex: 1 1 auto; min-width: 0; font: 700 var(--text-l)/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-panel-x { display: none; }
+.side-panel-body { position: relative; flex: 1 1 auto; min-height: 0; padding: var(--s4); overflow-y: auto; overscroll-behavior: contain; }
+.side-panel-foot { padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair); }
+@media (min-width: 900px) {
+  .side-panel { left: auto; width: var(--panel-w); border-left: 1px solid var(--hair); box-shadow: var(--shadow-card); animation-name: fade-in; }
+  .side-panel-back { display: none; }
+  .side-panel-x { display: inline-flex; }
+  .side-panel-head { padding: 0 var(--s2) 0 var(--s5); }
+  .side-panel-body { padding: var(--s4) var(--s5); }
+  .side-panel-foot { padding: var(--s3) var(--s5) var(--s4); }
+  body.has-side-panel .shell-body { margin-right: var(--panel-w); }
+  body.has-side-panel :is(.action-bar, .float-bar, .selection-bar) { right: calc(var(--panel-w) + var(--s3)); }
+}
+
+/* ---------- period stepper (0.5.1, finance; periodStepper()): ‹ Nov. 2026 › ---------- */
+.period { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px; border-radius: var(--r-btn); background: var(--surface); box-shadow: var(--shadow-field); }
+.period-name { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 7.5em; min-height: var(--control-h); padding: 0 var(--s2); border: 0; border-radius: 10px; background: none; color: var(--text); font: 700 var(--text-s)/1.2 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.period-name:disabled { cursor: default; }
+.period-name .icon { width: 14px; height: 14px; color: var(--text-2); }
+.period-name:hover:not(:disabled) { background: color-mix(in oklab, var(--text) 6%, transparent); }
+.period .btn:disabled { opacity: 0.35; }
+
+/* ---------- category picker (0.5.1, finance; pickCategory()) ---------- */
+.cp { display: flex; flex-direction: column; gap: var(--s3); }
+.cp-list { display: flex; flex-direction: column; gap: 2px; }
+.cp-row { display: flex; align-items: center; gap: var(--s1); min-height: var(--touch); border-radius: var(--r-row); color: inherit; }
+.cp-row.on { background: var(--accent-soft); color: var(--on-accent-soft); }
+.cp-row.child { padding-left: var(--s6); }
+.cp-row.root .cp-name > :first-child { font-weight: 700; }
+.cp-choose, .cp-plain { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cp-choose:hover, .cp-plain:hover { background: color-mix(in oklab, var(--text) 6%, transparent); }
+.cp-plain { width: 100%; }
+.cp-none { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
+.cp-new { color: var(--accent-ink); font-weight: 700; }
+.cp-new .cp-none { background: var(--accent-soft); color: var(--on-accent-soft); }
+.cp-name { display: flex; flex-direction: column; min-width: 0; }
+.cp-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-path { font-size: var(--text-xs); color: var(--text-2); }
+.cp-tick { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border: 2px solid var(--line-strong); border-radius: 50%; color: transparent; }
+.cp-tick .icon { width: 14px; height: 14px; stroke-width: 3; }
+.cp-row.on .cp-tick { border-color: var(--accent-ink); background: var(--accent-ink); color: var(--surface); }
+.cp-fold { flex: none; }
+.cp-recent { display: grid; gap: var(--s2); padding: var(--s1) 0 var(--s2); }
+.cp-recent .chip .avatar { width: 22px; height: 22px; }
+.cp-recent .chip .avatar .icon { width: 14px; height: 14px; }
+.cp-head { font-size: var(--text-xs); font-weight: 700; color: var(--text-2); }
+.cp-nothing { margin: 0; padding: var(--s3) var(--s2); color: var(--text-2); }
+.cp-always { padding-inline: var(--s1); }
+

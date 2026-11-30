@@ -24,6 +24,13 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 - **`numberBox({ note })`** (finance): a second, quiet line under the label.
 - **`toolbar({ slot })`** (finance, decision 128): a node in the bar's own row that costs no height, hidden until `showSlot(true)` (the chip "Heute" while today is out of sight). finance's stopgap (`.bk-today.off`) can go.
 - **`dayList()` finds the toolbar before it** (finance, decision 128): without `top`, the day bands stick under a `toolbar()` that stands before the list in the same page, read from where the bar really sticks (its computed top, 12 px below the window's top on a wide screen) plus its height; without a toolbar under the shell's head as before. An app that passed `top: () => head + bar.height()` may drop it.
+- **New: `pickCategory({ items, value, multiple, onNew, always })`** (finance, decision 129): choose one or several categories from a tree, with search, the six latest used, a round mark per category (its symbol on its `--cat-n` colour), "New category …" and an optional "Always like this". The app gives its categories flat (`{ id, name, parentId, colour, icon }`); it resolves to `{ value, always }`. finance's stopgap in `assign.js` can go (its result was the id alone: read `.value`).
+- **New: `textSteps(items)`** (finance): numbered steps of an instruction in a dialog or a card. finance's `.steps-text` can go.
+- **New: `sidePanel({ title, label, body, foot })`** (finance's coach, decision 130): docked at the right on a wide screen (the page narrows beside it), a full sheet with a back arrow on a phone.
+- **New: `periodStepper({ kind, day, kinds, max, onchange })`** with `periodOf()` and `periodLabel()` (finance): ‹ Nov. 2026 ›, month, quarter or year.
+- **New: `saveFile({ url, method, body, filename })`** of `base.js` (finance's export, decision 131): streams a large answer into the file where the browser has a save dialog, else a Blob download.
+- **`shell()`: a place counts as current for more paths** (finance): `{ href: '#/contracts', also: ['/budgets', '/forecast'] }`. **`capsule()`**: an entry with `when: false` is left out. **`navBadge()`** already puts a dot or a count on a menu entry (side menu and pill); nothing new was needed.
+- **New texts** `picker.*`, `period.*` in German and English.
 
 ## 0.5.0 (2026-11-30)
 

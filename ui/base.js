@@ -4,6 +4,7 @@
  *   h, replace, icon, svg   build DOM without innerHTML (SEC-05); replace() swaps children with the rules of h()
  *   brand                   a brand logo, only in a link to that service (KIT-01)
  *   api, ApiError, errorText talk to the own server (adds the header the guard asks for, turns error codes into text)
+ *   saveFile                a large answer saved as a file, streamed where the browser can (0.5.1)
  *   theme, prefs            light or dark, and the person's settings on the server
  *   toast                   a short message that goes away by itself
  *   openDialog, confirmDialog, closeDialogs  a big window, one at a time; a sheet on a phone; closes when the page changes (DIALOG-01). Two kinds (0.5.1):
@@ -122,6 +123,44 @@ export async function api(method, url, body) {
   if (error.code === 'auth.none' && signedIn) { signedIn = false; location.reload(); }
   throw error;
 }
+
+/**
+ * Saves a large answer of the own server as a file (0.5.1, finance's export) without holding it in memory where the browser can:
+ * it asks for the place first (the browser's save dialog, which needs the click that called this), then streams the answer into the file.
+ * Where the browser has no such dialog (Safari, Firefox) the answer becomes a Blob and is downloaded; fine for a person's data.
+ *   saveFile({ url, method = 'POST', body, filename, type })   filename: the default name (else the server's Content-Disposition)
+ * Resolves to true when saved, false when the person cancelled the dialog; throws ApiError as api() does.
+ */
+export async function saveFile({ url, method = 'POST', body, filename = 'download', type = 'application/octet-stream' }) {
+  let handle = null;
+  if (typeof window.showSaveFilePicker === 'function') {
+    try { handle = await window.showSaveFilePicker({ suggestedName: filename }); }
+    catch (e) { if (e && e.name === 'AbortError') return false; handle = null; }      // cancelled, or not allowed here: the Blob below
+  }
+  const init = { method, headers: {}, credentials: 'same-origin' };
+  if (method !== 'GET') init.headers['X-Base'] = '1';
+  if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(url, init); }
+  catch { setOffline(true); throw new ApiError(0, { error: 'network', message: 'The server cannot be reached.' }); }
+  setOffline(false);
+  if (!res.ok) {
+    let data = null;
+    try { data = await res.json(); } catch { /* an answer without JSON */ }
+    throw new ApiError(res.status, data || { error: STATUS_CODES[res.status] || 'failed' });
+  }
+  if (handle && res.body) { await res.body.pipeTo(await handle.createWritable()); return true; }
+  const named = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(res.headers.get('Content-Disposition') || '');
+  const blob = await res.blob();
+  const href = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type }));
+  const a = h('a', { href, download: named ? decodeURIComponent(named[1]) : filename, hidden: true });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+  return true;
+}
+
 let signedIn = false;
 /** Tells the script that a person is signed in: from now on a lost session reloads the page (which shows the sign-in). */
 export function markSignedIn() { signedIn = true; }
@@ -760,10 +799,11 @@ export function swipeFade(el) {
 }
 /**
  * A group of places in a capsule, for the head of a page or above a list: links, the current one a filled pill inside the capsule.
- * items: [{ label, href, icon?, current? }]. Choices that are not places are a segmented() (the same look).
+ * items: [{ label, href, icon?, current?, when? }]. Choices that are not places are a segmented() (the same look).
+ * when: false leaves an entry out (0.5.1, finance: "Steuern" only while the tax assistant is on); null entries are left out too.
  */
 export function capsule({ label, items }) {
-  return swipeFade(h('nav', { class: 'capsule swipe', 'aria-label': label }, items.map((i) =>
+  return swipeFade(h('nav', { class: 'capsule swipe', 'aria-label': label }, items.filter((i) => i && i.when !== false).map((i) =>
     h('a', { class: 'capsule-item', href: i.href, 'aria-current': i.current ? 'page' : null }, i.icon ? icon(i.icon) : null, i.label))));
 }
 
@@ -932,7 +972,8 @@ export function navBadge(path, value) {
  * The frame of the app (SHELL-01): on a phone a head on top and a floating pill at the bottom that holds all places and is swiped sideways; on a wide screen the menu on the left.
  * The person menu (settings, light or dark, sign out) is the same in every app.
  *   app      { name, icon }
- *   nav      [{ label, icon, href }]   href is a hash route such as '#/items'
+ *   nav      [{ label, icon, href, also? }]   href is a hash route such as '#/items'; also (0.5.1): more paths that count as this place
+ *            (Planung at '#/contracts' with also: ['/budgets', '/forecast'], so the pages of its capsule mark it too)
  *   person   { name }
  *   menu     extra entries of the person menu, in front of "sign out"
  *   onSignOut
@@ -1013,9 +1054,11 @@ export function shell({ app, nav, person, menu = [], onSignOut }) {
       view.actions && view.actions.length ? h('div', { class: 'page-actions' }, view.actions) : null);
     replace(main, pageHead, view.body);
     // the place in the menu that contains this page is marked (the longest matching start wins)
-    const current = nav.map((n) => n.href.replace(/^#/, '')).filter((p) => path === p || path.startsWith(p.replace(/\/$/, '') + '/') || p === path + '/').sort((a, b) => b.length - a.length)[0];
+    // also: a place may name more paths that count as it (0.5.1); the longest matching path decides which place it is
+    const fits = (p) => path === p || path.startsWith(p.replace(/\/$/, '') + '/') || p === path + '/';
+    const best = nav.flatMap((n) => [n.href, ...(n.also || [])].map((p) => ({ href: n.href, p: p.replace(/^#/, '') }))).filter((x) => fits(x.p)).sort((a, b) => b.p.length - a.p.length)[0];
     for (const a of el.querySelectorAll('[data-nav]')) {
-      if (a.dataset.nav === '#' + current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (best && a.dataset.nav === best.href) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     }
     requestAnimationFrame(centre);       // after the page is in the document and the pill has its width
   }
