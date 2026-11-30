@@ -3,16 +3,39 @@
 #
 # An app carries a COPY of the base in its folder base/ (CODE-07):
 #   base/src/Base.*   the C# modules, referenced by the app's project
-#   base/ui/          the look, embedded by Base.Web and served under /base/
+#   base/ui/          the look (only while a module still embeds files of it; the 1.0 modules carry their own: Base.Ui/Theme)
 #   base/RULES.md     the rulebook of this version
 #   base/LESSONS.md   what went wrong before, so it happens once (DOC-06)
+#   base/GUIDE.md     how to build a page, a service, a component, the texts (the guide of the base)
 #   base/tools/       what an app runs on itself: check.sh before a push (TEST-03), the walkthrough (TEST-04)
 #   base/VERSION      the version of the base the copy was taken from
 #   base/MANIFEST     SHA-256 of every file of the copy, so drift can be shown
 # Nothing in base/ is edited in the app. A change goes into the base repository and comes back with sync-base.sh.
 
 BASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASE_MODULES="Base.Core Base.Data Base.Accounts Base.Web"
+# The modules of the two layouts: 0.x (a JSON door, one page with a script) and 1.0 (server pages from C# components). Which one a copy has is told by
+# its folder src/Base.Ui (layout_of_source, layout_of_app); the version number is not used for it, so a tree that is still on its way to 1.0 is told right too.
+BASE_MODULES_0X="Base.Core Base.Data Base.Accounts Base.Web"
+BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web"
+BASE_MODULES="$BASE_MODULES_10"
+
+# ---- the start app and the four calls: THE one place that names them (the chief changes these lines when the start app is renamed) ----
+# START_APP_DIR     the 1.0 start project inside the base repository; new-app.sh copies it
+# START_APP_NAME    its namespace, project and assembly name; also the stem of its host class (<name>Host, <name>Program) and of its test names
+# START_APP_ID      its app id (lower case, in strings: the migration set, the cookie)
+# START_APP_TITLE   the name people see, as written in its BaseAppOptions
+# BASE_CALL_*       the four calls an app makes (check-app.sh looks for them; migrate-1.0.sh writes them into its report)
+START_APP_DIR="samples/Skeleton"
+START_APP_NAME="Skeleton"
+START_APP_ID="skeleton"
+START_APP_TITLE="Skeleton"
+BASE_CALL_ADD="AddBasePages"; BASE_CALL_START="StartBasePagesAsync"; BASE_CALL_USE="UseBasePages"; BASE_CALL_MAP="MapBasePages"
+
+# ---- the rules of 1.0 that wait for the owner's decision (D6: PAGE-01, PAGE-02, SVC-01, PERF-01 to PERF-04) ----
+# One switch. Off (0) by default: a check that enforces a NEW rule only prints a hint. BASE_NEW_RULES=1 turns them all into findings (check-app.sh)
+# and the budget step of tools/check.sh (which holds its own copy of this default: an app's check.sh does not source this file) into a gate.
+BASE_NEW_RULES="${BASE_NEW_RULES:-0}"
+new_rules() { [ "$BASE_NEW_RULES" = 1 ]; }
 
 fail() { echo "error: $*" >&2; exit 1; }
 
@@ -51,22 +74,29 @@ use_source() {
 # base_major <version or tag>: the first number (v1.2.3 and 1.2.3 give 1)
 base_major() { local v="${1#v}"; echo "${v%%.*}"; }
 # major_hint: one line when a newer major exists than the one used
-major_hint() { [ -z "$BASE_NEWER_MAJOR" ] || echo "note: a newer major exists ($BASE_NEWER_MAJOR). This stays inside the app's major; sync-base.sh <app> --major moves to it on purpose."; }
+major_hint() { [ -z "$BASE_NEWER_MAJOR" ] || echo "note: a newer major exists ($BASE_NEWER_MAJOR). This stays inside the app's major. An app of 0.x moves with scripts/migrate-1.0.sh (it rewrites the app); sync-base.sh <app> --major renews the copy of an app that is already on the layout of the newer major."; }
 
-# copy_base <app folder>: writes <app>/base fresh from BASE_SRC
+# layout_of_source: 1 when BASE_SRC is a base of 1.0 (server pages: it has src/Base.Ui), else 0. layout_of_app <app>: the same for the copy in <app>/base.
+layout_of_source() { if [ -d "$BASE_SRC/src/Base.Ui" ]; then echo 1; else echo 0; fi; }
+layout_of_app() { if [ -d "$1/base/src/Base.Ui" ]; then echo 1; else echo 0; fi; }
+
+# copy_base <app folder>: writes <app>/base fresh from BASE_SRC. The modules and the files follow the layout of the source: a 1.0 source brings
+# Base.Service and Base.Ui and no top-level ui/ (the look lives in Base.Ui/Theme); ui/ is copied only while a module of the source still embeds files from it.
 copy_base() {
-  local app="$1" dest="$1/base" m
+  local dest="$1/base" m modules="$BASE_MODULES_0X"
+  [ "$(layout_of_source)" -eq 0 ] || modules="$BASE_MODULES_10"
   rm -rf "$dest"
   mkdir -p "$dest/src"
-  for m in $BASE_MODULES; do
+  for m in $modules; do
     mkdir -p "$dest/src/$m"
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 -I{} cp --parents {} "$dest/src/$m/")
   done
-  cp -r "$BASE_SRC/ui" "$dest/ui"
+  if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
   [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"
+  [ ! -f "$BASE_SRC/docs/GUIDE.md" ] || cp "$BASE_SRC/docs/GUIDE.md" "$dest/GUIDE.md"
   cp "$BASE_SRC/templates/app/base-README.md" "$dest/README.md"
   write_manifest "$dest"
 }

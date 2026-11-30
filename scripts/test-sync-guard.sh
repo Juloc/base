@@ -73,5 +73,19 @@ mkapp 0.5.1; echo 7.0.0 > "$app/base/VERSION"
 out="$("$S" "$app" --force 2>&1)"; rc=$?
 check "fails clearly (exit 1, names the major)" bash -c '[ "$1" -eq 1 ] && grep -q "no stable release tag of major 7" <<< "$2"' _ "$rc" "$out"
 
+echo "a base with another layout (1.0 has src/Base.Ui and src/Base.Service; an app of 0.x has not)"
+mkdir -p "$repo/src/Base.Service" "$repo/src/Base.Ui"; echo "// Service" > "$repo/src/Base.Service/Marker.cs"; echo "// Ui" > "$repo/src/Base.Ui/Marker.cs"
+release 2.0.0
+mkapp 0.5.1
+out="$("$S" "$app" --major 2>&1)"; rc=$?
+check "an app of 0.x is refused by a sync into 1.0, with the hint to migrate-1.0.sh" bash -c '[ "$1" -ne 0 ] && grep -q "migrate-1.0.sh" <<< "$2"' _ "$rc" "$out"
+check "...and keeps its copy as it was" test "$(ver)" = 0.5.1 -a ! -d "$app/base/src/Base.Ui"
+mkapp 2.0.0
+check "a base of 1.0 brings Base.Service and Base.Ui and no top-level ui/ (no module embeds it)" test -d "$app/base/src/Base.Service" -a -d "$app/base/src/Base.Ui" -a ! -d "$app/base/ui"
+out="$("$S" "$app" 2>&1)"; rc=$?
+check "an app of 1.0 syncs inside its major" test "$rc" -eq 0 -a "$(ver)" = 2.0.0
+out="$("$C" "$app" 2>&1)"
+check "check-app compares an app of 1.0 with the base of 1.0 (up to date)" has "up to date" "$out"
+
 if [ "${#failed[@]}" -eq 0 ]; then echo "sync guard: green"; exit 0; fi
 echo "sync guard: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1
