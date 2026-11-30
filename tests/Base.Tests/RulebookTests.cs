@@ -8,7 +8,7 @@ public partial class RulebookTests
 {
     private static readonly string[] Areas = ["CODE", "DATA", "AUTH", "SEC", "OPS", "CONTRACT", "AI", "SHELL", "FORM", "LIST", "DIALOG", "COLOR", "MOBILE", "A11Y", "I18N", "KIT", "TEST", "DOC"];
 
-    [GeneratedRegex(@"^- \*\*([A-Z0-9]+-\d\d) \((MUST|SHOULD|MAY)\)\*\* (.+)$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^- \*\*([A-Z0-9]+-\d\d) \((MUST|SHOULD|MAY|withdrawn)\)\*\* (.+)$", RegexOptions.Multiline)]
     private static partial Regex RuleLine();
 
     [GeneratedRegex(@"`([A-Za-z]+Tests\.[A-Za-z0-9_]+)`")]
@@ -30,6 +30,20 @@ public partial class RulebookTests
         // within an area the numbers only grow: a removed rule leaves a gap and its number is never used again (decisions 70 and 71)
         foreach (var area in rules.GroupBy(r => r.Id.Split('-')[0]))
             Assert.Equal(area.Select(r => r.Id).Order(), area.Select(r => r.Id));
+    }
+
+    [Fact]
+    public void A_withdrawn_rule_keeps_its_number_names_no_test_and_is_cited_nowhere()
+    {
+        // a rule that is dropped stays as "withdrawn" so its number is never used again (A11Y-02, the owner's decision of 2026-11-30)
+        var withdrawn = Rules().Where(r => r.Level == "withdrawn").ToArray();
+        Assert.Contains(withdrawn, r => r.Id == "A11Y-02");
+        Assert.All(withdrawn, r => Assert.DoesNotMatch(TestName(), r.Text));
+        Assert.DoesNotContain(typeof(RuleFileTests).GetMethods(), m => m.Name == "Focus_is_visible_and_motion_can_be_switched_off");
+        var cite = new Regex(@"\b(" + string.Join('|', withdrawn.Select(r => Regex.Escape(r.Id))) + @")\b");
+        var hits = RuleFileTests.Files(["src", "ui", "samples", "scripts", "templates", "tests", ".github"], "*")
+            .Where(f => !f.EndsWith("RulebookTests.cs", StringComparison.Ordinal) && cite.IsMatch(File.ReadAllText(f))).Select(f => Path.GetRelativePath(Repo.Root, f)).ToArray();
+        Assert.True(hits.Length == 0, "a withdrawn rule is still cited:\n" + string.Join("\n", hits));
     }
 
     [Fact]

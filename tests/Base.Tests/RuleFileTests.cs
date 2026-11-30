@@ -322,18 +322,6 @@ public partial class RuleFileTests
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
     }
 
-    [Fact]
-    public void Focus_is_visible_and_motion_can_be_switched_off()
-    {
-        var styles = Repo.Read("ui", "base.css");
-        Assert.Matches(@":focus-visible\s*\{\s*outline:\s*2px solid var\(--accent-ink\)", styles);
-        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*animation-duration:[^}]*transition-duration:", styles);
-        // where the outline is taken away, something else shows the focus on the same element
-        foreach (Match m in Regex.Matches(styles, @"([^{}]+)\{([^{}]*outline:\s*none[^{}]*)\}"))
-            Assert.True(m.Groups[2].Value.Contains("box-shadow") || m.Groups[2].Value.Contains("background") || m.Groups[1].Value.Trim() == ".shell-main",
-                "outline: none without another sign of focus: " + m.Groups[1].Value.Trim());
-    }
-
     // ---- I18N ----
 
     private static Dictionary<string, string> Dictionary(string file)

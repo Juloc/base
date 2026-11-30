@@ -5,7 +5,7 @@ Every app built on the base follows these rules; the version of this rulebook is
 How to read it:
 
 - A rule has a **number that never changes** (`AUTH-03`). Code comments, reviews and the agent rules of every repository cite the number. A rule that is dropped keeps its number as "withdrawn"; a number is never used again.
-- The level says how binding it is: **MUST** (Muss: no exception without changing the rulebook), **SHOULD** (Soll: the normal case; a deviation is written down with its reason in the app's `docs/DECISIONS.md`), **MAY** (Kann: allowed and prepared, not required).
+- The level says how binding it is: **MUST** (Muss: no exception without changing the rulebook), **SHOULD** (Soll: the normal case; a deviation is written down with its reason in the app's `docs/DECISIONS.md`), **MAY** (Kann: allowed and prepared, not required). A rule marked **withdrawn** binds nothing; it stays only so that its number is never used again.
 - *Why* is one sentence. *Test* names the test in `tests/Base.Tests` that checks the rule (`Class.Method`); a test (`RulebookTests`) makes sure every test named here exists. *Check* means `scripts/check-app.sh` looks at it in an app. A rule without either is checked by review and by looking at the running app.
 - Only rules the base itself keeps are in here. A rule is added when the second app needs it, not before (a part of the look is built in the base at once, CODE-07).
 
@@ -106,7 +106,7 @@ The numbers by area: CODE, DATA, AUTH, SEC, OPS, CONTRACT, AI, SHELL, FORM, LIST
 
 ## A11Y: accessibility
 
-- **A11Y-02 (MUST)** Everything works with the keyboard, the focus is always visible, and motion stops for people who ask their device for less of it (`prefers-reduced-motion`). *Why:* not everybody uses a mouse, and for some people motion is a real problem. *Test:* `RuleFileTests.Focus_is_visible_and_motion_can_be_switched_off`
+- **A11Y-02 (withdrawn)** Withdrawn in 0.5.1 by the owner's decision of 2026-11-30: the family has no rule of its own for accessibility. The base keeps its focus styles and the reduced motion as they are, as part of the look. *Why:* the apps are made for a known small circle of people, and a rule that is not wanted is not kept as a rule; its number is never used again.
 
 ## I18N: languages
 
