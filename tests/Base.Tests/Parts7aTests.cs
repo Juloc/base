@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"),
+        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -346,6 +346,56 @@ public partial class Parts7aTests
         long Allocated(Timeline t)
         {
             using var buffer = new PooledBuffer(512 * 1024);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var h = new Html(buffer, texts);
+            t.Write(ref h);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        var small = new Timeline("t.label", entries.Take(2).ToArray());
+        var large = new Timeline("t.label", entries);
+        for (var i = 0; i < 5; i++) { Allocated(small); Allocated(large); }
+        var a2 = Allocated(small);
+        var a200 = Allocated(large);
+        Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
+    }
+
+    [Fact]
+    public void A_timeline_entry_may_have_a_title_that_is_a_link_link_buttons_and_a_folding_part_all_encoded()
+    {
+        var html = R(new Timeline("t.label",
+        [
+            new("Today", "ok", "Run <1>") { Href = "/runs/1?a=1&b=2", Actions = [new TimelineAction("/runs/1", "t.a", Ic.Refresh), new TimelineAction("/runs/1/retry", "t.b")], Detail = new Text("Log <line>"), DetailOpen = true },
+            new("Today", "warn", "Plain") { Detail = new Text("x"), DetailKey = "t.b" },
+        ]));
+        Assert.Contains("<strong><a href=\"/runs/1?a=1&amp;b=2\">Run &lt;1&gt;</a></strong>", html);
+        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost mini\" href=\"/runs/1\">", html);
+        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost mini\" href=\"/runs/1/retry\">Beta</a></div>", html);
+        Assert.Contains("<details class=\"timeline-fold\" open><summary>", html);
+        Assert.Contains("<span>Show the details</span>", html);                    // the default text of the fold
+        Assert.Contains("<span>Beta</span></summary><div class=\"timeline-fold-body\">x</div></details>", html);   // its own text
+        Assert.Contains("<div class=\"timeline-fold-body\">Log &lt;line&gt;</div>", html);
+        Assert.Single(Regex.Matches(html, "<strong><a "));
+        Assert.Equal(Regex.Matches(html, "<div").Count, Regex.Matches(html, "</div>").Count);
+        Assert.Equal(Regex.Matches(html, "<details").Count, Regex.Matches(html, "</details>").Count);
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Href = "javascript:alert(1)" }])));
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("javascript:alert(1)", "t.a")] }])));
+        NoScriptHooks(html);
+        // an entry without any of it writes what it wrote before
+        Assert.DoesNotContain("timeline-actions", R(new Timeline("t.label", [new("Today", "ok", "x")])));
+        Assert.DoesNotContain("timeline-fold", R(new Timeline("t.label", [new("Today", "ok", "x")])));
+    }
+
+    [Fact]
+    public void A_timeline_of_200_entries_with_links_actions_and_a_fold_allocates_no_more_than_one_of_2()
+    {
+        TimelineAction[] shared = [new("/x", "t.a"), new("/y", "t.b", Ic.Refresh)];     // one array for every entry: the page's choice
+        var detail = new Text("Log <line>");
+        var entries = Enumerable.Range(0, 200).Select(i => new TimelineEntry("Day " + i / 20, i % 3 == 0 ? "ok" : i % 3 == 1 ? "warn" : "danger", "Entry <" + i + ">", Time: "10:00", Meta: "meta")
+            { Href = "/runs/" + i, Actions = shared, Detail = detail }).ToArray();
+        var texts = HtmlWriterTests.Texts(Words);
+        long Allocated(Timeline t)
+        {
+            using var buffer = new PooledBuffer(2 * 1024 * 1024);
             var before = GC.GetAllocatedBytesForCurrentThread();
             var h = new Html(buffer, texts);
             t.Write(ref h);

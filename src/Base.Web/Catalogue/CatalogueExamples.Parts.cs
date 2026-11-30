@@ -24,7 +24,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer.", typeof(Timeline), typeof(TimelineEntry))]
+    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer. An entry may have a title that is a link, link buttons and a part that folds open (the browser's own details element, no script); the writer allocates nothing for them, the page allocates the component of an entry that has a fold.", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
     private static IComponent TimelineExample()
     {
         // show
@@ -32,7 +32,12 @@ internal static partial class CatalogueExamples
         [
             new("Today", "ok", "Backup finished", Time: "02:10", Meta: "3 files, 48 MB"),
             new("Today", "warn", "Certificate runs out soon", Time: "01:00", Meta: "14 days left", Body: "It renews by itself a week before."),
-            new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer"),
+            new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer")
+            {
+                Href = "/base/catalog",
+                Actions = [new TimelineAction("/base/catalog", "catalog.p7a.timeline.open"), new TimelineAction("/base/catalog", "catalog.p7a.timeline.retry", Ic.Refresh)],
+                Detail = new Text("Tried 3 times; the last answer was a timeout after 30 seconds."),
+            },
         ];
         return new Timeline("catalog.p7a.timeline.label", entries);
         // end

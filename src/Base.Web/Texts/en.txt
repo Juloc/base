@@ -384,6 +384,8 @@ form.error.hub.key = The key has 8 to 300 characters, without spaces.
 # step 7a: the examples of the parts without script
 catalog.p7a.chips.label = Kind of entry
 catalog.p7a.timeline.label = Recent events
+catalog.p7a.timeline.open = Open the run
+catalog.p7a.timeline.retry = Try again
 catalog.p7a.toolbar.label = Tools of the list
 catalog.p7a.toolbar.search = Search entries
 catalog.p7a.toolbar.status = Status
