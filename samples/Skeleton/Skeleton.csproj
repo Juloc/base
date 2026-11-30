@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-  <!-- The walking skeleton of 1.0 (step 1): one page, one service. Temporary: it becomes the start app in step 4. -->
+  <!-- The walking skeleton of 1.0 (steps 1 and 2): pages, services, a real session. Temporary: it becomes the start app in step 4. -->
   <PropertyGroup>
     <AssemblyName>Skeleton</AssemblyName>
     <RootNamespace>Skeleton</RootNamespace>
@@ -12,5 +12,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Base.Ui\Base.Ui.csproj" />
+    <!-- the accounts (people and sessions) and the settings tables of the base; step 3 and 6 make them services and pages -->
+    <ProjectReference Include="..\..\src\Base.Accounts\Base.Accounts.csproj" />
+    <ProjectReference Include="..\..\src\Base.Web\Base.Web.csproj" />
   </ItemGroup>
 </Project>

@@ -38,14 +38,18 @@ public sealed class SessionStore(NpgsqlDataSource db)
     public const int RotateHours = 12;
     public const int GraceMinutes = 10;
 
-    private static readonly string Valid = $"s.created_at > now() - interval '{MaxDays} days' and s.last_seen > now() - interval '{IdleDays} days' and u.state = 'active' and (u.totp_confirmed or u.hub_sub is not null)";
+    /// <summary><c>last_seen</c> is written at most this often.</summary>
+    public const int TouchMinutes = 10;
+
+    /// <summary>The one condition of a valid session (aliases <c>s</c> for the session and <c>u</c> for the person); the page pipeline's statements reuse this text.</summary>
+    internal static readonly string Valid = $"s.created_at > now() - interval '{MaxDays} days' and s.last_seen > now() - interval '{IdleDays} days' and u.state = 'active' and (u.totp_confirmed or u.hub_sub is not null)";
 
     /// <param name="confirmedAt">when the person last proved who they are (AUTH-15): the time of a sign-in with password and code, or the hub's <c>auth_time</c></param>
     public async Task<string> CreateAsync(Guid userId, string? ip, string? userAgent, CancellationToken ct = default, string? hubSid = null, string? hubHint = null, DateTimeOffset? confirmedAt = null)
     {
         var token = SessionTokens.New();
-        await db.ExecAsync("insert into sessions (id, hash, user_id, created_at, last_seen, rotated_at, user_agent, ip, hub_sid, hub_hint, confirmed_at) values ($1, $2, $3, now(), now(), now(), $4, $5, $6, $7, $8)", ct,
-            Ids.New(), SessionTokens.Hash(token), userId, userAgent is { Length: > 200 } ? userAgent[..200] : userAgent, ip, hubSid, hubHint, confirmedAt);
+        await db.ExecAsync("insert into sessions (id, hash, user_id, created_at, last_seen, rotated_at, user_agent, ip, hub_sid, hub_hint, confirmed_at, form_token) values ($1, $2, $3, now(), now(), now(), $4, $5, $6, $7, $8, $9)", ct,
+            Ids.New(), SessionTokens.Hash(token), userId, userAgent is { Length: > 200 } ? userAgent[..200] : userAgent, ip, hubSid, hubHint, confirmedAt, Ids.Token(32));
         return token;
     }
 
@@ -84,7 +88,7 @@ public sealed class SessionStore(NpgsqlDataSource db)
             return await ResolveByPreviousAsync(hash, ct);
         }
 
-        await db.ExecAsync("update sessions set last_seen = now() where hash = $1 and last_seen < now() - interval '10 minutes'", ct, hash);
+        await db.ExecAsync($"update sessions set last_seen = now() where hash = $1 and last_seen < now() - interval '{TouchMinutes} minutes'", ct, hash);
         return new SessionIdentity(userId, userName, roles, hash, null, id, hubSid);
     }
 

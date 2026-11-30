@@ -7,14 +7,18 @@ namespace Base.Service;
 public static class ServiceRegistration
 {
     /// <summary>
-    /// Registers the framework (the request scope, the permission table) and, from the assemblies, every class derived from
-    /// <see cref="Service{TIn, TOut}"/> as a singleton. The permission table is the app's role-to-permissions map.
+    /// Registers the framework (the request scope, the permission table, the id of the app for the names of the cookies) and, from the assemblies,
+    /// every class derived from <see cref="Service{TIn, TOut}"/> as a singleton. The permission table is the app's role-to-permissions map.
+    /// <typeparamref name="TSessions"/> is what knows sessions: the accounts' <c>SessionAccess</c> in an app, a stand-in in a test.
     /// </summary>
-    public static IServiceCollection AddServices<TCallerReader>(this IServiceCollection services, IReadOnlyDictionary<string, string[]> permissions, params Assembly[] assemblies)
-        where TCallerReader : class, ICallerReader
+    public static IServiceCollection AddServices<TSessions>(this IServiceCollection services, string appId, IReadOnlyDictionary<string, string[]> permissions, params Assembly[] assemblies)
+        where TSessions : class, ICallerReader, ISessionGate
     {
         services.AddSingleton(new Permissions(permissions));
-        services.AddSingleton<ICallerReader, TCallerReader>();
+        services.AddSingleton(new AppId(appId));
+        services.AddSingleton<TSessions>();
+        services.AddSingleton<ICallerReader>(sp => sp.GetRequiredService<TSessions>());
+        services.AddSingleton<ISessionGate>(sp => sp.GetRequiredService<TSessions>());
         services.AddScoped<RequestScope>();
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(IsService))
         {

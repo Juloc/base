@@ -1,15 +1,8 @@
--- The skeleton's two tables. The session row stands in for the accounts of step 3: no password, no real person.
-create table sk_sessions (
-  token_hash bytea primary key,
-  user_id    uuid not null,
-  name       text not null,
-  role       text not null,
-  language   text not null
-);
-
+-- The skeleton's own table. The people and their sessions come from the accounts' migrations, which run before this one.
 create table sk_items (
   id          uuid primary key,
-  user_id     uuid not null,
+  -- a person's items go with the person (AUTH-12): deleting the person deletes what they wrote
+  user_id     uuid not null references users (id) on delete cascade,
   title       text not null,
   note        text not null default '',
   done        boolean not null default false,

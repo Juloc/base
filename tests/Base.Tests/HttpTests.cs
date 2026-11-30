@@ -20,7 +20,7 @@ public class HttpTests
             Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
             Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
             Assert.Equal("no-referrer", r.Headers.GetValues("Referrer-Policy").Single());
-            Assert.Equal(SecurityHeaders.Csp, r.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.Equal(Base.Service.SecurityHeaders.Csp, r.Headers.GetValues("Content-Security-Policy").Single());
             Assert.Equal("same-origin", r.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
             Assert.False(r.Headers.Contains("Server"));
             if (url.StartsWith("/api", StringComparison.Ordinal)) Assert.Equal("no-store", r.Headers.CacheControl!.ToString());
@@ -30,7 +30,7 @@ public class HttpTests
     [Fact]
     public void The_content_policy_allows_only_the_app_itself()
     {
-        var csp = SecurityHeaders.Csp;
+        var csp = Base.Service.SecurityHeaders.Csp;
         Assert.DoesNotContain("unsafe-inline", csp);
         Assert.DoesNotContain("unsafe-eval", csp);
         Assert.DoesNotContain("http:", csp);

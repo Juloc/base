@@ -3,12 +3,19 @@ using Base.Service;
 
 namespace Base.Ui;
 
-/// <summary>The route and the permission of a page. A page without a permission cannot be made: the guard of every page is in this attribute.</summary>
+/// <summary>
+/// The route and the permission of a page. A page without a permission cannot be made: the guard of every page is in this attribute (SEC-03).
+/// A page that needs no session says so with <see cref="Public"/> in the place of the permission, so it can never be public by forgetting.
+/// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class PageAttribute : Attribute
 {
+    /// <summary>In the place of the permission: this page is open to everybody, signed in or not (the sign-in page, an about page).</summary>
+    public const string Public = "*";
+
     public string Route { get; }
     public string Permission { get; }
+    public bool IsPublic => Permission == Public;
 
     public PageAttribute(string route, string permission)
     {
@@ -37,6 +44,18 @@ public abstract class Page
     public abstract ValueTask Load(PageContext c);
 
     public abstract void Define(PageBody page);
+
+    /// <summary>
+    /// What a page does with a form posted to it, after the guard has let it through (a session, the permission, the origin and the form token, SEC-04).
+    /// A page that overrides it takes POST at its route; one that does not answers 405. Call services through <c>c.Run</c>, then answer with
+    /// <see cref="PageResult.Redirect"/> or, when the input was wrong, <see cref="PageResult.From"/> the error.
+    /// </summary>
+    public virtual ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.Fail(Error.Invalid("invalid", "This page takes no form.")));
+
+    /// <summary>The entered values and the errors of a failed post, while <see cref="Define"/> runs (empty on a first visit). Give it to the fields.</summary>
+    protected FormState Form { get; private set; } = FormState.Empty;
+
+    internal void SetForm(FormState state) => Form = state;
 }
 
 /// <summary>What a page knows of its request.</summary>
@@ -45,7 +64,7 @@ public sealed class PageContext
     private readonly RequestScope _scope;
     private readonly Microsoft.AspNetCore.Http.HttpRequest _request;
 
-    internal PageContext(RequestScope scope, Caller caller, Microsoft.AspNetCore.Http.HttpRequest request, CancellationToken ct)
+    internal PageContext(RequestScope scope, Caller? caller, Microsoft.AspNetCore.Http.HttpRequest request, CancellationToken ct)
     {
         _scope = scope;
         Caller = caller;
@@ -53,8 +72,13 @@ public sealed class PageContext
         Ct = ct;
     }
 
-    public Caller Caller { get; }
+    /// <summary>Who asks. Null only on a public page that someone opens without a session.</summary>
+    public Caller? Caller { get; }
+
     public CancellationToken Ct { get; }
+
+    /// <summary>Whether the caller has this permission (in memory). A page uses it to show or hide what only some people may do; the service still checks.</summary>
+    public bool Allows(string permission) => _scope.Allows(permission);
 
     /// <summary>Set by <see cref="Fail"/>: the answer is then this error and nothing is rendered.</summary>
     public Error? Error { get; private set; }

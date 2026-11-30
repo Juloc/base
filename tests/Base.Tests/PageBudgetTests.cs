@@ -14,42 +14,27 @@ namespace Base.Tests;
 /// </summary>
 public partial class PageBudgetTests
 {
-    private const string Member = "member-token", Viewer = "viewer-token";
-
     [GeneratedRegex(@"calls=(\d+), trips=(\d+), statements=(\d+), bytes=(\d+)")]
     private static partial Regex Counts();
 
-    private static async Task<(WebApplication App, HttpClient Client)> StartAsync(TestDb db)
+    private static async Task<(SkeletonKit Kit, TestPerson Member, TestPerson Viewer)> StartAsync(TestDb db, int items = 10_000)
     {
-        var app = SkeletonHost.Build([], b =>
-        {
-            b.Configuration["BASE_DB"] = db.ConnectionString;
-            b.WebHost.UseTestServer();
-        });
-        await SkeletonHost.StartAsync(app);
-        var user = Guid.NewGuid();
-        await db.ExecAsync("insert into sk_sessions values (sha256(convert_to($1, 'UTF8')), $2, 'Test Person', 'member', 'de')", Member, user);
-        await db.ExecAsync("insert into sk_sessions values (sha256(convert_to($1, 'UTF8')), $2, 'Test Viewer', 'viewer', 'en')", Viewer, Guid.NewGuid());
-        await db.ExecAsync(
-            "insert into sk_items (id, user_id, title, note, done, created_at) select gen_random_uuid(), $1, 'Item ' || g, 'Note <' || g || '>', g % 3 = 0, now() - g * interval '1 minute' from generate_series(1, 10000) g", user);
-        return (app, app.GetTestClient());
-    }
-
-    private static HttpRequestMessage Get(string url, string? token)
-    {
-        var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (token is not null) req.Headers.Add("Cookie", "session=" + token);
-        return req;
+        var kit = await SkeletonKit.StartAsync(db);
+        var member = await kit.AddPersonAsync("Test Person", "member");
+        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+        await kit.SeedItemsAsync(member.Id, items);
+        return (kit, member, viewer);
     }
 
     [Fact]
     public async Task The_list_page_keeps_its_budgets_with_10000_rows()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (app, client) = await StartAsync(db);
-        await using var _ = app;
+        var (kit, member, viewer) = await StartAsync(db);
+        await using var _ = kit;
+        var client = kit.Client;
 
-        var response = await client.SendAsync(Get("/", Member));
+        var response = await client.SendAsync(kit.Get("/", member.Token));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         Assert.Equal("text/html; charset=utf-8", response.Content.Headers.ContentType?.ToString());
@@ -77,34 +62,41 @@ public partial class PageBudgetTests
 
         // the next page costs the same
         var next = Regex.Match(html, "href=\"(\\?after=[A-Za-z0-9_-]+)\"").Groups[1].Value;
-        var second = await client.SendAsync(Get("/" + next, Member));
+        var second = await client.SendAsync(kit.Get("/" + next, member.Token));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.StartsWith("calls=1, trips=2, statements=2, ", second.Headers.GetValues("X-Base-Counts").Single());
         Assert.Equal(51, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr>").Count);
     }
 
     [Fact]
-    public async Task No_cookie_is_401_and_a_role_without_the_permission_is_403()
+    public async Task No_session_goes_to_sign_in_and_a_role_without_the_permission_is_403()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (app, client) = await StartAsync(db);
-        await using var _ = app;
+        var (kit, member, viewer) = await StartAsync(db, items: 10);
+        await using var _ = kit;
+        var client = kit.Client;
+        var guest = await kit.AddPersonAsync("Test Guest", "guest");              // a role the app's table does not know has no permission at all
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Get("/", null))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await client.SendAsync(Get("/", "no-such-session"))).StatusCode);
-        var viewer = await client.SendAsync(Get("/", Viewer));
-        Assert.Equal(HttpStatusCode.Forbidden, viewer.StatusCode);
-        Assert.DoesNotContain("<table", await viewer.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.SeeOther, (await client.SendAsync(kit.Get("/", null))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await client.SendAsync(kit.Get("/", "no-such-session"))).StatusCode);
+        var denied = await client.SendAsync(kit.Get("/", guest.Token));
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.DoesNotContain("<table", await denied.Content.ReadAsStringAsync());
+        // a viewer may read the list but sees no form
+        var viewerPage = await (await client.SendAsync(kit.Get("/", viewer.Token))).Content.ReadAsStringAsync();
+        Assert.Contains("Nothing on the list yet.", viewerPage);         // the viewer's own list is empty (the items belong to the member)
+        Assert.DoesNotContain("<form", viewerPage);
     }
 
     [Fact]
     public async Task Files_live_under_the_build_id_for_good_and_another_id_is_404()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (app, client) = await StartAsync(db);
-        await using var _ = app;
+        var (kit, member, viewer) = await StartAsync(db);
+        await using var _ = kit;
+        var client = kit.Client;
 
-        var html = await (await client.SendAsync(Get("/", Member))).Content.ReadAsStringAsync();
+        var html = await (await client.SendAsync(kit.Get("/", member.Token))).Content.ReadAsStringAsync();
         var css = Regex.Match(html, "href=\"(/a/([0-9a-f]{16})/tokens\\.css)\"");
         Assert.True(css.Success, "the head links the stylesheet under the build id");
         var file = await client.GetAsync(css.Groups[1].Value);
@@ -126,10 +118,33 @@ public partial class PageBudgetTests
     public async Task The_read_source_refuses_a_write()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (app, _) = await StartAsync(db);
-        await using var _ = app;
-        var sources = (DataSources)app.Services.GetService(typeof(DataSources))!;
-        var ex = await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => sources.Read.ExecAsync("insert into sk_sessions values ('\\x00', gen_random_uuid(), 'x', 'x', 'de')", CancellationToken.None));
+        var (kit, _, _) = await StartAsync(db, items: 1);
+        await using var _ = kit;
+        var sources = (DataSources)kit.App.Services.GetService(typeof(DataSources))!;
+        var ex = await Assert.ThrowsAnyAsync<Npgsql.PostgresException>(() => sources.Read.ExecAsync("insert into sk_items (id, user_id, title) values (gen_random_uuid(), gen_random_uuid(), 'x')", CancellationToken.None));
         Assert.Equal("25006", ex.SqlState); // read_only_sql_transaction
+    }
+
+    [Fact]
+    public async Task A_post_is_one_service_call_one_read_trip_and_one_write_transaction_of_four_trips()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, items: 10);
+        await using var _ = kit;
+
+        var post = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("Buy milk", "two litres")));
+        Assert.Equal(HttpStatusCode.SeeOther, post.StatusCode);
+        // the read side: the caller statement is the only trip. The write side: BEGIN, the check of the session (AUTH-12), the insert, COMMIT.
+        Assert.Equal("calls=1, trips=1, statements=1, wtrips=4, wstatements=2", SkeletonKit.Numbers(post));
+
+        // an invalid input is refused before any transaction: no write trip at all; the page is loaded again for the answer (one read call, one more trip)
+        var invalid = await kit.Client.SendAsync(kit.Post("/", member, member.FormToken, SkeletonKit.Item("")));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(invalid));
+
+        // and the page itself still costs what it did, with the new row in it
+        var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", SkeletonKit.Numbers(page));
+        Assert.Contains("Buy milk", await page.Content.ReadAsStringAsync());
     }
 }

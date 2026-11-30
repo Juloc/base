@@ -103,7 +103,7 @@ public static class BaseApp
         app.UseMiddleware<ErrorBoundary>();
         var embeddable = app.Services.GetRequiredService<BaseAppOptions>().Embeddable;
         var hub = app.Services.GetRequiredService<HubSettingsStore>();
-        app.Use((ctx, next) => { SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
+        app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
 
         // While working on the look itself: BASE_UI_DIR points at the folder ui/ and files are read from disk, without a rebuild
         if (app.Configuration["BASE_UI_DIR"] is { Length: > 0 } uiDir && Directory.Exists(uiDir))

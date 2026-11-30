@@ -1,5 +1,6 @@
 using Base.Accounts;
 using Base.Core;
+using Base.Service;
 using Microsoft.AspNetCore.Http.Features;
 
 namespace Base.Web.Auth;
@@ -124,39 +125,7 @@ internal sealed class ApiGuard(RequestDelegate next, AccountService accounts, Se
         return identity;
     }
 
-    public static bool SameOrigin(HttpRequest request)
-    {
-        var origin = request.Headers.Origin.ToString();
-        if (origin.Length == 0 || !Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
-        return string.Equals(uri.Authority, request.Host.Value, StringComparison.OrdinalIgnoreCase);
-    }
-}
-
-/// <summary>Reads a request body up to a limit and refuses the rest with 413.</summary>
-internal sealed class LimitedBody(Stream inner, long max) : Stream
-{
-    private long _read;
-
-    private int Count(int n)
-    {
-        _read += n;
-        if (_read > max) throw new BadHttpRequestException("The request is too large.", StatusCodes.Status413PayloadTooLarge);
-        return n;
-    }
-
-    public override int Read(byte[] buffer, int offset, int count) => Count(inner.Read(buffer, offset, count));
-    public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) => Count(await inner.ReadAsync(buffer.AsMemory(offset, count), cancellationToken));
-    public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => Count(await inner.ReadAsync(buffer, cancellationToken));
-
-    public override bool CanRead => true;
-    public override bool CanSeek => false;
-    public override bool CanWrite => false;
-    public override long Length => throw new NotSupportedException();
-    public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
-    public override void Flush() { }
-    public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
-    public override void SetLength(long value) => throw new NotSupportedException();
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public static bool SameOrigin(HttpRequest request) => RequestChecks.SameOrigin(request);
 }
 
 /// <summary>Who is asking, for the endpoints behind the guard.</summary>

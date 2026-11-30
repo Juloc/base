@@ -6,6 +6,7 @@ using Base.Core;
 using Base.Service;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,33 +50,58 @@ public static class PageHost
         assets.Map(endpoints);
         var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("Base.Ui.Pages");
         var texts = sp.GetRequiredService<TextCatalog>();
+        var app = sp.GetRequiredService<AppId>();
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page))))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
-            var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, log);
-            endpoints.MapGet(info.Route, runner.RunAsync).ExcludeFromDescription();
+            var runner = new PageRunner(type, info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log);
+            endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
+            // a page takes a post only when it overrides Post: any other page answers 405 to it
+            if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
         }
         return endpoints;
     }
 }
 
-/// <summary>The steps of one request for one page. Made once per page at start; holds nothing of a request.</summary>
-internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, ILogger log)
+/// <summary>
+/// The steps of one request for one page. Made once per page at start; holds nothing of a request. This is the one place where a page is guarded
+/// (SEC-03): the session, the permission and, for a changing request, the origin and the form token (SEC-04).
+/// </summary>
+internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute budget, Assets assets, TextCatalog texts, AppId app, ILogger log)
 {
+    /// <summary>The body of a posted page at most (SEC-04): a form is small; a larger body is refused while it is read.</summary>
+    public const int MaxPostBytes = 64 * 1024;
+
+    /// <summary>How long the hint cookie lives: it only has to reach the next page.</summary>
+    private static readonly TimeSpan HintAge = TimeSpan.FromSeconds(30);
+
     private readonly ObjectFactory _make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
 
     private static double Ms(long from, long to) => Stopwatch.GetElapsedTime(from, to).TotalMilliseconds;
 
-    public async Task RunAsync(HttpContext ctx)
+    /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed.</summary>
+    private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
+    {
+        var request = ctx.Request;
+        var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted);
+        if (scope.NewSessionToken is { } fresh)
+            ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+        return caller;
+    }
+
+    // ---- GET ----
+
+    public async Task GetAsync(HttpContext ctx)
     {
         var t0 = Stopwatch.GetTimestamp();
+        Base.Service.SecurityHeaders.Apply(ctx);
         var ct = ctx.RequestAborted;
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
 
         // the shell: the caller, one trip; then the permission, in memory
-        var caller = await scope.ResolveCallerAsync(ctx.Request.Cookies[SessionCookieName.Value], ct);
-        if (caller is null) { await Plain(ctx, Error.Unauthorized()); return; }
-        if (!scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden()); return; }
+        var caller = await ResolveAsync(ctx, scope);
+        if (caller is null && !info.IsPublic) { ToSignIn(ctx); return; }
+        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden()); return; }
         var t1 = Stopwatch.GetTimestamp();
 
         // load: all data, before the first byte is written
@@ -85,15 +111,93 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
         if (pc.Error is { } failed) { await Plain(ctx, failed); return; }
         var t2 = Stopwatch.GetTimestamp();
 
+        await RenderAsync(ctx, scope, caller, page, StatusCodes.Status200OK, ReadHint(ctx), t0, t1, t2);
+    }
+
+    // ---- POST ----
+
+    public async Task PostAsync(HttpContext ctx)
+    {
+        var t0 = Stopwatch.GetTimestamp();
+        Base.Service.SecurityHeaders.Apply(ctx);
+        var request = ctx.Request;
+        var ct = ctx.RequestAborted;
+
+        // SEC-04 (a) and (b): from the app's own page, by headers alone, before anything is asked of the database
+        if (!RequestChecks.SameOrigin(request) || !RequestChecks.FetchSiteOk(request)) { await Plain(ctx, Refused); return; }
+        if (request.ContentLength > MaxPostBytes) { await Plain(ctx, TooLarge); return; }
+
+        var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+        var caller = await ResolveAsync(ctx, scope);
+        if (caller is null && !info.IsPublic) { await Plain(ctx, Error.Unauthorized()); return; }
+        if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden()); return; }
+        var t1 = Stopwatch.GetTimestamp();
+
+        // the body, cut off at the limit however it is sent
+        FormData form;
+        try
+        {
+            if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = MaxPostBytes;
+            request.Body = new LimitedBody(request.Body, MaxPostBytes);
+            form = new FormData(await request.ReadFormAsync(ct));
+        }
+        catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge) { await Plain(ctx, TooLarge); return; }
+        catch (Exception e) when (e is BadHttpRequestException or InvalidDataException) { await Plain(ctx, Error.Invalid("invalid", "The form could not be read.")); return; }
+
+        // SEC-04 (c): the header of a script, or the session's token in the form. A page without a session (a public one) has no token to hold.
+        if (caller is not null && request.Headers[RequestChecks.Header] != "1" && !RequestChecks.TokenEquals(form.Get(RequestChecks.TokenField), caller.FormToken))
+        {
+            await Plain(ctx, Refused);
+            return;
+        }
+
+        var page = (Page)_make(ctx.RequestServices, null);
+        var pc = new PageContext(scope, caller, request, ct);
+        var result = await page.Post(pc, form);
+        if (pc.Error is { } failed) { await Plain(ctx, failed); return; }
+
+        switch (result.Which)
+        {
+            case PageResult.Kind.Redirect:
+                if (result.Hint is { } key && texts.For(caller?.Language).Has(key))
+                    ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), key, Cookies.Options(request, HintAge));
+                ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
+                ctx.Response.Headers.Location = result.To;
+                ctx.Response.Headers.CacheControl = "no-store";
+                SetCounts(ctx, scope, 0, t0, t1);
+                return;
+
+            case PageResult.Kind.ShowAgain:
+                // the page is rendered again: its data is loaded as for a visit, the fields show what was entered and each error stands at its field
+                await page.Load(pc);
+                if (pc.Error is { } loadFailed) { await Plain(ctx, loadFailed); return; }
+                page.SetForm(new FormState(form, result.Error!.Fields));
+                await RenderAsync(ctx, scope, caller, page, StatusCodes.Status422UnprocessableEntity, null, t0, t1, Stopwatch.GetTimestamp());
+                return;
+
+            default:
+                await Plain(ctx, result.Error!);
+                return;
+        }
+    }
+
+    private static readonly Error Refused = Error.Forbidden("request.refused", "Request refused.");
+    private static readonly Error TooLarge = new(ErrorKind.TooLarge, "too_large", "The request is too large.");
+
+    // ---- the answer ----
+
+    private async Task RenderAsync(HttpContext ctx, RequestScope scope, Caller? caller, Page page, int status, string? hintKey, long t0, long t1, long t2)
+    {
         // render: the body into a pooled buffer, then the head (it knows the title), then one write
-        var set = texts.For(caller.Language);
+        var set = texts.For(caller?.Language);
         var body = new PageBody();
         page.Define(body);
         using var content = new PooledBuffer(16 * 1024);
         using var head = new PooledBuffer(1024);
-        var b = new Html(content, set);
+        var b = new Html(content, set, caller?.FormToken);
         b.Open(Tag.Body);
         b.Open(Tag.Main); b.Class("page"u8);
+        new Hint(hintKey).Write(ref b);
         foreach (var c in body.Children) c.Write(ref b);
         b.Close(Tag.Main);
         b.Close(Tag.Body);
@@ -103,20 +207,48 @@ internal sealed class PageRunner(Type type, PageAttribute info, BudgetAttribute 
 
         var bytes = head.WrittenCount + content.WrittenCount;
         var response = ctx.Response;
+        response.StatusCode = status;
         response.ContentType = "text/html; charset=utf-8";
         response.Headers.CacheControl = "no-store";
         response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture,
             $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
-        response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
-            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}");
+        SetCountsHeader(response, scope, bytes);
         response.ContentLength = bytes;
         CheckBudget(scope, bytes);
 
         var writer = response.BodyWriter;
         writer.Write(head.WrittenSpan);
         writer.Write(content.WrittenSpan);
-        await writer.FlushAsync(ct);
+        await writer.FlushAsync(ctx.RequestAborted);
     }
+
+    /// <summary>The hint of the previous request, if it left one: the cookie is read and cleared in the same breath, so a hint is shown once.</summary>
+    private string? ReadHint(HttpContext ctx)
+    {
+        var name = Cookies.HintName(app, ctx.Request.IsHttps);
+        if (!ctx.Request.Cookies.TryGetValue(name, out var key)) return null;
+        ctx.Response.Cookies.Append(name, "", Cookies.Options(ctx.Request, TimeSpan.Zero));
+        return key;
+    }
+
+    private static void ToSignIn(HttpContext ctx)
+    {
+        // where to come back to: this page and its query; only a path of this server (an odd request path is dropped, never passed on)
+        var next = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent());
+        ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
+        ctx.Response.Headers.Location = next is null ? "/sign-in" : "/sign-in?next=" + Uri.EscapeDataString(next);
+        ctx.Response.Headers.CacheControl = "no-store";
+    }
+
+    private static void SetCounts(HttpContext ctx, RequestScope scope, int bytes, long t0, long t1)
+    {
+        ctx.Response.Headers["Server-Timing"] = string.Create(CultureInfo.InvariantCulture, $"shell;dur={Ms(t0, t1):0.0}, total;dur={Ms(t0, Stopwatch.GetTimestamp()):0.0}");
+        SetCountsHeader(ctx.Response, scope, bytes);
+    }
+
+    private static void SetCountsHeader(HttpResponse response, RequestScope scope, int bytes) =>
+        response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
+            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}");
 
     private void WriteHead(Html h, string? titleKey, TextSet set)
     {

@@ -108,8 +108,9 @@ public class HubSignInTests
         Assert.Equal("sid-1", await w.Db.ScalarAsync<string>("select s.hub_sid from sessions s join users u on u.id = s.user_id where u.name = 'anna'"));
         Assert.Equal("sub-anna", await w.Db.ScalarAsync<string>("select hub_sub from users where name = 'anna'"));
         Assert.Equal(0, await w.CountAsync("select count(*) from hub_flows"));
+        // (sessions.form_token is the session's own secret for plain forms, SEC-04, not a token of the hub)
         // of the hub's tokens only the ID token stays, on the session, as the hint for its sign-out; no access token, no secret of a person
-        Assert.Equal(0, await w.CountAsync("select count(*) from information_schema.columns where table_schema = current_schema() and column_name ilike '%token%' and table_name not in ('invites','hub_logout_tokens')"));
+        Assert.Equal(0, await w.CountAsync("select count(*) from information_schema.columns where table_schema = current_schema() and column_name ilike '%token%' and table_name not in ('invites','hub_logout_tokens') and not (table_name = 'sessions' and column_name = 'form_token')"));
         Assert.Equal(w.Hub.LastIdToken, await w.Db.ScalarAsync<string>("select hub_hint from sessions where hub_sid = 'sid-1'"));
         // the session cookie is the app's own: random, and only its hash is in the table
         Assert.DoesNotContain(session!.Split('=')[1], await w.Db.ScalarAsync<string>("select string_agg(hash, ',') from sessions") ?? "");

@@ -25,7 +25,7 @@ public sealed class Tag
     public static readonly Tag Html = E("html"), Head = E("head"), Body = E("body"), Title = E("title"), Main = E("main"), Header = E("header"), Footer = E("footer"),
         Nav = E("nav"), Section = E("section"), Div = E("div"), Span = E("span"), P = E("p"), H1 = E("h1"), H2 = E("h2"), H3 = E("h3"), A = E("a"),
         Ul = E("ul"), Ol = E("ol"), Li = E("li"), Table = E("table"), Thead = E("thead"), Tbody = E("tbody"), Tr = E("tr"), Th = E("th"), Td = E("td"),
-        Strong = E("strong"), Em = E("em"), Button = E("button"), Form = E("form"), Label = E("label");
+        Strong = E("strong"), Em = E("em"), Button = E("button"), Form = E("form"), Label = E("label"), Textarea = E("textarea");
 
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }
