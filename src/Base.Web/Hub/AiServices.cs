@@ -5,11 +5,27 @@ using Base.Service;
 namespace Base.Web;
 
 /// <summary>Whether a hub is set up, whether the person switched the AI on, and the calls of today against the limit: what the person's AI card shows. Any signed-in person, about themselves (the id is the caller's, never an input, DATA-03).</summary>
-public sealed class ReadAiState(HubAi ai) : Service<None, AiState>
+/// <remarks>
+/// A real read (1.0 step 7d): the hub's rows, the person's two settings and the calls of today travel as ONE batch on the request's read connection, so the page's trips are counted. The one thing outside is the person's zone
+/// (<see cref="PersonZone"/>): the base's own is UTC and asks nothing; an app that registers a zone that reads the database owns those trips.
+/// </remarks>
+public sealed class ReadAiState(HubKeyStore keys, PersonZone zone, TimeProvider clock) : Service<None, AiState>
 {
-    public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+    private static readonly string[] HubKeys = [HubKeyStore.UrlKey, HubKeyStore.InnerUrlKey, HubKeyStore.KeyKey];
+    private static readonly string[] PersonKeys = [HubAi.EnabledKey, HubAi.CallsKey];
 
-    protected override async ValueTask<Result<AiState>> Run(Call<None> c) => await ai.StateAsync(c.UserId, c.Ct);
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
+
+    protected override async ValueTask<Result<AiState>> Run(Call<None> c)
+    {
+        var day = HubAi.DayIn(clock, await zone(c.UserId, c.Ct));
+        var batch = c.Sql.Batch();
+        var hub = batch.Add("select key, value::text from instance_settings where key = any($1)", static r => (Key: r.GetString(0), Json: r.GetString(1)), (object)HubKeys);
+        var mine = batch.Add("select key, value::text from user_settings where user_id = $1 and key = any($2)", static r => (Key: r.GetString(0), Json: r.GetString(1)), c.UserId, PersonKeys);
+        var used = batch.Add("select calls from ai_calls where user_id = $1 and day = $2", static r => r.GetInt32(0), c.UserId, day);
+        await batch.RunAsync(c.Ct);
+        return HubAi.StateFrom(keys.From(hub.Items.ToDictionary(r => r.Key, r => r.Json)).Complete, mine.Items.ToDictionary(r => r.Key, r => r.Json), used.Items.Count > 0 ? used.Items[0] : 0);
+    }
 }
 
 /// <summary>What an app asks the AI: a short fixed <see cref="Purpose"/> key (the log says only this), the prompt of the app and its context, and how many tokens the answer may have.</summary>

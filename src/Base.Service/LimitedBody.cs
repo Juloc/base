@@ -7,6 +7,9 @@ public sealed class LimitedBody(Stream inner, long max) : Stream
 {
     private long _read;
 
+    /// <summary>The stream this one limits; a second wrap replaces the limit instead of stacking a new one on the old.</summary>
+    public Stream Inner => inner;
+
     private int Count(int n)
     {
         _read += n;

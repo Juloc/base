@@ -1,0 +1,189 @@
+using System.Text.RegularExpressions;
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>The forms of the table added in step 7d: groups, tree rows, row detail, the switch column and the greyed off row. All of it is markup that works without script; the rows are still streamed.</summary>
+public class TableFormsTests
+{
+    private sealed record R(Guid Id, string Name, bool On, IReadOnlyList<R>? Kids = null);
+
+    private static Guid G(int n) => new($"00000000-0000-7000-8000-{n:000000000000}");
+
+    private static readonly Column<R>[] Columns =
+    [
+        new("c.name", static (ref Html h, R r) => h.Text(r.Name)),
+        new("c.more", static (ref Html h, R r) => h.Text(r.Name.Length.ToString())) { From = ColumnFrom.M },
+    ];
+
+    private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("c.more", "More"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.active", "Active"), ("table.details", "Show the details"),
+        ("table.select_row", "Select this row"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"));
+
+    private static string Render(IComponent c)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Texts, "form-token");
+        c.Write(ref h);
+        return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private static int Count(string html, string pattern) => Regex.Matches(html, pattern).Count;
+
+    private static readonly R A = new(G(1), "alpha", true), B = new(G(2), "beta", false), C = new(G(3), "gamma <&>", true);
+
+    [Fact]
+    public void A_group_is_a_tbody_with_a_head_a_fold_button_a_count_and_a_switch_and_its_rows_stay_in_the_page_when_it_is_closed()
+    {
+        TableGroup<R>[] groups =
+        [
+            new("example.com", [A, B]) { Count = 2, Active = new TableSwitch("/g/1/active", true, "table.active", "/back?x=1&y=2") },
+            new("old.example.net", [C]) { Count = 1, Open = false, Active = new TableSwitch("/g/2/active", false, "table.active", "/back") },
+        ];
+        var html = Render(new Table<R>(new TableGroups<R>(groups), Columns, "t.empty") { Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)) });
+
+        Assert.Equal(2, Count(html, "<tbody class=\"t-grp\">"));
+        Assert.Equal(2, Count(html, "<tr class=\"t-group"));
+        Assert.Contains("<tr class=\"t-group t-open\">", html);             // the open group with rows
+        Assert.Contains("<tr class=\"t-group off\">", html);                // the closed one that is switched off (and has no t-open)
+        // the fold button is a label around a check box: checked is open, unchecked is closed; it names the group
+        Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"example.com\" checked>", html);
+        Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"old.example.net\">", html);
+        Assert.Contains("<span class=\"t-gname\">example.com</span><span class=\"t-gcount\">2</span>", html);
+        // the head spans the row: a check column, two columns and the switch column of the header (none here) make three cells
+        Assert.Contains("<td colspan=\"3\"><div class=\"t-ghead\">", html);
+        // the group's switch: a small form with the token, where to come back to (encoded), and a button that posts the opposite
+        Assert.Contains("<form method=\"post\" action=\"/g/1/active\"><input type=\"hidden\" name=\"_token\" value=\"form-token\"><input type=\"hidden\" name=\"next\" value=\"/back?x=1&amp;y=2\">", html);
+        Assert.Contains("role=\"switch\" aria-checked=\"true\" aria-label=\"Active\"", html);
+        Assert.Contains("name=\"active\" value=\"0\" role=\"switch\" aria-checked=\"true\"", html);
+        Assert.Contains("name=\"active\" value=\"1\" role=\"switch\" aria-checked=\"false\"", html);
+        // the rows of a closed group are in the page (hidden by the stylesheet), those of a group that is off are grey, and the selection keeps working
+        Assert.Contains("gamma &lt;&amp;&gt;", html);
+        Assert.Equal(3, Count(html, "<tr class=\"t-row"));
+        Assert.Equal(1, Count(html, "<tr class=\"t-row off\">"));           // only the row of the group that is off
+        Assert.Equal(3, Count(html, "class=\"t-check\""));
+        Assert.Equal(1, Count(html, "<b-table "));
+    }
+
+    [Fact]
+    public void Tree_rows_are_marked_where_a_block_begins_and_ends_and_stand_one_step_in_for_each_level()
+    {
+        R[] tree =
+        [
+            new(G(10), "root", true,
+            [
+                new(G(11), "child one", true),
+                new(G(12), "child two", true, [new(G(13), "grand one", true), new(G(14), "grand two", true)]),
+            ]),
+            new(G(15), "next root", true),
+        ];
+        var html = Render(new Table<R>(tree, Columns, "t.empty") { Children = static r => r.Kids });
+        // the order of the rows and their classes: a child opens its block at the first (t-top) and closes it at the last (t-bot); the second level has its own block inside it, and t-end1 where the outer block ends under it
+        var found = Regex.Matches(html, "<tr class=\"(t-row[^\"]*)\"(?: data-level=\"(\\d)\")?>").Select(m => m.Groups[1].Value + (m.Groups[2].Success ? " data-level=" + m.Groups[2].Value : "")).ToArray();
+        Assert.Equal(6, found.Length);
+        Assert.Equal("t-row", found[0]);
+        Assert.Equal("t-row t-child t-top data-level=1", found[1]);
+        Assert.Equal("t-row t-child data-level=1", found[2]);                                  // child two has children: its block is not over
+        Assert.Equal("t-row t-child t-top data-level=2", found[3]);
+        Assert.Equal("t-row t-child t-bot t-end1 data-level=2", found[4]);                    // the last grandchild closes the inner block, and the outer one
+        Assert.Equal("t-row", found[5]);
+        // one step in for each level (the lines of 0.x): none, one, two
+        Assert.Equal(0, Count(Regex.Match(html, "<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\">.*?</div>", RegexOptions.Singleline).Value, "class=\"t-ln\""));
+        Assert.Equal(1, Count(Regex.Match(html, "<tr class=\"t-row t-child t-top\" data-level=\"1\">.*?</div>", RegexOptions.Singleline).Value, "class=\"t-ln\""));
+        Assert.Equal(2, Count(Regex.Match(html, "<tr class=\"t-row t-child t-top\" data-level=\"2\">.*?</div>", RegexOptions.Singleline).Value, "class=\"t-ln\""));
+    }
+
+    [Fact]
+    public void A_tree_inside_a_group_stands_one_step_deeper_and_a_child_of_a_row_that_is_off_is_off_too()
+    {
+        R[] tree = [new(G(20), "root", false, [new(G(21), "child", true)])];
+        var html = Render(new Table<R>(new TableGroups<R>([new TableGroup<R>("g", tree)]), Columns, "t.empty") { Children = static r => r.Kids, Off = static r => !r.On });
+        Assert.Equal(2, Count(html, "<tr class=\"t-row off"));                                 // the root is off, so its child is too
+        Assert.Equal(1, Count(Regex.Match(html, "<tr class=\"t-row off\">.*?</div>", RegexOptions.Singleline).Value, "class=\"t-ln\""));            // the root in a group: one step
+        Assert.Equal(2, Count(Regex.Match(html, "<tr class=\"t-row off t-child t-top t-bot\" data-level=\"1\">.*?</div>", RegexOptions.Singleline).Value, "class=\"t-ln\""));
+    }
+
+    [Fact]
+    public void A_row_detail_is_in_the_page_behind_a_fold_button_that_is_a_check_box_and_a_row_with_children_has_none()
+    {
+        var html = Render(new Table<R>([A, B], Columns, "t.empty")
+        {
+            Detail = static (ref Html h, R r) => { h.Open(Tag.P); h.Text("detail of "); h.Text(r.Name); h.Close(Tag.P); },
+            DetailOpen = static r => r.Name == "beta",
+        });
+        Assert.Contains("<b-table class=\"panel table-panel rowlink has-folds\">", html);       // a click on a row opens its detail (script)
+        Assert.Equal(2, Count(html, "<tr class=\"t-detail\">"));
+        Assert.Equal(2, Count(html, "<div class=\"t-detail-body\">"));
+        Assert.Contains("<p>detail of alpha</p>", html);
+        // the first row is closed, the second open; each fold button names what it does
+        Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"Show the details\">", html);
+        Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"Show the details\" checked>", html);
+        Assert.True(html.IndexOf("<p>detail of alpha</p>", StringComparison.Ordinal) < html.IndexOf("beta", StringComparison.Ordinal), "the detail follows its own row");
+        Assert.Contains("<td colspan=\"2\"><div class=\"t-detail-body\">", html);
+
+        // a row with children folds its children, not a detail (and keeps the room of a fold button)
+        var tree = Render(new Table<R>([new(G(30), "parent", true, [new(G(31), "kid", true)])], Columns, "t.empty") { Children = static r => r.Kids, Detail = static (ref Html h, R r) => h.Text("d") });
+        Assert.Equal(1, Count(tree, "<tr class=\"t-detail\">"));                               // only the child has one
+        Assert.Contains("<span class=\"t-fold-gap\" aria-hidden=\"true\"></span>", tree);
+    }
+
+    [Fact]
+    public void The_switch_column_is_a_small_form_per_row_with_the_token_and_a_row_that_is_off_is_grey()
+    {
+        var html = Render(new Table<R>([A, B], Columns, "t.empty") { Active = new TableActive<R>("table.active", static r => r.On, static r => r.Id, "/routes/", "/active", "/routes?page=2") });
+        Assert.Contains("<th class=\"c-active\" scope=\"col\">Active</th>", html);
+        Assert.Equal(2, Count(html, "<td class=\"c-active\">"));
+        Assert.Contains("<form method=\"post\" action=\"/routes/00000000-0000-7000-8000-000000000001/active\"><input type=\"hidden\" name=\"_token\" value=\"form-token\">", html);
+        Assert.Contains("<form method=\"post\" action=\"/routes/00000000-0000-7000-8000-000000000002/active\">", html);
+        Assert.Equal(2, Count(html, Regex.Escape("<input type=\"hidden\" name=\"next\" value=\"/routes?page=2\">")));
+        // the first is on (the button turns it off), the second is off (the button turns it on) and its row is grey
+        Assert.Contains("<button class=\"switch t-switch t-switch-btn\" type=\"submit\" name=\"active\" value=\"0\" role=\"switch\" aria-checked=\"true\" aria-label=\"Active\"><span class=\"switch-track\"></span></button>", html);
+        Assert.Contains("name=\"active\" value=\"1\" role=\"switch\" aria-checked=\"false\"", html);
+        Assert.Equal(1, Count(html, "<tr class=\"t-row off\">"));
+        Assert.Equal(1, Count(html, "<tr class=\"t-row\">"));
+        // no inline style, no handler (SEC-02)
+        Assert.DoesNotMatch(@"\sstyle\s*=", html);
+        Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
+    }
+
+    [Fact]
+    public void A_table_without_groups_or_empty_groups_shows_its_empty_state_and_a_plain_table_is_unchanged()
+    {
+        Assert.Contains("Nothing", Render(new Table<R>(new TableGroups<R>(new List<TableGroup<R>>()), Columns, "t.empty")));
+        var plain = Render(new Table<R>([A], Columns, "t.empty"));
+        Assert.Contains("<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\">alpha</span></div>", plain);     // the markup of a table that uses none of it
+        Assert.DoesNotContain("t-fold", plain);
+        Assert.DoesNotContain("t-grp", plain);
+        Assert.DoesNotContain("c-active", plain);
+    }
+
+    private static long Allocated(Table<R> table, out int bytes)
+    {
+        using var buffer = new PooledBuffer(2 * 1024 * 1024);
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var h = new Html(buffer, Texts, "form-token");
+        table.Write(ref h);
+        var after = GC.GetAllocatedBytesForCurrentThread();
+        bytes = buffer.WrittenCount;
+        return after - before;
+    }
+
+    [Fact]
+    public void A_table_with_a_tree_a_detail_and_a_switch_of_200_rows_allocates_no_more_than_one_of_2_rows()
+    {
+        var all = Enumerable.Range(1, 200).Select(i => new R(Guid.NewGuid(), "row <" + i + ">", i % 4 != 0, i % 3 == 0 ? [new R(Guid.NewGuid(), "kid " + i, true)] : null)).ToList();
+        Table<R> Make(IReadOnlyList<R> rows) => new(rows, Columns, "t.empty")
+        {
+            Children = static r => r.Kids,
+            Detail = static (ref Html h, R r) => h.Text(r.Name),
+            Active = new TableActive<R>("table.active", static r => r.On, static r => r.Id, "/r/", "/active", "/r"),
+        };
+        var small = Make(all.Take(2).ToList());
+        var large = Make(all);
+        for (var i = 0; i < 5; i++) { Allocated(small, out _); Allocated(large, out _); }
+        var a2 = Allocated(small, out var b2);
+        var a200 = Allocated(large, out var b200);
+        TestContext.Current.SendDiagnosticMessage($"allocated: 2 rows {a2} bytes, 200 rows {a200} bytes (HTML {b2} and {b200} bytes)");
+        Assert.True(b200 > 50 * b2 / 2, "the 200 rows were really written");
+        Assert.True(a200 <= a2 + 128, $"2 rows allocated {a2} bytes, 200 rows {a200} bytes: rows are not streamed");
+    }
+}

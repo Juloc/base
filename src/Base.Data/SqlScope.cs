@@ -46,7 +46,17 @@ public sealed class SqlScope(NpgsqlDataSource read) : IBatchSender, IAsyncDispos
         finally { _ticks += Stopwatch.GetTimestamp() - start; }
     }
 
-    public ValueTask DisposeAsync() => _conn is { } c ? c.DisposeAsync() : ValueTask.CompletedTask;
+    /// <summary>
+    /// Gives the read connection back to the pool now (a request that goes on to wait: a live stream, a call to another server, design 1.0 risk 10). A later statement opens one again. The counters stay.
+    /// </summary>
+    public async ValueTask ReleaseAsync()
+    {
+        if (_conn is not { } c) return;
+        _conn = null;
+        await c.DisposeAsync();
+    }
+
+    public ValueTask DisposeAsync() => ReleaseAsync();
 }
 
 /// <summary>What sends a batch: the read scope of a request, or a write transaction. Each counts its own trips.</summary>

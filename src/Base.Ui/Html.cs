@@ -31,8 +31,10 @@ public ref struct Html
     /// <param name="formToken">The session's token for plain forms (SEC-04): the <c>Form</c> component writes it into its hidden field. Null on a page without a session.</param>
     /// <param name="icons">Where the icon file lies and which pack the app uses; a page without it draws icons of the plain pack from a made-up address (a test of a part).</param>
     /// <param name="uses">Collects the files of the look a component needs beyond the always loaded ones (the head names them, because it is written after the body).</param>
-    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null, IconSet? icons = null, PageUses? uses = null)
+    /// <param name="format">The zone and the moment "now" of this request, for the times and the relative times (<see cref="Format"/>); a page without one (a test of a part) reads in UTC at the moment of the system clock.</param>
+    public Html(IBufferWriter<byte> writer, TextSet texts, string? formToken = null, IconSet? icons = null, PageUses? uses = null, FormatContext? format = null)
     {
+        Context = format ?? FormatContext.Utc(TimeProvider.System.GetUtcNow());
         _w = writer;
         _uses = uses;
         _texts = texts;
@@ -41,6 +43,9 @@ public ref struct Html
     }
 
     public readonly string? FormToken { get; }
+
+    /// <summary>The time zone and the moment "now" of the request: what <see cref="Format"/> writes times and relative times by.</summary>
+    public readonly FormatContext Context { get; }
 
     /// <summary>Says that this page needs a file of the look (<c>swatches.css</c>); the head links it. A page without a collector (a test of a part) ignores it.</summary>
     public readonly void Use(string file) => _uses?.Add(file);
@@ -114,6 +119,16 @@ public ref struct Html
         BeforeAttr();
         if (attr.IsUrl) { Put(attr.Prefix); WriteUrl(value); }
         else { Put(attr.Prefix); EncodeText(value); }
+        Put("\""u8);
+    }
+
+    /// <summary>The same for a value that is a span of characters (a time written into a stack buffer): encoded, never an address.</summary>
+    public void Set(Attr attr, scoped ReadOnlySpan<char> value)
+    {
+        BeforeAttr();
+        if (attr.IsUrl) throw new ArgumentException($"'{attr.Name}' is an address attribute: give it a string, which is checked.", nameof(attr));
+        Put(attr.Prefix);
+        EncodeText(value);
         Put("\""u8);
     }
 
@@ -192,7 +207,7 @@ public ref struct Html
         EncodeText(value);
     }
 
-    public void Text(ReadOnlySpan<char> value)
+    public void Text(scoped ReadOnlySpan<char> value)
     {
         EndStart();
         EncodeText(value);
@@ -219,6 +234,24 @@ public ref struct Html
         Put(attr.Prefix);
         PutFilled(_texts.Get(key), values);
         Put("\""u8);
+    }
+
+    /// <summary>
+    /// A text that depends on a number (the 0.x <c>tp()</c>): <c>key.one</c> for 1, else <c>key.other</c>; <c>{n}</c> in the text is the number. Both texts must exist in every language (a missing one is a mistake of the code and throws).
+    /// </summary>
+    public void Plural(string key, int n)
+    {
+        EndStart();
+        PutFilled(_texts.GetPlural(key, n), [("n", n)]);
+    }
+
+    /// <summary>Writes the text of a key when there is one and says so; false writes nothing. For a key a server code chooses (<c>err.</c> + the code): the caller falls back to a text of its own.</summary>
+    public bool TryT(string key)
+    {
+        if (!_texts.TryGet(key, out var text)) return false;
+        EndStart();
+        Put(text);
+        return true;
     }
 
     /// <summary>A text of the page with one place for a word of the page itself (<c>{name}</c> in the text): the value is encoded.</summary>
