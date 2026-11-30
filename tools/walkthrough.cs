@@ -12,6 +12,11 @@
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
 // answer headers (PERF-01, PERF-02). A line of the pages file may hold "{{select ...}}": the query runs in the throwaway database (WALK_SQL is the command that runs it) and its answer stands there.
 //
+// Step 5 of 1.0 (script only where a view is live): with script on, a page is at rest only when its deferred parts (<b-deferred>) have arrived, so the layout shift includes their arrival (limit 0.05) and
+// the pictures show them; with script off the plain link of each deferred part must be there; the addresses of the parts are measured like pages (100 ms); and a short list of behaviours that only a
+// browser can show is driven for real (real mouse and key events): the click on a row, choosing rows and the bulk button, the dropdown with search (filter, arrows, Enter, Escape, type-ahead, the same room
+// before and after, the sheet on a phone), a deferred part that fails and is tried again, and the colour that shows at once. They are listed in the summary and a failed one is a fault.
+//
 // No package (CODE-02): the Chromium of the machine is driven over its DevTools protocol, a WebSocket of .NET. WALK_CHROME names the binary,
 // WALK_PAGES a file with more paths (one per line, "#/items/1"), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
@@ -48,11 +53,14 @@ var views = pictures.Count > 0
         ? [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)]
         : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
 var timings = new List<Timing>();
+var measuredParts = new HashSet<string>();
+var behaviours = new List<(string Name, string? Fault)>();
 var results = new List<View>();
 View? current = null;
 var scriptOn = true;
 var inflight = new ConcurrentDictionary<string, bool>();
 long lastActivity = Stopwatch.GetTimestamp();
+var failParts = false;        // while true, a request the Fetch domain has paused is failed (the trial of a deferred part that cannot load)
 TaskCompletionSource loaded = new();
 
 var profile = Path.Combine(Path.GetTempPath(), "base-walk-" + Guid.NewGuid().ToString("N"));
@@ -108,6 +116,11 @@ try
                 // the page that is asked for may answer with the status it is expected to (the error card of an unknown address is a 404 by design)
                 if ((int?)p["response"]?["status"] is >= 400 and var status && !((string?)p["type"] == "Document" && current is not null && status == current.Expect))
                     current?.Requests.Add(Short($"{status} {Rel((string?)p["response"]?["url"] ?? "")}"));
+                break;
+            case "Fetch.requestPaused":
+                _ = cdp.Send(failParts ? "Fetch.failRequest" : "Fetch.continueRequest", failParts
+                    ? new JsonObject { ["requestId"] = (string)p["requestId"]!, ["errorReason"] = "Failed" }
+                    : new JsonObject { ["requestId"] = (string)p["requestId"]! });
                 break;
             case "Runtime.consoleAPICalled":
                 if ((string?)p["type"] == "error")
@@ -202,6 +215,9 @@ try
         if (r.Script && r.Shift > ShiftLimit) Fault($"the layout jumped while loading (shift {r.Shift:0.000}, limit {ShiftLimit:0.00}; SHELL-02)");
         if (!r.Script && !r.Failed && !r.HasContent) Fault("the page shows nothing without script (PAGE-01)");
         if (!r.Script && !r.Failed && !r.HasTitle) Fault("the page has no title and no heading without script (PAGE-01)");
+        if (r.Script && r.DeferredPending > 0) Fault($"{r.DeferredPending} deferred part(s) had not arrived when the page was at rest (PERF-01)");
+        if (r.Script && r.DeferredFailed > 0) Fault($"{r.DeferredFailed} deferred part(s) failed to load");
+        if (!r.Script && r.DeferredNoLink > 0) Fault($"{r.DeferredNoLink} deferred part(s) show no plain link without script (PAGE-01)");
         foreach (var form in r.FormsWithoutSubmit.Distinct()) Fault($"the form '{form}' has no way to be sent without script (PAGE-01)");
         foreach (var x in r.Console.Distinct()) Fault("console: " + x);
         foreach (var x in r.Requests.Distinct()) Fault("request: " + x);
@@ -209,7 +225,7 @@ try
     foreach (var t in timings)
     {
         if (t.Status != t.Expect) faults.Add((t.Page, $"{t.Page}: asked ten times it answered {t.Status}, not {t.Expect}"));
-        if (t.Median is { } ms && ms > ServerMsLimit) faults.Add((t.Page, $"{t.Page}: the server needs {ms:0.0} ms (median of {MeasuredRuns} warm requests), over {ServerMsLimit:0} ms (PERF-01)"));
+        if (t.Median is { } ms && ms > t.Limit) faults.Add((t.Page, $"{t.Page}: the server needs {ms:0.0} ms (median of {MeasuredRuns} warm requests), over {t.Limit:0} ms (PERF-01)"));
         if (t.Budget is { } b)
         {
             if (t.Calls > b.Calls) faults.Add((t.Page, $"{t.Page}: {t.Calls} service calls, budget {b.Calls} (PERF-02)"));
@@ -217,11 +233,20 @@ try
             if (t.Bytes > b.Kb * 1000) faults.Add((t.Page, $"{t.Page}: {t.Bytes / 1000.0:0.0} kB of HTML, budget {b.Kb} kB (PERF-04)"));
         }
     }
+    foreach (var (name, fault) in behaviours) if (fault is not null) faults.Add(("behaviour", $"behaviour '{name}': {fault}"));
     var distinct = faults.Distinct().ToList();
     text.AppendLine();
     text.AppendLine($"{results.Count} views, {distinct.Count} fault(s), slowest load {results.Max(r => r.LoadMs ?? 0)} ms.");
     foreach (var f in distinct) text.AppendLine("- " + f.Text);
     if (note.Length > 0) text.AppendLine(note);
+    if (behaviours.Count > 0)
+    {
+        // what only a browser can show, driven with real mouse and key events (step 5)
+        text.AppendLine();
+        text.AppendLine("| behaviour (real mouse and keys) | result |");
+        text.AppendLine("|---|---|");
+        foreach (var (name, fault) in behaviours) text.AppendLine($"| {name} | {(fault is null ? "ok" : "FAILED: " + Short(fault))} |");
+    }
     if (timings.Count > 0)
     {
         // what the server says of each page (Server-Timing and X-Base-Counts, the median of the warm requests) against its budgets
@@ -230,7 +255,7 @@ try
         text.AppendLine("|---|---|---|---|---|---|");
         foreach (var t in timings)
             text.AppendLine($"| {t.Page} | {t.Median?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) ?? "-"} | {(t.Median is null ? "-" : t.Calls)} | {(t.Median is null ? "-" : t.Trips)} | {(t.Median is null ? "-" : (t.Bytes / 1000.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))} | {distinct.Count(f => f.Page == t.Page)} |");
-        text.AppendLine($"Budgets: {ServerMsLimit:0} ms; calls, trips and kB as each page declares them (X-Base-Budget; default 3, 3, 100).");
+        text.AppendLine($"Budgets: {ServerMsLimit:0} ms for a page and {Math.Max(ServerMsLimit, timings.Max(t => t.Limit)):0} ms for a part; calls, trips and kB as each page declares them (X-Base-Budget; default 3, 3, 100).");
     }
     text.AppendLine();
     text.AppendLine("Pictures: " + output + " (look at them: the numbers do not show a page that is merely ugly, TEST-02)");
@@ -280,6 +305,12 @@ try
         var quiet = TimeSpan.FromMilliseconds(scriptOn ? 500 : 150);
         while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10) && !(inflight.IsEmpty && Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity)) > quiet))
             await Task.Delay(50);
+        // a page with deferred parts is at rest only when they have arrived or have failed (the module sets data-state): their arrival is part of what is measured and shown
+        if (scriptOn)
+        {
+            var waited = Stopwatch.GetTimestamp();
+            while (Stopwatch.GetElapsedTime(waited) < TimeSpan.FromSeconds(12) && await Eval("document.querySelectorAll('b-deferred:not([data-state=\"done\"]):not([data-state=\"failed\"])').length") != "0") await Task.Delay(50);
+        }
         var ms = (int)Stopwatch.GetElapsedTime(began, Interlocked.Read(ref lastActivity)).TotalMilliseconds;
         await Task.Delay(250);        // the last answer is drawn
         return ms;
@@ -340,8 +371,12 @@ try
                     if (els.filter((e) => e.tagName === 'INPUT' && textTypes.includes(e.type)).length === 1) continue;
                     unsent.push(f.getAttribute('action') || f.id || '?');
                   }
+                  const parts = [...document.querySelectorAll('b-deferred')];
+                  const deferred = { total: parts.length, srcs: parts.map((e) => e.dataset.src),
+                    pending: parts.filter((e) => e.dataset.state !== 'done' && e.dataset.state !== 'failed').length, failed: parts.filter((e) => e.dataset.state === 'failed').length,
+                    noLink: parts.filter((e) => { const a = e.querySelector('a.deferred-link'); if (!a) return true; const b = a.getBoundingClientRect(); return b.width === 0 || b.height === 0; }).length };
                   return JSON.stringify({ width: Math.max(d.scrollWidth, document.body ? document.body.scrollWidth : 0), view: w, shift: window.__shift || 0, tables: loose, height: Math.max(d.scrollHeight, window.innerHeight),
-                    content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent });
+                    content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent, deferred });
                 })()
                 """))!;
             current = null;
@@ -352,6 +387,11 @@ try
             r.HasContent = (int)m["content"]! > 0;
             r.HasTitle = (bool)m["title"]!;
             r.FormsWithoutSubmit.AddRange(m["unsent"]!.AsArray().Select(n => (string)n!));
+            r.Deferred = (int)m["deferred"]!["total"]!;
+            r.DeferredPending = (int)m["deferred"]!["pending"]!;
+            r.DeferredFailed = (int)m["deferred"]!["failed"]!;
+            r.DeferredNoLink = (int)m["deferred"]!["noLink"]!;
+            r.DeferredAddresses.AddRange(m["deferred"]!["srcs"]!.AsArray().Select(n => (string)n!));
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
             if (pictures.Count == 0 && takePicture)
@@ -449,6 +489,7 @@ try
         foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path);
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
+        await BehaveAsync();
         return null;
 
         // every view of one page, with script and without, and what the server says of it
@@ -458,8 +499,257 @@ try
                 foreach (var view in views) await Visit(page, path, view, script, expect);
             await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = false });
             scriptOn = true;
-            if (measure) await Measure(page, path, expect);
+            if (measure)
+            {
+                await Measure(page, path, expect);
+                // the parts the page loads after itself are asked for like pages, as the loader asks (the marker header), against their own 100 ms
+                foreach (var address in results.Where(r => r.Page == page).SelectMany(r => r.DeferredAddresses).Distinct().Where(measuredParts.Add))
+                    await Measure("part " + address, address, 200, part: true);
+            }
         }
+    }
+
+
+    // ---- the behaviours that only a browser can show (step 5) ----
+
+    async Task SetView(int width, int height, bool dark = false)
+    {
+        await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = false });
+        scriptOn = true;
+        await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
+        await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = dark ? "dark" : "light" }) });
+    }
+
+    async Task<JsonNode?> Q(string expression) => JsonNode.Parse(await Eval($"JSON.stringify({expression})"));
+
+    async Task<(double X, double Y)> Center(string selector, int index = 0)
+    {
+        var r = await Q($"(() => {{ const e = document.querySelectorAll({JsonSerializer.Serialize(selector)})[{index}]; if (!e) return null; e.scrollIntoView({{ block: 'center' }}); const b = e.getBoundingClientRect(); return {{ x: b.x + b.width / 2, y: b.y + b.height / 2, w: b.width, h: b.height }}; }})()");
+        if (r is null || (double)r["w"]! == 0 || (double)r["h"]! == 0) throw new InvalidOperationException($"'{selector}' [{index}] is not there or has no size");
+        return ((double)r["x"]!, (double)r["y"]!);
+    }
+
+    // a real click: the mouse moves to the element, presses and releases (so a handler on the row, the button or the box sees what a person's click does)
+    async Task Click(string selector, int index = 0, bool navigates = false)
+    {
+        var (x, y) = await Center(selector, index);
+        long began = 0;
+        if (navigates)
+        {
+            inflight.Clear();
+            loaded = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            began = Stopwatch.GetTimestamp();
+            Touch();
+        }
+        foreach (var type in new[] { "mouseMoved", "mousePressed", "mouseReleased" })
+            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = type == "mouseMoved" ? "none" : "left", ["clickCount"] = type == "mouseMoved" ? 0 : 1 });
+        if (navigates) await Rest(began); else await Task.Delay(150);
+    }
+
+    async Task Press(string key)
+    {
+        var code = key switch { "Enter" => 13, "Escape" => 27, "ArrowDown" => 40, "ArrowUp" => 38, _ => 0 };
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "rawKeyDown", ["key"] = key, ["code"] = key, ["windowsVirtualKeyCode"] = code });
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = key, ["code"] = key, ["windowsVirtualKeyCode"] = code });
+        await Task.Delay(100);
+    }
+
+    async Task Type(string text)
+    {
+        foreach (var ch in text)
+        {
+            await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = ch.ToString(), ["text"] = ch.ToString(), ["unmodifiedText"] = ch.ToString() });
+            await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = ch.ToString() });
+        }
+        await Task.Delay(100);
+    }
+
+    async Task<bool> Until(string condition, int ms = 3000)
+    {
+        var began = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromMilliseconds(ms))
+        {
+            if (await Eval($"!!({condition})") == "true") return true;
+            await Task.Delay(50);
+        }
+        return false;
+    }
+
+    async Task Shot(string name)
+    {
+        var shot = await cdp.Send("Page.captureScreenshot", new JsonObject { ["format"] = "png" });
+        File.WriteAllBytes(Path.Combine(output, $"behave-{name}.png"), Convert.FromBase64String((string)shot!["data"]!));
+    }
+
+    // runs one behaviour: the steps say what they expect with Expect(); the first thing that is not so is the fault. An exception of the protocol or a missing element is a fault too.
+    async Task Behave(string name, Func<Action<bool, string>, Task> steps)
+    {
+        string? fault = null;
+        void Expect(bool ok, string what) { if (!ok && fault is null) fault = what; }
+        try { await steps(Expect); }
+        catch (Exception e) when (e is TimeoutException or InvalidOperationException or JsonException or WebSocketException) { fault ??= "the step could not be done: " + Short(e.Message.Split('\n')[0]); }
+        behaviours.Add((name, fault));
+    }
+
+    async Task BehaveAsync()
+    {
+        await SetView(1440, 900);
+
+        await Behave("a click anywhere on a row opens its link (wide)", async expect =>
+        {
+            await Open(address + "/");
+            var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
+            expect(href is not null, "the list has no row with a link");
+            await Click("tbody tr.t-row td.c-col.t-from-m", 0, navigates: true);        // the cell of the creation time: not a link, not a button
+            expect(await Eval("location.pathname") == href, $"the click on the row went to {await Eval("location.pathname")}, not to {href}");
+        });
+
+        await Behave("choosing rows: hidden until Select, a bar with the count, Escape ends it (wide)", async expect =>
+        {
+            await Open(address + "/");
+            expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") == "none", "the check boxes are visible before Select was pressed");
+            expect(await Eval("document.querySelector('[data-select]').getBoundingClientRect().height > 0") == "true", "the Select button is not shown");
+            await Click("[data-select]");
+            expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") != "none", "the check boxes did not appear after Select");
+            await Click("tbody input.t-check", 0);
+            await Click("tbody input.t-check", 1);
+            expect(await Eval("document.querySelectorAll('tbody input.t-check:checked').length") == "2", "two clicks did not check two boxes");
+            expect(await Eval("document.querySelector('.selection-bar')?.textContent.includes('2') ?? false") == "true", "the bar does not show the count 2");
+            expect(await Eval("document.querySelectorAll('tbody tr.selected').length") == "2", "the chosen rows are not marked");
+            expect(await Eval("document.querySelector('[data-select]').textContent") != "", "the button lost its text");
+            await Shot("select-wide");
+            // a click on a chosen row's cell toggles it and does not leave the page
+            await Click("tbody tr.t-row td.c-col.t-from-m", 0);
+            expect(await Eval("location.pathname") == "/" && await Eval("document.querySelectorAll('tbody input.t-check:checked').length") == "1", "a click on a row while choosing did not toggle it");
+            await Press("Escape");
+            expect(await Eval("document.querySelector('.selection-bar') === null") == "true", "Escape did not close the bar");
+            expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") == "none", "Escape did not hide the check boxes");
+            expect(await Eval("document.querySelectorAll('tbody input.t-check:checked').length") == "0", "Escape did not clear the choice");
+        });
+
+        await Behave("the bar's button sends the chosen rows to the confirmation page", async expect =>
+        {
+            await Open(address + "/");
+            await Click("[data-select]");
+            await Click("tbody input.t-check", 0);
+            await Click("tbody input.t-check", 2);
+            var chosen = JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('tbody input.t-check:checked')].map((b) => b.value).sort())"))!.AsArray().Select(n => (string)n!).ToArray();
+            await Click(".selection-bar button[name=do]", 0, navigates: true);
+            expect(await Eval("location.pathname") == "/items/bulk", $"the bar's button went to {await Eval("location.pathname")}");
+            var sent = JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('input[name=id]')].map((b) => b.value).sort())"))!.AsArray().Select(n => (string)n!).ToArray();
+            expect(chosen.Length == 2 && sent.SequenceEqual(chosen), "the confirmation page does not hold exactly the chosen rows");
+            expect(await Eval("document.querySelector('input[name=confirm]') !== null") == "true", "the confirmation page asks nothing (no confirm field)");
+        });
+
+        await SetView(375, 812);
+        await Behave("choosing rows on a phone: the boxes appear on two-line rows after Select", async expect =>
+        {
+            await Open(address + "/");
+            expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") == "none", "the check boxes are visible on a phone before Select was pressed");
+            await Click("[data-select]");
+            expect(await Eval("getComputedStyle(document.querySelector('tbody td.c-sel')).display") != "none", "the check boxes did not appear on a phone after Select");
+            await Click("tbody input.t-check", 0);
+            await Click("tbody input.t-check", 1);
+            expect(await Eval("document.querySelector('.selection-bar')?.textContent.includes('2') ?? false") == "true", "the bar does not show the count 2 on a phone");
+            expect(await Eval("(() => { const b = document.querySelector('.selection-bar').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth; })()") == "true", "the bar does not fit the phone");
+            await Shot("select-phone");
+            await Press("Escape");
+        });
+
+        await SetView(1440, 900);
+        await Behave("dropdown with search: same room, filter as you type, arrows, Enter, Escape, nothing found (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            const string dd = "b-dropdown[data-search]";
+            expect(await Eval($"document.querySelector('{dd} .dd-button') !== null") == "true", "no dropdown button was made over the select");
+            var room = await Q($"(() => {{ const a = document.querySelector('{dd} select').getBoundingClientRect(), b = document.querySelector('{dd} .dd-button').getBoundingClientRect(); return [a.width, a.height, b.width, b.height]; }})()");
+            expect(Math.Abs((double)room![0]! - (double)room[2]!) < 1.5 && Math.Abs((double)room[1]! - (double)room[3]!) < 1.5, $"the button is not the size of the select ({room})");
+            expect(await Eval($"document.querySelector('{dd} .dd-value').textContent") == "June", "the button does not show the chosen month");
+            await Click($"{dd} .dd-button");
+            expect(await Eval("document.querySelector('.dd-list [role=listbox]') !== null && document.querySelectorAll('.dd-list [role=option]').length === 12") == "true", "the list does not have 12 options with the roles listbox and option");
+            expect(await Eval("document.activeElement.matches('.dd-search input')") == "true", "the search field has no focus when the list opens");
+            await Shot("dropdown-wide");
+            await Type("ju");
+            expect(await Eval("document.querySelectorAll('.dd-option:not([hidden])').length") == "2", "typing 'ju' does not leave exactly June and July");
+            await Press("ArrowDown");
+            await Press("Enter");
+            expect(await Eval($"document.querySelector('{dd} select').value") == "7" && await Eval($"document.querySelector('{dd} .dd-value').textContent") == "July", "Enter did not choose July (select and button)");
+            expect(await Eval("document.querySelector('.dd-list') === null") == "true" && await Eval("document.activeElement.classList.contains('dd-button')") == "true", "the list did not close and give the focus back to the button");
+            await Click($"{dd} .dd-button");
+            await Type("zzz");
+            expect(await Eval("document.querySelector('.dd-none') !== null && !document.querySelector('.dd-none').hidden") == "true", "no 'nothing found' line for a search without a hit");
+            await Press("Escape");
+            expect(await Eval("document.querySelector('.dd-list') === null") == "true" && await Eval($"document.querySelector('{dd} select').value") == "7", "Escape did not close the list and keep the value");
+            expect(await Eval("document.activeElement.classList.contains('dd-button')") == "true", "Escape did not give the focus back to the button");
+            // the select is still the form's value: it holds the value the script set
+            expect(await Eval($"new FormData(document.querySelector('{dd} select').form).get('month')") == "7", "the form does not post the chosen month");
+        });
+
+        await Behave("dropdown without search: type-ahead opens the list and jumps (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            const string dd = "b-dropdown:not([data-search])";
+            await Eval($"document.querySelector('{dd} .dd-button').focus()");
+            await Type("t");
+            expect(await Eval("document.querySelector('.dd-list') !== null") == "true", "a letter did not open the list");
+            expect(await Eval("document.querySelector('.dd-option.active .dd-label')?.textContent") == "Tiles", "type-ahead did not move to the entry that starts with the letter");
+            await Press("Enter");
+            expect(await Eval($"document.querySelector('{dd} select').value") == "grid", "Enter did not choose the entry type-ahead found");
+        });
+
+        await SetView(375, 812);
+        await Behave("dropdown on a phone is a sheet from below with a scrim", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            await Click("b-dropdown[data-search] .dd-button");
+            var sheet = await Q("(() => { const l = document.querySelector('.dd-list'); if (!l) return null; const b = l.getBoundingClientRect(); return [getComputedStyle(l).position, b.bottom, innerHeight, b.width, innerWidth, document.querySelector('.dd-scrim') !== null, !!l.querySelector('.dd-title')]; })()");
+            expect(sheet is not null, "the list did not open");
+            expect((string)sheet![0]! == "fixed" && Math.Abs((double)sheet[1]! - (double)sheet[2]!) < 2 && Math.Abs((double)sheet[3]! - (double)sheet[4]!) < 2, $"the list is not a sheet at the bottom of the window ({sheet})");
+            expect((bool)sheet[5]! && (bool)sheet[6]!, "the sheet has no scrim or no title");
+            await Shot("dropdown-phone");
+            await Press("Escape");
+        });
+
+        await SetView(1440, 900);
+        await Behave("a deferred part that fails keeps its room and shows the failure, and Try again brings it", async expect =>
+        {
+            failParts = true;
+            await cdp.Send("Fetch.enable", new JsonObject { ["patterns"] = new JsonArray(new JsonObject { ["urlPattern"] = "*/items/counts*" }) });
+            try
+            {
+                await Open(address + "/");
+                expect(await Eval("document.querySelector('b-deferred')?.dataset.state") == "failed", "the part did not end in the failed state when its request failed");
+                var box = await Q("(() => { const b = document.querySelector('.deferred-box'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.height, b.classList.contains('failed'), b.querySelector('[role=alert]')?.textContent.length ?? 0, b.querySelector('button')?.textContent.length ?? 0]; })()");
+                expect(box is not null && Math.Abs((double)box[0]! - 80) < 1.5, $"the failed box is not 80 px tall, the height of its skeleton ({box})");
+                expect(box is not null && (bool)box[1]! && (int)box[2]! > 0 && (int)box[3]! > 0, "the failed box shows no failure text or no button");
+                await Shot("deferred-failed");
+            }
+            finally
+            {
+                failParts = false;
+                await cdp.Send("Fetch.disable");
+            }
+            await Click(".deferred-box button");
+            expect(await Until("document.querySelector('b-deferred')?.dataset.state === 'done'", 8000), "Try again did not bring the part");
+            expect(await Eval("document.querySelectorAll('b-deferred .number-box').length") == "3", "the part that came after Try again has not three number boxes");
+        });
+
+        await Behave("the colour of a swatch shows at once on the page, the app's own colour takes it away, the free colour follows the picker", async expect =>
+        {
+            await Open(address + "/settings");
+            string Accent() => "document.documentElement.style.getPropertyValue('--accent-person')";
+            await Click("input[name=accent][value='#2e7d32']");
+            expect(await Eval(Accent()) == "#2e7d32", "choosing a swatch did not set --accent-person");
+            await Click("input[name=accent][value='']");
+            expect(await Eval(Accent()) == "", "choosing the app's colour did not take --accent-person away");
+            // the device's own picker cannot be opened by a script: its answer is what is simulated (the value changes and an input event follows)
+            await Eval("(() => { const c = document.querySelector('input[name=accent_custom]'); c.value = '#aa11bb'; c.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()");
+            expect(await Eval(Accent()) == "#aa11bb" && await Eval("document.querySelectorAll('input[name=accent]:checked').length") == "0", "the free colour did not show at once or left a swatch chosen");
+            await Click("input[name=accent][value='#1e6fd9']");
+            expect(await Eval(Accent()) == "#1e6fd9" && await Eval("document.querySelector('input[name=accent_custom]').value") == await Eval("document.querySelector('input[name=accent_custom_was]').value"), "a swatch chosen after the free colour did not put the free colour back");
+            expect(await Eval("location.pathname") == "/settings", "choosing a colour left the page (nothing is sent by script)");
+        });
+        await SetView(1440, 900);
     }
 
     // sets the fields of the form of the page by their names, as a person types them
@@ -490,13 +780,13 @@ try
 
     // asks a page several times from the page itself (the session cookie is the browser's) and reads what the server says in its answer headers: the median of Server-Timing's total over the warm
     // requests, the counts of the last answer and the budgets the page declared. An answer without the headers (the error card of an unknown address) is not measured.
-    async Task Measure(string page, string path, int expect)
+    async Task Measure(string page, string path, int expect, bool part = false)
     {
         var raw = await Eval($$"""
             (async () => {
               const out = [];
               for (let i = 0; i < {{WarmRuns + MeasuredRuns}}; i++) {
-                const r = await fetch({{JsonSerializer.Serialize(path)}}, { headers: { Accept: 'text/html' }, redirect: 'manual' });
+                const r = await fetch({{JsonSerializer.Serialize(path)}}, { headers: { Accept: 'text/html'{{(part ? ", 'X-Base-Part': '1'" : "")}} }, redirect: 'manual' });
                 await r.arrayBuffer();
                 if (i >= {{WarmRuns}}) out.push([r.status, r.headers.get('server-timing'), r.headers.get('x-base-counts'), r.headers.get('x-base-budget')]);
               }
@@ -512,7 +802,8 @@ try
         (int, int, int)? budget = Pick((string?)last[3], @"calls=(\d+), trips=(\d+), kb=(\d+)") is not null
             ? (int.Parse(Pick((string?)last[3], @"calls=(\d+)")!), int.Parse(Pick((string?)last[3], @"trips=(\d+)")!), int.Parse(Pick((string?)last[3], @"kb=(\d+)")!)) : null;
         // the median of an even count is its lower middle one: a nearest rank, as scripts/measure.sh counts
-        timings.Add(new Timing(page, totals[(totals.Count - 1) / 2], Count("calls"), Count("trips"), Count("statements"), Count("bytes"), budget, status, expect));
+        var limit = Pick((string?)last[3], @"ms=(\d+)") is { } ms ? double.Parse(ms, System.Globalization.CultureInfo.InvariantCulture) : ServerMsLimit;
+        timings.Add(new Timing(page, totals[(totals.Count - 1) / 2], Count("calls"), Count("trips"), Count("statements"), Count("bytes"), budget, status, expect, limit));
     }
 
     static string? Pick(string? text, string pattern) => text is null ? null : System.Text.RegularExpressions.Regex.Match(text, pattern) is { Success: true } m ? m.Groups[1].Value : null;
@@ -553,12 +844,18 @@ sealed class View(string page, string name, int width)
     public bool HasContent { get; set; } = true;
     public bool HasTitle { get; set; } = true;
     public List<string> FormsWithoutSubmit { get; } = [];
+    /// <summary>The deferred parts of the page (step 5): how many, how many had not arrived when the page was at rest, how many failed, how many have no plain link, and their addresses.</summary>
+    public int Deferred { get; set; }
+    public int DeferredPending { get; set; }
+    public int DeferredFailed { get; set; }
+    public int DeferredNoLink { get; set; }
+    public List<string> DeferredAddresses { get; } = [];
     public List<string> Console { get; } = [];
     public List<string> Requests { get; } = [];
 }
 
 /// <summary>What the server said of a page in its answer headers: the median of its server time over the warm requests, and the counts of the last one, with the budgets the page declared.</summary>
-sealed record Timing(string Page, double? Median, int Calls, int Trips, int Statements, int Bytes, (int Calls, int Trips, int Kb)? Budget, int Status, int Expect);
+sealed record Timing(string Page, double? Median, int Calls, int Trips, int Statements, int Bytes, (int Calls, int Trips, int Kb)? Budget, int Status, int Expect, double Limit = 30);
 
 /// <summary>The DevTools protocol over one WebSocket: a call gets its answer by its id, everything else is an event.</summary>
 sealed class Cdp : IDisposable
