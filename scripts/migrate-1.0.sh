@@ -63,9 +63,36 @@ copy_base "$app"
 new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
 did "base/ renewed: $old -> $new ($BASE_FROM)"
-for f in global.json Directory.Packages.props; do
-  if [ -f "$BASE_SRC/$f" ] && ! cmp -s "$BASE_SRC/$f" "$app/$f"; then cp "$BASE_SRC/$f" "$app/$f"; did "$f taken from the base (package versions and the SDK stand there)"; fi
-done
+if [ -f "$BASE_SRC/global.json" ] && ! cmp -s "$BASE_SRC/global.json" "$app/global.json"; then cp "$BASE_SRC/global.json" "$app/global.json"; did "global.json taken from the base (the SDK stands there)"; fi
+# Directory.Packages.props is merged: the base's versions win for the base's packages, a package that only the app names stays (with the comment right above it)
+merge_packages() {   # merge_packages <base file> <app file>: writes the merge to stdout, the names of the kept packages to $BASE_TMP/kept-packages
+  local b="$1" a="$2"
+  : > "$BASE_TMP/kept-packages"
+  if [ ! -f "$a" ]; then cat "$b"; return; fi
+  awk -v keptfile="$BASE_TMP/kept-packages" -v basefile="$b" '
+    function pname(l) { if (match(l, /PackageVersion[[:space:]]+Include="[^"]+"/) == 0) return ""; l = substr(l, RSTART, RLENGTH); sub(/^.*Include="/, "", l); sub(/"$/, "", l); return l }
+    BEGIN { while ((getline l < basefile) > 0) { if ((n = pname(l)) != "") have[n] = 1 } }
+    { prev2 = prev; prev = cur; cur = $0
+      n = pname($0)
+      if (n != "" && !(n in have)) {
+        if (prev ~ /^[[:space:]]*<!--.*-->[[:space:]]*$/) extra = extra prev "\n"
+        extra = extra $0 "\n"; print n >> keptfile
+      } }
+    END { printf "%s", extra > "/dev/stderr" }' "$a" 2> "$BASE_TMP/extra-lines"
+  if [ -s "$BASE_TMP/extra-lines" ]; then
+    awk -v extrafile="$BASE_TMP/extra-lines" '
+      { lines[NR] = $0 }
+      END { last = 0; for (i = 1; i <= NR; i++) if (lines[i] ~ /<\/ItemGroup>/) last = i
+        for (i = 1; i <= NR; i++) { if (i == last) { while ((getline l < extrafile) > 0) print l } print lines[i] } }' "$b"
+  else cat "$b"; fi
+}
+if [ -f "$BASE_SRC/Directory.Packages.props" ]; then
+  merge_packages "$BASE_SRC/Directory.Packages.props" "$app/Directory.Packages.props" > "$BASE_TMP/packages.merged"
+  if ! cmp -s "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"; then
+    cp "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"
+    did "Directory.Packages.props merged: the base's versions for the base's packages$([ -s "$BASE_TMP/kept-packages" ] && echo "; the app's own stay: $(paste -sd, "$BASE_TMP/kept-packages" | sed 's/,/, /g')")"
+  fi
+fi
 if [ ! -d "$app/base/ui" ] && [ -f "$app/Dockerfile" ] && grep -q '^COPY .*/ui ' "$app/Dockerfile"; then
   sed -i '/^COPY .*\/ui /d' "$app/Dockerfile"; did "Dockerfile: the line that copies base/ui is gone (the 1.0 modules carry their own look)"
 fi
