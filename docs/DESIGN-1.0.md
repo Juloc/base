@@ -18,7 +18,7 @@ Jularr today: Razor Pages as the host of a C# component tree (`Page`, `HtmlEleme
 | Page and component framework | **module `Base.Ui`** | Taken in its shape (a page composed from C# components), without Razor and MVC; rows are streamed, checks leave the hot path (section 5.1). |
 | Service framework, areas, `[ServiceEndpoint]` | **module `Base.Service`** | Taken, made lean: typed results, `Result` instead of exceptions for expected failures (CODE-04), no reflection per call. |
 | Permission keys per service | **module `Base.Service`** | Taken: a service and a page name a permission; the app maps its roles to permissions in one table. |
-| Batch contexts, SQL lanes, statement objects | **module `Base.Data`** | Taken, with one change: a request has one read connection and one read transaction, not one per service call (section 6). |
+| Batch contexts, SQL lanes, statement objects | **module `Base.Data`** | Taken, with one change: a request has one read connection, not a connection and a transaction per service call (section 6). |
 | Localization with resource keys | **module `Base.Ui`** | Translated: two text files per module (de, en) read at start; no language packs in the database. |
 | Theme tokens | **module `Base.Ui`** | The base's own `tokens.css` stays as it is (COLOR-01); nothing of `Theme.scss` is needed. |
 | Deferred sections and skeletons | **module `Base.Ui`** | Taken as it is: fixed-height skeleton, fragment loaded right after the page. |
@@ -51,7 +51,7 @@ samples/StartApp  the start project in the 1.0 layout
 scripts/ tools/ templates/ tests/Base.Tests docs/         as today
 ```
 
-Dependencies point one way: `Core ← Data ← Service ← Accounts ← Web`, and `Core ← Ui ← Web`. `Base.Ui` knows no account and no SQL; `Base.Service` knows no HTML.
+Dependencies point one way: `Core ← Data ← Service ← Accounts ← Web`, and `Service ← Ui ← Web` (the page pipeline needs the request scope). `Base.Ui` knows no account and writes no SQL; a page reaches data only through a service. `Base.Service` knows no HTML.
 
 ### An app made from it
 
@@ -90,7 +90,7 @@ public sealed class ReadItems : UserService<ItemsQuery, Page<ItemRow>>
 }
 ```
 
-  The framework does the rest, in this order, the same for a page and for the JSON door: check the input, take the caller (resolved once per request), check the permission in memory, run a read in the request's one read transaction or a write in its own (one call is one transaction), commit, count the call and its trips. Areas: `Public`, `User`, `Admin`, `System` (start and background work), `Door` (a key instead of a session, SEC-07).
+  The framework does the rest, in this order, the same for a page and for the JSON door: check the input, take the caller (resolved once per request), check the permission in memory, run a read on the request's one read connection or a write in its own transaction (one call is one transaction), commit, count the call and its trips. Areas: `Public`, `User`, `Admin`, `System` (start and background work), `Door` (a key instead of a session, SEC-07).
 - **Pages** call services through DI, never SQL and never HTTP.
 
 ## 3. What is kept from 0.x and where it lives
@@ -153,7 +153,7 @@ Unchanged: CODE-01 to CODE-05, CODE-07, DATA-02 to DATA-04, AUTH-01 to AUTH-10, 
 - **PAGE-02 (MUST)** A page loads, then renders: all data is there before the first byte is written, and rendering awaits nothing. A page calls services, never SQL. *Check:* yes.
 - **SVC-01 (MUST)** The backend has three layers (Data, Logic, Service). A service is the only door, names its operation and its permission, and one call is one transaction. *Test:* a service without a permission stops the start.
 - **PERF-01 (MUST)** A warm page answers within 30 ms on the server, a part loaded afterwards within 100 ms. Slow by nature and exempt, listed in one place: a step that hashes a password (AUTH-01), a call to the hub, a call to the AI. *Walk:* the server time of every page (measured and reported; the gate in CI is PERF-02 and PERF-04).
-- **PERF-02 (MUST)** A request has one read connection and one read transaction, reads the session with the shell once and the gate's facts once. A page makes at most 3 service calls and 3 trips to the database unless it declares more with a reason; a part that cannot keep the budget is a `Deferred` of fixed height. *Test:* the calls and trips of every page.
+- **PERF-02 (MUST)** A request has one read connection, read-only by the server, reads the session with the shell once and the gate's facts once. A page makes at most 3 service calls and 3 trips to the database unless it declares more with a reason; a part that cannot keep the budget is a `Deferred` of fixed height. *Test:* the calls and trips of every page.
 - **PERF-03 (MUST)** Files of the look are served from memory, compressed once, under an address that changes with their content.
 - **PERF-04 (MUST)** A page's HTML is at most 100 kB uncompressed unless it declares more with a reason; rows are streamed, and long children are deferred. *Test:* the size of every page.
 
@@ -215,7 +215,7 @@ The Jularr measurement says where a page's time goes: **into how often it asks, 
 
 One object per request, made by the framework, owns:
 
-- **One read connection and one read transaction** for every read service of the request, opened with the first statement and not before (a page answered from memory takes no connection). `BEGIN READ ONLY` travels in the same trip as that first statement, the end of the transaction with the last one.
+- **One read connection** for every read service of the request, opened with the first statement and not before (a page answered from memory takes no connection). Its sessions are read-only by the server's own setting, so a read service cannot write. There is **no explicit read transaction** (changed in step 1): a batch is its own implicit transaction, and an explicit one would add a `COMMIT` trip to every page. A page that needs one snapshot over several statements sends them in one batch.
 - **No trip without a statement.** The connection is not reset when it returns to the pool (nothing sets state on it); the statement timeout and the planner settings stand in the connection options, never as a command of their own.
 - **One shell read.** The first statement finds the session and brings what the frame needs with it: the person's name, role, language, theme, colour and form token. In the base that is the whole shell. A request for a fragment (a deferred part) asks only for the session.
 - **The gate's facts once.** The caller is resolved once and kept in the scope; a role's permissions are a frozen set in memory; the installation's settings are held in memory and renewed when one is written. No service call reads any of it again.
@@ -260,6 +260,16 @@ Every page has four, with a default and the right to declare more where it says 
 3. **`tools/measure.sh`:** one command that starts a release build with rows in real proportions and prints that table. (Jularr had no such command; its honest numbers needed two instances built by hand.)
 4. **In the running app:** every page keeps its counts and times; the administrator's page *Performance* shows them against the budgets, and a page far over one writes a log line.
 
+### Step 1, measured (2026-11-30)
+
+The walking skeleton (`samples/Skeleton`, one page, one service) on the development machine under load 2.4, release build, 10 000 rows, 50 a page, 20 warm requests (`scripts/measure.sh`):
+
+| Page | Total, median / 95th | Session with shell | Data | Render | Service calls | Trips | Statements | HTML |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 1.7 / 2.3 ms | 0.8 ms | 0.8 ms | 0.1 ms | 1 | 2 | 2 | 9.9 kB |
+
+PostgreSQL's statement log shows exactly the two statements, both prepared, and no `BEGIN`, `COMMIT`, `DISCARD ALL` or `SET`. Rendering 200 rows allocates as many bytes as rendering 2: none. **Limits:** one small page on loopback, a stub instead of the real session, no shell menu, no compression measured, and the time excludes sending the answer.
+
 ### Inputs from the Jularr measurement
 
 Measured on 2026-11-30 by a parallel session, on Jularr as it is; Jularr itself is not rebuilt. Server time is the wall time of a warm request on a kept loopback connection, without compression; statements come from the database's log. **Limits:** the test data was far smaller than a real installation, allocations were read from the code and not profiled, build time and layout shift were not measured. How fast the design above is, is not known until step 1 measures it.
@@ -280,7 +290,7 @@ Measured on 2026-11-30 by a parallel session, on Jularr as it is; Jularr itself 
 
 | Weak spot of Jularr | Number | The base instead |
 |---|---|---|
-| A service call is its own connection and transaction: five trips | about 1 ms a call; a trip 0.17 ms | one read connection and one read transaction per request; no trip without a statement |
+| A service call is its own connection and transaction: five trips | about 1 ms a call; a trip 0.17 ms | one read connection per request; no trip without a statement |
 | Pages are built from many small services | 12 to 41 calls a page | one page read; service calls and trips are budgets |
 | The gate repeats itself | the module check up to 23 times a page, the session 9 times | the gate's facts once per request; a write checks again inside its own transaction |
 | The shell is six services in a row, three more in the layout | 5 to 7 ms plus about 3 ms, also on every fragment | one shell read, inside the first trip; a fragment skips it; badges are deferred |
@@ -355,7 +365,7 @@ Hand work, in this order: an endpoint's body becomes a service (the SQL moves as
 7. **The plain form and SEC-04.** The form token is a new piece on the session; it gets its own tests (missing, wrong, another session's, a foreign origin).
 8. **Phone apps and other callers of `/api`.** A service keeps its `[ServiceEndpoint]` where something outside a page calls it; the report of the migration script lists these per app.
 9. **The design's own speed is not measured yet.** The Jularr numbers say what to avoid, not how fast the base will be. Step 1 exists to find out before anything else is built on it.
-10. **One read transaction per request and long requests.** A page that waits on something outside the database must give its connection back first; the scope reports outside work inside an open transaction, as Jularr does.
+10. **One read connection per request and long requests.** A page that waits on something outside the database must give its connection back first.
 
 ## 10. Decisions
 
