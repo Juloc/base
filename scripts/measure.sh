@@ -2,8 +2,12 @@
 # Measures the pages of the walking skeleton of 1.0 (samples/Skeleton) in a release build against a throwaway PostgreSQL
 # with 10 000 made-up items and a real person with a real session row (a made-up password hash that no password matches, so
 # nobody can sign in with it): warms each request, asks it 20 times, prints ONE table (server time by step from Server-Timing,
-# the counts of X-Base-Counts, the time curl saw) with a line for the page (GET /) and a line for creating an entry (POST /),
-# then the statements PostgreSQL logged for ONE request of each, so a hidden trip (BEGIN, COMMIT, DISCARD ALL, SET) would show. Counts are what CI gates (PageBudgetTests); the milliseconds here are only measured.
+# the counts of X-Base-Counts, the time curl saw) with a line for the page (GET /), for creating an entry (POST /), for the door
+# (GET /sign-in, no session) and for a real sign-in (POST /sign-in: a second person whose password is hashed by the base's own hasher, a made-up
+# authenticator secret, and many made-up one-time recovery codes, because a code of the app works once per 30 seconds; the skeleton's own
+# helper makes them). The sign-in is slow by design (the hash of the password, AUTH-01) and exempt from the 30 ms (PERF-01); its line is
+# printed to show how slow, and "calls" and "trips" do not see what it does (Op.Execute, the logic owns its connections).
+# Then the statements PostgreSQL logged for ONE request of each, so a hidden trip (BEGIN, COMMIT, DISCARD ALL, SET) would show. Counts are what CI gates (PageBudgetTests); the milliseconds here are only measured.
 # Usage: scripts/measure.sh        Needs: Docker, dotnet, curl, awk.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,6 +17,11 @@ RUNS=20
 TOKEN="measure-token"
 FORM_TOKEN="measure-form-token"
 USER_ID="00000000-0000-7000-8000-000000000001"
+SIGNIN_USER="measure-signin"
+SIGNIN_PASSWORD="measure-throwaway-password-0001"
+SIGNIN_SECRET="JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"      # made up (the same in the Totp examples of the tests), never a real secret
+RECOVERY_PREFIX="MEAS-0000-0000"
+RECOVERY_COUNT=200
 work="$(mktemp -d)"
 name="base-measure-pg-$$"
 app_pid=""
@@ -43,6 +52,10 @@ done
 [ "$port" -ne 0 ] || { echo "measure: no free port" >&2; exit 1; }
 
 export BASE_DB="Host=127.0.0.1;Port=$dbport;Database=base;Username=base;Password=test-throwaway"
+# the key of the encrypted authenticator secrets and the folder of its file: throwaway, in the work folder (the app would else write ./data)
+BASE_SECRET_KEY="$(head -c 32 /dev/urandom | base64)"
+export BASE_SECRET_KEY
+export BASE_DATA="$work/data"
 export ASPNETCORE_URLS="http://127.0.0.1:$port"
 export ASPNETCORE_ENVIRONMENT=Production
 nice -n 10 dotnet "samples/Skeleton/bin/Release/net10.0/Skeleton.dll" >"$work/app.log" 2>&1 &
@@ -63,15 +76,28 @@ insert into sk_items (id, user_id, title, note, done, created_at)
   from generate_series(1, 10000) g;
 analyze sk_items;
 SQL
+nice -n 10 dotnet "samples/Skeleton/bin/Release/net10.0/Skeleton.dll" seed-person "$SIGNIN_USER" "$SIGNIN_PASSWORD" "$SIGNIN_SECRET" "$RECOVERY_PREFIX" "$RECOVERY_COUNT" >"$work/seed.log" 2>&1 \
+  || { echo "measure: the helper that makes the sign-in person failed:" >&2; cat "$work/seed.log" >&2; exit 1; }
+echo 1 >"$work/recovery-n"
 
-# one request; the headers go to $1, the time curl saw to stdout. A POST sends the form as the page's own form does: the origin and the token.
+# one request; the headers go to $1, the time curl saw to stdout. A POST of the page sends the form as the page's own form does: the origin and the token.
+# GET /sign-in and POST /sign-in are the door: no session. The sign-in takes the next unused recovery code (each works once).
 ask() {
-  if [ "$2" = POST ]; then
-    curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" \
-      --data-urlencode "title=A made-up entry" --data-urlencode "note=Made up by measure.sh" --data-urlencode "_token=$FORM_TOKEN" "$url$3"
-  else
-    curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$TOKEN" "$url$3"
-  fi
+  case "$2 $3" in
+    "POST /sign-in")
+      local n code
+      n="$(cat "$work/recovery-n")"; echo $((n + 1)) >"$work/recovery-n"
+      code="$(printf '%s-%04d' "$RECOVERY_PREFIX" "$n")"
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Origin: $url" \
+        --data-urlencode "user=$SIGNIN_USER" --data-urlencode "password=$SIGNIN_PASSWORD" --data-urlencode "code=$code" "$url/sign-in" ;;
+    "GET /sign-in")
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' "$url/sign-in" ;;
+    "POST "*)
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -X POST -H "Cookie: skeleton_sid=$TOKEN" -H "Origin: $url" \
+        --data-urlencode "title=A made-up entry" --data-urlencode "note=Made up by measure.sh" --data-urlencode "_token=$FORM_TOKEN" "$url$3" ;;
+    *)
+      curl -s -o /dev/null -D "$1" -w '%{time_starttransfer}\n' -H "Cookie: skeleton_sid=$TOKEN" "$url$3" ;;
+  esac
 }
 
 # median and 95th percentile (nearest rank) of a column of the runs
@@ -79,7 +105,7 @@ pct() { awk -v c="$2" '{print $c}' "$1" | sort -n | awk -v p="$3" '{a[NR]=$1} EN
 
 # the page, warmed, then asked $RUNS times; one line per request: shell data render total curl_ms. Prints one table row.
 measure_row() {
-  local method="$1" path="$2" runs="$work/runs-$1"
+  local method="$1" path="$2" runs="$work/runs-$1-${2//\//_}"
   for _ in $(seq 1 "$WARM"); do ask "$work/h" "$method" "$path" >/dev/null; done
   : >"$runs"
   for _ in $(seq 1 "$RUNS"); do
@@ -105,16 +131,19 @@ measure_row() {
 
 echo
 echo "Skeleton, release build, $RUNS requests after $WARM warm-up, 10 000 items, 50 rows a page (times in ms, server steps from Server-Timing; a POST has no data and render step)"
+echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); its calls and trips are 0 on the read side because the logic owns its connections (Op.Execute)."
 printf '%-7s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
 measure_row GET /
 measure_row POST /
+measure_row GET /sign-in
+measure_row POST /sign-in
 
 # what PostgreSQL logged for one request of each kind
-for kind in GET POST; do
+for request in "GET /" "POST /" "GET /sign-in" "POST /sign-in"; do
   before="$(docker logs "$name" 2>&1 | wc -l)"
-  ask "$work/h" "$kind" / >/dev/null
+  ask "$work/h" "${request% *}" "${request#* }" >/dev/null
   sleep 0.5
   echo
-  echo "Statements PostgreSQL logged for one $kind /:"
+  echo "Statements PostgreSQL logged for one $request:"
   docker logs "$name" 2>&1 | tail -n +"$((before + 1))" | sed -E 's/^[0-9: .-]+ UTC \[[0-9]+\] //' | cut -c1-220
 done
