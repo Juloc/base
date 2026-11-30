@@ -60,7 +60,23 @@ public static class Ic
 /// </summary>
 public sealed class Icon(string name, string? cls = null) : IComponent
 {
-    public void Write(ref Html h) => Write(ref h, name, cls);
+    /// <summary>Draws the icon in this pack whatever the app uses (the catalogue shows both side by side); null follows the app's pack, as every icon does.</summary>
+    public bool? Filled { get; init; }
+
+    public void Write(ref Html h)
+    {
+        if (Filled is { } filled) Write(ref h, name, cls, filled);
+        else Write(ref h, name, cls);
+    }
+
+    /// <summary>The same icon in the named pack, whatever the app's pack is. Only the catalogue needs it.</summary>
+    public static void Write(ref Html h, string name, string? cls, bool filled)
+    {
+        h.Open(Tag.Svg); h.Class("icon"u8); if (filled) h.Class("filled"u8); if (cls is not null) h.Class(cls);
+        h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false");
+        h.Open(Tag.Use); h.IconHref(new IconSet(h.Icons.File, filled), name); h.Close(Tag.Use);
+        h.Close(Tag.Svg);
+    }
 
     /// <summary>The same icon written straight into the writer, for a component that writes its own markup (no object per icon in a row of a list).</summary>
     public static void Write(ref Html h, string name, string? cls = null)

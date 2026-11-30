@@ -12,7 +12,7 @@
 .cat-demo.on-surface { background: var(--glass-strong); }
 .cat-code { position: relative; margin: 0; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--surface-2); color: var(--text); font: 400 var(--text-s)/1.6 var(--font-mono); overflow-x: auto; white-space: pre; tab-size: 2; }
 .cat-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); }
+.cat-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); }
 .swatch { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-s); }
 .swatch i { height: 56px; border-radius: var(--r-m); border: 1px solid var(--line); }
 .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s2); }
@@ -66,3 +66,17 @@
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s3); }
 .cat-pad { padding: var(--s4); }
 .cat-cell { display: block; width: 160px; flex: none; }
+/* the catalogue as a page of the base (a server page inside the shell) */
+.cat-index { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.cat-group { display: flex; flex-direction: column; gap: var(--s6); scroll-margin-top: var(--s6); }
+.cat-group-title { margin: var(--s5) 0 0; font: 600 var(--text-xl)/1.2 var(--font); }
+.cat-title { margin: 0; font: 600 var(--text-l)/1.3 var(--font); }
+.cat-sub { margin: var(--s4) 0 var(--s2); font: 600 var(--text-m)/1.3 var(--font); }
+.cat-covers { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); font-size: var(--text-xs); color: var(--text-2); }
+.cat-demo { min-width: 0; }
+/* a component that is fixed to the window elsewhere stays in its box here */
+.cat-demo .float-bar, .cat-demo .action-bar { position: static; inset: auto; margin: 0; width: auto; }
+.cat-demo .dialog.as-page .dialog-foot { position: static; }
+.cat-demo .dialog.as-page { min-height: 0; margin: 0 auto; border-radius: var(--r-xl); padding-bottom: 0; }
+.cat-demo .auth-card { margin: 0; width: 100%; }
+.cat-item { min-width: 0; }
