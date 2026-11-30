@@ -46,9 +46,11 @@ public sealed class HubSettingsStore(SettingsStore store, SecretBox box)
         ActiveName = cfg.Active ? cfg.DisplayName : null;
     }
 
-    public async Task<HubConfig> GetAsync(CancellationToken ct = default)
+    public async Task<HubConfig> GetAsync(CancellationToken ct = default) => From(await store.GetInstanceAsync(ct));
+
+    /// <summary>The settings from rows already read (the secret decrypted here): a read service of 1.0 reads the rows on the request's own connection and asks no statement of this store.</summary>
+    public HubConfig From(IReadOnlyDictionary<string, string> all)
     {
-        var all = await store.GetInstanceAsync(ct);
         string? secret = null;
         if (Text(all, SecretKey) is { Length: > 0 } sealedValue)
         {
