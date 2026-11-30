@@ -157,6 +157,7 @@ echo "Skeleton, release build, $RUNS requests after $WARM warm-up, 10 000 items,
 echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); its calls and trips are 0 on the read side because the logic owns its connections (Op.Execute)."
 printf '%-25s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
 measure_row GET /
+measure_row GET /items/counts          # the part the list loads after itself: the numbers; 100 ms, not 30 (curl sends no marker, and its Accept is not HTML, so it gets the fragment)
 measure_row GET /items/new
 measure_row GET '/items/{id}'
 measure_row GET '/items/{id}/edit'
@@ -170,7 +171,7 @@ measure_row GET /sign-in
 measure_row POST /sign-in
 
 # what PostgreSQL logged for one request of each kind
-for request in "GET /" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
+for request in "GET /" "GET /items/counts" "GET /items/new" "GET /items/{id}" "GET /items/{id}/edit" "GET /items/{id}/delete" "GET /settings" "POST /items/new" "POST /items/{id}/edit" "POST /items/{id}/done" "POST /items/{del}/delete" "GET /sign-in" "POST /sign-in"; do
   before="$(docker logs "$name" 2>&1 | wc -l)"
   ask "$work/h" "${request% *}" "${request#* }" >/dev/null
   sleep 0.5
