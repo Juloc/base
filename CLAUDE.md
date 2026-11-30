@@ -12,7 +12,7 @@ The shared base of the app family: every new app is made from this repository. S
 7. **Test sparingly, verify by running** (TEST-01, TEST-02): `scripts/test.sh`, then start the start app and look at it (375 px and wide, light and dark). Say what was not checked.
 8. **Everything an app relies on is a promise.** Changing a file under `src/` or `ui/` changes every app at its next sync: bump `VERSION`, write the `CHANGELOG.md` entry, mark what breaks. Before a release run `scripts/outdated.sh` (OPS-07): versions are looked up live, never taken from memory.
 9. **Docs change with behaviour**, in the same commit. Small decisions go into [docs/DECISIONS.md](docs/DECISIONS.md), one sentence with its reason.
-10. **Commits** are small with a clear subject. Push only to `main` of this repository, never force.
+10. **Commits** are small with a clear subject, never force. Work goes to `dev` without asking (agent rules C-04): build branches are merged there, dev releases are pre-release tags. A release is `dev` merged into `main` with the tag and GitHub Release, only with the owner's yes; a change that alters every app's look is shown to him first. Build chats run on Sonnet, this chat on Opus (C-20).
 
 ## Map
 
