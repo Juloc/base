@@ -31,6 +31,7 @@ The look: two kinds of dialog, icon packs and brand logos, a colour per person, 
 - **New: `saveFile({ url, method, body, filename })`** of `base.js` (finance's export, decision 131): streams a large answer into the file where the browser has a save dialog, else a Blob download.
 - **`shell()`: a place counts as current for more paths** (finance): `{ href: '#/contracts', also: ['/budgets', '/forecast'] }`. **`capsule()`**: an entry with `when: false` is left out. **`navBadge()`** already puts a dot or a count on a menu entry (side menu and pill); nothing new was needed.
 - **New texts** `picker.*`, `period.*` in German and English.
+- **The models of the hub in the shape JulOS confirmed** (AI-01, decision 132): `GET {hub}/api/ai/v1/models` is read as `{ models: [{ id, provider, name, efforts, default }], default: id | null, unavailable: [provider ids] }`. `efforts` may be empty, the default may be null, and the providers in `unavailable` stand quietly under the model choice of the card *Connections* ("Not available right now: …"), never as an error; a 503 `ai_disabled` is `ai_unavailable`. `/api/hub-connection/check` answers `{ models, default, unavailable }`, each model with its `provider`. The older forms `{ data: [...] }` and `label` are no longer read. New text `conn.unavailable`.
 
 ## 0.5.0 (2026-11-30)
 

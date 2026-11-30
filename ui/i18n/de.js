@@ -323,6 +323,7 @@ export default {
   'conn.model': 'Modell',
   'conn.modelDefault': 'Standard der Zentrale',
   'conn.modelIsDefault': 'Standard',
+  'conn.unavailable': 'Gerade nicht verfügbar: {list}',
   'conn.effort': 'Aufwand',
   'conn.effortDefault': 'Standard des Modells',
   'conn.effort.minimal': 'Minimal',

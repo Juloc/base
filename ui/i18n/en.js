@@ -322,6 +322,7 @@ export default {
   'conn.model': 'Model',
   'conn.modelDefault': 'Default of the centre',
   'conn.modelIsDefault': 'default',
+  'conn.unavailable': 'Not available right now: {list}',
   'conn.effort': 'Effort',
   'conn.effortDefault': 'Default of the model',
   'conn.effort.minimal': 'Minimal',
