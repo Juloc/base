@@ -21,13 +21,13 @@ internal sealed class PeoplePage(ListPeople list, AppRoles roles) : Page
         new("people.col.name", static (ref Html h, PersonListed p) => h.Text(p.Person.Name)) { Link = static (ref Html h, PersonListed p) => h.SetUrl(Attr.Href, "/people/", p.Person.Id) },
         new("people.col.role", (ref Html h, PersonListed p) => h.Text(Words.Role(roles, p.Person.Role, h.Texts.Language))),
         new("people.col.state", static (ref Html h, PersonListed p) => Badge.Write(ref h, "people.state." + p.Person.State, StateKind(p.Person.State))),
-        new("people.col.origin", static (ref Html h, PersonListed p) => h.T(p.Person.ViaHub ? "people.via_hub" : "people.local")) { From = ColumnFrom.M },
+        new("people.col.origin", static (ref Html h, PersonListed p) => h.T(p.Person.ViaHub ? "people.via_hub" : "people.local")) { From = ColumnFrom.M, PhoneHide = true },
         new("people.col.last", static (ref Html h, PersonListed p) =>
         {
             if (p.Person.State == PersonState.Invited) { if (p.InviteUntil is { } until) h.T("people.invite_until", ("date", Html.MomentText(until))); else h.T("people.invite_expired"); }
             else if (p.Person.LastSeen is { } seen) h.T("people.last_seen", ("when", Html.MomentText(seen)));
             else h.T("people.never");
-        }) { From = ColumnFrom.L },
+        }) { From = ColumnFrom.L, PhoneHide = true },
     ];
 
     private Column<PersonListed>[]? _columns;

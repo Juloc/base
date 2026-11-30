@@ -126,7 +126,7 @@ public class PeoplePageTests
         var token = SkeletonKit.InviteTokenOf(made.Html);
         Assert.NotNull(token);
         Assert.Equal(43, token!.Length);                                                               // 256 random bits, URL-safe
-        Assert.Contains($"value=\"http://localhost/invite/{token}\"", made.Html);
+        Assert.Contains($"<code class=\"secret link-box\" aria-label=\"Invitation link\">http://localhost/invite/{token}</code>", made.Html);
         Assert.Contains("It works once and until", SkeletonKit.Plain(made.Html));
         var anna = await db.Data.QueryAsync("select state || ' ' || roles[1] from users where name = 'anna'", r => r.GetString(0), TestContext.Current.CancellationToken);
         Assert.Equal(["invited viewer"], anna);
