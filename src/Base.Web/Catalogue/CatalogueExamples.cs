@@ -99,7 +99,7 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
-    [Example("Forms", "Form with fields", "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04). The label stands above its field (FORM-01); a hidden field carries what travels with the form.", typeof(Form), typeof(FormControl), typeof(ControlKind), typeof(HiddenField))]
+    [Example("Forms", "Form with fields", "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04). The label stands above its field (FORM-01); a hidden field carries what travels with the form. A hint may hold words or numbers of the data ({n} in its text), encoded by the writer.", typeof(Form), typeof(FormControl), typeof(ControlKind), typeof(HiddenField))]
     private static IComponent FormExample()
     {
         // show
@@ -108,7 +108,7 @@ internal static partial class CatalogueExamples
             new FormControl("title", "catalog.field.title", state, maxLength: 100).Placeholder("catalog.field.title_ph").Required(),
             new FormControl("amount", "catalog.field.amount", state, ControlKind.Number).Range("0", "100").Hint("catalog.field.hint"),
             new FormControl("date", "catalog.field.date", state, ControlKind.Date),
-            new FormControl("note", "catalog.field.note", state, ControlKind.Multiline, maxLength: 500),
+            new FormControl("note", "catalog.field.note", state, ControlKind.Multiline, maxLength: 500).Hint("catalog.field.note_hint", ("n", 500)),
             new FormControl("q", "common.search", state, ControlKind.Search).LabelHidden("catalog.field.search"),
             new HiddenField("next", "/base/catalog"),
             new Button("common.save"));

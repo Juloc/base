@@ -219,6 +219,22 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_hint_may_take_words_and_numbers_that_the_writer_encodes_and_a_hint_without_them_stays_as_it_was()
+    {
+        var html = Render((ref Html h) =>
+        {
+            new FormControl("a", "t.label", FormState.Empty).Hint("t.limit", ("n", 80)).Write(ref h);
+            new FormControl("d", "t.label", FormState.Empty).Hint("t.limit", ("n", "8<0>")).Write(ref h);
+            new FormSelect("b", "t.label", FormState.Empty, [new("x", "t.a")]).Hint("t.limit", ("n", "\"5\"")).Write(ref h);
+            new FormControl("c", "t.label", FormState.Empty).Hint("t.hint").Write(ref h);
+        }, ("t.limit", "At most {n} characters"));
+        Assert.Contains("<p class=\"field-hint\" id=\"f-a-hint\">At most 80 characters</p>", html);
+        Assert.Contains("id=\"f-d-hint\">At most 8&lt;0&gt; characters</p>", html);
+        Assert.Contains("<p class=\"field-hint\" id=\"f-b-hint\">At most &quot;5&quot; characters</p>", html);
+        Assert.Contains("<p class=\"field-hint\" id=\"f-c-hint\">A hint</p>", html);
+    }
+
+    [Fact]
     public void A_select_a_check_box_a_switch_and_a_segmented_choice_are_real_controls_in_the_markup_of_0x()
     {
         var select = Render(new FormSelect("lang", "t.label", FormState.Empty, [new("de", "t.a"), new("en", "t.b")], "en"));
