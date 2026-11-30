@@ -71,7 +71,7 @@ public sealed class TableGroup<TRow>(string title, IReadOnlyList<TRow> rows)
     public string Title => title;
     public IReadOnlyList<TRow> Rows => rows;
 
-    /// <summary>The number shown beside the title, when the page knows it (a count of the group, not computed per request: LIST-01).</summary>
+    /// <summary>The number shown beside the title, when the page knows it (a count the page already has, for example from one grouped count in its own read; a service call per group would be a trip per group, PERF-02).</summary>
     public int? Count { get; init; }
 
     /// <summary>Whether the group is open when the page comes (default: open).</summary>
