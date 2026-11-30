@@ -31,10 +31,10 @@ internal sealed partial class SkeletonKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null)
+    public static async Task<SkeletonKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, string? webRoot = null)
     {
         var kit = new SkeletonKit(db);
-        kit.App = SkeletonHost.Build([], b =>
+        kit.App = SkeletonHost.Build(webRoot is null ? [] : ["--webroot", webRoot], b =>
         {
             b.Configuration["BASE_DB"] = db.ConnectionString;
             b.Configuration["BASE_SECRET_KEY"] = TestApp.Key;

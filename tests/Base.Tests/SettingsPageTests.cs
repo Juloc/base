@@ -139,6 +139,21 @@ public class SettingsPageTests
     }
 
     [Fact]
+    public void The_colour_rule_takes_only_rrggbb_and_stores_it_in_lower_case()
+    {
+        // 0.x: HttpTests.Settings_accept_only_known_keys_and_checked_values; the rule is the same code behind the appearance card (COLOR-01)
+        var rule = SettingRules.OfTheBase.Single(r => r.Key == "accent");
+        Assert.Equal(SettingScope.Person, rule.Scope);
+        string? Normalize(SettingRule r, string json) { using var doc = JsonDocument.Parse(json); return r.Normalize(doc.RootElement.Clone()); }
+        Assert.Equal("\"#00e5ff\"", Normalize(rule, "\"#00E5FF\""));
+        foreach (var bad in new[] { "\"red\"", "\"#00e5f\"", "\"#00e5ffaa\"", "\"url(x)\"", "\"#00e5fg\"", "5", "null", "[\"#00e5ff\"]" })
+            Assert.Null(Normalize(rule, bad));
+        // the same for the language and the light, the other two settings of a person in the base
+        Assert.Null(Normalize(SettingRules.OfTheBase.Single(r => r.Key == "lang"), "\"klingon\""));
+        Assert.Null(Normalize(SettingRules.OfTheBase.Single(r => r.Key == "scheme"), "5"));
+    }
+
+    [Fact]
     public async Task The_appearance_card_posts_to_the_base_and_leads_back_only_to_a_path_of_this_server()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

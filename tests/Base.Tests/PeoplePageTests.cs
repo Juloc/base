@@ -188,6 +188,24 @@ public class PeoplePageTests
     }
 
     [Fact]
+    public async Task The_role_of_a_person_of_the_hub_is_not_changed_here_and_the_list_says_where_they_come_from()
+    {
+        // 0.x: the role comes from the hub at every sign-in, so nobody here can overrule it (HubSignInTests.The_role_comes_from_the_hub_at_every_sign_in_and_cannot_be_set_here)
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var anna = await kit.AddPersonAsync("anna", "member");
+        await db.ExecAsync("update users set hub_sub = 'sub-anna' where id = $1", anna.Id);
+
+        var refused = await kit.SendFormAsync($"/people/{anna.Id}/role", admin.Who, ("role", "viewer"));
+        Assert.NotEqual(HttpStatusCode.SeeOther, refused.Response.StatusCode);
+        Assert.Contains("The role of this person comes from the central sign-in.", SkeletonKit.Plain(refused.Html));
+        Assert.Equal(["member"], await db.Data.QueryAsync("select roles[1] from users where name = 'anna'", r => r.GetString(0), TestContext.Current.CancellationToken));
+        // the list says where the person comes from
+        Assert.Contains("Central sign-in", SkeletonKit.Plain((await kit.VisitAsync("/people", admin.Who)).Html));
+    }
+
+    [Fact]
     public async Task The_last_administrator_cannot_be_demoted_blocked_or_deleted_and_nobody_acts_on_themselves()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

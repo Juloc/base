@@ -23,6 +23,25 @@ public class PageGuardTests
 
     private static Task<long> Rows(TestDb db) => db.ScalarAsync<long>("select count(*) from sk_items");
 
+    // ---- a restart ----
+
+    [Fact]
+    public async Task A_restart_of_the_server_signs_nobody_out()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        string token;
+        await using (var first = await SkeletonKit.StartAsync(db))
+        {
+            var jul = await first.AddPersonAsync("jul", "member");
+            token = jul.Token;
+            Assert.Equal(HttpStatusCode.OK, (await first.Client.SendAsync(first.Get("/", token))).StatusCode);
+        }
+        // a new process on the same database: nothing of the session lives in memory or hangs on a key made at start
+        await using var second = await SkeletonKit.StartAsync(db);
+        Assert.Equal(HttpStatusCode.OK, (await second.Client.SendAsync(second.Get("/", token))).StatusCode);
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions"));
+    }
+
     // ---- no session ----
 
     [Fact]
