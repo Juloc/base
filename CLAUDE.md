@@ -2,6 +2,7 @@
 
 The shared base of the app family: every new app is made from this repository. Short list; if a rule does not help, delete it.
 
+0. **The owner's ground rules apply on top** (the agent rules, loaded from `~/.claude/CLAUDE.md` on the owner's machine).
 1. **The rulebook is [docs/RULES.md](docs/RULES.md).** Rules have numbers (`AUTH-03`); cite them in comments and reviews. A change that touches a rule changes the rule, its test and the code in one commit.
 2. **The base knows every part** (CODE-07, the owner's rule of 2026-11-29). An app builds a missing part itself as a stopgap so it is never held up, tells this chat at once and hands the part over; the base builds it properly (catalogue entry, tests) for its next release. Parts of the look are always taken over; a server part when a second app needs it. Later steps (passkeys, the AI client) are not built ahead.
 3. **Own code, few packages** (CODE-02, CODE-03): Npgsql, Argon2 and Microsoft's token library, nothing else without changing the rule. Never write cryptography, password hashing, WebAuthn or TLS.
