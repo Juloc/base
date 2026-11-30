@@ -1,0 +1,77 @@
+using System.Text.Json;
+using Base.Accounts;
+using Base.Core;
+using Base.Service;
+
+namespace Base.Web.Settings;
+
+/// <summary>
+/// The stored settings of the person (language, light or dark, colour, and the app's own), by key as JSON, and only the keys the app declared for a person (OPS-03): a value left over from an old version is not shown. The id of the person is the
+/// caller's, never an input (DATA-03). Any signed-in person, whatever the role (<see cref="Permissions.Session"/>).
+/// </summary>
+public sealed class ReadPersonSettings(SettingRules rules) : Service<None, IReadOnlyDictionary<string, string>>
+{
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
+
+    protected override async ValueTask<Result<IReadOnlyDictionary<string, string>>> Run(Call<None> c)
+    {
+        var rows = await c.Sql.QueryAsync(SettingsStore.PersonSql, static r => (Key: r.GetString(0), Json: r.GetString(1)), c.Ct, c.UserId);
+        return rows.Where(r => rules.Find(SettingScope.Person, r.Key) is not null).ToDictionary(r => r.Key, r => r.Json);
+    }
+}
+
+/// <summary>The stored settings of the installation (the trusted proxies), only the declared keys. For whoever holds <see cref="BasePermissions.Settings"/> (the role admin always).</summary>
+public sealed class ReadInstallationSettings(SettingRules rules) : Service<None, IReadOnlyDictionary<string, string>>
+{
+    public override ServiceInfo Info => new(Op.Read, BasePermissions.Settings, Area.Admin);
+
+    protected override async ValueTask<Result<IReadOnlyDictionary<string, string>>> Run(Call<None> c)
+    {
+        var rows = await c.Sql.QueryAsync(SettingsStore.InstanceSql, static r => (Key: r.GetString(0), Json: r.GetString(1)), c.Ct);
+        return rows.Where(r => rules.Find(SettingScope.Instance, r.Key) is not null).ToDictionary(r => r.Key, r => r.Json);
+    }
+}
+
+/// <summary>
+/// Writes settings of the installation. Every key must be a setting of the installation that the app declared and every value must pass the rule of its key, so a form cannot make the server store anything it likes (OPS-03); unknown keys are
+/// refused before anything is written. A null value takes the setting back to its default. The trusted proxies take effect at once (the server's own memory is told, as in 0.x). A dangerous step: a wrong list lets another machine say whose address
+/// a request has, so it asks the administrator to confirm it is them first (AUTH-15, <c>installation.settings</c>). Execute, not Write: the logic of the store owns its statements and the proxy list in memory is changed after them.
+/// </summary>
+public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore store, ProxyTrust proxies) : Service<SaveSettingsInput, None>
+{
+    public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin) { StepUp = "installation.settings" };
+
+    /// <summary>The checked values by key (null: back to the default), and the wrong keys.</summary>
+    private (string[] Keys, string?[] Values, Validator Check) Clean(SaveSettingsInput input)
+    {
+        var v = new Validator();
+        var keys = new List<string>();
+        var values = new List<string?>();
+        foreach (var change in input.Changes)
+        {
+            if (rules.Find(SettingScope.Instance, change.Key) is not { } rule) { v.Fail(change.Key, Validator.NotValid); continue; }
+            if (change.Json is null) { keys.Add(change.Key); values.Add(null); continue; }
+            string? stored = null;
+            try { using var doc = JsonDocument.Parse(change.Json); stored = rule.Normalize(doc.RootElement.Clone()); }
+            catch (JsonException) { /* not JSON at all: the same as a value the rule refuses */ }
+            if (stored is null) { v.Fail(change.Key, Validator.NotValid); continue; }
+            keys.Add(change.Key);
+            values.Add(stored);
+        }
+        return ([.. keys], [.. values], v);
+    }
+
+    protected override Error? Validate(SaveSettingsInput input) => Clean(input).Check.Error;
+
+    protected override async ValueTask<Result<None>> Run(Call<SaveSettingsInput> c)
+    {
+        var (keys, values, _) = Clean(c.In);
+        for (var i = 0; i < keys.Length; i++)
+        {
+            if (values[i] is { } json) await store.SetInstanceAsync(keys[i], json, c.Ct);
+            else await store.DeleteInstanceAsync(keys[i], c.Ct);
+            if (keys[i] == ProxyTrust.SettingKey) proxies.Apply(values[i]);
+        }
+        return new None();
+    }
+}

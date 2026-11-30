@@ -8,7 +8,7 @@ namespace Base.Service;
 /// asked for. Pages and the JSON door both call services through it, so both are checked and counted the same way.
 /// The order of a call: the caller, the permission (in memory), the input, then a read on the one read connection or a write in its own transaction.
 /// </summary>
-public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions) : IAsyncDisposable
+public sealed class RequestScope(DataSources data, ICallerReader callers, ISessionGate gate, Permissions permissions, TimeProvider? clock = null) : IAsyncDisposable
 {
     private bool _resolved;
 
@@ -55,6 +55,9 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         {
             if (Caller is not { } known) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
             if (!permissions.Has(known.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());
+            // a dangerous step asks for a proof of the last minutes before anything else is looked at (AUTH-15): refused with its own code, so the page can lead to the confirm page and back
+            if (info.StepUp is { } purpose && !StepUpRule.IsFresh(known.ConfirmedAt, (clock ?? TimeProvider.System).GetUtcNow()))
+                return ValueTask.FromResult<Result<TOut>>(StepUpRule.Needed(purpose));
             caller = known;
         }
         if (service.Check(input) is { } invalid) return ValueTask.FromResult<Result<TOut>>(invalid);

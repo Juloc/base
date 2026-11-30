@@ -65,7 +65,10 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         await db.ExecAsync("delete from recovery_codes where user_id = $1 and code_hash = $2", ct, id, hash) == 1;
 
     public async Task<int> RecoveryLeftAsync(Guid id, CancellationToken ct = default) =>
-        (int)await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = $1", ct, id);
+        (int)await db.ScalarAsync<long>(RecoveryLeftSql, ct, id);
+
+    /// <summary>The statement of <see cref="RecoveryLeftAsync"/>, one text for both ways to ask it (the logic on its own connection, the 1.0 service on the request's read connection).</summary>
+    internal const string RecoveryLeftSql = "select count(*) from recovery_codes where user_id = $1";
 
     public Task ConfirmAsync(Guid id, CancellationToken ct = default) => db.ExecAsync("update users set totp_confirmed = true where id = $1", ct, id);
 
@@ -105,8 +108,34 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     // ---- Managing people (PeopleService decides; these are the statements) ----
 
     public async Task<IReadOnlyList<PersonRow>> ListAsync(CancellationToken ct = default) =>
-        await db.QueryAsync("select u.id, u.name, u.roles[1], u.state, u.hub_sub is not null, u.created_at, (select max(s.last_seen) from sessions s where s.user_id = u.id) from users u where not (u.state = 'active' and not u.totp_confirmed and u.hub_sub is null) order by lower(u.name)",
-            r => new PersonRow(r.GetGuid(0), r.GetString(1), r.TextOrNull(2), r.GetString(3), r.GetBoolean(4), r.Time(5), r.IsDBNull(6) ? null : r.Time(6)), ct);
+        await db.QueryAsync(ListSql, ReadPerson, ct);
+
+    /// <summary>The statement of <see cref="ListAsync"/>, for the 1.0 service that reads the list on the request's read connection.</summary>
+    internal const string ListSql = PersonSelect + PersonFrom + " where not (u.state = 'active' and not u.totp_confirmed and u.hub_sub is null) order by lower(u.name)";
+
+    private const string NotUnfinished = "not (u.state = 'active' and not u.totp_confirmed and u.hub_sub is null)";
+
+    /// <summary>
+    /// A page of the same list for the 1.0 page of the people, with the end of each person's open invitation as the last column, in ONE statement: the rows after a name ($2, in lower case), at most $3 of them, by name. $1 is the time now.
+    /// The page asks for one more than it shows, to know whether there is a next one (the list is never counted, LIST-01).
+    /// </summary>
+    internal const string PeoplePageSql = PersonSelect + ", (select max(i.expires_at) from invites i where i.user_id = u.id and i.used_at is null and i.expires_at > $1)" + PersonFrom + " where " + NotUnfinished + " and lower(u.name) > $2 order by lower(u.name) limit $3";
+
+    /// <summary>One person of the same list (the same rows, so a page that names a person sees what the list shows), with the end of their open invitation last. $1 is the time now, $2 the id.</summary>
+    internal const string PersonSql = PersonSelect + ", (select max(i.expires_at) from invites i where i.user_id = u.id and i.used_at is null and i.expires_at > $1)" + PersonFrom + " where u.id = $2 and " + NotUnfinished;
+
+    private const string PersonSelect = "select u.id, u.name, u.roles[1], u.state, u.hub_sub is not null, u.created_at, (select max(s.last_seen) from sessions s where s.user_id = u.id)";
+    private const string PersonFrom = " from users u";
+
+    internal static PersonRow ReadPerson(NpgsqlDataReader r) =>
+        new(r.GetGuid(0), r.GetString(1), r.TextOrNull(2), r.GetString(3), r.GetBoolean(4), r.Time(5), r.IsDBNull(6) ? null : r.Time(6));
+
+    /// <summary>A person of <see cref="PeoplePageSql"/> or <see cref="PersonSql"/>: the row, and the end of their open invitation (only a person who is invited has one that counts).</summary>
+    internal static PersonListed ReadListed(NpgsqlDataReader r)
+    {
+        var person = ReadPerson(r);
+        return new PersonListed(person, person.State == PersonState.Invited && !r.IsDBNull(7) ? r.Time(7) : null);
+    }
 
     /// <summary>Makes a person who has not set up a password yet (an invitation follows). The password and the authenticator key are placeholders nobody can use: the person is not "confirmed".</summary>
     public async Task<UserRow> CreateInvitedAsync(string name, string role, CancellationToken ct = default)

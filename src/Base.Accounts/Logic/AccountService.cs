@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Base.Core;
+using Base.Service;
 using Microsoft.Extensions.Logging;
 
 namespace Base.Accounts;
@@ -221,9 +222,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     // ---- "Confirm it is you" before a dangerous step of an app (AUTH-15) ----
 
     /// <summary>So long a proof stands for the session it was given in: a sign-in, the password, a code, or a sign-in at the hub of the last five minutes.</summary>
-    public static readonly TimeSpan StepUpWindow = TimeSpan.FromMinutes(5);
-    /// <summary>The clocks of the hub and the app may differ by this much (the same allowance as for its tokens).</summary>
-    private static readonly TimeSpan Skew = TimeSpan.FromMinutes(1);
+    public static readonly TimeSpan StepUpWindow = StepUpRule.Window;     // one rule for the logic and the service framework (1.0 step 6a)
 
     private static readonly Error StepUpNeeded = Error.Forbidden("stepup.needed", "Confirm it is you first.");
     private static readonly Error StepUpHub = Error.Forbidden("stepup.hub", "Confirm it is you with a new sign-in at the hub.");
@@ -242,9 +241,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
 
     private bool IsFresh(DateTimeOffset? at)
     {
-        if (at is not { } t) return false;
-        var now = clock.GetUtcNow();
-        return t <= now + Skew && now - t <= StepUpWindow;
+        return StepUpRule.IsFresh(at, clock.GetUtcNow());
     }
 
     /// <summary>

@@ -99,8 +99,13 @@ public sealed class SessionStore(NpgsqlDataSource db)
         db.ExecAsync("delete from sessions where user_id = $1 and id <> $2", ct, userId, keepId);
 
     public async Task<IReadOnlyList<SessionListItem>> ListAsync(Guid userId, Guid currentId, CancellationToken ct = default) =>
-        await db.QueryAsync($"select s.id, s.created_at, s.last_seen, s.user_agent, s.ip from sessions s join users u on u.id = s.user_id where s.user_id = $1 and {Valid} order by s.last_seen desc",
-            r => new SessionListItem(r.GetGuid(0), r.GetGuid(0) == currentId, r.Time(1), r.Time(2), r.TextOrNull(3), r.TextOrNull(4)), ct, userId);
+        await db.QueryAsync(ListSql, r => ReadItem(r, currentId), ct, userId);
+
+    /// <summary>The statement of <see cref="ListAsync"/>, for the 1.0 service that reads the devices on the request's read connection.</summary>
+    internal static readonly string ListSql = $"select s.id, s.created_at, s.last_seen, s.user_agent, s.ip from sessions s join users u on u.id = s.user_id where s.user_id = $1 and {Valid} order by s.last_seen desc";
+
+    internal static SessionListItem ReadItem(NpgsqlDataReader r, Guid currentId) =>
+        new(r.GetGuid(0), r.GetGuid(0) == currentId, r.Time(1), r.Time(2), r.TextOrNull(3), r.TextOrNull(4));
 
     /// <summary>Ends every session of a person (they were blocked, or their role no longer exists).</summary>
     public Task<int> DeleteAllOfAsync(Guid userId, CancellationToken ct = default) => db.ExecAsync("delete from sessions where user_id = $1", ct, userId);
