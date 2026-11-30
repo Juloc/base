@@ -65,6 +65,8 @@ public static class BaseApp
         services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, options.Assembly);
         services.AddSingleton<IClientReader, WebClientReader>();
         services.AddSingleton<ProxyTrust>();
+        services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
+        services.AddSingleton<LiveStreams>();
         services.AddSingleton<HealthState>();
         services.AddSingleton<RateLimit>();
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
@@ -170,6 +172,7 @@ public static class BaseApp
         app.MapHealth(info);
         app.MapAbout(info, options);
         app.MapHubDoors();
+        app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
         app.MapPwa(info, options, new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);

@@ -22,17 +22,17 @@ public class DoorTests
     /// <summary>The routes the app of a test adds: two under the door, one outside it. The handler says whether anybody resolved who is asking.</summary>
     internal static void MapRoutes(WebApplication app)
     {
-        app.MapMethods("/api/v1/assets/{id}", ["GET", "POST", "PUT", "PATCH", "DELETE"], async (string id, HttpContext ctx) =>
+        app.MapMethods("/api/dev/assets/{id}", ["GET", "POST", "PUT", "PATCH", "DELETE"], async (string id, HttpContext ctx) =>
         {
             var body = await new StreamReader(ctx.Request.Body).ReadToEndAsync();
             return Results.Json(new { id, identity = ctx.RequestServices.GetRequiredService<Base.Service.RequestScope>().Caller is not null, length = body.Length });
         });
-        app.MapGet("/api/v10/x", () => "outside");
+        app.MapGet("/api/dev10/x", () => "outside");
     }
 
     private static Task<StartAppKit> StartAsync(TestDb db, params ApiDoor[] doors) => StartAppKit.StartAsync(db, options: o => o with { Doors = doors }, map: MapRoutes);
 
-    private static HttpRequestMessage Door(HttpMethod method, string url = "/api/v1/assets/7", string? key = Key, string? cookie = null, HttpContent? content = null)
+    private static HttpRequestMessage Door(HttpMethod method, string url = "/api/dev/assets/7", string? key = Key, string? cookie = null, HttpContent? content = null)
     {
         var req = new HttpRequestMessage(method, url) { Content = content };
         if (key is not null) req.Headers.TryAddWithoutValidation("Authorization", key);
@@ -48,7 +48,7 @@ public class DoorTests
     public async Task A_door_answers_401_without_a_passing_check_for_every_method()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1024));
         foreach (var m in Methods)
         {
             foreach (var key in new string?[] { null, "Bearer wrong", "Bearer" })
@@ -64,7 +64,7 @@ public class DoorTests
     public async Task A_passing_check_needs_neither_the_header_nor_the_origin_and_sets_no_identity()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1024));
         foreach (var m in Methods)
         {
             var r = await kit.Client.SendAsync(Door(m, content: m == HttpMethod.Get ? null : new StringContent("abc")));
@@ -81,7 +81,7 @@ public class DoorTests
     public async Task A_valid_session_cookie_alone_never_opens_a_door_and_is_not_read_inside_one()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1024));
         var cookie = StartAppKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Door(HttpMethod.Get, "/", key: null, cookie: cookie))).StatusCode);   // the cookie is good: a page opens
 
@@ -100,10 +100,10 @@ public class DoorTests
     {
         // Routing ignores case, so /api/V1/... reaches the same endpoint. The door must cover it too: otherwise a session cookie would be all it takes.
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1024));
         var cookie = StartAppKit.Cookie + "=" + (await kit.AddPersonAsync("jul", "admin")).Token;
 
-        foreach (var url in new[] { "/api/V1/assets/7", "/API/v1/assets/7", "/Api/V1/Assets/7" })
+        foreach (var url in new[] { "/api/DEV/assets/7", "/API/dev/assets/7", "/Api/Dev/Assets/7" })
         {
             Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client.SendAsync(Door(HttpMethod.Get, url, key: null, cookie: cookie))).StatusCode);
             var browser = Door(HttpMethod.Post, url, key: null, cookie: cookie);                         // with the header and the Origin of a browser
@@ -119,9 +119,9 @@ public class DoorTests
     public async Task A_passed_check_reaches_nothing_outside_the_door()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1024));
-        // whole segments: /api/v10 is not under /api/v1, so the door does not ask its check there (the route is the app's own and answers by itself)
-        Assert.Equal("outside", await (await kit.Client.SendAsync(Door(HttpMethod.Get, "/api/v10/x", key: null))).Content.ReadAsStringAsync());
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1024));
+        // whole segments: /api/dev10 is not under /api/dev, so the door does not ask its check there (the route is the app's own and answers by itself)
+        Assert.Equal("outside", await (await kit.Client.SendAsync(Door(HttpMethod.Get, "/api/dev10/x", key: null))).Content.ReadAsStringAsync());
         // the key is worth nothing to the pages of the base: they still want a session (a page) or the token and the origin (a post)
         foreach (var url in new[] { "/", "/people", "/account", "/settings/installation" })
         {
@@ -132,14 +132,14 @@ public class DoorTests
         var post = Door(HttpMethod.Post, "/sign-out", content: new FormUrlEncodedContent([]));          // the key, but neither the header, the origin nor a session
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(post)).StatusCode);
         // another spelling of a path outside is not the door either
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Door(HttpMethod.Get, "/api/V10/x", key: null))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Door(HttpMethod.Get, "/api/DEV10/x", key: null))).StatusCode);
     }
 
     [Fact]
     public async Task A_body_over_the_limit_of_the_door_is_refused_declared_and_while_reading()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using (var kit = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 10)))
+        await using (var kit = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 10)))
         {
             Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Door(HttpMethod.Post, content: new StringContent("0123456789")))).StatusCode);
             Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await kit.Client.SendAsync(Door(HttpMethod.Post, content: new StringContent("0123456789X")))).StatusCode);
@@ -147,7 +147,7 @@ public class DoorTests
             Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await kit.Client.SendAsync(Door(HttpMethod.Post, content: new Unsized(new string('x', 500))))).StatusCode);
         }
         // the limit is the door's own, not the 64 KiB of the rest
-        await using var wide = await StartAsync(db, new ApiDoor("/api/v1", KeyOk, 1 << 20));
+        await using var wide = await StartAsync(db, new ApiDoor("/api/dev", KeyOk, 1 << 20));
         Assert.Equal(HttpStatusCode.OK, (await wide.Client.SendAsync(Door(HttpMethod.Post, content: new StringContent(new string('x', 200_000))))).StatusCode);
     }
 
@@ -155,7 +155,7 @@ public class DoorTests
     public async Task A_check_that_fails_lets_nobody_in()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, new ApiDoor("/api/v1", _ => throw new InvalidOperationException("boom"), 1024));
+        await using var kit = await StartAsync(db, new ApiDoor("/api/dev", _ => throw new InvalidOperationException("boom"), 1024));
         Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client.SendAsync(Door(HttpMethod.Get))).StatusCode);
     }
 
@@ -204,10 +204,10 @@ public class DoorTests
     [Fact]
     public void A_door_needs_a_check_and_may_not_cover_a_path_the_base_serves_or_another_door()
     {
-        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/v1", null!, 10)], []));
-        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/v1", KeyOk, 10)], ["/api/v1/open"]));
-        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/v1", KeyOk, 10), new ApiDoor("/api/v1/x", KeyOk, 10)], []));
-        ApiDoor.Validate([new ApiDoor("/api/v1", KeyOk, 10), new ApiDoor("/api/v10", KeyOk, 10), new ApiDoor("/api/devices/v2", KeyOk, 10)], RawDoors.All.Select(d => d.Path));   // fine
+        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/dev", null!, 10)], []));
+        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/dev", KeyOk, 10)], ["/api/dev/open"]));
+        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/dev", KeyOk, 10), new ApiDoor("/api/dev/x", KeyOk, 10)], []));
+        ApiDoor.Validate([new ApiDoor("/api/dev", KeyOk, 10), new ApiDoor("/api/dev10", KeyOk, 10), new ApiDoor("/api/devices/v2", KeyOk, 10)], RawDoors.All.Select(d => d.Path));   // fine
     }
 
     [Fact]

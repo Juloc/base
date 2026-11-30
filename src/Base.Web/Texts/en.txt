@@ -422,6 +422,26 @@ catalog.p7a.tiles.never = Never
 catalog.p7a.tiles.never_line = Only when you press the button.
 catalog.p7a.flash.text = This entry was just added.
 catalog.p7a.meter.storage = Storage
+
+# step 7d: the examples of the framework parts
+catalog.p7d.table.label = Example routes
+catalog.p7d.table.name = Name
+catalog.p7d.table.target = Target
+catalog.p7d.dialog.title = A route
+catalog.p7d.dialog.name = Name
+catalog.p7d.dialog.target = Target
+catalog.p7d.dialog.tls = Use https
+catalog.p7d.dialog.tls_hint = A certificate is kept for this name.
+catalog.p7d.dialog.note = Note
+catalog.p7d.badge.text = A badge sits on a place of the menu. Give it with page.Badge(path, MenuBadge.Of(count)), MenuBadge.Dot or MenuBadge.Mark.
+catalog.p7d.set.title = Certificates and statistics
+catalog.p7d.set.warn = Warn before a certificate runs out (days)
+catalog.p7d.set.warn_hint = From 1 to 90 days.
+catalog.p7d.set.stats = Keep statistics
+catalog.p7d.set.email = Contact address for certificates
+catalog.p7d.set.level = Level
+catalog.p7d.set.level_low = Low
+catalog.p7d.set.level_high = High
 # step 7b: the examples of the chart, the feed, the day list, the picker, the side panel and the file drop
 catalog.live.chart.title = Spending by month
 catalog.live.feed.label = Recent events

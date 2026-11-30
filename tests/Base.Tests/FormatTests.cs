@@ -1,0 +1,187 @@
+using System.Buffers;
+using System.Text;
+using Base.Core;
+using Base.Ui;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The formats of the server (1.0 step 7d): numbers, sizes, percentages, dates and relative times in German and English, by the pure functions with a manual clock and by the writers; and the texts that depend on a count or a server code.
+/// </summary>
+public class FormatTests
+{
+    private static readonly IReadOnlyDictionary<string, TextSet> All = Texts.Load(typeof(Page).Assembly);
+    private static FormatSpec De => All["de"].Format;
+    private static FormatSpec En => All["en"].Format;
+
+    private static string Run(Func<Span<char>, int> f)
+    {
+        Span<char> b = stackalloc char[Format.BufferSize];
+        return new string(b[..f(b)]);
+    }
+
+    private static string Num(double v, int d, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Number(b, v, d, s)]); }
+    private static string Compact(double v, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Compact(b, v, s)]); }
+    private static string Bytes(long v, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Bytes(b, v, s)]); }
+    private static string Percent(double v, int d, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Percent(b, v, d, s)]); }
+
+    [Fact]
+    public void Numbers_have_the_grouping_and_the_decimal_mark_of_the_language()
+    {
+        Assert.Equal("1,234,567.50", Num(1234567.5, 2, En));
+        Assert.Equal("1.234.567,50", Num(1234567.5, 2, De));
+        Assert.Equal("0", Num(0, 0, En));
+        Assert.Equal("999", Num(999, 0, En));
+        Assert.Equal("1,000", Num(1000, 0, En));
+        Assert.Equal("-1.234,5", Num(-1234.5, 1, De));
+        Assert.Equal("0.0", Num(-0.04, 1, En));                       // a small negative that rounds to zero has no sign
+        Assert.Equal("3", Num(2.5, 0, En));                           // the half goes away from zero
+        Assert.Equal("12.346", Num(12.3456, 3, En));
+        Assert.Equal("1E+18", Num(1e18, 0, En));                                                  // beyond 1e15 it is written plain
+        Assert.Equal("NaN", Num(double.NaN, 0, En));
+    }
+
+    [Fact]
+    public void Compact_numbers_and_sizes_choose_their_unit_and_their_decimals()
+    {
+        Assert.Equal("999", Compact(999, En));
+        Assert.Equal("1.2K", Compact(1234, En));
+        Assert.Equal("12K", Compact(12_345, En));
+        Assert.Equal("123K", Compact(123_456, En));
+        Assert.Equal("1M", Compact(999_999, En));                     // 1000K is 1M
+        Assert.Equal("3.4M", Compact(3_400_000, En));
+        Assert.Equal("-1.2K", Compact(-1234, En));
+        Assert.Equal("1,2 Tsd.", Compact(1234, De));
+        Assert.Equal("2 Mio.", Compact(2_000_000, De));
+        Assert.Equal("5 Mrd.", Compact(5e9, De));
+
+        Assert.Equal("999 B", Bytes(999, En));
+        Assert.Equal("1.5 MB", Bytes(1_500_000, En));
+        Assert.Equal("1,5 MB", Bytes(1_500_000, De));
+        Assert.Equal("12 kB", Bytes(12_345, En));
+        Assert.Equal("1 MB", Bytes(999_999, En));
+        Assert.Equal("2 TB", Bytes(2_000_000_000_000, En));
+        Assert.Equal("0 B", Bytes(0, En));
+    }
+
+    [Fact]
+    public void A_percentage_is_a_fraction_times_a_hundred_in_the_pattern_of_the_language()
+    {
+        Assert.Equal("12.5%", Percent(0.125, 1, En));
+        Assert.Equal("12,5 %", Percent(0.125, 1, De));
+        Assert.Equal("100%", Percent(1, 0, En));
+        Assert.Equal("-5 %", Percent(-0.05, 0, De));
+    }
+
+    private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+
+    [Fact]
+    public void Dates_and_times_are_written_in_the_zone_and_the_pattern_of_the_language()
+    {
+        var at = new DateTimeOffset(2026, 11, 30, 13, 5, 9, TimeSpan.Zero);
+        Assert.Equal("2026-11-30 13:05", Run(b => Format.DateTime(b, at, TimeZoneInfo.Utc, En)));
+        Assert.Equal("30.11.2026 14:05", Run(b => Format.DateTime(b, at, Berlin, De)));       // winter time: one hour on
+        Assert.Equal("14:05", Run(b => Format.Clock(b, at, Berlin)));
+        var summer = new DateTimeOffset(2026, 7, 1, 22, 30, 0, TimeSpan.Zero);
+        Assert.Equal("02.07.2026 00:30", Run(b => Format.DateTime(b, summer, Berlin, De)));    // two hours on, and the next day
+        Assert.Equal("2026-11-30T13:05:09Z", Run(b => Format.Iso(b, at.ToOffset(TimeSpan.FromHours(5)))));
+    }
+
+    [Fact]
+    public void Relative_times_follow_the_rules_of_the_0x_helper_with_the_calendar_days_of_the_zone()
+    {
+        var clock = new ManualTime(new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero));
+        RelativeTime Rel(TimeSpan by, TimeZoneInfo? zone = null) => Format.Relative(clock.GetUtcNow() + by, clock.GetUtcNow(), zone ?? TimeZoneInfo.Utc);
+        Assert.Equal(new(RelativeKind.Now, 0, false), Rel(TimeSpan.FromSeconds(-30)));
+        Assert.Equal(new(RelativeKind.Now, 0, false), Rel(TimeSpan.FromSeconds(44)));
+        Assert.Equal(new(RelativeKind.Minutes, 1, false), Rel(TimeSpan.FromSeconds(-45)));
+        Assert.Equal(new(RelativeKind.Minutes, 5, false), Rel(TimeSpan.FromMinutes(-5)));
+        Assert.Equal(new(RelativeKind.Minutes, 10, true), Rel(TimeSpan.FromMinutes(10)));
+        Assert.Equal(new(RelativeKind.Hours, 1, false), Rel(TimeSpan.FromMinutes(-59.9)));     // 60 minutes is an hour
+        Assert.Equal(new(RelativeKind.Hours, 3, false), Rel(TimeSpan.FromHours(-3)));
+        Assert.Equal(new(RelativeKind.Yesterday, 1, false), Rel(TimeSpan.FromHours(-30)));
+        Assert.Equal(new(RelativeKind.Tomorrow, 1, true), Rel(TimeSpan.FromHours(30)));
+        Assert.Equal(new(RelativeKind.Days, 3, false), Rel(TimeSpan.FromDays(-3)));
+        Assert.Equal(new(RelativeKind.Days, 6, true), Rel(TimeSpan.FromDays(6)));
+        Assert.Equal(RelativeKind.Date, Rel(TimeSpan.FromDays(-7)).Kind);
+        Assert.Equal(RelativeKind.Date, Rel(TimeSpan.FromDays(40)).Kind);
+
+        // the day is the day of the zone: 23:30 UTC the evening before is already "today" in Berlin at 00:10 there
+        var night = new ManualTime(new DateTimeOffset(2026, 11, 29, 23, 10, 0, TimeSpan.Zero));        // 00:10 on the 30th in Berlin
+        var evening = new DateTimeOffset(2026, 11, 29, 20, 0, 0, TimeSpan.Zero);                       // 21:00 on the 29th in Berlin
+        Assert.Equal(0, Format.DayDiff(evening, night.GetUtcNow(), TimeZoneInfo.Utc));
+        Assert.Equal(-1, Format.DayDiff(evening, night.GetUtcNow(), Berlin));
+    }
+
+    private static string Show(string language, Wr w, FormatContext? ctx = null)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, All[language], format: ctx);
+        w(ref h);
+        return Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    private delegate void Wr(ref Html h);
+
+    [Fact]
+    public void The_writers_encode_wrap_a_time_in_a_time_element_and_say_the_distance_in_the_words_of_the_language()
+    {
+        var now = new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+        var ctx = new FormatContext(Berlin, now);
+        var at = now.AddMinutes(-5);
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\" title=\"30.11.2026 12:55\">vor 5 Minuten</time>", Show("de", (ref Html h) => h.Ago(at), ctx));
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\" title=\"2026-11-30 12:55\">5 minutes ago</time>", Show("en", (ref Html h) => h.Ago(at), ctx));
+        Assert.Contains(">1 minute ago<", Show("en", (ref Html h) => h.Ago(now.AddSeconds(-60)), ctx));          // one, not "1 minutes"
+        Assert.Contains(">in 2 hours<", Show("en", (ref Html h) => h.Ago(now.AddHours(2)), ctx));
+        Assert.Contains(">gerade eben<", Show("de", (ref Html h) => h.Ago(now), ctx));
+        Assert.Contains(">Gestern<", Show("de", (ref Html h) => h.Ago(now.AddHours(-30)), ctx));
+        Assert.Contains(">2026-10-01<", Show("en", (ref Html h) => h.Ago(now.AddDays(-60)), ctx));              // a week or more: the date
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\" title=\"2026-11-30 12:55\">Today</time>", Show("en", (ref Html h) => h.DayName(at), ctx));
+        Assert.Contains(">Yesterday<", Show("en", (ref Html h) => h.DayName(now.AddDays(-1)), ctx));
+        Assert.Contains(">Morgen<", Show("de", (ref Html h) => h.DayName(now.AddDays(1)), ctx));
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\">30.11.2026 12:55</time>", Show("de", (ref Html h) => h.At(at), ctx));
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\">12:55</time>", Show("en", (ref Html h) => h.Clock(at), ctx));
+        Assert.Equal("<time datetime=\"2026-11-30T11:55:00Z\">30.11.2026</time>", Show("de", (ref Html h) => h.On(at), ctx));
+
+        Assert.Equal("1.234,5", Show("de", (ref Html h) => h.Num(1234.5, 1)));
+        Assert.Equal("1.2K", Show("en", (ref Html h) => h.Compact(1234)));
+        Assert.Equal("1,5&nbsp;MB".Replace("&nbsp;", " "), Show("de", (ref Html h) => h.Bytes(1_500_000)));
+        Assert.Equal("12.5%", Show("en", (ref Html h) => h.Percent(0.125, 1)));
+        // a set without the fmt texts reads as English
+        var bare = new ArrayBufferWriter<byte>();
+        var plain = new Html(bare, TextSet.Empty);
+        plain.Num(1234.5, 1);
+        Assert.Equal("1,234.5", Encoding.UTF8.GetString(bare.WrittenSpan));
+    }
+
+    [Fact]
+    public void A_text_for_a_count_takes_one_or_other_and_a_text_for_a_server_code_is_asked_for_by_try()
+    {
+        var texts = HtmlWriterTests.Texts(("n.items.one", "{n} item"), ("n.items.other", "{n} items"), ("err.too_many", "Too many."), ("only.one", "{n} thing"));
+        Assert.Equal("1 item", HtmlWriterTests.Render((ref Html h) => h.Plural("n.items", 1), texts));
+        Assert.Equal("0 items", HtmlWriterTests.Render((ref Html h) => h.Plural("n.items", 0), texts));
+        Assert.Equal("2 items", HtmlWriterTests.Render((ref Html h) => h.Plural("n.items", 2), texts));
+        Assert.Equal("12 items", HtmlWriterTests.Render((ref Html h) => h.Plural("n.items", 12), texts));
+        Assert.Throws<KeyNotFoundException>(() => HtmlWriterTests.Render((ref Html h) => h.Plural("only", 2), texts));       // a missing text is a mistake of the code
+        Assert.Equal(Encoding.UTF8.GetBytes("{n} item"), texts.GetPlural("n.items", 1));
+
+        Assert.True(texts.TryGet("err.too_many", out var found));
+        Assert.Equal("Too many."u8.ToArray(), found);
+        Assert.False(texts.TryGet("err.nothing_like_it", out var none));
+        Assert.Null(none);
+        Assert.Equal("Too many.", HtmlWriterTests.Render((ref Html h) => { if (!h.TryT("err.too_many")) h.Text("fallback"); }, texts));
+        Assert.Equal("fallback", HtmlWriterTests.Render((ref Html h) => { if (!h.TryT("err.unknown")) h.Text("fallback"); }, texts));
+    }
+
+    [Fact]
+    public void Every_fmt_text_of_the_base_exists_in_both_languages_and_the_count_texts_come_in_pairs()
+    {
+        foreach (var set in All.Values)
+        {
+            var keys = set.Keys.Where(k => k.StartsWith("fmt.", StringComparison.Ordinal)).ToArray();
+            Assert.NotEmpty(keys);
+            foreach (var one in keys.Where(k => k.EndsWith(".one", StringComparison.Ordinal))) Assert.Contains(one[..^4] + ".other", keys);
+            foreach (var other in keys.Where(k => k.EndsWith(".other", StringComparison.Ordinal))) Assert.Contains(other[..^6] + ".one", keys);
+        }
+    }
+}

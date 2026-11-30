@@ -51,3 +51,6 @@ ask.go = Fragen
 ask.switch_on = Schalte die KI in den Einstellungen ein, um sie zu fragen.
 ask.switch_on_link = Einstellungen öffnen
 ask.comes_back = Sie kommt um {when} wieder.
+
+# step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
+items.purge = Alle erledigten Einträge entfernen

@@ -168,8 +168,15 @@ public sealed partial class HubAi : IDisposable
         (await _settings.GetInstanceAsync(ct)).TryGetValue(CapKey, out var v) && int.TryParse(v, out var n) && n is >= 1 and <= 1000 ? n : DefaultCap;
 
     /// <summary>The day of the person's own clock (UTC unless the app registered a <see cref="PersonZone"/>): the day the limit is counted by.</summary>
-    public async Task<DateOnly> DayAsync(Guid userId, CancellationToken ct = default) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), await _zone(userId, ct)).DateTime);
+    public async Task<DateOnly> DayAsync(Guid userId, CancellationToken ct = default) => DayIn(_clock, await _zone(userId, ct));
+
+    /// <summary>The day of a clock in a zone (the day the limit is counted by).</summary>
+    public static DateOnly DayIn(TimeProvider clock, TimeZoneInfo zone) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
+
+    /// <summary>The state of a person's card from rows already read: the key is complete, their own settings by key, the calls of today. The same rules as <see cref="StateAsync"/> (the switch is the stored <c>true</c>, the limit 1 to 100 else the default).</summary>
+    public static AiState StateFrom(bool configured, IReadOnlyDictionary<string, string> person, int usedToday) =>
+        new(configured, person.TryGetValue(EnabledKey, out var on) && on == "true", usedToday,
+            person.TryGetValue(CallsKey, out var v) && int.TryParse(v, out var n) && n is >= 1 and <= 100 ? n : DefaultDailyCalls);
 
     public async Task<int> UsedTodayAsync(Guid userId, CancellationToken ct = default) =>
         await _db.ScalarAsync<int>("select coalesce((select calls from ai_calls where user_id = $1 and day = $2), 0)", ct, userId, await DayAsync(userId, ct));

@@ -211,6 +211,18 @@ public sealed class PageBody
         return this;
     }
 
+    internal readonly List<(string Path, MenuBadge Badge)> Badges = [];
+
+    /// <summary>
+    /// A dot, a count or a mark on a place of the menu, from what this page has read (<see cref="MenuBadge"/>): <c>page.Badge("/inbox", MenuBadge.Of(unread))</c>. It costs no trip: the frame reads nothing of its own. A place the person may not
+    /// see shows none; a path that is no place shows none. The badge is on the pages that give it: a count on every page is a deferred part or a live channel (design 1.0, section 6).
+    /// </summary>
+    public PageBody Badge(string placePath, MenuBadge badge)
+    {
+        Badges.Add((placePath, badge));
+        return this;
+    }
+
     /// <summary>The main action of the page, at the right of the heading (the first one is the main one).</summary>
     public PageBody Action(IComponent action)
     {
