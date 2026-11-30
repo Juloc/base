@@ -1,6 +1,6 @@
 # Plan: the shared AI client and key store (hub track H2, contract stage 2)
 
-Status: plan, 2026-11-29. Nothing built. Model: the AI client the calendar app built for itself. Questions to the JulOS chief are at the end.
+Status: built in 0.5.0 (not released yet): the key store, `HubAi`, the settings, the cards and rule AI-01. notify (H5) and pairing wait for JulOS. Model: the AI client the calendar app built for itself. Questions to the JulOS chief are at the end.
 
 ## Goal
 
@@ -10,7 +10,7 @@ An app uses AI through the hub with one line, and without a hub it says "not ava
 var answer = await ai.AskAsync(ctx.Person(), "tasks.sort", system, text);   // Result<string>: the text, or a fixed error code
 ```
 
-Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 holds: an app without a hub works, and every AI feature answers `ai_unavailable`.
+Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 holds: an app without a hub works, and every AI feature answers `ai_off` (as built: no hub or the person's switch off is `ai_off`; `ai_unavailable` is a hub that is set up but away).
 
 ## What the base brings
 
@@ -25,7 +25,7 @@ Nothing else in the app knows about keys, addresses, limits or the hub. CODE-01 
    - `ai.enabled`, per person: on or off.
    - `ai.daily_calls`, per person, 1–100, default 20.
    - `ai.daily_calls_cap`, for the installation, default 60.
-   The table `ai_usage` is a migration of the base. Days are counted in the person's time zone, so a person who has none set is counted in UTC.
+   The table is a migration of the base, built as `ai_calls` (calendar already has an `ai_usage`, decision 107). Days are counted in the person's time zone, so a person who has none set is counted in UTC (as built: UTC unless the app registers a `PersonZone`, decision 111).
 4. **Texts**: `err.ai_off`, `err.ai_unavailable`, `err.ai_limit`, `err.ai_used_up` and `err.ai_failed` in German and English.
 5. **What stays in the app**: its prompts, the context it builds, and parsing the answer. The rules for that are a separate topic for later (the owner: allow-lists only, the boundary in the code).
 
@@ -52,6 +52,14 @@ Same key store and client. `await notify.SendAsync(person, title, text, link)` p
 5. **notify and pairing do not exist yet** and have no date. The base does not build those halves until JulOS schedules them. H5 waits.
 
 So H2 can be built now, with the AI-only key; H5 cannot.
+
+## Decisions of the owner (2026-11-30)
+
+1. **The store is named neutrally.** The app key will later carry several scopes (AI, notify, bindings), so it is the "hub app key" (`hub.api_url`, `hub.app_key`), not an AI key.
+2. **The hub may count per person through `X-AI-Person`.** A stable random id per person, stored per app, never the user id, a name or a token. Behind a switch that is off by default (`ai.person_header`), because JulOS does not read it yet.
+3. **JulOS accepted both** (its `docs/AI-GATEWAY.md`, "Owner decisions (2026-11-30)"): `400 bad_person` for a pseudonym of the wrong shape (22 to 64 of `A-Z a-z 0-9 _ -`), `403 scope_missing` for a key without the scope `ai`, `budget_exceeded` with the scopes `person_day` and `person_month`. The base maps them (decision 110) and keeps `ai.person_header` off until JulOS says it is released.
+4. **Linking is to be easy later:** type the hub's address, sign in there as its administrator, and the key arrives without pasting. JulOS designs its half; the base keeps the manual paste and has the address and the key as two steps in the store and on the card (decision 114). The button is not built yet.
+5. **Public and inner address** (agreed with JulOS, below): the store and the card keep the hub's public address and an optional inner address; the server's calls go to the inner one when it is set, the browser and every origin check use the public one (decision 116). Built in 0.5.0.
 
 ## Later: the easy link (the owner's wish, 2026-11-30; JulOS milestone 2, part e)
 

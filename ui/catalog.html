@@ -533,6 +533,14 @@ import { start } from '/base/auth.js';      // setup assistant and sign-in, then
         </div>
       </section>
 
+      <section class="cat-item" id="connections">
+        <h2 class="h1">Connections and the AI</h2>
+        <p class="muted">The AI through the centre (0.5.0, AI-01). <code class="mono">connectionsCard()</code> of <code class="mono">hub.js</code> is for the role admin: the address of the centre and the app key it made for this app (pasted by hand, stored encrypted, never shown again), "Check connection" (asks the centre for its models), the level (a model of the centre and an effort) and the calls a day for everybody. <code class="mono">aiCard()</code> of <code class="mono">account.js</code> is the person's own: on or off (off until switched on), their calls a day and how many are used today; without a centre it only says the AI is not available. On the server the app asks in one line: <code class="mono">await ai.AskAsync(ctx.Person(), "tasks.sort", system, text)</code> (<code class="mono">HubAi</code>), which gives the text or <code class="mono">ai_off</code>, <code class="mono">ai_limit</code>, <code class="mono">ai_used_up</code>, <code class="mono">ai_unavailable</code>, <code class="mono">ai_failed</code>. Here the state is given; in an app the cards ask the server.</p>
+        <div class="cat-demo" data-run="connections" data-inline></div>
+        <div class="cat-demo" data-run="aiCardOn" data-inline></div>
+        <div class="cat-demo" data-run="aiCardOff" data-inline></div>
+      </section>
+
       <section class="cat-item" id="states">
         <h2 class="h1">Empty and loading</h2>
         <p class="muted">An empty list says what belongs here and offers the first step (LIST-02). While something loads: a spinner for a moment, grey lines for a page.</p>
