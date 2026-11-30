@@ -5,7 +5,7 @@ using Npgsql;
 namespace Base.Web;
 
 /// <summary>
-/// <c>GET /api/health</c> (OPS-04, CONTRACT-01): whether the app and its database work, the same answer for the 0.x host and the 1.0 host (one piece of code, so the two cannot drift). Anonymous: the fields are fixed and say nothing private. The
+/// <c>GET /api/health</c> (OPS-04, CONTRACT-01): whether the app and its database work. Anonymous: the fields are fixed and say nothing private. The
 /// database is asked for two seconds at most; when it does not answer the status is 503 and <c>status</c> is <c>down</c>.
 /// </summary>
 internal static class HealthEndpoint

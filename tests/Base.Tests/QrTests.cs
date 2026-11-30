@@ -5,8 +5,8 @@ using Base.Ui;
 namespace Base.Tests;
 
 /// <summary>
-/// The QR code of the server against the one of the script. The fixtures (<c>TestData/qr-fixtures.json</c>) were made by running <c>ui/qr.js</c> itself in Chromium
-/// (<c>TestData/make-qr-fixtures.sh</c>): its modules and its SVG. The port is never tested against itself (TEST-01).
+/// The QR code of the server against the one of the script of 0.x. The fixtures (<c>TestData/qr-fixtures.json</c>) were made by running <c>ui/qr.js</c> itself in Chromium (the script and the
+/// script that ran it are in the history of the repository, before 1.0): its modules and its SVG. The port is never tested against itself (TEST-01); the fixtures are frozen.
 /// </summary>
 public partial class QrTests
 {

@@ -13,7 +13,7 @@ using Npgsql;
 
 namespace Base.Web;
 
-/// <summary>Reads where a request comes from the way the 0.x endpoints did: the key of the client address (the forwarded headers already applied by <see cref="ProxyTrust"/>) and the user agent.</summary>
+/// <summary>Reads where a request comes from: the key of the client address (the forwarded headers already applied by <see cref="ProxyTrust"/>) and the user agent.</summary>
 internal sealed class WebClientReader : IClientReader
 {
     public ClientInfo Read(HttpContext ctx) =>
@@ -21,16 +21,14 @@ internal sealed class WebClientReader : IClientReader
 }
 
 /// <summary>
-/// The four calls of an app on the 1.0 pipeline (pages, services, Data/Logic/Service): <see cref="AddBasePages"/>, <see cref="StartBasePagesAsync"/>, <see cref="UseBasePages"/>,
-/// <see cref="MapBasePages"/>. They stand beside the four of 0.x (<see cref="BaseApp"/>) under names that cannot be confused with them, and take over the names of the 0.x calls when
-/// 0.x goes. The same settings come from outside, and only these (OPS-02, OPS-03): <c>BASE_DB</c>, <c>BASE_DB_PASSWORD_FILE</c>, <c>BASE_DATA</c>, and for tests <c>BASE_SECRET_KEY</c> and
-/// <c>BASE_SETUP_CODE</c>. Not in these calls yet (later steps of 1.0): the AI and the connections page.
+/// The four calls of an app (pages, services, Data/Logic/Service): <see cref="AddBasePages"/>, <see cref="StartBasePagesAsync"/>, <see cref="UseBasePages"/>, <see cref="MapBasePages"/>.
+/// Only these settings come from outside (OPS-02, OPS-03): <c>BASE_DB</c>, <c>BASE_DB_PASSWORD_FILE</c>, <c>BASE_DATA</c>, and for tests <c>BASE_SECRET_KEY</c> and <c>BASE_SETUP_CODE</c>.
 /// </summary>
 public static class BasePages
 {
     /// <summary>
     /// What the app needs to run: the two data sources (one to write with, one for reads that cannot write), the migrations, the accounts (with the secret key and the setup code
-    /// exactly as 0.x makes them), the services of the base and of the app, the texts and the files of the look, proxy trust and compression. The app's own pages, services and texts are
+    /// as the accounts make them), the services of the base and of the app, the texts and the files of the look, proxy trust and compression. The app's own pages, services and texts are
     /// found in <see cref="BaseAppOptions.Assembly"/>.
     /// </summary>
     public static AppInfo AddBasePages(this WebApplicationBuilder builder, BaseAppOptions options)
@@ -43,8 +41,9 @@ public static class BasePages
 
         var connection = cfg["BASE_DB"] is { Length: > 0 } given ? given : BaseApp.DefaultConnection;     // the minimal Compose file sets nothing (OPS-02)
         var info = AppInfo.From(options);
-        Describe.Check(options);        // the description and the colours the contract and the installed app publish: a wrong one stops the start, as in 0.x
+        Describe.Check(options);        // the description and the colours the contract and the installed app publish: a wrong one stops the start
         Pwa.Check(options);
+        ApiDoor.Validate(options.Doors, RawDoors.All.Select(d => d.Path));      // an own door (SEC-07) may not lie on what the base serves
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(_ => Database.CreatePair(connection, cfg["BASE_DB_PASSWORD_FILE"]));
@@ -145,6 +144,7 @@ public static class BasePages
         var embeddable = app.Services.GetRequiredService<BaseAppOptions>().Embeddable;
         var hub = app.Services.GetRequiredService<HubSettingsStore>();
         app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
+        app.UseMiddleware<DoorGuard>();        // an own door under /api (SEC-07) answers by its own check, before anything else looks at the request
         app.UseResponseCompression();
         // the app's own files in its wwwroot (its icon, its worker): the base maps no endpoint for a name the app brings itself (Pwa.MapPwa), so these serve it; the browser asks every time (ETag)
         if (app.Environment.WebRootPath is { } webRoot && Directory.Exists(webRoot))
@@ -152,8 +152,7 @@ public static class BasePages
     }
 
     /// <summary>
-    /// Maps the pages of the base (the door, the account, the people, the settings, the confirm page) and of the app, the files under the build id, the contract of the family (<c>/api/health</c> and <c>/api/about</c>, the same
-    /// answers as 0.x, CONTRACT-01, CONTRACT-02) and the installable frame (the manifest, the icons, <c>/sw.js</c>, <c>/offline.html</c>, OPS-04).
+    /// Maps the pages of the base (the door, the account, the people, the settings, the confirm page) and of the app, the files under the build id, the contract of the family (<c>/api/health</c> and <c>/api/about</c>, CONTRACT-01, CONTRACT-02) and the installable frame (the manifest, the icons, <c>/sw.js</c>, <c>/offline.html</c>, OPS-04).
     /// </summary>
     public static void MapBasePages(this WebApplication app)
     {
@@ -165,7 +164,7 @@ public static class BasePages
         app.MapHubDoors();
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
-        app.MapPwa(info, options, new UiFiles(), new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
+        app.MapPwa(info, options, new Pwa.PagesParts(() => Pwa.PagesWorker(info, assets.BuildId), () => Pwa.PagesOfflineHtml(options, assets.BuildId, glyph)), glyph);
     }
 }
 

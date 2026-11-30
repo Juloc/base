@@ -514,7 +514,7 @@ public class HubAiTests
         var web = BaseApp.Migrations;
         var before = MigrationSet.From("web", [.. web.Scripts.Where(s => string.CompareOrdinal(s.Id, "web/004") < 0)]);
         await new Migrator(db.Data, [Base.Accounts.AccountsModule.Migrations, before]).RunAsync(TestContext.Current.CancellationToken);
-        var box = new Base.Accounts.SecretBox(TestApp.Key);
+        var box = new Base.Accounts.SecretBox(TestKeys.Key);
         var sealedKey = Convert.ToBase64String(box.Encrypt(TestAiHub.Key, new Guid("3f6c2c4a-5f0e-4f4b-9d5e-0b0a4f1c7a12")));
         await db.ExecAsync("insert into instance_settings (key, value) values ('ai.hub_url', to_jsonb($1::text)), ('ai.hub_key', to_jsonb($2::text))", "https://hub.example", sealedKey);
         await new Migrator(db.Data, TestDb.Sets).RunAsync(TestContext.Current.CancellationToken);

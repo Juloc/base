@@ -75,7 +75,7 @@ public sealed class El(Tag tag, params IComponent[] children) : IComponent
 }
 
 /// <summary>
-/// A drawn icon from the parts of a glyph (the format of <c>ui/icons.js</c>: <c>path</c>, <c>circle</c>, <c>ellipse</c> and <c>rect</c> elements on a 24 px grid, drawn with the
+/// A drawn icon from the parts of a glyph (the format of the icon file of 0.x: <c>path</c>, <c>circle</c>, <c>ellipse</c> and <c>rect</c> elements on a 24 px grid, drawn with the
 /// current colour). The markup is read once, in the constructor, into elements with attributes of a fixed set; anything else in it is an error of the code. The icon sprite of the
 /// base (step 4) replaces the few uses so far.
 /// </summary>

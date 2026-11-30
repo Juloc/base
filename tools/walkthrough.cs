@@ -7,8 +7,7 @@
 //
 //   dotnet run walkthrough.cs -- <address> <output folder> [setup code]
 //
-// Two kinds of app (decision 193). WALK_MODE=classic (the default) is an app of 0.x: one page with a script, a hash router, the JSON door. WALK_MODE=pages is an app of 1.0: server pages that work
-// without script. For it the tool makes its account through the door's own forms (the setup, then a sign-in with a recovery code), walks the door, every place of the menu, the paths of the pages
+// An app is server pages that work without script. The tool makes its account through the door's own forms (the setup, then a sign-in with a recovery code), walks the door, every place of the menu, the paths of the pages
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
 // answer headers (PERF-01, PERF-02). A line of the pages file may hold "{{select ...}}": the query runs in the throwaway database (WALK_SQL is the command that runs it) and its answer stands there.
 //
@@ -43,15 +42,12 @@ Directory.CreateDirectory(output);
 
 var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     .Select(x => x.Split('=', 2)).Where(x => x.Length == 2 && x[0].Length > 0 && x[1].Length > 0).Select(x => (Name: x[0], Path: x[1])).ToList();
-var pagesMode = Environment.GetEnvironmentVariable("WALK_MODE") == "pages";
 // the budget of the server time of a warm page (PERF-01), and how often it is asked: some requests to warm it, then the ones whose median counts
 const double ServerMsLimit = 30;
 const int WarmRuns = 3, MeasuredRuns = 10;
 var views = pictures.Count > 0
     ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
-    : pagesMode
-        ? [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)]
-        : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
+    : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
 var timings = new List<Timing>();
 var measuredParts = new HashSet<string>();
 var behaviours = new List<(string Name, string? Fault)>();
@@ -143,60 +139,7 @@ try
     });
 
     var note = "";
-    if (pagesMode)
-    {
-        if (await WalkPagesAsync() is { } failure) { Console.Error.WriteLine(failure); return 2; }
-    }
-    else
-    {
-        // ---- the door, before anybody is signed in ----
-        if (pictures.Count == 0) foreach (var view in views) await Visit("door", "/", view);
-        else await Open(address + "/");                 // the README pictures leave the door out; the browser still has to stand on the app
-
-        // ---- the test account (a fresh instance has none, AUTH-09) ----
-        var me = await Me();
-        var signedIn = (string?)me["user"] is not null;
-        if (!signedIn && (bool?)me["setupNeeded"] == true && setupCode is not null)
-        {
-            if (new Uri(address).Host is not ("localhost" or "127.0.0.1" or "[::1]")) { Console.Error.WriteLine("The test account is only made on this machine (localhost)."); return 2; }
-            var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
-            var begin = JsonNode.Parse(await Post("/api/setup/begin", new JsonObject { ["code"] = setupCode, ["user"] = "walker", ["password"] = password }))!;
-            if ((string?)begin["secret"] is not { } secret) { Console.Error.WriteLine("The setup was refused: " + Short(begin.ToJsonString())); return 2; }
-            var totp = Totp.Hotp(Base32.Decode(secret), TimeProvider.System.GetUtcNow().ToUnixTimeSeconds() / Totp.StepSeconds);
-            await Post("/api/setup/finish", new JsonObject { ["code"] = setupCode, ["user"] = "walker", ["totp"] = totp });
-            me = await Me();
-            signedIn = (string?)me["user"] is not null;
-            if (!signedIn) { Console.Error.WriteLine("The test account could not sign in."); return 2; }
-            if (Environment.GetEnvironmentVariable("WALK_AFTER_SETUP") is { Length: > 0 } after)
-            {
-                using var seed = Process.Start(new ProcessStartInfo("bash") { ArgumentList = { "-c", after } })!;
-                await seed.WaitForExitAsync();
-                if (seed.ExitCode != 0) { Console.Error.WriteLine("The step after the setup failed (WALK_AFTER_SETUP)."); return 2; }
-            }
-        }
-
-        // ---- every place of the menu, and what the app lists in its pages file ----
-        if (signedIn && pictures.Count > 0)
-        {
-            // the README is in English (DOC-01); the setting follows the account, so every page is drawn in English
-            await Eval("fetch('/api/settings/lang', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Base': '1' }, body: JSON.stringify({ value: 'en' }) }).then((r) => r.status)");
-            foreach (var (name, path) in pictures)
-                foreach (var view in views) await Visit(name, path.StartsWith('#') ? "/" + path : path, view);
-        }
-        else if (signedIn)
-        {
-            await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
-            await Open(address + "/");
-            var found = JsonNode.Parse(await Eval("JSON.stringify([...new Set([...document.querySelectorAll('.shell-side nav a[href], .shell-tabs a[href]')].map((a) => a.getAttribute('href')))])"))!.AsArray().Select(n => (string)n!).ToList();
-            if (Environment.GetEnvironmentVariable("WALK_PAGES") is { Length: > 0 } file && File.Exists(file))
-                found.AddRange(File.ReadLines(file).Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("# ", StringComparison.Ordinal)));
-            var pages = found.Where(p => p.StartsWith('#') || p.StartsWith('/')).Distinct().ToList();
-            if (pages.Count == 0) pages.Add("#/");
-            foreach (var path in pages)
-                foreach (var view in views) await Visit(PageName(path), path.StartsWith('#') ? "/" + path : path, view);
-        }
-        else note = "Nobody is signed in and the instance is already set up: only the door was walked.";
-    }
+    if (await WalkPagesAsync() is { } failure) { Console.Error.WriteLine(failure); return 2; }
 
     // ---- the summary: one line per view, then the faults, then one table of what the server said ----
     var text = new StringBuilder();
@@ -272,17 +215,6 @@ try
         if (r?["exceptionDetails"] is { } bad) throw new InvalidOperationException((string?)bad["exception"]?["description"] ?? bad.ToJsonString());
         return r?["result"]?["value"]?.ToString() ?? "";
     }
-
-    // who the browser is for the app; an address that is no app of the base answers with something else, and then only its first page is walked
-    async Task<JsonNode> Me()
-    {
-        try { return JsonNode.Parse(await Eval("fetch('/api/auth/me').then((r) => r.text())")) as JsonObject ?? new JsonObject(); }
-        catch (JsonException) { return new JsonObject(); }
-    }
-
-    // a request as a page of the app sends it (SEC-04: the own header, the own origin)
-    Task<string> Post(string path, JsonObject body) =>
-        Eval($"fetch({JsonSerializer.Serialize(path)}, {{ method: 'POST', headers: {{ 'Content-Type': 'application/json', 'X-Base': '1' }}, body: JSON.stringify({body.ToJsonString()}) }}).then((r) => r.text())");
 
     // opens an address from an empty page (a place behind # would otherwise not load anew) and waits until the page has come to rest
     async Task<int> Open(string url)

@@ -120,7 +120,7 @@ public partial class DoorPageTests
         await using var _ = kit;
 
         // step 1: the code of the log, a name, a password
-        var (first, step2) = await Send(kit, Post(kit, "/setup", Fields(("code", TestApp.SetupCode), ("user", "jul"), ("password", Password))));
+        var (first, step2) = await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);                       // the answer, never a redirect
         Assert.Equal("no-store", first.Headers.CacheControl?.ToString());
         Assert.Contains("aria-label=\"Step 2 of 2\"", step2);
@@ -137,24 +137,24 @@ public partial class DoorPageTests
 
         // what travels again: the setup code and the name, as hidden fields, and the step
         var hidden = HiddenFields(step2);
-        Assert.Equal(("2", TestApp.SetupCode, "jul"), (hidden["step"], hidden["code"], hidden["user"]));
+        Assert.Equal(("2", TestKeys.SetupCode, "jul"), (hidden["step"], hidden["code"], hidden["user"]));
         Assert.DoesNotContain(Password, step2);
         Assert.Equal(1L, await Users(db));                                       // not confirmed yet: nobody can sign in with it
 
         // without ticking "I have saved the codes" the form shows again and nothing is confirmed
-        var unticked = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)))));
+        var unticked = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unticked.Response.StatusCode);
         Assert.Equal(0L, await Sessions(db));
 
         // step 2: the first code. A wrong one shows the step again, at the code's own field
-        var wrong = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
+        var wrong = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The code is not right.", wrong.Html);
         Assert.Contains("aria-invalid=\"true\"", wrong.Html);
         Assert.DoesNotContain(secret, wrong.Html);                               // the key is not rendered a second time
         Assert.Equal(0L, await Sessions(db));
 
-        var done = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)), ("saved", "1"))));
+        var done = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)), ("saved", "1"))));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/", done.Response.Headers.Location!.OriginalString);
         var cookie = CookieValue(done.Response);
@@ -184,7 +184,7 @@ public partial class DoorPageTests
 
         for (var i = 0; i < 5; i++) await Send(kit, Post(kit, "/setup", Fields(("code", "WRONG-CODE-000" + i), ("user", "jul"), ("password", Password))));
         // after five wrong codes even the right one waits (AUTH-05)
-        var locked = await Send(kit, Post(kit, "/setup", Fields(("code", TestApp.SetupCode), ("user", "jul"), ("password", Password))));
+        var locked = await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
         Assert.Equal(HttpStatusCode.TooManyRequests, locked.Response.StatusCode);
         Assert.Matches(@"Too many attempts\. Please try again in \d+ seconds\.", Notice(locked.Html));
         Assert.NotNull(locked.Response.Headers.RetryAfter);
@@ -194,7 +194,7 @@ public partial class DoorPageTests
         await using var db2 = await TestDb.CreateAsync(migrate: false);
         var (kit2, _) = await StartAsync(db2);
         await using var _2 = kit2;
-        var weak = await Send(kit2, Post(kit2, "/setup", Fields(("code", TestApp.SetupCode), ("user", "bad name!"), ("password", "short"))));
+        var weak = await Send(kit2, Post(kit2, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "bad name!"), ("password", "short"))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, weak.Response.StatusCode);
         Assert.Contains("1 to 32 characters of a-z, 0-9, dot, dash and underscore.", weak.Html);
         Assert.Equal(0L, await Users(db2));
@@ -212,7 +212,7 @@ public partial class DoorPageTests
         Assert.Equal(HttpStatusCode.SeeOther, visit.StatusCode);
         Assert.Equal("/sign-in", visit.Headers.Location!.OriginalString);
 
-        foreach (var fields in new[] { Fields(("code", TestApp.SetupCode), ("user", "evil"), ("password", Password)), Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", "123456"), ("saved", "1")) })
+        foreach (var fields in new[] { Fields(("code", TestKeys.SetupCode), ("user", "evil"), ("password", Password)), Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "123456"), ("saved", "1")) })
         {
             var post = await kit.Client.SendAsync(Post(kit, "/setup", fields));
             Assert.Equal(HttpStatusCode.Conflict, post.StatusCode);
@@ -436,11 +436,10 @@ public partial class DoorPageTests
     [Fact]
     public void Every_icon_of_the_look_can_be_the_mark_of_an_app_on_the_door()
     {
-        var ui = new Base.Web.UiFiles();
-        var names = Regex.Matches(Repo.Read("ui", "icons.js"), @"^  ([a-z][a-z0-9-]*): [`']", RegexOptions.Multiline).Select(m => m.Groups[1].Value).Distinct().ToArray();
+        var names = Base.Ui.IconSprite.Names.Where(n => !n.EndsWith("-filled", StringComparison.Ordinal) && !n.StartsWith("brand-", StringComparison.Ordinal)).ToArray();
         Assert.True(names.Length > 60, "icons found: " + names.Length);
         foreach (var name in names)
-            _ = new Glyph(Base.Web.Pwa.Glyph(ui, name));                                    // throws on a part or an attribute the writer does not know
+            _ = new Glyph(Base.Web.Pwa.Glyph(name));                                    // throws on a part or an attribute the writer does not know
     }
 
     // ---- sign-out ----
@@ -544,8 +543,8 @@ public partial class DoorPageTests
         // while the setup is open: the first step, its failures, the second step, its failure
         await Add("setup step 1", Get(kit, "/setup"));
         await Add("setup step 1, wrong code", Post(kit, "/setup", Fields(("code", "WRONG"), ("user", "jul"), ("password", Password))));
-        await Add("setup step 2", Post(kit, "/setup", Fields(("code", TestApp.SetupCode), ("user", "jul"), ("password", Password))));
-        await Add("setup step 2, wrong code", Post(kit, "/setup", Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
+        await Add("setup step 2", Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
+        await Add("setup step 2, wrong code", Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
         // once an account exists: the sign-in, in both modes, and its failure and lockout
         var seeded = await AccountAsync(kit, "ann");
         await Add("sign-in", Get(kit, "/sign-in?next=%2F"));
@@ -623,11 +622,11 @@ public partial class DoorPageTests
         var secrets = new List<string>();
 
         // the whole setup, a failed and a good sign-in, a recovery code, a sign-out
-        var step2 = (await Send(kit, Post(kit, "/setup", Fields(("code", TestApp.SetupCode), ("user", "jul"), ("password", Password))))).Html;
+        var step2 = (await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))))).Html;
         var secret = SecretText().Match(step2).Groups[1].Value.Replace(" ", "");
         var recovery = RecoveryCode().Matches(step2).Select(m => m.Groups[1].Value).ToArray();
         var setupCode = kit.Accounts.Code(secret);
-        var done = await kit.Client.SendAsync(Post(kit, "/setup", Fields(("step", "2"), ("code", TestApp.SetupCode), ("user", "jul"), ("totp", setupCode), ("saved", "1"))));
+        var done = await kit.Client.SendAsync(Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", setupCode), ("saved", "1"))));
         secrets.AddRange([Password, secret, setupCode, CookieValue(done), .. recovery]);
 
         kit.Accounts.NextStep();

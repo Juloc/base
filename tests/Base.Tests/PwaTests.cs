@@ -121,9 +121,7 @@ public class PwaTests
         Assert.Equal("Proxy", Pwa.ShortName("Proxy Manager Deluxe"));
         Assert.Equal("Supercalifra", Pwa.ShortName("Supercalifragilistic"));
         Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { AccentColor = "cyan" }));
-        Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { ShellPaths = ["/api/items"] }));
-        Assert.Throws<InvalidOperationException>(() => Pwa.Check(Options() with { ShellPaths = ["/../etc"] }));
-        Pwa.Check(Options() with { ShellPaths = ["/fonts/", "/logo.png"], AccentColor = "#00E5FF" });
+        Pwa.Check(Options() with { AccentColor = "#00E5FF" });
     }
 
     [Fact]

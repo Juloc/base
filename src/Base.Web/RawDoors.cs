@@ -23,7 +23,7 @@ public enum DoorProof
 public sealed record RawDoor(string Method, string Path, DoorProof Proof);
 
 /// <summary>
-/// The endpoints of the 1.0 host that are not pages, ALL of them, in ONE place (SEC-03; 0.x listed its public paths and <c>ServerToServerPaths</c> in <c>ApiGuard</c>). A page guards itself in the pipeline (session, permission, origin, form token); these
+/// The endpoints of the 1.0 host that are not pages, ALL of them, in ONE place (SEC-03). A page guards itself in the pipeline (session, permission, origin, form token); these
 /// answer without it, each by the proof its kind names: a path is here with its method, and a test reads the endpoints the host really maps and fails for one that is not on this list (or is on it and not mapped). The paths of the hub are the
 /// same as in 0.x, because the hub knows them (<see cref="HubPaths"/>).
 /// </summary>
@@ -41,6 +41,6 @@ public static class RawDoors
         new("POST", HubPaths.Confirm, DoorProof.Session),
     ];
 
-    /// <summary>The largest body any of these takes (a form of a few short fields, or one signed token), as the 0.x guard gave the paths under <c>/api/auth</c>.</summary>
+    /// <summary>The largest body any of these takes (a form of a few short fields, or one signed token), as for the sign-in.</summary>
     public const int MaxBody = 4096;
 }
