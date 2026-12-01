@@ -51,9 +51,11 @@ public static class BaseApp
         var info = AppInfo.From(options);
         Describe.Check(options);        // the description and the colours the contract and the installed app publish: a wrong one stops the start
         Pwa.Check(options);
-        ApiDoor.Validate(options.Doors, RawDoors.All.Select(d => d.Path));      // an own door (SEC-07) may not lie on what the base serves
+        ApiDoor.Validate(options.Doors, RawDoors.Reserved);      // an own door (SEC-07) may not lie on what the base serves
+        options.Connect?.Check();           // a scope that cannot be used stops the start (CONTRACT-03)
         services.AddSingleton(options);
         services.AddSingleton(info);
+        services.AddSingleton(options.Connect ?? ConnectOptions.Off);     // before the accounts, which only add the "off" value when nobody did
         services.AddSingleton(_ => Database.CreatePair(connection, cfg["BASE_DB_PASSWORD_FILE"]));
         // the stores of the accounts take the plain data source: the write one. A page reads through the request's own read connection.
         services.AddSingleton<NpgsqlDataSource>(sp => sp.GetRequiredService<DataSources>().Write);
@@ -108,10 +110,12 @@ public static class BaseApp
     }
 
     /// <summary>Whether a page of the base belongs to a group the app left out: by the start of its route (the door and the confirm page are in no group).</summary>
-    internal static bool Shown(Type type, BasePageSet shown)
+    internal static bool Shown(Type type, BaseAppOptions options)
     {
+        var shown = options.BaseApp;
         if (type.Assembly != typeof(BaseApp).Assembly) return true;
         var route = type.GetCustomAttributes(typeof(PageAttribute), false).Cast<PageAttribute>().FirstOrDefault()?.Route ?? "";
+        if (route == "/connect") return options.Connect is { Enabled: true };       // the consent page exists only for an app that offers connect (CONTRACT-03)
         bool Under(string prefix) => route == prefix || route.StartsWith(prefix + "/", StringComparison.Ordinal);
         if (Under("/account")) return shown.HasFlag(BasePageSet.Account);
         if (Under("/people") || Under("/invite")) return shown.HasFlag(BasePageSet.People);
@@ -163,6 +167,15 @@ public static class BaseApp
             app.UseStaticFiles(new StaticFileOptions { OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache" });
     }
 
+    /// <summary>The consent page shows each scope with a text of the app: one that is missing in German or English stops the start, not the first person who connects an app.</summary>
+    private static void CheckConnectTexts(WebApplication app, ConnectOptions connect)
+    {
+        var texts = app.Services.GetRequiredService<TextCatalog>();
+        foreach (var language in new[] { "de", "en" })
+            foreach (var scope in connect.Scopes)
+                if (!texts.For(language).Has(scope.TextKey)) throw new InvalidOperationException($"Connect: the text '{scope.TextKey}' of the scope '{scope.Key}' is missing in '{language}'.");
+    }
+
     /// <summary>
     /// Maps the pages of the base (the door, the account, the people, the settings, the confirm page) and of the app, the files under the build id, the contract of the family (<c>/api/health</c> and <c>/api/about</c>, CONTRACT-01, CONTRACT-02) and the installable frame (the manifest, the icons, <c>/sw.js</c>, <c>/offline.html</c>, OPS-04).
     /// </summary>
@@ -170,10 +183,15 @@ public static class BaseApp
     {
         var options = app.Services.GetRequiredService<BaseAppOptions>();
         var info = app.Services.GetRequiredService<AppInfo>();
-        app.MapPages(t => Shown(t, options.BaseApp), typeof(BaseApp).Assembly, options.Assembly);
+        app.MapPages(t => Shown(t, options), typeof(BaseApp).Assembly, options.Assembly);
         app.MapHealth(info);
         app.MapAbout(info, options);
         app.MapHubDoors();
+        if (options.Connect is { Enabled: true } connect)
+        {
+            CheckConnectTexts(app, connect);
+            app.MapConnectDoors();         // POST /api/connect/token and DELETE /api/connect/me, only for an app that offers connect (RawDoors.Connect)
+        }
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;

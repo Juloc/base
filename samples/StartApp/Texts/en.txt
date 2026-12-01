@@ -54,3 +54,4 @@ ask.comes_back = It comes back at {when}.
 
 # step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
 items.purge = Remove all finished entries
+connect.scope.demo = Read the demo (the start app has nothing behind it; this only shows how an app words a right)
