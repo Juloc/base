@@ -360,7 +360,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Notices", "Problem notice", "What went wrong, in words, at the top of a form or a dialog: the text err.<code> of the error, else a general one; a lockout says how long to wait. Nothing at all when there is no error.", typeof(ProblemNotice))]
+    [Example("Messages", "Problem notice", "What went wrong, in words, at the top of a form or a dialog: the text err.<code> of the error, else a general one; a lockout says how long to wait. Nothing at all when there is no error.", typeof(ProblemNotice))]
     private static IComponent ProblemNoticeExample()
     {
         // show
