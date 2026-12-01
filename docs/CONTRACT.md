@@ -54,6 +54,17 @@ Two keys, one OpenID Connect client. The **app key** (app to hub) is created by 
 
 The link is **two halves that work alone**: app to hub (sign-in, AI, notify, bindings) and hub to app (tiles, settings, actions). A manual link can do one half only.
 
+### Connect: one sign-in instead of pasting keys (agreed 2026-12-01)
+
+The normal way to link an app is now *connect*, one protocol for the whole family (app to hub and app to app; JulOS docs/SCOPE-HUB.md part e): in the app the owner types only the granter's address, signs in there once, ticks what the app may do, and the app's server fetches its key with a one-time code. **It replaces the pasting of keys and the pairing code below; pasting stays as the fallback** (a granter that does not offer connect, or the network between them is not as the protocol needs). Shaped like the OAuth code flow with PKCE and the issuer in the answer (RFC 9207); keys never pass through the browser, and the granter never calls out to the asking app.
+
+1. The asking app sends the browser to `GET {granter}/connect?app=&return=&want=&state=&code_challenge=&code_challenge_method=S256` (the granter may define extras; others ignore unknown ones). `return` is https (http only for this machine), without fragment; bad parameters give an error page at the granter, never a redirect.
+2. The granter shows its consent page (the origin large, the whole return address, the name as the app's claim, the scopes to adjust), asks for a fresh proof and goes back to `return?code=<one-time code>&state=<state>&iss=<granter origin>` (or `error=access_denied`). The code is random, kept as a hash, valid 60 seconds, single use, bound to the challenge and to `return`.
+3. The asking app checks `state`, `iss` (the granter it sent the person to) and its session, then its server posts `{code, code_verifier, return}` to `{granter}/api/connect/token` and gets `{appId, scopes, key, base, signin}` once. `key` is the one app key with the granted scopes; `base` the granter's public origin; `signin` is the granter's own extra (the hub's client) or null. The app may keep an inner address of its own for server calls.
+4. Unlink: `DELETE {granter}/api/connect/me` with the key (204); the app forgets the key in any case.
+
+**Built in the base (1.1.0):** the granting half (`BaseAppOptions.Connect`, CONTRACT-03, `docs/GUIDE.md`). The asking half (the base's client: the state and verifier kept on the server, the exchange, the storing of the key as in AI-01) is the next step.
+
 ### Adoption from the hub (the normal way)
 
 1. In the app, the owner opens *Connections* and taps **Allow linking**: the app shows a **pairing code** (8 characters, valid 10 minutes, single use, 5 wrong tries lock it). Without it an unlinked app could be taken by the first one who reaches it.
