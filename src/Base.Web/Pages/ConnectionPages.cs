@@ -18,7 +18,7 @@ namespace Base.Web.Pages;
 [Budget(Calls = 3, Trips = 5)]
 [Page("/settings/connections", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings saveHub, SetHubSecret setSecret, CheckHubSignIn checkHub, SaveAiAddress saveAi, SetAiKey setKey, CheckAiConnection checkAi, SaveAiOwnAddress saveOwn, SaveAiConnection saveOwnAll, RemoveAiOwnConnection removeOwn,
-    SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock, ShellInfo? shell = null) : Page
+    SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock, ShellInfo? shell = null, ShownPages? pages = null) : Page
 {
     public const string Address = "/settings/connections";
 
@@ -192,6 +192,8 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
             new EnterLine("hub.signed_out_address", _origin + HubPaths.SignedOut),
             new EnterLine("hub.logout_address", _origin + HubPaths.BackChannelLogout),
             new El(Tag.P, new RolesLine(roles)).Class("field-hint")));
+
+        if (pages is not null && !pages.Set.HasFlag(BasePageSet.Ai)) return;     // an app that is itself the AI gateway: no AI through the centre
 
         // ---- the hub for the AI ----
         var state = ai.Url is null ? new Notice("", new T("conn.state_none")) : !ai.KeySet ? new Notice("warn", new T("conn.state_no_key")) : new Notice("ok", new Say("conn.state_ready", ("host", ai.Host ?? "")));
