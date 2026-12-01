@@ -1,6 +1,17 @@
 namespace Base.Ui;
 
 /// <summary>
+/// The badges of the menu on every page, from the app's memory: the shell asks it for each place the signed-in person may open (the places are filtered by permission before). It MUST answer from memory (counts the app keeps current from its own
+/// events, a flag it set when a write committed): no await, no database, no lock that waits, because every page of every person calls it for every place. A page's own <c>PageBody.Badge</c> wins over it. Register it as a singleton:
+/// <c>services.AddSingleton&lt;IMenuBadges, MyBadges&gt;()</c>.
+/// </summary>
+public interface IMenuBadges
+{
+    /// <summary>The badge of a place for this person; <see cref="MenuBadge.None"/> for none.</summary>
+    MenuBadge For(Place place, Base.Service.Caller caller);
+}
+
+/// <summary>
 /// A dot or a count on a place of the menu (<c>navBadge()</c> of 0.x): <see cref="Dot"/> is the accent dot (something new), a count is a red number (99 or more shows <c>99+</c>), <see cref="Mark"/> a red <c>!</c> (needs a look).
 /// A page gives it from what it has already read (<c>PageBody.Badge</c>), so it costs no trip: the frame reads nothing of its own (SHELL-01), and a count that must be asked for is a deferred part or comes over a live channel (design 1.0, section 6).
 /// </summary>
