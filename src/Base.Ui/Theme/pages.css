@@ -85,3 +85,8 @@ body:has(.dialog.as-page) .shell-main { padding-bottom: var(--s6); }
 
 /* ---------- small things ---------- */
 .pager { display: flex; margin-top: var(--s3); }
+
+/* ---------- connect: the consent page ----------
+ * The origin of the app that asks is the one thing to read first; the return address under it can be long and breaks anywhere. */
+.connect-origin { margin: 0; font-family: var(--font-head, inherit); font-size: 1.6rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; word-break: break-all; }
+.connect-return { overflow-wrap: anywhere; word-break: break-all; }
