@@ -121,7 +121,7 @@ public partial class ScriptPartsTests
     private static string RenderDeferred(Deferred d, PageUses? uses = null)
     {
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts(("deferred.failed", "Could not load."), ("deferred.retry", "Try again"), ("deferred.open", "Show it")), null, null, uses);
+        var h = new Html(buffer, HtmlWriterTests.Texts(("deferred.failed", "Could not load."), ("deferred.retry", "Try again"), ("deferred.open", "Show it"), ("deferred.needs_script", "Needs script")), null, null, uses);
         d.Write(ref h);
         return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
@@ -133,7 +133,7 @@ public partial class ScriptPartsTests
         var html = RenderDeferred(new Deferred("/items/counts", 80, 120), uses);
         Assert.StartsWith("<b-deferred data-src=\"/items/counts\" data-failed=\"Could not load.\" data-retry=\"Try again\">", html);
         Assert.Contains("class=\"deferred-box dh-80 dhp-120\"", html);
-        Assert.Contains("<noscript><a class=\"deferred-link\" href=\"/items/counts\">Show it</a></noscript>", html);   // without script: the plain link
+        Assert.Contains("<noscript><div class=\"deferred-hold dh-80 dhp-120\"><p class=\"deferred-note\">Needs script</p><a class=\"deferred-link\" href=\"/items/counts\">Show it</a></div></noscript>", html);   // without script: a quiet card of the same heights with one line and the plain link
         Assert.Equal(["c/Deferred.css", "c/Deferred.js"], uses.Files);
         Assert.DoesNotContain("style=", html);                                                 // the height is a class, an inline style is forbidden (SEC-02)
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+=", html);

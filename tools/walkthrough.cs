@@ -792,13 +792,50 @@ var skippedBehaviours = new List<string>();
             await Eval("document.querySelector('#c-chart').scrollIntoView()");
             await Eval("(() => { const p = document.querySelector('b-chart .ch-plot'), r = p.getBoundingClientRect(); p.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + 20, pointerType: 'mouse' })); return 1; })()");
             expect(await Eval("document.querySelector('.ch-tip') && !document.querySelector('.ch-tip').hidden") == "true", "the tip did not show on pointer move");
-            expect(await Eval("document.querySelectorAll('.ch-tip .ch-tip-row').length") == "4", "the tip has not three series and the total");
+            expect(await Eval("document.querySelectorAll('.ch-tip .ch-tip-row').length") == "5", "the tip has not four series and the total");
             await Shot("chart-tip");
             await Eval("document.querySelector('b-chart .ch-plot').dispatchEvent(new PointerEvent('pointerleave', { bubbles: true, pointerType: 'mouse' }))");
             expect(await Eval("document.querySelector('.ch-tip').hidden") == "true", "the tip stayed after the pointer left");
             await Eval("document.querySelector('b-chart .ch-plot').focus()");
             await Press("ArrowLeft");
             expect(await Eval("document.querySelector('.ch-tip').hidden") == "false", "the arrow key did not show the tip");
+        });
+
+        await Behave("chart: the legend keys are buttons that hide and show a layer, the scale and the table stay (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            expect(await Eval("document.querySelectorAll('#c-chart .ch-legend button.ch-key[aria-pressed=true]').length") == "4", "the four legend keys are not buttons that are pressed");
+            var scale = await Eval("[...document.querySelectorAll('#c-chart .ch-y span')].map((s) => s.textContent).join('|')");
+            var cells = await Eval("document.querySelectorAll('#c-chart table.ch-data td').length.toString()");
+            var plot = await Eval("Math.round(document.querySelector('#c-chart .ch-plot').getBoundingClientRect().height).toString()");
+            await Click("#c-chart .ch-legend button.ch-key", 1);
+            expect(await Eval("document.querySelectorAll('#c-chart .ch-legend button.ch-key')[1].getAttribute('aria-pressed')") == "false", "the key is not unpressed after a click");
+            expect(await Eval("getComputedStyle(document.querySelector('#c-chart .ch-layer[data-k=\"1\"]')).display") == "none", "the layer is still drawn");
+            expect(await Eval("document.querySelectorAll('#c-chart .ch-layer').length - [...document.querySelectorAll('#c-chart .ch-layer')].filter((l) => getComputedStyle(l).display === 'none').length") == "3", "more than one layer is hidden");
+            expect(await Eval("[...document.querySelectorAll('#c-chart .ch-y span')].map((s) => s.textContent).join('|')") == scale, "the scale changed when a layer was hidden");
+            expect(await Eval("document.querySelectorAll('#c-chart table.ch-data td').length.toString()") == cells, "the table lost cells");
+            expect(await Eval("Math.round(document.querySelector('#c-chart .ch-plot').getBoundingClientRect().height).toString()") == plot, "the plot changed its height");
+            await Shot("chart-legend-off");
+            // a second click shows the layer again; a key is a real button, so Enter and Space work as they do on any button
+            await Click("#c-chart .ch-legend button.ch-key", 1);
+            expect(await Eval("getComputedStyle(document.querySelector('#c-chart .ch-layer[data-k=\"1\"]')).display") != "none", "a second click did not show the layer again");
+            expect(await Eval("document.querySelector('#c-chart .ch-legend .ch-key').tagName") == "BUTTON", "a legend key is not a button");
+        });
+
+        await Behave("day list: select lives in the action bar, the group without a date is last (wide)", async expect =>
+        {
+            await Open(address + "/base/catalog");
+            var list = "#c-day-list-without-a-date b-days";
+            expect(await Eval("document.querySelector('" + list + " .day-tools') === null") == "true", "the list kept its own Select button");
+            expect(await Eval("document.querySelector('" + list + " section.day:last-child')?.dataset.day") == "none", "the group without a date is not the last one");
+            expect(await Eval("getComputedStyle(document.querySelector('" + list + " .day-check')).display") == "none", "the check boxes are shown before Select");
+            await Click("[data-select-for]");
+            expect(await Eval("document.querySelector('" + list + "').classList.contains('selecting')") == "true", "the button of the bar did not start choosing");
+            expect(await Eval("getComputedStyle(document.querySelector('" + list + " .day-check')).display") != "none", "the boxes did not appear");
+            expect(await Eval("document.querySelector('[data-select-for]').getAttribute('aria-pressed')") == "true", "the button is not pressed");
+            await Shot("day-list-bar-select");
+            await Click("[data-select-for]");
+            expect(await Eval("document.querySelector('" + list + "').classList.contains('selecting')") == "false", "the second click did not end choosing");
         });
 
         await Behave("day list: the earlier days load in place through the part, the address stays, the link goes (wide)", async expect =>

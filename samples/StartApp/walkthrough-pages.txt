@@ -28,3 +28,4 @@
 /settings/connections
 /ask
 /settings/ai
+/base/catalog?only=part-that-arrives-later

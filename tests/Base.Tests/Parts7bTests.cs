@@ -135,8 +135,8 @@ public class Parts7bTests
         Assert.Equal(6, Regex.Matches(html, "<tr><th scope=\"row\"").Count);
         Assert.Contains("data-title=\"First &lt;month&gt;\"", html);
         Assert.Contains("<th scope=\"col\" data-total>", html);
-        // the legend is a plain list
-        Assert.Contains("<span class=\"ch-key\"><i class=\"ch-swatch ch-s0\"></i>Rent &lt;&amp;&gt;</span>", html);
+        // the legend is plain text without script (the script makes buttons of the keys)
+        Assert.Contains("<span class=\"ch-key\" data-k=\"0\"><i class=\"ch-swatch ch-s0\"></i>Rent &lt;&amp;&gt;</span>", html);
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("<b>", html);
         NoInlineStyleOrHandler(html);
@@ -248,6 +248,21 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_legend_key_is_plain_text_with_the_number_of_its_layer_and_a_series_may_be_neutral()
+    {
+        ChartPoint[] points = [new("a", [1, 2, 3]), new("b", [2, 3, 4])];
+        var html = Render(new Chart("c11", [new("Good", Tone: "ok"), new("Other", Tone: "neutral"), new("Free")], points));
+        // without script the legend is plain text: spans, no button, no state; the script finds its layer by the number
+        Assert.Contains("<span class=\"ch-key\" data-k=\"1\"><i class=\"ch-swatch ch-sneutral\"></i>Other</span>", html);
+        Assert.DoesNotContain("<button", html);
+        Assert.DoesNotContain("aria-pressed", html);
+        Assert.Contains("class=\"ch-layer ch-sneutral\" data-k=\"1\"", html);
+        Assert.Contains("data-s=\"neutral\"", html);                              // the table has every series, so a hidden layer loses nothing for a screen reader
+        Assert.Equal(3, Regex.Matches(html, "<th scope=\"col\" data-s=").Count);
+        Assert.Throws<ArgumentException>(() => Render(new Chart("c12", [new("x", Tone: "grey")], points)));
+    }
+
+    [Fact]
     public void A_feed_with_a_stream_is_a_custom_element_around_the_same_list_with_its_words_and_limits()
     {
         var uses = new PageUses();
@@ -317,6 +332,36 @@ public class Parts7bTests
         Assert.Equal(6, Regex.Matches(html, "<li class=\"day-item\">").Count);
         NoInlineStyleOrHandler(html);
         Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void Rows_without_a_day_are_one_last_group_that_says_no_date_and_the_select_button_can_be_left_to_the_action_bar()
+    {
+        Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today.AddDays(-1), "Train", -20), new(3, default, "Insurance", -40), new(4, default, "Gym", -30)];
+        var list = new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name))
+        {
+            Today = Today, Undated = static r => r.Day == default,
+            DayValue = static (ref Html h, IReadOnlyList<Spend> all, int from, int count) => h.Number(count),
+        };
+        var html = Render(list);
+        Assert.Equal(3, Regex.Matches(html, "<section class=\"day( undated)?\" data-day").Count);
+        var undated = html.IndexOf("<section class=\"day undated\" data-day=\"none\"", StringComparison.Ordinal);
+        Assert.True(undated > html.IndexOf("Yesterday", StringComparison.Ordinal), "the group without a day stands after the oldest day");
+        Assert.Contains("<h3 class=\"day-head\" id=\"day-none\"><span class=\"day-label\">No date</span><span class=\"day-value\">2</span></h3>", html);   // both rows in one group, with the value over them
+        Assert.DoesNotContain("0001", html);
+        Assert.Contains("<span class=\"day-label\">Ohne Datum</span>", Render(list, "de"));
+
+        // the select button of the list can stay out: the page's action bar holds one that names the list
+        var selection = new TableSelection<Spend>("/spend", "pick", static (ref Html h, Spend r) => h.Set(Attr.Value, r.Id.ToString()), new BulkAction("chart.total", "x", Ic.Trash, ButtonKind.QuietDanger));
+        var own = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection });
+        var inBar = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection, SelectInBar = true, Id = "d1" });
+        Assert.Contains("data-select", own);
+        Assert.DoesNotContain("data-select>", inBar);
+        Assert.DoesNotContain("day-tools", inBar);
+        Assert.Contains("id=\"d1\"", inBar);
+        Assert.Contains("class=\"t-check\"", inBar);                                // the boxes and the plain form are the same
+        var button = Render(new DaySelectButton("d1"));
+        Assert.Equal("<button class=\"btn ghost\" type=\"button\" aria-pressed=\"false\" data-select-for=\"d1\">Select</button>", button);
     }
 
     [Fact]
