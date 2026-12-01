@@ -12,6 +12,10 @@ what apps rely on; such changes are marked **Breaking**.
 - **The start app** has `Data/Items/`, `Service/Items/` and `Pages/Items/`; `new-app.sh` writes a new app that way. **`migrate-1.0.sh`** and its report name the topic folders, `Integrations/` and `Workers/`.
 - **`SVC-01`, `docs/GUIDE.md` and `templates/CLAUDE.app.md`** describe the layout; the new test `scripts/test-check-layout.sh` (in `tools/check.sh` and CI) proves each warning on a made-up app.
 
+**Small items found by the `ai` app (a pilot of 1.0; each app drops its stopgap).**
+
+- **`Muted`, `ProblemNotice` and `ConfirmDialog` are public** in `Base.Ui` (they were internal to the base's own pages). `ProblemNotice(Error?)` writes the text `err.<code>` (else `err.failed`) as a notice, nothing for `null`; `ConfirmDialog` is the question with components in it; `Muted` is the quiet line. New catalogue entries "Confirm dialog" and "Problem notice".
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
