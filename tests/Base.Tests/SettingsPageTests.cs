@@ -90,6 +90,48 @@ public class SettingsPageTests
         Assert.True(again.App.Services.GetRequiredService<ProxyTrust>().IsTrusted(System.Net.IPAddress.Parse("192.0.2.10")));
     }
 
+    /// <summary>A service of an app that needs the settings: a real read, because the settings can be read over the request's own connection.</summary>
+    private sealed class ReadTwoKinds(SettingRules rules) : Service<None, string>
+    {
+        public override ServiceInfo Info => new(Op.Read, Permissions.Session);
+
+        protected override async ValueTask<Result<string>> Run(Call<None> c)
+        {
+            var batch = c.Sql.Batch();
+            var instance = batch.AddInstance();
+            var person = batch.AddPerson(c.UserId);
+            await batch.RunAsync(c.Ct);
+            var own = SettingsRead.Declared(person, rules, SettingScope.Person);
+            return string.Join(",", SettingsRead.Declared(instance, rules, SettingScope.Instance).Keys.Order()) + "|" + string.Join(",", own.Keys.Order()) + "|" + (await c.Sql.InstanceAsync(rules, c.Ct)).Count;
+        }
+    }
+
+    [Fact]
+    public async Task A_service_reads_the_settings_over_the_request_connection_as_a_real_read_in_one_trip_with_the_declared_keys_only()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var ct = TestContext.Current.CancellationToken;
+        var save = kit.App.Services.GetRequiredService<SaveInstallationSettings>();
+        var savePerson = kit.App.Services.GetRequiredService<SaveSettings>();
+        var scope = kit.App.Services.CreateScope().ServiceProvider.GetRequiredService<RequestScope>();
+        await scope.ResolveCallerAsync(admin.Token, ct);
+        Assert.True((await scope.Run(save, new SaveSettingsInput([new SettingChange(ProxyTrust.SettingKey, "[\"192.0.2.0/24\"]")]), ct)).Ok);
+        Assert.True((await scope.Run(savePerson, new SaveSettingsInput([SettingChange.Text("scheme", "dark")]), ct)).Ok);
+        await db.ExecAsync("insert into instance_settings (key, value) values ('old.key', 'true')");
+        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'old.key', 'true')", admin.Id);
+
+        var read = new ReadTwoKinds(kit.App.Services.GetRequiredService<SettingRules>());
+        Assert.Equal(Op.Read, read.Info.Op);
+        var reader = kit.App.Services.CreateScope().ServiceProvider.GetRequiredService<RequestScope>();
+        await reader.ResolveCallerAsync(admin.Token, ct);
+        var before = reader.Sql.Trips;
+        var answer = await reader.Run(read, default, ct);
+        Assert.Equal("proxy.trusted|lang,scheme|1", answer.Value);                                  // the left-over keys are not shown, on either way to read
+        Assert.Equal(2, reader.Sql.Trips - before);                                            // the batch of two reads is one trip, the single read the second
+    }
+
     [Fact]
     public async Task The_services_refuse_unknown_keys_and_values_and_a_member_cannot_run_the_installations_service()
     {

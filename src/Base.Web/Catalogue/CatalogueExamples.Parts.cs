@@ -24,7 +24,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer.", typeof(Timeline), typeof(TimelineEntry))]
+    [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer. An entry may have a title that is a link, link buttons and a part that folds open (the browser's own details element, no script); the writer allocates nothing for them, the page allocates the component of an entry that has a fold.", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
     private static IComponent TimelineExample()
     {
         // show
@@ -32,7 +32,12 @@ internal static partial class CatalogueExamples
         [
             new("Today", "ok", "Backup finished", Time: "02:10", Meta: "3 files, 48 MB"),
             new("Today", "warn", "Certificate runs out soon", Time: "01:00", Meta: "14 days left", Body: "It renews by itself a week before."),
-            new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer"),
+            new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer")
+            {
+                Href = "/base/catalog",
+                Actions = [new TimelineAction("/base/catalog", "catalog.p7a.timeline.open"), new TimelineAction("/base/catalog", "catalog.p7a.timeline.retry", Ic.Refresh)],
+                Detail = new Text("Tried 3 times; the last answer was a timeout after 30 seconds."),
+            },
         ];
         return new Timeline("catalog.p7a.timeline.label", entries);
         // end
@@ -118,6 +123,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Actions", "Post button", "A form of one button for one item of a list (take back, resume, forget): the session's token, optional hidden values, and for a step that cannot be undone the address of the page that asks first (the button is then a link to it). In a list or a table call the static Write: it makes no object and no string per item. A table's row cell uses RowAction.Post, the same form in the look of the row.", typeof(PostButton))]
+    private static IComponent PostButtonExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new PostButton("/base/catalog", "catalog.postbutton.resume") { IconName = Ic.Refresh, Kind = ButtonKind.Tonal, Fields = [("id", "42"), ("next", "/base/catalog")] },
+            new PostButton("/base/catalog", "catalog.postbutton.take_back") { Name = "do", Value = "take-back" },
+            new PostButton("/base/catalog", "catalog.postbutton.forget") { Kind = ButtonKind.QuietDanger, IconName = Ic.Trash, ConfirmHref = "/base/catalog" }).Class("cluster");
+        // end
+    }
+
     [Example("Actions", "Tick button", "A round button that ticks a row off in one tap. It is a small post form: it posts the state it asks for (done true or false), and the page that answers changes the row and goes back.", typeof(TickButton))]
     private static IComponent TickButtonExample()
     {
@@ -169,12 +185,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Icons and marks", "Ring, meter and spark", "A ring with a number inside (days left, a share), a bar that shows a share of a total, and a small line of values. Sizes are classes, because a page may not write a style; every one has its numbers in words for a screen reader.", typeof(Ring), typeof(Meter), typeof(Spark))]
+    [Example("Icons and marks", "Ring, meter and spark", "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may be a key too), a bar that shows a share of a total, and a small line of values. Sizes are classes, because a page may not write a style; every one has its numbers in words for a screen reader.", typeof(Ring), typeof(Meter), typeof(Spark))]
     private static IComponent RingMeterSparkExample()
     {
         // show
         return new El(Tag.Div,
-            new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
+            new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn", LabelKey = "catalog.p7a.ring.left", TextKey = "catalog.p7a.ring.short" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
             new Meter(3200, 10000) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(92, 100) { LabelKey = "catalog.p7a.meter.storage", Tone = "danger" },
             new Meter(1, 1000) { LabelKey = "catalog.p7a.meter.storage", Cat = 4 },

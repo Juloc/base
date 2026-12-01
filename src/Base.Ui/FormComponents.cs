@@ -64,6 +64,7 @@ public sealed class FormControl : IComponent
     private readonly int _maxLength;
     private bool _labelHidden, _required, _echo = true, _raw, _autofocus;
     private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max;
+    private (string Name, string Value)[]? _hintWords;
 
     /// <param name="name">The name of the field in the post.</param>
     /// <param name="labelKey">The text key of the label.</param>
@@ -92,7 +93,13 @@ public sealed class FormControl : IComponent
     public FormControl Placeholder(string key) { _placeholderKey = key; return this; }
 
     /// <summary>A line under the control that explains it (<c>field-hint</c>).</summary>
-    public FormControl Hint(string key) { _hintKey = key; return this; }
+    public FormControl Hint(string key) { _hintKey = key; _hintWords = null; return this; }
+
+    /// <summary>A hint with words of the data in it (<c>At most {n} characters</c>): each value fills its <c>{name}</c> and is encoded by the writer.</summary>
+    public FormControl Hint(string key, params (string Name, string Value)[] words) { _hintKey = key; _hintWords = words; return this; }
+
+    /// <summary>A hint with numbers in it (<c>At most {n} characters</c>).</summary>
+    public FormControl Hint(string key, params (string Name, int Value)[] numbers) { _hintKey = key; _hintWords = FieldFrame.Words(numbers); return this; }
 
     /// <summary>The smallest and largest value of a number or a date, for the browser.</summary>
     public FormControl Range(string? min, string? max) { _min = min; _max = max; return this; }
@@ -147,7 +154,7 @@ public sealed class FormControl : IComponent
             h.Close(Tag.Input);
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
         }
-        FieldFrame.End(ref h, _id, _hintKey, error);
+        FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
     }
 
     private void Common(ref Html h, string? error, bool focus)
@@ -180,9 +187,22 @@ internal static class FieldFrame
         else if (hintKey is not null) h.Set(Attr.AriaDescribedBy, id + "-hint");
     }
 
-    public static void End(ref Html h, string id, string? hintKey, string? error)
+    /// <summary>Numbers as the words of a hint (made once, when the page builds its frame).</summary>
+    public static (string Name, string Value)[] Words((string Name, int Value)[] numbers)
     {
-        if (hintKey is not null) { h.Open(Tag.P); h.Class("field-hint"u8); h.Set(Attr.Id, id + "-hint"); h.T(hintKey); h.Close(Tag.P); }
+        var words = new (string Name, string Value)[numbers.Length];
+        for (var i = 0; i < words.Length; i++) words[i] = (numbers[i].Name, numbers[i].Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return words;
+    }
+
+    public static void End(ref Html h, string id, string? hintKey, string? error, (string Name, string Value)[]? words = null)
+    {
+        if (hintKey is not null)
+        {
+            h.Open(Tag.P); h.Class("field-hint"u8); h.Set(Attr.Id, id + "-hint");
+            if (words is { Length: > 0 }) h.T(hintKey, words); else h.T(hintKey);
+            h.Close(Tag.P);
+        }
         if (error is not null)
         {
             var key = "form.error." + error;
@@ -212,7 +232,14 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
     private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSearch = Attr.Data("search"), DataSearchLabel = Attr.Data("search-label"), DataNothing = Attr.Data("nothing");
 
     private string? _hintKey;
-    public FormSelect Hint(string key) { _hintKey = key; return this; }
+    private (string Name, string Value)[]? _hintWords;
+    public FormSelect Hint(string key) { _hintKey = key; _hintWords = null; return this; }
+
+    /// <summary>A hint with words of the data in it (<c>{name}</c> in the text, encoded by the writer).</summary>
+    public FormSelect Hint(string key, params (string Name, string Value)[] words) { _hintKey = key; _hintWords = words; return this; }
+
+    /// <summary>A hint with numbers in it.</summary>
+    public FormSelect Hint(string key, params (string Name, int Value)[] numbers) { _hintKey = key; _hintWords = FieldFrame.Words(numbers); return this; }
 
     /// <summary>The base's own list instead of the browser's (with script). Good for a choice the browser's list shows badly; without script nothing changes.</summary>
     public bool Dropdown { get; init; }
@@ -247,7 +274,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         }
         h.Close(Tag.Select);
         if (scripted) h.Close(Tag.BDropdown);
-        FieldFrame.End(ref h, id, _hintKey, error);
+        FieldFrame.End(ref h, id, _hintKey, error, _hintWords);
     }
 }
 
@@ -358,6 +385,12 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
     public bool IconOnly { get; init; }
     public string? FormId { get; init; }
 
+    /// <summary>
+    /// The button sends its form to this address instead of the form's own (<c>formaction</c>): the secondary step of a form or a dialog ("Save and add another", "Save as draft"). It must be a path of this server (a
+    /// token of the form must never travel to another one); anything else throws. The form's session token (SEC-04) is the form's and travels as always.
+    /// </summary>
+    public string? FormAction { get; init; }
+
     /// <summary>Words of the data that fill places of the label (<c>Sign in with {name}</c>); each is encoded.</summary>
     public (string Name, string Value)[]? Words { get; init; }
 
@@ -370,6 +403,11 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
         h.Open(Tag.Button); ButtonLook.Classes(ref h, kind, IconOnly, Wide);
         h.Set(Attr.Type, "submit");
         if (FormId is not null) h.Set(Attr.FormId, FormId);
+        if (FormAction is not null)
+        {
+            if (!RequestChecks.IsLocalPath(FormAction)) throw new ArgumentException("The address a button posts to is a path of this server.", nameof(FormAction));
+            h.Set(Attr.FormAction, FormAction);
+        }
         if (Name is not null) { h.Set(Attr.NameOf, Name); h.Set(Attr.Value, Value ?? ""); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly, Words);

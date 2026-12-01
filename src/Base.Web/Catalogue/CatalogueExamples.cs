@@ -24,6 +24,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Page head with two actions", "The head wraps: a long title keeps its line and the actions go under it when they do not fit beside it (a phone), and stand at the right when they do. Look at this at 375 px.", typeof(PageHead))]
+    private static IComponent PageHeadTwoActionsExample()
+    {
+        // show
+        return new PageHead(null, "Quarterly report of the whole family of shared accounts", "catalog.page.sub", null, "/base/catalog",
+            [new LinkButton("/base/catalog", "common.edit", ButtonKind.Quiet) { IconName = Ic.Edit }, new LinkButton("/base/catalog", "catalog.page.action", ButtonKind.Primary) { IconName = Ic.Plus }]);
+        // end
+    }
+
     [Example("Frame", "Card", "A card with a title and its children stacked. Flush takes the padding away, for a table or a list inside.", typeof(Card))]
     private static IComponent CardExample()
     {
@@ -68,7 +77,7 @@ internal static partial class CatalogueExamples
 
     // ---- Actions ----
 
-    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader) and wide (the door).", typeof(Button), typeof(LinkButton), typeof(ButtonKind))]
+    [Example("Actions", "Buttons", "A button sends its form; a link button leads somewhere. Every kind, with an icon, icon only (the label stays for a screen reader), wide (the door) and a link that opens in a new tab (NewTab: with rel noopener noreferrer).", typeof(Button), typeof(LinkButton), typeof(ButtonKind))]
     private static IComponent ButtonsExample()
     {
         // show
@@ -84,7 +93,8 @@ internal static partial class CatalogueExamples
             new El(Tag.Div,
                 new Button("catalog.btn.icon", ButtonKind.Primary) { IconName = Ic.Check },
                 new Button("common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true },
-                new LinkButton("/base/catalog", "catalog.btn.link", ButtonKind.Tonal) { IconName = Ic.Right }).Class("cluster"),
+                new LinkButton("/base/catalog", "catalog.btn.link", ButtonKind.Tonal) { IconName = Ic.Right },
+                new LinkButton("https://example.com/help", "catalog.btn.new_tab", ButtonKind.Outline) { NewTab = true }).Class("cluster"),
             new Button("catalog.btn.wide", ButtonKind.Primary) { Wide = true }).Class("stack");
         // end
     }
@@ -99,7 +109,7 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
-    [Example("Forms", "Form with fields", "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04). The label stands above its field (FORM-01); a hidden field carries what travels with the form.", typeof(Form), typeof(FormControl), typeof(ControlKind), typeof(HiddenField))]
+    [Example("Forms", "Form with fields", "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04). The label stands above its field (FORM-01); a hidden field carries what travels with the form. A hint may hold words or numbers of the data ({n} in its text), encoded by the writer.", typeof(Form), typeof(FormControl), typeof(ControlKind), typeof(HiddenField))]
     private static IComponent FormExample()
     {
         // show
@@ -108,7 +118,7 @@ internal static partial class CatalogueExamples
             new FormControl("title", "catalog.field.title", state, maxLength: 100).Placeholder("catalog.field.title_ph").Required(),
             new FormControl("amount", "catalog.field.amount", state, ControlKind.Number).Range("0", "100").Hint("catalog.field.hint"),
             new FormControl("date", "catalog.field.date", state, ControlKind.Date),
-            new FormControl("note", "catalog.field.note", state, ControlKind.Multiline, maxLength: 500),
+            new FormControl("note", "catalog.field.note", state, ControlKind.Multiline, maxLength: 500).Hint("catalog.field.note_hint", ("n", 500)),
             new FormControl("q", "common.search", state, ControlKind.Search).LabelHidden("catalog.field.search"),
             new HiddenField("next", "/base/catalog"),
             new Button("common.save"));
@@ -247,7 +257,7 @@ internal static partial class CatalogueExamples
 
     // ---- Dialogs ----
 
-    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId. On a phone the foot is fixed (held here).", typeof(DialogCard))]
+    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId, and a secondary one may send the form to an address of its own (FormAction; the form's token travels with it). On a phone the foot is fixed (held here).", typeof(DialogCard))]
     private static IComponent DialogExample()
     {
         // show
@@ -255,7 +265,7 @@ internal static partial class CatalogueExamples
         return new DialogCard("catalog.dialog.title", "/base/catalog",
             [new Form("/base/catalog", new FormControl("title", "catalog.field.title", FormState.Empty, start: "Buy milk")) { Id = id }],
             [new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
-            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("common.save", ButtonKind.Primary) { FormId = id, IconName = Ic.Check }],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("catalog.dialog.save_more", ButtonKind.Tonal) { FormId = id, FormAction = "/base/catalog?more=1" }, new Button("common.save", ButtonKind.Primary) { FormId = id, IconName = Ic.Check }],
             size: 's');
         // end
     }

@@ -26,7 +26,7 @@ internal sealed class AppKit : IAsyncDisposable
     /// <summary>
     /// The app's hosted services that are background work (a scheduler, an importer, a poller: anything that does something by itself while the app runs). The app lists their classes here;
     /// <c>AppKit.StartAsync(background: false)</c> starts the app without them, so a test of a page or a service is not disturbed by work that nobody asked for. The base's own hosted services are not
-    /// background work in this sense and always run. Only a service registered by its class (<c>AddHostedService&lt;T&gt;()</c>) can be named.
+    /// background work in this sense and always run. A service registered by its class (<c>AddHostedService&lt;T&gt;()</c>) or by a factory (<c>AddHostedService(sp =&gt; new T(...))</c>, found by the type the factory returns) can be named; a factory that returns the interface (<c>Func&lt;IServiceProvider, IHostedService&gt;</c>) hides its class, so it cannot.
     /// </summary>
     private static readonly Type[] BackgroundWork = [];
 
@@ -67,9 +67,13 @@ internal sealed class AppKit : IAsyncDisposable
 
         public IServiceProvider CreateServiceProvider(IServiceCollection services)
         {
-            foreach (var d in services.Where(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType is { } t && types.Contains(t)).ToList()) services.Remove(d);
+            foreach (var d in services.Where(d => d.ServiceType == typeof(IHostedService) && MadeType(d) is { } t && types.Any(x => x.IsAssignableFrom(t))).ToList()) services.Remove(d);
             return new DefaultServiceProviderFactory().CreateServiceProvider(services);
         }
+
+        /// <summary>The class a registration makes: its implementation type, or, for a factory, the type the factory returns (<c>AddHostedService(sp => new T())</c> stores a <c>Func&lt;IServiceProvider, T&gt;</c>).</summary>
+        internal static Type? MadeType(ServiceDescriptor d) =>
+            d.ImplementationType ?? (d.ImplementationFactory?.GetType() is { IsGenericType: true } f && f.GetGenericTypeDefinition() == typeof(Func<,>) ? f.GetGenericArguments()[1] : null);
     }
 
     private sealed class ClientFilter : IStartupFilter

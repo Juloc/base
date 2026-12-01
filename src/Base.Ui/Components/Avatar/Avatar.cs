@@ -21,6 +21,9 @@ public sealed class Avatar(string name = "") : IComponent
     public bool Square { get; init; }
     public string? Label { get; init; }
 
+    /// <summary>The name for a screen reader as a text key; wins over <see cref="Label"/>.</summary>
+    public string? LabelKey { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Span); h.Class("avatar"u8);
@@ -28,7 +31,7 @@ public sealed class Avatar(string name = "") : IComponent
         if (Square) h.Class("av-square"u8);
         if (Image is not null) h.Class("av-image"u8);
         else if (Cat is { } cat) { h.Class(PartWords.Category(cat)); h.Class("cat-soft"u8); }
-        if (Label is not null) { h.Set(Attr.Role, "img"); h.Set(Attr.AriaLabel, Label); } else h.Set(Attr.AriaHidden, "true");
+        if (PartWords.Has(LabelKey, Label)) { h.Set(Attr.Role, "img"); PartWords.Attribute(ref h, Attr.AriaLabel, LabelKey, Label); } else h.Set(Attr.AriaHidden, "true");
         if (Image is not null)
         {
             h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Set(Loading, "lazy"); h.Set(Decoding, "async");
