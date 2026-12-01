@@ -466,7 +466,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     private static void SetCountsHeader(HttpResponse response, RequestScope scope, int bytes) =>
         response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
-            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}");
+            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}, rtrips={scope.Renewal.Trips}");
 
     private void CheckBudget(RequestScope scope, int bytes)
     {

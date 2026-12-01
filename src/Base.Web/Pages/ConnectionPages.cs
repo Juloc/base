@@ -14,6 +14,8 @@ namespace Base.Web.Pages;
 /// saving one is a step with a step-up (AUTH-15): without a fresh proof the post leads to the confirm page and back, and the page says so above, so the person confirms before typing. A wrong address stands at its field in words. The checks call another
 /// server, which the services mark as exempt from the time budget; the page itself reads one service.
 /// </summary>
+// Budget: saving a connection checks it against the other server and writes through its own connection (5 trips), PERF-02.
+[Budget(Calls = 3, Trips = 5)]
 [Page("/settings/connections", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings saveHub, SetHubSecret setSecret, CheckHubSignIn checkHub, SaveAiAddress saveAi, SetAiKey setKey, CheckAiConnection checkAi,
     SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock) : Page

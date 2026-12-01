@@ -271,9 +271,9 @@ public partial class PageBudgetTests
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
-            "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 " + Default,                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
-            "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
-            "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
+            "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
+            "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",
         ];
         Assert.Equal(expected, table);
     }

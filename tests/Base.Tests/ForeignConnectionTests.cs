@@ -87,7 +87,7 @@ public class ForeignConnectionTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         // the caller (1 trip on the request's read connection) + 2 statements on the write source's own connection + 1 on the read source's: three connections in two pools
         Assert.Equal("calls=2, trips=4, statements=4, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
-        Assert.Matches(@"conns=3, fconns=2$", StartAppKit.Counts(response));
+        Assert.Matches(@"conns=3, fconns=2, rtrips=0$", StartAppKit.Counts(response));
     }
 
     [Fact]
@@ -103,12 +103,12 @@ public class ForeignConnectionTests
 
         var declared = await kit.Client.SendAsync(kit.Get("/probe-own-db-declared", member.Token));
         Assert.Contains("declared=1", declared.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Matches(@"fconns=2$", StartAppKit.Counts(declared));
+        Assert.Matches(@"fconns=2, rtrips=0$", StartAppKit.Counts(declared));
         Assert.Null(StartAppKit.ForeignWork(declared));                      // a declared budget with its reason passes
 
         var none = await kit.Client.SendAsync(kit.Get("/probe-no-db", member.Token));
         Assert.Null(StartAppKit.ForeignWork(none));                          // a page that never reaches the database on its own is not affected
-        Assert.Matches(@"conns=1, fconns=0$", StartAppKit.Counts(none));
+        Assert.Matches(@"conns=1, fconns=0, rtrips=0$", StartAppKit.Counts(none));
     }
 
     [Fact]
@@ -124,6 +124,6 @@ public class ForeignConnectionTests
         await using (var cmd = conn.Cmd(null, "select 1", [])) await cmd.ExecuteScalarAsync(TestContext.Current.CancellationToken);
 
         var both = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => kit.Client.SendAsync(kit.Get("/probe-own-db-declared", member.Token))));
-        Assert.All(both, r => Assert.Matches(@"fconns=2$", StartAppKit.Counts(r)));       // four requests at once: each counts its own
+        Assert.All(both, r => Assert.Matches(@"fconns=2, rtrips=0$", StartAppKit.Counts(r)));       // four requests at once: each counts its own
     }
 }
