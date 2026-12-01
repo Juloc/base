@@ -17,6 +17,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`SettingsRead`:** the stored settings over `c.Sql` (`InstanceAsync`, `PersonAsync`, or in a batch `AddInstance` and `AddPerson`), so a service that needs them can be an `Op.Read`.
 - **`check-app.sh` (and so `tools/check.sh`) takes the pre-release line when the app's `base/VERSION` is a pre-release**; before, an app on `1.0.0-dev.N` could never pass ("no stable release tag of major 1").
 - **`AppKit` of the template:** `StartAsync(background: false)` also leaves out a hosted service registered by a factory (`AddHostedService(sp => new T(...))`, found by the type the factory returns); a factory that returns `IHostedService` hides its class and cannot be named.
+- **The walkthrough looks for the appearance card** (the colour swatches behaviour) among the settings pages it walked instead of assuming `/settings`; with none it skips the behaviour and names that in the summary.
 - **Docs (`docs/GUIDE.md`):** what a post answered with `Render` or `Again` does with `Load`, how to find a table's page size against the 100 kB, and where `TableGroup.Count` may come from.
 - Nothing is breaking: every changed shape is source-compatible (new optional properties and parameters, an overload of `Hint`, `Day` and `Title` of an entry are now nullable).
 
