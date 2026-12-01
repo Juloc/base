@@ -295,12 +295,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Messages", "Hint", "The short line a page shows once after an action. It is a text key the previous request left in a cookie; the pipeline places it, a page does not. Send any form of this page to see it at the bottom.", typeof(Hint))]
+    [Example("Messages", "Hint", "The short line a page shows once after an action. It is a text key the previous request left in a cookie; the pipeline places it, a page does not. It may carry whole numbers for its text ({changed}, {kept}: checked as numbers when read, never words or data) and one link of the own server (Undo). Send any form of this page to see it at the bottom.", typeof(Hint), typeof(HintAction))]
     private static IComponent HintExample()
     {
         // show
-        return new Form("/base/catalog", new Button("catalog.hint.try", ButtonKind.Tonal));
+        return new El(Tag.Div,
+            new Form("/base/catalog", new Button("catalog.hint.try", ButtonKind.Tonal)),
+            new Form("/base/catalog?hint=counts", new Button("catalog.hint.try_counts", ButtonKind.Tonal))).Class("cluster");
         // a page answers a post with PageResult.Redirect("/base/catalog", "catalog.hint");
+        // or with whole numbers for the text and one link of this server:
+        // PageResult.Redirect("/list", "list.moved", [("changed", 12), ("kept", 3)], new HintAction("/list/undo", "list.undo"));
         // end
     }
 
@@ -336,11 +340,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Confirm", "The question before something that cannot be undone. The button names the action, never just OK; the question may hold a word of the page itself, encoded.", typeof(Confirm))]
+    [Example("Dialogs", "Confirm", "The question before something that cannot be undone. The button names the action, never just OK; the question may hold a word of the page itself, encoded. The caller names the icon (IconName): the bin for a delete, none for Switch off or Block (a danger button has none by default).", typeof(Confirm))]
     private static IComponent ConfirmExample()
     {
         // show
-        return new Confirm("catalog.confirm.title", "catalog.confirm.question", "name", "Buy <milk>", "common.delete", "/base/catalog", "/base/catalog");
+        return new Confirm("catalog.confirm.off_title", "catalog.confirm.off_question", "name", "Groceries <weekly>", "catalog.confirm.off", "/base/catalog", "/base/catalog");
+        // a delete names the bin: new Confirm(..., "common.delete", action, back) { IconName = Ic.Trash }
         // end
     }
 

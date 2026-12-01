@@ -131,6 +131,14 @@ internal static partial class CatalogueExamples
 
     // ---- Small parts ----
 
+    [Example("Lists", "Short date", "The date in words for a list of days: weekday, day and month name in the person's language and zone (Sun 22 Nov, German So., 22. Nov.), the year only when it is not this year. h.ShortDate takes a DateOnly (a calendar day) or a moment (DateTimeOffset), and writes a time element with datetime. The names are the texts fmt.weekday.1 to 7 and fmt.month.1 to 12.", typeof(FormatWriters))]
+    private static IComponent ShortDateExample()
+    {
+        // show
+        return new ShortDateDemo();
+        // end
+    }
+
     [Example("Forms", "Copy text", "A text with a button that copies it, for a key or a link that is shown once. The text is always selectable with one press; with script a button appears and says Copied in place, and when copying is not allowed it selects the text.", typeof(CopyText))]
     private static IComponent CopyTextExample()
     {
@@ -207,5 +215,18 @@ internal static partial class CatalogueExamples
         var stored = new Dictionary<string, string> { ["proxy.cert_warn_days"] = "30", ["proxy.email"] = "\"ops@example.com\"", ["proxy.hosts"] = "[\"a.example.com\",\"b.example.com\"]" };
         return new SettingsGroup("catalog.p7d.set.title", ProxyFields, stored, FormState.Empty, "/base/catalog");
         // end
+    }
+}
+
+/// <summary>What a page writes for a day in a list: <c>h.ShortDate</c> of a day, of a moment, and of a day of another year.</summary>
+internal sealed class ShortDateDemo : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Ul); h.Class("stack"u8);
+        h.Open(Tag.Li); h.ShortDate(DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(h.Context.Now, h.Context.Zone).DateTime)); h.Close(Tag.Li);
+        h.Open(Tag.Li); h.ShortDate(h.Context.Now.AddDays(-3)); h.Close(Tag.Li);
+        h.Open(Tag.Li); h.ShortDate(h.Context.Now.AddYears(-1)); h.Close(Tag.Li);
+        h.Close(Tag.Ul);
     }
 }

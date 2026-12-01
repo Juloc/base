@@ -429,18 +429,50 @@ public sealed class Button(string labelKey, ButtonKind kind) : IComponent
 }
 
 /// <summary>
-/// The short line a page shows once after an action ("Saved"). It is a text KEY the previous request left in a short-lived cookie; a key that is not a
+/// The short line a page shows once after an action ("Saved", "{changed} changed", "Done. Undo"). It is a text KEY (with whole numbers and one link of the own server, <see cref="HintCookie"/>) the previous request left in a short-lived cookie; a key that is not a
 /// known text writes nothing. The page pipeline places it, a page does not.
 /// </summary>
-public sealed class Hint(string? key) : IComponent
+public sealed class Hint : IComponent
 {
+    private readonly string? _key;
+    private readonly (string Name, int Value)[] _values = [];
+    private readonly HintAction? _action;
+
+    public Hint(string? key) => _key = key;
+
+    /// <summary>A hint with whole numbers in its text (<c>{changed}</c>, <c>{kept}</c>) and, perhaps, one link of the own server ("Undo"); see <see cref="HintCookie"/>.</summary>
+    private Hint(HintData data) { _key = data.Key; _values = data.Values; _action = data.Action; }
+
+    /// <summary>The hint the cookie carried (checked by <see cref="HintCookie.Decode"/>); none for null.</summary>
+    public static Hint Of(HintData? data) => data is null ? new Hint((string?)null) : new Hint(data);
+
+    // the cookie is the browser's: a text whose places the values do not fill is not written (a tampered cookie must not fail the page)
+    private bool Fills(in Html h)
+    {
+        var rest = h.Texts.Get(_key!).AsSpan();
+        while (!rest.IsEmpty)
+        {
+            var open = rest.IndexOf((byte)'{');
+            var close = open < 0 ? -1 : rest[open..].IndexOf((byte)'}');
+            if (open < 0 || close < 0) return true;
+            var name = System.Text.Encoding.ASCII.GetString(rest.Slice(open + 1, close - 1));
+            if (!_values.Any(v => v.Name == name)) return false;
+            rest = rest[(open + close + 1)..];
+        }
+        return true;
+    }
+
     public void Write(ref Html h)
     {
-        if (key is null || !h.Texts.Has(key)) return;
-        // the region of the 0.x toasts (fixed above the menu); without script nothing removes the line, so the stylesheet fades it out after a few seconds (pages.css)
+        if (_key is null || !h.Texts.Has(_key) || !Fills(h)) return;
+        var action = _action is { } a && h.Texts.Has(a.LabelKey) && RequestChecks.IsLocalPath(a.Href) ? a : (HintAction?)null;
+        // the region of the 0.x toasts (fixed above the menu); without script nothing removes the line, so the stylesheet fades it out after a few seconds (pages.css; later when it has a link)
         h.Open(Tag.Div); h.Class("toasts"u8); h.Set(Attr.Role, "region"); h.Set(Attr.AriaLive, "polite"); h.AttrT(Attr.AriaLabel, "toast.region");
-        h.Open(Tag.Div); h.Class("toast"u8); h.Class("ok"u8); h.Class("hint"u8); h.Set(Attr.Role, "status");
-        h.Open(Tag.Span); h.Class("toast-text"u8); h.T(key); h.Close(Tag.Span);
+        h.Open(Tag.Div); h.Class("toast"u8); h.Class("ok"u8); h.Class("hint"u8); if (action is not null) h.Class("has-action"u8); h.Set(Attr.Role, "status");
+        h.Open(Tag.Span); h.Class("toast-text"u8);
+        if (_values.Length > 0) h.T(_key, _values); else h.T(_key);
+        h.Close(Tag.Span);
+        if (action is { } link) { h.Open(Tag.A); h.Class("btn"u8); h.Class("mini"u8); h.Class("toast-action"u8); h.Set(Attr.Href, link.Href); h.T(link.LabelKey); h.Close(Tag.A); }
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }

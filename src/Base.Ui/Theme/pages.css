@@ -34,6 +34,8 @@
 /* ---------- the line after an action ("Saved") ----------
  * A toast of 0.x goes away by a timer. Without script the stylesheet takes the line away after a few seconds, and it never takes a click from the page behind it. */
 .toast.hint { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 6s forwards; }
+.toast.hint.has-action { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 12s forwards; }
+.toast-action { flex: 0 0 auto; }
 @keyframes hint-away { to { opacity: 0; visibility: hidden; } }
 
 /* ---------- a dialog written as a page (DIALOG-01) ----------

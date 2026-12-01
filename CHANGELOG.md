@@ -25,6 +25,16 @@ what apps rely on; such changes are marked **Breaking**.
 - **The main button of the door pages** looked pale in light; the filled accent of B2 reads clearly (checked on the sign-in and setup pages).
 - **The round icon of a group row cut in half** by the left edge could not be reproduced in the B2 look (groups and tree rows, phone and wide, light and dark); please tell if it still shows in an app.
 
+**Parts asked by the apps (CODE-07; each app drops its stopgap):**
+
+- **`TickButton`** (todo): `LabelValues` fill the label ("Tick off {title}", encoded); `DoneAction` is the address a done row posts to (a remove: the filled box, no `done` field); the static `TickButton.Write(ref h, action, done, labelKey, doneAction, labelValues, fields)` writes a row's button with no object per row.
+- **`FileDrop.Folder`** (pages): `webkitdirectory`, each file arrives with its path inside the folder; `UploadPaths.Read(files, field, limits)` and `UploadPaths.TryClean` refuse `..`, `.`, empty segments, a leading `/` or drive letter, `\`, NUL and control characters, and a path or a post past the caps of `UploadLimits` (depth, length, count, total bytes). A dropped folder is not taken (the chooser is).
+- **`h.ShortDate(DateOnly)` and `h.ShortDate(DateTimeOffset)`** (todo): weekday, day and month name in the person's language and zone (`Sun 22 Nov`, German `So., 22. Nov.`), the year only when it is not this year, in a `<time datetime>`. New texts `fmt.weekday.1` to `7`, `fmt.month.1` to `12`, `fmt.short`, `fmt.short_year` (a language file that lacks them reads English); the pure function is `Format.ShortDate`.
+- **`ToolbarChip`** (finance): `TextKey` and `Values` say a text of the page with values (`new ToolbarChip("", href, "key", [("date", d)])`), encoded; the plain `Text` stays.
+- **`CategoryPicker.Fields`** (finance): hidden fields that travel with its form and its search.
+- **A hint with numbers and one link** (finance, todo): `PageResult.Redirect(to, key, [("changed", 12)], new HintAction("/undo", "key.undo"))`. Only whole numbers travel (checked when read, dropped otherwise, never words or data) and one link of the own server (a local path, checked like any address); a tampered cookie never fails a page. A hint with a link stays 12 s, not 6.
+- **`Confirm.IconName`** (caddy): the caller names the icon. **Breaking:** a danger `Confirm` had the bin always and has none now; say `IconName = Ic.Trash` for a delete (the start app does).
+
 **What an app notices, and what to do after the sync**
 
 - **Its own CSS** that relied on glass (`--glass`, `--blur`, `backdrop-filter` on its own parts), on the pill of the phone menu (`.tab-pill`, a floating `.shell-tabs`) or on the old radii (20 and 28) looks flat now: the token names are kept (`--glass` is the flat surface, `--blur` is `none`), so nothing breaks, but look at each page at 375 px and wide, light and dark. An app that has a colour other than the blue sets it as before (`--accent-color` or `--accent-hue`).

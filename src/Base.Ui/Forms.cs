@@ -125,6 +125,8 @@ public sealed class PageResult
     internal string? To { get; }
     internal int ShowStatus { get; private init; } = StatusCodes.Status200OK;
     internal string? Hint { get; }
+    internal (string Name, int Value)[] HintValues { get; private init; } = [];
+    internal HintAction? HintAction { get; private init; }
     internal Error? Error { get; }
 
     /// <summary>The value of the session cookie to set with a redirect (a sign-in); never rendered and never logged.</summary>
@@ -181,6 +183,17 @@ public sealed class PageResult
     /// </summary>
     public static PageResult Redirect(string to, string? hintKey = null) =>
         RequestChecks.IsLocalPath(to) ? new(Kind.Redirect, to, hintKey) : throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
+
+    /// <summary>
+    /// 303 to a page of this server with a hint that has whole numbers in its text (<c>"{changed} changed, {kept} kept"</c>: <paramref name="values"/>) and/or one link of the own server (<paramref name="action"/>: "Done. Undo"; a path of this server,
+    /// else a mistake of the code that throws). Only whole numbers travel, never words or data, so nothing personal enters an address or the cookie (<see cref="HintCookie"/>); the next page reads them back and checks them again.
+    /// </summary>
+    public static PageResult Redirect(string to, string hintKey, (string Name, int Value)[]? values = null, HintAction? action = null)
+    {
+        if (!RequestChecks.IsLocalPath(to)) throw new ArgumentException("A redirect goes to a path of this server.", nameof(to));
+        HintCookie.Encode(hintKey, values ?? [], action);          // refuses a wrong name, number or link now, in the code that made it
+        return new(Kind.Redirect, to, hintKey) { HintValues = values ?? [], HintAction = action };
+    }
 
     /// <summary>The page is rendered again with what was entered and each error at its field; the status is 422. The error must name its fields.</summary>
     public static PageResult ShowAgain(Error error) =>

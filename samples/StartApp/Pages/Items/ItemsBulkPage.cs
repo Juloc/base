@@ -28,6 +28,7 @@ public sealed class ItemsBulkPage(DeleteItems delete) : Page
     public override void Define(PageBody page) =>
         page.Title("items.bulk_delete_title").AddDialog(new Confirm("items.bulk_delete_title", "items.bulk_delete_text", "n", _ids.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), "common.delete", "/items/bulk", "/")
         {
+            IconName = Ic.Trash,
             Fields = [.. _ids.Select(id => ("id", id.ToString())), ("confirm", "1")],
         });
 }
