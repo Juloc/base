@@ -1,7 +1,7 @@
 /* =====================================================================
  * Tokens of the look: colours, type, spacing, radii, elevation, motion. Everything else in base.css uses only these.
  *
- * The look is "B2" (a draft): flat and calm. A white (light) or near-black (dark) screen, hairline borders instead of shadows and glass, dense rows instead of
+ * The look is "B2" (the owner's choice of 2026-12-01): flat and calm. A white (light) or near-black (dark) screen, hairline borders instead of shadows and glass, dense rows instead of
  * cards, quiet text values instead of number tiles, a filled accent for the main action. The token names of the Material 3 roles are kept, so no page changes.
  *
  * ONE variable gives an app its own colour (COLOR-01), in its own app.css, nothing else (a person may choose their own on the settings page, --accent-person, 0.5.1):
@@ -20,7 +20,7 @@
  * file (upright only), swap shows the system font until it has loaded. SIL OFL 1.1, see THIRD-PARTY.md */
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/InterVariable.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("fonts/SpaceGrotesk-Variable.woff2") format("woff2"); }
-/* the default hue is that of JulOS (its seed colour #9a67ea): an app that sets none looks like JulOS */
+/* the default accent is the blue of B2 (hue 261): an app that sets none looks like the start app */
 :root {
   color-scheme: light dark;
   --accent-hue: 261;
@@ -29,7 +29,7 @@
   --accent-from-hue: light-dark(oklch(0.565 0.175 var(--accent-hue)), oklch(0.68 0.17 var(--accent-hue)));     /* B2 blue at 261: #2b6cdf in light, #4c8dff in dark */
   --accent-base: var(--accent-person, var(--accent-color, var(--accent-from-hue)));
 
-  /* ---- surfaces: the tonal containers of Material 3, from the page (bg) over the lowest (surface, cards) to the highest (surface-4, filled fields); tinted by the hue of the accent ---- */
+  /* ---- surfaces, from the page (bg) over the lowest (surface, cards) to the highest (surface-4, filled fields); cool neutrals, not tinted by the accent ---- */
   /* B2: cool neutral greys, not tinted by the accent. The screen is --bg and --surface (one flat sheet); the quiet fills (chips, tracks, fields) are the steps above it. */
   --bg: light-dark(#fff, #15171c);
   --surface: light-dark(#fff, #15171c);
