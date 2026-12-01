@@ -72,7 +72,7 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadH
             body.Add(new El(Tag.Div, new T("auth.or")).Class("auth-or").Set(Attr.Role, "separator"));
         }
         body.Add(new Form("/sign-in", [.. fields]) { Layout = "auth-form" });
-        page.Door().Title("auth.title").Add(new DoorCard(brand, "auth.title", new LocalizedText(brand.Line), problem, 0, 0, [.. body]));
+        page.Door().Title("auth.title").Add(new AuthCard(brand.Mark, "auth.title", new LocalizedText(brand.Line), problem, 0, 0, [.. body]));
     }
 }
 

@@ -461,3 +461,6 @@ catalog.live.panel.title = Hilfe
 catalog.live.panel.text = Die Adresse hat dieses Fenster geöffnet, und sein Schließen-Link ist die Adresse ohne es. Auf einem breiten Bildschirm wird die Seite daneben schmaler und bleibt benutzbar.
 catalog.live.panel.foot = Mit Escape oder dem Schließen-Knopf verlassen.
 catalog.live.drop.hint = Text- oder CSV-Dateien, hier bis 64 KB
+catalog.auth.title = Angemeldet
+catalog.auth.line = Du bist angemeldet. Weiter zur App.
+catalog.auth.go = Weiter

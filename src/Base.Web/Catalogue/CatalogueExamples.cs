@@ -255,6 +255,15 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Messages", "Auth card", "The card of the door, public for an app's own pages a visitor sees without the shell (\"signed in, go on\", \"refused\"): the mark of the app, a title, one line, then what the page needs. The door's own pages use this very card. Take the mark from AppMark.Of(options).", typeof(AuthCard))]
+    private static IComponent AuthCardExample()
+    {
+        // show
+        return new AuthCard(Glyph.Alert, "catalog.auth.title", new T("catalog.auth.line"), null, 0, 0,
+            new El(Tag.Div, new LinkButton("/", "catalog.auth.go", ButtonKind.Primary)).Class("state-actions"));
+        // end
+    }
+
     // ---- Dialogs ----
 
     [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId, and a secondary one may send the form to an address of its own (FormAction; the form's token travels with it). On a phone the foot is fixed (held here).", typeof(DialogCard))]
