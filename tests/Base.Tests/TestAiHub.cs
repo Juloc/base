@@ -37,9 +37,12 @@ internal sealed class TestAiHub : IAsyncDisposable
     public Func<HttpContext, IResult>? ModelsAnswer { get; set; }
     public string Text { get; set; } = "An answer of the AI.";
 
-    public static async Task<TestAiHub> StartAsync()
+    /// <summary>The key this gateway accepts (<see cref="Key"/> unless a test starts a second one, such as the AI app at its own address, with another).</summary>
+    public string AppKey { get; private init; } = Key;
+
+    public static async Task<TestAiHub> StartAsync(string? appKey = null)
     {
-        var hub = new TestAiHub();
+        var hub = new TestAiHub { AppKey = appKey ?? Key };
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         builder.Logging.ClearProviders();
@@ -59,7 +62,7 @@ internal sealed class TestAiHub : IAsyncDisposable
         return Results.Json(new { error }, statusCode: status);
     }
 
-    private bool KeyOk(HttpContext ctx) => ctx.Request.Headers.Authorization.ToString() == "Bearer " + Key;
+    private bool KeyOk(HttpContext ctx) => ctx.Request.Headers.Authorization.ToString() == "Bearer " + AppKey;
 
     private void Map(IEndpointRouteBuilder app)
     {
