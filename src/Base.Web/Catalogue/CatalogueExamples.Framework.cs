@@ -112,7 +112,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Table with a switch", "The last column is a switch. It is one small form per row that posts the opposite state, with the form token, so it works without script and without a page of its own. A row that is off is greyed, and so are its children.", typeof(Table<>), typeof(TableActive<>))]
+    [Example("Lists", "Table with a switch", "The last column is a switch. It is one small form per row that posts the opposite state, with the form token, so it works without script and without a page of its own. A row that is off is greyed, and so are its children. A row may say it has no switch (Has; the same for the check box of a selection, Choosable): its cell stays empty and keeps its room. Here the second row has none.", typeof(Table<>), typeof(TableActive<>))]
     private static IComponent TableSwitchExample()
     {
         // show
@@ -124,7 +124,7 @@ internal static partial class CatalogueExamples
         return new Table<Route>(Plain, columns, "catalog.empty.title")
         {
             LabelKey = "catalog.p7d.table.label",
-            Active = new TableActive<Route>("table.active", static r => r.On, static r => r.Id, "/base/catalog/", "/active", "/base/catalog"),
+            Active = new TableActive<Route>("table.active", static r => r.On, static r => r.Id, "/base/catalog/", "/active", "/base/catalog") { Has = static r => r.Name != "wiki.example.com" },
         };
         // end
     }

@@ -139,9 +139,12 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     public bool IconOnly { get; init; }
     public bool Wide { get; init; }
 
+    /// <summary>The link opens in a new tab (<c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>): for a page of another place the person comes back from (a help page, a document). The address is checked as every address is.</summary>
+    public bool NewTab { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); h.Set(Attr.Href, href);
+        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly);
         h.Close(Tag.A);

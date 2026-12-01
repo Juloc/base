@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"),
+        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -357,6 +357,147 @@ public partial class Parts7aTests
         var a2 = Allocated(small);
         var a200 = Allocated(large);
         Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
+    }
+
+    [Fact]
+    public void A_timeline_entry_may_have_a_title_that_is_a_link_link_buttons_and_a_folding_part_all_encoded()
+    {
+        var html = R(new Timeline("t.label",
+        [
+            new("Today", "ok", "Run <1>") { Href = "/runs/1?a=1&b=2", Actions = [new TimelineAction("/runs/1", "t.a", Ic.Refresh), new TimelineAction("/runs/1/retry", "t.b")], Detail = new Text("Log <line>"), DetailOpen = true },
+            new("Today", "warn", "Plain") { Detail = new Text("x"), DetailKey = "t.b" },
+        ]));
+        Assert.Contains("<strong><a href=\"/runs/1?a=1&amp;b=2\">Run &lt;1&gt;</a></strong>", html);
+        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost mini\" href=\"/runs/1\">", html);
+        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost mini\" href=\"/runs/1/retry\">Beta</a></div>", html);
+        Assert.Contains("<details class=\"timeline-fold\" open><summary>", html);
+        Assert.Contains("<span>Show the details</span>", html);                    // the default text of the fold
+        Assert.Contains("<span>Beta</span></summary><div class=\"timeline-fold-body\">x</div></details>", html);   // its own text
+        Assert.Contains("<div class=\"timeline-fold-body\">Log &lt;line&gt;</div>", html);
+        Assert.Single(Regex.Matches(html, "<strong><a "));
+        Assert.Equal(Regex.Matches(html, "<div").Count, Regex.Matches(html, "</div>").Count);
+        Assert.Equal(Regex.Matches(html, "<details").Count, Regex.Matches(html, "</details>").Count);
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Href = "javascript:alert(1)" }])));
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("javascript:alert(1)", "t.a")] }])));
+        NoScriptHooks(html);
+        // an entry without any of it writes what it wrote before
+        Assert.DoesNotContain("timeline-actions", R(new Timeline("t.label", [new("Today", "ok", "x")])));
+        Assert.DoesNotContain("timeline-fold", R(new Timeline("t.label", [new("Today", "ok", "x")])));
+    }
+
+    [Fact]
+    public void A_timeline_of_200_entries_with_links_actions_and_a_fold_allocates_no_more_than_one_of_2()
+    {
+        TimelineAction[] shared = [new("/x", "t.a"), new("/y", "t.b", Ic.Refresh)];     // one array for every entry: the page's choice
+        var detail = new Text("Log <line>");
+        var entries = Enumerable.Range(0, 200).Select(i => new TimelineEntry("Day " + i / 20, i % 3 == 0 ? "ok" : i % 3 == 1 ? "warn" : "danger", "Entry <" + i + ">", Time: "10:00", Meta: "meta")
+            { Href = "/runs/" + i, Actions = shared, Detail = detail }).ToArray();
+        var texts = HtmlWriterTests.Texts(Words);
+        long Allocated(Timeline t)
+        {
+            using var buffer = new PooledBuffer(2 * 1024 * 1024);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var h = new Html(buffer, texts);
+            t.Write(ref h);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        var small = new Timeline("t.label", entries.Take(2).ToArray());
+        var large = new Timeline("t.label", entries);
+        for (var i = 0; i < 5; i++) { Allocated(small); Allocated(large); }
+        var a2 = Allocated(small);
+        var a200 = Allocated(large);
+        Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
+    }
+
+    [Fact]
+    public void Parts_that_take_a_label_also_take_a_text_key_that_wins_over_the_plain_text()
+    {
+        var ring = R(new Ring(7, 30) { LabelKey = "t.left", Label = "plain", TextKey = "t.left", Text = "plain" });
+        Assert.Contains("aria-label=\"7 left of 30\"", ring);
+        Assert.Contains("aria-hidden=\"true\">7 left of 30</span>", ring);
+        Assert.DoesNotContain("plain", ring);
+        var meter = R(new Meter(3, 10) { LabelKey = "t.label", TextKey = "t.left", Text = "plain" });
+        Assert.Contains("aria-valuetext=\"3 left of 10\"", meter);
+        Assert.Contains("<span class=\"meter-text\">3 left of 10</span>", meter);
+        Assert.DoesNotContain("plain", meter);
+        var spark = R(new Spark([1, 2]) { LabelKey = "t.b", Label = "plain" });
+        Assert.Contains("role=\"img\" aria-label=\"Beta\"", spark);
+        Assert.Contains("<title>Beta</title>", spark);
+        Assert.DoesNotContain("plain", spark);
+        var avatar = R(new Avatar("Maria") { LabelKey = "t.a" });
+        Assert.Contains("role=\"img\" aria-label=\"Alpha &lt;&amp;&gt;\"", avatar);
+        var timeline = R(new Timeline("t.label", [new(null, "ok", null) { DayKey = "t.a", TitleKey = "t.b", MetaKey = "t.label", BodyKey = "t.left" }, new("Plain", "ok", "Plain") { DayKey = "t.a" }, new(null, "ok", "x") { DayKey = "t.label" }]));
+        Assert.Contains("<h3 class=\"timeline-heading\">Alpha &lt;&amp;&gt;</h3>", timeline);
+        Assert.Contains("<strong>Beta</strong>", timeline);
+        Assert.Contains("<div class=\"timeline-meta\">Label</div>", timeline);
+        Assert.Equal(3, Regex.Matches(timeline, "timeline-day\"").Count);     // the day is the key and the plain text together: three different days
+        Assert.Contains("<h3 class=\"timeline-heading\">Label</h3>", timeline);
+        // without a key everything stays as it was
+        Assert.Contains("aria-label=\"plain\"", R(new Ring(1, 2) { Label = "plain" }));
+    }
+
+    [Fact]
+    public void A_timeline_action_and_a_row_link_may_open_in_a_new_tab_and_the_unsafe_address_is_still_refused()
+    {
+        var timeline = R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("https://example.com/log", "t.a", null, NewTab: true), new TimelineAction("/y", "t.b")] }]));
+        Assert.Contains("href=\"https://example.com/log\" target=\"_blank\" rel=\"noopener noreferrer\">", timeline);
+        Assert.Single(Regex.Matches(timeline, "target=\"_blank\""));
+        var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words));
+        RowAction.Link(ref h, "/items/", id, "/log", "t.b", Ic.Edit, RowKind.Quiet, newTab: true);
+        Assert.Contains("href=\"/items/11111111-2222-3333-4444-555555555555/log\" target=\"_blank\" rel=\"noopener noreferrer\"", Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "ok", "x") { Actions = [new TimelineAction("javascript:alert(1)", "t.a", null, true)] }])));
+        NoScriptHooks(timeline);
+    }
+
+    // ---- post button ----
+
+    [Fact]
+    public void A_post_button_is_a_form_with_the_token_hidden_values_and_one_button_or_a_link_to_the_page_that_asks_first()
+    {
+        var html = R(new PostButton("/items/1/resume", "t.a") { Kind = ButtonKind.Tonal, IconName = Ic.Refresh, Fields = [("id", "<1>"), ("next", "/list?a=1&b=2")], Name = "do", Value = "x\"y" }, token: "tok");
+        Assert.StartsWith("<form method=\"post\" action=\"/items/1/resume\"><input type=\"hidden\" name=\"_token\"", html);
+        Assert.Contains("value=\"tok\"", html);
+        Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"&lt;1&gt;\">", html);
+        Assert.Contains("name=\"next\" value=\"/list?a=1&amp;b=2\"", html);
+        Assert.Contains("<button class=\"btn mini\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
+        Assert.EndsWith("Alpha &lt;&amp;&gt;</button></form>", html);
+        // a step that cannot be undone leads to the page that asks: a link, no form, no token
+        var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
+        Assert.DoesNotContain("<form", ask);
+        Assert.DoesNotContain("tok", ask);
+        Assert.Contains("<a class=\"btn ghost danger icon-only mini\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
+        Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
+        NoScriptHooks(html + ask);
+    }
+
+    [Fact]
+    public void The_static_post_button_of_a_list_makes_the_same_form_and_200_of_them_allocate_what_2_do()
+    {
+        var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok");
+        PostButton.Write(ref h, "/items/", id, "/resume", "t.b", ButtonKind.Tonal, null, false, ("next", "/list"));
+        PostButton.Write(ref h, "/resume", "t.b");
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("action=\"/items/11111111-2222-3333-4444-555555555555/resume\"", html);
+        Assert.Contains("name=\"next\" value=\"/list\"", html);
+        Assert.Contains("<form method=\"post\" action=\"/resume\">", html);
+        var texts = HtmlWriterTests.Texts(Words);
+        long Allocated(int n)
+        {
+            using var big = new PooledBuffer(2 * 1024 * 1024);
+            var before = GC.GetAllocatedBytesForCurrentThread();
+            var w = new Html(big, texts, "tok");
+            for (var i = 0; i < n; i++) PostButton.Write(ref w, "/items/", id, "/resume", "t.b", ButtonKind.Quiet, Ic.Refresh, false, ("next", "/list"), ("id", "x"));
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        for (var i = 0; i < 5; i++) { Allocated(2); Allocated(200); }
+        var a2 = Allocated(2);
+        var a200 = Allocated(200);
+        Assert.True(a200 <= a2 + 128, $"2 buttons allocated {a2} bytes, 200 buttons {a200} bytes");
     }
 
     // ---- folding card, steps ----

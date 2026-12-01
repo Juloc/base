@@ -141,6 +141,15 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn primary wide\" type=\"submit\">Beta</button>", Render(new Button("t.b") { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
         Assert.Equal("<button class=\"btn danger\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
+        // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
+        Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", primary: false) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "javascript:alert(1)" }));
+        // a link may open in a new tab; then it never hands the other page the window or the address, and an unsafe address is refused as ever
+        Assert.Equal("<a class=\"btn ghost\" href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener noreferrer\">Beta</a>", Render(new LinkButton("https://example.com/a?b=1&c=2", "t.b") { NewTab = true }));
+        Assert.DoesNotContain("target=", Render(new LinkButton("/x", "t.b")));
+        Assert.Throws<ArgumentException>(() => Render(new LinkButton("javascript:alert(1)", "t.b") { NewTab = true }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
         Assert.Equal("<a class=\"btn primary\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
@@ -148,6 +157,28 @@ public partial class ComponentTests
     }
 
     // ---- page head, dialog ----
+
+    [Fact]
+    public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        Assert.Matches(@"(?m)^\.dialog-foot-end \{[^}]*flex-wrap: wrap", css);
+    }
+
+    [Fact]
+    public void The_page_head_wraps_so_that_two_actions_leave_a_long_title_its_line()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        var head = Regex.Match(css, @"^\.page-head \{[^}]*\}", RegexOptions.Multiline).Value;
+        Assert.Contains("flex-wrap: wrap", head);
+        Assert.Matches(@"(?m)^\.page-head-text \{[^}]*flex: 1 1 auto; min-width: 0;", css);                // the title may shrink to its own line, never to nothing beside the actions
+        var actions = Regex.Match(css, @"^\.page-actions \{[^}]*\}", RegexOptions.Multiline).Value;
+        Assert.Contains("flex-wrap: wrap", actions);
+        Assert.DoesNotContain("flex: none", actions);                                                     // the actions no longer refuse to shrink or wrap: that crushed the title
+        // the markup the rule styles: the title and the actions are two children of the head, in this order
+        var html = Render(new PageHead(null, "A very long title that needs the line", null, null, null, [new LinkButton("/a", "t.a"), new LinkButton("/b", "t.b", true)]));
+        Assert.Matches(@"^<div class=""page-head""><div class=""page-head-text"">.*</div><div class=""page-actions"">.*</div></div>$", html);
+    }
 
     [Fact]
     public void The_page_head_has_a_way_back_one_title_a_second_line_and_the_main_action()
@@ -216,6 +247,22 @@ public partial class ComponentTests
         var search = Render(new FormControl("q", "t.label", FormState.Empty, ControlKind.Search, start: "a\"b").LabelHidden("t.hint"));
         Assert.Contains("<label class=\"sr-only\" for=\"f-q\">Label</label><div class=\"search\"><svg class=\"icon\"", search);
         Assert.Contains("type=\"search\" value=\"a&quot;b\" placeholder=\"A hint\"></div>", search);
+    }
+
+    [Fact]
+    public void A_hint_may_take_words_and_numbers_that_the_writer_encodes_and_a_hint_without_them_stays_as_it_was()
+    {
+        var html = Render((ref Html h) =>
+        {
+            new FormControl("a", "t.label", FormState.Empty).Hint("t.limit", ("n", 80)).Write(ref h);
+            new FormControl("d", "t.label", FormState.Empty).Hint("t.limit", ("n", "8<0>")).Write(ref h);
+            new FormSelect("b", "t.label", FormState.Empty, [new("x", "t.a")]).Hint("t.limit", ("n", "\"5\"")).Write(ref h);
+            new FormControl("c", "t.label", FormState.Empty).Hint("t.hint").Write(ref h);
+        }, ("t.limit", "At most {n} characters"));
+        Assert.Contains("<p class=\"field-hint\" id=\"f-a-hint\">At most 80 characters</p>", html);
+        Assert.Contains("id=\"f-d-hint\">At most 8&lt;0&gt; characters</p>", html);
+        Assert.Contains("<p class=\"field-hint\" id=\"f-b-hint\">At most &quot;5&quot; characters</p>", html);
+        Assert.Contains("<p class=\"field-hint\" id=\"f-c-hint\">A hint</p>", html);
     }
 
     [Fact]

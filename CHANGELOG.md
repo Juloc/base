@@ -4,6 +4,23 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.0.0-dev.3 (what the second pass of the pilot found; `VERSION` is not changed here)
+
+- **Timeline:** `TimelineEntry` has `Href` (a link title), `Actions` (`TimelineAction[]`, link buttons) and `Detail` (a folding component); the timeline now links its stylesheet (`Timeline.css` was never linked, so the title did not take the room beside the time). `Day` and `Title` are `string?` (a key may stand in their place).
+- **Text keys:** `Ring.LabelKey` and `TextKey` (`{value}`, `{max}`), `Meter.TextKey`, `Spark.LabelKey`, `Avatar.LabelKey`, and `DayKey`, `TitleKey`, `MetaKey`, `BodyKey` on a timeline entry; a key wins over the plain text.
+- **New component `PostButton`:** a form of one button for an item of a list, with hidden fields and an optional confirm address; the static `PostButton.Write` makes no object per item.
+- **`FormControl.Hint` and `FormSelect.Hint` take values** (`.Hint("key", ("n", 80))`), encoded by the writer.
+- **`Button.FormAction`:** a secondary button posts the form to another path of this server (`formaction`; any other address throws).
+- **The page head wraps:** a long title keeps its line and the actions go under it when they do not fit beside it (before, two actions crushed the title on a phone).
+- **`TableActive.Has` and `TableSelection.Choosable`:** a row may have no switch or no check box; its cell stays empty. The old hide-by-CSS on an all-zero id is not needed.
+- **`NewTab`** on `LinkButton`, `Column`, `RowAction.Link` (`newTab:`) and `TimelineAction`: `target="_blank"` with `rel="noopener noreferrer"`.
+- **`SettingsRead`:** the stored settings over `c.Sql` (`InstanceAsync`, `PersonAsync`, or in a batch `AddInstance` and `AddPerson`), so a service that needs them can be an `Op.Read`.
+- **`check-app.sh` (and so `tools/check.sh`) takes the pre-release line when the app's `base/VERSION` is a pre-release**; before, an app on `1.0.0-dev.N` could never pass ("no stable release tag of major 1").
+- **`AppKit` of the template:** `StartAsync(background: false)` also leaves out a hosted service registered by a factory (`AddHostedService(sp => new T(...))`, found by the type the factory returns); a factory that returns `IHostedService` hides its class and cannot be named.
+- **The walkthrough looks for the appearance card** (the colour swatches behaviour) among the settings pages it walked instead of assuming `/settings`; with none it skips the behaviour and names that in the summary.
+- **Docs (`docs/GUIDE.md`):** what a post answered with `Render` or `Again` does with `Load`, how to find a table's page size against the 100 kB, and where `TableGroup.Count` may come from.
+- Nothing is breaking: every changed shape is source-compatible (new optional properties and parameters, an overload of `Hint`, `Day` and `Title` of an entry are now nullable).
+
 ## 1.0.0-dev.2 (pre-release of 1.0.0; 1.0.0 is not released)
 
 - **The rulebook is 1.0 (step 8, the owner's decision D6):** `docs/RULES.md` has the changed rules of 1.0 (CODE-06, DATA-01, AUTH-11, AUTH-15, SEC-01 to SEC-05, SEC-07, SEC-08, SHELL, FORM, LIST, DIALOG-01, COLOR-01, I18N, KIT, TEST-03, TEST-04) and the new ones (SVC-01, PAGE-01, PAGE-02, PERF-01 to PERF-04), each with its real test. The checks of the new rules are always on (the switch `BASE_NEW_RULES` is gone): `check-app.sh` finds a missing layer folder or SQL in a page, and `check.sh` demands a `PageBudgetTests`. The start app's files lie in `Data/`, `Service/` and `Pages/Items/`. `templates/CLAUDE.app.md` describes 1.0.

@@ -189,6 +189,16 @@ public ref struct Html
         Put("\""u8);
     }
 
+    /// <summary>
+    /// Makes the link that is open (an <c>a</c> whose <c>href</c> is written) open in a new tab: <c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>, so the other page gets neither the window nor the address. Only for a link, and
+    /// the address was checked when it was written.
+    /// </summary>
+    public void NewTab()
+    {
+        Set(Attr.Target, "_blank");
+        Set(Attr.Rel, "noopener noreferrer");
+    }
+
     /// <summary>An attribute without a value (<c>disabled</c>).</summary>
     public void Flag(Attr attr)
     {

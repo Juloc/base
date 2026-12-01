@@ -152,6 +152,8 @@ try
 
     var note = "";
 var behaviourNote = "";
+var walkedPages = new List<string>();      // the paths the walk visited (the menu's and the app's pages file), so a behaviour can look for its page where the app has it
+var skippedBehaviours = new List<string>();
     if (await WalkPagesAsync() is { } failure) { Console.Error.WriteLine(failure); return 2; }
 
     // ---- the summary: one line per view, then the faults, then one table of what the server said ----
@@ -196,6 +198,7 @@ var behaviourNote = "";
     foreach (var f in distinct) text.AppendLine("- " + f.Text);
     if (note.Length > 0) text.AppendLine(note);
     if (behaviourNote.Length > 0) text.AppendLine(behaviourNote);
+    foreach (var skipped in skippedBehaviours) text.AppendLine(skipped);
     if (behaviours.Count > 0)
     {
         // what only a browser can show, driven with real mouse and key events (step 5)
@@ -441,6 +444,7 @@ var behaviourNote = "";
         foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path);
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
+        walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
         await BehaveAsync();
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
@@ -717,9 +721,18 @@ var behaviourNote = "";
             expect(await Eval("document.querySelectorAll('b-deferred .number-box').length") == "3", "the part that came after Try again has not three number boxes");
         });
 
-        await Behave("the colour of a swatch shows at once on the page, the app's own colour takes it away, the free colour follows the picker", async expect =>
+        // the card of the person's own colour is where the app has put it: on a settings page of its own, or on the base's page /settings/appearance. It is looked for among the pages this walk visited;
+        // an app whose pages list holds none of them skips the behaviour, and the summary names that (it is no fault of the app)
+        string? appearance = null;
+        foreach (var candidate in walkedPages.Where(p => p == "/settings" || p.StartsWith("/settings/", StringComparison.Ordinal)).Take(6))
         {
-            await Open(address + "/settings");
+            await Open(address + candidate);
+            if (await Eval("!!document.querySelector('input[name=accent]')") == "true") { appearance = candidate; break; }
+        }
+        if (appearance is null) skippedBehaviours.Add("Skipped: the behaviour of the colour swatches (no page of the pages walked under /settings holds the appearance card; /settings/appearance is the base's own page: put it in scripts/walkthrough-pages.txt, or the card on a settings page of the menu).");
+        else await Behave("the colour of a swatch shows at once on the page, the app's own colour takes it away, the free colour follows the picker", async expect =>
+        {
+            await Open(address + appearance);
             string Accent() => "document.documentElement.style.getPropertyValue('--accent-person')";
             await Click("input[name=accent][value='#2e7d32']");
             expect(await Eval(Accent()) == "#2e7d32", "choosing a swatch did not set --accent-person");
@@ -730,7 +743,7 @@ var behaviourNote = "";
             expect(await Eval(Accent()) == "#aa11bb" && await Eval("document.querySelectorAll('input[name=accent]:checked').length") == "0", "the free colour did not show at once or left a swatch chosen");
             await Click("input[name=accent][value='#1e6fd9']");
             expect(await Eval(Accent()) == "#1e6fd9" && await Eval("document.querySelector('input[name=accent_custom]').value") == await Eval("document.querySelector('input[name=accent_custom_was]').value"), "a swatch chosen after the free colour did not put the free colour back");
-            expect(await Eval("location.pathname") == "/settings", "choosing a colour left the page (nothing is sent by script)");
+            expect(await Eval("location.pathname") == appearance.Split('?')[0], "choosing a colour left the page (nothing is sent by script)");
         });
 
         // ---- step 7b: the chart, the day list, the category picker and the file drop of the catalogue (the live feed needs a stream of an app; its markup is tested, not walked) ----

@@ -97,11 +97,12 @@ img, svg { display: block; max-width: 100%; }
 .shell-head.scrolled .shell-title { display: block; }
 
 /* the head of a page, in the page: a big title, a second line, the main action at the right (the start page of JulOS) */
-.page-head { display: flex; align-items: center; gap: var(--s3); margin: var(--s2) var(--s1) var(--s4); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: var(--s2) var(--s1) var(--s4); }
 .page-head-text { flex: 1 1 auto; min-width: 0; }
 .page-title { font: 700 var(--text-xl)/1.2 var(--font); letter-spacing: -0.4px; }
 .page-sub { margin-top: var(--s1); color: var(--text-2); font-size: var(--text-s); }
-.page-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
+/* the head wraps: a title that does not leave room for its actions keeps its own line and the actions go under it (two actions crushed a long title on a phone); when all fit, the actions stand at the right */
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); flex: 0 1 auto; }
 .page-back { display: none; margin-left: calc(var(--s3) * -1); }
 .shell-main { flex: 1 1 auto; padding: var(--s2) var(--s4) calc(var(--tabs-h) + var(--s7) + env(safe-area-inset-bottom)); outline: none; }
 /* while a bar floats above the menu the page leaves room for it */
@@ -510,7 +511,8 @@ html:has(.dialog.blocking[open]) { overflow: hidden; }
   .dialog-foot-start .btn { flex: 1 1 0; min-width: 0; }
 }
 .dialog-foot-start, .dialog-foot-end { display: flex; align-items: center; gap: var(--s2); }
-.dialog-foot-end { flex: 1 1 auto; justify-content: flex-end; }
+/* it wraps: a third button (a secondary step with its own address) goes to a second row on a phone instead of widening the page */
+.dialog-foot-end { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; }
 /* two columns in the body: put .dialog-cols in the body and one .dialog-col in each column; below 760 px they stack */
 .dialog-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
 .dialog-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }

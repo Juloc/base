@@ -25,6 +25,9 @@ public sealed class TableSelection<TRow>(string action, string name, RowValue<TR
     public RowValue<TRow> Value => value;
     public IReadOnlyList<BulkAction> Actions => actions;
 
+    /// <summary>Which rows can be chosen (a static lambda); null: every row. A row that cannot be has no check box, only its empty cell, which keeps its room (a row of a plan that is only shown, a built-in entry).</summary>
+    public Func<TRow, bool>? Choosable { get; init; }
+
     /// <summary>The id of the form the check boxes and the buttons belong to (the form stands beside the table, because a row may hold forms of its own and forms do not nest).</summary>
     public string FormId => "bulk-" + name;
 }
@@ -39,6 +42,9 @@ public enum ColumnFrom { Always, M, L, Xl }
 public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 {
     public RowLink<TRow>? Link { get; init; }
+
+    /// <summary>The link of <see cref="Link"/> opens in a new tab (<c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>); a click on the row does the same.</summary>
+    public bool NewTab { get; init; }
     public ColumnFrom From { get; init; }
     public bool End { get; init; }
     public bool PhoneHide { get; init; }
@@ -65,7 +71,7 @@ public sealed class TableGroup<TRow>(string title, IReadOnlyList<TRow> rows)
     public string Title => title;
     public IReadOnlyList<TRow> Rows => rows;
 
-    /// <summary>The number shown beside the title, when the page knows it (a count of the group, not computed per request: LIST-01).</summary>
+    /// <summary>The number shown beside the title, when the page knows it (a count the page already has, for example from one grouped count in its own read; a service call per group would be a trip per group, PERF-02).</summary>
     public int? Count { get; init; }
 
     /// <summary>Whether the group is open when the page comes (default: open).</summary>
@@ -87,7 +93,11 @@ public readonly record struct TableGroups<TRow>(IReadOnlyList<TableGroup<TRow>> 
 /// The switch column of a table (<c>active</c> of 0.x), always the last: one small form per row (<paramref name="Start"/>, the id, <paramref name="End"/>) that posts <c>active</c> and <c>next</c>, drawn as a switch; a row that is off is greyed,
 /// and so are its children. <paramref name="IsOn"/> and <paramref name="Id"/> should be <c>static</c> lambdas.
 /// </summary>
-public sealed record TableActive<TRow>(string LabelKey, Func<TRow, bool> IsOn, Func<TRow, Guid> Id, string Start, string End, string Next);
+public sealed record TableActive<TRow>(string LabelKey, Func<TRow, bool> IsOn, Func<TRow, Guid> Id, string Start, string End, string Next)
+{
+    /// <summary>Which rows have a switch (a static lambda); null: every row. A row without one has an empty cell that keeps its room, and is never greyed by it (<c>IsOn</c> is not asked for it).</summary>
+    public Func<TRow, bool>? Has { get; init; }
+}
 
 /// <summary>
 /// A table over rows, in the markup of the 0.x <c>table()</c> (<c>panel table-panel</c>, <c>table rich</c>), so the same stylesheet draws it. It holds the rows and the columns and writes every row straight
@@ -313,7 +323,7 @@ public sealed class Table<TRow> : IComponent
             var kids = Children?.Invoke(row);
             var hasKids = kids is { Count: > 0 };
             var afterSubtree = i == list.Count - 1 ? after : level;
-            var rowOff = off || (Off is { } isOff && isOff(row)) || (Active is { } a && !a.IsOn(row));
+            var rowOff = off || (Off is { } isOff && isOff(row)) || (Active is { } a && (a.Has is null || a.Has(row)) && !a.IsOn(row));
             WriteRow(ref h, row, level, grouped, rowOff, hasKids, previous, hasKids ? level + 1 : afterSubtree);
             previous = level;
             if (hasKids) WriteRows(ref h, kids!, level + 1, grouped, rowOff, ref previous, afterSubtree, cells);
@@ -345,7 +355,10 @@ public sealed class Table<TRow> : IComponent
         if (Selection is { } choose)
         {
             h.Open(Tag.Td); h.Class("c-sel"u8);
-            h.Open(Tag.Input); h.Class("t-check"u8); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, choose.Name); choose.Value(ref h, row); h.Set(Attr.FormId, choose.FormId); h.AttrT(Attr.AriaLabel, "table.select_row");
+            if (choose.Choosable is not { } can || can(row))
+            {
+                h.Open(Tag.Input); h.Class("t-check"u8); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, choose.Name); choose.Value(ref h, row); h.Set(Attr.FormId, choose.FormId); h.AttrT(Attr.AriaLabel, "table.select_row");
+            }
             h.Close(Tag.Td);
         }
         for (var c = 0; c < columns.Length; c++)
@@ -384,10 +397,13 @@ public sealed class Table<TRow> : IComponent
         if (Active is { } sw)
         {
             h.Open(Tag.Td); h.Class("c-active"u8);
-            Form.Begin(ref h, "", sw.Start, sw.Id(row), sw.End);
-            h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, sw.Next);
-            SwitchButton(ref h, sw.IsOn(row), sw.LabelKey);
-            h.Close(Tag.Form);
+            if (sw.Has is not { } has || has(row))
+            {
+                Form.Begin(ref h, "", sw.Start, sw.Id(row), sw.End);
+                h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, sw.Next);
+                SwitchButton(ref h, sw.IsOn(row), sw.LabelKey);
+                h.Close(Tag.Form);
+            }
             h.Close(Tag.Td);
         }
         h.Close(Tag.Tr);
@@ -395,7 +411,7 @@ public sealed class Table<TRow> : IComponent
 
     private static void WriteCell(ref Html h, Column<TRow> col, TRow row, bool withLink)
     {
-        if (withLink && col.Link is { } link) { h.Open(Tag.A); link(ref h, row); col.Write(ref h, row); h.Close(Tag.A); }
+        if (withLink && col.Link is { } link) { h.Open(Tag.A); link(ref h, row); if (col.NewTab) h.NewTab(); col.Write(ref h, row); h.Close(Tag.A); }
         else col.Write(ref h, row);
     }
 
@@ -448,10 +464,10 @@ public static class RowAction
         if (kind == RowKind.Main) h.T(labelKey);
     }
 
-    /// <summary>A button that leads to another page (a way to the row's edit page).</summary>
-    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet)
+    /// <summary>A button that leads to another page (a way to the row's edit page); <paramref name="newTab"/> opens it in a new tab.</summary>
+    public static void Link(ref Html h, string start, Guid id, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false)
     {
-        h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, id, end);
+        h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, id, end); if (newTab) h.NewTab();
         Inside(ref h, kind, labelKey, icon);
         h.Close(Tag.A);
     }
