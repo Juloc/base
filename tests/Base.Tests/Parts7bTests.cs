@@ -135,8 +135,8 @@ public class Parts7bTests
         Assert.Equal(6, Regex.Matches(html, "<tr><th scope=\"row\"").Count);
         Assert.Contains("data-title=\"First &lt;month&gt;\"", html);
         Assert.Contains("<th scope=\"col\" data-total>", html);
-        // the legend is a plain list
-        Assert.Contains("<span class=\"ch-key\"><i class=\"ch-swatch ch-s0\"></i>Rent &lt;&amp;&gt;</span>", html);
+        // the legend is plain text without script (the script makes buttons of the keys)
+        Assert.Contains("<span class=\"ch-key\" data-k=\"0\"><i class=\"ch-swatch ch-s0\"></i>Rent &lt;&amp;&gt;</span>", html);
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("<b>", html);
         NoInlineStyleOrHandler(html);
@@ -248,6 +248,21 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_legend_key_is_plain_text_with_the_number_of_its_layer_and_a_series_may_be_neutral()
+    {
+        ChartPoint[] points = [new("a", [1, 2, 3]), new("b", [2, 3, 4])];
+        var html = Render(new Chart("c11", [new("Good", Tone: "ok"), new("Other", Tone: "neutral"), new("Free")], points));
+        // without script the legend is plain text: spans, no button, no state; the script finds its layer by the number
+        Assert.Contains("<span class=\"ch-key\" data-k=\"1\"><i class=\"ch-swatch ch-sneutral\"></i>Other</span>", html);
+        Assert.DoesNotContain("<button", html);
+        Assert.DoesNotContain("aria-pressed", html);
+        Assert.Contains("class=\"ch-layer ch-sneutral\" data-k=\"1\"", html);
+        Assert.Contains("data-s=\"neutral\"", html);                              // the table has every series, so a hidden layer loses nothing for a screen reader
+        Assert.Equal(3, Regex.Matches(html, "<th scope=\"col\" data-s=").Count);
+        Assert.Throws<ArgumentException>(() => Render(new Chart("c12", [new("x", Tone: "grey")], points)));
+    }
+
+    [Fact]
     public void A_feed_with_a_stream_is_a_custom_element_around_the_same_list_with_its_words_and_limits()
     {
         var uses = new PageUses();
@@ -320,22 +335,6 @@ public class Parts7bTests
     }
 
     [Fact]
-    public void The_words_of_a_day_follow_the_language()
-    {
-        var html = Render(Days(Rows()), "de");
-        Assert.Contains("<span class=\"day-label today\">Heute</span>", html);
-        Assert.Contains("<span class=\"day-label\">Gestern</span>", html);
-        Assert.Contains("<span class=\"day-label\">Montag, 23. November</span>", html);
-        Assert.Contains("<span class=\"day-label\">Sonntag, 5. Januar 2025</span>", html);
-        // every weekday and month has a text in both languages
-        foreach (var lang in new[] { "en", "de" })
-        {
-            for (var i = 0; i < 7; i++) Assert.True(Real[lang].Has("day.wd." + i));
-            for (var i = 1; i <= 12; i++) Assert.True(Real[lang].Has("day.mon." + i));
-        }
-    }
-
-    [Fact]
     public void Rows_without_a_day_are_one_last_group_that_says_no_date_and_the_select_button_can_be_left_to_the_action_bar()
     {
         Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today.AddDays(-1), "Train", -20), new(3, default, "Insurance", -40), new(4, default, "Gym", -30)];
@@ -363,6 +362,22 @@ public class Parts7bTests
         Assert.Contains("class=\"t-check\"", inBar);                                // the boxes and the plain form are the same
         var button = Render(new DaySelectButton("d1"));
         Assert.Equal("<button class=\"btn ghost\" type=\"button\" aria-pressed=\"false\" data-select-for=\"d1\">Select</button>", button);
+    }
+
+    [Fact]
+    public void The_words_of_a_day_follow_the_language()
+    {
+        var html = Render(Days(Rows()), "de");
+        Assert.Contains("<span class=\"day-label today\">Heute</span>", html);
+        Assert.Contains("<span class=\"day-label\">Gestern</span>", html);
+        Assert.Contains("<span class=\"day-label\">Montag, 23. November</span>", html);
+        Assert.Contains("<span class=\"day-label\">Sonntag, 5. Januar 2025</span>", html);
+        // every weekday and month has a text in both languages
+        foreach (var lang in new[] { "en", "de" })
+        {
+            for (var i = 0; i < 7; i++) Assert.True(Real[lang].Has("day.wd." + i));
+            for (var i = 1; i <= 12; i++) Assert.True(Real[lang].Has("day.mon." + i));
+        }
     }
 
     [Fact]
