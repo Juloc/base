@@ -5,7 +5,7 @@
 # Then everything is removed again. Look at the pictures before a push; the numbers do not show a page that is merely ugly (TEST-02).
 #
 #   base/tools/walkthrough.sh          in an app (in the base repository: tools/walkthrough.sh walks the start app named in scripts/lib.sh, START_APP_DIR)
-#   base/tools/walkthrough.sh --pictures <folder> "name=path ..."
+#   base/tools/walkthrough.sh --pictures <folder> "name=path ..." [--full-page]   (--full-page: the whole page, not only the window)
 #                                      the README pictures (0.5.1, DOC-04): the named pages at 375 and 1440 px, light and dark, in English, with the
 #                                      made-up rows of walkthrough-seed.sql, into <folder> (docs/screenshots); dev/screenshots.sh calls it
 #
@@ -21,6 +21,7 @@ set -uo pipefail
 pictures_dir=""; pictures=""
 if [ "${1:-}" = --pictures ]; then
   pictures_dir="${2:-}"; pictures="${3:-}"
+  [ "${4:-}" != --full-page ] || export WALK_FULLPAGE=1          # each picture is the whole page, not only the window
   [ -n "$pictures_dir" ] && [ -n "$pictures" ] || { echo 'usage: walkthrough.sh --pictures <folder> "name=path name=path"' >&2; exit 2; }
   mkdir -p "$pictures_dir" && pictures_dir="$(cd "$pictures_dir" && pwd)"
 fi
