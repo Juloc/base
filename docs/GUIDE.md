@@ -171,6 +171,8 @@ Every page has four: service calls, trips to the database, HTML size, and server
 | HTML, uncompressed | 100 kB | `PageBudgetTests`, in CI |
 | Server time, warm | 30 ms (a part 100 ms) | the walkthrough of `check.sh`: named, never a gate |
 
+**Every connection is counted.** `X-Base-Counts` ends with `conns=` (every connection the request took from a pool) and `fconns=` (those the framework did not open: a service declared `Execute` that opens its own, for example one that wraps an old store while the app moves from 0.x). Their statements and trips are in `trips=` and `statements=`. `Execute` is for work outside the database (a password hash, a call to the hub or the AI); if the service reaches the database, make it a `Read` or a `Write`, or declare the page's `[Budget]` with the reason as a comment (`X-Base-Budget` then says `declared=1`). A page with `fconns` above 0 and no declared budget is red in `PageBudgetTests`. Work outside a request (start, background jobs) is not counted.
+
 A page that really needs more declares it, with the reason as a comment: `[Budget(Calls = 5, Trips = 4)]` on the class. `tests/MyApp.Tests/PageBudgetTests.cs` asks every page with a fixed address as an administrator with 10 000 made-up rows behind it (`budget-seed.sql`: put the rows of each new list there) and compares the counts in its answer headers (`X-Base-Counts`, `X-Base-Budget`) with its budget. Counts are the gate, time is the measure: a count is the same on every machine, milliseconds on a shared machine are not.
 `scripts/measure.sh` in the base repository prints the table of times and counts of a release build.
 
