@@ -1,0 +1,1019 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Base.Accounts;
+using Base.Core;
+using Base.Data;
+using Base.Service;
+using Base.Ui;
+using Base.Web;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The pure rules of connect (CONTRACT-03): what is checked of a request, the canonical form of an address, the code, the key and the verifier. No database.
+/// </summary>
+public class ConnectRulesTests
+{
+    private static readonly ConnectScope[] Declared = [new("demo.read", "t")];
+    private const string State = "0123456789abcdefghijkl";
+    private static readonly string Challenge = ConnectRules.S256("v".PadRight(43, 'v'));
+
+    private static (ConnectRequest? Request, string? Error) Check(string? ret, string? want = "demo.read", string? state = State, string? challenge = null, string? method = "S256", string? app = "Calendar") =>
+        ConnectRules.Check(app, ret, want, state, challenge ?? Challenge, method, Declared);
+
+    [Fact]
+    public void S256_is_the_one_of_RFC_7636_and_a_verifier_that_is_not_the_one_never_matches()
+    {
+        // the example of RFC 7636, appendix B
+        const string verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        const string challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+        Assert.Equal(challenge, ConnectRules.S256(verifier));
+        Assert.True(ConnectRules.VerifierMatches(verifier, challenge));
+        Assert.False(ConnectRules.VerifierMatches(verifier + "x", challenge));
+        Assert.False(ConnectRules.VerifierMatches(null, challenge));
+        Assert.False(ConnectRules.VerifierMatches("short", ConnectRules.S256("short")));                  // the shape is checked as well: 22 to 128 characters of the unreserved set
+        Assert.False(ConnectRules.VerifierMatches(new string('a', 129), ConnectRules.S256(new string('a', 129))));
+        Assert.False(ConnectRules.VerifierMatches("a b" + new string('a', 30), ConnectRules.S256("a b" + new string('a', 30))));
+        // only S256 is accepted at the start, and the challenge must have the shape of one
+        Assert.Null(Check("https://app.example.com/back", method: "plain").Request);
+        Assert.Null(Check("https://app.example.com/back", method: null).Request);
+        Assert.Null(Check("https://app.example.com/back", challenge: "plain-verifier-as-challenge").Request);
+        Assert.NotNull(Check("https://app.example.com/back").Request);
+    }
+
+    [Fact]
+    public void A_code_and_a_key_are_256_random_bits_and_only_their_hash_is_for_keeping()
+    {
+        var codes = Enumerable.Range(0, 50).Select(_ => ConnectRules.NewCode()).ToArray();
+        Assert.Equal(50, codes.Distinct().Count());
+        Assert.All(codes, c => Assert.Equal(43, c.Length));                       // 32 bytes in base64url
+        Assert.All(codes, c => Assert.Matches("^[A-Za-z0-9_-]+$", c));
+        var key = ConnectRules.NewKey();
+        Assert.StartsWith(ConnectRules.KeyPrefix, key);
+        Assert.Equal(ConnectRules.KeyPrefix.Length + 43, key.Length);
+        Assert.Equal(64, ConnectRules.Hash(key).Length);
+        Assert.NotEqual(key, ConnectRules.Hash(key));
+        Assert.Equal(ConnectRules.Hash(key), ConnectRules.Hash(key));
+        Assert.Equal(TimeSpan.FromSeconds(60), ConnectRules.CodeLifetime);
+    }
+
+    [Fact]
+    public void A_return_address_is_https_without_fragment_or_user_and_http_only_for_this_machine_and_is_shown_as_punycode()
+    {
+        foreach (var good in new[] { "https://app.example.com/connect/return", "https://app.example.com:8443/a?b=c", "http://localhost/back", "http://localhost:5000/back", "http://127.0.0.1:5000/back", "http://[::1]:5000/back" })
+            Assert.True(Check(good).Request is not null, good);
+        foreach (var bad in new[]
+        {
+            "http://app.example.com/back", "http://192.0.2.5/back", "http://localhost.example.com/back", "http://foo.localhost/back",       // http for another host than this machine
+            "https://app.example.com/back#frag", "https://app.example.com/back#", "https://user:pass@app.example.com/back", "https://user@app.example.com/back",
+            "javascript:alert(1)", "ftp://app.example.com/", "//app.example.com/back", "/back", "app.example.com/back", "", " ",
+            "https://app.example.com/back with space", "https://app.example.com\\@evil.example/back", "https://*.example.com/back", "https://app.example.com/\u0001",
+            "https://app.example.com/" + new string('a', 300),
+        })
+            Assert.True(Check(bad).Request is null, bad);
+        Assert.Null(Check(null).Request);
+        // a look-alike letter stands as xn--... and never equals the Latin one; the one form is what is shown, stored, compared and gone to
+        var latin = Check("https://app.example.com/back").Request!;
+        var cyrillic = Check("https://аpp.example.com/back").Request!;              // a Cyrillic "a"
+        Assert.Equal("https://app.example.com", latin.Origin);
+        Assert.StartsWith("https://xn--", cyrillic.Origin);
+        Assert.NotEqual(latin.Origin, cyrillic.Origin);
+        Assert.Equal("https://xn--bcher-kva.example", Check("https://bücher.example/x").Request!.Origin);
+        Assert.Equal("https://app.example.com/back?x=1", Check("HTTPS://APP.Example.com:443/back?x=1").Request!.Return);
+        Assert.Equal("/back?x=1", ConnectRules.ReturnPath("https://app.example.com/back?x=1"));
+    }
+
+    [Fact]
+    public void The_state_the_challenge_the_name_and_the_scopes_are_checked_and_unknown_scopes_are_passed_over()
+    {
+        foreach (var bad in new[] { null, "", "short", new string('a', 21), new string('a', 129), "0123456789abcdefghijk!", "0123456789abcdef ghijkl", "0123456789abcdefghijk\n" })
+            Assert.Null(Check("https://app.example.com/back", state: bad).Request);
+        foreach (var good in new[] { new string('a', 22), new string('a', 128), "abc+def/ghi=jkl_mno-pqr~stu.vwx" })
+            Assert.NotNull(Check("https://app.example.com/back", state: good).Request);           // base64 and base64url
+        Assert.Null(Check("https://app.example.com/back", app: new string('n', 61)).Request);
+        Assert.Null(Check("https://app.example.com/back", app: "bad\nname").Request);
+        Assert.Null(Check("https://app.example.com/back", app: "   ").Request!.GivenName);        // no name: the host stands in
+        Assert.Equal("app.example.com", Check("https://app.example.com/back", app: null).Request!.Name);
+        // want: at least one scope the app declared; the others are passed over (the asker may know more than this app)
+        Assert.Null(Check("https://app.example.com/back", want: null).Request);
+        Assert.Null(Check("https://app.example.com/back", want: "other").Request);
+        Assert.Equal(["demo.read"], Check("https://app.example.com/back", want: "other, demo.read,demo.read,notify").Request!.Want);
+    }
+
+    [Fact]
+    public void Options_that_cannot_be_used_stop_the_start()
+    {
+        new ConnectOptions { Scopes = [new("demo.read", "t"), new("things.write", "t")] }.Check();
+        foreach (var scopes in new ConnectScope[][] { [new("", "t")], [new("has space", "t")], [new("a,b", "t")], [new(new string('a', 41), "t")], [new("ok", "")], [new("ok", "t"), new("ok", "u")] })
+            Assert.Throws<InvalidOperationException>(() => new ConnectOptions { Scopes = scopes }.Check());
+        Assert.False(ConnectOptions.Off.Enabled);
+    }
+}
+
+/// <summary>
+/// Connect, the granting half (CONTRACT-03), against the start app on a real database: the consent page, the one-time code, the exchange, the unlink and the key a door of the app checks. Every claim of the rule has a test here: the checks of the request
+/// (an unchecked return is never gone to), the bounce of a visit from another site, the form token and the proof that is used up, the page that moves on instead of a 303 (the policy stays strict), the code (single use, 60 seconds, bound to its challenge,
+/// its return address and the person, a replay with proof takes back what it made), the new key at a reconnect, the lock per address, and no secret in the history or the tables.
+/// </summary>
+public class ConnectTests
+{
+    private const string Return = "https://cal.example.com/connect/return";
+
+    private sealed record Pkce(string Verifier, string Challenge)
+    {
+        public static Pkce New()
+        {
+            var verifier = ConnectRules.Base64Url(RandomNumberGenerator.GetBytes(32));
+            return new Pkce(verifier, ConnectRules.S256(verifier));
+        }
+    }
+
+    private sealed class World : IAsyncDisposable
+    {
+        public required TestDb Db;
+        public required StartAppKit Kit;
+        public required RealPerson Admin;
+
+        public static ConnectOptions Two => new() { Scopes = [new("demo.read", "connect.scope.demo"), new("demo.write", "connect.scope.demo")] };
+
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null, Func<BaseAppOptions, BaseAppOptions>? options = null, Action<WebApplication>? map = null)
+        {
+            var db = await TestDb.CreateAsync(migrate: false);
+            var kit = await StartAppKit.StartAsync(db, options: o => { var p = options is null ? o : options(o); return connect is null ? p : p with { Connect = connect }; }, map: map);
+            return new World { Db = db, Kit = kit, Admin = await kit.AddRealPersonAsync("root", "admin") };
+        }
+
+        public TimeProvider Clock => Kit.Accounts.Clock;
+        public ManualTime Time => Kit.Accounts.Clock;
+        public static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+        public string Url(Pkce p, string ret = Return, string want = "demo.read", string? state = "state-of-the-asking-app-0001", string? app = "Calendar", string method = "S256")
+        {
+            var pairs = new List<string>();
+            if (app is not null) pairs.Add("app=" + Uri.EscapeDataString(app));
+            pairs.Add("return=" + Uri.EscapeDataString(ret));
+            pairs.Add("want=" + Uri.EscapeDataString(want));
+            if (state is not null) pairs.Add("state=" + Uri.EscapeDataString(state));
+            pairs.Add("code_challenge=" + Uri.EscapeDataString(p.Challenge));
+            pairs.Add("code_challenge_method=" + method);
+            return "/connect?" + string.Join('&', pairs);
+        }
+
+        public Task<(HttpResponseMessage Response, string Html)> OpenAsync(string url) => Kit.VisitAsync(url, Admin.Who);
+
+        /// <summary>Allow, as the consent page's own form sends it: to its own address, with the button and the ticked scopes.</summary>
+        public Task<(HttpResponseMessage Response, string Html)> AllowAsync(string url, params (string Name, string Value)[] fields) =>
+            Kit.SendFormAsync(url, Admin.Who, [("do", "allow"), ("scope_demo.read", "1"), .. fields]);
+
+        public Task<(HttpResponseMessage Response, string Html)> DenyAsync(string url) => Kit.SendFormAsync(url, Admin.Who, ("do", "deny"));
+
+        /// <summary>The address a page that moves on goes to (the refresh of its head), as the browser reads it.</summary>
+        public static Uri GoneOn(HttpResponseMessage response, string html)
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var m = Regex.Match(html, "http-equiv=\"refresh\" content=\"0;url=([^\"]*)\"");
+            Assert.True(m.Success, "the answer does not move on: " + html);
+            return new Uri(new Uri("http://localhost"), WebUtility.HtmlDecode(m.Groups[1].Value));
+        }
+
+        public static string Q(Uri uri, string name) => QueryHelpers.ParseQuery(uri.Query)[name].ToString();
+
+        /// <summary>Allow and read the code out of where the person goes on to.</summary>
+        public async Task<string> CodeAsync(string url, params (string Name, string Value)[] fields)
+        {
+            var (response, html) = await AllowAsync(url, fields);
+            return Q(GoneOn(response, html), "code");
+        }
+
+        public async Task<(HttpStatusCode Status, string Body, HttpResponseMessage Response)> ExchangeAsync(string? code, string verifier, string ret = Return, string? raw = null)
+        {
+            var json = raw ?? JsonSerializer.Serialize(new { code, code_verifier = verifier, @return = ret });
+            var response = await Kit.Client.PostAsync("/api/connect/token", new StringContent(json, Encoding.UTF8, "application/json"), Ct);
+            return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct), response);
+        }
+
+        public static string ErrorCode(string body) => JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("code").GetString()!;
+
+        public async Task<HttpResponseMessage> UnlinkAsync(string? key)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Delete, "/api/connect/me");
+            if (key is not null) request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + key);
+            return await Kit.Client.SendAsync(request, Ct);
+        }
+
+        /// <summary>The whole way: open, allow, exchange. The key the app got.</summary>
+        public async Task<(string Key, JsonElement Answer)> ConnectAsync(Pkce? pkce = null, string ret = Return, string? app = "Calendar")
+        {
+            pkce ??= Pkce.New();
+            var url = Url(pkce, ret, app: app);
+            var code = await CodeAsync(url);
+            var (status, body, _) = await ExchangeAsync(code, pkce.Verifier, ret);
+            Assert.Equal(HttpStatusCode.OK, status);
+            var answer = JsonDocument.Parse(body).RootElement.Clone();
+            return (answer.GetProperty("key").GetString()!, answer);
+        }
+
+        public Task StaleAsync() => Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", Admin.Id);
+        public Task FreshAsync() => Kit.ConfirmedAsync(Admin.Who);
+        public Task<bool> SpentAsync() => Db.ScalarAsync<bool>("select confirmed_at is null from sessions where user_id = $1", Admin.Id);
+        public Task<long> CodesAsync() => Db.ScalarAsync<long>("select count(*) from connect_codes");
+
+        public async Task<string> HistoryAsync() =>
+            string.Join('\n', await Db.Data.QueryAsync("select event || ' | ' || user_name || ' | ' || coalesce(detail, '') || ' | ' || coalesce(ip, '') from account_audit order by id", r => r.GetString(0), Ct));
+
+        public async ValueTask DisposeAsync()
+        {
+            await Kit.DisposeAsync();
+            await Db.DisposeAsync();
+        }
+    }
+
+    // ---- not there without the option ----
+
+    [Fact]
+    public async Task An_app_that_does_not_offer_connect_maps_neither_the_page_nor_the_api()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal(HttpStatusCode.NotFound, (await w.OpenAsync(w.Url(Pkce.New()))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.SendFormAsync("/connect", w.Admin.Who, ("do", "allow"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.ExchangeAsync("x", "y")).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.UnlinkAsync("cak_x")).StatusCode);
+        var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText!).ToArray();
+        Assert.DoesNotContain(mapped, p => p == "/connect" || p.StartsWith("/api/connect", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(RawDoors.All, RawDoors.Of(w.Kit.App.Services.GetRequiredService<BaseAppOptions>()));
+        // the paths stay reserved: no own door may lie on them, offered or not
+        Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/connect", _ => ValueTask.FromResult(true), 10)], RawDoors.Reserved));
+        // ... and with the option the two endpoints are mapped, and they are exactly the list of the raw doors
+        await using var on = await World.CreateAsync(World.Two);
+        var onMapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/api/connect", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(["/api/connect/me", "/api/connect/token"], onMapped.Select(e => e.RoutePattern.RawText!).Order().ToArray());
+        Assert.Equal(["DELETE /api/connect/me", "POST /api/connect/token"], RawDoors.Connect.Select(d => d.Method + " " + d.Path).Order().ToArray());
+        Assert.Equal(DoorProof.Code, RawDoors.Connect.Single(d => d.Path == ConnectPaths.Token).Proof);
+        Assert.Equal(DoorProof.Key, RawDoors.Connect.Single(d => d.Path == ConnectPaths.Me).Proof);
+    }
+
+    [Fact]
+    public async Task A_text_of_a_scope_that_is_missing_stops_the_start()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Connect = new ConnectOptions { Scopes = [new("demo.read", "no.such.text")] } });
+        });
+    }
+
+    // ---- the request is checked; a bad one is an error page here ----
+
+    [Fact]
+    public async Task A_request_that_is_not_valid_is_an_error_page_here_and_never_a_redirect_to_an_unchecked_return()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var p = Pkce.New();
+        var bad = new[]
+        {
+            w.Url(p, ret: "http://cal.example.com/back"),                                   // http to another host
+            w.Url(p, ret: "https://cal.example.com/back#frag"),
+            w.Url(p, ret: "https://user:pw@cal.example.com/back"),
+            w.Url(p, ret: "javascript:alert(1)"),
+            w.Url(p, ret: "//cal.example.com/back"),
+            w.Url(p, state: "short"),
+            w.Url(p, state: null),
+            w.Url(p, want: "unknown"),
+            w.Url(p, method: "plain"),
+            w.Url(new Pkce("v", "not a challenge")),
+            w.Url(p) + "&return=" + Uri.EscapeDataString("https://evil.example/back"),     // a value given twice counts as not given
+            "/connect",
+        };
+        foreach (var url in bad)
+        {
+            var (response, html) = await w.OpenAsync(url);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.Null(response.Headers.Location);
+            Assert.DoesNotContain("http-equiv=\"refresh\"", html);
+            Assert.Contains("The request of the app cannot be used. Nothing was sent to the app.", StartAppKit.Plain(html));
+            // the same request posted (as a forged form would): the same error page, no code, no entry
+            var posted = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"), ("scope_demo.read", "1"));
+            Assert.Equal(HttpStatusCode.BadRequest, posted.Response.StatusCode);
+            Assert.Null(posted.Response.Headers.Location);
+            Assert.DoesNotContain("http-equiv=\"refresh\"", posted.Html);
+            var denied = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "deny"));
+            Assert.Equal(HttpStatusCode.BadRequest, denied.Response.StatusCode);
+            Assert.DoesNotContain("http-equiv=\"refresh\"", denied.Html);
+        }
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.DoesNotContain("connect.", await w.HistoryAsync());
+        // plain http is fine for this machine only, and the page says what it was asked
+        var local = await w.OpenAsync(w.Url(p, ret: "http://localhost:5000/back"));
+        Assert.Equal(HttpStatusCode.OK, local.Response.StatusCode);
+        Assert.Contains("http://localhost:5000", local.Html);
+    }
+
+    // ---- a visit from another site: one bounce, then sign-in ----
+
+    [Fact]
+    public async Task A_visit_from_another_site_is_bounced_once_to_the_same_address_so_a_signed_in_person_is_not_asked_again()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New());
+        HttpRequestMessage Visit(string address, string? site, string? token = null)
+        {
+            var req = w.Kit.Get(address, token);
+            if (site is not null) req.Headers.Add("Sec-Fetch-Site", site);
+            return req;
+        }
+        // the cookie of the session is SameSite=Strict: a visit from another site carries none. The first answer is a page of ours that goes on to the same address, marked as bounced (no redirect, no script)
+        foreach (var site in new string?[] { "cross-site", null })
+        {
+            var first = await w.Kit.Client.SendAsync(Visit(url, site), World.Ct);
+            Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+            Assert.Null(first.Headers.Location);
+            var gone = World.GoneOn(first, await first.Content.ReadAsStringAsync(World.Ct));
+            Assert.Equal("localhost", gone.Host);
+            Assert.Equal(url + "&_bounced=1", gone.PathAndQuery);
+            Assert.DoesNotContain("<script", await first.Content.ReadAsStringAsync(World.Ct));
+        }
+        // the second visit starts on our own site, so the cookie comes with it: the consent page, no sign-in
+        var second = await w.Kit.Client.SendAsync(Visit(url + "&_bounced=1", "same-origin", w.Admin.Token), World.Ct);
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        Assert.Contains("class=\"connect-origin\">https://cal.example.com<", await second.Content.ReadAsStringAsync(World.Ct));
+        // a person who really is not signed in: at most ONE bounce, then the sign-in page, and the way back has no mark
+        var still = await w.Kit.Client.SendAsync(Visit(url + "&_bounced=1", "same-origin"), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, still.StatusCode);
+        Assert.Equal("/sign-in?next=" + Uri.EscapeDataString(url), StartAppKit.Location(still));
+        var stillCross = await w.Kit.Client.SendAsync(Visit(url + "&_bounced=1", "cross-site"), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, stillCross.StatusCode);                 // a marked visit is never bounced again, whatever it says
+        // a visit the browser says came from this site or from nowhere (the cookie would have come) goes straight to the sign-in
+        foreach (var site in new[] { "same-origin", "same-site", "none" })
+        {
+            var direct = await w.Kit.Client.SendAsync(Visit(url, site), World.Ct);
+            Assert.Equal(HttpStatusCode.SeeOther, direct.StatusCode);
+            Assert.Equal("/sign-in?next=" + Uri.EscapeDataString(url), StartAppKit.Location(direct));
+        }
+        // the bounce is for a page that asks for it: any other page goes to the sign-in at once, and a post is never bounced
+        var settings = await w.Kit.Client.SendAsync(Visit("/settings/installation", "cross-site"), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, settings.StatusCode);
+        var post = await w.Kit.Client.SendAsync(w.Kit.Post(url, null, null, [new("do", "allow")]), World.Ct);
+        Assert.NotEqual(HttpStatusCode.OK, post.StatusCode);
+    }
+
+    // ---- the consent page ----
+
+    [Fact]
+    public async Task The_consent_page_shows_the_origin_the_whole_return_address_the_name_as_a_claim_and_the_scopes_in_a_form_with_the_token()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New(), ret: "https://cal.example.com:8443/connect/return?x=1", want: "demo.read,demo.write,other");
+        var (response, html) = await w.OpenAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var text = StartAppKit.Plain(html);
+        Assert.Contains("class=\"connect-origin\">https://cal.example.com:8443<", html);
+        Assert.Contains("/connect/return?x=1", text);
+        Assert.Contains("Name as given by the app (only its claim; trust the address above):", text);
+        Assert.Contains("Calendar", text);
+        // both scopes the app declared and the asker wanted, each a box ticked at the start; the unknown scope is not offered
+        Assert.Contains("name=\"scope_demo.read\"", html);
+        Assert.Contains("name=\"scope_demo.write\"", html);
+        Assert.DoesNotContain("scope_other", html);
+        Assert.Matches("<input[^>]*name=\"scope_demo.read\"[^>]*checked", html);
+        // ONE form of this page, posting to its own address, with the token of the session (SEC-04) and the two buttons
+        Assert.Single(Regex.Matches(html, "<form[^>]*method=\"post\"[^>]*action=\"/connect\\?"));
+        Assert.Contains($"name=\"_token\" value=\"{w.Admin.Who.FormToken}\"", html);
+        Assert.Contains("name=\"do\" value=\"allow\"", html);
+        Assert.Contains("name=\"do\" value=\"deny\"", html);
+        Assert.DoesNotContain(w.Admin.Who.Token, html);
+        // no script of its own and nothing inline; the page is never cached
+        Assert.DoesNotMatch(@"\son[a-z]+\s*=|\sstyle\s*=", html);
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        Assert.Contains("form-action 'self'", string.Join(';', response.Headers.GetValues("Content-Security-Policy")));
+
+        // the same page in German (the person's own language); and a name that is not given is said to be missing
+        var hans = await w.Kit.AddRealPersonAsync("hans", "admin", language: "de");
+        var german = await w.Kit.VisitAsync(w.Url(Pkce.New(), app: null), hans.Who, "de");
+        Assert.Contains("Die App nennt keinen Namen.", StartAppKit.Plain(german.Html));
+        Assert.Contains("Verbinden", german.Html);
+        // the name is only text, whatever it holds
+        var hostile = await w.OpenAsync(w.Url(Pkce.New(), app: "<b>Calendar</b> & co"));
+        Assert.Contains("&lt;b&gt;Calendar&lt;/b&gt; &amp; co", hostile.Html);
+        Assert.DoesNotContain("<b>Calendar</b>", hostile.Html);
+    }
+
+    [Fact]
+    public async Task A_look_alike_letter_in_the_address_shows_as_punycode_and_a_known_origin_is_said_to_be_known()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var look = await w.OpenAsync(w.Url(Pkce.New(), ret: "https://аpp.example.com/back"));       // a Cyrillic "a"
+        Assert.Matches("class=\"connect-origin\">https://xn--[a-z0-9-]+\\.example\\.com<", look.Html);
+        Assert.DoesNotContain("а", look.Html);
+        await w.ConnectAsync();
+        var known = await w.OpenAsync(w.Url(Pkce.New()));
+        Assert.Contains("This address is already connected as \"Calendar\".", StartAppKit.Plain(known.Html));
+    }
+
+    [Fact]
+    public async Task Only_whoever_holds_the_permission_of_the_settings_may_open_the_page_or_post_to_it()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var member = await w.Kit.AddPersonAsync("mia", "member");
+        var url = w.Url(Pkce.New());
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync(url, member)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(url, member, ("do", "allow"), ("scope_demo.read", "1"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(url, member, ("do", "deny"))).Response.StatusCode);
+        Assert.Equal(0, await w.CodesAsync());
+    }
+
+    // ---- Allow and Deny ----
+
+    [Fact]
+    public async Task Allow_goes_on_to_the_return_with_the_code_the_state_and_the_issuer_by_a_page_that_moves_on_and_the_policy_stays_strict()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, state: "AbC-_0123456789+/=abcdef");
+        var (response, html) = await w.AllowAsync(url);
+        // not a 303 (the content policy's form-action 'self' makes a browser refuse a redirect to another server as the answer of a form): a page of ours that goes on by itself, with a link; the policy is untouched
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Null(response.Headers.Location);
+        var policy = string.Join(';', response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Contains("form-action 'self'", policy);
+        Assert.DoesNotContain("https://cal.example.com", policy);
+        Assert.Contains("script-src 'self'", policy);
+        Assert.DoesNotContain("<script", html);
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        var gone = World.GoneOn(response, html);
+        Assert.Equal("cal.example.com", gone.Host);
+        Assert.Equal("/connect/return", gone.AbsolutePath);
+        Assert.Equal("AbC-_0123456789+/=abcdef", World.Q(gone, "state"));
+        Assert.Equal("http://localhost", World.Q(gone, "iss"));                             // this app as the browser used it (RFC 9207)
+        var code = World.Q(gone, "code");
+        Assert.Equal(43, code.Length);                                                      // 256 random bits
+        Assert.Contains("<a href=\"https://cal.example.com/connect/return?code=", html);        // the link for a browser that does not follow a refresh
+        // the database has the HASH of the code, bound to the challenge, the return address and the person, for 60 seconds; the code itself is nowhere
+        var row = (await w.Db.Data.QueryAsync("select hash, challenge, return_uri, user_id, scopes, expires_at - created_at, used, base_url from connect_codes",
+            r => (Hash: r.GetString(0), Challenge: r.GetString(1), Ret: r.GetString(2), User: r.GetGuid(3), Scopes: r.GetFieldValue<string[]>(4), Life: r.GetTimeSpan(5), Used: r.GetBoolean(6), Base: r.GetString(7)), World.Ct)).Single();
+        Assert.Equal(ConnectRules.Hash(code), row.Hash);
+        Assert.NotEqual(code, row.Hash);
+        Assert.Equal((pkce.Challenge, Return, w.Admin.Id, TimeSpan.FromSeconds(60), false, "http://localhost"), (row.Challenge, row.Ret, row.User, row.Life, row.Used, row.Base));
+        Assert.Equal(["demo.read"], row.Scopes);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connect_codes where hash = $1", code));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));      // nothing is connected before the app fetches its key
+    }
+
+    [Fact]
+    public async Task Deny_goes_back_with_access_denied_the_state_and_the_issuer_and_makes_nothing()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New(), state: "state-of-the-asking-app-0002");
+        var (response, html) = await w.DenyAsync(url);
+        var gone = World.GoneOn(response, html);
+        Assert.Equal("cal.example.com", gone.Host);
+        Assert.Equal("access_denied", World.Q(gone, "error"));
+        Assert.Equal("state-of-the-asking-app-0002", World.Q(gone, "state"));
+        Assert.Equal("http://localhost", World.Q(gone, "iss"));
+        Assert.DoesNotContain("code=", gone.Query);
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.True(await w.Db.ScalarAsync<bool>("select confirmed_at is not null from sessions where user_id = $1", w.Admin.Id));   // a refusal costs no proof
+        Assert.Contains("connect.deny | root | Calendar (https://cal.example.com)", await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task The_page_goes_on_only_to_an_address_that_was_checked_as_the_return_of_this_grant()
+    {
+        // PageResult.GoOn is for the checked return address of a grant: anything that is not an absolute https address (http for this machine) without user, fragment or backslash is a mistake of the code
+        PageResult.GoOn("https://cal.example.com/back?code=x");
+        PageResult.GoOn("http://localhost:5000/back");
+        foreach (var bad in new[] { "http://cal.example.com/back", "/local", "//cal.example.com", "javascript:alert(1)", "https://u:p@cal.example.com/", "https://cal.example.com/#x", "https://cal.example.com/a\\b", "https://cal.example.com/\u0001", "", "cal.example.com" })
+            Assert.Throws<ArgumentException>(() => PageResult.GoOn(bad));
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Allow_needs_the_form_token_the_own_origin_and_the_session_and_nothing_is_issued_without_them()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New());
+        var fields = new KeyValuePair<string, string>[] { new("do", "allow"), new("scope_demo.read", "1") };
+        // no token, another session's token, a foreign origin, a cross-site fetch, no session at all
+        var other = await w.Kit.AddPersonAsync("otto", "admin");
+        var cases = new (string Name, HttpRequestMessage Request)[]
+        {
+            ("no token", w.Kit.Post(url, w.Admin.Who, null, fields)),
+            ("wrong token", w.Kit.Post(url, w.Admin.Who, "not-the-token", fields)),
+            ("token of another session", w.Kit.Post(url, w.Admin.Who, other.FormToken, fields)),
+            ("foreign origin", w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, fields, origin: "https://evil.example")),
+            ("no origin", w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, fields, origin: null)),
+            ("cross-site fetch", w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, fields, extra: [("Sec-Fetch-Site", "cross-site")])),
+            ("no session", w.Kit.Post(url, null, w.Admin.Who.FormToken, fields)),
+        };
+        foreach (var (name, request) in cases)
+        {
+            var response = await w.Kit.Client.SendAsync(request, World.Ct);
+            Assert.True(response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized, $"{name}: {(int)response.StatusCode}");
+        }
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.False(await w.SpentAsync());
+        // a post that says no known step does nothing either
+        Assert.Equal(HttpStatusCode.BadRequest, (await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "approve"))).Response.StatusCode);
+        Assert.Equal(0, await w.CodesAsync());
+    }
+
+    // ---- the proof of the step-up ----
+
+    [Fact]
+    public async Task A_fresh_proof_is_asked_for_and_is_used_up_by_the_grant_so_every_grant_asks_again()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New());
+        // without a proof the page shows only the way to confirm, no form
+        await w.StaleAsync();
+        var page = await w.OpenAsync(url);
+        Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
+        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain(page.Html));
+        Assert.DoesNotContain("name=\"do\" value=\"allow\"", page.Html);
+        Assert.Contains("/confirm?purpose=connect.grant&amp;next=", page.Html);
+        // a post without the proof is led to the confirm page and back to THIS request (the query and all), and costs nothing
+        var needed = await w.AllowAsync(url);
+        Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
+        var where = StartAppKit.Location(needed.Response);
+        Assert.StartsWith("/confirm?purpose=connect.grant&next=", where);
+        Assert.Equal(url, Uri.UnescapeDataString(where["/confirm?purpose=connect.grant&next=".Length..]));
+        Assert.Equal(0, await w.CodesAsync());
+        // the proof of the last minutes: the grant goes through and the proof is gone in the same breath
+        await w.FreshAsync();
+        Assert.False(await w.SpentAsync());
+        Assert.Equal(HttpStatusCode.OK, (await w.AllowAsync(url)).Response.StatusCode);
+        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.CodesAsync());
+        // the same session asks again for the next grant: nothing is issued, the page shows the way to confirm
+        var again = await w.AllowAsync(url);
+        Assert.Equal(HttpStatusCode.SeeOther, again.Response.StatusCode);
+        Assert.StartsWith("/confirm?purpose=connect.grant", StartAppKit.Location(again.Response));
+        Assert.Equal(1, await w.CodesAsync());
+        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain((await w.OpenAsync(url)).Html));
+    }
+
+    [Fact]
+    public async Task One_proof_is_one_grant_also_for_two_posts_at_the_same_moment_and_a_refused_grant_costs_no_proof()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New());
+        await w.FreshAsync();
+        var both = await Task.WhenAll(w.AllowAsync(url), w.AllowAsync(url));
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.SeeOther], both.Select(b => b.Response.StatusCode).Order().ToArray());
+        Assert.Equal(1, await w.CodesAsync());
+
+        // a request that is refused after the proof was taken (no scope ticked) rolls it back: the person is not asked twice for the same thing
+        await w.FreshAsync();
+        var none = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, none.Response.StatusCode);
+        Assert.Contains("Tick at least one right the app asked for.", StartAppKit.Plain(none.Html));
+        Assert.False(await w.SpentAsync());
+        Assert.Equal(1, await w.CodesAsync());
+
+        // a changed return address without the tick is refused in words and costs no proof either
+        var (key, _) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var other = w.Url(Pkce.New(), ret: "https://cal.example.com/another/path");
+        var refused = await w.AllowAsync(other);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
+        Assert.Contains("This app was connected with another return address.", StartAppKit.Plain(refused.Html));
+        Assert.Contains("name=\"replace\"", refused.Html);
+        Assert.Contains("It was connected with another return address (/connect/return); now it asks for /another/path.", StartAppKit.Plain(refused.Html));
+        Assert.False(await w.SpentAsync());
+        Assert.NotNull(key);
+    }
+
+    [Fact]
+    public async Task The_scopes_are_the_ones_the_person_left_ticked_and_at_least_one_of_them()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, want: "demo.read,demo.write");
+        var (response, html) = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"));       // demo.read was unticked
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var code = World.Q(World.GoneOn(response, html), "code");
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(["demo.write"], JsonDocument.Parse(body).RootElement.GetProperty("scopes").EnumerateArray().Select(s => s.GetString()).ToArray());
+        Assert.Equal(["demo.write"], await w.Db.ScalarAsync<string[]>("select scopes from connected_apps"));
+        // a scope the asker did not want cannot be added by the form
+        await w.FreshAsync();
+        var narrow = w.Url(Pkce.New(), want: "demo.read");
+        var forged = await w.Kit.SendFormAsync(narrow, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, forged.Response.StatusCode);
+    }
+
+    // ---- the exchange ----
+
+    [Fact]
+    public async Task The_exchange_gives_the_key_once_with_the_scopes_and_the_base_and_the_database_keeps_only_its_hash()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        var (status, body, response) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("application/json; charset=utf-8", response.Content.Headers.ContentType!.ToString());
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        var json = JsonDocument.Parse(body).RootElement;
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], json.EnumerateObject().Select(p => p.Name).ToArray());
+        var key = json.GetProperty("key").GetString()!;
+        Assert.StartsWith("cak_", key);
+        Assert.Equal(JsonValueKind.Null, json.GetProperty("signin").ValueKind);
+        Assert.Equal("http://localhost", json.GetProperty("base").GetString());                     // this app's public origin
+        Assert.Equal(["demo.read"], json.GetProperty("scopes").EnumerateArray().Select(s => s.GetString()).ToArray());
+        var app = (await w.Db.Data.QueryAsync("select id, origin, name, return_uri, scopes, key_hash, revoked_at, granted_by from connected_apps", r => (Id: r.GetGuid(0), Origin: r.GetString(1), Name: r.GetString(2), Ret: r.GetString(3), Scopes: r.GetFieldValue<string[]>(4), Hash: r.GetString(5), Revoked: r.IsDBNull(6), By: r.GetGuid(7)), World.Ct)).Single();
+        Assert.Equal(Guid.Parse(json.GetProperty("appId").GetString()!), app.Id);
+        Assert.Equal(("https://cal.example.com", "Calendar", Return, ConnectRules.Hash(key), true, w.Admin.Id), (app.Origin, app.Name, app.Ret, app.Hash, app.Revoked, app.By));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where key_hash = $1", key));
+        // the key is in no other place: not in a table, not in the log
+        Assert.DoesNotContain(key, await w.HistoryAsync());
+        Assert.DoesNotContain(key, w.Kit.Logs.All);
+        Assert.DoesNotContain(code, w.Kit.Logs.All);
+        Assert.DoesNotContain(pkce.Verifier, w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_code_works_once_and_the_second_try_is_invalid_grant()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier)).Status);
+        var (status, body, _) = await w.ExchangeAsync(code, "a-wrong-verifier-of-the-right-length-0123");
+        Assert.Equal(HttpStatusCode.BadRequest, status);
+        Assert.Equal("invalid_grant", World.ErrorCode(body));
+        Assert.Equal("The code is not valid (anymore).", JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("message").GetString());
+        // two exchanges at the same moment: one wins
+        var pkce2 = Pkce.New();
+        await w.FreshAsync();
+        var code2 = await w.CodeAsync(w.Url(pkce2, ret: "https://cal2.example.com/back"), ("replace", "1"));
+        var race = await Task.WhenAll(w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example.com/back"), w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example.com/back"));
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.BadRequest], race.Select(r => r.Status).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task A_wrong_verifier_or_a_wrong_return_address_is_invalid_grant_and_uses_the_code_up()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        foreach (var (verifier, ret) in new[] { ("a-wrong-verifier-of-the-right-length-0123", Return), (pkce.Verifier, "https://cal.example.com/other"), (pkce.Verifier, "https://evil.example/connect/return"), ("", Return) })
+        {
+            await w.FreshAsync();
+            var code = await w.CodeAsync(w.Url(pkce));
+            var bad = await w.ExchangeAsync(code, verifier, ret);
+            Assert.Equal(HttpStatusCode.BadRequest, bad.Status);
+            Assert.Contains(World.ErrorCode(bad.Body), new[] { "invalid_grant", "invalid_request" });
+            if (verifier.Length > 0) Assert.Equal("invalid_grant", World.ErrorCode(bad.Body));
+            // the right verifier and return address come too late for a code that was tried wrongly (when the try was a real one)
+            if (verifier.Length > 0) Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier)).Body));
+            Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        }
+        // a code only ever fits the challenge it was made for: the verifier of another request does not open it
+        await w.FreshAsync();
+        var mine = await w.CodeAsync(w.Url(pkce));
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(mine, Pkce.New().Verifier)).Body));
+        // a return address in another spelling that means the same is the same (one canonical form)
+        await w.FreshAsync();
+        var spelled = await w.CodeAsync(w.Url(pkce));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(spelled, pkce.Verifier, "HTTPS://CAL.example.com:443/connect/return")).Status);
+    }
+
+    [Fact]
+    public async Task A_code_is_valid_for_sixty_seconds_and_not_longer()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var late = await w.CodeAsync(w.Url(pkce));
+        w.Time.Advance(TimeSpan.FromSeconds(60));
+        var expired = await w.ExchangeAsync(late, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.BadRequest, expired.Status);
+        Assert.Equal("invalid_grant", World.ErrorCode(expired.Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        // one second before the end it still works
+        var pkce2 = Pkce.New();
+        await w.FreshAsync();
+        var inTime = await w.CodeAsync(w.Url(pkce2));
+        w.Time.Advance(TimeSpan.FromSeconds(59));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(inTime, pkce2.Verifier)).Status);
+        // a code that ran out stays as a row for a while (a replay is still recognised), then it is swept by the next grant
+        w.Time.Advance(TimeSpan.FromMinutes(11));
+        await w.FreshAsync();
+        await w.CodeAsync(w.Url(Pkce.New(), ret: "https://other.example.com/back"));
+        Assert.Equal(1, await w.CodesAsync());
+    }
+
+    [Fact]
+    public async Task A_replayed_code_takes_back_its_key_only_with_the_verifier_and_the_return_address_that_prove_the_holder()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        var first = await w.ExchangeAsync(code, pkce.Verifier);
+        var key = JsonDocument.Parse(first.Body).RootElement.GetProperty("key").GetString()!;
+        var door = await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct);
+        Assert.NotNull(door);
+
+        // somebody who only knows the code (or has a wrong verifier or return address) takes nothing back
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, "a-wrong-verifier-of-the-right-length-0123")).Body));
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier, "https://cal.example.com/other")).Body));
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        // an honest retry after a lost answer has the proof too: it is a replay as far as the server can tell, and it takes the key back (the app then connects again)
+        var replay = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.BadRequest, replay.Status);
+        Assert.Equal("invalid_grant", World.ErrorCode(replay.Body));
+        Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null and key_hash is null"));
+        Assert.Contains("connect.reuse | (connect) | Calendar (https://cal.example.com) key revoked", await w.HistoryAsync());
+        // a replay after a newer grant finds the old code gone: the new key is not touched
+        await w.FreshAsync();
+        var (newKey, _) = await w.ConnectAsync();
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier)).Body));
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(newKey, "demo.read", World.Ct));
+    }
+
+    [Fact]
+    public async Task A_body_that_is_not_one_is_invalid_request_and_does_not_count_against_the_lock()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var bodies = new[] { "", "not json", "[]", "{}", "{\"code\":\"x\"}", "{\"code\":1,\"code_verifier\":\"x\",\"return\":\"https://cal.example.com/back\"}", "{\"code\":\"x\",\"code_verifier\":\"y\",\"return\":\"/back\"}",
+            "{\"code\":\"" + new string('a', 201) + "\",\"code_verifier\":\"y\",\"return\":\"https://cal.example.com/back\"}", "{\"code\":\"x\",\"code_verifier\":\"y\",\"return\":null}" };
+        for (var round = 0; round < 4; round++)
+            foreach (var raw in bodies)
+            {
+                var (status, body, _) = await w.ExchangeAsync(null, "", raw: raw);
+                Assert.Equal(HttpStatusCode.BadRequest, status);
+                Assert.Equal("invalid_request", World.ErrorCode(body));
+            }
+        // a body over the limit is refused as such, without reading it all
+        var large = await w.ExchangeAsync(null, "", raw: "{\"code\":\"" + new string('a', 6000) + "\"}");
+        Assert.Equal("invalid_request", World.ErrorCode(large.Body));
+        // 40 broken requests later the right way still works: they counted for nothing
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier)).Status);
+    }
+
+    [Fact]
+    public async Task Wrong_tries_are_limited_per_address_before_anything_is_compared()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        var last = HttpStatusCode.BadRequest;
+        var tries = 0;
+        for (; tries < 40 && last != HttpStatusCode.TooManyRequests; tries++)
+            last = (await w.ExchangeAsync("a-code-nobody-ever-made-" + tries, pkce.Verifier)).Status;
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        Assert.InRange(tries, 5, 20);
+        // the address is blocked: not even the right code, verifier and return address get through, and the code stays unused
+        var blocked = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.Status);
+        Assert.Equal("rate_limited", World.ErrorCode(blocked.Body));
+        Assert.True(int.Parse(blocked.Response.Headers.GetValues("Retry-After").Single()) >= 1);
+        Assert.False(await w.Db.ScalarAsync<bool>("select used from connect_codes"));
+        // the lock is asked before the body is read: a blocked address gets 429 even for a body that is no body
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await w.ExchangeAsync(null, "", raw: "not json")).Status);
+        // the unlink has a bucket of its own: wrong keys there lock that door, not the exchange
+        await using var v = await World.CreateAsync(World.Two);
+        var statuses = new List<HttpStatusCode>();
+        for (var i = 0; i < 20 && !statuses.Contains(HttpStatusCode.TooManyRequests); i++) statuses.Add((await v.UnlinkAsync("cak_wrong" + i)).StatusCode);
+        Assert.Contains(HttpStatusCode.TooManyRequests, statuses);
+        var p2 = Pkce.New();
+        var c2 = await v.CodeAsync(v.Url(p2));
+        Assert.Equal(HttpStatusCode.OK, (await v.ExchangeAsync(c2, p2.Verifier)).Status);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await v.UnlinkAsync("cak_wrong")).StatusCode);
+    }
+
+    // ---- reconnecting ----
+
+    [Fact]
+    public async Task Connecting_the_same_origin_again_replaces_the_key_and_the_old_one_stops()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, a1) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var (second, a2) = await w.ConnectAsync();
+        Assert.NotEqual(first, second);
+        Assert.Equal(a1.GetProperty("appId").GetString(), a2.GetProperty("appId").GetString());      // one entry per origin
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(second, "demo.read", World.Ct));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(second)).StatusCode);
+        // an origin that was unlinked can be connected again: the entry lives on with a new key
+        await w.FreshAsync();
+        var (third, _) = await w.ConnectAsync();
+        Assert.NotNull(await apps.CheckAsync(third, "demo.read", World.Ct));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is null"));
+        // another origin is another entry
+        await w.FreshAsync();
+        await w.ConnectAsync(ret: "https://other.example.com/back");
+        Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    [Fact]
+    public async Task A_known_origin_with_another_return_path_needs_the_tick_and_then_the_keys_go_to_the_new_path()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, _) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var pkce = Pkce.New();
+        var url = w.Url(pkce, ret: "https://cal.example.com/new/path");
+        var page = await w.OpenAsync(url);
+        Assert.Contains("name=\"replace\"", page.Html);                                              // the page offers the tick, saying what it was and what it is now
+        var before = await w.CodesAsync();                                                             // the used code of the first connect is still there for a while
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.AllowAsync(url)).Response.StatusCode);
+        Assert.Equal(before, await w.CodesAsync());
+        var code = await w.CodeAsync(url, ("replace", "1"));
+        // the code is bound to the NEW return address: the old one does not open it, the new one does
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier, Return)).Body));
+        await w.FreshAsync();
+        var code2 = await w.CodeAsync(url, ("replace", "1"));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example.com/new/path")).Status);
+        Assert.Equal("https://cal.example.com/new/path", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
+    }
+
+    // ---- unlink ----
+
+    [Fact]
+    public async Task Unlinking_with_the_key_is_204_and_revokes_it_and_any_other_value_is_401_invalid_key()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync();
+        foreach (var bad in new string?[] { null, "", "cak_not-a-key", "Bearer", key + "x", key[..^1], ConnectRules.Hash(key) })
+        {
+            var r = await w.UnlinkAsync(bad);
+            Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode);
+            Assert.Equal("invalid_key", World.ErrorCode(await r.Content.ReadAsStringAsync(World.Ct)));
+        }
+        // the hash that is in the database is no key
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        var done = await w.UnlinkAsync(key);
+        Assert.Equal(HttpStatusCode.NoContent, done.StatusCode);
+        Assert.Empty(await done.Content.ReadAsStringAsync(World.Ct));
+        Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(key)).StatusCode);          // gone is gone
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null and key_hash is null"));
+        Assert.Contains("connect.unlink | (connect) | Calendar (https://cal.example.com)", await w.HistoryAsync());
+        // a cookie opens nothing here, and the other methods are not there
+        var cookie = new HttpRequestMessage(HttpMethod.Delete, "/api/connect/me");
+        cookie.Headers.Add("Cookie", StartAppKit.Cookie + "=" + w.Admin.Token);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(cookie, World.Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Kit.Client.GetAsync("/api/connect/me", World.Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Kit.Client.GetAsync("/api/connect/token", World.Ct)).StatusCode);
+    }
+
+    // ---- the history ----
+
+    [Fact]
+    public async Task The_history_has_every_step_and_holds_no_code_no_verifier_and_no_key()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = w.Url(pkce);
+        var code = await w.CodeAsync(url);
+        var wrong = await w.ExchangeAsync(code, "a-wrong-verifier-of-the-right-length-0123");          // a real code with a wrong verifier: a failed exchange
+        Assert.Equal("invalid_grant", World.ErrorCode(wrong.Body));
+        await w.FreshAsync();
+        var (key, _) = await w.ConnectAsync(pkce);
+        await w.DenyAsync(w.Url(Pkce.New(), ret: "https://other.example.com/back"));
+        await w.FreshAsync();
+        var code2 = await w.CodeAsync(w.Url(pkce, ret: Return));
+        var ok = await w.ExchangeAsync(code2, pkce.Verifier);
+        var key2 = JsonDocument.Parse(ok.Body).RootElement.GetProperty("key").GetString()!;
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key2)).StatusCode);
+        await w.ExchangeAsync(code2, pkce.Verifier);                                                      // the replay of a code whose key is already gone
+        await w.ExchangeAsync("a-code-nobody-ever-made", pkce.Verifier);                                  // a code nobody issued: no entry (it would only fill the history)
+
+        var history = await w.HistoryAsync();
+        foreach (var evt in new[] { "connect.grant | root", "connect.failed | (connect) | proof", "connect.exchange | (connect)", "connect.deny | root", "connect.reuse | (connect)", "connect.unlink | (connect)" })
+            Assert.Contains(evt, history);
+        Assert.DoesNotContain("nobody", history);
+        Assert.Single(Regex.Matches(history, "connect.failed"));
+        foreach (var secret in new[] { code, code2, pkce.Verifier, pkce.Challenge, key, key2, ConnectRules.Hash(key), ConnectRules.Hash(key2), ConnectRules.Hash(code), "a-wrong-verifier" })
+            Assert.DoesNotContain(secret, history);
+        // nor anywhere else in the whole database but where a hash belongs
+        var all = string.Join('\n', await w.Db.Data.QueryAsync("select row_to_json(a)::text from account_audit a union all select row_to_json(s)::text from sessions s union all select row_to_json(u)::text from users u", r => r.GetString(0), World.Ct));
+        foreach (var secret in new[] { code, code2, pkce.Verifier, key, key2 }) Assert.DoesNotContain(secret, all);
+        // the history of the page shows the words of the events
+        var account = await w.Kit.VisitAsync("/account", w.Admin.Who);
+        Assert.Contains("App connect allowed", account.Html);
+    }
+
+    // ---- a door of the app checks a connected key ----
+
+    [Fact]
+    public async Task A_key_of_a_connected_app_opens_an_own_door_of_the_app_with_its_scope_and_only_that()
+    {
+        var doors = new[] { new ApiDoor("/api/demo", ctx => ctx.RequestServices.GetRequiredService<ConnectedApps>().PassAsync(ctx, "demo.read"), 1024) };
+        await using var w = await World.CreateAsync(World.Two, o => o with { Doors = doors },
+            app => app.MapGet("/api/demo/ping", (HttpContext ctx) => Results.Text("pong " + ConnectedApps.Current(ctx)!.Name)));
+        var pkce = Pkce.New();
+        var (status, body, _) = await w.ExchangeAsync(await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write")), pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        var key = JsonDocument.Parse(body).RootElement.GetProperty("key").GetString()!;     // both scopes were ticked? only demo.read is (the form ticks demo.read)
+        HttpRequestMessage Call(string? bearer)
+        {
+            var r = new HttpRequestMessage(HttpMethod.Get, "/api/demo/ping");
+            if (bearer is not null) r.Headers.TryAddWithoutValidation("Authorization", bearer);
+            return r;
+        }
+        var ok = await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct);
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Equal("pong Calendar", await ok.Content.ReadAsStringAsync(World.Ct));
+        foreach (var bad in new string?[] { null, "Bearer", "Bearer wrong", "Bearer " + key + "x", "Basic " + key, key })
+            Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(Call(bad), World.Ct)).StatusCode);
+        // a session opens no door, and a key of the connect protocol is no session
+        var cookie = Call(null);
+        cookie.Headers.Add("Cookie", StartAppKit.Cookie + "=" + w.Admin.Token);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(cookie, World.Ct)).StatusCode);
+        var asCookie = w.Kit.Get("/", key);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.Client.SendAsync(asCookie, World.Ct)).StatusCode);
+        // the same key without the scope of the door: refused, and it counts as nothing against the address
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(key, "demo.write", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        // a revoked key stops at once
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Wrong_keys_at_an_own_door_lock_the_address_like_wrong_tries_elsewhere()
+    {
+        var doors = new[] { new ApiDoor("/api/demo", ctx => ctx.RequestServices.GetRequiredService<ConnectedApps>().PassAsync(ctx, "demo.read"), 1024) };
+        await using var w = await World.CreateAsync(World.Two, o => o with { Doors = doors }, app => app.MapGet("/api/demo/ping", () => "pong"));
+        var (key, _) = await w.ConnectAsync();
+        HttpRequestMessage Call(string bearer)
+        {
+            var r = new HttpRequestMessage(HttpMethod.Get, "/api/demo/ping");
+            r.Headers.TryAddWithoutValidation("Authorization", bearer);
+            return r;
+        }
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
+        for (var i = 0; i < 12; i++) await w.Kit.Client.SendAsync(Call("Bearer cak_wrong" + i), World.Ct);
+        // blocked: the right key is refused too, until the wait is over
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
+        w.Time.Advance(TimeSpan.FromMinutes(20));
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_app_may_add_fields_to_the_answer_but_never_change_the_ones_of_the_protocol()
+    {
+        var extra = new ConnectOptions
+        {
+            Scopes = World.Two.Scopes,
+            Extra = app => new Dictionary<string, JsonNode?>
+            {
+                ["client"] = new JsonObject { ["name"] = app.Name },
+                ["key"] = "not-the-key", ["appId"] = "x", ["scopes"] = new JsonArray(), ["base"] = "https://evil.example",
+                ["signin"] = new JsonObject { ["issuer"] = "https://hub.example.com" },
+            },
+        };
+        await using var w = await World.CreateAsync(extra);
+        var (key, answer) = await w.ConnectAsync();
+        Assert.Equal(["appId", "scopes", "key", "base", "signin", "client"], answer.EnumerateObject().Select(p => p.Name).ToArray());
+        Assert.StartsWith("cak_", key);
+        Assert.Equal("Calendar", answer.GetProperty("client").GetProperty("name").GetString());
+        Assert.Equal("http://localhost", answer.GetProperty("base").GetString());
+        Assert.Equal("https://hub.example.com", answer.GetProperty("signin").GetProperty("issuer").GetString());
+        // a hook that throws costs the app nothing: the answer has the fields of the protocol
+        await using var v = await World.CreateAsync(new ConnectOptions { Scopes = World.Two.Scopes, Extra = _ => throw new InvalidOperationException("boom") });
+        var (key2, answer2) = await v.ConnectAsync();
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], answer2.EnumerateObject().Select(p => p.Name).ToArray());
+        Assert.NotNull(key2);
+    }
+
+    [Fact]
+    public async Task The_proof_that_is_used_up_belongs_to_a_write_service_with_a_step_up_and_nothing_else_may_ask_for_it()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton<IService, SpendsWithoutStepUp>();
+        var provider = services.BuildServiceProvider();
+        Assert.Throws<InvalidOperationException>(() => provider.VerifyServices());
+        var other = new ServiceCollection();
+        other.AddSingleton<IService, SpendsOnARead>();
+        Assert.Throws<InvalidOperationException>(() => other.BuildServiceProvider().VerifyServices());
+        var fine = new ServiceCollection();
+        fine.AddSingleton<IService, SpendsFine>();
+        fine.BuildServiceProvider().VerifyServices();
+        await Task.CompletedTask;
+    }
+
+    private sealed class SpendsWithoutStepUp : IService { public ServiceInfo Info => new(Op.Write, "x") { SpendsProof = true }; }
+    private sealed class SpendsOnARead : IService { public ServiceInfo Info => new(Op.Read, "x") { StepUp = "x.y", SpendsProof = true }; }
+    private sealed class SpendsFine : IService { public ServiceInfo Info => new(Op.Write, "x") { StepUp = "x.y", SpendsProof = true }; }
+}
