@@ -12,7 +12,7 @@ internal static partial class CatalogueExamples
 {
     // ---- Parts with script (step 7b) ----
 
-    [Example("Parts with script", "Chart", "A stacked area chart drawn on the server: smooth layers in the category colours, three guide lines with their numbers (four round steps, whole numbers for counts), an axis, a legend and a sentence and a hidden table for a screen reader. With script a dark tip with every value follows the pointer, a tap and the arrow keys. Without script that is the whole chart.", typeof(Chart), typeof(ChartSeries), typeof(ChartPoint))]
+    [Example("Parts with script", "Chart", "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the last layer here), three guide lines with their numbers (four round steps, whole numbers for counts), an axis, a legend and a sentence and a hidden table for a screen reader. With script a dark tip with every value follows the pointer, a tap and the arrow keys. Without script that is the whole chart.", typeof(Chart), typeof(ChartSeries), typeof(ChartPoint))]
     private static IComponent ChartExample()
     {
         // show
@@ -24,7 +24,7 @@ internal static partial class CatalogueExamples
         ];
         var points = new ChartPoint[months.Length];
         for (var i = 0; i < months.Length; i++) points[i] = new ChartPoint(months[i], values[i], Title: months[i] + " 2026");
-        return new Chart("catalog-chart", [new("Rent"), new("Food"), new("Fun")], points) { TitleKey = "catalog.live.chart.title" };
+        return new Chart("catalog-chart", [new("Rent"), new("Food"), new("Fun", Tone: "danger")], points) { TitleKey = "catalog.live.chart.title" };
         // end
     }
 
@@ -34,7 +34,7 @@ internal static partial class CatalogueExamples
         // show
         FeedItem[] items =
         [
-            new("Backup finished", FeedTone.Ok, Sub: "12 files, 3.4 MB", Time: "10:42"),
+            new("Backup finished", FeedTone.Ok, Sub: "12 files, 3.4 MB", Time: "10:42", Href: "/base/catalog", MarkKey: "catalog.live.feed.new"),
             new("Disk almost full", FeedTone.Warn, Sub: "91 % of 40 GB used", Time: "10:31"),
             new("Sign-in from a new device", FeedTone.Info, Time: "10:12", Meta: "192.0.2.17"),
             new("Update failed", FeedTone.Danger, Sub: "The package source did not answer", Time: "09:58"),

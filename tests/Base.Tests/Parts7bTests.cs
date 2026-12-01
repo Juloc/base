@@ -221,6 +221,20 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_feed_row_may_link_its_title_and_carry_a_mark_and_a_series_may_have_a_tone()
+    {
+        var html = Render(new LiveFeed("feed.empty", [new FeedItem("Host <a>", Href: "/hosts/1?x=1&y=2", MarkKey: "feed.empty")]));
+        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge\">Nothing yet</span></div>", html);
+        Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", [new FeedItem("x", Href: "javascript:alert(1)")])));
+        ChartPoint[] points = [new("a", [1, 2]), new("b", [2, 3])];
+        var chart = Render(new Chart("c1", [new ChartSeries("Ok", Tone: "ok"), new ChartSeries("Bad", Tone: "danger")], points));
+        Assert.Contains("ch-layer ch-sok", chart);
+        Assert.Contains("ch-layer ch-sdanger", chart);
+        Assert.Contains("data-s=\"danger\"", chart);
+        Assert.Throws<ArgumentException>(() => Render(new Chart("c2", [new ChartSeries("x", Tone: "x\" onclick=\"y")], points)));
+    }
+
+    [Fact]
     public void A_feed_with_a_stream_is_a_custom_element_around_the_same_list_with_its_words_and_limits()
     {
         var uses = new PageUses();

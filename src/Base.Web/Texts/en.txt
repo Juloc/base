@@ -474,3 +474,4 @@ catalog.p7a.checks.wed = Wednesday
 auth.go_on = Afterwards you go on to {host}.
 catalog.live.region.open = Open
 catalog.live.region.done = Done
+catalog.live.feed.new = New

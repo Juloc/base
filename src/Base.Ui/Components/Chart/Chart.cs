@@ -4,7 +4,7 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>One layer of a <see cref="Chart"/>: the (already translated or app-made) name that stands in the legend and the tip, and the category colour 0 to 9 (<c>--cat-n</c>); without one the series takes its own index.</summary>
-public readonly record struct ChartSeries(string Label, int Colour = -1);
+public readonly record struct ChartSeries(string Label, int Colour = -1, string Tone = "");
 
 /// <summary>One place on the x axis: its label, the title the tip shows (the label when null) and one value per series, in the order of the series.</summary>
 public readonly record struct ChartPoint(string Label, double[] Values, string? Title = null);
@@ -205,7 +205,14 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
 
     private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total");
 
-    private string SeriesClass(int s) => "ch-s" + (series[s].Colour is >= 0 and <= 9 ? series[s].Colour : s % 10);
+    private string SeriesClass(int s) => series[s].Tone switch
+    {
+        "" => "ch-s" + (series[s].Colour is >= 0 and <= 9 ? series[s].Colour : s % 10),
+        "ok" => "ch-sok",
+        "warn" => "ch-swarn",
+        "danger" => "ch-sdanger",
+        _ => throw new ArgumentException("A series has no tone '" + series[s].Tone + "' (empty, ok, warn or danger)."),
+    };
 
     private void WriteSummary(ref Html h, Func<double, string> format, int n)
     {
