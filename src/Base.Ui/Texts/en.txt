@@ -1,4 +1,5 @@
 # The texts of the base's own parts.
+form.placeholder_value = {value}
 form.error.required = Please fill this in.
 form.error.too_long = Too long.
 form.error.too_short = Too short.
