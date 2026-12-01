@@ -40,6 +40,18 @@ internal static partial class CatalogueExamples
                 Active = new TableSwitch("/base/catalog", true, "table.active", "/base/catalog"),
             },
             new("old.example.net", [Plain[2]]) { Count = 1, Active = new TableSwitch("/base/catalog", false, "table.active", "/base/catalog") },
+            new("a-very-long-name-of-a-domain.internal.subdomain.example.org", [Plain[1]])
+            {
+                Count = 1,
+                Actions = static (ref Html h) => { new Menu("common.more_choices", MenuItem.Link("common.edit", "/base/catalog", Ic.Edit), MenuItem.Link("common.delete", "/base/catalog", Ic.Trash, danger: true)).Write(ref h); },
+                Active = new TableSwitch("/base/catalog", true, "table.active", "/base/catalog"),
+            },
+            new("lab.example.net", [Plain[0]])
+            {
+                Count = 1,
+                Actions = static (ref Html h) => { new Menu("common.more_choices", MenuItem.Link("common.edit", "/base/catalog", Ic.Edit)).Write(ref h); },
+                Active = new TableSwitch("/base/catalog", true, "table.active", "/base/catalog"),
+            },
             new("closed.example.org", [Plain[0]]) { Count = 1, Open = false },
         ];
         return new Table<Route>(new TableGroups<Route>(groups), columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
@@ -58,6 +70,7 @@ internal static partial class CatalogueExamples
                 new(RouteId(23), "/api", "192.0.2.10:9000", true, [new(RouteId(24), "/api/v1", "192.0.2.10:9001", true), new(RouteId(25), "/api/v2", "192.0.2.10:9002", true)]),
             ]),
             new(RouteId(26), "wiki.example.com", "192.0.2.11:3000", true),
+            new(RouteId(27), "a-very-long-name-of-a-route.internal.subdomain.example.com", "192.0.2.12:3000", true, [new(RouteId(28), "/a-long-path/that-goes-on-and-on/for-a-while/without-end", "192.0.2.12:3001", true)]),
         ];
         Column<Route>[] columns =
         [
@@ -164,6 +177,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Dialog with a notice", "A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side. The foot keeps its own place and padding: the buttons stand at the same edges as without the notice, on a phone and wide.", typeof(DialogCard), typeof(Notice))]
+    private static IComponent DialogNoticeExample()
+    {
+        // show
+        const string id = "demo-dialog-notice-form";
+        var notice = new Notice("warn", new T("catalog.p7d.dialog.notice"),
+            new El(Tag.Div, new Button("catalog.p7d.dialog.take", ButtonKind.Tonal) { FormId = id }, new Button("catalog.p7d.dialog.keep", ButtonKind.Tonal) { FormId = id }).Class("cluster"));
+        return new DialogCard("catalog.p7d.dialog.title", "/base/catalog",
+            [new Form("/base/catalog", notice, new FormControl("a", "catalog.p7d.dialog.name", FormState.Empty, start: "files.example.com")) { Id = id }],
+            [new Button("catalog.p7d.dialog.pause", ButtonKind.Quiet) { FormId = id }, new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
+            [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet), new Button("common.save") { FormId = id }],
+            'l');
+        // end
+    }
+
     [Example("Frame", "Menu badge", "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge). It costs no trip. This page gives a count of 3 to the first place and a dot to the second: look at the side list, or at the bar of a phone.", typeof(MenuBadge))]
     private static IComponent MenuBadgeExample()
     {
@@ -205,6 +233,20 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new SettingsGroup("catalog.p7d.set.title", limits, new Dictionary<string, string>(), failed, "/base/catalog") { Id = "limits" },
             new SettingsGroup("catalog.p7d.set.contact", contact, new Dictionary<string, string> { ["proxy.email"] = "\"ops@example.com\"" }, failed, "/base/catalog") { Id = "contact" }).Class("stack");
+        // end
+    }
+
+    [Example("Forms", "Settings with a placeholder", "A setting's default can show in the empty field: PlaceholderKey is a text key, PlaceholderValue is a value of the data (encoded), such as the default itself. The placeholder is no value: saving the empty field still takes the setting back to its default.", typeof(SettingsGroup), typeof(SettingField))]
+    private static IComponent SettingsPlaceholderExample()
+    {
+        // show
+        SettingField[] fields =
+        [
+            SettingField.Text("proxy.listen", "catalog.p7d.set.listen", 80) with { PlaceholderValue = "caddy:443" },
+            SettingField.Text("proxy.email", "catalog.p7d.set.email", 120) with { PlaceholderKey = "catalog.p7d.set.email_ph" },
+            SettingField.Number("proxy.cert_warn_days", "catalog.p7d.set.warn", 1, 90, 14) with { PlaceholderValue = "14" },
+        ];
+        return new SettingsGroup("catalog.p7d.set.title", fields, new Dictionary<string, string>(), FormState.Empty, "/base/catalog");
         // end
     }
 
