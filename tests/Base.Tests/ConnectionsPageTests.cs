@@ -361,6 +361,17 @@ public class ConnectionsPageTests
     }
 
     [Fact]
+    public async Task Saving_the_own_address_with_the_switch_off_says_so_and_stores_nothing()
+    {
+        await using var w = await World.CreateAsync(ai: true);
+        var off = await w.PostAsync("own-save", ("own_url", w.Ai!.Url));                                      // no ai_own: the switch is off
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, off.Response.StatusCode);
+        Assert.Contains("the switch", StartAppKit.Plain(off.Html));
+        Assert.Contains(w.Ai.Url, off.Html);                                                                    // what was typed is still there
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%url'"));
+    }
+
+    [Fact]
     public async Task A_key_asks_for_a_fresh_proof_too_and_the_address_alone_does_not()
     {
         await using var w = await World.CreateAsync(ai: true);

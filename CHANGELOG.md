@@ -22,6 +22,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **A text key the base has too is told earlier** (I18N-01): `new-app.sh` and `sync-base.sh` end with a warning that names the key and both files when an app's `Texts/*.txt` has a key the base's copy has, without `#! override` above it (a newer base may add a key an app already has). `check-app.sh` still reports it as a finding (it did before); the start still stops on it. One function (`text_clashes` in `scripts/lib.sh`) serves all three; `scripts/test-check-layout.sh` proves it.
 
+- **P-05 fault, the AI's own address with its switch off:** saving the card "AI at its own address" while "The AI has its own address" is off did nothing and said "saved". Now the page shows again, keeps what was typed and says in words that nothing was saved because the switch is off (`err.own_switch_off`, de and en); the way to fix it is stated, and a save never turns the switch on by itself. Switching an existing own connection off still forgets it, as before.
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
