@@ -48,6 +48,14 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
         if (h.FormToken is { } token) Token(ref h, token);
     }
 
+    /// <summary>The form of a row with a short text key instead of an id (<see cref="Html.IsRowKey"/>).</summary>
+    internal static void Begin(ref Html h, string layout, string start, string key, string end)
+    {
+        h.Open(Tag.Form); if (layout.Length > 0) h.Class(layout);
+        h.Set(Attr.Method, "post"); h.SetUrl(Attr.Action, start, key, end);
+        if (h.FormToken is { } token) Token(ref h, token);
+    }
+
     private static void Token(ref Html h, string token)
     {
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, RequestChecks.TokenField); h.Set(Attr.Value, token);

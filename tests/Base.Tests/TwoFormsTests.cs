@@ -81,3 +81,47 @@ public class CheckListTests
         Assert.Contains("class=\"field invalid\"", html);
     }
 }
+
+public class RowKeyAndCheckReadTests
+{
+    private static FormData Posted(params (string, string[])[] fields) =>
+        new(new Microsoft.AspNetCore.Http.FormCollection(fields.ToDictionary(f => f.Item1, f => new Microsoft.Extensions.Primitives.StringValues(f.Item2))));
+
+    [Fact]
+    public void A_checked_group_keeps_only_what_was_offered_in_the_order_offered()
+    {
+        CheckRow[] rows = [new("mon", "a"), new("tue", "a"), new("wed", "a")];
+        Assert.Equal(["mon", "wed"], CheckList.Read(Posted(("days", ["wed", "mon", "wed"])), "days", rows));
+        Assert.True(CheckList.TryRead(Posted(("days", ["tue"])), "days", rows, out var ok));
+        Assert.Equal(["tue"], ok);
+        Assert.False(CheckList.TryRead(Posted(("days", ["tue", "fri"])), "days", rows, out _));
+        Assert.True(CheckList.TryRead(Posted(), "days", rows, out var none));
+        Assert.Empty(none);
+    }
+
+    [Theory]
+    [InlineData("proxy-timeout", true)]
+    [InlineData("A1-b2", true)]
+    [InlineData("", false)]
+    [InlineData("a/b", false)]
+    [InlineData("a b", false)]
+    [InlineData("a?x=1", false)]
+    [InlineData("a_b", false)]
+    [InlineData("../x", false)]
+    public void A_row_key_is_letters_digits_and_dashes(string key, bool ok) => Assert.Equal(ok, Html.IsRowKey(key));
+
+    [Fact]
+    public void A_row_button_and_a_switch_take_a_text_key_encoded_and_checked()
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(("t", "T")), "tok");
+        RowAction.Link(ref h, "/rules/", "proxy-timeout", "/edit", "t", Ic.Edit);
+        RowAction.Post(ref h, "/rules/", "proxy-timeout", "/toggle", "t", Ic.Check, RowKind.Main, "on", "1", "/rules");
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("href=\"/rules/proxy-timeout/edit\"", html);
+        Assert.Contains("action=\"/rules/proxy-timeout/toggle\"", html);
+        Assert.Throws<ArgumentException>(() => { var b = new System.Buffers.ArrayBufferWriter<byte>(); var x = new Html(b, HtmlWriterTests.Texts(("t", "T"))); RowAction.Link(ref x, "/rules/", "a/../b", "", "t", Ic.Edit); });
+        var sw = TableActive<string>.ByKey("t", static r => true, static r => r, "/rules/", "/toggle", "/rules");
+        Assert.Equal("x-1", sw.Key!("x-1"));
+    }
+}

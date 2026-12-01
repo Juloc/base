@@ -181,6 +181,28 @@ public ref struct Html
         Put("\""u8);
     }
 
+    /// <summary>Whether a text may stand in an address as the key of a row: 1 to 60 letters, digits and dashes (a name of a rule, a short slug), nothing that could change the address.</summary>
+    public static bool IsRowKey(string? key)
+    {
+        if (string.IsNullOrEmpty(key) || key.Length > 60) return false;
+        foreach (var c in key) if (!(char.IsAsciiLetterOrDigit(c) || c == '-')) return false;
+        return true;
+    }
+
+    /// <summary>The same with a short text key of the row instead of an id (<see cref="IsRowKey"/>): a row that is a rule's name, not a thing with an id. A key that is not one throws.</summary>
+    public void SetUrl(Attr attr, string start, string key, string end = "")
+    {
+        BeforeAttr();
+        if (!attr.IsUrl) throw new ArgumentException($"'{attr.Name}' is not an address attribute.", nameof(attr));
+        if (!IsSafeUrl(start)) throw new ArgumentException("The address has a scheme that is not allowed here (only relative, http, https and mailto).", nameof(start));
+        if (!IsRowKey(key)) throw new ArgumentException("The key of a row is 1 to 60 letters, digits and dashes.", nameof(key));
+        Put(attr.Prefix);
+        EncodeText(start);
+        EncodeText(key);
+        if (end.Length > 0) EncodeText(end);
+        Put("\""u8);
+    }
+
     /// <summary>The id of a row as text (<c>d</c> format), for a value a form posts back.</summary>
     public void SetValue(Attr attr, Guid id)
     {
