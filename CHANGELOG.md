@@ -4,9 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-01)
 
-Two parts the pilot app handed over (CODE-07): a page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
+Two parts the pilot app handed over (CODE-07) and two fixes found by finance. A page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
 
 - **`Words`** (one piece of a line): `Words.Key("key", ("name", value))` (a text key with values, each encoded), `Words.Count("key", n)` (`key.one` or `key.other`, `{n}` is the count) and `Words.Data(text)` (words of the data, encoded). There is no conversion from a string, so data is never read as a key by mistake.
 - **`TimelineEntry.TitleParts` and `MetaParts`** (`Words[]`): the pieces are written joined by " · ". The parts win over the key, which wins over the plain text. `MetaValues` (the words of the data in `MetaKey`) is new, as `TitleValues` was. The writer allocates nothing; the array is the page's.
