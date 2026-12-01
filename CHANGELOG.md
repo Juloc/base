@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.0.0-dev.3 (what the second pass of the pilot found; `VERSION` is not changed here)
+## 1.0.0-dev.3 (pre-release of 1.0.0; 1.0.0 is not released)
 
 - **Timeline:** `TimelineEntry` has `Href` (a link title), `Actions` (`TimelineAction[]`, link buttons) and `Detail` (a folding component); the timeline now links its stylesheet (`Timeline.css` was never linked, so the title did not take the room beside the time). `Day` and `Title` are `string?` (a key may stand in their place).
 - **Text keys:** `Ring.LabelKey` and `TextKey` (`{value}`, `{max}`), `Meter.TextKey`, `Spark.LabelKey`, `Avatar.LabelKey`, and `DayKey`, `TitleKey`, `MetaKey`, `BodyKey` on a timeline entry; a key wins over the plain text.
