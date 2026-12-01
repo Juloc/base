@@ -203,6 +203,7 @@ internal static partial class CatalogueExamples
             new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn", LabelKey = "catalog.p7a.ring.left", TextKey = "catalog.p7a.ring.short" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
             new Meter(3200, 10000) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(92, 100) { LabelKey = "catalog.p7a.meter.storage", Tone = "danger" },
+            new Meter(3.2, 10) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(1, 1000) { LabelKey = "catalog.p7a.meter.storage", Cat = 4 },
             new Spark([12, 40, 33, 90, 120, 80, 340, 210]) { Label = "Requests of the last 24 hours: 12 to 340" },
             new Spark([5, 4, 6, 2, 1]) { Tone = "danger", Min = null }).Class("stack");

@@ -56,6 +56,7 @@ catalog.card.flush = A card without padding
 catalog.bar.text = Three entries wait for a decision
 catalog.nav.label = Filter
 catalog.nav.all = All
+catalog.nav.size = Traffic
 catalog.nav.open = Open
 catalog.nav.done = Done
 catalog.btn.primary = Primary

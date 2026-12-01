@@ -207,7 +207,9 @@ internal static partial class CatalogueExamples
         return new NumberStrip("number.strip",
             new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1"),
             new NumberBox(Ic.Check, 5, "catalog.nav.done"),
-            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"));
+            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"),
+            // a value of the app's own words, with the change against before: an arrow, a sign, a tone
+            new NumberBox(Ic.Down, "1.3 GB", "catalog.nav.size") { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") });
         // end
     }
 
