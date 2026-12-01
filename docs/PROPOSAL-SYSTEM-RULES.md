@@ -1,6 +1,6 @@
 # Proposal: the base's rules for JulOS's system plan
 
-Status: **draft for the owner's yes**, 2026-12-01. Nothing here binds until he says yes to the wording (C-16). The direction is the owner's, given in the JulOS chief chat on 2026-12-01 (JulOS `docs/SYSTEM-PLAN.md`, sections 2 and 12). This page words what changes in the base: the rules (`docs/RULES.md`), the contract with the hub (`docs/CONTRACT.md`) and the layout of an app (`docs/GUIDE.md`).
+Status: **accepted by the owner on 2026-12-01**, all four groups as written (decision 330). Each rule enters `docs/RULES.md` together with its code and its test, in the version that builds it (CLAUDE.md point 1); until then this page is the agreed text. The direction is the owner's, given in the JulOS chief chat on 2026-12-01 (JulOS `docs/SYSTEM-PLAN.md`, sections 2 and 12). This page words what changes in the base: the rules (`docs/RULES.md`), the contract with the hub (`docs/CONTRACT.md`) and the layout of an app (`docs/GUIDE.md`).
 
 Each group says how it works, how it was done before, what is state of the art and why, and then the exact wording.
 
