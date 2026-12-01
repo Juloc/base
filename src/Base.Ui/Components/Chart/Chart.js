@@ -40,7 +40,7 @@ class BChart extends HTMLElement {
 
   // a key of the legend becomes a button (same classes, same room); a pressed key shows its layer, an unpressed one hides it
   #legend() {
-    for (const key of this.querySelectorAll('.ch-legend span.ch-key[data-k]')) {
+    for (const key of (this.closest('figure') ?? this).querySelectorAll('.ch-legend span.ch-key[data-k]')) {      // the legend stands before the element, in the same figure
       const button = h('button', { class: key.className, type: 'button', 'aria-pressed': 'true', 'data-k': key.dataset.k });
       button.append(...key.childNodes);
       button.addEventListener('click', () => this.#toggle(button));
