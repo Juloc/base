@@ -64,6 +64,12 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
     /// <summary>The key of a text for the button that saves; "Save" by default.</summary>
     public string SaveKey { get; init; } = "common.save";
 
+    /// <summary>
+    /// The id of the card's form, for a page of several cards: it posts <c>_form</c> with it, so the page knows which card was sent, and only that card shows what was entered and its failure; the others keep their own values (see <see cref="Form.Id"/>).
+    /// Null: a page of one card, as before.
+    /// </summary>
+    public string? Id { get; init; }
+
     /// <summary>What a field shows when it is drawn: the stored value, else its default (the JSON of a text is decoded; anything unreadable falls back to the default).</summary>
     internal string Shown(SettingField field)
     {
@@ -101,7 +107,7 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
             };
         }
         controls[^1] = new El(Tag.Div, new Button(SaveKey)).Class("form-actions");
-        new Card(titleKey, new ProblemNotice(state.Problem), new Form(action, controls)).Write(ref h);
+        new Card(titleKey, new ProblemNotice(Id is null || state.WasPosted(Id) ? state.Problem : null), new Form(action, controls) { Id = Id }).Write(ref h);
     }
 
     private static FormControl Hinted(FormControl control, string? hintKey) => hintKey is null ? control : control.Hint(hintKey);

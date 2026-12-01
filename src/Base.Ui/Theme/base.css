@@ -956,6 +956,7 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
   .table.rich td.c-title { grid-area: title; min-width: 0; white-space: normal; }
   .t-name { min-height: 0; }
   .t-text { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-text.wrap { overflow: visible; white-space: normal; overflow-wrap: anywhere; }     /* Column.Wrap: a first line that is content (an address) breaks instead of being cut */
   .table.rich .t-sub-m { display: flex; flex-wrap: nowrap; gap: 0 8px; margin-left: calc(var(--depth, 0) * var(--t-step)); font-size: var(--text-xs); color: var(--text-2); overflow: hidden; white-space: nowrap; }
   .has-folds .table.rich .t-sub-m { margin-left: calc(var(--depth, 0) * var(--t-step) + 34px); }     /* under the text, not under the fold button (wrong since 0.4: the rule lost to the one above) */
   .t-sub-m > span:not(:first-child)::before { content: "·"; margin-right: 8px; }
@@ -966,6 +967,9 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
   .table-panel.selecting tr.t-row > td.c-sel { display: block; }
   .table.rich td.c-act { grid-area: acts; width: auto; }
   .table.rich td.c-active { grid-area: act; width: auto; margin-left: 10px; }
+  /* the main action is its icon on a phone (MOBILE-02): a text button took 90 px or more of the row and cut the first line of the row (a long address) short; the text stays for a screen reader, the title says it to a long press */
+  .t-acts .btn.mini:not(.quiet) { padding: 0; min-width: var(--control-h); justify-content: center; }
+  .t-acts .btn.mini:not(.quiet) .btn-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .t-acts .btn.quiet { display: none; }     /* on a phone only the main action of a row stays beside it (0.x: the rest in a menu; here they are reached on the row's own page, MOBILE-02) */
   .t-acts-m { display: inline-flex; }
   .table.rich tr.t-row.off > td:not(.c-active):not(.c-sel) > * { opacity: 0.45; }

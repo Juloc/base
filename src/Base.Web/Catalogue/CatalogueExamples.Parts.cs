@@ -32,6 +32,7 @@ internal static partial class CatalogueExamples
         [
             new("Today", "ok", "Backup finished", Time: "02:10", Meta: "3 files, 48 MB"),
             new("Today", "warn", "Certificate runs out soon", Time: "01:00", Meta: "14 days left", Body: "It renews by itself a week before."),
+            new(null, "ok", null) { At = new DateTimeOffset(2026, 11, 29, 8, 15, 0, TimeSpan.Zero), TitleKey = "catalog.p7a.timeline.at", TitleValues = [("host", "a.example.com")], Meta = "Its own moment, in your zone" },
             new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer")
             {
                 Href = "/base/catalog",
@@ -146,11 +147,14 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
-    [Example("Lists", "Span chooser", "A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods. BackSpans reads the address back and says where the span starts.", typeof(SpanChooser), typeof(BackSpans))]
+    [Example("Lists", "Span chooser", "A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods. A page may offer a subset (Spans) and the calendar day of the person's zone (Today). BackSpans reads the address back, also against the subset, and says where the span starts.", typeof(SpanChooser), typeof(BackSpans))]
     private static IComponent SpanChooserExample()
     {
         // show
-        return new SpanChooser("/base/catalog", BackSpans.FromQuery(null, BackSpan.Month));
+        BackSpan[] offered = [BackSpan.Today, BackSpan.Week, BackSpan.Month, BackSpan.Quarter];
+        return new El(Tag.Div,
+            new SpanChooser("/base/catalog", BackSpans.FromQuery(null, BackSpan.Month)),
+            new SpanChooser("/base/catalog", BackSpans.FromQuery("today", BackSpan.Week, offered)) { Spans = offered }).Class("stack");
         // end
     }
 

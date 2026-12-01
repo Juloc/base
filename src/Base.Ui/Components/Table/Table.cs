@@ -51,6 +51,12 @@ public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 
     /// <summary>On a phone row this column stands on a line of its own under the title (the others share one line, side by side with dots): for a cell that is a sentence or a status with its own parts, so each cell of a row has one line.</summary>
     public bool OwnLine { get; init; }
+
+    /// <summary>
+    /// On a phone row the title (the first column) may break over several lines instead of ending in dots, anywhere in a word: for a first line that is content and cannot be short (an IPv6 address, a path, a host name) and that a cut would make unreadable. Only the
+    /// first column; the default is one line with an ellipsis, so a row keeps two lines.
+    /// </summary>
+    public bool Wrap { get; init; }
 }
 
 /// <summary>Writes a piece of a group's head (the buttons at its right: add, a menu) straight into the writer.</summary>
@@ -384,7 +390,7 @@ public sealed class Table<TRow> : IComponent
                 for (var d = 0; d < depth; d++) { h.Open(Tag.Span); h.Class("t-ln"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span); }
                 if (Detail is not null && !hasKids) FoldButton(ref h, DetailOpen is { } open && open(row), null, "table.details");
                 else if (Detail is not null) { h.Open(Tag.Span); h.Class("t-fold-gap"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span); }
-                h.Open(Tag.Span); h.Class("t-text"u8);
+                h.Open(Tag.Span); h.Class("t-text"u8); if (col.Wrap) h.Class("wrap"u8);
                 WriteCell(ref h, col, row, withLink: true);
                 h.Close(Tag.Span);
                 h.Close(Tag.Div);
@@ -467,8 +473,9 @@ public static class RowAction
     private static void Inside(ref Html h, RowKind kind, string labelKey, string icon)
     {
         if (kind != RowKind.Main) { h.AttrT(Attr.AriaLabel, labelKey); h.AttrT(Attr.Title, labelKey); }
+        else h.AttrT(Attr.Title, labelKey);                    // on a phone the main action is its icon (the text is for a screen reader there): a long press tells what it is
         Icon.Write(ref h, icon);
-        if (kind == RowKind.Main) h.T(labelKey);
+        if (kind == RowKind.Main) { h.Open(Tag.Span); h.Class("btn-text"u8); h.T(labelKey); h.Close(Tag.Span); }
     }
 
     /// <summary>A button that leads to another page (a way to the row's edit page); <paramref name="newTab"/> opens it in a new tab.</summary>

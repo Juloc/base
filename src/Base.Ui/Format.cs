@@ -217,6 +217,9 @@ public static class Format
     /// <summary>The machine-readable form of a moment for <c>&lt;time datetime&gt;</c>: UTC, to the second, <c>2026-11-30T13:05:00Z</c>.</summary>
     public static int Iso(Span<char> dest, DateTimeOffset at) => at.UtcDateTime.TryFormat(dest, out var n, "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) ? n : 0;
 
+    /// <summary>The number of the calendar day of a moment in the zone (equal for every moment of one day there): what a list that groups by day compares.</summary>
+    public static int DayNumber(DateTimeOffset at, TimeZoneInfo zone) => DateOnly.FromDateTime(In(at, zone).DateTime).DayNumber;
+
     /// <summary>The calendar days from now to <paramref name="at"/> in the zone: 0 is today, -1 yesterday, 1 tomorrow.</summary>
     public static int DayDiff(DateTimeOffset at, DateTimeOffset now, TimeZoneInfo zone) =>
         DateOnly.FromDateTime(In(at, zone).DateTime).DayNumber - DateOnly.FromDateTime(In(now, zone).DateTime).DayNumber;
