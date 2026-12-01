@@ -10,7 +10,7 @@
 #                                      made-up rows of walkthrough-seed.sql, into <folder> (docs/screenshots); dev/screenshots.sh calls it
 #
 # Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; the last 3 runs are kept.
-# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
+# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "403 /path" for a page that answers that status on purpose, a public refusal page; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
 # start app's own pages and wants their behaviours run too) and scripts/walkthrough-seed.sql
 # (rows for the test account, run with psql once the account exists; "select id from users limit 1" is its person).
 # The app is walked with script and without it (PAGE-01), with the time and the counts of every page read from its headers. In the base repository the files of the start app lie in its project

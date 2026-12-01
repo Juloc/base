@@ -37,7 +37,7 @@ if (args.Length >= 2 && args[0] == "--parse-pages")
     var parsed = ReadPageList(File.ReadAllLines(args[1]), args.Length > 2 && args[2] == "in-base");
     Console.WriteLine($"start={parsed.Start}");
     Console.WriteLine($"behaviours={(parsed.OwnBehaviours ? "yes" : "no")}");
-    foreach (var path in parsed.Paths) Console.WriteLine(path);
+    foreach (var path in parsed.Paths) { var (status, rest) = SplitStatus(path); Console.WriteLine(status == 200 ? path : $"{rest} expects {status}"); }
     return 0;
 }
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
@@ -440,8 +440,15 @@ var skippedBehaviours = new List<string>();
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
         await Open(address + startPath);
         var pages = JsonNode.Parse(await Eval("JSON.stringify([...new Set([...document.querySelectorAll('a[data-nav]')].map((a) => a.getAttribute('href')))])"))!.AsArray().Select(n => (string)n!).ToList();
-        foreach (var line in pageList.Paths) pages.Add(await Resolve(line));
-        foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path);
+        // a line may carry the status the page answers on purpose ("403 /refused": a public refusal page); without the mark a 4xx is a fault
+        var expected = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var line in pageList.Paths)
+        {
+            var (status, rest) = SplitStatus(await Resolve(line));
+            pages.Add(rest);
+            if (status != 200) expected[rest] = status;
+        }
+        foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path, expected.GetValueOrDefault(path, 200), measure: !expected.ContainsKey(path));
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
@@ -864,7 +871,7 @@ finally
 }
 
 // The pages file of an app: one path per line ("# " starts a comment; "{{select ...}}" is resolved later), "@start /path" the page a signed-in person lands on (default "/"), "@behaviours" asks for the behaviours of the
-// start app's own pages (they always run in the base repository, where in-base is true).
+// start app's own pages (they always run in the base repository, where in-base is true). A line "403 /path" walks a page that answers that status on purpose and expects it.
 static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
 {
     var start = "/"; var own = inBase; var paths = new List<string>();
@@ -877,6 +884,14 @@ static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
         paths.Add(line);
     }
     return new PageList(start, own, paths);
+}
+
+// "403 /path" is a page that answers that status on purpose (a 4xx or 5xx from 400 to 599); anything else is the path alone, expected to answer 200
+static (int Status, string Path) SplitStatus(string line)
+{
+    var space = line.IndexOf(' ');
+    if (space == 3 && int.TryParse(line.AsSpan(0, 3), out var status) && status is >= 400 and <= 599 && line[4..].TrimStart().StartsWith('/')) return (status, line[4..].Trim());
+    return (200, line);
 }
 
 static string Short(string s) => (s.Length > 200 ? s[..200] + "..." : s).Replace('\n', ' ').Replace("|", "\\|");
