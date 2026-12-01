@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"),
+        ("t.label", "Label"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"), ("t.dns", "Record {name}"), ("t.cnt.one", "{n} change"), ("t.cnt.other", "{n} changes"), ("t.meta", "by {actor}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -460,6 +460,23 @@ public partial class Parts7aTests
         Assert.Contains("<h3 class=\"timeline-heading\">Label</h3>", timeline);
         // without a key everything stays as it was
         Assert.Contains("aria-label=\"plain\"", R(new Ring(1, 2) { Label = "plain" }));
+    }
+
+    [Fact]
+    public void A_timeline_title_and_meta_line_of_several_pieces_are_joined_in_order_and_the_data_in_them_is_encoded()
+    {
+        var evil = "<script>x</script>\"";
+        var html = R(new Timeline("t.label",
+        [
+            new("Today", "ok", "ignored") { TitleKey = "t.b", TitleParts = [Base.Ui.Words.Key("t.dns", ("name", evil)), Base.Ui.Words.Count("t.cnt", 1), Base.Ui.Words.Count("t.cnt", 3), Base.Ui.Words.Data(evil)], MetaParts = [Base.Ui.Words.Data(evil), "t.b", "t.label"], MetaKey = "t.a" },
+            new("Today", "ok", "x") { MetaKey = "t.meta", MetaValues = [("actor", evil)] },
+        ]));
+        const string safe = "&lt;script&gt;x&lt;/script&gt;&quot;";
+        Assert.Contains($"<strong>Record {safe} · 1 change · 3 changes · {safe}</strong>", html);      // the parts win over the key and the plain text
+        Assert.Contains($"<div class=\"timeline-meta\">{safe} · Beta · Label</div>", html);
+        Assert.Contains($"<div class=\"timeline-meta\">by {safe}</div>", html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain("ignored", html);
     }
 
     [Fact]

@@ -103,6 +103,19 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void The_title_of_a_chart_point_may_be_a_text_key_with_values_that_are_encoded_in_the_attribute_and_in_the_language_of_the_request()
+    {
+        var evil = "<script>x</script>\"";
+        ChartPoint[] points = [new("a", [1]) { TitleKey = "chart.summary", TitleValues = [("n", evil), ("from", "00:00"), ("to", "01:00")], Title = "plain" }, new("b", [2], "Plain <b>")];
+        var html = Render(new Chart("c9", [new("S")], points));
+        Assert.Contains("data-title=\"1 values from 00:00 to 01:00.\"".Replace("1 values", "&lt;script&gt;x&lt;/script&gt;&quot; values"), html);
+        Assert.DoesNotContain("<script>", html);
+        Assert.DoesNotContain("plain\"", html);      // the key wins over the plain title
+        Assert.Contains("data-title=\"Plain &lt;b&gt;\"", html);
+        Assert.Contains("data-title=\"Gesamt\"", Render(new Chart("c10", [new("S")], [new ChartPoint("a", [1]) { TitleKey = "chart.total" }]), "de"));
+    }
+
+    [Fact]
     public void A_chart_is_drawn_without_script_with_a_layer_per_series_three_guides_and_a_table_for_the_screen_reader()
     {
         var uses = new PageUses();
