@@ -5,7 +5,7 @@
 #
 # What it does, in the app (a git repository on a clean tree; it works on the branch migrate-1.0, which it makes):
 #   - renews base/ to 1.0 and rewrites the project references (Base.Ui, Base.Accounts, Base.Web), the solution, global.json and Directory.Packages.props
-#   - makes the folders Data, Logic, Service, Pages, Components and Texts in the app's project and keeps Migrations (moved into the project's Migrations/ when it lay elsewhere)
+#   - makes the layer folders Data, Logic, Service, Pages, Components, Texts and Assets in the app's project and keeps Migrations (moved into the project's Migrations/ when it lay elsewhere)
 #   - turns wwwroot/i18n/de.js and en.js into Texts/de.txt and en.txt (keys in lower case), writes Assets/app.css with the app's colour
 #   - writes docs/migration-1.0.md: a service stub for every mapped endpoint, a page stub for every page of the router, every own colour, inline size and script trick that
 #     needs a decision, the keys that changed, and the result of check-app.sh (what is red)
@@ -122,7 +122,7 @@ for d in Data Logic Service Pages Components; do
   [ -n "$(ls -A "$proj/$d")" ] || touch "$proj/$d/.gitkeep"
 done
 mkdir -p "$proj/Texts" "$proj/Assets"
-did "folders in $(rel "$proj"): Data, Logic, Service, Pages, Components, Texts, Assets"
+did "folders in $(rel "$proj"): Data, Logic, Service, Pages, Components, Texts, Assets (the layers; put a topic folder inside a layer that holds more than a few files: Service/Items/, Pages/Items/; Integrations/ and Workers/ only when the app has such code, decision 330 D)"
 if [ -d "$proj/Migrations" ]; then
   did "Migrations/ stays where it is (the set name and the numbers are not touched: the database stays as it is, DATA-02, DATA-04)"
 else
@@ -206,7 +206,7 @@ steps="$(cat "$report")"
   echo "## What is left, in this order"
   echo
   echo "1. **The definition and the four calls.** Replace \`Program.cs\` by the app's definition (id, name, description, icon, roles with their permissions, migrations, settings) and the four calls of the base: \`$BASE_CALL_ADD\`, \`$BASE_CALL_START\`, \`$BASE_CALL_USE\`, \`$BASE_CALL_MAP\`. The start app is the example: \`$START_APP_DIR/${START_APP_NAME}Host.cs\` in the base repository. Keep the migration set's name (see its \`MigrationSet.FromAssembly\` call today): the checksums of the applied scripts belong to it."
-  echo "2. **Every endpoint becomes a service** (stubs below): the SQL moves as it is, into \`Logic/\` when it is a rule of more than one statement, else into the service; the input check becomes the service's \`Validate\`. A JSON door stays only for a caller that is not a page."
+  echo "2. **Every endpoint becomes a service** (stubs below): the SQL moves as it is, into \`Logic/\` when it is a rule of more than one statement, else into the service; the input check becomes the service's \`Validate\`. Put each service, record and page in the topic folder of its subject (\`Service/Items/\`, \`Data/Items/\`, \`Pages/Items/\`) once a layer holds more than a few files; code that calls another system goes to \`Integrations/\`, a background or timed job to \`Workers/\` (the layout, decision 330 D; \`check-app.sh\` warns, from base 1.2 it fails). A JSON door stays only for a caller that is not a page."
   echo "3. **Every JavaScript page becomes a C# page** from the components (stubs below; look at \`/base/catalog\` of the running app). This is the real work. A page loads its data with one service call, then renders; it never writes SQL."
   echo "4. **\`wwwroot/app.css\` becomes page styles**: \`Pages/<Name>/<Name>Page.css\`, with the base's tokens and classes. Then remove \`wwwroot/app.js\`, the page scripts, \`index.html\` and \`i18n/\`."
   echo "5. **The texts**: look at the keys that changed (below), write the texts the new pages need into both files."

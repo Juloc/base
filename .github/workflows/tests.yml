@@ -42,6 +42,8 @@ jobs:
         run: scripts/test-sync-guard.sh
       - name: The move of an app of 0.x (migrate-1.0.sh)
         run: scripts/test-migrate.sh
+      - name: The layout warnings of check-app.sh (decision 330 D)
+        run: scripts/test-check-layout.sh
       - name: Build
         run: dotnet build base.slnx
       - name: Tests (with database)
