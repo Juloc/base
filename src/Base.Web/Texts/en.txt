@@ -471,3 +471,5 @@ catalog.p7a.checks.mon = Monday
 catalog.p7a.checks.tue = Tuesday
 catalog.p7a.checks.wed = Wednesday
 auth.go_on = Afterwards you go on to {host}.
+catalog.live.region.open = Open
+catalog.live.region.done = Done

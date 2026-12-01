@@ -45,6 +45,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Parts with script", "Live region", "A piece of the page that is asked for again when the live stream names it. The page writes the piece as it is at load, so without script that is the page. With script the element follows the page's stream (one connection per address, shared with a live feed) and, when the event region names it (LiveHub.PublishRegion), asks the part again, keeps what is equal, replaces what changed and glows; it never empties itself, so nothing moves. This example has no stream, so it shows the plain state.", typeof(LiveRegion))]
+    private static IComponent LiveRegionExample()
+    {
+        // show
+        return new LiveRegion("tiles", "/base/catalog", null,
+            new El(Tag.Div, new NumberBox(Ic.Clock, 12, "catalog.live.region.open"), new NumberBox(Ic.Check, 40, "catalog.live.region.done")).Class("cat-grid"));
+        // a page with a stream: new LiveRegion("tiles", "/parts/tiles", "/api/live/overview", <the part's own components>), and a write publishes hub.PublishRegion(topic, "tiles")
+        // end
+    }
+
     private sealed record Spend(Guid Id, DateOnly Day, string Name, string Place, decimal Amount);
 
     // the example's own "today" (made-up data; an app takes it from its TimeProvider in the person's zone)
