@@ -339,20 +339,20 @@ Hand work, in this order: an endpoint's body becomes a service (the SQL moves as
 
 0.x is frozen (decision D3): its last release stays as it is, and `dev` carries 1.0 from the first step on. Each step is a pre-release (`1.0.0-dev.N`) that an app could be made from.
 
-| Step | What | Done when |
-|---|---|---|
-| 0 | `sync-base.sh` and `check-app.sh` read the app's major version and never cross it without `--major`; pre-release tags are taken only on purpose | a 0.x app synced beside a `v1.0.0-dev.1` tag is left alone and told why (a test) |
-| 1 | **Walking skeleton:** the request scope, the writer and the component core, one page (`/`, the list of the start app), one service (`ReadItems`), files under a build id, `PageBudgetTests`, `tools/measure.sh` | the page shows without script; 1 service call, 2 trips, rows streamed; `measure.sh` prints its table and the page is under 30 ms on the development machine |
-| 2 | The guard on pages, the session, permissions, the form token (SEC-04), the security headers | the guard and header tests of 0.x pass against 1.0 |
-| 3 | Accounts in three layers; the door as server pages (setup, sign-in, code, recovery) | every AUTH test passes; signing in works without script |
-| 4 | Shell, texts, core components (button, form, table, list, empty state, dialog as page, hint, icon), the catalogue page | the start app's list, detail and form at 375 px and wide, light and dark, script off and on; walkthrough green |
-| 5 | Script for live views only: deferred parts, the custom elements (dropdown, colour picker), the live parts | no layout shift over 0.05; the pass without script still green |
-| 6 | Account, devices, people, settings, connections (hub sign-in, AI), step-up | `HubSignInTests`, `PeopleTests`, `HubAiTests` pass |
-| 7 | The remaining parts of the kit, each with its catalogue entry | every part of 0.5 is there (KIT-02) |
-| 8 | Tools and rulebook: `new-app.sh`, `sync-base.sh`, `check-app.sh`, `migrate-1.0.sh`, `check.sh` with the budget, RULES 1.0 with tests, GUIDE | a freshly made app is green in CI |
-| 9 | The pilot (caddy), then findings back into the base | caddy runs on a pre-release with its data untouched |
-| 10 | **1.0.0**, with the owner's yes; `main` becomes 1.0 | released |
-| 11 | The other apps, in the order of section 7 | each app's own release |
+| Step | What | Done when | State |
+|---|---|---|---|
+| 0 | `sync-base.sh` and `check-app.sh` read the app's major version and never cross it without `--major`; pre-release tags are taken only on purpose | a 0.x app synced beside a `v1.0.0-dev.1` tag is left alone and told why (a test) | done |
+| 1 | **Walking skeleton:** the request scope, the writer and the component core, one page (`/`, the list of the start app), one service (`ReadItems`), files under a build id, `PageBudgetTests`, `tools/measure.sh` | the page shows without script; 1 service call, 2 trips, rows streamed; `measure.sh` prints its table and the page is under 30 ms on the development machine | done |
+| 2 | The guard on pages, the session, permissions, the form token (SEC-04), the security headers | the guard and header tests of 0.x pass against 1.0 | done |
+| 3 | Accounts in three layers; the door as server pages (setup, sign-in, code, recovery) | every AUTH test passes; signing in works without script | done |
+| 4 | Shell, texts, core components (button, form, table, list, empty state, dialog as page, hint, icon), the catalogue page | the start app's list, detail and form at 375 px and wide, light and dark, script off and on; walkthrough green | done |
+| 5 | Script for live views only: deferred parts, the custom elements (dropdown, colour picker), the live parts | no layout shift over 0.05; the pass without script still green | done |
+| 6 | Account, devices, people, settings, connections (hub sign-in, AI), step-up | `HubSignInTests`, `PeopleTests`, `HubAiTests` pass | done |
+| 7 | The remaining parts of the kit, each with its catalogue entry | every part of 0.5 is there (KIT-02) | done |
+| 8 | Tools and rulebook: `new-app.sh`, `sync-base.sh`, `check-app.sh`, `migrate-1.0.sh`, `check.sh` with the budget, RULES 1.0 with tests, GUIDE | a freshly made app is green in CI | done |
+| 9 | The pilot (caddy), then findings back into the base | caddy runs on a pre-release with its data untouched | the pilot runs on a pre-release (findings come back) |
+| 10 | **1.0.0**, with the owner's yes; `main` becomes 1.0 | released | open |
+| 11 | The other apps, in the order of section 7 | each app's own release | open |
 
 ## 9. Risks
 
