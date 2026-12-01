@@ -226,8 +226,8 @@ rules_10() {
     proj="${proj%/}"
     for d in "$proj"/*/; do
       d="$(basename "$d")"
-      case "$d" in Data|Logic|Service|Pages|Components|Texts|Migrations|Assets|Integrations|Workers|Properties|bin|obj) ;;
-        *) warn SVC-01 "${proj#"$app/"}/$d/ is not a layer folder (the layers are Data, Logic, Service, Pages, Components, Texts, Migrations, Assets; Integrations and Workers when needed)" ;; esac
+      case "$d" in Data|Logic|Service|Pages|Components|Texts|Migrations|Assets|Integrations|Workers|Properties|wwwroot|bin|obj) ;;
+        *) warn SVC-01 "${proj#"$app/"}/$d/ is not a layer folder (the layers are Data, Logic, Service, Pages, Components, Texts, Migrations, Assets, and wwwroot for static files; Integrations and Workers when needed)" ;; esac
     done
     for d in Data Logic Service Pages Components; do
       [ -d "$proj/$d" ] || continue
