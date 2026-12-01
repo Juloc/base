@@ -109,6 +109,19 @@ public class SmallPartsTests
     }
 
     [Fact]
+    public void A_setting_may_show_a_placeholder_from_a_key_or_from_data_and_data_is_encoded()
+    {
+        SettingField[] fields = [SettingField.Text("p.listen", "set.email", 20) with { PlaceholderValue = "caddy:443 <x>" }, SettingField.Text("p.email", "set.email", 20) with { PlaceholderKey = "set.low" }, SettingField.Text("p.none", "set.email", 20)];
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(("set.title", "Group"), ("set.email", "Email"), ("set.low", "Low"), ("common.save", "Save"), ("form.placeholder_value", "{value}")), "form-token");
+        new SettingsGroup("set.title", fields, new Dictionary<string, string>(), FormState.Empty, "/settings/proxy").Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("placeholder=\"caddy:443 &lt;x&gt;\"", html);
+        Assert.Contains("placeholder=\"Low\"", html);
+        Assert.Equal(2, html.Split("placeholder=").Length - 1);
+    }
+
+    [Fact]
     public void A_posted_group_becomes_the_changes_of_the_service_and_a_wrong_field_stands_at_its_key()
     {
         var (input, error) = SettingsGroup.Read(Posted(("p.days", " 30 "), ("p.stats", "1"), ("p.email", "ops@example.com"), ("p.level", "high")), Fields);

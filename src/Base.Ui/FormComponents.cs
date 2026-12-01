@@ -77,7 +77,7 @@ public sealed class FormControl : IComponent
     private readonly int _maxLength;
     private bool _labelHidden, _required, _echo = true, _raw, _autofocus;
     private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max;
-    private (string Name, string Value)[]? _hintWords;
+    private (string Name, string Value)[]? _hintWords, _placeholderWords;
 
     /// <param name="name">The name of the field in the post.</param>
     /// <param name="labelKey">The text key of the label.</param>
@@ -103,7 +103,13 @@ public sealed class FormControl : IComponent
     public FormControl LabelHidden(string? placeholderKey = null) { _labelHidden = true; _placeholderKey = placeholderKey ?? _labelKey; return this; }
 
     /// <summary>What a field wants, said in its placeholder (0.x: "explain in the placeholder, keep the label short"); the label stays above (FORM-01).</summary>
-    public FormControl Placeholder(string key) { _placeholderKey = key; return this; }
+    public FormControl Placeholder(string key) { _placeholderKey = key; _placeholderWords = null; return this; }
+
+    /// <summary>A placeholder with words of the data in it (<c>Default: {value}</c>): each value fills its <c>{name}</c> and is encoded by the writer.</summary>
+    public FormControl Placeholder(string key, params (string Name, string Value)[] words) { _placeholderKey = key; _placeholderWords = words; return this; }
+
+    /// <summary>A placeholder that is a value of the data (the default of a setting, <c>caddy:443</c>): written as the text <c>form.placeholder_value</c> (<c>{value}</c>), so it is encoded and needs no key of its own.</summary>
+    public FormControl PlaceholderValue(string value) => Placeholder("form.placeholder_value", ("value", value));
 
     /// <summary>A line under the control that explains it (<c>field-hint</c>).</summary>
     public FormControl Hint(string key) { _hintKey = key; _hintWords = null; return this; }
@@ -172,7 +178,7 @@ public sealed class FormControl : IComponent
 
     private void Common(ref Html h, string? error, bool focus)
     {
-        if (_placeholderKey is not null) h.AttrT(Attr.Placeholder, _placeholderKey);
+        if (_placeholderKey is not null) { if (_placeholderWords is { } words) h.AttrT(Attr.Placeholder, _placeholderKey, words); else h.AttrT(Attr.Placeholder, _placeholderKey); }
         if (_autocomplete is not null) h.Set(Attr.Autocomplete, _autocomplete);
         if (_inputmode is not null) h.Set(Attr.Inputmode, _inputmode);
         if (_raw) { h.Set(Attr.Autocapitalize, _capitalize!); h.Set(Attr.Spellcheck, "false"); }
