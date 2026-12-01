@@ -20,7 +20,7 @@
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
 // (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
-// the door is not taken. The checks still run and are reported.
+// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high), not only the window. The checks still run and are reported.
 // The test account is made here with a random password that is never printed or stored, and only on this machine (localhost).
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -57,6 +57,8 @@ var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split
 // the budget of the server time of a warm page (PERF-01), and how often it is asked: some requests to warm it, then the ones whose median counts
 const double ServerMsLimit = 30;
 const int WarmRuns = 3, MeasuredRuns = 10;
+// WALK_FULLPAGE=1 (with WALK_PICTURES): each README picture shows the whole page, not only the window (an example below the fold can be pictured)
+var fullPage = Environment.GetEnvironmentVariable("WALK_FULLPAGE") == "1";
 var views = pictures.Count > 0
     ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
     : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
@@ -343,9 +345,9 @@ var skippedBehaviours = new List<string>();
             r.DeferredAddresses.AddRange(m["deferred"]!["srcs"]!.AsArray().Select(n => (string)n!));
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
-            if (pictures.Count == 0 && takePicture)
+            if ((pictures.Count == 0 || fullPage) && takePicture)
             {
-                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = 1, ["mobile"] = false });
+                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = pictures.Count > 0 ? view.Scale : 1, ["mobile"] = false });
                 await Task.Delay(150);
             }
             if (takePicture)
