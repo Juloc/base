@@ -117,7 +117,7 @@ internal static partial class CatalogueExamples
             new("fun", "Fun", Colour: 6, Icon: "ticket"),
         ];
         return new El(Tag.Div,
-            new CategoryPicker("/base/catalog", "category", items) { SearchAction = "/base/catalog", Value = "bakery", Recent = ["bakery", "fuel", "rent"], NewHref = "/base/catalog", CancelHref = "/base/catalog" },
+            new CategoryPicker("/base/catalog", "category", items) { SearchAction = "/base/catalog", Fields = [("tx", "42")], Value = "bakery", Recent = ["bakery", "fuel", "rent"], NewHref = "/base/catalog", CancelHref = "/base/catalog" },
             new CategoryPicker("/base/catalog", "several", items) { SearchAction = "/base/catalog", Query = "ba", Multiple = true, Selected = ["bakery"], AlwaysKey = "catalog.live.picker.always" }).Class("stack");
         // end
     }
@@ -135,11 +135,13 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "File drop", "A real file input in a real form (multipart, the session's token first), so it works without script. With script the field takes dropped files (it lights up while you drag over it), a button opens the chooser, the chosen files are listed with their sizes and can be removed, and a file that does not fit is refused in words. This form posts to the catalogue, whose body limit is 64 KiB: an upload page needs a larger MaxBody and reads c.Request.Form.Files.", typeof(FileDrop))]
+    [Example("Parts with script", "File drop", "A real file input in a real form (multipart, the session's token first), so it works without script. With script the field takes dropped files (it lights up while you drag over it), a button opens the chooser, the chosen files are listed with their sizes and can be removed, and a file that does not fit is refused in words. This form posts to the catalogue, whose body limit is 64 KiB: an upload page needs a larger MaxBody and reads c.Request.Form.Files. Folder chooses a whole folder: each file arrives with its path inside it, and UploadPaths.Read checks them (no .. , no absolute path, no backslash, no control characters, caps on depth, count and bytes).", typeof(FileDrop), typeof(UploadPaths))]
     private static IComponent FileDropExample()
     {
         // show
-        return new FileDrop("/base/catalog", "file") { HintKey = "catalog.live.drop.hint", Accept = ".csv,.txt", Multiple = true };
+        return new El(Tag.Div,
+            new FileDrop("/base/catalog", "file") { HintKey = "catalog.live.drop.hint", Accept = ".csv,.txt", Multiple = true },
+            new FileDrop("/base/catalog", "site") { Folder = true, Id = "drop-folder", HintKey = "catalog.live.drop.folder_hint" }).Class("stack");
         // end
     }
 }

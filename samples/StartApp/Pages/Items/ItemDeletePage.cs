@@ -26,5 +26,5 @@ public sealed class ItemDeletePage(ReadItem read, DeleteItem delete) : Page
     }
 
     public override void Define(PageBody page) =>
-        page.Title("items.delete_title").AddDialog(new Confirm("items.delete_title", "items.delete_text", "title", _item.Title, "common.delete", $"/items/{_item.Id}/delete", $"/items/{_item.Id}"));
+        page.Title("items.delete_title").AddDialog(new Confirm("items.delete_title", "items.delete_text", "title", _item.Title, "common.delete", $"/items/{_item.Id}/delete", $"/items/{_item.Id}") { IconName = Ic.Trash });
 }

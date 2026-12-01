@@ -226,6 +226,11 @@ public sealed class Confirm(string titleKey, string questionKey, string? questio
     /// <summary>Fields that travel with the post (the entry's id is in the address; this is for anything else).</summary>
     public IReadOnlyList<(string Name, string Value)> Fields { get; init; } = [];
 
+    /// <summary>
+    /// The icon of the button, named by the caller (<see cref="Ic.Trash"/> for a delete). Null: a danger button has none (it may be "Switch off" or "Block", where a bin is wrong), another button has the tick.
+    /// </summary>
+    public string? IconName { get; init; }
+
     private sealed class Question(string key, string? name, string? value) : IComponent
     {
         public void Write(ref Html h)
@@ -244,7 +249,7 @@ public sealed class Confirm(string titleKey, string questionKey, string? questio
         new DialogCard(titleKey, cancelHref,
             [new Question(questionKey, questionName, questionValue), new Form(action, hidden) { Id = id, Layout = "" }],
             [],
-            [new LinkButton(cancelHref, "common.cancel", ButtonKind.Quiet), new Button(confirmKey, danger ? ButtonKind.Danger : ButtonKind.Primary) { FormId = id, IconName = danger ? Ic.Trash : Ic.Check }],
+            [new LinkButton(cancelHref, "common.cancel", ButtonKind.Quiet), new Button(confirmKey, danger ? ButtonKind.Danger : ButtonKind.Primary) { FormId = id, IconName = IconName ?? (danger ? null : Ic.Check) }],
             size: 's').Write(ref h);
     }
 }

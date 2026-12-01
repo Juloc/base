@@ -319,7 +319,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 else if (result.EndSession)
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
                 if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
-                    ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), key, Cookies.Options(request, HintAge));
+                    ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), HintCookie.Encode(key, result.HintValues, result.HintAction), Cookies.Options(request, HintAge));
                 if (RequestChecks.IsLocalPath(result.To!)) SeeOther(ctx, scope, result.To!, t0, t1);
                 else { SetCounts(ctx, scope, 0, t0, t1); await GoOn.WriteAsync(ctx, SetFor(ctx, caller), result.To!); }       // another server: a page that moves on, not a redirect a form-action would refuse
                 return;
@@ -351,7 +351,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     // ---- the answer ----
 
-    private async Task RenderAsync(HttpContext ctx, RequestScope scope, Caller? caller, Page page, int status, string? hintKey, long t0, long t1, long t2)
+    private async Task RenderAsync(HttpContext ctx, RequestScope scope, Caller? caller, Page page, int status, HintData? hint, long t0, long t1, long t2)
     {
         // render: the body into a pooled buffer, then the head (it knows the title and which files the parts used), then one write
         var set = SetFor(ctx, caller);
@@ -368,7 +368,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (body.IsDoor)
         {
             b.Open(Tag.Main); b.Class("auth"u8);
-            new Hint(hintKey).Write(ref b);
+            Hint.Of(hint).Write(ref b);
             foreach (var c in body.Children) c.Write(ref b);
             b.Close(Tag.Main);
         }
@@ -377,7 +377,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             // the frame of every page of a signed-in person (SHELL-01): it reads nothing, everything it shows came with the caller
             var path = ctx.Request.Path.ToString();
             ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText, body.Badges);
-            new Hint(hintKey).Write(ref b);
+            Hint.Of(hint).Write(ref b);
             if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
             b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
             foreach (var c in body.Children) c.Write(ref b);
@@ -387,7 +387,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         else
         {
             b.Open(Tag.Main); b.Class("page"u8); b.Class(body.LayoutClasses);
-            new Hint(hintKey).Write(ref b);
+            Hint.Of(hint).Write(ref b);
             if (!body.NoHead && (body.TitleKey is not null || body.TitleText is not null)) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
             foreach (var c in body.Children) c.Write(ref b);
             b.Close(Tag.Main);
@@ -416,12 +416,12 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     }
 
     /// <summary>The hint of the previous request, if it left one: the cookie is read and cleared in the same breath, so a hint is shown once.</summary>
-    private string? ReadHint(HttpContext ctx)
+    private HintData? ReadHint(HttpContext ctx)
     {
         var name = Cookies.HintName(app, ctx.Request.IsHttps);
-        if (!ctx.Request.Cookies.TryGetValue(name, out var key)) return null;
+        if (!ctx.Request.Cookies.TryGetValue(name, out var raw)) return null;
         ctx.Response.Cookies.Append(name, "", Cookies.Options(ctx.Request, TimeSpan.Zero));
-        return key;
+        return HintCookie.Decode(raw);
     }
 
     private static void ToSignIn(HttpContext ctx)
