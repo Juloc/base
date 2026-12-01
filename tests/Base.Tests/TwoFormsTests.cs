@@ -42,3 +42,42 @@ public class TwoFormsTests
         Assert.Equal("", state.Value("b", "start-b"));
     }
 }
+
+/// <summary>The check list of a form and the error of the choice tiles.</summary>
+public class CheckListTests
+{
+    private static readonly TextSet Words = HtmlWriterTests.Texts(("l", "Days"), ("a", "Mon"), ("b", "Tue"), ("form.error.required", "Pick one."), ("t", "T"));
+
+    private static string Render(FormState state, params IComponent[] parts)
+    {
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Words, "tok", posted: state);
+        new Form("/x", parts) { Id = "f" }.Write(ref h);
+        return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+    }
+
+    [Fact]
+    public void A_check_list_posts_one_name_keeps_what_was_ticked_and_shows_its_error()
+    {
+        CheckRow[] rows = [new("mon", "a", true), new("tue", "b"), new("wed", null, false, "Wednesday <b>")];
+        var first = Render(FormState.Empty, new CheckList("days", "l", FormState.Empty, rows));
+        Assert.Equal(3, first.Split("name=\"days\"").Length - 1);
+        Assert.Contains("value=\"mon\" checked", first);
+        Assert.Contains("Wednesday &lt;b&gt;", first);
+
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "f" }, new Dictionary<string, string> { ["days"] = "required" });
+        var again = Render(failed, new CheckList("days", "l", failed, rows));
+        Assert.DoesNotContain("checked", again);                      // the form was sent with nothing ticked: that is what it shows
+        Assert.Contains("Pick one.", again);
+        Assert.Contains("aria-invalid=\"true\"", again);
+    }
+
+    [Fact]
+    public void Choice_tiles_show_their_error_at_the_field()
+    {
+        var failed = FormState.Failed(new Dictionary<string, string> { ["mode"] = "" }, new Dictionary<string, string> { ["mode"] = "required" });
+        var html = Render(failed, new ChoiceTiles("mode", "l", failed, [new Tile("a", "a"), new Tile("b", "b")]));
+        Assert.Contains("Pick one.", html);
+        Assert.Contains("class=\"field invalid\"", html);
+    }
+}

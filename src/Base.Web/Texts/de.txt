@@ -466,3 +466,7 @@ catalog.auth.line = Du bist angemeldet. Weiter zur App.
 catalog.auth.go = Weiter
 catalog.p7d.set.hosts = Erlaubte Hosts
 catalog.p7d.set.hosts_hint = Ein Host pro Zeile.
+catalog.p7a.checks.label = Tage zur Erinnerung
+catalog.p7a.checks.mon = Montag
+catalog.p7a.checks.tue = Dienstag
+catalog.p7a.checks.wed = Mittwoch
