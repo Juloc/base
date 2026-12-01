@@ -33,14 +33,16 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fonts:** the first paint may show the system font for a moment (`font-display: swap`). A Content Security Policy needs nothing new (`font-src 'self'` was there).
 - **Tests of an app** that read `.shell-tabs` as a pill, `[aria-selected]` of `Tabs` or the exact markup named above must change.
 
-## 1.0.1 (unreleased)
+## 1.0.1 (2026-12-01)
 
-Two parts the pilot app handed over (CODE-07): a page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
+Two parts the pilot app handed over (CODE-07) and two fixes found by finance. A page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
 
 - **`Words`** (one piece of a line): `Words.Key("key", ("name", value))` (a text key with values, each encoded), `Words.Count("key", n)` (`key.one` or `key.other`, `{n}` is the count) and `Words.Data(text)` (words of the data, encoded). There is no conversion from a string, so data is never read as a key by mistake.
 - **`TimelineEntry.TitleParts` and `MetaParts`** (`Words[]`): the pieces are written joined by " · ". The parts win over the key, which wins over the plain text. `MetaValues` (the words of the data in `MetaKey`) is new, as `TitleValues` was. The writer allocates nothing; the array is the page's.
 - **`ChartPoint.TitleKey` and `TitleValues`**: the tip title (the `data-title` of the hidden table) as a text key with values, in the person's language, for example an hour "00:00 to 01:00" from `{from}` and `{to}`. It wins over `Title`.
 - The catalogue shows both (Timeline and Chart).
+- **Fix: a larger body limit a service endpoint declares is no longer refused** (found by finance). `[ServiceEndpoint(..., MaxBody = 1_000_000)]` on a session endpoint answered 413 to any body over 64 KiB before the session and the permission were looked at, so the larger limit was never reached. Now a declared length up to `MaxBody` passes that first look, the stream stays cut at 64 KiB until the caller is allowed, and then it is cut at `MaxBody`; nobody and no permission still get 401 or 403 and the service never runs. Pages were not affected (a page's `MaxBody` is its only limit). Nothing breaks.
+- **Fix: the pill of a phone shows the current place** (found by finance). With many places the current one sat outside the view, because nothing scrolled it there (0.x did with a script). `.tab[aria-current="page"]` now has `scroll-initial-target: nearest`, so the pill opens with the place in view (and the snap centres it), with no script and a free swipe. Browsers: Chromium 133 and later (Chrome, Edge, Opera, Android WebView); Firefox and Safari do not have the property yet and start the pill at the left as before. The fade classes `more-left` and `more-right` of `.tabs-scroll` were never set in 1.0 and are removed. The walkthrough has a new check: on a phone the current place stands inside the pill, on every place. Nothing breaks.
 
 ## 1.0.0 (2026-12-01)
 
