@@ -960,7 +960,7 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
   .table-panel.selecting tr.t-row > td.c-sel { display: block; }
   .table.rich td.c-act { grid-area: acts; width: auto; }
   .table.rich td.c-active { grid-area: act; width: auto; margin-left: 10px; }
-  .t-acts { display: none; }
+  .t-acts .btn.quiet { display: none; }     /* on a phone only the main action of a row stays beside it (0.x: the rest in a menu; here they are reached on the row's own page, MOBILE-02) */
   .t-acts-m { display: inline-flex; }
   .table.rich tr.t-row.off > td:not(.c-active):not(.c-sel) > * { opacity: 0.45; }
   .table.rich tr.t-detail > td { padding: 4px 14px 14px; }
