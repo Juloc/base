@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.0.1 (unreleased)
+
+Two parts the pilot app handed over (CODE-07): a page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
+
+- **`Words`** (one piece of a line): `Words.Key("key", ("name", value))` (a text key with values, each encoded), `Words.Count("key", n)` (`key.one` or `key.other`, `{n}` is the count) and `Words.Data(text)` (words of the data, encoded). A string converts to `Words.Key`.
+- **`TimelineEntry.TitleParts` and `MetaParts`** (`Words[]`): the pieces are written joined by " · ". The parts win over the key, which wins over the plain text. `MetaValues` (the words of the data in `MetaKey`) is new, as `TitleValues` was. The writer allocates nothing; the array is the page's.
+- **`ChartPoint.TitleKey` and `TitleValues`**: the tip title (the `data-title` of the hidden table) as a text key with values, in the person's language, for example an hour "00:00 to 01:00" from `{from}` and `{to}`. It wins over `Title`.
+- The catalogue shows both (Timeline and Chart).
+
 ## 1.0.0 (2026-12-01)
 
 1.0 is a new way to write an app on the base, and the largest change since 0.4. This section is for someone who has an app of 0.x: what is new, what breaks, how to move.
