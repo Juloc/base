@@ -280,6 +280,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
         // the body, cut off at the limit however it is sent
         FormData form;
+        // a body that is no form (no Content-Type, or a type that is not a form's) is a refused request like any other, never a fault: ReadFormAsync throws for it (SEC-04)
+        if (!request.HasFormContentType) { await Plain(ctx, Error.Invalid("invalid", "The form could not be read."), caller); return; }
         try
         {
             if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit) limit.MaxRequestBodySize = MaxPostBytes;
