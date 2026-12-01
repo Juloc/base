@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.0.2 (unreleased)
+## 1.0.2 (2026-12-01)
 
 **The look (B2).** The owner chose a new look after two rounds of pictures: flat and calm instead of tonal and glassy, and denser, because a list is read all day. Nothing about how to write a page changes; the look is the tokens and the stylesheets. An app that took the sync only needs a look at its own pages (below).
 
@@ -41,6 +41,16 @@ what apps rely on; such changes are marked **Breaking**.
 - **`SettingField.PlaceholderKey` and `PlaceholderValue`:** the empty field shows a text (a key) or a value of the data such as the default itself (`caddy:443`, encoded through the new text `form.placeholder_value`); `FormControl.Placeholder(key, words)` and `PlaceholderValue(value)` are the same for any field. The placeholder is not a value: saving the empty field still takes the setting back to its default.
 - **A notice with buttons in a dialog:** the buttons stood indented under the text, touching it; they start at the notice's own edge now, with room above, and the body of a dialog keeps a gap between a notice and what follows. caddy's `.notice .cluster` stopgap can go. New catalogue example "Dialog with a notice".
 
+**More parts and fixes asked by the apps (CODE-07; drop the stopgaps):**
+
+- **`DayList`: select in the action bar (finance).** `SelectInBar = true` leaves out the list's own "Select" button; the page puts a `DaySelectButton(listId)` into its `ActionBar` (the new part, named like `DayList.Id`; the list then has that id). The boxes, the bar with the count and the plain form without script are the same; the button is not shown without script.
+- **`DayList`: rows without a day (finance).** `Undated` (a predicate) marks them; they form one group labelled by the text `day.none` ("Ohne Datum" / "No date", `NoDayKey` to change it), where the rows come (the page puts them last, at the end of the past). `day` is not asked for such a row. Before, a row without a day showed as the oldest day with a wrong label.
+- **`Chart`: the legend hides layers (caddy).** With script the legend keys become buttons (`aria-pressed`, keyboard) that hide or show their layer; the scale does not change, the hidden table keeps every value, the tip leaves a hidden layer out (and the total). Without script the legend is plain text. **Breaking** only for a test that compares the exact markup of a chart: the key and the layer carry `data-k`.
+- **`Chart`: the tone `neutral` (caddy)** for a series that is neither good nor bad: a quiet grey of the tokens, readable in light and dark (`ChartSeries(..., Tone: "neutral")`).
+- **A place's address may carry a fragment (finance):** `new Place("/bookings#today", ...)`. The match of the current place (side menu and phone bar) ignores the fragment, so the place stays marked.
+- **`Deferred` without script (caddy):** instead of a lone link, a quiet card of the same height (and phone height) with one line (`deferred.needs_script`) and the link. **Breaking** for a test that compares the exact `<noscript>` markup.
+- **The base's own settings pages (caddy's review):** Appearance, Installation, Connections and the AI page have the back arrow to the app's settings place (the place of the foot group; none, no arrow); the person menu marks the current item (`aria-current`: Installation, Connections, Account, Settings); the doubled headings are gone: the cards of Appearance, Installation and the AI page have no heading of their own under the same title (`AppearanceCard.Titled`, `AiCard.Titled`, true by default, so an app's own settings page is unchanged), and the AI card of Connections is headed "AI through the centre" (`conn.ai`), not "Connections" again. The central sign-in card keeps "Central sign-in" (the base calls it neither "Hub" nor anything else in a list; an app that wrote "Hub" for the Connections link should use the title "Connections").
+
 **Counting (found by finance).** `X-Base-Counts`, and so `PageBudgetTests`, counted only the request's read connection and its write transactions. A service declared `Execute` (meant for a password hash or a call to the hub; it holds no connection and is exempt from the trip budget) that opened its own connection was invisible: one page of the finance app reported 10 statements and 3 trips and really ran about 14 statements on 7 pooled connections. Every connection of a request is counted now, in every pool, whoever opened it.
 
 - **How:** the data sources the base builds (`Database.Create`, `CreatePair`) carry a hook of Npgsql (the command and batch filter of its tracing). While a request runs, every statement on a connection that is not the request's own read connection or write transaction goes to the counter of that request (`RequestScope.Foreign`). Work outside a request (start, background) is not counted.
@@ -56,16 +66,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **Row buttons:** a table whose `Main` button is a check icon shows a tick box left of the title on a phone. A table whose done rows had a quiet button should use `RowKind.Done` with `Ic.Check`, so done rows have their filled box too (a row without a tick is kept in line with the others). A test that compares the markup of a row button expects `btn mini tick`.
 - **Fonts:** the first paint may show the system font for a moment (`font-display: swap`). A Content Security Policy needs nothing new (`font-src 'self'` was there).
 - **Tests of an app** that read `.shell-tabs` as a pill, `[aria-selected]` of `Tabs` or the exact markup named above must change.
-
-**Parts and fixes asked by the apps (B)**
-
-- **`DayList`: select in the action bar (finance).** `SelectInBar = true` leaves out the list's own "Select" button; the page puts a `DaySelectButton(listId)` into its `ActionBar` (the new part, named like `DayList.Id`; the list then has that id). The boxes, the bar with the count and the plain form without script are the same; the button is not shown without script.
-- **`DayList`: rows without a day (finance).** `Undated` (a predicate) marks them; they form one group labelled by the text `day.none` ("Ohne Datum" / "No date", `NoDayKey` to change it), where the rows come (the page puts them last, at the end of the past). `day` is not asked for such a row. Before, a row without a day showed as the oldest day with a wrong label.
-- **`Chart`: the legend hides layers (caddy).** With script the legend keys become buttons (`aria-pressed`, keyboard) that hide or show their layer; the scale does not change, the hidden table keeps every value, the tip leaves a hidden layer out (and the total). Without script the legend is plain text. **Breaking** only for a test that compares the exact markup of a chart: the key and the layer carry `data-k`.
-- **`Chart`: the tone `neutral` (caddy)** for a series that is neither good nor bad: a quiet grey of the tokens, readable in light and dark (`ChartSeries(..., Tone: "neutral")`).
-- **A place's address may carry a fragment (finance):** `new Place("/bookings#today", ...)`. The match of the current place (side menu and phone bar) ignores the fragment, so the place stays marked.
-- **`Deferred` without script (caddy):** instead of a lone link, a quiet card of the same height (and phone height) with one line (`deferred.needs_script`) and the link. **Breaking** for a test that compares the exact `<noscript>` markup.
-- **The base's own settings pages (caddy's review):** Appearance, Installation, Connections and the AI page have the back arrow to the app's settings place (the place of the foot group; none, no arrow); the person menu marks the current item (`aria-current`: Installation, Connections, Account, Settings); the doubled headings are gone: the cards of Appearance, Installation and the AI page have no heading of their own under the same title (`AppearanceCard.Titled`, `AiCard.Titled`, true by default, so an app's own settings page is unchanged), and the AI card of Connections is headed "AI through the centre" (`conn.ai`), not "Connections" again. The central sign-in card keeps "Central sign-in" (the base calls it neither "Hub" nor anything else in a list; an app that wrote "Hub" for the Connections link should use the title "Connections").
 
 ## 1.0.1 (2026-12-01)
 
