@@ -139,7 +139,7 @@
   --side-w: 256px;
   --head-h: 56px;
   --tabs-h: 62px;                /* the menu bar on a phone */
-  --input-h: 46px;               /* fields and dropdowns (0.4): taller than a button, and the same on a wide screen */
+  --input-h: 44px;               /* fields and dropdowns: as high as a finger needs (B2: was 46) */
 
   /* ---- elevation (B2): none on a row or a card, a hairline instead; only what floats over the page (a menu, a dropdown list, a dialog, a toast) has a shadow ---- */
   --shadow-1: none;

@@ -62,7 +62,7 @@ body:has(.dialog.as-page) .shell-main { padding-bottom: var(--s6); }
 /* on two-line rows 0.x showed the main action beside the row and put the rest into a menu that needs script; here the main action stays and the quiet ones are reached on the row's page */
 @container t-table (max-width: 639px) {
   .table.rich .t-acts { display: inline-flex; }
-  .table.rich .t-acts .btn.quiet { display: none; }
+  .table.rich .t-acts .btn.quiet:not(.done) { display: none; }
 }
 
 /* ---------- the colour of the person ----------

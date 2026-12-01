@@ -71,7 +71,7 @@ img, svg { display: block; max-width: 100%; }
 .page.narrow { max-width: 640px; }    /* forms, a detail with text: lines stay readable */
 /* cards side by side on a wide screen (the settings page): as many columns of at least 440 px as fit, at most two; a card is never split */
 .page.columns { display: block; columns: 440px 2; column-gap: var(--s5); }
-.page.columns > * { break-inside: avoid; margin-bottom: var(--s5); }
+.page.columns > * { break-inside: avoid; margin-bottom: var(--s4); }
 .section-title { font: 600 var(--text-label)/1.3 var(--font); color: var(--text-2); letter-spacing: 0.05em; text-transform: uppercase; padding-inline: var(--s3); }     /* B2: the quiet label over a group of rows */
 
 /* ---------- shell: side menu (wide), head, content, bottom bar (phone) ---------- */
@@ -97,14 +97,14 @@ img, svg { display: block; max-width: 100%; }
 .shell-head.scrolled .shell-title { display: block; }
 
 /* the head of a page, in the page: a big title, a second line, the main action at the right (the start page of JulOS) */
-.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: var(--s2) var(--s3) var(--s3); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin: var(--s2) var(--s3) var(--s2); }
 .page-head-text { flex: 1 1 auto; min-width: 0; }
 .page-title { font: 600 var(--text-xl)/1.15 var(--font-head); letter-spacing: -0.02em; }
-.page-sub { margin-top: 2px; color: var(--text-2); font-size: var(--text-s); }
+.page-sub { margin-top: 1px; color: var(--text-2); font-size: var(--text-xs); line-height: 1.35; }
 /* the head wraps: a title that does not leave room for its actions keeps its own line and the actions go under it (two actions crushed a long title on a phone); when all fit, the actions stand at the right */
 .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); flex: 0 1 auto; }
 .page-back { display: none; margin-left: calc(var(--s3) * -1); }
-.shell-main { flex: 1 1 auto; padding: var(--s2) var(--s3) calc(var(--tabs-h) + var(--s5) + env(safe-area-inset-bottom)); outline: none; }
+.shell-main { flex: 1 1 auto; padding: var(--s1) var(--s3) calc(var(--tabs-h) + var(--s5) + env(safe-area-inset-bottom)); outline: none; }
 /* while a bar floats above the menu the page leaves room for it */
 body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--tabs-h) + var(--s5) + 72px + env(safe-area-inset-bottom)); }
 
@@ -368,12 +368,12 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
 .swatch-pick:hover .swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 30%, transparent); }
 .swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 
-.seg { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-btn); background: var(--seg-track); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--r-btn); background: var(--seg-track); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .capsule { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--glass-edge); border-radius: var(--r-full); background: var(--glass); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg::-webkit-scrollbar, .capsule::-webkit-scrollbar { display: none; }
 .seg label { position: relative; display: flex; flex: 1 1 auto; }
-.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span, .capsule-item { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); font: 600 var(--text-s)/1.2 var(--font); color: var(--text-2); text-decoration: none; white-space: nowrap; width: 100%; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.seg input { position: absolute; opacity: 0; inset: -2px 0; margin: 0; cursor: pointer; }     /* the finger's target is the 44 px of the track, not only the 40 px of the part */
+.seg span, .capsule-item { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: calc(var(--control-h) - 4px); padding: 0 var(--s4); font: 600 var(--text-s)/1.2 var(--font); color: var(--text-2); text-decoration: none; white-space: nowrap; width: 100%; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
 .seg span { border-radius: 10px; }
 .capsule-item { border-radius: var(--r-full); }
 .seg span .icon, .capsule-item .icon { width: 18px; height: 18px; }
@@ -402,21 +402,21 @@ a.chip:hover, button.chip:hover { color: var(--text); background: var(--glass-st
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
 /* ---------- form ---------- */
-.form { display: flex; flex-direction: column; gap: var(--s4); }
+.form { display: flex; flex-direction: column; gap: var(--s3); }
 .form-actions { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-end; }
 
 /* ---------- card ---------- */
-.card { background: transparent; border: 1px solid var(--line); border-radius: var(--r-l); padding: 13px var(--s3); }     /* B2: a hairline frame, no fill, no shadow */
+.card { background: transparent; border: 1px solid var(--line); border-radius: var(--r-l); padding: 11px var(--s3); }     /* B2: a hairline frame, no fill, no shadow */
 .card.flush { padding: 0; overflow: hidden; }
-.card-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
-.card.flush > .card-head { padding: 13px var(--s3) 0; }
+.card-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+.card.flush > .card-head { padding: 11px var(--s3) 0; }
 .card-title { flex: 1 1 auto; min-width: 0; font: 600 var(--text-m)/1.4 var(--font); }
 @media (min-width: 900px) { .card { padding: var(--s4); } .card.flush { padding: 0; } .card.flush > .card-head { padding: var(--s4) var(--s4) 0; } }
 
 /* ---------- list (B2): a row is flat and dense, 11 x 12 px of padding, no border, no fill; a row gets a tint only when it is special (.late, .danger). Inside a card, or as .list.lines, the rows are lines ---------- */
 .list { display: flex; flex-direction: column; gap: 2px; }
 .row {
-  display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: 11px var(--s3); color: inherit; text-decoration: none;
+  display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: 10px var(--s3); color: inherit; text-decoration: none;
   border: 0; border-radius: var(--r-l); background: none;
   width: 100%; text-align: left; transition: background var(--dur) var(--ease);
 }
@@ -428,8 +428,8 @@ a.row:hover, button.row:hover, .row.link:hover { background: var(--surface-1); }
 .card .list > :first-child > .row, .card .list > .row:first-child, .list.lines > :first-child > .row, .list.lines > .row:first-child { border-top-width: 0; }
 .card .row:hover, .list.lines a.row:hover { background: var(--surface-1); }
 .row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0; line-height: 1.3; }
-.row-title { font: 500 var(--text-m)/1.35 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-sub { font-size: var(--text-xs); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-title { font: 500 var(--text-m)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-sub { font-size: var(--text-xs); line-height: 1.3; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-lead { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: var(--r-s); background: var(--accent-soft); color: var(--on-accent-soft); }
 .row-end { display: flex; align-items: center; gap: var(--s1); flex: none; color: var(--text-2); }
 /* a row of a settings card: its text wraps instead of being cut, and where the button leaves too little room it moves to a line of its own */
@@ -466,7 +466,7 @@ a.tile:hover, button.tile:hover { border-color: var(--accent); }
 }
 
 /* ---------- badge ---------- */
-.badge { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 0 7px; border-radius: 6px; background: var(--secondary-soft); color: var(--on-secondary-soft); font: 600 var(--text-label)/1 var(--font); white-space: nowrap; }
+.badge { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 6px; border-radius: 6px; background: var(--secondary-soft); color: var(--on-secondary-soft); font: 600 var(--text-label)/1 var(--font); white-space: nowrap; }
 .badge.accent { background: var(--accent-soft); color: var(--on-accent-soft); }
 .badge.tertiary { background: var(--tertiary-soft); color: var(--on-tertiary-soft); }
 .badge.ok { background: var(--ok-soft); color: var(--on-ok-soft); }
@@ -664,7 +664,7 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 /* ---------- pieces of pages (0.4, steps 4 and 5; ui/parts.js) ---------- */
 /* a white panel: table, chart, feed, folding card */
 .panel { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow-card); overflow: hidden; }
-.panel.pad { padding: 13px var(--s3); }
+.panel.pad { padding: 11px var(--s3); }
 
 /* a row you swipe sideways: the soft edge where there is more (swipeFade() sets more-left and more-right) */
 .swipe { position: relative; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; --fade-l: 0px; --fade-r: 0px;
@@ -915,7 +915,7 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
 /* choosing only after "Select" (selection.mode 'button', 0.4.5, decision 94): plain rows until then; the button stands above the table at every width */
 .table-panel.on-demand:not(.selecting) .c-sel { display: none; }
 .table-panel.on-demand:not(.selecting) .table.rich :is(th, td).c-title { padding-left: 20px; --t-pad: 20px; }     /* the check column is hidden: the title is at the edge */
-.table-panel.on-demand .table-tools { display: flex; justify-content: flex-end; padding: 10px 14px 6px; }
+.table-panel.on-demand .table-tools { display: flex; justify-content: flex-end; padding: 2px 6px 0; }
 .marks-round :is(.t-check, .check input)::before { border-radius: 50%; }
 .marks-round :is(.t-check, .check input) { border-radius: 50%; }     /* the focus ring follows */
 .table-empty .empty { border: 0; background: none; box-shadow: none; }
@@ -931,7 +931,8 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
   .table.rich, .table.rich tbody { display: block; }
   .table.rich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table.rich tr { display: block; }
-  .table.rich tr.t-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ck title acts act" "ck title acts act"; align-items: center; min-height: 60px; padding: 6px 14px; border-top: 1px solid var(--hair); }
+  .table.rich tr.t-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ck title acts act"; align-items: center; padding: 5px var(--s3); border-top: 1px solid var(--hair); }
+  .table.rich tr.t-row:has(.t-acts .btn.mini:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "ck acts title act"; }     /* B2: a tick stands left of the title */
   .table.rich tr.t-row:first-child, .table.rich tr.t-group + tr.t-row { border-top: 0; }
   .table.rich tr.t-row > td { display: block; height: auto; padding: 0; border: 0; background: none !important; }
   .table.rich tr.t-row:hover { background: none; }
@@ -955,9 +956,9 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
   .table.rich tr.t-row > td.m-hide, .table.rich th.m-hide { display: none; }
   .table.rich td.c-title { grid-area: title; min-width: 0; white-space: normal; }
   .t-name { min-height: 0; }
-  .t-text { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t-text { font-size: var(--text-m); font-weight: 500; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t-text.wrap { overflow: visible; white-space: normal; overflow-wrap: anywhere; }     /* Column.Wrap: a first line that is content (an address) breaks instead of being cut */
-  .table.rich .t-sub-m { display: flex; flex-wrap: nowrap; gap: 0 8px; margin-left: calc(var(--depth, 0) * var(--t-step)); font-size: var(--text-xs); color: var(--text-2); overflow: hidden; white-space: nowrap; }
+  .table.rich .t-sub-m { display: flex; flex-wrap: nowrap; gap: 0 8px; margin-left: calc(var(--depth, 0) * var(--t-step)); font-size: var(--text-xs); line-height: 1.3; color: var(--text-2); overflow: hidden; white-space: nowrap; }
   .has-folds .table.rich .t-sub-m { margin-left: calc(var(--depth, 0) * var(--t-step) + 34px); }     /* under the text, not under the fold button (wrong since 0.4: the rule lost to the one above) */
   .t-sub-m > span:not(:first-child)::before { content: "·"; margin-right: 8px; }
   .table.rich .t-sub-m.t-own { flex-wrap: wrap; white-space: normal; overflow: visible; }     /* a column with OwnLine: its cell is one line of its own and may wrap, with its parts side by side */
@@ -976,7 +977,27 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
   .table.rich tr.t-detail > td { padding: 4px 14px 14px; }
   .table.rich tr.t-group > td { padding: 0 8px 0 14px; display: block; }
   .table.rich tr.t-group:not(:first-child) > td { border-top: 8px solid var(--surface); }
-  .table-tools { display: flex; justify-content: flex-end; padding: 10px 14px 6px; }
+  .table-tools { display: flex; justify-content: flex-end; padding: 2px 6px 0; }
+  /* B2: the main action of a row is a tick box to the left of the title: 26 px, a 2 px border, filled accent with a white tick when done; the button around it is 44 px (MOBILE-01).
+   * The "mark open" button of a done row (RowKind.Done) is the filled box. Only the main action and the done button stay in the row on a phone. */
+  .table.rich tr.t-row:has(.t-acts .btn.mini:is(.tick, .done)) td.c-act { margin-left: -8px; margin-right: 3px; }
+  .table.rich .t-acts .btn.mini:is(.tick, .done) { display: grid; place-items: center; width: var(--touch); min-width: var(--touch); min-height: var(--touch); padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--on-accent); }
+  .table.rich .t-acts .btn.mini:is(.tick, .done)::after { content: none; }
+  .table.rich .t-acts .btn.mini:is(.tick, .done)::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--line-strong); transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .table.rich .t-acts .btn.mini:is(.tick, .done) .icon { grid-area: 1 / 1; width: 16px; height: 16px; stroke-width: 3; opacity: 0; transition: opacity var(--dur) var(--ease); }
+  .table.rich .t-acts .btn.mini.tick:hover, .table.rich .t-acts .btn.mini.done:hover { background: none; }
+  .table.rich .t-acts .btn.mini.tick:hover::before { box-shadow: inset 0 0 0 2px var(--accent); }
+  .table.rich .t-acts .btn.mini.tick:hover .icon { opacity: 0.35; color: var(--text-2); }
+  .table.rich .t-acts .btn.mini.done::before { background: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+  .table.rich .t-acts .btn.mini.done .icon { opacity: 1; color: var(--on-accent); }
+  /* the state is a quiet word in the second line, not a pill (the badge keeps its kind in the colour of its text) */
+  /* a row without a tick in a table that has them keeps the title in line */
+  .table.rich:has(.t-acts .btn.mini:is(.tick, .done)) tr.t-row:not(:has(.t-acts .btn.mini:is(.tick, .done))) > td.c-title { padding-left: 39px; }
+  .t-sub-m .badge { min-height: 0; padding: 0; border-radius: 0; background: none; font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
+  .t-sub-m .badge.accent { color: var(--accent-ink); }
+  .t-sub-m .badge.ok { color: var(--ok); }
+  .t-sub-m .badge.warn { color: var(--on-warn-soft); }
+  .t-sub-m .badge.danger { color: var(--danger); }
   .has-select tr.t-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
 
