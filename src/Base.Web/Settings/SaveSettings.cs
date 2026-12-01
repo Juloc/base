@@ -13,6 +13,9 @@ public sealed record SettingChange(string Key, string? Json)
     public static SettingChange Text(string key, string value) => new(key, JsonSerializer.Serialize(value));
     public static SettingChange Flag(string key, bool value) => new(key, value ? "true" : "false");
     public static SettingChange Reset(string key) => new(key, null);
+
+    /// <summary>A list of texts: a JSON array (a <see cref="SettingRule.TextList"/> setting).</summary>
+    public static SettingChange List(string key, IEnumerable<string> values) => new(key, JsonSerializer.Serialize(values));
 }
 
 public sealed record SaveSettingsInput(IReadOnlyList<SettingChange> Changes);
