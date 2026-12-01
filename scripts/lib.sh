@@ -99,3 +99,29 @@ copy_base() {
 write_manifest() {
   (cd "$1" && find . -type f -not -name MANIFEST -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sed 's#  \./#  #') > "$1/MANIFEST"
 }
+
+# I18N-01 (a key is in one module only): the text keys of an app's Texts/<lang>.txt that the app's copy of the base (<app>/base/src/*/Texts) has too, without
+# '#! override' on the line above the key. Prints one line per clash: key, the app's file, the base's file (relative to the app, tab separated). The start of an
+# app stops on such a key (Texts.Load); this tells earlier: after new-app.sh and sync-base.sh (a new base may add a key an app already has) and in check-app.sh.
+text_clashes() {
+  local app="$1" lang f key marked bf
+  for lang in de en; do
+    while IFS= read -r -d '' f; do
+      while IFS=$'\t' read -r key marked; do
+        [ "$marked" = override ] && continue
+        bf="$(grep -lE "^${key//./\\.}[[:space:]]*=" "$app"/base/src/*/Texts/$lang.txt 2>/dev/null | head -1 || true)"
+        [ -z "$bf" ] || printf '%s\t%s\t%s\n' "$key" "${f#"$app/"}" "${bf#"$app/"}"
+      done < <(awk '/^[[:space:]]*#! override/ { m = 1; next } /^[[:space:]]*$/ { m = 0; next } /^[[:space:]]*#/ { next } /^[A-Za-z0-9_.-]+[[:space:]]*=/ { k = $0; sub(/[[:space:]]*=.*/, "", k); print k "\t" (m ? "override" : ""); m = 0 }' "$f")
+    done < <(find "$app/src" -path "*/Texts/$lang.txt" -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
+  done
+}
+
+# the warning of text_clashes for a script that goes on (new-app.sh, sync-base.sh)
+warn_text_clashes() {
+  local key f bf n=0
+  while IFS=$'\t' read -r key f bf; do
+    echo "warning: I18N-01: the text '$key' is in $f and also in $bf. The start of the app stops on it: give the app's text a new name (for example app.$key), or put '#! override' on the line above it in both languages to replace the base's text on purpose." >&2
+    n=$((n + 1))
+  done < <(text_clashes "$1")
+  return 0
+}
