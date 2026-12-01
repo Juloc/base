@@ -33,7 +33,6 @@
   --surface-2: light-dark(#f1f3f6, #20232a);
   --surface-3: light-dark(#eceef2, #262a32);
   --surface-4: light-dark(#e3e6eb, #2e323b);
-  --stage: light-dark(#e7e9ee, #0c0d10);                          /* the ground behind the screen on a wide window */
   --text: light-dark(#16181d, #eceef2);
   --text-2: light-dark(#5d6470, #9aa1ad);
   --line: light-dark(#e3e6eb, #262a32);                            /* the hairline */

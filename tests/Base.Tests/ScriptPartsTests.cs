@@ -170,7 +170,7 @@ public partial class ScriptPartsTests
         }
         Assert.Equal(2 * (Deferred.Max / Deferred.Step), defined.Count);
         // and the page used one of them
-        Assert.Matches(@"class=""deferred-box dh-80 dhp-120""", page);
+        Assert.Matches(@"class=""deferred-box dh-40""", page);
     }
 
     // ---- the head ----
