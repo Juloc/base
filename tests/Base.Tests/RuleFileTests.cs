@@ -174,7 +174,8 @@ public partial class RuleFileTests
                     findings.Add($"{rel}: mail address {m.Value}");
         }
         // in code (not in the prose of docs/) a named server is only this machine, an example name, or the namespace of SVG
-        foreach (var file in Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*"))
+        // (the licence texts of the bundled fonts name their official sources: that is their content, not ours)
+        foreach (var file in Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*").Where(f => !Rel(f).StartsWith("src/Base.Ui/Theme/fonts/", StringComparison.Ordinal)))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"https?://([A-Za-z0-9.-]+)"))
             {
                 var host = m.Groups[1].Value;
