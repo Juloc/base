@@ -6,6 +6,7 @@ b-chart { display: block; }
 .ch-swatch, .ch-layer { --ch-c: var(--accent); }
 .ch-layer { fill: var(--ch-c); }
 .ch-swatch { background: var(--ch-c); }
+.ch-sok { --ch-c: var(--ok); } .ch-swarn { --ch-c: var(--warn); } .ch-sdanger { --ch-c: var(--danger); }     /* a series with a tone (a layer of errors is danger, whatever its place) */
 .ch-s0 { --ch-c: var(--cat-0); }
 .ch-s1 { --ch-c: var(--cat-1); }
 .ch-s2 { --ch-c: var(--cat-2); }

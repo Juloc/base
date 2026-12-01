@@ -105,6 +105,9 @@ public sealed class PageContext
 
     public CancellationToken Ct { get; }
 
+    /// <summary>The request itself (its cookies, headers, and for an upload <c>Request.Form.Files</c>; the text fields of a post come as <see cref="FormData"/>). What a page reads from the address goes through <see cref="Query"/> and <see cref="Route"/>, which are the checked ways.</summary>
+    public Microsoft.AspNetCore.Http.HttpRequest Request => _request;
+
     /// <summary>Whether the caller has this permission (in memory). A page uses it to show or hide what only some people may do; the service still checks.</summary>
     public bool Allows(string permission) => _scope.Allows(permission);
 

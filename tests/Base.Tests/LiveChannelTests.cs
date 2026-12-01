@@ -112,4 +112,47 @@ public class LiveChannelTests
         notifier.Publish(new WriteDone(typeof(int), null));
         Assert.Equal([typeof(string)], seen);
     }
+
+    [Fact]
+    public async Task A_stream_per_thing_takes_its_topic_from_checked_values_and_the_language_a_page_would_use()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, map: app => app.MapLiveStream("/api/live/feed/{host}", "items.read",
+            call => $"feed:{call["host"]}:{call["level"]}:{call.Language}", [LiveValue.Check("host", h => h is "a.example.com" or "b.example.com"), LiveValue.OneOf("level", ["warn", "error"])]));
+        var member = await kit.AddPersonAsync("Test Person", "member");                       // language "system": the browser's counts
+        var hub = kit.App.Services.GetRequiredService<LiveHub>();
+        var streams = kit.App.Services.GetRequiredService<LiveStreams>();
+        Assert.Contains(("GET", "/api/live/feed/{host}"), streams.Mapped);
+
+        async Task<HttpResponseMessage> Open(string url, string? language, string? token)
+        {
+            var req = kit.Get(url, token);
+            if (language is not null) req.Headers.Add("Accept-Language", language);
+            return await kit.Client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken);
+        }
+
+        // an unknown host, a level that is not on the list, a doubled value: no such stream, and nothing is subscribed
+        Assert.Equal(HttpStatusCode.NotFound, (await Open("/api/live/feed/evil.example.com", "en", member.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Open("/api/live/feed/a.example.com?level=x", "en", member.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Open("/api/live/feed/a.example.com?level=warn&level=error", "en", member.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Open("/api/live/feed/" + new string('a', 200), "en", member.Token)).StatusCode);
+        // the guard still comes first: nobody learns which values exist
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Open("/api/live/feed/evil.example.com", "en", null)).StatusCode);
+
+        using var german = await Open("/api/live/feed/a.example.com?level=warn", "de-DE,de;q=0.9", member.Token);
+        Assert.Equal(HttpStatusCode.OK, german.StatusCode);
+        var lines = new StreamReader(await german.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(": ready", (await ReadBlockAsync(lines)).Trim());
+        Assert.Equal(1, hub.Subscribers("feed:a.example.com:warn:de"));
+        using var english = await Open("/api/live/feed/b.example.com", "en-US", member.Token);          // the level is optional: empty
+        Assert.Equal(HttpStatusCode.OK, english.StatusCode);
+        for (var i = 0; i < 100 && hub.Subscribers("feed:b.example.com::en") == 0; i++) await Task.Delay(20, TestContext.Current.CancellationToken);
+        Assert.Equal(1, hub.Subscribers("feed:b.example.com::en"));
+    }
+
+    [Fact]
+    public void A_route_value_without_a_declaration_stops_the_start()
+    {
+        Assert.Throws<ArgumentException>(() => Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder().Build().MapLiveStream("/api/live/x/{id}", "items.read", c => "x", []));
+    }
 }

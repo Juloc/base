@@ -38,6 +38,13 @@ public sealed class LiveHub
         foreach (var t in targets) t.Writer.TryWrite(new LiveEvent(name, data));
     }
 
+    /// <summary>Tells the streams of a topic that a region of the page changed (<see cref="Base.Ui.LiveRegion"/>): the event <c>region</c> with the region's name; the region asks its part again.</summary>
+    public void PublishRegion(string topic, string region)
+    {
+        if (!Base.Ui.LiveRegion.IsName(region)) throw new ArgumentException("A region name is 1 to 40 characters of a-z, 0-9, dot, dash, underscore.", nameof(region));
+        Publish(topic, Base.Ui.LiveRegion.EventName, region);
+    }
+
     public LiveSubscription Subscribe(string topic)
     {
         var channel = Channel.CreateBounded<LiveEvent>(new BoundedChannelOptions(Backlog) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
@@ -106,6 +113,31 @@ public sealed class LiveStreams
     }
 }
 
+/// <summary>
+/// A value of a stream's address the app declares: a route value (<c>{name}</c> in the path) or a query value, with the check that decides what it may be. The topic of a stream is made of such values, never of free text: a value that is not
+/// allowed answers 404 and nothing is subscribed. The check must be a closed list or an exact shape (<see cref="OneOf"/>, <see cref="Id"/>, or <see cref="Check"/> with a function that looks the value up among what the app has); a value is at most 100 characters.
+/// </summary>
+public sealed record LiveValue(string Name, Func<string, bool> Allowed, bool Optional)
+{
+    public const int MaxLength = 100;
+
+    /// <summary>One of a closed list of words (a filter). A query value that is missing is empty (no filter) unless <paramref name="optional"/> is false.</summary>
+    public static LiveValue OneOf(string name, string[] allowed, bool optional = true) => new(name, v => Array.IndexOf(allowed, v) >= 0, optional);
+
+    /// <summary>An id in its canonical form (a thing of the app).</summary>
+    public static LiveValue Id(string name, bool optional = true) => new(name, v => Guid.TryParseExact(v, "D", out _), optional);
+
+    /// <summary>Any value the function allows (look it up among what the app has: a host it knows, a name from its list).</summary>
+    public static LiveValue Check(string name, Func<string, bool> allowed, bool optional = true) => new(name, allowed, optional);
+}
+
+/// <summary>What the topic of a stream is made from: who asks, the language of the answer, and the checked values of the address by name (a query value that was not sent is empty).</summary>
+/// <param name="Language">The language the person is answered in, resolved as a page resolves it (<c>de</c> or <c>en</c>; a person with <c>system</c> gets the one their browser asks for).</param>
+public sealed record LiveCall(Caller Caller, string Language, IReadOnlyDictionary<string, string> Values)
+{
+    public string this[string name] => Values.TryGetValue(name, out var v) ? v : "";
+}
+
 public static class LiveChannel
 {
     /// <summary>
@@ -114,9 +146,28 @@ public static class LiveChannel
     /// checked again when the browser reconnects. <paramref name="topic"/> names the topic of a caller (<c>"items:" + caller.UserId</c>); what it publishes to is the app's own (<see cref="LiveHub.Publish"/>, a <see cref="WriteNotifier"/> handler).
     /// The path is on the one list a test compares (<see cref="LiveStreams.Mapped"/>); keep it under <c>/api/live/</c>.
     /// </summary>
-    public static IEndpointRouteBuilder MapLiveStream(this IEndpointRouteBuilder endpoints, string path, string permission, Func<Caller, string> topic)
+    public static IEndpointRouteBuilder MapLiveStream(this IEndpointRouteBuilder endpoints, string path, string permission, Func<Caller, string> topic) =>
+        endpoints.MapLiveStream(path, permission, call => topic(call.Caller), []);
+
+    /// <summary>
+    /// The same, with the topic made from the request: the caller, the language the person is answered in (as a page resolves it) and the <paramref name="values"/> the app declares, each checked (<see cref="LiveValue"/>): a stream per filter or per
+    /// thing (<c>/api/live/feed/{host}</c> with <c>LiveValue.Check("host", known)</c>, or <c>?level=</c> with <c>LiveValue.OneOf</c>). A name in <c>{braces}</c> of the path is a route value and must be declared; a declared name that is not in the path is a query
+    /// value. A value that fails its check, or a required one that is missing, answers 404 (after the session and the permission are looked at, so nobody learns the values from outside). Still on the one list <see cref="LiveStreams.Mapped"/> with its pattern.
+    /// </summary>
+    public static IEndpointRouteBuilder MapLiveStream(this IEndpointRouteBuilder endpoints, string path, string permission, Func<LiveCall, string> topic, LiveValue[] values)
     {
         if (!path.StartsWith("/api/live/", StringComparison.Ordinal)) throw new ArgumentException("A live stream lies under /api/live/.", nameof(path));
+        var routeNames = new List<string>();
+        foreach (var segment in path.Split('/'))
+        {
+            if (!segment.StartsWith('{')) continue;
+            var name = segment.Trim('{', '}');
+            if (!segment.EndsWith('}') || name.Length == 0 || name.Contains('*') || name.Contains(':') || name.Contains('?')) throw new ArgumentException($"The route value '{segment}' must be a plain {{name}}.", nameof(path));
+            if (!values.Any(v => v.Name == name)) throw new ArgumentException($"The route value '{{{name}}}' of the stream has no declared LiveValue.", nameof(path));
+            routeNames.Add(name);
+        }
+        if (values.Select(v => v.Name).Distinct().Count() != values.Length) throw new ArgumentException("A value is declared twice.", nameof(values));
+        var textCatalog = endpoints.ServiceProvider.GetRequiredService<Base.Ui.TextCatalog>();
         var sp = endpoints.ServiceProvider;
         var hub = sp.GetRequiredService<LiveHub>();
         var streams = sp.GetRequiredService<LiveStreams>();
@@ -133,11 +184,27 @@ public static class LiveChannel
             var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ct);
             if (caller is null) { await HttpErrors.WriteAsync(ctx, Error.Unauthorized()); return; }
             if (!scope.Allows(permission)) { await HttpErrors.WriteAsync(ctx, Error.Forbidden()); return; }
+            // the values of the address: each declared one is checked; a value that is not one of the app's is no such stream
+            var read = new Dictionary<string, string>(values.Length);
+            foreach (var v in values)
+            {
+                if (!routeNames.Contains(v.Name) && request.Query.TryGetValue(v.Name, out var many) && many.Count > 1) { await HttpErrors.WriteAsync(ctx, Error.NotFound()); return; }          // a name sent twice is not one value
+                string? raw = routeNames.Contains(v.Name) ? Convert.ToString(request.RouteValues[v.Name], System.Globalization.CultureInfo.InvariantCulture) : request.Query.TryGetValue(v.Name, out var q) && q.Count == 1 ? q[0] : null;
+                if (string.IsNullOrEmpty(raw))
+                {
+                    if (!v.Optional || routeNames.Contains(v.Name)) { await HttpErrors.WriteAsync(ctx, Error.NotFound()); return; }
+                    raw = "";
+                }
+                else if (raw.Length > LiveValue.MaxLength || !v.Allowed(raw)) { await HttpErrors.WriteAsync(ctx, Error.NotFound()); return; }
+                read[v.Name] = raw;
+            }
+            var language = textCatalog.For(caller.Language, request.Headers.AcceptLanguage).Language;
+            var call = new LiveCall(caller, language, read);
             await scope.Sql.ReleaseAsync();          // the stream waits for a long time: it holds no connection while it does
             if (!streams.TryOpen(caller.UserId, options.PerPerson)) { await HttpErrors.WriteAsync(ctx, Error.TooMany(5)); return; }
             try
             {
-                using var sub = hub.Subscribe(topic(caller));
+                using var sub = hub.Subscribe(topic(call));
                 var response = ctx.Response;
                 response.StatusCode = StatusCodes.Status200OK;
                 response.ContentType = "text/event-stream; charset=utf-8";

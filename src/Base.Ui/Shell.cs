@@ -13,6 +13,11 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
 /// <summary>What the shell knows of the app, made once at start: its name, its mark (the app's icon), the places of its menu and its icon pack.</summary>
 public sealed class ShellInfo
 {
+    /// <summary>
+    /// The app's badges for the places of the menu on EVERY page (<see cref="IMenuBadges"/>), asked of the app's own memory for each place the person may open; a badge a page gives itself wins. Null: only the pages' own.
+    /// </summary>
+    public IMenuBadges? Badges { get; init; }
+
     public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons, bool installable = false)
     {
         foreach (var p in places)
@@ -93,10 +98,16 @@ internal static class ShellFrame
     }
 
     /// <summary>The badge a page gave for a place (the last one given wins), none when it gave none.</summary>
-    private static MenuBadge BadgeOf(List<(string Path, MenuBadge Badge)>? badges, Place p)
+    private static MenuBadge BadgeOf(List<(string Path, MenuBadge Badge)>? badges, Place p, ShellInfo info, Caller caller)
     {
-        if (badges is null) return MenuBadge.None;
-        for (var i = badges.Count - 1; i >= 0; i--) if (badges[i].Path == p.Path) return badges[i].Badge;
+        if (badges is not null)
+            for (var i = badges.Count - 1; i >= 0; i--) if (badges[i].Path == p.Path) return badges[i].Badge;
+        // none from the page: the app's provider answers from memory (it never waits, so every page can ask; a provider that fails shows no badge and never breaks the page)
+        if (info.Badges is { } provider)
+        {
+            try { return provider.For(p, caller); }
+            catch (Exception e) when (e is not OutOfMemoryException) { return MenuBadge.None; }
+        }
         return MenuBadge.None;
     }
 
@@ -127,14 +138,14 @@ internal static class ShellFrame
             var p = info.Places[i];
             if (!Visible(scope, p) || p.MenuOnly) continue;
             if (p.Foot) { anyFoot = true; continue; }
-            NavItem(ref h, p, i == current, BadgeOf(badges, p));
+            NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
         }
         h.Close(Tag.Nav);
         if (anyFoot)
         {
             h.Open(Tag.Nav); h.Class("nav"u8); h.Class("nav-foot"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
             for (var i = 0; i < info.Places.Count; i++)
-                if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i]));
+                if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i], info, caller));
             h.Close(Tag.Nav);
         }
         h.Open(Tag.Button); h.Class("person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, MenuId); h.Set(Attr.AriaHasPopup, "menu");
@@ -173,7 +184,7 @@ internal static class ShellFrame
             var p = info.Places[i];
             if (!Visible(scope, p) || p.MenuOnly) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
-            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p).Write(ref h); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }

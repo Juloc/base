@@ -7,8 +7,8 @@ using Base.Web.Pages;
 
 namespace Base.Web.Settings;
 
-/// <summary>What kind of control a setting has in a <see cref="SettingsGroup"/>: a whole number in a range, an on-off switch, a short text, or one of a few words.</summary>
-public enum SettingKind { Number, Switch, Text, Choice }
+/// <summary>What kind of control a setting has in a <see cref="SettingsGroup"/>: a whole number in a range, an on-off switch, a short text, one of a few words, or a list (one value to a line, the setting is a JSON array of texts).</summary>
+public enum SettingKind { Number, Switch, Text, Choice, List }
 
 /// <summary>
 /// One setting of a group, as the page shows it. The key is the key of a <see cref="SettingRule"/> the app declared (and its rule is what really decides what is stored: this only says how the field looks, OPS-03). <see cref="Default"/> is what the field
@@ -27,6 +27,13 @@ public sealed record SettingField(string Key, SettingKind Kind, string LabelKey)
     public int MaxLength { get; init; } = 200;
 
     public Choice[] Choices { get; init; } = [];
+
+    /// <summary>The most lines of a list.</summary>
+    public int MaxItems { get; init; } = 50;
+
+    /// <summary>A list: several values of ONE setting, one to a line (a <c>TextList</c> rule). Empty takes the setting back to its default. With the rules given to <see cref="SettingsGroup.Read(FormData, IReadOnlyList{SettingField}, SettingRules, SettingScope)"/> the setting's own rule checks the lines.</summary>
+    public static SettingField List(string key, string labelKey, int maxItems = 50, int maxLength = 200, string? hintKey = null) =>
+        new(key, SettingKind.List, labelKey) { MaxItems = maxItems, MaxLength = maxLength, HintKey = hintKey };
 
     public static SettingField Number(string key, string labelKey, int min, int max, int @default, string? hintKey = null) =>
         new(key, SettingKind.Number, labelKey) { Min = min, Max = max, Default = @default.ToString(CultureInfo.InvariantCulture), HintKey = hintKey };
@@ -68,6 +75,7 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
             {
                 JsonValueKind.String => doc.RootElement.GetString() ?? field.Default,
                 JsonValueKind.Number => doc.RootElement.GetRawText(),
+                JsonValueKind.Array => string.Join('\n', doc.RootElement.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString())),
                 JsonValueKind.True => "true",
                 JsonValueKind.False => "false",
                 _ => field.Default,
@@ -88,6 +96,7 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
                 SettingKind.Switch => new FormSwitch(f.Key, f.LabelKey, state, shown == "true", f.HintKey),
                 SettingKind.Choice => Hinted(new FormSelect(f.Key, f.LabelKey, state, f.Choices, shown) { Dropdown = f.Choices.Length > 4 }, f.HintKey),
                 SettingKind.Number => Hinted(new FormControl(f.Key, f.LabelKey, state, ControlKind.Number, start: shown).Range(f.Min.ToString(CultureInfo.InvariantCulture), f.Max == int.MaxValue ? null : f.Max.ToString(CultureInfo.InvariantCulture)).Hints(inputmode: "numeric"), f.HintKey),
+                SettingKind.List => Hinted(new FormControl(f.Key, f.LabelKey, state, ControlKind.Multiline, 0, shown), f.HintKey),
                 _ => Hinted(new FormControl(f.Key, f.LabelKey, state, ControlKind.Text, f.MaxLength, shown), f.HintKey),
             };
         }
@@ -103,13 +112,20 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
     /// The posted form as the changes the service takes: a switch is on when it was posted and off when it was not; a number or a text that is empty takes the setting back to its default; a number that is no whole number, or a choice that is not one of
     /// the options, stands at its field. The range of a number and the length of a text are the rule's check (the service answers an error for the key when it refuses). Returns the input, or the error to show again.
     /// </summary>
-    public static (SaveSettingsInput? Input, Error? Error) Read(FormData form, IReadOnlyList<SettingField> fields)
+    public static (SaveSettingsInput? Input, Error? Error) Read(FormData form, IReadOnlyList<SettingField> fields) => Read(form, fields, null, SettingScope.Instance);
+
+    /// <summary>
+    /// The same, and with the rules of the app given, every change is also asked of the rule of its key (the one that really decides, OPS-03): so every wrong field of the card is named at once, whatever the reason (a kind that does not fit, a line the rule refuses, a range), and nothing
+    /// of the card is saved (FORM-02). A list is split into its lines (blank lines fall away, each line trimmed); more lines than <see cref="SettingField.MaxItems"/> or a longer one than <see cref="SettingField.MaxLength"/> is wrong at the field.
+    /// </summary>
+    public static (SaveSettingsInput? Input, Error? Error) Read(FormData form, IReadOnlyList<SettingField> fields, SettingRules? rules, SettingScope scope)
     {
         var changes = new List<SettingChange>(fields.Count);
         var wrong = new Dictionary<string, string>();
         foreach (var f in fields)
         {
-            var text = form.Get(f.Key).Trim();
+            var text = f.Kind == SettingKind.List ? form.Get(f.Key) : form.Get(f.Key).Trim();
+            var before = changes.Count;
             switch (f.Kind)
             {
                 case SettingKind.Switch:
@@ -125,11 +141,32 @@ public sealed class SettingsGroup(string titleKey, IReadOnlyList<SettingField> f
                     if (f.Choices.Any(c => c.Value == text)) changes.Add(SettingChange.Text(f.Key, text));
                     else wrong[f.Key] = Validator.NotValid;
                     break;
+                case SettingKind.List:
+                    var lines = new List<string>();
+                    foreach (var line in text.Split('\n'))
+                        if (line.Trim() is { Length: > 0 } item) lines.Add(item);
+                    if (lines.Count == 0) changes.Add(SettingChange.Reset(f.Key));
+                    else if (lines.Count > f.MaxItems) wrong[f.Key] = Validator.TooLong;
+                    else if (lines.Any(l => l.Length > f.MaxLength)) wrong[f.Key] = Validator.TooLong;
+                    else changes.Add(SettingChange.List(f.Key, lines));
+                    break;
                 default:
                     if (text.Length == 0) changes.Add(SettingChange.Reset(f.Key));
                     else if (text.Length > f.MaxLength) wrong[f.Key] = Validator.TooLong;
                     else changes.Add(SettingChange.Text(f.Key, text));
                     break;
+            }
+            // the rule of the key has the last word: a change that reads well but that the rule refuses stands at its field now, with the others, not one by one after the save
+            if (rules is not null && changes.Count > before && changes[^1].Json is { } json && !wrong.ContainsKey(f.Key))
+            {
+                var rule = rules.Find(scope, f.Key);
+                string? ok = null;
+                if (rule is not null)
+                {
+                    try { using var doc = JsonDocument.Parse(json); ok = rule.Normalize(doc.RootElement.Clone()); }
+                    catch (JsonException) { }
+                }
+                if (ok is null) { wrong[f.Key] = Validator.NotValid; changes.RemoveAt(changes.Count - 1); }
             }
         }
         if (wrong.Count > 0) return (null, new Error(ErrorKind.Invalid, "invalid", "Please check the marked fields.", wrong));

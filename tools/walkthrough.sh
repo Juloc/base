@@ -5,12 +5,12 @@
 # Then everything is removed again. Look at the pictures before a push; the numbers do not show a page that is merely ugly (TEST-02).
 #
 #   base/tools/walkthrough.sh          in an app (in the base repository: tools/walkthrough.sh walks the start app named in scripts/lib.sh, START_APP_DIR)
-#   base/tools/walkthrough.sh --pictures <folder> "name=path ..."
+#   base/tools/walkthrough.sh --pictures <folder> "name=path ..." [--full-page]   (--full-page: the whole page, not only the window)
 #                                      the README pictures (0.5.1, DOC-04): the named pages at 375 and 1440 px, light and dark, in English, with the
 #                                      made-up rows of walkthrough-seed.sql, into <folder> (docs/screenshots); dev/screenshots.sh calls it
 #
 # Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; the last 3 runs are kept.
-# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
+# An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "403 /path" for a page that answers that status on purpose, a public refusal page; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
 # start app's own pages and wants their behaviours run too) and scripts/walkthrough-seed.sql
 # (rows for the test account, run with psql once the account exists; "select id from users limit 1" is its person).
 # The app is walked with script and without it (PAGE-01), with the time and the counts of every page read from its headers. In the base repository the files of the start app lie in its project
@@ -21,6 +21,7 @@ set -uo pipefail
 pictures_dir=""; pictures=""
 if [ "${1:-}" = --pictures ]; then
   pictures_dir="${2:-}"; pictures="${3:-}"
+  [ "${4:-}" != --full-page ] || export WALK_FULLPAGE=1          # each picture is the whole page, not only the window
   [ -n "$pictures_dir" ] && [ -n "$pictures" ] || { echo 'usage: walkthrough.sh --pictures <folder> "name=path name=path"' >&2; exit 2; }
   mkdir -p "$pictures_dir" && pictures_dir="$(cd "$pictures_dir" && pwd)"
 fi

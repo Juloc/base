@@ -45,6 +45,9 @@ public ref struct Html
 
     public readonly string? FormToken { get; }
 
+    /// <summary>The id of the form being written (<see cref="Form.Id"/>), so a control knows whether the post that is answered was its own form's; null outside a form or in one without an id.</summary>
+    internal string? FormId;
+
     /// <summary>The state of the form the page was answered again with (a failed post), so the first form of the page can show a problem that belongs to no field by itself.</summary>
     internal readonly FormState? Posted { get; }
 
@@ -178,6 +181,28 @@ public ref struct Html
         Put("\""u8);
     }
 
+    /// <summary>Whether a text may stand in an address as the key of a row: 1 to 60 letters, digits and dashes (a name of a rule, a short slug), nothing that could change the address.</summary>
+    public static bool IsRowKey(string? key)
+    {
+        if (string.IsNullOrEmpty(key) || key.Length > 60) return false;
+        foreach (var c in key) if (!(char.IsAsciiLetterOrDigit(c) || c == '-')) return false;
+        return true;
+    }
+
+    /// <summary>The same with a short text key of the row instead of an id (<see cref="IsRowKey"/>): a row that is a rule's name, not a thing with an id. A key that is not one throws.</summary>
+    public void SetUrl(Attr attr, string start, string key, string end = "")
+    {
+        BeforeAttr();
+        if (!attr.IsUrl) throw new ArgumentException($"'{attr.Name}' is not an address attribute.", nameof(attr));
+        if (!IsSafeUrl(start)) throw new ArgumentException("The address has a scheme that is not allowed here (only relative, http, https and mailto).", nameof(start));
+        if (!IsRowKey(key)) throw new ArgumentException("The key of a row is 1 to 60 letters, digits and dashes.", nameof(key));
+        Put(attr.Prefix);
+        EncodeText(start);
+        EncodeText(key);
+        if (end.Length > 0) EncodeText(end);
+        Put("\""u8);
+    }
+
     /// <summary>The id of a row as text (<c>d</c> format), for a value a form posts back.</summary>
     public void SetValue(Attr attr, Guid id)
     {
@@ -289,6 +314,20 @@ public ref struct Html
     public void T(string key, params ReadOnlySpan<(string Name, string Value)> values)
     {
         EndStart();
+        PutWords(key, values);
+    }
+
+    /// <summary>An attribute whose value is a text of the page with words of the page itself in it (each encoded; see <see cref="T(string, ReadOnlySpan{ValueTuple{string, string}})"/>).</summary>
+    public void AttrT(Attr attr, string key, params ReadOnlySpan<(string Name, string Value)> values)
+    {
+        BeforeAttr();
+        Put(attr.Prefix);
+        PutWords(key, values);
+        Put("\""u8);
+    }
+
+    private void PutWords(string key, scoped ReadOnlySpan<(string Name, string Value)> values)
+    {
         var rest = _texts.Get(key).AsSpan();
         while (!rest.IsEmpty)
         {

@@ -220,3 +220,13 @@ drop.size_m = {n} MB
 # the words for a failure that belongs to no field (a notice at the top of a form, FORM-02)
 err.too_many = Too many attempts. Please try again in {seconds} seconds.
 err.failed = Something went wrong. Please try again.
+number.up = up
+number.down = down
+number.flat = unchanged
+span.label = Time span
+span.24h = 24 h
+span.7d = 7 d
+span.30d = 30 d
+span.90d = 90 d
+span.1y = 1 y
+span.all = All

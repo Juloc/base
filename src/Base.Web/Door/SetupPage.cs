@@ -62,7 +62,7 @@ internal sealed class SetupPage(ReadSetupState setupState, BeginSetup begin, Fin
         page.Door().Title("setup.title");
         if (_started is null && !_retry)
         {
-            page.Add(new DoorCard(brand, "setup.title", new SetupIntro(brand.Name), Form.Problem, 1, 2,
+            page.Add(new AuthCard(brand.Mark, "setup.title", new SetupIntro(brand.Name), Form.Problem, 1, 2,
                 new Form("/setup",
                     new FormControl("code", "setup.code", Form, maxLength: 64).LabelHidden("setup.code_placeholder").Hints("off").Raw("characters").Required().Autofocus(),
                     new FormControl("user", "auth.user", Form, maxLength: 100).LabelHidden("setup.user_placeholder").Hints("username").Raw().Required(),
@@ -90,7 +90,7 @@ internal sealed class SetupPage(ReadSetupState setupState, BeginSetup begin, Fin
         else parts.Add(new HiddenField("saved", "1"));
         parts.Add(new El(Tag.Div, new LinkButton("/setup", "common.back"), new Button("setup.finish")).Class("form-actions"));
 
-        page.Add(new DoorCard(brand, "setup.totp_title", new T("setup.totp_intro"), Form.Problem, 2, 2, new Form("/setup", [.. parts]) { Layout = "auth-form" }));
+        page.Add(new AuthCard(brand.Mark, "setup.totp_title", new T("setup.totp_intro"), Form.Problem, 2, 2, new Form("/setup", [.. parts]) { Layout = "auth-form" }));
     }
 }
 

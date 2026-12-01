@@ -88,7 +88,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -104,11 +104,12 @@ public partial class RuleFileTests
         None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)");
         None(scripts, @"\b(XMLHttpRequest|WebSocket|sendBeacon)\b", "a transport the parts do not use (D1: no form sent by script)");
         // the one live transport (step 7b): the live feed follows a server-sent event stream of this server, which only ever sends to the page
-        Assert.Equal(["src/Base.Ui/Components/LiveFeed/LiveFeed.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
-        Assert.Contains("address.origin === location.origin", Repo.Read("src", "Base.Ui", "Components", "LiveFeed", "LiveFeed.js"));
+        // and only stream.js opens it (one connection per address for the feed and the regions of a page); it takes this origin only
+        Assert.Equal(["src/Base.Ui/Components/Script/stream.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
+        Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
-        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
-        foreach (var loader in new[] { "Deferred", "DayList" })
+        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        foreach (var loader in new[] { "Deferred", "DayList", "LiveRegion" })
         {
             Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));
             Assert.DoesNotContain("method:", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));              // a get

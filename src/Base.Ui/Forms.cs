@@ -11,6 +11,8 @@ public sealed class FormData(IFormCollection form)
 
     internal IFormCollection Raw => form;
 
+    internal bool Has(string name) => form.ContainsKey(name);
+
     public string Get(string name) => form.TryGetValue(name, out var v) ? v.ToString() : "";
 
     /// <summary>Every value sent under this name, in order (the check boxes of a list that share one name). Empty when none was sent.</summary>
@@ -47,8 +49,11 @@ public sealed class FormState
     /// A state as a failed post leaves it, made by hand: what was entered and the code of each wrong field. For the catalogue and for tests of a component; a page never makes one, it
     /// gets its state from the pipeline (<see cref="Page.Form"/>).
     /// </summary>
-    public static FormState Failed(IReadOnlyDictionary<string, string> entered, IReadOnlyDictionary<string, string> errors) =>
-        new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors);
+    /// <param name="focus">Whether the first wrong control asks for the focus as it does after a real post (FORM-02). The catalogue says false: an example that steals the focus scrolls the whole page to itself.</param>
+    public static FormState Failed(IReadOnlyDictionary<string, string> entered, IReadOnlyDictionary<string, string> errors, bool focus = true) =>
+        new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors) { _noFocus = !focus };
+
+    private bool _noFocus;
 
     /// <summary>
     /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout, a name that is taken). Null on a first visit and when every problem has a field.
@@ -58,9 +63,10 @@ public sealed class FormState
     public Error? Problem { get { _problemRead = true; return _problem; } }
 
     /// <summary>The problem for the notice the first form writes by itself; null when the page took it into its own hands, when there is none, and after it was given once.</summary>
-    internal Error? ClaimNotice()
+    internal Error? ClaimNotice(string? formId = null)
     {
         if (_problem is null || _problemRead || _noticeClaimed) return null;
+        if (PostedId.Length > 0 && formId != PostedId) return null;          // the page has several forms and says which one was sent: the notice stands in that one
         _noticeClaimed = true;
         return _problem;
     }
@@ -68,8 +74,28 @@ public sealed class FormState
     /// <summary>Whether the person's own entries are shown (an answer to a failed post).</summary>
     public bool Entered => _entered is not null;
 
-    /// <summary>The value to show in a field: what was entered, else the starting value.</summary>
-    public string Value(string name, string start = "") => _entered is { } e ? e.Get(name) : start;
+    /// <summary>The hidden field a <see cref="Form"/> with an id writes: the id of the form, so the answer to a post knows which of the page's forms was sent.</summary>
+    public const string FormField = "_form";
+
+    /// <summary>The id of the form that was posted; empty when the page's forms have no ids or nothing was posted.</summary>
+    internal string PostedId => _entered is { } e ? e.Get(FormField) : "";
+
+    /// <summary>
+    /// The value to show in a field: what was entered, else the starting value. When the posted form said which form it was (a <see cref="Form"/> with an <see cref="Form.Id"/>), a name that form did not send is the starting value,
+    /// so reading a value of another form of the page never gives "empty"; the controls themselves do the same by the form they stand in.
+    /// </summary>
+    public string Value(string name, string start = "") => _entered is { } e ? (PostedId.Length > 0 && !e.Has(name) ? start : e.Get(name)) : start;
+
+    /// <summary>The values entered under a name that was sent several times (the boxes of a <see cref="CheckList"/>) when its form was posted, else <paramref name="start"/>.</summary>
+    public IReadOnlyList<string> Values(string name, IReadOnlyList<string>? start = null) => _entered is { } e ? (PostedId.Length > 0 && !e.Has(name) ? start ?? [] : e.GetAll(name)) : start ?? [];
+
+    internal IReadOnlyList<string> ValuesIn(string? formId, string name, IReadOnlyList<string>? start) => Owns(formId) ? _entered!.GetAll(name) : start ?? [];
+
+    /// <summary>Whether the post that is answered was the form with this id (or the page's forms carry no ids, then every form counts as sent): only then its controls show what was entered.</summary>
+    internal bool Owns(string? formId) => _entered is not null && (PostedId.Length == 0 || formId == PostedId);
+
+    /// <summary>The value of a control that stands in the form <paramref name="formId"/>: what was entered when that form was posted, else the starting value (the other forms of a page keep theirs).</summary>
+    internal string ValueIn(string? formId, string name, string start = "") => Owns(formId) ? _entered!.Get(name) : start;
 
     private bool _focusClaimed;
 
@@ -78,7 +104,7 @@ public sealed class FormState
     /// </summary>
     internal bool ClaimFocus()
     {
-        if (_errors is null || _focusClaimed) return false;
+        if (_errors is null || _focusClaimed || _noFocus) return false;
         _focusClaimed = true;
         return true;
     }

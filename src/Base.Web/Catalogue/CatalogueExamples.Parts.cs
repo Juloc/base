@@ -146,6 +146,48 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
+    [Example("Lists", "Span chooser", "A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods. BackSpans reads the address back and says where the span starts.", typeof(SpanChooser), typeof(BackSpans))]
+    private static IComponent SpanChooserExample()
+    {
+        // show
+        return new SpanChooser("/base/catalog", BackSpans.FromQuery(null, BackSpan.Month));
+        // end
+    }
+
+    [Example("Forms", "Check list", "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not form fields). The post carries every ticked value (FormData.GetAll); after a failed post the boxes show what was ticked and the error stands under the list.", typeof(CheckList), typeof(CheckRow))]
+    private static IComponent CheckListExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "days", ["days"] = "" }, new Dictionary<string, string> { ["days"] = "required" }, focus: false);
+        return new Form("/base/catalog", new CheckList("days", "catalog.p7a.checks.label", failed, [new("mon", "catalog.p7a.checks.mon", true), new("tue", "catalog.p7a.checks.tue"), new("wed", "catalog.p7a.checks.wed")]),
+            new Button("catalog.hint.try", ButtonKind.Tonal)) { Id = "days" };
+        // end
+    }
+
+    [Example("Forms", "Choice tiles in error", "The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).", typeof(ChoiceTiles))]
+    private static IComponent ChoiceTilesErrorExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["backup"] = "" }, new Dictionary<string, string> { ["backup"] = "required" }, focus: false);
+        return new ChoiceTiles("backup", "catalog.p7a.tiles.label", failed,
+            [
+                new Tile("daily", "catalog.p7a.tiles.daily", "catalog.p7a.tiles.daily_line"),
+                new Tile("weekly", "catalog.p7a.tiles.weekly", "catalog.p7a.tiles.weekly_line"),
+            ]);
+        // end
+    }
+
+    [Example("Forms", "Two forms on a page", "A page of several forms: each Form has an Id and posts it (hidden _form). After a failed post of the second form the first keeps its own values, and the error stands in the form that was sent.", typeof(Form))]
+    private static IComponent TwoFormsExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "second", ["amount"] = "500" }, new Dictionary<string, string> { ["amount"] = "out_of_range" }, focus: false);
+        return new El(Tag.Div,
+            new Form("/base/catalog", new FormControl("title", "catalog.field.title", failed, start: "Kept as it was"), new Button("common.save")) { Id = "first" },
+            new Form("/base/catalog", new FormControl("amount", "catalog.field.amount", failed, ControlKind.Number).Range("0", "100"), new Button("common.save")) { Id = "second" }).Class("stack");
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
@@ -193,6 +235,7 @@ internal static partial class CatalogueExamples
             new El(Tag.Div, new Ring(21, 30), new Ring(7, 30) { State = "warn", LabelKey = "catalog.p7a.ring.left", TextKey = "catalog.p7a.ring.short" }, new Ring(1, 30) { State = "danger", Text = "1d" }, new Ring(30, 30) { State = "ok" }).Class("cluster"),
             new Meter(3200, 10000) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(92, 100) { LabelKey = "catalog.p7a.meter.storage", Tone = "danger" },
+            new Meter(3.2, 10) { LabelKey = "catalog.p7a.meter.storage", Text = "3.2 of 10 GB" },
             new Meter(1, 1000) { LabelKey = "catalog.p7a.meter.storage", Cat = 4 },
             new Spark([12, 40, 33, 90, 120, 80, 340, 210]) { Label = "Requests of the last 24 hours: 12 to 340" },
             new Spark([5, 4, 6, 2, 1]) { Tone = "danger", Min = null }).Class("stack");
