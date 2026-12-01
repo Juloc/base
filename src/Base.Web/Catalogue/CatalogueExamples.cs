@@ -356,7 +356,7 @@ internal static partial class CatalogueExamples
         // show
         return new ConfirmDialog("catalog.confirm.off_title",
             [new Muted(new El(Tag.Strong, new Text("Groceries <weekly>"))), new Muted("catalog.confirm.off_question2")],
-            "catalog.confirm.off", "/base/catalog", "/base/catalog", danger: true, icon: "");
+            "catalog.confirm.off", "/base/catalog", "/base/catalog", danger: true, icon: "") { Id = "confirm-dialog-form" };
         // end
     }
 
