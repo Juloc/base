@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.0.0-dev.4 (pre-release of 1.0.0; 1.0.0 is not released)
+
+- **Third pilot round (all source-compatible):** a post without a form body is a 400, not a 500; a `Form` with an `Id` says which form was posted (it now writes a hidden `_form`); `AuthCard` and `AppMark` are public; `SettingField.List` and `SettingsGroup.Read(..., rules, scope)`; `CheckList`; `ChoiceTiles` shows its error; `SignInHost`; `MapLiveStream` with declared values and `LiveCall`; `LiveRegion`, `LiveHub.PublishRegion` and one shared stream connection; `NumberBox` text and `Change`; `Meter` fractions; `IMenuBadges`; `Deferred` to 3200 px; `FeedItem.Href`/`MarkKey`; `ChartSeries.Tone`; `SpanChooser`; `Tag.Custom`; row keys; walkthrough `403 /path` lines and `--full-page`; `PageContext.Request`. What may show in an app's pictures or tests: forms with an `Id` have one more hidden field; on a phone a table's row actions other than the main one are hidden.
+
 ## 1.0.0-dev.3 (pre-release of 1.0.0; 1.0.0 is not released)
 
 - **Timeline:** `TimelineEntry` has `Href` (a link title), `Actions` (`TimelineAction[]`, link buttons) and `Detail` (a folding component); the timeline now links its stylesheet (`Timeline.css` was never linked, so the title did not take the room beside the time). `Day` and `Title` are `string?` (a key may stand in their place).
@@ -19,7 +23,6 @@ what apps rely on; such changes are marked **Breaking**.
 - **`AppKit` of the template:** `StartAsync(background: false)` also leaves out a hosted service registered by a factory (`AddHostedService(sp => new T(...))`, found by the type the factory returns); a factory that returns `IHostedService` hides its class and cannot be named.
 - **The walkthrough looks for the appearance card** (the colour swatches behaviour) among the settings pages it walked instead of assuming `/settings`; with none it skips the behaviour and names that in the summary.
 - **Docs (`docs/GUIDE.md`):** what a post answered with `Render` or `Again` does with `Load`, how to find a table's page size against the 100 kB, and where `TableGroup.Count` may come from.
-- **Third pilot round (all source-compatible):** a post without a form body is a 400, not a 500; a `Form` with an `Id` says which form was posted (it now writes a hidden `_form`); `AuthCard` and `AppMark` are public; `SettingField.List` and `SettingsGroup.Read(..., rules, scope)`; `CheckList`; `ChoiceTiles` shows its error; `SignInHost`; `MapLiveStream` with declared values and `LiveCall`; `LiveRegion`, `LiveHub.PublishRegion` and one shared stream connection; `NumberBox` text and `Change`; `Meter` fractions; `IMenuBadges`; `Deferred` to 3200 px; `FeedItem.Href`/`MarkKey`; `ChartSeries.Tone`; `SpanChooser`; `Tag.Custom`; row keys; walkthrough `403 /path` lines and `--full-page`; `PageContext.Request`. What may show in an app's pictures or tests: forms with an `Id` have one more hidden field; on a phone a table's row actions other than the main one are hidden.
 - Nothing is breaking: every changed shape is source-compatible (new optional properties and parameters, an overload of `Hint`, `Day` and `Title` of an entry are now nullable).
 
 ## 1.0.0-dev.2 (pre-release of 1.0.0; 1.0.0 is not released)
