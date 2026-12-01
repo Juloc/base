@@ -287,5 +287,6 @@ public class ServiceEndpointTests
     {
         public ValueTask<CallerRead> ReadAsync(Base.Data.SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(null, null));
         public ValueTask<bool> HoldsAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
+        public ValueTask<bool> SpendProofAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
     }
 }

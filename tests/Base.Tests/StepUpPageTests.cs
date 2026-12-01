@@ -20,6 +20,7 @@ public class StepUpPageTests
     {
         public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
         public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
+        public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
     }
 
     private sealed class Dangerous : Service<None, string>
