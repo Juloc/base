@@ -158,9 +158,33 @@ internal static partial class CatalogueExamples
     private static IComponent CheckListExample()
     {
         // show
-        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "days", ["days"] = "" }, new Dictionary<string, string> { ["days"] = "required" });
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "days", ["days"] = "" }, new Dictionary<string, string> { ["days"] = "required" }, focus: false);
         return new Form("/base/catalog", new CheckList("days", "catalog.p7a.checks.label", failed, [new("mon", "catalog.p7a.checks.mon", true), new("tue", "catalog.p7a.checks.tue"), new("wed", "catalog.p7a.checks.wed")]),
             new Button("catalog.hint.try", ButtonKind.Tonal)) { Id = "days" };
+        // end
+    }
+
+    [Example("Forms", "Choice tiles in error", "The same tiles after a failed post: the error stands under them in words with a mark, like every other control's (FORM-02).", typeof(ChoiceTiles))]
+    private static IComponent ChoiceTilesErrorExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["backup"] = "" }, new Dictionary<string, string> { ["backup"] = "required" }, focus: false);
+        return new ChoiceTiles("backup", "catalog.p7a.tiles.label", failed,
+            [
+                new Tile("daily", "catalog.p7a.tiles.daily", "catalog.p7a.tiles.daily_line"),
+                new Tile("weekly", "catalog.p7a.tiles.weekly", "catalog.p7a.tiles.weekly_line"),
+            ]);
+        // end
+    }
+
+    [Example("Forms", "Two forms on a page", "A page of several forms: each Form has an Id and posts it (hidden _form). After a failed post of the second form the first keeps its own values, and the error stands in the form that was sent.", typeof(Form))]
+    private static IComponent TwoFormsExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "second", ["amount"] = "500" }, new Dictionary<string, string> { ["amount"] = "out_of_range" }, focus: false);
+        return new El(Tag.Div,
+            new Form("/base/catalog", new FormControl("title", "catalog.field.title", failed, start: "Kept as it was"), new Button("common.save")) { Id = "first" },
+            new Form("/base/catalog", new FormControl("amount", "catalog.field.amount", failed, ControlKind.Number).Range("0", "100"), new Button("common.save")) { Id = "second" }).Class("stack");
         // end
     }
 

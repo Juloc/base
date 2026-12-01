@@ -91,6 +91,7 @@ catalog.field.grid_view = Tiles
 catalog.colour.label = Colour
 catalog.colour.hint = The colour of this person; every other colour follows it.
 catalog.table.label = Example entries
+catalog.table.switch = Aktiv
 catalog.table.name = Entry
 catalog.table.state = State
 catalog.table.created = Created
