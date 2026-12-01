@@ -37,3 +37,7 @@ A lesson that keeps coming back becomes a rule.
 - **A build chat could not start because the disk was full.** The Docker build cache had grown to 18 GB. *Prevents it:* remove probe images and containers after use, and empty the build cache now and then.
 - **A memory dump nearly went into a public commit** (0.4.12). A crashed git left a 2.6 MB core file in the repository, and `git add -A` took it. *Prevents it:* `.gitignore` has `core.[0-9]*`; look at `git status` before every commit, not only at `git diff`.
 - **The walkthrough saw no layout jump at phone width** (0.5.1, before its release). With the browser's phone mode switched on (`mobile: true` of the DevTools protocol), Chromium reported a layout shift of 0 for a page that jumps on purpose. *Prevents it:* the walkthrough uses a narrow window without that mode; a new measurement is tried against a page that is broken on purpose before it is believed.
+
+## Desktop
+
+- **The Avalonia desktop smoke window closed but the process hung.** The local server cleanup inherited the dispatcher synchronization context after its event loop had stopped. *Prevents it:* restore the caller context and require the smoke program to exit after the bundled page checks in.

@@ -31,14 +31,23 @@ use_source() {
 
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC
 copy_base() {
-  local app="$1" dest="$1/base" m
+  local app="$1" desktop="${2:-}" dest="$1/base" m
+  local modules="$BASE_MODULES"
+  if [ "$desktop" = --desktop ]; then
+    [ -d "$BASE_SRC/src/Base.Desktop" ] || fail "this Base snapshot has no desktop profile"
+    modules="$modules Base.Desktop"
+  fi
   rm -rf "$dest"
   mkdir -p "$dest/src"
-  for m in $BASE_MODULES; do
+  for m in $modules; do
     mkdir -p "$dest/src/$m"
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 -I{} cp --parents {} "$dest/src/$m/")
   done
   cp -r "$BASE_SRC/ui" "$dest/ui"
+  if [ "$desktop" = --desktop ]; then
+    cp "$BASE_SRC/docs/DESKTOP.md" "$dest/DESKTOP.md"
+    cp "$BASE_SRC/LICENSE" "$dest/LICENSE"
+  fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
