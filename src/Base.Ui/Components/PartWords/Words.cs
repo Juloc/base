@@ -24,9 +24,6 @@ public readonly record struct Words
     /// <summary>Words of the data (a name, an actor): a plain text, encoded when written.</summary>
     public static Words Data(string text) => new(null, null, 0, false, text);
 
-    /// <summary>A key given as a piece with no values: <c>"timeline.ok"</c> where a <see cref="Words"/> is expected.</summary>
-    public static implicit operator Words(string key) => Key(key);
-
     internal void Write(ref Html h)
     {
         if (_key is null) { if (_text is not null) h.Text(_text); }
