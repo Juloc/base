@@ -255,7 +255,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Number boxes", "One to four number boxes in a row: a tonal icon, a big number and a label; a box with a link leads to the list it counts. A grid of two columns on a phone. A count a list must not make itself comes in a deferred part (see Parts with script).", typeof(NumberBox), typeof(NumberStrip))]
+    [Example("Lists", "Number boxes", "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts. A grid of two columns on a phone. A count a list must not make itself comes in a deferred part (see Parts with script).", typeof(NumberBox), typeof(NumberStrip))]
     private static IComponent NumberBoxExample()
     {
         // show

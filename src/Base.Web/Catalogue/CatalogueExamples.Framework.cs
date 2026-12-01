@@ -156,7 +156,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Menu badge", "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge). It costs no trip. This page gives a count of 3 to the first place and a dot to the second: look at the side list, or at the pill of a phone.", typeof(MenuBadge))]
+    [Example("Frame", "Menu badge", "A dot, a count or a mark on a place of the menu, given by the page from what it has already read (page.Badge). It costs no trip. This page gives a count of 3 to the first place and a dot to the second: look at the side list, or at the bar of a phone.", typeof(MenuBadge))]
     private static IComponent MenuBadgeExample()
     {
         // show

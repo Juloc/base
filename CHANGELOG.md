@@ -4,6 +4,35 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.0.2 (unreleased)
+
+**The look (B2).** The owner chose a new look after two rounds of pictures: flat and calm instead of tonal and glassy, and denser, because a list is read all day. Nothing about how to write a page changes; the look is the tokens and the stylesheets. An app that took the sync only needs a look at its own pages (below).
+
+- **What it looks like:** a white (light) or near-black (dark) screen, hairline borders instead of shadows and glass, cool neutral greys not tinted by the accent, a blue default accent (hue 261), radius 14 (20 for sheets and dialogs). The main button is a filled accent, the others are outlined, a danger button is soft red. A list row is about 55 px on a phone (was 60: title 15 px, second line 12 px), a field and a segmented control are 44 px, the page title is 27 px, cards and sections have less padding. Number values are plain text (a 11 px label over the value), not boxes. Section labels are uppercase 11 px.
+- **The menu on a phone** is a flat bar at the bottom with a hairline on top, not a floating pill; the place you are in is in ink, the others are muted.
+- **Fonts:** Inter (text) and Space Grotesk (headings) are bundled as variable woff2 files (352 KB and 49 KB), served by the app itself under the build id and cached for good; nothing is asked from another server (SIL OFL 1.1, `THIRD-PARTY.md`). `--font` and `--font-head` name them with the system fonts as the fall-back; `Assets` serves `.woff2` as `font/woff2` and does not compress it again. An app that sets its own font keeps it.
+- **A tick stands left of its title** in the two-line rows of a phone: a 26 px rounded square with a 2 px border, filled accent with a tick when done; the tap area is 44 px. **New:** `RowKind.Done` (the button of a done row, the filled box on a phone, a quiet icon on a wide screen); a `Main` button with `Ic.Check` now has the class `tick` (the markup is `btn mini tick`, **breaking for a test that compares the exact markup**). Another `Main` button keeps its place at the right.
+- **"Select"** of a table is a small quiet text button in the head of the list, not a button of its own in the card. The state (`Open`, `Done`) is plain coloured text in the second line on a phone and a small soft badge on a wide screen.
+- **The head of a page:** one icon button as the action (the pen of a detail page) stays at the end of the head, level with the first line; a long title wraps beside it.
+- **Forms** are tighter: 6 px from label to field, 12 px between fields, a hint of 12 px, fields of 44 px (`--input-h` was 46).
+
+**Faults of the look found by caddy (1.0.1), fixed:**
+
+- **The current tab was never shown:** `Tabs` writes `aria-current="page"` but the stylesheet styled `aria-selected`. Both are styled now, and the meaningless `selected` attribute on a link is gone (**breaking for a test that compares the exact markup**).
+- **A row of tabs that scrolls** opens at the current tab (`scroll-initial-target`, no script) and shows a soft edge where more is hidden.
+- **A question with two buttons** (`Confirm`, the step-up page: `size: 's'`) is a sheet at the bottom of a phone, as high as its content, not a full-height page.
+- **The order of buttons** is one everywhere: the main button last, at the right, cancel before it. The rows of the connection forms (save, check, remove) were main first; they are drawn the other way round with `.form-actions.reverse` (the markup order stays, so Enter still sends the main one).
+- **The main button of the door pages** looked pale in light; the filled accent of B2 reads clearly (checked on the sign-in and setup pages).
+- **The round icon of a group row cut in half** by the left edge could not be reproduced in the B2 look (groups and tree rows, phone and wide, light and dark); please tell if it still shows in an app.
+
+**What an app notices, and what to do after the sync**
+
+- **Its own CSS** that relied on glass (`--glass`, `--blur`, `backdrop-filter` on its own parts), on the pill of the phone menu (`.tab-pill`, a floating `.shell-tabs`) or on the old radii (20 and 28) looks flat now: the token names are kept (`--glass` is the flat surface, `--blur` is `none`), so nothing breaks, but look at each page at 375 px and wide, light and dark. An app that has a colour other than the blue sets it as before (`--accent-color` or `--accent-hue`).
+- **`Deferred` heights for number strips:** the numbers are one row of text now, 40 px high on a wide screen and on a phone, so `new Deferred(url, 80, 120)` becomes `new Deferred(url, 40, 40)`; a wrong height makes the page jump when the part arrives (the walkthrough measures it).
+- **Row buttons:** a table whose `Main` button is a check icon shows a tick box left of the title on a phone. A table whose done rows had a quiet button should use `RowKind.Done` with `Ic.Check`, so done rows have their filled box too (a row without a tick is kept in line with the others). A test that compares the markup of a row button expects `btn mini tick`.
+- **Fonts:** the first paint may show the system font for a moment (`font-display: swap`). A Content Security Policy needs nothing new (`font-src 'self'` was there).
+- **Tests of an app** that read `.shell-tabs` as a pill, `[aria-selected]` of `Tabs` or the exact markup named above must change.
+
 ## 1.0.1 (unreleased)
 
 Two parts the pilot app handed over (CODE-07): a page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.
