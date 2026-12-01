@@ -25,7 +25,7 @@ public sealed class Tag
     /// <summary>
     /// The element of an app's own custom element (the script of the app's page defines it): a name that the platform allows for one (lower-case letters and digits in parts joined by dashes, at least one dash, at most 40 characters), that is not one of the
     /// eight names the platform reserves and does not start with <c>b-</c> (those are the base's: a page cannot write an element of the base by another way). The name is checked HERE, once, with the bytes made once; a bad name throws at that call, so
-    /// make it in a static field (<c>static readonly Tag Tiles = Tag.Custom("caddy-tiles")</c>) and the start of the app fails, not a request. The same name gives the same tag. Nothing else is opened up: an attribute still goes through the checked <see cref="Attr"/>.
+    /// make it in a static field (<c>static readonly Tag Tiles = Tag.Custom("app-tiles")</c>) and the start of the app fails, not a request. The same name gives the same tag. Nothing else is opened up: an attribute still goes through the checked <see cref="Attr"/>.
     /// </summary>
     public static Tag Custom(string name)
     {

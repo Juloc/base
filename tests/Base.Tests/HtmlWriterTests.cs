@@ -126,7 +126,7 @@ public class HtmlWriterTests
 public class CustomElementTests
 {
     [Theory]
-    [InlineData("caddy-tiles")]
+    [InlineData("app-tiles")]
     [InlineData("x-1")]
     [InlineData("my-long-name-2")]
     public void An_app_may_name_its_own_element(string name)
@@ -144,7 +144,7 @@ public class CustomElementTests
     [InlineData("b-feed")]
     [InlineData("b-mine")]
     [InlineData("font-face")]
-    [InlineData("Caddy-Tiles")]
+    [InlineData("App-Tiles")]
     [InlineData("a-b>")]
     [InlineData("a-b onclick=x")]
     [InlineData("a--b")]

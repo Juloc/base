@@ -261,6 +261,6 @@ An app asks the AI of the hub in one line and gets the text or a fixed code (AI-
 - **A menu badge on every page:** register `IMenuBadges` (a singleton); the shell asks it for each place the person may open when the page gave none itself. It must answer from memory: no await, no database. A provider that throws shows no badge.
 - **`Deferred`** goes up to 3200 px (steps of 40). **`FeedItem`** has `Href` and `MarkKey`. **`ChartSeries`** has `Tone` (`ok`, `warn`, `danger`).
 - **`SpanChooser(path, current)`** with `BackSpans` (24 h, 7 d, 30 d, 90 d, 1 y, all; `span=` in the address, `Start(span, now)`), beside `PeriodStepper`.
-- **An element of your own:** `Tag.Custom("caddy-tiles")` (a name with a dash, not `b-...`, checked once; make it in a static field).
+- **An element of your own:** `Tag.Custom("app-tiles")` (a name with a dash, not `b-...`, checked once; make it in a static field).
 - **A row with a text key:** `RowAction.Link/Post(ref h, start, "rule-name", end, ...)` and `TableActive<T>.ByKey(...)` take a key of letters, digits and dashes (encoded) besides a `Guid`.
 - **When `Load` runs after a post:** `PageResult.Again`, `ShowAgain` and `From(error)` run `Load` once, after `Post`; `Render` runs none; `Redirect` leaves for a request that loads as a visit.
