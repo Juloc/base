@@ -156,8 +156,8 @@ public class ReleaseCandidatePartsTests
         ChartPoint[] points = [new("Mon", [3, 2]), new("Tue", [5, 1])];
         var keyed = new Chart("k1", [ChartSeries.Keyed("span.all", 1), new ChartSeries("Plain <&>", 2)], points) { TitleKey = "chart.total" };
         var en = Render(keyed);
-        Assert.Contains("<span class=\"ch-key\"><i class=\"ch-swatch ch-s1\"></i>All</span>", en);
-        Assert.Contains("<span class=\"ch-key\"><i class=\"ch-swatch ch-s2\"></i>Plain &lt;&amp;&gt;</span>", en);
+        Assert.Contains("<span class=\"ch-key\" data-k=\"0\"><i class=\"ch-swatch ch-s1\"></i>All</span>", en);
+        Assert.Contains("<span class=\"ch-key\" data-k=\"1\"><i class=\"ch-swatch ch-s2\"></i>Plain &lt;&amp;&gt;</span>", en);
         Assert.Contains("All: 8 in total, at most 5.", en);                                         // the sentence has the words of the key (and the data's words, encoded, the same way)
         Assert.Contains("Plain &lt;&amp;&gt;: 3 in total, at most 2.", en);
         Assert.Contains(">All</th>", en);                                                              // the table of values for a screen reader and the tip
