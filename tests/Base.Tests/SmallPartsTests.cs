@@ -163,3 +163,27 @@ public class SmallPartsTests
         Assert.Contains("a.example.com\nb.example.com", html);
     }
 }
+
+public class SpanChooserTests
+{
+    [Fact]
+    public void A_span_is_read_from_the_address_counted_back_from_now_and_offered_as_links()
+    {
+        var now = new DateTimeOffset(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);
+        Assert.Equal(BackSpan.Quarter, BackSpans.FromQuery("90d"));
+        Assert.Equal(BackSpan.Week, BackSpans.FromQuery("x\" onclick"));
+        Assert.Equal(BackSpan.Month, BackSpans.FromQuery(null, BackSpan.Month));
+        Assert.Equal(now.AddHours(-24), BackSpans.Start(BackSpan.Day, now));
+        Assert.Equal(new DateTimeOffset(2025, 11, 30, 12, 0, 0, TimeSpan.Zero), BackSpans.Start(BackSpan.Year, now));
+        Assert.Null(BackSpans.Start(BackSpan.All, now));
+        foreach (var s in BackSpans.Offered) Assert.Equal(s, BackSpans.Parse(BackSpans.Name(s)));
+
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Base.Ui.Texts.Load(typeof(Page).Assembly)["en"]);
+        new SpanChooser("/stats", BackSpan.Week, keep: "host=a.example.com").Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("href=\"/stats?span=7d&amp;host=a.example.com\"", html);
+        Assert.Contains("chip on\" href=\"/stats?span=7d", html);
+        Assert.Equal(6, html.Split("<a ").Length - 1);
+    }
+}
