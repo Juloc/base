@@ -11,6 +11,8 @@ namespace StartApp.Items;
 /// the count before the call, the call, the fixed codes). The answer is shown on the page after the post: no redirect, because an answer is not kept anywhere. Every fixed code of the AI is its text; without a hub it says the AI is off, in words. A page that
 /// calls another server is slow by nature and exempt from the 30 ms (PERF-01); the page itself reads one service.
 /// </summary>
+// Budget: the call through the hub is an Execute service (no connection of the framework); the key store, the usage count and the audit line it writes are its own connections (11 trips), PERF-02.
+[Budget(Calls = 3, Trips = 11)]
 [Page("/ask", "items.read", MaxBody = 4096)]
 public sealed class AskPage(ReadAiState state, ReadOpenTitles titles, AskAi ask) : Page
 {

@@ -31,6 +31,12 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     /// </summary>
     public DbCounter Foreign { get; } = new();
 
+    /// <summary>
+    /// What the renewal of the session did while the caller was read (a rare extra: every 10 minutes of a person's use at most). Counted and shown (<c>rtrips</c> in <c>X-Base-Counts</c>), but not part of <see cref="Trips"/>, <see cref="Statements"/>
+    /// or <see cref="ForeignConnections"/>, so a page's budget and the budget test do not see it.
+    /// </summary>
+    public DbCounter Renewal { get; } = new();
+
     /// <summary>Trips and statements of the read connection plus those of foreign connections: what the page really asked. The write transactions are counted apart.</summary>
     public int Trips => Sql.Trips + Foreign.Trips;
     public int Statements => Sql.Statements + Foreign.Statements;
@@ -39,7 +45,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     public int ForeignConnections => Foreign.Connections;
 
     /// <summary>Every connection the request took from a pool: the read connection (each time), one per write transaction and the foreign ones.</summary>
-    public int Connections => Sql.Opened + WriteTransactions + Foreign.Connections;
+    public int Connections => Sql.Opened + WriteTransactions + Foreign.Connections + Renewal.Connections;
     private int WriteTransactions { get; set; }
 
     /// <summary>
@@ -59,7 +65,11 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         if (_resolved) return Caller;
         _resolved = true;
         if (string.IsNullOrEmpty(sessionToken)) return null;
-        var read = await callers.ReadAsync(Sql, sessionToken, ct);
+        // a renewal of the session (the cookie is due, or last_seen is stale) runs on a connection of its own while the caller is read; it is counted apart (Renewal), never against the page's budget
+        var before = RequestDb.Enter(Renewal);
+        CallerRead read;
+        try { read = await callers.ReadAsync(Sql, sessionToken, ct); }
+        finally { RequestDb.Enter(before); }
         Caller = read.Caller;
         NewSessionToken = read.NewToken;
         return Caller;
