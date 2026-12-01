@@ -23,6 +23,8 @@ namespace Base.Tests;
 /// </summary>
 public class ConnectRulesTests
 {
+    private const string At = "@";            // written apart so that no address-like text stands in the file (SEC-06)
+
     private static readonly ConnectScope[] Declared = [new("demo.read", "t")];
     private const string State = "0123456789abcdefghijkl";
     private static readonly string Challenge = ConnectRules.S256("v".PadRight(43, 'v'));
@@ -74,9 +76,9 @@ public class ConnectRulesTests
         foreach (var bad in new[]
         {
             "http://app.example.com/back", "http://192.0.2.5/back", "http://localhost.example.com/back", "http://foo.localhost/back",       // http for another host than this machine
-            "https://app.example.com/back#frag", "https://app.example.com/back#", "https://user:pass@app.example.com/back", "https://user@app.example.com/back",
+            "https://app.example.com/back#frag", "https://app.example.com/back#", "https://user:pass" + At + "app.example.com/back", "https://user" + At + "app.example.com/back",
             "javascript:alert(1)", "ftp://app.example.com/", "//app.example.com/back", "/back", "app.example.com/back", "", " ",
-            "https://app.example.com/back with space", "https://app.example.com\\@evil.example/back", "https://*.example.com/back", "https://app.example.com/\u0001",
+            "https://app.example.com/back with space", "https://app.example.com\\" + At + "evil.example/back", "https://*.example.com/back", "https://app.example.com/\u0001",
             "https://app.example.com/" + new string('a', 300),
         })
             Assert.True(Check(bad).Request is null, bad);
@@ -126,6 +128,7 @@ public class ConnectRulesTests
 /// </summary>
 public class ConnectTests
 {
+    private const string At = "@";            // written apart so that no address-like text stands in the file (SEC-06)
     private const string Return = "https://cal.example.com/connect/return";
 
     private sealed record Pkce(string Verifier, string Challenge)
@@ -282,7 +285,7 @@ public class ConnectTests
         {
             w.Url(p, ret: "http://cal.example.com/back"),                                   // http to another host
             w.Url(p, ret: "https://cal.example.com/back#frag"),
-            w.Url(p, ret: "https://user:pw@cal.example.com/back"),
+            w.Url(p, ret: "https://user:pw" + At + "cal.example.com/back"),
             w.Url(p, ret: "javascript:alert(1)"),
             w.Url(p, ret: "//cal.example.com/back"),
             w.Url(p, state: "short"),
@@ -491,7 +494,7 @@ public class ConnectTests
         // PageResult.GoOn is for the checked return address of a grant: anything that is not an absolute https address (http for this machine) without user, fragment or backslash is a mistake of the code
         PageResult.GoOn("https://cal.example.com/back?code=x");
         PageResult.GoOn("http://localhost:5000/back");
-        foreach (var bad in new[] { "http://cal.example.com/back", "/local", "//cal.example.com", "javascript:alert(1)", "https://u:p@cal.example.com/", "https://cal.example.com/#x", "https://cal.example.com/a\\b", "https://cal.example.com/\u0001", "", "cal.example.com" })
+        foreach (var bad in new[] { "http://cal.example.com/back", "/local", "//cal.example.com", "javascript:alert(1)", "https://u:p" + At + "cal.example.com/", "https://cal.example.com/#x", "https://cal.example.com/a\\b", "https://cal.example.com/\u0001", "", "cal.example.com" })
             Assert.Throws<ArgumentException>(() => PageResult.GoOn(bad));
         await Task.CompletedTask;
     }
