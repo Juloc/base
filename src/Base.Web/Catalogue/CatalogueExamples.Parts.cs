@@ -146,6 +146,16 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
+    [Example("Forms", "Check list", "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not form fields). The post carries every ticked value (FormData.GetAll); after a failed post the boxes show what was ticked and the error stands under the list.", typeof(CheckList), typeof(CheckRow))]
+    private static IComponent CheckListExample()
+    {
+        // show
+        var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "days", ["days"] = "" }, new Dictionary<string, string> { ["days"] = "required" });
+        return new Form("/base/catalog", new CheckList("days", "catalog.p7a.checks.label", failed, [new("mon", "catalog.p7a.checks.mon", true), new("tue", "catalog.p7a.checks.tue"), new("wed", "catalog.p7a.checks.wed")]),
+            new Button("catalog.hint.try", ButtonKind.Tonal)) { Id = "days" };
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {

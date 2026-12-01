@@ -83,6 +83,11 @@ public sealed class FormState
     /// </summary>
     public string Value(string name, string start = "") => _entered is { } e ? (PostedId.Length > 0 && !e.Has(name) ? start : e.Get(name)) : start;
 
+    /// <summary>The values entered under a name that was sent several times (the boxes of a <see cref="CheckList"/>) when its form was posted, else <paramref name="start"/>.</summary>
+    public IReadOnlyList<string> Values(string name, IReadOnlyList<string>? start = null) => _entered is { } e ? (PostedId.Length > 0 && !e.Has(name) ? start ?? [] : e.GetAll(name)) : start ?? [];
+
+    internal IReadOnlyList<string> ValuesIn(string? formId, string name, IReadOnlyList<string>? start) => Owns(formId) ? _entered!.GetAll(name) : start ?? [];
+
     /// <summary>Whether the post that is answered was the form with this id (or the page's forms carry no ids, then every form counts as sent): only then its controls show what was entered.</summary>
     internal bool Owns(string? formId) => _entered is not null && (PostedId.Length == 0 || formId == PostedId);
 

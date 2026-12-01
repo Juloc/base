@@ -466,3 +466,7 @@ catalog.auth.line = You are signed in. Go on to the app.
 catalog.auth.go = Go on
 catalog.p7d.set.hosts = Allowed hosts
 catalog.p7d.set.hosts_hint = One host to a line.
+catalog.p7a.checks.label = Days to remind
+catalog.p7a.checks.mon = Monday
+catalog.p7a.checks.tue = Tuesday
+catalog.p7a.checks.wed = Wednesday
