@@ -24,7 +24,7 @@ internal static partial class CatalogueExamples
         ];
         var points = new ChartPoint[months.Length];
         for (var i = 0; i < months.Length; i++) points[i] = new ChartPoint(months[i], values[i], Title: months[i] + " 2026");
-        return new Chart("catalog-chart", [new("Rent"), new("Food"), new("Fun", Tone: "danger")], points) { TitleKey = "catalog.live.chart.title" };
+        return new Chart("catalog-chart", [ChartSeries.Keyed("catalog.live.chart.rent"), new("Food"), new("Fun", Tone: "danger")], points) { TitleKey = "catalog.live.chart.title" };
         // end
     }
 

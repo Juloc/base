@@ -28,6 +28,9 @@ settings.scheme = Design
 settings.language = Sprache
 settings.accent = Farbe
 settings.accent_hint = Deine eigene Farbe für diese App. Alle anderen Farben richten sich danach.
+settings.zone = Zeitzone
+settings.zone_device = Wie dieses Gerät
+settings.zone_hint = Die Zone aller Daten und Zeiten, die du siehst. „Wie dieses Gerät“ braucht Script, um deine Zone zu erfahren; ohne gilt die Zone der Installation.
 
 # common words of buttons and lists
 common.back = Zurück
@@ -230,3 +233,4 @@ span.30d = 30 T.
 span.90d = 90 T.
 span.1y = 1 J.
 span.all = Alles
+span.today = Heute

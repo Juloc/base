@@ -75,7 +75,7 @@ internal sealed class AiProblem(Error error) : IComponent
         if (error.Fields is { } f && f.TryGetValue("resetsAt", out var at) && DateTimeOffset.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var when))
         {
             h.Text(" ");
-            h.T("ask.comes_back", ("when", Html.MomentText(when) + " UTC"));
+            h.T("ask.comes_back", ("when", h.When(when)));
         }
         h.Close(Tag.Div);
         h.Close(Tag.Div);

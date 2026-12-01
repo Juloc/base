@@ -1,3 +1,5 @@
+using Base.Service;
+using Base.Web.Settings;
 namespace Base.Web;
 
 public sealed record HubConnectionDto(string? Url, bool KeySet, string? Host, string? InnerUrl);
@@ -13,7 +15,8 @@ internal static class HubAiModule
     public static IServiceCollection AddBaseAi(this IServiceCollection services)
     {
         services.AddSingleton<HubKeyStore>();
-        services.AddSingleton<PersonZone>(_ => (_, _) => Task.FromResult(TimeZoneInfo.Utc));     // an app with its people's zones registers its own after AddBase
+        services.AddSingleton<Zones>();
+        services.AddSingleton<PersonZone>(sp => new StoredPersonZone(sp.GetRequiredService<SettingsStore>(), sp.GetRequiredService<Zones>()).Read);     // the person's zone setting; an app with another source registers its own after AddBase
         services.AddSingleton<HubAi>();
         return services;
     }

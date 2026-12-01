@@ -9,6 +9,16 @@ public readonly record struct TimelineEntry(string? Day, string State, string? T
     /// <summary>The day heading, the title, the line under it and the quiet block as text keys of the person's language (a day that is "Today", a title that is a fixed word); each wins over its plain text, which may then be null.</summary>
     public string? DayKey { get; init; }
     public string? TitleKey { get; init; }
+
+    /// <summary>The words of the data in the text of <see cref="TitleKey"/> (<c>{name}</c>), each encoded: <c>TitleValues = [("name", host)]</c>. The array is the page's (one per entry that has values).</summary>
+    public (string Name, string Value)[]? TitleValues { get; init; }
+
+    /// <summary>
+    /// The moment of the entry, written when the entry is written, in the person's zone and as a <c>&lt;time&gt;</c> (the clock, <c>14:05</c>), in the place of <see cref="Time"/> (which wins no longer when this is set). When an entry names no
+    /// day (<see cref="Day"/> and <see cref="DayKey"/> are null) the day heading comes from this moment too: today, yesterday, tomorrow or the date, and a new day starts where the person's calendar day changes.
+    /// </summary>
+    public DateTimeOffset? At { get; init; }
+
     public string? MetaKey { get; init; }
     public string? BodyKey { get; init; }
 
@@ -34,7 +44,7 @@ public readonly record struct TimelineAction(string Href, string LabelKey, strin
 /// <summary>
 /// A timeline (<c>timeline()</c> of 0.x): day headings and cards on a line, each with a round node that tells the state, in words for a screen reader too (colour is never the only signal). The entries come
 /// in order with their day written on each; a new day starts where the day changes. They are written straight into the buffer, one after the other, so a long list allocates what a short one does (design 5.1).
-/// An entry may have a title that is a link (<see cref="TimelineEntry.Href"/>), link buttons (<see cref="TimelineEntry.Actions"/>) and a folding part (<see cref="TimelineEntry.Detail"/>). What this costs: the writer
+/// An entry may have its own moment (<see cref="TimelineEntry.At"/>, in the person's zone), a title that is a link (<see cref="TimelineEntry.Href"/>), link buttons (<see cref="TimelineEntry.Actions"/>) and a folding part (<see cref="TimelineEntry.Detail"/>). What this costs: the writer
 /// allocates nothing for any of it; the page allocates the array of actions of an entry that has its own (or shares one) and the component of an entry that has a detail, and nothing for an entry that has neither.
 /// </summary>
 public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entries) : IComponent
@@ -44,22 +54,31 @@ public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entri
         h.Use("c/Timeline.css");
         h.Open(Tag.Div); h.Class("timeline"u8); h.Set(Attr.Role, "list"); h.AttrT(Attr.AriaLabel, labelKey);
         string? day = null, dayKey = null;
+        var dayNumber = -1;                      // the calendar day of the person's zone of an entry that has a moment and no day of its own
         var open = false;
         for (var i = 0; i < entries.Count; i++)
         {
             var e = entries[i];
-            if (!open || !string.Equals(day, e.Day, StringComparison.Ordinal) || !string.Equals(dayKey, e.DayKey, StringComparison.Ordinal))
+            var own = e.At is { } at && e.Day is null && e.DayKey is null;
+            var number = own ? Format.DayNumber(e.At!.Value, h.Context.Zone) : -1;
+            if (!open || !string.Equals(day, e.Day, StringComparison.Ordinal) || !string.Equals(dayKey, e.DayKey, StringComparison.Ordinal) || dayNumber != number)
             {
                 if (open) { h.Close(Tag.Ol); h.Close(Tag.Div); }
-                open = true; day = e.Day; dayKey = e.DayKey;
+                open = true; day = e.Day; dayKey = e.DayKey; dayNumber = number;
                 h.Open(Tag.Div); h.Class("timeline-day"u8); h.Set(Attr.Role, "listitem");
-                h.Open(Tag.H3); h.Class("timeline-heading"u8); PartWords.Put(ref h, dayKey, day); h.Close(Tag.H3);
+                h.Open(Tag.H3); h.Class("timeline-heading"u8); if (own) h.DayName(e.At!.Value); else PartWords.Put(ref h, dayKey, day); h.Close(Tag.H3);
                 h.Open(Tag.Ol); h.Class("timeline-items"u8);
             }
             Item(ref h, e);
         }
         if (open) { h.Close(Tag.Ol); h.Close(Tag.Div); }
         h.Close(Tag.Div);
+    }
+
+    private static void Title(ref Html h, in TimelineEntry e)
+    {
+        if (e.TitleKey is not null && e.TitleValues is { Length: > 0 } values) h.T(e.TitleKey, values);
+        else PartWords.Put(ref h, e.TitleKey, e.Title);
     }
 
     private static void Item(ref Html h, in TimelineEntry e)
@@ -76,11 +95,12 @@ public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entri
         h.Open(Tag.Div); h.Class("timeline-card"u8);
         h.Open(Tag.Div); h.Class("timeline-top"u8);
         h.Open(Tag.Strong);
-        if (e.Href is not null) { h.Open(Tag.A); h.Set(Attr.Href, e.Href); PartWords.Put(ref h, e.TitleKey, e.Title); h.Close(Tag.A); }
-        else PartWords.Put(ref h, e.TitleKey, e.Title);
+        if (e.Href is not null) { h.Open(Tag.A); h.Set(Attr.Href, e.Href); Title(ref h, e); h.Close(Tag.A); }
+        else Title(ref h, e);
         h.Close(Tag.Strong);
         h.Open(Tag.Span); h.Class("sr-only"u8); h.T(word); h.Close(Tag.Span);
-        if (e.Time is not null) { h.Open(Tag.Span); h.Class("timeline-time"u8); h.Text(e.Time); h.Close(Tag.Span); }
+        if (e.At is { } moment) { h.Open(Tag.Span); h.Class("timeline-time"u8); h.Clock(moment); h.Close(Tag.Span); }
+        else if (e.Time is not null) { h.Open(Tag.Span); h.Class("timeline-time"u8); h.Text(e.Time); h.Close(Tag.Span); }
         h.Close(Tag.Div);
         if (PartWords.Has(e.MetaKey, e.Meta)) { h.Open(Tag.Div); h.Class("timeline-meta"u8); PartWords.Put(ref h, e.MetaKey, e.Meta); h.Close(Tag.Div); }
         if (PartWords.Has(e.BodyKey, e.Body)) { h.Open(Tag.Div); h.Class("timeline-body"u8); PartWords.Put(ref h, e.BodyKey, e.Body); h.Close(Tag.Div); }

@@ -33,6 +33,6 @@ fi
 
 echo
 echo "Images (a floating tag gets its patches at the next build; a new major is the owner's decision):"
-grep -hoE '(FROM( --platform=[^ ]+)? [^ ]+|image: [^ ]+)' samples/StartApp/Dockerfile samples/StartApp/docker-compose.yml | sed 's/^FROM \(--platform=[^ ]* \)\{0,1\}//; s/^image: //' | sort -u | sed 's/^/  /'
+grep -hoE '(FROM( --platform=[^ ]+)? [^ ]+|image: [^ ]+)' templates/app/Dockerfile templates/app/docker-compose.yml | sed 's/^FROM \(--platform=[^ ]* \)\{0,1\}//; s/^image: //' | sort -u | sed 's/^/  /'
 
 exit $behind

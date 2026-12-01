@@ -4,8 +4,8 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>
-/// What the formats of a request need beyond the language: the zone the person's times are shown in and the moment "now" for relative times. Made once per request. There is no setting for a person's zone in 0.x (only the app's
-/// <c>PersonZone</c> delegate, which the AI's day counting uses), so the base shows UTC until an app or a later step puts a zone on the caller; this is the one place it would arrive.
+/// What the formats of a request need beyond the language: the zone the person's times are shown in (<see cref="Base.Service.Zones"/>: their choice, else their device's, else the installation's) and the moment "now" for relative times.
+/// Made once per request.
 /// </summary>
 public readonly record struct FormatContext(TimeZoneInfo Zone, DateTimeOffset Now)
 {
@@ -216,6 +216,9 @@ public static class Format
 
     /// <summary>The machine-readable form of a moment for <c>&lt;time datetime&gt;</c>: UTC, to the second, <c>2026-11-30T13:05:00Z</c>.</summary>
     public static int Iso(Span<char> dest, DateTimeOffset at) => at.UtcDateTime.TryFormat(dest, out var n, "yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) ? n : 0;
+
+    /// <summary>The number of the calendar day of a moment in the zone (equal for every moment of one day there): what a list that groups by day compares.</summary>
+    public static int DayNumber(DateTimeOffset at, TimeZoneInfo zone) => DateOnly.FromDateTime(In(at, zone).DateTime).DayNumber;
 
     /// <summary>The calendar days from now to <paramref name="at"/> in the zone: 0 is today, -1 yesterday, 1 tomorrow.</summary>
     public static int DayDiff(DateTimeOffset at, DateTimeOffset now, TimeZoneInfo zone) =>

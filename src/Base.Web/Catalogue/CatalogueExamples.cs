@@ -229,6 +229,32 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    private sealed record Block(string Address, string Reason, string Until);
+
+    private static readonly Block[] Blocks =
+    [
+        new("2001:db8:85a3:8d3:1319:8a2e:370:7348", "Too many failed sign-ins", "until 14:05"),
+        new("192.0.2.17", "Probing for files", "until 15:30"),
+    ];
+
+    [Example("Lists", "Table with a long first line", "The main action of a row is its icon on a phone (its text stays for a screen reader and as the title of the button), so the first line keeps its room; a first column that is content and cannot be short (an IPv6 address) says Wrap and breaks over lines instead of ending in dots. On a wide table the text of the action stands beside its icon. Look at it at 375 px.", typeof(RowAction), typeof(RowKind))]
+    private static IComponent TableLongFirstLineExample()
+    {
+        // show
+        Column<Block>[] columns =
+        [
+            new("catalog.table.address", static (ref Html h, Block b) => h.Text(b.Address)) { Wrap = true },
+            new("catalog.table.reason", static (ref Html h, Block b) => h.Text(b.Reason)),
+            new("catalog.table.until", static (ref Html h, Block b) => h.Text(b.Until)) { OwnLine = true },
+        ];
+        return new Table<Block>(Blocks, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.table.label",
+            Actions = static (ref Html h, Block b) => RowAction.Post(ref h, "/blocks/", b.Address.Replace(':', '-').Replace('.', '-'), "/release", "catalog.table.release", Ic.Check, RowKind.Main, "release", "1", "/base/catalog"),
+        };
+        // end
+    }
+
     [Example("Lists", "Number boxes", "One to four number boxes in a row: a tonal icon, a big number and a label; a box with a link leads to the list it counts. A grid of two columns on a phone. A count a list must not make itself comes in a deferred part (see Parts with script).", typeof(NumberBox), typeof(NumberStrip))]
     private static IComponent NumberBoxExample()
     {
@@ -386,18 +412,19 @@ internal static partial class CatalogueExamples
 
     // ---- Building blocks ----
 
-    [Example("Building blocks", "El, Text, T and Say", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key; Say is such a text with words of the page itself in it, each encoded.", typeof(El), typeof(Text), typeof(T), typeof(Say))]
+    [Example("Building blocks", "El, Text, T, Say and SayAt", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key; Say is such a text with words of the page itself in it, each encoded; SayAt also has a moment in it, written in the person's zone (the writer is not there yet when the frame is made).", typeof(El), typeof(Text), typeof(T), typeof(Say), typeof(SayAt))]
     private static IComponent BuildingExample()
     {
         // show
         return new El(Tag.Div,
             new El(Tag.P, new T("catalog.t.sample")),
             new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted"),
-            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Start App")))).Class("stack");
+            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Start App"))),
+            new El(Tag.P, new SayAt("catalog.sayat.sample", "when", new DateTimeOffset(2026, 11, 30, 13, 5, 0, TimeSpan.Zero), ("name", "Ada")))).Class("stack");
         // end
     }
 
-    [Example("Building blocks", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour and the language. It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
+    [Example("Building blocks", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour, the language and the time zone (a short list, or as this device). It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
     private static IComponent AppearanceExample()
     {
         // show
