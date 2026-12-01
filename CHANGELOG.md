@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 0.6.0
+
+- Add an optional Avalonia desktop framework for Windows, macOS and Linux. Desktop apps can build native screens or host their bundled interface in the same window.
+
 ## 0.5.1 (2026-11-30)
 
 One check before every push and a walkthrough that measures every page; the look: two kinds of dialog, icon packs and brand logos, a colour per person, new parts for finance and todo, and phone fixes.

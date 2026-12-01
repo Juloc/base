@@ -4,9 +4,12 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 
 | What | Used for | Licence |
 |---|---|---|
+| Avalonia.Desktop, Avalonia.Themes.Fluent and Avalonia.Controls.WebView | optional Base desktop windows, controls and embedded local UI | MIT |
 | Npgsql | the PostgreSQL driver | PostgreSQL License |
 | Konscious.Security.Cryptography.Argon2 | the password hash (Argon2id) | MIT |
 | Microsoft.IdentityModel.JsonWebTokens (with Microsoft.IdentityModel.Tokens, Logging, Abstractions) | checks the signed tokens of the hub (sign-in through the hub) | MIT |
+
+See [Desktop development](docs/DESKTOP.md) for attribution of the desktop packages and their native dependencies.
 
 In the browser there is no third-party code at all: no framework, no library, no font, nothing from another server.
 

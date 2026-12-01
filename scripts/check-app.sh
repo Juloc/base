@@ -50,7 +50,11 @@ done < <(find "$app/base" -type f -print0)
 echo
 echo "Copy of the base against $BASE_FROM"
 tmp="$BASE_TMP/check"; mkdir -p "$tmp"
-copy_base "$tmp"
+desktop=""
+if [ -d "$app/base/src/Base.Desktop" ] && [ -d "$BASE_SRC/src/Base.Desktop" ]; then
+  desktop=--desktop
+fi
+copy_base "$tmp" "$desktop"
 behind="$(diff <(sort -k2 "$app/base/MANIFEST") <(sort -k2 "$tmp/base/MANIFEST") | grep '^[<>]' | awk '{print $3}' | sort -u)"
 if [ -z "$behind" ]; then note "up to date"
 else

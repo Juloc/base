@@ -3,6 +3,8 @@
 What a developer of an app needs beyond the README: the parts that come without writing a file, the interfaces for devices and other apps,
 and the AI. The rules are in [RULES.md](RULES.md); the parts of the interface with their code are at `/base/catalog.html` of every running app.
 
+See [Desktop development](DESKTOP.md) for an application distributed as a native desktop window.
+
 ## Make an app
 
 ```bash
