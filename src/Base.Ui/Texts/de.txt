@@ -233,3 +233,4 @@ span.30d = 30 T.
 span.90d = 90 T.
 span.1y = 1 J.
 span.all = Alles
+span.today = Heute

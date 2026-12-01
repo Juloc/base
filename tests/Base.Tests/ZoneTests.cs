@@ -212,11 +212,10 @@ public class ZoneTests
         Assert.Contains("name=\"zone\"", await Page(kit, "/settings/installation", admin));
         Assert.Contains(">2026-11-30 14:05</time>", await Page(kit, url, member));                  // no script has told anything: the installation's zone
 
-        // the page of a person on "as this device" carries the small script's element with a hidden form and the token; the person who chose a zone does not
+        // the page of a person on "as this device" carries the small script's element with the address and the token; the person who chose a zone does not
         var withDevice = await Page(kit, url, member);
-        Assert.Matches("<b-zone hidden data-known=\"\"><form method=\"post\" action=\"/preferences\"[^>]*>.*?name=\"zone_device\" value=\"\".*?</form></b-zone>", withDevice.Replace("\n", ""));
+        Assert.Contains($"<b-zone hidden data-known=\"\" data-action=\"/preferences\" data-field=\"zone_device\" data-token-name=\"_token\" data-token=\"{member.FormToken}\"></b-zone>", withDevice);
         Assert.Contains("Zone.js", withDevice);
-        Assert.Contains(member.FormToken, withDevice);
 
         // the script's post: the form token is needed like any post; a name the system does not know is refused; a good one is kept and shows at the next page, and the element then knows it
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/preferences", member, null, [new("zone_device", "Asia/Tokyo"), new("next", "/")]))).StatusCode);
@@ -226,7 +225,7 @@ public class ZoneTests
         Assert.Equal(HttpStatusCode.SeeOther, (await Post(kit, "/preferences", member, ("zone_device", "Asia/Tokyo"), ("next", "/"))).StatusCode);
         var told = await Page(kit, url, member);
         Assert.Contains(">2026-11-30 22:05</time>", told);
-        Assert.Contains("<b-zone hidden data-known=\"Asia/Tokyo\">", told);
+        Assert.Contains("<b-zone hidden data-known=\"Asia/Tokyo\" data-action=", told);
 
         // a person who chose a zone of their own sees that zone, and the page carries no element at all (nothing to tell)
         await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "America/New_York")]);

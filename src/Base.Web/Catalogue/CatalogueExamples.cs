@@ -229,6 +229,32 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    private sealed record Block(string Address, string Reason, string Until);
+
+    private static readonly Block[] Blocks =
+    [
+        new("2001:db8:85a3:8d3:1319:8a2e:370:7348", "Too many failed sign-ins", "until 14:05"),
+        new("192.0.2.17", "Probing for files", "until 15:30"),
+    ];
+
+    [Example("Lists", "Table with a long first line", "The main action of a row is its icon on a phone (its text stays for a screen reader and as the title of the button), so the first line keeps its room; a first column that is content and cannot be short (an IPv6 address) says Wrap and breaks over lines instead of ending in dots. On a wide table the text of the action stands beside its icon. Look at it at 375 px.", typeof(RowAction), typeof(RowKind))]
+    private static IComponent TableLongFirstLineExample()
+    {
+        // show
+        Column<Block>[] columns =
+        [
+            new("catalog.table.address", static (ref Html h, Block b) => h.Text(b.Address)) { Wrap = true },
+            new("catalog.table.reason", static (ref Html h, Block b) => h.Text(b.Reason)),
+            new("catalog.table.until", static (ref Html h, Block b) => h.Text(b.Until)) { OwnLine = true },
+        ];
+        return new Table<Block>(Blocks, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.table.label",
+            Actions = static (ref Html h, Block b) => RowAction.Post(ref h, "/blocks/", b.Address.Replace(':', '-').Replace('.', '-'), "/release", "catalog.table.release", Ic.Check, RowKind.Main, "release", "1", "/base/catalog"),
+        };
+        // end
+    }
+
     [Example("Lists", "Number boxes", "One to four number boxes in a row: a tonal icon, a big number and a label; a box with a link leads to the list it counts. A grid of two columns on a phone. A count a list must not make itself comes in a deferred part (see Parts with script).", typeof(NumberBox), typeof(NumberStrip))]
     private static IComponent NumberBoxExample()
     {

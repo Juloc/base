@@ -185,6 +185,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Settings groups on one page", "Several cards, each with its own form id (SettingsGroup.Id): the post says which card was sent, so only that card shows what was entered and its failure and the other keeps its own values. Here the first card was sent and has a wrong number.", typeof(SettingsGroup))]
+    private static IComponent SettingsGroupsExample()
+    {
+        // show
+        var failed = FormState.Failed(
+            new Dictionary<string, string> { ["_form"] = "limits", ["proxy.cert_warn_days"] = "500" },
+            new Dictionary<string, string> { ["proxy.cert_warn_days"] = "out_of_range" }, focus: false);
+        SettingField[] limits = [ProxyFields[0]];
+        SettingField[] contact = [ProxyFields[2]];
+        return new El(Tag.Div,
+            new SettingsGroup("catalog.p7d.set.title", limits, new Dictionary<string, string>(), failed, "/base/catalog") { Id = "limits" },
+            new SettingsGroup("catalog.p7d.set.contact", contact, new Dictionary<string, string> { ["proxy.email"] = "\"ops@example.com\"" }, failed, "/base/catalog") { Id = "contact" }).Class("stack");
+        // end
+    }
+
     [Example("Forms", "Settings group", "A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice, and a list: one value to a line) with what is stored or the default; SettingsGroup.Read turns the form back into the changes the service takes, whose rules decide what is stored. Read(form, fields, rules, scope) asks the rules too, so every wrong field of the card is named at once and nothing of it is saved.", typeof(SettingsGroup), typeof(SettingField), typeof(SettingKind))]
     private static IComponent SettingsGroupExample()
     {

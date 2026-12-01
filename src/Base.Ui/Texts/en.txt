@@ -233,3 +233,4 @@ span.30d = 30 d
 span.90d = 90 d
 span.1y = 1 y
 span.all = All
+span.today = Today

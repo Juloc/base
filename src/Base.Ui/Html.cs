@@ -344,6 +344,9 @@ public ref struct Html
         }
     }
 
+    /// <summary>The words of a text key as plain text (the entities the texts are stored with are undone), for a text that takes words as a value: <c>h.T("chart.series", ("name", h.Plain("catalog.series.a")))</c>. Makes a string: not for a row.</summary>
+    public readonly string Plain(string key) => System.Net.WebUtility.HtmlDecode(Encoding.UTF8.GetString(Texts.Get(key)));
+
     /// <summary>A moment as the page writes it, for a text that holds one, in the person's zone and the language's date pattern (the same words as <see cref="Moment"/>, without the element). Makes a string: for a text, not for a row.</summary>
     public readonly string When(DateTimeOffset value)
     {
