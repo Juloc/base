@@ -16,6 +16,10 @@
  * Colours are written as oklch(lightness chroma hue); lightness is fixed per role (the tone steps of Material 3: tone T is about L = (T + 16) / 116).
  *
  * ===================================================================== */
+/* the fonts of the look, served by the app itself under the build id (font-src 'self', nothing is asked from another server): Inter for text, Space Grotesk for headings; each is one variable
+ * file (upright only), swap shows the system font until it has loaded. SIL OFL 1.1, see THIRD-PARTY.md */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/InterVariable.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("fonts/SpaceGrotesk-Variable.woff2") format("woff2"); }
 /* the default hue is that of JulOS (its seed colour #9a67ea): an app that sets none looks like JulOS */
 :root {
   color-scheme: light dark;
@@ -98,9 +102,9 @@
   --scrim-block: oklch(0 0 0 / 0.5);       /* behind a blocking dialog (0.5.1): the page is locked, so it is dimmed more */
   --page-bg: var(--bg);
 
-  /* ---- type: the stack of JulOS, no web fonts; the sizes of the Material 3 scale ---- */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;     /* headings: the same stack, tighter (a self-hosted display face could stand here, see the draft report) */
+  /* ---- type: Inter and Space Grotesk, bundled (no other server); the sizes of the Material 3 scale ---- */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;     /* headings: Space Grotesk, set by the page's own title parts; both faces are served by the app itself (@font-face above) */
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
   --text-xs: 0.75rem;     /* body small, label medium */
   --text-s: 0.8125rem;    /* body medium, label large, title small: one step more compact than Material 3 */
