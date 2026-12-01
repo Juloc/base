@@ -350,8 +350,8 @@ Hand work, in this order: an endpoint's body becomes a service (the SQL moves as
 | 6 | Account, devices, people, settings, connections (hub sign-in, AI), step-up | `HubSignInTests`, `PeopleTests`, `HubAiTests` pass | done |
 | 7 | The remaining parts of the kit, each with its catalogue entry | every part of 0.5 is there (KIT-02) | done |
 | 8 | Tools and rulebook: `new-app.sh`, `sync-base.sh`, `check-app.sh`, `migrate-1.0.sh`, `check.sh` with the budget, RULES 1.0 with tests, GUIDE | a freshly made app is green in CI | done |
-| 9 | The pilot (caddy), then findings back into the base | caddy runs on a pre-release with its data untouched | the pilot runs on a pre-release (findings come back) |
-| 10 | **1.0.0**, with the owner's yes; `main` becomes 1.0 | released | open |
+| 9 | The pilot (caddy), then findings back into the base | caddy runs on a pre-release with its data untouched | done on this machine: the pilot runs completely on 1.0 (tests, check and smoke scripts green; never on its live data, which is the pilot app's own trial) |
+| 10 | **1.0.0**, with the owner's yes; `main` becomes 1.0 | released | released 2026-12-01 |
 | 11 | The other apps, in the order of section 7 | each app's own release | open |
 
 ## 9. Risks
