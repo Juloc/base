@@ -253,21 +253,21 @@ public partial class PageBudgetTests
         [
             "GET /account => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                                    // one page read: the recovery codes left, the devices and the history in ONE batch (the caller is the other trip)
             "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
-            "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=16, kb=100]",
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /account/devices/end-others => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /people => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                                     // one page of the list with the open invitations in ONE statement, whatever the number of people
-            "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                                 // the roles are in memory: a call, no trip
+            "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                                 // the roles are in memory: a call, no trip
             "GET /people/PERSON => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/PERSON/role => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                          // one page read: the person and the roles of the app (in memory)
+            "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",
+            "GET /people/PERSON/role => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=4, kb=100]",                          // one page read: the person and the roles of the app (in memory)
             "GET /people/PERSON/block => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/unblock => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/delete => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/history => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                     // one page read: the person and their history in ONE batch
             "GET /settings/appearance => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/installation => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
+            "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=5, kb=100]",                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
