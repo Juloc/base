@@ -452,7 +452,7 @@ public class PageGuardTests
 
         var r = await kit.Client.SendAsync(kit.Get("/", member.Token));
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(r));       // the renewal runs on the write source and is not a read trip
+        Assert.Equal("calls=1, trips=4, statements=4, wtrips=0, wstatements=0", StartAppKit.Numbers(r));       // the renewal runs on its own connection of the write source: its two statements are counted since 1.0.2 (it was invisible before)
         Assert.True(await db.ScalarAsync<bool>("select last_seen > now() - interval '1 minute' from sessions where user_id = $1", member.Id));
         Assert.Null(StartAppKit.SetCookie(r, "startapp_sid").Value);                    // no new cookie: only last_seen changed
     }

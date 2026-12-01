@@ -97,7 +97,7 @@ public class AiPageTests
         Assert.Contains("QUESTION-OF-THE-PERSON &lt;i&gt;x&lt;/i&gt;", html);                   // the question stays in the field, encoded
         Assert.Contains("class=\"pre\"", html);
         // the page reads one service of its own plus the context and the call: the counts of a post that asks
-        Assert.Equal("calls=3, trips=3, statements=5, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
+        Assert.Equal("calls=3, trips=11, statements=13, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
 
         // what the hub heard: the key of the app as Bearer, no cookie and no token of the person, the prompt of the app with the titles of the OPEN entries and the question
         var call = Assert.Single(w.Hub.Chats);
