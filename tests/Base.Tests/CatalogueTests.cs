@@ -82,7 +82,7 @@ public class CatalogueTests
         Assert.InRange(int.Parse(m.Groups[3].Value), 1, 300_000);
 
         // the page tells its budget, so the walkthrough compares the counts with the page's own (TEST-04); another page has the default
-        Assert.Equal("calls=3, trips=3, kb=300", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.Equal("calls=3, trips=3, kb=300, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
         Assert.Equal("calls=3, trips=3, kb=100", (await kit.Client.SendAsync(kit.Get("/settings", viewer.Token))).Headers.GetValues("X-Base-Budget").Single());
 
         // a form of the page comes back to it with a hint, so the forms and the hint can be tried

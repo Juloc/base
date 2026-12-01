@@ -598,17 +598,17 @@ public partial class DoorPageTests
         Assert.Equal("calls=2, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(page));
         var stale = await kit.Client.SendAsync(Get(kit, "/sign-in", StartAppKit.Cookie + "=no-such-session"));
         Assert.Equal("calls=2, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(stale));
-        // a sign-in is Op.Execute: the logic owns its connections, so the scope sees no trip (the service is exempt from the budgets, PERF-01)
+        // a sign-in is Op.Execute: the hash of the password is exempt from the time budget (PERF-01) and the logic owns its connections, which are counted since 1.0.2 (PERF-02): the person, the recovery code, the session, the audit line and its trimming, the count of the codes
         var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
-        Assert.Equal("calls=1, trips=0, statements=0, wtrips=0, wstatements=0", StartAppKit.Numbers(ok));
+        Assert.Equal("calls=1, trips=6, statements=6, wtrips=0, wstatements=0", StartAppKit.Numbers(ok));
         // a failed one shows the page again: the page is loaded again for the answer (one read and the hub's name)
         var failed = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", "wrong horse battery staple", "000000")));
-        Assert.Equal("calls=3, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(failed));
-        // a sign-out: one read for the caller, the logic's own statements
+        Assert.Equal("calls=3, trips=4, statements=4, wtrips=0, wstatements=0", StartAppKit.Numbers(failed));
+        // a sign-out: one read for the caller, then the logic's own statements on connections of their own (counted since 1.0.2)
         var cookie = StartAppKit.Cookie + "=" + CookieValue(ok);
         var token = await db.ScalarAsync<string>("select form_token from sessions");
         var signOut = await kit.Client.SendAsync(Post(kit, "/sign-out", Fields(("_token", token)), cookie: cookie));
-        Assert.Equal("calls=1, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(signOut));
+        Assert.Equal("calls=1, trips=4, statements=4, wtrips=0, wstatements=0", StartAppKit.Numbers(signOut));
     }
 
     // ---- what the log must not hold ----
