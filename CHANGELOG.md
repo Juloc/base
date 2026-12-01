@@ -24,6 +24,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **P-05 fault, the AI's own address with its switch off:** saving the card "AI at its own address" while "The AI has its own address" is off did nothing and said "saved". Now the page shows again, keeps what was typed and says in words that nothing was saved because the switch is off (`err.own_switch_off`, de and en); the way to fix it is stated, and a save never turns the switch on by itself. Switching an existing own connection off still forgets it, as before.
 
+- **PAGE-01 in the catalogue:** a form of `/base/catalog` had no way to be sent without script in a walkthrough (tablet, dark; one view of 372, not reproducible afterwards, so the walkthrough's measure probably ran before the page was complete). While looking, the new "Confirm dialog" example showed a real fault of its own kind: two questions on one page both used the form id `confirm-form`, so the buttons of the second named the first form. `ConfirmDialog.Id` (default `confirm-form`) lets a page with two questions give each its own; the walkthrough of the base is clean again (372 views, 0 faults).
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
