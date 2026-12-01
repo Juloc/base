@@ -464,3 +464,5 @@ catalog.live.drop.hint = Text or CSV files, up to 64 KB here
 catalog.auth.title = Signed in
 catalog.auth.line = You are signed in. Go on to the app.
 catalog.auth.go = Go on
+catalog.p7d.set.hosts = Allowed hosts
+catalog.p7d.set.hosts_hint = One host to a line.

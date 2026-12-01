@@ -171,13 +171,14 @@ internal static partial class CatalogueExamples
         SettingField.Switch("proxy.stats", "catalog.p7d.set.stats", true),
         SettingField.Text("proxy.email", "catalog.p7d.set.email", 120),
         SettingField.OneOf("proxy.level", "catalog.p7d.set.level", [new("low", "catalog.p7d.set.level_low"), new("high", "catalog.p7d.set.level_high")], "low"),
+        SettingField.List("proxy.hosts", "catalog.p7d.set.hosts", 10, 80, "catalog.p7d.set.hosts_hint"),
     ];
 
-    [Example("Forms", "Settings group", "A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice) with what is stored or the default; SettingsGroup.Read turns the form back into the changes the service takes, whose rules decide what is stored.", typeof(SettingsGroup), typeof(SettingField), typeof(SettingKind))]
+    [Example("Forms", "Settings group", "A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice, and a list: one value to a line) with what is stored or the default; SettingsGroup.Read turns the form back into the changes the service takes, whose rules decide what is stored. Read(form, fields, rules, scope) asks the rules too, so every wrong field of the card is named at once and nothing of it is saved.", typeof(SettingsGroup), typeof(SettingField), typeof(SettingKind))]
     private static IComponent SettingsGroupExample()
     {
         // show
-        var stored = new Dictionary<string, string> { ["proxy.cert_warn_days"] = "30", ["proxy.email"] = "\"ops@example.com\"" };
+        var stored = new Dictionary<string, string> { ["proxy.cert_warn_days"] = "30", ["proxy.email"] = "\"ops@example.com\"", ["proxy.hosts"] = "[\"a.example.com\",\"b.example.com\"]" };
         return new SettingsGroup("catalog.p7d.set.title", ProxyFields, stored, FormState.Empty, "/base/catalog");
         // end
     }

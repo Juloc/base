@@ -132,4 +132,34 @@ public class SmallPartsTests
         var rules = new SettingRules([SettingRule.Int("p.days", SettingScope.Instance, 1, 20)]);
         Assert.Null(rules.Find(SettingScope.Instance, "p.days")!.Normalize(System.Text.Json.JsonDocument.Parse("30").RootElement));
     }
+
+    [Fact]
+    public void A_list_is_one_setting_with_a_line_to_a_value_and_the_rules_name_every_wrong_field_at_once()
+    {
+        SettingField[] fields = [SettingField.List("p.hosts", "set.hosts", 3, 20), SettingField.Number("p.days", "set.days", 1, 90, 14), SettingField.Text("p.email", "set.email", 20)];
+        var rules = new SettingRules([SettingRule.TextList("p.hosts", SettingScope.Instance, 3, 20, s => s.EndsWith(".example.com")), SettingRule.Int("p.days", SettingScope.Instance, 1, 20), SettingRule.Text("p.email", SettingScope.Instance, 20)]);
+
+        var (input, error) = SettingsGroup.Read(Posted(("p.hosts", " a.example.com \r\n\r\nb.example.com\n"), ("p.days", "5"), ("p.email", "")), fields, rules, SettingScope.Instance);
+        Assert.Null(error);
+        Assert.Equal(["p.hosts=[\"a.example.com\",\"b.example.com\"]", "p.days=5", "p.email=<default>"], input!.Changes.Select(c => c.Key + "=" + (c.Json ?? "<default>")).ToArray());
+        (input, _) = SettingsGroup.Read(Posted(("p.hosts", "  \n"), ("p.days", "5")), fields, rules, SettingScope.Instance);
+        Assert.Null(input!.Changes[0].Json);                                        // an empty list is the default
+
+        // every wrong field at once: a line the rule refuses, a number the rule refuses (the form's own range is wider), a list with too many lines or a line too long; nothing is saved
+        (input, error) = SettingsGroup.Read(Posted(("p.hosts", "a.example.com\nevil.test"), ("p.days", "50"), ("p.email", "ok")), fields, rules, SettingScope.Instance);
+        Assert.Null(input);
+        Assert.Equal(new Dictionary<string, string> { ["p.hosts"] = "invalid", ["p.days"] = "invalid" }, error!.Fields);
+        (_, error) = SettingsGroup.Read(Posted(("p.hosts", "a\nb\nc\nd"), ("p.days", "x")), fields);
+        Assert.Equal(new Dictionary<string, string> { ["p.hosts"] = "too_long", ["p.days"] = "invalid" }, error!.Fields);
+        (_, error) = SettingsGroup.Read(Posted(("p.hosts", new string((char)120, 21))), fields);
+        Assert.Equal("too_long", error!.Fields!["p.hosts"]);
+
+        // shown: the stored array as lines in a text area
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(("set.title", "G"), ("set.hosts", "Hosts"), ("set.days", "D"), ("set.email", "E"), ("common.save", "Save")), "t");
+        new SettingsGroup("set.title", fields, new Dictionary<string, string> { ["p.hosts"] = "[\"a.example.com\",\"b.example.com\"]" }, FormState.Empty, "/x").Write(ref h);
+        var html = System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("<textarea", html);
+        Assert.Contains("a.example.com\nb.example.com", html);
+    }
 }
