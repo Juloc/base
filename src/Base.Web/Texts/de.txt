@@ -470,3 +470,4 @@ catalog.p7a.checks.label = Tage zur Erinnerung
 catalog.p7a.checks.mon = Montag
 catalog.p7a.checks.tue = Dienstag
 catalog.p7a.checks.wed = Mittwoch
+auth.go_on = Danach geht es weiter zu {host}.

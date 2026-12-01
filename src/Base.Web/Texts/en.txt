@@ -470,3 +470,4 @@ catalog.p7a.checks.label = Days to remind
 catalog.p7a.checks.mon = Monday
 catalog.p7a.checks.tue = Tuesday
 catalog.p7a.checks.wed = Wednesday
+auth.go_on = Afterwards you go on to {host}.
