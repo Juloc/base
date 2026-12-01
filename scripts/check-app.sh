@@ -8,6 +8,7 @@
 # newer major exists one line says so. --major compares with the highest major, --pre also takes pre-release tags, --head takes this
 # working tree as it is.
 # An app of 1.0 (its base/ has src/Base.Ui) is checked with the rules of 1.0: texts files, layers, the four calls, no SQL in a page.
+# The layout of the app's project (SVC-01, decision 330 D) is checked as WARNINGS: they are printed, counted and never fail (exit code 0). With base 1.2 they become findings.
 # Exit code 0: clean (the base may still be newer; that is said, not failed). 1: files of the base were edited in the app, or a rule is broken.
 set -uo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -21,8 +22,11 @@ done
 app="$(cd "$app" && pwd)"
 [ -f "$app/base/MANIFEST" ] || fail "$app has no base/MANIFEST: it was not made with new-app.sh"
 
-problems=0
+problems=0; warnings=0
+LAYOUT_MAX_FILES=8   # a layer folder with more .cs files than this directly in it needs topic folders (docs/GUIDE.md)
 note() { printf '  %s\n' "$*"; }
+# a warning is a finding that does not fail yet (the layout rules, until base 1.2: then change warn to bad)
+warn() { printf '  %-8s %s\n' "WARN $1" "$2"; warnings=$((warnings + 1)); }
 bad() { printf '  %-8s %s\n' "$1" "$2"; problems=$((problems + 1)); }
 
 app_version="$(tr -d '[:space:]' < "$app/base/VERSION")"
@@ -215,6 +219,32 @@ rules_10() {
       [ -z "$hits" ] || bad PAGE-02 "${f#"$app/"}:$hits touches the database (a page calls a service, never SQL)"
     done < <(find "${proj%/}/Pages" "${proj%/}/Components" -name '*.cs' -print0 2>/dev/null)
   done
+
+  # the layout (SVC-01, decision 330 D): WARNINGS until base 1.2, then findings (change warn to bad)
+  for proj in "$app"/src/*/; do
+    [ -f "$proj/$(basename "$proj").csproj" ] || continue
+    proj="${proj%/}"
+    for d in "$proj"/*/; do
+      d="$(basename "$d")"
+      case "$d" in Data|Logic|Service|Pages|Components|Texts|Migrations|Assets|Integrations|Workers|Properties|bin|obj) ;;
+        *) warn SVC-01 "${proj#"$app/"}/$d/ is not a layer folder (the layers are Data, Logic, Service, Pages, Components, Texts, Migrations, Assets; Integrations and Workers when needed)" ;; esac
+    done
+    for d in Data Logic Service Pages Components; do
+      [ -d "$proj/$d" ] || continue
+      n="$(find "$proj/$d" -maxdepth 1 -type f -name '*.cs' | wc -l)"
+      [ "$n" -gt "$LAYOUT_MAX_FILES" ] || continue
+      [ -z "$(find "$proj/$d" -mindepth 1 -maxdepth 1 -type d | head -1)" ] || continue
+      warn SVC-01 "${proj#"$app/"}/$d/ holds $n files and no topic folder (more than $LAYOUT_MAX_FILES: one folder per topic, for example $d/Items/)"
+    done
+    while IFS= read -r -d '' f; do
+      case "$f" in "$proj"/Integrations/*) continue ;; esac
+      grep -vE '^\s*//' "$f" | grep -qE '\b(HttpClient|IHttpClientFactory)\b' && warn SVC-01 "${f#"$app/"} uses an HTTP client: code that talks to another system lives in Integrations/"
+    done < <(find "$proj" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0)
+    while IFS= read -r -d '' f; do
+      case "$f" in "$proj"/Workers/*) continue ;; esac
+      grep -vE '^\s*//' "$f" | grep -qE '\b(BackgroundService|IHostedService)\b' && warn SVC-01 "${f#"$app/"} is a background job: work without a request lives in Workers/"
+    done < <(find "$proj" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0)
+  done
 }
 layout="$(layout_of_app "$app")"
 if [ "$layout" -eq 1 ]; then rules_10; else rules_0x; fi
@@ -252,6 +282,7 @@ else bad DOC-01 "README.md is missing"; fi
 [ "$problems" -gt "$before" ] || note "nothing found by the file checks (the tests of the base cover the rest)"
 
 echo
-if [ "$problems" -eq 0 ]; then echo "Clean."; exit 0; fi
+[ "$warnings" -eq 0 ] || echo "$warnings layout warning(s): they do not fail now; with base 1.2 they are findings (docs/GUIDE.md, the layout of an app)."
+if [ "$problems" -eq 0 ]; then echo "Clean$([ "$warnings" -eq 0 ] || echo " (nothing fails; the layout warnings above are to be moved)")."; exit 0; fi
 echo "$problems finding(s)."
 exit 1
