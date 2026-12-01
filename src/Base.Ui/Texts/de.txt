@@ -68,6 +68,7 @@ error.other.text = Das hat nicht geklappt. Bitte noch einmal versuchen.
 # die Teile, die Skript brauchen (Schritt 5): ein Teil, der später kommt, die Auswahl mit Suche, mehrere Zeilen wählen
 deferred.failed = Dieser Teil konnte nicht geladen werden.
 deferred.retry = Nochmal versuchen
+deferred.needs_script = Dieser Teil wird mit Skript geladen.
 deferred.open = Diesen Teil anzeigen
 dropdown.search = Suchen
 dropdown.nothing = Nichts gefunden
