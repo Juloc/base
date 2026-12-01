@@ -105,7 +105,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("tabbar-item"u8); h.Set(Attr.Href, i.Href);
-            if (i.Current) { h.Set(Attr.AriaCurrent, "page"); h.Set(Attr.Selected, "true"); }
+            if (i.Current) h.Set(Attr.AriaCurrent, "page");
             if (i.IconName is not null) Icon.Write(ref h, i.IconName);
             h.Open(Tag.Span); h.T(i.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
