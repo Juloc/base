@@ -541,4 +541,143 @@ public class HubAiTests
         Assert.Contains(w.Hub.Text, StartAppKit.Plain(on.Html));
         Assert.Contains("What first?", Assert.Single(w.Hub.Chats).Body);
     }
+
+    // ---- 1.0.3: the AI at an address of its own (the system app "ai") ----
+
+    private const string OwnKey = "own-ai-app-key-0000-bbbb";
+
+    /// <summary>Saves the AI's own connection as the connections page does when a key is typed: one step with the fresh proof.</summary>
+    private static async Task<Result<None>> ConnectOwnAsync(World w, string url, string? inner, string? key)
+    {
+        await w.Kit.ConfirmedAsync(w.Admin);
+        return await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput(url, inner, key));
+    }
+
+    [Fact]
+    public async Task With_no_own_address_the_AI_uses_the_hub_and_with_one_it_uses_only_its_own_address_and_key()
+    {
+        await using var w = await World.CreateAsync();                                   // the hub, with the key of the hub
+        await using var ai = await TestAiHub.StartAsync(OwnKey);                         // the system app "ai", with a key of its own
+        // nothing of the AI's own set: exactly 1.0.2, the hub gets the call with the hub's key
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal("Bearer " + TestAiHub.Key, Assert.Single(w.Hub.Chats).Headers["Authorization"]);
+        Assert.Empty(ai.Chats);
+        Assert.False((await w.ViewAsync()).Own!.KeySet);
+
+        // an own address with its key: the call goes there, with that key, and the hub hears nothing
+        Assert.True((await ConnectOwnAsync(w, ai.Url, null, OwnKey)).Ok);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal("Bearer " + OwnKey, Assert.Single(ai.Chats).Headers["Authorization"]);
+        Assert.Single(w.Hub.Chats);                                                      // still only the first call
+        Assert.True((await w.RunAsync(w.Get<CheckAiConnection>(), default(None))).Ok);  // the models come from the AI app too
+        Assert.Equal(1, ai.ModelCalls);
+        Assert.Equal(0, w.Hub.ModelCalls);
+        var view = await w.ViewAsync();
+        Assert.Equal(ai.Url, view.Own!.Url);
+        Assert.True(view.Own.KeySet);
+        Assert.True(view.Ai.KeySet);                                                     // the hub's own connection is untouched
+        Assert.DoesNotContain(OwnKey, JsonSerializer.Serialize(view));
+        Assert.DoesNotContain(TestAiHub.Key, JsonSerializer.Serialize(view));
+        Assert.True((await w.Ai.StateAsync(w.AdminId)).Configured);
+
+        // the key in the database is sealed, and no generic setting reaches it
+        Assert.DoesNotContain(OwnKey, await w.Db.ScalarAsync<string>("select coalesce(string_agg(value::text, ' '), '') from instance_settings"));
+        var plain = JsonSerializer.Serialize((await w.RunAsync(w.Get<ReadInstallationSettings>(), default(None))).Value);
+        Assert.DoesNotContain(HubKeyStore.AiKeyKey, plain);
+        Assert.DoesNotContain(HubKeyStore.AiUrlKey, plain);
+        Assert.Equal(ErrorKind.Invalid, (await w.SaveAsync(HubKeyStore.AiKeyKey, "\"x\"", instance: true)).Error!.Kind);
+
+        // an own address without its own key is no connection: the AI is off, and the hub's key is never borrowed
+        Assert.True((await w.RunAsync(w.Get<SaveAiOwnAddress>(), new AiAddressInput("https://ai.example", null))).Ok);
+        Assert.False((await w.ViewAsync()).Own!.KeySet);                                 // a changed address forgot the AI's key
+        Assert.Equal(AiCodes.Off, (await w.AskAsync()).Error!.Code);
+        Assert.Single(ai.Chats);
+        Assert.Single(w.Hub.Chats);
+        Assert.True((await w.ViewAsync()).Ai.KeySet);                                    // and the hub's key stayed
+
+        // the same address saved again keeps a key that is there; removing the own connection sends the AI back to the hub with the hub's key
+        Assert.True((await ConnectOwnAsync(w, ai.Url, null, OwnKey)).Ok);
+        Assert.True((await w.RunAsync(w.Get<SaveAiOwnAddress>(), new AiAddressInput(ai.Url, null))).Ok);
+        Assert.True((await w.ViewAsync()).Own!.KeySet);
+        Assert.True((await w.RunAsync(w.Get<RemoveAiOwnConnection>(), default(None))).Ok);
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%_url' or key = $1", HubKeyStore.AiKeyKey));
+        Assert.Equal(2L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('hub.api_url', 'hub.app_key')"));     // the hub's rows stayed
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal(2, w.Hub.Chats.Count);
+        Assert.Equal("Bearer " + TestAiHub.Key, w.Hub.Chats[1].Headers["Authorization"]);
+        Assert.Single(ai.Chats);
+        // the key of the hub never reached the AI's address, whatever the order
+        Assert.All(ai.Chats, c => Assert.DoesNotContain(TestAiHub.Key, c.Headers["Authorization"]));
+        Assert.All(w.Hub.Chats, c => Assert.DoesNotContain(OwnKey, c.Headers["Authorization"]));
+
+        // the hub's own connection removed: the AI at its own address is not affected, the other way round as well
+        Assert.True((await ConnectOwnAsync(w, ai.Url, null, OwnKey)).Ok);
+        Assert.True((await w.RunAsync(w.Get<RemoveAiConnection>(), default(None))).Ok);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.Equal(2, ai.Chats.Count);
+    }
+
+    [Fact]
+    public async Task The_address_of_the_AI_has_the_guards_of_the_hubs_and_saving_the_key_needs_the_fresh_proof()
+    {
+        await using var w = await World.CreateAsync(connect: false);
+        // the proof first: without it nothing is stored, not even the address
+        var denied = await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput("https://ai.example", null, OwnKey));
+        Assert.Equal(StepUpRule.NeededCode, denied.Error!.Code);
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
+        await w.Kit.ConfirmedAsync(w.Admin);
+        async Task<string> Refused(string url, string? inner, string? key)
+        {
+            var r = await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput(url, inner, key));
+            Assert.Equal(ErrorKind.Invalid, r.Error!.Kind);
+            return r.Error.Code;
+        }
+        Assert.Equal("hub.url", await Refused("http://ai.example", null, OwnKey));                     // plain http only for this machine
+        Assert.Equal("hub.url", await Refused("https://ai.example/path", null, OwnKey));
+        Assert.Equal("hub.url", await Refused("", null, OwnKey));
+        Assert.Equal("hub.inner_url", await Refused("https://ai.example", "http://ai.example", OwnKey));   // a name of the outside world over http
+        Assert.Equal("hub.inner_url", await Refused("https://ai.example", Http("192.0.2.10"), OwnKey));    // not a private network
+        Assert.Equal("hub.inner_url", await Refused("https://ai.example", Http("[fe80::1]:8080"), OwnKey)); // link-local
+        Assert.Equal("hub.inner_url", await Refused("https://ai.example", Http("[fd00:ec2::254]:8080"), OwnKey));
+        Assert.Equal("hub.inner_url", await Refused("https://ai.example", Http("user@ai:8080"), OwnKey));
+        Assert.Equal("hub.key", await Refused("https://ai.example", null, "short"));
+        Assert.Equal("hub.key", await Refused("https://ai.example", null, "with a space in it"));
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
+        // good ones: a stack name over http, a private address, the address as the gateway shows it
+        Assert.True((await ConnectOwnAsync(w, "https://ai.example/api/ai/v1/", Http("ai:8080"), OwnKey)).Ok);
+        Assert.Equal("https://ai.example", (await w.ViewAsync()).Own!.Url);
+        Assert.Equal(Http("ai:8080"), (await w.ViewAsync()).Own!.InnerUrl);
+        Assert.True((await ConnectOwnAsync(w, "https://ai.example", Http("10.0.0.1:8080"), null)).Ok);   // a changed inner address forgets the key
+        Assert.False((await w.ViewAsync()).Own!.KeySet);
+        // a member holds no permission
+        var member = await w.Kit.AddPersonAsync("mia", "member");
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput(w.Hub.Url, null, null), member)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<SaveAiOwnAddress>(), new AiAddressInput(w.Hub.Url, null), member)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await w.RunAsync(w.Get<RemoveAiOwnConnection>(), default(None), member)).Error!.Kind);
+    }
+
+    [Fact]
+    public async Task The_call_to_the_AIs_address_is_judged_on_the_resolved_address_like_the_hubs()
+    {
+        await using var w = await World.CreateAsync(connect: false);
+        await using var ai = await TestAiHub.StartAsync(OwnKey);
+        var port = new Uri(ai.Url).Port;
+        var n = 0;
+        string Name() => "aibox" + ++n;
+
+        async Task<string?> Through(string url, string? inner, Func<string, IPAddress[]> resolve)
+        {
+            Assert.True((await ConnectOwnAsync(w, url, inner, OwnKey)).Ok);
+            HubDirectory.TestResolve.Value = resolve;
+            try { var r = await w.AskAsync(); return r.Ok ? null : r.Error!.Code; }
+            finally { HubDirectory.TestResolve.Value = null; }
+        }
+        Assert.Null(await Through("https://ai.example", Http($"{Name()}:{port}"), _ => [IPAddress.Loopback]));
+        Assert.Single(ai.Chats);
+        Assert.Equal(AiCodes.Unavailable, await Through("https://ai.example", Http($"{Name()}:{port}"), _ => [IPAddress.Parse("203.0.113.7")]));
+        var metadataV4 = new IPAddress(new byte[] { 169, 254, 169, 254 });
+        foreach (var meta in new[] { IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("64:ff9b::a9fe:a9fe"), IPAddress.Parse("::ffff:a9fe:a9fe"), metadataV4, IPAddress.Parse("fe80::1") })
+            Assert.Equal(AiCodes.Unavailable, await Through($"https://{Name()}:{port}", null, _ => [meta]));
+        Assert.Single(ai.Chats);                                                                        // nothing else reached the AI
+    }
 }
