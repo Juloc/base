@@ -109,7 +109,7 @@ public partial class ComponentTests
         var items = new[] { new NavLink("/a?x=1&y=2", "t.a", Current: true), new NavLink("/b", "t.b", IconName: Ic.List) };
         Assert.Equal("<nav class=\"capsule swipe\" aria-label=\"Label\"><a class=\"capsule-item\" href=\"/a?x=1&amp;y=2\" aria-current=\"page\">Alpha &lt;&amp;&gt;</a>"
             + "<a class=\"capsule-item\" href=\"/b\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#list\"></use></svg>Beta</a></nav>", Render(new Capsule("t.label", items)));
-        Assert.Equal("<nav class=\"tabbar swipe\" aria-label=\"Label\"><a class=\"tabbar-item\" href=\"/a?x=1&amp;y=2\" aria-current=\"page\" selected=\"true\"><span>Alpha &lt;&amp;&gt;</span></a>"
+        Assert.Equal("<nav class=\"tabbar swipe\" aria-label=\"Label\"><a class=\"tabbar-item\" href=\"/a?x=1&amp;y=2\" aria-current=\"page\"><span>Alpha &lt;&amp;&gt;</span></a>"
             + "<a class=\"tabbar-item\" href=\"/b\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#list\"></use></svg><span>Beta</span></a></nav>", Render(new Tabs("t.label", items)));
         Assert.StartsWith("<nav class=\"tabbar swipe s\"", Render(new Tabs("t.label", items) { Small = true }));
     }
