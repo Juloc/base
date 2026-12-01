@@ -163,16 +163,10 @@ rules_10() {
   done < <(find "$app/src" -path '*/Texts/en.txt' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
   # I18N-01 (a key is in one module only): a text key of the app that the base has too stops the start (Texts.Load names the key and both files), unless the line above it says '#! override'
   # in both languages (the app replaces a text of the base on purpose). The first name of the file shows where the key is taken twice.
-  local bf bk
-  for lang in de en; do
-    while IFS= read -r -d '' de; do
-      while IFS=$'\t' read -r key marked; do
-        [ "$marked" = override ] && continue
-        bf="$(grep -lE "^${key//./\\.}[[:space:]]*=" "$app"/base/src/*/Texts/$lang.txt 2>/dev/null | head -1 || true)"
-        [ -z "$bf" ] || bad I18N-01 "the text '$key' is in ${de#"$app/"} and also in ${bf#"$app/"}: give the app's text a new name (for example app.$key), or put '#! override' on the line above it to replace the base's text on purpose"
-      done < <(awk '/^[[:space:]]*#! override/ { m = 1; next } /^[[:space:]]*$/ { m = 0; next } /^[[:space:]]*#/ { next } /^[A-Za-z0-9_.-]+[[:space:]]*=/ { k = $0; sub(/[[:space:]]*=.*/, "", k); print k "\t" (m ? "override" : ""); m = 0 }' "$de")
-    done < <(find "$app/src" -path "*/Texts/$lang.txt" -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
-  done
+  local tkey tf tbf
+  while IFS=$'\t' read -r tkey tf tbf; do
+    bad I18N-01 "the text '$tkey' is in $tf and also in $tbf: give the app's text a new name (for example app.$tkey), or put '#! override' on the line above it to replace the base's text on purpose"
+  done < <(text_clashes "$app")
   # CODE-07 / the move: what is left of 0.x in an app that already is on 1.0 (a 0.x page script, its texts or the 0.x kit)
   for d in "$app"/src/*/; do
     [ -f "$d/$(basename "$d").csproj" ] || continue
