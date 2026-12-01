@@ -265,7 +265,10 @@ An app asks the AI of the hub in one line and gets the text or a fixed code (AI-
 - **`LiveRegion(name, partAddress, stream, inner...)`:** a piece of the page asked again when `hub.PublishRegion(topic, name)` names it; the state at load is the page, only what changed is replaced, nothing is emptied. A `LiveFeed` and regions of one page share ONE connection per stream address (`stream.js`).
 - **`NumberBox`** takes a text value (`new NumberBox(icon, "1.3 GB", label) { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") }`); **`Meter`** takes fractions (`new Meter(3.2, 10)`; the width stays a whole class).
 - **A menu badge on every page:** register `IMenuBadges` (a singleton); the shell asks it for each place the person may open when the page gave none itself. It must answer from memory: no await, no database. A provider that throws shows no badge.
-- **`Deferred`** goes up to 3200 px (steps of 40). **`FeedItem`** has `Href` and `MarkKey`. **`ChartSeries`** has `Tone` (`ok`, `warn`, `danger`).
+- **`Deferred`** goes up to 3200 px (steps of 40). **`FeedItem`** has `Href` and `MarkKey`. **`ChartSeries`** has `Tone` (`ok`, `warn`, `danger`, `neutral`); with script the legend keys of a `Chart` hide and show their layers.
+- **`DayList` (1.0.2):** `Undated = r => r.Day is null` puts rows without a day in a last group "No date" (give them last; `NoDayKey` changes the label). `SelectInBar = true` leaves out the list's own "Select" and the page offers it in its bar: `new ActionBar(null, null, new DaySelectButton("day"), ...)` (the id is `DayList.Id`; the button needs script and is hidden without it).
+- **A place with a fragment:** `new Place("/bookings#today", ...)`; the current place is matched on the path.
+- **`Deferred` without script** shows a quiet card of its own height with one line and the link; nothing to do for the app.
 - **`SpanChooser(path, current)`** with `BackSpans` (24 h, 7 d, 30 d, 90 d, 1 y, all; `span=` in the address, `Start(span, now)`), beside `PeriodStepper`.
 - **An element of your own:** `Tag.Custom("app-tiles")` (a name with a dash, not `b-...`, checked once; make it in a static field).
 - **A row with a text key:** `RowAction.Link/Post(ref h, start, "rule-name", end, ...)` and `TableActive<T>.ByKey(...)` take a key of letters, digits and dashes (encoded) besides a `Guid`.
