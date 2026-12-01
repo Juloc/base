@@ -16,7 +16,7 @@ namespace Base.Web.Pages;
 /// </summary>
 [Page("/settings/connections", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings saveHub, SetHubSecret setSecret, CheckHubSignIn checkHub, SaveAiAddress saveAi, SetAiKey setKey, CheckAiConnection checkAi,
-    SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock) : Page
+    SaveInstallationSettings saveLevel, AppRoles roles, TimeProvider clock, ShellInfo? shell = null) : Page
 {
     public const string Address = "/settings/connections";
 
@@ -143,6 +143,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
     public override void Define(PageBody page)
     {
         page.Title("conn.title").Layout("narrow stack");
+        SettingsBack.Apply(page, shell);
         var hub = _view.Hub;
         var ai = _view.Ai;
         var level = _view.Level;
@@ -173,7 +174,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
         // ---- the hub for the AI ----
         var state = ai.Url is null ? new Notice("", new T("conn.state_none")) : !ai.KeySet ? new Notice("warn", new T("conn.state_no_key")) : new Notice("ok", new Say("conn.state_ready", ("host", ai.Host ?? "")));
         var aiCheckNotice = _aiCheckError is not null ? (IComponent)new ProblemNotice(_aiCheckError) : _aiChecked && _models is not null ? new Notice("ok", new Say("conn.check_ok", ("host", ai.Host ?? ""))) : new Nothing();
-        page.Add(new Card("conn.title",
+        page.Add(new Card("conn.ai",
             new Muted("conn.intro"),
             state,
             new ProblemNotice(IsStep("ai-save") ? Form.Problem : null),

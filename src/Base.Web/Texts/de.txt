@@ -335,6 +335,7 @@ hub.signed_out_address = Adresse nach der Abmeldung
 hub.logout_address = Adresse für die Abmeldung (Back-Channel)
 hub.roles_line = Rollen dieser App: {roles}
 conn.title = Verbindungen
+conn.ai = KI über die Zentrale
 conn.intro = Die Adresse der Zentrale und der Schlüssel, den sie für diese App gemacht hat. Damit kann die App die KI der Zentrale nutzen. Ohne sie sagt jede KI-Funktion, dass sie nicht verfügbar ist, und alles andere funktioniert.
 conn.state_none = Nicht verbunden. Jede KI-Funktion sagt, dass sie nicht verfügbar ist.
 conn.state_no_key = Die Adresse ist gesetzt; der Schlüssel dieser App fehlt noch. Bis dahin ist die KI aus.
