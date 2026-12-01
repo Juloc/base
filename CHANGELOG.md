@@ -12,6 +12,15 @@ what apps rely on; such changes are marked **Breaking**.
 - **The start app** has `Data/Items/`, `Service/Items/` and `Pages/Items/`; `new-app.sh` writes a new app that way. **`migrate-1.0.sh`** and its report name the topic folders, `Integrations/` and `Workers/`.
 - **`SVC-01`, `docs/GUIDE.md` and `templates/CLAUDE.app.md`** describe the layout; the new test `scripts/test-check-layout.sh` (in `tools/check.sh` and CI) proves each warning on a made-up app.
 
+## 1.0.3 (2026-12-01)
+
+**The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
+
+- **New settings** (installation, no generic rule knows them, like the hub's): `ai.api_url`, `ai.inner_url` (optional, the rules of `hub.inner_url`) and `ai.app_key` (sealed with `SecretBox` under an owner id of its own). While `ai.api_url` is set the AI goes only there, with only that key: an AI address without its own key is no connection (`ai_off`), the hub's key is never borrowed and never sent to the AI's address. `HubKeyStore.AiFrom` / `GetAiAsync` give the one `AiConnection` that `HubAi` and `ReadAiState` read.
+- **The same guards** (https, plain http only inside the own network judged on the resolved address, never link-local or metadata, IPv4 wrapped in IPv6 unwrapped first): the code of the hub's address is reused, not copied.
+- **Services:** `SaveAiConnection(url, innerUrl, key)` (one step with the fresh proof `ai.key`; the one a later connect step calls), `SaveAiOwnAddress` (address alone), `RemoveAiOwnConnection` (only the AI's own rows). `ConnectionsView` has two new fields at its end, `Own` and `AiHost`.
+- **The connections page** has a card "AI at its own address" with a switch (off: the same as the central sign-in), address, inner address, key, check and remove; texts in de and en.
+
 ## 1.0.2 (2026-12-01)
 
 **The look (B2).** The owner chose a new look after two rounds of pictures: flat and calm instead of tonal and glassy, and denser, because a list is read all day. Nothing about how to write a page changes; the look is the tokens and the stylesheets. An app that took the sync only needs a look at its own pages (below).

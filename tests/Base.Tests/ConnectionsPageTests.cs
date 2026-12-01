@@ -66,7 +66,7 @@ public class ConnectionsPageTests
         await using var w = await World.CreateAsync();
         var member = await w.Kit.AddPersonAsync("mia", "member");
         Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.VisitAsync(Page, null)).Response.StatusCode);
-        foreach (var url in new[] { Page, Page + "/hub/remove", Page + "/ai/remove" })
+        foreach (var url in new[] { Page, Page + "/hub/remove", Page + "/ai/remove", Page + "/ai-own/remove" })
             Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync(url, member)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page, member, ("do", "hub-save"), ("hub_url", "https://hub.example.test"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page + "/hub/remove", member)).Response.StatusCode);
@@ -316,6 +316,48 @@ public class ConnectionsPageTests
         Assert.Contains("Not connected.", await state());
         var noAddress = await w.PostAsync("ai-save", ("ai_key", TestAiHub.Key));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, noAddress.Response.StatusCode);                       // the address is the first field
+    }
+
+    [Fact]
+    public async Task The_AI_at_its_own_address_is_a_card_of_its_own_its_removal_leaves_the_hubs_connection_and_the_switch_off_forgets_it()
+    {
+        await using var w = await World.CreateAsync(ai: true);
+        var plain = async () => StartAppKit.Plain((await w.VisitAsync()).Html);
+        var html = (await w.VisitAsync()).Html;
+        Assert.Contains("name=\"do\" value=\"own-save\"", html);
+        Assert.Contains("name=\"do\" value=\"own-check\"", html);
+        Assert.Contains("Off. The AI uses the connection above.", StartAppKit.Plain(html));
+        Assert.DoesNotContain("/ai-own/remove", html);
+        // the hub's connection first, then the AI's own beside it
+        await w.PostAsync("ai-save", ("ai_url", w.Ai!.Url), ("ai_key", TestAiHub.Key));
+        var own = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key));
+        Assert.Equal(HttpStatusCode.SeeOther, own.Response.StatusCode);
+        var shown = await plain();
+        Assert.Contains("Set up for 127.0.0.1.", shown);
+        Assert.Contains("/ai-own/remove", (await w.VisitAsync()).Html);
+        Assert.NotEqual("", await w.StoredAsync("ai.app_key"));
+        Assert.DoesNotContain(TestAiHub.Key, await w.StoredAsync("ai.app_key"));
+        Assert.DoesNotContain(TestAiHub.Key, (await w.VisitAsync()).Html);
+        // a key without the proof goes to the confirm page and nothing of it is stored; the address alone needs none
+        await w.StaleAsync();
+        var detour = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key));
+        Assert.Equal("/confirm?purpose=ai.key&next=%2Fsettings%2Fconnections", StartAppKit.Location(detour.Response));
+        Assert.Equal(Page, StartAppKit.Location((await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url))).Response));
+        // a bad address stands at its own field and stores nothing new
+        var bad = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", "http://ai.example.test"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.Response.StatusCode);
+        // the remove question removes only the AI's own connection
+        var asked = await w.Kit.VisitAsync(Page + "/ai-own/remove", w.Admin.Who);
+        Assert.Equal(HttpStatusCode.OK, asked.Response.StatusCode);
+        await w.Kit.SendFormAsync(Page + "/ai-own/remove", w.Admin.Who);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%url' or key = 'ai.app_key'"));
+        Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('hub.api_url', 'hub.app_key')"));
+        // the switch off forgets it as well; the hub's stays
+        await w.FreshAsync();
+        await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key));
+        await w.PostAsync("own-save", ("own_url", w.Ai.Url));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%url' or key = 'ai.app_key'"));
+        Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('hub.api_url', 'hub.app_key')"));
     }
 
     [Fact]
