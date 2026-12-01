@@ -2,6 +2,9 @@ using System.Net;
 using Base.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Base.Core;
+using Base.Service;
+using Microsoft.Extensions.DependencyInjection;
 using StartApp;
 
 namespace Base.Tests;
@@ -86,6 +89,63 @@ public class BodyLimitTests
         var noToken = new HttpRequestMessage(HttpMethod.Post, "/items/new") { Content = big() }.WithOrigin(kit.Origin);
         noToken.Headers.Add("Cookie", StartAppKit.Cookie + "=" + member.Token);
         Assert.Equal(HttpStatusCode.Forbidden, (await c.SendAsync(noToken)).StatusCode);
+    }
+
+    // ---- a session endpoint that declares a larger body (found by the finance app, 1.0.1) ----
+
+    private static int _ran;
+
+    [ServiceEndpoint("POST", "/api/upload/probe", MaxBody = 1_000_000)]
+    private sealed class BigPost : Service<Note, int>
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.write");
+        protected override ValueTask<Result<int>> Run(Call<Note> c) { Interlocked.Increment(ref _ran); return ValueTask.FromResult<Result<int>>(c.In.Text.Length); }
+    }
+
+    public sealed record Note(string Text);
+
+    private static HttpRequestMessage Post(string url, TestPerson? who, int chars, bool chunked = false)
+    {
+        var r = new HttpRequestMessage(HttpMethod.Post, url);
+        if (who is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token);
+        r.Headers.Add("Origin", "http://localhost"); r.Headers.Add("X-Base", "1");
+        var json = "{\"text\":\"" + new string('a', chars) + "\"}";
+        r.Content = chunked ? new DoorTests.Unsized(json) : new StringContent(json);
+        r.Content.Headers.ContentType = new("application/json");
+        return r;
+    }
+
+    [Fact]
+    public async Task A_service_endpoint_takes_its_declared_larger_body_only_for_an_allowed_caller()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, configure: b =>
+        {
+            b.Services.AddSingleton<BigPost>();
+            b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<BigPost>());
+        });
+        var c = kit.Client;
+        var member = await kit.AddPersonAsync("mia", "member");          // items.write
+        var viewer = await kit.AddPersonAsync("vic", "viewer");          // items.read only
+        const string url = "/api/upload/probe";
+
+        _ran = 0;
+        var ok = await c.SendAsync(Post(url, member, 200 * 1024));
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        Assert.Equal(1, _ran);
+        Assert.Equal(HttpStatusCode.OK, (await c.SendAsync(Post(url, member, 200 * 1024, chunked: true))).StatusCode);
+        Assert.Equal(2, _ran);
+
+        // over the declared limit: refused, the service does not run
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await c.SendAsync(Post(url, member, 1_100_000))).StatusCode);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, (await c.SendAsync(Post(url, member, 1_100_000, chunked: true))).StatusCode);
+
+        // nobody and no permission: the larger limit opens nothing, and the service never runs
+        var anon = await c.SendAsync(Post(url, null, 200 * 1024));
+        Assert.Equal(HttpStatusCode.Unauthorized, anon.StatusCode);
+        var denied = await c.SendAsync(Post(url, viewer, 200 * 1024));
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        Assert.Equal(2, _ran);
     }
 
     [Fact]
