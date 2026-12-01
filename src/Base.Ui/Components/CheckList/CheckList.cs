@@ -9,6 +9,26 @@ public readonly record struct CheckRow(string Value, string? TextKey, bool On = 
 /// </summary>
 public sealed class CheckList(string name, string labelKey, FormState state, CheckRow[] rows) : IComponent
 {
+    /// <summary>
+    /// The ticked values of a posted group, each checked against the rows that were offered: the values in the order of the rows, once each. A posted value that no row has is no tick (<see cref="TryRead"/> says so).
+    /// </summary>
+    public static IReadOnlyList<string> Read(FormData form, string name, IReadOnlyList<CheckRow> allowed)
+    {
+        var posted = form.GetAll(name);
+        var ticked = new List<string>(posted.Count);
+        for (var i = 0; i < allowed.Count; i++)
+            for (var k = 0; k < posted.Count; k++)
+                if (posted[k] == allowed[i].Value) { ticked.Add(allowed[i].Value); break; }
+        return ticked;
+    }
+
+    /// <summary>The same, and false when a value was posted that no row offers (a forged form): the page answers it as a wrong field.</summary>
+    public static bool TryRead(FormData form, string name, IReadOnlyList<CheckRow> allowed, out IReadOnlyList<string> ticked)
+    {
+        ticked = Read(form, name, allowed);
+        return ticked.Count == form.GetAll(name).Distinct().Count();
+    }
+
     public void Write(ref Html h)
     {
         var error = state.Error(name);

@@ -97,6 +97,13 @@ public sealed record TableActive<TRow>(string LabelKey, Func<TRow, bool> IsOn, F
 {
     /// <summary>Which rows have a switch (a static lambda); null: every row. A row without one has an empty cell that keeps its room, and is never greyed by it (<c>IsOn</c> is not asked for it).</summary>
     public Func<TRow, bool>? Has { get; init; }
+
+    /// <summary>The short text key of a row (<see cref="Html.IsRowKey"/>: letters, digits, dashes; a rule's name) when the row has no id; set by <see cref="ByKey"/>. A key that is not one throws when the row is written.</summary>
+    public Func<TRow, string>? Key { get; init; }
+
+    /// <summary>A switch column over rows that are named, not numbered: the form posts to <c>Start</c> + the key + <c>End</c>.</summary>
+    public static TableActive<TRow> ByKey(string labelKey, Func<TRow, bool> isOn, Func<TRow, string> key, string start, string end, string next) =>
+        new(labelKey, isOn, static _ => Guid.Empty, start, end, next) { Key = key };
 }
 
 /// <summary>
@@ -399,7 +406,7 @@ public sealed class Table<TRow> : IComponent
             h.Open(Tag.Td); h.Class("c-active"u8);
             if (sw.Has is not { } has || has(row))
             {
-                Form.Begin(ref h, "", sw.Start, sw.Id(row), sw.End);
+                if (sw.Key is { } key) Form.Begin(ref h, "", sw.Start, key(row), sw.End); else Form.Begin(ref h, "", sw.Start, sw.Id(row), sw.End);
                 h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, sw.Next);
                 SwitchButton(ref h, sw.IsOn(row), sw.LabelKey);
                 h.Close(Tag.Form);
@@ -470,6 +477,25 @@ public static class RowAction
         h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, id, end); if (newTab) h.NewTab();
         Inside(ref h, kind, labelKey, icon);
         h.Close(Tag.A);
+    }
+
+    /// <summary>A button that leads to another page, for a row with a short text key (<see cref="Html.IsRowKey"/>) instead of an id.</summary>
+    public static void Link(ref Html h, string start, string key, string end, string labelKey, string icon, RowKind kind = RowKind.Quiet, bool newTab = false)
+    {
+        h.Open(Tag.A); Look(ref h, kind); h.SetUrl(Attr.Href, start, key, end); if (newTab) h.NewTab();
+        Inside(ref h, kind, labelKey, icon);
+        h.Close(Tag.A);
+    }
+
+    /// <summary>A button that posts a small form, for a row with a short text key (<see cref="Html.IsRowKey"/>) instead of an id.</summary>
+    public static void Post(ref Html h, string start, string key, string end, string labelKey, string icon, RowKind kind, string name, string value, string next)
+    {
+        Form.Begin(ref h, "", start, key, end);
+        h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, next);
+        h.Open(Tag.Button); Look(ref h, kind); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value);
+        Inside(ref h, kind, labelKey, icon);
+        h.Close(Tag.Button);
+        h.Close(Tag.Form);
     }
 
     /// <summary>
