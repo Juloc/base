@@ -42,7 +42,7 @@ public sealed class ShellInfo
 }
 
 /// <summary>
-/// The frame of every page of a signed-in person (SHELL-01), in the markup of <c>shell()</c> of 0.x: on a phone the head and the floating pill at the bottom with every place, on a wide screen the menu on the left.
+/// The frame of every page of a signed-in person (SHELL-01), in the markup of <c>shell()</c> of 0.x: on a phone the head and the flat bar at the bottom with every place, on a wide screen the menu on the left.
 /// It reads NOTHING of its own: the name, the language, the theme and the role come with the caller statement, and the permission of a place is looked up in memory. The person menu opens without script
 /// (the popover attribute); light or dark and the language are small forms that post to <c>/preferences</c> and come back to the same page.
 /// </summary>
@@ -169,14 +169,14 @@ internal static class ShellFrame
         h.Open(Tag.Main); h.Class("shell-main"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
     }
 
-    /// <summary>Everything after the content: the end of <c>main</c>, the pill of the phone with every place, and the person menu.</summary>
+    /// <summary>Everything after the content: the end of <c>main</c>, the bar of the phone with every place, and the person menu.</summary>
     public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null)
     {
         var current = Current(info, scope, path);
         h.Close(Tag.Main);
         h.Close(Tag.Div);
 
-        // the pill at the bottom (phone): every place, swiped sideways
+        // the bar at the bottom (phone): every place, swiped sideways
         h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
         for (var i = 0; i < info.Places.Count; i++)
