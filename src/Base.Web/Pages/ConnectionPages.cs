@@ -105,6 +105,12 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
     {
         if (form.Get("ai_own") != "1")
         {
+            // P-05: the switch is off while there is no own connection and something was typed: saving would drop it without a word. Say so and keep what was typed (not the key).
+            if (form.Get("own_url").Length > 0 || form.Get("own_inner_url").Length > 0 || form.Get("own_key").Length > 0)
+            {
+                var current = await c.Run(read, default);
+                if (current.Ok && current.Value.Own?.Url is null) return PageResult.Again(new Error(ErrorKind.Invalid, "own_switch_off", "Switch on \"The AI has its own address\" to save these."));
+            }
             var gone = await c.Run(removeOwn, default);
             return gone.Ok ? PageResult.Redirect(Address, "settings.saved") : PageResult.Again(gone.Error!);
         }

@@ -396,6 +396,7 @@ err.hub.incomplete = Address, client id and secret are still missing.
 err.hub.not_configured = Enter the address of the centre and save first.
 err.hub.inner_url = The inner address is https, or http inside your own network (a private address or a name without a dot), without a path.
 err.hub.key = The key has 8 to 300 characters, without spaces.
+err.own_switch_off = Nothing was saved: the switch "The AI has its own address" is off. Switch it on, then save.
 err.ai_off = The AI is off. Switch it on in the settings; everything else works without it.
 err.ai_unavailable = The AI is not available now. Please try again later.
 err.ai_limit = The limit of AI calls for today is reached. It starts again tomorrow.

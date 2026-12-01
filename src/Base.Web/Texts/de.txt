@@ -396,6 +396,7 @@ err.hub.incomplete = Adresse, Client-Id und Geheimnis fehlen noch.
 err.hub.not_configured = Trag zuerst die Adresse der Zentrale ein und speichere.
 err.hub.inner_url = Die innere Adresse ist https, oder http in deinem eigenen Netz (eine private Adresse oder ein Name ohne Punkt), ohne Pfad.
 err.hub.key = Der Schlüssel hat 8 bis 300 Zeichen, ohne Leerzeichen.
+err.own_switch_off = Nichts gespeichert: der Schalter "Die KI hat eine eigene Adresse" ist aus. Erst einschalten, dann speichern.
 err.ai_off = Die KI ist aus. Schalte sie in den Einstellungen ein; alles andere funktioniert ohne sie.
 err.ai_unavailable = Die KI ist gerade nicht verfügbar. Bitte später erneut versuchen.
 err.ai_limit = Die Grenze der KI-Aufrufe für heute ist erreicht. Morgen geht es wieder.
