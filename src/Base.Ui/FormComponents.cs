@@ -20,9 +20,14 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     public void Write(ref Html h)
     {
         Begin(ref h, action, Layout, Id, Get);
-        // a failure that belongs to no field ("this name is taken") stands at the top of the first form of the page, in words (FORM-02), unless the page took it into its own hands (read Form.Problem)
-        if (!Get && h.Posted?.ClaimNotice() is { } problem) new Notice("danger", new ProblemText(problem)).Write(ref h);
+        // a form with an id says which form it is in its post, so a page of several forms knows which one was sent and the others keep their own values (FormState)
+        if (!Get && Id is not null) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, FormState.FormField); h.Set(Attr.Value, Id); }
+        // a failure that belongs to no field ("this name is taken") stands at the top of the form that was posted (else the first form of the page), in words (FORM-02), unless the page took it into its own hands (read Form.Problem)
+        if (!Get && h.Posted?.ClaimNotice(Id) is { } problem) new Notice("danger", new ProblemText(problem)).Write(ref h);
+        var outer = h.FormId;
+        h.FormId = Get ? null : Id;
         foreach (var child in children) child.Write(ref h);
+        h.FormId = outer;
         h.Close(Tag.Form);
     }
 
@@ -129,7 +134,7 @@ public sealed class FormControl : IComponent
     {
         if (_state.IsKept(_name) && (_kind == ControlKind.Password || !_echo)) throw new InvalidOperationException($"The field '{_name}' cannot be kept across a step-up (KeepOnStepUp): it is a password or shows no value.");
         var error = _state.Error(_name);
-        var value = _echo ? _state.Value(_name, _start) : "";
+        var value = _echo ? _state.ValueIn(h.FormId, _name, _start) : "";
         FieldFrame.Begin(ref h, error);
         h.Open(Tag.Label); if (_labelHidden) h.Class("sr-only"u8); h.Set(Attr.For, _id); h.T(_labelKey); h.Close(Tag.Label);
         var focus = _autofocus || (error is not null && _state.ClaimFocus());
@@ -251,7 +256,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
     {
         var id = "f-" + name;
         var error = state.Error(name);
-        var chosen = state.Value(name, start);
+        var chosen = state.ValueIn(h.FormId, name, start);
         var scripted = Dropdown || Search;
         FieldFrame.Begin(ref h, error);
         h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
@@ -285,7 +290,7 @@ public sealed class FormCheck(string name, string labelKey, FormState state, boo
 {
     public void Write(ref Html h)
     {
-        var on = state.Entered ? state.Value(name) == "1" : start;
+        var on = state.Owns(h.FormId) ? state.ValueIn(h.FormId, name) == "1" : start;
         FieldFrame.Begin(ref h, state.Error(name));
         h.Open(Tag.Label); h.Class("check"u8);
         h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, "1"); if (on) h.Flag(Attr.Checked);
@@ -300,7 +305,7 @@ public sealed class FormSwitch(string name, string labelKey, FormState state, bo
 {
     public void Write(ref Html h)
     {
-        var on = state.Entered ? state.Value(name) == "1" : start;
+        var on = state.Owns(h.FormId) ? state.ValueIn(h.FormId, name) == "1" : start;
         h.Open(Tag.Label); h.Class("switch"u8); h.Class("reverse"u8);
         h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.Role, "switch"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, "1"); if (on) h.Flag(Attr.Checked);
         h.Open(Tag.Span); h.Class("switch-track"u8); h.Close(Tag.Span);
@@ -317,7 +322,7 @@ public sealed class FormSegmented(string name, string labelKey, FormState state,
 {
     public void Write(ref Html h)
     {
-        var chosen = state.Value(name, start);
+        var chosen = state.ValueIn(h.FormId, name, start);
         h.Open(Tag.Div); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.T(labelKey); h.Close(Tag.Span);
         h.Open(Tag.Div); h.Class("seg"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);

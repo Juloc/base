@@ -12,7 +12,7 @@ public sealed class ChoiceTiles(string name, string labelKey, FormState state, T
     public void Write(ref Html h)
     {
         if (tiles.Length is < 2 or > 4) throw new ArgumentException("Choice tiles are two to four.", nameof(tiles));
-        var chosen = state.Value(name, start);
+        var chosen = state.ValueIn(h.FormId, name, start);
         h.Open(Tag.Div); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.T(labelKey); h.Close(Tag.Span);
         h.Open(Tag.Div); h.Class("choices"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
