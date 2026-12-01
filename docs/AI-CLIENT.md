@@ -78,3 +78,7 @@ JulOS's answers (2026-11-30):
 - `DELETE {hub}/api/apps/me` with the key stays. It revokes the key and the sign-in client, and the app's sessions get a logout token.
 
 The app half is built in base after 0.5.0, once JulOS says it is released. Asked of JulOS earlier: two separate logout addresses (back-channel and post-logout), an inner hub address for server calls, and keeping `DELETE /api/apps/me` for unlinking. Manual paste stays as the fallback.
+
+## The AI at its own address (1.0.3)
+
+The AI moves out of the hub into the system app `ai`, with the same contract (`/api/ai/v1` models, chat and usage, the same codes, `X-AI-Person`, the scopes). The client is unchanged; only where it points. Settings `ai.api_url`, `ai.inner_url` (optional) and `ai.app_key` (sealed, own owner id) are read first. While `ai.api_url` is set the AI goes only there with only that key; no own key is `ai_off`, and the hub's key is never borrowed or sent there. Without `ai.api_url` the hub's `hub.*` connection is used as in 1.0.2. The guards are the hub's (`HubUrl`, `HubDirectory`). `SaveAiConnection(url, innerUrl, key)` is the one service that saves it; the connect answer of JulOS will carry `ai: {base, key}` and a later step calls that service (not built).
