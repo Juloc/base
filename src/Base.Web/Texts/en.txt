@@ -461,3 +461,6 @@ catalog.live.panel.title = Help
 catalog.live.panel.text = The address opened this panel, and its close link is the address without it. On a wide screen the page narrows beside it and stays usable.
 catalog.live.panel.foot = Press Escape or the close button to leave.
 catalog.live.drop.hint = Text or CSV files, up to 64 KB here
+catalog.auth.title = Signed in
+catalog.auth.line = You are signed in. Go on to the app.
+catalog.auth.go = Go on
