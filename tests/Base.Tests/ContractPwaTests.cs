@@ -207,7 +207,8 @@ public class ContractPwaTests
         Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\">", html);
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\" data-update=\"A new version is ready\\.\" data-update-now=\"Update\"></script>", html);
-        Assert.Single(Regex.Matches(html, "<script"));                                // a page without scripted parts has no script but the registration
+        Assert.Equal(2, Regex.Matches(html, "<script").Count);                          // a page without scripted parts has no script but the registration and the report of the device's zone (a person on "as this device")
+        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/c/Zone\\.js\"", html);
         // the same words in German for a person who reads German
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
         Assert.Contains("data-update=\"Eine neue Version ist bereit.\" data-update-now=\"Aktualisieren\"", german);
@@ -235,6 +236,7 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.DoesNotContain("manifest", html);
         Assert.DoesNotContain("pwa.js", html);
-        Assert.DoesNotContain("<script", html);
+        Assert.Equal(["c/Zone.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray());          // only the report of the device's zone
+        Assert.Single(Regex.Matches(html, "<script"));
     }
 }

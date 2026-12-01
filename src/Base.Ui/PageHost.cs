@@ -156,11 +156,11 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private TextSet SetFor(HttpContext ctx, Caller? caller) => texts.For(caller?.Language, ctx.Request.Headers.AcceptLanguage);
 
     /// <summary>
-    /// The zone and the moment "now" of this request, for the server's formats (<c>h.At</c>, <c>h.Ago</c>, ...). The clock is the app's (CODE-05). The base keeps no zone of the person (0.x had none: only the app's <c>PersonZone</c> delegate for the AI's
-    /// day), so times are in UTC; a zone on the caller is the one change that gives every page the person's own.
+    /// The zone and the moment "now" of this request, for the server's formats (<c>h.At</c>, <c>h.Ago</c>, ...). The clock is the app's (CODE-05). The zone is the person's (<see cref="Zones"/>: their choice, else the zone their device told, else the
+    /// installation's), made from what the caller statement already brought, so it costs no trip; a request without a person, or an app without <see cref="Zones"/>, shows UTC.
     /// </summary>
     private static FormatContext FormatFor(HttpContext ctx, Caller? caller) =>
-        FormatContext.Utc((ctx.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow());
+        new(ctx.RequestServices.GetService<Zones>()?.For(caller) ?? TimeZoneInfo.Utc, (ctx.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow());
 
     /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed. Also where the request's client (address, user agent) is read, once.</summary>
     private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)

@@ -18,11 +18,7 @@ scripts/outdated.sh
 
 lists what is out of date (packages within the .NET line the base holds, the actions of the workflows, the images); it runs before every release.
 
-```bash
-docker compose -f samples/StartApp/docker-compose.yml up -d --build
-```
-
-starts the start app on `http://localhost:8080`. While working on the look, run it without Docker and with `BASE_UI_DIR` pointing at `ui/`, so a changed stylesheet needs no rebuild.
+To look at the start app, `tools/check.sh` walks it (pictures included), or make an app with `scripts/new-app.sh notes ../notes --head` and start it with Docker Compose as its README says; the start app has no Dockerfile of its own (the template's is `templates/app/Dockerfile`).
 
 - The parts: [CLAUDE.md](../CLAUDE.md) has the map of the code and the working rules.
 - Decisions with their reasons: [DECISIONS.md](DECISIONS.md). Third-party code: [THIRD-PARTY.md](../THIRD-PARTY.md).
@@ -35,8 +31,8 @@ starts the start app on `http://localhost:8080`. While working on the look, run 
 and 1440 px, light and dark, in English (DOC-04, DOC-05). The base's own four pictures in `docs/screenshots/` come from the start app:
 
 ```bash
-SHOTS_OUT=/tmp/base-pictures SHOTS_PAGES="start=#/ settings=#/settings catalog=/base/catalog.html" templates/app/screenshots.sh
+SHOTS_OUT=/tmp/base-pictures SHOTS_PAGES="start=/ settings=/settings catalog=/base/catalog" templates/app/screenshots.sh
 ```
 
-Then copy the four the README names (`catalog-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`) into `docs/screenshots/`
+Then copy the four the README names (`start-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`) into `docs/screenshots/`
 and look at them: made-up data only (SEC-06).

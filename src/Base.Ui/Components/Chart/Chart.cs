@@ -3,8 +3,23 @@ using System.Text;
 
 namespace Base.Ui;
 
-/// <summary>One layer of a <see cref="Chart"/>: the (already translated or app-made) name that stands in the legend and the tip, and the category colour 0 to 9 (<c>--cat-n</c>); without one the series takes its own index.</summary>
-public readonly record struct ChartSeries(string Label, int Colour = -1, string Tone = "");
+/// <summary>
+/// One layer of a <see cref="Chart"/>: the name that stands in the legend, the tip and the chart's sentence, and the category colour 0 to 9 (<c>--cat-n</c>); without one the series takes its own index. The name is words of the data (a plain text, encoded
+/// when written) or, made with <see cref="Keyed"/>, a text key of the person's language (the page's <c>Define</c> has no text set; the sentence of the chart takes the key's words as a value).
+/// </summary>
+public readonly record struct ChartSeries(string Label, int Colour = -1, string Tone = "")
+{
+    /// <summary>The key of the name, when it is a text of the base or the app; it wins over <see cref="Label"/>.</summary>
+    public string? LabelKey { get; init; }
+
+    /// <summary>A series whose name is a text key: <c>ChartSeries.Keyed("stats.allowed", 1)</c>.</summary>
+    public static ChartSeries Keyed(string labelKey, int colour = -1, string tone = "") => new("", colour, tone) { LabelKey = labelKey };
+
+    internal void WriteName(ref Html h) => PartWords.Put(ref h, LabelKey, Label);
+
+    /// <summary>The name as plain text, for the sentence of the chart.</summary>
+    internal string NameIn(in Html h) => LabelKey is { } key ? h.Plain(key) : Label;
+}
 
 /// <summary>One place on the x axis: its label, the title the tip shows (the label when null) and one value per series, in the order of the series.</summary>
 public readonly record struct ChartPoint(string Label, double[] Values, string? Title = null);
@@ -157,7 +172,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         {
             h.Open(Tag.Span); h.Class("ch-key"u8);
             h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
-            h.Text(series[s].Label);
+            series[s].WriteName(ref h);
             h.Close(Tag.Span);
         }
         h.Close(Tag.Div);
@@ -223,7 +238,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
             double total = 0, peak = double.MinValue;
             for (var i = 0; i < n; i++) { var v = points[i].Values[s]; total += v; if (v > peak) peak = v; }
             h.Text(" ");
-            h.T("chart.series", [("name", series[s].Label), ("total", format(total)), ("peak", format(peak))]);
+            h.T("chart.series", [("name", series[s].NameIn(h)), ("total", format(total)), ("peak", format(peak))]);
         }
     }
 
@@ -252,7 +267,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
     {
         h.Open(Tag.Table); h.Class("sr-only"u8); h.Class("ch-data"u8);
         h.Open(Tag.Thead); h.Open(Tag.Tr); h.Open(Tag.Th); h.Close(Tag.Th);
-        for (var s = 0; s < series.Count; s++) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Set(DataSeries, SeriesClass(s)["ch-s".Length..]); h.Text(series[s].Label); h.Close(Tag.Th); }
+        for (var s = 0; s < series.Count; s++) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Set(DataSeries, SeriesClass(s)["ch-s".Length..]); series[s].WriteName(ref h); h.Close(Tag.Th); }
         if (series.Count > 1) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Flag(DataTotal); h.T("chart.total"); h.Close(Tag.Th); }
         h.Close(Tag.Tr); h.Close(Tag.Thead);
         h.Open(Tag.Tbody);

@@ -91,6 +91,9 @@ public sealed class FormState
 
     internal IReadOnlyList<string> ValuesIn(string? formId, string name, IReadOnlyList<string>? start) => Owns(formId) ? _entered!.GetAll(name) : start ?? [];
 
+    /// <summary>Whether this state is the answer to a post of the form with this id (or to a post of a page whose forms have no ids): only then that form shows what was entered and its failure.</summary>
+    public bool WasPosted(string formId) => Owns(formId);
+
     /// <summary>Whether the post that is answered was the form with this id (or the page's forms carry no ids, then every form counts as sent): only then its controls show what was entered.</summary>
     internal bool Owns(string? formId) => _entered is not null && (PostedId.Length == 0 || formId == PostedId);
 

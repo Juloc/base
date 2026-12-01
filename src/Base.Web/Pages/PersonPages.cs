@@ -13,7 +13,7 @@ internal sealed class InviteLinkDialog(string name, string link, DateTimeOffset 
 {
     public void Write(ref Html h) =>
         new DialogCard("people.link_title", doneHref,
-            [new Muted(new Say("people.link_text", ("name", name), ("date", Html.MomentText(expires)))), new El(Tag.Div, new LinkField(link)).Class("line")],
+            [new Muted(new SayAt("people.link_text", "date", expires, ("name", name))), new El(Tag.Div, new LinkField(link)).Class("line")],
             [], [new LinkButton(doneHref, "people.link_done", ButtonKind.Primary)]).Write(ref h);
 }
 
@@ -87,7 +87,7 @@ internal sealed class PersonAddPage(ReadRoles readRoles, AddPerson add) : Page
         if (_created is { } made)
         {
             page.AddDialog(new DialogCard("people.link_title", "/people",
-                [new Muted(new Say("people.link_text", ("name", made.Person.Name), ("date", Html.MomentText(made.Invite.ExpiresAt)))), new El(Tag.Div, new LinkField(_link)).Class("line")],
+                [new Muted(new SayAt("people.link_text", "date", made.Invite.ExpiresAt, ("name", made.Person.Name))), new El(Tag.Div, new LinkField(_link)).Class("line")],
                 [], [new LinkButton("/people", "people.link_done", ButtonKind.Primary)]));
             return;
         }
