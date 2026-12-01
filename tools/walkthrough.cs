@@ -792,6 +792,31 @@ var skippedBehaviours = new List<string>();
             expect(await Eval("document.querySelector('#c-category-picker .cp-nothing').hidden") == "false", "no match did not show its line");
         });
 
+        // the live region and the shared stream (the start app's list: its numbers are a region that follows /api/live/items). A page is asked once; a write of ANOTHER request (here a post by fetch, as a second tab would make it)
+        // says "counts" on the stream, and the region shows the new state without a reload and without the page moving. Only one event stream is open for the address, though a feed is added to the page (stream.js shares it).
+        await BehaveOwn("live region: a write shows in the numbers without a reload and without a layout shift; a feed and a region share ONE event stream (wide)", async expect =>
+        {
+            await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "(() => { const E = window.EventSource; window.__streams = []; window.EventSource = class extends E { constructor(u, o) { super(u, o); window.__streams.push(String(u)); } }; })()" });
+            await Open(address + "/");
+            expect(await Until("document.querySelector('b-region[data-region=counts] .number-strip')", 8000), "the numbers did not arrive in the region");
+            var before = int.TryParse(await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent.trim() ?? ''"), out var n) ? n : -1;
+            expect(before >= 0, "the first number of the region is not a number");
+            expect(await Until("window.__streams.length === 1", 3000), $"the page opened {await Eval("window.__streams.length")} event streams, not one");
+            // a feed joins the page (as a page with a feed and a region would have): it follows the same address and must not open a second connection
+            await Eval("(() => { const f = document.createElement('b-feed'); f.dataset.stream = '/api/live/items'; f.dataset.max = '5'; const l = document.createElement('ul'); l.className = 'feed-list'; f.append(l); document.querySelector('main').append(f); return 1; })()");
+            await Task.Delay(300);
+            expect(await Eval("window.__streams.length") == "1", $"a feed and a region opened {await Eval("window.__streams.length")} event streams for one address");
+            await Eval("window.__same = 1; window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift' }); 1");
+            var status = await Eval("fetch('/items/new', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'title=Seen+by+the+region&note=', redirect: 'manual' }).then((r) => r.status)");
+            expect(status is "0" or "303" or "200", $"the write answered {status}");
+            expect(await Until($"parseInt(document.querySelector('b-region[data-region=counts] .number-value')?.textContent) === {before + 1}", 6000), $"the region did not show {before + 1} after a write (it shows {await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent")})");
+            expect(await Eval("window.__same") == "1", "the page was reloaded instead of the region asking again");
+            await Task.Delay(300);
+            var shift = double.TryParse(await Eval("window.__shift"), System.Globalization.CultureInfo.InvariantCulture, out var sh) ? sh : 1;
+            expect(shift <= ShiftLimit, $"the page moved by {shift:0.000} while the region changed (limit {ShiftLimit})");
+            await Shot("live-region");
+        });
+
         await Behave("file drop: a dropped file is listed with its size and can be removed; a file that does not fit is refused", async expect =>
         {
             await Open(address + "/base/catalog");

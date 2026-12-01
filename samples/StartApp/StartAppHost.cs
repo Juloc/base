@@ -59,7 +59,10 @@ public static class StartAppHost
         app.Services.GetRequiredService<WriteNotifier>().Subscribe(done =>
         {
             if (done.UserId is { } user && done.Service.Namespace == typeof(StartAppHost).Namespace + ".Items" && done.Service.Name is "CreateItem" or "UpdateItem" or "DeleteItem" or "SetItemDone" or "DeleteItems" or "ApiCreateItem")
+            {
                 live.Publish("items:" + user, "changed");
+                live.PublishRegion("items:" + user, "counts");
+            }
         });
         return app;
     }

@@ -214,7 +214,8 @@ internal static partial class CatalogueExamples
     private static IComponent TableKeysExample()
     {
         // show
-        Column<RuleRow>[] columns = [new("catalog.table.name", static (ref Html h, RuleRow r) => h.Text(r.Title))];
+        // the name leads to the row's own page: on a phone that is where the quiet buttons are reached
+        Column<RuleRow>[] columns = [new("catalog.table.name", static (ref Html h, RuleRow r) => h.Text(r.Title)) { Link = static (ref Html h, RuleRow r) => h.SetUrl(Attr.Href, "/rules/", r.Name, "/edit") }];
         return new Table<RuleRow>(RuleRows, columns, "catalog.empty.title")
         {
             LabelKey = "catalog.table.label",
