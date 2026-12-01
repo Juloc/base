@@ -118,6 +118,7 @@ catalog.icons.filled = Filled pack
 catalog.qr.label = QR code of an example address
 catalog.t.sample = A text of the page, by key, in the language of the request.
 catalog.say.sample = Willkommen, {name}, in {app}.
+catalog.sayat.sample = {name} war zuletzt um {when} hier.
 catalog.dd.month = Month
 catalog.dd.hint = Type to search the list.
 catalog.dd.view = View
@@ -260,6 +261,8 @@ stepup.done = Bestätigt. Du kannst jetzt weitermachen.
 install.title = Installation
 install.proxies = Vertraute Proxys
 install.proxies_hint = Adressen oder Netze des Reverse-Proxys vor dieser App, eine je Zeile (zum Beispiel 192.0.2.10 oder 192.0.2.0/24). Leer: jedes private Netz gilt als Proxy.
+install.zone = Zeitzone
+install.zone_hint = Die Zone aller Daten und Zeiten für Personen, die keine gewählt haben und deren Gerät keine gemeldet hat (zum Beispiel Europe/Berlin). Leer: UTC.
 settings.saved = Gespeichert.
 
 err.stepup.needed = Bestätige zuerst, dass du es bist.
@@ -280,6 +283,7 @@ form.error.password.same = Das neue Passwort muss sich vom aktuellen unterscheid
 form.error.people.name_taken = Dieser Name ist vergeben.
 form.error.people.role = Diese Rolle gibt es nicht.
 form.error.install.proxies_bad = Jede Zeile muss eine Adresse oder ein Netz sein.
+form.error.install.zone_bad = Das ist keine Zeitzone dieses Systems (zum Beispiel Europe/Berlin).
 
 # Anmeldung über die Zentrale (1.0 Schritt 6b; der Wortlaut von 0.x: ui/i18n)
 auth.hub = Mit {name} anmelden

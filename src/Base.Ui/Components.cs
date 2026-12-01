@@ -25,6 +25,20 @@ public sealed class Say(string key, params (string Name, string Value)[] values)
 }
 
 /// <summary>
+/// A text with words of the data and one moment in it (<c>{when}</c>), written in the person's zone and the language's date pattern. For a page's frame, where the writer (and so the zone) is not yet known: <c>new SayAt("people.link_text", "date", expires, ("name", name))</c>.
+/// </summary>
+public sealed class SayAt(string key, string momentName, DateTimeOffset moment, params (string Name, string Value)[] values) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        var all = new (string Name, string Value)[values.Length + 1];
+        values.CopyTo(all, 0);
+        all[^1] = (momentName, h.When(moment));
+        h.T(key, all);
+    }
+}
+
+/// <summary>
 /// An element with attributes and children, for the frame of a page (a tree of a few dozen objects). What repeats, such as the rows of a list,
 /// does not become a tree: it is written by a component over rows (see <see cref="Table{TRow}"/>).
 /// </summary>

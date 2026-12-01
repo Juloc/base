@@ -192,6 +192,7 @@ internal static class ShellFrame
         h.Close(Tag.Nav);
 
         PersonMenu(ref h, info, scope, caller, next);
+        ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
     }
 

@@ -7,9 +7,9 @@ namespace Base.Web;
 /// <summary>Whether a hub is set up, whether the person switched the AI on, and the calls of today against the limit: what the person's AI card shows. Any signed-in person, about themselves (the id is the caller's, never an input, DATA-03).</summary>
 /// <remarks>
 /// A real read (1.0 step 7d): the hub's rows, the person's two settings and the calls of today travel as ONE batch on the request's read connection, so the page's trips are counted. The one thing outside is the person's zone
-/// (<see cref="PersonZone"/>): the base's own is UTC and asks nothing; an app that registers a zone that reads the database owns those trips.
+/// (<see cref="PersonZone"/>): the base's own is the caller's zone, which came with the caller statement and asks nothing; an app that registers a zone that reads the database owns those trips.
 /// </remarks>
-public sealed class ReadAiState(HubKeyStore keys, PersonZone zone, TimeProvider clock) : Service<None, AiState>
+public sealed class ReadAiState(HubKeyStore keys, PersonZone zone, Zones zones, TimeProvider clock) : Service<None, AiState>
 {
     private static readonly string[] HubKeys = [HubKeyStore.UrlKey, HubKeyStore.InnerUrlKey, HubKeyStore.KeyKey];
     private static readonly string[] PersonKeys = [HubAi.EnabledKey, HubAi.CallsKey];
@@ -18,7 +18,7 @@ public sealed class ReadAiState(HubKeyStore keys, PersonZone zone, TimeProvider 
 
     protected override async ValueTask<Result<AiState>> Run(Call<None> c)
     {
-        var day = HubAi.DayIn(clock, await zone(c.UserId, c.Ct));
+        var day = HubAi.DayIn(clock, zone.Target is StoredPersonZone ? zones.For(c.Caller) : await zone(c.UserId, c.Ct));
         var batch = c.Sql.Batch();
         var hub = batch.Add("select key, value::text from instance_settings where key = any($1)", static r => (Key: r.GetString(0), Json: r.GetString(1)), (object)HubKeys);
         var mine = batch.Add("select key, value::text from user_settings where user_id = $1 and key = any($2)", static r => (Key: r.GetString(0), Json: r.GetString(1)), c.UserId, PersonKeys);

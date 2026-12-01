@@ -118,6 +118,7 @@ catalog.icons.filled = Filled pack
 catalog.qr.label = QR code of an example address
 catalog.t.sample = A text of the page, by key, in the language of the request.
 catalog.say.sample = Welcome, {name}, to {app}.
+catalog.sayat.sample = {name} was last here at {when}.
 catalog.dd.month = Month
 catalog.dd.hint = Type to search the list.
 catalog.dd.view = View
@@ -260,6 +261,8 @@ stepup.done = Confirmed. You can go on now.
 install.title = Installation
 install.proxies = Trusted proxies
 install.proxies_hint = Addresses or networks of the reverse proxy in front of this app, one per line (for example 192.0.2.10 or 192.0.2.0/24). Empty: every private network counts as a proxy.
+install.zone = Time zone
+install.zone_hint = The zone of every date and time for a person who has not chosen one and whose device has not told it (for example Europe/Berlin). Empty: UTC.
 settings.saved = Saved.
 
 err.stepup.needed = Confirm it is you first.
@@ -280,6 +283,7 @@ form.error.password.same = The new password must differ from the current one.
 form.error.people.name_taken = This name is taken.
 form.error.people.role = This role does not exist.
 form.error.install.proxies_bad = Every line must be an address or a network.
+form.error.install.zone_bad = This is not a time zone of this system (for example Europe/Berlin).
 
 # Sign in through the hub (1.0 step 6b; the wording of 0.x: ui/i18n)
 auth.hub = Sign in with {name}

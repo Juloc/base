@@ -83,10 +83,10 @@ internal sealed class DeviceRow(SessionListItem d) : IComponent
     {
         public void Write(ref Html h)
         {
-            if (d.Current) h.T("devices.now"); else h.T("devices.last_seen", ("when", Html.MomentText(d.LastSeen)));
+            if (d.Current) h.T("devices.now"); else h.T("devices.last_seen", ("when", h.When(d.LastSeen)));
             if (d.Ip is not null) { h.Text(" · "); h.Text(d.Ip); }
             h.Text(" · ");
-            h.T("devices.since", ("date", Html.MomentText(d.CreatedAt)));
+            h.T("devices.since", ("date", h.When(d.CreatedAt)));
         }
     }
 

@@ -108,7 +108,12 @@ public partial class RuleFileTests
         Assert.Equal(["src/Base.Ui/Components/Script/stream.js"], scripts.Where(f => File.ReadAllText(f).Contains("EventSource")).Select(Rel).ToArray());
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
-        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the hidden form the server wrote (with the session's token), to this origin, in the background, once per tab and zone
+        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        var zoneScript = Repo.Read("src", "Base.Ui", "Components", "Zone", "Zone.js");
+        Assert.Contains("form.action", zoneScript);                                                   // the address the server wrote into the form, never one of the script's own
+        Assert.Contains("credentials: 'same-origin'", zoneScript);
+        Assert.DoesNotMatch(@"document\.cookie|localStorage|XMLHttpRequest|sendBeacon", zoneScript);   // no cookie, nothing kept beyond the tab
         foreach (var loader in new[] { "Deferred", "DayList", "LiveRegion" })
         {
             Assert.Contains("address.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", loader, loader + ".js"));
