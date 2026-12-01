@@ -292,6 +292,20 @@ public ref struct Html
     public void T(string key, params ReadOnlySpan<(string Name, string Value)> values)
     {
         EndStart();
+        PutWords(key, values);
+    }
+
+    /// <summary>An attribute whose value is a text of the page with words of the page itself in it (each encoded; see <see cref="T(string, ReadOnlySpan{ValueTuple{string, string}})"/>).</summary>
+    public void AttrT(Attr attr, string key, params ReadOnlySpan<(string Name, string Value)> values)
+    {
+        BeforeAttr();
+        Put(attr.Prefix);
+        PutWords(key, values);
+        Put("\""u8);
+    }
+
+    private void PutWords(string key, scoped ReadOnlySpan<(string Name, string Value)> values)
+    {
         var rest = _texts.Get(key).AsSpan();
         while (!rest.IsEmpty)
         {

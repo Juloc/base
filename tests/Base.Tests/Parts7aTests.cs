@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"),
+        ("t.label", "Label"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -220,6 +220,32 @@ public partial class Parts7aTests
         Assert.Contains($"aria-label=\"{value} of {max}\"", html);
         Assert.Contains($"<span class=\"ring-text\" aria-hidden=\"true\">{value}</span>", html);
         NoScriptHooks(html);
+    }
+
+    [Fact]
+    public void A_meter_over_fractions_draws_them_with_a_whole_width_class_and_says_them_with_two_decimals()
+    {
+        var html = R(new Meter(3.2, 10) { LabelKey = "t.label" });
+        Assert.Contains("aria-valuemax=\"10\" aria-valuenow=\"3.2\" aria-valuetext=\"32 %\"", html);
+        Assert.Contains("meter-w-32\"", html);
+        Assert.Contains("aria-valuenow=\"0.33\"", R(new Meter(1 / 3.0, 1.5)));
+        Assert.Contains("meter-w-2\"", R(new Meter(0.001, 10)));                      // a tiny share is still seen
+        Assert.Contains("aria-valuenow=\"10\"", R(new Meter(12.5, 10)));              // clamped
+        Assert.Throws<ArgumentOutOfRangeException>(() => R(new Meter(double.NaN, 1)));
+        Assert.Equal(R(new Meter(50, 100)), R(new Meter(50.0, 100.0)));                 // whole values written as whole ones
+        Assert.Throws<ArgumentException>(() => R(new Meter(1.5, 2) { Tone = "x" }));
+    }
+
+    [Fact]
+    public void A_number_box_takes_a_text_and_a_change_with_an_arrow_a_word_and_a_tone()
+    {
+        var html = R(new NumberBox("clock", "1.3 <GB>", "t.label") { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") });
+        Assert.Contains("<strong class=\"number-value\">1.3 &lt;GB&gt;<span class=\"number-change up warn\">", html);
+        Assert.Contains("+12 %</span>", html);
+        Assert.Contains("class=\"sr-only\">", html);                                  // the direction is said in words too
+        Assert.DoesNotContain("number-change", R(new NumberBox("clock", 5, "t.label")));
+        Assert.Contains("number-change flat", R(new NumberBox("clock", 5, "t.label") { Change = new NumberChange("0 %", ChangeDirection.Flat) }));
+        Assert.Throws<ArgumentException>(() => R(new NumberBox("clock", 5, "t.label") { Change = new NumberChange("1", ChangeDirection.Up, "x\" onclick=\"y") }));
     }
 
     [Fact]
