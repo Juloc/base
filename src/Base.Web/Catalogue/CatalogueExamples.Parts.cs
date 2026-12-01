@@ -146,6 +146,14 @@ internal static partial class CatalogueExamples
 
     // ---- Forms ----
 
+    [Example("Lists", "Span chooser", "A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods. BackSpans reads the address back and says where the span starts.", typeof(SpanChooser), typeof(BackSpans))]
+    private static IComponent SpanChooserExample()
+    {
+        // show
+        return new SpanChooser("/base/catalog", BackSpans.FromQuery(null, BackSpan.Month));
+        // end
+    }
+
     [Example("Forms", "Check list", "Several rows with a check box each, by one name, inside a form with other fields (the table's selection is for a table; chips are links in the address, not form fields). The post carries every ticked value (FormData.GetAll); after a failed post the boxes show what was ticked and the error stands under the list.", typeof(CheckList), typeof(CheckRow))]
     private static IComponent CheckListExample()
     {
