@@ -468,7 +468,7 @@ public partial class Parts7aTests
         var evil = "<script>x</script>\"";
         var html = R(new Timeline("t.label",
         [
-            new("Today", "ok", "ignored") { TitleKey = "t.b", TitleParts = [Base.Ui.Words.Key("t.dns", ("name", evil)), Base.Ui.Words.Count("t.cnt", 1), Base.Ui.Words.Count("t.cnt", 3), Base.Ui.Words.Data(evil)], MetaParts = [Base.Ui.Words.Data(evil), "t.b", "t.label"], MetaKey = "t.a" },
+            new("Today", "ok", "ignored") { TitleKey = "t.b", TitleParts = [Base.Ui.Words.Key("t.dns", ("name", evil)), Base.Ui.Words.Count("t.cnt", 1), Base.Ui.Words.Count("t.cnt", 3), Base.Ui.Words.Data(evil)], MetaParts = [Base.Ui.Words.Data(evil), Base.Ui.Words.Key("t.b"), Base.Ui.Words.Key("t.label")], MetaKey = "t.a" },
             new("Today", "ok", "x") { MetaKey = "t.meta", MetaValues = [("actor", evil)] },
         ]));
         const string safe = "&lt;script&gt;x&lt;/script&gt;&quot;";

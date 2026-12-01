@@ -37,7 +37,7 @@ internal static partial class CatalogueExamples
             {
                 At = new DateTimeOffset(2026, 11, 28, 9, 30, 0, TimeSpan.Zero),
                 TitleParts = [Words.Key("catalog.p7a.timeline.dns.a", ("name", "www")), Words.Key("catalog.p7a.timeline.dns.b", ("name", "old")), Words.Count("catalog.p7a.timeline.changes", 3)],
-                MetaParts = [Words.Data("maria@example.com"), "catalog.p7a.timeline.kind.dns", "catalog.p7a.timeline.result.ok"],
+                MetaParts = [Words.Data("maria@example.com"), Words.Key("catalog.p7a.timeline.kind.dns"), Words.Key("catalog.p7a.timeline.result.ok")],
             },
             new("Yesterday", "danger", "Sync failed", Time: "23:40", Meta: "The server did not answer")
             {
