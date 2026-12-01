@@ -49,8 +49,11 @@ public sealed class FormState
     /// A state as a failed post leaves it, made by hand: what was entered and the code of each wrong field. For the catalogue and for tests of a component; a page never makes one, it
     /// gets its state from the pipeline (<see cref="Page.Form"/>).
     /// </summary>
-    public static FormState Failed(IReadOnlyDictionary<string, string> entered, IReadOnlyDictionary<string, string> errors) =>
-        new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors);
+    /// <param name="focus">Whether the first wrong control asks for the focus as it does after a real post (FORM-02). The catalogue says false: an example that steals the focus scrolls the whole page to itself.</param>
+    public static FormState Failed(IReadOnlyDictionary<string, string> entered, IReadOnlyDictionary<string, string> errors, bool focus = true) =>
+        new(new FormData(new FormCollection(entered.ToDictionary(e => e.Key, e => new Microsoft.Extensions.Primitives.StringValues(e.Value)))), errors) { _noFocus = !focus };
+
+    private bool _noFocus;
 
     /// <summary>
     /// The failure of the whole form when it is not about one field (a sign-in that failed, a lockout, a name that is taken). Null on a first visit and when every problem has a field.
@@ -101,7 +104,7 @@ public sealed class FormState
     /// </summary>
     internal bool ClaimFocus()
     {
-        if (_errors is null || _focusClaimed) return false;
+        if (_errors is null || _focusClaimed || _noFocus) return false;
         _focusClaimed = true;
         return true;
     }

@@ -11,7 +11,7 @@ namespace Base.Web.Catalogue;
 internal static partial class CatalogueExamples
 {
     private static FormState Wrong(string field, string code, string entered = "") =>
-        FormState.Failed(new Dictionary<string, string> { [field] = entered }, new Dictionary<string, string> { [field] = code });
+        FormState.Failed(new Dictionary<string, string> { [field] = entered }, new Dictionary<string, string> { [field] = code }, focus: false);
 
     // ---- Frame ----
 
@@ -125,13 +125,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "A field in error", "A wrong field shows what was entered, its error in words with a mark, and the first one asks for the focus (FORM-02). Every wrong field of one post shows at once.", typeof(FormState))]
+    [Example("Forms", "A field in error", "A wrong field shows what was entered, its error in words with a mark, and, on a real page, the first one asks for the focus (FORM-02; this example does not, or it would scroll the catalogue to itself). Every wrong field of one post shows at once.", typeof(FormState))]
     private static IComponent FieldErrorExample()
     {
         // show
         var state = FormState.Failed(
             new Dictionary<string, string> { ["title"] = "", ["amount"] = "500" },
-            new Dictionary<string, string> { ["title"] = "required", ["amount"] = "out_of_range" });
+            new Dictionary<string, string> { ["title"] = "required", ["amount"] = "out_of_range" },
+            focus: false);          // a real page leaves this out: its first wrong field takes the focus. Here it would scroll the whole catalogue to this example
         return new Form("/base/catalog",
             new FormControl("title", "catalog.field.title", state, maxLength: 100).Required(),
             new FormControl("amount", "catalog.field.amount", state, ControlKind.Number).Range("0", "100").Hint("catalog.field.hint"),
@@ -196,6 +197,33 @@ internal static partial class CatalogueExamples
                 if (r.Done) RowAction.Link(ref h, "/items/", r.Id, "/edit", "common.edit", Ic.Edit, RowKind.Quiet);
                 else RowAction.Post(ref h, "/items/", r.Id, "/done", "catalog.table.tick", Ic.Check, RowKind.Main, "done", "1", "/base/catalog");
             },
+        };
+        // end
+    }
+
+    private sealed record RuleRow(string Name, string Title, bool On, bool Switchable);
+
+    private static readonly RuleRow[] RuleRows =
+    [
+        new("proxy-timeout", "Proxy timeout", true, true),
+        new("cert-warning", "Warn before a certificate runs out", false, true),
+        new("built-in", "A rule that cannot be switched", true, false),
+    ];
+
+    [Example("Lists", "Table with row keys", "The switch column and row buttons for rows that are named, not numbered: the address is made of a fixed start, a short text key (letters, digits, dashes; a rule's name, encoded) and a fixed end. A row with nothing to switch (Has) has an empty cell that keeps its room. On a phone the main action of a row stays beside it and the quiet icon buttons are left to the row's own page.", typeof(RowAction))]
+    private static IComponent TableKeysExample()
+    {
+        // show
+        Column<RuleRow>[] columns = [new("catalog.table.name", static (ref Html h, RuleRow r) => h.Text(r.Title))];
+        return new Table<RuleRow>(RuleRows, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.table.label",
+            Actions = static (ref Html h, RuleRow r) =>
+            {
+                RowAction.Link(ref h, "/rules/", r.Name, "/edit", "common.edit", Ic.Edit, RowKind.Quiet);
+                if (r.Switchable) RowAction.Post(ref h, "/rules/", r.Name, "/run", "catalog.table.tick", Ic.Check, RowKind.Main, "run", "1", "/base/catalog");
+            },
+            Active = TableActive<RuleRow>.ByKey("catalog.table.switch", static r => r.On, static r => r.Name, "/rules/", "/active", "/base/catalog") with { Has = static r => r.Switchable },
         };
         // end
     }

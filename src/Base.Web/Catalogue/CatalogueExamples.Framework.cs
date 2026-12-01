@@ -174,6 +174,17 @@ internal static partial class CatalogueExamples
         SettingField.List("proxy.hosts", "catalog.p7d.set.hosts", 10, 80, "catalog.p7d.set.hosts_hint"),
     ];
 
+    [Example("Forms", "Settings group in error", "The same card after a post with two wrong fields (a number out of range, a list line the rule refuses): both are named at once under their fields and nothing of the card is saved.", typeof(SettingsGroup))]
+    private static IComponent SettingsGroupErrorExample()
+    {
+        // show
+        var failed = FormState.Failed(
+            new Dictionary<string, string> { ["proxy.cert_warn_days"] = "500", ["proxy.hosts"] = "a.example.com\nnot a host" },
+            new Dictionary<string, string> { ["proxy.cert_warn_days"] = "out_of_range", ["proxy.hosts"] = "invalid" }, focus: false);
+        return new SettingsGroup("catalog.p7d.set.title", ProxyFields, new Dictionary<string, string>(), failed, "/base/catalog");
+        // end
+    }
+
     [Example("Forms", "Settings group", "A group of the installation's settings as one card, drawn from their declared fields (number, switch, text, choice, and a list: one value to a line) with what is stored or the default; SettingsGroup.Read turns the form back into the changes the service takes, whose rules decide what is stored. Read(form, fields, rules, scope) asks the rules too, so every wrong field of the card is named at once and nothing of it is saved.", typeof(SettingsGroup), typeof(SettingField), typeof(SettingKind))]
     private static IComponent SettingsGroupExample()
     {

@@ -96,11 +96,20 @@ internal static class CatalogueFiles
 }
 
 /// <summary>Writes the examples with their code, grouped; the page's one component.</summary>
-internal sealed class CatalogueView : IComponent
+internal sealed class CatalogueView(string? only = null) : IComponent
 {
     public void Write(ref Html h)
     {
         h.Use(CatalogueFiles.Style);
+        // ?only=<slug>: one example alone (to look at it, to picture it); a slug that is none shows the whole page
+        if (only is not null && Catalogue.Entries.FirstOrDefault(e => e.Id == only) is { } single)
+        {
+            h.Open(Tag.Nav); h.Class("cat-index"u8); h.Set(Attr.AriaLabel, "Catalogue");
+            h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Set(Attr.Href, "/base/catalog#c-" + single.Id); h.Text("The whole catalogue"); h.Close(Tag.A);
+            h.Close(Tag.Nav);
+            Entry(ref h, single, linked: false);
+            return;
+        }
         h.Open(Tag.Nav); h.Class("cat-index"u8); h.Set(Attr.AriaLabel, "Groups");
         foreach (var group in Catalogue.Groups)
         {
@@ -111,17 +120,19 @@ internal sealed class CatalogueView : IComponent
         {
             h.Open(Tag.Section); h.Class("cat-group"u8); h.Set(Attr.Id, GroupId(group));
             h.Open(Tag.H2); h.Class("cat-group-title"u8); h.Text(group); h.Close(Tag.H2);
-            foreach (var e in Catalogue.Entries.Where(e => e.Group == group)) Entry(ref h, e);
+            foreach (var e in Catalogue.Entries.Where(e => e.Group == group)) Entry(ref h, e, linked: true);
             h.Close(Tag.Section);
         }
     }
 
     private static string GroupId(string group) => "g-" + string.Concat(group.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-'));
 
-    private static void Entry(ref Html h, Catalogue.Entry e)
+    private static void Entry(ref Html h, Catalogue.Entry e, bool linked)
     {
         h.Open(Tag.Section); h.Class("cat-item"u8); h.Set(Attr.Id, "c-" + e.Id);
-        h.Open(Tag.H3); h.Class("cat-title"u8); h.Text(e.Title); h.Close(Tag.H3);
+        h.Open(Tag.H3); h.Class("cat-title"u8);
+        if (linked) { h.Open(Tag.A); h.Set(Attr.Href, "/base/catalog?only=" + e.Id); h.Text(e.Title); h.Close(Tag.A); } else h.Text(e.Title);
+        h.Close(Tag.H3);
         h.Open(Tag.P); h.Class("muted"u8); h.Text(e.Note); h.Close(Tag.P);
         h.Open(Tag.P); h.Class("cat-covers"u8);
         for (var i = 0; i < e.Covers.Length; i++)
@@ -150,10 +161,12 @@ internal sealed class CatalogueView : IComponent
 [Budget(Kb = 300)]   // a developer's page: every component, both icon packs (about 190 symbols) and the code of each example; it is not a page of an app's people
 internal sealed class CataloguePage : Page
 {
-    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+    private string? _only;
+
+    public override ValueTask Load(PageContext c) { _only = c.Query("only"); return ValueTask.CompletedTask; }
 
     public override ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.Redirect("/base/catalog", "catalog.hint"));
 
     // the badges are the catalogue's own example of MenuBadge: a count on the first place and a dot on the second, whatever the app calls them
-    public override void Define(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new CatalogueView());
+    public override void Define(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new CatalogueView(_only));
 }
