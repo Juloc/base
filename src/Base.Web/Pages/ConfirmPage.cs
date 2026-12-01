@@ -12,6 +12,8 @@ namespace Base.Web.Pages;
 /// button posts to the hub's confirm door (<see cref="HubPaths.Confirm"/>), which sends them there with <c>prompt=login</c> and <c>max_age=0</c>; the callback checks the same person and a fresh <c>auth_time</c>, replaces the old session and leads back to
 /// <c>next</c>. A flow that failed comes back here with <c>?hub_error=&lt;code&gt;</c> and the person is still signed in as before.
 /// </summary>
+// The state of the proof is read by an Execute service whose logic owns its connections (the caller and 2 more trips): the page declares its budget at the default and says so (PERF-02).
+[Budget(Calls = 3, Trips = 3)]
 [Page(StepUpRule.ConfirmPath, Permissions.Session, MaxBody = 4096)]
 internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, ReadHubOffer hubOffer) : Page
 {
