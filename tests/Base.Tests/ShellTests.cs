@@ -79,6 +79,21 @@ public partial class ShellTests
     }
 
     [Fact]
+    public void The_address_of_a_place_may_carry_a_fragment_which_the_match_of_the_current_place_ignores()
+    {
+        Assert.True(ShellFrame.Fits("/bookings", "/bookings#today"));
+        Assert.True(ShellFrame.Fits("/bookings/42", "/bookings#today"));
+        Assert.True(ShellFrame.Fits("/bookings", "/bookings"));
+        Assert.False(ShellFrame.Fits("/bookingsx", "/bookings#today"));
+        Assert.False(ShellFrame.Fits("/other", "/bookings#today"));
+        Assert.True(ShellFrame.Fits("/", "/#top"));                              // the home place with a fragment
+        Assert.Equal("/bookings", ShellFrame.WithoutFragment("/bookings#today"));
+        Assert.Equal("/bookings", ShellFrame.WithoutFragment("/bookings"));
+        // a place is still a path of this server with its fragment
+        Assert.Single(new ShellInfo("App", new Glyph("<path d=\"M0 0\"/>"), [new Place("/bookings#today", "t.a", Ic.Plus, "x")], false).Places);
+    }
+
+    [Fact]
     public async Task The_person_menu_opens_without_script_and_holds_the_forms_of_light_and_language_and_sign_out()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

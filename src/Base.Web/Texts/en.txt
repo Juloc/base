@@ -345,6 +345,7 @@ hub.signed_out_address = Address after sign-out
 hub.logout_address = Back-channel logout address
 hub.roles_line = Roles of this app: {roles}
 conn.title = Connections
+conn.ai = AI through the centre
 conn.intro = The address of the centre and the key it made for this app. With them the app can use the AI of the centre. Without them every AI feature says it is not available, and everything else works.
 conn.state_none = Not connected. Every AI feature says it is not available.
 conn.state_no_key = The address is set; the key of this app is still missing. Until then the AI is off.

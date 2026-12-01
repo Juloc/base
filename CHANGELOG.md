@@ -43,6 +43,16 @@ what apps rely on; such changes are marked **Breaking**.
 - **Fonts:** the first paint may show the system font for a moment (`font-display: swap`). A Content Security Policy needs nothing new (`font-src 'self'` was there).
 - **Tests of an app** that read `.shell-tabs` as a pill, `[aria-selected]` of `Tabs` or the exact markup named above must change.
 
+**Parts and fixes asked by the apps (B)**
+
+- **`DayList`: select in the action bar (finance).** `SelectInBar = true` leaves out the list's own "Select" button; the page puts a `DaySelectButton(listId)` into its `ActionBar` (the new part, named like `DayList.Id`; the list then has that id). The boxes, the bar with the count and the plain form without script are the same; the button is not shown without script.
+- **`DayList`: rows without a day (finance).** `Undated` (a predicate) marks them; they form one group labelled by the text `day.none` ("Ohne Datum" / "No date", `NoDayKey` to change it), where the rows come (the page puts them last, at the end of the past). `day` is not asked for such a row. Before, a row without a day showed as the oldest day with a wrong label.
+- **`Chart`: the legend hides layers (caddy).** With script the legend keys become buttons (`aria-pressed`, keyboard) that hide or show their layer; the scale does not change, the hidden table keeps every value, the tip leaves a hidden layer out (and the total). Without script the legend is plain text. **Breaking** only for a test that compares the exact markup of a chart: the key and the layer carry `data-k`.
+- **`Chart`: the tone `neutral` (caddy)** for a series that is neither good nor bad: a quiet grey of the tokens, readable in light and dark (`ChartSeries(..., Tone: "neutral")`).
+- **A place's address may carry a fragment (finance):** `new Place("/bookings#today", ...)`. The match of the current place (side menu and phone bar) ignores the fragment, so the place stays marked.
+- **`Deferred` without script (caddy):** instead of a lone link, a quiet card of the same height (and phone height) with one line (`deferred.needs_script`) and the link. **Breaking** for a test that compares the exact `<noscript>` markup.
+- **The base's own settings pages (caddy's review):** Appearance, Installation, Connections and the AI page have the back arrow to the app's settings place (the place of the foot group; none, no arrow); the person menu marks the current item (`aria-current`: Installation, Connections, Account, Settings); the doubled headings are gone: the cards of Appearance, Installation and the AI page have no heading of their own under the same title (`AppearanceCard.Titled`, `AiCard.Titled`, true by default, so an app's own settings page is unchanged), and the AI card of Connections is headed "AI through the centre" (`conn.ai`), not "Connections" again. The central sign-in card keeps "Central sign-in" (the base calls it neither "Hub" nor anything else in a list; an app that wrote "Hub" for the Connections link should use the title "Connections").
+
 ## 1.0.1 (2026-12-01)
 
 Two parts the pilot app handed over (CODE-07) and two fixes found by finance. A page's `Define` has no text set, so it could not build a line from several texts and had to make strings by hand. Nothing breaks; a copy of 1.0.0 works as before.

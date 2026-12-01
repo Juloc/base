@@ -5,7 +5,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// A place of the app's menu (SHELL-01): where it leads, the key of its text, its icon, and the permission a person needs to see it (a place the caller may not open is not shown). <paramref name="Also"/> names
-/// more paths that count as this place (the pages of a capsule, a detail page); the longest matching path decides which place is current. A place with <paramref name="Foot"/> stands in a second group at the bottom of the
+/// more paths that count as this place (the pages of a capsule, a detail page); the address of a place may carry a fragment (<c>/bookings#today</c>), which the match ignores, so the place stays marked on <c>/bookings</c>; the longest matching path decides which place is current. A place with <paramref name="Foot"/> stands in a second group at the bottom of the
 /// side list and in the person menu (the settings). A place with <paramref name="MenuOnly"/> stands only in the person menu (the person's account, the installation): it is not a place to work in, so neither the side list nor the pill of the phone shows it.
 /// </summary>
 public sealed record Place(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string>? Also = null, bool Foot = false, bool MenuOnly = false);
@@ -54,8 +54,19 @@ internal static class ShellFrame
     /// <summary>Whether the person may open this place.</summary>
     private static bool Visible(RequestScope scope, Place p) => scope.Allows(p.Permission);
 
-    private static bool Fits(string path, string place) =>
-        path == place || path.StartsWith(place.TrimEnd('/') + "/", StringComparison.Ordinal) || place == path + "/";
+    /// <summary>A place's address without its fragment: <c>/bookings#today</c> is the place <c>/bookings</c> (the browser never sends a fragment, so a page can only be in the path).</summary>
+    internal static string WithoutFragment(string place)
+    {
+        var hash = place.IndexOf('#');
+        return hash < 0 ? place : place[..hash];
+    }
+
+    /// <summary>Whether the page at <paramref name="path"/> belongs to the place (or the extra path) <paramref name="place"/>; a fragment of the place is ignored.</summary>
+    internal static bool Fits(string path, string place)
+    {
+        place = WithoutFragment(place);
+        return path == place || path.StartsWith(place.TrimEnd('/') + "/", StringComparison.Ordinal) || place == path + "/";
+    }
 
     /// <summary>The place that holds this page: the longest matching path wins (<c>/</c> holds every page that no other place claims). -1 when none.</summary>
     internal static int Current(ShellInfo info, RequestScope scope, string path)
@@ -66,10 +77,11 @@ internal static class ShellFrame
         {
             var p = info.Places[i];
             if (!Visible(scope, p)) continue;
-            if (Fits(path, p.Path) && p.Path.Length > bestLength) { best = i; bestLength = p.Path.Length; }
+            var length = WithoutFragment(p.Path).Length;
+            if (Fits(path, p.Path) && length > bestLength) { best = i; bestLength = length; }
             if (p.Also is null) continue;
             foreach (var also in p.Also)
-                if (Fits(path, also) && also.Length > bestLength) { best = i; bestLength = also.Length; }
+                if (Fits(path, also) && WithoutFragment(also).Length > bestLength) { best = i; bestLength = WithoutFragment(also).Length; }
         }
         return best;
     }
@@ -191,12 +203,12 @@ internal static class ShellFrame
         h.Close(Tag.Div);
         h.Close(Tag.Nav);
 
-        PersonMenu(ref h, info, scope, caller, next);
+        PersonMenu(ref h, info, scope, caller, next, current);
         ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
     }
 
-    private static void PersonMenu(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string next)
+    private static void PersonMenu(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string next, int current)
     {
         h.Open(Tag.Div); h.Class("menu"u8); h.Set(Attr.Id, MenuId); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "menu");
         h.Open(Tag.Div); h.Class("menu-label"u8); h.Text(caller.Name); h.Close(Tag.Div);
@@ -204,7 +216,7 @@ internal static class ShellFrame
         {
             var p = info.Places[i];
             if (!(p.Foot || p.MenuOnly) || !Visible(scope, p)) continue;
-            h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem");
+            h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (i == current) h.Set(Attr.AriaCurrent, "page");
             Icon.Write(ref h, p.Icon);
             h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
