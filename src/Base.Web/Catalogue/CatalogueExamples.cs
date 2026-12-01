@@ -384,7 +384,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Part that arrives later", "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class like a page, one component, its own permission and counts, answered without the shell. A failure keeps the room and offers Try again. Without script it is a plain link to the part's address.", typeof(Deferred), typeof(Part))]
+    [Example("Parts with script", "Part that arrives later", "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class like a page, one component, its own permission and counts, answered without the shell. A failure keeps the room and offers Try again. Without script its room holds a quiet card of the same height with one line and a plain link to the part's address.", typeof(Deferred), typeof(Part))]
     private static IComponent DeferredExample()
     {
         // show
