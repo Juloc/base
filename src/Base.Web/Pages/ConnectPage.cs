@@ -85,7 +85,11 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
             new Muted(_request.GivenName is null ? "connect.no_name" : "connect.given_name"),
         };
         if (_request.GivenName is not null) items.Add(new El(Tag.P, new Text(_request.GivenName)).Class("muted"));
-        if (_existing is not null) items.Add(new Notice("", new Say(_existing.RevokedAt is null ? "connect.known" : "connect.known_revoked", ("name", _existing.Name))));
+        if (_existing is not null)
+        {
+            var known = _existing.RevokedAt is null ? "connect.known" : "connect.known_revoked";
+            items.Add(new Notice("", new Say(known, ("name", _existing.Name))));
+        }
         items.Add(new ProblemNotice(Form.Problem));
         if (!_fresh)
         {
@@ -97,9 +101,9 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
         var form = new List<IComponent> { new El(Tag.P, new T("connect.scopes")).Class("muted") };
         foreach (var key in _request.Want)
             form.Add(new FormCheck("scope_" + key, options.Scopes.First(s => s.Key == key).TextKey, Form, start: true));
-        if (_existing is { ReturnUri.Length: > 0 } known && known.ReturnUri != _request.Return)
+        if (_existing is { ReturnUri.Length: > 0 } before && before.ReturnUri != _request.Return)
         {
-            form.Add(new Notice("warn", new Say("connect.return_was", ("was", ConnectRules.ReturnPath(known.ReturnUri)), ("now", ConnectRules.ReturnPath(_request.Return)))));
+            form.Add(new Notice("warn", new Say("connect.return_was", ("was", ConnectRules.ReturnPath(before.ReturnUri)), ("now", ConnectRules.ReturnPath(_request.Return)))));
             form.Add(new FormSwitch("replace", "connect.replace", Form, false, "connect.replace_hint"));
         }
         form.Add(new El(Tag.Div,
