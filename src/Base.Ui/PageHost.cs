@@ -86,7 +86,7 @@ public static class PageHost
         foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => !t.IsAbstract && t.IsAssignableTo(typeof(Page)) && include(t)))
         {
             var info = type.GetCustomAttribute<PageAttribute>() ?? throw new InvalidOperationException($"The page {type.Name} has no [Page(route, permission)].");
-            var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, typed);
+            var runner = new PageRunner(ActivatorUtilities.CreateFactory(type, Type.EmptyTypes), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute { IsDefault = true }, assets, texts, app, log, shell, errors, typed);
             if (!info.PostOnly) endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
             // a page takes a post only when it overrides Post: any other page answers 405 to it
             if (type.GetMethod(nameof(Page.Post))!.DeclaringType != typeof(Page)) endpoints.MapPost(info.Route, runner.PostAsync).ExcludeFromDescription();
@@ -97,7 +97,7 @@ public static class PageHost
             var part = type.GetCustomAttribute<PartAttribute>() ?? throw new InvalidOperationException($"The part {type.Name} has no [Part(route, permission)].");
             var make = ActivatorUtilities.CreateFactory(type, Type.EmptyTypes);
             var info = new PageAttribute(part.Route, part.Permission);
-            var runner = new PageRunner((sp, _) => new PartPage((Part)make(sp, null)), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute(), assets, texts, app, log, shell, errors, typed, isPart: true);
+            var runner = new PageRunner((sp, _) => new PartPage((Part)make(sp, null)), OwnFiles(assets, type), info, type.GetCustomAttribute<BudgetAttribute>() ?? new BudgetAttribute { IsDefault = true }, assets, texts, app, log, shell, errors, typed, isPart: true);
             endpoints.MapGet(info.Route, runner.GetAsync).ExcludeFromDescription();
         }
         return endpoints;
@@ -143,7 +143,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private static readonly TimeSpan HintAge = TimeSpan.FromSeconds(30);
 
     /// <summary>What this page may ask for, sent with every page so the walkthrough compares the counts of <c>X-Base-Counts</c> with the page's own budget (TEST-04): <c>calls=3, trips=3, kb=100</c>.</summary>
-    private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}") + (isPart || budget.Ms > 0 ? string.Create(CultureInfo.InvariantCulture, $", ms={(budget.Ms > 0 ? budget.Ms : Part.Milliseconds)}") : "");
+    private readonly string _budgetHeader = string.Create(CultureInfo.InvariantCulture, $"calls={budget.Calls}, trips={budget.Trips}, kb={budget.Kb}") + (budget.IsDefault ? "" : ", declared=1") + (isPart || budget.Ms > 0 ? string.Create(CultureInfo.InvariantCulture, $", ms={(budget.Ms > 0 ? budget.Ms : Part.Milliseconds)}") : "");
 
     private readonly ObjectFactory _make = make;
 
@@ -182,6 +182,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         Base.Service.SecurityHeaders.Apply(ctx);
         var ct = ctx.RequestAborted;
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+        scope.Enter();
 
         // the shell: the caller, one trip; then the permission, in memory
         var caller = await ResolveAsync(ctx, scope);
@@ -218,6 +219,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var t0 = Stopwatch.GetTimestamp();
         Base.Service.SecurityHeaders.Apply(ctx);
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+        scope.Enter();
         var caller = await ResolveAsync(ctx, scope);
         if (caller is null && !info.IsPublic) { await FragmentFailed(ctx, Error.Unauthorized()); return; }
         if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await FragmentFailed(ctx, Error.Forbidden()); return; }
@@ -273,6 +275,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (request.ContentLength > MaxPostBytes) { await Plain(ctx, TooLarge); return; }
 
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+        scope.Enter();
         var caller = await ResolveAsync(ctx, scope);
         if (caller is null && !info.IsPublic) { await Plain(ctx, Error.Unauthorized()); return; }
         if (caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
@@ -463,7 +466,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     private static void SetCountsHeader(HttpResponse response, RequestScope scope, int bytes) =>
         response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
-            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}");
+            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}");
 
     private void CheckBudget(RequestScope scope, int bytes)
     {

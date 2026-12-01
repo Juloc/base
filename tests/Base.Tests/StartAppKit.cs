@@ -126,6 +126,22 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
         return $"calls={m.Groups[1]}, trips={m.Groups[2]}, statements={m.Groups[3]}, wtrips={m.Groups[5]}, wstatements={m.Groups[6]}";
     }
 
+    [GeneratedRegex(@"fconns=(\d+)")]
+    private static partial Regex ForeignPattern();
+
+    /// <summary>
+    /// The rule of the budget test about the database work an Execute service does (PERF-02): a page that reaches the database through connections the framework did not open
+    /// (<c>fconns</c> in <c>X-Base-Counts</c>) must declare a <c>[Budget]</c> with its reason (<c>declared=1</c> in <c>X-Base-Budget</c>). Returns what is wrong, or null.
+    /// </summary>
+    public static string? ForeignWork(HttpResponseMessage r)
+    {
+        var m = ForeignPattern().Match(Counts(r));
+        Assert.True(m.Success, "X-Base-Counts has no fconns: " + Counts(r));
+        var foreign = int.Parse(m.Groups[1].Value);
+        var declared = r.Headers.GetValues("X-Base-Budget").Single().Contains("declared=1", StringComparison.Ordinal);
+        return foreign > 0 && !declared ? $"{foreign} connection(s) of its own (an Execute service reaches the database) and no [Budget] that says why" : null;
+    }
+
     public static async Task<string> Html(HttpResponseMessage r) => await r.Content.ReadAsStringAsync();
 
     public async ValueTask DisposeAsync()

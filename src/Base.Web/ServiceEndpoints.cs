@@ -114,6 +114,7 @@ public static class ServiceEndpoints
             ctx.Response.Headers.CacheControl = "no-store";
             var ct = ctx.RequestAborted;
             var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
+            scope.Enter();
             scope.SetClient(clients?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress)));
             long max = Math.Min(at.MaxBody, ServiceEndpointAttribute.DefaultMaxBody);
 
