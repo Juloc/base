@@ -329,12 +329,30 @@ public partial class RuleFileTests
     }
 
     [Fact]
-    public void The_phone_menu_is_a_pill_of_all_places()
+    public void The_phone_menu_is_a_flat_bar_of_all_places()
     {
         var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
-        Assert.Matches(@"\.shell-tabs\s*\{[^}]*background:\s*var\(--surface\)", styles);   // solid white pill, not glass
+        Assert.Matches(@"\.shell-tabs\s*\{[^}]*background:\s*var\(--surface\)[^}]*border-top:\s*1px solid var\(--line\)", styles);   // flat, a hairline on top
+        Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(backdrop-filter|box-shadow|border-radius)", styles);                              // no glass, no float
         Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*1 0 auto;\s*min-width:\s*68px", styles);   // as wide as its name, at least 68 px
         Assert.DoesNotContain("Take(5)", Repo.Read("src", "Base.Ui", "Shell.cs"));              // every place, not the first five
+    }
+
+    [Fact]
+    public void The_fonts_are_bundled_and_nothing_is_asked_from_another_server()
+    {
+        // COLOR-01: Inter and Space Grotesk are woff2 files of the base, named in @font-face by a relative address; no stylesheet or page names another server for a font
+        var tokens = Repo.Read("src", "Base.Ui", "Theme", "tokens.css");
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Inter""[^}]*src:\s*url\(""fonts/InterVariable\.woff2""\)", tokens);
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Space Grotesk""[^}]*src:\s*url\(""fonts/SpaceGrotesk-Variable\.woff2""\)", tokens);
+        foreach (var name in new[] { "InterVariable.woff2", "SpaceGrotesk-Variable.woff2" })
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(Repo.Root, "src", "Base.Ui", "Theme", "fonts", name));
+            Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+        }
+        foreach (var licence in new[] { "Inter-OFL.txt", "SpaceGrotesk-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Theme", "fonts", licence));
+        Assert.Contains("font-src 'self'", Base.Service.SecurityHeaders.Csp);
+        foreach (var css in Files(["src", "samples", "templates"], "*.css")) Assert.DoesNotMatch(@"@import\s+url\(\s*[""']?https?:|fonts\.(googleapis|gstatic)", File.ReadAllText(css));
     }
 
     [Fact]

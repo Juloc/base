@@ -163,7 +163,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
                 new El(Tag.Div,
                     new Button("common.save") { Name = "do", Value = "hub-save" },
                     new Button("hub.check", ButtonKind.Outline) { Name = "do", Value = "hub-check", IconName = null },
-                    hub.Url is null ? new Nothing() : new LinkButton(Address + "/hub/remove", "hub.remove", ButtonKind.QuietDanger)).Class("form-actions"))));
+                    hub.Url is null ? new Nothing() : new LinkButton(Address + "/hub/remove", "hub.remove", ButtonKind.QuietDanger)).Class("form-actions").Class("reverse"))));
         page.Add(new Card("hub.enter",
             new EnterLine("hub.return_address", _origin + HubPaths.Callback),
             new EnterLine("hub.signed_out_address", _origin + HubPaths.SignedOut),
@@ -186,7 +186,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
                 new El(Tag.Div,
                     new Button("common.save") { Name = "do", Value = "ai-save" },
                     new Button("conn.check", ButtonKind.Outline) { Name = "do", Value = "ai-check" },
-                    ai.Url is null ? new Nothing() : new LinkButton(Address + "/ai/remove", "conn.remove", ButtonKind.QuietDanger)).Class("form-actions"))));
+                    ai.Url is null ? new Nothing() : new LinkButton(Address + "/ai/remove", "conn.remove", ButtonKind.QuietDanger)).Class("form-actions").Class("reverse"))));
 
         // ---- the level of the AI ----
         level.TryGetValue(HubAi.CapKey, out var cap);
