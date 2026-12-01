@@ -188,8 +188,8 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, a table whose rows are links and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/Deferred.js", "c/Table.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "base.css", "pages.css", "c/Deferred.css", "c/Table.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
+        Assert.Equal(["c/Deferred.js", "c/LiveRegion.js", "c/Table.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["tokens.css", "base.css", "pages.css", "c/LiveRegion.css", "c/Deferred.css", "c/Table.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
         Assert.Equal(["c/Color.js", "c/Dropdown.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
