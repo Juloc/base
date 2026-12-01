@@ -67,7 +67,8 @@ public sealed class ItemsPage(ReadItems read) : Page
         var firstStepShown = !filtered && _list.Items.Items.Count == 0;
         var here = _here;
         // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The boxes are one row of 80 px on a wide screen and two rows of 120 px on a phone.
-        page.Add(new Deferred("/items/counts", 80, 120));
+        // the numbers follow the live stream: a write says "counts" and the region asks the part again (LiveRegion), so another tab or device shows the new numbers without a reload
+        page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 80, 120)));
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
         {
             LabelKey = "items.title",

@@ -316,7 +316,7 @@ public partial class ComponentTests
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
         var h = new Html(buffer, T(), "tok<en>");
         new Form("/x", new HiddenField("next", "/a?b=1&c=\"2\"")) { Id = "f1", Layout = "" }.Write(ref h);
-        Assert.Equal("<form id=\"f1\" method=\"post\" action=\"/x\"><input type=\"hidden\" name=\"_token\" value=\"tok&lt;en&gt;\"><input type=\"hidden\" name=\"next\" value=\"/a?b=1&amp;c=&quot;2&quot;\"></form>", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
+        Assert.Equal("<form id=\"f1\" method=\"post\" action=\"/x\"><input type=\"hidden\" name=\"_token\" value=\"tok&lt;en&gt;\"><input type=\"hidden\" name=\"_form\" value=\"f1\"><input type=\"hidden\" name=\"next\" value=\"/a?b=1&amp;c=&quot;2&quot;\"></form>", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
         var asks = new System.Buffers.ArrayBufferWriter<byte>();
         var h2 = new Html(asks, T(), "tok");
         new Form("/", new FormControl("q", "t.label", FormState.Empty)) { Get = true, Layout = "" }.Write(ref h2);

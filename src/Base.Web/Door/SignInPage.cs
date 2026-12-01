@@ -13,12 +13,13 @@ namespace Base.Web.Door;
 /// (<see cref="HubPaths.Begin"/>), with the next stop. The own form works whether the hub is there or not; a flow that failed comes back with <c>?hub_error=&lt;code&gt;</c>, and only a code that has a text is shown.
 /// </summary>
 [Page("/sign-in", PageAttribute.Public, MaxBody = DoorPage.MaxBody)]
-internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadHubOffer hubOffer, DoorBrand brand) : Page
+internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadHubOffer hubOffer, DoorBrand brand, BaseAppOptions options) : Page
 {
     private bool _recovery;
     private string? _next;
     private string _hub = "";
     private string? _hubError;
+    private string? _goOn;
 
     public override async ValueTask Load(PageContext c)
     {
@@ -28,6 +29,7 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadH
         if (open.Value) { c.Redirect("/setup"); return; }
         _recovery = c.Query("recovery") == "1";
         _next = RequestChecks.LocalOrNull(c.Query("next"));
+        _goOn = HostName.OrNull(options.SignInHost?.Invoke(c.Request));
         _hubError = c.Query("hub_error") is { } code && HubSignIn.IsShown(code) ? code : null;
         // the name of the hub for the button; a hub that cannot be read is no button, and the own form is all there is
         var offer = await c.Run(hubOffer, default);
@@ -72,7 +74,9 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadH
             body.Add(new El(Tag.Div, new T("auth.or")).Class("auth-or").Set(Attr.Role, "separator"));
         }
         body.Add(new Form("/sign-in", [.. fields]) { Layout = "auth-form" });
-        page.Door().Title("auth.title").Add(new DoorCard(brand, "auth.title", new LocalizedText(brand.Line), problem, 0, 0, [.. body]));
+        var card = new AuthCard(brand.Mark, "auth.title", new LocalizedText(brand.Line), problem, 0, 0, [.. body]);
+        // the line under the card: a fixed text, the host written encoded (the app's own server made it for this visit)
+        page.Door().Title("auth.title").Add(_goOn is null ? card : new El(Tag.Div, card, new El(Tag.P, new Say("auth.go_on", ("host", _goOn))).Class("auth-after")).Class("auth-wrap"));
     }
 }
 

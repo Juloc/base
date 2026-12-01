@@ -44,6 +44,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>The app's own settings (the base brings language, light or dark and the trusted proxies).</summary>
     public IReadOnlyList<SettingRule> Settings { get; init; } = [];
 
+    /// <summary>
+    /// A line under the sign-in card for one visit ("Afterwards you go on to {host}"): the app answers with a HOST NAME its own server made for this visit (from a cookie it set, a memory of its own; NEVER from the address as it stands: the
+    /// sign-in page does not trust the address for what it says). The text is the fixed key <c>auth.go_on</c>; the host is written encoded, and only a plain host name (letters, digits, dots, dashes, an optional port) is shown at all, anything else is
+    /// dropped. Null: no line. The call must be quick and in memory (the page waits for it).
+    /// </summary>
+    public Func<Microsoft.AspNetCore.Http.HttpRequest, string?>? SignInHost { get; init; }
+
     /// <summary>What the app is, in a sentence people read (English required, German expected). The app's name when not given.</summary>
     public Localized? Description { get; init; }
 

@@ -122,3 +122,36 @@ public class HtmlWriterTests
         Assert.Throws<ArgumentException>(() => Render((ref Html h) => bad.Write(ref h)));
     }
 }
+
+public class CustomElementTests
+{
+    [Theory]
+    [InlineData("caddy-tiles")]
+    [InlineData("x-1")]
+    [InlineData("my-long-name-2")]
+    public void An_app_may_name_its_own_element(string name)
+    {
+        var tag = Base.Ui.Tag.Custom(name);
+        Assert.Same(tag, Base.Ui.Tag.Custom(name));
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var h = new Base.Ui.Html(buffer, HtmlWriterTests.Texts(("x", "x")));
+        h.Open(tag); h.Text("a<b"); h.Close(tag);
+        Assert.Equal($"<{name}>a&lt;b</{name}>", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
+    }
+
+    [Theory]
+    [InlineData("div")]
+    [InlineData("b-feed")]
+    [InlineData("b-mine")]
+    [InlineData("font-face")]
+    [InlineData("Caddy-Tiles")]
+    [InlineData("a-b>")]
+    [InlineData("a-b onclick=x")]
+    [InlineData("a--b")]
+    [InlineData("a-")]
+    [InlineData("-a")]
+    [InlineData("1-a")]
+    [InlineData("")]
+    public void A_name_that_the_platform_or_the_base_does_not_allow_is_refused(string name) =>
+        Assert.Throws<ArgumentException>(() => Base.Ui.Tag.Custom(name));
+}

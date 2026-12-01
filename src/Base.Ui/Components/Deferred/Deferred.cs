@@ -6,13 +6,13 @@ namespace Base.Ui;
 /// place, and a failure keeps the room and offers "Try again". Without script the element is a plain link to the part's address (PAGE-01). The address is a <see cref="Part"/> of this server.
 /// </summary>
 /// <param name="address">The path of the part, which is a <see cref="Part"/> (or any page of this server that answers the fragment).</param>
-/// <param name="height">The height of the skeleton in px: a multiple of 40 from 40 to 800 (a class of the stylesheet; a page may not write a style, SEC-02). It is the height of the part on a wide screen.</param>
+/// <param name="height">The height of the skeleton in px: a multiple of 40 from 40 to 3200 (a class of the stylesheet; a page may not write a style, SEC-02). It is the height of the part on a wide screen.</param>
 /// <param name="phoneHeight">The height under 600 px, when the part is taller or shorter there; else the same.</param>
 public sealed class Deferred(string address, int height, int? phoneHeight = null) : IComponent
 {
-    public const int Step = 40, Min = 40, Max = 800;
+    public const int Step = 40, Min = 40, Max = 3200;
 
-    /// <summary>Whether a skeleton may have this height: a multiple of 40 from 40 to 800.</summary>
+    /// <summary>Whether a skeleton may have this height: a multiple of 40 from 40 to 3200.</summary>
     public static bool IsHeight(int px) => px is >= Min and <= Max && px % Step == 0;
 
     /// <summary>Files of the look that the part will need once it has arrived and that the page has not used itself (a part with a scripted element in it).</summary>
@@ -22,7 +22,7 @@ public sealed class Deferred(string address, int height, int? phoneHeight = null
 
     public void Write(ref Html h)
     {
-        if (!IsHeight(height) || (phoneHeight is { } p && !IsHeight(p))) throw new ArgumentOutOfRangeException(nameof(height), "A skeleton is a multiple of 40 px from 40 to 800.");
+        if (!IsHeight(height) || (phoneHeight is { } p && !IsHeight(p))) throw new ArgumentOutOfRangeException(nameof(height), "A skeleton is a multiple of 40 px from 40 to 3200.");
         h.Use("c/Deferred.css"); h.Use("c/Deferred.js");
         foreach (var file in Uses) h.Use(file);
         h.Open(Tag.BDeferred); h.Set(Src, address); h.AttrT(Failed, "deferred.failed"); h.AttrT(Retry, "deferred.retry");

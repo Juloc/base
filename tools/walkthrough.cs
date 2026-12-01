@@ -20,7 +20,7 @@
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
 // (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
-// the door is not taken. The checks still run and are reported.
+// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high), not only the window. The checks still run and are reported.
 // The test account is made here with a random password that is never printed or stored, and only on this machine (localhost).
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -37,7 +37,7 @@ if (args.Length >= 2 && args[0] == "--parse-pages")
     var parsed = ReadPageList(File.ReadAllLines(args[1]), args.Length > 2 && args[2] == "in-base");
     Console.WriteLine($"start={parsed.Start}");
     Console.WriteLine($"behaviours={(parsed.OwnBehaviours ? "yes" : "no")}");
-    foreach (var path in parsed.Paths) Console.WriteLine(path);
+    foreach (var path in parsed.Paths) { var (status, rest) = SplitStatus(path); Console.WriteLine(status == 200 ? path : $"{rest} expects {status}"); }
     return 0;
 }
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
@@ -57,6 +57,8 @@ var pictures = (Environment.GetEnvironmentVariable("WALK_PICTURES") ?? "").Split
 // the budget of the server time of a warm page (PERF-01), and how often it is asked: some requests to warm it, then the ones whose median counts
 const double ServerMsLimit = 30;
 const int WarmRuns = 3, MeasuredRuns = 10;
+// WALK_FULLPAGE=1 (with WALK_PICTURES): each README picture shows the whole page, not only the window (an example below the fold can be pictured)
+var fullPage = Environment.GetEnvironmentVariable("WALK_FULLPAGE") == "1";
 var views = pictures.Count > 0
     ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
     : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
@@ -343,9 +345,9 @@ var skippedBehaviours = new List<string>();
             r.DeferredAddresses.AddRange(m["deferred"]!["srcs"]!.AsArray().Select(n => (string)n!));
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
-            if (pictures.Count == 0 && takePicture)
+            if ((pictures.Count == 0 || fullPage) && takePicture)
             {
-                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = 1, ["mobile"] = false });
+                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = pictures.Count > 0 ? view.Scale : 1, ["mobile"] = false });
                 await Task.Delay(150);
             }
             if (takePicture)
@@ -440,8 +442,15 @@ var skippedBehaviours = new List<string>();
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
         await Open(address + startPath);
         var pages = JsonNode.Parse(await Eval("JSON.stringify([...new Set([...document.querySelectorAll('a[data-nav]')].map((a) => a.getAttribute('href')))])"))!.AsArray().Select(n => (string)n!).ToList();
-        foreach (var line in pageList.Paths) pages.Add(await Resolve(line));
-        foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path);
+        // a line may carry the status the page answers on purpose ("403 /refused": a public refusal page); without the mark a 4xx is a fault
+        var expected = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var line in pageList.Paths)
+        {
+            var (status, rest) = SplitStatus(await Resolve(line));
+            pages.Add(rest);
+            if (status != 200) expected[rest] = status;
+        }
+        foreach (var path in pages.Where(p => p.StartsWith('/')).Distinct()) await WalkAsync(PageName(path), path, expected.GetValueOrDefault(path, 200), measure: !expected.ContainsKey(path));
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
@@ -783,6 +792,31 @@ var skippedBehaviours = new List<string>();
             expect(await Eval("document.querySelector('#c-category-picker .cp-nothing').hidden") == "false", "no match did not show its line");
         });
 
+        // the live region and the shared stream (the start app's list: its numbers are a region that follows /api/live/items). A page is asked once; a write of ANOTHER request (here a post by fetch, as a second tab would make it)
+        // says "counts" on the stream, and the region shows the new state without a reload and without the page moving. Only one event stream is open for the address, though a feed is added to the page (stream.js shares it).
+        await BehaveOwn("live region: a write shows in the numbers without a reload and without a layout shift; a feed and a region share ONE event stream (wide)", async expect =>
+        {
+            await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "(() => { const E = window.EventSource; window.__streams = []; window.EventSource = class extends E { constructor(u, o) { super(u, o); window.__streams.push(String(u)); } }; })()" });
+            await Open(address + "/");
+            expect(await Until("document.querySelector('b-region[data-region=counts] .number-strip')", 8000), "the numbers did not arrive in the region");
+            var before = int.TryParse(await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent.trim() ?? ''"), out var n) ? n : -1;
+            expect(before >= 0, "the first number of the region is not a number");
+            expect(await Until("window.__streams.length === 1", 3000), $"the page opened {await Eval("window.__streams.length")} event streams, not one");
+            // a feed joins the page (as a page with a feed and a region would have): it follows the same address and must not open a second connection
+            await Eval("(() => { const f = document.createElement('b-feed'); f.dataset.stream = '/api/live/items'; f.dataset.max = '5'; const l = document.createElement('ul'); l.className = 'feed-list'; f.append(l); document.querySelector('main').append(f); return 1; })()");
+            await Task.Delay(300);
+            expect(await Eval("window.__streams.length") == "1", $"a feed and a region opened {await Eval("window.__streams.length")} event streams for one address");
+            await Eval("window.__same = 1; window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift' }); 1");
+            var status = await Eval("fetch('/items/new', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'title=Seen+by+the+region&note=', redirect: 'manual' }).then((r) => r.status)");
+            expect(status is "0" or "303" or "200", $"the write answered {status}");
+            expect(await Until($"parseInt(document.querySelector('b-region[data-region=counts] .number-value')?.textContent) === {before + 1}", 6000), $"the region did not show {before + 1} after a write (it shows {await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent")})");
+            expect(await Eval("window.__same") == "1", "the page was reloaded instead of the region asking again");
+            await Task.Delay(300);
+            var shift = double.TryParse(await Eval("window.__shift"), System.Globalization.CultureInfo.InvariantCulture, out var sh) ? sh : 1;
+            expect(shift <= ShiftLimit, $"the page moved by {shift:0.000} while the region changed (limit {ShiftLimit})");
+            await Shot("live-region");
+        });
+
         await Behave("file drop: a dropped file is listed with its size and can be removed; a file that does not fit is refused", async expect =>
         {
             await Open(address + "/base/catalog");
@@ -864,7 +898,7 @@ finally
 }
 
 // The pages file of an app: one path per line ("# " starts a comment; "{{select ...}}" is resolved later), "@start /path" the page a signed-in person lands on (default "/"), "@behaviours" asks for the behaviours of the
-// start app's own pages (they always run in the base repository, where in-base is true).
+// start app's own pages (they always run in the base repository, where in-base is true). A line "403 /path" walks a page that answers that status on purpose and expects it.
 static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
 {
     var start = "/"; var own = inBase; var paths = new List<string>();
@@ -877,6 +911,14 @@ static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
         paths.Add(line);
     }
     return new PageList(start, own, paths);
+}
+
+// "403 /path" is a page that answers that status on purpose (a 4xx or 5xx from 400 to 599); anything else is the path alone, expected to answer 200
+static (int Status, string Path) SplitStatus(string line)
+{
+    var space = line.IndexOf(' ');
+    if (space == 3 && int.TryParse(line.AsSpan(0, 3), out var status) && status is >= 400 and <= 599 && line[4..].TrimStart().StartsWith('/')) return (status, line[4..].Trim());
+    return (200, line);
 }
 
 static string Short(string s) => (s.Length > 200 ? s[..200] + "..." : s).Replace('\n', ' ').Replace("|", "\\|");

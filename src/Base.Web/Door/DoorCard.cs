@@ -21,39 +21,16 @@ internal sealed class DoorBrand(BaseAppOptions options)
     public Localized Line { get; } = options.Description ?? new Localized(options.Name);
 }
 
+/// <summary>The mark of the app (its icon, as the door and the installed app show it) for an <see cref="AuthCard"/> on an app's own public page: <c>AppMark.Of(options)</c> with the <see cref="BaseAppOptions"/> the container holds.</summary>
+public static class AppMark
+{
+    public static Glyph Of(BaseAppOptions options) => new(Pwa.Glyph(options.Icon));
+}
+
 /// <summary>A text of the app, in the language of the page.</summary>
 internal sealed class LocalizedText(Localized text) : IComponent
 {
     public void Write(ref Html h) => h.Text(text.For(h.Texts.Language));
-}
-
-/// <summary>
-/// The card of the door, in the look of <c>authCard()</c> of <c>ui/gate.js</c> (the same classes, so the same pictures): the mark and the name of the app, one line, the marker of
-/// a setup, what the page needs. A failure that belongs to no field is written under the head, as the 0.x door wrote it. Without script, so no language or theme buttons:
-/// the page follows the browser's language and the system's scheme.
-/// </summary>
-internal sealed class DoorCard(DoorBrand brand, string titleKey, IComponent? line, Error? problem, int step, int of, params IComponent[] body) : IComponent
-{
-    public void Write(ref Html h)
-    {
-        h.Open(Tag.Div); h.Class("auth-card"u8);
-        h.Open(Tag.Div); h.Class("auth-head"u8);
-        h.Open(Tag.Span); h.Class("brand-mark"u8); brand.Mark.Write(ref h); h.Close(Tag.Span);
-        h.Open(Tag.Div);
-        h.Open(Tag.H1); h.Class("auth-title"u8); h.T(titleKey); h.Close(Tag.H1);
-        if (line is not null) { h.Open(Tag.P); h.Class("auth-line"u8); line.Write(ref h); h.Close(Tag.P); }
-        h.Close(Tag.Div);
-        h.Close(Tag.Div);
-        if (problem is not null)
-        {
-            h.Open(Tag.Div); h.Class("auth-note"u8);
-            new Notice("danger", new ProblemText(problem)).Write(ref h);
-            h.Close(Tag.Div);
-        }
-        if (of > 0) new Steps(step, of).Write(ref h);
-        foreach (var part in body) part.Write(ref h);
-        h.Close(Tag.Div);
-    }
 }
 
 /// <summary>The button that ends the session: a small form that posts to <c>/sign-out</c> with the session's token (SEC-04). An app puts it where its menu has "Sign out".</summary>

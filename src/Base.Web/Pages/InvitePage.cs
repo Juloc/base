@@ -73,14 +73,14 @@ internal sealed class InvitePage(CheckInvite check, BeginInvite begin, FinishInv
         page.Door().Title("invite.title");
         if (_dead)
         {
-            page.Add(new DoorCard(brand, "invite.title", null, null, 0, 0,
+            page.Add(new AuthCard(brand.Mark, "invite.title", null, null, 0, 0,
                 new Notice("", new T("err.invite.invalid")),
                 new El(Tag.Div, new LinkButton("/sign-in", "auth.sign_in", ButtonKind.Primary) { Wide = true }).Class("auth-form")));
             return;
         }
         if (_started is null && !_retry)
         {
-            page.Add(new DoorCard(brand, "invite.title", new Intro(_info?.User ?? "", app.Name, roles, _info?.Role), Form.Problem, 1, 2,
+            page.Add(new AuthCard(brand.Mark, "invite.title", new Intro(_info?.User ?? "", app.Name, roles, _info?.Role), Form.Problem, 1, 2,
                 new Form(Address, new FormControl("password", "auth.password", Form, ControlKind.Password).LabelHidden("invite.password_placeholder").Hints("new-password").Required().NoEcho().Autofocus(),
                     new Button("common.next") { Wide = true }) { Layout = "auth-form" }));
             return;
@@ -103,7 +103,7 @@ internal sealed class InvitePage(CheckInvite check, BeginInvite begin, FinishInv
         if (_started is not null || !saved) parts.Add(new SavedBox(Form.Error("saved") is not null));
         else parts.Add(new HiddenField("saved", "1"));
         parts.Add(new Button("setup.finish") { Wide = true });
-        page.Add(new DoorCard(brand, "setup.totp_title", new T("setup.totp_intro"), Form.Problem, 2, 2, new Form(Address, [.. parts]) { Layout = "auth-form" }));
+        page.Add(new AuthCard(brand.Mark, "setup.totp_title", new T("setup.totp_intro"), Form.Problem, 2, 2, new Form(Address, [.. parts]) { Layout = "auth-form" }));
     }
 
     /// <summary>The address the forms of this page post to: this page's own, with the token as it came (a token is URL-safe; the escape is for a link somebody mistyped).</summary>

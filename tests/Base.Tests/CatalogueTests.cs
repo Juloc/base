@@ -92,4 +92,27 @@ public class CatalogueTests
         Assert.Equal("/base/catalog", sent.Headers.Location!.OriginalString);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/base/catalog", viewer, "wrong", []))).StatusCode);
     }
+
+    [Fact]
+    public async Task One_example_alone_with_a_way_back_and_no_example_steals_the_focus()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+
+        var whole = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token)));
+        Assert.DoesNotContain("autofocus", whole);                                                  // an example would scroll the whole page to itself
+        Assert.Contains("href=\"/base/catalog?only=auth-card\"", whole);                           // each title links to its own view
+
+        var one = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card", viewer.Token)));
+        Assert.Contains("id=\"c-auth-card\"", one);
+        Assert.DoesNotContain("id=\"c-buttons\"", one);
+        Assert.Contains("href=\"/base/catalog#c-auth-card\"", one);
+        Assert.Contains("The whole catalogue", one);
+
+        var unknown = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?only=nope", viewer.Token)));
+        Assert.Contains("id=\"c-buttons\"", unknown);                                              // an unknown name shows the whole page
+        var anonymous = await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card"));
+        Assert.Equal(HttpStatusCode.SeeOther, anonymous.StatusCode);                                // the same permission
+    }
 }
