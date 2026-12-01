@@ -35,11 +35,13 @@ my-app/
   base/                    the copy of the base: never edited (CODE-07)
   src/MyApp/
     MyAppHost.cs           the app's definition and the four calls
-    Data/                  records: parameters, inputs, rows; an input checks itself
+    Data/Items/            records: parameters, inputs, rows; an input checks itself
     Logic/                 writes and rules that are more than one statement; takes a Tx
-    Service/               one class per operation: the only door into the data
-    Pages/                 one class per page, with its .css and .js beside it when it needs them
+    Service/Items/         one class per operation: the only door into the data
+    Pages/Items/           one class per page, with its .css and .js beside it when it needs them
     Components/            the app's own parts (a stopgap until the base has them, CODE-07)
+    Integrations/          only when needed: code that talks to another system (the hub, another app, an outside service)
+    Workers/               only when needed: work without a request (background and timed jobs)
     Texts/de.txt en.txt    every text a person reads, in both languages
     Migrations/NNN_name.sql
     Assets/app.css         the colour of the app (one variable) and what is special to this app
@@ -48,6 +50,8 @@ my-app/
 ```
 
 Dependencies point one way: a page calls services; a service calls logic; nothing in `Pages/` or `Components/` touches the database. `base/` knows no app.
+
+**The layout (decision 330 D).** The top folders are the layers; inside a layer, one folder per topic (`Data/Items/`, `Service/Items/`, `Pages/Items/`). A layer that holds more than eight files directly in it, with no topic folder, is too flat: make the topic folders. Below that, keep the files flat; a topic folder for three or four files is fine too (the start app has them, so a new topic has a place to go). **The namespace follows the topic, not the folder path:** `namespace MyApp.Items;` in `Service/Items/ReadItems.cs`, `Pages/Items/ItemsPage.cs` and `Data/Items/ItemRow.cs` alike, so a topic is one namespace across its layers and moving a file between folders changes no `using`. `Integrations/` holds every `HttpClient` (the hub, another app, an outside service: they fail by the network, so they time out and are retried there, not in a service or a page); `Workers/` holds every `BackgroundService` and timed job (they run without a person, so they take their own scope and never a request's caller). An app that has neither kind of code has neither folder. `scripts/check-app.sh` **warns** about: a top folder that is none of the layers, `Integrations`, `Workers`, `Properties`, `bin`, `obj`; a layer folder with more than eight files and no topic folder; an `HttpClient` or `IHttpClientFactory` outside `Integrations/`; a `BackgroundService` or `IHostedService` outside `Workers/` (base's own parts under `base/` are not looked at). The warnings do not fail the check until base 1.2, so an app that is half moved is not red; **with base 1.2 they become findings.** The missing layer folders and a database touch in `Pages/` or `Components/` fail already.
 
 ### The four calls
 
@@ -184,7 +188,7 @@ A page that really needs more declares it, with the reason as a comment: `[Budge
 scripts/check-app.sh ../notes
 ```
 
-shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and the rules it can check from the files: no build step for the browser, no inline style or script, Texts complete in both languages, every error code with a text, the four calls, the time from a `TimeProvider`, Compose and Dockerfile, README, the layers (SVC-01: `Data/`, `Service/` and `Pages/`, and `Logic/` as soon as a rule needs more than one statement) and no SQL in a page (PAGE-02). All of these are findings; `base/tools/check.sh` also demands that the app has its `PageBudgetTests` (PERF-02).
+shows whether the app's copy of the base was edited there, how far it is behind the newest release of the base (loudly from three missed releases on), and the rules it can check from the files: no build step for the browser, no inline style or script, Texts complete in both languages, every error code with a text, the four calls, the time from a `TimeProvider`, Compose and Dockerfile, README, the layers (SVC-01: `Data/`, `Service/` and `Pages/`, and `Logic/` as soon as a rule needs more than one statement) and no SQL in a page (PAGE-02). All of these are findings, except the layout inside the project (topic folders, `Integrations/`, `Workers/`), which is a warning until base 1.2; `base/tools/check.sh` also demands that the app has its `PageBudgetTests` (PERF-02).
 
 ```bash
 scripts/sync-base.sh ../notes

@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.1.0 (unreleased)
+
+**The layout of an app (decision 330 D).** Where an app's files live is now one picture: the layers are the top folders of the project (`Data/`, `Logic/`, `Service/`, `Pages/`, `Components/`, `Texts/`, `Migrations/`, `Assets/`), and inside a layer there is one folder per topic (`Service/Items/`, `Pages/Items/`). Two new top folders, made only when the app has such code: `Integrations/` (code that talks to another system: the hub, another app, an outside service) and `Workers/` (background and timed jobs). The namespace stays by topic (`StartApp.Items`), not by folder path, so a move changes no `using`.
+
+- **What an app does after the sync:** move files when it likes. `scripts/check-app.sh` only **warns** about the layout until base 1.2 (an unknown top folder; a layer folder with more than eight files and no topic folder; an `HttpClient` or `IHttpClientFactory` outside `Integrations/`; a `BackgroundService` or `IHostedService` outside `Workers/`), it still exits 0, and with base 1.2 these become findings. Nothing about the code or the behaviour changes; the missing layer folders and SQL in `Pages/` or `Components/` fail as before.
+- **The start app** has `Data/Items/`, `Service/Items/` and `Pages/Items/`; `new-app.sh` writes a new app that way. **`migrate-1.0.sh`** and its report name the topic folders, `Integrations/` and `Workers/`.
+- **`SVC-01`, `docs/GUIDE.md` and `templates/CLAUDE.app.md`** describe the layout; the new test `scripts/test-check-layout.sh` (in `tools/check.sh` and CI) proves each warning on a made-up app.
+
 ## 1.0.2 (2026-12-01)
 
 **The look (B2).** The owner chose a new look after two rounds of pictures: flat and calm instead of tonal and glassy, and denser, because a list is read all day. Nothing about how to write a page changes; the look is the tokens and the stylesheets. An app that took the sync only needs a look at its own pages (below).
