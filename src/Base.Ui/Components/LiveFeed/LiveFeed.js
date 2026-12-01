@@ -1,14 +1,15 @@
-// <b-feed>: a feed that follows a server-sent event stream (CODE-06). The server wrote the first rows, so without script it is a plain list. The stream's address is data-stream (this origin only); each event's data
+// <b-feed>: a feed that follows a server-sent event stream (CODE-06). The server wrote the first rows, so without script it is a plain list. The stream's address is data-stream (this origin only; one connection per address for the whole page, stream.js); each event's data
 // is ONE row of markup the server's writer made (encoded there), and it is put on top through the one fragment function. A button pauses: rows wait (and are counted) until it resumes. Rows beyond data-max drop off at the
 // bottom. The words come from data- attributes written by the server. add(markup) is the same as an event, for a page that gets rows another way.
 import { fragment, h, icon, word } from './dom.js';
+import { subscribe } from './stream.js';
 
 class BFeed extends HTMLElement {
   #list = null;
   #empty = null;
   #toggle = null;
   #waiting = null;
-  #source = null;
+  #off = null;
   #queue = [];
   #paused = false;
   #max = 40;
@@ -22,15 +23,12 @@ class BFeed extends HTMLElement {
     this.#max = Number.parseInt(this.dataset.max, 10) || 40;
     if (this.#toggle) this.#toggle.addEventListener('click', () => (this.#paused ? this.resume() : this.pause()));
     this.#paint();
-    const address = this.dataset.stream ? new URL(this.dataset.stream, location.href) : null;
-    if (address && address.origin === location.origin && typeof EventSource === 'function') {   // a stream of this server only
-      this.#source = new EventSource(address);
-      this.#source.addEventListener('message', (event) => this.add(event.data));
-    }
+    // the page's one connection to this stream (stream.js), shared with the regions of the page that follow the same address
+    this.#off = subscribe(this.dataset.stream, 'message', (data) => this.add(data));
   }
 
   disconnectedCallback() {
-    if (this.#source) { this.#source.close(); this.#source = null; }
+    if (this.#off) { this.#off(); this.#off = null; }
   }
 
   get paused() { return this.#paused; }

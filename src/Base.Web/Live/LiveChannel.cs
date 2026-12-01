@@ -38,6 +38,13 @@ public sealed class LiveHub
         foreach (var t in targets) t.Writer.TryWrite(new LiveEvent(name, data));
     }
 
+    /// <summary>Tells the streams of a topic that a region of the page changed (<see cref="Base.Ui.LiveRegion"/>): the event <c>region</c> with the region's name; the region asks its part again.</summary>
+    public void PublishRegion(string topic, string region)
+    {
+        if (!Base.Ui.LiveRegion.IsName(region)) throw new ArgumentException("A region name is 1 to 40 characters of a-z, 0-9, dot, dash, underscore.", nameof(region));
+        Publish(topic, Base.Ui.LiveRegion.EventName, region);
+    }
+
     public LiveSubscription Subscribe(string topic)
     {
         var channel = Channel.CreateBounded<LiveEvent>(new BoundedChannelOptions(Backlog) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
