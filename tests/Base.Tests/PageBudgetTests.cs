@@ -170,6 +170,7 @@ public partial class PageBudgetTests
             Assert.InRange(int.Parse(m.Groups[1].Value), 0, 3);                       // service calls
             Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);                       // trips
             Assert.InRange(int.Parse(m.Groups[4].Value), 1, 100_000);                 // bytes
+            Assert.True(StartAppKit.ForeignWork(response) is null, url + ": " + StartAppKit.ForeignWork(response));       // no connection of its own behind an Execute service (PERF-02)
             asked.Add(("GET " + url, StartAppKit.Numbers(response)));
         }
         foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about", "/items/counts", "/ask", "/settings/ai" }) await Get(url);
@@ -207,7 +208,7 @@ public partial class PageBudgetTests
 
     /// <summary>
     /// The pages of the base itself (step 6a): the account, the people, the invitation, the confirm page and the settings, asked once with made-up rows in bulk (300 people), keep the budget each declares (the default of 3 calls, 3 trips and
-    /// 100 kB, the account too, since its three reads travel as one batch) and these exact counts. The services that hash a password or own their statements are Execute: they cost a call and no trip the scope can count.
+    /// 100 kB, the account too, since its three reads travel as one batch) and these exact counts. The services that hash a password are Execute and cost a call and no trip; those that own their connections (the confirm page, the invitation link) are counted too since 1.0.2 and their pages declare a budget.
     /// </summary>
     [Fact]
     public async Task Every_page_of_the_base_keeps_its_budget_with_300_people_and_these_exact_counts()
@@ -232,6 +233,7 @@ public partial class PageBudgetTests
             Assert.InRange(int.Parse(counts.Groups[1].Value), 0, int.Parse(budget.Groups[1].Value));      // service calls
             Assert.InRange(int.Parse(counts.Groups[2].Value), 0, int.Parse(budget.Groups[2].Value));      // trips
             Assert.InRange(int.Parse(counts.Groups[4].Value), 1, int.Parse(budget.Groups[3].Value) * 1000);   // bytes
+            Assert.True(StartAppKit.ForeignWork(response) is null, url + ": " + StartAppKit.ForeignWork(response));      // no connection of its own behind an Execute service, unless the page declares why (PERF-02)
             asked.Add(("GET " + url, StartAppKit.Numbers(response), $"calls={budget.Groups[1]}, trips={budget.Groups[2]}, kb={budget.Groups[3]}"));
         }
         foreach (var url in new[]
@@ -251,27 +253,27 @@ public partial class PageBudgetTests
         [
             "GET /account => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                                    // one page read: the recovery codes left, the devices and the history in ONE batch (the caller is the other trip)
             "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
-            "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
+            "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=16, kb=100]",
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /account/devices/end-others => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /people => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                                     // one page of the list with the open invitations in ONE statement, whatever the number of people
-            "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                                 // the roles are in memory: a call, no trip
+            "GET /people/new => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                                 // the roles are in memory: a call, no trip
             "GET /people/PERSON => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /people/PERSON/role => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                          // one page read: the person and the roles of the app (in memory)
+            "GET /people/IVY/invite => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",
+            "GET /people/PERSON/role => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=4, kb=100]",                          // one page read: the person and the roles of the app (in memory)
             "GET /people/PERSON/block => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/unblock => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/delete => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /people/PERSON/history => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                     // one page read: the person and their history in ONE batch
             "GET /settings/appearance => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/installation => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
+            "GET /settings/connections => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=5, kb=100]",                       // the settings of the two hubs: one read of the instance's rows on the request's connection (1.0 step 7d), the connections made from them in memory
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
-            "GET /confirm?next=%2F => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // the state of the proof: the logic owns its statements
-            "GET /invite/TOKEN => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,                              // public: no session, so no caller to read
-            "GET /invite/a-link-that-leads-nowhere => calls=1, trips=0, statements=0, wtrips=0, wstatements=0 " + Default,
+            "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
+            "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
+            "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",
         ];
         Assert.Equal(expected, table);
     }

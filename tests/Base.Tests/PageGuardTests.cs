@@ -452,7 +452,11 @@ public class PageGuardTests
 
         var r = await kit.Client.SendAsync(kit.Get("/", member.Token));
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(r));       // the renewal runs on the write source and is not a read trip
+        // the renewal runs on its own connection of the write source: it is counted since 1.0.2 (it was invisible before), but apart (rtrips), never against the page's budget (PERF-02)
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(r));
+        Assert.Matches(@", fconns=0, rtrips=2$", StartAppKit.Counts(r));          // it shows its 2 trips apart, and no foreign connection
+        Assert.Null(StartAppKit.ForeignWork(r));                                          // the renewal is no work of an Execute service of the page, so the page needs no declared budget
+        Assert.Contains("calls=3, trips=3", r.Headers.GetValues("X-Base-Budget").Single());       // the page keeps its default budget, which the counts without the renewal are within
         Assert.True(await db.ScalarAsync<bool>("select last_seen > now() - interval '1 minute' from sessions where user_id = $1", member.Id));
         Assert.Null(StartAppKit.SetCookie(r, "startapp_sid").Value);                    // no new cookie: only last_seen changed
     }

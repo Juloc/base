@@ -48,6 +48,9 @@ public sealed class BudgetAttribute : Attribute
     public int Trips { get; init; } = 3;
     public int Kb { get; init; } = 100;
 
+    /// <summary>True for the budget a page gets when it declares none (made by the runner, never by an attribute). A page that declares one tells it in <c>X-Base-Budget</c> as <c>declared=1</c>; the page budget test needs it for a page whose Execute service reaches the database (PERF-02).</summary>
+    internal bool IsDefault { get; init; }
+
     /// <summary>The time the server may take, warm, in ms; 0 is the default of the kind (30 for a page, 100 for a part). Measured and reported by the walkthrough, never a gate in CI (PERF-01).</summary>
     public int Ms { get; init; }
 }
