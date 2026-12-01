@@ -19,9 +19,12 @@ public sealed class ProblemNotice(Error? problem) : IComponent
 /// </summary>
 public sealed class ConfirmDialog(string titleKey, IComponent[] question, string confirmKey, string action, string cancelHref, bool danger = true, string icon = Ic.Trash, Error? problem = null) : IComponent
 {
+    /// <summary>The id of the form the button names (<c>form="..."</c>); two questions on one page (a catalogue) need two ids.</summary>
+    public string Id { get; init; } = "confirm-form";
+
     public void Write(ref Html h)
     {
-        const string id = "confirm-form";
+        var id = Id;
         // what the logic refused (the last administrator, a person who acts on themselves) stands at the top, in words
         var body = new IComponent[question.Length + 2];
         body[0] = new ProblemNotice(problem);
