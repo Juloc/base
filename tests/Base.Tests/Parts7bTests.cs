@@ -336,6 +336,36 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void Rows_without_a_day_are_one_last_group_that_says_no_date_and_the_select_button_can_be_left_to_the_action_bar()
+    {
+        Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today.AddDays(-1), "Train", -20), new(3, default, "Insurance", -40), new(4, default, "Gym", -30)];
+        var list = new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name))
+        {
+            Today = Today, Undated = static r => r.Day == default,
+            DayValue = static (ref Html h, IReadOnlyList<Spend> all, int from, int count) => h.Number(count),
+        };
+        var html = Render(list);
+        Assert.Equal(3, Regex.Matches(html, "<section class=\"day( undated)?\" data-day").Count);
+        var undated = html.IndexOf("<section class=\"day undated\" data-day=\"none\"", StringComparison.Ordinal);
+        Assert.True(undated > html.IndexOf("Yesterday", StringComparison.Ordinal), "the group without a day stands after the oldest day");
+        Assert.Contains("<h3 class=\"day-head\" id=\"day-none\"><span class=\"day-label\">No date</span><span class=\"day-value\">2</span></h3>", html);   // both rows in one group, with the value over them
+        Assert.DoesNotContain("0001", html);
+        Assert.Contains("<span class=\"day-label\">Ohne Datum</span>", Render(list, "de"));
+
+        // the select button of the list can stay out: the page's action bar holds one that names the list
+        var selection = new TableSelection<Spend>("/spend", "pick", static (ref Html h, Spend r) => h.Set(Attr.Value, r.Id.ToString()), new BulkAction("chart.total", "x", Ic.Trash, ButtonKind.QuietDanger));
+        var own = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection });
+        var inBar = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection, SelectInBar = true, Id = "d1" });
+        Assert.Contains("data-select", own);
+        Assert.DoesNotContain("data-select>", inBar);
+        Assert.DoesNotContain("day-tools", inBar);
+        Assert.Contains("id=\"d1\"", inBar);
+        Assert.Contains("class=\"t-check\"", inBar);                                // the boxes and the plain form are the same
+        var button = Render(new DaySelectButton("d1"));
+        Assert.Equal("<button class=\"btn ghost\" type=\"button\" aria-pressed=\"false\" data-select-for=\"d1\">Select</button>", button);
+    }
+
+    [Fact]
     public void A_row_can_be_a_link_with_a_mark_a_second_line_and_a_quiet_look()
     {
         var rows = new[] { new Spend(7, Today, "Salary", 1000) };

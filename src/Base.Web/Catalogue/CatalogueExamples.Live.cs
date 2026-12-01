@@ -100,6 +100,26 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Parts with script", "Day list without a date", "Rows that have no day (Undated) form a last group 'No date' at the end of the list, after the oldest day. The list's own Select button is left out (SelectInBar) and the page puts a DaySelectButton into its action bar; with script it starts choosing as the list's own button does (here the bar is held in its box). Without script the button is not shown and the plain form works as before.", typeof(DaySelectButton))]
+    private static IComponent DayListInBarExample()
+    {
+        // show
+        var rows = new List<Spend>(Spending(0, 1)) { new(new Guid(99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), default, "Insurance (date open)", "Agency", -41.00m) };
+        return new El(Tag.Div,
+            new DayList<Spend>(rows, static r => r.Day, "catalog.live.days.label", static (ref Html h, Spend r) => h.Text(r.Name))
+            {
+                Sub = static (ref Html h, Spend r) => h.Text(r.Place),
+                Amount = static (ref Html h, Spend r) => h.Text(Money(r.Amount)),
+                Today = Today,
+                Id = "days-bar",
+                Undated = static r => r.Day == default,
+                SelectInBar = true,
+                Selection = new TableSelection<Spend>("/base/catalog", "spend-bar", static (ref Html h, Spend r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
+            },
+            new ActionBar(null, null, new DaySelectButton("days-bar"), new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary)));
+        // end
+    }
+
     [Example("Parts with script", "Category picker", "A page: a search field, the latest used as chips, then the tree (a root and its children, each with its round mark), 'No category' first, 'New category' last as a link. Every row is a real radio button (one choice) or check box (several) in a plain form, so it works without script; the search is a plain GET, and its answer is the flat list of matches with the parent in grey (the second one). With script the tree narrows as you type, a single choice is finished by choosing, a root ticks its children and can be folded. The latest used come from the app, not from the browser.", typeof(CategoryPicker), typeof(PickerItem))]
     private static IComponent CategoryPickerExample()
     {

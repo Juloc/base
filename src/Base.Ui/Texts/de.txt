@@ -178,6 +178,7 @@ day.tomorrow = Morgen
 day.empty = Hier ist noch nichts.
 day.earlier = Frühere Tage
 day.later = Spätere Tage
+day.none = Ohne Datum
 day.format = {weekday}, {day}. {month}
 day.format_year = {weekday}, {day}. {month} {year}
 day.wd.0 = Sonntag
