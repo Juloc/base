@@ -16,6 +16,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Muted`, `ProblemNotice` and `ConfirmDialog` are public** in `Base.Ui` (they were internal to the base's own pages). `ProblemNotice(Error?)` writes the text `err.<code>` (else `err.failed`) as a notice, nothing for `null`; `ConfirmDialog` is the question with components in it; `Muted` is the quiet line. New catalogue entries "Confirm dialog" and "Problem notice".
 
+- **`BasePageSet.Ai`** (new flag, in `All`, so nothing changes by default): an app that is itself the AI gateway leaves it out (`BaseApp = BasePageSet.All & ~BasePageSet.Ai`) and has no `/settings/ai` and no AI cards on `/settings/connections` (the hub's sign-in card stays). The app's own `AiCard` and an own page such as the start app's `/ask` are the app's pages: it leaves them out itself.
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
