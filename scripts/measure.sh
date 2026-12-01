@@ -167,7 +167,7 @@ measure_row() {
 
 echo
 echo "Start app, release build, $RUNS requests after $WARM warm-up, 10 000 items, 50 rows a page (times in ms, server steps from Server-Timing; a POST has no data and render step)"
-echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); its calls and trips are 0 on the read side because the logic owns its connections (Op.Execute)."
+echo "POST /sign-in hashes a password: slow by design and exempt from the 30 ms (PERF-01); since 1.0.2 its trips are counted too (the logic opens its own connections inside Op.Execute; the page declares them, decision 329)."
 printf '%-25s | %-13s | %-13s | %-13s | %-13s | %-13s | %5s | %5s | %5s | %6s | %6s | %7s\n' request "total p50/p95" "shell p50/p95" "data p50/p95" "render p50/p95" "curl p50/p95" calls trips stmts wtrips wstmts "HTML kB"
 measure_row GET /
 measure_row GET /items/counts          # the part the list loads after itself: the numbers; 100 ms, not 30 (curl sends no marker, and its Accept is not HTML, so it gets the fragment)
