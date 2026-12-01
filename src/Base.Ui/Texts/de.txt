@@ -249,6 +249,7 @@ drop.size_m = {n} MB
 # the words for a failure that belongs to no field (a notice at the top of a form, FORM-02)
 err.too_many = Zu viele Versuche. Bitte in {seconds} Sekunden erneut versuchen.
 err.failed = Etwas ist schiefgegangen. Bitte noch einmal versuchen.
+err.timeout = Die Gegenseite hat zu lange nicht geantwortet. Bitte noch einmal versuchen.
 number.up = mehr
 number.down = weniger
 number.flat = unverändert
