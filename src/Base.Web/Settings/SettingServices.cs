@@ -32,9 +32,9 @@ public sealed class ReadInstallationSettings(SettingRules rules) : Service<None,
 
 /// <summary>
 /// Writes settings of the installation. Every key must be a setting of the installation that the app declared and every value must pass the rule of its key, so a form cannot make the server store anything it likes (OPS-03); unknown keys are
-/// refused before anything is written. A null value takes the setting back to its default. The trusted proxies take effect at once (the server's own memory is told, as in 0.x). It asks for no new proof, as in 0.x. Execute, not Write: the logic of the store owns its statements and the proxy list in memory is changed after them.
+/// refused before anything is written. A null value takes the setting back to its default. The trusted proxies and the default time zone take effect at once (the server's own memory is told, as in 0.x). It asks for no new proof, as in 0.x. Execute, not Write: the logic of the store owns its statements and the proxy list in memory is changed after them.
 /// </summary>
-public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore store, ProxyTrust proxies) : Service<SaveSettingsInput, None>
+public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore store, ProxyTrust proxies, Zones zones) : Service<SaveSettingsInput, None>
 {
     public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin);
 
@@ -68,6 +68,7 @@ public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore s
             if (values[i] is { } json) await store.SetInstanceAsync(keys[i], json, c.Ct);
             else await store.DeleteInstanceAsync(keys[i], c.Ct);
             if (keys[i] == ProxyTrust.SettingKey) proxies.Apply(values[i]);
+            if (keys[i] == Zones.Key) zones.Apply(values[i]);
         }
         return new None();
     }

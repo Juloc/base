@@ -4,8 +4,8 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>
-/// What the formats of a request need beyond the language: the zone the person's times are shown in and the moment "now" for relative times. Made once per request. There is no setting for a person's zone in 0.x (only the app's
-/// <c>PersonZone</c> delegate, which the AI's day counting uses), so the base shows UTC until an app or a later step puts a zone on the caller; this is the one place it would arrive.
+/// What the formats of a request need beyond the language: the zone the person's times are shown in (<see cref="Base.Service.Zones"/>: their choice, else their device's, else the installation's) and the moment "now" for relative times.
+/// Made once per request.
 /// </summary>
 public readonly record struct FormatContext(TimeZoneInfo Zone, DateTimeOffset Now)
 {

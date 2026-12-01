@@ -344,7 +344,14 @@ public ref struct Html
         }
     }
 
-    /// <summary>A moment as the page writes it, for a text that holds one (<c>yyyy-MM-dd HH:mm</c> in UTC, the same as <see cref="Moment"/>).</summary>
+    /// <summary>A moment as the page writes it, for a text that holds one, in the person's zone and the language's date pattern (the same words as <see cref="Moment"/>, without the element). Makes a string: for a text, not for a row.</summary>
+    public readonly string When(DateTimeOffset value)
+    {
+        Span<char> b = stackalloc char[Format.BufferSize];
+        return new string(b[..Format.DateTime(b, value, Context.Zone, Texts.Format)]);
+    }
+
+    /// <summary>A moment as <c>yyyy-MM-dd HH:mm</c> in UTC, whoever reads it. A page uses <see cref="When"/>, which is in the person's zone.</summary>
     public static string MomentText(DateTimeOffset value) => value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     private readonly void PutFilled(byte[] text, ReadOnlySpan<(string Name, int Value)> values)
@@ -380,14 +387,8 @@ public ref struct Html
         _w.Advance(n);
     }
 
-    /// <summary>A moment as <c>yyyy-MM-dd HH:mm</c> in UTC. A zone comes with the person's settings later.</summary>
-    public void Moment(DateTimeOffset value)
-    {
-        EndStart();
-        var span = _w.GetSpan(24);
-        if (!value.UtcDateTime.TryFormat(span, out var n, "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture)) throw new InvalidOperationException("moment");
-        _w.Advance(n);
-    }
+    /// <summary>A moment as date and time of day in the person's zone (<c>30.11.2026 14:05</c>), as a <c>&lt;time&gt;</c> (<see cref="FormatWriters.At"/>).</summary>
+    public void Moment(DateTimeOffset value) => this.At(value);
 
     /// <summary>Bytes the framework itself made (an encoded text, a finished fragment). Never bytes that came from a person.</summary>
     internal void Raw(ReadOnlySpan<byte> bytes)

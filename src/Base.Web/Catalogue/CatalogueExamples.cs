@@ -386,18 +386,19 @@ internal static partial class CatalogueExamples
 
     // ---- Building blocks ----
 
-    [Example("Building blocks", "El, Text, T and Say", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key; Say is such a text with words of the page itself in it, each encoded.", typeof(El), typeof(Text), typeof(T), typeof(Say))]
+    [Example("Building blocks", "El, Text, T, Say and SayAt", "The frame of a page is a small tree of these. An El is an element with classes and attributes (an attribute is a static value: no style, no on handler can be made); Text is encoded; T is a text of the page by key; Say is such a text with words of the page itself in it, each encoded; SayAt also has a moment in it, written in the person's zone (the writer is not there yet when the frame is made).", typeof(El), typeof(Text), typeof(T), typeof(Say), typeof(SayAt))]
     private static IComponent BuildingExample()
     {
         // show
         return new El(Tag.Div,
             new El(Tag.P, new T("catalog.t.sample")),
             new El(Tag.P, new Text("<b>Encoded</b> & safe")).Class("muted"),
-            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Start App")))).Class("stack");
+            new El(Tag.P, new Say("catalog.say.sample", ("name", "<Ada>"), ("app", "Start App"))),
+            new El(Tag.P, new SayAt("catalog.sayat.sample", "when", new DateTimeOffset(2026, 11, 30, 13, 5, 0, TimeSpan.Zero), ("name", "Ada")))).Class("stack");
         // end
     }
 
-    [Example("Building blocks", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour and the language. It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
+    [Example("Building blocks", "Appearance card", "The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour, the language and the time zone (a short list, or as this device). It posts to the base's own address and leads back to the page it stood on. Here it posts to the catalogue, so trying it saves nothing.", typeof(AppearanceCard))]
     private static IComponent AppearanceExample()
     {
         // show

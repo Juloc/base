@@ -144,7 +144,7 @@ public class AiPageTests
         w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(429, "budget_exceeded", resetsAt: "2026-12-01T06:30:00Z", scope: "day"));
         var usedUp = await w.AskAsync();
         Assert.Contains("The AI is used up for now. It works again when the budget of the centre resets.", Words(usedUp.Html));
-        Assert.Contains("It comes back at 2026-12-01 06:30 UTC.", Words(usedUp.Html));          // with its reset time
+        Assert.Contains("It comes back at 2026-12-01 06:30.", Words(usedUp.Html));          // with its reset time
         Assert.DoesNotContain(TestAiHub.HubMessage, usedUp.Html);
 
         w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(400, "bad_request"));

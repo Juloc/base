@@ -8,7 +8,7 @@ using Base.Web.Settings;
 namespace Base.Web.Pages;
 
 /// <summary>
-/// The person's own appearance, the settings every app has (0.x: <c>appearanceCard()</c>): light or dark, the colour of their own and the language. It is ONE form that posts to <c>/settings/appearance</c> and leads back to the page that
+/// The person's own appearance, the settings every app has (0.x: <c>appearanceCard()</c>): light or dark, the colour of their own, the language and the time zone. It is ONE form that posts to <c>/settings/appearance</c> and leads back to the page that
 /// shows the card (<paramref name="next"/>, a path of this server) with a hint, in the new language and light from the first byte. An app puts the card on its own settings page; the page of the base (<c>/settings/appearance</c>) shows it alone.
 /// </summary>
 /// <param name="state">The state of the form of the page that shows the card (<c>Page.Form</c>), for the entered values and the errors.</param>
@@ -16,7 +16,8 @@ namespace Base.Web.Pages;
 /// <param name="language">The person's choice now: <c>de</c>, <c>en</c> or <c>system</c>.</param>
 /// <param name="accent">The person's own colour <c>#rrggbb</c>, or empty for the app's own.</param>
 /// <param name="next">Where the form leads back to after a save.</param>
-public sealed class AppearanceCard(FormState state, string scheme, string language, string accent, string next) : IComponent
+/// <param name="zone">The person's choice of time zone now: a name of <see cref="Zones.Offered"/> or <c>device</c> (the default).</param>
+public sealed class AppearanceCard(FormState state, string scheme, string language, string accent, string next, string zone = Zones.Device) : IComponent
 {
     public const string Address = "/settings/appearance";
 
@@ -24,10 +25,12 @@ public sealed class AppearanceCard(FormState state, string scheme, string langua
     public string Action { get; init; } = Address;
 
     /// <summary>The card for the person of a request: their current choices are the starting values.</summary>
-    public static AppearanceCard For(Caller caller, FormState state, string next) => new(state, caller.Theme, caller.Language, caller.Accent ?? "", next);
+    public static AppearanceCard For(Caller caller, FormState state, string next) => new(state, caller.Theme, caller.Language, caller.Accent ?? "", next, caller.Zone);
 
     private static readonly Choice[] Schemes = [new("auto", "settings.scheme_auto", Ic.Monitor), new("light", "settings.scheme_light", Ic.Sun), new("dark", "settings.scheme_dark", Ic.Moon)];
     private static readonly Choice[] Languages = [new("de", "lang.de"), new("en", "lang.en"), new("system", "lang.system")];
+
+    private static readonly Choice[] Zone = [new(Zones.Device, "settings.zone_device"), .. Zones.Offered.Select(z => new Choice(z, "settings.zone", Text: z.Replace('_', ' ')))];
 
     public void Write(ref Html h) =>
         new Card("settings.appearance",
@@ -36,6 +39,7 @@ public sealed class AppearanceCard(FormState state, string scheme, string langua
                 new FormSegmented("scheme", "settings.scheme", state, Schemes, scheme),
                 new ColorChoice("settings.accent", "settings.accent_hint", state, accent),
                 new FormSelect("lang", "settings.language", state, Languages, language) { Dropdown = true },
+                new FormSelect(Zones.Key, "settings.zone", state, Zone, zone).Hint("settings.zone_hint"),
                 new El(Tag.Div, new Button("common.save")).Class("form-actions"))).Write(ref h);
 }
 
@@ -59,6 +63,8 @@ internal sealed class AppearancePage(SaveSettings save) : Page
         var changes = new List<SettingChange> { SettingChange.Text("scheme", form.Get("scheme")), SettingChange.Text("lang", form.Get("lang")) };
         var accent = ColorChoice.Read(form);
         // a colour that is none is refused like any other wrong value; the app's own colour takes the setting away
+        // the zone: "as this device" is the default, so it takes the setting away; a form without the field (an older card) leaves it alone
+        if (form.Get(Zones.Key) is { Length: > 0 } zone) changes.Add(zone == Zones.Device ? SettingChange.Reset(Zones.Key) : SettingChange.Text(Zones.Key, zone));
         changes.Add(accent is null ? SettingChange.Text("accent", form.Get(ColorChoice.Custom)) : accent.Length == 0 ? SettingChange.Reset("accent") : SettingChange.Text("accent", accent));
         var result = await c.Run(save, new SaveSettingsInput(changes));
         return result.Ok ? PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("next")) ?? AppearanceCard.Address, "settings.saved") : PageResult.From(result.Error!);
@@ -69,13 +75,13 @@ internal sealed class AppearancePage(SaveSettings save) : Page
 }
 
 /// <summary>
-/// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>). One address or network per line; an empty
+/// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>) and the installation's time zone (1.0; UTC until set). One address or network per line; an empty
 /// list takes the setting back to its default (every private network counts as a proxy). A wrong line stands at the field.
 /// </summary>
 [Page("/settings/installation", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class InstallationSettingsPage(ReadInstallationSettings read, SaveInstallationSettings save) : Page
 {
-    private string _proxies = "";
+    private string _proxies = "", _zone = "";
 
     public override async ValueTask Load(PageContext c)
     {
@@ -86,17 +92,30 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             try { _proxies = string.Join('\n', JsonSerializer.Deserialize<string[]>(json) ?? []); }
             catch (JsonException) { _proxies = ""; }
         }
+        if (settings.Value.TryGetValue(Zones.Key, out var zoneJson))
+        {
+            try { _zone = JsonSerializer.Deserialize<string>(zoneJson) ?? ""; }
+            catch (JsonException) { _zone = ""; }
+        }
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var list = form.Get("proxies").Split([' ', ',', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var change = list.Length == 0 ? SettingChange.Reset(ProxyTrust.SettingKey) : new SettingChange(ProxyTrust.SettingKey, JsonSerializer.Serialize(list));
-        var result = await c.Run(save, new SaveSettingsInput([change]));
+        var zone = form.Get(Zones.Key).Trim();
+        var zoneChange = zone.Length == 0 ? SettingChange.Reset(Zones.Key) : SettingChange.Text(Zones.Key, zone);
+        var result = await c.Run(save, new SaveSettingsInput([change, zoneChange]));
         if (result.Ok) return PageResult.Redirect("/settings/installation", "settings.saved");
         // the rule refuses a line that is no address or network (or too many lines): it stands at the field in words, as the 0.x card showed it
         var error = result.Error!;
-        if (error.Fields is { Count: > 0 }) error = new Error(error.Kind, error.Code, error.Message, new Dictionary<string, string> { ["proxies"] = "install.proxies_bad" });
+        if (error.Fields is { Count: > 0 } wrong)
+        {
+            var fields = new Dictionary<string, string>();
+            if (wrong.ContainsKey(ProxyTrust.SettingKey)) fields["proxies"] = "install.proxies_bad";
+            if (wrong.ContainsKey(Zones.Key)) fields[Zones.Key] = "install.zone_bad";
+            error = new Error(error.Kind, error.Code, error.Message, fields);
+        }
         return PageResult.Again(error);
     }
 
@@ -107,6 +126,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             new ProblemNotice(Form.Problem),
             new Form("/settings/installation",
                 new FormControl("proxies", "install.proxies", Form, ControlKind.Multiline, start: _proxies).Hint("install.proxies_hint").Raw(),
+                new FormControl(Zones.Key, "install.zone", Form, ControlKind.Text, 40, _zone).Hint("install.zone_hint"),
                 new El(Tag.Div, new Button("common.save")).Class("form-actions"))));
     }
 }

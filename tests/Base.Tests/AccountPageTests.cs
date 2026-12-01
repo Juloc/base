@@ -40,7 +40,7 @@ public class AccountPageTests
         foreach (var link in new[] { "href=\"/account/password\"", "href=\"/account/authenticator\"", "href=\"/account/devices/end-others\"" })
             Assert.Contains(link, html);
         // no script but the one small module that registers the worker (the app is installable), and no handler or style in the page
-        Assert.Single(Regex.Matches(html, "<script"));
+        Assert.Equal(2, Regex.Matches(html, "<script").Count);                          // the worker and the report of the device's zone
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"", html);
         Assert.DoesNotMatch(@"\son[a-z]+\s*=|\sstyle\s*=", html);
         // nothing secret is on the page
