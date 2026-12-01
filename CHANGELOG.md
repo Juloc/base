@@ -35,6 +35,12 @@ what apps rely on; such changes are marked **Breaking**.
 - **A hint with numbers and one link** (finance, todo): `PageResult.Redirect(to, key, [("changed", 12)], new HintAction("/undo", "key.undo"))`. Only whole numbers travel (checked when read, dropped otherwise, never words or data) and one link of the own server (a local path, checked like any address); a tampered cookie never fails a page. A hint with a link stays 12 s, not 6.
 - **`Confirm.IconName`** (caddy): the caller names the icon. **Breaking:** a danger `Confirm` had the bin always and has none now; say `IconName = Ic.Trash` for a delete (the start app does).
 
+**Faults and parts asked by caddy (CODE-07; drop the stopgaps):**
+
+- **The head of a table group on a phone:** the name takes all the room the controls leave and is cut with an ellipsis (`min-width: 0`); the fold button, the count, the page's buttons, the menu and the switch never shrink or leave the row. caddy's `.t-ghead` and `.t-gname` stopgap can go. The catalogue's "Table with groups" and "Table as a tree" have a long and a short name.
+- **`SettingField.PlaceholderKey` and `PlaceholderValue`:** the empty field shows a text (a key) or a value of the data such as the default itself (`caddy:443`, encoded through the new text `form.placeholder_value`); `FormControl.Placeholder(key, words)` and `PlaceholderValue(value)` are the same for any field. The placeholder is not a value: saving the empty field still takes the setting back to its default.
+- **A notice with buttons in a dialog:** the buttons stood indented under the text, touching it; they start at the notice's own edge now, with room above, and the body of a dialog keeps a gap between a notice and what follows. caddy's `.notice .cluster` stopgap can go. New catalogue example "Dialog with a notice".
+
 **What an app notices, and what to do after the sync**
 
 - **Its own CSS** that relied on glass (`--glass`, `--blur`, `backdrop-filter` on its own parts), on the pill of the phone menu (`.tab-pill`, a floating `.shell-tabs`) or on the old radii (20 and 28) looks flat now: the token names are kept (`--glass` is the flat surface, `--blur` is `none`), so nothing breaks, but look at each page at 375 px and wide, light and dark. An app that has a colour other than the blue sets it as before (`--accent-color` or `--accent-hue`).

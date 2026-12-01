@@ -484,6 +484,9 @@ a.tile:hover, button.tile:hover { border-color: var(--accent); }
 .notice.warn { background: var(--warn-soft); color: var(--on-warn-soft); }
 .notice.danger { background: var(--danger-soft); color: var(--on-danger-soft); }
 .notice-text { flex: 1 1 auto; min-width: 0; }
+/* buttons inside a notice (a step the notice asks for): room above them, and they start at the notice's own edge, under the icon, not at the text (the icon is 1.25em wide and the gap is --s3), so a phone keeps its room (1.0.2, found by caddy) */
+.notice-text > .cluster { margin-top: var(--s3); margin-left: calc(-1.25em - var(--s3)); }
+.dialog-body > .notice + :not(.notice) { margin-top: var(--s3); }
 
 /* ---------- dialog (0.4): big and centred on a wide screen, a sheet from below on a phone with its buttons fixed at the bottom; solid, never see-through; a faint scrim dims the page (it stays usable, DIALOG-01) ---------- */
 .dialog-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); pointer-events: none; animation: fade-in var(--dur-m) linear; }
@@ -859,7 +862,11 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
 .table.rich tr.t-group:not(:first-child) > td { border-top: 8px solid var(--surface); }
 .table.rich tr.t-group.off .t-gname, .table.rich tr.t-group.off .t-gcount { opacity: 0.45; }
 .table.rich tr.t-group + tr.t-row > td, .table.rich tr.t-detail + tr.t-row > td { border-top-color: var(--hair); }
-.t-ghead { display: flex; align-items: center; gap: 6px; }
+.t-ghead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+/* the name takes all the room the controls leave and is cut with an ellipsis; the fold button, the count, the page's buttons, the menu and the switch never shrink or leave the row (found by caddy, CODE-07) */
+.t-ghead > * { flex: none; }
+.t-ghead > .t-gname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-ghead > .grow { flex: 1 1 0; min-width: 0; }
 .t-gname { font: 700 var(--text-m)/1.2 var(--font); }
 .t-gcount { margin-left: 2px; font: 600 var(--text-xs)/1 var(--font); color: var(--text-2); }
 .t-name { display: flex; align-items: center; min-height: 50px; }
