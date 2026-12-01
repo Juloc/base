@@ -370,7 +370,7 @@ public partial class RuleFileTests
         var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
-        Assert.Matches(@"\.btn\s*\{[^}]*font:\s*700 ", styles);                             // bold
+        Assert.Matches(@"\.btn\s*\{[^}]*font:\s*600 ", styles);                             // semibold (B2)
         Assert.Matches(@"\.btn\.mini\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
         Assert.Matches(@"\.btn\.mini::after\s*\{[^}]*inset:\s*-5px", styles);
         Assert.Matches(@"\.nav,[^{]*\.tab,[^{]*\.btn,[^{]*\.chip,[^{]*\.table th[^{]*\{[^}]*user-select:\s*none", styles);
