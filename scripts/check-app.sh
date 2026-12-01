@@ -26,6 +26,8 @@ note() { printf '  %s\n' "$*"; }
 bad() { printf '  %-8s %s\n' "$1" "$2"; problems=$((problems + 1)); }
 
 app_version="$(tr -d '[:space:]' < "$app/base/VERSION")"
+# an app whose copy is itself a pre-release (1.0.0-dev.2) is compared with the pre-release line of its major: with no stable tag yet it could never pass otherwise (tools/check.sh calls this without arguments)
+case "$app_version" in *-*) pre=pre ;; esac
 use_source "$source_mode" "$([ "$cross" -eq 1 ] && echo any || base_major "$app_version")" "$pre"
 repo_version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 echo "App:  $app"

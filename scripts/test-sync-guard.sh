@@ -42,6 +42,13 @@ mkapp 0.5.1
 out="$("$S" "$app" --major --pre 2>&1)"
 check "--major --pre takes v1.0.0-dev.1" test "$(ver)" = 1.0.0-dev.1
 
+mkapp 1.0.0-dev.1
+out="$("$C" "$app" 2>&1)"
+check "check-app of an app at a pre-release 1.0.0-dev.1 takes the pre-release line without --pre (no 'no stable release tag')" bash -c '! grep -q "no stable release tag" <<< "$1" && grep -q "the base is 1.0.0-dev.1" <<< "$1"' _ "$out"
+mkapp 0.5.1
+out="$("$C" "$app" 2>&1)"
+check "check-app of a stable app still ignores pre-releases (0.10.0, not 0.11.0-rc.1)" has "the base is 0.10.0" "$out"
+
 echo "stable v1.0.0 exists"
 release 1.0.0
 mkapp 0.5.1

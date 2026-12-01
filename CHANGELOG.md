@@ -15,6 +15,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`TableActive.Has` and `TableSelection.Choosable`:** a row may have no switch or no check box; its cell stays empty. The old hide-by-CSS on an all-zero id is not needed.
 - **`NewTab`** on `LinkButton`, `Column`, `RowAction.Link` (`newTab:`) and `TimelineAction`: `target="_blank"` with `rel="noopener noreferrer"`.
 - **`SettingsRead`:** the stored settings over `c.Sql` (`InstanceAsync`, `PersonAsync`, or in a batch `AddInstance` and `AddPerson`), so a service that needs them can be an `Op.Read`.
+- **`check-app.sh` (and so `tools/check.sh`) takes the pre-release line when the app's `base/VERSION` is a pre-release**; before, an app on `1.0.0-dev.N` could never pass ("no stable release tag of major 1").
 - **Docs (`docs/GUIDE.md`):** what a post answered with `Render` or `Again` does with `Load`, how to find a table's page size against the 100 kB, and where `TableGroup.Count` may come from.
 - Nothing is breaking: every changed shape is source-compatible (new optional properties and parameters, an overload of `Hint`, `Day` and `Title` of an entry are now nullable).
 
