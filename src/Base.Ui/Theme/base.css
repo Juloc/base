@@ -698,7 +698,7 @@ a.chip:hover, button.chip:hover { background: var(--surface); }
 .number-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--accent-soft); color: var(--on-accent-soft); }
 .number-icon .icon { width: 20px; height: 20px; }
 .number-text { display: flex; flex-direction: column; min-width: 0; }
-.number-value { display: flex; align-items: baseline; gap: 6px; font: 700 var(--text-l)/1.15 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.number-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font: 700 var(--text-l)/1.15 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .number-change { display: inline-flex; align-items: center; gap: 2px; font: 600 var(--text-xs)/1.2 var(--font); color: var(--text-2); }
 .number-change .icon { width: 14px; height: 14px; }
 .number-change.ok { color: var(--ok); } .number-change.warn { color: var(--warn); } .number-change.danger { color: var(--danger); }
