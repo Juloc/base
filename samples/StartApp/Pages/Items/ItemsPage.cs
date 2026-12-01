@@ -78,7 +78,7 @@ public sealed class ItemsPage(ReadItems read) : Page
             Empty = empty,
             Actions = _canWrite ? (ref Html h, ItemRow r) =>
             {
-                if (r.Done) RowAction.Post(ref h, "/items/", r.Id, "/done", "items.mark_open", Ic.Refresh, RowKind.Quiet, "done", "0", here);
+                if (r.Done) RowAction.Post(ref h, "/items/", r.Id, "/done", "items.mark_open", Ic.Check, RowKind.Done, "done", "0", here);
                 else RowAction.Post(ref h, "/items/", r.Id, "/done", "items.tick", Ic.Check, RowKind.Main, "done", "1", here);
             } : null,
         });

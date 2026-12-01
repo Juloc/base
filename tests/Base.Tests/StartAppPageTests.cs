@@ -23,7 +23,7 @@ public partial class StartAppPageTests
 
     private static async Task<Guid> OneId(TestDb db, string title) => await db.ScalarAsync<Guid>("select id from sk_items where title = $1", title);
 
-    [GeneratedRegex("""action="(/items/[0-9a-f-]{36}/done)"[^>]*>.*?<button class="btn mini"[^>]*name="done" value="1"[^>]*>""")]
+    [GeneratedRegex("""action="(/items/[0-9a-f-]{36}/done)"[^>]*>.*?<button class="btn mini tick"[^>]*name="done" value="1"[^>]*>""")]
     private static partial Regex TickForm();
 
     [Fact]

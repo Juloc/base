@@ -361,7 +361,7 @@ public partial class ComponentTests
         Assert.Contains("<td class=\"c-col m-hide\"><span class=\"badge ok\">Beta</span></td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
-            + "<button class=\"btn mini\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);
+            + "<button class=\"btn mini tick\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);
         Assert.Contains("</svg><span class=\"btn-text\">", html);                                   // the main action: its text in a span, so a phone shows the icon alone and keeps the text for a screen reader
         Assert.Contains($"<a class=\"btn mini quiet icon-only\" href=\"/items/{id}/edit\" aria-label=\"Alpha &lt;&amp;&gt;\" title=\"Alpha &lt;&amp;&gt;\">", html);
         Assert.DoesNotContain("<script", html);
