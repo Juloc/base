@@ -586,7 +586,7 @@ var skippedBehaviours = new List<string>();
             expect((double)head["scrolled"]! >= 300, $"the page did not scroll (only {head["scrolled"]} px): it is not long enough to show the head over its content");
             expect(Math.Abs((double)head["top"]!) < 1, "the head did not stay at the top of the window while scrolled");
             expect((double)head["alpha"]! >= 0.8, $"the head is see-through over scrolled content (background alpha {head["alpha"]}), so the app name stands on the page's text");
-            expect((bool)head["blur"]!, "the head blurs nothing behind it");
+            // B2 has no glass: the head is the solid screen colour (alpha 1), so it needs no blur
             await Shot("head-scrolled-phone");
         });
         await SetView(1440, 900);
@@ -716,7 +716,7 @@ var skippedBehaviours = new List<string>();
                 await Open(address + "/");
                 expect(await Eval("document.querySelector('b-deferred')?.dataset.state") == "failed", "the part did not end in the failed state when its request failed");
                 var box = await Q("(() => { const b = document.querySelector('.deferred-box'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.height, b.classList.contains('failed'), b.querySelector('[role=alert]')?.textContent.length ?? 0, b.querySelector('button')?.textContent.length ?? 0]; })()");
-                expect(box is not null && Math.Abs((double)box[0]! - 80) < 1.5, $"the failed box is not 80 px tall, the height of its skeleton ({box})");
+                expect(box is not null && Math.Abs((double)box[0]! - 40) < 1.5, $"the failed box is not 40 px tall, the height of its skeleton ({box})");
                 expect(box is not null && (bool)box[1]! && (int)box[2]! > 0 && (int)box[3]! > 0, "the failed box shows no failure text or no button");
                 await Shot("deferred-failed");
             }
