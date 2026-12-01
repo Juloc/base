@@ -41,6 +41,12 @@ public static class StartAppHost
         ],
     };
 
+    /// <summary>The one demo right the start app may grant to a connected app (CONTRACT-03), behind the flag <see cref="ConnectDemoFlag"/>: it shows how an app declares its scopes; nothing in the start app reads what it allows.</summary>
+    public static ConnectOptions ConnectDemo => new() { Scopes = [new("demo.read", "connect.scope.demo")] };
+
+    /// <summary>The command-line flag that makes the start app offer connect with <see cref="ConnectDemo"/>. Off by default: without it <c>/connect</c> and <c>/api/connect/…</c> are not there.</summary>
+    public const string ConnectDemoFlag = "--connect-demo";
+
     /// <summary>
     /// Makes the app. The connection string comes from the setting BASE_DB. <paramref name="configure"/> lets a test change the host (for example the test server); <paramref name="options"/> lets it
     /// change the app's definition (a place of the menu that only some roles may open).
@@ -49,7 +55,9 @@ public static class StartAppHost
     {
         var builder = WebApplication.CreateSlimBuilder(args);
         configure?.Invoke(builder);
-        builder.AddBase(options is null ? Options : options(Options));
+        var definition = options is null ? Options : options(Options);
+        if (args.Contains(ConnectDemoFlag)) definition = definition with { Connect = ConnectDemo };
+        builder.AddBase(definition);
         var app = builder.Build();
         app.UseBase();
         app.MapBase();
