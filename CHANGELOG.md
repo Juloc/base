@@ -70,6 +70,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **A sidecar (OPS-01, OPS-02, decision 336):** an app may have one Compose service marked `# sidecar: <reason>` with its own named volumes, no port and the hardening keys; `check-app.sh` accepts exactly one and refuses a second, a port, or those keys elsewhere.
 - **Fixed:** the connected-apps list on a phone no longer ends a row with a stray dot (a table cell with nothing in it leaves no separator, `base.css`). The delete sheet's layout shift (0.065) did not return after the font preload: 0.000 at phone and phone-dark, also on a slow line.
 
+- **The hub's name on the sign-in button** (found by the connect run against JulOS 0.35.0): it is read from `julos_display_name` in the hub's sign-in description, which JulOS publishes without a session, and only then from `/api/about`, which JulOS answers with 401. The button now says "Sign in with JulOS" instead of the host's address. Nothing breaks.
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
