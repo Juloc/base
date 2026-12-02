@@ -63,7 +63,8 @@ public sealed class BeginConnectAsk(AppConnectionStore store, AppInfo info, AppR
     protected override Error? Validate(ConnectStartInput input)
     {
         if (!ConnectionKind.Known(input.Kind)) return Error.Invalid("linkto.kind", "Choose the hub or another app.");
-        if (HubUrl.Normalize(input.Granter) is null) return ConnectionRules.Wrong("granter", "linkto.url", "The address must be https (http only for this machine), without path.");
+        // the address the person goes on to must be one the page that moves on takes (https, or http to this machine by its name or address): a name that only ends in .localhost is not
+        if (HubUrl.Normalize(input.Granter) is not { } granter || ConnectRules.UriProblem(granter) is not null) return ConnectionRules.Wrong("granter", "linkto.url", "The address must be https (http only for this machine), without path.");
         if (input.Kind == ConnectionKind.Hub)
         {
             if (input.Scopes.Length == 0 || !input.Scopes.All(s => AskRules.HubScopes.Contains(s, StringComparer.Ordinal))) return ConnectionRules.Wrong("want_signin", "linkto.want", "Ask for at least one right: AI or sign-in.");
