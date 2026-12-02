@@ -33,6 +33,23 @@ The tool door, slice T2: **`POST /api/mcp/v1` in every app.** A model calls the 
 - **Start app**: `Texts/tools.en.txt` for its eight tools; `ItemsQuery` takes its cursor as text with defaults (`After`, `Limit = 50`) and clamps the limit, so a model can page the list.
 - **Rules:** TOOL-05 is in `docs/RULES.md`, TOOL-01 and the addition to SEC-07 say how the door is built, with their tests (`ToolDoorTests`). TOOL-03 comes with the approvals.
 
+The tool door, slice T3: **TOOL-03, the write rules, without the hub's statement.** A write through the door now runs when the person freed the tool; the seam for the hub's approval (a statement with the fingerprint of the approved values) is built and tested with a fake caller, and the statement itself comes in T4.
+
+**What breaks for an app:**
+
+- **Every write tool needs a title and a short text in German and English** (`aitool.<tool>.title` and `aitool.<tool>.text` in the project's `Texts/de.txt` and `Texts/en.txt`): the page "AI tools" shows them, and the start stops for a write tool that lacks one. Reads, critical tools and the undo of another tool need none.
+- **`[Tool]` on a service of danger critical stops the start** (TOOL-04; it can never run through the door). A step-up service was already refused.
+- A new migration (`009_freed_tools.sql` of the accounts) runs at start; the person menu has two more places for every signed-in person (`/settings/ai-tools`, `/settings/ai-activity`); `AuditStore.AddToolCallAsync` has two more optional parameters before the cancellation token (`mode`, `id`), so a caller that passed the token positionally names it (`ct:`).
+- A `[Tool]` that is a write and gives no way to tell the person which entry it changed needs nothing; one that names an `Undo` must meet the contract below, or the start stops.
+
+- **The gate** (TOOL-03, decision 350): `ToolGate.Decide(caller, tool, mode, approved fingerprint, actual fingerprint, the person's entry)`, pure. Reads run; a token that only reads never writes; a critical tool never runs; a routine tool runs when the person freed it (`free`, or `do_and_tell` when it names its undo); a dangerous tool runs only with an approval; everything else is `approval_needed` with the answer of the tool's preview. The mode `approved` needs the hub's caller (`Via.Hub`, `Approved`) and an equal fingerprint, else `approval_mismatch`.
+- **`ToolArgs.Fingerprint`**: `base64url(SHA-256(JCS(arguments)))` with the canonical JSON of RFC 8785, tested against the RFC's vectors.
+- **Freed tools, per person, in the app**: the table `freed_tools`, the services `ReadFreedTools`, `FreeTool` (a proof that is used up, AUTH-15) and `UnfreeTool`, and the page `/settings/ai-tools` with `/{tool}` for the choice (ask first, free, do and tell). A dangerous tool cannot be freed.
+- **`ServiceInfo.Undo` and `ServiceInfo.Preview`** (F4): the type of the service that undoes this one (a `[Tool]` that takes one `Guid`, the id the call is recorded with) and of a read with the same input that says what it would do. The start checks both.
+- **"What my AI did"** (`/settings/ai-activity`, TOOL-05): a person's own calls, newest first, with an Undo button for a call that ran in the mode "do and tell"; the undo runs as the person in the browser, once. The history line of a write that ran now carries `mode=` and `id=` (an id, never a value).
+- **Start app**: `SetItemDone` names `UndoItemDone` and says `item.unchanged` when it would change nothing; `DeleteItem` names `PreviewDeleteItem`; the titles and texts of its four write tools.
+- **Rules:** TOOL-03 is in `docs/RULES.md` in the agreed wording with its tests (`ToolGateTests`, `ToolArgsTests`); TOOL-04 and TOOL-05 say what is added.
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):

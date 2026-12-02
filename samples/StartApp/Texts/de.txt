@@ -55,3 +55,13 @@ ask.comes_back = Sie kommt um {when} wieder.
 # step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
 items.purge = Alle erledigten Einträge entfernen
 connect.scope.demo = Die Demo lesen (die Start-App hat nichts dahinter; das zeigt nur, wie eine App ein Recht formuliert)
+# the write tools of the app as the page "AI tools" shows them (TOOL-03): a title and a short text each
+aitool.create_item.title = Eintrag hinzufügen
+aitool.create_item.text = Fügt deiner Liste einen neuen Eintrag hinzu.
+aitool.update_item.title = Eintrag ändern
+aitool.update_item.text = Ändert Titel, Notiz und Haken eines Eintrags.
+aitool.set_item_done.title = Eintrag abhaken
+aitool.set_item_done.text = Hakt einen Eintrag ab oder öffnet ihn wieder. Du kannst es rückgängig machen.
+aitool.delete_item.title = Eintrag löschen
+aitool.delete_item.text = Löscht einen Eintrag für immer. Fragt immer zuerst.
+err.item.unchanged = Der Eintrag ist schon so.

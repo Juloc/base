@@ -302,11 +302,45 @@ read_items.after = The "next" value of the previous page. Leave it out for the f
 
 **Which tools a person sees:** `tools/list` shows the main tools the person's role holds the permission for; `{"all": true}` shows every tool they may use (in pages of 50 by name, `nextCursor`). A token that only reads sees only reads.
 
-**What runs:** a read runs through the same path as a page (the caller, the permission, the check of the input, the service), as the person of the token. A write is refused with `approval_needed` until the approvals of a later slice of 1.3 (nothing is written, not even a transaction opened), and a token that only reads always says `read_only`. A wrong shape of arguments is a tool error `invalid_arguments` (with the missing names), never a 500.
+**What runs:** a read runs through the same path as a page (the caller, the permission, the check of the input, the service), as the person of the token. A write goes first through the gate of TOOL-03 (below): it runs only when the person freed that tool, or (later, with the hub's statement) approved this call with these values; otherwise it is refused with `approval_needed` (nothing is written, not even a transaction opened), and a token that only reads always says `read_only`. A wrong shape of arguments is a tool error `invalid_arguments` (with the missing names), never a 500.
+
+## Writes through the tool door: freed tools, undo and preview (1.3, TOOL-03)
+
+**By default every write asks first.** A person decides, tool by tool, on `/settings/ai-tools` (in the person menu of every signed-in person, nothing to wire): the tool stays "ask first", is **free** (it runs when an AI calls it) or "**do it, tell me, let me undo**". Freeing asks the person to confirm who they are; going back to asking does not. A dangerous tool shows as "always asks" and can never be freed; a critical one never runs through the door (and `[Tool]` on one stops the start). What an AI did is on `/settings/ai-activity` ("what my AI did"), with an Undo button for a call that ran in the mode "do it and tell".
+
+**What you write for each write tool:**
+
+1. **Its words for the person:** `aitool.<tool>.title` and `aitool.<tool>.text` in `Texts/de.txt` and `Texts/en.txt` of your project (a short name and one sentence, `aitool.create_item.title = Add an entry`). The page "AI tools" shows them; the start stops for a write tool that lacks one, in either language. (Reads, critical tools and the undo of another tool are not on that page.)
+2. **Which tools you offer as freeable:** the routine ones whose result a person can see and take back easily (add an entry, tick one off, rename one). Leave `Danger.Dangerous` on what deletes, hands out rights, sends something outside or cannot be taken back; such a tool always asks.
+3. **An undo, for the tools where one is simple** (`Undo = typeof(UndoItemDone)` in the `ServiceInfo`): this is what makes "do it and tell me" possible. The contract, checked at start: the undo is a service marked `[Tool]` that changes something and takes ONE `Guid`. That id is what the history keeps for the call (TOOL-05): the `Id` the tool's answer names (a tool that answers with a `Guid`, or a record with a `Guid` `Id`), else the `Id` it was given. The undo works from that id alone, as the person, and must be safe: a tool that would change nothing says so with an error (`item.unchanged`), never "ok", so the undo can never flip something the tool left as it was. A tool that names an undo is routine.
+4. **A preview, for a tool that is dangerous or hard to judge from its arguments** (`Preview = typeof(PreviewDeleteItem)`): a read with the SAME input type as the tool that says what it would do with exactly these arguments (the title of the entry that would go). When the door refuses the write for lack of an approval, the refusal carries the preview's answer, so a client can show it before the person approves. The preview is a read of the person's own rows like any other service (DATA-03); mark it `[NoTool("...")]`.
+
+```csharp
+[Tool(Main = true)]
+public sealed class SetItemDone : Service<DoneChange, None>
+{
+    public override ServiceInfo Info => new(Op.Write, "items.write") { Undo = typeof(UndoItemDone) };
+    // ...
+}
+
+[Tool]                                                         // the undo is a tool too; it takes the id of the entry
+public sealed class UndoItemDone : Service<Guid, None> { /* ... */ }
+
+[Tool(Main = true)]
+public sealed class DeleteItem : Service<Guid, None>
+{
+    public override ServiceInfo Info => new(Op.Write, "items.write") { Danger = Danger.Dangerous, Preview = typeof(PreviewDeleteItem) };
+    // ...
+}
+```
+
+**Why the history may hold an id:** TOOL-05 says no value and no answer. An id the app made (the id of an entry it created) or an id the call was given (a `Guid`, written in one form, never any other text) is neither: it says WHICH thing, not what it holds. It lets the person find it again and lets the undo work without storing what was changed (decision 350).
+
+**The fingerprint of the approved values (for the hub's statement, a later slice):** `base64url(SHA-256(JCS(arguments)))`, JCS being the canonical JSON of RFC 8785 (`ToolArgs.Fingerprint`). A write with the mode "approved" runs only when the statement's fingerprint equals the one of the arguments the door was given.
 
 **What leaves the app:** the service's answer as JSON text, cut at 32000 characters and cleaned: anything shaped like a key, a token or a password is replaced by `[removed]` (a member named `password`, `secret`, `credential`, `authorization`, or ending in `token`, `key` or `cookie`; a text that looks like a random secret; the cursor under `next` or `cursor` stays), and a second line of the answer says what was removed or cut. This is a net: a service that shows a secret is marked `Secret = true` and is never a tool (TOOL-04). Name your own members so that a name that holds a secret says so, and a cursor `next`.
 
-**What is written down:** one line per call in the history of the person (`tool.call`: the way in, the name of the token, the tool, the result code; never a value or an answer, TOOL-05), at most the newest 500 such lines. **Limits:** 60 requests a minute per token (`BaseAppOptions.Tools = new ToolDoorOptions(CallsPerMinute: 120)` changes it, as do `MaxAnswerChars`, `MaxBodyBytes` and `ListPage`), ten wrong tokens from one address and the address waits (a right token never does).
+**What is written down:** one line per call in the history of the person (`tool.call`: the way in, the name of the token, the tool, the result code and, for a write that ran, how it ran and the id of what it made or changed; never a value or an answer, TOOL-05), at most the newest 500 such lines. **Limits:** 60 requests a minute per token (`BaseAppOptions.Tools = new ToolDoorOptions(CallsPerMinute: 120)` changes it, as do `MaxAnswerChars`, `MaxBodyBytes` and `ListPage`), ten wrong tokens from one address and the address waits (a right token never does).
 
 **What breaks:** an app that already maps `/api/mcp/v1` itself (the `ai` app does) must move its own door; the path is the base's now and the start stops when an own door or an endpoint of the app lies on it.
 

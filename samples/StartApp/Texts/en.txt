@@ -55,3 +55,13 @@ ask.comes_back = It comes back at {when}.
 # step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
 items.purge = Remove all finished entries
 connect.scope.demo = Read the demo (the start app has nothing behind it; this only shows how an app words a right)
+# the write tools of the app as the page "AI tools" shows them (TOOL-03): a title and a short text each
+aitool.create_item.title = Add an entry
+aitool.create_item.text = Adds a new entry to your list.
+aitool.update_item.title = Change an entry
+aitool.update_item.text = Changes the title, the note and the tick of an entry.
+aitool.set_item_done.title = Tick an entry
+aitool.set_item_done.text = Ticks an entry off or opens it again. You can undo it.
+aitool.delete_item.title = Delete an entry
+aitool.delete_item.text = Deletes an entry for good. Always asks first.
+err.item.unchanged = The entry already is that way.

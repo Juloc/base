@@ -244,6 +244,7 @@ public partial class PageBudgetTests
             "/people", "/people/new", $"/people/{someone}", $"/people/{invited.Person.Id}/invite", $"/people/{someone}/role", $"/people/{someone}/block", $"/people/{someone}/unblock", $"/people/{someone}/delete", $"/people/{someone}/history",
             "/settings/appearance", "/settings/installation", "/settings/connections", "/settings/connections/hub/remove", "/settings/connections/ai/remove", "/settings/ai",
             "/settings/access-tokens", "/settings/access-tokens/new", $"/settings/access-tokens/{tokenId}/revoke",
+            "/settings/ai-tools", "/settings/ai-tools/set_item_done", "/settings/ai-activity",
         }) await Get(url, admin.Who);
         await Get("/confirm?next=%2F", member);
         await Get($"/invite/{invited.Invite.Token}", null);
@@ -277,6 +278,9 @@ public partial class PageBudgetTests
             "GET /settings/access-tokens => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                  // the tokens and the people a token can be made for: ONE batch of two statements (the caller is the other trip)
             "GET /settings/access-tokens/new => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
             "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/ai-tools => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                        // the person's freed tools: ONE statement (the tools themselves are in memory)
+            "GET /settings/ai-tools/set_item_done => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/ai-activity => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                      // the person's own calls and undos: ONE statement
             "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
             "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
             "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",

@@ -34,3 +34,21 @@ from (values
   (4, '00000000-0000-7000-8000-0000000000e4', null::uuid, 'Test token', true, interval '30 days', null::timestamptz, now() - interval '1 day')
 ) as t(n, id, person_id, name, read_only, ends, used, revoked)
 cross join (select id from users order by created_at limit 1) as u;
+
+-- What an AI may do without asking, and what it did (1.3, TOOL-03): the first person freed one tool and set another to "do it and tell me"; the history holds five calls of the tool door (a read, a freed write, a write that was done and told and can be undone,
+-- one that was undone, and a delete that had to ask). Made-up names and ids; the ids name no entry.
+insert into freed_tools (user_id, tool, mode, freed_at)
+select u.id, t.tool, t.mode, now() - interval '2 days' from (select id from users order by created_at limit 1) u,
+  (values ('create_item', 'free'), ('set_item_done', 'do_and_tell')) as t(tool, mode);
+insert into account_audit (at, user_name, event, detail, ip)
+select now() - t.ago, u.name, t.event, t.detail, '192.0.2.10'
+from (select name from users order by created_at limit 1) u,
+(values
+  (interval '5 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=read_items result=ok'),
+  (interval '4 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=create_item result=ok mode=freed id=00000000-0000-7000-8000-0000000000f1'),
+  (interval '3 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=set_item_done result=ok mode=do_and_tell id=00000000-0000-7000-8000-0000000000f2'),
+  (interval '2 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=set_item_done result=ok mode=do_and_tell id=00000000-0000-7000-8000-0000000000f3'),
+  (interval '90 minutes', 'tool.undo', 'of=0 tool=set_item_done'),
+  (interval '1 hour', 'tool.call', 'via=token client=Claude_on_the_laptop tool=delete_item result=approval_needed')
+) as t(ago, event, detail);
+update account_audit set detail = 'of=' || (select id from account_audit where event = 'tool.call' and detail like '%0000000000f3%') || ' tool=set_item_done' where event = 'tool.undo' and detail = 'of=0 tool=set_item_done';
