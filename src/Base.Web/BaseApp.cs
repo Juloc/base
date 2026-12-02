@@ -196,11 +196,20 @@ public static class BaseApp
     private static void CheckToolTexts(WebApplication app)
     {
         var texts = app.Services.GetRequiredService<TextCatalog>();
-        var catalog = app.Services.GetRequiredService<ToolCatalog>();
+        var missing = MissingToolTexts(app.Services.GetRequiredService<ToolCatalog>(), (language, key) => texts.For(language).Has(key));
+        if (missing.Count > 0)
+            throw new InvalidOperationException($"Tools that change data need a title and a short text for the page \"AI tools\" (TOOL-03), in Texts/de.txt and Texts/en.txt; missing: {string.Join(", ", missing)}. Example: aitool.save_item.title = Save an item");
+    }
+
+    /// <summary>Every missing text of the page "AI tools", as "key (language)", so the start names all of them in one line (the JulOS chief's wish for 1.3).</summary>
+    internal static List<string> MissingToolTexts(ToolCatalog catalog, Func<string, string, bool> has)
+    {
+        var missing = new List<string>();
         foreach (var tool in catalog.Listed(new Permissions(new Dictionary<string, string[]>()), Permissions.AdminRole))
             foreach (var language in new[] { "de", "en" })
                 foreach (var key in new[] { $"aitool.{tool.Name}.title", $"aitool.{tool.Name}.text" })
-                    if (!texts.For(language).Has(key)) throw new InvalidOperationException($"The tool {tool.Name} changes data, so the page \"AI tools\" shows it: the text '{key}' is missing in '{language}' (a title and a short text of the tool, TOOL-03).");
+                    if (!has(language, key)) missing.Add($"{key} ({language})");
+        return missing;
     }
 
     /// <summary>

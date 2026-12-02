@@ -757,6 +757,21 @@ public class ToolDoorTests
     }
 
     [Fact]
+    public async Task Every_missing_text_of_the_page_AI_tools_is_named_in_one_line()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _) = await StartAsync(db);
+        await using var disposeKit = kit;
+        var catalog = kit.App.Services.GetRequiredService<ToolCatalog>();
+        Assert.Empty(BaseApp.MissingToolTexts(catalog, (_, _) => true));
+        var missing = BaseApp.MissingToolTexts(catalog, (language, key) => !(key.StartsWith("aitool.create_item.", StringComparison.Ordinal) || (language == "de" && key == "aitool.delete_item.text")));
+        Assert.Contains("aitool.create_item.title (de)", missing);
+        Assert.Contains("aitool.create_item.text (en)", missing);
+        Assert.Contains("aitool.delete_item.text (de)", missing);
+        Assert.Equal(5, missing.Count);                                                       // all of them, not only the first
+    }
+
+    [Fact]
     public void The_files_of_descriptions_of_the_base_and_of_the_start_app_are_embedded_and_cover_every_tool()
     {
         foreach (var assembly in new[] { typeof(BaseApp).Assembly, typeof(StartAppHost).Assembly })
