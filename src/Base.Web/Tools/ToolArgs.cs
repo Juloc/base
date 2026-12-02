@@ -32,7 +32,7 @@ internal static class ToolArgs
     /// <summary>
     /// What the door checks of the arguments of EVERY call before it fingerprints or binds them, in every mode (TOOL-03, decision 352): the arguments the model sent must be one thing, read the same by the fingerprint, by the binder and by whoever shows them to a person.
     /// Refused (the text of the refusal, never a value): a name used twice in one object, at any depth, also when two names differ only in case (the fingerprint keeps them as two members and the binder reads one of them), and a name at the top that is no argument of
-    /// the tool (compared without case, as the binder matches). Null when the arguments are fine.
+    /// the tool (compared without case, as the binder matches), and a number the fingerprint cannot tell from another (<see cref="NumberFits"/>). Null when the arguments are fine.
     /// </summary>
     public static string? Refusal(JsonElement arguments, IReadOnlyList<string> fields)
     {
@@ -42,7 +42,38 @@ internal static class ToolArgs
             foreach (var p in arguments.EnumerateObject())
                 if (!fields.Contains(p.Name, StringComparer.OrdinalIgnoreCase))
                     return $"The arguments have a name this tool does not take (it takes: {(fields.Count == 0 ? "no arguments" : string.Join(", ", fields))}). Nothing was done.";
+        if (HasBadNumber(arguments)) return "A number in the arguments is one the approval cannot tell from another: an integer above 9007199254740992, or a decimal with more than 15 significant digits. Send it as a text if it must be exact. Nothing was done.";
         return null;
+    }
+
+    /// <summary>
+    /// Whether a number survives the round trip through a double, which is what the fingerprint (JCS) sees of it and what the binder does not: an integer is exact up to 2^53 (9007199254740992; above it two numbers have one fingerprint), a decimal must read as
+    /// the same <see cref="decimal"/> from its own text as from the double of it (15 significant digits). A number the binder would read differently from what was approved is refused (decision 352).
+    /// </summary>
+    public static bool NumberFits(JsonElement number)
+    {
+        var text = number.GetRawText();
+        if (!number.TryGetDouble(out var d) || double.IsNaN(d) || double.IsInfinity(d)) return false;
+        if (text.AsSpan().IndexOfAny('.', 'e', 'E') < 0)
+            return decimal.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var whole) && Math.Abs(whole) <= 9007199254740992m;
+        if (!decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var exact)) return true;          // beyond what a decimal holds: it can only be bound as a double, which is what was fingerprinted
+        try { return exact == (decimal)double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture); }
+        catch (OverflowException) { return false; }
+    }
+
+    private static bool HasBadNumber(JsonElement e)
+    {
+        switch (e.ValueKind)
+        {
+            case JsonValueKind.Number: return !NumberFits(e);
+            case JsonValueKind.Object:
+                foreach (var p in e.EnumerateObject()) if (HasBadNumber(p.Value)) return true;
+                return false;
+            case JsonValueKind.Array:
+                foreach (var item in e.EnumerateArray()) if (HasBadNumber(item)) return true;
+                return false;
+            default: return false;
+        }
     }
 
     private static bool HasTwin(JsonElement e)

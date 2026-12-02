@@ -108,4 +108,28 @@ public sealed class ToolArgsTests
         Assert.Equal(ToolArgs.Fingerprint("""{"n":1.0}"""), ToolArgs.Fingerprint("""{"n":1}"""));
         Assert.Equal(ToolArgs.Fingerprint("""{"n":1E2}"""), ToolArgs.Fingerprint("""{"n":100}"""));
     }
+
+    [Fact]
+    public void L3_a_number_a_double_does_not_hold_exactly_is_refused_before_it_can_be_fingerprinted_as_another()
+    {
+        static string? Refusal(string json) { using var d = JsonDocument.Parse(json); return ToolArgs.Refusal(d.RootElement, ["n", "list", "o"]); }
+        // the numbers that read the same as a double, a long and a decimal
+        foreach (var fine in new[] { "1.5", "42", "-3", "0", "-0", "0.1", "9007199254740992", "-9007199254740992", "1e3", "2.5e-3", "123456789.123456", "0.30000000000000", "1E2" })
+            Assert.Null(Refusal($$"""{"n":{{fine}}}"""));
+        // above 2^53 two integers have one fingerprint and bind as different longs; a long decimal binds as another decimal than its double
+        foreach (var bad in new[] { "9007199254740993", "-9007199254740993", "9007199254740992000", "123456789012345678901234567890", "0.1000000000000000055511151231257827", "0.30000000000000004", "1.00000000000000001" })
+            Assert.Contains("number", Refusal($$"""{"n":{{bad}}}""") ?? "");
+        // at any depth, in a list and in a nested object
+        Assert.Contains("number", Refusal("""{"list":[1,2,9007199254740993]}""") ?? "");
+        Assert.Contains("number", Refusal("""{"o":{"a":{"b":0.1000000000000000055511151231257827}}}""") ?? "");
+        Assert.Null(Refusal("""{"list":[1,2,3],"o":{"a":2.5}}"""));
+        // a number a double cannot hold at all is refused too (the fingerprint refuses it as well)
+        Assert.Contains("number", Refusal("""{"n":1e999}""") ?? "");
+        // the pure test of a number
+        foreach (var (text, fits) in new[] { ("9007199254740992", true), ("9007199254740993", false), ("0.1", true), ("1e400", false) })
+        {
+            using var d = JsonDocument.Parse(text);
+            Assert.Equal(fits, ToolArgs.NumberFits(d.RootElement));
+        }
+    }
 }

@@ -663,4 +663,21 @@ public sealed class ToolGateTests
         Assert.Equal("mia | via=token client=the_laptop tool=set_item_done result=not_found", (await HistoryAsync(db)).Last());
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.call.refused'"));
     }
+
+    [Fact]
+    public async Task L3_a_number_above_2_to_the_53_is_refused_at_the_door_in_every_mode_and_ordinary_numbers_run()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, _, token) = await WorldAsync(db);
+        await using var _ = kit;
+        foreach (var limit in new[] { "9007199254740993", "-9007199254740993", "1.00000000000000001" })
+        {
+            var (_, isError, texts) = await CallRawAsync(kit, token, "read_items", $$"""{"limit":{{limit}}}""");
+            Assert.True(isError);
+            Assert.Equal("invalid_arguments", Parse(texts[0])["error"]!.GetValue<string>());
+        }
+        // read_items clamps a limit: these run
+        Assert.False((await CallRawAsync(kit, token, "read_items", """{"limit":42}""")).IsError);
+        Assert.False((await CallRawAsync(kit, token, "read_items", """{"limit":-3}""")).IsError);
+    }
 }
