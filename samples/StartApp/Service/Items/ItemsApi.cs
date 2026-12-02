@@ -11,6 +11,7 @@ public sealed record ApiItemsQuery(int Limit);
 /// newest entries (the statement names the owner, DATA-03). A service gets <see cref="ServiceEndpointAttribute"/> only when something other than a page calls it.
 /// </summary>
 [ServiceEndpoint("GET", "/api/v1/items")]
+[NoTool("the door's own copy of ReadItems")]
 public sealed class ApiReadItems : Service<ApiItemsQuery, IReadOnlyList<ItemRow>>
 {
     public override ServiceInfo Info => new(Op.Read, "items.read");
@@ -24,6 +25,7 @@ public sealed class ApiReadItems : Service<ApiItemsQuery, IReadOnlyList<ItemRow>
 
 /// <summary>Adds one entry through the JSON door: <c>POST /api/v1/items</c> with <c>{"title": "...", "note": "..."}</c>, a changing request, so it carries the Origin of the app and <c>X-Base: 1</c>. The answer is the id.</summary>
 [ServiceEndpoint("POST", "/api/v1/items")]
+[NoTool("the door's own copy of CreateItem")]
 public sealed class ApiCreateItem : Service<NewItem, Guid>
 {
     public override ServiceInfo Info => new(Op.Write, "items.write");
@@ -41,6 +43,7 @@ public sealed class ApiCreateItem : Service<NewItem, Guid>
 
 /// <summary>Removes every finished entry of the person: a dangerous step, so it declares a step-up (AUTH-15). Through the JSON door it answers <c>403 stepup.needed</c> with the purpose until the session was confirmed in the last five minutes, as 0.x did.</summary>
 [ServiceEndpoint("POST", "/api/v1/items/purge")]
+[NoTool("has a step-up")]
 public sealed class ApiPurgeDone : Service<None, int>
 {
     public override ServiceInfo Info => new(Op.Write, "items.write") { StepUp = "items.purge" };

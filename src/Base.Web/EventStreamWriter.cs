@@ -12,7 +12,7 @@ namespace Base.Web;
 /// when a refusal is still possible. A comment line opens the stream, then every item goes out as one event and is flushed at once; a comment every <see cref="LiveOptions.Heartbeat"/> keeps a proxy from closing a quiet stream; <c>Cache-Control: no-store</c> and
 /// <c>X-Accel-Buffering: no</c> keep it from being kept or held back, and the response is never compressed (the MIME type <c>text/event-stream</c> is not on the compressible list, and the buffering of the response is switched off). The client leaving
 /// (<c>RequestAborted</c>) cancels the enumeration. It ends with <c>event: done</c> (the number of items), or with <c>event: error</c> when the enumeration fails; the status is 200 by then and cannot change. A request has no headers after its first byte, so the
-/// counts of the request (<c>X-Base-Counts</c>) cannot go there: they are written to the server log when the stream ends (decision 342).
+/// counts of the request (<c>X-Base-Counts</c>) cannot go there: they are written to the server log when the stream ends (decision 343).
 /// </summary>
 internal static class EventStreamWriter
 {

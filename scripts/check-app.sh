@@ -273,6 +273,27 @@ rules_10() {
       [ -z "$(find "$proj/$d" -mindepth 1 -maxdepth 1 -type d | head -1)" ] || continue
       warn SVC-01 "${proj#"$app/"}/$d/ holds $n files and no topic folder (more than $LAYOUT_MAX_FILES: one folder per topic, for example $d/Items/)"
     done
+    # the marks of the services (TOOL-01): a service of the areas User and Admin carries exactly one of [Tool] and [NoTool("reason")]; a WARNING until the tool door is built.
+    # The start stops for what protects (TOOL-04, the names of tools); this reports what is only forgotten. More than 15 main tools are too many for a model to choose from.
+    mains=0
+    while IFS= read -r -d '' f; do
+      case "$f" in "$proj"/Service/*|"$proj"/Integrations/*) ;; *) grep -q ': Service<' "$f" || continue ;; esac
+      miss="$(grep -vE '^[[:space:]]*//' "$f" | awk '
+        function flush() {
+          if (cls == "" || skip) return
+          if (t + n == 0) printf "%s has neither [Tool] nor [NoTool(\"reason\")]\n", cls
+          else if (t + n > 1) printf "%s has both [Tool] and [NoTool]\n", cls
+        }
+        /\[Tool[](,(]/ { ta = 1 }
+        /NoTool\(/ { na = 1 }
+        /class [A-Za-z0-9_]+.*: *Service</ { flush(); match($0, /class [A-Za-z0-9_]+/); cls = substr($0, RSTART + 6, RLENGTH - 6); t = ta; n = na; ta = 0; na = 0; skip = ($0 ~ /ServiceInfo\.(Public|Door|System)\(/); next }
+        /override ServiceInfo Info/ { if ($0 ~ /ServiceInfo\.(Public|Door|System)\(/) skip = 1 }
+        END { flush() }
+      ')"
+      [ -z "$miss" ] || while IFS= read -r m; do warn TOOL-01 "${f#"$app/"}: $m"; done <<< "$miss"
+      mains=$((mains + $(grep -cE '^\s*\[Tool\(.*Main *= *true' "$f")))
+    done < <(find "$proj" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -print0)
+    [ "$mains" -le 15 ] || warn TOOL-01 "${proj#"$app/"} marks $mains services [Tool(Main = true)]: at most 15 (about ten is right; a model handed too many tools chooses badly)"
     while IFS= read -r -d '' f; do
       case "$f" in "$proj"/Integrations/*) continue ;; esac
       grep -vE '^\s*//' "$f" | grep -qE '\b(HttpClient|IHttpClientFactory)\b' && warn SVC-01 "${f#"$app/"} uses an HTTP client: code that talks to another system lives in Integrations/"

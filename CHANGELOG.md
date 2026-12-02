@@ -6,10 +6,16 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 1.2.0 (unreleased)
 
+**The marks of the services: a danger for every service (SVC-02) and `[Tool]` or `[NoTool]` for every service of the areas User and Admin (TOOL-01, TOOL-04).** The tool door that uses them comes later; this is the preparation, so an app can mark its services now.
+
+**What an app must do:** put `[Tool]` (or `[Tool(Main = true)]` for about ten main ones) or `[NoTool("why")]` on every service of the areas User and Admin; `scripts/check-app.sh` warns for each one with neither (a warning for now, so an app on 1.1 is not red). Say `Danger = Danger.Dangerous` on a delete or anything that hands out rights or changes where traffic goes; say `Secret = true` on a service that shows a secret. `check-app.sh` also warns for more than 15 main tools.
+
+**What breaks (the start stops with a message):** a service with a step-up that declares a danger less than `Critical`; a read that declares any danger; `[Tool]` on a service of the areas Public, Door or System, with a step-up, marked `Secret`, or of the accounts; a tool whose name (the class name in snake case) is longer than 48 characters or used twice.
+
 **A door can answer in the app's own shape, and a service can stream** (the two findings of the `ai` app, the family's AI gateway).
 
-- **`ApiDoor.Refuse`** (SEC-07, decision 340): an optional writer for the body of the door's refusals. The guard's 401 and 413 and the errors of a Door `[ServiceEndpoint]` are written by it, so a gateway answers in its contract's shape. The status stays the guard's; a writer that throws still refuses, in base's shape. Without a writer nothing changes.
-- **`[ServiceEndpoint(..., Stream = true)]`** with an output of `EventStream<T>` (SVC-01, decisions 341 and 342): an `Execute` service of the area User, Admin or Door streams `text/event-stream`. The whole guard runs before the first byte; each item is one flushed `data:` event; `event: done` ends it and `event: error` reports a failure midway; a heartbeat every 15 s; `no-store`, no buffering, no compression; the client leaving cancels the enumeration; no connection is held. Its counts go to the log. `SseEvent` items let an app write the events of its own contract.
+- **`ApiDoor.Refuse`** (SEC-07, decision 341): an optional writer for the body of the door's refusals. The guard's 401 and 413 and the errors of a Door `[ServiceEndpoint]` are written by it, so a gateway answers in its contract's shape. The status stays the guard's; a writer that throws still refuses, in base's shape. Without a writer nothing changes.
+- **`[ServiceEndpoint(..., Stream = true)]`** with an output of `EventStream<T>` (SVC-01, decisions 342 and 343): an `Execute` service of the area User, Admin or Door streams `text/event-stream`. The whole guard runs before the first byte; each item is one flushed `data:` event; `event: done` ends it and `event: error` reports a failure midway; a heartbeat every 15 s; `no-store`, no buffering, no compression; the client leaving cancels the enumeration; no connection is held. Its counts go to the log. `SseEvent` items let an app write the events of its own contract.
 - `DeclaredEndpoint` has two more fields (`Op`, `Stream`, both with defaults); `SqlScope.Holds` tells whether the read connection is held.
 
 **What changes for an app** (nothing breaks): both are opt-in. An app that maps `/api/ai/v1` by hand can move onto `ApiDoor.Refuse` and `[ServiceEndpoint(Stream = true)]` and drop its own guard code.

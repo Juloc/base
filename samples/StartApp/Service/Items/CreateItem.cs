@@ -8,6 +8,7 @@ public sealed record NewItem(string Title, string Note, bool Done = false);
 /// <summary>
 /// Writes one entry of the person (one call, one transaction). The input checks itself before anything is asked of the database (<see cref="ItemInput"/>). The statement names the owner (DATA-03).
 /// </summary>
+[Tool(Main = true)]
 public sealed class CreateItem : Service<NewItem, Guid>
 {
     public override ServiceInfo Info => new(Op.Write, "items.write");

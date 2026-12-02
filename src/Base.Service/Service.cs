@@ -20,6 +20,12 @@ public enum Op { Read, Write, Execute }
 public enum Area { Public, User, Admin, Door, System }
 
 /// <summary>
+/// How careful one must be with a service (SVC-02), in one place. <see cref="None"/>: a read. <see cref="Routine"/>: a write that is easy to undo or harmless (the default of a write or execute).
+/// <see cref="Dangerous"/>: deletes, blocks, hands out rights, changes where traffic goes. <see cref="Critical"/>: what a step-up guards; a step-up implies it.
+/// </summary>
+public enum Danger { None, Routine, Dangerous, Critical }
+
+/// <summary>
 /// What a service is: a read, a write or an execute, who may call it, and the permission it needs. A service of the area User or Admin without a permission
 /// cannot be made, so it stops the start; a Public one has none.
 /// </summary>
@@ -41,6 +47,25 @@ public readonly record struct ServiceInfo
     /// (anything else stops the start).
     /// </summary>
     public bool SpendsProof { get; init; }
+
+    private readonly Danger? _danger;
+
+    /// <summary>
+    /// The danger of the service (SVC-02), the one answer for pages, the tool door, the hub and rules. Never declared: a read is <see cref="Danger.None"/>, a service with a <see cref="StepUp"/> is <see cref="Danger.Critical"/>,
+    /// any other is <see cref="Danger.Routine"/>. Declared, it may only raise a write or execute service (<c>Dangerous</c>, or <c>Critical</c> without a step-up); a read declares nothing (a read that shows secrets is <see cref="Secret"/>
+    /// instead, decision 340) and a step-up declares nothing less than <c>Critical</c>: both stop the start.
+    /// </summary>
+    public Danger Danger
+    {
+        get => _danger ?? (StepUp is not null ? Danger.Critical : Op == Op.Read ? Danger.None : Danger.Routine);
+        init => _danger = value;
+    }
+
+    /// <summary>The danger as the service wrote it, null when it says nothing (<see cref="Danger"/> then follows from the rest). Only the start's check reads it.</summary>
+    internal Danger? Declared => _danger;
+
+    /// <summary>The service shows or handles a secret (a key, a password of a connection). It is never a tool (TOOL-04), whatever mark it carries.</summary>
+    public bool Secret { get; init; }
 
     public ServiceInfo(Op op, string permission, Area area = Area.User)
     {

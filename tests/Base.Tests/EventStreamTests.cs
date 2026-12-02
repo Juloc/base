@@ -179,7 +179,7 @@ public class EventStreamTests
         Assert.Equal("event: done\ndata: {\"items\":3}", await FrameAsync(lines));
         Assert.Null(await lines.ReadLineAsync(TestContext.Current.CancellationToken));      // and the stream ends
         await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
-        // the counts of the request go to the log, where a header can no longer carry them (decision 342)
+        // the counts of the request go to the log, where a header can no longer carry them (decision 343)
         await LogHasAsync(kit, "Stream /api/feed/count done: items=3");
     }
 
