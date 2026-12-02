@@ -126,7 +126,7 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
 /* the soft edges of the row: static masks (nothing runs on scroll); the row has room at both ends (the padding of .tabs-scroll > a), so the first and the last place are clear of them */
 .tabs-scroll {
   position: relative; display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding-inline: 14px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 14px, black calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, black 14px, black calc(100% - 14px), transparent);
 }
 .tabs-scroll::-webkit-scrollbar { display: none; }
 .tabs-scroll > :first-child { margin-inline-start: auto; }
@@ -665,7 +665,7 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
 .auth-card .btn.wide { height: 48px; font-size: var(--text-m); }
 .btn.neutral { background: var(--surface-2); color: var(--text); border-color: transparent; }
-.btn.neutral:hover { background: var(--surface-3); }
+.btn.neutral:hover { background: var(--surface-4); }
 .auth-aside { display: flex; justify-content: flex-end; margin-block: -8px; }
 .auth-or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: var(--text-xs); }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--hair); }

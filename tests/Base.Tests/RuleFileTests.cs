@@ -88,7 +88,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)

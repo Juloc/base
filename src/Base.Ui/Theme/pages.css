@@ -6,7 +6,7 @@
 /* ---------- the head of a phone ----------
  * 0.x let a script give the head its glass once the page had scrolled (.shell-head.scrolled). A page of the server has no such script, so the head would lie see-through over the page's text and the name of the app
  * stood on top of a row. The head is the flat surface with a hairline from the first byte, scrolled or not: tokens only, no script (PAGE-01). */
-.shell-head { background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: 0 1px 0 var(--line); }
+.shell-head { background: var(--surface); box-shadow: 0 1px 0 var(--line); }
 
 /* ---------- icons from the sprite ----------
  * An icon is <svg><use href="icons.svg#name">: the drawing lives in another document, which the page's rules (.icon .f, .icon.duo .f) cannot reach. The sprite
