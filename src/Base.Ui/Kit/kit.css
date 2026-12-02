@@ -2719,3 +2719,7 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 @media (max-width: 599px) { .sheet.as-page::before { display: block; } }
 .els .el > :is(form, .stack, .cluster, .chips) { padding: 12px 18px 14px; border-radius: 24px; background: var(--glass); box-shadow: var(--sh); }
 .els .el > .chips { margin: 0; }
+
+/* a row's tick button shows only where the row is narrow (the table's own rule, which wins there); the old .tick (the choosing box, hidden until a table is choosing) must not be shown by the button's display; a tag in the second line of a narrow row is plain text */
+.btn.tick { display: none; }
+.t-sub-m .badge { height: auto; box-shadow: none; padding: 0; border-radius: 0; background-image: none; }
