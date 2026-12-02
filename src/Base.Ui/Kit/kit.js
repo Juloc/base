@@ -8,13 +8,13 @@ const share = (input) => {
 document.addEventListener('input', (e) => { if (e.target instanceof HTMLInputElement && e.target.classList.contains("rng")) share(e.target); });
 for (const input of document.querySelectorAll('input.rng')) share(input);
 
-// The sheet (class "sheet" on a <dialog>): a button with data-sheet-open="<id>" opens the modal sheet of that id, a button with data-sheet-close inside it closes it (Escape and a click on the dim page close it as the browser has it).
+// The sheet (class "sheet" on a <dialog>): a button with data-sheet-open="<id>" opens the sheet of that id (the open attribute: the page stays usable, DIALOG-01), a button with data-sheet-close inside it closes it.
 // A sheet that is a page of its own (class "as-page") is open already and needs none of this. The segmented choice (.mini) and the switch move without script.
 document.addEventListener('click', (e) => {
   const target = e.target instanceof Element ? e.target : null;
   const open = target?.closest('[data-sheet-open]');
-  if (open) { const d = document.getElementById(open.getAttribute('data-sheet-open')); if (d instanceof HTMLDialogElement && !d.open) d.showModal(); return; }
+  if (open) { const d = document.getElementById(open.getAttribute('data-sheet-open')); if (d instanceof HTMLDialogElement) d.setAttribute('open', ''); return; }
   const close = target?.closest('[data-sheet-close]');
-  if (close) { const d = close.closest('dialog'); if (d instanceof HTMLDialogElement) d.close(); return; }
-  if (target instanceof HTMLDialogElement && target.classList.contains('sheet') && target.open && !target.classList.contains('as-page')) target.close();
+  if (close) { const d = close.closest('dialog'); if (d instanceof HTMLDialogElement) d.removeAttribute('open'); return; }
+  
 });

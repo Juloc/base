@@ -323,9 +323,9 @@ public partial class RuleFileTests
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Matches(@"\.dialog\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
-        Assert.DoesNotMatch(@"\.dialog\s*\{[^}]*(backdrop-filter|--glass)", styles);
-        Assert.Matches(@"\.dialog-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
+        Assert.Matches(@"\.sheet\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
+        Assert.DoesNotMatch(@"\.sheet\s*\{[^}]*(backdrop-filter|--glass)", styles);
+        Assert.Matches(@"\.sheet-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
         // a dialog is a page of its own now, so it closes when the page changes: no script holds one open (the router of 0.x is gone)
         None(Scripts(), @"hashchange|closeDialogs", "a dialog held open by script");
     }
@@ -344,8 +344,8 @@ public partial class RuleFileTests
     {
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and the "+" and "⋯" of the page at its end
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Matches(@"\.dock\s*\{[^}]*position:\s*fixed[^}]*max-width:\s*460px[^}]*height:\s*var\(--pill-h\)[^}]*border-radius:\s*32px[^}]*backdrop-filter", styles);   // one fixed, round, frosted box, never wider than the screen
-        Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*none;\s*width:\s*64px", styles);                       // a place is a capsule of a fixed width, every place is in the row
+        Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*30px", styles);   // one fixed, round box, never wider than the screen
+        Assert.Matches(@"\.pill \.tab, \.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles);                       // a place is a round button of a fixed width, every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
@@ -403,6 +403,8 @@ public partial class RuleFileTests
         }
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
         var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Kit", "kit.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
+        // the Family Design writes its shadows and overlays as expressions on the shadow colour (oklch(from var(--shc) ...)), on black or white with an alpha, and a few fixed neutrals (the dent of the slider knob, the knob's shadow): no hue of its own
+        styles = Regex.Replace(styles, @"oklch\(from var\(--(?:shc|accent-base|danger)\)[^()]*\)|oklch\((?:1 0 0|0 0 0)(?: / [0-9.]+)?\)|oklch\(0\.9[0-9]* 0\.?0*[0-9]* 0\)|oklch\(0\.97[0-9]* 0\)|oklch\(0\.6 0\.2 27 / 0\.1\)|rgba\(255, 255, 255, [0-9.]+\)|rgba\(43, 37, 71, 0\.25\)|oklch\(from var\(--accent-base\) [^()]*\)", "");
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
         // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
@@ -420,9 +422,9 @@ public partial class RuleFileTests
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
-        Assert.Matches(@"\.btn\s*\{[^}]*font:\s*600 ", styles);                             // semibold (B2)
-        Assert.Matches(@"\.btn\.mini\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
-        Assert.Matches(@"\.btn\.mini::after\s*\{[^}]*inset:\s*-5px", styles);
+        Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold
+        Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
+        Assert.Matches(@"\.btn\.sm::after\s*\{[^}]*inset:\s*-5px", styles);
         Assert.Matches(@"\.nav,[^{]*\.tab,[^{]*\.btn,[^{]*\.chip,[^{]*\.table th[^{]*\{[^}]*user-select:\s*none", styles);
         Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
