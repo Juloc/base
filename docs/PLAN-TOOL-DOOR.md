@@ -1,6 +1,6 @@
 # Plan: the tool door (TOOL-02 to TOOL-05)
 
-Status: **plan, nothing built; its open questions decided by the JulOS chief on 2026-12-02** (see the end). The rules are agreed (decision 330, `docs/PROPOSAL-SYSTEM-RULES.md` section B). TOOL-01 (the marks) and SVC-02 (the danger) come first, in 1.2. This page says how the base builds the rest, and which questions are still open. The other half lives in JulOS's `docs/SYSTEM-PLAN.md` 5.3 and F1 to F4, and in the `ai` app (the MCP door that joins the tools of all apps).
+Status: **plan; steps 1 and 2 are built (1.3.0 slice T1, decision 348); its open questions decided by the JulOS chief on 2026-12-02** (see the end). The rules are agreed (decision 330, `docs/PROPOSAL-SYSTEM-RULES.md` section B). TOOL-01 (the marks) and SVC-02 (the danger) come first, in 1.2. This page says how the base builds the rest, and which questions are still open. The other half lives in JulOS's `docs/SYSTEM-PLAN.md` 5.3 and F1 to F4, and in the `ai` app (the MCP door that joins the tools of all apps).
 
 ## What it is
 
@@ -36,8 +36,8 @@ Every app of the family gets one more door: `POST /api/mcp/v1`. Through it a mod
 
 ## Pieces in the base, in order of work
 
-1. `Via`, `Client` and `Approved` on `Caller`; the second caller reader. No door yet; unit tests.
-2. Access tokens (F3): a table and migration, an administrator page to make, list and revoke them (step-up, audit), and the reader.
+1. **Built (T1).** `Via`, `Client`, `Approved` and `ReadOnly` on `Caller`; the second caller reader (`TokenCallerReader`, with the count of wrong tokens per address); the gate checks a token caller in its own table. No door yet; tests in `AccessTokenTests`.
+2. **Built (T1).** Access tokens (F3): the table `access_tokens` (`008_access_tokens.sql`), the services `ListAccessTokens`, `CreateAccessToken` and `RevokeAccessToken` (`base.settings`; step-up spent; audit without the value), the page `/settings/access-tokens`, and the reader. An administrator makes a token for another person; anyone else only for themself.
 3. The door `POST /api/mcp/v1`: three methods by hand (`initialize`, `tools/list`, `tools/call`) as JulOS wrote them, the schema from the input records, `tools.en.txt`, and the limits and history.
 4. TOOL-03: the approval check (statement fingerprint), freed tools per person, and the undo and preview names of F4 (the start checks that the named service exists).
 5. The hub's statement reader, once its signer is settled (open question 1).

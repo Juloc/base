@@ -269,6 +269,17 @@ A page that takes a large body (a form with a file) declares it on the class: `[
 
 An app that already owns a table called `schema_migrations` sets `MigrationTable` to another name (DATA-04).
 
+## Access tokens for the tool door (1.3)
+
+A person's key to the tool door (the next slice of 1.3; `docs/PLAN-TOOL-DOOR.md`) is an access token. Nothing to wire: every app that shows the settings pages (`BasePageSet.Settings`) has `/settings/access-tokens` in the person menu for whoever holds `base.settings`; an administrator may make a token for another person, anyone else only for themself. The token is shown once and only its SHA-256 is stored.
+
+What a service or an app author needs to know:
+
+- **`Caller.Via`** says how a caller came: `Browser` (every session, the default), `Token`, `Hub`, `Rule`. **A service never asks** (`if (c.Caller.Via == ...)` is the wrong place): the framework decides from the way in, the service's danger (`ServiceInfo.Danger`) and the approval. A token caller is exactly one person with that person's role, and every statement of a service names the owner (`where user_id = $1` with `c.UserId`, DATA-03), so one person's token never reaches another's rows.
+- **A step-up never passes a token** (`Caller.ConfirmedAt` is empty): a service with `StepUp` can never be run with a token, and is never a tool (TOOL-04).
+- **To use the reader yourself** (an own door, not the tool door): `TokenCallerReader` is registered as itself. `ReadBearerAsync(sql, header, ClientAddress.Key(ip), ct)` gives `Accepted` (with the caller), `Refused` (401), `Locked` (429, `WaitSeconds`) or `NoCredentials`. It is NOT the app's `ICallerReader`: a page never reads a bearer header, and the session cookie is never read on a door (SEC-07).
+- **A token of a person who is blocked, deleted, or not set up yet is refused**; a changed role applies at once; a token past its date or taken back is refused.
+
 ## The AI through the hub
 
 An app asks the AI of the hub in one line and gets the text or a fixed code (AI-01): `await ai.AskAsync(person, "tasks.sort", system, text)` (`HubAi`, registered by the base; the start app's question page shows it in a service and a page). The administrator pastes the hub's address and the app key on the connections page of the base (`/settings/connections`); when the AI lives in the system app `ai` at an address of its own (1.0.3), the card "AI at its own address" there takes that address and key instead, and while it is off the AI uses the hub's connection; each person switches the AI on in the account. Without a hub every AI feature says "not available" and everything else works. The prompts and reading the answer stay in the app. The plan and the hub's answers: [docs/AI-CLIENT.md](AI-CLIENT.md).
