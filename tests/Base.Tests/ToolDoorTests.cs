@@ -687,7 +687,7 @@ public class ToolDoorTests
               "nested": { "api-key": "k", "items": [ { "id": "6f1c1d3e-8a9b-4c1d-9a55-2b0f6b1e7c11", "cookie": "c", "note": "fine" } ] },
               "when": "2026-12-02T10:11:12+00:00", "cursor": "AbCdEfGhIjKlMnOpQrStUv", "sentence": "a long sentence that has spaces in it and goes on for quite a while yes",
               "plain": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "price": 12.5, "ok": true,
-              "own": "BAT_x", "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl", "pem": "-----BEGIN PRIVATE KEY-----\nabc", "bearer": "Bearer abcdefghijklmnopqrstuvwxyz",
+              "own": "BAT_x", "jwt": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl", "pem": "-----BEGIN CERTIFICATE-----\nabc", "bearer": "Bearer abcdefghijklmnopqrstuvwxyz",
               "random": "q9Z1x8Yw3Vv2Uu5Tt7Ss0Rr4Qq6Pp1Oo", "next": "ZjNhN2E1YzJkOGU0NDQxYjk1MjFhMGU1ZmM4YjFkMmM", "page": { "cursor": "ZjNhN2E1YzJkOGU0NDQxYjk1MjFhMGU1ZmM4YjFkMmM" }, "other": "ZjNhN2E1YzJkOGU0NDQxYjk1MjFhMGU1ZmM4YjFkMmM", "hex": "3f786850e387550fdab836ed7e6dc881de23001b3f786850e387550fdab836ed", "family": "bat_Jm4xq0u8Tn3Vz1Wk5Ye7Bd9Lc2Fh6Gs8Ra0Pi4Oe1Nu"
             }
             """)!;
