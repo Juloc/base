@@ -2794,3 +2794,13 @@ html body .pillbox > nav.pill { display: flex !important; }
 .row > .badge { margin-left: auto; }
 .phone div.sheet { translate: none; scale: none; }
 .phone { border-radius: 0 0 30px 30px; overflow: hidden; padding-top: 14px; background: linear-gradient(var(--scrim), var(--scrim)), var(--bg); }
+
+/* the desktop side column of the Family Design page (Kit/demo.html, "Reference parts"): its places are plain links in the column, the current one .on, the foot .foot; the frame is demo furniture of the reference's height */
+.sideframe { display: flex; width: 230px; height: 740px; overflow: hidden; border-radius: 24px 0 0 24px; }
+.sideframe .side { position: static; display: flex; flex: none; flex-direction: column; gap: 4px; width: 230px; height: auto; padding: 22px 14px; border: 0; border-radius: 0; background: var(--glass); box-shadow: var(--sh); }
+.side > a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: 14px; color: var(--text-2); font-weight: 500; line-height: 1.45; cursor: pointer; text-decoration: none; transition: background 0.25s, color 0.25s; }
+.side > a .icon, .side > a .ic { width: 16px; height: 16px; }
+.side > a:hover { background: var(--accent-soft); color: var(--text); }
+.side > a.on { background: var(--accent-soft); color: var(--accent-ink); }
+.side > a.on:hover { color: var(--accent-ink); }
+.side > a.foot { margin-top: auto; }
