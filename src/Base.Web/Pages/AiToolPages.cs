@@ -19,20 +19,21 @@ internal sealed class AiToolsPage(ReadFreedTools read) : Page
 
     private static string StateKind(string state) => state switch { AiToolState.Free => "ok", AiToolState.DoAndTell => "accent", _ => "" };
 
-    /// <summary>The title and the words of a tool: its texts of the app, or its name when the app wrote none (the start stops for that, so only a test sees it).</summary>
-    internal static void Words(ref Html h, string name)
+    /// <summary>The title of a tool: its text of the app, or its name when the app wrote none (the start stops for that, so only a test sees it).</summary>
+    internal static void Title(ref Html h, string name)
     {
         h.Open(Tag.Strong);
         if (!h.TryT("aitool." + name + ".title")) h.Text(name);
         h.Close(Tag.Strong);
-        h.Open(Tag.Div); h.Class("muted"u8);
-        h.TryT("aitool." + name + ".text");
-        h.Close(Tag.Div);
     }
+
+    /// <summary>The short text of a tool (nothing when the app wrote none).</summary>
+    internal static void Text(ref Html h, string name) => h.TryT("aitool." + name + ".text");
 
     private static readonly Column<AiToolRow>[] Columns =
     [
-        new("aitools.col.tool", static (ref Html h, AiToolRow t) => Words(ref h, t.Name)),
+        new("aitools.col.tool", static (ref Html h, AiToolRow t) => Title(ref h, t.Name)) { Wrap = true },
+        new("aitools.col.text", static (ref Html h, AiToolRow t) => Text(ref h, t.Name)) { PhoneHide = true },
         new("aitools.col.state", static (ref Html h, AiToolRow t) =>
         {
             if (!t.CanBeFreed) Badge.Write(ref h, "aitools.state.always", "danger");
@@ -41,7 +42,7 @@ internal sealed class AiToolsPage(ReadFreedTools read) : Page
         new("aitools.col.action", static (ref Html h, AiToolRow t) =>
         {
             if (!t.CanBeFreed) return;
-            h.Open(Tag.A); h.Set(Attr.Href, AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name));          // a tool name has underscores, which the key of a row does not take h.T("aitools.change"); h.Close(Tag.A);
+            h.Open(Tag.A); h.Set(Attr.Href, AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name)); h.T("aitools.change"); h.Close(Tag.A);          // a tool name has underscores, which the key of a row does not take
         }),
     ];
 
@@ -107,7 +108,13 @@ internal sealed class AiToolPage(ReadFreedTools read, FreeTool free, UnfreeTool 
     /// <summary>The name and the words of a tool, in a dialog.</summary>
     private sealed class Words(string name) : IComponent
     {
-        public void Write(ref Html h) { h.Open(Tag.Div); h.Class("stack"u8); AiToolsPage.Words(ref h, name); h.Close(Tag.Div); }
+        public void Write(ref Html h)
+        {
+            h.Open(Tag.Div); h.Class("stack"u8);
+            h.Open(Tag.P); AiToolsPage.Title(ref h, name); h.Close(Tag.P);
+            h.Open(Tag.P); h.Class("muted"u8); AiToolsPage.Text(ref h, name); h.Close(Tag.P);
+            h.Close(Tag.Div);
+        }
     }
 }
 
@@ -127,7 +134,7 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
 
     private static readonly Column<ToolActivityRow>[] Columns =
     [
-        new("aiact.col.tool", static (ref Html h, ToolActivityRow r) => AiToolsPage.Words(ref h, r.Tool)),
+        new("aiact.col.tool", static (ref Html h, ToolActivityRow r) => { if (!r.Tool.StartsWith("unknown", StringComparison.Ordinal)) AiToolsPage.Title(ref h, r.Tool); else h.T("aiact.result.unknown_tool"); }) { Wrap = true },
         new("aiact.col.when", static (ref Html h, ToolActivityRow r) => h.Moment(r.At)) { PhoneHide = true },
         new("aiact.col.client", static (ref Html h, ToolActivityRow r) => h.Text(r.Client)) { PhoneHide = true },
         new("aiact.col.result", static (ref Html h, ToolActivityRow r) =>

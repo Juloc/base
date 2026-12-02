@@ -721,6 +721,7 @@ aitools.title = AI tools
 aitools.intro = An AI that works for you through an access token can ask these tools to change your data. By default every tool asks first: nothing is changed until you approve it. Here you decide which tools it may use without asking.
 aitools.empty = This app has no tool that changes data.
 aitools.col.tool = Tool
+aitools.col.text = What it does
 aitools.col.state = State
 aitools.col.action = Action
 aitools.state.ask = Asks first
