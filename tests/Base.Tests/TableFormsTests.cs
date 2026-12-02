@@ -136,7 +136,7 @@ public class TableFormsTests
         Assert.Contains("<form method=\"post\" action=\"/routes/00000000-0000-7000-8000-000000000002/active\">", html);
         Assert.Equal(2, Count(html, Regex.Escape("<input type=\"hidden\" name=\"next\" value=\"/routes?page=2\">")));
         // the first is on (the button turns it off), the second is off (the button turns it on) and its row is grey
-        Assert.Contains("<button class=\"switch t-switch t-switch-btn\" type=\"submit\" name=\"active\" value=\"0\" role=\"switch\" aria-checked=\"true\" aria-label=\"Active\"><span class=\"switch-track\"></span></button>", html);
+        Assert.Contains("<button class=\"switch t-switch t-switch-btn\" type=\"submit\" name=\"active\" value=\"0\" role=\"switch\" aria-checked=\"true\" aria-label=\"Active\"><span class=\"sw\"></span></button>", html);
         Assert.Contains("name=\"active\" value=\"1\" role=\"switch\" aria-checked=\"false\"", html);
         Assert.Equal(1, Count(html, "<tr class=\"t-row off\">"));
         Assert.Equal(1, Count(html, "<tr class=\"t-row\">"));

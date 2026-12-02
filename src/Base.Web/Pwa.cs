@@ -162,7 +162,7 @@ internal static class Pwa
     // ---------- the worker and the page without a network ----------
 
     /// <summary>The files the page without a network needs (all under the build id, so they are kept for good): the look of the base.</summary>
-    public static string[] PagesOfflineFiles(string buildId) => [$"/a/{buildId}/tokens.css", $"/a/{buildId}/base.css", $"/a/{buildId}/pages.css"];
+    public static string[] PagesOfflineFiles(string buildId) => [$"/a/{buildId}/tokens.css", $"/a/{buildId}/kit.css"];
 
     /// <summary>
     /// The worker of an app of pages (SEC-08 in the words of 1.0): it keeps ONLY the files under the build id (they never change, so the copy is as good as the file and is answered without the network) and the page without a network,
@@ -222,8 +222,7 @@ internal static class Pwa
               <meta name="color-scheme" content="light dark">
               <title>{{name}}</title>
               <link rel="stylesheet" href="/a/{{buildId}}/tokens.css">
-              <link rel="stylesheet" href="/a/{{buildId}}/base.css">
-              <link rel="stylesheet" href="/a/{{buildId}}/pages.css">
+              <link rel="stylesheet" href="/a/{{buildId}}/kit.css">
             </head>
             <body>
               <main class="auth">

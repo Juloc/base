@@ -722,8 +722,8 @@ public partial class Parts7aTests
     [Fact]
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
-        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Ring", "Ring.css"));
-        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Meter", "Meter.css"));
+        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         for (var i = 0; i <= 100; i++)
         {
             Assert.Contains($".ring-p-{i} {{ --ring-p: {i}; }}", ring);
@@ -736,6 +736,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Ring.css", "c/Meter.css", "c/Menu.css", "c/Menu.js", "c/FoldCard.css"], uses.Files);
+        Assert.Equal(["c/Menu.js"], uses.Files);
     }
 }

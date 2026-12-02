@@ -276,7 +276,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
         h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
         if (scripted)
         {
-            h.Use("c/Dropdown.css"); h.Use("c/Dropdown.js");
+            h.Use("c/Dropdown.js");
             h.Open(Tag.BDropdown); h.Class("dd"u8); h.Set(DataIcons, h.Icons.File);
             if (h.Icons.Filled) h.Set(DataPack, "filled");
             if (Search) h.Flag(DataSearch);
@@ -322,12 +322,35 @@ public sealed class FormSwitch(string name, string labelKey, FormState state, bo
         var on = state.Owns(h.FormId) ? state.ValueIn(h.FormId, name) == "1" : start;
         h.Open(Tag.Label); h.Class("switch"u8); h.Class("reverse"u8);
         h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.Role, "switch"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, "1"); if (on) h.Flag(Attr.Checked);
-        h.Open(Tag.Span); h.Class("switch-track"u8); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("sw"u8); h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("switch-text"u8);
         h.Open(Tag.Span); h.T(labelKey); h.Close(Tag.Span);
         if (hintKey is not null) { h.Open(Tag.Span); h.Class("field-hint"u8); h.T(hintKey); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         h.Close(Tag.Label);
+    }
+}
+
+/// <summary>
+/// A slider for a number in a range (airy look, 1.3): a real <c>input type="range"</c>, so it posts and works with the keyboard without script; with script (<c>Range.js</c>) its bar fills up to the knob. The label stands above
+/// (FORM-01). The value is what was entered, else <paramref name="start"/>; the browser keeps it inside the range.
+/// </summary>
+public sealed class FormSlider(string name, string labelKey, FormState state, int min, int max, int start, int step = 1) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        var id = "f-" + name;
+        var error = state.Error(name);
+        var value = state.ValueIn(h.FormId, name, start.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        h.Use("kit.js");
+        FieldFrame.Begin(ref h, error);
+        h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
+        h.Open(Tag.Input); h.Class("rng"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, name); h.Set(Attr.Type, "range"); h.Set(Attr.Value, value);
+        h.Set(Attr.Min, min.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Set(Attr.Max, max.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        h.Set(Attr.Step, step.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        FieldFrame.Described(ref h, id, null, error);
+        h.Close(Tag.Input);
+        FieldFrame.End(ref h, id, null, error);
     }
 }
 

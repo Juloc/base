@@ -141,7 +141,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Forms", "Choices", "A native choice, a check box, a switch and a segmented choice. All are real inputs, so they work and post without script.", typeof(FormSelect), typeof(FormCheck), typeof(FormSwitch), typeof(FormSegmented), typeof(Choice))]
+    [Example("Forms", "Choices", "A native choice, a check box, a switch, a segmented choice and a slider. All are real inputs, so they work and post without script; the slider's bar fills with script.", typeof(FormSelect), typeof(FormCheck), typeof(FormSwitch), typeof(FormSegmented), typeof(FormSlider), typeof(Choice))]
     private static IComponent ChoicesExample()
     {
         // show
@@ -153,6 +153,7 @@ internal static partial class CatalogueExamples
             new FormSwitch("notify", "catalog.field.switch", state, start: true, hintKey: "catalog.field.switch_hint"),
             new FormSegmented("view", "catalog.field.view", state,
                 [new("list", "catalog.field.list_view", Ic.List), new("grid", "catalog.field.grid_view", Ic.Sliders)], start: "list"),
+            new FormSlider("volume", "catalog.field.slider", state, 0, 100, 70),
             new Button("common.save"));
         // end
     }
@@ -266,6 +267,67 @@ internal static partial class CatalogueExamples
             new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog"),
             // a value of the app's own words, with the change against before: an arrow, a sign, a tone
             new NumberBox(Ic.Down, "1.3 GB", "catalog.nav.size") { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") });
+        // end
+    }
+
+    [Example("Lists", "List with an add row and a delete row", "A list in a card: rows with a round tile, a title, a second line and a tag; the entry that makes a new row is a normal row with an arrow, not a coloured link; the dangerous one is a row in soft red.", typeof(Card), typeof(Icon))]
+    private static IComponent AiryListExample()
+    {
+        // show
+        return new Card("catalog.list.title",
+            new El(Tag.Ul,
+                new ListRow(new Lead(Ic.Inbox), new T("catalog.list.first"), new T("catalog.list.first_sub"), new Badge("catalog.badge.new", "accent")),
+                new ListRow(new Lead(Ic.Check), new T("catalog.list.second"), new T("catalog.list.second_sub"), new Badge("catalog.badge.done", "ok")),
+                new El(Tag.Li, new El(Tag.A,
+                    new El(Tag.Span, new Icon(Ic.Plus)).Class("row-lead"),
+                    new El(Tag.Span, new El(Tag.Span, new T("catalog.list.add")).Class("row-title")).Class("row-main")).Class("addrow").Set(Attr.Href, "/base/catalog")),
+                new El(Tag.Li, new El(Tag.A,
+                    new El(Tag.Span, new Icon(Ic.Trash)).Class("row-lead"),
+                    new El(Tag.Span, new El(Tag.Span, new T("catalog.list.delete")).Class("row-title")).Class("row-main")).Class("delrow").Set(Attr.Href, "/base/catalog"))
+            ).Class("list"));
+        // end
+    }
+
+    [Example("Lists", "Values box and number trio", "A box of values to check (a name at the left, the value at the right) and three numbers side by side. Markup and CSS only; the class names are those of the Family Design page (block vals, bt, kv, trio).", typeof(El))]
+    private static IComponent ValuesExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Div,
+                new El(Tag.Div, new T("catalog.vals.title")).Class("bt"),
+                new El(Tag.Div, new El(Tag.Span, new T("catalog.vals.name")).Class("k"), new El(Tag.Span, new T("catalog.vals.name_v")).Class("v")).Class("kv"),
+                new El(Tag.Div, new El(Tag.Span, new T("catalog.vals.size")).Class("k"), new El(Tag.Span, new T("catalog.vals.size_v")).Class("v")).Class("kv")).Class("block").Class("vals"),
+            new El(Tag.Div,
+                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.a_v")), new El(Tag.Span, new T("catalog.trio.a"))),
+                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.b_v")), new El(Tag.Span, new T("catalog.trio.b"))),
+                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.c_v")), new El(Tag.Span, new T("catalog.trio.c")))).Class("trio")).Class("stack");
+        // end
+    }
+
+    [Example("Messages", "Result card", "The calm result of a step: a round mark (a tick, or a quiet one for a refusal), a line and a second line. Markup and CSS only (resbox).", typeof(Icon))]
+    private static IComponent ResultCardExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Span, new Icon(Ic.Check)).Class("res"),
+            new El(Tag.Div, new El(Tag.H3, new T("catalog.res.title")), new El(Tag.P, new T("catalog.res.text")))).Class("resbox");
+        // end
+    }
+
+    [Example("Lists", "Bar chart, donut and line chart", "Three small charts as markup and CSS only: bars (the current one has the colour, a height is a class h-10 to h-100), a donut (circles with dash lengths) and lines (paths). One colour for one series; several colours only for the parts of a whole and for several lines.", typeof(El))]
+    private static IComponent SmallChartsExample()
+    {
+        // show
+        static El Bar(string label, string height, bool now = false) { var d = new El(Tag.Div, new El(Tag.I).Class(height), new El(Tag.Span, new Text(label))); if (now) d.Class("now"); return d; }
+        static El Seg(string cls, string dash, string offset) => new El(Tag.Circle).Class(cls).Set(Attr.Of("cx"), "60").Set(Attr.Of("cy"), "60").Set(Attr.Of("r"), "50").Set(Attr.Of("stroke-dasharray"), dash).Set(Attr.Of("stroke-dashoffset"), offset);
+        static El Line(string cls, string d) => new El(Tag.Path).Class(cls).Set(Attr.Of("d"), d);
+        return new El(Tag.Div,
+            new El(Tag.Div, Bar("M", "h-40"), Bar("T", "h-60"), Bar("W", "h-30"), Bar("T", "h-80", true), Bar("F", "h-50"), Bar("S", "h-20")).Class("bars"),
+            new El(Tag.Div,
+                new El(Tag.Svg, new El(Tag.Circle).Class("t").Set(Attr.Of("cx"), "60").Set(Attr.Of("cy"), "60").Set(Attr.Of("r"), "50"),
+                    Seg("s1", "126 188", "0"), Seg("s2", "75 239", "-126"), Seg("s3", "50 264", "-201")).Set(Attr.Of("viewbox"), "0 0 120 120").Set(Attr.Of("aria-hidden"), "true"),
+                new El(Tag.Div, new El(Tag.Span, new El(Tag.I).Class("s1"), new T("catalog.donut.a")), new El(Tag.Span, new El(Tag.I).Class("s2"), new T("catalog.donut.b")), new El(Tag.Span, new El(Tag.I).Class("s3"), new T("catalog.donut.c"))).Class("legend")).Class("donut"),
+            new El(Tag.Div, new El(Tag.Svg, Line("s1", "M0 100 C40 90 60 40 100 50 S170 90 200 40 S260 20 300 30"), Line("s2", "M0 110 C50 100 80 80 120 85 S190 60 230 70 S280 50 300 55")).Set(Attr.Of("viewbox"), "0 0 300 130").Set(Attr.Of("preserveaspectratio"), "none").Set(Attr.Of("aria-hidden"), "true")).Class("lines")).Class("stack");
         // end
     }
 

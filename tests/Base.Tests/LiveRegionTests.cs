@@ -25,7 +25,7 @@ public class LiveRegionTests
         var uses = new PageUses();
         var html = Render(new LiveRegion("tiles", "/parts/tiles?x=1&y=2", "/api/live/overview", new Text("now <b>")), uses);
         Assert.Equal("<b-region class=\"live-region\" data-region=\"tiles\" data-src=\"/parts/tiles?x=1&amp;y=2\" data-stream=\"/api/live/overview\">now &lt;b&gt;</b-region>", html);
-        Assert.Equal(["c/LiveRegion.css", "c/LiveRegion.js"], uses.Files);
+        Assert.Equal(["c/LiveRegion.js"], uses.Files);
         // without a stream it follows nothing: no script, no data
         var plain = new PageUses();
         Assert.Equal("<b-region class=\"live-region\">now</b-region>", Render(new LiveRegion("tiles", "/parts/tiles", null, new Text("now")), plain));
@@ -40,7 +40,7 @@ public class LiveRegionTests
     {
         var assets = new Assets(typeof(Page).Assembly);
         Assert.True(assets.Has("c/stream.js"));
-        Assert.True(assets.Has("c/LiveRegion.js") && assets.Has("c/LiveRegion.css"));
+        Assert.True(assets.Has("c/LiveRegion.js"));
         foreach (var file in new[] { "LiveFeed", "LiveRegion" })
         {
             var js = new StreamReader(typeof(Page).Assembly.GetManifestResourceStream($"assets/c/{file}.js")!).ReadToEnd();

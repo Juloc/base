@@ -36,7 +36,7 @@ public sealed class LiveFeed(string labelKey, IReadOnlyList<FeedItem> rows) : IC
         if (Max < 1) throw new ArgumentOutOfRangeException(nameof(Max), "A feed keeps at least one row.");
         var live = Stream is not null;
         var tag = live ? Tag.BFeed : Tag.Section;
-        if (live) { h.Use("c/LiveFeed.css"); h.Use("c/LiveFeed.js"); }
+        if (live) { h.Use("c/LiveFeed.js"); }
         h.Open(tag); h.Class("panel"u8); h.Class("feed"u8); if (!live) h.Class("static"u8);
         if (live)
         {

@@ -12,7 +12,7 @@ public sealed class CopyText(string text, string labelKey = "copy.label") : ICom
 
     public void Write(ref Html h)
     {
-        h.Use("c/Copy.css"); h.Use("c/Copy.js");
+        h.Use("c/Copy.js");
         h.Open(Tag.BCopy); h.Class("copy"u8); h.Set(DataIcons, h.Icons.File);
         if (h.Icons.Filled) h.Set(DataPack, "filled");
         h.AttrT(DataDone, "copy.done"); h.AttrT(DataFailed, "copy.failed");
