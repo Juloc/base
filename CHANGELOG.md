@@ -4,6 +4,16 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.2.0 (unreleased)
+
+**A door can answer in the app's own shape, and a service can stream** (the two findings of the `ai` app, the family's AI gateway).
+
+- **`ApiDoor.Refuse`** (SEC-07, decision 340): an optional writer for the body of the door's refusals. The guard's 401 and 413 and the errors of a Door `[ServiceEndpoint]` are written by it, so a gateway answers in its contract's shape. The status stays the guard's; a writer that throws still refuses, in base's shape. Without a writer nothing changes.
+- **`[ServiceEndpoint(..., Stream = true)]`** with an output of `EventStream<T>` (SVC-01, decisions 341 and 342): an `Execute` service of the area User, Admin or Door streams `text/event-stream`. The whole guard runs before the first byte; each item is one flushed `data:` event; `event: done` ends it and `event: error` reports a failure midway; a heartbeat every 15 s; `no-store`, no buffering, no compression; the client leaving cancels the enumeration; no connection is held. Its counts go to the log. `SseEvent` items let an app write the events of its own contract.
+- `DeclaredEndpoint` has two more fields (`Op`, `Stream`, both with defaults); `SqlScope.Holds` tells whether the read connection is held.
+
+**What changes for an app** (nothing breaks): both are opt-in. An app that maps `/api/ai/v1` by hand can move onto `ApiDoor.Refuse` and `[ServiceEndpoint(Stream = true)]` and drop its own guard code.
+
 ## 1.1.2 (2026-12-02)
 
 **Tools: the walkthrough cleans up after itself, and no heavy check starts on a nearly full disk** (a full disk stopped the development machine). `base/tools/walkthrough.sh` keeps the browser profile and Chromium's temporary folders under its own temporary folder, which is removed on any exit, a crash included; `walkthrough.cs` catches its own faults so its cleanup always runs; `check.sh` and `walkthrough.sh` stop with a message when `/` is more than 85 % full. Nothing for an app to change.

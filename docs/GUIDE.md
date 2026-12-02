@@ -227,6 +227,33 @@ An app is a PWA without writing a file: the base serves `/manifest.webmanifest`,
 
 An app that serves a device or another app (a bearer key, no cookie, no `Origin`, paths with ids such as `/api/v1/assets/{id}`) declares a door in `BaseAppOptions.Doors`: `new ApiDoor("/api/v1", ctx => CheckKey(ctx), maxBodyBytes: 1 << 20)`. The check is required. Under a door the base asks for no `X-Base` header, never reads the session cookie and sets no identity; it only limits the body and answers 401 when the check says no. Everything else of `UseBase` stays. The base's own paths cannot be a door (SEC-07).
 
+**A door that speaks the app's own shape** (1.2): the body of the door's refusals is base's `{"error": code, "message": ...}` unless the door has a writer: `new ApiDoor("/api/ai/v1", CheckKey, 1 << 20) { Refuse = (ctx, error) => { ctx.Response.ContentType = "application/json"; return ctx.Response.WriteAsync(Json(new { error = new { code = error.Code, message = error.Message } })); } }`. The guard (401, 413) and every `[ServiceEndpoint]` of the area Door (the input, an error result) use it; you write the content type and the body, the status stays the guard's (`error.Status`). A writer that throws is answered in base's shape.
+
+**Stream an answer** (1.2): a service that makes its answer piece by piece (a chat answer) returns an `EventStream<T>` and is declared with `Stream = true`:
+
+```csharp
+[ServiceEndpoint("POST", "/api/ai/v1/chat", Stream = true)]
+public sealed class Chat(Upstream upstream) : Service<ChatIn, EventStream<Piece>>
+{
+    public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);          // Execute only; the area is User, Admin or Door
+
+    protected override async ValueTask<Result<EventStream<Piece>>> Run(Call<ChatIn> c)
+    {
+        var answer = await upstream.StartAsync(c.In, c.Ct);                     // anything that can still be refused: before the first byte
+        if (!answer.Ok) return answer.Error!;                                   // an ordinary error with its status, in the door's shape
+        return new EventStream<Piece>(Pieces(answer.Value, c.Ct));
+    }
+
+    private static async IAsyncEnumerable<Piece> Pieces(Upstream.Answer a, [EnumeratorCancellation] CancellationToken ct)
+    {
+        await foreach (var text in a.ReadAsync(ct)) yield return new Piece(text);        // one `data: {"text":"..."}` event each, flushed
+        // throw new EventStreamException(error) here: `event: error`, with the code and message of the error
+    }
+}
+```
+
+The guard, the input check and `Run` come before the first byte, so a refusal is a status (and the door's shape); once the first event went out the status is 200 and a failure is `event: error` (an `EventStreamException` tells its code, any other exception tells `stream.failed` and is logged). `event: done` with the number of items ends the stream. `RequestAborted` is `c.Ct`: the client leaving cancels the enumeration, so pass it on to the outside server. A stream holds no connection and no transaction (it must be `Op.Execute`); the heartbeat (every 15 s), `no-store`, `X-Accel-Buffering: no` and no compression are the host's. Items of type `SseEvent(name, data)` are written as they are, so an app can speak the events of its own contract; `new EventStream<T>(items) { ErrorData = e => ..., SendDone = false }` shapes the error event and leaves `done` out. The counts of a stream go to the log (decision 342), not to `X-Base-Counts`.
+
 A page that takes a large body (a form with a file) declares it on the class: `[Page("/files", "files.write", MaxBody = 5 << 20)]` (SEC-04; the default is 64 KiB, the door's pages 4 KiB). The 0.x endpoint attribute `WithMaxBody` and `LargeBodyPaths` are gone with the JSON endpoints.
 
 An app that already owns a table called `schema_migrations` sets `MigrationTable` to another name (DATA-04).
