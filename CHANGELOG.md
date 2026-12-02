@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.1.1 (unreleased)
+
+**What changes for an app** (nothing breaks): the sidecar rule of OPS-01 and OPS-02 is wider. The app service may carry one `group_add` with one group to share a socket with its sidecar, when the sidecar's mark names it: `# sidecar: <reason>; app joins group <gid>`. `scripts/check-app.sh` accepts exactly that and still refuses a `group_add` without the mark, with another gid, with two groups, and every other hardening key on the app (decision 339).
+
 ## 1.1.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):
