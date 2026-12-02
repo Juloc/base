@@ -113,7 +113,7 @@ public sealed class FinishConnectAsk(AppConnectionStore store, ConnectClient cli
 {
     public override ServiceInfo Info => new(Op.Execute, BasePermissions.Settings, Area.Admin);
 
-    private static Error Fail(string outcome, string message) => new(ErrorKind.Conflict, "connect." + outcome, message);
+    private static Error Fail(string outcome, string message) => new(ErrorKind.Conflict, ConnectOutcome.Prefix + outcome, message);
 
     protected override async ValueTask<Result<ConnectDone>> Run(Call<ConnectBackInput> c)
     {
