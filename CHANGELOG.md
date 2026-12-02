@@ -72,6 +72,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **The hub's name on the sign-in button** (found by the connect run against JulOS 0.35.0): it is read from `julos_display_name` in the hub's sign-in description, which JulOS publishes without a session, and only then from `/api/about`, which JulOS answers with 401. The button now says "Sign in with JulOS" instead of the host's address. Nothing breaks.
 
+- **Versions (OPS-07):** Microsoft.IdentityModel.JsonWebTokens 8.23.0 → 8.25.0 (a patch within the held line, looked up live). The README pictures show the new look.
+
 ## 1.0.3 (2026-12-01)
 
 **The AI may live at its own address (the system app `ai`).** Nothing breaks: while nothing of the AI's own is set, the AI uses the hub's address and app key exactly as in 1.0.2.
