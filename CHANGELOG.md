@@ -4,6 +4,18 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.3.0 (unreleased)
+
+The tool door, slice T1: **a caller knows how it came, and a person can have access tokens.** The door itself (`POST /api/mcp/v1`) is not in this slice; nothing maps the token reader yet, so an app that does nothing sees only the new page and the new table.
+
+**What breaks for an app:** nothing. `Caller` has four new trailing fields with defaults; a new migration (`008_access_tokens.sql` of the accounts) runs at start; the person menu has one more place for whoever holds `base.settings`.
+
+- **`Caller.Via`, `Client`, `Approved`, `ReadOnly`** (F1, SEC-07, TOOL-02): `Via` is `Browser` (the default and the only value of a session caller), `Token`, `Hub` or `Rule`. A service never asks for it; the framework will (TOOL-03). For a caller that came with a token `SessionId` is the id of the token, `FormToken` is empty and `ConfirmedAt` stays empty (a token never confirms who a person is, so a step-up always refuses it).
+- **Access tokens** (F3, TOOL-02, decision 348): a table `access_tokens`, the services `ListAccessTokens`, `CreateAccessToken` and `RevokeAccessToken` (`base.settings`; never tools), and the page `/settings/access-tokens` with its dialogs (`/new`, `/{id}/revoke`) in German and English, a place of the person menu. A token is `bat_` and 256 random bits, shown once (with a copy button; selectable without script) and stored only as its SHA-256. It ends on a required date, at most 365 days away. Making and taking back one asks the person to confirm who they are, and the proof is used up (one press after it, as in 1.2). An administrator may make one for another active person; anyone else only for themself. The history (`token.create`, `token.revoke`) never holds a token.
+- **`TokenCallerReader`** (SEC-07): the second reader beside the session's. `ReadAsync(sql, token, ct)` makes the caller of a token (one person, their role, not revoked, not past its date, person active and set up; `last_used_at` at most once a minute); `ReadBearerAsync(sql, authorization, clientKey, ct)` reads an `Authorization: Bearer` header and counts wrong tokens per address with the `LoginLimiter` (the tenth failure locks the address, which then answers `Locked`; a right token is never refused). It is registered as itself, not as the app's `ICallerReader`: no page and no service endpoint uses it yet, so a bearer token opens no page and a cookie will open no tool door.
+- **The gate** (AUTH-12): `SessionAccess.HoldsAsync` checks a token caller in the table of tokens (the token is live and the person still has the role), and a caller that came another way than `Browser` or `Token` holds for nothing; `SpendProofAsync` is false for a token.
+- **Rules:** TOOL-02 and the addition to SEC-07 (the tool door as the third way to be a person) are in `docs/RULES.md`, with their tests (`AccessTokenTests`).
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):
