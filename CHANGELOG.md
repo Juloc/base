@@ -16,6 +16,23 @@ The tool door, slice T1: **a caller knows how it came, and a person can have acc
 - **The gate** (AUTH-12): `SessionAccess.HoldsAsync` checks a token caller in the table of tokens (the token is live and the person still has the role), and a caller that came another way than `Browser` or `Token` holds for nothing; `SpendProofAsync` is false for a token.
 - **Rules:** TOOL-02 and the addition to SEC-07 (the tool door as the third way to be a person) are in `docs/RULES.md`, with their tests (`AccessTokenTests`).
 
+The tool door, slice T2: **`POST /api/mcp/v1` in every app.** A model calls the services marked `[Tool]` as one person, by an access token. Reads run; a write is refused (`approval_needed`) until the approvals of the next slice; the hub's statement comes in a later one.
+
+**What breaks for an app:**
+
+- **The path `/api/mcp/v1` is the base's** (a raw door, in `RawDoors.All` and so reserved): an app that maps it itself (the `ai` app does) must move its own door, and an own `ApiDoor` or an endpoint on that path stops the start.
+- **A `[Tool]` needs a description:** the start stops for a tool with no line in `Texts/tools.en.txt` of its project (and for a line of a tool or an argument that does not exist). The project must embed the file with `WithCulture="false"` (`<EmbeddedResource Include="Texts\*.txt" LogicalName="texts/%(Filename)%(Extension)" WithCulture="false" />`: without it MSBuild takes `.en` for a language and leaves the file out). An app with no `[Tool]` needs nothing.
+- Nothing else: the new door answers 401 to everyone without a token.
+
+- **The door** (TOOL-01, TOOL-05, SEC-07): JSON-RPC 2.0 by hand, the same methods and protocol versions as the `ai` app and JulOS (`initialize` with `2025-06-18`, `2025-03-26` or `2024-11-05`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`; a batch is refused, an unknown method is `-32601`). The one way in is `Authorization: Bearer <access token>` through `TokenCallerReader`; the session cookie is never read; a foreign `Origin` is refused; wrong tokens are counted per address. `ToolDoor.ReadCallerAsync` is the one place where the hub's statement joins later.
+- **`tools/list`**: the main tools the role may use (`"all": true` for the rest; a token that only reads sees only reads), by name, in pages with a cursor, from text made once at start (no trip of its own): the name (snake case of the class), the description from `Texts/tools.en.txt`, the input schema read from the input record (types, required, enums, lists, nested records, a single value as one named field) and `readOnlyHint` / `destructiveHint` from the operation and the danger.
+- **`tools/call`**: the arguments are bound as the JSON door binds its body (a wrong shape is the tool error `invalid_arguments` with the missing names, never a 500), then the caller, the permission and the service go the way of a page. An answer is the service's output as JSON text, cut at 32000 characters and cleaned of anything shaped like a key, a token or a password, with a second line that says so. A write (or an execute) is refused `approval_needed`, a token that only reads `read_only`; nothing is written.
+- **The history** (TOOL-05): one line per call (`tool.call`: the person, the way in, the name of the token, the tool, the result code; never a value or an answer), written before the answer leaves (without it nothing is answered); the newest 500 stay and never push the other history out. `AuditStore.AddToolCallAsync`.
+- **Limits**: 60 requests a minute per token, a request of at most 64 KiB, an answer of at most 32000 characters, a page of 50 tools; all in `BaseAppOptions.Tools` (`ToolDoorOptions`). Counted like a service endpoint (`X-Base-Counts` on the answer): a call is the token's read, the service's statements and one statement for the history.
+- **`RequestScope.UseCaller`**: gives a request the caller a way in other than the cookie made (once, before the caller was read); such a caller is no visit of the person, so `PersonRequestNotifier` is not told.
+- **Start app**: `Texts/tools.en.txt` for its eight tools; `ItemsQuery` takes its cursor as text with defaults (`After`, `Limit = 50`) and clamps the limit, so a model can page the list.
+- **Rules:** TOOL-05 is in `docs/RULES.md`, TOOL-01 and the addition to SEC-07 say how the door is built, with their tests (`ToolDoorTests`). TOOL-03 comes with the approvals.
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):

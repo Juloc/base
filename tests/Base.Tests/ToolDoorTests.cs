@@ -14,7 +14,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// The tool door (1.3, TOOL-01 to TOOL-05, SEC-07): <c>POST /api/mcp/v1</c> in every app, through the start app. The token is the only way in and the cookie is never read; the three protocol versions are answered as the <c>ai</c> app and JulOS answer them;
-/// the list shows the main tools the role may use, each with a schema read from its input record and a description from <c>Texts/tools.en.txt</c>; a read runs as the one person of the token and a write is refused (the approvals come with TOOL-03); every call leaves one
+/// the list shows the main tools the role may use, each with a schema read from its input record and a description from <c>Texts/tools.en.txt</c>; a read runs as the one person of the token and a write is refused (the approvals come in a later slice); every call leaves one
 /// line without a value; the answer is cut and cleaned. Throwaway values only.
 /// </summary>
 public class ToolDoorTests
