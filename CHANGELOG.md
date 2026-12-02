@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.1.2 (unreleased)
+## 1.1.2 (2026-12-02)
 
 **Tools: the walkthrough cleans up after itself, and no heavy check starts on a nearly full disk** (a full disk stopped the development machine). `base/tools/walkthrough.sh` keeps the browser profile and Chromium's temporary folders under its own temporary folder, which is removed on any exit, a crash included; `walkthrough.cs` catches its own faults so its cleanup always runs; `check.sh` and `walkthrough.sh` stop with a message when `/` is more than 85 % full. Nothing for an app to change.
 
