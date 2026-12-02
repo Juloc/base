@@ -721,6 +721,7 @@ aitools.title = KI-Werkzeuge
 aitools.intro = Eine KI, die über einen Zugangs-Token für dich arbeitet, kann diese Werkzeuge bitten, deine Daten zu ändern. Standardmäßig fragt jedes Werkzeug zuerst: nichts wird geändert, bis du zustimmst. Hier entscheidest du, welche Werkzeuge sie ohne Nachfrage nutzen darf.
 aitools.empty = Diese App hat kein Werkzeug, das Daten ändert.
 aitools.col.tool = Werkzeug
+aitools.col.text = Was es tut
 aitools.col.state = Zustand
 aitools.col.action = Aktion
 aitools.state.ask = Fragt zuerst
