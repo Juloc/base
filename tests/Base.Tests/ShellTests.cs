@@ -58,6 +58,7 @@ public partial class ShellTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 2);
 
         var html = await Page(kit, "/", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
