@@ -52,6 +52,8 @@ internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, Read
     {
         var next = NextOf(form.Get("next"));
         var resume = form.Get("resume");
+        // Cancel: the kept post is dropped, so the back button cannot bring it back (a Cancel is a post, a GET changes nothing)
+        if (form.Get("cancel") == "1") { c.ResumeDrop(resume); return PageResult.Redirect(next); }
         // a person who is confirmed already (another tab) only continues: no proof is typed, and none is asked for
         if (resume.Length > 0 && form.Get("proof").Length == 0 && await c.Run(read, default) is { Ok: true, Value.Fresh: true }) return PageResult.ResumePost(resume, next);
         var result = await c.Run(confirm, new ConfirmInput(form.Get("proof"), form.Get("purpose")));
@@ -83,8 +85,8 @@ internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, Read
             // the proof stands already: only "continue" (a post is kept) or "go back" (it is gone)
             const string go = "confirm-continue-form";
             page.AddDialog(new DialogCard("stepup.title", next,
-                [gone, _resume.Length > 0 ? new Form("/confirm", new Muted("stepup.resume_ready"), new HiddenField("next", next), new HiddenField("purpose", Form.Value("purpose", _purpose)), new HiddenField("resume", _resume)) { Id = go } : new Nothing()],
-                [], _resume.Length > 0 ? [new LinkButton(next, "common.cancel", ButtonKind.Quiet), new Button("stepup.continue") { FormId = go, IconName = Ic.Shield }] : [new LinkButton(next, "common.back", ButtonKind.Primary)], size: 's'));
+                [gone, CancelForm(next), _resume.Length > 0 ? new Form("/confirm", new Muted("stepup.resume_ready"), new HiddenField("next", next), new HiddenField("purpose", Form.Value("purpose", _purpose)), new HiddenField("resume", _resume)) { Id = go } : new Nothing()],
+                [], _resume.Length > 0 ? [CancelButton(next), new Button("stepup.continue") { FormId = go, IconName = Ic.Shield }] : [new LinkButton(next, "common.back", ButtonKind.Primary)], size: 's'));
             return;
         }
         if (_way == StepUpWays.Hub)
@@ -117,7 +119,18 @@ internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, Read
                     new Muted(totp ? "stepup.totp" : "stepup.password"),
                     field,
                     new HiddenField("next", next), new HiddenField("purpose", Form.Value("purpose", _purpose)), ResumeField()) { Id = id },
+                CancelForm(next),
             ],
-            [], [new LinkButton(next, "common.cancel", ButtonKind.Quiet), new Button("stepup.confirm") { FormId = id, IconName = Ic.Shield }], size: 's'));
+            [], [CancelButton(next), new Button("stepup.confirm") { FormId = id, IconName = Ic.Shield }], size: 's'));
     }
+
+    /// <summary>Cancel: a plain link when nothing is kept; when a post is kept it is a button of a small form of its own that drops the post and then goes back.</summary>
+    private IComponent CancelButton(string next) =>
+        CurrentResume.Length == 0 ? new LinkButton(next, "common.cancel", ButtonKind.Quiet) : new Button("common.cancel", ButtonKind.Quiet) { FormId = "confirm-cancel-form" };
+
+    /// <summary>The kept post this page shows: the one the address named, or (after a wrong proof) the one the posted form carries.</summary>
+    private string CurrentResume => Form.Value("resume", _resume);
+
+    private IComponent CancelForm(string next) =>
+        CurrentResume.Length == 0 ? new Nothing() : new Form("/confirm", new HiddenField("next", next), new HiddenField("resume", CurrentResume), new HiddenField("cancel", "1")) { Id = "confirm-cancel-form" };
 }

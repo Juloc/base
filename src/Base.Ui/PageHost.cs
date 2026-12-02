@@ -328,6 +328,33 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var request = ctx.Request;
         var ct = ctx.RequestAborted;
         if (resumed is not null && caller is not null && !info.IsPublic && !scope.Allows(info.Permission)) { await Plain(ctx, Error.Forbidden(), caller); return; }
+        // a post that is run again after a proof reads the request it was posted as: the original path, query, route values and form (the confirm page's own request carries none of them); put back when it is over
+        Microsoft.AspNetCore.Http.PathString savedPath = default;
+        Microsoft.AspNetCore.Http.QueryString savedQuery = default;
+        Microsoft.AspNetCore.Http.IFormCollection? savedForm = null;
+        Microsoft.AspNetCore.Routing.RouteValueDictionary? savedRoute = null;
+        if (resumed is not null)
+        {
+            savedPath = request.Path; savedQuery = request.QueryString; savedForm = request.Form; savedRoute = request.RouteValues;
+            request.Path = resumed.Path;
+            request.QueryString = new Microsoft.AspNetCore.Http.QueryString(resumed.Query);
+            request.Form = form.Raw;
+            request.RouteValues = new Microsoft.AspNetCore.Routing.RouteValueDictionary(resumed.Route.ToDictionary(r => r.Key, r => (object?)r.Value));
+        }
+        try { await FinishPostAsync(ctx, scope, caller, form, resumed, t0, t1); }
+        finally
+        {
+            if (resumed is not null)
+            {
+                request.Path = savedPath; request.QueryString = savedQuery; request.Form = savedForm!; request.RouteValues = savedRoute!;
+            }
+        }
+    }
+
+    private async Task FinishPostAsync(HttpContext ctx, RequestScope scope, Caller? caller, FormData form, ResumedPost? resumed, long t0, long t1)
+    {
+        var request = ctx.Request;
+        var ct = ctx.RequestAborted;
         var page = (Page)_make(ctx.RequestServices, null);
         page.Begin(_keep);
         var pc = new PageContext(scope, caller, request, ct, resumed, resume);

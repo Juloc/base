@@ -129,8 +129,8 @@ public sealed record ApiDoor(string Prefix, Func<HttpContext, ValueTask<bool>> C
     public Func<HttpContext, Error, Task>? Refuse { get; init; }
 
     /// <summary>
-    /// Who counts as ONE caller of this door when the streams of a door are counted (<c>ServiceEndpointAttribute.MaxOpen</c>): the id of the key the check accepted (a stable text that is not the key itself), or null for the default, which is the hash of the
-    /// <c>Authorization</c> header and, when there is none, the client address. It runs after the check passed and must not throw; a text longer than 200 characters or one that throws falls back to the default.
+    /// Who counts as ONE caller of this door when the streams of a door are counted (<c>ServiceEndpointAttribute.MaxOpen</c>): the id of the key the check accepted (a stable text that is not the key itself). REQUIRED for a door that has a service with
+    /// <c>Stream = true</c> (the start stops without it: a guess from a header can be dodged by varying the header). It runs after the check passed; null, empty, longer than 200 characters or a throw means "no identity" and the stream is refused (401).
     /// </summary>
     public Func<HttpContext, string?>? Key { get; init; }
 

@@ -37,7 +37,7 @@ public class StepUpResumeTests
         {
             var r = await c.Run(step, new StepIn(form.Get("name") + "|" + form.Get("secret")));
             if (!r.Ok) return PageResult.Again(r.Error!);
-            lock (Seen) Seen.Add($"{c.Route("id")} q={c.QueryOnce("q")} here={c.Here} name={form.Get("name")} secret={form.Get("secret")} token={form.Get("_token").Length}");
+            lock (Seen) Seen.Add($"{c.Route("id")} q={c.QueryOnce("q")} here={c.Here} name={form.Get("name")} secret={form.Get("secret")} token={form.Get("_token").Length} req={c.Request.Path}{c.Request.QueryString}|{c.Request.Query["q"]}|{c.Request.Form["name"]}|{c.Request.RouteValues["id"]}");
             return PageResult.Redirect(c.Here, "settings.saved");
         }
 
@@ -119,7 +119,7 @@ public class StepUpResumeTests
         Assert.Equal("settings.saved", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);
         Assert.Equal([$"Ada|{Secret}"], w.Step.Ran);
         // the page saw its route, its query and its fields as they were posted, and no token field (the token is the session's, checked again by the pipeline)
-        Assert.Equal([$"{Id} q=7 here={w.Url} name=Ada secret={Secret} token=0"], Seen.ToArray());
+        Assert.Equal([$"{Id} q=7 here={w.Url} name=Ada secret={Secret} token=0 req=/resume-probe/{Id}?q=7|7|Ada|{Id}"], Seen.ToArray());          // and c.Request itself shows the ORIGINAL request, not the confirm page's (L4)
     }
 
     [Fact]
@@ -164,11 +164,13 @@ public class StepUpResumeTests
     }
 
     [Fact]
-    public async Task The_kept_post_expires_after_five_minutes()
+    public async Task The_kept_post_expires_after_two_minutes()
     {
         await using var w = await World.CreateAsync();
         var resume = StartAppKit.ResumeId((await w.PostAsync()).Response)!;
-        w.Kit.Accounts.Clock.Advance(TimeSpan.FromMinutes(5) + TimeSpan.FromSeconds(1));
+        w.Kit.Accounts.Clock.Advance(ResumeMemory.Life - TimeSpan.FromSeconds(1));
+        Assert.Contains("name=\"resume\"", (await w.Kit.VisitAsync($"/confirm?purpose=test.step&next=%2F&resume={resume}", w.Admin.Who)).Html);       // two minutes: still kept a second before
+        w.Kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(2));
         // the page says it before the person types anything, and the post is gone for good
         var shown = await w.Kit.VisitAsync($"/confirm?purpose=test.step&next=%2F&resume={resume}", w.Admin.Who);
         Assert.Contains("Please press the button again.", StartAppKit.Plain(shown.Html));
@@ -256,6 +258,37 @@ public class StepUpResumeTests
     }
 
     [Fact]
+    public async Task Cancel_on_the_confirm_page_drops_the_kept_post_so_the_back_button_cannot_bring_it_back()
+    {
+        await using var w = await World.CreateAsync();
+        var posted = await w.PostAsync();
+        var resume = StartAppKit.ResumeId(posted.Response)!;
+        var page = await w.Kit.VisitAsync(StartAppKit.Location(posted.Response), w.Admin.Who);
+        Assert.Contains("confirm-cancel-form", page.Html);                                          // a Cancel that is a post, so a visit changes nothing
+        var cancelled = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("next", w.Url), ("resume", resume), ("cancel", "1"));
+        Assert.Equal(HttpStatusCode.SeeOther, cancelled.Response.StatusCode);
+        Assert.Equal(w.Url, StartAppKit.Location(cancelled.Response));
+        Assert.Null(StartAppKit.SetCookie(cancelled.Response, "startapp_hint").Value);
+        // the back button and the password: nothing runs, the person is told
+        var back = await w.ConfirmAsync(resume);
+        Assert.Equal("stepup.resume_lost", StartAppKit.SetCookie(back.Response, "startapp_hint").Value);
+        Assert.Empty(w.Step.Ran);
+        // another session's Cancel drops nothing
+        var again = StartAppKit.ResumeId((await w.PostAsync()).Response)!;
+        var phone = await w.Kit.AddDeviceAsync(w.Admin.Id);
+        await w.Kit.SendFormAsync("/confirm", phone, ("next", w.Url), ("resume", again), ("cancel", "1"));
+        Assert.Equal(w.Url, StartAppKit.Location((await w.ConfirmAsync(again)).Response));
+        Assert.Single(w.Step.Ran);
+    }
+
+    [Fact]
+    public void Marking_a_request_as_confirmed_is_not_public()
+    {
+        Assert.Null(typeof(RequestScope).GetMethod("MarkConfirmed", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance));
+        Assert.NotNull(typeof(RequestScope).GetMethod("MarkConfirmed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance));
+    }
+
+    [Fact]
     public void The_memory_is_bounded_per_session_and_overall_and_a_foreign_id_uses_nothing_up()
     {
         var clock = new ManualTime(new DateTimeOffset(2026, 12, 2, 12, 0, 0, TimeSpan.Zero));
@@ -284,10 +317,38 @@ public class StepUpResumeTests
         clock.Advance(ResumeMemory.Life + TimeSpan.FromSeconds(1));
         Assert.False(memory.Exists(me, old));
         Assert.Null(memory.Take(me, old));
-        // the whole memory is capped: when it is full of live entries one more is simply not kept
-        for (var i = 0; i < ResumeMemory.MaxEntries; i++) Assert.NotNull(memory.Keep(Make(Guid.NewGuid())));
-        Assert.Null(memory.Keep(Make(Guid.NewGuid())));
+        // the whole memory is capped and never refuses (M2): when it is full the OLDEST entry goes, so another person's post is kept and the first of all is the one lost
+        var firstSession = Guid.NewGuid();
+        var first = memory.Keep(Make(firstSession));
+        var owners = new List<(Guid Session, string Id)>();
+        for (var i = 0; i < ResumeMemory.MaxEntries - 1; i++) { var who = Guid.NewGuid(); owners.Add((who, memory.Keep(Make(who)))); }
         Assert.Equal(ResumeMemory.MaxEntries, memory.Count);
+        var newest = Guid.NewGuid();
+        var kept = memory.Keep(Make(newest));
+        Assert.NotNull(kept);
+        Assert.Equal(ResumeMemory.MaxEntries, memory.Count);
+        Assert.True(memory.Exists(newest, kept));
+        Assert.False(memory.Exists(firstSession, first));                                           // the oldest of all was the one that went
+        Assert.True(memory.Exists(owners[^1].Session, owners[^1].Id));
+        Assert.True(memory.Exists(owners[0].Session, owners[0].Id));
+        // a session that has the most it may loses its own oldest, even when the memory is full
+        var busy = Guid.NewGuid();
+        var mineIds = Enumerable.Range(0, ResumeMemory.MaxPerSession).Select(_ => memory.Keep(Make(busy))).ToList();
+        var extra = memory.Keep(Make(busy));
+        Assert.False(memory.Exists(busy, mineIds[0]));
+        Assert.True(memory.Exists(busy, extra));
+        Assert.True(memory.Exists(busy, mineIds[^1]));
+        // expired entries go on EVERY keep, not only when the memory is full
+        clock.Advance(ResumeMemory.Life + TimeSpan.FromSeconds(1));
+        memory.Keep(Make(Guid.NewGuid()));
+        Assert.Equal(1, memory.Count);
+        // the life is two minutes, and Drop (a Cancel) takes a post away for its own session only
+        Assert.Equal(TimeSpan.FromMinutes(2), ResumeMemory.Life);
+        var dropped = memory.Keep(Make(me));
+        memory.Drop(Guid.NewGuid(), dropped);
+        Assert.True(memory.Exists(me, dropped));
+        memory.Drop(me, dropped);
+        Assert.False(memory.Exists(me, dropped));
         Assert.Equal("ResumedPost", Make(me).ToString());                                           // a log line of it says nothing
     }
 }
