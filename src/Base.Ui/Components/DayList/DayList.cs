@@ -139,7 +139,7 @@ public sealed class DayList<TRow>(IReadOnlyList<TRow> rows, Func<TRow, DateOnly>
             {
                 // the button that starts choosing exists only with script (DayList.css shows it only then) and holds its room from the first paint
                 h.Open(Tag.Div); h.Class("day-tools"u8);
-                h.Open(Tag.Button); h.Class("btn"u8); h.Class("mini"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
+                h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
                 h.Close(Tag.Div);
             }
         }

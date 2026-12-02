@@ -228,11 +228,11 @@ internal static class Pwa
               <main class="auth">
                 <div class="auth-card">
                   <div class="state" role="status">
-                    <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{glyph}}</svg></span>
+                    <span class="btile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{glyph}}</svg></span>
                     <h1 class="auth-title">Keine Verbindung <span class="muted">/ No connection</span></h1>
                     <p class="auth-line">Die App braucht eine Verbindung zum Server. Sobald sie wieder da ist, geht es hier weiter.</p>
                     <p class="auth-line">The app needs a connection to its server. As soon as it is back, it goes on here.</p>
-                    <div class="state-actions"><a class="btn primary" href="/">Erneut versuchen / Try again</a></div>
+                    <div class="state-actions"><a class="btn go" href="/">Erneut versuchen / Try again</a></div>
                   </div>
                 </div>
               </main>

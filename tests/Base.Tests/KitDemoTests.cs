@@ -12,7 +12,7 @@ namespace Base.Tests;
 public class KitDemoTests
 {
     // the examples of the demo, in order: the main parts of the look
-    private static readonly string[] Examples = ["buttons", "choices", "chips", "notices-and-badges", "card", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "number-boxes", "result-card", "bar-chart--donut-and-line-chart", "ring--meter-and-spark", "empty-state", "capsule-and-tabs"];
+    private static readonly string[] Examples = ["buttons", "chips", "notices-and-badges", "choices", "form-with-fields", "period-stepper", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "progress-and-numbers", "number-boxes", "bar-chart--donut-and-line-chart", "pill", "side-menu", "result-card", "dialog-page", "card", "ring--meter-and-spark", "empty-state", "capsule-and-tabs"];
 
     // the head of the demo: the kit by relative path, nothing else. Light and dark follow the device (prefers-color-scheme); <html data-scheme="dark"> would force one; the colour is --accent-color on :root
     private const string Head = """
@@ -26,8 +26,7 @@ public class KitDemoTests
         <link rel="stylesheet" href="kit.css">
         </head>
         <body>
-        <main class="cat-body">
-        <div class="cat-main">
+        <main class="els">
 
         """;
 
@@ -65,8 +64,8 @@ public class KitDemoTests
         var inner = sprite[(sprite.IndexOf('>', sprite.IndexOf("<svg", StringComparison.Ordinal)) + 1)..sprite.LastIndexOf("</svg>", StringComparison.Ordinal)];
         page.Append("<svg class=\"sprite\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">").Append(inner.Trim()).Append("</svg>\n");
         foreach (var id in Examples)
-            page.Append($"<section class=\"demo\" data-example=\"{id}\">\n<h3 class=\"cat-title\">{id.Replace('-', ' ')}</h3>\n{demos[id]}\n</section>\n");
-        page.Append("</div>\n</main>\n<script src=\"kit.js\"></script>\n</body>\n</html>\n");
+            page.Append($"<section class=\"el\" data-example=\"{id}\">\n<p class=\"plabel\">{id.Replace('-', ' ')}</p>\n{demos[id]}\n</section>\n");
+        page.Append("</main>\n<script src=\"kit.js\"></script>\n</body>\n</html>\n");
         if (Environment.GetEnvironmentVariable("KIT_DEMO_WRITE") == "1") File.WriteAllText(path, page.ToString());
         Assert.True(File.ReadAllText(path) == page.ToString(), "Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue");
 

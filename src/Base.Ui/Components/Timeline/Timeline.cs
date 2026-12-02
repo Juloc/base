@@ -129,7 +129,7 @@ public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entri
             h.Open(Tag.Div); h.Class("timeline-actions"u8);
             for (var a = 0; a < actions.Length; a++)
             {
-                h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("mini"u8); h.Set(Attr.Href, actions[a].Href); if (actions[a].NewTab) h.NewTab();
+                h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Class("sm"u8); h.Set(Attr.Href, actions[a].Href); if (actions[a].NewTab) h.NewTab();
                 ButtonLook.Inside(ref h, actions[a].LabelKey, actions[a].IconName, false);
                 h.Close(Tag.A);
             }

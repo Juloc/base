@@ -91,7 +91,7 @@ public partial class ComponentTests
     {
         var html = Render(new EmptyState(Ic.Inbox, "t.b", "t.a", "/new?x=1&y=2", "t.label"));
         Assert.Equal("<div class=\"empty\"><div class=\"empty-mark\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#inbox\"></use></svg></div>"
-            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn primary\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#plus\"></use></svg>Label</a></div>", html);
+            + "<h2 class=\"empty-title\">Beta</h2><p class=\"empty-text\">Alpha &lt;&amp;&gt;</p><a class=\"btn go\" href=\"/new?x=1&amp;y=2\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#plus\"></use></svg>Label</a></div>", html);
         Assert.DoesNotContain("<a ", Render(new EmptyState(Ic.Inbox, "t.b")));                 // no first step: no button
         Assert.Throws<ArgumentException>(() => Render(new EmptyState(Ic.Inbox, "t.b", null, "javascript:alert(1)", "t.label")));
     }
@@ -99,7 +99,7 @@ public partial class ComponentTests
     [Fact]
     public void A_card_is_a_section_with_a_title()
     {
-        Assert.Equal("<section class=\"card stack\"><h2 class=\"card-title\">Beta</h2><p>x</p></section>", Render(new Card("t.b", new El(Tag.P, new Text("x")))));
+        Assert.Equal("<section class=\"card stack\"><h2 class=\"ct\">Beta</h2><p>x</p></section>", Render(new Card("t.b", new El(Tag.P, new Text("x")))));
         Assert.Equal("<section class=\"card flush\"><p>x</p></section>", Render(new Card(null, new El(Tag.P, new Text("x"))) { Flush = true }));
     }
 
@@ -117,7 +117,7 @@ public partial class ComponentTests
     [Fact]
     public void An_action_bar_is_a_region_with_an_optional_text_and_icon_and_its_actions()
     {
-        Assert.Equal("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Actions\"><a class=\"btn primary\" href=\"/new\">Beta</a></div>",
+        Assert.Equal("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Actions\"><a class=\"btn go\" href=\"/new\">Beta</a></div>",
             Render(new ActionBar(null, null, new LinkButton("/new", "t.b", ButtonKind.Primary))));
         var html = Render(new ActionBar("t.a", Ic.Info, new LinkButton("/x", "t.b", ButtonKind.Quiet)));
         Assert.StartsWith("<div class=\"action-bar float-bar\" role=\"region\" aria-label=\"Alpha &lt;&amp;&gt;\"><svg class=\"icon\"", html);
@@ -131,16 +131,16 @@ public partial class ComponentTests
     {
         string B(ButtonKind k) => Render(new Button("t.b", k));
         Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", B(ButtonKind.Tonal));
-        Assert.Equal("<button class=\"btn primary\" type=\"submit\">Beta</button>", B(ButtonKind.Primary));
+        Assert.Equal("<button class=\"btn go\" type=\"submit\">Beta</button>", B(ButtonKind.Primary));
         Assert.Equal("<button class=\"btn ghost\" type=\"submit\">Beta</button>", B(ButtonKind.Quiet));
-        Assert.Equal("<button class=\"btn danger\" type=\"submit\">Beta</button>", B(ButtonKind.Danger));
-        Assert.Equal("<button class=\"btn ghost danger\" type=\"submit\">Beta</button>", B(ButtonKind.QuietDanger));
+        Assert.Equal("<button class=\"btn dgo\" type=\"submit\">Beta</button>", B(ButtonKind.Danger));
+        Assert.Equal("<button class=\"btn ghost dgo\" type=\"submit\">Beta</button>", B(ButtonKind.QuietDanger));
         Assert.Equal("<button class=\"btn outline\" type=\"submit\">Beta</button>", B(ButtonKind.Outline));
-        Assert.Equal("<button class=\"btn primary\" type=\"submit\">Beta</button>", Render(new Button("t.b")));          // the door's button
+        Assert.Equal("<button class=\"btn go\" type=\"submit\">Beta</button>", Render(new Button("t.b")));          // the door's button
         Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(new Button("t.b", primary: false)));
-        Assert.Equal("<button class=\"btn primary wide\" type=\"submit\">Beta</button>", Render(new Button("t.b") { Wide = true }));
+        Assert.Equal("<button class=\"btn go wide\" type=\"submit\">Beta</button>", Render(new Button("t.b") { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
-        Assert.Equal("<button class=\"btn danger\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
+        Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
         Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", primary: false) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
         Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://example.com/x" }));
@@ -152,7 +152,7 @@ public partial class ComponentTests
         Assert.Throws<ArgumentException>(() => Render(new LinkButton("javascript:alert(1)", "t.b") { NewTab = true }));
         var iconOnly = Render(new LinkButton("/x", "t.b", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         Assert.Equal("<a class=\"btn ghost icon-only\" href=\"/x\" aria-label=\"Beta\" title=\"Beta\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#edit\"></use></svg></a>", iconOnly);
-        Assert.Equal("<a class=\"btn primary\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
+        Assert.Equal("<a class=\"btn go\" href=\"/x\">&lt;go&gt;</a>", Render(new LinkButton("/x", "t.go", primary: true), ("t.go", "<go>")));
         Assert.Equal("<a class=\"btn ghost\" href=\"/x\">Beta</a>", Render(new LinkButton("/x", "t.b")));
     }
 
@@ -185,7 +185,7 @@ public partial class ComponentTests
     {
         var head = Render(new PageHead(null, "A <title>", null, "second & line", "/back", [new LinkButton("/e", "t.b", ButtonKind.Primary)]));
         Assert.Equal("<div class=\"page-head\"><span class=\"page-back\"><a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Back\" title=\"Back\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#left\"></use></svg></a></span>"
-            + "<div class=\"page-head-text\"><h1 class=\"page-title\">A &lt;title&gt;</h1><p class=\"page-sub\">second &amp; line</p></div><div class=\"page-actions\"><a class=\"btn primary\" href=\"/e\">Beta</a></div></div>", head);
+            + "<div class=\"page-head-text\"><h1 class=\"page-title\">A &lt;title&gt;</h1><p class=\"page-sub\">second &amp; line</p></div><div class=\"page-actions\"><a class=\"btn go\" href=\"/e\">Beta</a></div></div>", head);
         Assert.Equal("<div class=\"page-head\"><div class=\"page-head-text\"><h1 class=\"page-title\">Beta</h1></div></div>", Render(new PageHead("t.b", null, null, null, null, [])));
     }
 
@@ -193,12 +193,12 @@ public partial class ComponentTests
     public void A_dialog_page_has_the_head_body_and_foot_of_openDialog_with_the_actions_in_the_places_of_0x()
     {
         var html = Render(new DialogCard("t.a", "/back", [new El(Tag.P, new Text("body"))], [new LinkButton("/del", "t.b", ButtonKind.QuietDanger)], [new LinkButton("/back", "common.cancel", ButtonKind.Quiet), new Button("t.b", ButtonKind.Primary) { FormId = "f" }]));
-        Assert.StartsWith("<dialog class=\"dialog as-page\" aria-labelledby=\"dialog-title\" open><div class=\"dialog-head\"><h1 class=\"dialog-title\" id=\"dialog-title\">Alpha &lt;&amp;&gt;</h1>"
+        Assert.StartsWith("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open><div class=\"sheet-head\"><h1 class=\"sheet-title\" id=\"sheet-title\">Alpha &lt;&amp;&gt;</h1>"
             + "<a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Close\" title=\"Close\">", html);
-        Assert.Contains("<div class=\"dialog-body\"><p>body</p></div><div class=\"dialog-foot\"><div class=\"dialog-foot-start\"><a class=\"btn ghost danger\" href=\"/del\">Beta</a></div>"
-            + "<div class=\"dialog-foot-end\"><a class=\"btn ghost\" href=\"/back\">Cancel</a><button class=\"btn primary\" type=\"submit\" form=\"f\">Beta</button></div></div></dialog>", html);
-        Assert.DoesNotContain("dialog-foot-start", Render(new DialogCard("t.a", "/back", [], [], [])));
-        Assert.Contains("dialog as-page size-s", Render(new DialogCard("t.a", "/back", [], [], [], 's')));
+        Assert.Contains("<div class=\"sheet-body\"><p>body</p></div><div class=\"sheet-foot\"><div class=\"sheet-foot-start\"><a class=\"btn ghost dgo\" href=\"/del\">Beta</a></div>"
+            + "<div class=\"sheet-foot-end\"><a class=\"btn ghost\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div></dialog>", html);
+        Assert.DoesNotContain("sheet-foot-start", Render(new DialogCard("t.a", "/back", [], [], [])));
+        Assert.Contains("sheet as-page size-s", Render(new DialogCard("t.a", "/back", [], [], [], 's')));
     }
 
     [Fact]
@@ -207,8 +207,8 @@ public partial class ComponentTests
         var html = Render(new Confirm("t.a", "t.q", "name", "<Tom> & Jerry", "t.b", "/items/1/delete", "/items/1"));
         Assert.Contains("<p class=\"muted\">Delete &lt;Tom&gt; &amp; Jerry?</p>", html);
         Assert.Contains("<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">", html.Replace("<form id=\"confirm-form\" method=\"post\" action=\"/items/1/delete\">", "<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">"));
-        Assert.Contains("<a class=\"btn ghost\" href=\"/items/1\">Cancel</a><button class=\"btn danger\" type=\"submit\" form=\"confirm-form\">", html);
-        Assert.Contains("dialog as-page size-s", html);
+        Assert.Contains("<a class=\"btn ghost\" href=\"/items/1\">Cancel</a><button class=\"btn dgo\" type=\"submit\" form=\"confirm-form\">", html);
+        Assert.Contains("sheet as-page size-s", html);
     }
 
     [Fact]
@@ -282,7 +282,7 @@ public partial class ComponentTests
             Render(new FormSwitch("s", "t.label", FormState.Empty, true, "t.hint")));
 
         var seg = Render(new FormSegmented("scheme", "t.label", FormState.Empty, [new("auto", "t.a", Ic.Monitor), new("dark", "t.b")], "dark"));
-        Assert.StartsWith("<div class=\"field\"><span class=\"field-label\">Label</span><div class=\"seg\" role=\"radiogroup\" aria-label=\"Label\"><label><input type=\"radio\" name=\"scheme\" value=\"auto\"><span><svg class=\"icon\"", seg);
+        Assert.StartsWith("<div class=\"field\"><span class=\"field-label\">Label</span><div class=\"mini\" role=\"radiogroup\" aria-label=\"Label\"><span class=\"thumb\" aria-hidden=\"true\"></span><label><input type=\"radio\" name=\"scheme\" value=\"auto\"><span><svg class=\"icon\"", seg);
         Assert.Contains("<label><input type=\"radio\" name=\"scheme\" value=\"dark\" checked><span>Beta</span></label></div></div>", seg);
     }
 
@@ -361,9 +361,9 @@ public partial class ComponentTests
         Assert.Contains("<td class=\"c-col m-hide\"><span class=\"badge ok\">Beta</span></td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
-            + "<button class=\"btn mini tick\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);
+            + "<button class=\"btn sm tick\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);
         Assert.Contains("</svg><span class=\"btn-text\">", html);                                   // the main action: its text in a span, so a phone shows the icon alone and keeps the text for a screen reader
-        Assert.Contains($"<a class=\"btn mini quiet icon-only\" href=\"/items/{id}/edit\" aria-label=\"Alpha &lt;&amp;&gt;\" title=\"Alpha &lt;&amp;&gt;\">", html);
+        Assert.Contains($"<a class=\"btn sm quiet icon-only\" href=\"/items/{id}/edit\" aria-label=\"Alpha &lt;&amp;&gt;\" title=\"Alpha &lt;&amp;&gt;\">", html);
         Assert.DoesNotContain("<script", html);
         Assert.DoesNotContain(" style=", html);
     }

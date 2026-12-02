@@ -23,7 +23,7 @@ public partial class StartAppPageTests
 
     private static async Task<Guid> OneId(TestDb db, string title) => await db.ScalarAsync<Guid>("select id from sk_items where title = $1", title);
 
-    [GeneratedRegex("""action="(/items/[0-9a-f-]{36}/done)"[^>]*>.*?<button class="btn mini tick"[^>]*name="done" value="1"[^>]*>""")]
+    [GeneratedRegex("""action="(/items/[0-9a-f-]{36}/done)"[^>]*>.*?<button class="btn sm tick"[^>]*name="done" value="1"[^>]*>""")]
     private static partial Regex TickForm();
 
     [Fact]
@@ -36,12 +36,12 @@ public partial class StartAppPageTests
         // the list is empty and says what belongs here, with the first step as a link
         var empty = await Page(kit, "/", member);
         Assert.Contains("Nothing on the list yet.", empty);
-        Assert.Contains("<a class=\"btn primary\" href=\"/items/new\">", empty);
+        Assert.Contains("<a class=\"btn go\" href=\"/items/new\">", empty);
         Assert.DoesNotContain("<table", empty);
 
         // create: the page of the form is a dialog page; the post saves and leads to the list with a hint
         var form = await Page(kit, "/items/new", member);
-        Assert.Contains("<dialog class=\"dialog as-page\" aria-labelledby=\"dialog-title\" open>", form);
+        Assert.Contains("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open>", form);
         Assert.Contains("action=\"/items/new\"", form);
         var created = await Send(kit, "/items/new", member, ("title", "  Buy <milk> & eggs "), ("note", "two\nlitres"));
         Assert.Equal(HttpStatusCode.SeeOther, created.StatusCode);
@@ -124,7 +124,7 @@ public partial class StartAppPageTests
         var mine = await OneId(db, "Viewer entry");
 
         var html = await Page(kit, "/", viewer);
-        foreach (var write in new[] { "/items/new", "/done", "class=\"btn mini", "action-bar" }) Assert.DoesNotContain(write, html);
+        foreach (var write in new[] { "/items/new", "/done", "class=\"btn sm", "action-bar" }) Assert.DoesNotContain(write, html);
         Assert.Contains("Viewer entry", html);                                            // may read what is theirs
         Assert.DoesNotContain("Shared in spirit", html);
         var detail = await Page(kit, $"/items/{mine}", viewer);

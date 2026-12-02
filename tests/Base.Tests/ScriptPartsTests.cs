@@ -78,11 +78,11 @@ public partial class ScriptPartsTests
         Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         // the component alone: no head, no shell, no frame; only the person's own numbers (5 open, 2 done, 7 all)
-        Assert.StartsWith("<div class=\"number-strip grid\"", html);
+        Assert.StartsWith("<div class=\"trio\"", html);
         foreach (var unwanted in new[] { "<html", "<head", "<body", "shell", "<script", "<link" }) Assert.DoesNotContain(unwanted, html);
-        Assert.Matches(@"number-value"">5</strong><span class=""number-label"">Open", html);
-        Assert.Matches(@"number-value"">2</strong><span class=""number-label"">Done", html);
-        Assert.Matches(@"number-value"">7</strong><span class=""number-label"">All", html);
+        Assert.Matches(@"<b>5</b><span>Open", html);
+        Assert.Matches(@"<b>2</b><span>Done", html);
+        Assert.Matches(@"<b>7</b><span>All", html);
         // a part costs the caller trip plus its own: one call, two trips, two statements (the page's own request is not asked again)
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         var timing = response.Headers.GetValues("Server-Timing").Single();
@@ -91,7 +91,7 @@ public partial class ScriptPartsTests
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
         // an account without entries sees zeros, not an error
         var nobody = await kit.AddPersonAsync("Test Nobody", "member", "en");
-        Assert.Matches(@"number-value"">0</strong>", await (await kit.Client.SendAsync(Loader(kit, "/items/counts", nobody))).Content.ReadAsStringAsync());
+        Assert.Matches(@"<b>0</b>", await (await kit.Client.SendAsync(Loader(kit, "/items/counts", nobody))).Content.ReadAsStringAsync());
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public partial class ScriptPartsTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("<html", html);
         Assert.Contains("<div class=\"shell\">", html);                                       // the shell around the part: it works as a link without script
-        Assert.Contains("number-strip", html);
+        Assert.Contains("class=\"trio\"", html);
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
@@ -256,9 +256,9 @@ public partial class ScriptPartsTests
         Assert.Contains("name=\"_token\" value=\"tok\"", html);                                 // the token of the session is in the form beside the table
         Assert.Contains("<b-table class=\"panel table-panel rowlink has-select\"", html);        // the panel itself is the custom element: nothing is wrapped
         Assert.Equal(2, Regex.Matches(html, "<input class=\"t-check\" type=\"checkbox\" name=\"id\" value=\"[0-9a-f-]{36}\" form=\"bulk-id\"").Count);
-        Assert.Contains("<button class=\"btn ghost danger\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);   // the action, a plain submit button
+        Assert.Contains("<button class=\"btn ghost dgo\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);   // the action, a plain submit button
         Assert.Contains("data-selected=\"{n} selected\"", html);                                // the words of the script come from the server
-        Assert.Contains("<button class=\"btn mini\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
+        Assert.Contains("<button class=\"btn sm\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
         Assert.Equal(["c/Table.js"], uses.Files);
         // no inline style, handler or script
         Assert.DoesNotMatch(@"\sstyle\s*=", html);

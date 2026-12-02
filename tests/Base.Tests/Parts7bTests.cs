@@ -237,7 +237,7 @@ public class Parts7bTests
     public void A_feed_row_may_link_its_title_and_carry_a_mark_and_a_series_may_have_a_tone()
     {
         var html = Render(new LiveFeed("feed.empty", [new FeedItem("Host <a>", Href: "/hosts/1?x=1&y=2", MarkKey: "feed.empty")]));
-        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge\">Nothing yet</span></div>", html);
+        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge no\">Nothing yet</span></div>", html);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", [new FeedItem("x", Href: "javascript:alert(1)")])));
         ChartPoint[] points = [new("a", [1, 2]), new("b", [2, 3])];
         var chart = Render(new Chart("c1", [new ChartSeries("Ok", Tone: "ok"), new ChartSeries("Bad", Tone: "danger")], points));
@@ -270,7 +270,7 @@ public class Parts7bTests
         Assert.Equal(["c/LiveFeed.js"], uses.Files);
         Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing yet\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
         Assert.Contains("<span class=\"live-dot\" aria-hidden=\"true\"></span>", html);
-        Assert.Contains("class=\"btn mini quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
+        Assert.Contains("class=\"btn sm quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "javascript:alert(1)" }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "/e", Max = 0 }));
@@ -435,8 +435,8 @@ public class Parts7bTests
         // the form stands beside the list with the session's token; the boxes and the buttons name it
         Assert.StartsWith("<form id=\"bulk-id\" method=\"post\" action=\"/spend/bulk\"><input type=\"hidden\" name=\"_token\" value=\"test-token\"></form><b-days class=\"day-list marks-round has-select\"", html);
         Assert.Equal(6, Regex.Matches(html, "<input class=\"t-check\" type=\"checkbox\" name=\"id\" value=\"\\d\" form=\"bulk-id\"").Count);
-        Assert.Contains("<div class=\"day-tools\"><button class=\"btn mini\" type=\"button\" aria-pressed=\"false\" data-select>Select</button></div>", html);
-        Assert.Contains("<div class=\"day-bulk\"><button class=\"btn ghost danger\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);
+        Assert.Contains("<div class=\"day-tools\"><button class=\"btn sm\" type=\"button\" aria-pressed=\"false\" data-select>Select</button></div>", html);
+        Assert.Contains("<div class=\"day-bulk\"><button class=\"btn ghost dgo\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);
         Assert.Contains("data-selected=\"{n} selected\" data-done=\"Done\" data-clear=\"Clear the selection\"", html);
         // a row that is chosen from is not one big link: the box is beside it
         Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"><input", html);
@@ -533,7 +533,7 @@ public class Parts7bTests
         Assert.Contains("<span class=\"avatar cat-5 cat-soft\" aria-hidden=\"true\">O</span>", html);
         Assert.Contains("<a class=\"cp-row cp-plain cp-new\" href=\"/categories/new\">", html);
         Assert.Contains("<a class=\"btn ghost\" href=\"/back\">Cancel</a>", html);
-        Assert.Contains("<button class=\"btn primary cp-submit\" type=\"submit\">Choose</button>", html);
+        Assert.Contains("<button class=\"btn go cp-submit\" type=\"submit\">Choose</button>", html);
         Assert.Contains("<p class=\"cp-nothing\" hidden>", html);
         NoInlineStyleOrHandler(html);
         Assert.DoesNotContain("<script", html);
@@ -611,13 +611,13 @@ public class Parts7bTests
         Assert.StartsWith("<form class=\"drop-form\" method=\"post\" action=\"/import\" enctype=\"multipart/form-data\"><input type=\"hidden\" name=\"_token\" value=\"test-token\"><b-drop class=\"drop\" role=\"group\" aria-label=\"Drop a file here\"", html);
         Assert.True(html.IndexOf("name=\"_token\"", StringComparison.Ordinal) < html.IndexOf("type=\"file\"", StringComparison.Ordinal));
         Assert.Contains("<input class=\"drop-input\" id=\"import-file\" type=\"file\" name=\"file\" accept=\".csv,.txt\" multiple>", html);
-        Assert.Contains("<label class=\"btn primary drop-pick\" for=\"import-file\">", html);
+        Assert.Contains("<label class=\"btn go drop-pick\" for=\"import-file\">", html);
         Assert.Contains("<span>Choose files</span>", html);
         Assert.Contains("data-accept=\".csv,.txt\" data-multiple", html);
         Assert.Contains("data-refused=\"{name}: this kind of file does not fit here.\" data-remove=\"Remove {name}\" data-size-b=\"{n} B\" data-size-k=\"{n} KB\" data-size-m=\"{n} MB\"", html);
         Assert.Contains("<ul class=\"drop-files\" hidden></ul>", html);
         Assert.Contains("<p class=\"drop-error\" role=\"alert\" hidden></p>", html);
-        Assert.Contains("<button class=\"btn primary drop-send\" type=\"submit\">Upload</button>", html);
+        Assert.Contains("<button class=\"btn go drop-send\" type=\"submit\">Upload</button>", html);
         Assert.Contains("<p class=\"drop-hint\">Total</p>", html);
         NoInlineStyleOrHandler(html);
         // a single file: no multiple, no accept

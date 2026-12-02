@@ -46,7 +46,7 @@
   --surface-4: light-dark(oklch(from var(--accent-base) 0.89 min(c, 0.02) h), oklch(from var(--accent-base) 0.38 min(c, 0.034) h));
   --text: light-dark(oklch(from var(--accent-base) 0.224 min(c, 0.02) h), oklch(from var(--accent-base) 0.95 min(c, 0.01) h));
   --text-2: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.03) h), oklch(from var(--accent-base) 0.78 min(c, 0.03) h));
-  --text-3: light-dark(oklch(from var(--accent-base) 0.6 min(c, 0.025) h), oklch(from var(--accent-base) 0.58 min(c, 0.03) h));     /* hints and what is switched off */
+  --text-3: light-dark(oklch(from var(--accent-base) 0.66 min(c, 0.025) h), oklch(from var(--accent-base) 0.58 min(c, 0.03) h));     /* hints and what is switched off */
   /* NO LINES (decision 354): the old names stay so that no part breaks, and they are nothing. A thing is told from its neighbour by space and by its shadow. What needs a visible
    * track (the bar of a progress, the dots of the steps, a skeleton) uses --track. */
   --line: transparent;
@@ -80,7 +80,6 @@
   --sh-1: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.38), oklch(0 0 0 / 0.8));
   --sh-2: light-dark(transparent, oklch(from var(--accent-base) 0.55 min(c, 0.2) h / 0.55));
   --sh-3: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.14), transparent);
-  --sh: inset 0 1px 0 var(--sh-hi), 0 14px 34px -20px var(--sh-1), 0 10px 34px -18px var(--sh-2), 0 2px 8px -4px var(--sh-3);
 
   /* ---- states: the same in every app (the values of base 0.5.1). Faults are red, warnings amber; the strong amber is for dots, bars and icons next to a text, never for text itself.
    * The soft surface of each is the colour thinned out over the card. ---- */
@@ -90,9 +89,12 @@
   --on-danger: light-dark(oklch(0.99 0.01 var(--danger-hue)), oklch(0.2 0.05 var(--danger-hue)));
   --danger-soft: color-mix(in oklab, var(--danger) 13%, var(--surface));
   --on-danger-soft: light-dark(oklch(0.5 0.2 var(--danger-hue)), oklch(0.8 0.13 var(--danger-hue)));
-  --danger-glow: oklch(from var(--danger) l c h / 0.4);
+  --danger-glow: light-dark(oklch(0.6 0.2 var(--danger-hue) / 0.34), oklch(0.74 0.15 var(--danger-hue) / 0.45));
+  --danger-tint: light-dark(oklch(0.62 0.2 var(--danger-hue) / 0.11), oklch(0.74 0.15 var(--danger-hue) / 0.13));     /* the thin red of a tag */
+  --amber: light-dark(oklch(0.6 0.14 70), oklch(0.82 0.15 80));     /* the tag of something gone (the reference's amber) */
+  --amber-soft: light-dark(oklch(0.75 0.15 75 / 0.16), oklch(0.82 0.15 80 / 0.13));
   --ok: light-dark(oklch(0.47 0.12 150), oklch(0.78 0.14 150));
-  --ok-soft: color-mix(in oklab, var(--ok) 14%, var(--surface));
+  --ok-soft: light-dark(oklch(0.6 0.12 150 / 0.13), oklch(0.78 0.14 150 / 0.13));
   --on-ok-soft: light-dark(oklch(0.33 0.09 150), oklch(0.90 0.07 150));
   /* money that comes in (0.4.7, finance): a stronger green than --ok for a positive amount as text */
   --income: light-dark(oklch(0.50 0.15 150), oklch(0.80 0.18 150));
@@ -193,6 +195,17 @@
 
 :root[data-scheme="light"] { color-scheme: light; }
 :root[data-scheme="dark"] { color-scheme: dark; }
+
+/* the shadow colour and the soft shadow of a card, as the Family Design has them (they are lists, which light-dark() cannot pick, so the scheme is chosen the way the reference does it) */
+:root {
+  --shc: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h), oklch(from var(--accent-base) 0.55 min(c, 0.2) h));
+  --hair-2: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.12) h / 0.13), oklch(from var(--accent-base) 0.8 min(c, 0.1) h / 0.13));
+  --sh: 0 14px 34px -20px oklch(from var(--shc) l c h / 0.38), 0 2px 8px -4px oklch(from var(--shc) l c h / 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) { --sh: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 18px 40px -20px oklch(0 0 0 / 0.8), 0 10px 34px -18px oklch(from var(--shc) l c h / 0.55); }
+}
+:root[data-scheme="dark"] { --sh: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 18px 40px -20px oklch(0 0 0 / 0.8), 0 10px 34px -18px oklch(from var(--shc) l c h / 0.55); }
 
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --spring: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1); }

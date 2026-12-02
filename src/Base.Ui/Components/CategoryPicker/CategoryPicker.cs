@@ -152,7 +152,7 @@ public sealed class CategoryPicker(string action, string name, IReadOnlyList<Pic
 
         h.Open(Tag.Div); h.Class("cp-foot"u8);
         if (CancelHref is not null) { h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Set(Attr.Href, CancelHref); h.T("common.cancel"); h.Close(Tag.A); }
-        h.Open(Tag.Button); h.Class("btn"u8); h.Class("primary"u8); h.Class("cp-submit"u8); h.Set(Attr.Type, "submit");
+        h.Open(Tag.Button); h.Class("btn"u8); h.Class("go"u8); h.Class("cp-submit"u8); h.Set(Attr.Type, "submit");
         if (Multiple) h.T("picker.done_count", ("n", Selected.Count)); else h.T("picker.choose");
         h.Close(Tag.Button);
         h.Close(Tag.Div);
