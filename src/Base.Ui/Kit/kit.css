@@ -2307,7 +2307,8 @@ body { line-height: 1.45; }
 
 /* ---- card: a soft shadow, no edge; the title is a small label ---- */
 .card, .panel, .empty, .timeline-card, .day { border: 0; box-shadow: var(--sh); }
-.card { border-radius: 24px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); padding: 12px 18px 14px; margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
+.card { border-radius: 24px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); padding: 8px 18px 10px; margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
+.card.pad { padding: 12px 18px 14px; }
 .card.flush { padding: 0; }
 .card.hero2 { padding: 16px 18px 14px; }
 .card .empty, .table-empty .empty, .day-empty .empty { box-shadow: none; }
@@ -2787,3 +2788,8 @@ html body .pillbox > nav.pill { display: flex !important; }
 }
 :root[data-scheme="dark"] .mini .thumb { background: oklch(1 0 0 / 0.12); }
 :root[data-scheme="dark"] .sheet { background: var(--glass); }
+/* the tag of a row stands at the right at every width, a phone too: the text takes what is left and wraps inside itself */
+.row.wrap:has(> .badge) { flex-wrap: nowrap; }
+.row.wrap:has(> .badge) > .g { flex: 1 1 0; min-width: 0; }
+.row > .badge { margin-left: auto; }
+.phone div.sheet { translate: none; scale: none; }
