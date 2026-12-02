@@ -76,6 +76,17 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     }
 
     /// <summary>
+    /// Gives this request the caller a way in other than the session cookie made: the tool door's access token (1.3, SEC-07, TOOL-02). Only the tool door calls it, once, before anything else asked for the caller; a request whose caller was already looked at
+    /// (<see cref="ResolveCallerAsync"/>) refuses it, so a request is never two people. A caller that did not come in a browser (<see cref="Via"/> is not <see cref="Via.Browser"/>) is no visit of the person: <see cref="PersonRequestNotifier"/> is not told.
+    /// </summary>
+    public void UseCaller(Caller caller)
+    {
+        if (_resolved) throw new InvalidOperationException("The caller of this request was already read.");
+        _resolved = true;
+        Caller = caller;
+    }
+
+    /// <summary>
     /// The page pipeline calls this, and only for the confirm page after its proof succeeded (AUTH-15): the caller of this request was read before the proof, so it still says "not confirmed", and the post that is run again after the proof must see the proof it just got.
     /// It changes this one request's view of the caller in memory; a step that spends the proof still finds it in the database.
     /// </summary>
@@ -173,7 +184,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     /// </summary>
     public ValueTask DisposeAsync()
     {
-        if (Caller is { } person && personRequests is not null)
+        if (Caller is { Via: Via.Browser } person && personRequests is not null)
         {
             try { personRequests.Publish(new PersonRequest(person.UserId, Client)); }
             catch { /* the hook must never fail the request */ }
