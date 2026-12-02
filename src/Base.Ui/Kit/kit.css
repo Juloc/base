@@ -2415,7 +2415,7 @@ a.row, button.row, .row.link { cursor: pointer; user-select: none; text-decorati
 a.row:hover .dot, button.row:hover .dot, .row.link:hover .dot { transform: scale(1.05); }
 a.row:active, button.row:active, .row.link:active { background: var(--accent-soft); transform: scale(0.985); }
 a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: var(--tile); color: var(--cat-0); box-shadow: none; transition: transform 0.35s var(--spring); }
+.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: var(--tile); color: var(--cat-0); box-shadow: none; }
 .dot:not(.nav-badge) .icon { width: 16px; height: 16px; }
 .dot.f { color: var(--cat-6); background: color-mix(in oklab, var(--cat-6) 14%, var(--surface)); }
 .dot.c { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, var(--surface)); }
@@ -2486,7 +2486,7 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .switch input:checked + .sw::after, .switch[aria-checked="true"] > .sw::after { transform: translateX(22px); box-shadow: 0 2px 6px oklch(0 0 0 / 0.28); }
 .switch:active input:checked + .sw::after, .switch[aria-checked="true"]:active > .sw::after { width: 31px; transform: translateX(18px); }
 .switch input:focus-visible + .sw, .switch:focus-visible > .sw { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
-.switch input:checked:focus-visible + .sw { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 0 0 3px var(--accent-soft); }
+.switch input:checked:focus-visible + .sw { box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ---- segmented choice (.mini) with a thumb that slides to the chosen part: the thumb is a span in the markup and CSS moves it (:has), so it needs no script; capsule and tab bar share the track ---- */
 .mini, .tabbar, .capsule { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: 18px; background: var(--accent-soft); box-shadow: none; min-width: 186px; }
@@ -2582,7 +2582,7 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .nav-item .icon { width: 16px; height: 16px; }
 .nav-item:hover { background: var(--accent-soft); color: var(--text); }
 .nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
-.nav-item[aria-current="page"]:hover { color: var(--text); }
+.nav-item[aria-current="page"]:hover { color: var(--accent-ink); }
 .nav-foot { border-top: 0; }
 @media (min-width: 900px) {
   .side { border: 0; background: var(--glass); box-shadow: var(--sh); padding: 22px 14px; gap: 4px; }
@@ -2704,3 +2704,23 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .switch-text .field-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet.as-page { animation: rise 0.6s var(--spring) backwards; }
 @media (min-width: 600px) { .sheet.as-page { border-radius: 28px; animation: pop 0.45s var(--spring); } }
+.chip.add:hover, a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
+.chip.on:active { transform: scale(0.9); }
+.step > .btn.btn { background: var(--surface); box-shadow: 0 2px 6px -3px oklch(from var(--shc) l c h / 0.5); transform: none; }
+.step > .btn.btn:hover { background: var(--surface); box-shadow: 0 2px 6px -3px oklch(from var(--shc) l c h / 0.5); }
+.step > .btn.btn:active { transform: scale(0.92); }
+.step > .btn.btn:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
+
+/* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) .btn:not(.go):not(.dgo):not(.ghost):not(.sm):not(.step > .btn) { background: oklch(1 0 0 / 0.06); box-shadow: 0 10px 24px -14px oklch(0 0 0 / 0.8); }
+  :root:not([data-scheme="light"]) :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :root:not([data-scheme="light"]) .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
+  :root:not([data-scheme="light"]) .badge { filter: saturate(1.1) brightness(1.08); }
+}
+:root[data-scheme="dark"] .btn:not(.go):not(.dgo):not(.ghost):not(.sm):not(.step > .btn) { background: oklch(1 0 0 / 0.06); box-shadow: 0 10px 24px -14px oklch(0 0 0 / 0.8); }
+:root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-scheme="dark"] .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
+:root[data-scheme="dark"] .badge { filter: saturate(1.1) brightness(1.08); }
+.input, .select, .textarea, .dd-button, .dd-search { background: var(--field); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { background: var(--field); }
