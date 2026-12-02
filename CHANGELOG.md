@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.2.0 (unreleased)
+
+**The marks of the services: a danger for every service (SVC-02) and `[Tool]` or `[NoTool]` for every service of the areas User and Admin (TOOL-01, TOOL-04).** The tool door that uses them comes later; this is the preparation, so an app can mark its services now.
+
+**What an app must do:** put `[Tool]` (or `[Tool(Main = true)]` for about ten main ones) or `[NoTool("why")]` on every service of the areas User and Admin; `scripts/check-app.sh` warns for each one with neither (a warning for now, so an app on 1.1 is not red). Say `Danger = Danger.Dangerous` on a delete or anything that hands out rights or changes where traffic goes; say `Secret = true` on a service that shows a secret. `check-app.sh` also warns for more than 15 main tools.
+
+**What breaks (the start stops with a message):** a service with a step-up that declares a danger less than `Critical`; a read that declares any danger; `[Tool]` on a service of the areas Public, Door or System, with a step-up, marked `Secret`, or of the accounts; a tool whose name (the class name in snake case) is longer than 48 characters or used twice.
+
 ## 1.1.2 (2026-12-02)
 
 **Tools: the walkthrough cleans up after itself, and no heavy check starts on a nearly full disk** (a full disk stopped the development machine). `base/tools/walkthrough.sh` keeps the browser profile and Chromium's temporary folders under its own temporary folder, which is removed on any exit, a crash included; `walkthrough.cs` catches its own faults so its cleanup always runs; `check.sh` and `walkthrough.sh` stop with a message when `/` is more than 85 % full. Nothing for an app to change.
