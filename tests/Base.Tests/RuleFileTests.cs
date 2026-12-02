@@ -316,7 +316,7 @@ public partial class RuleFileTests
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // 1.0: a dialog is a page (the confirm page); no script opens a modal at all, and the blocking kind keeps its darker scrim in the look
         None(Scripts(), @"\.showModal\(", "a modal dialog opened by script (DIALOG-01)");
-        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Matches(@"\.sheet\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
     }
 
     [Fact]
@@ -404,7 +404,7 @@ public partial class RuleFileTests
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
         var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Kit", "kit.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         // the Family Design writes its shadows and overlays as expressions on the shadow colour (oklch(from var(--shc) ...)), on black or white with an alpha, and a few fixed neutrals (the dent of the slider knob, the knob's shadow): no hue of its own
-        styles = Regex.Replace(styles, @"oklch\(from var\(--(?:shc|accent-base|danger)\)[^()]*\)|oklch\((?:1 0 0|0 0 0)(?: / [0-9.]+)?\)|oklch\(0\.9[0-9]* 0\.?0*[0-9]* 0\)|oklch\(0\.97[0-9]* 0\)|oklch\(0\.6 0\.2 27 / 0\.1\)|rgba\(255, 255, 255, [0-9.]+\)|rgba\(43, 37, 71, 0\.25\)|oklch\(from var\(--accent-base\) [^()]*\)", "");
+        styles = Regex.Replace(styles, @"oklch\(from var\(--(?:shc|accent-base|danger)\)[^()]*\)|oklch\((?:1 0 0|0 0 0)(?: / [0-9.]+)?\)|oklch\(0\.9[0-9]* 0\.?0*[0-9]* 0\)|oklch\(0\.97[0-9]* 0\)|oklch\(0\.6 0\.2 27 / 0\.1\)|rgba\(255, 255, 255, [0-9.]+\)|rgba\(43, 37, 71, 0\.25\)|oklch\(from var\(--accent-base\) [^()]*(?:\([^()]*\)[^()]*)*\)", "");
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
         // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
