@@ -56,6 +56,7 @@ public static class BaseApp
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(options.Connect ?? ConnectOptions.Off);     // before the accounts, which only add the "off" value when nobody did
+        services.AddSingleton(new ShownPages(options.BaseApp));
         services.AddSingleton(_ => Database.CreatePair(connection, cfg["BASE_DB_PASSWORD_FILE"]));
         // the stores of the accounts take the plain data source: the write one. A page reads through the request's own read connection.
         services.AddSingleton<NpgsqlDataSource>(sp => sp.GetRequiredService<DataSources>().Write);
@@ -120,6 +121,7 @@ public static class BaseApp
         bool Under(string prefix) => route == prefix || route.StartsWith(prefix + "/", StringComparison.Ordinal);
         if (Under("/account")) return shown.HasFlag(BasePageSet.Account);
         if (Under("/people") || Under("/invite")) return shown.HasFlag(BasePageSet.People);
+        if (Under("/settings/ai")) return shown.HasFlag(BasePageSet.Ai);
         if (Under("/settings")) return shown.HasFlag(BasePageSet.Settings);
         return true;
     }

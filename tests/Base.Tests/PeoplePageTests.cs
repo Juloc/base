@@ -316,6 +316,33 @@ public class PeoplePageTests
     }
 
     [Fact]
+    public async Task An_app_may_leave_out_the_AI_pages_and_the_cards_of_it_on_the_connections_page()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db, o => o with { BaseApp = Base.Web.BasePageSet.All & ~Base.Web.BasePageSet.Ai });
+        await using var _ = kit;
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/settings/ai", admin.Who)).Response.StatusCode);
+        var (response, html) = await kit.VisitAsync("/settings/connections", admin.Who);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("name=\"hub_url\"", html);
+        Assert.DoesNotContain("name=\"ai_url\"", html);
+        Assert.DoesNotContain("name=\"ai_own\"", html);
+        Assert.DoesNotContain("name=\"ai_cap\"", html);
+    }
+
+    [Fact]
+    public async Task The_AI_pages_and_cards_are_there_by_default()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/settings/ai", admin.Who)).Response.StatusCode);
+        var html = (await kit.VisitAsync("/settings/connections", admin.Who)).Html;
+        Assert.Contains("name=\"ai_own\"", html);
+        Assert.Contains("name=\"ai_cap\"", html);
+    }
+
+    [Fact]
     public async Task The_list_comes_in_pages_by_cursor_on_the_name_with_none_missed_and_none_twice()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

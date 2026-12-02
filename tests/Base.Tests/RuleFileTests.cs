@@ -88,7 +88,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -329,30 +329,50 @@ public partial class RuleFileTests
     }
 
     [Fact]
-    public void The_phone_menu_is_a_flat_bar_of_all_places()
+    public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
+        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and the "+" and "⋯" of the page at its end
         var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
-        Assert.Matches(@"\.shell-tabs\s*\{[^}]*background:\s*var\(--surface\)[^}]*border-top:\s*1px solid var\(--line\)", styles);   // flat, a hairline on top
-        Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(backdrop-filter|box-shadow|border-radius)", styles);                              // no glass, no float
-        Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*1 0 auto;\s*min-width:\s*68px", styles);   // as wide as its name, at least 68 px
-        Assert.DoesNotContain("Take(5)", Repo.Read("src", "Base.Ui", "Shell.cs"));              // every place, not the first five
+        Assert.Matches(@"\.dock\s*\{[^}]*position:\s*fixed[^}]*max-width:\s*460px[^}]*height:\s*var\(--pill-h\)[^}]*border-radius:\s*32px[^}]*backdrop-filter", styles);   // one fixed, round, frosted box, never wider than the screen
+        Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*none;\s*width:\s*64px", styles);                       // a place is a capsule of a fixed width, every place is in the row
+        var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
+        Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
+        Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
+        Assert.Matches(@"\.shell-main\s*\{[^}]*calc\(var\(--pill-h\)", styles);                          // the room under the page comes from the pill's height
+        Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", styles);              // the flat bar of 1.0 is gone
+        var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
+        Assert.DoesNotContain("Take(5)", shell);                                                           // every place, not the first five
+        Assert.Contains("dock-add", shell);                                                                // the page's primary action is the "+"
+        Assert.Contains("PopoverTarget", shell);                                                           // the "⋯" is a popover: it opens without script
+        var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
+        Assert.True(script.Length < 1024, "the pill's script stays under 1 kB");
+        Assert.DoesNotContain("addEventListener", script);                                                 // it runs once at load and listens to nothing
     }
 
     [Fact]
     public void The_fonts_are_bundled_and_nothing_is_asked_from_another_server()
     {
-        // COLOR-01: Inter and Space Grotesk are woff2 files of the base, named in @font-face by a relative address; no stylesheet or page names another server for a font
+        // COLOR-01: Inter Tight is a woff2 file of the base, named in @font-face by a relative address; no stylesheet or page names another server for a font
         var tokens = Repo.Read("src", "Base.Ui", "Theme", "tokens.css");
-        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Inter""[^}]*src:\s*url\(""fonts/InterVariable\.woff2""\)", tokens);
-        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Space Grotesk""[^}]*src:\s*url\(""fonts/SpaceGrotesk-Variable\.woff2""\)", tokens);
-        foreach (var name in new[] { "InterVariable.woff2", "SpaceGrotesk-Variable.woff2" })
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Inter Tight""[^}]*src:\s*url\(""fonts/InterTightVariable\.woff2""\)", tokens);
+        Assert.DoesNotContain("Space Grotesk", tokens);
+        foreach (var name in new[] { "InterTightVariable.woff2" })
         {
             var bytes = File.ReadAllBytes(Path.Combine(Repo.Root, "src", "Base.Ui", "Theme", "fonts", name));
             Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
         }
-        foreach (var licence in new[] { "Inter-OFL.txt", "SpaceGrotesk-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Theme", "fonts", licence));
+        foreach (var licence in new[] { "InterTight-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Theme", "fonts", licence));
         Assert.Contains("font-src 'self'", Base.Service.SecurityHeaders.Csp);
         foreach (var css in Files(["src", "samples", "templates"], "*.css")) Assert.DoesNotMatch(@"@import\s+url\(\s*[""']?https?:|fonts\.(googleapis|gstatic)", File.ReadAllText(css));
+    }
+
+    [Fact]
+    public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
+    {
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        Assert.Contains("@keyframes drift", styles);
+        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\) \{[^}]*body::before[^}]*animation: none", styles);
+        Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
     }
 
     [Fact]

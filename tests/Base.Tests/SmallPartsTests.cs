@@ -147,6 +147,20 @@ public class SmallPartsTests
     }
 
     [Fact]
+    public void A_long_setting_takes_a_whole_number_past_an_int_inside_its_range_and_nothing_else()
+    {
+        var rule = SettingRule.Long("p.bytes", SettingScope.Instance, 0, 10_000_000_000);
+        string? Run(string json) => rule.Normalize(System.Text.Json.JsonDocument.Parse(json).RootElement);
+        Assert.Equal("5000000000", Run("5000000000"));
+        Assert.Equal("0", Run("0"));
+        Assert.Null(Run("-1"));
+        Assert.Null(Run("10000000001"));
+        Assert.Null(Run("1.5"));
+        Assert.Null(Run("\"5\""));
+        Assert.Equal(504, new Base.Core.Error(Base.Core.ErrorKind.GatewayTimeout, "timeout", "x").Status);
+    }
+
+    [Fact]
     public void A_list_is_one_setting_with_a_line_to_a_value_and_the_rules_name_every_wrong_field_at_once()
     {
         SettingField[] fields = [SettingField.List("p.hosts", "set.hosts", 3, 20), SettingField.Number("p.days", "set.days", 1, 90, 14), SettingField.Text("p.email", "set.email", 20)];

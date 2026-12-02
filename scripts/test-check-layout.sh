@@ -45,5 +45,15 @@ printf 'namespace LayApp; public sealed class Bad { string S = "select 1"; }\n' 
 run
 check "SQL in Pages/ is a finding and exits 1" bash -c 'grep -q "PAGE-02" "$1" && grep -qx 1 "$2"' _ "$tmp/out" "$tmp/code"
 
+echo "a text the base has too (I18N-01)"
+printf '\nerr.failed = own\n' | tee -a "$p/Texts/de.txt" >> "$p/Texts/en.txt"
+w="$(bash -c 'source "$1/scripts/lib.sh"; warn_text_clashes "$2"' _ "$src" "$app" 2>&1)"
+check "the warning names the key and both files" bash -c 'grep -q "warning: I18N-01.*err.failed.*Texts/de.txt.*base/src/Base.Ui/Texts/de.txt" <<< "$1"' _ "$w"
+run
+check "check-app.sh names it as a finding" has "I18N-01 .*err\.failed"
+printf '\n' >> "$p/Texts/de.txt"
+sed -i 's/^err\.failed = own$/#! override\nerr.failed = own/' "$p/Texts/de.txt" "$p/Texts/en.txt"
+check "'#! override' silences the warning" bash -c '[ -z "$(source "$1/scripts/lib.sh"; text_clashes "$2")" ]' _ "$src" "$app"
+
 echo
 if [ ${#failed[@]} -eq 0 ]; then echo "layout check: green"; else echo "layout check: red (${failed[*]})"; exit 1; fi
