@@ -82,6 +82,7 @@ public static class ServiceEndpoints
             if (!seen.Add(e.Method + " " + RouteBinding.Shape(e.Path))) throw new InvalidOperationException($"{name}: {e.Method} {e.Path} is declared twice.");
             var door = doors.FirstOrDefault(d => d.Covers(e.Path));
             if (e.Area == Area.Door && door is null) throw new InvalidOperationException($"{name} is a Door service but '{e.Path}' lies under none of the app's Doors.");
+            if (e.Stream && e.Area == Area.Door && door!.Key is null) throw new InvalidOperationException($"{name}: a Door stream is counted per key, so the door '{door.Prefix}' must set ApiDoor.Key (the id of the key its check accepted).");
             if (e.Area != Area.Door && door is not null) throw new InvalidOperationException($"{name}: '{e.Path}' lies under the door '{door.Prefix}', where only Door services may be (the door skips the session).");
         }
         return found;
@@ -180,32 +181,41 @@ public static class ServiceEndpoints
                 if (!_changes && _info.Area != Area.Door && !RequestChecks.FetchSiteOk(request)) { await Refuse(ctx, Refused); return; }
                 await scope.Sql.ReleaseAsync();
             }
-            // a stream takes one of the caller's places BEFORE the service runs (before an outside call it may make) and gives it back when the stream ends, however it ends
+            // a stream takes one of the caller's places BEFORE the service runs (before an outside call it may make) and gives it back when the stream ends AND its producer has really ended
             IDisposable? place = null;
-            if (at.Stream)
+            try
             {
-                place = _open.TryOpen(OpenKey(ctx, scope), at.MaxOpen);
-                if (place is null) { await Refuse(ctx, Error.TooMany(5)); return; }
+                if (at.Stream)
+                {
+                    // a door that cannot say whose key this is lets no stream start (the door's check passed, but nothing can be counted)
+                    if (OpenKey(ctx, scope) is not { } who) { await Refuse(ctx, Error.Unauthorized()); return; }
+                    place = _open.TryOpen(who, at.MaxOpen);
+                    if (place is null) { await Refuse(ctx, Error.TooMany(5)); return; }
+                }
+                var result = await scope.Run(service, input!, ct);
+                if (!result.Ok) { await Refuse(ctx, result.Error!); return; }
+                if (at.Stream)
+                {
+                    var handed = place;
+                    place = null;                          // the writer gives it back when the producer has ended
+                    await EventStreamWriter.WriteAsync(ctx, scope, (IEventStream)result.Value!, at.Path, TimeSpan.FromSeconds(at.MaxSeconds), checkSession: _info.Area != Area.Door, handed);
+                    return;
+                }
+                if (typeof(TOut) == typeof(None)) { ctx.Response.StatusCode = StatusCodes.Status204NoContent; return; }
+                ctx.Response.StatusCode = StatusCodes.Status200OK;
+                ctx.Response.ContentType = "application/json; charset=utf-8";
+                await JsonSerializer.SerializeAsync(ctx.Response.Body, result.Value, Json, ct);
             }
-            using var held = place;
-            var result = await scope.Run(service, input!, ct);
-            if (!result.Ok) { await Refuse(ctx, result.Error!); return; }
-            if (at.Stream) { await EventStreamWriter.WriteAsync(ctx, scope, (IEventStream)result.Value!, at.Path, TimeSpan.FromSeconds(at.MaxSeconds), checkSession: _info.Area != Area.Door); return; }
-            if (typeof(TOut) == typeof(None)) { ctx.Response.StatusCode = StatusCodes.Status204NoContent; return; }
-            ctx.Response.StatusCode = StatusCodes.Status200OK;
-            ctx.Response.ContentType = "application/json; charset=utf-8";
-            await JsonSerializer.SerializeAsync(ctx.Response.Body, result.Value, Json, ct);
+            finally { place?.Dispose(); }
         }
 
-        /// <summary>Who has the open streams of this endpoint: the person of a session, the key of a door (the door's own id of it, else the hash of the Authorization header, else the client address). Never the key itself.</summary>
-        private string OpenKey(HttpContext ctx, RequestScope scope)
+        /// <summary>Who has the open streams of this endpoint: the person of a session (all their devices), the key of a door as the door's own <see cref="ApiDoor.Key"/> names it (required for a door with a stream; never the key itself). Null: a door whose Key says nothing for this request.</summary>
+        private string? OpenKey(HttpContext ctx, RequestScope scope)
         {
             if (_info.Area != Area.Door) return "p:" + scope.Caller!.UserId.ToString("N");
             string? named = null;
-            try { named = door!.Key?.Invoke(ctx); } catch (Exception e) when (e is not OperationCanceledException) { /* the default below */ }
-            if (!string.IsNullOrEmpty(named) && named.Length <= 200) return "k:" + named;
-            var authorization = ctx.Request.Headers.Authorization.ToString();
-            return authorization.Length > 0 ? "h:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(authorization))) : "a:" + scope.Client.Address;
+            try { named = door!.Key!(ctx); } catch (Exception e) when (e is not OperationCanceledException) { /* no identity: refused below */ }
+            return !string.IsNullOrEmpty(named) && named.Length <= 200 ? "k:" + named : null;
         }
 
         /// <summary>The body is cut off at the limit however it is sent (a declared length over it is refused at once).</summary>

@@ -37,12 +37,13 @@ internal sealed class ResumedPost
 
 /// <summary>
 /// The memory of the posts that wait for a proof (see <see cref="ResumedPost"/>). Whose they are: a post is bound to the id of the session (never the cookie value) and a second session, or a person who signs in again, finds nothing. How it is found:
-/// by a random id of 128 bits from <see cref="RandomNumberGenerator"/>, which only the redirect to the confirm page carries; a wrong or foreign id does nothing and does not use the post up. How long: five minutes (the life of a proof), taken once.
-/// How much: three per session (the oldest of that session goes) and 200 in all, so a caller cannot grow the memory by repeating posts; when the memory is full of live entries the post is simply not kept and the person presses again.
+/// by a random id of 128 bits from <see cref="RandomNumberGenerator"/>, which only the redirect to the confirm page carries; a wrong or foreign id does nothing and does not use the post up. How long: two minutes (every step-up is a Critical step, SVC-02, and a kept post that waits long is a surprise), taken once, and dropped when the person cancels.
+/// How much: three per session and 200 in all, so a caller cannot grow the memory by repeating posts. Nothing is ever refused for room: expired entries go on every <see cref="Keep"/>, a session that has three loses its own oldest, and a full memory loses its oldest entry,
+/// so one person who opens many sessions can push out the oldest entries of others but never stop the feature (the person whose post was pushed out presses again, as before).
 /// </summary>
 internal sealed class ResumeMemory(TimeProvider? clock = null)
 {
-    internal static readonly TimeSpan Life = TimeSpan.FromMinutes(5);
+    internal static readonly TimeSpan Life = TimeSpan.FromMinutes(2);
     internal const int MaxPerSession = 3, MaxEntries = 200, IdLength = 22;
 
     private readonly object _lock = new();
@@ -54,17 +55,16 @@ internal sealed class ResumeMemory(TimeProvider? clock = null)
     /// <summary>The life of an entry made now.</summary>
     public DateTimeOffset UntilFromNow() => Now + Life;
 
-    /// <summary>Keeps the post and returns the id to carry to the confirm page; null when the memory is full of live entries.</summary>
-    public string? Keep(ResumedPost post)
+    /// <summary>Keeps the post and returns the id to carry to the confirm page. Always keeps it: expired entries are purged first, then the session's own oldest goes when it has the most it may, then the oldest of all when the memory is full.</summary>
+    public string Keep(ResumedPost post)
     {
         var id = NewId();
         lock (_lock)
         {
-            var now = Now;
-            if (_kept.Count >= MaxEntries) Purge(now);
-            if (_kept.Count >= MaxEntries) return null;
+            Purge(Now);
             var mine = _kept.Where(e => e.Value.Post.Session == post.Session).OrderBy(e => e.Value.Seq).Select(e => e.Key).ToList();
             for (var i = 0; i <= mine.Count - MaxPerSession; i++) _kept.Remove(mine[i]);
+            while (_kept.Count >= MaxEntries) _kept.Remove(_kept.MinBy(e => e.Value.Seq).Key);
             _kept[id] = (post, ++_seq);
         }
         return id;
@@ -82,6 +82,9 @@ internal sealed class ResumeMemory(TimeProvider? clock = null)
             return post.Until > Now ? post : null;
         }
     }
+
+    /// <summary>Drops the post of this session under this id (the person cancelled); nothing happens for another session's id.</summary>
+    public void Drop(Guid session, string? id) => Take(session, id);
 
     /// <summary>Whether this session still has a post under this id; takes nothing.</summary>
     public bool Exists(Guid session, string? id)

@@ -19,12 +19,14 @@ namespace Base.Web;
 internal static class EventStreamWriter
 {
     /// <summary>How long a producer that ignores the cancellation of a left client is waited for before it is let go (and disposed when it finally returns).</summary>
-    private static readonly TimeSpan Grace = TimeSpan.FromSeconds(5);
+    internal static TimeSpan Grace { get; set; } = TimeSpan.FromSeconds(5);
+
+    private static readonly TimeSpan WriteFloor = TimeSpan.FromSeconds(2);
 
     internal static readonly Error TooLong = new(ErrorKind.Failed, "stream.too_long", "The stream reached its time limit.");
     internal static readonly Error SessionEnded = new(ErrorKind.Unauthorized, "stream.session_ended", "The session ended.");
 
-    public static async Task WriteAsync(HttpContext ctx, RequestScope scope, IEventStream stream, string path, TimeSpan maxAge, bool checkSession)
+    public static async Task WriteAsync(HttpContext ctx, RequestScope scope, IEventStream stream, string path, TimeSpan maxAge, bool checkSession, IDisposable? place = null)
     {
         var response = ctx.Response;
         var ct = ctx.RequestAborted;
@@ -44,6 +46,16 @@ internal static class EventStreamWriter
             return await scope.CallerStillHoldsAsync(ct) ? null : SessionEnded;
         }
 
+        // every write is bounded by the time the stream has left (and by one heartbeat): a client that stops reading cannot hold a blocked write past MaxSeconds (a socket buffer that is full blocks it, and a token that nobody cancels would wait for ever)
+        async Task Put(string text)
+        {
+            var left = maxAge - Stopwatch.GetElapsedTime(started);
+            using var bound = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            bound.CancelAfter(Min(heartbeat > WriteFloor ? heartbeat : WriteFloor, left));          // one heartbeat (never less than a couple of seconds, so a slow moment is no fault), and never past the end of the stream
+            try { await WriteAsync(response, text, bound.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new IOException("The client did not read the stream in time."); }
+        }
+
         response.StatusCode = StatusCodes.Status200OK;
         response.ContentType = "text/event-stream; charset=utf-8";
         response.Headers.CacheControl = "no-store";
@@ -55,7 +67,7 @@ internal static class EventStreamWriter
         Task<bool>? pending = null;
         try
         {
-            await WriteAsync(response, ": ready\n\n", ct);
+            await Put(": ready\n\n");
             en = stream.Boxed(run.Token).GetAsyncEnumerator(run.Token);
             try
             {
@@ -70,18 +82,18 @@ internal static class EventStreamWriter
                         ct.ThrowIfCancellationRequested();
                         // a quiet stream looks at its session at every heartbeat
                         if (await EndReasonAsync(heartbeatDue: true) is { } why) throw new EventStreamException(why);
-                        await WriteAsync(response, ": ping\n\n", ct);
+                        await Put(": ping\n\n");
                         continue;
                     }
                     await beat.CancelAsync();
                     var more = await pending;
                     pending = null;
                     if (!more) break;
-                    await WriteAsync(response, Frame(en.Current), ct);
+                    await Put(Frame(en.Current));
                     items++;
                     if (await EndReasonAsync() is { } ended) throw new EventStreamException(ended);
                 }
-                if (stream.SendDone) await WriteAsync(response, FrameOf(new SseEvent("done", "{\"items\":" + items.ToString(CultureInfo.InvariantCulture) + "}")), ct);
+                if (stream.SendDone) await Put(FrameOf(new SseEvent("done", "{\"items\":" + items.ToString(CultureInfo.InvariantCulture) + "}")));
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { outcome = "aborted"; }          // the client left (while waiting, or while a frame was written)
             catch (IOException) { outcome = "aborted"; }
@@ -93,7 +105,7 @@ internal static class EventStreamWriter
                 string data;
                 try { data = stream.ErrorData is { } shape ? shape(error) : JsonSerializer.Serialize(new ErrorBody(error.Code, error.Message, error.Fields), WebJson.Default.ErrorBody); }
                 catch { data = "{\"error\":\"stream.failed\",\"message\":\"The stream failed.\"}"; }          // the app's shaping of an error never ends the stream without one
-                try { await WriteAsync(response, FrameOf(new SseEvent("error", data)), ct); }
+                try { await Put(FrameOf(new SseEvent("error", data))); }
                 catch (Exception w) when (w is OperationCanceledException or IOException) { outcome = "aborted"; }
             }
         }
@@ -101,7 +113,8 @@ internal static class EventStreamWriter
         finally
         {
             await run.CancelAsync();
-            if (en is not null) await EndAsync(en, pending, log, path);
+            if (en is not null) await EndAsync(en, pending, log, path, place);
+            else place?.Dispose();
             // the counts of the request cannot go in a header after the first byte: they go to the log (what the framework took for this request; a stream is an Execute service, so it holds no connection of the framework)
             log?.LogInformation("Stream {Path} {Outcome}: items={Items} ms={Ms} calls={Calls} trips={Trips} statements={Statements} fconns={Fconns} held={Held}",
                 path, outcome, items, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds, scope.ServiceCalls, scope.Trips, scope.Statements, scope.ForeignConnections, scope.Sql.Holds);
@@ -119,7 +132,7 @@ internal static class EventStreamWriter
     /// <summary>
     /// Disposes the enumerator when no call to it is pending (an enumerator must not be disposed while one is). A producer that ignores the cancellation of a client that left is waited for a few seconds and then let go: it is disposed when it comes back.
     /// </summary>
-    private static async Task EndAsync(IAsyncEnumerator<object?> en, Task<bool>? pending, ILogger? log, string path)
+    private static async Task EndAsync(IAsyncEnumerator<object?> en, Task<bool>? pending, ILogger? log, string path, IDisposable? place)
     {
         if (pending is { IsCompleted: false } p)
         {
@@ -127,17 +140,22 @@ internal static class EventStreamWriter
             if (!p.IsCompleted)
             {
                 log?.LogWarning("The producer of the stream {Path} ignores the cancellation of a client that left.", path);
-                _ = DisposeWhenDoneAsync(en, p);
+                _ = DisposeWhenDoneAsync(en, p, place);          // the caller's place stays taken until the producer really ends: a producer that is deaf cannot be multiplied by opening streams
                 return;
             }
         }
         try { await en.DisposeAsync(); } catch (Exception e) { log?.LogWarning("Ending the producer of the stream {Path} failed ({Type}).", path, e.GetType().Name); }
+        finally { place?.Dispose(); }
     }
 
-    private static async Task DisposeWhenDoneAsync(IAsyncEnumerator<object?> en, Task pending)
+    private static async Task DisposeWhenDoneAsync(IAsyncEnumerator<object?> en, Task pending, IDisposable? place)
     {
-        try { await pending; } catch { /* cancelled or failed: nothing to tell anybody */ }
-        try { await en.DisposeAsync(); } catch { /* the same */ }
+        try
+        {
+            try { await pending; } catch { /* cancelled or failed: nothing to tell anybody */ }
+            try { await en.DisposeAsync(); } catch { /* the same */ }
+        }
+        finally { place?.Dispose(); }
     }
 
     private static async Task WriteAsync(HttpResponse response, string text, CancellationToken ct)

@@ -19,7 +19,7 @@ public class EventStreamTests
     private const string Key = "Bearer test-door-key-1";
 
     public sealed record Count(int N, string? Mode = null);
-    public sealed record Tick(int I);
+    public sealed record Tick(int I, string? Pad = null);
 
     /// <summary>What the producers tell a test, and the gate a test opens one item at a time.</summary>
     public sealed class Probe
@@ -54,7 +54,8 @@ public class EventStreamTests
                 if (input.Mode == "quiet") await Task.Delay(450, ct);
                 for (var i = 1; i <= input.N; i++)
                 {
-                    yield return new Tick(i);
+                    yield return input.Mode == "big" ? new Tick(i, new string('x', 300_000)) : new Tick(i);
+                    if (input.Mode == "deaf" && i == 1) await Task.Delay(2500, CancellationToken.None);          // a producer that ignores the token
                     if (input.Mode == "busy") await Task.Delay(40, ct);
                     if (input.Mode == "gate" && i < input.N) await probe.Next.WaitAsync(ct);
                     if (input.Mode == "fail" && i == 1) throw new EventStreamException(new Error(ErrorKind.Unavailable, "upstream.down", "The upstream is down."));
@@ -99,6 +100,12 @@ public class EventStreamTests
         public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
     }
 
+    [ServiceEndpoint("POST", "/api/v1/one", Stream = true, MaxOpen = 1)]
+    public sealed class UserOne(Probe probe, IHttpContextAccessor accessor) : CountService(probe, accessor)
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read");
+    }
+
     private static ValueTask<bool> KeyOk(HttpContext ctx) => ValueTask.FromResult(ctx.Request.Headers.Authorization == Key || ctx.Request.Headers.Authorization == OtherKey);
 
     private static Task AppShape(HttpContext ctx, Error error)
@@ -107,10 +114,12 @@ public class EventStreamTests
         return ctx.Response.WriteAsync(JsonSerializer.Serialize(new { error = new { code = error.Code, message = error.Message } }));
     }
 
-    private static async Task<(StartAppKit Kit, Probe Probe)> StartAsync(TestDb db, Func<HttpContext, Error, Task>? writer = null)
+    private static string? KeyOfHeader(HttpContext ctx) => ctx.Request.Headers.Authorization.ToString();
+
+    private static async Task<(StartAppKit Kit, Probe Probe)> StartAsync(TestDb db, Func<HttpContext, Error, Task>? writer = null, Func<HttpContext, string?>? key = null)
     {
         var probe = new Probe();
-        var kit = await StartAppKit.StartAsync(db, options: o => o with { Doors = [new ApiDoor("/api/feed", KeyOk, 1024) { Refuse = writer }] }, configure: b =>
+        var kit = await StartAppKit.StartAsync(db, options: o => o with { Doors = [new ApiDoor("/api/feed", KeyOk, 1024) { Refuse = writer, Key = key ?? KeyOfHeader }] }, configure: b =>
         {
             b.Services.AddHttpContextAccessor();
             b.Services.AddSingleton(probe);
@@ -119,6 +128,8 @@ public class EventStreamTests
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<DoorCount>());
             b.Services.AddSingleton<UserCount>();
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserCount>());
+            b.Services.AddSingleton<UserOne>();
+            b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserOne>());
             b.Services.AddSingleton<UserLong>();
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserLong>());
             b.Services.AddSingleton<DoorLong>();
@@ -475,7 +486,7 @@ public class EventStreamTests
     [Fact]
     public void The_limits_of_a_stream_are_checked_when_the_service_is_declared()
     {
-        ApiDoor[] doors = [new("/api/feed", KeyOk, 1024)];
+        ApiDoor[] doors = [new("/api/feed", KeyOk, 1024) { Key = KeyOfHeader }];
         var good = ServiceEndpoints.Declared([new UserLong(new Probe(), new HttpContextAccessor()), new DoorLong(new Probe(), new HttpContextAccessor())], doors);
         Assert.Equal(2, good.Count);
         Assert.Contains("MaxOpen is 1 to 1000", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([new NoPlaces()], doors)).Message);
@@ -506,6 +517,79 @@ public class EventStreamTests
         protected override ValueTask<Result<string>> Run(Call<None> c) => ValueTask.FromResult<Result<string>>("x");
     }
 
+    [Fact]
+    public async Task A_door_with_a_stream_must_name_its_key_and_a_varied_header_cannot_dodge_the_count()
+    {
+        // M1: the start stops for a door with a stream and no Key; nothing is guessed from a header
+        var keyless = new ApiDoor("/api/feed", KeyOk, 1024);
+        Assert.Contains("must set ApiDoor.Key", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([new DoorCount(new Probe(), new HttpContextAccessor())], [keyless])).Message);
+        // a door without a stream needs none
+        Assert.Empty(ServiceEndpoints.Declared([], [keyless]));
+
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db, key: _ => "the-one-key");                       // the check accepts two spellings of the header, the door says it is one key
+        await using var _ = kit;
+        HttpRequestMessage Long(string authorization) { var r = Door(new Count(1, "hang"), authorization); r.RequestUri = new Uri("/api/feed/long", UriKind.Relative); return r; }
+        var first = await HoldAsync(kit, Long(Key));
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await kit.Client.SendAsync(Long(OtherKey), TestContext.Current.CancellationToken)).StatusCode);
+        first.Left.Cancel(); first.Response.Dispose();
+
+        // a door whose Key says nothing for a request (or throws) lets no stream start, and nothing ran
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (kit2, probe2) = await StartAsync(db2, key: _ => null);
+        await using var __ = kit2;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await kit2.Client.SendAsync(Door(new Count(1, "hang")), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(0, probe2.Started);
+        Assert.Equal(1, probe.Started);
+    }
+
+    [Fact]
+    public async Task A_place_comes_back_only_when_the_producer_has_really_ended_not_after_the_grace_time()
+    {
+        var grace = EventStreamWriter.Grace;
+        EventStreamWriter.Grace = TimeSpan.FromMilliseconds(200);
+        try
+        {
+            await using var db = await TestDb.CreateAsync(migrate: false);
+            var (kit, probe) = await StartAsync(db);
+            await using var _ = kit;
+            var member = await kit.AddPersonAsync("Test Person", "member");
+            var (response, lines, left) = await HoldAsync(kit, User(new Count(2, "deaf"), member, "/api/v1/one"));        // MaxOpen = 1; the producer ignores the token for 2.5 s
+            using var __ = left;
+            Assert.Equal("data: {\"i\":1}", await FrameAsync(lines));
+            left.Cancel(); response.Dispose();
+            await Task.Delay(900, TestContext.Current.CancellationToken);                                            // the grace time (200 ms) is long over, the producer is still deaf
+            var early = await kit.Client.SendAsync(User(new Count(1, "hang"), member, "/api/v1/one"), TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.TooManyRequests, early.StatusCode);
+            // when the producer is over the place is free
+            await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            HttpResponseMessage later;
+            var tries = 0;
+            do { later = await kit.Client.SendAsync(User(new Count(1, "hang"), member, "/api/v1/one"), HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken); }
+            while (later.StatusCode == HttpStatusCode.TooManyRequests && ++tries < 50 && await Task.Delay(100, TestContext.Current.CancellationToken).ContinueWith(_ => true));
+            Assert.Equal(HttpStatusCode.OK, later.StatusCode);
+            later.Dispose();
+        }
+        finally { EventStreamWriter.Grace = grace; }
+    }
+
+    [Fact]
+    public async Task A_client_that_stops_reading_cannot_hold_a_stream_past_its_longest_life()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("Test Person", "member");
+        // items of 300 KB and a reader that never reads: the write blocks (the pipe is full); MaxSeconds = 1 ends the stream anyway
+        var left = new CancellationTokenSource();
+        var (response, _) = await OpenAsync(kit, User(new Count(10, "big"), member, "/api/v1/long"), left.Token);
+        using var __ = response;
+        await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(8), TestContext.Current.CancellationToken);       // the producer was told to stop: the stream ended by itself
+        await LogHasAsync(kit, "Stream /api/v1/long ");
+        Assert.DoesNotContain("Stream /api/v1/long done", kit.Logs.All);                                          // it did not get to write all ten items: a blocked write was cut off
+        left.Cancel();
+    }
+
     private sealed class WrongOutput : Service<None, string>
     {
         public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
@@ -515,7 +599,7 @@ public class EventStreamTests
     [Fact]
     public void A_stream_is_declared_only_for_an_execute_service_of_a_person_or_a_door_with_an_event_stream_as_its_output()
     {
-        ApiDoor[] doors = [new("/api/feed", KeyOk, 1024)];
+        ApiDoor[] doors = [new("/api/feed", KeyOk, 1024) { Key = KeyOfHeader }];
         var probe = new Probe();
         var accessor = new HttpContextAccessor();
         var good = ServiceEndpoints.Declared([new DoorCount(probe, accessor), new UserCount(probe, accessor)], [.. doors, new("/api/other", KeyOk, 1)]);

@@ -158,6 +158,9 @@ public sealed class PageContext
         return _request.Query.TryGetValue(name, out var v) ? v.ToString() : null;
     }
 
+    /// <summary>The person cancelled: drops the post this session keeps under the id (the confirm page's Cancel). Another session's id does nothing.</summary>
+    public void ResumeDrop(string? id) { if (Caller is { } c) _memory?.Drop(c.SessionId, id); }
+
     /// <summary>A value of the query that was given exactly once; null when it is missing or given more than once (nobody may hide a second value behind the first). Reads the address of the original post when a post is run again after a proof (AUTH-15).</summary>
     public string? QueryOnce(string name)
     {
