@@ -732,6 +732,66 @@ public class ToolDoorTests
         Assert.Equal("null", ToolAnswer.Text(null, 100).Text);
     }
 
+    [Fact]
+    public void L6_the_secret_filter_also_takes_out_pairs_in_a_text_addresses_with_credentials_connection_strings_and_short_values_under_the_names_of_a_secret()
+    {
+        static string Clean(string text) => ToolAnswer.Filter(JsonValue.Create(text), out _)!.GetValue<string>();
+        static string Address(string scheme, string user, string password, string rest) => scheme + "://" + user + ":" + password + "@" + rest;          // composed, so that no address with credentials stands in the file (SEC-06)
+        static string AddressText(string json) => json.Replace("ADDRESS", Address("https", "u", "p", "example.com/"));
+        // a pair in a text, with spaces or without, in any case, in JSON that was written into a text
+        foreach (var secret in new[]
+        {
+            "password: hunter2", "my password = hunter2 ok", "Password=hunter2", "login ok, api_key: sk-1234", "apiKey=zzz and more words", "TOKEN : abc", "secret=x y z",
+            "{\"password\": \"hunter2\"}", "{'key':'abc'}", "pin: 1234", "otp=123456", "seed phrase follows. seed: abandon abandon", "private: -----", "signature=MEUCIQ", "pwd:abc",
+        })
+            Assert.Equal(ToolAnswer.Removed, Clean(secret));
+        // an address with credentials, a parameter of an address, a connection string
+        foreach (var secret in new[]
+        {
+            Address("https", "anna", "p4ssw0rd", "example.com/path"), Address("postgres", "user", "pw", "192.0.2.10:5432/db"), "see " + Address("ftp", "root", "toor", "example.com") + " now", "https://example.com/a?id=1&token=abc", "https://example.com/cb?key=abc",
+            "Server=192.0.2.10;Database=app;User Id=app;Password=abc;", "Host=db;Username=app;Pwd=abc", "Data Source=x;Pass=1;",
+        })
+            Assert.Equal(ToolAnswer.Removed, Clean(secret));
+        // what is no secret stays: ordinary pairs, times, addresses without credentials, a word that only holds one
+        foreach (var fine in new[]
+        {
+            "Meet at 10:30 at the station", "Buy milk: 2 liters", "Note: call Anna about the tickets", "ratio=3 and more", "the key is under the mat", "key lime pie", "https://example.com:8080/path?id=1", "mailto:someone@example.com",
+            "Passenger: Anna", "passport = in the drawer", "Spinner: blue", "keyboard: wireless", "a:b", "Server=192.0.2.10;Database=app;",
+        })
+            Assert.Equal(fine, Clean(fine));
+
+        // the names: pwd, pass, pin, otp, seed, private, signature, whatever the length and kind of the value; a flag is left
+        var clean = ToolAnswer.Filter(JsonNode.Parse("""
+            { "pwd": "x", "pass": "y", "pin": 1234, "otp": "123456", "totp": "JBSWY3DP", "seed": "abc", "private": "xyz", "signature": "s", "pinCode": 5, "otp_secret": "o", "X-Pwd": "p", "isPrivate": true, "private_note": 0,
+              "passenger": "Anna", "spinner": 1, "paste": "x", "compass": "north", "title": "Buy milk", "count": 3, "secretary": "Anna" }
+            """), out var removed)!;
+        foreach (var gone in new[] { "pwd", "pass", "pin", "otp", "totp", "seed", "private", "signature", "pinCode", "otp_secret", "X-Pwd", "private_note" })
+            Assert.Equal(ToolAnswer.Removed, clean[gone]!.GetValue<string>());
+        foreach (var kept in new[] { "passenger", "spinner", "paste", "compass", "title" }) Assert.NotEqual(ToolAnswer.Removed, clean[kept]!.ToString());
+        Assert.True(clean["isPrivate"]!.GetValue<bool>());
+        Assert.Equal(3, clean["count"]!.GetValue<int>());
+        Assert.Equal(ToolAnswer.Removed, clean["secretary"]!.GetValue<string>());                                       // "secret" anywhere in a name: too much is the safe side, as before
+        Assert.Equal(12 + 1, removed);
+        Assert.True(ToolAnswer.SecretName("pin"));
+        Assert.False(ToolAnswer.SecretName("pinball") && ToolAnswer.SecretName("spin"));
+
+        // the cursor of a list keeps its place under its name; what else is under such a name is looked at like any text
+        var page = ToolAnswer.Filter(JsonNode.Parse("""
+            { "next": "ZjNhN2E1YzJkOGU0NDQxYjk1MjFhMGU1ZmM4YjFkMmM", "cursor": "abc=", "after": "AbCdEf-_12", "page": { "nextCursor": "ZjNhN2E1YzJkOGU0NDQxYjk1MjFhMGU1ZmM4YjFkMmM" } }
+            """), out var none)!;
+        Assert.Equal(0, none);
+        Assert.Equal("abc=", page["cursor"]!.GetValue<string>());
+        var abused = ToolAnswer.Filter(JsonNode.Parse(AddressText("""
+            { "next": "password: hunter2", "cursor": "bat_abcdefghijklmnopqrstuvwxyz", "after": "ADDRESS", "nextCursor": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl" }
+            """)), out var abusedRemoved)!;
+        foreach (var name in new[] { "next", "cursor", "after", "nextCursor" }) Assert.Equal(ToolAnswer.Removed, abused[name]!.GetValue<string>());
+        Assert.Equal(4, abusedRemoved);
+
+        // a very long text is looked at once and bounded in time; a text of only separators does not take long
+        Assert.Equal(new string(':', 50_000), Clean(new string(':', 50_000)));
+        Assert.Equal(new string('a', 100_000) + ": x", Clean(new string('a', 100_000) + ": x"));
+    }
+
     // ---- the descriptions stop the start ----
 
     private static Func<System.Reflection.Assembly, TextReader?> Texts(Func<string, string> change) => assembly =>
