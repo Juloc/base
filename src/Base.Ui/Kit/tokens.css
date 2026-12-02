@@ -119,6 +119,7 @@
 
   /* ---- the card of the look: near white and a little see-through in light, a solid lifted surface in dark (no muddy see-through boxes); the old names stay (every part uses them) ---- */
   --glass: light-dark(oklch(1 0 0 / 0.8), oklch(from var(--accent-base) 0.215 min(c, 0.024) h));
+  --lifted: light-dark(var(--surface), oklch(from var(--accent-base) 0.215 min(c, 0.024) h));     /* a sheet: solid, in dark the lifted card tone */
   --glass-strong: light-dark(oklch(1 0 0 / 0.88), oklch(from var(--accent-base) 0.26 min(c, 0.03) h));     /* the pill, the side menu, a menu that floats */
   --blur: blur(20px) saturate(140%);
   --blur-bar: blur(22px) saturate(150%);

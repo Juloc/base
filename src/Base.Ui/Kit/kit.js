@@ -35,5 +35,5 @@ document.addEventListener('click', (e) => {
   const sw = t?.closest('button.sw[role="switch"]');
   if (sw) { sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')); return; }
   const st = t?.closest('.step > button');
-  if (st) { const s = st.parentElement, n = s.querySelector('b'), bs = s.querySelectorAll(':scope > button'); if (!n) return; const v = Math.max(5, (parseInt(n.textContent) || 0) + (st === bs[0] ? -5 : 5)); n.innerHTML = ''; const sp = document.createElement('span'); sp.textContent = String(v); n.append(sp); }
+  if (st) { const s = st.parentElement, n = s.querySelector('b'), bs = s.querySelectorAll(':scope > button'); if (!n) return; const v = Math.max(5, (parseInt(n.textContent) || 0) + (st === bs[0] ? -5 : 5)); n.replaceChildren(); const sp = document.createElement('span'); sp.textContent = String(v); n.append(sp); }
 });

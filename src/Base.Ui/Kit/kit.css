@@ -2784,10 +2784,10 @@ html body .pillbox > nav.pill { display: flex !important; }
 .phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme="light"]) .mini .thumb { background: oklch(1 0 0 / 0.12); }
-  :root:not([data-scheme="light"]) .sheet { background: var(--glass); }
+  :root:not([data-scheme="light"]) .sheet { background: var(--lifted); }
 }
 :root[data-scheme="dark"] .mini .thumb { background: oklch(1 0 0 / 0.12); }
-:root[data-scheme="dark"] .sheet { background: var(--glass); }
+:root[data-scheme="dark"] .sheet { background: var(--lifted); }
 /* the tag of a row stands at the right at every width, a phone too: the text takes what is left and wraps inside itself */
 .row.wrap:has(> .badge) { flex-wrap: nowrap; }
 .row.wrap:has(> .badge) > .g { flex: 1 1 0; min-width: 0; }
