@@ -753,6 +753,7 @@ aiact.col.action = Action
 aiact.result.ok = Done
 aiact.result.approval_needed = Waited for approval
 aiact.result.approval_mismatch = Other values than approved
+aiact.result.step_up_needed = Waited for a second factor
 aiact.result.read_only = Token reads only
 aiact.result.forbidden = Not allowed
 aiact.result.not_found = Not found

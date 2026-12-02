@@ -130,7 +130,7 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
 
     private ToolActivity _activity = new([]);
 
-    private static string ResultKind(string result) => result == "ok" ? "ok" : result is "approval_needed" or "approval_mismatch" ? "accent" : "danger";
+    private static string ResultKind(string result) => result == "ok" ? "ok" : result is "approval_needed" or "approval_mismatch" or "step_up_needed" ? "accent" : "danger";
 
     private static readonly Column<ToolActivityRow>[] Columns =
     [

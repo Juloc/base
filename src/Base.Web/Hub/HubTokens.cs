@@ -14,7 +14,7 @@ public sealed record HubIdToken(string Sub, string Sid, string? Name, string? Ro
 /// (<c>cli</c>, for the history only), <see cref="Tool"/> and <see cref="Args"/> what the call is for (the unprefixed tool name, and <c>base64url(SHA-256(JCS(arguments)))</c>, see <see cref="ToolArgs"/>), <see cref="Mode"/> how the call claims its right, <see cref="Jti"/> its
 /// one use. For a request that is not a tool call the door reads the method name as <see cref="Tool"/> and <c>params</c> as the arguments.
 /// </summary>
-internal sealed record HubStatement(string Sub, string Azp, string ClientId, string ClientName, string Tool, string Args, ToolMode Mode, string Jti, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt);
+internal sealed record HubStatement(string Sub, string Azp, string ClientId, string ClientName, string Tool, string Args, ToolMode Mode, string Jti, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, bool StepUp = false);
 
 /// <summary>The checked statements of a logout token.</summary>
 public sealed record HubLogoutToken(string? Sub, string? Sid, string Jti, DateTimeOffset ExpiresAt);
@@ -186,7 +186,14 @@ public sealed class HubTokens(HubDirectory directory, TimeProvider clock)
             if (p.Text("sub") is not { } sub || p.Text("azp") is not { } azp || cliId is null || cliName is null || mode is null
                 || p.Text("tool") is not { Length: <= 64 } tool || p.Text("args") is not { } args || !ArgsShape(args) || p.Text("jti") is not { Length: >= 22 } jti || !jti.All(JtiChar))
                 return No("claims");
-            return new StatementRead(new HubStatement(sub, azp, cliId, cliName, tool, args, mode.Value, jti, issued, expires), null);
+            // stp (optional): the hub says that the person's "Allow" used a fresh second factor; present, it must be a JSON boolean. It counts for the mode approved only (TOOL-03)
+            var stepUp = false;
+            if (p.Raw("stp") is { } stp)
+            {
+                if (stp.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return No("claims");
+                stepUp = stp.ValueKind == JsonValueKind.True && mode == ToolMode.Approved;
+            }
+            return new StatementRead(new HubStatement(sub, azp, cliId, cliName, tool, args, mode.Value, jti, issued, expires, stepUp), null);
         }
     }
 

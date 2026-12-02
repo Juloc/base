@@ -69,10 +69,10 @@ public sealed class ToolStatementTests
         }
 
         /// <summary>A call of a tool with a statement the hub signed for it (the test changes nothing unless it says so).</summary>
-        public Task<Reply> CallAsync(string tool, object arguments, string sub = "sub-mia", string mode = "read", Action<Dictionary<string, object>>? tamper = null, string? bearer = null, string? statement = null, object? sentArguments = null)
+        public Task<Reply> CallAsync(string tool, object arguments, string sub = "sub-mia", string mode = "read", Action<Dictionary<string, object>>? tamper = null, string? bearer = null, string? statement = null, object? sentArguments = null, bool stp = false)
         {
             var args = JsonSerializer.Serialize(arguments);
-            statement ??= Hub.Statement(sub, tool, args, mode, tamper: tamper);
+            statement ??= Hub.Statement(sub, tool, args, mode, tamper: stp ? c => { c["stp"] = true; tamper?.Invoke(c); } : tamper);
             return SendAsync(Rpc("tools/call", new { name = tool, arguments = sentArguments ?? arguments }), statement, bearer);
         }
 
@@ -146,8 +146,8 @@ public sealed class ToolStatementTests
         Assert.DoesNotContain("plutonium", await w.Db.ScalarAsync<string>("select string_agg(coalesce(detail, ''), ' ') from account_audit"));
         Assert.DoesNotContain("secret", await w.Db.ScalarAsync<string>("select string_agg(coalesce(detail, ''), ' ') from account_audit"));
 
-        // a dangerous tool runs when approved (never freed), and then the entry is gone
-        var (gone, _) = World.Result(await w.CallAsync("delete_item", new { id = made }, mode: "approved"));
+        // a dangerous tool runs when approved with a fresh second factor (stp, decision 353; never freed), and then the entry is gone
+        var (gone, _) = World.Result(await w.CallAsync("delete_item", new { id = made }, mode: "approved", stp: true));
         Assert.False(gone);
         Assert.Equal(0, await w.ItemsAsync(w.Mia.Id));
 
@@ -168,6 +168,37 @@ public sealed class ToolStatementTests
         var reordered = await w.SendAsync("""{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"create_item","arguments":{ "note": "", "title":"Buy tea" }}}""", w.Hub.Statement("sub-mia", "create_item", args, "approved"));
         Assert.False(World.Result(reordered).IsError);
         Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+    }
+
+    [Fact]
+    public async Task A_dangerous_tool_needs_the_stp_claim_in_an_approved_statement_and_the_refusal_carries_the_preview_and_has_its_line()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 1);
+        var item = await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", w.Mia.Id);
+        static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
+
+        // approved without stp (or with stp false): refused before anything runs, with the preview so the asking app can propose it again as dangerous
+        foreach (var withFalse in new[] { false, true })
+        {
+            var (error, text) = World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", tamper: withFalse ? c => c["stp"] = false : null));
+            Assert.True(error);
+            Assert.Equal("step_up_needed", Code(text));
+            Assert.Contains("second factor", Parse(text)["message"]!.GetValue<string>());
+            Assert.Equal("delete this entry for good", Parse(text)["preview"]!["action"]!.GetValue<string>());
+            Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+        }
+        // stp only counts with the mode approved: a freed or read statement that says stp is no approval
+        Assert.Equal("approval_needed", Code(World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "freed", stp: true)).Text));
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+        // the refusal has its line as any refusal, with the mode that was claimed
+        Assert.Equal(2, (await HistoryAsync(w.Db)).Count(l => l.Contains("tool=delete_item result=step_up_needed mode=approved")));
+        // a routine tool needs no stp
+        Assert.False(World.Result(await w.CallAsync("create_item", new { title = "Buy tea", note = "" }, mode: "approved")).IsError);
+        // with stp the dangerous tool runs, once
+        Assert.False(World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", stp: true)).IsError);
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));          // the entry is gone, the routine one made above is there
+        Assert.Contains("tool=delete_item result=ok mode=approved", string.Join('\n', await HistoryAsync(w.Db)));
     }
 
     [Fact]
@@ -239,6 +270,9 @@ public sealed class ToolStatementTests
         ("the client is missing", "claims", c => c.Remove("cli"), null, false),
         ("the client has no name", "claims", c => c["cli"] = new Dictionary<string, object> { ["id"] = "claude-code" }, null, false),
         ("the person is missing", "claims", c => c.Remove("sub"), null, false),
+        ("stp is a string", "claims", c => c["stp"] = "true", null, false),
+        ("stp is a number", "claims", c => c["stp"] = 1, null, false),
+        ("stp is null", "claims", c => c["stp"] = null!, null, false),
     ];
 
     [Fact]
