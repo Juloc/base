@@ -44,7 +44,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Action bar", "The main step of a page or something that waits for a decision. On a phone it floats above the menu, on a wide screen it sits at the bottom of the content (here it is held in its box).", typeof(ActionBar))]
+    [Example("Frame", "Action bar", "The main step of a page or something that waits for a decision. On a phone it is folded into the pill (the first primary link is the plus, the other actions are in the three-dots menu), on a wide screen it floats at the bottom of the content (here it is held in its box).", typeof(ActionBar))]
     private static IComponent ActionBarExample()
     {
         // show
