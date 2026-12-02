@@ -6,15 +6,16 @@ using Base.Ui;
 namespace Base.Web.Pages;
 
 /// <summary>
-/// The access tokens (1.3, TOOL-02, SEC-07), for whoever holds the permission of the settings: a token is the key of one person to the tool door (the next slice), made by the person themself or, for another person, by an administrator. The list shows the
+/// The access tokens (1.3, TOOL-02, SEC-07), for every signed-in person (their own, with a link to take them back; making one needs the permission of the settings, decision 352): a token is the key of one person to the tool door (the next slice), made by the person themself or, for another person, by an administrator. The list shows the
 /// name, the person, what the token may (read only or read and write), when it ends, when it was last used and its state, with a link to take it back. An administrator sees everybody's tokens, anyone else only their own. Never a token, not even its hash.
 /// </summary>
-[Page(AccessTokensPage.Address, BasePermissions.Settings)]
+[Page(AccessTokensPage.Address, Permissions.Session)]
 internal sealed class AccessTokensPage(ListAccessTokens list) : Page
 {
     public const string Address = "/settings/access-tokens";
 
     private AccessTokenList _tokens = new([], [], false);
+    private bool _mayMake;
 
     private static string StateKind(string state) => state switch { AccessTokenState.Active => "ok", AccessTokenState.Revoked => "danger", _ => "accent" };
 
@@ -38,11 +39,14 @@ internal sealed class AccessTokensPage(ListAccessTokens list) : Page
         var result = await c.Run(list, default);
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _tokens = result.Value;
+        _mayMake = c.Allows(BasePermissions.Settings);
     }
 
     public override void Define(PageBody page)
     {
-        page.Title("tokens.title").Sub("tokens.intro").Action(new LinkButton(AccessTokensPage.Address + "/new", "tokens.new", ButtonKind.Primary) { IconName = Ic.Plus });
+        // anyone signed in sees their own tokens and may take them back; making one needs the permission of the settings (decision 352)
+        page.Title("tokens.title").Sub("tokens.intro");
+        if (_mayMake) page.Action(new LinkButton(AccessTokensPage.Address + "/new", "tokens.new", ButtonKind.Primary) { IconName = Ic.Plus });
         page.Add(new Table<AccessTokenRow>(_tokens.Tokens, Columns, "tokens.empty") { LabelKey = "tokens.title", Empty = new EmptyState(Ic.Key, "tokens.empty") });
     }
 }
@@ -111,7 +115,7 @@ internal sealed class AccessTokenNewPage(ListAccessTokens list, CreateAccessToke
 /// The question before a token is taken back (DIALOG-01): the token stops at once and stays in the list as revoked. A dangerous step (AUTH-15): the proof is asked for at the post and used up by the call. A token that is not there, is already taken back
 /// or belongs to somebody else (for a person who is not an administrator) is a 404.
 /// </summary>
-[Page(AccessTokensPage.Address + "/{id:guid}/revoke", BasePermissions.Settings, MaxBody = 4096)]
+[Page(AccessTokensPage.Address + "/{id:guid}/revoke", Permissions.Session, MaxBody = 4096)]
 internal sealed class AccessTokenRevokePage(ListAccessTokens list, RevokeAccessToken revoke) : Page
 {
     private AccessTokenRow? _token;

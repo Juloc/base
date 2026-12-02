@@ -238,12 +238,13 @@ public class AccessTokenTests
         var vic = await kit.AddPersonAsync("vic", "viewer");
         var anna = await kit.AddPersonAsync("anna", "member");
 
-        // the viewer holds no permission of the settings: no page, no post
-        foreach (var url in new[] { "/settings/access-tokens", "/settings/access-tokens/new", $"/settings/access-tokens/{Guid.NewGuid()}/revoke" })
-            Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync(url, vic)).Response.StatusCode);
+        // the viewer holds no permission of the settings: making a token is not for them (no page, no post); their own tokens are (decision 352, see L5)
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/access-tokens/new", vic)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/settings/access-tokens", vic)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{Guid.NewGuid()}/revoke", vic)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await MakeAsync(kit, vic, person: vic.Id)).Response.StatusCode);
-        Assert.DoesNotContain("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", vic)).Html);
-        Assert.Contains("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", mia)).Html);          // a place of the person menu for whoever holds the permission
+        Assert.Contains("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", vic)).Html);          // a place of the person menu for every signed-in person
+        Assert.Contains("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", mia)).Html);
 
         // the administrator makes one for mia: it is mia's (she is the person it acts as), and both histories say who made it
         var forMia = await MakeAsync(kit, admin.Who, "for mia", "30", person: mia.Id);
@@ -293,6 +294,54 @@ public class AccessTokenTests
         Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens where name = 'for mia'"));
         Assert.Contains("of mia", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.revoke' and user_name = 'root'"));
         Assert.Contains("by root", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.revoke.by' and user_name = 'mia'"));
+    }
+
+    [Fact]
+    public async Task L5_a_person_always_sees_and_takes_back_their_own_tokens_also_without_the_permission_of_the_settings_but_makes_none_and_never_sees_others()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db, MembersMayMakeTokens);
+        await using var _ = kit;
+        var vic = await kit.AddPersonAsync("vic", "viewer");          // a viewer holds no permission of the settings
+        var mia = await kit.AddPersonAsync("mia", "member");
+
+        // a token of vic's, made for them by the administrator, and one of mia's
+        await kit.ConfirmedAsync(admin.Who);
+        var forVic = await MakeAsync(kit, admin.Who, "vics key", "30", person: vic.Id);
+        Assert.NotNull(forVic.Token);
+        await kit.ConfirmedAsync(mia);
+        Assert.NotNull((await MakeAsync(kit, mia, "mias key")).Token);
+        var vicsId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'vics key'");
+        var miasId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'mias key'");
+
+        // vic sees their own and only theirs, with the link to take it back, and no button to make one; the form to make one is closed to them
+        var page = await kit.VisitAsync("/settings/access-tokens", vic);
+        Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
+        var text = StartAppKit.Plain(page.Html);
+        Assert.Contains("vics key", text);
+        Assert.DoesNotContain("mias key", text);
+        Assert.Contains($"/settings/access-tokens/{vicsId}/revoke", page.Html);
+        Assert.DoesNotContain("/settings/access-tokens/new", page.Html);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/access-tokens/new", vic)).Response.StatusCode);
+        // somebody else's token is not found for them, by the question and by the post; the proof is not spent
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{miasId}/revoke", vic)).Response.StatusCode);
+        await kit.ConfirmedAsync(vic);
+        await kit.SendFormAsync($"/settings/access-tokens/{miasId}/revoke", vic);
+        Assert.Null(await TimeOf(db, "select revoked_at from access_tokens where id = $1", miasId));
+
+        // taking back their own still asks for a proof that is used up, then the token stops
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync($"/settings/access-tokens/{vicsId}/revoke", vic)).Response.StatusCode);
+        var done = await kit.SendFormAsync($"/settings/access-tokens/{vicsId}/revoke", vic);
+        Assert.Equal("/settings/access-tokens", StartAppKit.Location(done.Response));
+        Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens where id = $1", vicsId));
+        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", vic.Id));
+        var again = await kit.SendFormAsync($"/settings/access-tokens/{vicsId}/revoke", vic);
+        Assert.NotEqual(HttpStatusCode.OK, again.Response.StatusCode);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'token.revoke' and user_name = 'vic'"));
+        // the services say the same: the person's own list for any signed-in person, the administrator's for the administrator only
+        Assert.Equal(Permissions.Session, kit.App.Services.GetRequiredService<ListAccessTokens>().Info.Permission);
+        Assert.Equal(Permissions.Session, kit.App.Services.GetRequiredService<RevokeAccessToken>().Info.Permission);
+        Assert.Equal(BasePermissions.Settings, kit.App.Services.GetRequiredService<CreateAccessToken>().Info.Permission);
     }
 
     [Fact]
@@ -605,7 +654,11 @@ public class AccessTokenTests
         Assert.Equal(b.Id, asB.Caller!.UserId);
         Assert.Equal("member", asB.Caller.Role);
         Assert.Equal(ErrorKind.Forbidden, (await asB.Run(kit.App.Services.GetRequiredService<ListPeople>(), new PeopleQuery(null, 10), ct)).Error!.Kind);
-        Assert.Equal(ErrorKind.Forbidden, (await asB.Run(kit.App.Services.GetRequiredService<ListAccessTokens>(), default, ct)).Error!.Kind);
+        Assert.Equal(ErrorKind.Forbidden, (await asB.Run(kit.App.Services.GetRequiredService<CreateAccessToken>(), new NewAccessToken("more", 30, false), ct)).Error!.Kind);
+        // bob may see his own tokens (decision 352) and only his own: the administrator's list is not his
+        var bobsList = (await asB.Run(kit.App.Services.GetRequiredService<ListAccessTokens>(), default, ct)).Value;
+        Assert.False(bobsList.MayChoosePerson);
+        Assert.All(bobsList.Tokens, t => Assert.Equal("bob", t.PersonName));
         // and when bob is blocked at the moment of a write, the write changes nothing (AUTH-12)
         await using var late = await As(bToken);
         await db.ExecAsync("update users set state = 'blocked' where id = $1", b.Id);
