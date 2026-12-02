@@ -250,7 +250,8 @@ public class ConnectAskTests
         Assert.Equal("localhost", consent.Host);
         Assert.Equal(5001, consent.Port);
         Assert.Equal("/connect", consent.AbsolutePath);
-        Assert.Equal(["app", "code_challenge", "code_challenge_method", "return", "state", "want"], QueryHelpers.ParseQuery(consent.Query).Keys.Order().ToArray());
+        Assert.Equal(["app", "client_id", "code_challenge", "code_challenge_method", "return", "state", "want"], QueryHelpers.ParseQuery(consent.Query).Keys.Order().ToArray());
+        Assert.Equal("startapp", World.Q(consent, "client_id"));                  // the id this app has at the hub: the granter keeps it for the hub's statements (azp)
         Assert.Equal(Asker + "/connect/back", World.Q(consent, "return"));
         Assert.Equal("demo.read", World.Q(consent, "want"));
         Assert.Equal("S256", World.Q(consent, "code_challenge_method"));

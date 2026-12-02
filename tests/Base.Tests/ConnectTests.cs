@@ -33,6 +33,20 @@ public class ConnectRulesTests
         ConnectRules.Check(app, ret, want, state, challenge ?? Challenge, method, Declared);
 
     [Fact]
+    public void The_id_an_app_gives_for_the_hub_is_a_plain_id_and_only_a_claim()
+    {
+        Assert.Equal("ai", ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request!.ClientId);
+        Assert.Null(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared).Request!.ClientId);          // optional
+        foreach (var bad in new[] { "", "AI", "-ai", "a b", "ai/../x", "a@b", new string('a', 65), "ä" })
+            Assert.NotNull(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, bad).Error);
+        Assert.NotNull(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request);
+        foreach (var good in new[] { "ai", "my-app_2", "a.b", "1app", new string('a', 64) }) Assert.True(ConnectRules.ClientIdOk(good), good);
+        var request = ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request!;
+        Assert.True(ConnectRules.IsConsistent(request, Declared));
+        Assert.False(ConnectRules.IsConsistent(request with { ClientId = "Bad Id" }, Declared));
+    }
+
+    [Fact]
     public void S256_is_the_one_of_RFC_7636_and_a_verifier_that_is_not_the_one_never_matches()
     {
         // the example of RFC 7636, appendix B
@@ -1304,6 +1318,35 @@ public class ConnectTests
         // the German page
         var hans = await w.Kit.AddRealPersonAsync("hans", "admin", language: "de");
         Assert.Contains("Verbundene Apps", StartAppKit.Plain((await w.Kit.VisitAsync(list, hans.Who, "de")).Html));
+    }
+
+    [Fact]
+    public async Task The_id_the_app_gives_for_the_hub_is_shown_kept_with_its_key_replaced_when_it_connects_again_and_a_bad_one_is_an_error_page()
+    {
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [..World.Two.Scopes, ConnectScope.Tools] });
+        var p = Pkce.New();
+        var url = w.Url(p) + "&client_id=ai";
+        var (open, html) = await w.OpenAsync(url);
+        Assert.Equal(HttpStatusCode.OK, open.StatusCode);
+        Assert.Contains("ai", StartAppKit.Plain(html));
+        Assert.Contains("Id at the hub", StartAppKit.Plain(html));
+        var code = await w.CodeAsync(url);
+        Assert.Equal("ai", await w.Db.ScalarAsync<string>("select client_id from connect_codes"));
+        var (status, body, _) = await w.ExchangeAsync(code, p.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("ai", await w.Db.ScalarAsync<string>("select client_id from connected_apps"));
+        Assert.Equal("ai", (await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(JsonDocument.Parse(body).RootElement.GetProperty("key").GetString(), World.Ct))!.ClientId);
+
+        // connecting again without an id forgets it: the id belongs to the key, and a key without one cannot use the hub's statements
+        await w.FreshAsync();
+        var (key2, _) = await w.ConnectAsync();
+        Assert.Null(await w.Db.ScalarAsync<string?>("select client_id from connected_apps"));
+        Assert.Null((await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(key2, World.Ct))!.ClientId);
+
+        // a bad id is an error page here, never a redirect
+        var bad = await w.OpenAsync(w.Url(Pkce.New()) + "&client_id=Not%20An%20Id");
+        Assert.Equal(HttpStatusCode.BadRequest, bad.Response.StatusCode);
+        Assert.Contains("client_id", bad.Html);
     }
 
     [Fact]
