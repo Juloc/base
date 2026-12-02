@@ -1,0 +1,842 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Base.Accounts;
+using Base.Core;
+using Base.Data;
+using Base.Web;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Base.Tests;
+
+/// <summary>The words of the asking half of connect that need no host (CONTRACT-03): the state and the verifier this app makes, what is made of an answer, and the words a connect can end with.</summary>
+public class ConnectAskRulesTests
+{
+    private const string BaseUrl = "https://hub.example";
+
+    private static string Answer(string? key = "cak_0123456789abcdefghijklmnopqrstuvwxyz", string? baseUrl = BaseUrl, string scopes = "[\"ai\",\"signin\"]", string signin = "null", string? extra = null) =>
+        $$"""{"appId":"app-1","scopes":{{scopes}},"key":{{(key is null ? "null" : "\"" + key + "\"")}},"base":{{(baseUrl is null ? "null" : "\"" + baseUrl + "\"")}},"signin":{{signin}}{{(extra is null ? "" : "," + extra)}}}""";
+
+    [Fact]
+    public void The_state_and_the_verifier_are_256_random_bits_in_the_shape_the_protocol_wants()
+    {
+        var states = Enumerable.Range(0, 50).Select(_ => ConnectRules.NewState()).ToArray();
+        var verifiers = Enumerable.Range(0, 50).Select(_ => ConnectRules.NewVerifier()).ToArray();
+        Assert.Equal(50, states.Distinct().Count());
+        Assert.Equal(50, verifiers.Distinct().Count());
+        Assert.All(states, s => { Assert.Equal(43, s.Length); Assert.True(ConnectRules.StateShape(s)); Assert.Matches("^[A-Za-z0-9_-]+$", s); });
+        // RFC 7636: 43 to 128 characters of the unreserved set; and the challenge made of it is one a granter accepts
+        Assert.All(verifiers, v => { Assert.InRange(v.Length, 43, 128); Assert.True(ConnectRules.TokenShape(v)); Assert.True(ConnectRules.ChallengeOk(ConnectRules.S256(v))); Assert.True(ConnectRules.VerifierMatches(v, ConnectRules.S256(v))); });
+        Assert.Empty(states.Intersect(verifiers));
+    }
+
+    [Fact]
+    public void An_answer_is_used_only_when_every_field_is_what_the_protocol_says_and_unknown_fields_are_ignored()
+    {
+        var ok = ConnectClient.Parse(Answer(extra: "\"future\":{\"x\":1}"));
+        Assert.True(ok.Ok);
+        Assert.Equal("app-1", ok.Value.AppId);
+        Assert.Equal(["ai", "signin"], ok.Value.Scopes);
+        Assert.Equal(BaseUrl, ok.Value.Base);
+        Assert.Null(ok.Value.SignIn);
+        Assert.Null(ok.Value.Ai);
+
+        var full = ConnectClient.Parse(Answer(signin: "{\"issuer\":\"https://hub.example\",\"clientId\":\"app.client-1\",\"clientSecret\":\"secret-0000\"}", extra: "\"ai\":{\"base\":\"https://ai.example\",\"key\":\"cak_aaaaaaaaaaaaaaaaaaaa\"}")).Value;
+        Assert.Equal(new ConnectSignIn("https://hub.example", "app.client-1", "secret-0000"), full.SignIn);
+        Assert.Equal(new ConnectAiLink("https://ai.example", "cak_aaaaaaaaaaaaaaaaaaaa"), full.Ai);
+
+        var bad = new[]
+        {
+            "", "not json", "[]", "null", "{}",
+            Answer(key: null), Answer(key: "short"), Answer(key: "has space in it 000000"), Answer(key: new string('k', 301)),
+            Answer(baseUrl: null), Answer(baseUrl: "http://hub.example"), Answer(baseUrl: "https://hub.example/path"), Answer(baseUrl: "ftp://hub.example"), Answer(baseUrl: "https://user:pass@hub.example"),
+            Answer(scopes: "\"ai\""), Answer(scopes: "[1]"), Answer(scopes: "[\"has space\"]"), Answer(scopes: "[" + string.Join(",", Enumerable.Range(0, 21).Select(i => "\"s" + i + "\"")) + "]"),
+            Answer(signin: "{\"issuer\":\"http://hub.example\",\"clientId\":\"c\",\"clientSecret\":\"secret-0000\"}"),
+            Answer(signin: "{\"issuer\":\"https://hub.example\",\"clientId\":\"bad id\",\"clientSecret\":\"secret-0000\"}"),
+            Answer(signin: "{\"issuer\":\"https://hub.example\",\"clientId\":\"c\",\"clientSecret\":\"short\"}"),
+            Answer(signin: "{\"issuer\":\"https://hub.example\",\"clientId\":\"c\"}"),
+            Answer(extra: "\"ai\":{\"base\":\"https://ai.example\",\"key\":\"short\"}"),
+            Answer(extra: "\"ai\":{\"base\":\"http://ai.example\",\"key\":\"cak_aaaaaaaaaaaaaaaaaaaa\"}"),
+        };
+        foreach (var body in bad)
+        {
+            var result = ConnectClient.Parse(body);
+            Assert.False(result.Ok, body);
+            Assert.Equal("connect.bad_answer", result.Error!.Code);
+        }
+    }
+
+    [Fact]
+    public void A_connect_ends_with_one_word_of_a_fixed_list_and_an_error_the_list_does_not_know_is_the_granters_refusal()
+    {
+        Assert.Equal("expired", ConnectOutcome.Of(new Error(ErrorKind.Conflict, "connect.expired", "x")));
+        Assert.Equal("granter_error", ConnectOutcome.Of(new Error(ErrorKind.Conflict, "connect.something_else", "x")));
+        Assert.Equal("granter_error", ConnectOutcome.Of(new Error(ErrorKind.Conflict, "other", "x")));
+        Assert.Equal("granter_error", ConnectOutcome.Of(new Error(ErrorKind.Conflict, "connect.", "x")));
+        Assert.Contains("invalid_grant", ConnectOutcome.All);
+        Assert.DoesNotContain("<script>", ConnectOutcome.All);
+    }
+}
+
+/// <summary>
+/// Connect, the ASKING half (CONTRACT-03), between two hosts of the base in one process: one grants (it offers connect; with extras that make it a hub), one asks. The browser's part is played by the test with the cookies of the two administrators: it
+/// carries the address of the asking app to the granter, allows there, and carries the answer back. The server-to-server exchange runs through the real <see cref="ConnectClient"/> (its handler reaches the granter's test server in memory), so the test
+/// sees every byte it sends. Every claim of the rule has a test here: the state (used once, ten minutes, this session, a wrong one uses nothing up), the issuer of RFC 9207, the return origin, the denial, an invalid grant, the words for the granter's errors,
+/// only what was asked is stored, the key sealed, the hub's sign-in and AI, the unlink with its proof spent, and no secret in the history, the tables or the log.
+/// </summary>
+public class ConnectAskTests
+{
+    private const string Granter = "http://localhost:5001", Asker = "http://localhost:5002", AiAddress = "http://localhost:5003";
+    private const string SignInSecret = "signin-secret-0000", AiKey = "cak_aikey_0000000000000000";
+    private static readonly Regex Refresh = new("http-equiv=\"refresh\" content=\"0;url=([^\"]*)\"");
+
+    /// <summary>A hub's granting side: the rights of JulOS and its extras (the sign-in client and the AI connection of the answer).</summary>
+    private static ConnectOptions HubLike() => new()
+    {
+        Scopes = [new("ai", "connect.scope.demo"), new("signin", "connect.scope.demo"), new("demo.read", "connect.scope.demo")],
+        Extra = _ => new Dictionary<string, JsonNode?>
+        {
+            ["signin"] = new JsonObject { ["issuer"] = Granter, ["clientId"] = "startapp-client", ["clientSecret"] = SignInSecret },
+            ["ai"] = new JsonObject { ["base"] = AiAddress, ["key"] = AiKey },
+        },
+    };
+
+    /// <summary>A's way to G: the real granter in memory by default, a fake on demand; it records what was sent.</summary>
+    private sealed class Net(HttpMessageHandler real) : HttpMessageHandler
+    {
+        public Func<HttpRequestMessage, HttpResponseMessage>? Fake;
+        public List<(HttpMethod Method, string Url, string Body, string? Auth)> Sent { get; } = [];
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Sent.Add((request.Method, request.RequestUri!.ToString(), request.Content is null ? "" : await request.Content.ReadAsStringAsync(ct), request.Headers.Authorization?.ToString()));
+            if (Fake is not null) return Fake(request);
+            using var invoker = new HttpMessageInvoker(real, disposeHandler: false);
+            return await invoker.SendAsync(request, ct);
+        }
+    }
+
+    private sealed class World : IAsyncDisposable
+    {
+        public required TestDb GDb, ADb;
+        public required StartAppKit G, A;
+        public required RealPerson GAdmin, AAdmin;
+        public required Net Net;
+
+        public static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null)
+        {
+            var gdb = await TestDb.CreateAsync(migrate: false);
+            var g = await StartAppKit.StartAsync(gdb, options: o => o with { Connect = connect ?? HubLike() });
+            g.UseOrigin(Granter);
+            var net = new Net(g.App.GetTestServer().CreateHandler());
+            var adb = await TestDb.CreateAsync(migrate: false);
+            var a = await StartAppKit.StartAsync(adb, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
+            a.UseOrigin(Asker);
+            return new World { GDb = gdb, ADb = adb, G = g, A = a, Net = net, GAdmin = await g.AddRealPersonAsync("root", "admin"), AAdmin = await a.AddRealPersonAsync("boss", "admin") };
+        }
+
+        public static Uri GoneOn(HttpResponseMessage response, string html)
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var m = Refresh.Match(html);
+            Assert.True(m.Success, "the answer does not move on: " + html);
+            return new Uri(new Uri("http://localhost"), WebUtility.HtmlDecode(m.Groups[1].Value));
+        }
+
+        public static string Q(Uri uri, string name) => QueryHelpers.ParseQuery(uri.Query)[name].ToString();
+
+        /// <summary>The way back with some fields changed (null leaves one out): the address a browser would be sent to, as a path.</summary>
+        public static string Rebuilt(Uri back, params (string Name, string? Value)[] set)
+        {
+            var fields = QueryHelpers.ParseQuery(back.Query).ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
+            foreach (var (name, value) in set) { if (value is null) fields.Remove(name); else fields[name] = value; }
+            return QueryHelpers.AddQueryString(back.AbsolutePath, fields!);
+        }
+
+        /// <summary>The administrator of A types the address, chooses and presses Connect, with a fresh proof; the address of the granter's consent page the person goes on to.</summary>
+        public async Task<Uri> StartAsync(string kind = "hub", string granter = Granter, string[]? want = null, string? scopes = null)
+        {
+            await A.ConfirmedAsync(AAdmin.Who);
+            var fields = new List<(string, string)> { ("do", "start"), ("kind", kind), ("granter", granter) };
+            if (kind == "hub") fields.AddRange((want ?? ["ai", "signin"]).Select(w => ("want_" + w, "1")));
+            else fields.Add(("scopes", scopes ?? "demo.read"));
+            var (response, html) = await A.SendFormAsync("/settings/connect", AAdmin.Who, [.. fields]);
+            return GoneOn(response, html);
+        }
+
+        /// <summary>The administrator of G opens the consent page of that address and allows (with a fresh proof): where G sends the person back to.</summary>
+        public async Task<Uri> AllowAsync(Uri consent, params string[] scopes)
+        {
+            await G.ConfirmedAsync(GAdmin.Who);
+            var opened = await G.VisitAsync(consent.PathAndQuery, GAdmin.Who);
+            Assert.Equal(HttpStatusCode.OK, opened.Response.StatusCode);
+            var (response, html) = await G.SendFormAsync(consent.PathAndQuery, GAdmin.Who, [("do", "allow"), .. scopes.Select(s => ("scope_" + s, "1"))]);
+            return GoneOn(response, html);
+        }
+
+        public async Task<Uri> DenyAsync(Uri consent)
+        {
+            await G.ConfirmedAsync(GAdmin.Who);
+            var (response, html) = await G.SendFormAsync(consent.PathAndQuery, GAdmin.Who, ("do", "deny"));
+            return GoneOn(response, html);
+        }
+
+        /// <summary>The browser comes back to A with the address G sent it to (the person's own session cookie goes with it).</summary>
+        public Task<(HttpResponseMessage Response, string Html)> BackAsync(string pathAndQuery, TestPerson? who = null) => A.VisitAsync(pathAndQuery, who ?? AAdmin.Who);
+
+        public async Task<string> OutcomeAsync(string pathAndQuery, TestPerson? who = null)
+        {
+            var (response, _) = await BackAsync(pathAndQuery, who);
+            Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+            var location = StartAppKit.Location(response);
+            Assert.StartsWith("/settings/connect?r=", location);
+            return location["/settings/connect?r=".Length..];
+        }
+
+        /// <summary>The whole way with the real granter: start, allow, back. The outcome word.</summary>
+        public async Task<string> ConnectAsync(string kind = "hub", string[]? want = null, string? scopes = null)
+        {
+            var consent = await StartAsync(kind, want: want, scopes: scopes);
+            var back = await AllowAsync(consent, kind == "hub" ? want ?? ["ai", "signin"] : [scopes ?? "demo.read"]);
+            return await OutcomeAsync(back.PathAndQuery);
+        }
+
+        public Task StaleAsync() => ADb.ExecAsync("update sessions set confirmed_at = null where user_id = $1", AAdmin.Id);
+        public Task FreshAsync() => A.ConfirmedAsync(AAdmin.Who);
+        public Task<bool> SpentAsync() => ADb.ScalarAsync<bool>("select confirmed_at is null from sessions where user_id = $1", AAdmin.Id);
+        public Task<long> ConnectionsAsync() => ADb.ScalarAsync<long>("select count(*) from app_connections");
+        public Task<long> AsksAsync() => ADb.ScalarAsync<long>("select count(*) from connect_asks");
+        public Task<string> StoredAsync(string key) => ADb.ScalarAsync<string>("select coalesce((select value::text from instance_settings where key = $1), '')", key);
+        public Task<Guid> ConnectionIdAsync() => ADb.ScalarAsync<Guid>("select id from app_connections limit 1");
+
+        public async Task<string> HistoryAsync(TestDb db) =>
+            string.Join('\n', await db.Data.QueryAsync("select event || ' | ' || user_name || ' | ' || coalesce(detail, '') || ' | ' || coalesce(ip, '') from account_audit order by id", r => r.GetString(0), Ct));
+
+        public T Get<T>() where T : notnull => A.App.Services.GetRequiredService<T>();
+
+        public async ValueTask DisposeAsync()
+        {
+            await A.DisposeAsync();
+            await G.DisposeAsync();
+            await ADb.DisposeAsync();
+            await GDb.DisposeAsync();
+        }
+    }
+
+    // ---- the whole way ----
+
+    [Fact]
+    public async Task An_app_connects_to_another_app_through_the_consent_page_and_keeps_its_key_sealed()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app", scopes: "demo.read");
+
+        // the browser is sent to the granter's consent page with everything the protocol needs, and nothing it does not
+        Assert.Equal("localhost", consent.Host);
+        Assert.Equal(5001, consent.Port);
+        Assert.Equal("/connect", consent.AbsolutePath);
+        Assert.Equal(["app", "code_challenge", "code_challenge_method", "return", "state", "want"], QueryHelpers.ParseQuery(consent.Query).Keys.Order().ToArray());
+        Assert.Equal(Asker + "/connect/back", World.Q(consent, "return"));
+        Assert.Equal("demo.read", World.Q(consent, "want"));
+        Assert.Equal("S256", World.Q(consent, "code_challenge_method"));
+        Assert.Equal(43, World.Q(consent, "state").Length);
+        Assert.Equal(43, World.Q(consent, "code_challenge").Length);
+        Assert.False(string.IsNullOrWhiteSpace(World.Q(consent, "app")));
+        // the proof was used up, and the state is kept as a hash, the verifier sealed
+        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.AsksAsync());
+        var kept = await w.ADb.ScalarAsync<string>("select state_hash || ' ' || verifier_sealed from connect_asks");
+        Assert.DoesNotContain(World.Q(consent, "state"), kept);
+        Assert.Equal(ConnectRules.Hash(World.Q(consent, "state")), kept.Split(' ')[0]);
+
+        var back = await w.AllowAsync(consent, "demo.read");
+        Assert.Equal(5002, back.Port);
+        Assert.Equal("/connect/back", back.AbsolutePath);
+        Assert.Equal(World.Q(consent, "state"), World.Q(back, "state"));
+        Assert.Equal(Granter, World.Q(back, "iss"));
+
+        var (response, _) = await w.BackAsync(back.PathAndQuery);
+        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+        Assert.Equal("/settings/connect?r=ok", StartAppKit.Location(response));
+
+        // what went to the granter: the code, the verifier that matches the challenge, and the return address, nothing else, and not in an address
+        var token = Assert.Single(w.Net.Sent);
+        Assert.Equal(HttpMethod.Post, token.Method);
+        Assert.Equal(Granter + "/api/connect/token", token.Url);
+        var body = JsonDocument.Parse(token.Body).RootElement;
+        Assert.Equal(["code", "code_verifier", "return"], body.EnumerateObject().Select(p => p.Name).Order().ToArray());
+        Assert.Equal(World.Q(back, "code"), body.GetProperty("code").GetString());
+        Assert.Equal(World.Q(consent, "code_challenge"), ConnectRules.S256(body.GetProperty("code_verifier").GetString()!));
+        Assert.Equal(Asker + "/connect/back", body.GetProperty("return").GetString());
+        Assert.Null(token.Auth);
+
+        // stored: one connection of the kind app, the key sealed and readable only through the one small API
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        var connection = await w.Get<AppConnections>().GetAsync(Granter, World.Ct);
+        Assert.NotNull(connection);
+        Assert.Equal(Granter, connection.Base);
+        Assert.Equal(["demo.read"], connection.Scopes);
+        Assert.StartsWith(ConnectRules.KeyPrefix, connection.Key);
+        Assert.Equal(await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"), ConnectRules.Hash(connection.Key));
+        Assert.DoesNotContain(connection.Key, await w.ADb.ScalarAsync<string>("select string_agg(key_sealed || ' ' || base_url || ' ' || coalesce(app_id, ''), ' ') from app_connections"));
+        Assert.NotNull(await w.Get<AppConnections>().GetAsync("HTTP://LOCALHOST:5001", World.Ct));            // the origin is compared in its one form
+        Assert.Null(await w.Get<AppConnections>().GetAsync("http://localhost:5009", World.Ct));
+        Assert.Equal("app", await w.ADb.ScalarAsync<string>("select kind from app_connections"));
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));                                                  // another app is not the hub
+
+        // the person sees it, in words
+        var page = await w.A.VisitAsync("/settings/connect?r=ok", w.AAdmin.Who);
+        Assert.Contains("Connected.", StartAppKit.Plain(page.Html));
+        Assert.Contains("localhost:5001", page.Html);
+        Assert.Contains("/settings/connect/" + await w.ConnectionIdAsync() + "/unlink", page.Html);
+
+        // the history: start, the way back and the connect, and nothing secret in it, in the tables or in the log
+        var history = await w.HistoryAsync(w.ADb);
+        Assert.Matches(@"(?s)connect\.link\.start \| boss \| app http://localhost:5001 want=demo\.read.*connect\.link\.back.*connect\.link\.done \| boss \| app http://localhost:5001 scopes=demo\.read", history);
+        foreach (var secret in new[] { connection.Key, World.Q(back, "code"), World.Q(back, "state"), body.GetProperty("code_verifier").GetString()! })
+        {
+            Assert.DoesNotContain(secret, history);
+            Assert.DoesNotContain(secret, w.A.Logs.All);
+            Assert.DoesNotContain(secret, await w.ADb.ScalarAsync<string>("select coalesce(string_agg(detail, ' '), '') from account_audit"));
+        }
+        Assert.DoesNotContain(ConnectRules.KeyPrefix, history);
+        Assert.Contains("connect.exchange", await w.HistoryAsync(w.GDb));
+    }
+
+    [Fact]
+    public async Task The_hub_connects_with_its_key_its_sign_in_client_and_its_ai_and_only_what_was_asked_is_stored()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("hub");
+        // the hub's extras: the addresses the sign-in through the hub already uses, and the roles of the app
+        Assert.Equal("ai,signin", World.Q(consent, "want"));
+        Assert.Equal(Asker + HubPaths.Callback, World.Q(consent, "signin_redirect"));
+        Assert.Equal(Asker + HubPaths.SignedOut, World.Q(consent, "signin_post_logout"));
+        Assert.Equal(Asker + HubPaths.BackChannelLogout, World.Q(consent, "signin_backchannel_logout"));
+        Assert.Equal(string.Join(",", w.A.App.Services.GetRequiredService<AppRoles>().All.Select(r => r.Key)), World.Q(consent, "signin_roles"));
+        Assert.StartsWith("admin,", World.Q(consent, "signin_roles"));
+
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
+
+        var hub = await w.Get<HubKeyStore>().GetAsync(World.Ct);
+        Assert.Equal(Granter, hub.Url);
+        Assert.Equal(await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"), ConnectRules.Hash(hub.Key!));
+        var signin = await w.Get<HubSettingsStore>().GetAsync(World.Ct);
+        Assert.Equal(Granter, signin.Url);
+        Assert.Equal("startapp-client", signin.ClientId);
+        Assert.Equal(SignInSecret, signin.Secret);
+        Assert.True(signin.Enabled);
+        var ai = await w.Get<HubKeyStore>().GetAiAsync(World.Ct);
+        Assert.Equal(AiAddress, ai.Url);
+        Assert.Equal(AiKey, ai.Key);
+        Assert.True(ai.Own);
+
+        var row = await w.ADb.Data.QueryAsync("select kind, key_sealed, signin_issuer, ai_base, base_url from app_connections", r => (r.GetString(0), r.IsDBNull(1), r.GetString(2), r.GetString(3), r.GetString(4)), World.Ct);
+        Assert.Equal(("hub", true, Granter, AiAddress, Granter), Assert.Single(row));              // the hub's key lives with the hub's settings; the row remembers what the connect made
+        Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));                    // not a key of another app
+
+        // nothing is stored in clear: settings, rows, history, log
+        var everything = string.Join(' ', await w.ADb.Data.QueryAsync("select value::text from instance_settings", r => r.GetString(0), World.Ct))
+            + await w.ADb.ScalarAsync<string>("select string_agg(app_connections::text, ' ') from app_connections") + await w.HistoryAsync(w.ADb) + w.A.Logs.All;
+        foreach (var secret in new[] { SignInSecret, AiKey, hub.Key!, World.Q(back, "code"), World.Q(back, "state") }) Assert.DoesNotContain(secret, everything);
+        Assert.Contains("signin ai", await w.HistoryAsync(w.ADb));
+
+        // the connections page names it
+        var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
+        Assert.Contains("localhost:5001", page.Html);
+
+        // connecting again replaces the connection (one row per granter)
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        Assert.Equal(1, await w.ConnectionsAsync());
+    }
+
+    [Fact]
+    public async Task Only_the_rights_that_were_asked_for_are_used_even_when_the_granter_answers_with_more()
+    {
+        await using var w = await World.CreateAsync();      // the granter's extras always carry a sign-in client and an AI connection
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai"]));
+        Assert.Equal(Granter, (await w.Get<HubKeyStore>().GetAsync(World.Ct)).Url);
+        Assert.Equal(AiAddress, (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Url);
+        Assert.Equal("", await w.StoredAsync("hub.url"));
+        Assert.Equal("", await w.StoredAsync("hub.client_id"));
+        Assert.Equal("", await w.StoredAsync("hub.secret"));
+        Assert.Null((await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Url);
+        Assert.Null((await w.ADb.ScalarAsync<string>("select signin_issuer from app_connections")));
+
+        // and the other way round: only the sign-in asked for, the AI of the answer is not taken
+        await using var v = await World.CreateAsync();
+        Assert.Equal("ok", await v.ConnectAsync("hub", ["signin"]));
+        Assert.Equal(Granter, (await v.Get<HubSettingsStore>().GetAsync(World.Ct)).Url);
+        Assert.Equal("", await v.StoredAsync("ai.api_url"));
+        Assert.False((await v.Get<HubKeyStore>().GetAiAsync(World.Ct)).Own);
+    }
+
+    [Fact]
+    public async Task A_sign_in_client_of_another_issuer_than_the_base_is_not_used_and_nothing_is_stored()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("hub");
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        w.Net.Fake = _ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent($$$"""{"appId":"x","scopes":["ai","signin"],"key":"cak_0123456789abcdefghijklmnopqr","base":"{{{Granter}}}","signin":{"issuer":"http://localhost:5009","clientId":"c","clientSecret":"secret-0000"}}""", Encoding.UTF8, "application/json"),
+        };
+        Assert.Equal("bad_answer", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        Assert.Equal("", await w.StoredAsync("hub.app_key"));
+        Assert.Equal("", await w.StoredAsync("hub.url"));
+        Assert.Contains("connect.link.failed", await w.HistoryAsync(w.ADb));
+    }
+
+    // ---- the start ----
+
+    [Fact]
+    public async Task The_start_asks_for_a_fresh_proof_keeps_what_was_typed_and_a_refused_start_costs_none()
+    {
+        await using var w = await World.CreateAsync();
+        await w.StaleAsync();
+        var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
+        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain(page.Html));
+        // without a proof: the pipeline leads to the confirm page and back, nothing is made, and what was typed comes back
+        var (response, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+        Assert.StartsWith("/confirm?purpose=connect.ask&next=", StartAppKit.Location(response));
+        Assert.Equal(0, await w.AsksAsync());
+        var again = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
+        Assert.Contains($"value=\"{Granter}\"", again.Html);
+        // a wrong input is told at its field and never asks for (or spends) the proof
+        await w.FreshAsync();
+        var bad = new (string, (string, string)[], string)[]
+        {
+            ("address", [("kind", "hub"), ("granter", "http://example.com"), ("want_ai", "1")], "must start with https://"),
+            ("no address", [("kind", "hub"), ("granter", ""), ("want_ai", "1")], "must start with https://"),
+            ("path", [("kind", "hub"), ("granter", Granter + "/path"), ("want_ai", "1")], "must start with https://"),
+            ("another scheme", [("kind", "app"), ("granter", "ftp://localhost:5001"), ("scopes", "demo.read")], "must start with https://"),
+            ("nothing asked of the hub", [("kind", "hub"), ("granter", Granter)], "at least one right"),
+            ("no scopes", [("kind", "app"), ("granter", Granter), ("scopes", "")], "one to ten rights"),
+            ("scope with a space inside a name", [("kind", "app"), ("granter", Granter), ("scopes", "good bad!")], "one to ten rights"),
+            ("eleven scopes", [("kind", "app"), ("granter", Granter), ("scopes", string.Join(",", Enumerable.Range(0, 11).Select(i => "s" + i)))], "one to ten rights"),
+            ("a kind nobody knows", [("kind", "other"), ("granter", Granter), ("scopes", "demo.read")], "centre or another app"),
+            ("this app itself", [("kind", "app"), ("granter", Asker), ("scopes", "demo.read")], "this app itself"),
+        };
+        foreach (var (name, fields, words) in bad)
+        {
+            var (r, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, [("do", "start"), .. fields]);
+            Assert.True(r.StatusCode == HttpStatusCode.UnprocessableEntity, $"{name}: {(int)r.StatusCode}");
+            Assert.Contains(words, StartAppKit.Plain(html));
+            Assert.Equal(0, await w.AsksAsync());
+            Assert.False(await w.SpentAsync(), name);
+        }
+        // this app reached over plain http from a host that is not this machine cannot ask: the granter would send its code to an address that is not secure
+        w.A.UseOrigin("http://asker.example");
+        var (plain, plainHtml) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, plain.StatusCode);
+        Assert.Contains("reached over https", StartAppKit.Plain(plainHtml));
+        Assert.Equal(0, await w.AsksAsync());
+        w.A.UseOrigin(Asker);
+        // one start is one proof, and a start replaces the open ask of the same person (one open ask each)
+        await w.StartAsync("app");
+        await w.StartAsync("app");
+        Assert.Equal(1, await w.AsksAsync());
+        // a person without the permission can neither open the page nor start
+        var member = await w.A.AddPersonAsync("member", "member");
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync("/settings/connect", member)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.SendFormAsync("/settings/connect", member, ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync("/connect/back?code=x&state=y&iss=z", member)).Response.StatusCode);
+    }
+
+    // ---- the way back ----
+
+    [Fact]
+    public async Task A_visit_from_another_site_is_bounced_once_so_the_session_comes_with_it()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        HttpRequestMessage Visit(string address, string site, string? token = null)
+        {
+            var req = w.A.Get(address, token);
+            req.Headers.Add("Sec-Fetch-Site", site);
+            return req;
+        }
+        // the granter sends the browser here from another site: SameSite=Strict withholds the cookie, so a page of ours goes on to the same address from our own site
+        var first = await w.A.Client.SendAsync(Visit(back.PathAndQuery, "cross-site"), World.Ct);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var gone = World.GoneOn(first, await first.Content.ReadAsStringAsync(World.Ct));
+        Assert.Equal(back.PathAndQuery + "&_bounced=1", gone.PathAndQuery);
+        Assert.Empty(w.Net.Sent);                                         // nothing was exchanged by a visit that has no session
+        Assert.Equal(1, await w.AsksAsync());
+        // the second visit carries the cookie: the connect is made
+        var second = await w.A.Client.SendAsync(Visit(gone.PathAndQuery, "same-origin", w.AAdmin.Token), World.Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, second.StatusCode);
+        Assert.Equal("/settings/connect?r=ok", StartAppKit.Location(second));
+        Assert.Equal(1, await w.ConnectionsAsync());
+    }
+
+    [Fact]
+    public async Task A_state_that_is_not_the_one_of_the_ask_uses_nothing_up_and_a_state_works_only_once()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        // a wrong, a missing, a given-twice and a malformed state: the ask is not found, nothing is exchanged, and the real one is still there
+        foreach (var path in new[]
+        {
+            World.Rebuilt(back, ("state", new string('x', 43))), World.Rebuilt(back, ("state", null)), World.Rebuilt(back, ("state", "short")), back.PathAndQuery + "&state=" + new string('y', 43),
+            World.Rebuilt(back, ("state", ConnectRules.Hash(World.Q(back, "state")))),
+        })
+            Assert.Equal("expired", await w.OutcomeAsync(path));
+        Assert.Empty(w.Net.Sent);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(1, await w.AsksAsync());
+        // the person's other session (another device) cannot use the state of this one
+        var other = await w.A.AddDeviceAsync(w.AAdmin.Id);
+        Assert.Equal("expired", await w.OutcomeAsync(back.PathAndQuery, other));
+        Assert.Equal(1, await w.AsksAsync());
+        Assert.Empty(w.Net.Sent);
+        // the right one works, once
+        Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal("expired", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Single(w.Net.Sent);
+        Assert.Contains("connect.link.failed", await w.HistoryAsync(w.ADb));
+    }
+
+    [Fact]
+    public async Task A_state_lives_ten_minutes()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        w.A.Accounts.Clock.Advance(AppConnectionStore.AskLifetime + TimeSpan.FromSeconds(1));
+        Assert.Equal("expired", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Empty(w.Net.Sent);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        // and just inside the ten minutes it still works
+        var again = await w.StartAsync("app");
+        var back2 = await w.AllowAsync(again, "demo.read");
+        w.A.Accounts.Clock.Advance(AppConnectionStore.AskLifetime - TimeSpan.FromSeconds(5));
+        Assert.Equal("ok", await w.OutcomeAsync(back2.PathAndQuery));
+        Assert.Equal(TimeSpan.FromMinutes(10), AppConnectionStore.AskLifetime);
+    }
+
+    [Fact]
+    public async Task An_answer_from_another_issuer_is_refused_before_any_code_is_given_away()
+    {
+        await using var w = await World.CreateAsync();
+        // the mix-up (RFC 9207): the person was sent to one granter, the answer says another; also a missing, a given-twice, a longer and a differently written issuer
+        foreach (var bad in new string?[] { "http://localhost:5009", null, Granter + "/", "HTTP://LOCALHOST:5001", "http://localhost:5001/x", "" })
+        {
+            var consent = await w.StartAsync("app");
+            var back = await w.AllowAsync(consent, "demo.read");
+            Assert.Equal("mixup", await w.OutcomeAsync(World.Rebuilt(back, ("iss", bad))));
+            Assert.Empty(w.Net.Sent);                                       // the code never left this server
+            Assert.Equal(0, await w.AsksAsync());                           // the ask is used up all the same: the person starts again
+            Assert.Equal(0, await w.ConnectionsAsync());
+        }
+        var twice = await w.StartAsync("app");
+        var backTwice = await w.AllowAsync(twice, "demo.read");
+        Assert.Equal("mixup", await w.OutcomeAsync(backTwice.PathAndQuery + "&iss=http://localhost:5009"));
+        Assert.Empty(w.Net.Sent);
+        // the same answer with the right issuer after the mix-up finds no ask any more
+        Assert.Equal("expired", await w.OutcomeAsync(backTwice.PathAndQuery));
+        Assert.Contains("issuer differs", await w.HistoryAsync(w.ADb));
+        Assert.DoesNotContain("localhost:5009", await w.HistoryAsync(w.ADb));      // what the other side said is not written down
+    }
+
+    [Fact]
+    public async Task A_denial_is_a_word_and_nothing_is_stored_and_the_answer_must_still_come_from_the_right_granter()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var denied = await w.DenyAsync(consent);
+        Assert.Equal("access_denied", World.Q(denied, "error"));
+        var (response, _) = await w.BackAsync(denied.PathAndQuery);
+        Assert.Equal("/settings/connect?r=denied", StartAppKit.Location(response));
+        Assert.Empty(w.Net.Sent);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        var page = await w.A.VisitAsync("/settings/connect?r=denied", w.AAdmin.Who);
+        Assert.Contains("was not allowed to connect", StartAppKit.Plain(page.Html));
+        Assert.Contains("denied", await w.HistoryAsync(w.ADb));
+        // a "denial" from another issuer is a mix-up, and an error that is not access_denied is the other app's refusal, in words of ours
+        var c2 = await w.StartAsync("app");
+        var d2 = await w.DenyAsync(c2);
+        Assert.Equal("mixup", await w.OutcomeAsync(World.Rebuilt(d2, ("iss", "http://localhost:5009"))));
+        var c3 = await w.StartAsync("app");
+        var d3 = await w.DenyAsync(c3);
+        Assert.Equal("granter_error", await w.OutcomeAsync(World.Rebuilt(d3, ("error", "server_error"))));
+        Assert.Empty(w.Net.Sent);
+    }
+
+    [Fact]
+    public async Task A_code_the_granter_refuses_is_invalid_grant_in_words_with_a_way_to_start_again()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        Assert.Equal("invalid_grant", await w.OutcomeAsync(World.Rebuilt(back, ("code", new string('z', 43)))));
+        Assert.Single(w.Net.Sent);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        var page = await w.A.VisitAsync("/settings/connect?r=invalid_grant", w.AAdmin.Who);
+        var words = StartAppKit.Plain(page.Html);
+        Assert.Contains("This link has expired, please connect again.", words);
+        Assert.Contains("name=\"do\" value=\"start\"", page.Html);          // the button to start again is on the page
+        Assert.Contains("invalid_grant", await w.HistoryAsync(w.ADb));
+        // a code of the right shape for nobody; the code that is not of the shape at all never leaves
+        w.Net.Sent.Clear();
+        var c2 = await w.StartAsync("app");
+        var b2 = await w.AllowAsync(c2, "demo.read");
+        Assert.Equal("invalid", await w.OutcomeAsync(World.Rebuilt(b2, ("code", "short"))));
+        Assert.Empty(w.Net.Sent);
+    }
+
+    [Fact]
+    public async Task The_answer_must_arrive_at_the_address_the_ask_began_at()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        // the same session cookie reaches this app under another origin (another port, as another name would): not the place the return address names
+        w.A.UseOrigin("http://localhost:5009");
+        Assert.Equal("origin", await w.OutcomeAsync(back.PathAndQuery));
+        w.A.UseOrigin(Asker);
+        Assert.Empty(w.Net.Sent);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        Assert.Contains("back at another address", await w.HistoryAsync(w.ADb));
+    }
+
+    [Fact]
+    public async Task What_the_granter_says_when_it_fails_is_shown_in_the_words_of_the_page_and_nothing_is_stored()
+    {
+        await using var w = await World.CreateAsync();
+        const string Evil = "<script>alert(1)</script> SECRET-TEXT-OF-THE-GRANTER";
+        HttpResponseMessage Error(HttpStatusCode status, string code, int? retry = null)
+        {
+            var response = new HttpResponseMessage(status) { Content = new StringContent($$$"""{"error":{"code":"{{{code}}}","message":"{{{Evil.Replace("\"", "'")}}}"}}""", Encoding.UTF8, "application/json") };
+            if (retry is { } seconds) response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(seconds));
+            return response;
+        }
+        var cases = new (string Word, Func<HttpRequestMessage, HttpResponseMessage> Fake, string Words)[]
+        {
+            ("invalid_grant", _ => Error(HttpStatusCode.BadRequest, "invalid_grant"), "This link has expired, please connect again."),
+            ("invalid_request", _ => Error(HttpStatusCode.BadRequest, "invalid_request"), "did not understand the request"),
+            ("rate_limited", _ => Error(HttpStatusCode.TooManyRequests, "rate_limited", 30), "asks to wait"),
+            ("granter_error", _ => Error(HttpStatusCode.InternalServerError, "boom"), "The other app refused."),
+            ("granter_error", _ => new HttpResponseMessage(HttpStatusCode.BadGateway) { Content = new StringContent(Evil) }, "The other app refused."),
+            ("granter_error", _ => new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("https://evil.example/") } }, "The other app refused."),
+            ("bad_answer", _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Evil) }, "is not valid"),
+            ("bad_answer", _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"appId\":\"a\",\"scopes\":[],\"key\":\"short\",\"base\":\"" + Granter + "\"}") }, "is not valid"),
+            ("unreachable", _ => throw new HttpRequestException("refused", null, null), "could not be reached"),
+        };
+        foreach (var (word, fake, words) in cases)
+        {
+            w.Net.Fake = fake;
+            var consent = await w.StartAsync("app");
+            var back = await w.AllowAsync(consent, "demo.read");
+            Assert.Equal(word, await w.OutcomeAsync(back.PathAndQuery));
+            var page = await w.A.VisitAsync("/settings/connect?r=" + word, w.AAdmin.Who);
+            Assert.Contains(words, StartAppKit.Plain(page.Html));
+            Assert.DoesNotContain("SECRET-TEXT", page.Html);
+            Assert.DoesNotContain("<script>alert", page.Html);
+            Assert.Equal(0, await w.ConnectionsAsync());
+            Assert.Equal(0, await w.AsksAsync());
+            Assert.DoesNotContain("SECRET-TEXT", await w.HistoryAsync(w.ADb));
+        }
+        // a word that is not on the list is not shown: the page shows nothing of it
+        var unknown = await w.A.VisitAsync("/settings/connect?r=%3Cscript%3E", w.AAdmin.Who);
+        Assert.DoesNotContain("<script>", unknown.Html);
+        Assert.DoesNotContain("class=\"notice", unknown.Html.Split("<main")[1].Split("id=\"f-")[0]);
+        // every word has a text in both languages
+        var texts = w.A.App.Services.GetRequiredService<Base.Ui.TextCatalog>();
+        foreach (var language in new[] { "de", "en" })
+            foreach (var word in ConnectOutcome.All) Assert.True(texts.For(language).Has("linkto.r." + word), $"{language} linkto.r.{word}");
+    }
+
+    // ---- unlink ----
+
+    [Fact]
+    public async Task Unlinking_tells_the_granter_with_the_key_forgets_it_here_and_uses_up_the_proof()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        var id = await w.ConnectionIdAsync();
+        var key = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key;
+        w.Net.Sent.Clear();
+        var address = $"/settings/connect/{id}/unlink";
+        // the question names the connection; without a proof the post leads to the confirm page and nothing happens, here or there
+        await w.StaleAsync();
+        var question = await w.A.VisitAsync(address, w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
+        Assert.Contains("localhost:5001", question.Html);
+        var (stale, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, stale.StatusCode);
+        Assert.StartsWith("/confirm?purpose=connect.unlink&next=", StartAppKit.Location(stale));
+        Assert.Empty(w.Net.Sent);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        // with a proof: the granter is told with the key as Bearer (and nowhere else), the key is taken back there, forgotten here, the proof is spent
+        await w.FreshAsync();
+        var (done, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
+        Assert.Equal("/settings/connect", StartAppKit.Location(done));
+        var sent = Assert.Single(w.Net.Sent);
+        Assert.Equal(HttpMethod.Delete, sent.Method);
+        Assert.Equal(Granter + "/api/connect/me", sent.Url);
+        Assert.Equal("Bearer " + key, sent.Auth);
+        Assert.Equal("", sent.Body);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
+        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps where key_hash is null and revoked_at is not null"));
+        Assert.Contains("connect.link.unlink | boss | app http://localhost:5001 remote=revoked", await w.HistoryAsync(w.ADb));
+        Assert.Contains("connect.unlink", await w.HistoryAsync(w.GDb));
+        Assert.DoesNotContain(key, await w.HistoryAsync(w.ADb));
+        // it is gone: a second try finds nothing and does nothing
+        await w.FreshAsync();
+        var (again, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
+        Assert.Single(w.Net.Sent);
+        // a person without the permission cannot unlink
+        var member = await w.A.AddPersonAsync("member", "member");
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.A.SendFormAsync(address, member)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Unlinking_the_hub_takes_back_what_the_connect_made_and_leaves_what_the_administrator_changed_by_hand()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub"));
+        var id = await w.ConnectionIdAsync();
+        // the sign-in client was pointed elsewhere by hand since: the connect did not make that one, so it stays
+        await w.ADb.ExecAsync("update instance_settings set value = '\"https://other.example\"'::jsonb where key = 'hub.url'");
+        await w.FreshAsync();
+        var question = await w.A.VisitAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        Assert.Contains("sign-in client of the centre is removed", StartAppKit.Plain(question.Html));
+        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        Assert.Equal("", await w.StoredAsync("hub.app_key"));
+        Assert.Equal("", await w.StoredAsync("ai.api_url"));
+        Assert.Equal("", await w.StoredAsync("ai.app_key"));
+        Assert.Equal("\"https://other.example\"", await w.StoredAsync("hub.url"));
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Contains("forgot=key,ai", await w.HistoryAsync(w.ADb));
+        Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps where key_hash is null"));
+        // and the whole of it when nothing was touched: the sign-in client goes too
+        await using var v = await World.CreateAsync();
+        Assert.Equal("ok", await v.ConnectAsync("hub"));
+        await v.FreshAsync();
+        await v.A.SendFormAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", v.AAdmin.Who);
+        Assert.Equal("", await v.StoredAsync("hub.url"));
+        Assert.Equal("", await v.StoredAsync("hub.client_id"));
+        Assert.Equal("", await v.StoredAsync("hub.secret"));
+        Assert.Contains("forgot=key,signin,ai", await v.HistoryAsync(v.ADb));
+    }
+
+    [Fact]
+    public async Task A_granter_that_cannot_be_told_leaves_everything_and_offers_to_forget_on_purpose_and_a_key_it_no_longer_knows_is_enough()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        var id = await w.ConnectionIdAsync();
+        var address = $"/settings/connect/{id}/unlink";
+        w.Net.Fake = _ => throw new HttpRequestException("refused", null, null);
+        await w.FreshAsync();
+        var (failed, html) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
+        var words = StartAppKit.Plain(html);
+        Assert.Contains("The other app could not be reached.", words);
+        Assert.Contains("nothing was forgotten", words);
+        Assert.Contains($"/settings/connect/{id}/forget", html);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.NotNull(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
+        Assert.False(await w.SpentAsync());                                       // the proof is spent only by what was done
+        // forget on purpose: the other side is not told and says so in the history
+        var question = await w.A.VisitAsync($"/settings/connect/{id}/forget", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
+        Assert.Contains("not told", StartAppKit.Plain(question.Html));
+        var (forgot, _) = await w.A.SendFormAsync($"/settings/connect/{id}/forget", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, forgot.StatusCode);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.True(await w.SpentAsync());
+        Assert.Contains("remote=skipped", await w.HistoryAsync(w.ADb));
+        Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps where key_hash is not null"));   // the granter was never told
+        // a key the granter took back already (it answers invalid_key): done, forgotten here
+        w.Net.Fake = null;
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        await w.GDb.ExecAsync("update connected_apps set key_hash = null, revoked_at = now()");
+        await w.FreshAsync();
+        var (gone, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, gone.StatusCode);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Contains("remote=gone", await w.HistoryAsync(w.ADb));
+        // the unlink asks for a fresh proof too: the forget page without one leads to the confirm page
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        await w.StaleAsync();
+        var (stale, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, stale.StatusCode);
+        Assert.StartsWith("/confirm?purpose=connect.unlink", StartAppKit.Location(stale));
+        Assert.Equal(1, await w.ConnectionsAsync());
+    }
+
+    // ---- the client against real sockets ----
+
+    [Fact]
+    public async Task The_client_reaches_a_granter_on_this_machine_through_the_guard_and_never_a_metadata_address()
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders();
+        await using var app = builder.Build();
+        string? seen = null, auth = null;
+        app.MapPost("/api/connect/token", async (HttpContext ctx) =>
+        {
+            seen = await new StreamReader(ctx.Request.Body).ReadToEndAsync();
+            return Results.Json(new { appId = "app-1", scopes = new[] { "demo.read" }, key = "cak_0123456789abcdefghijklmnopqr", @base = (string?)ctx.Request.Scheme + "://" + ctx.Request.Host, signin = (object?)null });
+        });
+        app.MapDelete("/api/connect/me", (HttpContext ctx) => { auth = ctx.Request.Headers.Authorization; return Results.NoContent(); });
+        await app.StartAsync(World.Ct);
+        var url = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First().TrimEnd('/');
+        using var client = new ConnectClient();
+        var answer = await client.ExchangeAsync(url, new string('c', 43), new string('v', 43), "http://localhost:5002/connect/back", World.Ct);
+        Assert.True(answer.Ok, answer.Error?.Message);
+        Assert.Equal(url, answer.Value.Base);
+        Assert.Contains("\"code_verifier\":\"" + new string('v', 43) + "\"", seen);
+        var told = await client.UnlinkAsync(url, "cak_0123456789abcdefghijklmnopqr", World.Ct);
+        Assert.True(told.Ok && told.Value);
+        Assert.Equal("Bearer cak_0123456789abcdefghijklmnopqr", auth);
+        // an address that is not allowed (plain http to another host, a path) never connects
+        Assert.False((await client.ExchangeAsync("http://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
+        Assert.False((await client.ExchangeAsync(url + "/x", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
+        Assert.False((await client.UnlinkAsync("http://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Ok);
+        // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the hub's guard, one copy
+        HubDirectory.TestResolve.Value = _ => [IPAddress.Parse("169.254.169.254")];
+        try
+        {
+            var refused = await client.ExchangeAsync("https://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct);
+            Assert.Equal("connect.unreachable", refused.Error!.Code);
+            Assert.Equal("connect.unreachable", (await client.UnlinkAsync("https://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Error!.Code);
+        }
+        finally { HubDirectory.TestResolve.Value = null; }
+    }
+}
