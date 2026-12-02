@@ -469,11 +469,14 @@ public class ToolDoorTests
         }
         var (_, _, missing) = await CallAsync(kit, token, "read_item", new { });
         Assert.Equal("required", Parse(missing[0])["fields"]!["id"]!.GetValue<string>());
-        // a number is read from a text as the JSON door reads it, an argument that is no argument is ignored, a limit is clamped by the service
+        // a number is read from a text as the JSON door reads it, an argument that is no argument is refused (decision 352), a limit is clamped by the service
         var (_, wrongType, _) = await CallAsync(kit, token, "read_items", new { limit = "many" });
         Assert.True(wrongType);
-        var (_, fine, _) = await CallAsync(kit, token, "read_items", new { limit = "3", unknown = true });
+        var (_, fine, _) = await CallAsync(kit, token, "read_items", new { limit = "3" });
         Assert.False(fine);
+        var (_, extra, extraText) = await CallAsync(kit, token, "read_items", new { limit = "3", unknown = true });
+        Assert.True(extra);
+        Assert.Equal("invalid_arguments", Parse(extraText[0])["error"]!.GetValue<string>());
         var (_, clamped, clampText) = await CallAsync(kit, token, "read_items", new { limit = -5 });
         Assert.False(clamped);
         Assert.Equal(JsonValueKind.Array, JsonDocument.Parse(clampText[0]).RootElement.GetProperty("items").GetProperty("items").ValueKind);

@@ -61,6 +61,13 @@ The tool door, slice T4: **the hub's signed statement.** The `ai` app (JulOS's d
 - **Connect** (CONTRACT-03): the request has an optional `client_id` (the id the asking app has at the hub), shown on the consent page, kept with the key and replaced when the app connects again; the asking half sends the app's own id. The statement's `azp` is compared with it.
 - **Tests:** `ToolStatementTests` (a right statement, every check refused, the modes, the person, the write check, the key and the header, the hub's keys, the types, the limits, the history), `TestHub` signs statements.
 
+The tool door, slice T5: **the security review of the door, and ten fixes** (decision 352). No high finding; three medium and seven low ones.
+
+**What breaks for an app:**
+
+- **A call with an argument the tool does not take, or a name twice in one object (also in another case), is refused** with `invalid_arguments` in every mode; before, an unknown name was ignored. A client that sends extra names must stop.
+- **M1, the arguments are one thing** (TOOL-03, TOOL-05): `ToolArgs.Refusal` runs before the gate, the fingerprint and the binder; the history id is the one of the bound input (`ToolBinder.BoundId`), never a match in the raw JSON. `ToolEntry.ArgumentNames`. Tests: `ToolGateTests.M1_*`.
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):

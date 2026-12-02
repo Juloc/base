@@ -12,7 +12,7 @@ namespace Base.Web;
 /// What a call to a tool came to, before the door makes text of it: <see cref="Code"/> is <c>ok</c> or the stable code of the failure (an <see cref="Error"/>'s, or <c>invalid_arguments</c>); <see cref="Value"/> the service's answer as JSON (null on a failure);
 /// <see cref="Error"/> the failure of the service, when there was one.
 /// </summary>
-internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Error = null, IReadOnlyDictionary<string, string>? Fields = null, string? Message = null, JsonNode? Preview = null)
+internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Error = null, IReadOnlyDictionary<string, string>? Fields = null, string? Message = null, JsonNode? Preview = null, Guid? BoundId = null)
 {
     public bool Ok => Code == "ok";
 }
@@ -39,9 +39,19 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
 
     private static ToolRun Invalid(string message, IReadOnlyDictionary<string, string>? fields = null) => new("invalid_arguments", null, null, fields, message);
 
-    private static ToolRun Done(Result<TOut> result) =>
-        !result.Ok ? new ToolRun(result.Error!.Code, null, result.Error, result.Error.Fields)
-        : new ToolRun("ok", typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(result.Value, typeof(TOut), ServiceEndpoints.Json));
+    private static ToolRun Done(Result<TOut> result, Guid? bound = null) =>
+        !result.Ok ? new ToolRun(result.Error!.Code, null, result.Error, result.Error.Fields, BoundId: bound)
+        : new ToolRun("ok", typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(result.Value, typeof(TOut), ServiceEndpoints.Json), BoundId: bound);
+
+    /// <summary>The id of the input the service is run with (TOOL-05): the input is a Guid, or a record with a Guid <c>Id</c>; else none. Read from the bound value, never from the raw JSON.</summary>
+    private static readonly Func<TIn, Guid?> IdOf = MakeIdOf();
+
+    private static Func<TIn, Guid?> MakeIdOf()
+    {
+        if (typeof(TIn) == typeof(Guid)) return input => (Guid)(object)input!;
+        var property = typeof(TIn).GetProperties().FirstOrDefault(p => (p.PropertyType == typeof(Guid) || p.PropertyType == typeof(Guid?)) && string.Equals(p.Name, "Id", StringComparison.OrdinalIgnoreCase) && p.GetIndexParameters().Length == 0);
+        return property is null ? static _ => null : input => property.GetValue(input) as Guid?;
+    }
 
     public override async ValueTask<ToolRun> RunForPageAsync(PageContext page, Guid id)
     {
@@ -73,14 +83,19 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
                 return Invalid("The arguments are not of the expected shape.");
             }
         }
-        return Done(await scope.Run(service, input, ct));
+        return Done(await scope.Run(service, input, ct), typeof(TIn) == typeof(None) || input is null ? null : IdOf(input));
     }
 }
 
 /// <summary>One tool: a service marked <c>[Tool]</c> as the door lists it and calls it.</summary>
 /// <param name="UndoTool">The name of the tool that undoes this one (<see cref="ServiceInfo.Undo"/>), null when it names none.</param>
+/// <param name="Arguments">The names of the arguments of the tool (<see cref="ArgumentNames"/>).</param>
 /// <param name="Preview">The binder of the read that previews this tool (<see cref="ServiceInfo.Preview"/>) and the permission it needs, null when it names none.</param>
-internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null);
+internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null, IReadOnlyList<string>? Arguments = null)
+{
+    /// <summary>The names the tool takes as arguments (from its input record, <see cref="ToolShape.Fields"/>): the door refuses any other name (decision 352).</summary>
+    public IReadOnlyList<string> ArgumentNames => Arguments ?? [];
+}
 
 /// <summary>
 /// The tools of the app, built ONCE at start from the services marked <c>[Tool]</c> (TOOL-01): the name (the class name in snake case), the description from the app's <c>Texts/tools.en.txt</c> (the key is the tool's name; the file is English only and written for a model,
@@ -164,7 +179,7 @@ internal sealed class ToolCatalog
                 preview = (ToolBinder)Activator.CreateInstance(typeof(ToolBinder<,>).MakeGenericType(pin, pout), previewService, ToolShape.Of(pin))!;
                 previewPermission = previewService.Info.Permission;
             }
-            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission));
+            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission, shape.Fields));
         }
         foreach (var (assembly, (lines, used)) in files)
             if (lines.Keys.FirstOrDefault(k => !used.Contains(k)) is { } stale)

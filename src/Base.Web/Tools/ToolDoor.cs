@@ -385,9 +385,13 @@ internal static class ToolDoor
         GateOutcome gate = default;
         ToolRun? refused = null;
         var allowed = sp.GetRequiredService<Permissions>().Has(caller.Role, tool.Permission);
-        if (allowed) (gate, refused) = await GateAsync(sp, scope, caller, tool, statement, arguments, ct);
+        // the arguments are one thing before anything else is done with them, in every mode (decision 352): no name twice (also in another case, at any depth), no name the tool does not take
+        var badArguments = allowed ? ToolArgs.Refusal(arguments, tool.ArgumentNames) : null;
+        if (allowed && badArguments is null) (gate, refused) = await GateAsync(sp, scope, caller, tool, statement, arguments, ct);
         if (!allowed)
             run = new ToolRun("forbidden", null, null, null, "The person this access token belongs to is not allowed to use this tool.");
+        else if (badArguments is not null)
+            run = new ToolRun("invalid_arguments", null, null, null, badArguments);
         else if (refused is { } no)
             run = no;
         else
@@ -403,7 +407,7 @@ internal static class ToolDoor
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && tool.Op != Op.Read && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run ? gate.Mode : Claimed();
-        if (!await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, arguments) : null)) { await Failed(); return; }
+        if (!await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, run.BoundId) : null)) { await Failed(); return; }
 
         JsonNode? shown;
         if (run.Ok) shown = run.Value;
