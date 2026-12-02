@@ -79,4 +79,10 @@ internal sealed partial class StartAppKit
     public static string? InviteTokenOf(string html) => InviteLink().Match(html) is { Success: true } m ? m.Groups[1].Value : null;
 
     public static string Location(HttpResponseMessage r) => r.Headers.Location!.OriginalString;
+
+    /// <summary>Where a step that needs a proof leads, without the id of the kept post (<c>&amp;resume=</c>, AUTH-15): the address of the confirm page as a person sees the way there.</summary>
+    public static string Detour(HttpResponseMessage r) => System.Text.RegularExpressions.Regex.Replace(Location(r), "&resume=[A-Za-z0-9_-]{22}$", "");
+
+    /// <summary>The id of the kept post in the address of the confirm page; null when the post was not kept.</summary>
+    public static string? ResumeId(HttpResponseMessage r) => System.Text.RegularExpressions.Regex.Match(Location(r), "&resume=([A-Za-z0-9_-]{22})$") is { Success: true } m ? m.Groups[1].Value : null;
 }

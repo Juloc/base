@@ -75,6 +75,12 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         return Caller;
     }
 
+    /// <summary>
+    /// The page pipeline calls this, and only for the confirm page after its proof succeeded (AUTH-15): the caller of this request was read before the proof, so it still says "not confirmed", and the post that is run again after the proof must see the proof it just got.
+    /// It changes this one request's view of the caller in memory; a step that spends the proof still finds it in the database.
+    /// </summary>
+    public void MarkConfirmed(DateTimeOffset at) { if (Caller is { } c) Caller = c with { ConfirmedAt = at }; }
+
     /// <summary>Set by the host once the check of an <c>ApiDoor</c> passed for this request: only then does a service of the area <see cref="Area.Door"/> run. A page never sets it.</summary>
     public bool DoorPassed { get; private set; }
 
