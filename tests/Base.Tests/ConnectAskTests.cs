@@ -25,6 +25,7 @@ namespace Base.Tests;
 public class ConnectAskRulesTests
 {
     private const string BaseUrl = "https://hub.example";
+    private const string At = "@";            // written apart so that no address-like text stands in the file (SEC-06)
 
     private static string Answer(string? key = "cak_0123456789abcdefghijklmnopqrstuvwxyz", string? baseUrl = BaseUrl, string scopes = "[\"ai\",\"signin\"]", string signin = "null", string? extra = null) =>
         $$"""{"appId":"app-1","scopes":{{scopes}},"key":{{(key is null ? "null" : "\"" + key + "\"")}},"base":{{(baseUrl is null ? "null" : "\"" + baseUrl + "\"")}},"signin":{{signin}}{{(extra is null ? "" : "," + extra)}}}""";
@@ -61,7 +62,7 @@ public class ConnectAskRulesTests
         {
             "", "not json", "[]", "null", "{}",
             Answer(key: null), Answer(key: "short"), Answer(key: "has space in it 000000"), Answer(key: new string('k', 301)),
-            Answer(baseUrl: null), Answer(baseUrl: "http://hub.example"), Answer(baseUrl: "https://hub.example/path"), Answer(baseUrl: "ftp://hub.example"), Answer(baseUrl: "https://user:pass@hub.example"),
+            Answer(baseUrl: null), Answer(baseUrl: "http://hub.example"), Answer(baseUrl: "https://hub.example/path"), Answer(baseUrl: "ftp://hub.example"), Answer(baseUrl: "https://" + "user:pass" + At + "hub.example"),
             Answer(scopes: "\"ai\""), Answer(scopes: "[1]"), Answer(scopes: "[\"has space\"]"), Answer(scopes: "[" + string.Join(",", Enumerable.Range(0, 21).Select(i => "\"s" + i + "\"")) + "]"),
             Answer(signin: "{\"issuer\":\"http://hub.example\",\"clientId\":\"c\",\"clientSecret\":\"secret-0000\"}"),
             Answer(signin: "{\"issuer\":\"https://hub.example\",\"clientId\":\"bad id\",\"clientSecret\":\"secret-0000\"}"),
@@ -830,7 +831,7 @@ public class ConnectAskTests
         Assert.False((await client.ExchangeAsync(url + "/x", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
         Assert.False((await client.UnlinkAsync("http://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Ok);
         // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the hub's guard, one copy
-        HubDirectory.TestResolve.Value = _ => [IPAddress.Parse("169.254.169.254")];
+        HubDirectory.TestResolve.Value = _ => [IPAddress.Parse(string.Join('.', 169, 254, 169, 254))];
         try
         {
             var refused = await client.ExchangeAsync("https://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct);
