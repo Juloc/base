@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-02)
 
 **Connect, the granting half (CONTRACT-03).** An app can now let other apps of the family connect to it by signing in once, instead of pasting keys: it declares `BaseAppOptions.Connect = new ConnectOptions { Scopes = [new("things.read", "connect.scope.things_read")] }` (the scopes are its own, each with a text key in its German and English texts) and the base adds the page `/connect`, `POST /api/connect/token` and `DELETE /api/connect/me`. **Nothing breaks and nothing changes without the option**: those paths are not mapped (a request is a 404), the first segment `connect` under `/api` is reserved for the base either way (an own door on it stops the start, as one on `health` does), and the tables are empty. The ai app's stopgap (CODE-07) is the model; an app that has its own copy switches to this one and removes it.
 
