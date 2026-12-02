@@ -1,6 +1,6 @@
 -- Access tokens (1.3, TOOL-02, SEC-07): the way in of the tool door, one per person and purpose. A token belongs to exactly ONE person and acts as that person with that person's role.
 --   hash          the SHA-256 of the token (256 random bits, like a session); the token itself is shown once when it is made and is never stored, so this table cannot be used to get in
---   read_only     a token that never writes (TOOL-03)
+--   read_only     a token that never writes (the tool door refuses it a write, the next slice)
 --   created_by    the administrator who made it (the person itself, or another person: the history says which); kept as null when that person is deleted
 --   expires_at    required, at most 365 days after it was made
 --   last_used_at  at most once a minute
