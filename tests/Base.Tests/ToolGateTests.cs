@@ -483,4 +483,74 @@ public sealed class ToolGateTests
         await db.ExecAsync("delete from users where id = $1", mia.Id);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from freed_tools"));
     }
+
+    // ---- the review of the door (decision 352) ----
+
+    private static string RawCall(string tool, string arguments) => "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool + "\",\"arguments\":" + arguments + "}}";
+
+    [Fact]
+    public async Task M1_a_name_twice_in_one_object_in_any_case_or_a_name_the_tool_does_not_take_is_refused_in_every_mode_and_nothing_runs()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        var other = await db.ScalarAsync<Guid>("select id from sk_items where user_id = $1 order by title desc limit 1", mia.Id);
+        Assert.NotEqual(item, other);
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        await FreeAsync(db, mia.Id, "create_item", "free");
+
+        // freed (do_and_tell): the same name twice, and two names that differ in case: both would bind the LAST value while the history said the first
+        foreach (var arguments in new[] { $$"""{"id":"{{item}}","id":"{{other}}","done":true}""", $$"""{"id":"{{item}}","Id":"{{other}}","done":true}""", $$"""{"done":true,"ID":"{{other}}","id":"{{item}}"}""" })
+        {
+            var reply = await SendAsync(kit, RawCall("set_item_done", arguments), "Bearer " + token);
+            Assert.Equal(HttpStatusCode.OK, reply.Status);
+            Assert.True(reply.Result.GetProperty("isError").GetBoolean());
+            Assert.Equal("invalid_arguments", Parse(reply.Result.GetProperty("content")[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+        }
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items where done and id in ($1, $2)", item, other));
+        Assert.DoesNotContain(await HistoryAsync(db), l => l.Contains("mode=do_and_tell"));           // nothing ran, so no line says an AI changed anything
+
+        // at any depth (a nested object in a list), in a tool that takes a record
+        var nested = await SendAsync(kit, RawCall("create_item", """{"title":"a","note":"b","Title":"c"}"""), "Bearer " + token);
+        Assert.Equal("invalid_arguments", Parse(nested.Result.GetProperty("content")[0].GetProperty("text").GetString()!)["error"]!.GetValue<string>());
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items where title in ('a', 'c')"));
+
+        // a read refuses them too, and so does a name the tool does not take (compared without case, as the binder matches)
+        foreach (var (tool, arguments) in new[] { ("read_items", """{"limit":5,"LIMIT":6}"""), ("read_items", """{"limit":5,"nope":1}"""), ("count_items", """{"x":1}"""), ("set_item_done", $$"""{"id":"{{item}}","done":true,"extra":0}""") })
+        {
+            var (_, isError, texts) = await CallRawAsync(kit, token, tool, arguments);
+            Assert.True(isError);
+            Assert.Equal("invalid_arguments", Parse(texts[0])["error"]!.GetValue<string>());
+        }
+        // the names of the tool in another case are its own names: they run
+        var fine = await SendAsync(kit, RawCall("read_items", """{"Limit":5,"OPENONLY":false}"""), "Bearer " + token);
+        Assert.False(fine.Result.GetProperty("isError").GetBoolean());
+        var ok = await SendAsync(kit, RawCall("set_item_done", $$"""{"ID":"{{item}}","Done":true}"""), "Bearer " + token);
+        Assert.False(ok.Result.GetProperty("isError").GetBoolean());
+        Assert.Equal($"mia | via=token client=the_laptop tool=set_item_done result=ok mode=do_and_tell id={item:D}", (await HistoryAsync(db)).Last());
+    }
+
+    [Fact]
+    public async Task M1_the_history_names_the_id_the_service_was_run_with()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        // the id of the line is the bound input's (here the input record's Id), whatever case the name was written in
+        await SendAsync(kit, RawCall("set_item_done", $$"""{"iD":"{{item}}","DONE":true}"""), "Bearer " + token);
+        Assert.True(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+        Assert.EndsWith($"id={item:D}", (await HistoryAsync(db)).Single());
+        Assert.Equal(Guid.Empty == item ? null : item, ToolIds.Of(null, item));
+        Assert.Null(ToolIds.Of(null, null));
+        var made = Guid.NewGuid();
+        Assert.Equal(made, ToolIds.Of(System.Text.Json.Nodes.JsonValue.Create(made.ToString()), item));                       // the id the answer names comes first
+    }
+
+    private static async Task<(Reply Reply, bool IsError, string[] Texts)> CallRawAsync(StartAppKit kit, string token, string tool, string arguments)
+    {
+        var reply = await SendAsync(kit, RawCall(tool, arguments), "Bearer " + token);
+        Assert.Equal(HttpStatusCode.OK, reply.Status);
+        return (reply, reply.Result.GetProperty("isError").GetBoolean(), [.. reply.Result.GetProperty("content").EnumerateArray().Select(c => c.GetProperty("text").GetString()!)]);
+    }
 }

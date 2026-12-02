@@ -29,6 +29,38 @@ internal static class ToolArgs
         return Fingerprint(doc.RootElement);
     }
 
+    /// <summary>
+    /// What the door checks of the arguments of EVERY call before it fingerprints or binds them, in every mode (TOOL-03, decision 352): the arguments the model sent must be one thing, read the same by the fingerprint, by the binder and by whoever shows them to a person.
+    /// Refused (the text of the refusal, never a value): a name used twice in one object, at any depth, also when two names differ only in case (the fingerprint keeps them as two members and the binder reads one of them), and a name at the top that is no argument of
+    /// the tool (compared without case, as the binder matches). Null when the arguments are fine.
+    /// </summary>
+    public static string? Refusal(JsonElement arguments, IReadOnlyList<string> fields)
+    {
+        if (arguments.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null) return null;
+        if (HasTwin(arguments)) return "A name is used twice in one object (names that differ only in case count as the same name). Nothing was done.";
+        if (arguments.ValueKind == JsonValueKind.Object)
+            foreach (var p in arguments.EnumerateObject())
+                if (!fields.Contains(p.Name, StringComparer.OrdinalIgnoreCase))
+                    return $"The arguments have a name this tool does not take (it takes: {(fields.Count == 0 ? "no arguments" : string.Join(", ", fields))}). Nothing was done.";
+        return null;
+    }
+
+    private static bool HasTwin(JsonElement e)
+    {
+        switch (e.ValueKind)
+        {
+            case JsonValueKind.Object:
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in e.EnumerateObject())
+                    if (!names.Add(p.Name) || HasTwin(p.Value)) return true;
+                return false;
+            case JsonValueKind.Array:
+                foreach (var item in e.EnumerateArray()) if (HasTwin(item)) return true;
+                return false;
+            default: return false;
+        }
+    }
+
     /// <summary><c>base64url</c> without padding of the SHA-256 of the UTF-8 bytes of a text.</summary>
     public static string Hash(string canonical) => Base64Url(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
 
@@ -146,19 +178,17 @@ internal static class ToolArgs
 
 /// <summary>
 /// The id of what a write through the tool door made or changed (TOOL-03, TOOL-05), for the history line: only a <see cref="Guid"/>, written in one form, never text. First the id the answer names (the answer is a Guid, or an object with an <c>id</c> the app made), else
-/// the <c>id</c> the call was given. The two are the same kind of thing as the id on a page's address: an id, not a value a person typed. Null when the call names none.
+/// the id of the INPUT the service was really run with (<see cref="ToolBinder.BoundId"/>: the input is a Guid, or a record with a Guid <c>Id</c>), never a first match in the raw JSON, which a call with a name twice could make say another thing than the one that was bound
+/// (decision 352). Null when the call names none.
 /// </summary>
 internal static class ToolIds
 {
-    public static Guid? Of(System.Text.Json.Nodes.JsonNode? answer, JsonElement arguments)
+    public static Guid? Of(System.Text.Json.Nodes.JsonNode? answer, Guid? bound)
     {
         if (answer is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var s) && Guid.TryParse(s, out var g)) return g;
         if (answer is System.Text.Json.Nodes.JsonObject o)
             foreach (var (name, value) in o)
                 if (name.Equals("id", StringComparison.OrdinalIgnoreCase) && value is System.Text.Json.Nodes.JsonValue jv && jv.TryGetValue<string>(out var t) && Guid.TryParse(t, out g)) return g;
-        if (arguments.ValueKind == JsonValueKind.Object)
-            foreach (var p in arguments.EnumerateObject())
-                if (p.Name.Equals("id", StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.String && Guid.TryParse(p.Value.GetString(), out g)) return g;
-        return null;
+        return bound;
     }
 }
