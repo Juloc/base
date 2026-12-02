@@ -106,6 +106,7 @@ public static class BaseApp
         if (options.BaseApp.HasFlag(BasePageSet.Account) && own.All(p => p.Path != "/account")) places.Add(new Place("/account", "account.title", Ic.Shield, Permissions.Session, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/installation")) places.Add(new Place("/settings/installation", "install.title", Ic.Sliders, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/connections")) places.Add(new Place("/settings/connections", "conn.title", Ic.Globe, BasePermissions.Settings, MenuOnly: true));
+        if (options.BaseApp.HasFlag(BasePageSet.Settings) && options.Connect is { Enabled: true } && own.All(p => p.Path != "/settings/connected-apps")) places.Add(new Place("/settings/connected-apps", "connect.apps_title", Ic.Key, BasePermissions.Settings, MenuOnly: true));
         return places;
     }
 
@@ -115,7 +116,7 @@ public static class BaseApp
         var shown = options.BaseApp;
         if (type.Assembly != typeof(BaseApp).Assembly) return true;
         var route = type.GetCustomAttributes(typeof(PageAttribute), false).Cast<PageAttribute>().FirstOrDefault()?.Route ?? "";
-        if (route == "/connect") return options.Connect is { Enabled: true };       // the consent page exists only for an app that offers connect (CONTRACT-03)
+        if (route == "/connect" || route.StartsWith("/settings/connected-apps", StringComparison.Ordinal)) return options.Connect is { Enabled: true };       // the consent page and the list of connected apps exist only for an app that offers connect (CONTRACT-03)
         bool Under(string prefix) => route == prefix || route.StartsWith(prefix + "/", StringComparison.Ordinal);
         if (Under("/account")) return shown.HasFlag(BasePageSet.Account);
         if (Under("/people") || Under("/invite")) return shown.HasFlag(BasePageSet.People);
