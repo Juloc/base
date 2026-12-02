@@ -6,6 +6,19 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 1.1.0 (2026-12-02)
 
+**What breaks for an app, in one list** (details in the sections below):
+
+1. `--tabs-h` is gone: use `--pill-h`.
+2. `.shell-tabs` is no longer a fixed bottom bar: the floating pill (`.dock`) replaces it.
+3. `.btn.primary` is no longer filled with `--on-accent` text: it is a soft tint with an accent line and glow.
+4. Every shell page leaves `--pill-h` plus a gap at the bottom, so an app's own bottom-fixed element may collide.
+5. Every shell page links `Dock.js` (852 bytes: the pill's one scroll at load and the count-up), so "a page without scripted parts has no script" no longer holds for shell pages.
+6. A page's top-level `ActionBar` folds into the pill on a phone (the first primary action becomes "+", the rest go in "⋯"); a nested `ActionBar` keeps the old floating look.
+7. The fonts Inter and Space Grotesk are removed; `--font-head` is Inter Tight.
+8. An own implementation of `ISessionGate` needs `SpendProofAsync`.
+9. Tests that compare exact markup change: tabs, the chart legend, the no-script `Deferred`, the icons of `Confirm`.
+10. Connect needs the hub's exact public address, as the hub itself names it.
+
 **Connect, the granting half (CONTRACT-03).** An app can now let other apps of the family connect to it by signing in once, instead of pasting keys: it declares `BaseAppOptions.Connect = new ConnectOptions { Scopes = [new("things.read", "connect.scope.things_read")] }` (the scopes are its own, each with a text key in its German and English texts) and the base adds the page `/connect`, `POST /api/connect/token` and `DELETE /api/connect/me`. **Nothing breaks and nothing changes without the option**: those paths are not mapped (a request is a 404), the first segment `connect` under `/api` is reserved for the base either way (an own door on it stops the start, as one on `health` does), and the tables are empty. The ai app's stopgap (CODE-07) is the model; an app that has its own copy switches to this one and removes it.
 
 - **The protocol:** the consent page shows the origin large (punycode), the whole return address, the name as the app's claim and the scopes (tickable), asks for a fresh proof (AUTH-15, used up by the grant) and goes on to `return?code=…&state=…&iss=<this app's origin>` (or `error=access_denied`). The code is 256 random bits, kept as SHA-256, valid 60 seconds, single use, bound to the challenge (S256), the return address and the person. The exchange gives `{appId, scopes, key, base, signin}` once; the key is 256 random bits, kept as SHA-256; connecting an origin again replaces its key. A replayed code with the right verifier and return address revokes what it made. Wrong tries are limited per address before anything is compared (`LoginLimiter`, `429 rate_limited`). Errors are `{error:{code,message}}`. The history gets `connect.grant`, `.deny`, `.exchange`, `.reuse`, `.failed` and `.unlink`, never a code or a key (texts in de and en).
