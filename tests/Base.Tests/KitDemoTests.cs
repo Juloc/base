@@ -65,7 +65,11 @@ public class KitDemoTests
         page.Append("<svg class=\"sprite\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">").Append(inner.Trim()).Append("</svg>\n");
         foreach (var id in Examples)
             page.Append($"<section class=\"el\" data-example=\"{id}\">\n<p class=\"plabel\">{id.Replace('-', ' ')}</p>\n{demos[id]}\n</section>\n");
-        page.Append("</main>\n<script src=\"kit.js\"></script>\n</body>\n</html>\n");
+        page.Append("</main>\n");
+        // the reference parts: the markup of the Family Design page copied one to one (decision 356), after the examples of the catalogue
+        var reference = File.ReadAllText(Repo.Path_("tests", "Base.Tests", "TestData", "kit-reference-parts.html"));
+        page.Append(reference);
+        page.Append("<script src=\"kit.js\"></script>\n</body>\n</html>\n");
         if (Environment.GetEnvironmentVariable("KIT_DEMO_WRITE") == "1") File.WriteAllText(path, page.ToString());
         Assert.True(File.ReadAllText(path) == page.ToString(), "Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue");
 
@@ -74,7 +78,7 @@ public class KitDemoTests
         Assert.Contains("href=\"tokens.css\"", html);
         Assert.Contains("href=\"kit.css\"", html);
         Assert.DoesNotMatch(@"<(link|script|img)[^>]*(href|src)=""(/|https?:)", html);
-        Assert.DoesNotContain("style=\"", html);
+        Assert.DoesNotContain("style=\"", html[..html.IndexOf("<!-- Reference parts", StringComparison.Ordinal)]);      // the examples write no inline style; the reference parts keep the few the reference has
     }
 
     [Fact]

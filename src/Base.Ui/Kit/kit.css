@@ -2723,3 +2723,61 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 /* a row's tick button shows only where the row is narrow (the table's own rule, which wins there); the old .tick (the choosing box, hidden until a table is choosing) must not be shown by the button's display; a tag in the second line of a narrow row is plain text */
 .btn.tick { display: none; }
 .t-sub-m .badge { height: auto; box-shadow: none; padding: 0; border-radius: 0; background-image: none; }
+
+/* ---- the markup of the Family Design page itself (Kit/demo.html, "Reference parts"): its icon classes, its rows of settings (.lv), its fields (.fld), a switch that is a button, a segmented choice of buttons, the approval sheet (.who, .ask, .tool, .say, .acts) ---- */
+svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic, .delrow .chev { width: 16px; height: 16px; }
+.pill .ic { width: 20px; height: 20px; }
+.resbox .ring .ic { width: 30px; height: 30px; stroke-width: 2.4; }
+.elrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.elrow .btn { flex: 1; min-width: 120px; padding: 0 16px; white-space: nowrap; }
+.pillbox { display: flex; justify-content: center; padding: 12px 0; }
+.lv { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; margin: 0 -10px; padding: 6px 10px; border-radius: 16px; transition: background 0.25s, transform 0.3s var(--spring); }
+.lv .rn, .lv .rm { line-height: 1.45; }
+.fld { display: block; margin-top: 10px; }
+.fld > span { display: flex; justify-content: space-between; margin: 0 4px 6px; color: var(--text-2); font-size: 12px; line-height: 1.45; }
+.fld > input:not([type="range"]) { display: inline-block; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 14px; background: var(--field); color: var(--text); font: inherit; line-height: 1.45; outline: none; transition: box-shadow 0.25s, background 0.25s; }
+.fld > input:not([type="range"]):focus { background: var(--field); box-shadow: var(--ring); }
+button.sw { display: block; padding: 0; cursor: pointer; }
+button.sw[aria-checked="true"] { background: var(--accent); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 6px 16px -8px oklch(from var(--shc) l c h / 0.6); animation: swpop 0.32s var(--spring); }
+button.sw[aria-checked="true"]::after { transform: translateX(22px); box-shadow: 0 2px 6px oklch(0 0 0 / 0.28); }
+button.sw:active::after { width: 31px; }
+button.sw[aria-checked="true"]:active::after { width: 31px; transform: translateX(18px); }
+button.sw:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.mini > button { position: relative; z-index: 1; display: block; height: 30px; padding: 0 10px; border: 0; border-radius: 15px; background: none; box-shadow: none; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1.45; cursor: pointer; transition: color 0.15s; }
+.mini > button[aria-pressed="true"] { color: var(--accent-ink); font-weight: 600; }
+.mini > button:focus-visible { outline: none; }
+.mini:has(> button:nth-of-type(3)) .thumb { width: calc((100% - 6px) / 3); }
+.mini:has(> button:nth-of-type(4)) .thumb { width: calc((100% - 6px) / 4); }
+.mini:has(> button:nth-of-type(5)) .thumb { width: calc((100% - 6px) / 5); }
+.bars i { height: var(--h, 40%); }
+.mfill[style*="--v"] { width: var(--v); }
+
+/* the approval sheet as the page draws it: a div with a handle (.grab), who asks (.who), the question (.ask), the tool and its tag (.tool), the values, a line of what it does (.say), the quiet note, two buttons (.acts) */
+.phone { position: relative; width: min(375px, 100%); margin: 0 auto 22px; }
+.phone div.sheet { position: relative; inset: auto; z-index: auto; display: block; width: auto; max-height: none; margin: 0; padding: 10px 22px 28px; overflow: visible; border-radius: 30px 30px 0 0; animation: rise 0.6s var(--spring) backwards; }
+.phone div.sheet::before { display: none; }
+.grab { width: 40px; height: 4px; margin: 4px auto 12px; border-radius: 2px; background: var(--hair-2); }
+.who { display: flex; align-items: center; gap: 12px; animation: up 0.55s var(--spring) 0.12s backwards; }
+.apptile { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 15px; background: var(--tile); color: var(--cat-0); box-shadow: none; }
+.who .t { color: var(--text-2); font-size: 13px; line-height: 1.45; }
+.who .t b { color: var(--text); font-weight: 600; }
+.ask { margin: 18px 0 6px; font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; animation: up 0.55s var(--spring) 0.18s backwards; }
+.tool { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; color: var(--text-3); font-size: 12.5px; line-height: 1.45; animation: up 0.55s var(--spring) 0.22s backwards; }
+.tool .mono { font-size: 13px; }
+div.sheet .block { margin-top: 20px; }
+.say { margin: 16px 2px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; animation: up 0.55s var(--spring) 0.44s backwards; }
+div.sheet .quiet { animation: up 0.55s var(--spring) 0.48s backwards; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; animation: up 0.55s var(--spring) 0.54s backwards; }
+.acts .btn { min-width: 0; padding: 0; }
+.done { display: none; }
+.refparts { max-width: 1500px; margin: 0 auto; padding: 0 16px; }
+.fld .rng { display: inline-block; }
+.step > .btn, .step > button { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
+.row[tabindex]:active { background: var(--accent-soft); transform: scale(0.985); }
+.row[tabindex]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
+.chip.on:hover, .chip.add:hover { transform: translateY(-1px); }
+.chip.add:active { transform: scale(0.92); }
+html body .pillbox > nav.pill { display: flex !important; }
+.tool .badge { height: 22px; font-size: 11.5px; }
+.phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
