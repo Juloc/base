@@ -1,0 +1,55 @@
+# Plan: the tool door (TOOL-02 to TOOL-05)
+
+Status: **plan, nothing built; its open questions decided by the JulOS chief on 2026-12-02** (see the end). The rules are agreed (decision 330, `docs/PROPOSAL-SYSTEM-RULES.md` section B). TOOL-01 (the marks) and SVC-02 (the danger) come first, in 1.2. This page says how the base builds the rest, and which questions are still open. The other half lives in JulOS's `docs/SYSTEM-PLAN.md` 5.3 and F1 to F4, and in the `ai` app (the MCP door that joins the tools of all apps).
+
+## What it is
+
+Every app of the family gets one more door: `POST /api/mcp/v1`. Through it a model calls the app's services that carry `[Tool]`, always as exactly one person, with that person's rights. A write runs only when that person approved these exact values, or freed that tool.
+
+## How it works, in the order of a call
+
+1. **The way in.** The caller presents a bearer token. The door never reads the session cookie: a web page can therefore never make a browser call it (SEC-07, the third way to be a person).
+   - **An access token** of the app itself (F3): a person's token made or allowed by the administrator. It has a name, an end date, and read-only or read-and-write. It is shown once and stored only as its hash, like a session. This is for an app that runs without the hub (CODE-01).
+   - **The hub's statement**, through the `ai` app: the app's connect key (CONTRACT-03) proves the `ai` app; a short statement signed by the hub names the person (its `sub`), the client, the tool and, for a write, the fingerprint of the approved values. The base checks it with the check it already has for the hub's sign-in tokens (signature, issuer, audience, lifetime of about a minute).
+2. **The caller.** `Caller` gets `Via` (`Browser`, `Token`, `Hub`, `Rule`), `Client`, and `Approved` (F1). A second reader beside the session reader makes the caller from the token or the statement. A hub person maps to their one linked account; without an account the answer is "not found" (TOOL-02).
+3. **The list** (`tools/list`). The door lists the services marked `[Tool]`, but never the never-list of TOOL-04, which stops the start anyway. It lists only the main tools by default; the `ai` app finds the others by search.
+   - **Name:** `save_item`. The hub puts the app in front, and the whole name stays at 64 characters or less.
+   - **Description:** an English text from `Texts/tools.en.txt`, written for a model (I18N-01 addition).
+   - **Input schema:** read from the input record at start, the way the JSON door reads route values.
+   - **Read or write, and the danger:** from the service (SVC-02).
+4. **The call** (`tools/call`). The same path as a page:
+   - input check, caller, permission, then the service;
+   - a read on the request's connection, a write in its own transaction with the AUTH-12 check.
+   - **Before a write, TOOL-03 decides:**
+     - it runs when `Approved` and the value fingerprint match, or when the person freed this routine tool;
+     - a routine tool that names its undo may run as "do it, tell, let them undo";
+     - a dangerous tool cannot be freed;
+     - a critical one never runs here;
+     - a read-only token never writes.
+5. **The history** (TOOL-05). One line per call: the person, `Via`, the client, the tool, the result code. Never a value or an answer.
+6. **The limits.**
+   - an answer size cap;
+   - calls per minute per token or client;
+   - wrong tokens per address (the `LoginLimiter` pattern, a right token never locked out);
+   - a filter that removes anything shaped like a key or password from answers;
+   - lists in pages (LIST-01).
+
+## Pieces in the base, in order of work
+
+1. `Via`, `Client` and `Approved` on `Caller`; the second caller reader. No door yet; unit tests.
+2. Access tokens (F3): a table and migration, an administrator page to make, list and revoke them (step-up, audit), and the reader.
+3. The door `POST /api/mcp/v1`: three methods by hand (`initialize`, `tools/list`, `tools/call`) as JulOS wrote them, the schema from the input records, `tools.en.txt`, and the limits and history.
+4. TOOL-03: the approval check (statement fingerprint), freed tools per person, and the undo and preview names of F4 (the start checks that the named service exists).
+5. The hub's statement reader, once its signer is settled (open question 1).
+6. A security review by a separate reviewer before any release. It is checked against JulOS's `SYSTEM-PLAN.md` appendix E.
+
+**Done when:** Claude Code, connected to the `ai` app's MCP door, lists todo's tools, reads today's tasks, asks to add one, the person taps *Allow* on the phone, and the task is there. A test proves that person B never gets a private item of person A through this door.
+
+## Decided by the JulOS chief as lead (2026-12-02; JulOS system plan 7.8 point 3)
+
+1. **JulOS signs** a tool call's statement with the sign-in centre's keys. It is the one trust anchor: the `ai` app asks JulOS to sign over a system door, and apps never trust a second signer.
+2. **The `ai` app presents a connect key** that each app granted it with the scope `tools`. That connection is visible and revocable on each app's connected-apps page. The hub key is never used for this.
+3. **The MCP version** is looked up live at build time (C-17). The door keeps answering the versions JulOS and the `ai` app already speak.
+4. **Freed tools live in the app, per person,** because the app enforces them. The `ai` app only shows them and links to them.
+
+Building starts after the 1.2 slices A (marks, danger) and B (door shape, streaming), and ends with a security review.
