@@ -271,7 +271,7 @@ An app that already owns a table called `schema_migrations` sets `MigrationTable
 
 ## Access tokens for the tool door (1.3)
 
-A person's key to the tool door (see the next section) is an access token. Nothing to wire: every app that shows the settings pages (`BasePageSet.Settings`) has `/settings/access-tokens` in the person menu for whoever holds `base.settings`; an administrator may make a token for another person, anyone else only for themself. The token is shown once and only its SHA-256 is stored.
+A person's key to the tool door (see the next section) is an access token. Nothing to wire: every app that shows the settings pages (`BasePageSet.Settings`) has `/settings/access-tokens` in the person menu of every signed-in person, who sees their own tokens there and can take them back (also without `base.settings`); making a token needs `base.settings`, and an administrator may make one for another person, anyone else only for themself. The token is shown once and only its SHA-256 is stored.
 
 What a service or an app author needs to know:
 

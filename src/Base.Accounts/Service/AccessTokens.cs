@@ -8,13 +8,14 @@ namespace Base.Accounts;
 // CreateAccessToken holds it, once.
 
 /// <summary>
-/// The tokens for the page: an administrator sees everybody's (and may make one for any active person), anyone else only their own. Never a token, not even its hash. One batch of two statements; at most <see cref="AccessTokenStore.ListLimit"/> rows,
+/// The tokens for the page: an administrator sees everybody's (and may make one for any active person), anyone else only their own, and any signed-in person may ask (a token acts as the person, so the person can always see it). Never a token, not even its hash. One batch of two statements; at most <see cref="AccessTokenStore.ListLimit"/> rows,
 /// live ones first. A read, so it is no tool and shows nothing secret.
 /// </summary>
 [NoTool("a service of the accounts is never a tool (TOOL-04)")]
 public sealed class ListAccessTokens : Service<None, AccessTokenList>
 {
-    public override ServiceInfo Info => new(Op.Read, BasePermissions.Settings, Area.Admin);
+    // any signed-in person may see their OWN tokens (decision 352): a token acts as the person, so the person must always be able to find it, also after the role lost the permission of the settings; only the administrator sees others'
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
 
     protected override async ValueTask<Result<AccessTokenList>> Run(Call<None> c)
     {
@@ -71,7 +72,8 @@ public sealed class RevokeAccessToken(AccessTokenStore tokens, AuditStore audit,
 {
     public const string Purpose = "token.revoke";
 
-    public override ServiceInfo Info => new(Op.Write, BasePermissions.Settings, Area.Admin) { StepUp = Purpose, SpendsProof = true };
+    // any signed-in person may take back their OWN tokens (decision 352); the administrator any. Still a step with a proof that is used up
+    public override ServiceInfo Info => new(Op.Write, Permissions.Session) { StepUp = Purpose, SpendsProof = true };
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {
