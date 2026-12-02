@@ -1,0 +1,57 @@
+<!-- Reference parts: the markup of the Family Design page, copied one to one (its Elemente tab and the approval sheet of KI-Anfragen), with its German texts. It uses only the kit's CSS and kit.js. Inline styles stay as the reference has them. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="r-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol><symbol id="r-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></symbol><symbol id="r-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></symbol><symbol id="r-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol><symbol id="r-chart" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol><symbol id="r-bot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="4"/><path d="M12 4v4M9 13v1M15 13v1"/></symbol><symbol id="r-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol><symbol id="r-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol><symbol id="r-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></symbol><symbol id="r-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.7 0-2.8 1-2.8 2.1 0 2.6 5.6 1.3 5.6 4 0 1.2-1.1 2.1-2.8 2.1-1.1 0-2.1-.5-2.6-1.5M12 6.5v11"/></symbol><symbol id="r-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></symbol><symbol id="r-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="r-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol><symbol id="r-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol><symbol id="r-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol><symbol id="r-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></symbol><symbol id="r-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="r-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.01"/></symbol><symbol id="r-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol><symbol id="r-unplug" viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5"/><path d="M4 4l16 16"/></symbol></svg>
+<div class="refparts">
+<div class="els">
+  <section class="el"><p class="plabel">Knöpfe</p><div class="card pad elrow">
+    <button class="btn go"><svg class="ic sm"><use href="#r-check"/></svg>Erlauben</button><button class="btn">Ablehnen</button><button class="btn dgo"><svg class="ic sm"><use href="#r-key"/></svg>Mit Passkey</button></div></section>
+  <section class="el"><p class="plabel">Kleine Knöpfe und Chips</p><div class="card pad"><div class="chips" style="margin:0"><button class="chip">Testen</button><button class="chip"><svg class="ic sm"><use href="#r-key"/></svg>Neuer Schlüssel</button><span class="chip on">anthropic</span><span class="chip on">openai/gpt-4.1</span><span class="chip add">+ Modell</span></div></div></section>
+  <section class="el"><p class="plabel">Tags</p><div class="card pad"><div class="chips" style="margin:0;gap:10px"><span class="badge wait">wartet</span><span class="badge ok">erledigt</span><span class="badge danger">gefährlich</span><span class="badge gone">Agent weg</span><span class="badge no">abgelehnt</span><span class="badge fail">Fehler</span></div></div></section>
+  <section class="el"><p class="plabel">Umschalter und Schalter</p><div class="card pad">
+    <div class="lv"><div class="rn">Todo</div><div class="mini"><button>Aus</button><button>Lesen</button><button aria-pressed="true">Fragen</button></div></div>
+    <div class="lv"><div><div class="rn">KI an</div><div class="rm">für alle Apps</div></div><button class="sw" role="switch" aria-checked="true"></button></div>
+    <div class="lv"><div><div class="rn">Vertrauen</div><div class="rm">aus</div></div><button class="sw" role="switch" aria-checked="false"></button></div></div></section>
+  <section class="el"><p class="plabel">Eingaben</p><div class="card pad">
+    <label class="fld"><span>Standardmodell</span><input value="openai/gpt-4.1"></label>
+    <div class="fld"><span>Reserve für dich <b class="rv">70 %</b></span><input type="range" min="0" max="100" value="70" class="rng"></div>
+    <div class="lv"><div class="rn">Aufrufe pro Minute</div><div class="step"><button>−</button><b><span>30</span></b><button>+</button></div></div></div></section>
+  <section class="el"><p class="plabel">Liste in einer Karte</p><div class="card">
+    <div class="ct">Offen</div>
+    <div class="row" tabindex="0"><div class="dot"><svg class="ic sm"><use href="#r-list"/></svg></div><div class="g"><div class="rn">Aufgabe hinzufügen</div><div class="rm">Claude Code · Todo</div></div><span class="badge wait">wartet</span></div>
+    <div class="row" tabindex="0"><div class="dot f"><svg class="ic sm"><use href="#r-folder"/></svg></div><div class="g"><div class="rn">Ordner löschen</div><div class="rm">Claude Code · Dokumente</div></div><span class="badge danger">gefährlich</span></div>
+    <button class="addrow"><span class="dot"><svg class="ic sm"><use href="#r-plus"/></svg></span>Neue App</button></div></section>
+  <section class="el"><p class="plabel">Werte zum Prüfen</p><div class="block vals" style="margin:0">
+    <div class="kv"><div class="k">Titel</div><div class="v">Steuerbescheid prüfen</div></div><div class="kv"><div class="k">Liste</div><div class="v">Haushalt</div></div></div>
+    <p class="quiet"><svg class="ic sm"><use href="#r-globe"/></svg>Kann Text aus dem Netz gelesen haben</p></section>
+  <section class="el"><p class="plabel">Fortschritt und Zahlen</p><div class="card hero2">
+    <div class="hs"><span class="badge ok">KI an</span><span class="rm">4 Apps · 3 Anbieter</span></div>
+    <div class="trio"><div><b>18.420</b><span>Tokens heute</span></div><div><b>212</b><span>Aufrufe</span></div><div><b>31 %</b><span>ChatGPT</span></div></div>
+    <div class="meter"><div class="mfill" style="--v:31%"></div><i style="left:70%"></i></div></div></section>
+  <section class="el"><p class="plabel">Diagramm</p><div class="card pad"><div class="bars" style="height:110px"><div style="--h:38%"><i></i><span>Do</span></div><div style="--h:55%"><i></i><span>Fr</span></div><div style="--h:22%"><i></i><span>Sa</span></div><div style="--h:30%"><i></i><span>So</span></div><div style="--h:74%"><i></i><span>Mo</span></div><div style="--h:61%"><i></i><span>Di</span></div><div class="now" style="--h:48%"><i></i><span>Mi</span></div></div></div></section>
+  <section class="el"><p class="plabel">Löschen</p><button class="card delrow"><span class="dot"><svg class="ic sm"><use href="#r-trash"/></svg></span><span class="g"><span class="rn">App löschen</span><span class="rm">Schlüssel wird ungültig</span></span><svg class="ic sm chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></section>
+  <section class="el"><p class="plabel">Leiste unten (Handy)</p><div class="pillbox"><nav class="pill" style="position:relative;left:auto;bottom:auto;transform:none"><a class="on"><svg class="ic"><use href="#r-home"/></svg></a><a><svg class="ic"><use href="#r-plug"/></svg></a><a><svg class="ic"><use href="#r-grid"/></svg></a><a><svg class="ic"><use href="#r-chart"/></svg></a><a><svg class="ic"><use href="#r-bot"/></svg></a></nav></div></section>
+  <section class="el"><p class="plabel">Ergebnis</p><div class="card resbox"><div class="ring big0"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><div class="rn">Erledigt</div><div class="rm">Aufgabe angelegt</div></div></div></section>
+</div>
+<div class="phone">
+            <div class="sheet" id="sheetA">
+        <div class="grab"></div>
+        <div class="who">
+          <div class="apptile"><svg class="ic"><use href="#r-list"/></svg></div>
+          <div class="t"><b>Claude Code</b> möchte in <b>Todo</b><br>vor 12 Sekunden</div>
+        </div>
+        <div class="ask">Aufgabe hinzufügen</div>
+        <div class="tool"><span class="mono">save_item</span><span class="badge wait">wartet</span></div>
+        <div class="block vals">
+          <div class="kv"><div class="k">Titel</div><div class="v">Steuerbescheid prüfen</div></div>
+          <div class="kv"><div class="k">Liste</div><div class="v">Haushalt</div></div>
+          <div class="kv"><div class="k">Fällig</div><div class="v">Fr, 5. Dezember</div></div>
+        </div>
+        <p class="say">Legt eine neue Aufgabe in „Haushalt“ an.</p>
+        <p class="quiet"><svg class="ic sm"><use href="#r-globe"/></svg>Kann Text aus dem Netz gelesen haben</p>
+        <div class="acts">
+          <button class="btn">Ablehnen</button>
+          <button class="btn go"><svg class="ic sm"><use href="#r-check"/></svg>Erlauben</button>
+        </div>
+        <div class="done"><div class="ring"><svg class="ic" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3 data-ok="Erledigt">Erledigt</h3><p data-ok="Aufgabe angelegt">Aufgabe angelegt</p><button class="again">Nochmal zeigen</button></div>
+      </div>
+    </div>
+</div>
