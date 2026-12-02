@@ -37,6 +37,9 @@ internal static class ConnectDoors
     /// <summary>The exchange takes a body of a few short fields.</summary>
     public const int MaxBody = 4096;
 
+    /// <summary>How many requests of one address may be at the door at the same moment.</summary>
+    private const int MaxRunning = 4;
+
     private static readonly string[] ReservedFields = ["appid", "scopes", "key", "base"];
 
     public static void MapConnectDoors(this IEndpointRouteBuilder app)
@@ -78,7 +81,14 @@ internal static class ConnectDoors
         var limiter = ctx.RequestServices.GetRequiredService<LoginLimiter>();
         var key = "ip:connect-token:" + ctx.RequestServices.GetRequiredService<IClientReader>().Read(ctx).Address;
         if (limiter.Wait(key) > TimeSpan.Zero) { await Limited(ctx, key); return; }       // BEFORE anything is read or compared
+        // a burst at the same moment does not each open a transaction: at most a few exchanges of one address run at once, the rest is told to wait
+        if (!limiter.TryBegin(key, MaxRunning)) { await Problem(ctx, StatusCodes.Status429TooManyRequests, "rate_limited", "Too many requests at the same moment. Try again.", 1); return; }
+        try { await ExchangeAsync(ctx, limiter, key); }
+        finally { limiter.End(key); }
+    }
 
+    private static async Task ExchangeAsync(HttpContext ctx, LoginLimiter limiter, string key)
+    {
         var request = ctx.Request;
         ConnectTokenBody? body = null;
         if (request.ContentLength is null or <= MaxBody)
@@ -147,16 +157,22 @@ internal static class ConnectDoors
     private static async Task MeAsync(HttpContext ctx)
     {
         var limiter = ctx.RequestServices.GetRequiredService<LoginLimiter>();
-        var key = ConnectedApps.LimitKey(ctx);
-        if (limiter.Wait(key) > TimeSpan.Zero) { await Limited(ctx, key); return; }
-        var result = await Scope(ctx).Run(ctx.RequestServices.GetRequiredService<UnlinkConnect>(), ConnectedApps.BearerOf(ctx.Request) ?? "", ctx.RequestAborted);
-        if (!result.Ok)
+        // its own bucket (apart from the exchange's and from every app door's), and a right key is never locked out: the lock refuses what fails, so wrong keys of others from the same address cannot stop an app from unlinking itself
+        var key = ConnectedApps.LimitKey(ctx, "me");
+        if (!limiter.TryBegin(key, MaxRunning)) { await Problem(ctx, StatusCodes.Status429TooManyRequests, "rate_limited", "Too many requests at the same moment. Try again.", 1); return; }
+        try
         {
-            limiter.Fail(key);
-            await Problem(ctx, StatusCodes.Status401Unauthorized, "invalid_key", "The key is not valid.");
-            return;
+            var result = await Scope(ctx).Run(ctx.RequestServices.GetRequiredService<UnlinkConnect>(), ConnectedApps.BearerOf(ctx.Request) ?? "", ctx.RequestAborted);
+            if (!result.Ok)
+            {
+                if (limiter.Wait(key) > TimeSpan.Zero) { await Limited(ctx, key); return; }
+                limiter.Fail(key);
+                await Problem(ctx, StatusCodes.Status401Unauthorized, "invalid_key", "The key is not valid.");
+                return;
+            }
+            ctx.Response.StatusCode = StatusCodes.Status204NoContent;
+            ctx.Response.Headers.CacheControl = "no-store";
         }
-        ctx.Response.StatusCode = StatusCodes.Status204NoContent;
-        ctx.Response.Headers.CacheControl = "no-store";
+        finally { limiter.End(key); }
     }
 }

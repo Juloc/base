@@ -10,19 +10,20 @@ namespace Base.Web.Pages;
 /// address under it, the name it gave (marked as its claim, never as the identity) and the scopes it asks for, which the administrator can untick. Nothing is fetched from the app. <b>Bad parameters give an error page here, never a redirect to an address
 /// that was not checked.</b> The page needs the session and the permission of the settings; a visit that arrives from another site is bounced once so a signed-in person is recognised (<see cref="PageAttribute.BounceCrossSite"/>).
 /// Allow and Deny are two buttons of ONE form of this page: it carries the session's form token (SEC-04) and posts to this very address, so everything is read again from the address, checked again, and nothing the browser could have changed is trusted.
+/// The page is never framed (<see cref="PageAttribute.NeverFramed"/>, also for an embeddable app), and it grants nothing while this app is reached over plain http from a host that is not this machine (the key would travel in clear).
 /// A fresh proof of the last minutes is needed to allow (AUTH-15), and it is used up by the grant; without it the page shows only the way to confirm. Allow and Deny go on to the asking app's checked return address (<see cref="PageResult.GoOn"/>): the code
 /// (or <c>error=access_denied</c>), the <c>state</c> and <c>iss</c>, the address of this app as the browser used it, which the asking app compares with the granter it sent the person to. The key never passes through the browser: the asking app's server
 /// exchanges the code at <c>POST /api/connect/token</c>.
 /// </summary>
 // Budget: the caller and the connected app of the origin are two trips; the grant is one write transaction (counted apart).
 [Budget(Calls = 3, Trips = 3)]
-[Page("/connect", BasePermissions.Settings, MaxBody = 8192, BounceCrossSite = true)]
+[Page("/connect", BasePermissions.Settings, MaxBody = 8192, BounceCrossSite = true, NeverFramed = true)]
 internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, DenyConnect deny, ConnectOptions options, TimeProvider clock) : Page
 {
     private ConnectRequest? _request;
     private string? _problem;
     private ConnectedApp? _existing;
-    private bool _fresh;
+    private bool _fresh, _insecure;
     private string _here = "/connect";
 
     /// <summary>The request out of the address of THIS request. A value given twice counts as not given: nobody may hide a second return address behind the first.</summary>
@@ -36,6 +37,7 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
     {
         _here = c.Here;
         _fresh = StepUpRule.IsFresh(c.Caller!.ConfirmedAt, clock.GetUtcNow());
+        _insecure = ConnectRules.IssProblem(ConnectRules.OriginOf(c.Origin)) is not null;      // this app reached over plain http from a host that is not this machine
         (_request, _problem) = Read(c);
         if (_request is null) { c.Respond(StatusCodes.Status400BadRequest); return; }
         var existing = await c.Run(readApp, _request.Origin);
@@ -91,11 +93,17 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
             items.Add(new Notice("", new Say(known, ("name", _existing.Name))));
         }
         items.Add(new ProblemNotice(Form.Problem));
+        if (_insecure)
+        {
+            items.Add(new Notice("warn", new T("connect.insecure_text")));
+            page.Add(new Card(null, [.. items]));
+            return;
+        }
         if (!_fresh)
         {
             items.Add(new Notice("warn", new T("connect.confirm_first"), new Text(" "),
                 new El(Tag.A, new T("stepup.confirm")).Set(Attr.Href, StepUpRule.ConfirmPath + "?purpose=connect.grant&next=" + Uri.EscapeDataString(_here))));
-            page.Add(new Card("connect.title", [.. items]));
+            page.Add(new Card(null, [.. items]));
             return;
         }
         var form = new List<IComponent> { new El(Tag.P, new T("connect.scopes")).Class("muted") };
@@ -111,6 +119,6 @@ internal sealed class ConnectPage(ReadConnectedApp readApp, GrantConnect grant, 
             new Button("connect.deny", ButtonKind.Quiet) { Name = "do", Value = "deny" }).Class("form-actions").Class("reverse"));
         // posts to this very address, query and all: the request is read again from it, and a step-up that comes back lands on the same page
         items.Add(new Form(_here, [.. form]));
-        page.Add(new Card("connect.title", [.. items]));
+        page.Add(new Card(null, [.. items]));
     }
 }
