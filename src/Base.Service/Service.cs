@@ -219,4 +219,10 @@ public sealed class ServiceEndpointAttribute(string method, string path) : Attri
 
     /// <summary>The largest body in bytes. Above the default it counts only for a caller who passed the session and the permission, so an anonymous request never gets the larger limit (SEC-04). Under a door the door's own limit counts.</summary>
     public int MaxBody { get; init; } = DefaultMaxBody;
+
+    /// <summary>
+    /// The answer is a stream of server-sent events, not one JSON value: the service is an <see cref="Op.Execute"/> service of the area User, Admin or Door whose output is <see cref="EventStream{T}"/> (anything else stops the start, and so does an
+    /// <see cref="EventStream{T}"/> output without this). The guard, the input, the permission and the door check all run before the first byte; no connection of the framework is held while the stream runs.
+    /// </summary>
+    public bool Stream { get; init; }
 }
