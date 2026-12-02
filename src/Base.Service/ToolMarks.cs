@@ -32,6 +32,9 @@ public static class ToolMarks
 
     public static bool IsTool(Type t) => t.GetCustomAttribute<ToolAttribute>(false) is not null;
 
+    /// <summary>Whether a tool is one of the main ones of its app (<c>[Tool(Main = true)]</c>): the only ones the tool door lists by default.</summary>
+    public static bool Main(Type t) => t.GetCustomAttribute<ToolAttribute>(false)?.Main == true;
+
     /// <summary>The name of a tool: the class name in snake case, <c>SaveItem</c> gives <c>save_item</c> (a run of capitals is one word: <c>ReadURLs</c> gives <c>read_urls</c>).</summary>
     public static string Name(Type t)
     {

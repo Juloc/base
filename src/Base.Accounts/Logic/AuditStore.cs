@@ -11,6 +11,10 @@ public sealed class AuditStore(NpgsqlDataSource db, TimeProvider time)
 {
     public const int Keep = 2000;
 
+    /// <summary>The event of one call through the tool door (TOOL-05) and how many of those lines stay: an AI that calls often must not push the sign-ins and the changes of the account out of the history.</summary>
+    public const string ToolCallEvent = "tool.call";
+    public const int KeepToolCalls = 500;
+
     public async Task AddAsync(string userName, string evt, string? ip = null, string? detail = null, CancellationToken ct = default)
     {
         await db.ExecAsync("insert into account_audit (at, user_name, event, detail, ip) values ($1, $2, $3, $4, $5)", ct, time.GetUtcNow(), Cut(userName, 40)!, Cut(evt, 40)!, Cut(detail, 400), Cut(ip, 60));
@@ -30,6 +34,17 @@ public sealed class AuditStore(NpgsqlDataSource db, TimeProvider time)
         await conn.ExecAsync(tx, "insert into account_audit (at, user_name, event, detail, ip) values ($1, $2, $3, $4, $5)", ct, time.GetUtcNow(), Cut(userName, 40)!, Cut(evt, 40)!, Cut(detail, 400), Cut(ip, 60));
         await conn.ExecAsync(tx, "delete from account_audit where id < coalesce((select min(id) from (select id from account_audit order by id desc limit $1) k), 0)", ct, Keep);
     }
+
+    /// <summary>
+    /// One line for one call through the tool door (TOOL-05): the person, and in the detail how it came, the client, the tool and the result code (<c>via=token client=Laptop tool=read_items result=ok</c>). Never a value or an answer: the caller passes the four
+    /// short words and nothing else. The newest <see cref="KeepToolCalls"/> such lines stay, and the general trim is not run, so a flood of calls can never take more than that many places of the <see cref="Keep"/>.
+    /// </summary>
+    public async Task AddToolCallAsync(string userName, string via, string client, string tool, string result, string? ip = null, CancellationToken ct = default) =>
+        // ONE statement, so one trip (the door counts it): the new line, and the trim of the older ones to one fewer than the limit (the new line is not seen by the trim, which runs on the same snapshot)
+        await db.ExecAsync("""
+            with added as (insert into account_audit (at, user_name, event, detail, ip) values ($1, $2, $3, $4, $5) returning id)
+            delete from account_audit where event = $3 and id < coalesce((select min(id) from (select id from account_audit where event = $3 order by id desc limit $6) k), 0)
+            """, ct, time.GetUtcNow(), Cut(userName, 40)!, ToolCallEvent, Cut($"via={via} client={client} tool={tool} result={result}", 400), Cut(ip, 60), KeepToolCalls - 1);
 
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 
