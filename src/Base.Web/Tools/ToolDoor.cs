@@ -363,12 +363,15 @@ internal static class ToolDoor
         // TOOL-05: the line comes before the answer, and without it no data leaves (the name of an unknown tool is never written: it is the caller's text)
         // a call through the hub's statement also says which client the hub named (its id) and the mode: how it came to run, or, when it did not run, the mode it claimed (TOOL-05); never a value
         string? Claimed() => statement is { } s ? s.Mode.ToString().ToLowerInvariant() : null;
+        var via = caller.Via.ToString().ToLowerInvariant();
+        string? cli = statement?.ClientId is { } c ? Plain(c) : null;
         async Task<bool> Audit(string tool, string result, string? mode = null, Guid? made = null)
         {
-            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, caller.Via.ToString().ToLowerInvariant(), Plain(caller.Client), tool, result, scope.Client.Address, mode, made, CancellationToken.None, statement?.ClientId is { } cli ? Plain(cli) : null); return true; }
+            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, via, Plain(caller.Client), tool, result, scope.Client.Address, mode, made, CancellationToken.None, cli); return true; }
             catch (Exception e) when (e is Npgsql.NpgsqlException or InvalidOperationException or TimeoutException) { log.LogError("The history of a tool call could not be written ({Type}).", e.GetType().Name); return false; }
         }
-        Task Failed() => Error(ctx, 200, id, -32603, "internal_error", "The history could not be written, so nothing was done or answered.");
+        // what was done is told as it is: when the line of a call that changed something could not be written, the change was made (a write has its line inside its own transaction, so this is only an Execute tool's)
+        Task Failed(bool changed = false) => Error(ctx, 200, id, -32603, "internal_error", changed ? "The change was made, but its history line could not be written." : "The history could not be written, so nothing was done or answered.");
 
         if (name is null || !catalog.ByName.TryGetValue(name, out var tool))
         {
@@ -378,6 +381,7 @@ internal static class ToolDoor
         }
 
         ToolRun run;
+        ToolWriteFrame? frame = null;
         var arguments = parameters.TryGetProperty("arguments", out var a) ? a : default;
         GateOutcome gate = default;
         ToolRun? refused = null;
@@ -393,7 +397,13 @@ internal static class ToolDoor
             run = no;
         else
         {
-            try { run = await tool.Binder.RunAsync(scope, arguments, ct); }
+            try
+            {
+                // a write that runs has its history line written inside its own transaction (decision 352): the change and the line commit or fail together, so the answer never says "nothing was done" about a change that was made
+                if (gate.Run && tool.Op == Op.Write)
+                    frame = new ToolWriteFrame((tx, answer, bound, token) => new ValueTask(sp.GetRequiredService<AuditStore>().AddToolCallAsync(tx, caller.Name, via, Plain(caller.Client), tool.Name, "ok", scope.Client.Address, gate.Mode, ToolIds.Of(answer, bound), cli, token)));
+                run = await tool.Binder.RunAsync(scope, arguments, ct, frame);
+            }
             catch (Exception e) when (e is not OperationCanceledException)
             {
                 log.LogWarning("Tool {Tool} failed ({Type}).", tool.Name, e.GetType().Name);          // never a value or the message of the exception
@@ -404,7 +414,8 @@ internal static class ToolDoor
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && tool.Op != Op.Read && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run ? gate.Mode : Claimed();
-        if (!await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, run.BoundId) : null)) { await Failed(); return; }
+        // the line of a write that ran is already written (and committed with it); any other call gets its line now
+        if (!(frame?.Written == true && run.Ok) && !await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, run.BoundId) : null)) { await Failed(changed: ran); return; }
 
         JsonNode? shown;
         if (run.Ok) shown = run.Value;

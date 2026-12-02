@@ -58,6 +58,13 @@ public sealed class AuditStore(NpgsqlDataSource db, TimeProvider time)
         await db.ExecAsync(sql, ct, args);
     }
 
+    /// <summary>The same line, written inside the transaction of the write it tells about (decision 352): the change and its line commit or roll back together, so a change is never made without its line.</summary>
+    public async Task AddToolCallAsync(SqlTx tx, string userName, string via, string client, string tool, string result, string? ip, string? mode, Guid? id, string? cli, CancellationToken ct)
+    {
+        var (sql, args) = ToolCallStatement(userName, via, client, tool, result, ip, mode, id, cli);
+        await tx.ExecAsync(sql, ct, args);
+    }
+
     private (string Sql, object?[] Args) ToolCallStatement(string userName, string via, string client, string tool, string result, string? ip, string? mode, Guid? id, string? cli)
     {
         var evt = result == ToolOk ? ToolCallEvent : ToolCallRefusedEvent;
