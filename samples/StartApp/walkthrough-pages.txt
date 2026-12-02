@@ -28,4 +28,10 @@
 /settings/connections
 /ask
 /settings/ai
+# connect, the asking half (CONTRACT-03): the start page with two connections, how a connect ended (the way back lands here), the question before unlinking and the one before forgetting on purpose
+/settings/connect
+/settings/connect?r=expired
+/settings/connect?r=ok
+/settings/connect/00000000-0000-7000-8000-0000000000d1/unlink
+/settings/connect/00000000-0000-7000-8000-0000000000d2/forget
 /base/catalog?only=part-that-arrives-later

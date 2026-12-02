@@ -253,6 +253,22 @@ Doors = [new ApiDoor("/api/things", ctx => ctx.RequestServices.GetRequiredServic
 
 The start app grants one demo scope behind the flag `--connect-demo` (off by default): `dotnet run --project samples/StartApp -- --connect-demo`.
 
+## Connect to the hub or to another app (CONTRACT-03, 1.1)
+
+Every app can ask the hub (JulOS) or another app of the family for a key instead of pasting one: open **Connect to another app** in the person menu (`/settings/connect`, for the permission of the settings), type the address, choose "The centre (JulOS)" or "Another app", tick what to ask for and press **Connect**. You go on to the other side, sign in there once and allow it; the app's server then fetches the key itself with a one-time code and you land back on the page with a line that says how it went. Nothing to build: the base maps the page, the way back (`/connect/back`) and the services. The return address the other side sees is always `https://<this app>/connect/back` (http only for this machine), so a granter that remembers it never sees it change; the app must be reached over https for this.
+
+- **The hub:** ask for "Signing in with the centre" and/or "The AI of the centre". The key and its address become the hub connection (`hub.api_url`, `hub.app_key`, the AI of the hub as before), the sign-in client becomes the central sign-in of the app (`hub.url`, `hub.client_id`, `hub.secret`, switched on), and an AI of its own address that the hub hands over becomes `ai.*`. The hub is told the addresses of the sign-in through the hub and the roles of the app; you do not enter them there.
+- **Another app:** name the rights it should give (the names the other app declared in its `ConnectOptions`, separated by commas). The key is stored sealed; read it in your code with `AppConnections`:
+
+```csharp
+var link = await connections.GetAsync("https://things.example", ct);       // AppConnections, registered by the base; null when this app is not connected there
+if (link is not null) { /* send link.Key, as Bearer, only to link.Base; link.Scopes says what it may do */ }
+```
+
+- **Disconnect** (`/settings/connect`, the link in the list): the other side is told to take the key back, then this app forgets it; what the connect made at the hub (the sign-in client, the AI connection) is removed too, but only if it is still as the connect made it. It needs a fresh proof like the connect itself. If the other side cannot be told, nothing is forgotten and the page offers "Forget without telling it".
+- **Errors are words, never the other side's text:** an expired link, a denial, an answer from another address than the one you asked, a refusal, an answer that is not valid, a side that cannot be reached; each is a sentence in the person's language and the form to start again is on the same page.
+- **For tests of your own app:** `new ConnectClient(handler)` takes a handler that reaches the other side in memory; register it before `AddBase` (it is `TryAdd`). `tests/Base.Tests/ConnectAskTests.cs` runs two hosts of the base against each other.
+
 ## The JSON door of a service, formats, counts in texts and the live channel (1.0, step 7d)
 
 - **`[ServiceEndpoint("GET", "/api/v1/items")]`** on a service that something other than a page calls (a phone app): the host maps it with the guard of a page (session and permission; for a changing request the `Origin` of the app and `X-Base: 1`; a body of 64 KiB, more only behind the session; a step-up the service declares answers `403 stepup.needed` with its purpose). Input and output are JSON (`System.Text.Json`, camel case); a GET reads its input from the query. A path may carry route values (`/api/routes/{id}`): each is a whole segment that binds to the property of the same name (any case) of the input record, typed by it (string, `Guid`, whole numbers, `decimal`, `bool`, `DateOnly`, an enum by its name); a value that does not parse is a `404`, a body or query that names it too must carry the same value (else `400`), and a `{name}` with no such property stops the start. The list a test compares keeps the plain pattern (`PUT /api/routes/{id}`). An error is `{"error": code, "message": English, "fields": ...}`. A service of the area `Door` (`ServiceInfo.Door(op)`) runs only behind a key of `BaseAppOptions.Doors` (no cookie, no `Origin`); a `System` service is only called from inside and never mapped (the attribute on it stops the start). Every mapped address is on the list a test compares (`RawDoors`, `ServiceEndpoints.Declared`, `LiveStreams.Mapped`).
