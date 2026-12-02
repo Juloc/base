@@ -280,6 +280,7 @@ stepup.continue = Continue
 stepup.resume_ready = You are confirmed. Continue to finish what you started.
 stepup.resume_gone = What you started is not kept any more. Please press the button again.
 stepup.resume_lost = Confirmed. What you started is not kept any more: please press the button again.
+stepup.for.people.delete = Deleting a person cannot be undone. Confirm that it is you before it is done.
 
 install.title = Installation
 install.proxies = Trusted proxies

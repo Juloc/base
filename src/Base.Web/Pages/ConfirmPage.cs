@@ -59,6 +59,16 @@ internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, Read
         return resume.Length > 0 ? PageResult.ResumePost(resume, next) : PageResult.Redirect(next, "stepup.done");
     }
 
+    /// <summary>What the proof is for, in words, when the purpose has a text of its own (<c>stepup.for.&lt;purpose&gt;</c>); nothing for a purpose that has none.</summary>
+    private sealed class PurposeLine(string purpose) : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            var key = "stepup.for." + purpose;
+            if (purpose.Length is > 0 and <= 60 && h.Texts.Has(key)) new Muted(key).Write(ref h);
+        }
+    }
+
     /// <summary>The id of the kept post travels with the proof (the page's own form after a wrong proof gives it back); nothing when there is none.</summary>
     private IComponent ResumeField() => Form.Value("resume", _resume) is { Length: > 0 } id ? new HiddenField("resume", id) : new Nothing();
 
@@ -103,6 +113,7 @@ internal sealed class ConfirmPage(ReadStepUp read, ConfirmIdentity confirm, Read
                 new ProblemNotice(Form.Problem),
                 gone,
                 new Form("/confirm",
+                    new PurposeLine(Form.Value("purpose", _purpose)),
                     new Muted(totp ? "stepup.totp" : "stepup.password"),
                     field,
                     new HiddenField("next", next), new HiddenField("purpose", Form.Value("purpose", _purpose)), ResumeField()) { Id = id },

@@ -1,5 +1,6 @@
 using Base.Accounts;
 using Base.Core;
+using Base.Service;
 
 namespace Base.Tests;
 
@@ -126,6 +127,18 @@ public class PeopleTests
         Assert.Equal("people.last_admin", (await a.People.SetBlockedAsync(jul, made.Person.Id, true, TestAccounts.Ip)).Error!.Code);
         Assert.Equal("people.last_admin", (await a.People.DeleteAsync(jul, made.Person.Id, TestAccounts.Ip)).Error!.Code);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where 'admin' = any(roles)"));
+    }
+
+    [Fact]
+    public async Task Deleting_a_person_is_a_step_with_a_step_up_and_so_critical()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (_, a, _) = await AdminAsync(db);
+        var info = new DeletePerson(a.People).Info;
+        Assert.Equal("people.delete", info.StepUp);
+        Assert.Equal(Danger.Critical, info.Danger);
+        // the framework refuses a call without a fresh proof before the service runs, and the step-up needs no input of its own to be asked for
+        Assert.Equal(StepUpRule.NeededCode, StepUpRule.Needed(info.StepUp!).Code);
     }
 
     [Fact]
