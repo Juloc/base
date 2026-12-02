@@ -1335,6 +1335,11 @@ public class ConnectTests
         var (status, body, _) = await w.ExchangeAsync(code, p.Verifier);
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal("ai", await w.Db.ScalarAsync<string>("select client_id from connected_apps"));
+        // the address of this app the grant named (the iss that went back to the asking app) is kept with the key: the audience of the hub's statements is compared with it (decision 352)
+        var named = await w.Db.ScalarAsync<string>("select base_url from connect_codes");
+        Assert.Equal(named, await w.Db.ScalarAsync<string>("select base_url from connected_apps"));
+        Assert.Equal(named, ConnectRules.OriginOf(named));
+        Assert.Equal(named, (await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(JsonDocument.Parse(body).RootElement.GetProperty("key").GetString(), World.Ct))!.BaseUrl);
         Assert.Equal("ai", (await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(JsonDocument.Parse(body).RootElement.GetProperty("key").GetString(), World.Ct))!.ClientId);
 
         // connecting again without an id forgets it: the id belongs to the key, and a key without one cannot use the hub's statements

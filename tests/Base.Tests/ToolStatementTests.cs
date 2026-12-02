@@ -37,7 +37,7 @@ public sealed class ToolStatementTests
             var hub = await TestHub.StartAsync();
             var key = ConnectRules.NewKey();
             var appId = Guid.NewGuid();
-            await db.ExecAsync("insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, linked_at, client_id) values ($1, 'https://ai.example', 'The AI app', 'https://ai.example/connect/back', $2, $3, now(), $4)",
+            await db.ExecAsync("insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, linked_at, client_id, base_url) values ($1, 'https://ai.example', 'The AI app', 'https://ai.example/connect/back', $2, $3, now(), $4, 'http://localhost')",
                 appId, new[] { "tools" }, ConnectRules.Hash(key), AzpOfTheAiApp);
             var w = new World
             {
@@ -406,6 +406,34 @@ public sealed class ToolStatementTests
     }
 
     [Fact]
+    public async Task M2_the_audience_is_the_address_the_grant_named_and_a_forged_Host_or_forwarded_host_does_not_make_a_statement_for_another_app_pass()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 2);
+        var body = Rpc("tools/call", new { name = "read_items", arguments = new { } });
+        var forged = w.Hub.Statement("sub-mia", "read_items", "{}", "read", audience: "http://evil.example");       // made for the app at evil.example; this app was connected as http://localhost
+
+        // the request says it was sent to evil.example, by Host and by the forwarding headers: the statement is still not for this app
+        foreach (var (name, value) in new[] { ("Host", "evil.example"), ("X-Forwarded-Host", "evil.example") })
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, "/api/mcp/v1") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+            req.Headers.TryAddWithoutValidation("Authorization", "Bearer " + w.Key);
+            req.Headers.TryAddWithoutValidation(ToolPaths.StatementHeader, forged);
+            req.Headers.TryAddWithoutValidation(name, value);
+            if (name == "X-Forwarded-Host") req.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "http");
+            var response = await w.Kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Contains("audience", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
+        // the statement for the address the grant named passes, whatever Host the request carries
+        var right = new HttpRequestMessage(HttpMethod.Post, "/api/mcp/v1") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
+        right.Headers.TryAddWithoutValidation("Authorization", "Bearer " + w.Key);
+        right.Headers.TryAddWithoutValidation(ToolPaths.StatementHeader, w.Hub.Statement("sub-mia", "read_items", "{}", "read"));
+        right.Headers.TryAddWithoutValidation("X-Forwarded-Host", "evil.example");
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.Client.SendAsync(right, TestContext.Current.CancellationToken)).StatusCode);
+    }
+
+    [Fact]
     public async Task The_hub_must_be_connected_and_switched_on_and_this_app_the_audience_and_a_hub_that_is_gone_is_unavailable_not_trusted()
     {
         await using var w = await World.CreateAsync(configureHub: false);
@@ -422,6 +450,11 @@ public sealed class ToolStatementTests
         Assert.Equal("audience", Reason(await w.CallAsync("read_items", new { }, tamper: c => c["aud"] = "http://localhost:8080")));
         Assert.Equal("audience", Reason(await w.CallAsync("read_items", new { }, tamper: c => c["aud"] = "http://localhost/")));
         Assert.Equal("audience", Reason(await w.CallAsync("read_items", new { }, tamper: c => c["aud"] = "https://localhost")));
+        // the audience is compared with the address the grant named, never with what the request says (decision 352)
+        Assert.Equal("audience", Reason(await w.CallAsync("read_items", new { }, tamper: c => c["aud"] = "http://evil.example")));
+        await w.Db.ExecAsync("update connected_apps set base_url = null where id = $1", w.AppId);
+        Assert.Equal("audience", Reason(await w.CallAsync("read_items", new { })));                                   // a key connected before the address was kept cannot use a statement
+        await w.Db.ExecAsync("update connected_apps set base_url = 'http://localhost' where id = $1", w.AppId);
         // the issuer is exactly the hub's address (a trailing slash is another issuer)
         Assert.Equal("issuer", Reason(await w.CallAsync("read_items", new { }, tamper: c => c["iss"] = w.Hub.Url + "/")));
         // the hub goes away: its keys are known for a while, a hub that never was reachable gives no trust

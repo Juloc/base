@@ -56,8 +56,8 @@ public sealed record ConnectRequest(string? GivenName, string Return, string Ori
     public string Name => GivenName ?? (Uri.TryCreate(Origin, UriKind.Absolute, out var u) ? u.Authority : Origin);
 }
 
-/// <summary>A connected app: the origin it came from, the name it gave, the rights it holds, whether its key was revoked, and the id it gave for the hub (<see cref="ClientId"/>, null when it gave none). Never the key, not even its hash.</summary>
-public sealed record ConnectedApp(Guid Id, string Origin, string Name, string ReturnUri, string[] Scopes, DateTimeOffset LinkedAt, DateTimeOffset? RevokedAt, string? ClientId = null);
+/// <summary>A connected app: the origin it came from, the name it gave, the rights it holds, whether its key was revoked, and the id it gave for the hub (<see cref="ClientId"/>, null when it gave none), and the address of THIS app the grant named (<see cref="BaseUrl"/>, in the one form of an origin: what the hub's statement must name as its audience; null for an app connected before 1.3, which then cannot use a statement). Never the key, not even its hash.</summary>
+public sealed record ConnectedApp(Guid Id, string Origin, string Name, string ReturnUri, string[] Scopes, DateTimeOffset LinkedAt, DateTimeOffset? RevokedAt, string? ClientId = null, string? BaseUrl = null);
 
 /// <summary>What the person allowed: the request, the scopes ticked, whether a changed return address is accepted, and this app's public address as the browser used it (the <c>iss</c>).</summary>
 public sealed record ConnectGrantInput(ConnectRequest Request, string[] Scopes, bool ReplaceReturn, string Iss);

@@ -99,9 +99,6 @@ internal static class ToolDoor
     /// <param name="Reason">For a refused statement: the word of the check that failed.</param>
     private readonly record struct Entry(EntryKind Kind, Caller? Caller = null, int Wait = 0, HubStatement? Hub = null, ConnectedApp? App = null, string? Reason = null);
 
-    /// <summary>This app's own public origin as the request reached it, in the one form of an origin: what the hub's <c>aud</c> must be.</summary>
-    private static string? OwnOrigin(HttpRequest request) => ConnectRules.OriginOf($"{request.Scheme}://{request.Host}");
-
     /// <summary>
     /// The one place that turns a request into a person: with the header of the hub's statement the connect key and the statement (checks 1 to 4, <see cref="HubStatementReader"/>), without it the access token of the <c>Authorization</c> header. A connect key
     /// without the header is never read as a token. The outcome says what to answer when there is no caller yet.
@@ -114,8 +111,8 @@ internal static class ToolDoor
         if (statements.Count > 0)
         {
             if (key is null) return new(EntryKind.Missing);
-            if (statements.Count != 1 || OwnOrigin(ctx.Request) is not { } own) return new(EntryKind.InvalidStatement, Reason: "malformed");
-            var read = await sp.GetRequiredService<HubStatementReader>().ReadAsync(key, statements[0]!, own, scope.Client.Address, ct);
+            if (statements.Count != 1) return new(EntryKind.InvalidStatement, Reason: "malformed");
+            var read = await sp.GetRequiredService<HubStatementReader>().ReadAsync(key, statements[0]!, scope.Client.Address, ct);
             if (read.Statement is { } st && read.App is { } app) return new(EntryKind.Hub, Hub: st, App: app);
             return read.Failure switch
             {
