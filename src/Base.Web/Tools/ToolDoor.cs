@@ -37,13 +37,13 @@ public static class ToolPaths
 /// and, at the gate, 8 the mode (<see cref="ToolGate"/>). A failure of 1 to 6 is 401 <c>invalid_statement</c> with the word of the check in <c>data.reason</c> (never a value), 7 is 404 <c>not_found</c>.
 /// </para>
 /// <para>
-/// The order of a request: the origin, the token (wrong ones are counted per address; 429 for a locked address, a right token never), the calls per minute of the token, the size of the body, the JSON, the method. A call: the tool (unknown is -32602), the role's
+/// The arguments are checked before anything is done with them (<see cref="ToolArgs.Refusal"/>: no name twice, no name the tool does not take, no number a double does not hold). The order of a request: the origin, the token (wrong ones are counted per address; 429 for a locked address, a right token never), the calls per minute of the token, the size of the body, the JSON, the method. A call: the tool (unknown is -32602), the role's
 /// permission, then a tool that changes anything is REFUSED <c>approval_needed</c> (<see cref="WriteGate"/>, the seam for the approvals of a later slice; a token that only reads says <c>read_only</c>), else the arguments are bound as the JSON door binds them and the service is run through the
 /// <see cref="RequestScope"/> as a page runs it. The answer is the service's output as JSON text, with anything shaped like a key, a token or a password taken out and cut to a size (<see cref="ToolAnswer"/>), and a second line of text says what was done to it.
 /// A failure of the call is a result with <c>isError</c>, never an HTTP error; the ones of the line (no token, too many calls, too large, not JSON) have their HTTP status.
 /// </para>
 /// <para>
-/// TOOL-05: every <c>tools/call</c> writes one line to the history (<see cref="AuditStore.AddToolCallAsync"/>: the person, the way in, the client, the tool, the result code; never a value or an answer) BEFORE the answer leaves; when the line cannot be written, no data leaves.
+/// TOOL-05: every <c>tools/call</c> writes one line to the history (<see cref="AuditStore.AddToolCallAsync"/>: the person, the way in, the client, the tool, the result code; never a value or an answer) BEFORE the answer leaves; when the line cannot be written, no data leaves. The line of a write is written inside the write's own transaction (<see cref="ToolWriteFrame"/>), where the statement's <c>jti</c> is stored and the freed row is read again (decision 352).
 /// <c>initialize</c>, <c>ping</c> and <c>tools/list</c> write none: a list costs no trip beyond the token's own and is the same text for everyone with the same role.
 /// </para>
 /// </summary>

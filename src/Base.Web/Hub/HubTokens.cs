@@ -132,11 +132,11 @@ public sealed class HubTokens(HubDirectory directory, TimeProvider clock)
 
     /// <summary>
     /// Checks the hub's statement for a tool call (SEC-07, TOOL-03), in this order: the header <c>typ</c> is exactly <c>tool+jwt</c> (<c>typ</c>), the signature is the hub's, by Microsoft's token library against the keys the hub publishes and with ES256 fixed, and the keys are read
-    /// again once when the <c>kid</c> is not known (<c>signature</c>), <c>iss</c> is the hub this app is configured with (<c>issuer</c>), <c>aud</c> is exactly one string and it is this app's own public origin (<c>audience</c>), <c>exp</c> has not passed and <c>iat</c> is not in the future, each
+    /// again once when the <c>kid</c> is not known (<c>signature</c>), <c>iss</c> is the hub this app is configured with (<c>issuer</c>), <c>aud</c> is exactly one string and the address of this app the grant named when the connected app connected (<c>audience</c>, decision 352), <c>exp</c> has not passed and <c>iat</c> is not in the future, each
     /// with 30 seconds of skew, and <c>exp</c> is at most 60 seconds after <c>iat</c> (<c>expired</c>, <c>not_yet</c>, <c>lifetime</c>), then the claims the door needs are all there in their shape (<c>claims</c>). Whether this call is the one the statement is for, and that it is used once, are the door's
     /// (<see cref="HubStatement.Tool"/>, <see cref="HubStatement.Args"/>, <see cref="StatementReplays"/>): they need the request.
     /// </summary>
-    /// <param name="audience">This app's own public origin, in the one form of <see cref="Base.Accounts.ConnectRules.OriginOf"/>.</param>
+    /// <param name="audience">The address of this app the grant named when the key's app connected (<see cref="Base.Accounts.ConnectedApp.BaseUrl"/>), in the one form of <see cref="Base.Accounts.ConnectRules.OriginOf"/>: never taken from the request.</param>
     internal async Task<StatementRead> ValidateStatementAsync(string jwt, HubMetadata meta, string audience, CancellationToken ct)
     {
         static StatementRead No(string reason) => new(null, reason);
