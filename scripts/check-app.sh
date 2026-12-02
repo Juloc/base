@@ -75,6 +75,37 @@ else
 fi
 fi
 
+# The Compose rules (OPS-01, OPS-02) as one line per finding "RULE text". One service may be a sidecar: marked "# sidecar: <reason>" on its own line, it may carry
+# hardening keys and named volumes besides data and db, and has no port; every other service stays minimal; a second sidecar is refused.
+compose_findings() {
+  awk '
+    /^[a-z]/ { top = $1; sub(/:.*/, "", top); next }
+    top == "services" && /^  [a-z0-9_-]+:/ {
+      svc = $1; sub(/:.*/, "", svc); order[++n] = svc
+      if ($0 ~ /#[ \t]*sidecar:[ \t]*[^ \t]/) { mark[svc] = 1; sidecars++ }
+      next }
+    top == "services" && /^    [a-z_]+:/ { k = $1; sub(/:.*/, "", k); key[svc, k] = 1; cur = k; next }
+    top == "services" && cur == "volumes" && /^      - / { v = $2; sub(/:.*/, "", v); uses[svc, v] = 1; next }
+    top == "volumes" && /^  [a-z0-9_-]+:/ { v = $1; sub(/:.*/, "", v); vols[++nv] = v; next }
+    END {
+      split("security_opt cap_drop read_only tmpfs group_add", hard, " ")
+      split("cap_add healthcheck user entrypoint command", bad, " ")
+      if (sidecars > 1) print "OPS-02 docker-compose.yml has " sidecars " sidecars: at most one service may be marked # sidecar:"
+      for (i = 1; i <= n; i++) {
+        s = order[i]
+        for (j in bad) if (key[s, bad[j]]) print "OPS-02 docker-compose.yml is not minimal: " bad[j] " on " s " (user, rights, health check and start command belong in the image)"
+        for (j in hard) if (key[s, hard[j]] && !mark[s]) print "OPS-02 docker-compose.yml is not minimal: " hard[j] " on " s " (hardening keys are only for a service marked # sidecar: <reason>)"
+        if (mark[s] && key[s, "ports"]) print "OPS-01 the sidecar " s " publishes a port: a sidecar has none"
+      }
+      extra = 0
+      for (i = 1; i <= nv; i++) {
+        v = vols[i]; if (v == "data" || v == "db") continue
+        ok = 0; for (i2 = 1; i2 <= n; i2++) if (mark[order[i2]] && uses[order[i2], v]) ok = 1
+        if (!ok) print "OPS-01 docker-compose.yml has the volume " v ": only data and db, and the volumes of a marked sidecar"
+      }
+    }' "$1"
+}
+
 # ---- 3. rules that the files alone can show (docs/RULES.md) ----
 echo
 echo "Rules"
@@ -82,8 +113,8 @@ before=$problems
 compose="$app/docker-compose.yml"
 if [ -f "$compose" ]; then
   ! grep -nE '\$\{|\$[A-Za-z_]|env_file' "$compose" >/dev/null || bad OPS-02 "docker-compose.yml uses variables or an env file"
-  ! grep -nE '^\s+(security_opt|cap_drop|cap_add|read_only|tmpfs|healthcheck|user|entrypoint|command):' "$compose" >/dev/null || bad OPS-02 "docker-compose.yml is not minimal: user, rights, health check and start command belong in the image"
-  [ "$(grep -cE '^  [a-z0-9_-]+:$' <(sed -n '/^volumes:/,$p' "$compose"))" -le 2 ] || bad OPS-01 "docker-compose.yml has more than two volumes (data and db)"
+  # OPS-01, OPS-02: minimal, except for one marked sidecar (a comment "# sidecar: <reason>" on its service line): its hardening keys, no port, its own named volumes
+  while IFS= read -r finding; do bad "${finding%% *}" "${finding#* }"; done < <(compose_findings "$compose")
   ! sed -n '/^  db:/,/^[a-z]/p' "$compose" | grep -qE '^\s+ports:' || bad OPS-01 "the database publishes a port: never, not for a test either"
   ! grep -qE '^\s+(BASE_DB|TZ):' "$compose" || note "hint OPS-02: since base 0.4.12 a NEW stack needs no BASE_DB and no TZ (the app finds the service db with the image defaults). An existing database keeps the user it was made with: keep BASE_DB there, TZ can go."
 else bad OPS-01 "docker-compose.yml is missing"; fi
