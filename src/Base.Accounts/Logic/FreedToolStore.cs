@@ -32,6 +32,23 @@ public sealed class FreedToolStore
         return rows.Count == 1 ? Parse(rows[0]) : null;
     }
 
+    /// <summary>
+    /// What this person decided for one tool, read AGAIN inside the transaction of the write that is about to run, and held (<c>for share</c>) until it commits: taking the tool back (a delete of the row) waits for the write that is running, and a write that starts
+    /// after sees the row gone, so "ask again" stops a call that was already past the gate (decision 352). Null when the tool asks first.
+    /// </summary>
+    public static async ValueTask<FreedMode?> ModeInAsync(SqlTx tx, Guid person, string tool, CancellationToken ct)
+    {
+        var rows = await tx.QueryAsync("select mode from freed_tools where user_id = $1 and tool = $2 for share", static r => r.GetString(0), ct, person, tool);
+        return rows.Count == 1 ? Parse(rows[0]) : null;
+    }
+
+    /// <summary>
+    /// Deletes the rows of tools this app does not have (any more), in one statement, at start (decision 352): a row is keyed by the name of a tool only, so a later tool that took over the name of one that was removed would be free without the person ever having said so.
+    /// Returns how many rows went.
+    /// </summary>
+    public static async Task<int> RemoveUnknownAsync(NpgsqlDataSource db, IReadOnlyCollection<string> known, CancellationToken ct) =>
+        await db.ExecAsync("delete from freed_tools where not (tool = any($1))", ct, (object)known.ToArray());
+
     /// <summary>Frees a tool for the person (or changes how), inside the caller's transaction.</summary>
     public static async ValueTask SetAsync(SqlTx tx, Guid person, string tool, FreedMode mode, DateTimeOffset now, CancellationToken ct) =>
         await tx.ExecAsync("insert into freed_tools (user_id, tool, mode, freed_at) values ($1, $2, $3, $4) on conflict (user_id, tool) do update set mode = excluded.mode, freed_at = excluded.freed_at", ct, person, tool, Word(mode), now);
