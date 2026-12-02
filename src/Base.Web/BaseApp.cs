@@ -148,6 +148,10 @@ public static class BaseApp
         log.LogInformation("{Name} {Version} (base {Base})", info.Name, info.Version, info.BaseVersion);
         await Database.MigrateWithRetryAsync(app.Services.GetRequiredService<Migrator>(), log);
 
+        // a freed tool is keyed by its name only: the rows of tools this app does not have (any more) go, so a later tool with the same name never starts out free (TOOL-03, decision 352)
+        var removedFreed = await FreedToolStore.RemoveUnknownAsync(app.Services.GetRequiredService<DataSources>().Write, app.Services.GetRequiredService<ToolCatalog>().All.Select(t => t.Name).ToArray(), CancellationToken.None);
+        if (removedFreed > 0) log.LogInformation("{Count} freed tool(s) of tools this app does not have were taken back.", removedFreed);
+
         // the trusted proxies of the installation (a setting of the app, changed on /settings/installation) take effect from the first request after a restart
         var proxies = app.Services.GetRequiredService<ProxyTrust>();
         (await app.Services.GetRequiredService<SettingsStore>().GetInstanceAsync()).TryGetValue(ProxyTrust.SettingKey, out var trusted);

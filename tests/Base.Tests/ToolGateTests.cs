@@ -680,4 +680,43 @@ public sealed class ToolGateTests
         Assert.False((await CallRawAsync(kit, token, "read_items", """{"limit":42}""")).IsError);
         Assert.False((await CallRawAsync(kit, token, "read_items", """{"limit":-3}""")).IsError);
     }
+
+    [Fact]
+    public async Task L7_taking_a_tool_back_stops_a_call_that_is_already_past_the_gate_and_the_rows_of_tools_that_are_gone_are_deleted_at_start()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, _, token) = await WorldAsync(db);
+        await using var _ = kit;
+        var ct = TestContext.Current.CancellationToken;
+        await FreeAsync(db, mia.Id, "create_item", "free");
+
+        // the person takes the tool back (a delete that is not committed yet) while a call is in flight: it passed the gate on the row it saw, then waits for the row inside its own transaction
+        await using var conn = await db.Data.OpenConnectionAsync(ct);
+        await using var taking = await conn.BeginTransactionAsync(ct);
+        await conn.ExecAsync(taking, "delete from freed_tools where user_id = $1", ct, mia.Id);
+        var inFlight = CallAsync(kit, token, "create_item", new { title = "too late", note = "" });
+        for (var wait = 0; wait < 100 && await db.ScalarAsync<long>("select count(*) from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'") == 0; wait++) await Task.Delay(50, ct);
+        Assert.False(inFlight.IsCompleted);                                                                           // it waits for the row: it read the list again inside its transaction
+        await taking.CommitAsync(ct);
+        var (_, isError, texts) = await inFlight;
+        Assert.True(isError);
+        Assert.Equal("approval_needed", Parse(texts[0])["error"]!.GetValue<string>());
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items where title = 'too late'"));
+        Assert.Contains("mia | via=token client=the_laptop tool=create_item result=approval_needed", await HistoryAsync(db));
+        // the same call without the row is refused at the gate, as before
+        Assert.Equal("approval_needed", Parse((await CallAsync(kit, token, "create_item", new { title = "x", note = "" })).Texts[0])["error"]!.GetValue<string>());
+
+        // a freed tool that is still freed runs, and the row is not changed by the read
+        await FreeAsync(db, mia.Id, "create_item", "free");
+        Assert.False((await CallAsync(kit, token, "create_item", new { title = "fine", note = "" })).IsError);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from freed_tools where user_id = $1", mia.Id));
+
+        // at start the rows of tools this app does not have are deleted (one statement); a later tool with such a name would otherwise start out free
+        await FreeAsync(db, mia.Id, "a_tool_that_was_removed", "free");
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        Assert.Equal(3, await db.ScalarAsync<long>("select count(*) from freed_tools"));
+        await kit.App.StartBaseAsync();
+        Assert.Equal(["create_item", "set_item_done"], await db.Data.QueryAsync("select tool from freed_tools order by tool", r => r.GetString(0), ct));
+        Assert.Contains("1 freed tool(s) of tools this app does not have were taken back", kit.Logs.All);
+    }
 }

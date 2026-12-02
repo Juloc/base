@@ -206,12 +206,27 @@ internal static class ToolDoor
     /// What is checked inside the transaction of a write, after the check that the caller still holds (decision 352): the statement of the hub is stored as used (a statement shown again after a restart, when the memory of the door is empty, is a replay: the use commits or rolls back
     /// with the change). Null when there is nothing to check.
     /// </summary>
-    private static Func<SqlTx, CancellationToken, ValueTask<Base.Core.Error?>>? BeforeTheWrite(IServiceProvider sp, ToolStatement? statement)
+    private static Func<SqlTx, CancellationToken, ValueTask<Base.Core.Error?>>? BeforeTheWrite(IServiceProvider sp, Caller caller, ToolEntry tool, ToolStatement? statement, GateOutcome gate, ToolRunMode mode)
     {
-        if (statement is not { Jti: { } jti, UsableUntil: { } until }) return null;
         var clock = sp.GetRequiredService<TimeProvider>();
-        return async (tx, ct) => await UsedStatementStore.TryUseAsync(tx, jti, until, clock.GetUtcNow(), ct) ? null : Base.Core.Error.Conflict(ReplayCode, "This statement of the hub was used before.");
+        var replay = statement is { Jti: { } jti, UsableUntil: { } until } ? (jti, until) : ((string, DateTimeOffset)?)null;
+        // a call that runs because the person freed the tool: the row is read again inside the transaction (for share), so taking the tool back stops a call that was already past the gate
+        var recheck = gate.Mode is "freed" or "do_and_tell";
+        if (replay is null && !recheck) return null;
+        return async (tx, ct) =>
+        {
+            if (replay is { } r && !await UsedStatementStore.TryUseAsync(tx, r.Item1, r.Item2, clock.GetUtcNow(), ct)) return Base.Core.Error.Conflict(ReplayCode, "This statement of the hub was used before.");
+            if (!recheck) return null;
+            var now = await FreedToolStore.ModeInAsync(tx, caller.UserId, tool.Name, ct);
+            var again = ToolGate.Decide(caller, tool, ToolMode.Freed, null, null, now);
+            if (!again.Run) return Base.Core.Error.Forbidden(again.Code, again.Message);
+            mode.Value = again.Mode;                    // the mode may have changed between "free" and "do it and tell" since the gate looked
+            return null;
+        };
     }
+
+    /// <summary>The way a write came to run, as the history line says it: what the gate decided, until the write looks at the list of freed tools again (<see cref="BeforeTheWrite"/>).</summary>
+    private sealed class ToolRunMode(string value) { public string Value { get; set; } = value; }
 
     /// <summary>A refused statement: 401 with the word of the check that failed (never a value of the statement); the log gets the same word.</summary>
     private static Task StatementRefused(HttpContext ctx, IServiceProvider sp, string reason, JsonElement? id = null)
@@ -415,9 +430,12 @@ internal static class ToolDoor
             {
                 // a write that runs has its history line written inside its own transaction (decision 352): the change and the line commit or fail together, so the answer never says "nothing was done" about a change that was made
                 if (gate.Run && tool.Op == Op.Write)
+                {
+                    var runMode = new ToolRunMode(gate.Mode);
                     frame = new ToolWriteFrame(
-                        (tx, answer, bound, token) => new ValueTask(sp.GetRequiredService<AuditStore>().AddToolCallAsync(tx, caller.Name, via, Plain(caller.Client), tool.Name, "ok", scope.Client.Address, gate.Mode, ToolIds.Of(answer, bound), cli, token)),
-                        BeforeTheWrite(sp, statement));
+                        (tx, answer, bound, token) => new ValueTask(sp.GetRequiredService<AuditStore>().AddToolCallAsync(tx, caller.Name, via, Plain(caller.Client), tool.Name, "ok", scope.Client.Address, runMode.Value, ToolIds.Of(answer, bound), cli, token)),
+                        BeforeTheWrite(sp, caller, tool, statement, gate, runMode));
+                }
                 run = await tool.Binder.RunAsync(scope, arguments, ct, frame);
             }
             catch (Exception e) when (e is not OperationCanceledException)
@@ -429,7 +447,7 @@ internal static class ToolDoor
 
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && tool.Op != Op.Read && run.Ok;
-        var how = statement is null ? (ran ? gate.Mode : null) : gate.Run ? gate.Mode : Claimed();
+        var how = statement is null ? (ran ? gate.Mode : null) : gate.Run && run.Code != ToolGate.ApprovalNeeded ? gate.Mode : Claimed();         // a refusal inside the write (the tool was taken back meanwhile) did not run
         // a statement that a write found used before is refused as a statement is (nothing ran, nothing was written)
         if (run.Error?.Code == ReplayCode) { await StatementRefused(ctx, sp, "replay", id); return; }
         // the line of a write that ran is already written (and committed with it); any other call gets its line now
