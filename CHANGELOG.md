@@ -78,6 +78,7 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 - **L3, numbers** (TOOL-03): an integer above 2^53 or a decimal with more than 15 significant digits is refused with `invalid_arguments` in every mode (send it as a text). `ToolArgs.NumberFits`. Tests: `ToolArgsTests.L3_*`, `ToolGateTests.L3_*`.
 - **L4, a used statement is stored by a write** (SEC-07, TOOL-03): migration `012_used_statements.sql` (`used_statements`: `jti`, `expires_at`), `UsedStatementStore.TryUseAsync` inside the write's transaction (`WriteHooks.Before`, new); a statement shown again after a restart is refused as `replay` for a write. A read keeps the memory only. Test: `ToolStatementTests.L4_*`.
 - **L5, a person sees and takes back their own tokens** (TOOL-02): `ListAccessTokens` and `RevokeAccessToken` are for any signed-in person (the person's own tokens; the administrator's view is unchanged), the page `/settings/access-tokens` and the revoke question are too, and the place is in the menu of every signed-in person; the button to make a token and `CreateAccessToken` stay with `base.settings`. Test: `AccessTokenTests.L5_*`.
+- **L6, the secret filter catches more** (TOOL-05): members with the words `pwd`, `pass`, `pin`, `otp`, `seed`, `private`, `signature` in the name (a flag stays), a `name: value` or `name=value` pair of a secret name inside a text, an address with credentials, a connection string; a cursor is exempt only when it is base 64. Test: `ToolDoorTests.L6_*`.
 
 ## 1.2.0 (2026-12-02)
 
