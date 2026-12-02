@@ -582,12 +582,12 @@ public class AccessTokenTests
 
         // the list and the numbers: bob's token reads bob's two, alice's reads alice's five, and nothing of the other
         await using var asB = await As(bToken);
-        var listB = (await asB.Run(kit.App.Services.GetRequiredService<ReadItems>(), new ItemsQuery(ReadItems.Start, 50), ct)).Value!;
+        var listB = (await asB.Run(kit.App.Services.GetRequiredService<ReadItems>(), new ItemsQuery(null, 50), ct)).Value!;
         Assert.Equal(bItems, listB.Items.Items.Select(i => i.Id).ToHashSet());
         Assert.Empty(listB.Items.Items.Select(i => i.Id).Intersect(aItems));
         Assert.Equal(2, (await asB.Run(kit.App.Services.GetRequiredService<CountItems>(), default, ct)).Value.All);
         await using var asA = await As(aToken);
-        Assert.Equal(aItems, (await asA.Run(kit.App.Services.GetRequiredService<ReadItems>(), new ItemsQuery(ReadItems.Start, 50), ct)).Value!.Items.Items.Select(i => i.Id).ToHashSet());
+        Assert.Equal(aItems, (await asA.Run(kit.App.Services.GetRequiredService<ReadItems>(), new ItemsQuery(null, 50), ct)).Value!.Items.Items.Select(i => i.Id).ToHashSet());
 
         // one item of the other: "not found", the same as an item that does not exist; a write on it changes nothing
         var theirs = aItems.First();

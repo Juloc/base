@@ -30,8 +30,7 @@ public sealed class ItemsPage(ReadItems read) : Page
         if (_query.Length > 100) _query = _query[..100];
         _openParam = c.QueryFlag("open");
         _here = c.Here;
-        var after = Cursor.TryDecode(c.Query("after"), out var id) ? id : ReadItems.Start;
-        var result = await c.Run(read, new ItemsQuery(after, PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _openParam));
+        var result = await c.Run(read, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _openParam));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
     }
