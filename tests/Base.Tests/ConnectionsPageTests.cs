@@ -165,7 +165,7 @@ public class ConnectionsPageTests
         // the post without a fresh proof: what is not a secret is saved, the secret is not, and the person is led to the confirm page and back
         var detour = await w.PostAsync("hub-save", ("hub_url", w.Hub!.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret));
         Assert.Equal(HttpStatusCode.SeeOther, detour.Response.StatusCode);
-        Assert.Equal("/confirm?purpose=hub.secret&next=%2Fsettings%2Fconnections", StartAppKit.Location(detour.Response));
+        Assert.Equal("/confirm?purpose=hub.secret&next=%2Fsettings%2Fconnections", StartAppKit.Detour(detour.Response));
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.secret'"));
         Assert.Contains(w.Hub.Url, await w.StoredAsync("hub.url"));
 
@@ -341,7 +341,7 @@ public class ConnectionsPageTests
         // a key without the proof goes to the confirm page and nothing of it is stored; the address alone needs none
         await w.StaleAsync();
         var detour = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key));
-        Assert.Equal("/confirm?purpose=ai.key&next=%2Fsettings%2Fconnections", StartAppKit.Location(detour.Response));
+        Assert.Equal("/confirm?purpose=ai.key&next=%2Fsettings%2Fconnections", StartAppKit.Detour(detour.Response));
         Assert.Equal(Page, StartAppKit.Location((await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url))).Response));
         // a bad address stands at its own field and stores nothing new
         var bad = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", "http://ai.example.test"));
@@ -372,6 +372,38 @@ public class ConnectionsPageTests
     }
 
     [Fact]
+    public async Task One_press_saves_a_secret_and_a_key_after_the_proof_without_typing_them_again()
+    {
+        await using var w = await World.CreateAsync(hub: true, ai: true);
+        await w.StaleAsync();
+        // the secret of the hub: the post goes to the confirm page with the id of the kept post, nothing of the secret is stored yet
+        var detour = await w.PostAsync("hub-save", ("hub_url", w.Hub!.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret), ("hub_enabled", "1"));
+        var resume = StartAppKit.ResumeId(detour.Response);
+        Assert.NotNull(resume);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.secret'"));
+        // the person proves and presses nothing more: the same post runs again with the kept form and stores the secret
+        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "hub.secret"), ("next", Page), ("resume", resume!));
+        Assert.Equal(Page, StartAppKit.Location(done.Response));
+        Assert.Equal("settings.saved", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);
+        Assert.NotEqual("", await w.StoredAsync("hub.secret"));
+        Assert.DoesNotContain(TestHub.Secret, await w.StoredAsync("hub.secret"));
+        Assert.DoesNotContain(TestHub.Secret, w.Logs);
+        Assert.Contains("hub.settings secret changed", string.Join(' ', await w.Db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+
+        // the key of the AI the same way
+        await w.StaleAsync();
+        var key = await w.PostAsync("ai-save", ("ai_url", w.Ai!.Url), ("ai_key", TestAiHub.Key));
+        var keyResume = StartAppKit.ResumeId(key.Response);
+        Assert.NotNull(keyResume);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
+        var keyDone = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "ai.key"), ("next", Page), ("resume", keyResume!));
+        Assert.Equal(Page, StartAppKit.Location(keyDone.Response));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
+        Assert.DoesNotContain(TestAiHub.Key, await w.StoredAsync("hub.app_key"));
+        Assert.DoesNotContain(TestAiHub.Key, w.Logs);
+    }
+
+    [Fact]
     public async Task A_key_asks_for_a_fresh_proof_too_and_the_address_alone_does_not()
     {
         await using var w = await World.CreateAsync(ai: true);
@@ -379,7 +411,7 @@ public class ConnectionsPageTests
         var addressOnly = await w.PostAsync("ai-save", ("ai_url", w.Ai!.Url));
         Assert.Equal(Page, StartAppKit.Location(addressOnly.Response));                                        // no detour: nothing here is a secret
         var detour = await w.PostAsync("ai-save", ("ai_url", w.Ai.Url), ("ai_key", TestAiHub.Key));
-        Assert.Equal("/confirm?purpose=ai.key&next=%2Fsettings%2Fconnections", StartAppKit.Location(detour.Response));
+        Assert.Equal("/confirm?purpose=ai.key&next=%2Fsettings%2Fconnections", StartAppKit.Detour(detour.Response));
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
     }
 

@@ -590,7 +590,7 @@ public class ConnectTests
         // a post without the proof is led to the confirm page and back to THIS request (the query and all), and costs nothing
         var needed = await w.AllowAsync(url);
         Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
-        var where = StartAppKit.Location(needed.Response);
+        var where = StartAppKit.Detour(needed.Response);
         Assert.StartsWith("/confirm?purpose=connect.grant&next=", where);
         Assert.Equal(url, Uri.UnescapeDataString(where["/confirm?purpose=connect.grant&next=".Length..]));
         Assert.Equal(0, await w.CodesAsync());
@@ -1274,12 +1274,13 @@ public class ConnectTests
         await w.StaleAsync();
         var needed = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who);
         Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
-        Assert.Equal($"/confirm?purpose=connect.revoke&next={Uri.EscapeDataString($"{list}/{id}/revoke")}", StartAppKit.Location(needed.Response));
+        Assert.Equal($"/confirm?purpose=connect.revoke&next={Uri.EscapeDataString($"{list}/{id}/revoke")}", StartAppKit.Detour(needed.Response));
         Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
 
-        // with it: the key stops at once, the proof is used up, the history says who took which app back
-        await w.FreshAsync();
-        var done = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who);
+        // one press is enough (AUTH-15): the confirm page proves with the id of the kept post, the server runs the revoke itself, the key stops at once, the proof is used up (the service spends it), the history says who took which app back
+        var resume = StartAppKit.ResumeId(needed.Response);
+        Assert.NotNull(resume);
+        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "connect.revoke"), ("next", $"{list}/{id}/revoke"), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal(list, StartAppKit.Location(done.Response));
         Assert.True(await w.SpentAsync());
