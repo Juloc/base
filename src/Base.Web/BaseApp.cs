@@ -54,6 +54,7 @@ public static class BaseApp
         Pwa.Check(options);
         ApiDoor.Validate(options.Doors, RawDoors.Reserved);      // an own door (SEC-07) may not lie on what the base serves
         options.Connect?.Check();           // a scope that cannot be used stops the start (CONTRACT-03)
+        options.Tools.Check();              // the limits of the tool door (TOOL-05)
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(options.Connect ?? ConnectOptions.Off);     // before the accounts, which only add the "off" value when nobody did
@@ -72,6 +73,7 @@ public static class BaseApp
         services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
         services.AddSingleton<LiveStreams>();
         services.AddSingleton<HealthState>();
+        services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>()));      // the tools of the app, made once; a tool without a description stops the start (MapBase asks for it)
         services.AddSingleton<RateLimit>();
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
         services.AddBaseAi();                            // the AI through the hub (AI-01): the key store and the one client; no code of it is new in 1.0
@@ -191,6 +193,8 @@ public static class BaseApp
         var options = app.Services.GetRequiredService<BaseAppOptions>();
         var info = app.Services.GetRequiredService<AppInfo>();
         app.MapPages(t => Shown(t, options), typeof(BaseApp).Assembly, options.Assembly);
+        _ = app.Services.GetRequiredService<ToolCatalog>();      // the descriptions, the schemas: a tool with no description (Texts/tools.en.txt) stops the start here, not at the first call
+        app.MapToolDoor();               // POST /api/mcp/v1 in every app: the tools as one person, by an access token (RawDoors.All)
         app.MapHealth(info);
         app.MapAbout(info, options);
         app.MapHubDoors();

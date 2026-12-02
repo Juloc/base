@@ -708,3 +708,4 @@ history.token.create = Zugangs-Token erstellt
 history.token.create.by = Zugangs-Token für dich von einem Administrator erstellt
 history.token.revoke = Zugangs-Token zurückgenommen
 history.token.revoke.by = Dein Zugangs-Token von einem Administrator zurückgenommen
+history.tool.call = Werkzeug aufgerufen
