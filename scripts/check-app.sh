@@ -76,17 +76,29 @@ fi
 fi
 
 # The Compose rules (OPS-01, OPS-02) as one line per finding "RULE text". One service may be a sidecar: marked "# sidecar: <reason>" on its own line, it may carry
-# hardening keys and named volumes besides data and db, and has no port; every other service stays minimal; a second sidecar is refused.
+# hardening keys and named volumes besides data and db, and has no port; every other service stays minimal; a second sidecar is refused. The one exception: the
+# service "app" may carry ONE group_add with ONE group to share a socket with the sidecar, when the sidecar's mark names it: "# sidecar: <reason>; app joins group <gid>".
 compose_findings() {
   awk '
     /^[a-z]/ { top = $1; sub(/:.*/, "", top); next }
     top == "services" && /^  [a-z0-9_-]+:/ {
       svc = $1; sub(/:.*/, "", svc); order[++n] = svc
-      if ($0 ~ /#[ \t]*sidecar:[ \t]*[^ \t]/) { mark[svc] = 1; sidecars++ }
+      if ($0 ~ /#[ \t]*sidecar:[ \t]*[^ \t]/) { mark[svc] = 1; sidecars++; mtext[svc] = $0 }
       next }
-    top == "services" && /^    [a-z_]+:/ { k = $1; sub(/:.*/, "", k); key[svc, k] = 1; cur = k; next }
+    top == "services" && /^    [a-z_]+:/ {
+      k = $1; sub(/:.*/, "", k); key[svc, k] = 1; cur = k
+      if (k == "group_add") {
+        r = $0; sub(/^[^:]*:/, "", r); sub(/#.*/, "", r); gsub(/[\[\]\042\047 \t]/, "", r)
+        if (r != "") { ng[svc] = split(r, gp, ","); gid[svc] = gp[1] } }
+      next }
+    top == "services" && cur == "group_add" && /^      - / { g = $2; gsub(/[\042\047]/, "", g); if (!ng[svc]++) gid[svc] = g; next }
     top == "services" && cur == "volumes" && /^      - / { v = $2; sub(/:.*/, "", v); uses[svc, v] = 1; next }
     top == "volumes" && /^  [a-z0-9_-]+:/ { v = $1; sub(/:.*/, "", v); vols[++nv] = v; next }
+    function joins(s,   side, i, t) {
+      if (ng[s] != 1 || gid[s] !~ /^[0-9]+$/) return 0
+      for (i = 1; i <= n; i++) if (mark[order[i]]) { side = order[i]; t = mtext[side] }
+      return side != "" && t ~ ("app joins group " gid[s] "([^0-9]|$)")
+    }
     END {
       split("security_opt cap_drop read_only tmpfs group_add", hard, " ")
       split("cap_add healthcheck user entrypoint command", bad, " ")
@@ -94,7 +106,7 @@ compose_findings() {
       for (i = 1; i <= n; i++) {
         s = order[i]
         for (j in bad) if (key[s, bad[j]]) print "OPS-02 docker-compose.yml is not minimal: " bad[j] " on " s " (user, rights, health check and start command belong in the image)"
-        for (j in hard) if (key[s, hard[j]] && !mark[s]) print "OPS-02 docker-compose.yml is not minimal: " hard[j] " on " s " (hardening keys are only for a service marked # sidecar: <reason>)"
+        for (j in hard) if (key[s, hard[j]] && !mark[s] && !(hard[j] == "group_add" && s == "app" && joins(s))) print "OPS-02 docker-compose.yml is not minimal: " hard[j] " on " s " (hardening keys are only for a service marked # sidecar: <reason>; the app may carry one group_add when the mark says \"app joins group <gid>\")"
         if (mark[s] && key[s, "ports"]) print "OPS-01 the sidecar " s " publishes a port: a sidecar has none"
       }
       extra = 0

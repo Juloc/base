@@ -63,6 +63,28 @@ sed -i 's|^      - data:/data|      - data:/data\n    read_only: true|' "$app/do
 run
 check "hardening keys on the app itself fail" has "OPS-02 .*read_only on app"
 cp "$orig" "$app/docker-compose.yml"
+# the app joins the sidecar's socket group (OPS-01, OPS-02: one group_add on the app, named in the sidecar's mark)
+app_group() { sed "s|^      - data:/data|      - data:/data\n    group_add: $1|" "$orig"; }       # $1 the group_add value
+app_compose() { { app_group "$1" | sed '/^volumes:/,$d'; printf '%s\n\nvolumes:\n  data:\n  db:\n%s' "$2" "  tool_home:
+"; } > "$app/docker-compose.yml"; }                                                           # $2 the sidecar service text
+named="$(printf '%s' "$sidecar" | sed 's|# sidecar: .*$|&; app joins group 10002|')"
+app_compose '["10002"]' "$named"
+run
+check "the app's group_add named by the mark passes" bash -c '! grep -E "OPS-0[12]" "$1" && grep -qx 0 "$2"' _ "$tmp/out" "$tmp/code"
+app_compose '["10002"]' "$sidecar"
+run
+check "the app's group_add not named by the mark fails" has "OPS-02 .*group_add on app"
+app_compose '["10003"]' "$named"
+run
+check "the app's group_add with another group than the mark names fails" has "OPS-02 .*group_add on app"
+app_compose '["10002", "10003"]' "$named"
+run
+check "the app's group_add with two groups fails" has "OPS-02 .*group_add on app"
+app_compose '["10002"]' "$named"
+sed -i 's|^    group_add: \["10002"\]|&\n    read_only: true|' "$app/docker-compose.yml"
+run
+check "a second hardening key on the app still fails" has "OPS-02 .*read_only on app"
+cp "$orig" "$app/docker-compose.yml"
 
 echo "an app with each fault"
 p="$app/src/LayApp"
