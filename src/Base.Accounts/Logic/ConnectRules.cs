@@ -18,6 +18,9 @@ public static partial class ConnectRules
 
     public const string KeyPrefix = "cak_";
 
+    /// <summary>The longest return address: the one given and, since non-ASCII is percent-encoded, the canonical form that is stored and checked again at Allow.</summary>
+    public const int MaxReturn = 300;
+
     [GeneratedRegex("^[A-Za-z0-9_-]{43}$", RegexOptions.None, matchTimeoutMilliseconds: 200)]
     private static partial Regex ChallengeShape();
 
@@ -59,11 +62,14 @@ public static partial class ConnectRules
     /// </summary>
     public static string? UriProblem(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value) || value.Length > 300 || value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c == '\\')) return "the address is missing, too long or holds a character that is not allowed.";
+        if (string.IsNullOrWhiteSpace(value) || value.Length > MaxReturn || value.Any(c => char.IsControl(c) || char.IsWhiteSpace(c) || c == '\\')) return "the address is missing, too long or holds a character that is not allowed.";
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Host.Length == 0) return "not a valid address.";
         if (uri.Scheme is not ("https" or "http")) return "only https (or http to localhost).";
         if (uri.Scheme == "http" && !IsLoopbackName(uri.Host.ToLowerInvariant())) return "http only to localhost, else https.";
         if (uri.UserInfo.Length > 0) return "without user and password.";
+        // what .NET accepts and a browser does not (or reads as another origin): a name with a final dot, a zone id of an IPv6 address, a name of digits and dots that is no IPv4 address (five parts, a part over 255)
+        if (uri.Host.EndsWith('.') || uri.Host.Contains('%') || (uri.HostNameType == UriHostNameType.IPv6 && value.Contains('%'))) return "no final dot and no zone id in the host.";
+        if (uri.HostNameType == UriHostNameType.Dns && uri.Host.All(c => char.IsAsciiDigit(c) || c == '.')) return "the host is neither a name nor an IPv4 address.";
         if (uri.Fragment.Length > 0 || value.Contains('#')) return "without a fragment (#).";
         if (value.Contains('*')) return "no wildcards.";
         return null;
@@ -88,7 +94,23 @@ public static partial class ConnectRules
     /// <summary>Path and query of a canonical return address (shown under the origin).</summary>
     public static string ReturnPath(string canonical) => Uri.TryCreate(canonical, UriKind.Absolute, out var u) ? u.PathAndQuery : "";
 
-    public static string? NameProblem(string? name) => string.IsNullOrWhiteSpace(name) || name.Trim().Length > 60 || name.Any(char.IsControl) ? "app: 1 to 60 characters, no control character." : null;
+    /// <summary>The name an app gives itself: 1 to 60 characters, no control character and none that reorders or hides text (Unicode format characters such as U+202E and U+200B, line and paragraph separators).</summary>
+    public static string? NameProblem(string? name) => string.IsNullOrWhiteSpace(name) || name.Trim().Length > 60 || name.Any(IsHidden) ? "app: 1 to 60 characters, no control or format character." : null;
+
+    private static bool IsHidden(char c) => char.IsControl(c) || char.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator;
+
+    /// <summary>
+    /// What is wrong with this app's own public origin (<c>iss</c>, and the <c>base</c> the app is given): it must be https, unless the host is this machine. Behind a proxy that is not trusted the scheme of a request is http, and an asking app that
+    /// believed such an address would send its key in clear.
+    /// </summary>
+    public static string? IssProblem(string? iss) =>
+        OriginOf(iss) != iss || !Uri.TryCreate(iss, UriKind.Absolute, out var u) ? "the address of this app is not valid."
+        : u.Scheme == "https" || (u.Scheme == "http" && IsLoopbackName(u.Host.ToLowerInvariant())) ? null : "this app is reached over plain http; connect needs https.";
+
+    /// <summary>Whether a request that came back from a form or a service is exactly what <see cref="Check"/> makes of its own fields (origin and return belong together, the return is canonical, the want is known).</summary>
+    public static bool IsConsistent(ConnectRequest r, IReadOnlyList<ConnectScope> declared) =>
+        Check(r.GivenName, r.Return, string.Join(",", r.Want), r.State, r.Challenge, "S256", declared).Request is { } rebuilt
+        && rebuilt.GivenName == r.GivenName && rebuilt.Return == r.Return && rebuilt.Origin == r.Origin && rebuilt.State == r.State && rebuilt.Challenge == r.Challenge && rebuilt.Want.SequenceEqual(r.Want);
 
     /// <summary>Appends fields to an address (an existing query stays); the values are encoded and a missing value is left out.</summary>
     public static string WithQuery(string uri, params (string Key, string? Value)[] fields)
@@ -122,6 +144,8 @@ public static partial class ConnectRules
         var known = declared.Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
         var wanted = (want ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Where(known.Contains).Distinct(StringComparer.Ordinal).ToArray();
         if (wanted.Length == 0) return (null, "want: at least one of " + string.Join(", ", known) + " is required.");
-        return (new ConnectRequest(name, Canonical(ret)!, OriginOf(ret)!, state!, challenge!, wanted), null);
+        var canonical = Canonical(ret)!;
+        if (canonical.Length > MaxReturn) return (null, "return: the address is too long.");       // the canonical form is what is stored and checked again at Allow
+        return (new ConnectRequest(name, canonical, OriginOf(ret)!, state!, challenge!, wanted), null);
     }
 }

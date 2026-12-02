@@ -173,13 +173,20 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         return caller;
     }
 
+    /// <summary>The security headers of the answer (SEC-01). A page that is <see cref="PageAttribute.NeverFramed"/> drops the frame ancestor the middleware may have allowed, so it is never framed by anybody.</summary>
+    private void Headers(HttpContext ctx)
+    {
+        if (info.NeverFramed) ctx.Items.Remove(Base.Service.SecurityHeaders.FrameKey);
+        Base.Service.SecurityHeaders.Apply(ctx);
+    }
+
     // ---- GET ----
 
     public async Task GetAsync(HttpContext ctx)
     {
         if (isPart && IsFragment(ctx.Request)) { await FragmentAsync(ctx); return; }
         var t0 = Stopwatch.GetTimestamp();
-        Base.Service.SecurityHeaders.Apply(ctx);
+        Headers(ctx);
         var ct = ctx.RequestAborted;
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
         scope.Enter();
@@ -271,7 +278,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     public async Task PostAsync(HttpContext ctx)
     {
         var t0 = Stopwatch.GetTimestamp();
-        Base.Service.SecurityHeaders.Apply(ctx);
+        Headers(ctx);
         var request = ctx.Request;
         var ct = ctx.RequestAborted;
 
