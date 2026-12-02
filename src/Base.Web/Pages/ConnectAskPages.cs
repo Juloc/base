@@ -66,7 +66,8 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         SettingsBack.Apply(page, shell);
         if (_result is not null)
         {
-            page.Add(new Notice(_result == ConnectOutcome.Ok || _result is ConnectOutcome.Unlinked or ConnectOutcome.Forgotten ? "ok" : "warn", new T("linkto.r." + _result)));
+            var kind = _result is ConnectOutcome.Ok or ConnectOutcome.Unlinked or ConnectOutcome.Forgotten ? "ok" : "warn";
+            page.Add(new Notice(kind, new T("linkto.r." + _result)));
         }
         IComponent confirmFirst = _fresh ? new Nothing() : new Notice("warn", new T("linkto.confirm_first"), new Text(" "), new LinkButtonText(StepUpRule.ConfirmPath + "?purpose=connect.ask&next=" + Uri.EscapeDataString(Address), "stepup.confirm"));
         page.Add(new Card("linkto.start",

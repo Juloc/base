@@ -22,13 +22,16 @@ public static class ConnectOutcome
     public const string Ok = "ok", Denied = "denied", Expired = "expired", Mixup = "mixup", Origin = "origin", Invalid = "invalid", InvalidGrant = "invalid_grant", InvalidRequest = "invalid_request", RateLimited = "rate_limited",
         Unreachable = "unreachable", GranterError = "granter_error", BadAnswer = "bad_answer", Unlinked = "unlinked", Forgotten = "forgotten";
 
+    /// <summary>The start of the code of an error of the asking half: <c>connect.&lt;word&gt;</c>, with its text <c>err.connect.&lt;word&gt;</c>.</summary>
+    public const string Prefix = "connect.";
+
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
         Ok, Denied, Expired, Mixup, Origin, Invalid, InvalidGrant, InvalidRequest, RateLimited, Unreachable, GranterError, BadAnswer, Unlinked, Forgotten,
     };
 
     /// <summary>The outcome word of an error of the asking half (<c>connect.&lt;word&gt;</c>), or <c>granter_error</c> for anything else.</summary>
-    public static string Of(Error error) => error.Code.StartsWith("connect.", StringComparison.Ordinal) && All.Contains(error.Code["connect.".Length..]) ? error.Code["connect.".Length..] : GranterError;
+    public static string Of(Error error) => error.Code.StartsWith(Prefix, StringComparison.Ordinal) && All.Contains(error.Code[Prefix.Length..]) ? error.Code[Prefix.Length..] : GranterError;
 }
 
 /// <summary>
@@ -47,7 +50,7 @@ public sealed class ConnectClient : IDisposable
 
     public void Dispose() => _http.Dispose();
 
-    private static Error Fail(string outcome, string message, ErrorKind kind = ErrorKind.Conflict, int retryAfter = 0) => new(kind, "connect." + outcome, message, RetryAfter: retryAfter);
+    private static Error Fail(string outcome, string message, ErrorKind kind = ErrorKind.Conflict, int retryAfter = 0) => new(kind, ConnectOutcome.Prefix + outcome, message, RetryAfter: retryAfter);
 
     private static Error Unreachable(Exception e) => Fail(ConnectOutcome.Unreachable, "The other app cannot be reached (" + e switch
     {
