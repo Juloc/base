@@ -33,7 +33,7 @@ sidecar='  tool:                             # sidecar: an outside program the a
       - no-new-privileges:true
     group_add: ["10002"]
     volumes:
-      - tool_home:/home/tool
+      - tool_home:/var/tool
 '
 compose_with() { { sed '/^volumes:/,$d' "$orig"; printf '%s\n\nvolumes:\n  data:\n  db:\n%s' "$1" "$2"; } > "$app/docker-compose.yml"; }     # $1 the sidecar service text, $2 the extra top-level volumes
 compose_with "$sidecar" "  tool_home:
