@@ -4,10 +4,11 @@ using Npgsql;
 
 namespace StartApp.Items;
 
-/// <param name="After">The cursor: only entries after this id (the start of the list when it is <see cref="ReadItems.Start"/>).</param>
+/// <param name="After">The cursor of the previous page (its <c>next</c>): only entries after it. Null, or a text that is no cursor, is the start of the list.</param>
+/// <param name="Limit">How many entries at most; kept between 1 and <see cref="PageRequest.MaxLimit"/>.</param>
 /// <param name="Search">Part of a title, or null.</param>
 /// <param name="OpenOnly">Only what is not done; null means the person's own setting <c>items.hideDone</c>.</param>
-public sealed record ItemsQuery(Guid After, int Limit, string? Search = null, bool? OpenOnly = null);
+public sealed record ItemsQuery(string? After = null, int Limit = PageRequest.DefaultLimit, string? Search = null, bool? OpenOnly = null);
 
 public sealed record ItemRow(Guid Id, string Title, string Note, bool Done, DateTimeOffset CreatedAt);
 
@@ -47,9 +48,11 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
 
     protected override async ValueTask<Result<ItemList>> Run(Call<ItemsQuery> c)
     {
-        var rows = await c.Sql.QueryAsync(Sql, Row, c.Ct, c.UserId, c.In.After, c.In.Limit + 1, Pattern(c.In.Search), c.In.OpenOnly);
+        var limit = Math.Clamp(c.In.Limit, 1, PageRequest.MaxLimit);          // a limit is never trusted (LIST-01)
+        var after = Cursor.TryDecode(c.In.After, out var id) ? id : Start;
+        var rows = await c.Sql.QueryAsync(Sql, Row, c.Ct, c.UserId, after, limit + 1, Pattern(c.In.Search), c.In.OpenOnly);
         var items = new List<ItemRow>(rows.Count);
         foreach (var (_, item) in rows) if (item is not null) items.Add(item);
-        return new ItemList(Page<ItemRow>.From(items, c.In.Limit, r => Cursor.Encode(r.Id)), rows[0].OpenOnly);
+        return new ItemList(Page<ItemRow>.From(items, limit, r => Cursor.Encode(r.Id)), rows[0].OpenOnly);
     }
 }
