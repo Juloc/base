@@ -6,6 +6,7 @@ namespace StartApp.Items;
 public sealed record ItemChange(Guid Id, string Title, string Note, bool Done);
 
 /// <summary>Changes an entry of the person. The statement names the owner (DATA-03): an entry of another person is not found, as if it did not exist.</summary>
+[Tool]
 public sealed class UpdateItem : Service<ItemChange, None>
 {
     public override ServiceInfo Info => new(Op.Write, "items.write");
