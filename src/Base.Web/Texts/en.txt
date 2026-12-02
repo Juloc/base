@@ -555,3 +555,5 @@ history.connect.exchange = App fetched its key
 history.connect.reuse = Code used twice, key taken back
 history.connect.failed = App connect failed
 history.connect.unlink = App disconnected itself
+err.invalid_grant = The code is not valid (anymore).
+err.invalid_key = The key is not valid.
