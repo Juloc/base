@@ -20,14 +20,14 @@ public sealed record ConnectAnswer(string AppId, string[] Scopes, string Key, st
 public static class ConnectOutcome
 {
     public const string Ok = "ok", Denied = "denied", Expired = "expired", Mixup = "mixup", Origin = "origin", Invalid = "invalid", InvalidGrant = "invalid_grant", InvalidRequest = "invalid_request", RateLimited = "rate_limited",
-        Unreachable = "unreachable", GranterError = "granter_error", BadAnswer = "bad_answer", Unlinked = "unlinked", Forgotten = "forgotten";
+        Unreachable = "unreachable", GranterError = "granter_error", BadAnswer = "bad_answer", OtherHub = "other_hub", Unlinked = "unlinked", Forgotten = "forgotten";
 
     /// <summary>The start of the code of an error of the asking half: <c>connect.&lt;word&gt;</c>, with its text <c>err.connect.&lt;word&gt;</c>.</summary>
     public const string Prefix = "connect.";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
-        Ok, Denied, Expired, Mixup, Origin, Invalid, InvalidGrant, InvalidRequest, RateLimited, Unreachable, GranterError, BadAnswer, Unlinked, Forgotten,
+        Ok, Denied, Expired, Mixup, Origin, Invalid, InvalidGrant, InvalidRequest, RateLimited, Unreachable, GranterError, BadAnswer, OtherHub, Unlinked, Forgotten,
     };
 
     /// <summary>The outcome word of an error of the asking half (<c>connect.&lt;word&gt;</c>), or <c>granter_error</c> for anything else.</summary>
@@ -42,11 +42,18 @@ public static class ConnectOutcome
 public sealed class ConnectClient : IDisposable
 {
     private readonly HttpClient _http;
+    private readonly TimeSpan _limit;
 
-    /// <summary>A test passes a handler that reaches a granter in memory; the real one connects through the guard.</summary>
-    public ConnectClient(HttpMessageHandler? handler = null) =>
+    /// <summary>
+    /// A test passes a handler that reaches a granter in memory; the real one connects through the guard. <paramref name="limit"/> bounds the WHOLE call, the body of the answer included (ten seconds): the client's own timeout stops at the headers,
+    /// and a granter that sends them and then one byte at a time would otherwise hold the request open.
+    /// </summary>
+    public ConnectClient(HttpMessageHandler? handler = null, TimeSpan? limit = null)
+    {
+        _limit = limit ?? TimeSpan.FromSeconds(10);
         _http = new HttpClient(handler ?? new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, UseCookies = false, ConnectCallback = HubDirectory.GuardedConnectAsync, ConnectTimeout = TimeSpan.FromSeconds(5) })
-        { Timeout = TimeSpan.FromSeconds(10) };
+        { Timeout = Timeout.InfiniteTimeSpan };
+    }
 
     public void Dispose() => _http.Dispose();
 
@@ -54,7 +61,7 @@ public sealed class ConnectClient : IDisposable
 
     private static Error Unreachable(Exception e) => Fail(ConnectOutcome.Unreachable, "The other app cannot be reached (" + e switch
     {
-        TaskCanceledException => "no answer in time",
+        OperationCanceledException => "no answer in time",
         HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => "the name is not known",
         HttpRequestException { HttpRequestError: HttpRequestError.ConnectionError } => "nothing answers at that address",
         HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => "the secure connection failed",
@@ -89,16 +96,18 @@ public sealed class ConnectClient : IDisposable
         {
             w.WriteStartObject(); w.WriteString("code", code); w.WriteString("code_verifier", verifier); w.WriteString("return", returnUri); w.WriteEndObject();
         }
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(_limit);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, origin + ConnectPaths.Token) { Content = new ByteArrayContent(buffer.ToArray()) };
             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            var body = await HubDirectory.ReadAsync(response, ct);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            var body = await HubDirectory.ReadAsync(response, limit.Token);
             return response.IsSuccessStatusCode ? Parse(body) : FromGranter(response.StatusCode, body, response);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return Unreachable(e); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return Unreachable(e); }
     }
 
     /// <summary>
@@ -108,17 +117,19 @@ public sealed class ConnectClient : IDisposable
     public async Task<Result<bool>> UnlinkAsync(string baseUrl, string key, CancellationToken ct)
     {
         if (HubUrl.Normalize(baseUrl) is not { } origin) return Fail(ConnectOutcome.Invalid, "The address of the other app is not valid.", ErrorKind.Invalid);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(_limit);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Delete, origin + ConnectPaths.Me);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             if (response.StatusCode == HttpStatusCode.NoContent) return true;
-            var body = await HubDirectory.ReadAsync(response, ct);
+            var body = await HubDirectory.ReadAsync(response, limit.Token);
             if (response.StatusCode == HttpStatusCode.Unauthorized && Code(body) == "invalid_key") return false;
             return FromGranter(response.StatusCode, body, response);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { return Unreachable(e); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return Unreachable(e); }
     }
 
     private static string? Code(string body)

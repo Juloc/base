@@ -2,7 +2,7 @@
 --   connect_asks      a connect that was started and not yet answered: only the hash of the state, the verifier sealed with the key that is not in the database, the session and the person it belongs to, the granter's
 --                     origin, what was asked, the return address that was sent. Ten minutes, used once (the row is deleted when the way back takes it), gone with the session.
 --   app_connections   one row per granter origin: what this app is connected to. The key of another app is sealed (SecretBox, bound to the origin); the key of the hub lives with the hub's settings (hub.app_key) and
---                     this row only remembers what the connect set (the sign-in client, the AI connection), so unlinking takes back what it made and nothing the administrator typed by hand.
+--                     this row only remembers what the connect set and how to recognise it (the SHA-256 of the hub key, the sign-in client's issuer and id, the AI address and the SHA-256 of its key), so unlinking takes back exactly what it made and nothing the administrator typed by hand since.
 create table connect_asks (
   id            uuid primary key,
   state_hash    text not null,
@@ -29,7 +29,10 @@ create table app_connections (
   scopes         text[] not null,
   app_id         text,
   signin_issuer  text,
+  signin_client_id text,
   ai_base        text,
+  key_hash       text,
+  ai_key_hash    text,
   linked_by      uuid references users (id) on delete set null,
   linked_at      timestamptz not null
 );

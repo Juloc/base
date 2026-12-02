@@ -12,8 +12,8 @@ public static class ConnectionKind
     public static bool Known(string? kind) => kind is Hub or App;
 }
 
-/// <summary>What this app is connected to (a row of <c>app_connections</c>), never with a key. <see cref="SigninIssuer"/> and <see cref="AiBase"/> are set only when this connect made the hub's sign-in client or the AI's own connection.</summary>
-public sealed record ConnectionRow(Guid Id, string Origin, string Kind, string Name, string BaseUrl, string[] Scopes, string? SigninIssuer, string? AiBase, DateTimeOffset LinkedAt);
+/// <summary>What this app is connected to (a row of <c>app_connections</c>), never with a key. <see cref="SigninIssuer"/>, <see cref="SigninClientId"/> and <see cref="AiBase"/> are set only when this connect made the hub's sign-in client or the AI's own connection; <see cref="KeyHash"/> and <see cref="AiKeyHash"/> (SHA-256) let a later step recognise the keys it stored, so something the administrator set by hand since is never taken for it.</summary>
+public sealed record ConnectionRow(Guid Id, string Origin, string Kind, string Name, string BaseUrl, string[] Scopes, string? SigninIssuer, string? AiBase, DateTimeOffset LinkedAt, string? SigninClientId = null, string? KeyHash = null, string? AiKeyHash = null);
 
 /// <summary>A connect that was started and waits for its way back: what the exchange needs, the verifier opened here and used once.</summary>
 public sealed record PendingAsk(Guid Id, string Granter, string Kind, string[] Want, string ReturnUri, string Verifier);
@@ -29,13 +29,13 @@ public sealed class AppConnectionStore(NpgsqlDataSource db, SecretBox box, TimeP
 {
     public static readonly TimeSpan AskLifetime = TimeSpan.FromMinutes(10);
 
-    public const string Columns = "id, origin, kind, name, base_url, scopes, signin_issuer, ai_base, linked_at";
+    public const string Columns = "id, origin, kind, name, base_url, scopes, signin_issuer, ai_base, linked_at, signin_client_id, key_hash, ai_key_hash";
 
     public const string ListSql = $"select {Columns} from app_connections order by linked_at desc limit 100";
     public const string ByIdSql = $"select {Columns} from app_connections where id = $1";
 
     public static ConnectionRow Read(NpgsqlDataReader r) =>
-        new(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetFieldValue<string[]>(5), r.TextOrNull(6), r.TextOrNull(7), r.GetFieldValue<DateTimeOffset>(8));
+        new(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4), r.GetFieldValue<string[]>(5), r.TextOrNull(6), r.TextOrNull(7), r.GetFieldValue<DateTimeOffset>(8), r.TextOrNull(9), r.TextOrNull(10), r.TextOrNull(11));
 
     /// <summary>The owner id that binds a sealed value to what it belongs to (a hash of a name), so it cannot be moved to another row.</summary>
     internal static Guid OwnerOf(string purpose, string name) => new(SHA256.HashData(Encoding.UTF8.GetBytes(purpose + "|" + name))[..16]);
@@ -72,14 +72,18 @@ public sealed class AppConnectionStore(NpgsqlDataSource db, SecretBox box, TimeP
     /// <summary>
     /// Saves the connection to a granter, or replaces the one of the same origin (connecting again makes a new key). A key of another app is sealed, bound to the origin; the hub's key is null here (it is the hub's setting).
     /// </summary>
-    public async Task SaveAsync(string origin, string kind, string name, string baseUrl, string? key, string[] scopes, string? appId, string? signinIssuer, string? aiBase, Guid linkedBy, CancellationToken ct)
+    public async Task SaveAsync(string origin, string kind, string name, string baseUrl, string? key, string[] scopes, string? appId, string? signinIssuer, string? signinClientId, string? aiBase, string? hubKeyHash, string? aiKeyHash, Guid linkedBy, CancellationToken ct)
     {
         var sealedKey = key is null ? null : Convert.ToBase64String(box.Encrypt(key, OwnerOf("connection", origin.ToLowerInvariant())));
-        await db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, key_sealed, scopes, app_id, signin_issuer, ai_base, linked_by, linked_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) " +
+        await db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, key_sealed, scopes, app_id, signin_issuer, signin_client_id, ai_base, key_hash, ai_key_hash, linked_by, linked_at) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) " +
             "on conflict (lower(origin)) do update set kind = excluded.kind, name = excluded.name, base_url = excluded.base_url, key_sealed = excluded.key_sealed, scopes = excluded.scopes, app_id = excluded.app_id, " +
-            "signin_issuer = excluded.signin_issuer, ai_base = excluded.ai_base, linked_by = excluded.linked_by, linked_at = excluded.linked_at", ct,
-            Base.Core.Ids.New(), origin, kind, name, baseUrl, sealedKey, scopes, appId, signinIssuer, aiBase, linkedBy, clock.GetUtcNow());
+            "signin_issuer = excluded.signin_issuer, signin_client_id = excluded.signin_client_id, ai_base = excluded.ai_base, key_hash = excluded.key_hash, ai_key_hash = excluded.ai_key_hash, linked_by = excluded.linked_by, linked_at = excluded.linked_at", ct,
+            Base.Core.Ids.New(), origin, kind, name, baseUrl, sealedKey, scopes, appId, signinIssuer, signinClientId, aiBase, hubKeyHash, aiKeyHash, linkedBy, clock.GetUtcNow());
     }
+
+    /// <summary>The connection to a hub (kind <c>hub</c>), if there is one: at most one hub is connected at a time.</summary>
+    public async Task<ConnectionRow?> FindHubAsync(CancellationToken ct) =>
+        (await db.QueryAsync($"select {Columns} from app_connections where kind = 'hub' order by linked_at desc limit 1", Read, ct)).FirstOrDefault();
 
     public async Task<ConnectionRow?> FindAsync(Guid id, CancellationToken ct) => (await db.QueryAsync(ByIdSql, Read, ct, id)).FirstOrDefault();
 
@@ -93,7 +97,7 @@ public sealed class AppConnectionStore(NpgsqlDataSource db, SecretBox box, TimeP
     /// <summary>The connection of another app by its origin, with its key (null: none, or the hub's).</summary>
     internal async Task<AppConnection?> FindByOriginAsync(string origin, CancellationToken ct)
     {
-        var row = (await db.QueryAsync($"select {Columns}, key_sealed from app_connections where lower(origin) = lower($1) and kind = 'app'", r => (Row: Read(r), Sealed: r.TextOrNull(9)), ct, origin)).FirstOrDefault();
+        var row = (await db.QueryAsync($"select {Columns}, key_sealed from app_connections where lower(origin) = lower($1) and kind = 'app'", r => (Row: Read(r), Sealed: r.TextOrNull(12)), ct, origin)).FirstOrDefault();
         if (row.Row is null || Open(row.Row.Origin, row.Sealed) is not { } key) return null;
         return new AppConnection(row.Row.Origin, row.Row.BaseUrl, key, row.Row.Scopes);
     }

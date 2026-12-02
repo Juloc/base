@@ -356,7 +356,11 @@ public class ConnectAskTests
         var everything = string.Join(' ', await w.ADb.Data.QueryAsync("select value::text from instance_settings", r => r.GetString(0), World.Ct))
             + await w.ADb.ScalarAsync<string>("select string_agg(app_connections::text, ' ') from app_connections") + await w.HistoryAsync(w.ADb) + w.A.Logs.All;
         foreach (var secret in new[] { SignInSecret, AiKey, hub.Key!, World.Q(back, "code"), World.Q(back, "state") }) Assert.DoesNotContain(secret, everything);
-        Assert.Contains("signin ai", await w.HistoryAsync(w.ADb));
+        Assert.Contains("scopes=ai,signin signin ai=localhost:5003", await w.HistoryAsync(w.ADb));          // where the AI goes is named in the history
+        var shown = await w.A.VisitAsync("/settings/connect?r=ok", w.AAdmin.Who);                                   // ... and on the page: the result and the list
+        Assert.Contains("The AI of this app now goes to localhost:5003.", StartAppKit.Plain(shown.Html));
+        Assert.Contains("AI: localhost:5003", StartAppKit.Plain(shown.Html));
+        Assert.Contains("Sign-in: localhost:5001", StartAppKit.Plain(shown.Html));
 
         // the connections page names it
         var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
@@ -799,6 +803,254 @@ public class ConnectAskTests
         Assert.Equal(HttpStatusCode.SeeOther, stale.StatusCode);
         Assert.StartsWith("/confirm?purpose=connect.unlink", StartAppKit.Location(stale));
         Assert.Equal(1, await w.ConnectionsAsync());
+    }
+
+
+    // ---- the review of the asking half ----
+
+    private static HttpResponseMessage Answer(string json) => new(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+
+    private static string AnswerJson(string baseUrl = Granter, string scopes = "[\"demo.read\"]", string signin = "null", string? extra = null) =>
+        "{\"appId\":\"x\",\"scopes\":" + scopes + ",\"key\":\"cak_0123456789abcdefghijklmnopqr\",\"base\":\"" + baseUrl + "\",\"signin\":" + signin + (extra is null ? "" : "," + extra) + "}";
+
+    private static string SignIn(string issuer) => "{\"issuer\":\"" + issuer + "\",\"clientId\":\"c\",\"clientSecret\":\"secret-0000\"}";
+
+    [Fact]
+    public async Task M1_the_base_the_sign_in_issuer_and_the_ai_must_be_where_the_person_looked_and_the_ai_host_is_named()
+    {
+        await using var w = await World.CreateAsync();
+        // the answer names another base than the granter the person typed: for the hub and for another app nothing is stored
+        foreach (var kind in new[] { "hub", "app" })
+        {
+            var consent = await w.StartAsync(kind, want: kind == "hub" ? ["ai"] : null);
+            var back = await w.AllowAsync(consent, kind == "hub" ? "ai" : "demo.read");
+            w.Net.Fake = _ => Answer(AnswerJson("http://localhost:5009", kind == "hub" ? "[\"ai\"]" : "[\"demo.read\"]"));
+            Assert.Equal("bad_answer", await w.OutcomeAsync(back.PathAndQuery));
+            Assert.Equal(0, await w.ConnectionsAsync());
+            Assert.Equal("", await w.StoredAsync("hub.api_url"));
+            Assert.Equal("", await w.StoredAsync("hub.app_key"));
+            Assert.Null(await w.Get<AppConnections>().GetAsync("http://localhost:5009", World.Ct));
+            Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
+            Assert.Contains("base is not the granter", await w.HistoryAsync(w.ADb));
+        }
+        // the sign-in client of another origin than the granter (also than the base that is right) is not used
+        var c2 = await w.StartAsync("hub");
+        var b2 = await w.AllowAsync(c2, "ai", "signin");
+        w.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"ai\",\"signin\"]", signin: SignIn("http://localhost:5009")));
+        Assert.Equal("bad_answer", await w.OutcomeAsync(b2.PathAndQuery));
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        // the AI may live at another origin (the system app), but only when it was asked for AND granted, and it must pass the same address guard
+        w.Net.Fake = null;
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        var ai = await w.Get<HubKeyStore>().GetAiAsync(World.Ct);
+        Assert.Equal(AiAddress, ai.Url);
+        Assert.NotEqual(Granter, ai.Url);
+        // granted without the ai scope: an AI connection in the answer is not taken (the sign-in is)
+        await using var v = await World.CreateAsync();
+        var c3 = await v.StartAsync("hub");
+        var b3 = await v.AllowAsync(c3, "ai", "signin");
+        v.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"signin\"]", signin: SignIn(Granter), extra: "\"ai\":{\"base\":\"" + AiAddress + "\",\"key\":\"" + AiKey + "\"}"));
+        Assert.Equal("ok", await v.OutcomeAsync(b3.PathAndQuery));
+        Assert.Equal("", await v.StoredAsync("ai.api_url"));
+        Assert.Equal(Granter, (await v.Get<HubSettingsStore>().GetAsync(World.Ct)).Url);
+        Assert.Null(await v.ADb.ScalarAsync<string>("select ai_base from app_connections"));
+    }
+
+    [Fact]
+    public async Task L1_what_is_stored_is_written_row_first_so_a_failure_halfway_can_always_be_cleaned_up()
+    {
+        await using var w = await World.CreateAsync();
+        // the sign-in client cannot be written (a trigger refuses it), after the key was stored: the person sees an error, the row and the history say what happened
+        await w.ADb.ExecAsync("create function refuse_client() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$");
+        await w.ADb.ExecAsync("create trigger refuse_client before insert or update on instance_settings for each row when (new.key = 'hub.client_id') execute function refuse_client()");
+        var consent = await w.StartAsync("hub");
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        var (response, _) = await w.BackAsync(back.PathAndQuery);
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(1, await w.ConnectionsAsync());                                         // the row is there: the key at the granter has a place to be taken back from
+        Assert.Equal(Granter, (await w.Get<HubKeyStore>().GetAsync(World.Ct)).Url);
+        Assert.Contains("storing stopped halfway", await w.HistoryAsync(w.ADb));
+        await w.ADb.ExecAsync("drop trigger refuse_client on instance_settings");
+        // unlinking cleans up: the granter takes the key back and the key here goes (the sign-in client was never stored, so it is not touched)
+        await w.FreshAsync();
+        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        Assert.Equal("", await w.StoredAsync("hub.app_key"));
+        Assert.Contains("remote=revoked forgot=key", await w.HistoryAsync(w.ADb));
+    }
+
+    [Fact]
+    public async Task L2_the_rights_kept_are_what_was_asked_and_granted_and_the_sign_in_and_ai_need_their_scope()
+    {
+        await using var w = await World.CreateAsync();
+        var consent = await w.StartAsync("app");
+        var back = await w.AllowAsync(consent, "demo.read");
+        w.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"demo.read\",\"admin.all\",\"other\"]"));
+        Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal(["demo.read"], (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Scopes);
+        Assert.Contains("scopes=demo.read", await w.HistoryAsync(w.ADb));
+        Assert.DoesNotContain("admin.all", await w.HistoryAsync(w.ADb));
+        // nothing that was asked is granted: the answer is not used
+        var c2 = await w.StartAsync("app");
+        var b2 = await w.AllowAsync(c2, "demo.read");
+        w.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"admin.all\"]"));
+        Assert.Equal("bad_answer", await w.OutcomeAsync(b2.PathAndQuery));
+        Assert.Contains("none of the asked rights granted", await w.HistoryAsync(w.ADb));
+        // the hub's answer carries a sign-in client but its scopes do not name signin: it is not stored (the key is)
+        await using var v = await World.CreateAsync();
+        var c3 = await v.StartAsync("hub");
+        var b3 = await v.AllowAsync(c3, "ai", "signin");
+        v.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"ai\"]", signin: SignIn(Granter)));
+        Assert.Equal("ok", await v.OutcomeAsync(b3.PathAndQuery));
+        Assert.Equal(Granter, (await v.Get<HubKeyStore>().GetAsync(World.Ct)).Url);
+        Assert.Equal("", await v.StoredAsync("hub.url"));
+        Assert.Equal(["ai"], await v.ADb.ScalarAsync<string[]>("select scopes from app_connections"));
+    }
+
+    private sealed class Hang : Stream
+    {
+        public override bool CanRead => true; public override bool CanSeek => false; public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException(); public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) { await Task.Delay(Timeout.Infinite, ct); return 0; }
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => ReadAsync(buffer.AsMemory(offset, count), ct).AsTask();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class Fixed(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => send(request, ct);
+    }
+
+    [Fact]
+    public async Task L3_and_L4_the_whole_call_is_bound_by_a_time_limit_and_a_cancelled_call_is_an_error_word_not_an_exception()
+    {
+        // a granter that sends the headers and then nothing: the call ends at the limit with the word for "cannot be reached"
+        using var slow = new ConnectClient(new Fixed((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new Hang()) })), TimeSpan.FromMilliseconds(300));
+        var started = DateTime.UtcNow;
+        var late = await slow.ExchangeAsync(Granter, new string('c', 43), new string('v', 43), Asker + "/connect/back", World.Ct);
+        Assert.Equal("connect.unreachable", late.Error!.Code);
+        Assert.True(DateTime.UtcNow - started < TimeSpan.FromSeconds(5));
+        Assert.Equal("connect.unreachable", (await slow.UnlinkAsync(Granter, "cak_0123456789abcdefghijklmnopqr", World.Ct)).Error!.Code);
+        // a call that is cancelled (the browser went away) or a handler that throws a plain cancellation: the same word, no exception
+        using var cancelled = new ConnectClient(new Fixed((_, _) => throw new OperationCanceledException()));
+        Assert.Equal("connect.unreachable", (await cancelled.ExchangeAsync(Granter, "c", "v", Asker + "/connect/back", World.Ct)).Error!.Code);
+        using var gone = new CancellationTokenSource();
+        await gone.CancelAsync();
+        using var inMemory = new ConnectClient(new Fixed(async (_, ct) => { await Task.Delay(Timeout.Infinite, ct); return new HttpResponseMessage(); }));
+        Assert.Equal("connect.unreachable", (await inMemory.UnlinkAsync(Granter, "cak_0123456789abcdefghijklmnopqr", gone.Token)).Error!.Code);
+    }
+
+    [Fact]
+    public async Task L5_another_hub_is_refused_until_the_old_one_is_unlinked_and_the_same_hub_again_replaces_what_it_made()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        // at the start: another hub is told at the field, and no proof is spent
+        await w.FreshAsync();
+        var (refused, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5009"), ("want_ai", "1"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Contains("Unlink it first", StartAppKit.Plain(html));
+        Assert.False(await w.SpentAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        // the same hub again is fine and replaces the key; asked for the sign-in only, the AI connection the earlier connect made goes, the sign-in client stays
+        var oldKey = ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!);
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        Assert.NotEqual(oldKey, ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!));
+        Assert.Equal("", await w.StoredAsync("ai.api_url"));
+        Assert.Equal("", await w.StoredAsync("ai.app_key"));
+        Assert.Equal(Granter, (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Url);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Null(await w.ADb.ScalarAsync<string>("select ai_base from app_connections"));
+        Assert.Equal(Granter, await w.ADb.ScalarAsync<string>("select signin_issuer from app_connections"));          // what the first connect made and is still there is still remembered
+        // another hub appearing between the start and the way back: the answer is refused, nothing is stored (the connection of the other hub stays)
+        var consent = await w.StartAsync("hub", want: ["ai"]);
+        var back = await w.AllowAsync(consent, "ai");
+        await w.ADb.ExecAsync("update app_connections set origin = 'http://localhost:5009'");
+        var keyBefore = await w.StoredAsync("hub.app_key");
+        Assert.Equal("other_hub", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal(keyBefore, await w.StoredAsync("hub.app_key"));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal("http://localhost:5009", await w.ADb.ScalarAsync<string>("select origin from app_connections"));
+        Assert.Contains("another hub is connected", await w.HistoryAsync(w.ADb));
+        // a hub address left in the settings by hand counts too
+        await w.ADb.ExecAsync("delete from app_connections");
+        await w.ADb.ExecAsync("update instance_settings set value = '\"http://localhost:5009\"'::jsonb where key = 'hub.api_url'");
+        await w.FreshAsync();
+        var (hand, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, hand.StatusCode);
+        // another app is not a hub: it can be connected next to the hub
+        await w.ADb.ExecAsync("delete from instance_settings where key like 'hub.%'");
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+    }
+
+    [Fact]
+    public async Task L6_unlinking_uses_up_the_proof_and_forgetting_is_one_transaction_so_a_failure_changes_nothing()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        var id = await w.ConnectionIdAsync();
+        // the row cannot be deleted (a trigger refuses it): the settings that go with it are NOT taken, the proof is not spent, no entry says it happened
+        await w.ADb.ExecAsync("create function refuse_delete() returns trigger language plpgsql as $$ begin raise exception 'refused'; return null; end $$");
+        await w.ADb.ExecAsync("create trigger refuse_delete before delete on app_connections for each row execute function refuse_delete()");
+        await w.FreshAsync();
+        var (failed, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.NotEqual("", await w.StoredAsync("hub.app_key"));
+        Assert.NotEqual("", await w.StoredAsync("hub.client_id"));
+        Assert.NotEqual("", await w.StoredAsync("ai.app_key"));
+        Assert.False(await w.SpentAsync());
+        Assert.DoesNotContain("connect.link.unlink", await w.HistoryAsync(w.ADb));
+        await w.ADb.ExecAsync("drop trigger refuse_delete on app_connections");
+        // the same way without the failure: everything goes together and the proof is spent by the unlink itself (the granter already took the key back: gone)
+        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
+        Assert.True(await w.SpentAsync());
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("", await w.StoredAsync("hub.app_key"));
+        Assert.Equal("", await w.StoredAsync("hub.client_id"));
+        Assert.Equal("", await w.StoredAsync("ai.app_key"));
+        Assert.Contains("forgot=key,signin,ai", await w.HistoryAsync(w.ADb));
+        // one unlink is one proof: a second one asks again
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        await w.FreshAsync();
+        var second = $"/settings/connect/{await w.ConnectionIdAsync()}/unlink";
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync(second, w.AAdmin.Who)).Response.StatusCode);
+        Assert.True(await w.SpentAsync());
+    }
+
+    [Fact]
+    public async Task L7_forgetting_and_unlinking_take_only_what_still_matches_what_the_connect_stored()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        var id = await w.ConnectionIdAsync();
+        // by hand since: another client id at the same address, another AI key at the same address
+        await w.ADb.ExecAsync("update instance_settings set value = '\"client-by-hand\"'::jsonb where key = 'hub.client_id'");
+        await w.Get<HubKeyStore>().SaveAiAsync(AiAddress, null, "cak_by_hand_0000000000000000", World.Ct);
+        await w.FreshAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who)).Response.StatusCode);
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));                              // the hub's key was the connect's own
+        Assert.Equal("\"client-by-hand\"", await w.StoredAsync("hub.client_id"));          // the client set by hand stays
+        Assert.NotEqual("", await w.StoredAsync("ai.app_key"));                            // so does the AI key set by hand
+        Assert.Contains("remote=revoked forgot=key | ", await w.HistoryAsync(w.ADb));
+        // a hub key pasted by hand at the same address is not this connect's: it is neither sent to the granter nor removed
+        await using var v = await World.CreateAsync();
+        Assert.Equal("ok", await v.ConnectAsync("hub", ["ai"]));
+        await v.Get<HubKeyStore>().SaveKeyAsync("cak_pasted_by_hand_0000000000", World.Ct);
+        v.Net.Sent.Clear();
+        await v.FreshAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, (await v.A.SendFormAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", v.AAdmin.Who)).Response.StatusCode);
+        Assert.Empty(v.Net.Sent);
+        Assert.NotEqual("", await v.StoredAsync("hub.app_key"));
+        Assert.Contains("remote=none", await v.HistoryAsync(v.ADb));
+        Assert.Equal(0, await v.ConnectionsAsync());
     }
 
     // ---- the client against real sockets ----

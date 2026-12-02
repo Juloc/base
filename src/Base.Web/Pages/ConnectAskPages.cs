@@ -27,6 +27,12 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         new("linkto.col.name", static (ref Html h, ConnectionRow r) => h.Text(r.Name)),
         new("linkto.col.kind", static (ref Html h, ConnectionRow r) => h.T(r.Kind == ConnectionKind.Hub ? "linkto.kind_hub" : "linkto.kind_app")) { PhoneHide = true },
         new("linkto.col.scopes", static (ref Html h, ConnectionRow r) => h.Text(string.Join(", ", r.Scopes))) { PhoneHide = true },
+        // where the sign-in and the AI really go: named, so the person sees it (the AI may live at an origin of its own)
+        new("linkto.col.uses", static (ref Html h, ConnectionRow r) =>
+        {
+            if (r.SigninIssuer is not null) { h.Open(Tag.Div); h.T("linkto.uses_signin", ("host", AskRules.NameOf(r.SigninIssuer))); h.Close(Tag.Div); }
+            if (r.AiBase is not null) { h.Open(Tag.Div); h.T("linkto.uses_ai", ("host", AskRules.NameOf(r.AiBase))); h.Close(Tag.Div); }
+        }) { PhoneHide = true },
         new("linkto.col.linked", static (ref Html h, ConnectionRow r) => h.Moment(r.LinkedAt)) { PhoneHide = true },
         new("linkto.col.action", static (ref Html h, ConnectionRow r) => { h.Open(Tag.A); h.Set(Attr.Href, $"{Address}/{r.Id}/unlink"); h.T("linkto.unlink"); h.Close(Tag.A); }),
     ];
@@ -68,6 +74,9 @@ internal sealed class ConnectAskPage(ReadConnectAsk read, BeginConnectAsk begin,
         {
             var kind = _result is ConnectOutcome.Ok or ConnectOutcome.Unlinked or ConnectOutcome.Forgotten ? "ok" : "warn";
             page.Add(new Notice(kind, new T("linkto.r." + _result)));
+            // the AI may live at another origin than the hub (the system app): say where its traffic goes now
+            if (_result == ConnectOutcome.Ok && _view.Connections.FirstOrDefault(r => r.AiBase is not null) is { } withAi)
+                page.Add(new Notice("", new Say("linkto.r.ok_ai", ("host", AskRules.NameOf(withAi.AiBase!)))));
         }
         IComponent confirmFirst = _fresh ? new Nothing() : new Notice("warn", new T("linkto.confirm_first"), new Text(" "), new LinkButtonText(StepUpRule.ConfirmPath + "?purpose=connect.ask&next=" + Uri.EscapeDataString(Address), "stepup.confirm"));
         page.Add(new Card("linkto.start",
@@ -115,7 +124,7 @@ internal sealed class ConnectBackPage(FinishConnectAsk finish) : Page
 // Budget: telling the granter is a call to another server and the stores own their statements (PERF-02).
 [Budget(Calls = 4, Trips = 4)]
 [Page(ConnectAskPage.Address + "/{id:guid}/unlink", BasePermissions.Settings, MaxBody = 4096)]
-internal sealed class ConnectUnlinkPage(ReadConnectAsk read, UnlinkConnection unlink, ForgetConnection forget) : Page
+internal sealed class ConnectUnlinkPage(ReadConnectAsk read, UnlinkConnection unlink) : Page
 {
     private ConnectionRow? _row;
     private Error? _problem;
@@ -144,8 +153,7 @@ internal sealed class ConnectUnlinkPage(ReadConnectAsk read, UnlinkConnection un
             if (all.Ok) _row = all.Value.Connections.FirstOrDefault(r => r.Id == id);
             return PageResult.Again(told.Error);
         }
-        var gone = await c.Run(forget, new ForgetInput(id, told.Value));
-        return gone.Ok ? PageResult.Redirect(ConnectAskPage.Address, "linkto.r.unlinked") : gone.Error!.Code == "connect.unknown" ? PageResult.Redirect(ConnectAskPage.Address) : PageResult.Again(gone.Error);
+        return PageResult.Redirect(ConnectAskPage.Address, "linkto.r.unlinked");
     }
 
     public override void Define(PageBody page)
@@ -187,7 +195,7 @@ internal sealed class ConnectForgetPage(ReadConnectAsk read, ForgetConnection fo
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
-        var done = await c.Run(forget, new ForgetInput(IdOf(c), "skipped"));
+        var done = await c.Run(forget, IdOf(c));
         return done.Ok ? PageResult.Redirect(ConnectAskPage.Address, "linkto.r.forgotten") : done.Error!.Code == "connect.unknown" ? PageResult.Redirect(ConnectAskPage.Address) : PageResult.Again(done.Error);
     }
 
