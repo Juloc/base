@@ -34,6 +34,9 @@ internal sealed class TestHub : IAsyncDisposable
     public string Url { get; private set; } = "";
     public List<Dictionary<string, string>> TokenRequests { get; } = [];
     public string? AboutName { get; set; } = "Test Hub";
+
+    /// <summary>The name JulOS publishes in its sign-in metadata (<c>julos_display_name</c>); null: the field is absent, as at a hub that does not publish it.</summary>
+    public string? DisplayName { get; set; }
     /// <summary>What the description claims as issuer, when it is not the address it is served from.</summary>
     public string? ReportedIssuer { get; set; }
 
@@ -70,7 +73,7 @@ internal sealed class TestHub : IAsyncDisposable
         {
             ["issuer"] = ReportedIssuer ?? Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
             ["end_session_endpoint"] = Url + "/oidc/end-session", ["code_challenge_methods_supported"] = new[] { "S256" },
-        }));
+        }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).ToDictionary()));
         app.MapGet("/oidc/jwks", () =>
         {
             var p = Key.ExportParameters(false);

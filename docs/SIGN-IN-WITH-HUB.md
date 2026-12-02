@@ -32,7 +32,7 @@ Settings, **Central sign-in** (only the role `admin`):
 
 - **Address of the hub**: `https://` and no path (`http://localhost:...` only for development on one machine). The secret travels to this address, so nothing else is accepted.
 - **Client id** and **secret** from the hub. The secret is stored encrypted with the key of the app (`data/secret.key`), sent only to the hub, and never shown again; leave the field empty to keep it.
-- **Check connection** reads the description of the hub (`/.well-known/openid-configuration`, its keys) and, if the hub has an anonymous `/api/about`, its name for the button; otherwise the button carries the name of the host. It also shows an error in words.
+- **Check connection** reads the description of the hub (`/.well-known/openid-configuration`, its keys) and the hub's name for the button: first `julos_display_name` from that description, then an anonymous `/api/about`; without either the button carries the name of the host. It also shows an error in words.
 - **On/off**: only when address, client id and secret are all there. Off: no button, no flow; a logout from the hub still ends sessions.
 
 Everything takes effect at once, without a restart. Nothing of this is in an environment variable or the Compose file (OPS-02, OPS-03).
@@ -51,7 +51,7 @@ with what worked and what did not: [HUB-TRIAL.md](HUB-TRIAL.md).
 - **The hub's address from the app's machine:** the app calls the hub itself (description, keys, token). It must be able to reach the address that is entered. Links to link-local addresses are refused.
 - **The app's own address:** the return address is built from the address the browser used. Behind a reverse proxy set the trusted proxies (settings, installation), otherwise the app builds `http://` or an inner host name and the hub refuses the return address.
 - **If the hub is away:** the button asks the hub when it is pressed and says so in words; the own form works. "Check connection" does not test the secret (the hub asks for it only when somebody signs in): a wrong secret shows as "failed" at the first sign-in, the log has `The hub refused the code (401)`.
-- **Name on the button:** read from the hub's anonymous `/api/about`. JulOS answers that only with a session, so its button carries the host name for now.
+- **Name on the button:** read from `julos_display_name` in the hub's sign-in description (JulOS publishes it without a session), else from an anonymous `/api/about` (1.1.0).
 - **Sign-out at the hub without a hint:** the hub asks first (a form). JulOS 0.26.0 fails that form in Chromium (`Origin: null`, see the trial); with the hint the base now sends, it is not needed.
 - **Health:** when the app cannot reach the hub during a sign-in, `/api/health` says `degraded` until the next success. Nothing else changes.
 - **Not done:** silent sign-in (`prompt=none`), refresh tokens, the hub's `amr` (how the person signed in there), joining a hub person to a local account.

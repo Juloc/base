@@ -113,6 +113,26 @@ public partial class HubPageTests
     // ---- the flow ----
 
     [Fact]
+    public async Task The_hub_s_name_is_read_from_its_sign_in_metadata_first_and_from_about_only_when_that_has_none()
+    {
+        // JulOS answers /api/about with 401 without a session and publishes julos_display_name in its sign-in metadata (found by the connect run against JulOS 0.35.0)
+        await using var w = await World.CreateAsync(configure: false);
+        var directory = w.Kit.App.Services.GetRequiredService<HubDirectory>();
+        var ct = TestContext.Current.CancellationToken;
+        w.Hub.AboutName = null; w.Hub.DisplayName = "JulOS";
+        Assert.Equal("JulOS", await directory.ReadNameAsync(w.Hub.Url, ct));
+        w.Hub.AboutName = "Old Name";
+        Assert.Equal("JulOS", await directory.ReadNameAsync(w.Hub.Url, ct));                     // the metadata wins
+        w.Hub.DisplayName = null;
+        Assert.Equal("Old Name", await directory.ReadNameAsync(w.Hub.Url, ct));                  // a hub without the field: about, as before
+        w.Hub.DisplayName = "Evil\u202EemaN";
+        Assert.Equal("Old Name", await directory.ReadNameAsync(w.Hub.Url, ct));                  // a format character is refused, the next place is asked
+        w.Hub.AboutName = null; w.Hub.DisplayName = null;
+        Assert.Null(await directory.ReadNameAsync(w.Hub.Url, ct));
+    }
+
+
+    [Fact]
     public async Task The_sign_in_page_offers_the_hub_only_while_it_is_on_and_nobody_is_signed_in_and_the_own_form_is_always_there()
     {
         await using var w = await World.CreateAsync(configure: false);
