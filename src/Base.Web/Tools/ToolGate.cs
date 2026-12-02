@@ -13,9 +13,9 @@ internal enum ToolMode { Read, Approved, Freed }
 
 /// <summary>
 /// What the way in says about a call besides who the person is: the <see cref="ToolMode"/> and, for <see cref="ToolMode.Approved"/>, the fingerprint of the values that were approved (null otherwise), and the id of the client the hub names
-/// (<see cref="ClientId"/>, <c>cli.id</c>, for the history only). The hub's statement fills it (<see cref="HubStatement"/>); a token has none.
+/// (<see cref="ClientId"/>, <c>cli.id</c>, for the history only), and the <c>jti</c> with the time the statement can no longer pass, which a write stores in its own transaction (<see cref="UsedStatementStore"/>). The hub's statement fills it (<see cref="HubStatement"/>); a token has none.
 /// </summary>
-internal readonly record struct ToolStatement(ToolMode Mode, string? Fingerprint = null, string? ClientId = null);
+internal readonly record struct ToolStatement(ToolMode Mode, string? Fingerprint = null, string? ClientId = null, string? Jti = null, DateTimeOffset? UsableUntil = null);
 
 /// <summary>The gate's answer: the call runs (and under which mode the history says so), or it is refused with a stable code and an English text.</summary>
 internal readonly record struct GateOutcome(bool Run, string Mode, string Code = "", string Message = "")

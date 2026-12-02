@@ -12,7 +12,7 @@ internal enum ReplayOutcome { Fresh, Replayed, Full }
 /// The <c>jti</c> of every statement this app accepted, kept in memory until the statement can no longer pass (its <c>exp</c> plus the skew), then dropped: a statement is used once (SEC-07, TOOL-03). Bounded (<see cref="MaxEntries"/>): when the bound is reached even after
 /// the ones past their end are dropped, a new statement is refused (<see cref="ReplayOutcome.Full"/>) rather than any being forgotten, so a flood can only make the door say "busy", never let a statement run twice. Only statements the hub signed and a connected app's key brought get this
 /// far, so the bound is a guard against a mistake, not an attacker's lever. The memory is the process's: after a restart a statement that is still within its life could be shown again, but only by whoever also holds the connected app's key (and has seen the statement),
-/// and for one minute; a second instance of an app would need the same list, and an app runs once (OPS-02).
+/// and for one minute (for a write the database also keeps the use, inside the write's transaction: <see cref="UsedStatementStore"/>, decision 352, so only a read can be shown again); a second instance of an app would need the same list, and an app runs once (OPS-02).
 /// </summary>
 internal sealed class StatementReplays(TimeProvider clock)
 {
@@ -21,6 +21,9 @@ internal sealed class StatementReplays(TimeProvider clock)
     private readonly Dictionary<string, DateTimeOffset> _seen = new(StringComparer.Ordinal);
     private readonly object _lock = new();
     private DateTimeOffset _pruned;
+
+    /// <summary>Forgets every statement, as a restart does (for the tests of what a restart must not allow: a write keeps its own record in the database).</summary>
+    public void Forget() { lock (_lock) _seen.Clear(); }
 
     /// <summary>How many statements are remembered (for the tests).</summary>
     public int Count { get { lock (_lock) return _seen.Count; } }

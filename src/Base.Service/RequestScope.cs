@@ -4,10 +4,10 @@ using Base.Data;
 namespace Base.Service;
 
 /// <summary>
-/// Work done inside the transaction of ONE write service of a request, set through <see cref="RequestScope.NextWrite"/> (decision 352). <see cref="After"/> runs when the service succeeded and before the commit, with the caller and the service's output; when it throws, the
-/// whole write is rolled back.
+/// Work done inside the transaction of ONE write service of a request, set through <see cref="RequestScope.NextWrite"/> (decision 352). <see cref="Before"/> runs after the check that the session or token still holds (AUTH-12) and before the service: an <see cref="Error"/> it returns
+/// is the result of the call, the service does not run and the transaction is rolled back. <see cref="After"/> runs when the service succeeded and before the commit, with the caller and the service's output; when it throws, the whole write is rolled back.
 /// </summary>
-public sealed record WriteHooks(Func<SqlTx, Caller, object?, CancellationToken, ValueTask>? After = null);
+public sealed record WriteHooks(Func<SqlTx, Caller, object?, CancellationToken, ValueTask>? After = null, Func<SqlTx, Caller, CancellationToken, ValueTask<Error?>>? Before = null);
 
 /// <summary>
 /// One per request, made by the framework (scoped in DI). It resolves the caller once, owns the request's read scope and counts what the request
@@ -175,6 +175,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
             if (caller is not null && !await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
             // the proof of a step that spends it is used up here, in this transaction and before the service runs: an error of the service rolls it back, and a second call with the same proof finds none
             else if (caller is not null && service.Info is { SpendsProof: true, StepUp: { } purpose } && !await gate.SpendProofAsync(tx, caller, ct)) result = StepUpRule.Needed(purpose);
+            else if (caller is not null && hooks?.Before is { } before && await before(tx, caller, ct) is { } refused) result = refused;
             else
             {
                 result = await service.Execute(new Call<TIn>(input, caller, tx, ct, Client));

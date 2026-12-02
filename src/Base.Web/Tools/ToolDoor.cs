@@ -168,7 +168,7 @@ internal static class ToolDoor
         }
         // 7: the person
         var caller = await HubCallerReader.ReadAsync(scope.Sql, st.Sub, entry.App!.Id, st.ClientName, st.Mode == ToolMode.Approved, ct);
-        return (caller, new ToolStatement(st.Mode, st.Args, st.ClientId), null, false);
+        return (caller, new ToolStatement(st.Mode, st.Args, st.ClientId, st.Jti, st.ExpiresAt + HubTokens.StatementSkew), null, false);
     }
 
     /// <summary>
@@ -197,6 +197,20 @@ internal static class ToolDoor
             catch (Exception e) when (e is not OperationCanceledException) { /* a preview that fails is left out: the refusal stands without it */ }
         }
         return (gate, new ToolRun(gate.Code, null, null, null, gate.Message, preview));
+    }
+
+    /// <summary>The code of the error a write returns when its statement was used before (the door answers it as a refused statement, <c>replay</c>).</summary>
+    private const string ReplayCode = "statement.replay";
+
+    /// <summary>
+    /// What is checked inside the transaction of a write, after the check that the caller still holds (decision 352): the statement of the hub is stored as used (a statement shown again after a restart, when the memory of the door is empty, is a replay: the use commits or rolls back
+    /// with the change). Null when there is nothing to check.
+    /// </summary>
+    private static Func<SqlTx, CancellationToken, ValueTask<Base.Core.Error?>>? BeforeTheWrite(IServiceProvider sp, ToolStatement? statement)
+    {
+        if (statement is not { Jti: { } jti, UsableUntil: { } until }) return null;
+        var clock = sp.GetRequiredService<TimeProvider>();
+        return async (tx, ct) => await UsedStatementStore.TryUseAsync(tx, jti, until, clock.GetUtcNow(), ct) ? null : Base.Core.Error.Conflict(ReplayCode, "This statement of the hub was used before.");
     }
 
     /// <summary>A refused statement: 401 with the word of the check that failed (never a value of the statement); the log gets the same word.</summary>
@@ -401,7 +415,9 @@ internal static class ToolDoor
             {
                 // a write that runs has its history line written inside its own transaction (decision 352): the change and the line commit or fail together, so the answer never says "nothing was done" about a change that was made
                 if (gate.Run && tool.Op == Op.Write)
-                    frame = new ToolWriteFrame((tx, answer, bound, token) => new ValueTask(sp.GetRequiredService<AuditStore>().AddToolCallAsync(tx, caller.Name, via, Plain(caller.Client), tool.Name, "ok", scope.Client.Address, gate.Mode, ToolIds.Of(answer, bound), cli, token)));
+                    frame = new ToolWriteFrame(
+                        (tx, answer, bound, token) => new ValueTask(sp.GetRequiredService<AuditStore>().AddToolCallAsync(tx, caller.Name, via, Plain(caller.Client), tool.Name, "ok", scope.Client.Address, gate.Mode, ToolIds.Of(answer, bound), cli, token)),
+                        BeforeTheWrite(sp, statement));
                 run = await tool.Binder.RunAsync(scope, arguments, ct, frame);
             }
             catch (Exception e) when (e is not OperationCanceledException)
@@ -414,6 +430,8 @@ internal static class ToolDoor
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && tool.Op != Op.Read && run.Ok;
         var how = statement is null ? (ran ? gate.Mode : null) : gate.Run ? gate.Mode : Claimed();
+        // a statement that a write found used before is refused as a statement is (nothing ran, nothing was written)
+        if (run.Error?.Code == ReplayCode) { await StatementRefused(ctx, sp, "replay", id); return; }
         // the line of a write that ran is already written (and committed with it); any other call gets its line now
         if (!(frame?.Written == true && run.Ok) && !await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, run.BoundId) : null)) { await Failed(changed: ran); return; }
 

@@ -434,6 +434,46 @@ public sealed class ToolStatementTests
     }
 
     [Fact]
+    public async Task L4_a_write_stores_the_used_statement_in_its_own_transaction_so_a_restart_does_not_let_it_write_twice()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Db.ExecAsync("insert into used_statements (jti, expires_at) values ('long-gone-statement', '2000-01-01T00:00:00Z')");
+        var args = JsonSerializer.Serialize(new { title = "Buy tea", note = "" });
+        var statement = w.Hub.Statement("sub-mia", "create_item", args, "approved");
+        var body = Rpc("tools/call", new { name = "create_item", arguments = new { title = "Buy tea", note = "" } });
+
+        var first = await w.SendAsync(body, statement);
+        Assert.False(World.Result(first).IsError);
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from used_statements where expires_at > now()"));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from used_statements where jti = 'long-gone-statement'"));          // the ones that ran out go with the next use
+
+        // the process starts again: the memory is empty, the database is not
+        w.Kit.App.Services.GetRequiredService<StatementReplays>().Forget();
+        var again = await w.SendAsync(body, statement);
+        Assert.Equal(HttpStatusCode.Unauthorized, again.Status);
+        Assert.Equal("replay", Reason(again));
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));                                                                                   // nothing was written a second time
+        Assert.Single(await HistoryAsync(w.Db), l => l.Contains("tool=create_item result=ok"));
+
+        // a statement refused before the write (other values than approved) uses nothing up, and another statement is another statement
+        var missing = w.Hub.Statement("sub-mia", "delete_item", JsonSerializer.Serialize(new { id = Guid.NewGuid() }), "approved");
+        var failed = await w.SendAsync(Rpc("tools/call", new { name = "delete_item", arguments = new { id = Guid.NewGuid() } }), missing);
+        Assert.Equal(HttpStatusCode.Unauthorized, failed.Status);                                                                        // other values than approved: refused before anything ran
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from used_statements"));
+        var third = w.Hub.Statement("sub-mia", "create_item", args, "approved");
+        Assert.False(World.Result(await w.SendAsync(body, third)).IsError);
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+        Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from used_statements"));
+        // a read keeps the memory only: after a restart a statement for a read may be shown again (nothing is changed by it)
+        var read = w.Hub.Statement("sub-mia", "read_items", "{}", "read");
+        var readBody = Rpc("tools/call", new { name = "read_items", arguments = new { } });
+        Assert.False(World.Result(await w.SendAsync(readBody, read)).IsError);
+        Assert.Equal("replay", Reason(await w.SendAsync(readBody, read)));
+        Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from used_statements"));
+    }
+
+    [Fact]
     public async Task The_hub_must_be_connected_and_switched_on_and_this_app_the_audience_and_a_hub_that_is_gone_is_unavailable_not_trusted()
     {
         await using var w = await World.CreateAsync(configureHub: false);
