@@ -20,7 +20,7 @@
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
 // (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
-// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high), not only the window. The checks still run and are reported.
+// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high), not only the window. WALK_ACCENT=#rrggbb sets a person's colour on every picture. The checks still run and are reported.
 // The test account is made here with a random password that is never printed or stored, and only on this machine (localhost).
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -432,8 +432,11 @@ var skippedBehaviours = new List<string>();
         {
             // the README is in English (DOC-01): the person's language is a setting, posted as the menu's own form posts it
             await Eval("fetch('/preferences', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'lang=en&next=/' }).then((r) => r.status)");
+            // WALK_ACCENT=#rrggbb: the pictures show a person's own colour (--accent-person on the root element, as base.js sets it), to see the look in another colour
+            if (Environment.GetEnvironmentVariable("WALK_ACCENT") is { Length: 7 } accentPicture && accentPicture[0] == '#' && accentPicture.Skip(1).All(Uri.IsHexDigit))
+                await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "(function f() { if (document.documentElement) document.documentElement.style.setProperty('--accent-person', '" + accentPicture + "'); else setTimeout(f, 0); })()" });
             foreach (var (name, path) in pictures)
-                foreach (var view in views) await Visit(name, path, view);
+                foreach (var view in views) await Visit(name, await Resolve(path), view);
             return null;
         }
 
