@@ -2781,3 +2781,9 @@ div.sheet .quiet { animation: up 0.55s var(--spring) 0.48s backwards; }
 html body .pillbox > nav.pill { display: flex !important; }
 .tool .badge { height: 22px; font-size: 11.5px; }
 .phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) .mini .thumb { background: oklch(1 0 0 / 0.12); }
+  :root:not([data-scheme="light"]) .sheet { background: var(--glass); }
+}
+:root[data-scheme="dark"] .mini .thumb { background: oklch(1 0 0 / 0.12); }
+:root[data-scheme="dark"] .sheet { background: var(--glass); }
