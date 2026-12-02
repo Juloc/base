@@ -55,6 +55,7 @@ public class EventStreamTests
                 for (var i = 1; i <= input.N; i++)
                 {
                     yield return new Tick(i);
+                    if (input.Mode == "busy") await Task.Delay(40, ct);
                     if (input.Mode == "gate" && i < input.N) await probe.Next.WaitAsync(ct);
                     if (input.Mode == "fail" && i == 1) throw new EventStreamException(new Error(ErrorKind.Unavailable, "upstream.down", "The upstream is down."));
                     if (input.Mode == "crash" && i == 1) throw new InvalidOperationException("secret detail of the producer");
@@ -83,7 +84,22 @@ public class EventStreamTests
         public override ServiceInfo Info => new(Op.Execute, "items.read");
     }
 
-    private static ValueTask<bool> KeyOk(HttpContext ctx) => ValueTask.FromResult(ctx.Request.Headers.Authorization == Key);
+    private const string OtherKey = "Bearer test-door-key-2";
+
+    /// <summary>The streams that run for a second at most, and the door that lets one caller have one.</summary>
+    [ServiceEndpoint("POST", "/api/v1/long", Stream = true, MaxSeconds = 1)]
+    public sealed class UserLong(Probe probe, IHttpContextAccessor accessor) : CountService(probe, accessor)
+    {
+        public override ServiceInfo Info => new(Op.Execute, "items.read");
+    }
+
+    [ServiceEndpoint("POST", "/api/feed/long", Stream = true, MaxSeconds = 1, MaxOpen = 1)]
+    public sealed class DoorLong(Probe probe, IHttpContextAccessor accessor) : CountService(probe, accessor)
+    {
+        public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
+    }
+
+    private static ValueTask<bool> KeyOk(HttpContext ctx) => ValueTask.FromResult(ctx.Request.Headers.Authorization == Key || ctx.Request.Headers.Authorization == OtherKey);
 
     private static Task AppShape(HttpContext ctx, Error error)
     {
@@ -103,6 +119,10 @@ public class EventStreamTests
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<DoorCount>());
             b.Services.AddSingleton<UserCount>();
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserCount>());
+            b.Services.AddSingleton<UserLong>();
+            b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserLong>());
+            b.Services.AddSingleton<DoorLong>();
+            b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<DoorLong>());
             b.Services.AddSingleton<UserCountGet>();
             b.Services.AddSingleton<IService>(sp => sp.GetRequiredService<UserCountGet>());
         });
@@ -315,6 +335,175 @@ public class EventStreamTests
         var (_, lines) = await OpenAsync(kit, Door(new Count(1)));
         Assert.Equal(": ready", await FrameAsync(lines));
         Assert.Equal("data: {\"i\":1}", await FrameAsync(lines));
+    }
+
+    // ---- the limits of a stream (SVC-01, decision 344) ----
+
+    /// <summary>Opens a stream and waits for its first line, so the place it takes is taken.</summary>
+    private static async Task<(HttpResponseMessage Response, StreamReader Lines, CancellationTokenSource Left)> HoldAsync(StartAppKit kit, HttpRequestMessage request)
+    {
+        var left = new CancellationTokenSource();
+        var (response, lines) = await OpenAsync(kit, request, left.Token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(": ready", await FrameAsync(lines));
+        return (response, lines, left);
+    }
+
+    private static async Task<string> BodyOfAsync(HttpResponseMessage r) => await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+    [Fact]
+    public async Task The_fifth_stream_of_a_person_is_refused_before_any_byte_and_a_place_comes_back_when_one_ends()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("Test Person", "member");
+        var other = await kit.AddPersonAsync("Test Other", "member");
+        var held = new List<(HttpResponseMessage Response, StreamReader Lines, CancellationTokenSource Left)>();
+        for (var i = 0; i < 4; i++) held.Add(await HoldAsync(kit, User(new Count(1, "hang"), member)));       // four: the default
+        Assert.Equal(4, probe.Started);
+
+        var fifth = await kit.Client.SendAsync(User(new Count(1, "hang"), member), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.TooManyRequests, fifth.StatusCode);
+        Assert.StartsWith("application/json", fifth.Content.Headers.ContentType!.ToString());                 // an error, not a stream: nothing was written before
+        Assert.Contains("too_many", await BodyOfAsync(fifth));
+        Assert.DoesNotContain(": ready", await BodyOfAsync(fifth));
+        Assert.Equal(4, probe.Started);                                                                       // the fifth never began
+
+        // another person has their own places (the limit is per endpoint and per person)
+        var theirs = await HoldAsync(kit, User(new Count(1, "hang"), other));
+        theirs.Left.Cancel(); theirs.Response.Dispose();
+        // one ends: its place is free again (the server notices a left client in a moment)
+        held[0].Left.Cancel();
+        held[0].Response.Dispose();
+        HttpResponseMessage again;
+        var tries = 0;
+        do { again = await kit.Client.SendAsync(User(new Count(1, "hang"), member), HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken); }
+        while (again.StatusCode == HttpStatusCode.TooManyRequests && ++tries < 100 && await Task.Delay(100, TestContext.Current.CancellationToken).ContinueWith(_ => true));
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        foreach (var h in held) { h.Left.Cancel(); h.Response.Dispose(); }
+        again.Dispose();
+    }
+
+    [Fact]
+    public async Task A_door_counts_per_key_refuses_in_its_own_shape_and_the_limit_is_the_endpoints_own()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db, AppShape);
+        await using var _ = kit;
+        HttpRequestMessage Long(string key) { var r = Door(new Count(1, "hang"), key); r.RequestUri = new Uri("/api/feed/long", UriKind.Relative); return r; }
+
+        // MaxOpen = 1 on this endpoint: the second stream of the same key is refused in the door's shape, a second key has its own place
+        var first = await HoldAsync(kit, Long(Key));
+        var second = await kit.Client.SendAsync(Long(Key), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.TooManyRequests, second.StatusCode);
+        var body = JsonDocument.Parse(await BodyOfAsync(second)).RootElement.GetProperty("error");
+        Assert.Equal("too_many", body.GetProperty("code").GetString());                                        // the writer of the door shaped it
+        Assert.Equal("5", second.Headers.RetryAfter!.Delta!.Value.TotalSeconds.ToString());
+        var otherKey = await HoldAsync(kit, Long(OtherKey));
+        Assert.Equal(2, probe.Started);
+        first.Left.Cancel(); otherKey.Left.Cancel();
+        first.Response.Dispose(); otherKey.Response.Dispose();
+
+        // the default (four) on the door's other endpoint
+        var held = new List<(HttpResponseMessage Response, StreamReader Lines, CancellationTokenSource Left)>();
+        for (var i = 0; i < 4; i++) held.Add(await HoldAsync(kit, Door(new Count(1, "hang"))));
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await kit.Client.SendAsync(Door(new Count(1, "hang")), TestContext.Current.CancellationToken)).StatusCode);
+        foreach (var h in held) { h.Left.Cancel(); h.Response.Dispose(); }
+    }
+
+    [Fact]
+    public async Task A_stream_that_runs_too_long_ends_with_an_error_event_and_its_producer_is_told_to_stop_at_once()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("Test Person", "member");
+        var (response, lines, left) = await HoldAsync(kit, User(new Count(1, "hang"), member, "/api/v1/long"));
+        using var __ = left;
+        Assert.Equal("data: {\"i\":1}", await FrameAsync(lines));
+        string frame;
+        do frame = await FrameAsync(lines); while (frame == ": ping");                                          // quiet: heartbeats, until it is a second old
+        Assert.StartsWith("event: error\ndata: {\"error\":\"stream.too_long\"", frame);
+        Assert.Null(await lines.ReadLineAsync(TestContext.Current.CancellationToken));                       // and nothing after it, no `done`
+        // the producer was waiting (mode hang): ending the stream cancelled it, it did not have to wait for the grace time of five seconds
+        await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        await LogHasAsync(kit, "error: items=1");
+        response.Dispose();
+
+        // a door's stream the same, in the shape of the base (no writer here)
+        var door = Door(new Count(1, "hang")); door.RequestUri = new Uri("/api/feed/long", UriKind.Relative);
+        var (_, doorLines, doorLeft) = await HoldAsync(kit, door);
+        using var ___ = doorLeft;
+        Assert.Equal("data: {\"i\":1}", await FrameAsync(doorLines));
+        do frame = await FrameAsync(doorLines); while (frame == ": ping");
+        Assert.StartsWith("event: error\ndata: {\"error\":\"stream.too_long\"", frame);
+    }
+
+    [Fact]
+    public async Task Ending_the_session_ends_the_stream_of_a_person_also_while_items_keep_coming()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, probe) = await StartAsync(db);
+        await using var _ = kit;
+        var member = await kit.AddPersonAsync("Test Person", "member");
+        // a quiet stream: the session is looked at every heartbeat (100 ms in this test)
+        var (response, lines, left) = await HoldAsync(kit, User(new Count(1, "hang"), member));
+        using var __ = left;
+        Assert.Equal("data: {\"i\":1}", await FrameAsync(lines));
+        Assert.Equal(": ping", await FrameAsync(lines));                                                      // while the session holds, it only beats
+        await db.ExecAsync("delete from sessions where user_id = $1", member.Id);                               // the person signs out (elsewhere)
+        string frame;
+        do frame = await FrameAsync(lines); while (frame == ": ping");
+        Assert.StartsWith("event: error\ndata: {\"error\":\"stream.session_ended\"", frame);
+        Assert.Null(await lines.ReadLineAsync(TestContext.Current.CancellationToken));
+        await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken);
+        response.Dispose();
+
+        // a busy stream (an item every 40 ms, so the heartbeat never fires) is looked at after its items: it ends before its tenth
+        var busyPerson = await kit.AddPersonAsync("Test Busy", "member");
+        var (busy, busyLines, busyLeft) = await HoldAsync(kit, User(new Count(10, "busy"), busyPerson));
+        using var ___ = busyLeft;
+        Assert.Equal("data: {\"i\":1}", await FrameAsync(busyLines));
+        await db.ExecAsync("delete from sessions where user_id = $1", busyPerson.Id);
+        string last = "";
+        for (var f = await FrameAsync(busyLines); f.Length > 0; f = await FrameAsync(busyLines)) last = f;
+        Assert.StartsWith("event: error\ndata: {\"error\":\"stream.session_ended\"", last);
+        busy.Dispose();
+    }
+
+    [Fact]
+    public void The_limits_of_a_stream_are_checked_when_the_service_is_declared()
+    {
+        ApiDoor[] doors = [new("/api/feed", KeyOk, 1024)];
+        var good = ServiceEndpoints.Declared([new UserLong(new Probe(), new HttpContextAccessor()), new DoorLong(new Probe(), new HttpContextAccessor())], doors);
+        Assert.Equal(2, good.Count);
+        Assert.Contains("MaxOpen is 1 to 1000", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([new NoPlaces()], doors)).Message);
+        Assert.Contains("MaxSeconds is 1 to 86400", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([new NoTime()], doors)).Message);
+        Assert.Contains("belong to Stream = true", Assert.Throws<InvalidOperationException>(() => ServiceEndpoints.Declared([new LimitWithoutStream()], doors)).Message);
+        Assert.Equal(4, ServiceEndpointAttribute.DefaultMaxOpen);
+        Assert.Equal(600, ServiceEndpointAttribute.DefaultMaxSeconds);
+    }
+
+    [ServiceEndpoint("GET", "/api/feed/noplaces", Stream = true, MaxOpen = 0)]
+    private sealed class NoPlaces : Service<None, EventStream<Tick>>
+    {
+        public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
+        protected override ValueTask<Result<EventStream<Tick>>> Run(Call<None> c) => ValueTask.FromResult<Result<EventStream<Tick>>>(Error.NotFound());
+    }
+
+    [ServiceEndpoint("GET", "/api/feed/notime", Stream = true, MaxSeconds = 0)]
+    private sealed class NoTime : Service<None, EventStream<Tick>>
+    {
+        public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
+        protected override ValueTask<Result<EventStream<Tick>>> Run(Call<None> c) => ValueTask.FromResult<Result<EventStream<Tick>>>(Error.NotFound());
+    }
+
+    [ServiceEndpoint("GET", "/api/feed/nostream", MaxOpen = 2)]
+    private sealed class LimitWithoutStream : Service<None, string>
+    {
+        public override ServiceInfo Info => ServiceInfo.Door(Op.Execute);
+        protected override ValueTask<Result<string>> Run(Call<None> c) => ValueTask.FromResult<Result<string>>("x");
     }
 
     private sealed class WrongOutput : Service<None, string>

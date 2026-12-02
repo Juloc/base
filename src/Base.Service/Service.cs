@@ -250,4 +250,18 @@ public sealed class ServiceEndpointAttribute(string method, string path) : Attri
     /// <see cref="EventStream{T}"/> output without this). The guard, the input, the permission and the door check all run before the first byte; no connection of the framework is held while the stream runs.
     /// </summary>
     public bool Stream { get; init; }
+
+    public const int DefaultMaxOpen = 4, DefaultMaxSeconds = 600;
+
+    /// <summary>
+    /// With <see cref="Stream"/>: how many streams of this endpoint one caller may have open at once, a person for a session endpoint (all their devices together) and a key for a door (<c>ApiDoor.Key</c>, else the hash of the <c>Authorization</c> header, else the
+    /// client address). One more is refused with 429, in the door's shape for a Door service, before any byte (SVC-01). Counted per endpoint.
+    /// </summary>
+    public int MaxOpen { get; init; } = DefaultMaxOpen;
+
+    /// <summary>
+    /// With <see cref="Stream"/>: the longest a stream lives, in seconds. When it is over the stream ends with <c>event: error</c> and the code <c>stream.too_long</c> and the client opens it again, so nothing is held for ever. A stream of a person also ends, with
+    /// <c>stream.session_ended</c>, when their session ended or their role changed; that is looked at every heartbeat (SVC-01).
+    /// </summary>
+    public int MaxSeconds { get; init; } = DefaultMaxSeconds;
 }

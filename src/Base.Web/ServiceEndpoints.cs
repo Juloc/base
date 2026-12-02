@@ -72,6 +72,10 @@ public static class ServiceEndpoints
             if (e.Stream && !streams) throw new InvalidOperationException($"{name}: Stream = true needs a service whose output is EventStream<T>.");
             if (streams && !e.Stream) throw new InvalidOperationException($"{name}: a service whose output is EventStream<T> is declared with Stream = true.");
             if (e.Stream && e.Op != Op.Execute) throw new InvalidOperationException($"{name}: a stream is an Execute service (a read or write service holds a connection or a transaction, and a stream must hold none while it waits).");
+            var declared = e.Service.GetCustomAttribute<ServiceEndpointAttribute>()!;
+            if (e.Stream && declared.MaxOpen is < 1 or > 1000) throw new InvalidOperationException($"{name}: MaxOpen is 1 to 1000 (the streams of one caller that may be open at once).");
+            if (e.Stream && declared.MaxSeconds is < 1 or > 86400) throw new InvalidOperationException($"{name}: MaxSeconds is 1 to 86400 (the longest a stream lives).");
+            if (!e.Stream && (declared.MaxOpen != ServiceEndpointAttribute.DefaultMaxOpen || declared.MaxSeconds != ServiceEndpointAttribute.DefaultMaxSeconds)) throw new InvalidOperationException($"{name}: MaxOpen and MaxSeconds belong to Stream = true.");
             if (e.Stream && e.Area == Area.Public) throw new InvalidOperationException($"{name}: a stream is for the area User, Admin or Door, not Public.");
             if (e.Area == Area.System) throw new InvalidOperationException($"{name} is a System service: it is only called from inside the server and is never mapped to an address.");
             if (RawDoors.Reserved.Any(path => string.Equals(path, e.Path, StringComparison.OrdinalIgnoreCase) || RouteBinding.Shape(path) == RouteBinding.Shape(e.Path))) throw new InvalidOperationException($"{name}: the path '{e.Path}' is one of the raw doors of the base.");
@@ -111,6 +115,7 @@ public static class ServiceEndpoints
         private readonly ServiceInfo _info = service.Info;
         private readonly RouteBinding _route = RouteBinding.Plan(typeof(TIn), at.Path, service.GetType().Name, Json);
         private readonly bool _changes = !HttpMethods.IsGet(at.Method);
+        private readonly OpenStreams _open = new();
 
         /// <summary>A refusal of this endpoint: base's shape, or the door's own for a Door service (the whole door speaks one shape, SEC-07).</summary>
         private Task Refuse(HttpContext ctx, Error error) => DoorRefusal.WriteAsync(ctx, door, error);
@@ -175,13 +180,32 @@ public static class ServiceEndpoints
                 if (!_changes && _info.Area != Area.Door && !RequestChecks.FetchSiteOk(request)) { await Refuse(ctx, Refused); return; }
                 await scope.Sql.ReleaseAsync();
             }
+            // a stream takes one of the caller's places BEFORE the service runs (before an outside call it may make) and gives it back when the stream ends, however it ends
+            IDisposable? place = null;
+            if (at.Stream)
+            {
+                place = _open.TryOpen(OpenKey(ctx, scope), at.MaxOpen);
+                if (place is null) { await Refuse(ctx, Error.TooMany(5)); return; }
+            }
+            using var held = place;
             var result = await scope.Run(service, input!, ct);
             if (!result.Ok) { await Refuse(ctx, result.Error!); return; }
-            if (at.Stream) { await EventStreamWriter.WriteAsync(ctx, scope, (IEventStream)result.Value!, at.Path); return; }
+            if (at.Stream) { await EventStreamWriter.WriteAsync(ctx, scope, (IEventStream)result.Value!, at.Path, TimeSpan.FromSeconds(at.MaxSeconds), checkSession: _info.Area != Area.Door); return; }
             if (typeof(TOut) == typeof(None)) { ctx.Response.StatusCode = StatusCodes.Status204NoContent; return; }
             ctx.Response.StatusCode = StatusCodes.Status200OK;
             ctx.Response.ContentType = "application/json; charset=utf-8";
             await JsonSerializer.SerializeAsync(ctx.Response.Body, result.Value, Json, ct);
+        }
+
+        /// <summary>Who has the open streams of this endpoint: the person of a session, the key of a door (the door's own id of it, else the hash of the Authorization header, else the client address). Never the key itself.</summary>
+        private string OpenKey(HttpContext ctx, RequestScope scope)
+        {
+            if (_info.Area != Area.Door) return "p:" + scope.Caller!.UserId.ToString("N");
+            string? named = null;
+            try { named = door!.Key?.Invoke(ctx); } catch (Exception e) when (e is not OperationCanceledException) { /* the default below */ }
+            if (!string.IsNullOrEmpty(named) && named.Length <= 200) return "k:" + named;
+            var authorization = ctx.Request.Headers.Authorization.ToString();
+            return authorization.Length > 0 ? "h:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(authorization))) : "a:" + scope.Client.Address;
         }
 
         /// <summary>The body is cut off at the limit however it is sent (a declared length over it is refused at once).</summary>
@@ -237,6 +261,40 @@ public static class ServiceEndpoints
             }
             if (request.ContentType is not { } type || !type.StartsWith("application/json", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Not JSON.");
             return (await JsonSerializer.DeserializeAsync<TIn>(request.Body, Json, ct))!;
+        }
+    }
+
+    /// <summary>The open streams of one endpoint, by caller (<see cref="ServiceEndpointAttribute.MaxOpen"/>): a place is taken before the stream starts and given back (disposed) when it ends.</summary>
+    internal sealed class OpenStreams
+    {
+        private readonly Dictionary<string, int> _open = [];
+
+        public int Open(string who) { lock (_open) return _open.GetValueOrDefault(who); }
+
+        public IDisposable? TryOpen(string who, int max)
+        {
+            lock (_open)
+            {
+                var n = _open.GetValueOrDefault(who);
+                if (n >= max) return null;
+                _open[who] = n + 1;
+            }
+            return new Place(this, who);
+        }
+
+        private sealed class Place(OpenStreams owner, string who) : IDisposable
+        {
+            private int _done;
+
+            public void Dispose()
+            {
+                if (Interlocked.Exchange(ref _done, 1) == 1) return;
+                lock (owner._open)
+                {
+                    var n = owner._open.GetValueOrDefault(who) - 1;
+                    if (n <= 0) owner._open.Remove(who); else owner._open[who] = n;
+                }
+            }
         }
     }
 

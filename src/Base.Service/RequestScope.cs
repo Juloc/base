@@ -86,6 +86,18 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
 
     public void MarkDoorPassed() => DoorPassed = true;
 
+    /// <summary>
+    /// Whether the session of this request's caller still holds and the person still has the role the request started with (the check of AUTH-12), looked at again now in a short transaction that writes nothing: for an answer that lasts (a stream) so a person who signed out or was blocked
+    /// is not served until it ends. Always true when there is no caller (a door). It is not counted in the request's trips: a stream holds no connection while it waits, and this one is open for a moment.
+    /// </summary>
+    public async ValueTask<bool> CallerStillHoldsAsync(CancellationToken ct)
+    {
+        if (Caller is not { } caller) return true;
+        await using var tx = await SqlTx.BeginAsync(data.Write, ct);
+        try { return await gate.HoldsAsync(tx, caller, ct); }
+        finally { await tx.RollbackAsync(); }
+    }
+
     public bool Allows(string permission) => Caller is { } c && permissions.Has(c.Role, permission);
 
     public ValueTask<Result<TOut>> Run<TIn, TOut>(Service<TIn, TOut> service, TIn input, CancellationToken ct)

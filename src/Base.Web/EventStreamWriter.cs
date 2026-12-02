@@ -13,13 +13,18 @@ namespace Base.Web;
 /// <c>X-Accel-Buffering: no</c> keep it from being kept or held back, and the response is never compressed (the MIME type <c>text/event-stream</c> is not on the compressible list, and the buffering of the response is switched off). The client leaving
 /// (<c>RequestAborted</c>) cancels the enumeration. It ends with <c>event: done</c> (the number of items), or with <c>event: error</c> when the enumeration fails; the status is 200 by then and cannot change. A request has no headers after its first byte, so the
 /// counts of the request (<c>X-Base-Counts</c>) cannot go there: they are written to the server log when the stream ends (decision 343).
+/// A stream has a longest life (<c>MaxSeconds</c> of its endpoint): when it is over the stream ends with <c>event: error</c> and <c>stream.too_long</c>. The stream of a person also ends with <c>stream.session_ended</c> when their session ended or their role changed;
+/// that is looked at every heartbeat, also while items keep coming (decision 344).
 /// </summary>
 internal static class EventStreamWriter
 {
     /// <summary>How long a producer that ignores the cancellation of a left client is waited for before it is let go (and disposed when it finally returns).</summary>
     private static readonly TimeSpan Grace = TimeSpan.FromSeconds(5);
 
-    public static async Task WriteAsync(HttpContext ctx, RequestScope scope, IEventStream stream, string path)
+    internal static readonly Error TooLong = new(ErrorKind.Failed, "stream.too_long", "The stream reached its time limit.");
+    internal static readonly Error SessionEnded = new(ErrorKind.Unauthorized, "stream.session_ended", "The session ended.");
+
+    public static async Task WriteAsync(HttpContext ctx, RequestScope scope, IEventStream stream, string path, TimeSpan maxAge, bool checkSession)
     {
         var response = ctx.Response;
         var ct = ctx.RequestAborted;
@@ -27,6 +32,17 @@ internal static class EventStreamWriter
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("Base.Web.EventStream");
         var heartbeat = services.GetService<LiveOptions>()?.Heartbeat ?? new LiveOptions().Heartbeat;
         var started = Stopwatch.GetTimestamp();
+        var lastCheck = started;
+        using var run = CancellationTokenSource.CreateLinkedTokenSource(ct);          // ends with the stream, so a producer that waits is told to stop when WE end it (too long, session ended)
+
+        // the reasons this stream ends by itself: too old, or (a person's) its session ended; the session is looked at once per heartbeat at most
+        async ValueTask<Error?> EndReasonAsync(bool heartbeatDue = false)
+        {
+            if (Stopwatch.GetElapsedTime(started) >= maxAge) return TooLong;
+            if (!checkSession || (!heartbeatDue && Stopwatch.GetElapsedTime(lastCheck) < heartbeat)) return null;
+            lastCheck = Stopwatch.GetTimestamp();
+            return await scope.CallerStillHoldsAsync(ct) ? null : SessionEnded;
+        }
 
         response.StatusCode = StatusCodes.Status200OK;
         response.ContentType = "text/event-stream; charset=utf-8";
@@ -40,22 +56,30 @@ internal static class EventStreamWriter
         try
         {
             await WriteAsync(response, ": ready\n\n", ct);
-            en = stream.Boxed(ct).GetAsyncEnumerator(ct);
+            en = stream.Boxed(run.Token).GetAsyncEnumerator(run.Token);
             try
             {
                 while (true)
                 {
                     pending ??= en.MoveNextAsync().AsTask();
                     using var beat = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                    var tick = Task.Delay(heartbeat, beat.Token);
+                    var tick = Task.Delay(Min(heartbeat, maxAge - Stopwatch.GetElapsedTime(started)), beat.Token);
                     var first = await Task.WhenAny(pending, tick);
-                    if (first != pending) { ct.ThrowIfCancellationRequested(); await WriteAsync(response, ": ping\n\n", ct); continue; }
+                    if (first != pending)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        // a quiet stream looks at its session at every heartbeat
+                        if (await EndReasonAsync(heartbeatDue: true) is { } why) throw new EventStreamException(why);
+                        await WriteAsync(response, ": ping\n\n", ct);
+                        continue;
+                    }
                     await beat.CancelAsync();
                     var more = await pending;
                     pending = null;
                     if (!more) break;
                     await WriteAsync(response, Frame(en.Current), ct);
                     items++;
+                    if (await EndReasonAsync() is { } ended) throw new EventStreamException(ended);
                 }
                 if (stream.SendDone) await WriteAsync(response, FrameOf(new SseEvent("done", "{\"items\":" + items.ToString(CultureInfo.InvariantCulture) + "}")), ct);
             }
@@ -76,6 +100,7 @@ internal static class EventStreamWriter
         catch (Exception e) when (e is OperationCanceledException or IOException) { outcome = "aborted"; }          // the client left before the first frame
         finally
         {
+            await run.CancelAsync();
             if (en is not null) await EndAsync(en, pending, log, path);
             // the counts of the request cannot go in a header after the first byte: they go to the log (what the framework took for this request; a stream is an Execute service, so it holds no connection of the framework)
             log?.LogInformation("Stream {Path} {Outcome}: items={Items} ms={Ms} calls={Calls} trips={Trips} statements={Statements} fconns={Fconns} held={Held}",
@@ -88,6 +113,8 @@ internal static class EventStreamWriter
             return FrameOf(new SseEvent(null, stream.Data(item, ServiceEndpoints.Json)));
         }
     }
+
+    private static TimeSpan Min(TimeSpan a, TimeSpan b) => b <= TimeSpan.Zero ? TimeSpan.FromMilliseconds(1) : a < b ? a : b;
 
     /// <summary>
     /// Disposes the enumerator when no call to it is pending (an enumerator must not be disposed while one is). A producer that ignores the cancellation of a client that left is waited for a few seconds and then let go: it is disposed when it comes back.

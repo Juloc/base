@@ -128,6 +128,12 @@ public sealed record ApiDoor(string Prefix, Func<HttpContext, ValueTask<bool>> C
     /// </summary>
     public Func<HttpContext, Error, Task>? Refuse { get; init; }
 
+    /// <summary>
+    /// Who counts as ONE caller of this door when the streams of a door are counted (<c>ServiceEndpointAttribute.MaxOpen</c>): the id of the key the check accepted (a stable text that is not the key itself), or null for the default, which is the hash of the
+    /// <c>Authorization</c> header and, when there is none, the client address. It runs after the check passed and must not throw; a text longer than 200 characters or one that throws falls back to the default.
+    /// </summary>
+    public Func<HttpContext, string?>? Key { get; init; }
+
     /// <summary>The first segment under /api that the base itself serves; a door cannot sit on any of them.</summary>
     public static readonly IReadOnlySet<string> ReservedFirstSegments = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
