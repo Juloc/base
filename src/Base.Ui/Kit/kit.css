@@ -2793,3 +2793,4 @@ html body .pillbox > nav.pill { display: flex !important; }
 .row.wrap:has(> .badge) > .g { flex: 1 1 0; min-width: 0; }
 .row > .badge { margin-left: auto; }
 .phone div.sheet { translate: none; scale: none; }
+.phone { border-radius: 0 0 30px 30px; overflow: hidden; padding-top: 14px; background: linear-gradient(var(--scrim), var(--scrim)), var(--bg); }
