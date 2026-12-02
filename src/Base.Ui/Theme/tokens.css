@@ -145,7 +145,6 @@
   --side-w: 256px;
   --head-h: 56px;
   --pill-h: 64px;                /* the pill of a phone: one floating box, the page leaves room for it */
-  --tabs-h: 62px;                /* the menu bar on a phone */
   --input-h: 44px;               /* fields and dropdowns: as high as a finger needs (B2: was 46) */
 
   /* ---- elevation: a card has an edge and a blur, no shadow; what floats (the pill, a menu, a dropdown list, a dialog, a toast) has a soft shadow in the colour of the accent ---- */
