@@ -70,7 +70,7 @@ public static partial class ConnectRules
     }
 
     /// <summary>
-    /// "https://host:port" of a checked address, lower case, the default port left out, the host in punycode (<see cref="Uri.IdnHost"/>): a look-alike letter stands as <c>xn--…</c> and never equals the Latin one. Null when it is no absolute address.
+    /// scheme, host and port ("scheme://host:port") of a checked address, lower case, the default port left out, the host in punycode (<see cref="Uri.IdnHost"/>): a look-alike letter stands as <c>xn--…</c> and never equals the Latin one. Null when it is no absolute address.
     /// </summary>
     public static string? OriginOf(string? uri)
     {

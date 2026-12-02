@@ -555,3 +555,5 @@ history.connect.exchange = App hat ihren Schlüssel abgeholt
 history.connect.reuse = Code zweimal benutzt, Schlüssel zurückgenommen
 history.connect.failed = Verbinden einer App fehlgeschlagen
 history.connect.unlink = App hat sich selbst getrennt
+err.invalid_grant = Der Code gilt nicht (mehr).
+err.invalid_key = Der Schlüssel gilt nicht.
