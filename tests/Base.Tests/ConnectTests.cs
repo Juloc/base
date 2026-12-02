@@ -112,6 +112,50 @@ public class ConnectRulesTests
     }
 
     [Fact]
+    public void A_name_cannot_hide_or_reorder_text_and_an_address_a_browser_would_reject_is_refused()
+    {
+        // the name: plain letters of any script are fine, format characters (RTL override, zero-width space), line and paragraph separators and control characters are not
+        foreach (var good in new[] { "Calendar", "Kalender f\u00fcr alle", "\u65e5\u672c\u8a9e", "caf\u00e9 app" })
+            Assert.NotNull(Check("https://app.example/back", app: good).Request);
+        foreach (var bad in new[] { "Cal\u202eendar", "Cal\u200bendar", "Cal\u200fendar", "Cal\u2066endar", "Cal\u2028endar", "Cal\u2029endar", "Cal\u0007endar", "Cal\ufeffendar" })
+            Assert.Null(Check("https://app.example/back", app: bad).Request);
+        // hosts: a final dot is another origin of the same server, a zone id and a name of digits and dots that is no IPv4 address are no address a browser opens
+        foreach (var bad in new[] { "https://" + "app.example./back", "http://" + "localhost./back", "https://[::1%25eth0]/back", "http://[::1%25eth0]:5000/back", "https://" + "1.2.3.4.5/back", "https://" + "999." + "1.1.1/back", "https://" + "1.2.3.4.5.6.7/back" })
+            Assert.True(Check(bad).Request is null, bad);
+        foreach (var good in new[] { "https://app.example/back", "https://app.example:8443/back", "http://127.0.0.1:5000/back", "http://[::1]:5000/back", "http://localhost:5000/back" })
+            Assert.True(Check(good).Request is not null, good);
+    }
+
+    [Fact]
+    public void The_return_address_that_is_shown_is_short_enough_to_be_allowed_and_a_request_must_be_exactly_what_check_makes_of_it()
+    {
+        // non-ASCII is percent-encoded in the canonical form, which is what is stored and checked again at Allow: a page that shows must also grant, so a canonical form over the limit is refused at the start
+        var accented = "https://app.example/" + string.Concat(Enumerable.Repeat("\u00e9", 100));
+        Assert.True(accented.Length < 300);
+        Assert.Null(Check(accented).Request);
+        var edge = "https://app.example/" + new string('a', 300 - "https://app.example/".Length);
+        var request = Check(edge).Request!;
+        Assert.Equal(300, request.Return.Length);
+        Assert.True(ConnectRules.IsConsistent(request, Declared));
+        // the origin and the return belong together, the return is canonical, the state, challenge and want are the ones Check made
+        Assert.False(ConnectRules.IsConsistent(request with { Origin = "https://other.example" }, Declared));
+        Assert.False(ConnectRules.IsConsistent(request with { Return = "https://other.example/back" }, Declared));
+        Assert.False(ConnectRules.IsConsistent(Check("https://app.example/back").Request! with { Return = "HTTPS://APP.example/back" }, Declared));
+        Assert.False(ConnectRules.IsConsistent(request with { Want = ["demo.read", "other"] }, Declared));
+        Assert.False(ConnectRules.IsConsistent(request with { State = "short" }, Declared));
+        Assert.False(ConnectRules.IsConsistent(request with { GivenName = "  padded " }, Declared));
+    }
+
+    [Fact]
+    public void The_public_origin_of_this_app_must_be_https_unless_the_host_is_this_machine()
+    {
+        foreach (var good in new[] { "https://app.example", "https://app.example:8443", "http://localhost", "http://localhost:5000", "http://127.0.0.1:5000", "http://[::1]:5000" })
+            Assert.Null(ConnectRules.IssProblem(good));
+        foreach (var bad in new[] { "http://app.example", "http://" + "192.0.2.5", "http://app.example:80", "ftp://app.example", "https://app.example/path", "https://APP.example", "app.example", "", null })
+            Assert.NotNull(ConnectRules.IssProblem(bad));
+    }
+
+    [Fact]
     public void Options_that_cannot_be_used_stop_the_start()
     {
         new ConnectOptions { Scopes = [new("demo.read", "t"), new("things.write", "t")] }.Check();
@@ -954,7 +998,7 @@ public class ConnectTests
     }
 
     [Fact]
-    public async Task Wrong_keys_at_an_own_door_lock_the_address_like_wrong_tries_elsewhere()
+    public async Task Wrong_keys_at_an_own_door_are_limited_per_address_but_a_right_key_is_never_locked_out_and_each_bucket_is_its_own()
     {
         var doors = new[] { new ApiDoor("/api/demo", ctx => ctx.RequestServices.GetRequiredService<ConnectedApps>().PassAsync(ctx, "demo.read"), 1024) };
         await using var w = await World.CreateAsync(World.Two, o => o with { Doors = doors }, app => app.MapGet("/api/demo/ping", () => "pong"));
@@ -967,10 +1011,307 @@ public class ConnectTests
         }
         Assert.Equal(HttpStatusCode.OK, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
         for (var i = 0; i < 12; i++) await w.Kit.Client.SendAsync(Call("Bearer cak_wrong" + i), World.Ct);
-        // blocked: the right key is refused too, until the wait is over
-        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
-        w.Time.Advance(TimeSpan.FromMinutes(20));
+        // the address is locked for wrong keys, and they are refused without counting more ...
+        var limiter = w.Kit.App.Services.GetRequiredService<LoginLimiter>();
+        var bucket = "ip:connect-door:demo.read:" + Base.Accounts.ClientAddress.Key(IPAddress.Parse(TestAccounts.Ip));
+        Assert.True(limiter.Wait(bucket) > TimeSpan.Zero);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.Kit.Client.SendAsync(Call("Bearer cak_wrong-again"), World.Ct)).StatusCode);
+        // ... but a right key is never locked out by the wrong keys of others from the same address
         Assert.Equal(HttpStatusCode.OK, (await w.Kit.Client.SendAsync(Call("Bearer " + key), World.Ct)).StatusCode);
+        // the buckets are apart: the unlink's and the exchange's are not locked by wrong keys at this door, and the door is not locked by them
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync("cak_wrong-at-unlink")).StatusCode);          // a fresh bucket: refused, not 429
+        var pkce = Pkce.New();
+        await w.FreshAsync();
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(await w.CodeAsync(w.Url(pkce)), pkce.Verifier)).Status);
+        for (var i = 0; i < 12; i++) await w.UnlinkAsync("cak_wrong-unlink" + i);
+        Assert.True(limiter.Wait("ip:connect-me:" + Base.Accounts.ClientAddress.Key(IPAddress.Parse(TestAccounts.Ip))) > TimeSpan.Zero);
+        // the unlink is locked for wrong keys now (429), and nothing else is: the door above still answers
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await w.UnlinkAsync("cak_wrong-unlink-more")).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_right_key_unlinks_itself_while_the_address_is_locked_for_wrong_keys_and_a_check_by_hand_counts_only_when_it_is_given_an_address()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync();
+        for (var i = 0; i < 12; i++) await w.UnlinkAsync("cak_wrong" + i);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await w.UnlinkAsync("cak_wrong-next")).StatusCode);
+        // the lock refuses what fails: the app that has the right key is not stopped by the wrong keys of others at the same address
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);
+
+        // CheckAsync by hand: without an address nothing is counted; with one the wrong keys are limited in the bucket of the scope, and the right key passes through the lock
+        await w.FreshAsync();
+        var (key2, _) = await w.ConnectAsync();
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        var limiter = w.Kit.App.Services.GetRequiredService<LoginLimiter>();
+        for (var i = 0; i < 30; i++) Assert.Null(await apps.CheckAsync("cak_nope" + i, "demo.read", World.Ct));
+        Assert.Equal(TimeSpan.Zero, limiter.Wait("ip:connect-door:demo.read:client-a"));
+        for (var i = 0; i < 12; i++) Assert.Null(await apps.CheckAsync("cak_nope" + i, "demo.read", World.Ct, client: "client-a"));
+        Assert.True(limiter.Wait("ip:connect-door:demo.read:client-a") > TimeSpan.Zero);
+        Assert.NotNull(await apps.CheckAsync(key2, "demo.read", World.Ct, client: "client-a"));
+        Assert.Null(await apps.CheckAsync(key2, "demo.write", World.Ct, client: "client-a"));                   // a right key without the scope: refused, not counted
+        Assert.Equal(TimeSpan.Zero, limiter.Wait("ip:connect-door:demo.read:client-b"));                       // another address, another count
+    }
+
+    [Fact]
+    public async Task Exchanges_of_one_address_at_the_same_moment_are_capped_before_a_transaction_is_opened()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var limiter = w.Kit.App.Services.GetRequiredService<LoginLimiter>();
+        var key = "ip:connect-token:" + Base.Accounts.ClientAddress.Key(IPAddress.Parse(TestAccounts.Ip));
+        var taken = 0;
+        while (limiter.TryBegin(key, 4)) taken++;                                       // the exchanges that are "running"
+        Assert.Equal(4, taken);
+        var busy = await w.ExchangeAsync("a-code", "a-verifier-that-has-the-right-length-0123");
+        Assert.Equal(HttpStatusCode.TooManyRequests, busy.Status);
+        Assert.Equal("rate_limited", World.ErrorCode(busy.Body));
+        Assert.Equal("1", busy.Response.Headers.GetValues("Retry-After").Single());
+        Assert.Equal(TimeSpan.Zero, limiter.Wait(key));                                 // being busy is no wrong try
+        for (var i = 0; i < 4; i++) limiter.End(key);
+        var pkce = Pkce.New();
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(await w.CodeAsync(w.Url(pkce)), pkce.Verifier)).Status);
+        // the slot is given back after every answer, also an error
+        for (var i = 0; i < 6; i++) await w.ExchangeAsync("x", "y", raw: "not json");
+        Assert.True(limiter.TryBegin(key, 4));
+        limiter.End(key);
+    }
+
+    private static async Task<Result<TOut>> RunAsync<TIn, TOut>(World w, Service<TIn, TOut> service, TIn input)
+    {
+        await using var holder = w.Kit.App.Services.CreateAsyncScope();
+        var scope = holder.ServiceProvider.GetRequiredService<RequestScope>();
+        scope.SetClient(new ClientInfo(TestAccounts.Ip, null));
+        await scope.ResolveCallerAsync(w.Admin.Token, World.Ct);
+        return await scope.Run(service, input, World.Ct);
+    }
+
+    private static ConnectRequest RequestOf(string ret = Return, string want = "demo.read") =>
+        ConnectRules.Check("Calendar", ret, want, "state-of-the-asking-app-0001", Pkce.New().Challenge, "S256", World.Two.Scopes).Request!;
+
+    // ---- the review: what the services trust, and over which scheme ----
+
+    [Fact]
+    public async Task A_request_that_is_not_exactly_what_check_makes_of_it_is_refused_by_the_services_before_the_proof_is_asked_for()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var good = RequestOf();
+        var grant = w.Kit.App.Services.GetRequiredService<GrantConnect>();
+        var deny = w.Kit.App.Services.GetRequiredService<DenyConnect>();
+        var tampered = new[]
+        {
+            good with { Origin = "https://other.example" },                    // the code would be bound to another origin than the return goes to
+            good with { Return = "https://other.example/back" },
+            good with { Return = "HTTPS://CAL.example/connect/return" },       // not the canonical form
+            good with { Want = ["demo.read", "nothing"] },
+        };
+        foreach (var request in tampered)
+        {
+            await w.FreshAsync();
+            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"));
+            Assert.Equal("invalid", refused.Error!.Code);
+            Assert.False(await w.SpentAsync());                                // an input that is wrong never asks for the proof, let alone spends it
+            Assert.Equal("invalid", (await RunAsync(w, deny, request)).Error!.Code);
+        }
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.DoesNotContain("connect.", await w.HistoryAsync());
+        await w.FreshAsync();
+        Assert.True((await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], false, "http://localhost"))).Ok);
+        Assert.True((await RunAsync(w, deny, good)).Ok);
+    }
+
+    [Fact]
+    public async Task Nothing_is_granted_while_this_app_is_reached_over_plain_http_from_a_host_that_is_not_this_machine()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var grant = w.Kit.App.Services.GetRequiredService<GrantConnect>();
+        var request = RequestOf();
+        // the service: iss and base must be https, unless the host is this machine
+        foreach (var iss in new[] { "http://public.example", "http://" + "192.0.2.5", "ftp://public.example", "https://public.example/path" })
+        {
+            await w.FreshAsync();
+            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss));
+            Assert.True(refused.Error!.Code is "connect.insecure" or "invalid", iss);
+            Assert.False(await w.SpentAsync());
+        }
+        Assert.Equal(0, await w.CodesAsync());
+        foreach (var iss in new[] { "https://public.example", "http://localhost:5000", "http://127.0.0.1:5000" })
+        {
+            await w.FreshAsync();
+            Assert.True((await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss))).Ok, iss);
+        }
+        Assert.Equal(1, await w.CodesAsync());                                   // a new grant of an origin replaces its older codes
+        // the page: reached as a public host over plain http (a proxy that is not trusted), it says why and offers no form; a post is refused and makes nothing
+        await w.Db.ExecAsync("delete from connect_codes");
+        await w.FreshAsync();
+        var url = w.Url(Pkce.New());
+        var get = w.Kit.Get(url, w.Admin.Token);
+        get.Headers.Host = "public.example";
+        var page = await w.Kit.Client.SendAsync(get, World.Ct);
+        var html = await page.Content.ReadAsStringAsync(World.Ct);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("This app is reached over plain http from a host that is not this machine.", StartAppKit.Plain(html));
+        Assert.DoesNotContain("name=\"do\" value=\"allow\"", html);
+        var post = w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, [new("do", "allow"), new("scope_demo.read", "1")], origin: "http://public.example");
+        post.Headers.Host = "public.example";
+        var refused2 = await w.Kit.Client.SendAsync(post, World.Ct);
+        Assert.Equal(HttpStatusCode.BadRequest, refused2.StatusCode);
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await refused2.Content.ReadAsStringAsync(World.Ct));
+        Assert.Equal(0, await w.CodesAsync());
+        Assert.False(await w.SpentAsync());
+    }
+
+    [Fact]
+    public async Task A_name_with_a_hidden_character_and_a_return_address_that_is_too_long_when_canonical_are_error_pages_here()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        foreach (var name in new[] { "Cal\u202eendar", "Cal\u200bendar", "Cal\u2028endar" })
+        {
+            var (response, html) = await w.OpenAsync(w.Url(Pkce.New(), app: name));
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.DoesNotContain("http-equiv=\"refresh\"", html);
+        }
+        var accented = "https://cal.example/" + string.Concat(Enumerable.Repeat("\u00e9", 100));
+        Assert.Equal(HttpStatusCode.BadRequest, (await w.OpenAsync(w.Url(Pkce.New(), ret: accented))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await w.OpenAsync(w.Url(Pkce.New(), ret: "https://" + "cal.example./back"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await w.OpenAsync(w.Url(Pkce.New(), app: "Kalender f\u00fcr alle"))).Response.StatusCode);
+    }
+
+    // ---- the review: the exchange is one transaction, and the person who allowed it must still be allowed ----
+
+    [Fact]
+    public async Task The_entry_of_the_history_and_the_key_are_made_in_one_transaction_so_a_failing_entry_costs_neither_the_key_nor_the_code()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        await w.Db.ExecAsync("alter table account_audit add constraint no_exchange check (event <> 'connect.exchange')");      // the history cannot take the entry
+        var failed = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.Status);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.False(await w.Db.ScalarAsync<bool>("select used from connect_codes"));                                             // the code is not spent: the app can try again
+        Assert.DoesNotContain(code, w.Kit.Logs.All);
+        await w.Db.ExecAsync("alter table account_audit drop constraint no_exchange");
+        var ok = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, ok.Status);
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        // the same for the unlink: the entry and the revocation commit together
+        var key = JsonDocument.Parse(ok.Body).RootElement.GetProperty("key").GetString()!;
+        await w.Db.ExecAsync("alter table account_audit add constraint no_unlink check (event <> 'connect.unlink')");
+        Assert.Equal(HttpStatusCode.InternalServerError, (await w.UnlinkAsync(key)).StatusCode);
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        await w.Db.ExecAsync("alter table account_audit drop constraint no_unlink");
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_code_of_an_administrator_who_was_blocked_demoted_or_deleted_before_the_exchange_is_invalid_grant()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        // demoted to a role without the permission of the settings
+        var p1 = Pkce.New();
+        var c1 = await w.CodeAsync(w.Url(p1));
+        await w.Db.ExecAsync("update users set roles = array['member'] where id = $1", w.Admin.Id);
+        var demoted = await w.ExchangeAsync(c1, p1.Verifier);
+        Assert.Equal("invalid_grant", World.ErrorCode(demoted.Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Contains("connect.failed | (connect) | grantor", await w.HistoryAsync());
+        await w.Db.ExecAsync("update users set roles = array['admin'] where id = $1", w.Admin.Id);
+        // blocked
+        await w.FreshAsync();
+        var p2 = Pkce.New();
+        var c2 = await w.CodeAsync(w.Url(p2));
+        await w.Db.ExecAsync("update users set state = 'blocked' where id = $1", w.Admin.Id);
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(c2, p2.Verifier)).Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        // deleted: the code went with the person
+        await w.Db.ExecAsync("update users set state = 'active' where id = $1", w.Admin.Id);
+        await w.FreshAsync();
+        var p3 = Pkce.New();
+        var c3 = await w.CodeAsync(w.Url(p3));
+        await w.Db.ExecAsync("delete from users where id = $1", w.Admin.Id);
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(c3, p3.Verifier)).Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    // ---- the review: the administrator sees and takes back what was connected ----
+
+    [Fact]
+    public async Task The_administrator_lists_connected_apps_and_takes_a_key_back_with_a_fresh_proof_that_is_used_up_and_a_member_can_do_neither()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        const string list = "/settings/connected-apps";
+        var empty = await w.Kit.VisitAsync(list, w.Admin.Who);
+        Assert.Equal(HttpStatusCode.OK, empty.Response.StatusCode);
+        Assert.Contains("No app is connected.", StartAppKit.Plain(empty.Html));
+
+        var (key, _) = await w.ConnectAsync();
+        var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
+        var (page, html) = await w.Kit.VisitAsync(list, w.Admin.Who);
+        var text = StartAppKit.Plain(html);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        foreach (var part in new[] { "Connected apps", "Calendar", "https://cal.example", "demo.read", "Connected" }) Assert.Contains(part, text);
+        Assert.Contains($"href=\"{list}/{id}/revoke\"", html);
+        Assert.DoesNotContain(key, html);                                                       // never a key
+        Assert.DoesNotContain(ConnectRules.Hash(key), html);                                    // not even its hash
+        Assert.Contains($"href=\"{list}\"", (await w.Kit.VisitAsync("/", w.Admin.Who)).Html);   // a place of the person menu
+
+        // who: a member sees and does nothing; an app without connect has no such page
+        var member = await w.Kit.AddPersonAsync("mia", "member");
+        foreach (var url in new[] { list, $"{list}/{id}/revoke" })
+            Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync(url, member)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync($"{list}/{id}/revoke", member)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.VisitAsync(list, null)).Response.StatusCode);
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+
+        // the question names the app and what happens (a dialog page, DIALOG-01)
+        var question = await w.Kit.VisitAsync($"{list}/{id}/revoke", w.Admin.Who);
+        Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
+        Assert.Contains("Take back the key of this app?", StartAppKit.Plain(question.Html));
+        Assert.Contains("Calendar", question.Html);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"{list}/{Guid.NewGuid()}/revoke", w.Admin.Who)).Response.StatusCode);
+
+        // without a fresh proof the post is led to the confirm page and back, and nothing is revoked
+        await w.StaleAsync();
+        var needed = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
+        Assert.Equal($"/confirm?purpose=connect.revoke&next={Uri.EscapeDataString($"{list}/{id}/revoke")}", StartAppKit.Location(needed.Response));
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+
+        // with it: the key stops at once, the proof is used up, the history says who took which app back
+        await w.FreshAsync();
+        var done = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
+        Assert.Equal(list, StartAppKit.Location(done.Response));
+        Assert.True(await w.SpentAsync());
+        Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(key)).StatusCode);
+        Assert.Contains("connect.revoke | root | Calendar (https://cal.example)", await w.HistoryAsync());
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where key_hash is null and revoked_at is not null"));
+        var after = await w.Kit.VisitAsync(list, w.Admin.Who);
+        Assert.Contains("Taken back", StartAppKit.Plain(after.Html));
+        Assert.DoesNotContain("/revoke\"", after.Html);                                         // nothing left to take back
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"{list}/{id}/revoke", w.Admin.Who)).Response.StatusCode);
+
+        // a second post for the same app, with a proof, spends none (nothing to take back) and the app is connected again by connecting
+        await w.FreshAsync();
+        Assert.Equal(list, StartAppKit.Location((await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who)).Response));
+        Assert.False(await w.SpentAsync());
+        var (again, _) = await w.ConnectAsync();
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(again, "demo.read", World.Ct));
+        Assert.Contains("Connected", StartAppKit.Plain((await w.Kit.VisitAsync(list, w.Admin.Who)).Html));
+
+        // the German page
+        var hans = await w.Kit.AddRealPersonAsync("hans", "admin", language: "de");
+        Assert.Contains("Verbundene Apps", StartAppKit.Plain((await w.Kit.VisitAsync(list, hans.Who, "de")).Html));
+    }
+
+    [Fact]
+    public async Task An_app_that_does_not_offer_connect_has_no_list_of_connected_apps()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync("/settings/connected-apps", w.Admin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"/settings/connected-apps/{Guid.NewGuid()}/revoke", w.Admin.Who)).Response.StatusCode);
+        Assert.DoesNotContain("/settings/connected-apps", (await w.Kit.VisitAsync("/", w.Admin.Who)).Html);
     }
 
     [Fact]

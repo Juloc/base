@@ -27,10 +27,10 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: embeddable ? o => o with { Embeddable = true } : null);
+            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect ? o => { if (embeddable) o = o with { Embeddable = true }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddRealPersonAsync("root", "admin") };
             if (configure) await w.ConfigureAsync(enabled);
@@ -656,5 +656,32 @@ public partial class HubPageTests
         Assert.Equal("DENY", page.Headers.GetValues("X-Frame-Options").Single());
         var about = JsonDocument.Parse(await (await w.Http.GetAsync("/api/about", TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.False(about.RootElement.GetProperty("embed").GetProperty("hub").GetBoolean());
+    }
+
+    [Fact]
+    public async Task The_consent_page_of_connect_is_never_framed_even_by_the_hub_of_an_embeddable_app()
+    {
+        await using var w = await World.CreateAsync(embeddable: true, connect: true);
+        var ct = TestContext.Current.CancellationToken;
+        // the app is framed by its hub on every page ...
+        Assert.Contains("frame-ancestors " + w.Hub.Url + ";", (await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), ct)).Headers.GetValues("Content-Security-Policy").Single());
+        // ... except the consent page of connect: a button that hands out a key is never shown in a frame (SEC-01, CONTRACT-03), in the page, in its post and in the bounce
+        var challenge = Base.Accounts.ConnectRules.S256(new string('v', 43));
+        var url = "/connect?app=Calendar&return=" + Uri.EscapeDataString("https://cal.example/back") + "&want=demo.read&state=state-of-the-asking-app-0001&code_challenge=" + challenge + "&code_challenge_method=S256";
+        var page = await w.Http.SendAsync(w.Kit.Get(url, w.Admin.Token), ct);
+        Assert.Equal(System.Net.HttpStatusCode.OK, page.StatusCode);
+        void NotFramed(HttpResponseMessage r)
+        {
+            Assert.Contains("frame-ancestors 'none'", r.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.DoesNotContain(w.Hub.Url, r.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
+        }
+        NotFramed(page);
+        var bounce = w.Kit.Get(url);
+        bounce.Headers.Add("Sec-Fetch-Site", "cross-site");
+        NotFramed(await w.Http.SendAsync(bounce, ct));
+        var posted = await w.Http.SendAsync(w.Kit.Post(url, w.Admin.Who, w.Admin.Who.FormToken, [new("do", "deny")]), ct);
+        Assert.Equal(System.Net.HttpStatusCode.OK, posted.StatusCode);
+        NotFramed(posted);
     }
 }
