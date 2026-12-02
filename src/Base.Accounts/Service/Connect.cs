@@ -27,7 +27,7 @@ public sealed class GrantConnect(ConnectStore store, ConnectOptions options, Aud
     protected override Error? Validate(ConnectGrantInput input) =>
         DenyConnect.Check(options, input.Request) is { } bad ? bad
         : input.Scopes.Length == 0 || !input.Scopes.All(s => input.Request.Want.Contains(s, StringComparer.Ordinal)) ? Error.Invalid("connect.no_scope", "Tick at least one right the app asked for.")
-        : ConnectRules.OriginOf(input.Iss) != input.Iss ? Error.Invalid("invalid", "The address of this app is not valid.") : null;
+        : ConnectRules.IssProblem(input.Iss) is not null ? Error.Invalid("connect.insecure", "Connect needs this app to be reached over https.") : null;
 
     protected override async ValueTask<Result<ConnectGranted>> Run(Call<ConnectGrantInput> c)
     {
@@ -50,7 +50,7 @@ public sealed class DenyConnect(ConnectOptions options, AuditStore audit) : Serv
 
     /// <summary>The request as the service must see it: it passes the same checks as at the page (a wrong request is not trusted because it came through a form).</summary>
     internal static Error? Check(ConnectOptions options, ConnectRequest r) =>
-        ConnectRules.Check(r.GivenName, r.Return, string.Join(",", r.Want), r.State, r.Challenge, "S256", options.Scopes).Error is null ? null : Error.Invalid("invalid", "The request is not valid.");
+        ConnectRules.IsConsistent(r, options.Scopes) ? null : Error.Invalid("invalid", "The request is not valid.");
 
     protected override Error? Validate(ConnectRequest input) => Check(options, input);
 
@@ -66,7 +66,7 @@ public sealed class DenyConnect(ConnectOptions options, AuditStore audit) : Serv
 /// address uses the code up; a second presentation of a redeemed code fails and, with the right verifier and return address, takes back what the code made (RFC 6749 4.1.2). The history gets an entry for every exchange, replay and failed try of a real
 /// code (never the code, the verifier or a key; a code nobody issued leaves none). Execute: the logic owns its transaction, and the doors count wrong tries per address before anything is compared.
 /// </summary>
-public sealed class RedeemConnect(ConnectStore store, AuditStore audit) : Service<ConnectRedeemInput, ConnectRedeemed>
+public sealed class RedeemConnect(ConnectStore store) : Service<ConnectRedeemInput, ConnectRedeemed>
 {
     public override ServiceInfo Info => ServiceInfo.Public(Op.Execute);
 
@@ -81,37 +81,44 @@ public sealed class RedeemConnect(ConnectStore store, AuditStore audit) : Servic
 
     protected override async ValueTask<Result<ConnectRedeemed>> Run(Call<ConnectRedeemInput> c)
     {
-        var result = await store.RedeemAsync(ConnectRules.Hash(c.In.Code), c.In.Verifier, ConnectRules.Canonical(c.In.Return)!, c.Ct);
-        const string who = "(connect)";
-        switch (result.Outcome)
-        {
-            case ConnectRedeem.Ok:
-                var app = result.Redeemed!.App;
-                await audit.AddAsync(who, "connect.exchange", c.Client.Address, $"{app.Name} ({app.Origin}) scopes={string.Join(",", app.Scopes)}", CancellationToken.None);
-                return result.Redeemed;
-            case ConnectRedeem.Reused:
-                await audit.AddAsync(who, "connect.reuse", c.Client.Address, result.Revoked is { } r ? $"{r.Name} ({r.Origin}) key revoked" : "key was already replaced", CancellationToken.None);
-                break;
-            default:
-                if (result.Known) await audit.AddAsync(who, "connect.failed", c.Client.Address, result.Why, CancellationToken.None);
-                break;
-        }
-        return Error.Invalid("invalid_grant", "The code is not valid (anymore).");
+        var result = await store.RedeemAsync(ConnectRules.Hash(c.In.Code), c.In.Verifier, ConnectRules.Canonical(c.In.Return)!, c.Client.Address, c.Ct);
+        return result.Outcome == ConnectRedeem.Ok ? result.Redeemed! : Error.Invalid("invalid_grant", "The code is not valid (anymore).");
     }
 }
 
 /// <summary>The key of an app that unlinks itself (<c>DELETE /api/connect/me</c>): the key is revoked. No session: the key is the proof. A key that is not a live key of this app is <c>invalid_key</c>.</summary>
-public sealed class UnlinkConnect(ConnectStore store, AuditStore audit) : Service<string, ConnectedApp>
+public sealed class UnlinkConnect(ConnectStore store) : Service<string, ConnectedApp>
 {
     public override ServiceInfo Info => ServiceInfo.Public(Op.Execute);
 
     protected override Error? Validate(string input) => string.IsNullOrEmpty(input) || input.Length > 200 ? Error.Unauthorized("invalid_key", "The key is not valid.") : null;
 
-    protected override async ValueTask<Result<ConnectedApp>> Run(Call<string> c)
+    protected override async ValueTask<Result<ConnectedApp>> Run(Call<string> c) =>
+        await store.RevokeByKeyAsync(c.In, c.Client.Address, c.Ct) is { } app ? app : Error.Unauthorized("invalid_key", "The key is not valid.");
+}
+
+/// <summary>The connected apps for the administrator's list: origin, name, scopes, when connected, and whether the key was taken back. Never a key, not even its hash. One statement; the permission of the settings.</summary>
+public sealed class ListConnectedApps : Service<None, IReadOnlyList<ConnectedApp>>
+{
+    public override ServiceInfo Info => new(Op.Read, BasePermissions.Settings);
+
+    protected override async ValueTask<Result<IReadOnlyList<ConnectedApp>>> Run(Call<None> c) =>
+        await c.Sql.QueryAsync(ConnectStore.ListSql, ConnectStore.Read, c.Ct);
+}
+
+/// <summary>
+/// The administrator takes back the key of a connected app (a key that leaked, an app that is retired): it stops at once, and the entry stays in the list as taken back (connecting again revives it). A dangerous step (AUTH-15): the proof is asked for and
+/// used up by the call (<see cref="ServiceInfo.SpendsProof"/>). The history gets <c>connect.revoke</c> with the person and the app, in the same transaction. An app that is not there, or whose key is already gone, is not found.
+/// </summary>
+public sealed class RevokeConnectedApp(ConnectStore store, AuditStore audit) : Service<Guid, None>
+{
+    public override ServiceInfo Info => new(Op.Write, BasePermissions.Settings) { StepUp = "connect.revoke", SpendsProof = true };
+
+    protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {
-        var app = await store.RevokeByKeyAsync(c.In, c.Ct);
-        if (app is null) return Error.Unauthorized("invalid_key", "The key is not valid.");
-        await audit.AddAsync("(connect)", "connect.unlink", c.Client.Address, $"{app.Name} ({app.Origin})", CancellationToken.None);
-        return app;
+        var app = await store.RevokeByIdAsync(c.Tx, c.In, c.Ct);
+        if (app is null) return Error.NotFound("connect.app_unknown", "This app is not connected (anymore).");
+        await audit.AddAsync(c.Tx, c.Caller.Name, "connect.revoke", c.Client.Address, $"{app.Name} ({app.Origin})", c.Ct);
+        return new None();
     }
 }

@@ -32,6 +32,12 @@ public sealed class PageAttribute : Attribute
     /// </summary>
     public bool BounceCrossSite { get; init; }
 
+    /// <summary>
+    /// The page is never shown in a frame, not even by the connected hub of an app that is <c>Embeddable</c> (SEC-01): its answers carry <c>frame-ancestors 'none'</c> and <c>X-Frame-Options: DENY</c> whatever the app allows. For a page with a button that hands
+    /// out something (the consent page of connect, CONTRACT-03), where a frame is a way to click it unseen.
+    /// </summary>
+    public bool NeverFramed { get; init; }
+
     /// <summary>The query field that marks a visit as already bounced once.</summary>
     public const string BounceMark = "_bounced";
 
