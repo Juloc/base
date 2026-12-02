@@ -21,9 +21,9 @@ public sealed record ConnectRedeemResult(ConnectRedeem Outcome, ConnectRedeemed?
 /// </summary>
 public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditStore audit, Permissions permissions)
 {
-    public const string Columns = "id, origin, name, return_uri, scopes, linked_at, revoked_at, client_id";
+    public const string Columns = "id, origin, name, return_uri, scopes, linked_at, revoked_at, client_id, base_url";
 
-    public static ConnectedApp Read(NpgsqlDataReader r) => new(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetFieldValue<string[]>(4), r.GetFieldValue<DateTimeOffset>(5), r.IsDBNull(6) ? null : r.GetFieldValue<DateTimeOffset>(6), r.TextOrNull(7));
+    public static ConnectedApp Read(NpgsqlDataReader r) => new(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetFieldValue<string[]>(4), r.GetFieldValue<DateTimeOffset>(5), r.IsDBNull(6) ? null : r.GetFieldValue<DateTimeOffset>(6), r.TextOrNull(7), r.TextOrNull(8));
 
     /// <summary>The statement that finds the connected app of an origin (case does not matter, the origin is lower case anyway).</summary>
     public const string ByOriginSql = $"select {Columns} from connected_apps where lower(origin) = lower($1)";
@@ -112,8 +112,8 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         var key = ConnectRules.NewKey();
         var keyHashNew = ConnectRules.Hash(key);
         ConnectedApp app;
-        await using (var up = conn.Cmd(tx, $"insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, granted_by, linked_at, client_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) on conflict (lower(origin)) do update set name = excluded.name, return_uri = excluded.return_uri, scopes = excluded.scopes, key_hash = excluded.key_hash, granted_by = excluded.granted_by, linked_at = excluded.linked_at, client_id = excluded.client_id, revoked_at = null returning {Columns}",
-            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId))
+        await using (var up = conn.Cmd(tx, $"insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, granted_by, linked_at, client_id, base_url) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) on conflict (lower(origin)) do update set name = excluded.name, return_uri = excluded.return_uri, scopes = excluded.scopes, key_hash = excluded.key_hash, granted_by = excluded.granted_by, linked_at = excluded.linked_at, client_id = excluded.client_id, base_url = excluded.base_url, revoked_at = null returning {Columns}",
+            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId, baseUrl))
         await using (var ur = await up.ExecuteReaderAsync(ct))
         {
             await ur.ReadAsync(ct);

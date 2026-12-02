@@ -53,7 +53,7 @@ internal readonly record struct StatementEntry(HubStatement? Statement, Connecte
 
 /// <summary>
 /// The first four checks of the hub's statement for a tool call (SEC-07, TOOL-02, TOOL-03), in this order. 1: the key of a connected app that holds the scope <c>tools</c> (<see cref="ConnectedApps.CheckAsync"/>, wrong keys counted per address, a right key never locked out).
-/// 2 and 3: <see cref="HubTokens.ValidateStatementAsync"/> against the hub this app is connected to (it must be connected and switched on: no hub, no statement) and this app's own public origin. 4: the hub's <c>azp</c> is the id the connected app gave when it connected
+/// 2 and 3: <see cref="HubTokens.ValidateStatementAsync"/> against the hub this app is connected to (it must be connected and switched on: no hub, no statement) and the audience, which is the address of THIS app the grant named when the key's app connected (<see cref="ConnectedApp.BaseUrl"/>, the <c>iss</c> of connect), never what the request says it was sent to (a Host header is written by whoever reaches the app, decision 352; a connected app without one cannot use a statement: <c>audience</c>). 4: the hub's <c>azp</c> is the id the connected app gave when it connected
 /// (<see cref="ConnectedApp.ClientId"/>, the <c>client_id</c> of the connect request; a connected app that gave none can never use a statement), compared in constant time. The checks that need the request (the tool, the arguments, the single use, the person) come after the body is read, in the door.
 /// </summary>
 internal sealed class HubStatementReader(ConnectedApps connected, HubSettingsStore settings, HubDirectory directory, HubTokens tokens)
@@ -61,10 +61,11 @@ internal sealed class HubStatementReader(ConnectedApps connected, HubSettingsSto
     /// <summary>The <see cref="StatementEntry.Failure"/> that says the key was wrong, not the statement.</summary>
     public const string KeyWord = "key";
 
-    public async Task<StatementEntry> ReadAsync(string? bearer, string statement, string audience, string client, CancellationToken ct)
+    public async Task<StatementEntry> ReadAsync(string? bearer, string statement, string client, CancellationToken ct)
     {
         var app = await connected.CheckAsync(bearer, ConnectScope.ToolsKey, ct, client);
         if (app is null) return new(null, null, KeyWord);
+        if (app.BaseUrl is not { Length: > 0 } audience) return new(null, app, "audience");           // connected before the address was kept: it connects again (fail closed)
         if (settings.ActiveOrigin is not { } hub) return new(null, app, "no_hub");
         var meta = await directory.DiscoverAsync(hub, ct);
         if (!meta.Ok) return new(null, app, "hub_unreachable");

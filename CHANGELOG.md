@@ -66,7 +66,10 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 **What breaks for an app:**
 
 - **A call with an argument the tool does not take, or a name twice in one object (also in another case), is refused** with `invalid_arguments` in every mode; before, an unknown name was ignored. A client that sends extra names must stop.
+- **A connected app must connect again to use the hub's statement** (decision 352): the audience of a statement is now the address of this app the grant named at connect, kept with the connected app (migration `011_connect_base.sql`); a key connected before has none and gets `audience` until its app connects again. Access tokens are not affected.
+- **New migration `011_connect_base.sql`** of the accounts runs at start (one column).
 - **M1, the arguments are one thing** (TOOL-03, TOOL-05): `ToolArgs.Refusal` runs before the gate, the fingerprint and the binder; the history id is the one of the bound input (`ToolBinder.BoundId`), never a match in the raw JSON. `ToolEntry.ArgumentNames`. Tests: `ToolGateTests.M1_*`.
+- **M2, the audience is the address the grant named** (SEC-07, CONTRACT-03): migration `011_connect_base.sql` adds `connected_apps.base_url`, filled when a code is redeemed from `connect_codes.base_url`; `ConnectedApp.BaseUrl` (a new trailing field with a default); the statement check compares `aud` with it and no longer with the request's Host. Test: `ToolStatementTests.M2_*`.
 
 ## 1.2.0 (2026-12-02)
 
