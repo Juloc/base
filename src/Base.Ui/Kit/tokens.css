@@ -5,6 +5,9 @@
  * a page gradient that drifts slowly, cards (radius 24), inner parts 14 to 16, buttons and the pill fully round, big switches and round ticks, one floating pill at the bottom of a phone.
  * Nothing has a border or a divider: space and a soft shadow (--sh) separate things. The font is Inter Tight. The token names of the Material 3 roles are kept, so no page changes.
  *
+ * Since decision 356 every part in kit.css is the owner's Family Design page reproduced value by value (52 px buttons, radius 14 fields, a sliding segmented choice, the pill, the sheet); the tokens give its
+ * colours for lavender and follow any other colour. New here: --shc (the colour of the shadows), --hair-2, --danger-tint, --amber, --amber-soft; --sh is chosen per scheme like the reference does.
+ *
  * ONE variable gives an app its own colour (COLOR-01), in its own app.css, nothing else (a person may choose their own on the settings page, --accent-person, 0.5.1):
  *   :root { --accent-color: #00e5ff; }     any CSS colour: the accent itself (since 0.4.0)
  *   :root { --accent-hue: 152; }           or only an angle on the colour wheel (0 to 360): the look of 0.3
