@@ -6,6 +6,7 @@ namespace StartApp.Items;
 public sealed record DoneChange(Guid Id, bool Done);
 
 /// <summary>Ticks an entry off, or opens it again (the tick of a row of the list). The statement names the owner (DATA-03).</summary>
+[Tool(Main = true)]
 public sealed class SetItemDone : Service<DoneChange, None>
 {
     public override ServiceInfo Info => new(Op.Write, "items.write");

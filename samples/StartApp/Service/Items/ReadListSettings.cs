@@ -4,6 +4,7 @@ using Base.Service;
 namespace StartApp.Items;
 
 /// <summary>The person's own setting of the list (<c>items.hideDone</c>), for the settings page. Any signed-in person may read their own settings. The statement names the person (DATA-03).</summary>
+[NoTool("a page setting, not for an AI")]
 public sealed class ReadListSettings : Service<None, bool>
 {
     public override ServiceInfo Info => new(Op.Read, Permissions.Session);
