@@ -4,7 +4,18 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-02)
+
+**What breaks for an app, in one list** (details in the sections below):
+
+1. **A door with a streaming endpoint must name its key:** an `ApiDoor` that has a `[ServiceEndpoint(..., Stream = true)]` under it needs `Key` (the identity its check accepted), or the start stops. The `ai` app's `/api/ai/v1` door needs this one setting.
+2. **Dangers are checked at start:** a service with a step-up that declares a danger below `Critical`, a read that declares a danger, or a write that declares `None` stops the start.
+3. **The never-list of the AI is checked at start:** `[Tool]` on a Public, Door or System service, on one with a step-up, on one marked `Secret`, or on any service of the accounts stops the start.
+4. **Deleting a person asks the administrator to confirm who they are** (a step-up), still with one press.
+5. **One press after a proof is on by default:** a page's `Post` that writes before it meets a step-up repeats that write when it is run again after the proof. Put the step-up service first, or set `ResumeOnStepUp = false`.
+
+Not breaking, but to do: mark every service of the areas User and Admin with `[Tool]` or `[NoTool("why")]`; `check-app.sh` warns until you do.
+
 
 **The marks of the services: a danger for every service (SVC-02) and `[Tool]` or `[NoTool]` for every service of the areas User and Admin (TOOL-01, TOOL-04).** The tool door that uses them comes later; this is the preparation, so an app can mark its services now.
 
