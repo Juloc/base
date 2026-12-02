@@ -97,7 +97,7 @@ public static class BaseApp
 
     /// <summary>
     /// The places of the menu: the app's own, with "People" after its working places (for whoever holds <see cref="BasePermissions.People"/>, the role admin always), and in the person menu "Account" (every signed-in person) and "Installation"
-    /// (for whoever holds <see cref="BasePermissions.Settings"/>), and "Connections" beside it. Only the groups of the base's pages the app shows (<see cref="BaseAppOptions.BaseApp"/>); a place the app already names with the same path is not added again.
+    /// (for whoever holds <see cref="BasePermissions.Settings"/>), "Connections" and "Access tokens" beside it. Only the groups of the base's pages the app shows (<see cref="BaseAppOptions.BaseApp"/>); a place the app already names with the same path is not added again.
     /// </summary>
     internal static IReadOnlyList<Place> WithBasePlaces(BaseAppOptions options)
     {
@@ -108,6 +108,7 @@ public static class BaseApp
         if (options.BaseApp.HasFlag(BasePageSet.Account) && own.All(p => p.Path != "/account")) places.Add(new Place("/account", "account.title", Ic.Shield, Permissions.Session, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/installation")) places.Add(new Place("/settings/installation", "install.title", Ic.Sliders, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/connections")) places.Add(new Place("/settings/connections", "conn.title", Ic.Globe, BasePermissions.Settings, MenuOnly: true));
+        if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != AccessTokensPage.Address)) places.Add(new Place(AccessTokensPage.Address, "tokens.title", Ic.Key, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != ConnectAskPage.Address)) places.Add(new Place(ConnectAskPage.Address, "linkto.title", Ic.Key, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && options.Connect is { Enabled: true } && own.All(p => p.Path != "/settings/connected-apps")) places.Add(new Place("/settings/connected-apps", "connect.apps_title", Ic.Key, BasePermissions.Settings, MenuOnly: true));
         return places;

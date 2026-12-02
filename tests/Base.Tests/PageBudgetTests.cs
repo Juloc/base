@@ -222,6 +222,8 @@ public partial class PageBudgetTests
         var someone = await db.ScalarAsync<Guid>("select id from users where name = 'person7'");
         var invited = (await kit.Accounts.People.CreateAsync(await kit.Accounts.WhoAsync(admin.Token), "ivy", "member", TestAccounts.Ip)).Value;
         var deviceId = await db.ScalarAsync<Guid>("select id from sessions where user_id = $1", admin.Id);
+        var tokenId = Guid.NewGuid();
+        await db.ExecAsync("insert into access_tokens (id, user_id, name, hash, read_only, created_at, created_by, expires_at) select $1, id, 'laptop', 'made-up-hash', true, now(), id, now() + interval '30 days' from users where name = 'root'", tokenId);
 
         var asked = new List<(string Name, string Counts, string Budget)>();
         async Task Get(string url, TestPerson? who, HttpStatusCode expect = HttpStatusCode.OK)
@@ -241,12 +243,13 @@ public partial class PageBudgetTests
             "/account", "/account/password", "/account/authenticator", $"/account/devices/{deviceId}/end", "/account/devices/end-others",
             "/people", "/people/new", $"/people/{someone}", $"/people/{invited.Person.Id}/invite", $"/people/{someone}/role", $"/people/{someone}/block", $"/people/{someone}/unblock", $"/people/{someone}/delete", $"/people/{someone}/history",
             "/settings/appearance", "/settings/installation", "/settings/connections", "/settings/connections/hub/remove", "/settings/connections/ai/remove", "/settings/ai",
+            "/settings/access-tokens", "/settings/access-tokens/new", $"/settings/access-tokens/{tokenId}/revoke",
         }) await Get(url, admin.Who);
         await Get("/confirm?next=%2F", member);
         await Get($"/invite/{invited.Invite.Token}", null);
         await Get("/invite/a-link-that-leads-nowhere", null, HttpStatusCode.NotFound);               // the card of a dead link: a 404 that costs the same
 
-        var table = asked.Select(a => $"{a.Name.Replace(deviceId.ToString(), "DEVICE").Replace(someone.ToString(), "PERSON").Replace(invited.Person.Id.ToString(), "IVY").Replace(invited.Invite.Token, "TOKEN")} => {a.Counts} [{a.Budget}]").ToArray();
+        var table = asked.Select(a => $"{a.Name.Replace(deviceId.ToString(), "DEVICE").Replace(someone.ToString(), "PERSON").Replace(invited.Person.Id.ToString(), "IVY").Replace(invited.Invite.Token, "TOKEN").Replace(tokenId.ToString(), "ACCESS")} => {a.Counts} [{a.Budget}]").ToArray();
         TestContext.Current.SendDiagnosticMessage(string.Join("\n", table));
         const string Default = "[calls=3, trips=3, kb=100]";
         string[] expected =
@@ -271,6 +274,9 @@ public partial class PageBudgetTests
             "GET /settings/connections/hub/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,           // a question reads nothing
             "GET /settings/connections/ai/remove => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                              // the AI state: one batch of three statements
+            "GET /settings/access-tokens => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                  // the tokens and the people a token can be made for: ONE batch of two statements (the caller is the other trip)
+            "GET /settings/access-tokens/new => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
+            "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
             "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
             "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
             "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",
