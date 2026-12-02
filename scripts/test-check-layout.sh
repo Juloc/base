@@ -106,6 +106,28 @@ check "Integrations/ and Workers/ are not warned about" bash -c '! grep -E "Inte
 check "the warnings say they become findings with base 1.2" has 'base 1\.2'
 check "the app is not failed (exit code 0)" grep -qx 0 "$tmp/code"
 
+echo "the marks of the services (TOOL-01)"
+cat > "$p/Service/Marks.cs" <<'EOS'
+namespace LayApp;
+public sealed class Unmarked : Service<None, bool> { public override ServiceInfo Info => new(Op.Read, "a.read"); }
+[Tool, NoTool("x")]
+public sealed class TwoMarks : Service<None, bool> { public override ServiceInfo Info => new(Op.Read, "a.read"); }
+[Tool(Main = true)]
+public sealed class GoodTool : Service<None, bool> { public override ServiceInfo Info => new(Op.Read, "a.read"); }
+[NoTool("a page form")]
+public sealed class GoodNoTool : Service<None, bool> { public override ServiceInfo Info => new(Op.Read, "a.read"); }
+public sealed class OpenDoor : Service<None, bool> { public override ServiceInfo Info => ServiceInfo.Public(Op.Read); }
+EOS
+run
+check "a service with no mark is named with its file" has 'WARN TOOL-01 .*Service/Marks\.cs: Unmarked has neither'
+check "a service with both marks is named" has 'WARN TOOL-01 .*TwoMarks has both'
+check "a marked service and a public one are not named" bash -c '! grep -E "GoodTool|GoodNoTool|OpenDoor" "$1" | grep -q WARN' _ "$tmp/out"
+check "the app is not failed (exit code 0)" grep -qx 0 "$tmp/code"
+for i in $(seq 1 16); do printf 'namespace LayApp;\n[Tool(Main = true)]\npublic sealed class Main%s : Service<None, bool> { public override ServiceInfo Info => new(Op.Read, "a.read"); }\n' "$i" > "$p/Service/Main$i.cs"; done
+run
+check "more than 15 main tools are warned about" has 'WARN TOOL-01 .*marks [0-9]+ services'
+rm -f "$p"/Service/Main*.cs "$p/Service/Marks.cs"
+
 echo "a hard rule still fails"
 printf 'namespace LayApp; public sealed class Bad { string S = "select 1"; }\n' > "$p/Pages/Bad.cs"
 run
