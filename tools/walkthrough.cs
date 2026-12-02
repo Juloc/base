@@ -768,7 +768,7 @@ var skippedBehaviours = new List<string>();
             }
             await Click(".deferred-box button");
             expect(await Until("document.querySelector('b-deferred')?.dataset.state === 'done'", 8000), "Try again did not bring the part");
-            expect(await Eval("document.querySelectorAll('b-deferred .number-box').length") == "3", "the part that came after Try again has not three number boxes");
+            expect(await Eval("document.querySelectorAll('b-deferred .trio > *').length") == "3", "the part that came after Try again has not three number boxes");
         });
 
         // the card of the person's own colour is where the app has put it: on a settings page of its own, or on the base's page /settings/appearance. It is looked for among the pages this walk visited;
@@ -876,8 +876,8 @@ var skippedBehaviours = new List<string>();
         {
             await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "(() => { const E = window.EventSource; window.__streams = []; window.EventSource = class extends E { constructor(u, o) { super(u, o); window.__streams.push(String(u)); } }; })()" });
             await Open(address + "/");
-            expect(await Until("document.querySelector('b-region[data-region=counts] .number-strip')", 8000), "the numbers did not arrive in the region");
-            var before = int.TryParse(await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent.trim() ?? ''"), out var n) ? n : -1;
+            expect(await Until("document.querySelector('b-region[data-region=counts] .trio')", 8000), "the numbers did not arrive in the region");
+            var before = int.TryParse(await Eval("document.querySelector('b-region[data-region=counts] .trio b')?.textContent.trim() ?? ''"), out var n) ? n : -1;
             expect(before >= 0, "the first number of the region is not a number");
             expect(await Until("window.__streams.length === 1", 3000), $"the page opened {await Eval("window.__streams.length")} event streams, not one");
             // a feed joins the page (as a page with a feed and a region would have): it follows the same address and must not open a second connection
@@ -887,7 +887,7 @@ var skippedBehaviours = new List<string>();
             await Eval("window.__same = 1; window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__shift += e.value; }).observe({ type: 'layout-shift' }); 1");
             var status = await Eval("fetch('/items/new', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'title=Seen+by+the+region&note=', redirect: 'manual' }).then((r) => r.status)");
             expect(status is "0" or "303" or "200", $"the write answered {status}");
-            expect(await Until($"parseInt(document.querySelector('b-region[data-region=counts] .number-value')?.textContent) === {before + 1}", 6000), $"the region did not show {before + 1} after a write (it shows {await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent")})");
+            expect(await Until($"parseInt(document.querySelector('b-region[data-region=counts] .trio b')?.textContent) === {before + 1}", 6000), $"the region did not show {before + 1} after a write (it shows {await Eval("document.querySelector('b-region[data-region=counts] .number-value')?.textContent")})");
             expect(await Eval("window.__same") == "1", "the page was reloaded instead of the region asking again");
             await Task.Delay(300);
             var shift = double.TryParse(await Eval("window.__shift"), System.Globalization.CultureInfo.InvariantCulture, out var sh) ? sh : 1;
