@@ -123,6 +123,13 @@ public sealed class ToolGateTests
     [Tool] private sealed class PreviewOtherInput() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(SeeOther) });
     [Tool] private sealed class PreviewWrites() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(ChangeInTheWrong) });
     [Tool] private sealed class PreviewMissing() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(UndoNotThere) });
+    [NoTool("x")] private sealed class SecretSee() : Fake<Change, string>(new(Op.Read, "a.read") { Secret = true });
+    [NoTool("x")] private sealed class PublicSee() : Fake<Change, string>(ServiceInfo.Public(Op.Read));
+    [NoTool("x")] private sealed class AdminSee() : Fake<Change, string>(new(Op.Read, "a.read", Area.Admin));
+    [Tool] private sealed class PreviewSecret() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(SecretSee) });
+    [Tool] private sealed class PreviewPublic() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(PublicSee) });
+    [Tool] private sealed class PreviewAdmin() : Fake<Change, None>(new(Op.Write, "a.write") { Preview = typeof(AdminSee) });
+    [Tool] private sealed class PreviewOfTheAccounts() : Fake<None, None>(new(Op.Write, "a.write") { Preview = typeof(ListAccessTokens) });
     [Tool] private sealed class CriticalTool() : Fake<Change, None>(new(Op.Write, "a.write") { Danger = Danger.Critical });
     [Tool] private sealed class ReadWithUndo() : Fake<Change, string>(new(Op.Read, "a.read") { Undo = typeof(UndoOne) });
 
@@ -154,6 +161,22 @@ public sealed class ToolGateTests
         Assert.Contains("same input", Assert.Throws<InvalidOperationException>(() => Verify(new PreviewOtherInput(), new SeeOther())).Message);
         // a critical service marked [Tool] stops the start: it can never run through the door, so it is no tool
         Assert.Contains("critical", Assert.Throws<InvalidOperationException>(() => Verify(new CriticalTool())).Message);
+    }
+
+    [Fact]
+    public void L2_a_preview_is_held_to_the_never_list_of_a_tool_and_a_secret_public_or_accounts_read_stops_the_start()
+    {
+        foreach (var bad in new IService[][] { [new PreviewSecret(), new SecretSee()], [new PreviewPublic(), new PublicSee()], [new PreviewOfTheAccounts(), new ListAccessTokens()] })
+        {
+            var message = Assert.Throws<InvalidOperationException>(() => Verify(bad)).Message;
+            Assert.Contains("may never be shown to a model", message);
+            Assert.Contains("TOOL-04", message);
+        }
+        Assert.Contains("secret", Assert.Throws<InvalidOperationException>(() => Verify(new PreviewSecret(), new SecretSee())).Message);
+        Assert.Contains("accounts", Assert.Throws<InvalidOperationException>(() => Verify(new PreviewOfTheAccounts(), new ListAccessTokens())).Message);
+        // an ordinary read of the app, also one of the area Admin, is a fine preview
+        Verify(new PreviewAdmin(), new AdminSee());
+        Verify(new WithPreview(), new SeeChange());
     }
 
     [Fact]

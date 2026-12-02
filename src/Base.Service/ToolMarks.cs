@@ -138,6 +138,8 @@ public static class ToolMarks
             if (info.Op == Op.Read) throw new InvalidOperationException($"The service {t.Name} is a read and names a preview: a read changes nothing.");
             var found = all.FirstOrDefault(s => s.GetType() == preview) ?? throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} is no service of this app.");
             if (found.Info.Op != Op.Read) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} must be a read: it changes nothing.");
+            // a preview is shown to the model on every refusal that asks for an approval, so it is held to the never-list of a tool (TOOL-04, decision 352): a secret read, a service of the accounts or of the areas Public, Door or System must not be one by mistake
+            if (NeverBecause(preview, found.Info) is { } why) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} may never be shown to a model: {why} (TOOL-04: a preview is held to the never-list of a tool).");
             if (Types(preview).In != Types(t).In) throw new InvalidOperationException($"The preview {preview.Name} of {t.Name} must take the same input ({Types(t).In.Name}) as the service it previews.");
         }
     }
