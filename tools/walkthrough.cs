@@ -20,7 +20,7 @@
 // WALK_PAGES a file with more paths (one per line, "#/items/1"; "@start /path" names the page a signed-in person lands on when it is not "/", "@behaviours" asks for the behaviours of the start app's own pages), WALK_AFTER_SETUP a command that runs once the test account exists (seed data).
 // WALK_PICTURES (0.5.1, DOC-04) turns it into the maker of the README pictures: "name=path name=path" are the pages, each taken at 375 px
 // (sharp, twice the pixels) and 1440 px, light and dark, as the window shows it, in English, named <name>-<phone|wide>-<light|dark>.png;
-// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high), not only the window. WALK_ACCENT=#rrggbb sets a person's colour on every picture. The checks still run and are reported.
+// the door is not taken. WALK_FULLPAGE=1 makes each picture the whole page (up to 6000 px high, 8000 for pictures), not only the window. WALK_ACCENT=#rrggbb sets a person's colour on every picture. The checks still run and are reported.
 // The test account is made here with a random password that is never printed or stored, and only on this machine (localhost).
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -354,7 +354,7 @@ var skippedBehaviours = new List<string>();
             // a README picture shows the window as a person sees it
             if ((pictures.Count == 0 || fullPage) && takePicture)
             {
-                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, 6000), ["deviceScaleFactor"] = pictures.Count > 0 ? view.Scale : 1, ["mobile"] = false });
+                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = view.Width, ["height"] = Math.Clamp((int)m["height"]!, view.Height, pictures.Count > 0 ? 8000 : 6000), ["deviceScaleFactor"] = pictures.Count > 0 ? view.Scale : 1, ["mobile"] = false });
                 await Task.Delay(150);
             }
             if (takePicture)
