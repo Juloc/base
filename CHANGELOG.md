@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.1.1 (unreleased)
+## 1.1.1 (2026-12-02)
 
 **Fix: every page of an app other than the start app was a 500 for an administrator** (found by todo and caddy at once). 1.1.0 named the text `ask.title` for the connect page's place in the person menu, a text only the start app has (its "Ask the AI"). It now names the connect page's own text, `linkto.title`. A new rule test makes sure every place the base adds names a text of the base itself. **What to do:** sync to 1.1.1, then remove the stopgap you may have added (an own `ask.title` text, or an own place for `/settings/connect`); a key the base already has stops the start and will tell you.
 
