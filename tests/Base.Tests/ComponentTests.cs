@@ -99,7 +99,7 @@ public partial class ComponentTests
     [Fact]
     public void A_card_is_a_section_with_a_title()
     {
-        Assert.Equal("<section class=\"card stack\"><h2 class=\"ct\">Beta</h2><p>x</p></section>", Render(new Card("t.b", new El(Tag.P, new Text("x")))));
+        Assert.Equal("<section class=\"card pad stack\"><h2 class=\"ct\">Beta</h2><p>x</p></section>", Render(new Card("t.b", new El(Tag.P, new Text("x")))));
         Assert.Equal("<section class=\"card flush\"><p>x</p></section>", Render(new Card(null, new El(Tag.P, new Text("x"))) { Flush = true }));
     }
 
