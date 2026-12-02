@@ -66,6 +66,7 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 **What breaks for an app:**
 
 - **A call with an argument the tool does not take, or a name twice in one object (also in another case), is refused** with `invalid_arguments` in every mode; before, an unknown name was ignored. A client that sends extra names must stop.
+- **A number an approval cannot tell from another is refused** (`invalid_arguments`): an integer above 2^53, or a decimal with more than 15 significant digits. Send such a value as a text.
 - **A connected app must connect again to use the hub's statement** (decision 352): the audience of a statement is now the address of this app the grant named at connect, kept with the connected app (migration `011_connect_base.sql`); a key connected before has none and gets `audience` until its app connects again. Access tokens are not affected.
 - **New migration `011_connect_base.sql`** of the accounts runs at start (one column).
 - **M1, the arguments are one thing** (TOOL-03, TOOL-05): `ToolArgs.Refusal` runs before the gate, the fingerprint and the binder; the history id is the one of the bound input (`ToolBinder.BoundId`), never a match in the raw JSON. `ToolEntry.ArgumentNames`. Tests: `ToolGateTests.M1_*`.
@@ -73,6 +74,7 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 - **M3, the history is kept per person** (TOOL-05): `tool.call` for a call that ran (500 per person), the new event `tool.call.refused` for one that did not (200 per person); the lines are outside the general trim; the activity page reads both. `AuditStore.ToolCallRefusedEvent`, `KeepRefusedToolCalls`, a new text `history.tool.call.refused` in both languages. A program that read `tool.call` lines to see every call must read both events. Test: `ToolGateTests.M3_*`.
 - **L1, a write and its line are one transaction** (TOOL-05): `RequestScope.NextWrite` and `WriteHooks` (new public API of `Base.Service`: work done inside the transaction of the next write call, after the service, before the commit), `AuditStore.AddToolCallAsync(SqlTx, ...)`. A write through the door that cannot write its line is rolled back and says nothing was done; an `Op.Execute` tool that cannot write its line says the change was made. Test: `ToolGateTests.L1_*`.
 - **L2, a preview is held to the never-list** (TOOL-04): the start stops for a `Preview` that is a secret read, a service of the accounts, or of the areas Public, Door or System. Test: `ToolGateTests.L2_*`.
+- **L3, numbers** (TOOL-03): an integer above 2^53 or a decimal with more than 15 significant digits is refused with `invalid_arguments` in every mode (send it as a text). `ToolArgs.NumberFits`. Tests: `ToolArgsTests.L3_*`, `ToolGateTests.L3_*`.
 
 ## 1.2.0 (2026-12-02)
 
