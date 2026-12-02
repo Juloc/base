@@ -1033,6 +1033,7 @@ a.number-box:hover .number-value { color: var(--accent-ink); }
   .table.rich .t-sub-m { display: flex; flex-wrap: nowrap; gap: 0 8px; margin-left: calc(var(--depth, 0) * var(--t-step)); font-size: var(--text-xs); line-height: 1.3; color: var(--text-2); overflow: hidden; white-space: nowrap; }
   .has-folds .table.rich .t-sub-m { margin-left: calc(var(--depth, 0) * var(--t-step) + 34px); }     /* under the text, not under the fold button (wrong since 0.4: the rule lost to the one above) */
   .t-sub-m > span:not(:first-child)::before { content: "·"; margin-right: 8px; }
+  .t-sub-m > span:empty, .table.rich .t-sub-m.t-own > span > span:empty { display: none; }     /* a cell with nothing in it (a row with no action) leaves no dot behind */
   .table.rich .t-sub-m.t-own { flex-wrap: wrap; white-space: normal; overflow: visible; }     /* a column with OwnLine: its cell is one line of its own and may wrap, with its parts side by side */
   .table.rich .t-sub-m.t-own > span { display: flex; flex-wrap: wrap; gap: 0 8px; }     /* the parts of an own-line cell (spans) stand side by side with a dot between, as the columns of the shared line do */
   .table.rich .t-sub-m.t-own > span > span:not(:first-child)::before { content: "·"; margin-right: 8px; }

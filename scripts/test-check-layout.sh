@@ -20,6 +20,50 @@ run
 check "has no layout warning" bash -c '! grep -q "WARN" "$1"' _ "$tmp/out"
 check "exit code 0" grep -qx 0 "$tmp/code"
 
+echo "the Compose file: one marked sidecar (OPS-01, OPS-02)"
+orig="$tmp/compose.orig"; cp "$app/docker-compose.yml" "$orig"
+sidecar='  tool:                             # sidecar: an outside program the app cannot carry
+    build: ./tool
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    group_add: ["10002"]
+    volumes:
+      - tool_home:/var/tool
+'
+compose_with() { { sed '/^volumes:/,$d' "$orig"; printf '%s\n\nvolumes:\n  data:\n  db:\n%s' "$1" "$2"; } > "$app/docker-compose.yml"; }     # $1 the sidecar service text, $2 the extra top-level volumes
+compose_with "$sidecar" "  tool_home:
+"
+run
+check "a good sidecar passes" bash -c '! grep -E "OPS-0[12]" "$1" && grep -qx 0 "$2"' _ "$tmp/out" "$tmp/code"
+compose_with "${sidecar}    ports:
+      - \"127.0.0.1:9000:9000\"
+" "  tool_home:
+"
+run
+check "a sidecar with a published port fails" has "OPS-01 .*sidecar tool publishes a port"
+compose_with "${sidecar}
+  tool2:                            # sidecar: a second one
+    build: ./tool2
+" "  tool_home:
+"
+run
+check "a second sidecar fails" has "OPS-02 .*2 sidecars"
+compose_with "$(printf '%s' "$sidecar" | sed 's/ *# sidecar:.*//')" "  tool_home:
+"
+run
+check "hardening keys without the mark fail" has "OPS-02 .*read_only on tool"
+check "a volume of an unmarked service fails" has "OPS-01 .*volume tool_home"
+cp "$orig" "$app/docker-compose.yml"
+sed -i 's|^      - data:/data|      - data:/data\n    read_only: true|' "$app/docker-compose.yml"
+run
+check "hardening keys on the app itself fail" has "OPS-02 .*read_only on app"
+cp "$orig" "$app/docker-compose.yml"
+
 echo "an app with each fault"
 p="$app/src/LayApp"
 mkdir -p "$p/Stuff" "$p/Workers" "$p/Integrations"
