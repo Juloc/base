@@ -130,6 +130,13 @@ public class EventStreamTests
         return (response, new StreamReader(await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken)));
     }
 
+    /// <summary>The line about a stream is written when the stream has ended, a moment after its last event: wait for it.</summary>
+    private static async Task LogHasAsync(StartAppKit kit, string text)
+    {
+        for (var i = 0; i < 100 && !kit.Logs.All.Contains(text); i++) await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.Contains(text, kit.Logs.All);
+    }
+
     /// <summary>The next event (its lines up to the blank line); gives up after ten seconds so a test that goes wrong fails instead of hanging.</summary>
     private static async Task<string> FrameAsync(StreamReader r)
     {
@@ -173,7 +180,7 @@ public class EventStreamTests
         Assert.Null(await lines.ReadLineAsync(TestContext.Current.CancellationToken));      // and the stream ends
         await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         // the counts of the request go to the log, where a header can no longer carry them (decision 342)
-        Assert.Contains("Stream /api/feed/count done: items=3", kit.Logs.All);
+        await LogHasAsync(kit, "Stream /api/feed/count done: items=3");
     }
 
     [Fact]
@@ -196,7 +203,7 @@ public class EventStreamTests
         Assert.Equal("event: error\ndata: {\"error\":\"stream.failed\",\"message\":\"The stream failed.\"}", error);
         Assert.DoesNotContain("secret", error);
         Assert.Contains("secret detail of the producer", kit.Logs.All);                   // it is in the log for the owner, not in the answer
-        Assert.Contains("error: items=1", kit.Logs.All);
+        await LogHasAsync(kit, "error: items=1");
     }
 
     [Fact]
@@ -214,8 +221,7 @@ public class EventStreamTests
         await left.CancelAsync();
         response.Dispose();
         await probe.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);      // the producer's own finally ran: it was told to stop
-        for (var i = 0; i < 100 && !kit.Logs.All.Contains("aborted: items=1"); i++) await Task.Delay(50, TestContext.Current.CancellationToken);
-        Assert.Contains("aborted: items=1", kit.Logs.All);
+        await LogHasAsync(kit, "aborted: items=1");
 
         // a stream that is slow to its first item beats before it
         var (_, quiet) = await OpenAsync(kit, Door(new Count(1, "quiet")));
@@ -283,7 +289,7 @@ public class EventStreamTests
         // the session was read on the read connection (one was opened for it), and it had gone back to the pool before the service ran and while it streamed
         Assert.Equal(1, probe.OpenedDuring);
         Assert.False(probe.HeldDuring);
-        Assert.Contains("held=False", kit.Logs.All);                                      // and still free when the stream ended
+        await LogHasAsync(kit, "held=False");                                              // and still free when the stream ended (the line is written then)
     }
 
     [Fact]
