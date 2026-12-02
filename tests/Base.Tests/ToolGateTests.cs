@@ -42,13 +42,29 @@ public sealed class ToolGateTests
         // approved: the hub's caller, approved, with the right fingerprint: a routine and a dangerous tool run; the other fingerprint or none is refused as another set of values
         foreach (var tool in new[] { routine, routineUndo, dangerous })
         {
-            var ok = ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Right, null);
+            var ok = ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Right, null, stepUp: true);
             Assert.True(ok.Run);
             Assert.Equal("approved", ok.Mode);
-            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Wrong, null).Code);
-            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, null, Right, null).Code);
-            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, Right, null, null).Code);
+            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Wrong, null, stepUp: true).Code);
+            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, null, Right, null, stepUp: true).Code);
+            Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, Right, null, null, stepUp: true).Code);
         }
+        // step-up (decision 353): a routine tool needs no stp; a dangerous one without it is refused before the fingerprints are compared, with a preview
+        foreach (var tool in new[] { routine, routineUndo })
+        {
+            Assert.True(ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Right, null).Run);
+            Assert.True(ToolGate.Decide(hub, tool, ToolMode.Approved, Right, Right, null, stepUp: false).Run);
+        }
+        foreach (var fingerprint in new[] { Right, Wrong })
+        {
+            var needed = ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, fingerprint, null);
+            Assert.Equal(ToolGate.StepUpNeeded, needed.Code);
+            Assert.True(needed.WantsPreview);
+            Assert.False(needed.Run);
+        }
+        Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(token, dangerous, ToolMode.Approved, Right, Right, null, stepUp: true).Code);        // stp does not make a caller the hub's
+        Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(Who(Via.Hub), dangerous, ToolMode.Approved, Right, Right, null, stepUp: true).Code);  // nor an approved one
+        Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(hub, dangerous, ToolMode.Freed, null, null, FreedMode.Free, stepUp: true).Code);       // nor does it free a dangerous tool
         // approved is claimed by the hub's caller only, and only when the statement said approved: a token, a hub caller that was not approved, or a caller that came another way never gets it
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(token, routine, ToolMode.Approved, Right, Right, null).Code);
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(Who(Via.Hub), routine, ToolMode.Approved, Right, Right, null).Code);
