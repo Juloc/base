@@ -37,10 +37,10 @@ public class ConnectRulesTests
     {
         Assert.Equal("ai", ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request!.ClientId);
         Assert.Null(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared).Request!.ClientId);          // optional
-        foreach (var bad in new[] { "", "AI", "-ai", "a b", "ai/../x", "a@b", new string('a', 65), "ä" })
+        foreach (var bad in new[] { "", "AI", "-ai", "ai-", "a--b", "my_app", "a.b", "a b", "ai/../x", "a@b", new string('a', 65), "ä" })
             Assert.NotNull(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, bad).Error);
         Assert.NotNull(ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request);
-        foreach (var good in new[] { "ai", "my-app_2", "a.b", "1app", new string('a', 64) }) Assert.True(ConnectRules.ClientIdOk(good), good);
+        foreach (var good in new[] { "ai", "my-app-2", "1app", "docker-app", new string('a', 64) }) Assert.True(ConnectRules.ClientIdOk(good), good);
         var request = ConnectRules.Check("Calendar", "https://app.example/back", "demo.read", State, Challenge, "S256", Declared, "ai").Request!;
         Assert.True(ConnectRules.IsConsistent(request, Declared));
         Assert.False(ConnectRules.IsConsistent(request with { ClientId = "Bad Id" }, Declared));
