@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Base.Core;
 using Base.Service;
+using Base.Ui;
 
 namespace Base.Web;
 
@@ -11,7 +12,7 @@ namespace Base.Web;
 /// What a call to a tool came to, before the door makes text of it: <see cref="Code"/> is <c>ok</c> or the stable code of the failure (an <see cref="Error"/>'s, or <c>invalid_arguments</c>); <see cref="Value"/> the service's answer as JSON (null on a failure);
 /// <see cref="Error"/> the failure of the service, when there was one.
 /// </summary>
-internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Error = null, IReadOnlyDictionary<string, string>? Fields = null, string? Message = null)
+internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Error = null, IReadOnlyDictionary<string, string>? Fields = null, string? Message = null, JsonNode? Preview = null)
 {
     public bool Ok => Code == "ok";
 }
@@ -20,6 +21,12 @@ internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Err
 internal abstract class ToolBinder
 {
     public abstract ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct);
+
+    /// <summary>
+    /// Runs the service for a PAGE with one id as its input (the undo from the page "what my AI did": the person's own session, a normal post). Only for a service whose input is a <see cref="Guid"/>, which the start checked for every undo
+    /// (<see cref="ServiceInfo.Undo"/>); any other is a mistake of the code.
+    /// </summary>
+    public abstract ValueTask<ToolRun> RunForPageAsync(PageContext page, Guid id);
 }
 
 /// <summary>
@@ -31,6 +38,16 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
     private static readonly JsonElement EmptyObject = JsonDocument.Parse("{}").RootElement;
 
     private static ToolRun Invalid(string message, IReadOnlyDictionary<string, string>? fields = null) => new("invalid_arguments", null, null, fields, message);
+
+    private static ToolRun Done(Result<TOut> result) =>
+        !result.Ok ? new ToolRun(result.Error!.Code, null, result.Error, result.Error.Fields)
+        : new ToolRun("ok", typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(result.Value, typeof(TOut), ServiceEndpoints.Json));
+
+    public override async ValueTask<ToolRun> RunForPageAsync(PageContext page, Guid id)
+    {
+        if (typeof(TIn) != typeof(Guid)) throw new InvalidOperationException($"{service.GetType().Name} does not take one id.");
+        return Done(await page.Run(service, (TIn)(object)id));
+    }
 
     public override async ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct)
     {
@@ -56,14 +73,14 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
                 return Invalid("The arguments are not of the expected shape.");
             }
         }
-        var result = await scope.Run(service, input, ct);
-        if (!result.Ok) return new ToolRun(result.Error!.Code, null, result.Error, result.Error.Fields);
-        return new ToolRun("ok", typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(result.Value, typeof(TOut), ServiceEndpoints.Json));
+        return Done(await scope.Run(service, input, ct));
     }
 }
 
 /// <summary>One tool: a service marked <c>[Tool]</c> as the door lists it and calls it.</summary>
-internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder);
+/// <param name="UndoTool">The name of the tool that undoes this one (<see cref="ServiceInfo.Undo"/>), null when it names none.</param>
+/// <param name="Preview">The binder of the read that previews this tool (<see cref="ServiceInfo.Preview"/>) and the permission it needs, null when it names none.</param>
+internal sealed record ToolEntry(string Name, bool Main, Op Op, Danger Danger, string Permission, Type Service, string ListJson, ToolBinder Binder, string? UndoTool = null, ToolBinder? Preview = null, string? PreviewPermission = null);
 
 /// <summary>
 /// The tools of the app, built ONCE at start from the services marked <c>[Tool]</c> (TOOL-01): the name (the class name in snake case), the description from the app's <c>Texts/tools.en.txt</c> (the key is the tool's name; the file is English only and written for a model,
@@ -94,7 +111,8 @@ internal sealed class ToolCatalog
     /// <summary>The same with the texts of an assembly given by <paramref name="texts"/> (null: the assembly has no file): a test brings its own.</summary>
     internal static ToolCatalog Build(IEnumerable<IService> services, Func<Assembly, TextReader?> texts)
     {
-        var tools = services.Where(s => ToolMarks.IsTool(s.GetType())).OrderBy(s => ToolMarks.Name(s.GetType()), StringComparer.Ordinal).ToList();
+        var all = services as IReadOnlyCollection<IService> ?? services.ToList();
+        var tools = all.Where(s => ToolMarks.IsTool(s.GetType())).OrderBy(s => ToolMarks.Name(s.GetType()), StringComparer.Ordinal).ToList();
         var files = new Dictionary<Assembly, (Dictionary<string, string> Lines, HashSet<string> Used)>();
         var entries = new List<ToolEntry>();
         foreach (var service in tools)
@@ -137,7 +155,16 @@ internal sealed class ToolCatalog
                 ["annotations"] = new JsonObject { ["readOnlyHint"] = info.Op == Op.Read, ["destructiveHint"] = info.Danger >= Danger.Dangerous, ["openWorldHint"] = false },
             };
             var binder = (ToolBinder)Activator.CreateInstance(typeof(ToolBinder<,>).MakeGenericType(tin, tout), service, shape)!;
-            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder));
+            var undoName = info.Undo is { } undo ? ToolMarks.Name(undo) : null;                  // the start checked that it exists and is a tool (ToolMarks.Verify)
+            ToolBinder? preview = null;
+            string? previewPermission = null;
+            if (info.Preview is { } previewType && all.FirstOrDefault(s => s.GetType() == previewType) is { } previewService)
+            {
+                var (pin, pout) = ServiceEndpoints.ServiceTypes(previewType)!.Value;
+                preview = (ToolBinder)Activator.CreateInstance(typeof(ToolBinder<,>).MakeGenericType(pin, pout), previewService, ToolShape.Of(pin))!;
+                previewPermission = previewService.Info.Permission;
+            }
+            entries.Add(new ToolEntry(name, ToolMarks.Main(type), info.Op, info.Danger, info.Permission, type, entry.ToJsonString(), binder, undoName, preview, previewPermission));
         }
         foreach (var (assembly, (lines, used)) in files)
             if (lines.Keys.FirstOrDefault(k => !used.Contains(k)) is { } stale)
@@ -173,6 +200,16 @@ internal sealed class ToolCatalog
     }
 
     /// <summary>
+    /// The write tools a role may use that a person can decide about (TOOL-03): not a read, not a critical one, and not the undo of another tool (an undo runs only after the person asked for it). By name. What the page "AI tools" shows and what
+    /// <c>FreeTool</c> may free.
+    /// </summary>
+    public IEnumerable<ToolEntry> Listed(Permissions permissions, string role)
+    {
+        var undos = All.Where(t => t.UndoTool is not null).Select(t => t.UndoTool!).ToHashSet(StringComparer.Ordinal);
+        return All.Where(t => t.Op != Op.Read && t.Danger != Danger.Critical && !undos.Contains(t.Name) && permissions.Has(role, t.Permission));
+    }
+
+    /// <summary>
     /// One page of the tools a caller may use, by name. A tool is listed when the role holds its permission and, for a token that only reads, when it reads. Only the main tools (<c>[Tool(Main = true)]</c>) unless <paramref name="all"/>.
     /// <paramref name="after"/> is the name the previous page ended with (the cursor): the page holds the next <paramref name="size"/> names; <paramref name="next"/> is the cursor of the one after, null on the last.
     /// </summary>
@@ -183,7 +220,7 @@ internal sealed class ToolCatalog
         foreach (var t in All)
         {
             if (after is not null && string.CompareOrdinal(t.Name, after) <= 0) continue;
-            if ((!all && !t.Main) || !permissions.Has(caller.Role, t.Permission) || (caller.ReadOnly && t.Op != Op.Read)) continue;
+            if ((!all && !t.Main) || t.Danger == Danger.Critical || !permissions.Has(caller.Role, t.Permission) || (caller.ReadOnly && t.Op != Op.Read)) continue;
             if (page.Count == size) { next = Cursor.Encode(page[^1].Name); break; }
             page.Add(t);
         }

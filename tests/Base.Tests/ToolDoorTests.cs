@@ -21,13 +21,13 @@ public class ToolDoorTests
 {
     private const string Path = "/api/mcp/v1";
 
-    private static async Task<(StartAppKit Kit, TestPerson Admin)> StartAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null)
+    internal static async Task<(StartAppKit Kit, TestPerson Admin)> StartAsync(TestDb db, Func<BaseAppOptions, BaseAppOptions>? options = null)
     {
         var kit = await StartAppKit.StartAsync(db, options: options);
         return (kit, await kit.AddPersonAsync("root", "admin"));
     }
 
-    private static async Task<(string Token, Guid Id)> TokenAsync(TestDb db, Guid person, string name = "the laptop", bool readOnly = false)
+    internal static async Task<(string Token, Guid Id)> TokenAsync(TestDb db, Guid person, string name = "the laptop", bool readOnly = false)
     {
         await using var tx = await SqlTx.BeginAsync(db.Data, TestContext.Current.CancellationToken);
         var made = (await new AccessTokenStore(db.Data).CreateAsync(tx, person, person, name, 30, readOnly, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken))!;
@@ -35,7 +35,7 @@ public class ToolDoorTests
         return (made.Token, made.Id);
     }
 
-    private sealed record Reply(HttpResponseMessage Response, JsonElement Json)
+    internal sealed record Reply(HttpResponseMessage Response, JsonElement Json)
     {
         public HttpStatusCode Status => Response.StatusCode;
         public string Counts => Response.Headers.TryGetValues("X-Base-Counts", out var v) ? v.Single() : "";
@@ -44,10 +44,10 @@ public class ToolDoorTests
         public string ErrorCode => Error.GetProperty("data").GetProperty("code").GetString()!;
     }
 
-    private static string Rpc(string method, object? parameters = null, object? id = null) =>
+    internal static string Rpc(string method, object? parameters = null, object? id = null) =>
         JsonSerializer.Serialize(new Dictionary<string, object?> { ["jsonrpc"] = "2.0", ["id"] = id ?? 1, ["method"] = method, ["params"] = parameters });
 
-    private static async Task<Reply> SendAsync(StartAppKit kit, string body, string? authorization, string? cookie = null, string? origin = null)
+    internal static async Task<Reply> SendAsync(StartAppKit kit, string body, string? authorization, string? cookie = null, string? origin = null)
     {
         var req = new HttpRequestMessage(HttpMethod.Post, Path) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         if (authorization is not null) req.Headers.TryAddWithoutValidation("Authorization", authorization);
@@ -58,10 +58,10 @@ public class ToolDoorTests
         return new Reply(response, text.Length == 0 ? default : JsonDocument.Parse(text).RootElement.Clone());
     }
 
-    private static Task<Reply> AsAsync(StartAppKit kit, string token, string method, object? parameters = null) => SendAsync(kit, Rpc(method, parameters), "Bearer " + token);
+    internal static Task<Reply> AsAsync(StartAppKit kit, string token, string method, object? parameters = null) => SendAsync(kit, Rpc(method, parameters), "Bearer " + token);
 
     /// <summary>A call of a tool: the result (isError, the texts of its content).</summary>
-    private static async Task<(Reply Reply, bool IsError, string[] Texts)> CallAsync(StartAppKit kit, string token, string tool, object? arguments = null)
+    internal static async Task<(Reply Reply, bool IsError, string[] Texts)> CallAsync(StartAppKit kit, string token, string tool, object? arguments = null)
     {
         var reply = await AsAsync(kit, token, "tools/call", new { name = tool, arguments });
         Assert.Equal(HttpStatusCode.OK, reply.Status);
@@ -69,16 +69,16 @@ public class ToolDoorTests
         return (reply, result.GetProperty("isError").GetBoolean(), [.. result.GetProperty("content").EnumerateArray().Select(c => c.GetProperty("text").GetString()!)]);
     }
 
-    private static JsonNode Parse(string text) => JsonNode.Parse(text)!;
+    internal static JsonNode Parse(string text) => JsonNode.Parse(text)!;
 
-    private static async Task<string[]> NamesAsync(StartAppKit kit, string token, bool all = false)
+    internal static async Task<string[]> NamesAsync(StartAppKit kit, string token, bool all = false)
     {
         var reply = await AsAsync(kit, token, "tools/list", all ? new { all = true } : null);
         Assert.Equal(HttpStatusCode.OK, reply.Status);
         return [.. reply.Result.GetProperty("tools").EnumerateArray().Select(t => t.GetProperty("name").GetString()!).Order(StringComparer.Ordinal)];
     }
 
-    private static async Task<string[]> HistoryAsync(TestDb db) =>
+    internal static async Task<string[]> HistoryAsync(TestDb db) =>
         [.. await db.Data.QueryAsync("select user_name || ' | ' || detail from account_audit where event = 'tool.call' order by id", r => r.GetString(0), TestContext.Current.CancellationToken)];
 
     // ---- the way in ----
@@ -237,7 +237,7 @@ public class ToolDoorTests
         var (miaRead, _) = await TokenAsync(db, mia.Id, "read only", readOnly: true);
 
         Assert.Equal(["create_item", "delete_item", "read_items", "set_item_done"], await NamesAsync(kit, miaToken));                  // the main tools, in the order of the names
-        Assert.Equal(["count_items", "create_item", "delete_item", "read_item", "read_items", "read_open_titles", "read_person_settings", "set_item_done", "update_item"], await NamesAsync(kit, miaToken, all: true));
+        Assert.Equal(["count_items", "create_item", "delete_item", "read_item", "read_items", "read_open_titles", "read_person_settings", "set_item_done", "undo_item_done", "update_item"], await NamesAsync(kit, miaToken, all: true));
         Assert.Equal(["read_items"], await NamesAsync(kit, vicToken));                                                                  // the viewer holds items.read only
         Assert.Equal(["count_items", "read_item", "read_items", "read_open_titles", "read_person_settings"], await NamesAsync(kit, vicToken, all: true));
         Assert.Empty(await NamesAsync(kit, guestToken));
@@ -276,8 +276,8 @@ public class ToolDoorTests
             cursor = reply.Result.TryGetProperty("nextCursor", out var next) ? next.GetString() : null;
             pages++;
         } while (cursor is not null && pages < 10);
-        Assert.Equal(3, pages);
-        Assert.Equal(["count_items", "create_item", "delete_item", "read_item", "read_items", "read_open_titles", "read_person_settings", "set_item_done", "update_item"], names);
+        Assert.Equal(4, pages);
+        Assert.Equal(["count_items", "create_item", "delete_item", "read_item", "read_items", "read_open_titles", "read_person_settings", "set_item_done", "undo_item_done", "update_item"], names);
 
         foreach (var bad in new object[] { "!!!", "", 5, new { } })
         {
@@ -299,7 +299,7 @@ public class ToolDoorTests
 
         var reply = await AsAsync(kit, token, "tools/list", new { all = true });
         var tools = reply.Result.GetProperty("tools").EnumerateArray().ToDictionary(t => t.GetProperty("name").GetString()!);
-        Assert.Equal(9, tools.Count);
+        Assert.Equal(10, tools.Count);
         foreach (var (name, t) in tools)
         {
             Assert.False(string.IsNullOrWhiteSpace(t.GetProperty("description").GetString()), name);
@@ -497,7 +497,7 @@ public class ToolDoorTests
     }
 
     [Fact]
-    public async Task A_write_is_refused_for_now_with_approval_needed_and_nothing_is_written_and_a_read_only_token_can_never_write()
+    public async Task A_write_that_is_not_freed_is_refused_with_approval_needed_and_nothing_is_written_and_a_read_only_token_can_never_write()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
@@ -585,11 +585,11 @@ public class ToolDoorTests
         await kit.SeedItemsAsync(mia.Id, 3);
         await db.ExecAsync("insert into account_audit (at, user_name, event) select now(), 'mia', 'login.ok' from generate_series(1, 1900)");
         var audit = kit.App.Services.GetRequiredService<AuditStore>();
-        for (var i = 0; i < 700; i++) await audit.AddToolCallAsync("mia", "token", "t", "read_items", "ok", null, TestContext.Current.CancellationToken);
+        for (var i = 0; i < 700; i++) await audit.AddToolCallAsync("mia", "token", "t", "read_items", "ok", null, ct: TestContext.Current.CancellationToken);
         Assert.Equal(AuditStore.KeepToolCalls, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.call'"));
         Assert.Equal(1900, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'login.ok'"));         // none of the others had to give way
         // the newest stay: the most recent line is still there
-        await audit.AddToolCallAsync("mia", "token", "newest", "read_items", "ok", null, TestContext.Current.CancellationToken);
+        await audit.AddToolCallAsync("mia", "token", "newest", "read_items", "ok", null, ct: TestContext.Current.CancellationToken);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where detail like '%client=newest%'"));
         Assert.Equal(AuditStore.KeepToolCalls, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.call'"));
 

@@ -83,7 +83,7 @@ internal static class ToolDoor
     /// The one place that turns a request into a person: the access token of the <c>Authorization</c> header. The hub's signed statement (<see cref="Via.Hub"/>) joins here in a later slice, ahead of the token and never beside the cookie.
     /// The outcome says what to answer when there is no caller.
     /// </summary>
-    private static async Task<(Caller? Caller, BearerOutcome Outcome, int Wait)> ReadCallerAsync(HttpContext ctx, RequestScope scope, CancellationToken ct)
+    private static async Task<(Caller? Caller, BearerOutcome Outcome, int Wait, ToolStatement? Statement)> ReadCallerAsync(HttpContext ctx, RequestScope scope, CancellationToken ct)
     {
         var reader = ctx.RequestServices.GetRequiredService<TokenCallerReader>();
         // the token's "last used" is written on a connection of its own (at most once a minute); it is counted apart from the call, as the renewal of a session is
@@ -91,17 +91,36 @@ internal static class ToolDoor
         BearerRead read;
         try { read = await reader.ReadBearerAsync(scope.Sql, ctx.Request.Headers.Authorization.ToString(), scope.Client.Address, ct); }
         finally { RequestDb.Enter(before); }
-        return (read.Caller, read.Outcome, read.WaitSeconds);
+        return (read.Caller, read.Outcome, read.WaitSeconds, null);          // a token claims nothing (no statement): the statement of the hub, a later slice, joins here with its mode and the fingerprint of the approved values
     }
 
     /// <summary>
-    /// The gate before a tool that changes anything runs (the approvals, a later slice): for now nothing that changes anything runs through the door. A token that only reads says so (<c>read_only</c>); any other is told that the approval it needs does not exist yet
-    /// (<c>approval_needed</c>). Null would mean "may run" and is never returned yet.
+    /// The gate before a tool runs (TOOL-03, <see cref="ToolGate.Decide"/>): the way in says how the call claims its right (<see cref="ToolStatement"/>: a token claims nothing, so a read is <see cref="ToolMode.Read"/> and a write <see cref="ToolMode.Freed"/>, which only the app's own
+    /// list of freed tools can grant), the fingerprint of the arguments really given is made only when an approval has to be compared with them, and the list is asked (one statement on the read connection) only for a routine write that a token that may write
+    /// calls. When the call needs an approval it does not have, the refusal carries what the tool says it would do (<see cref="ServiceInfo.Preview"/>), so whoever must approve can see it.
     /// </summary>
-    private static (string Code, string Message)? WriteGate(Caller caller, ToolEntry tool) =>
-        caller.ReadOnly
-            ? ("read_only", "This access token only reads: it cannot call a tool that changes anything.")
-            : ("approval_needed", "This tool changes data. A change through the tool door needs the approval of the person, which this app does not offer yet, so nothing was done.");
+    private static async Task<(GateOutcome Gate, ToolRun? Refused)> GateAsync(IServiceProvider sp, RequestScope scope, Caller caller, ToolEntry tool, ToolStatement? statement, JsonElement arguments, CancellationToken ct)
+    {
+        var mode = tool.Op == Op.Read ? ToolMode.Read : statement?.Mode ?? ToolMode.Freed;
+        string? actual = null;
+        if (mode == ToolMode.Approved && tool.Op != Op.Read)
+        {
+            try { actual = ToolArgs.Fingerprint(arguments); }
+            catch (FormatException) { return (default, new ToolRun("invalid_arguments", null, null, null, "The arguments cannot be fingerprinted (a name twice in one object, or a text that is not valid Unicode).")); }
+        }
+        FreedMode? freed = null;
+        if (tool.Op != Op.Read && tool.Danger == Danger.Routine && !caller.ReadOnly && mode == ToolMode.Freed)
+            freed = await FreedToolStore.ModeAsync(scope.Sql, caller.UserId, tool.Name, ct);
+        var gate = ToolGate.Decide(caller, tool, mode, statement?.Fingerprint, actual, freed);
+        if (gate.Run) return (gate, null);
+        JsonNode? preview = null;
+        if (gate.WantsPreview && tool.Preview is { } binder && sp.GetRequiredService<Permissions>().Has(caller.Role, tool.PreviewPermission ?? ""))
+        {
+            try { if (await binder.RunAsync(scope, arguments, ct) is { Ok: true } said) preview = said.Value; }
+            catch (Exception e) when (e is not OperationCanceledException) { /* a preview that fails is left out: the refusal stands without it */ }
+        }
+        return (gate, new ToolRun(gate.Code, null, null, null, gate.Message, preview));
+    }
 
     // ---- the request ----
 
@@ -120,7 +139,7 @@ internal static class ToolDoor
         // a browser page that is not this app has no business at this door (the answer could not be read by it anyway: no CORS headers are sent)
         if (request.Headers.ContainsKey("Origin") && !RequestChecks.SameOrigin(request)) { await Error(ctx, StatusCodes.Status403Forbidden, null, -32001, "origin_refused", "A request from another origin is refused."); return; }
 
-        var (caller, outcome, wait) = await ReadCallerAsync(ctx, scope, ct);
+        var (caller, outcome, wait, statement) = await ReadCallerAsync(ctx, scope, ct);
         switch (outcome)
         {
             case BearerOutcome.NoCredentials: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "missing_token", "Authorization: Bearer <access token> is missing."); return;
@@ -161,7 +180,7 @@ internal static class ToolDoor
                 case "initialize": await Initialize(ctx, sp, id, parameters); return;
                 case "ping": await Write(ctx, 200, w => { WriteId(w, id); w.WriteStartObject("result"); w.WriteEndObject(); }); return;
                 case "tools/list": await List(ctx, sp, caller, id, parameters, options); return;
-                case "tools/call": await Call(ctx, sp, scope, caller, id, parameters, options, ct); return;
+                case "tools/call": await Call(ctx, sp, scope, caller, statement, id, parameters, options, ct); return;
                 default: await Error(ctx, 200, id, -32601, "method_not_found", "This method does not exist (initialize, ping, tools/list, tools/call)."); return;
             }
         }
@@ -222,16 +241,16 @@ internal static class ToolDoor
         return chars.Length == 0 ? "-" : new string(chars);
     }
 
-    private static async Task Call(HttpContext ctx, IServiceProvider sp, RequestScope scope, Caller caller, JsonElement? id, JsonElement parameters, ToolDoorOptions options, CancellationToken ct)
+    private static async Task Call(HttpContext ctx, IServiceProvider sp, RequestScope scope, Caller caller, ToolStatement? statement, JsonElement? id, JsonElement parameters, ToolDoorOptions options, CancellationToken ct)
     {
         var log = sp.GetRequiredService<ILoggerFactory>().CreateLogger("Base.Web.ToolDoor");
         var catalog = sp.GetRequiredService<ToolCatalog>();
         var name = parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
 
         // TOOL-05: the line comes before the answer, and without it no data leaves (the name of an unknown tool is never written: it is the caller's text)
-        async Task<bool> Audit(string tool, string result)
+        async Task<bool> Audit(string tool, string result, string? mode = null, Guid? made = null)
         {
-            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, caller.Via.ToString().ToLowerInvariant(), Plain(caller.Client), tool, result, scope.Client.Address, CancellationToken.None); return true; }
+            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, caller.Via.ToString().ToLowerInvariant(), Plain(caller.Client), tool, result, scope.Client.Address, mode, made, CancellationToken.None); return true; }
             catch (Exception e) when (e is Npgsql.NpgsqlException or InvalidOperationException or TimeoutException) { log.LogError("The history of a tool call could not be written ({Type}).", e.GetType().Name); return false; }
         }
         Task Failed() => Error(ctx, 200, id, -32603, "internal_error", "The history could not be written, so nothing was done or answered.");
@@ -244,13 +263,17 @@ internal static class ToolDoor
         }
 
         ToolRun run;
-        if (!sp.GetRequiredService<Permissions>().Has(caller.Role, tool.Permission))
+        var arguments = parameters.TryGetProperty("arguments", out var a) ? a : default;
+        GateOutcome gate = default;
+        ToolRun? refused = null;
+        var allowed = sp.GetRequiredService<Permissions>().Has(caller.Role, tool.Permission);
+        if (allowed) (gate, refused) = await GateAsync(sp, scope, caller, tool, statement, arguments, ct);
+        if (!allowed)
             run = new ToolRun("forbidden", null, null, null, "The person this access token belongs to is not allowed to use this tool.");
-        else if (tool.Op != Op.Read && WriteGate(caller, tool) is { } refused)
-            run = new ToolRun(refused.Code, null, null, null, refused.Message);
+        else if (refused is { } no)
+            run = no;
         else
         {
-            var arguments = parameters.TryGetProperty("arguments", out var a) ? a : default;
             try { run = await tool.Binder.RunAsync(scope, arguments, ct); }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -259,13 +282,16 @@ internal static class ToolDoor
             }
         }
 
-        if (!await Audit(tool.Name, run.Code)) { await Failed(); return; }
+        // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
+        var ran = gate.Run && tool.Op != Op.Read && run.Ok;
+        if (!await Audit(tool.Name, run.Code, ran ? gate.Mode : null, ran ? ToolIds.Of(run.Value, arguments) : null)) { await Failed(); return; }
 
         JsonNode? shown;
         if (run.Ok) shown = run.Value;
         else
         {
             var o = new JsonObject { ["error"] = run.Code, ["message"] = run.Message ?? run.Error?.Message ?? "The call failed." };
+            if (run.Preview is { } preview) o["preview"] = preview.DeepClone();
             if (run.Fields is { Count: > 0 }) { var f = new JsonObject(); foreach (var (field, why) in run.Fields) f[field] = why; o["fields"] = f; }
             shown = o;
         }

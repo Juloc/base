@@ -108,6 +108,9 @@ public static class BaseApp
         if (options.BaseApp.HasFlag(BasePageSet.People) && own.All(p => p.Path != "/people")) places.Add(new Place("/people", "people.title", Ic.User, BasePermissions.People));
         places.AddRange(own.Where(p => p.Foot));
         if (options.BaseApp.HasFlag(BasePageSet.Account) && own.All(p => p.Path != "/account")) places.Add(new Place("/account", "account.title", Ic.Shield, Permissions.Session, MenuOnly: true));
+        // the tool door is in every app (1.3), so its two pages of the person are too, whatever pages of the base the app shows (TOOL-03)
+        if (own.All(p => p.Path != AiToolsPage.Address)) places.Add(new Place(AiToolsPage.Address, "aitools.title", Ic.Key, Permissions.Session, MenuOnly: true));
+        if (own.All(p => p.Path != AiActivityPage.Address)) places.Add(new Place(AiActivityPage.Address, "aiact.title", Ic.Clock, Permissions.Session, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/installation")) places.Add(new Place("/settings/installation", "install.title", Ic.Sliders, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != "/settings/connections")) places.Add(new Place("/settings/connections", "conn.title", Ic.Globe, BasePermissions.Settings, MenuOnly: true));
         if (options.BaseApp.HasFlag(BasePageSet.Settings) && own.All(p => p.Path != AccessTokensPage.Address)) places.Add(new Place(AccessTokensPage.Address, "tokens.title", Ic.Key, BasePermissions.Settings, MenuOnly: true));
@@ -122,6 +125,7 @@ public static class BaseApp
         var shown = options.BaseApp;
         if (type.Assembly != typeof(BaseApp).Assembly) return true;
         var route = type.GetCustomAttributes(typeof(PageAttribute), false).Cast<PageAttribute>().FirstOrDefault()?.Route ?? "";
+        if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == "/connect/back") return shown.HasFlag(BasePageSet.Settings);           // the way back of a connect this app asked for (the asking half) belongs to the settings pages
         if (route == "/connect" || route.StartsWith("/settings/connected-apps", StringComparison.Ordinal)) return options.Connect is { Enabled: true };       // the consent page and the list of connected apps exist only for an app that offers connect (CONTRACT-03)
         bool Under(string prefix) => route == prefix || route.StartsWith(prefix + "/", StringComparison.Ordinal);
@@ -186,6 +190,20 @@ public static class BaseApp
     }
 
     /// <summary>
+    /// The page "AI tools" shows every write tool the person can decide about with a title and a short text of the app (<c>aitool.&lt;tool&gt;.title</c> and <c>.text</c>), in German and English: one that is missing stops the start, not the first person who opens
+    /// the page (TOOL-03). The tools are the ones <see cref="ToolCatalog.Listed"/> lists: not a read, not a critical one, not the undo of another.
+    /// </summary>
+    private static void CheckToolTexts(WebApplication app)
+    {
+        var texts = app.Services.GetRequiredService<TextCatalog>();
+        var catalog = app.Services.GetRequiredService<ToolCatalog>();
+        foreach (var tool in catalog.Listed(new Permissions(new Dictionary<string, string[]>()), Permissions.AdminRole))
+            foreach (var language in new[] { "de", "en" })
+                foreach (var key in new[] { $"aitool.{tool.Name}.title", $"aitool.{tool.Name}.text" })
+                    if (!texts.For(language).Has(key)) throw new InvalidOperationException($"The tool {tool.Name} changes data, so the page \"AI tools\" shows it: the text '{key}' is missing in '{language}' (a title and a short text of the tool, TOOL-03).");
+    }
+
+    /// <summary>
     /// Maps the pages of the base (the door, the account, the people, the settings, the confirm page) and of the app, the files under the build id, the contract of the family (<c>/api/health</c> and <c>/api/about</c>, CONTRACT-01, CONTRACT-02) and the installable frame (the manifest, the icons, <c>/sw.js</c>, <c>/offline.html</c>, OPS-04).
     /// </summary>
     public static void MapBase(this WebApplication app)
@@ -193,6 +211,7 @@ public static class BaseApp
         var options = app.Services.GetRequiredService<BaseAppOptions>();
         var info = app.Services.GetRequiredService<AppInfo>();
         app.MapPages(t => Shown(t, options), typeof(BaseApp).Assembly, options.Assembly);
+        CheckToolTexts(app);
         _ = app.Services.GetRequiredService<ToolCatalog>();      // the descriptions, the schemas: a tool with no description (Texts/tools.en.txt) stops the start here, not at the first call
         app.MapToolDoor();               // POST /api/mcp/v1 in every app: the tools as one person, by an access token (RawDoors.All)
         app.MapHealth(info);

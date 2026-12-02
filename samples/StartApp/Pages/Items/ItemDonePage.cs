@@ -17,6 +17,6 @@ public sealed class ItemDonePage(SetItemDone set) : Page
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var result = await c.Run(set, new DoneChange(c.RouteGuid("id") ?? Guid.Empty, form.Get("done") == "1"));
-        return result.Ok ? PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("next")) ?? "/", "hint.saved") : PageResult.From(result.Error!);
+        return result.Ok || result.Error!.Code == "item.unchanged" ? PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("next")) ?? "/", "hint.saved") : PageResult.From(result.Error!);
     }
 }

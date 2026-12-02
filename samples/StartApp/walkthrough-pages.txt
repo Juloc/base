@@ -39,3 +39,7 @@
 /settings/access-tokens
 /settings/access-tokens/new
 /settings/access-tokens/00000000-0000-7000-8000-0000000000e1/revoke
+# what an AI may do without asking and what it did (1.3, TOOL-03): the list of the write tools with their states, the choice of one tool (one with an undo), and the calls with an Undo button
+/settings/ai-tools
+/settings/ai-tools/set_item_done
+/settings/ai-activity
