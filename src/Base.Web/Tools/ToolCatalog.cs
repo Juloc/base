@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Base.Core;
+using Base.Data;
 using Base.Service;
 using Base.Ui;
 
@@ -17,10 +18,25 @@ internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Err
     public bool Ok => Code == "ok";
 }
 
+/// <summary>
+/// What the door wants done inside the transaction of a write tool (decision 352): the history line of the call, written after the service succeeded and before the commit, so the change and its line are one thing. <see cref="Written"/> says the line was
+/// written (it is only true when the write then committed: the door reads it with a successful run).
+/// </summary>
+internal sealed class ToolWriteFrame(Func<SqlTx, JsonNode?, Guid?, CancellationToken, ValueTask> after)
+{
+    public bool Written { get; private set; }
+
+    public async ValueTask AfterAsync(SqlTx tx, JsonNode? answer, Guid? bound, CancellationToken ct)
+    {
+        await after(tx, answer, bound, ct);
+        Written = true;
+    }
+}
+
 /// <summary>The binding of the arguments of a call to the input of one service, and the call. One per tool, made once at start.</summary>
 internal abstract class ToolBinder
 {
-    public abstract ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct);
+    public abstract ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct, ToolWriteFrame? frame = null);
 
     /// <summary>
     /// Runs the service for a PAGE with one id as its input (the undo from the page "what my AI did": the person's own session, a normal post). Only for a service whose input is a <see cref="Guid"/>, which the start checked for every undo
@@ -41,7 +57,9 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
 
     private static ToolRun Done(Result<TOut> result, Guid? bound = null) =>
         !result.Ok ? new ToolRun(result.Error!.Code, null, result.Error, result.Error.Fields, BoundId: bound)
-        : new ToolRun("ok", typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(result.Value, typeof(TOut), ServiceEndpoints.Json), BoundId: bound);
+        : new ToolRun("ok", Node(result.Value), BoundId: bound);
+
+    private static JsonNode? Node(TOut? value) => typeof(TOut) == typeof(None) ? new JsonObject { ["ok"] = true } : JsonSerializer.SerializeToNode(value, typeof(TOut), ServiceEndpoints.Json);
 
     /// <summary>The id of the input the service is run with (TOOL-05): the input is a Guid, or a record with a Guid <c>Id</c>; else none. Read from the bound value, never from the raw JSON.</summary>
     private static readonly Func<TIn, Guid?> IdOf = MakeIdOf();
@@ -59,7 +77,7 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
         return Done(await page.Run(service, (TIn)(object)id));
     }
 
-    public override async ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct)
+    public override async ValueTask<ToolRun> RunAsync(RequestScope scope, JsonElement arguments, CancellationToken ct, ToolWriteFrame? frame = null)
     {
         TIn input;
         if (typeof(TIn) == typeof(None)) input = default!;
@@ -83,7 +101,11 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
                 return Invalid("The arguments are not of the expected shape.");
             }
         }
-        return Done(await scope.Run(service, input, ct), typeof(TIn) == typeof(None) || input is null ? null : IdOf(input));
+        var boundId = typeof(TIn) == typeof(None) || input is null ? null : IdOf(input);
+        // the line of the call is written in the transaction of the write (only a write has one), so the change is never made without it
+        if (frame is not null && service.Info.Op == Op.Write)
+            scope.NextWrite = new WriteHooks(After: (tx, _, output, c) => frame.AfterAsync(tx, Node(output is TOut o ? o : default), boundId, c));
+        return Done(await scope.Run(service, input, ct), boundId);
     }
 }
 

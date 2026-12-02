@@ -603,4 +603,41 @@ public sealed class ToolGateTests
         // a call that did not run says so in the person's own history too
         Assert.Contains("Tool call not carried out", StartAppKit.Plain((await kit.VisitAsync("/account", mia)).Html));
     }
+
+    [Fact]
+    public async Task L1_the_history_line_of_a_write_is_written_in_the_transaction_of_the_write_so_a_change_is_never_made_without_its_line()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, _, token) = await WorldAsync(db);
+        await using var _ = kit;
+        await FreeAsync(db, mia.Id, "create_item", "free");
+        var before = await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", mia.Id);
+
+        // the line cannot be written: the change is rolled back with it, and the answer says what is true (nothing was done) instead of an answer for a change that stands without a line
+        await db.ExecAsync("alter table account_audit rename to account_audit_away");
+        try
+        {
+            var reply = await SendAsync(kit, Rpc("tools/call", new { name = "create_item", arguments = new { title = "kept out", note = "" } }), "Bearer " + token);
+            Assert.Equal("internal_error", reply.ErrorCode);
+            Assert.Contains("nothing was done", reply.Error.GetProperty("message").GetString());
+            Assert.False(reply.Json.TryGetProperty("result", out var unused));
+        }
+        finally { await db.ExecAsync("alter table account_audit_away rename to account_audit"); }
+        Assert.Equal(before, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", mia.Id));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items where title = 'kept out'"));
+
+        // when it can, the change and its line are there together, the line says how it ran and which entry, and the door asked the write for nothing more than before plus the line (one statement inside it)
+        var ok = await CallAsync(kit, token, "create_item", new { title = "made", note = "" });
+        Assert.False(ok.IsError);
+        var made = await db.ScalarAsync<Guid>("select id from sk_items where title = 'made'");
+        Assert.Equal($"mia | via=token client=the_laptop tool=create_item result=ok mode=freed id={made:D}", (await HistoryAsync(db)).Single());
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items where title = 'made'"));
+
+        // a write that ends in a service's error leaves no entry of a change: its line says so, outside of any transaction that was rolled back
+        await FreeAsync(db, mia.Id, "set_item_done", "free");
+        var bad = await CallAsync(kit, token, "set_item_done", new { id = Guid.NewGuid(), done = true });
+        Assert.True(bad.IsError);
+        Assert.Equal("mia | via=token client=the_laptop tool=set_item_done result=not_found", (await HistoryAsync(db)).Last());
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.call.refused'"));
+    }
 }
