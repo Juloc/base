@@ -144,13 +144,13 @@ public sealed class BlockPerson(PeopleService people) : Service<BlockInput, None
 }
 
 /// <summary>
-/// Deletes a person for good: the person, their devices, their settings and invitations go with the row. Nobody deletes themselves and the last active administrator stays (AUTH-12). It asks for no new proof, as in 0.x (the page asks "Delete anna?"
-/// and says it cannot be undone); the mechanism of AUTH-15 is used where 0.x had it, the secrets of the connections.
+/// Deletes a person for good: the person, their devices, their settings and invitations go with the row. Nobody deletes themselves and the last active administrator stays (AUTH-12). It is a step with a step-up (1.2, AUTH-15, decision 346): the
+/// administrator confirms who they are first (the purpose <c>people.delete</c>), so a session left open cannot be used to remove a person; the page asks "Delete anna?" and the post that meets the missing proof is run again after it (one press).
 /// </summary>
 [NoTool("a service of the accounts is never a tool (TOOL-04)")]
 public sealed class DeletePerson(PeopleService people) : Service<Guid, None>
 {
-    public override ServiceInfo Info => new(Op.Execute, BasePermissions.People, Area.Admin) { Danger = Danger.Dangerous };
+    public override ServiceInfo Info => new(Op.Execute, BasePermissions.People, Area.Admin) { StepUp = "people.delete" };          // a step-up is Critical (SVC-02)
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {

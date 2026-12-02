@@ -206,6 +206,22 @@ public class PeoplePageTests
     }
 
     [Fact]
+    public async Task A_delete_with_a_fresh_proof_runs_at_once_and_one_without_never_deletes()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var anna = await kit.AddPersonAsync("anna", "member");
+        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{anna.Id}/delete", admin.Who)).Response.StatusCode);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", anna.Id));
+        await kit.ConfirmedAsync(admin.Who);
+        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who)).Response));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
+    }
+
+    [Fact]
     public async Task The_last_administrator_cannot_be_demoted_blocked_or_deleted_and_nobody_acts_on_themselves()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
@@ -258,14 +274,14 @@ public class PeoplePageTests
     }
 
     [Fact]
-    public async Task Deleting_a_person_names_them_and_removes_the_person_for_good_without_a_new_proof()
+    public async Task Deleting_a_person_names_them_asks_for_a_proof_and_removes_the_person_for_good_with_one_press()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
         await kit.AddDeviceAsync(mia.Id);
-        // the session of the administrator was confirmed long ago: as in 0.x, deleting asks for no new proof (the question is the safeguard)
+        // the session of the administrator was confirmed long ago: deleting asks to confirm who they are (AUTH-15, 1.2)
         await db.ExecAsync("update sessions set confirmed_at = $2 where user_id = $1", admin.Id, kit.Accounts.Clock.GetUtcNow() - TimeSpan.FromMinutes(6));
 
         // the question names the person; a visit changes nothing
@@ -275,9 +291,21 @@ public class PeoplePageTests
         Assert.Contains("This cannot be undone.", StartAppKit.Plain(question.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
 
-        var done = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
+        // without a fresh proof the post is refused: nothing is deleted and the person is led to the confirm page, which says what it is for
+        var refused = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
+        Assert.Equal(HttpStatusCode.SeeOther, refused.Response.StatusCode);
+        Assert.Equal($"/confirm?purpose=people.delete&next={Uri.EscapeDataString($"/people/{mia.Id}/delete")}", StartAppKit.Detour(refused.Response));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
+        var resume = StartAppKit.ResumeId(refused.Response);
+        Assert.NotNull(resume);
+        var confirm = await kit.VisitAsync(StartAppKit.Location(refused.Response), admin.Who);
+        Assert.Contains("Deleting a person cannot be undone.", StartAppKit.Plain(confirm.Html));
+
+        // one press: the proof is given on the confirm page and the delete runs by itself
+        var done = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "people.delete"), ("next", $"/people/{mia.Id}/delete"), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/people", StartAppKit.Location(done.Response));
+        Assert.Equal("people.deleted", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", mia.Id));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/people/{mia.Id}", admin.Who)).Response.StatusCode);
