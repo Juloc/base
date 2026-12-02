@@ -46,7 +46,7 @@ public static partial class ConnectRules
     public static bool ChallengeOk(string? challenge) => challenge is not null && ChallengeShape().IsMatch(challenge);
 
     /// <summary>The id an asking app says the hub knows it by (<c>client_id</c> of the connect request): the plain id of an app (kebab-case, C-18), at most 64 characters. A claim only, see <see cref="ConnectedApp.ClientId"/>.</summary>
-    public static bool ClientIdOk(string? id) => id is { Length: >= 1 and <= 64 } && (char.IsAsciiLetterLower(id[0]) || char.IsAsciiDigit(id[0])) && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c is '.' or '_' or '-');
+    public static bool ClientIdOk(string? id) => id is { Length: >= 1 and <= 64 } && id[0] != '-' && id[^1] != '-' && !id.Contains("--", StringComparison.Ordinal) && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');
 
     public static bool ScopeNameOk(string? name) => name is { Length: >= 1 and <= 40 } && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-');
 
@@ -143,7 +143,7 @@ public static partial class ConnectRules
     /// </summary>
     public static (ConnectRequest? Request, string? Error) Check(string? app, string? ret, string? want, string? state, string? challenge, string? challengeMethod, IReadOnlyList<ConnectScope> declared, string? clientId = null)
     {
-        if (clientId is not null && !ClientIdOk(clientId)) return (null, "client_id: 1 to 64 characters, lower case letters, digits, dot, dash, underscore, starting with a letter or digit.");
+        if (clientId is not null && !ClientIdOk(clientId)) return (null, "client_id: kebab-case, 1 to 64 characters: lower case letters, digits and single dashes, not at the start or the end (C-18).");
         var name = string.IsNullOrWhiteSpace(app) ? null : app.Trim();
         if (name is not null && NameProblem(name) is { } np) return (null, np);
         if (ret is null) return (null, "return is missing.");
