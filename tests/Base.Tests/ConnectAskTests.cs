@@ -429,6 +429,7 @@ public class ConnectAskTests
         {
             ("address", [("kind", "hub"), ("granter", "http://example.com"), ("want_ai", "1")], "must start with https://"),
             ("no address", [("kind", "hub"), ("granter", ""), ("want_ai", "1")], "must start with https://"),
+            ("a name that only ends in localhost", [("kind", "hub"), ("granter", "http://" + "foo.localhost:5001"), ("want_ai", "1")], "must start with https://"),
             ("path", [("kind", "hub"), ("granter", Granter + "/path"), ("want_ai", "1")], "must start with https://"),
             ("another scheme", [("kind", "app"), ("granter", "ftp://localhost:5001"), ("scopes", "demo.read")], "must start with https://"),
             ("nothing asked of the hub", [("kind", "hub"), ("granter", Granter)], "at least one right"),
