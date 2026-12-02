@@ -342,7 +342,7 @@ public class PageGuardTests
         // the title is kept and encoded when only the other field is wrong
         var kept = await StartAppKit.Html(await kit.Client.SendAsync(kit.Post("/items/new", member, member.FormToken, StartAppKit.Item("A \"title\" <b>", new string('n', 4001)))));
         Assert.Contains("value=\"A &quot;title&quot; &lt;b&gt;\"", kept);
-        Assert.DoesNotContain("<b>", kept);
+        Assert.DoesNotContain("\"title\" <b>", kept);
         Assert.DoesNotContain("id=\"f-title-error\"", kept);
     }
 

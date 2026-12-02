@@ -394,8 +394,8 @@ public partial class Parts7aTests
             new("Today", "warn", "Plain") { Detail = new Text("x"), DetailKey = "t.b" },
         ]));
         Assert.Contains("<strong><a href=\"/runs/1?a=1&amp;b=2\">Run &lt;1&gt;</a></strong>", html);
-        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost mini\" href=\"/runs/1\">", html);
-        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost mini\" href=\"/runs/1/retry\">Beta</a></div>", html);
+        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost sm\" href=\"/runs/1\">", html);
+        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost sm\" href=\"/runs/1/retry\">Beta</a></div>", html);
         Assert.Contains("<details class=\"timeline-fold\" open><summary>", html);
         Assert.Contains("<span>Show the details</span>", html);                    // the default text of the fold
         Assert.Contains("<span>Beta</span></summary><div class=\"timeline-fold-body\">x</div></details>", html);   // its own text
@@ -510,7 +510,7 @@ public partial class Parts7aTests
         var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
         Assert.DoesNotContain("<form", ask);
         Assert.DoesNotContain("tok", ask);
-        Assert.Contains("<a class=\"btn ghost dgo icon-only mini\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Contains("<a class=\"btn ghost dgo icon-only sm\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
         Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
         Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
         NoScriptHooks(html + ask);

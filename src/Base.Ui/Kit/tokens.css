@@ -61,7 +61,6 @@
   --track: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.13), oklch(from var(--accent-base) 0.8 min(c, 0.12) h / 0.16));     /* the empty part of a bar, the rest of a ring, a dot not yet reached */
   --glow: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.18) h / 0.34), oklch(from var(--accent-base) 0.7 min(c, 0.18) h / 0.5));     /* the soft light round what is active */
   --seg-track: var(--accent-soft);    /* the track of a segmented choice */
-  --seg-on: light-dark(var(--surface), oklch(1 0 0 / 0.12));         /* its chosen part */
   --field: light-dark(var(--accent-soft), oklch(1 0 0 / 0.05));     /* the fill of an input: the same at rest and in use, only the ring shows the focus */
   --knob: oklch(1 0 0);                                          /* the knob of a switch is white in both schemes */
 
@@ -79,9 +78,7 @@
   --tertiary-soft: light-dark(oklch(from var(--accent-base) 0.93 min(c, 0.055) calc(h - 55)), oklch(from var(--accent-base) 0.35 min(c, 0.06) calc(h - 55)));
   --on-tertiary-soft: light-dark(oklch(from var(--accent-base) 0.28 min(c, 0.07) calc(h - 55)), oklch(from var(--accent-base) 0.93 min(c, 0.055) calc(h - 55)));
   /* the shadows come from the colour too: --sh is the soft layered shadow of a card, a button or an icon tile (in dark a light top edge and a coloured glow) */
-  --sh-hi: light-dark(transparent, oklch(1 0 0 / 0.05));
   --sh-1: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.38), oklch(0 0 0 / 0.8));
-  --sh-2: light-dark(transparent, oklch(from var(--accent-base) 0.55 min(c, 0.2) h / 0.55));
   --sh-3: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.14), transparent);
 
   /* ---- states: the same in every app (the values of base 0.5.1). Faults are red, warnings amber; the strong amber is for dots, bars and icons next to a text, never for text itself.

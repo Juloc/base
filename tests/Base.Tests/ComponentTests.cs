@@ -83,7 +83,7 @@ public partial class ComponentTests
     public void A_badge_is_a_span_with_the_kind_as_a_class()
     {
         Assert.Equal("<span class=\"badge ok\">Beta</span>", Render(new Badge("t.b", "ok")));
-        Assert.Equal("<span class=\"badge\">Beta</span>", Render(new Badge("t.b")));
+        Assert.Equal("<span class=\"badge no\">Beta</span>", Render(new Badge("t.b")));
     }
 
     [Fact]
@@ -162,7 +162,7 @@ public partial class ComponentTests
     public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
-        Assert.Matches(@"(?m)^\.dialog-foot-end \{[^}]*flex-wrap: wrap", css);
+        Assert.Matches(@"(?m)^\.sheet-foot \{[^}]*grid-template-columns: repeat\(auto-fit", css);
     }
 
     [Fact]
