@@ -4,9 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.1.1 (unreleased)
+## 1.1.2 (unreleased)
+
+**Tools: the walkthrough cleans up after itself, and no heavy check starts on a nearly full disk** (a full disk stopped the development machine). `base/tools/walkthrough.sh` keeps the browser profile and Chromium's temporary folders under its own temporary folder, which is removed on any exit, a crash included; `walkthrough.cs` catches its own faults so its cleanup always runs; `check.sh` and `walkthrough.sh` stop with a message when `/` is more than 85 % full. Nothing for an app to change.
 
 **What changes for an app** (nothing breaks): the sidecar rule of OPS-01 and OPS-02 is wider. The app service may carry one `group_add` with one group to share a socket with its sidecar, when the sidecar's mark names it: `# sidecar: <reason>; app joins group <gid>`. `scripts/check-app.sh` accepts exactly that and still refuses a `group_add` without the mark, with another gid, with two groups, and every other hardening key on the app (decision 339).
+
+## 1.1.1 (2026-12-02)
+
+**Fix: every page of an app other than the start app was a 500 for an administrator** (found by todo and caddy at once). 1.1.0 named the text `ask.title` for the connect page's place in the person menu, a text only the start app has (its "Ask the AI"). It now names the connect page's own text, `linkto.title`. A new rule test makes sure every place the base adds names a text of the base itself. **What to do:** sync to 1.1.1, then remove the stopgap you may have added (an own `ask.title` text, or an own place for `/settings/connect`); a key the base already has stops the start and will tell you.
 
 ## 1.1.0 (2026-12-02)
 

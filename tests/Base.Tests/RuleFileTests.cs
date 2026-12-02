@@ -8,6 +8,17 @@ namespace Base.Tests;
 /// </summary>
 public partial class RuleFileTests
 {
+    [Fact]
+    public void Every_place_the_base_adds_to_an_app_names_a_text_of_the_base_itself_not_of_the_start_app()
+    {
+        // 1.1.0 named "ask.title" for the connect page, a text only the start app has: every shell page of any other app was a 500 for an administrator (found by todo)
+        var own = new[] { "src/Base.Web/Texts/en.txt", "src/Base.Ui/Texts/en.txt", "src/Base.Accounts/Texts/en.txt" }.Select(f => Repo.Path_(f)).Where(File.Exists)
+            .SelectMany(f => File.ReadAllLines(f)).Select(l => l.Split('=', 2)[0].Trim()).Where(k => k.Length > 0 && !k.StartsWith('#')).ToHashSet();
+        var keys = Regex.Matches(File.ReadAllText(Repo.Path_("src/Base.Web/BaseApp.cs")), @"new Place\([^,]+,\s*""([^""]+)""").Select(m => m.Groups[1].Value).ToArray();
+        Assert.NotEmpty(keys);
+        Assert.All(keys, k => Assert.Contains(k, own));
+    }
+
     internal static IEnumerable<string> Files(string[] folders, string pattern) =>
         folders.Select(f => Repo.Path_(f)).Where(Directory.Exists)
             .SelectMany(f => Directory.EnumerateFiles(f, pattern, SearchOption.AllDirectories))
