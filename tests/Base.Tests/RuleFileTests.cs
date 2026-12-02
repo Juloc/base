@@ -367,6 +367,15 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
+    {
+        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        Assert.Contains("@keyframes drift", styles);
+        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\) \{[^}]*body::before[^}]*animation: none", styles);
+        Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
+    }
+
+    [Fact]
     public void An_app_sets_its_colour_with_one_variable()
     {
         const string literal = @"#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(";
