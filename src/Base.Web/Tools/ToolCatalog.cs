@@ -19,12 +19,16 @@ internal readonly record struct ToolRun(string Code, JsonNode? Value, Error? Err
 }
 
 /// <summary>
-/// What the door wants done inside the transaction of a write tool (decision 352): the history line of the call, written after the service succeeded and before the commit, so the change and its line are one thing. <see cref="Written"/> says the line was
+/// What the door wants done inside the transaction of a write tool (decision 352): the history line of the call, written after the service succeeded and before the commit, so the change and its line are one thing; and what must hold at the moment of the write
+/// (<see cref="Before"/>: the statement is used up, the tool is still freed). <see cref="Written"/> says the line was
 /// written (it is only true when the write then committed: the door reads it with a successful run).
 /// </summary>
-internal sealed class ToolWriteFrame(Func<SqlTx, JsonNode?, Guid?, CancellationToken, ValueTask> after)
+internal sealed class ToolWriteFrame(Func<SqlTx, JsonNode?, Guid?, CancellationToken, ValueTask> after, Func<SqlTx, CancellationToken, ValueTask<Error?>>? before = null)
 {
     public bool Written { get; private set; }
+
+    /// <summary>What is checked inside the transaction after the check that the caller still holds and before the service runs (an <see cref="Error"/> ends the call and rolls back), or null.</summary>
+    public Func<SqlTx, CancellationToken, ValueTask<Error?>>? Before { get; } = before;
 
     public async ValueTask AfterAsync(SqlTx tx, JsonNode? answer, Guid? bound, CancellationToken ct)
     {
@@ -104,7 +108,8 @@ internal sealed class ToolBinder<TIn, TOut>(Service<TIn, TOut> service, ToolShap
         var boundId = typeof(TIn) == typeof(None) || input is null ? null : IdOf(input);
         // the line of the call is written in the transaction of the write (only a write has one), so the change is never made without it
         if (frame is not null && service.Info.Op == Op.Write)
-            scope.NextWrite = new WriteHooks(After: (tx, _, output, c) => frame.AfterAsync(tx, Node(output is TOut o ? o : default), boundId, c));
+            scope.NextWrite = new WriteHooks(After: (tx, _, output, c) => frame.AfterAsync(tx, Node(output is TOut o ? o : default), boundId, c),
+                                             Before: frame.Before is { } before ? (tx, _, c) => before(tx, c) : null);
         return Done(await scope.Run(service, input, ct), boundId);
     }
 }
