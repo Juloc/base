@@ -20,6 +20,7 @@ lang.en = English
 lang.system = System
 toast.region = Messages
 bar.actions = Actions
+bar.more = More
 table.actions = Actions
 
 # the settings every app has (the person's own appearance), the same words as the 0.x settings page
