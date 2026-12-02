@@ -16,7 +16,7 @@ public enum Via { Browser, Token, Hub, Rule }
 /// <see cref="ConfirmedAt"/> is when the person last proved who they are in this session (AUTH-15), the one fact a service with a step-up asks of the caller.
 /// <para>
 /// <see cref="Via"/>, <see cref="Client"/>, <see cref="Approved"/> and <see cref="ReadOnly"/> say HOW the caller came (1.3, F1 of the system plan). A session caller is always <see cref="Via.Browser"/> with no client, not approved and not read only
-/// (the defaults); only the tool door makes another. No service asks "is this an AI": the framework decides from these, the danger of the service and the approval (TOOL-03).
+/// (the defaults); only the tool door makes another. No service asks "is this an AI": the framework decides from these, the danger of the service and the approval (the tool door, the next slice).
 /// For a caller that came with an access token <see cref="SessionId"/> is the id of the TOKEN (the gate checks it in its own table, never in the sessions), <see cref="FormToken"/> is empty (there is no form) and <see cref="ConfirmedAt"/> is always null (a token never confirms who a person is).
 /// <see cref="ViaHub"/> is something else: the person's session was made by signing in through the hub.
 /// </para>
