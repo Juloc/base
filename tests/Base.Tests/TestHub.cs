@@ -40,6 +40,11 @@ internal sealed class TestHub : IAsyncDisposable
     /// <summary>What the description claims as issuer, when it is not the address it is served from.</summary>
     public string? ReportedIssuer { get; set; }
 
+    /// <summary>The hub changed its signing key: the keys it publishes are now <see cref="OtherKey"/> under <see cref="RotatedKid"/> (a statement signed with <c>kid</c> <see cref="RotatedKid"/> and that key is the hub's; one signed with the old key is not).</summary>
+    public bool Rotated { get; set; }
+    public const string RotatedKid = "test-key-2";
+    public int JwksRequests { get; private set; }
+
     private TestHub() => _app = WebApplication.CreateSlimBuilder().Build();
 
     public static async Task<TestHub> StartAsync()
@@ -76,8 +81,9 @@ internal sealed class TestHub : IAsyncDisposable
         }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).ToDictionary()));
         app.MapGet("/oidc/jwks", () =>
         {
-            var p = Key.ExportParameters(false);
-            return Results.Json(new { keys = new[] { new { kty = "EC", crv = "P-256", x = B64(p.Q.X!), y = B64(p.Q.Y!), kid = Kid, use = "sig", alg = "ES256" } } });
+            JwksRequests++;
+            var p = (Rotated ? OtherKey : Key).ExportParameters(false);
+            return Results.Json(new { keys = new[] { new { kty = "EC", crv = "P-256", x = B64(p.Q.X!), y = B64(p.Q.Y!), kid = Rotated ? RotatedKid : Kid, use = "sig", alg = "ES256" } } });
         });
         app.MapGet("/api/about", () => AboutName is null ? Results.Unauthorized() : Results.Json(new { name = AboutName }));
         app.MapPost("/oidc/token", async (HttpContext ctx) =>
@@ -99,14 +105,14 @@ internal sealed class TestHub : IAsyncDisposable
     /// <summary>The ID token the hub gave out last.</summary>
     public string? LastIdToken { get; private set; }
 
-    private string Sign(Dictionary<string, object> claims, ECDsa key, string? alg, string typ)
+    private string Sign(Dictionary<string, object> claims, ECDsa key, string? alg, string typ, string? kid = null)
     {
         var payload = JsonSerializer.Serialize(claims);
         var handler = new JsonWebTokenHandler();
         if (alg == "none") return B64(Encoding.UTF8.GetBytes("{\"alg\":\"none\",\"typ\":\"JWT\"}")) + "." + B64(Encoding.UTF8.GetBytes(payload)) + ".";
         SigningCredentials credentials = alg == "HS256"
             ? new SigningCredentials(new SymmetricSecurityKey(SHA256.HashData(Encoding.UTF8.GetBytes(Url))) { KeyId = Kid }, SecurityAlgorithms.HmacSha256)
-            : new SigningCredentials(new ECDsaSecurityKey(key) { KeyId = Kid }, SecurityAlgorithms.EcdsaSha256);
+            : new SigningCredentials(new ECDsaSecurityKey(key) { KeyId = kid ?? Kid }, SecurityAlgorithms.EcdsaSha256);
         return handler.CreateToken(payload, credentials, new Dictionary<string, object> { ["typ"] = typ });
     }
 
@@ -151,6 +157,30 @@ internal sealed class TestHub : IAsyncDisposable
         if (sub is not null) claims["sub"] = sub;
         tamper?.Invoke(claims);
         return Sign(claims, signWith ?? Key, null, "logout+jwt");
+    }
+
+    /// <summary>
+    /// The hub's signed statement for a tool call, as JulOS will sign it (SEC-07, TOOL-03): ES256, header <c>typ</c> <c>tool+jwt</c>, the claims of the agreement. <paramref name="arguments"/> is the arguments of the call as JSON text (their fingerprint goes into <c>args</c>).
+    /// Everything can be made wrong on purpose: the claims through <paramref name="tamper"/> (set or remove one), the key, the <c>kid</c>, the <c>typ</c>, the algorithm.
+    /// </summary>
+    public string Statement(string sub, string tool, string arguments = "{}", string mode = "read", string azp = "ai", string audience = "http://localhost", Action<Dictionary<string, object>>? tamper = null,
+        ECDsa? signWith = null, string? kid = null, string typ = "tool+jwt", string? alg = null)
+    {
+        var claims = new Dictionary<string, object>
+        {
+            ["iss"] = Url, ["aud"] = audience, ["sub"] = sub, ["azp"] = azp, ["cli"] = new Dictionary<string, object> { ["id"] = "claude-code", ["name"] = "Claude Code" },
+            ["tool"] = tool, ["args"] = Base.Web.ToolArgs.Fingerprint(arguments), ["mode"] = mode, ["jti"] = Rnd.Hex(), ["iat"] = Now(), ["exp"] = Now() + 60,
+        };
+        tamper?.Invoke(claims);
+        return Sign(claims, signWith ?? (Rotated ? OtherKey : Key), alg, typ, kid ?? (Rotated ? RotatedKid : Kid));
+    }
+
+    /// <summary>An ID token the way the hub signs one (typ JWT), for the test that it is no statement. The nonce is made up.</summary>
+    public string IdTokenFor(string sub, string audience, string? typ = "JWT", Action<Dictionary<string, object>>? tamper = null)
+    {
+        var claims = new Dictionary<string, object> { ["iss"] = Url, ["sub"] = sub, ["aud"] = audience, ["iat"] = Now(), ["exp"] = Now() + 60, ["nonce"] = "n-0000", ["sid"] = "sid-1" };
+        tamper?.Invoke(claims);
+        return Sign(claims, Key, null, typ ?? "JWT");
     }
 
     public async ValueTask DisposeAsync()
