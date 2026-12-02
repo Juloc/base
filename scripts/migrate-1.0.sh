@@ -132,7 +132,7 @@ else
 fi
 # the project embeds what 1.0 reads: the texts, the app's stylesheet, the files beside a page (found by the name of the class and linked when the page is shown)
 if ! grep -q 'texts/%(Filename)' "$csproj"; then
-  sed -i 's#^</Project>#  <ItemGroup>\n    <EmbeddedResource Include="Texts\\*.txt" LogicalName="texts/%(Filename)%(Extension)" />\n    <!-- the app'"'"'s own stylesheet: the base links it after its own files when it exists (COLOR-01) -->\n    <EmbeddedResource Include="Assets\\app.css" LogicalName="assets/app.css" />\n    <!-- the files beside a page of the app (Pages/Items/ItemsPage.css, ItemsPage.js): linked exactly when that page is shown -->\n    <EmbeddedResource Include="Pages\\**\\*.css;Pages\\**\\*.js" LogicalName="assets/p/%(Filename)%(Extension)" />\n  </ItemGroup>\n</Project>#' "$csproj"
+  sed -i 's#^</Project>#  <ItemGroup>\n    <EmbeddedResource Include="Texts\\*.txt" LogicalName="texts/%(Filename)%(Extension)" WithCulture="false" />\n    <!-- the app'"'"'s own stylesheet: the base links it after its own files when it exists (COLOR-01) -->\n    <EmbeddedResource Include="Assets\\app.css" LogicalName="assets/app.css" />\n    <!-- the files beside a page of the app (Pages/Items/ItemsPage.css, ItemsPage.js): linked exactly when that page is shown -->\n    <EmbeddedResource Include="Pages\\**\\*.css;Pages\\**\\*.js" LogicalName="assets/p/%(Filename)%(Extension)" />\n  </ItemGroup>\n</Project>#' "$csproj"
   did "$(rel "$csproj"): embeds Texts, Assets/app.css and the files beside the pages"
 fi
 
