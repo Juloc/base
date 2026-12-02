@@ -79,7 +79,7 @@ public class ToolDoorTests
     }
 
     internal static async Task<string[]> HistoryAsync(TestDb db) =>
-        [.. await db.Data.QueryAsync("select user_name || ' | ' || detail from account_audit where event = 'tool.call' order by id", r => r.GetString(0), TestContext.Current.CancellationToken)];
+        [.. await db.Data.QueryAsync("select user_name || ' | ' || detail from account_audit where event in ('tool.call', 'tool.call.refused') order by id", r => r.GetString(0), TestContext.Current.CancellationToken)];
 
     // ---- the way in ----
 
@@ -573,7 +573,7 @@ public class ToolDoorTests
         var everything = string.Join('\n', await db.Data.QueryAsync("select (a.*)::text from account_audit a", r => r.GetString(0), TestContext.Current.CancellationToken)) + kit.Logs.All;
         foreach (var value in new[] { "zebra", "giraffe", "needle", "no_such_tool", token, token[AccessTokenStore.Prefix.Length..] }) Assert.DoesNotContain(value, everything);
         // the address is the client's, and it shows in the history of the person
-        Assert.Equal(5, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.call' and ip = $1", TestAccounts.Ip));
+        Assert.Equal(5, await db.ScalarAsync<long>("select count(*) from account_audit where event in ('tool.call', 'tool.call.refused') and ip = $1", TestAccounts.Ip));
         Assert.Contains("Tool called", StartAppKit.Plain((await kit.VisitAsync("/account", mia)).Html));          // the person finds them in their own history
     }
 
