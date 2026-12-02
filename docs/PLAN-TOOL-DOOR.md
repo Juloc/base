@@ -1,6 +1,6 @@
 # Plan: the tool door (TOOL-02 to TOOL-05)
 
-Status: **plan, nothing built**, 2026-12-02. The rules are agreed (decision 330, `docs/PROPOSAL-SYSTEM-RULES.md` section B). TOOL-01 (the marks) and SVC-02 (the danger) come first, in 1.2. This page says how the base builds the rest, and which questions are still open. The other half lives in JulOS's `docs/SYSTEM-PLAN.md` 5.3 and F1 to F4, and in the `ai` app (the MCP door that joins the tools of all apps).
+Status: **plan, nothing built; its open questions decided by the JulOS chief on 2026-12-02** (see the end). The rules are agreed (decision 330, `docs/PROPOSAL-SYSTEM-RULES.md` section B). TOOL-01 (the marks) and SVC-02 (the danger) come first, in 1.2. This page says how the base builds the rest, and which questions are still open. The other half lives in JulOS's `docs/SYSTEM-PLAN.md` 5.3 and F1 to F4, and in the `ai` app (the MCP door that joins the tools of all apps).
 
 ## What it is
 
@@ -45,9 +45,11 @@ Every app of the family gets one more door: `POST /api/mcp/v1`. Through it a mod
 
 **Done when:** Claude Code, connected to the `ai` app's MCP door, lists todo's tools, reads today's tasks, asks to add one, the person taps *Allow* on the phone, and the task is there. A test proves that person B never gets a private item of person A through this door.
 
-## Open, for the JulOS chief
+## Decided by the JulOS chief as lead (2026-12-02; JulOS system plan 7.8 point 3)
 
-1. **Who signs the statement for a tool call:** JulOS's sign-in keys (asked by `ai` per call), or a key of the `ai` app that the apps trust (then each app learns it at connect)? The base's recommendation is JulOS's keys: one trust anchor, a check the base already has, and the `ai` app holds no signing key.
-2. **Which key the `ai` app presents to an app:** the connect key the app granted to `ai` (scope `tools`), or the hub's key? The base's recommendation is a connect between `ai` and each app with a scope `tools`, so each app can see and revoke it on its connected-apps page.
-3. **The MCP version** the door answers. It is looked up live when building (C-17); the plan names a newer stateless version, which must be checked against the official changelog.
-4. **Where freed tools are kept:** per person in the app, which the base recommends because the app enforces them, or in the `ai` app.
+1. **JulOS signs** a tool call's statement with the sign-in centre's keys. It is the one trust anchor: the `ai` app asks JulOS to sign over a system door, and apps never trust a second signer.
+2. **The `ai` app presents a connect key** that each app granted it with the scope `tools`. That connection is visible and revocable on each app's connected-apps page. The hub key is never used for this.
+3. **The MCP version** is looked up live at build time (C-17). The door keeps answering the versions JulOS and the `ai` app already speak.
+4. **Freed tools live in the app, per person,** because the app enforces them. The `ai` app only shows them and links to them.
+
+Building starts after the 1.2 slices A (marks, danger) and B (door shape, streaming), and ends with a security review.
