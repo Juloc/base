@@ -10,6 +10,7 @@ public sealed record ItemCounts(int Open, int Done, int All);
 /// The numbers above the list. Counting is exactly what a list must not do in its own request (LIST-01), so this is a call of its own, made by <see cref="ItemCountsPart"/> after the page has been sent.
 /// One statement; it names the owner (DATA-03).
 /// </summary>
+[Tool]
 public sealed class CountItems : Service<None, ItemCounts>
 {
     public override ServiceInfo Info => new(Op.Read, "items.read");

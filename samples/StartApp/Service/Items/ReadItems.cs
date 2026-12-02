@@ -19,6 +19,7 @@ public sealed record ItemList(Page<ItemRow> Items, bool OpenOnly);
 /// The search is in the title; "open only" is the question of the request or, without one, the person's own setting. All of it is ONE statement, so the page stays at two trips. The statement names
 /// the owner (DATA-03).
 /// </summary>
+[Tool(Main = true)]
 public sealed class ReadItems : Service<ItemsQuery, ItemList>
 {
     /// <summary>The start of the list: after the largest id there is none.</summary>
