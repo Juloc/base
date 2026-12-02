@@ -192,8 +192,7 @@ public sealed class Table<TRow> : IComponent
             Form.Begin(ref h, choose.Action, "", choose.FormId);
             h.Close(Tag.Form);
         }
-        // a click on a row opens the row's link, and rows can be chosen, only with script: <b-table> is the panel itself, so nothing is wrapped and nothing moves (Table.js, Table.css)
-        if (rowLink || Selection is not null || _groups is not null || Children is not null || Active is not null) h.Use("c/Table.css");      // the folds, the tree blocks and the switch are drawn by it
+        // a click on a row opens the row's link, and rows can be chosen, only with script: <b-table> is the panel itself, so nothing is wrapped and nothing moves (Table.js)
         var root = rowLink || Selection is not null ? Tag.BTable : Tag.Div;
         if (rowLink || Selection is not null)
         {
@@ -320,7 +319,7 @@ public sealed class Table<TRow> : IComponent
     {
         h.Open(Tag.Button); h.Class("switch"u8); h.Class("t-switch"u8); h.Class("t-switch-btn"u8);
         h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, "active"); h.Set(Attr.Value, on ? "0" : "1"); h.Set(Attr.Role, "switch"); h.Set(Attr.AriaChecked, on ? "true" : "false"); h.AttrT(Attr.AriaLabel, labelKey);
-        h.Open(Tag.Span); h.Class("switch-track"u8); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.Class("sw"u8); h.Close(Tag.Span);
         h.Close(Tag.Button);
     }
 

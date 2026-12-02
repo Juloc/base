@@ -61,7 +61,7 @@ public sealed class Timeline(string labelKey, IReadOnlyList<TimelineEntry> entri
 {
     public void Write(ref Html h)
     {
-        h.Use("c/Timeline.css");
+        
         h.Open(Tag.Div); h.Class("timeline"u8); h.Set(Attr.Role, "list"); h.AttrT(Attr.AriaLabel, labelKey);
         string? day = null, dayKey = null;
         var dayNumber = -1;                      // the calendar day of the person's zone of an entry that has a moment and no day of its own

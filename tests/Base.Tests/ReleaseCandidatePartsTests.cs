@@ -41,7 +41,7 @@ public class ReleaseCandidatePartsTests
         Assert.Contains("aria-label=\"Save\" title=\"Save\"", html);
 
         // on a phone (the container's narrow rule) the text leaves the row and the button is as wide as a finger needs; on a wide table nothing changes
-        var css = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         var phone = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)..];
         Assert.Matches(@"\.t-acts \.btn\.mini:not\(\.quiet\) \{[^}]*min-width: var\(--control-h\)", phone);
         Assert.Matches(@"\.t-acts \.btn\.mini:not\(\.quiet\) \.btn-text \{ position: absolute;", phone);

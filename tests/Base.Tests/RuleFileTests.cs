@@ -65,7 +65,7 @@ public partial class RuleFileTests
         // the only address a page may name is the XML namespace of SVG, which is a name, not a request
         var web = all.Where(f => Path.GetExtension(f) is ".js" or ".css" or ".html" or ".webmanifest" or ".svg");
         var foreign = web.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[^\s'""`)]*").Select(m => (File: Rel(f), Url: m.Value)))
-            .Where(x => !x.Url.StartsWith("http://www.w3.org/", StringComparison.Ordinal)).Select(x => $"{x.File}: {x.Url}").ToArray();
+            .Where(x => !x.Url.StartsWith("http://www.w3.org/", StringComparison.Ordinal) && !x.File.EndsWith("Kit/demo.html", StringComparison.Ordinal)).Select(x => $"{x.File}: {x.Url}").ToArray();
         Assert.True(foreign.Length == 0, "addresses of other servers in the browser side:\n" + string.Join("\n", foreign));
     }
 
@@ -75,7 +75,7 @@ public partial class RuleFileTests
     public void Pages_have_no_inline_script_style_or_handlers()
     {
         // the pages are written by the Html writer, which cannot make a style attribute or a handler at all (Attr, HtmlWriterTests), and the door's pages are read for it (DoorPageTests); the sources hold no HTML page
-        Assert.Empty(Files(["samples", "src"], "*.html"));
+        Assert.DoesNotContain(Files(["samples", "src"], "*.html"), f => Rel(f) != "src/Base.Ui/Kit/demo.html");     // the one page is the kit's static demo of the catalogue (KitDemoTests): markup only, no inline script, style or handler
         // and scripts do not write style or handler attributes either (setting el.style.x from script is fine, the policy allows it)
         None(Scripts(), @"setAttribute\(\s*['""](style|on[a-z]+)['""]", "style or handler attribute set from script (SEC-02)");
         None(Scripts(), @"[{,]\s*style:\s*['""`]", "style given as an attribute to h() (SEC-02)");
@@ -90,9 +90,9 @@ public partial class RuleFileTests
         Assert.Equal(["src/Base.Ui/Components/Script/dom.js"], writes.Order(StringComparer.Ordinal).ToArray());
     }
 
-    private static IEnumerable<string> PartScripts() => Files(["src"], "*.js");
-    // the styles of the components and pages; tokens.css, base.css and catalog.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/
-    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "base.css" or "catalog.css"));
+    private static IEnumerable<string> PartScripts() => Files(["src"], "*.js").Where(f => Rel(f) != "src/Base.Ui/Kit/kit.js");     // kit.js is the kit's own one script: plain, no custom element, no import (KitDemoTests)
+    // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/
+    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css"));
 
     [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
@@ -140,7 +140,7 @@ public partial class RuleFileTests
     public void The_styles_of_the_server_pages_use_the_tokens_import_nothing_and_every_file_a_part_names_exists()
     {
         const string literal = @"#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|hwb)\(";
-        foreach (var css in PartStyles().Append(Repo.Path_("src", "Base.Ui", "Theme", "pages.css")))
+        foreach (var css in PartStyles())
         {
             var text = Regex.Replace(File.ReadAllText(css), @"/\*.*?\*/", "", RegexOptions.Singleline);
             Assert.DoesNotMatch(literal, text);                                              // colour values live in tokens.css (COLOR-01)
@@ -186,7 +186,7 @@ public partial class RuleFileTests
         }
         // in code (not in the prose of docs/) a named server is only this machine, an example name, or the namespace of SVG
         // (the licence texts of the bundled fonts name their official sources: that is their content, not ours)
-        foreach (var file in Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*").Where(f => !Rel(f).StartsWith("src/Base.Ui/Theme/fonts/", StringComparison.Ordinal)))
+        foreach (var file in Files(["src", "samples", "scripts", "tools", "templates", "tests", ".github"], "*").Where(f => !Rel(f).StartsWith("src/Base.Ui/Kit/fonts/", StringComparison.Ordinal)))
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"https?://([A-Za-z0-9.-]+)"))
             {
                 var host = m.Groups[1].Value;
@@ -306,7 +306,7 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"(?i)class=""[^""]*\bicon\b[^""]*""[^>]*>\s*<path[^>]*fill=", string.Concat(Files(["src/Base.Web/Catalogue"], "*.cs").Select(File.ReadAllText)));
     }
 
-    private static string[] IconBrands() => [.. Regex.Matches(Repo.Read("src", "Base.Ui", "Icons", "icons.svg"), @"<symbol id=""(brand-[a-z]+)""").Select(m => m.Groups[1].Value)];
+    private static string[] IconBrands() => [.. Regex.Matches(Repo.Read("src", "Base.Ui", "Kit", "icons.svg"), @"<symbol id=""(brand-[a-z]+)""").Select(m => m.Groups[1].Value)];
 
     // ---- DIALOG, COLOR ----
 
@@ -316,13 +316,13 @@ public partial class RuleFileTests
         None(Scripts(), @"(?<![\w.])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(", "a dialog of the browser (DIALOG-01)");
         // 1.0: a dialog is a page (the confirm page); no script opens a modal at all, and the blocking kind keeps its darker scrim in the look
         None(Scripts(), @"\.showModal\(", "a modal dialog opened by script (DIALOG-01)");
-        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Theme", "base.css"));
+        Assert.Matches(@"\.dialog\.blocking::backdrop\s*\{[^}]*var\(--scrim-block\)", Repo.Read("src", "Base.Ui", "Kit", "kit.css"));
     }
 
     [Fact]
     public void Dialogs_are_solid_and_close_when_the_page_changes()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.dialog\s*\{[^}]*background:\s*var\(--surface\)", styles);           // solid, never see-through
         Assert.DoesNotMatch(@"\.dialog\s*\{[^}]*(backdrop-filter|--glass)", styles);
         Assert.Matches(@"\.dialog-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
@@ -343,7 +343,7 @@ public partial class RuleFileTests
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and the "+" and "⋯" of the page at its end
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.dock\s*\{[^}]*position:\s*fixed[^}]*max-width:\s*460px[^}]*height:\s*var\(--pill-h\)[^}]*border-radius:\s*32px[^}]*backdrop-filter", styles);   // one fixed, round, frosted box, never wider than the screen
         Assert.Matches(@"\.tab\s*\{[^}]*flex:\s*none;\s*width:\s*64px", styles);                       // a place is a capsule of a fixed width, every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
@@ -364,15 +364,15 @@ public partial class RuleFileTests
     public void The_fonts_are_bundled_and_nothing_is_asked_from_another_server()
     {
         // COLOR-01: Inter Tight is a woff2 file of the base, named in @font-face by a relative address; no stylesheet or page names another server for a font
-        var tokens = Repo.Read("src", "Base.Ui", "Theme", "tokens.css");
+        var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Inter Tight""[^}]*src:\s*url\(""fonts/InterTightVariable\.woff2""\)", tokens);
         Assert.DoesNotContain("Space Grotesk", tokens);
         foreach (var name in new[] { "InterTightVariable.woff2" })
         {
-            var bytes = File.ReadAllBytes(Path.Combine(Repo.Root, "src", "Base.Ui", "Theme", "fonts", name));
+            var bytes = File.ReadAllBytes(Path.Combine(Repo.Root, "src", "Base.Ui", "Kit", "fonts", name));
             Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
         }
-        foreach (var licence in new[] { "InterTight-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Theme", "fonts", licence));
+        foreach (var licence in new[] { "InterTight-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Kit", "fonts", licence));
         Assert.Contains("font-src 'self'", Base.Service.SecurityHeaders.Csp);
         foreach (var css in Files(["src", "samples", "templates"], "*.css")) Assert.DoesNotMatch(@"@import\s+url\(\s*[""']?https?:|fonts\.(googleapis|gstatic)", File.ReadAllText(css));
     }
@@ -380,7 +380,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Contains("@keyframes drift", styles);
         Assert.Matches(@"@media \(prefers-reduced-motion: reduce\) \{[^}]*body::before[^}]*animation: none", styles);
         Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
@@ -402,11 +402,11 @@ public partial class RuleFileTests
             Assert.DoesNotMatch(@"--(?!accent-hue|accent-color|danger-hue)[a-z0-9-]+\s*:", text);        // an app does not redefine tokens (the red of faults may turn by its hue)
         }
         // in the base itself, colour values live in tokens.css; the styles only use the tokens (the white ground of the QR code is the one exception: a scanner needs it)
-        var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Theme", "base.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
+        var styles = Regex.Replace(Repo.Read("src", "Base.Ui", "Kit", "kit.css"), @"/\*.*?\*/|url\(""data:[^""]*""\)", "", RegexOptions.Singleline);
         Assert.Equal(["#fff"], Regex.Matches(styles, literal).Select(m => m.Value));
         Assert.Matches(@"\.qr\s*\{[^}]*#fff", styles);
         // the colour reaches the tokens through one place: the person's own (0.5.1), else the app's
-        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("src", "Base.Ui", "Theme", "tokens.css"));
+        Assert.Matches(@"--accent-base:\s*var\(--accent-person,\s*var\(--accent-color,\s*var\(--accent-from-hue\)\)\)", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         // the person's colour is a checked setting (#rrggbb only), applied before the first paint, and chosen on the settings card
         Assert.Contains("SettingRule.Colour(\"accent\", SettingScope.Person)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
         Assert.Contains("--accent-person", Repo.Read("src", "Base.Ui", "PageHost.cs"));          // the colour is a stylesheet of its own, linked before the first paint (/accent/rrggbb.css)
@@ -417,14 +417,14 @@ public partial class RuleFileTests
     [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.DoesNotMatch(@"\.(btn|tile)[^{]*:active\s*\{[^}]*border-radius", styles);      // no change of shape when pressed
         Assert.DoesNotMatch(@"\.btn\s*\{[^}]*transition:[^;}]*border-radius", styles);
         Assert.Matches(@"\.btn\s*\{[^}]*font:\s*600 ", styles);                             // semibold (B2)
         Assert.Matches(@"\.btn\.mini\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
         Assert.Matches(@"\.btn\.mini::after\s*\{[^}]*inset:\s*-5px", styles);
         Assert.Matches(@"\.nav,[^{]*\.tab,[^{]*\.btn,[^{]*\.chip,[^{]*\.table th[^{]*\{[^}]*user-select:\s*none", styles);
-        Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Theme", "tokens.css"));
+        Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
     }
 
@@ -433,14 +433,14 @@ public partial class RuleFileTests
     {
         // an absolutely placed child (a hidden input, a .sr-only label) is placed against its nearest positioned ancestor; when the scroller between
         // them has no position, the child escapes it and makes the whole page wider than the screen (caddy and todo, 0.5.0; docs/LESSONS.md, MOBILE-02)
-        foreach (var file in new[] { Repo.Path_("src", "Base.Ui", "Theme", "base.css"), Repo.Path_("src", "Base.Ui", "Theme", "catalog.css") })
+        foreach (var file in new[] { Repo.Path_("src", "Base.Ui", "Kit", "kit.css"), Repo.Path_("src", "Base.Ui", "Kit", "kit.css") })
         {
             var css = Regex.Replace(File.ReadAllText(file), @"/\*.*?\*/", "", RegexOptions.Singleline);
             foreach (Match m in Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}"))
                 if (Regex.IsMatch(m.Groups[2].Value, @"overflow(-x)?:\s*(auto|scroll)\b"))
                     Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
         }
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"html, body \{ overflow-x: clip; \}", styles);                                   // clip, not hidden: sticky bars keep working
         Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
     }
@@ -530,10 +530,10 @@ public partial class RuleFileTests
     public void Every_part_of_the_look_is_in_the_catalogue()
     {
         // 1.0: the catalogue is a page of C# examples, and CatalogueTests fails for a public component without an entry (KIT-02). What the files can still show: the look has no colour token that nothing uses,
-        var tokens = Regex.Matches(Repo.Read("src", "Base.Ui", "Theme", "tokens.css"), @"^\s*--([a-z0-9-]+):\s*light-dark\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
+        var tokens = Regex.Matches(Repo.Read("src", "Base.Ui", "Kit", "tokens.css"), @"^\s*--([a-z0-9-]+):\s*light-dark\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToArray();
         Assert.True(tokens.Length > 30);
         var styles = string.Concat(Files(["src"], "*.css").Where(f => Path.GetFileName(f) != "tokens.css").Select(File.ReadAllText));
-        var unused = tokens.Where(t => !styles.Contains($"var(--{t}") && !Repo.Read("src", "Base.Ui", "Theme", "tokens.css").Replace($"--{t}:", "").Contains($"var(--{t}")).ToArray();
+        var unused = tokens.Where(t => !styles.Contains($"var(--{t}") && !Repo.Read("src", "Base.Ui", "Kit", "tokens.css").Replace($"--{t}:", "").Contains($"var(--{t}")).ToArray();
         Assert.True(unused.Length == 0, "colour tokens nothing uses: " + string.Join(", ", unused));
         // and the catalogue page names every kind of building block the look has classes for
         var catalogue = string.Concat(Files(["src/Base.Web/Catalogue"], "*.cs").Select(File.ReadAllText));

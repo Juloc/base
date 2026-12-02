@@ -134,7 +134,7 @@ public partial class ScriptPartsTests
         Assert.StartsWith("<b-deferred data-src=\"/items/counts\" data-failed=\"Could not load.\" data-retry=\"Try again\">", html);
         Assert.Contains("class=\"deferred-box dh-80 dhp-120\"", html);
         Assert.Contains("<noscript><div class=\"deferred-hold dh-80 dhp-120\"><p class=\"deferred-note\">Needs script</p><a class=\"deferred-link\" href=\"/items/counts\">Show it</a></div></noscript>", html);   // without script: a quiet card of the same heights with one line and the plain link
-        Assert.Equal(["c/Deferred.css", "c/Deferred.js"], uses.Files);
+        Assert.Equal(["c/Deferred.js"], uses.Files);
         Assert.DoesNotContain("style=", html);                                                 // the height is a class, an inline style is forbidden (SEC-02)
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+=", html);
         // the same height on a phone needs no second class
@@ -147,7 +147,7 @@ public partial class ScriptPartsTests
         foreach (var bad in new[] { 0, 100, 3240 }) Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", bad)));
         Assert.Throws<ArgumentOutOfRangeException>(() => RenderDeferred(new Deferred("/x", 80, 90)));
         // every height the component allows has its class in the stylesheet, for the wide and for the phone
-        var css = new StreamReader(typeof(Deferred).Assembly.GetManifestResourceStream("assets/c/Deferred.css")!).ReadToEnd();
+        var css = new StreamReader(typeof(Deferred).Assembly.GetManifestResourceStream("assets/kit.css")!).ReadToEnd();
         for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step) { Assert.Contains($".dh-{px} {{ height: {px}px; }}", css); Assert.Contains($".dhp-{px} {{ height: {px}px; }}", css); }
         // an address with a scheme that is not allowed cannot be written
         Assert.Throws<ArgumentException>(() => RenderDeferred(new Deferred("javascript:alert(1)", 80)));
@@ -160,7 +160,7 @@ public partial class ScriptPartsTests
         var (kit, member, _, _) = await StartAsync(db);
         await using var _ = kit;
         var page = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        var css = await kit.Client.GetStringAsync(Regex.Match(page, "href=\"(/a/[0-9a-f]{16}/c/Deferred\\.css)\"").Groups[1].Value);
+        var css = await kit.Client.GetStringAsync(Regex.Match(page, "href=\"(/a/[0-9a-f]{16}/kit\\.css)\"").Groups[1].Value);
         var defined = Regex.Matches(css, @"\.(dh|dhp)-(\d+) \{ height: (\d+)px; \}").Select(m => (m.Groups[1].Value, int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value))).ToList();
         Assert.All(defined, d => Assert.Equal(d.Item2, d.Item3));
         for (var px = Deferred.Min; px <= Deferred.Max; px += Deferred.Step)
@@ -190,7 +190,7 @@ public partial class ScriptPartsTests
         // the list: a deferred part, a table whose rows are links and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.Equal(["c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
-        Assert.Equal(["tokens.css", "base.css", "pages.css", "c/LiveRegion.css", "c/Deferred.css", "c/Table.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
+        Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
         Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
@@ -259,7 +259,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<button class=\"btn ghost danger\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);   // the action, a plain submit button
         Assert.Contains("data-selected=\"{n} selected\"", html);                                // the words of the script come from the server
         Assert.Contains("<button class=\"btn mini\" type=\"button\" aria-pressed=\"false\" data-select>Select</button>", html);
-        Assert.Equal(["c/Table.css", "c/Table.js"], uses.Files);
+        Assert.Equal(["c/Table.js"], uses.Files);
         // no inline style, handler or script
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);

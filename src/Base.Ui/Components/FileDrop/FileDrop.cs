@@ -42,7 +42,7 @@ public sealed class FileDrop(string action, string name) : IComponent
 
     public void Write(ref Html h)
     {
-        h.Use("c/FileDrop.css"); h.Use("c/FileDrop.js");
+        h.Use("c/FileDrop.js");
         var multiple = Multiple || Folder;
         var titleKey = Folder && TitleKey == "drop.title" ? "drop.title_folder" : TitleKey;
         h.Open(Tag.Form); h.Class("drop-form"u8); h.Set(Attr.Method, "post"); h.Set(Attr.Action, action); h.Set(Enctype, "multipart/form-data");

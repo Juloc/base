@@ -8,7 +8,7 @@ public class ContrastTests
     [Fact]
     public void The_touch_target_is_at_least_44_px()
     {
-        var css = Repo.Read("src", "Base.Ui", "Theme", "tokens.css");
+        var css = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         var touch = Regex.Match(css, @"--touch:\s*(\d+)px");
         Assert.True(touch.Success && int.Parse(touch.Groups[1].Value) >= 44, "--touch must be at least 44px");
         Assert.Matches(@"--control-h:\s*var\(--touch\)", css);
@@ -17,7 +17,7 @@ public class ContrastTests
         Assert.Single(compact);
         Assert.Contains("not (pointer: coarse)", compact[0].Groups[1].Value);
         // and in the styles nothing a finger presses is given a smaller fixed height
-        var styles = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.btn\s*\{[^}]*min-height:\s*var\(--control-h\);\s*min-width:\s*var\(--control-h\)", styles);
         Assert.Matches(@"\.tab\s*\{[^}]*min-height:\s*var\(--touch\)", styles);
         Assert.Matches(@"\.switch\s*\{[^}]*min-height:\s*var\(--touch\)", styles);

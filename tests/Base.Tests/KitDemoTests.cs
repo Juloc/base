@@ -1,0 +1,93 @@
+using System.Text;
+using System.Text.RegularExpressions;
+using Base.Web.Catalogue;
+
+namespace Base.Tests;
+
+/// <summary>
+/// The Kit (src/Base.Ui/Kit/, decision 355): CSS, one font and one optional script, nothing from the server. <c>Kit/demo.html</c> is a static copy of the catalogue's markup: each of its sections (<c>data-example</c>) holds
+/// exactly what <c>/base/catalog</c> renders for that example (the catalogue renders through the components, so a component renders what the demo shows). The test compares them; with
+/// <c>KIT_DEMO_WRITE=1</c> it writes the demo again from the catalogue instead.
+/// </summary>
+public class KitDemoTests
+{
+    // the examples of the demo, in order: the main parts of the look
+    private static readonly string[] Examples = ["buttons", "choices", "chips", "notices-and-badges", "card", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "number-boxes", "result-card", "bar-chart--donut-and-line-chart", "ring--meter-and-spark", "empty-state", "capsule-and-tabs"];
+
+    // the head of the demo: the kit by relative path, nothing else. Light and dark follow the device (prefers-color-scheme); <html data-scheme="dark"> would force one; the colour is --accent-color on :root
+    private const string Head = """
+        <!doctype html>
+        <html lang="en">
+        <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Base Kit demo</title>
+        <link rel="stylesheet" href="tokens.css">
+        <link rel="stylesheet" href="kit.css">
+        </head>
+        <body>
+        <main class="cat-body">
+        <div class="cat-main">
+
+        """;
+
+    private static string Normalise(string html)
+    {
+        html = Regex.Replace(html, @"/a/[0-9a-f]{16}/icons\.svg#|/a/test/icons\.svg#", "#");        // the sprite is inline in the demo: an external <use> does not work from a file
+        html = Regex.Replace(html, @"(name=""_token""[^>]*value="")[^""]*", "$1demo");
+        html = Regex.Replace(html, @"(value="")[^""]{20,}(""[^>]*name=""_token"")", "$1demo$2");
+        return html;
+    }
+
+    private static Dictionary<string, string> Demos(string page)
+    {
+        var found = new Dictionary<string, string>();
+        foreach (Match m in Regex.Matches(page, @"<section class=""cat-item"" id=""c-([a-z0-9-]+)"">.*?<div class=""cat-demo"">(.*?)</div><pre class=""cat-code"">", RegexOptions.Singleline))
+            found[m.Groups[1].Value] = Normalise(m.Groups[2].Value);
+        return found;
+    }
+
+    [Fact]
+    public async Task The_demo_page_holds_the_markup_of_the_catalogue_and_needs_nothing_of_the_server()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+        var response = await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token));
+        var demos = Demos(await StartAppKit.Html(response));
+        foreach (var id in Examples) Assert.True(demos.ContainsKey(id), "the catalogue has no example '" + id + "'");
+
+        var path = Repo.Path_("src", "Base.Ui", "Kit", "demo.html");
+        var page = new StringBuilder();
+        page.Append(Head);
+        // the icon sprite inline (Kit/icons.svg): a page opened as a file cannot use an external svg, a server's page links it
+        var sprite = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "icons.svg"));
+        var inner = sprite[(sprite.IndexOf('>', sprite.IndexOf("<svg", StringComparison.Ordinal)) + 1)..sprite.LastIndexOf("</svg>", StringComparison.Ordinal)];
+        page.Append("<svg class=\"sprite\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">").Append(inner.Trim()).Append("</svg>\n");
+        foreach (var id in Examples)
+            page.Append($"<section class=\"demo\" data-example=\"{id}\">\n<h3 class=\"cat-title\">{id.Replace('-', ' ')}</h3>\n{demos[id]}\n</section>\n");
+        page.Append("</div>\n</main>\n<script src=\"kit.js\"></script>\n</body>\n</html>\n");
+        if (Environment.GetEnvironmentVariable("KIT_DEMO_WRITE") == "1") File.WriteAllText(path, page.ToString());
+        Assert.True(File.ReadAllText(path) == page.ToString(), "Kit/demo.html is out of date: run the test with KIT_DEMO_WRITE=1 to write it again from the catalogue");
+
+        // the demo links the kit by relative path and nothing else; no server address, no inline style
+        var html = File.ReadAllText(path);
+        Assert.Contains("href=\"tokens.css\"", html);
+        Assert.Contains("href=\"kit.css\"", html);
+        Assert.DoesNotMatch(@"<(link|script|img)[^>]*(href|src)=""(/|https?:)", html);
+        Assert.DoesNotContain("style=\"", html);
+    }
+
+    [Fact]
+    public void The_kit_folder_holds_css_font_and_one_script_and_carries_the_version_of_the_base()
+    {
+        var dir = Repo.Path_("src", "Base.Ui", "Kit");
+        var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/')).Order().ToArray();
+        Assert.Equal(["VERSION", "demo.html", "fonts/InterTight-OFL.txt", "fonts/InterTightVariable.woff2", "icons.svg", "kit.css", "kit.js", "tokens.css"], files);
+        Assert.Equal(File.ReadAllText(Repo.Path_("VERSION")).Trim(), File.ReadAllText(Path.Combine(dir, "VERSION")).Trim());
+        Assert.Contains("system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", File.ReadAllText(Path.Combine(dir, "tokens.css")));
+        // no dependency: the script imports nothing and the styles import nothing
+        Assert.DoesNotContain("import ", File.ReadAllText(Path.Combine(dir, "kit.js")));
+        Assert.DoesNotContain("@import", File.ReadAllText(Path.Combine(dir, "kit.css")));
+    }
+}

@@ -237,7 +237,7 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 3);
         var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
 
-        var sprite = Repo.Read("src", "Base.Ui", "Icons", "icons.svg");
+        var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
         var pages = new List<string>();
         foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" })
             pages.Add(await Page(kit, url, member));

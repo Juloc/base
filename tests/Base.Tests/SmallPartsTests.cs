@@ -33,7 +33,7 @@ public class SmallPartsTests
         // the files of the part exist and the script holds no text of its own (I18N-01)
         var assets = new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>());
         Assert.True(assets.Has("c/Copy.js"));
-        Assert.True(assets.Has("c/Copy.css"));
+        Assert.True(assets.Has("kit.css"));
     }
 
     [Fact]

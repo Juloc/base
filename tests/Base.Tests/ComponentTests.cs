@@ -56,7 +56,7 @@ public partial class ComponentTests
     public void The_sprite_is_the_one_icon_file_and_says_where_it_came_from()
     {
         // the file was made once by drawing every icon of the 0.x icon file (ui/icons.js, in the history of the repository) in both packs; it is the source of the icons now, and nothing makes it again
-        var sprite = Repo.Read("src", "Base.Ui", "Icons", "icons.svg");
+        var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
         Assert.Contains("ui/icons.js", sprite);
         Assert.False(File.Exists(Repo.Path_("src", "Base.Ui", "Icons", "make-icons.sh")));
         // every symbol is a symbol of the 24 px grid, and no id is there twice
@@ -161,14 +161,14 @@ public partial class ComponentTests
     [Fact]
     public void The_foot_of_a_dialog_wraps_so_that_three_buttons_never_widen_a_phone()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         Assert.Matches(@"(?m)^\.dialog-foot-end \{[^}]*flex-wrap: wrap", css);
     }
 
     [Fact]
     public void The_page_head_wraps_so_that_two_actions_leave_a_long_title_its_line()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Theme", "base.css"));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         var head = Regex.Match(css, @"^\.page-head \{[^}]*\}", RegexOptions.Multiline).Value;
         Assert.Contains("flex-wrap: wrap", head);
         Assert.Matches(@"(?m)^\.page-head-text \{[^}]*flex: 1 1 auto; min-width: 0;", css);                // the title may shrink to its own line, never to nothing beside the actions
@@ -278,7 +278,7 @@ public partial class ComponentTests
         var entered = new FormState(new FormData(new FormCollection(new Dictionary<string, StringValues> { ["done"] = "" })), new Dictionary<string, string>());
         Assert.DoesNotContain("checked", Render(new FormCheck("done", "t.label", entered, true)));
 
-        Assert.Equal("<label class=\"switch reverse\"><input type=\"checkbox\" role=\"switch\" name=\"s\" value=\"1\" checked><span class=\"switch-track\"></span><span class=\"switch-text\"><span>Label</span><span class=\"field-hint\">A hint</span></span></label>",
+        Assert.Equal("<label class=\"switch reverse\"><input type=\"checkbox\" role=\"switch\" name=\"s\" value=\"1\" checked><span class=\"sw\"></span><span class=\"switch-text\"><span>Label</span><span class=\"field-hint\">A hint</span></span></label>",
             Render(new FormSwitch("s", "t.label", FormState.Empty, true, "t.hint")));
 
         var seg = Render(new FormSegmented("scheme", "t.label", FormState.Empty, [new("auto", "t.a", Ic.Monitor), new("dark", "t.b")], "dark"));

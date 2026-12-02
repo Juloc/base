@@ -121,8 +121,7 @@ public sealed class DayList<TRow>(IReadOnlyList<TRow> rows, Func<TRow, DateOnly>
         var today = Today;
         var formId = Selection?.FormId;                      // made once: the property builds a new string at every call, and a row must not
         if (Selection is { } choose && !Fragment) { Form.Begin(ref h, choose.Action, "", formId); h.Close(Tag.Form); }
-        if (scripted) { h.Use("c/DayList.css"); h.Use("c/DayList.js"); }
-        else h.Use("c/DayList.css");
+        if (scripted) h.Use("c/DayList.js");
         var root = Fragment ? Tag.Div : scripted ? Tag.BDays : Tag.Section;
         h.Open(root); h.Class(Fragment ? "day-fragment"u8 : "day-list"u8);
         if (!Fragment)
@@ -236,7 +235,7 @@ public sealed class DaySelectButton(string listId = "day") : IComponent
 
     public void Write(ref Html h)
     {
-        h.Use("c/DayList.css");
+        
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Set(DataSelectFor, listId); h.T("table.select"); h.Close(Tag.Button);
     }
 }

@@ -23,7 +23,7 @@ public sealed class Ring(int value, int max) : IComponent
     public void Write(ref Html h)
     {
         if (State is not ("" or "ok" or "warn" or "danger")) throw new ArgumentException("A ring has no state '" + State + "' (empty, ok, warn or danger).", nameof(State));
-        h.Use("c/Ring.css");
+        
         h.Open(Tag.Span); h.Class("ring"u8); if (State.Length > 0) h.Class(State); h.Class(Share[PartWords.Percent(value, max)]);
         h.Set(Attr.Role, "img");
         if (LabelKey is not null) h.AttrT(Attr.AriaLabel, LabelKey, ("value", value), ("max", max));

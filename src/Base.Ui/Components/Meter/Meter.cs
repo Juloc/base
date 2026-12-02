@@ -63,7 +63,7 @@ public sealed class Meter : IComponent
     private void Open(ref Html h)
     {
         if (Tone is not ("" or "ok" or "warn" or "danger")) throw new ArgumentException("A meter has no tone '" + Tone + "' (empty, ok, warn or danger).", nameof(Tone));
-        h.Use("c/Meter.css");
+        
         h.Open(Tag.Div); h.Class("meter"u8); if (Bare) h.Class("bare"u8); if (Tone.Length > 0) h.Class(Tone); if (Cat is { } cat) h.Class(PartWords.Category(cat));
         h.Set(Attr.Role, "meter"); PartWords.Attribute(ref h, Attr.AriaLabel, LabelKey, LabelText);
     }
