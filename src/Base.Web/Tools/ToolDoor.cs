@@ -25,7 +25,7 @@ public static class ToolPaths
 /// </para>
 /// <para>
 /// The order of a request: the origin, the token (wrong ones are counted per address; 429 for a locked address, a right token never), the calls per minute of the token, the size of the body, the JSON, the method. A call: the tool (unknown is -32602), the role's
-/// permission, then a tool that changes anything is REFUSED <c>approval_needed</c> (<see cref="WriteGate"/>, the seam of TOOL-03; a token that only reads says <c>read_only</c>), else the arguments are bound as the JSON door binds them and the service is run through the
+/// permission, then a tool that changes anything is REFUSED <c>approval_needed</c> (<see cref="WriteGate"/>, the seam for the approvals of a later slice; a token that only reads says <c>read_only</c>), else the arguments are bound as the JSON door binds them and the service is run through the
 /// <see cref="RequestScope"/> as a page runs it. The answer is the service's output as JSON text, with anything shaped like a key, a token or a password taken out and cut to a size (<see cref="ToolAnswer"/>), and a second line of text says what was done to it.
 /// A failure of the call is a result with <c>isError</c>, never an HTTP error; the ones of the line (no token, too many calls, too large, not JSON) have their HTTP status.
 /// </para>
@@ -95,7 +95,7 @@ internal static class ToolDoor
     }
 
     /// <summary>
-    /// The gate before a tool that changes anything runs (TOOL-03, a later slice): for now nothing that changes anything runs through the door. A token that only reads says so (<c>read_only</c>); any other is told that the approval it needs does not exist yet
+    /// The gate before a tool that changes anything runs (the approvals, a later slice): for now nothing that changes anything runs through the door. A token that only reads says so (<c>read_only</c>); any other is told that the approval it needs does not exist yet
     /// (<c>approval_needed</c>). Null would mean "may run" and is never returned yet.
     /// </summary>
     private static (string Code, string Message)? WriteGate(Caller caller, ToolEntry tool) =>
