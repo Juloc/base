@@ -126,6 +126,7 @@ if [ -f "$start/budget-seed.sql" ]; then render "$start/budget-seed.sql" "$tests
 cp "$BASE_SRC/templates/app/screenshots.sh" "$target/dev/screenshots.sh" && chmod +x "$target/dev/screenshots.sh"
 [ ! -f "$BASE_SRC/templates/app/dependabot.yml" ] || cp "$BASE_SRC/templates/app/dependabot.yml" "$target/.github/dependabot.yml"
 
+warn_text_clashes "$target"
 echo "Made $title ($name) in $target from base $version."
 echo "  cd $target && docker compose up -d --build"
 echo "  docker compose logs app        (the setup code for the first account)"

@@ -395,9 +395,15 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             Hint.Of(hint).Write(ref b);
             if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref, body.ActionList).Write(ref b);
             b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
-            foreach (var c in body.Children) c.Write(ref b);
+            // the action bars of the page do not stay in the page: the pill of the frame carries them (a phone: "+" and "⋯"; wide: the floating bar)
+            List<ActionBar>? bars = null;
+            foreach (var c in body.Children)
+            {
+                if (c is ActionBar bar) (bars ??= []).Add(bar);
+                else c.Write(ref b);
+            }
             b.Close(Tag.Div);
-            ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges);
+            ShellFrame.End(ref b, shell, scope, caller, path, here, body.Badges, bars);
         }
         else
         {

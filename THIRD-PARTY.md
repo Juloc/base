@@ -8,17 +8,17 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 | Konscious.Security.Cryptography.Argon2 | the password hash (Argon2id) | MIT |
 | Microsoft.IdentityModel.JsonWebTokens (with Microsoft.IdentityModel.Tokens, Logging, Abstractions) | checks the signed tokens of the hub (sign-in through the hub) | MIT |
 
-In the browser there is no third-party code at all: no framework, no library, nothing from another server. The only third-party files are the two fonts below; the app serves them itself.
+In the browser there is no third-party code at all: no framework, no library, nothing from another server. The only third-party file is the font below; the app serves it itself.
 
-## Fonts
+## Font
 
-Both are variable fonts in the woff2 format, taken unchanged from their official sources, licensed under the SIL Open Font License 1.1 (the licence texts lie beside the files in `src/Base.Ui/Theme/fonts/`).
-They are used under the OFL as part of the program; they are not sold by themselves.
+A variable font in the woff2 format, licensed under the SIL Open Font License 1.1 (the licence text lies beside the file in `src/Base.Ui/Theme/fonts/`). It is used under the OFL as part of the program; it is not sold by itself.
 
 | Font | Used for | File | Source | Copyright |
 |---|---|---|---|---|
-| Inter 4.1 (variable, upright, weights 100 to 900) | text | `Theme/fonts/InterVariable.woff2` (352 KB) | `web/InterVariable.woff2` in `Inter-4.1.zip` of the release v4.1 of github.com/rsms/inter | Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter); licence `Theme/fonts/Inter-OFL.txt` |
-| Space Grotesk (variable, upright, weights 300 to 700) | headings | `Theme/fonts/SpaceGrotesk-Variable.woff2` (49 KB) | `fonts/woff2/SpaceGrotesk[wght].woff2` of github.com/floriankarsten/space-grotesk | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk); licence `Theme/fonts/SpaceGrotesk-OFL.txt` |
+| Inter Tight (variable, upright, weights 100 to 900) | text and headings | `Theme/fonts/InterTightVariable.woff2` (229 KB) | `ofl/intertight/InterTight[wght].ttf` of github.com/google/fonts (built from github.com/rsms/inter-gf-tight), packed to woff2 without any change to the glyphs or the axis (fontTools, brotli) | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight); licence `Theme/fonts/InterTight-OFL.txt` |
+
+Before 1.1 the base carried Inter and Space Grotesk; both are gone.
 
 The icons (`src/Base.Ui/Icons/icons.svg`, drawn once from the `ui/icons.js` of 0.x) are own drawings, taken from JulOS and extended in the same style. The older everyday ones (folder, cloud, globe, shield ...)
 follow the style of the Feather set by Cole Bemis (MIT License); where they match it, its MIT licence applies.

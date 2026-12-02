@@ -17,8 +17,13 @@ public enum BasePageSet
     People = 2,
     /// <summary>The settings every app has: the person's appearance and the installation's settings (<c>/settings/appearance</c>, <c>/settings/installation</c>).</summary>
     Settings = 4,
-    All = Account | People | Settings,
+    /// <summary>The AI through the hub or at its own address: the cards of it on <c>/settings/connections</c> and the page <c>/settings/ai</c>. An app that is itself the AI gateway leaves it out (the hub's sign-in card stays; the app's own <c>AiCard</c> and pages are the app's to leave out).</summary>
+    Ai = 8,
+    All = Account | People | Settings | Ai,
 }
+
+/// <summary>The groups of the base's pages the app shows (for the pages that adapt to it).</summary>
+internal sealed record ShownPages(BasePageSet Set);
 
 /// <summary>What an app tells the base about itself.</summary>
 /// <param name="Id">Short technical name (lower case, digits, dash): names the session cookie, so two apps on one host do not collide.</param>

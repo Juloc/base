@@ -36,4 +36,5 @@ esac
 copy_base "$app"
 new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
+warn_text_clashes "$app"
 echo "base $old -> $new ($BASE_FROM) in $app. Read the CHANGELOG of the base, then build and test the app."

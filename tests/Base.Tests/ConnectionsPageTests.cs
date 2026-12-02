@@ -102,8 +102,8 @@ public class ConnectionsPageTests
         Assert.DoesNotContain("/hub/remove", html);
         Assert.DoesNotContain("/ai/remove", html);
         // nothing needs script: the page has the registration of the worker and the module of the dropdown that improves the two choices (the selects work without it), never an inline script, a handler or a style
-        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/(pwa|c/Dropdown|c/Zone)\\.js\"").Count);
-        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "<script").Count);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/(pwa|c/Dock|c/Dropdown|c/Zone)\\.js\"").Count);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "<script").Count);
         Assert.DoesNotMatch(@"\son[a-z]+\s*=|\sstyle\s*=", html);
         // the proof of the sign-in is fresh: no note about confirming first
         Assert.DoesNotContain("first confirm that it is you", text);
@@ -358,6 +358,17 @@ public class ConnectionsPageTests
         await w.PostAsync("own-save", ("own_url", w.Ai.Url));
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%url' or key = 'ai.app_key'"));
         Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('hub.api_url', 'hub.app_key')"));
+    }
+
+    [Fact]
+    public async Task Saving_the_own_address_with_the_switch_off_says_so_and_stores_nothing()
+    {
+        await using var w = await World.CreateAsync(ai: true);
+        var off = await w.PostAsync("own-save", ("own_url", w.Ai!.Url));                                      // no ai_own: the switch is off
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, off.Response.StatusCode);
+        Assert.Contains("the switch", StartAppKit.Plain(off.Html));
+        Assert.Contains(w.Ai.Url, off.Html);                                                                    // what was typed is still there
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%url'"));
     }
 
     [Fact]

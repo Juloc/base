@@ -53,6 +53,19 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task The_action_bar_of_a_page_is_folded_into_the_pill()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 2);
+
+        var html = await Page(kit, "/", member);
+        Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
+        Assert.Matches("""<div class="dock"><nav class="shell-tabs".*<div class="dock-act" role="region" aria-label="[^"]+"><a class="btn primary dock-add" href="/items/new"><svg class="icon" """, html);
+    }
+
+    [Fact]
     public async Task The_places_follow_the_permissions_and_the_current_place_is_marked()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
