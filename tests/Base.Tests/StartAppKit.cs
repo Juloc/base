@@ -28,6 +28,15 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
     public TestAccounts Accounts { get; } = new(db);
     public string Origin { get; private set; } = "http://localhost";
 
+    /// <summary>Makes this server answer as another address (two apps in one test: each has its own origin, with a port, so the cookie and the origin check follow it). Plain http only for this machine.</summary>
+    public void UseOrigin(string origin)
+    {
+        Origin = origin;
+        Client.Dispose();                                   // a client cannot change its address once it sent a request
+        Client = App.GetTestClient();
+        Client.BaseAddress = new Uri(origin);
+    }
+
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 

@@ -29,6 +29,12 @@ public static partial class ConnectRules
     /// <summary>A one-time code: 256 random bits.</summary>
     public static string NewCode() => Base64Url(RandomNumberGenerator.GetBytes(32));
 
+    /// <summary>The state of an ask this app starts: 256 random bits, base64url (43 characters).</summary>
+    public static string NewState() => Base64Url(RandomNumberGenerator.GetBytes(32));
+
+    /// <summary>The code verifier of an ask this app starts (RFC 7636): 256 random bits, base64url, 43 characters (the rule allows 43 to 128).</summary>
+    public static string NewVerifier() => Base64Url(RandomNumberGenerator.GetBytes(32));
+
     /// <summary>A key of a connected app: 256 random bits with a prefix that says what it is. Shown to the app once, kept only as a hash.</summary>
     public static string NewKey() => KeyPrefix + Base64Url(RandomNumberGenerator.GetBytes(32));
 

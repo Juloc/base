@@ -98,7 +98,7 @@ public sealed class HubDirectory : IDisposable
         catch { socket.Dispose(); throw; }
     }
 
-    private static async Task<string> ReadAsync(HttpResponseMessage response, CancellationToken ct)
+    internal static async Task<string> ReadAsync(HttpResponseMessage response, CancellationToken ct)
     {
         await using var stream = await response.Content.ReadAsStreamAsync(ct);
         using var buffer = new MemoryStream();

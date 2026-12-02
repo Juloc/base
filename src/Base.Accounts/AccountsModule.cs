@@ -34,6 +34,8 @@ public static class AccountsModule
         services.TryAddSingleton(ConnectOptions.Off);       // an app that offers connect (BaseAppOptions.Connect) registers its options before this call (CONTRACT-03)
         services.AddSingleton<ConnectStore>();
         services.AddSingleton<ConnectedApps>();
+        services.AddSingleton<AppConnectionStore>();       // the asking half: the connects this app started and what they made (CONTRACT-03)
+        services.AddSingleton<AppConnections>();
         services.AddHostedService<SessionPurgeWorker>();
         return services;
     }
