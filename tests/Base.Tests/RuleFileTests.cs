@@ -353,7 +353,7 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", styles);              // the flat bar of 1.0 is gone
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.DoesNotContain("Take(5)", shell);                                                           // every place, not the first five
-        Assert.Contains("dock-add", shell);                                                                // the page's primary action is the "+"
+        Assert.Contains("pill-add", shell);                                                                // the page's primary action is the "+"
         Assert.Contains("PopoverTarget", shell);                                                           // the "⋯" is a popover: it opens without script
         var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
         Assert.True(script.Length < 1024, "the pill's script stays under 1 kB");

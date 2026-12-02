@@ -373,11 +373,11 @@ public partial class DoorPageTests
         // the number keyboard of the normal page, a plain text field on the page for a recovery code, a link between them (decision 79 did it with script)
         var normal = (await Send(kit, Get(kit, "/sign-in"))).Html;
         Assert.Contains("inputmode=\"numeric\"", normal);
-        Assert.Contains("<a class=\"quiet\" href=\"/sign-in?recovery=1\">Use a recovery code instead</a>", normal);
+        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in?recovery=1\">Use a recovery code instead</a>", normal);
         var plain = (await Send(kit, Get(kit, "/sign-in?recovery=1&next=%2F"))).Html;
         Assert.DoesNotContain("inputmode", plain);
         Assert.Contains("placeholder=\"Recovery code\"", plain);
-        Assert.Contains("<a class=\"quiet\" href=\"/sign-in?next=%2F\">Use the code from the app instead</a>", plain);
+        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in?next=%2F\">Use the code from the app instead</a>", plain);
         Assert.Equal("1", HiddenFields(plain)["recovery"]);
 
         var first = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, recovery[0], ("recovery", "1"))));
@@ -428,7 +428,7 @@ public partial class DoorPageTests
         Assert.Contains("lang=\"en\"", en);
         Assert.Contains("placeholder=\"Code from the app (6 digits)\"", en);
         // the mark of the app: its icon drawn from the same glyphs as the installed icon
-        Assert.Matches("""<span class="brand-mark"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true" focusable="false">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
+        Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true" focusable="false">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
         Assert.Contains("A small list of things to remember.", en);              // the line under the title: the description of the app
         Assert.Contains("Eine kleine Liste von Dingen, die man nicht vergessen will.", de);
     }

@@ -151,8 +151,9 @@ internal static partial class CatalogueExamples
                 [new("home", "catalog.field.home"), new("work", "catalog.field.work"), new("later", "catalog.field.later")], start: "work").Hint("catalog.field.hint"),
             new FormCheck("remind", "catalog.field.check", state, start: true),
             new FormSwitch("notify", "catalog.field.switch", state, start: true, hintKey: "catalog.field.switch_hint"),
+            new FormSwitch("trust", "catalog.field.trust", state, start: false, hintKey: "catalog.field.trust_hint"),
             new FormSegmented("view", "catalog.field.view", state,
-                [new("list", "catalog.field.list_view", Ic.List), new("grid", "catalog.field.grid_view", Ic.Sliders)], start: "list"),
+                [new("list", "catalog.field.list_view", Ic.List), new("grid", "catalog.field.grid_view", Ic.Sliders), new("table", "catalog.field.table_view")], start: "table"),
             new FormSlider("volume", "catalog.field.slider", state, 0, 100, 70),
             new Button("common.save"));
         // end
@@ -270,25 +271,26 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "List with an add row and a delete row", "A list in a card: rows with a round tile, a title, a second line and a tag; the entry that makes a new row is a normal row with an arrow, not a coloured link; the dangerous one is a row in soft red.", typeof(Card), typeof(Icon))]
+    [Example("Lists", "List with an add row and a delete row", "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a normal row with an arrow (addrow), not a coloured link. The dangerous one is a card of its own in soft red (delrow).", typeof(Card), typeof(Icon))]
     private static IComponent AiryListExample()
     {
         // show
-        return new Card("catalog.list.title",
-            new El(Tag.Ul,
-                new ListRow(new Lead(Ic.Inbox), new T("catalog.list.first"), new T("catalog.list.first_sub"), new Badge("catalog.badge.new", "accent")),
-                new ListRow(new Lead(Ic.Check), new T("catalog.list.second"), new T("catalog.list.second_sub"), new Badge("catalog.badge.done", "ok")),
-                new El(Tag.Li, new El(Tag.A,
-                    new El(Tag.Span, new Icon(Ic.Plus)).Class("row-lead"),
-                    new El(Tag.Span, new El(Tag.Span, new T("catalog.list.add")).Class("row-title")).Class("row-main")).Class("addrow").Set(Attr.Href, "/base/catalog")),
-                new El(Tag.Li, new El(Tag.A,
-                    new El(Tag.Span, new Icon(Ic.Trash)).Class("row-lead"),
-                    new El(Tag.Span, new El(Tag.Span, new T("catalog.list.delete")).Class("row-title")).Class("row-main")).Class("delrow").Set(Attr.Href, "/base/catalog"))
-            ).Class("list"));
+        return new El(Tag.Div,
+            new Card("catalog.list.title",
+                new El(Tag.Ul,
+                    new ListRow(new Lead(Ic.Inbox), new T("catalog.list.first"), new T("catalog.list.first_sub"), new Badge("catalog.badge.new", "wait")),
+                    new ListRow(new Lead(Ic.Check, "c"), new T("catalog.list.second"), new T("catalog.list.second_sub"), new Badge("catalog.badge.done", "ok")),
+                    new ListRow(new Lead("folder", "f"), new T("catalog.list.third"), new T("catalog.list.third_sub"), new Badge("catalog.badge.failed", "danger")),
+                    new El(Tag.Li, new El(Tag.A, new El(Tag.Span, new Icon(Ic.Plus)).Class("dot"), new T("catalog.list.add")).Class("addrow").Set(Attr.Href, "/base/catalog"))
+                ).Class("list")),
+            new El(Tag.A,
+                new El(Tag.Span, new Icon(Ic.Trash)).Class("dot"),
+                new El(Tag.Span, new El(Tag.Span, new T("catalog.list.delete")).Class("rn"), new El(Tag.Span, new T("catalog.list.delete_sub")).Class("rm")).Class("g"),
+                new Icon(Ic.Right, "chev")).Class("card").Class("delrow").Set(Attr.Href, "/base/catalog")).Class("stack");
         // end
     }
 
-    [Example("Lists", "Values box and number trio", "A box of values to check (a name at the left, the value at the right) and three numbers side by side. Markup and CSS only; the class names are those of the Family Design page (block vals, bt, kv, trio).", typeof(El))]
+    [Example("Lists", "Values box and number trio", "A box of values to check (a name at the left, the value at the right) with a quiet line under it. Markup and CSS only; the class names are those of the Family Design page (block vals, bt, kv, quiet).", typeof(El))]
     private static IComponent ValuesExample()
     {
         // show
@@ -297,10 +299,21 @@ internal static partial class CatalogueExamples
                 new El(Tag.Div, new T("catalog.vals.title")).Class("bt"),
                 new El(Tag.Div, new El(Tag.Span, new T("catalog.vals.name")).Class("k"), new El(Tag.Span, new T("catalog.vals.name_v")).Class("v")).Class("kv"),
                 new El(Tag.Div, new El(Tag.Span, new T("catalog.vals.size")).Class("k"), new El(Tag.Span, new T("catalog.vals.size_v")).Class("v")).Class("kv")).Class("block").Class("vals"),
+            new El(Tag.P, new Icon(Ic.Globe), new T("catalog.vals.note")).Class("quiet"));
+        // end
+    }
+
+    [Example("Lists", "Progress and numbers", "A card with a tag and a line, the number trio (a number and its label, three side by side) and a meter under it. Markup and CSS only (card hero2, trio, meter, mfill).", typeof(El))]
+    private static IComponent ProgressExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.Div, new Badge("catalog.hero.badge", "ok"), new El(Tag.Span, new T("catalog.hero.sub")).Class("rm")).Class("hs"),
             new El(Tag.Div,
-                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.a_v")), new El(Tag.Span, new T("catalog.trio.a"))),
-                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.b_v")), new El(Tag.Span, new T("catalog.trio.b"))),
-                new El(Tag.Div, new El(Tag.Strong, new T("catalog.trio.c_v")), new El(Tag.Span, new T("catalog.trio.c")))).Class("trio")).Class("stack");
+                new El(Tag.Div, new El(Tag.B, new T("catalog.trio.a_v")), new El(Tag.Span, new T("catalog.trio.a"))),
+                new El(Tag.Div, new El(Tag.B, new T("catalog.trio.b_v")), new El(Tag.Span, new T("catalog.trio.b"))),
+                new El(Tag.Div, new El(Tag.B, new T("catalog.trio.c_v")), new El(Tag.Span, new T("catalog.trio.c")))).Class("trio"),
+            new El(Tag.Div, new El(Tag.I).Class("mfill").Class("meter-w-31")).Class("meter")).Class("card").Class("hero2");
         // end
     }
 
@@ -309,8 +322,30 @@ internal static partial class CatalogueExamples
     {
         // show
         return new El(Tag.Div,
-            new El(Tag.Span, new Icon(Ic.Check)).Class("res"),
-            new El(Tag.Div, new El(Tag.H3, new T("catalog.res.title")), new El(Tag.P, new T("catalog.res.text")))).Class("resbox");
+            new El(Tag.Span, new Icon(Ic.Check)).Class("ring"),
+            new El(Tag.Div, new El(Tag.Div, new T("catalog.res.title")).Class("rn"), new El(Tag.Div, new T("catalog.res.text")).Class("rm"))).Class("resbox");
+        // end
+    }
+
+    [Example("Frame", "Pill", "The bar of a phone: one floating box with the places as round icon buttons, the current one in the colour. The real bar is fixed at the bottom of the page; this one lies in the flow (pill inline). A place has its name for a screen reader.", typeof(Icon))]
+    private static IComponent PillExample()
+    {
+        // show
+        static El Place(string icon, string label, bool on = false) { var a = new El(Tag.A, new El(Tag.Span, new Icon(icon)).Class("tab-pill"), new El(Tag.Span, new T(label))).Class("tab").Set(Attr.Href, "/base/catalog"); if (on) a.Set(Attr.AriaCurrent, "page"); return a; }
+        return new El(Tag.Div,
+            new El(Tag.Nav, new El(Tag.Div, Place("home", "catalog.side.home", true), Place("grid", "catalog.side.lists"), Place("activity", "catalog.side.usage"), Place("sliders", "catalog.side.settings")).Class("tabs-scroll")).Class("shell-tabs")).Class("pill").Class("inline");
+        // end
+    }
+
+    [Example("Frame", "Side menu", "The menu of a wide screen: a card with the mark and the name of the app, the places as soft rows, the current one tinted, and the foot at the bottom. The real menu is as high as the page; this one lies in the flow (side inline).", typeof(Icon))]
+    private static IComponent SideExample()
+    {
+        // show
+        static El Item(string icon, string label, bool on = false) { var a = new El(Tag.A, new Icon(icon), new El(Tag.Span, new T(label))).Class("nav-item").Set(Attr.Href, "/base/catalog"); if (on) a.Set(Attr.AriaCurrent, "page"); return a; }
+        return new El(Tag.Aside,
+            new El(Tag.A, new El(Tag.Span, new Icon("spark")).Class("btile"), new El(Tag.B, new T("catalog.side.app"))).Class("brand").Set(Attr.Href, "/base/catalog"),
+            new El(Tag.Nav, Item("home", "catalog.side.home", true), Item("grid", "catalog.side.lists"), Item("activity", "catalog.side.usage")).Class("nav"),
+            new El(Tag.Nav, Item("sliders", "catalog.side.settings")).Class("nav").Class("nav-foot")).Class("side").Class("inline");
         // end
     }
 
@@ -354,7 +389,7 @@ internal static partial class CatalogueExamples
             new Notice("danger", new T("catalog.notice.danger")),
             new El(Tag.Div,
                 new Badge("catalog.badge.open"), new Badge("catalog.badge.done", "ok"), new Badge("catalog.badge.late", "warn"),
-                new Badge("catalog.badge.failed", "danger"), new Badge("catalog.badge.new", "accent")).Class("cluster")).Class("stack");
+                new Badge("catalog.badge.failed", "danger"), new Badge("catalog.badge.new", "accent"), new Badge("catalog.badge.error", "fail")).Class("cluster")).Class("stack");
         // end
     }
 
@@ -446,7 +481,7 @@ internal static partial class CatalogueExamples
     private static IComponent GlyphExample()
     {
         // show
-        return new El(Tag.Span, Glyph.Alert).Class("brand-mark");
+        return new El(Tag.Span, Glyph.Alert).Class("btile");
         // end
     }
 

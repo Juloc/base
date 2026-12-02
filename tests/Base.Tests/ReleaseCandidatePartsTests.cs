@@ -35,7 +35,7 @@ public class ReleaseCandidatePartsTests
         RowAction.Link(ref h, "/blocks/", "a-1", "/release", "common.save", Ic.Check, RowKind.Main);
         RowAction.Link(ref h, "/blocks/", "a-1", "/edit", "common.save", Ic.Edit);
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
-        Assert.Contains("<a class=\"btn mini tick\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
+        Assert.Contains("<a class=\"btn sm tick\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
         Assert.Contains("<span class=\"btn-text\">Save</span></a>", html);
         Assert.Single(Regex.Matches(html, "btn-text"));                                       // the quiet one is an icon with its label already
         Assert.Contains("aria-label=\"Save\" title=\"Save\"", html);

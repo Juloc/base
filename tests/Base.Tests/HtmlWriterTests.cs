@@ -117,7 +117,7 @@ public class HtmlWriterTests
     public void An_element_component_adds_its_classes_and_checks_its_address()
     {
         var link = new El(Tag.A, new Text("<go>")).Class("btn").Class("primary").Set(Attr.Href, "/x");
-        Assert.Equal("<a class=\"btn primary\" href=\"/x\">&lt;go&gt;</a>", Render((ref Html h) => link.Write(ref h)));
+        Assert.Equal("<a class=\"btn go\" href=\"/x\">&lt;go&gt;</a>", Render((ref Html h) => link.Write(ref h)));
         var bad = new El(Tag.A).Set(Attr.Href, "javascript:alert(1)");
         Assert.Throws<ArgumentException>(() => Render((ref Html h) => bad.Write(ref h)));
     }

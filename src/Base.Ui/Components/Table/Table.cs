@@ -207,7 +207,7 @@ public sealed class Table<TRow> : IComponent
         {
             // the button that starts choosing exists only with script (Table.css shows it only then), and holds its room from the first paint
             h.Open(Tag.Div); h.Class("bulk-tools"u8);
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("mini"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
             h.Close(Tag.Div);
         }
         h.Open(Tag.Div); h.Class("table-wrap"u8);
@@ -460,14 +460,14 @@ public sealed class Table<TRow> : IComponent
 public enum RowKind { Main, Quiet, Danger, Done }
 
 /// <summary>
-/// The small buttons of a row (<c>btn mini</c>), written straight into the action cell: a link to another page, or a small form that posts. The address is made of a fixed start, the id of the row and a
+/// The small buttons of a row (<c>btn sm</c>), written straight into the action cell: a link to another page, or a small form that posts. The address is made of a fixed start, the id of the row and a
 /// fixed end, so nothing is built per row. On a phone only the main action stays beside the row; the quiet ones are reached on the row's own page.
 /// </summary>
 public static class RowAction
 {
     private static void Look(ref Html h, RowKind kind, string icon)
     {
-        h.Class("btn"u8); h.Class("mini"u8);
+        h.Class("btn"u8); h.Class("sm"u8);
         if (kind != RowKind.Main) { h.Class("quiet"u8); h.Class("icon-only"u8); }
         if (kind == RowKind.Danger) h.Class("danger-ink"u8);
         if (kind == RowKind.Done) h.Class("done"u8);

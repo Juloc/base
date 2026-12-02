@@ -344,7 +344,7 @@ public sealed class FormSlider(string name, string labelKey, FormState state, in
         var value = state.ValueIn(h.FormId, name, start.ToString(System.Globalization.CultureInfo.InvariantCulture));
         h.Use("kit.js");
         FieldFrame.Begin(ref h, error);
-        h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
+        h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Open(Tag.B); h.Class("rv"u8); h.Text(value); h.Close(Tag.B); h.Close(Tag.Label);
         h.Open(Tag.Input); h.Class("rng"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, name); h.Set(Attr.Type, "range"); h.Set(Attr.Value, value);
         h.Set(Attr.Min, min.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Set(Attr.Max, max.ToString(System.Globalization.CultureInfo.InvariantCulture));
         h.Set(Attr.Step, step.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -362,7 +362,8 @@ public sealed class FormSegmented(string name, string labelKey, FormState state,
         var chosen = state.ValueIn(h.FormId, name, start);
         h.Open(Tag.Div); h.Class("field"u8);
         h.Open(Tag.Span); h.Class("field-label"u8); h.T(labelKey); h.Close(Tag.Span);
-        h.Open(Tag.Div); h.Class("seg"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Open(Tag.Div); h.Class("mini"u8); h.Set(Attr.Role, "radiogroup"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Open(Tag.Span); h.Class("thumb"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span);
         foreach (var c in choices)
         {
             h.Open(Tag.Label);
@@ -380,7 +381,7 @@ public sealed class FormSegmented(string name, string labelKey, FormState state,
 
 public enum ButtonKind { Tonal, Primary, Quiet, Danger, QuietDanger, Outline, Neutral }
 
-/// <summary>The classes 0.x gives a button of each kind (<c>btn</c>, <c>btn primary</c>, <c>btn ghost</c>, ...).</summary>
+/// <summary>The classes 0.x gives a button of each kind (<c>btn</c>, <c>btn go</c>, <c>btn ghost</c>, ...).</summary>
 internal static class ButtonLook
 {
     public static void Classes(ref Html h, ButtonKind kind, bool iconOnly, bool wide)
@@ -388,10 +389,10 @@ internal static class ButtonLook
         h.Class("btn"u8);
         switch (kind)
         {
-            case ButtonKind.Primary: h.Class("primary"u8); break;
+            case ButtonKind.Primary: h.Class("go"u8); break;
             case ButtonKind.Quiet: h.Class("ghost"u8); break;
-            case ButtonKind.Danger: h.Class("danger"u8); break;
-            case ButtonKind.QuietDanger: h.Class("ghost"u8); h.Class("danger"u8); break;
+            case ButtonKind.Danger: h.Class("dgo"u8); break;
+            case ButtonKind.QuietDanger: h.Class("ghost"u8); h.Class("dgo"u8); break;
             case ButtonKind.Outline: h.Class("outline"u8); break;
             case ButtonKind.Neutral: h.Class("neutral"u8); break;
         }
@@ -501,7 +502,7 @@ public sealed class Hint : IComponent
         h.Open(Tag.Span); h.Class("toast-text"u8);
         if (_values.Length > 0) h.T(_key, _values); else h.T(_key);
         h.Close(Tag.Span);
-        if (action is { } link) { h.Open(Tag.A); h.Class("btn"u8); h.Class("mini"u8); h.Class("toast-action"u8); h.Set(Attr.Href, link.Href); h.T(link.LabelKey); h.Close(Tag.A); }
+        if (action is { } link) { h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("toast-action"u8); h.Set(Attr.Href, link.Href); h.T(link.LabelKey); h.Close(Tag.A); }
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
