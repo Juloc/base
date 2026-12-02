@@ -38,16 +38,16 @@ public sealed class AuditStore(NpgsqlDataSource db, TimeProvider time)
     /// <summary>
     /// One line for one call through the tool door (TOOL-05): the person, and in the detail how it came, the client, the tool and the result code (<c>via=token client=Laptop tool=read_items result=ok</c>). Never a value or an answer: the caller passes
     /// short words and nothing else. For a write that RAN (TOOL-03) two more words: <paramref name="mode"/> (<c>approved</c>, <c>freed</c> or <c>do_and_tell</c>, how it came to run) and <paramref name="id"/>, the id of the thing it made or changed (a Guid
-    /// the app made, never text a person or a model typed), so the person can find it again and an undo knows what to undo. The newest <see cref="KeepToolCalls"/> such lines stay, and the general trim is not run, so a flood of calls can never take more than
+    /// the app made, never text a person or a model typed), so the person can find it again and an undo knows what to undo. A call that came with the hub's statement also has <paramref name="cli"/>, the id of the client the hub named (<c>cli=ai</c>, after the client's name), and always a <paramref name="mode"/>: how it came to run, or the mode the statement claimed when it did not run. The newest <see cref="KeepToolCalls"/> such lines stay, and the general trim is not run, so a flood of calls can never take more than
     /// that many places of the <see cref="Keep"/>.
     /// </summary>
-    public async Task AddToolCallAsync(string userName, string via, string client, string tool, string result, string? ip = null, string? mode = null, Guid? id = null, CancellationToken ct = default) =>
+    public async Task AddToolCallAsync(string userName, string via, string client, string tool, string result, string? ip = null, string? mode = null, Guid? id = null, CancellationToken ct = default, string? cli = null) =>
         // ONE statement, so one trip (the door counts it): the new line, and the trim of the older ones to one fewer than the limit (the new line is not seen by the trim, which runs on the same snapshot)
         await db.ExecAsync("""
             with added as (insert into account_audit (at, user_name, event, detail, ip) values ($1, $2, $3, $4, $5) returning id)
             delete from account_audit where event = $3 and id < coalesce((select min(id) from (select id from account_audit where event = $3 order by id desc limit $6) k), 0)
             """, ct, time.GetUtcNow(), Cut(userName, 40)!, ToolCallEvent,
-            Cut($"via={via} client={client} tool={tool} result={result}{(mode is null ? "" : " mode=" + mode)}{(id is { } made ? " id=" + made.ToString("D") : "")}", 400), Cut(ip, 60), KeepToolCalls - 1);
+            Cut($"via={via} client={client}{(cli is null ? "" : " cli=" + cli)} tool={tool} result={result}{(mode is null ? "" : " mode=" + mode)}{(id is { } made ? " id=" + made.ToString("D") : "")}", 400), Cut(ip, 60), KeepToolCalls - 1);
 
     /// <summary>The event that says a person undid a call of an AI from the activity page: its detail is <c>of=&lt;id of the line&gt; tool=&lt;tool&gt;</c>. It is written before the undo runs, so a second press finds it and does nothing (see <see cref="ClaimUndoAsync"/>).</summary>
     public const string ToolUndoEvent = "tool.undo";

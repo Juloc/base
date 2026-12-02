@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Base.Accounts;
@@ -13,6 +15,9 @@ namespace Base.Web;
 public static class ToolPaths
 {
     public const string Mcp = "/api/mcp/v1";
+
+    /// <summary>The header that carries the hub's signed statement for a call (SEC-07, TOOL-03), together with <c>Authorization: Bearer &lt;the connect key of the ai app, scope tools&gt;</c>.</summary>
+    public const string StatementHeader = "X-Hub-Statement";
 }
 
 /// <summary>
@@ -20,8 +25,16 @@ public static class ToolPaths
 /// stream, written by hand, the same methods, shapes and protocol versions as the door of the <c>ai</c> app and of JulOS (<see cref="Versions"/>): <c>initialize</c>, <c>notifications/initialized</c> (and any message without an id: only accepted, 202),
 /// <c>ping</c>, <c>tools/list</c> and <c>tools/call</c>; a batch (a JSON array) is refused with 400, any other method is the JSON-RPC error <c>-32601</c>.
 /// <para>
-/// The ONE way in is <c>Authorization: Bearer &lt;access token&gt;</c> (<see cref="TokenCallerReader"/>); the session cookie is never read here and nothing under this path reads one (SEC-07: a web page can never make a browser call this door). The seam for the hub's
-/// signed statement (<see cref="Via.Hub"/>, a later slice) is <see cref="ReadCallerAsync"/>: the one place that turns a request into a person. A request with an <c>Origin</c> that is not this host is refused before anything else (a browser page has no business here).
+/// There are two ways in, both a bearer, and the session cookie is never read here and nothing under this path reads one (SEC-07: a web page can never make a browser call this door). <b>Without</b> the header <see cref="ToolPaths.StatementHeader"/>
+/// the bearer is an access token (<see cref="TokenCallerReader"/>): the token's own person, never anyone else; a bearer that is the connect key of an app is refused (<c>statement_required</c>), because a connected app is never a person by itself. <b>With</b> the header, the bearer must be
+/// the connect key of an app that holds the scope <c>tools</c> and the header the hub's signed statement for exactly this call (<see cref="HubStatementReader"/>, <see cref="HubTokens.ValidateStatementAsync"/>): the call then runs as the one person the statement names
+/// (<see cref="HubCallerReader"/>, <see cref="Via.Hub"/>). An access token with the header is refused as a wrong key. <see cref="ReadCallerAsync"/> is the one place that turns a request into a person or a pending statement. A request with an <c>Origin</c> that is not this host
+/// is refused before anything else (a browser page has no business here).
+/// </para>
+/// <para>
+/// The checks of a statement, in this order: 1 the key (scope <c>tools</c>), 2 the type and the signature, 3 <c>iss</c>, <c>aud</c>, <c>exp</c> and <c>iat</c>, 4 <c>azp</c> against the id the connected app gave (all before the body is read); then, with the body, 5 the tool and the
+/// fingerprint of the arguments against this very call (a request that is not a tool call is read as the tool <c>tools/list</c> or <c>ping</c> with <c>params</c> as its arguments), 6 the <c>jti</c> is used once (<see cref="StatementReplays"/>), 7 the person (<c>sub</c>, else <c>not_found</c>);
+/// and, at the gate, 8 the mode (<see cref="ToolGate"/>). A failure of 1 to 6 is 401 <c>invalid_statement</c> with the word of the check in <c>data.reason</c> (never a value), 7 is 404 <c>not_found</c>.
 /// </para>
 /// <para>
 /// The order of a request: the origin, the token (wrong ones are counted per address; 429 for a locked address, a right token never), the calls per minute of the token, the size of the body, the JSON, the method. A call: the tool (unknown is -32602), the role's
@@ -62,7 +75,7 @@ internal static class ToolDoor
     }
 
     /// <summary>An error as a JSON-RPC object: <c>data.code</c> is the code for programs, <c>message</c> the English text for a person.</summary>
-    private static Task Error(HttpContext ctx, int status, JsonElement? id, int rpcCode, string code, string message, int? retryAfter = null)
+    private static Task Error(HttpContext ctx, int status, JsonElement? id, int rpcCode, string code, string message, int? retryAfter = null, string? reason = null)
     {
         if (retryAfter is { } s) ctx.Response.Headers.RetryAfter = s.ToString(CultureInfo.InvariantCulture);
         if (status == StatusCodes.Status401Unauthorized) ctx.Response.Headers.WWWAuthenticate = "Bearer";
@@ -72,26 +85,93 @@ internal static class ToolDoor
             w.WriteStartObject("error");
             w.WriteNumber("code", rpcCode);
             w.WriteString("message", message);
-            w.WriteStartObject("data"); w.WriteString("code", code); w.WriteEndObject();
+            w.WriteStartObject("data"); w.WriteString("code", code); if (reason is not null) w.WriteString("reason", reason); w.WriteEndObject();
             w.WriteEndObject();
         });
     }
 
     // ---- the way in ----
 
+    private enum EntryKind { Token, Hub, Missing, Locked, InvalidToken, StatementRequired, InvalidStatement, Unavailable }
+
+    /// <param name="Caller">The caller of an access token.</param>
+    /// <param name="Hub">The checked statement (checks 1 to 4) of a connect key; its person is found after the body is read.</param>
+    /// <param name="Reason">For a refused statement: the word of the check that failed.</param>
+    private readonly record struct Entry(EntryKind Kind, Caller? Caller = null, int Wait = 0, HubStatement? Hub = null, ConnectedApp? App = null, string? Reason = null);
+
+    /// <summary>This app's own public origin as the request reached it, in the one form of an origin: what the hub's <c>aud</c> must be.</summary>
+    private static string? OwnOrigin(HttpRequest request) => ConnectRules.OriginOf($"{request.Scheme}://{request.Host}");
+
     /// <summary>
-    /// The one place that turns a request into a person: the access token of the <c>Authorization</c> header. The hub's signed statement (<see cref="Via.Hub"/>) joins here in a later slice, ahead of the token and never beside the cookie.
-    /// The outcome says what to answer when there is no caller.
+    /// The one place that turns a request into a person: with the header of the hub's statement the connect key and the statement (checks 1 to 4, <see cref="HubStatementReader"/>), without it the access token of the <c>Authorization</c> header. A connect key
+    /// without the header is never read as a token. The outcome says what to answer when there is no caller yet.
     /// </summary>
-    private static async Task<(Caller? Caller, BearerOutcome Outcome, int Wait, ToolStatement? Statement)> ReadCallerAsync(HttpContext ctx, RequestScope scope, CancellationToken ct)
+    private static async Task<Entry> ReadCallerAsync(HttpContext ctx, RequestScope scope, CancellationToken ct)
     {
-        var reader = ctx.RequestServices.GetRequiredService<TokenCallerReader>();
+        var sp = ctx.RequestServices;
+        var statements = ctx.Request.Headers[ToolPaths.StatementHeader];
+        var key = ConnectedApps.BearerOf(ctx.Request);
+        if (statements.Count > 0)
+        {
+            if (key is null) return new(EntryKind.Missing);
+            if (statements.Count != 1 || OwnOrigin(ctx.Request) is not { } own) return new(EntryKind.InvalidStatement, Reason: "malformed");
+            var read = await sp.GetRequiredService<HubStatementReader>().ReadAsync(key, statements[0]!, own, scope.Client.Address, ct);
+            if (read.Statement is { } st && read.App is { } app) return new(EntryKind.Hub, Hub: st, App: app);
+            return read.Failure switch
+            {
+                HubStatementReader.KeyWord => new(EntryKind.InvalidToken),
+                "no_hub" or "hub_unreachable" or "keys" => new(EntryKind.Unavailable, Reason: read.Failure),
+                _ => new(EntryKind.InvalidStatement, Reason: read.Failure),
+            };
+        }
+        // a connect key is never a person by itself: it is told so, and the token reader never sees it (it would count it as a wrong token)
+        if (key is not null && key.StartsWith(ConnectRules.KeyPrefix, StringComparison.Ordinal)) return new(EntryKind.StatementRequired);
+
+        var reader = sp.GetRequiredService<TokenCallerReader>();
         // the token's "last used" is written on a connection of its own (at most once a minute); it is counted apart from the call, as the renewal of a session is
         var before = RequestDb.Enter(scope.Renewal);
-        BearerRead read;
-        try { read = await reader.ReadBearerAsync(scope.Sql, ctx.Request.Headers.Authorization.ToString(), scope.Client.Address, ct); }
+        BearerRead read2;
+        try { read2 = await reader.ReadBearerAsync(scope.Sql, ctx.Request.Headers.Authorization.ToString(), scope.Client.Address, ct); }
         finally { RequestDb.Enter(before); }
-        return (read.Caller, read.Outcome, read.WaitSeconds, null);          // a token claims nothing (no statement): the statement of the hub, a later slice, joins here with its mode and the fingerprint of the approved values
+        return read2.Outcome switch
+        {
+            BearerOutcome.Accepted => new(EntryKind.Token, read2.Caller),          // a token claims nothing (no statement): a read is a read and a write needs what the app's own list of freed tools says
+            BearerOutcome.NoCredentials => new(EntryKind.Missing),
+            BearerOutcome.Locked => new(EntryKind.Locked, Wait: read2.WaitSeconds),
+            _ => new(EntryKind.InvalidToken),
+        };
+    }
+
+    /// <summary>
+    /// Checks 5 to 7 of a statement, with the request (<see cref="ToolDoor"/>): the statement is for exactly this call (the tool, and the fingerprint of the arguments really given), it is used once, and its <c>sub</c> is an active person of this app. Returns the caller (and the statement
+    /// the gate reads), or the answer to give: the word of the failed check, or null for "not found".
+    /// </summary>
+    private static async Task<(Caller? Caller, ToolStatement? Statement, string? Reason, bool Unavailable)> ResolveHubAsync(IServiceProvider sp, RequestScope scope, Entry entry, string method, JsonElement parameters, CancellationToken ct)
+    {
+        var st = entry.Hub!;
+        string? subject;
+        JsonElement arguments;
+        if (method == "tools/call")
+        {
+            subject = parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+            arguments = parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("arguments", out var a) ? a : default;
+        }
+        else { subject = method; arguments = parameters; }
+        // 5: this call and no other
+        if (!string.Equals(subject, st.Tool, StringComparison.Ordinal)) return (null, null, "tool", false);
+        string actual;
+        try { actual = ToolArgs.Fingerprint(arguments); }
+        catch (FormatException) { return (null, null, "args", false); }                       // arguments that cannot be fingerprinted can never be what was approved
+        if (!string.Equals(actual, st.Args, StringComparison.Ordinal)) return (null, null, "args", false);
+        // 6: once
+        switch (sp.GetRequiredService<StatementReplays>().TryUse(st.Azp, st.Jti, st.ExpiresAt))
+        {
+            case ReplayOutcome.Replayed: return (null, null, "replay", false);
+            case ReplayOutcome.Full: return (null, null, "busy", true);
+        }
+        // 7: the person
+        var caller = await HubCallerReader.ReadAsync(scope.Sql, st.Sub, entry.App!.Id, st.ClientName, st.Mode == ToolMode.Approved, ct);
+        return (caller, new ToolStatement(st.Mode, st.Args, st.ClientId), null, false);
     }
 
     /// <summary>
@@ -122,6 +202,13 @@ internal static class ToolDoor
         return (gate, new ToolRun(gate.Code, null, null, null, gate.Message, preview));
     }
 
+    /// <summary>A refused statement: 401 with the word of the check that failed (never a value of the statement); the log gets the same word.</summary>
+    private static Task StatementRefused(HttpContext ctx, IServiceProvider sp, string reason, JsonElement? id = null)
+    {
+        sp.GetRequiredService<ILoggerFactory>().CreateLogger("Base.Web.ToolDoor").LogWarning("A statement of the hub was refused ({Reason}).", reason);
+        return Error(ctx, StatusCodes.Status401Unauthorized, id, -32001, "invalid_statement", $"The hub's statement is not valid for this call ({reason}).", reason: reason);
+    }
+
     // ---- the request ----
 
     private static async Task HandleAsync(HttpContext ctx)
@@ -139,16 +226,25 @@ internal static class ToolDoor
         // a browser page that is not this app has no business at this door (the answer could not be read by it anyway: no CORS headers are sent)
         if (request.Headers.ContainsKey("Origin") && !RequestChecks.SameOrigin(request)) { await Error(ctx, StatusCodes.Status403Forbidden, null, -32001, "origin_refused", "A request from another origin is refused."); return; }
 
-        var (caller, outcome, wait, statement) = await ReadCallerAsync(ctx, scope, ct);
-        switch (outcome)
+        var entry = await ReadCallerAsync(ctx, scope, ct);
+        switch (entry.Kind)
         {
-            case BearerOutcome.NoCredentials: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "missing_token", "Authorization: Bearer <access token> is missing."); return;
-            case BearerOutcome.Locked: await Error(ctx, StatusCodes.Status429TooManyRequests, null, -32000, "rate_limited", "Too many wrong tokens from this address. Try again later.", Math.Max(1, wait)); return;
-            case not BearerOutcome.Accepted: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "invalid_token", "The access token is not valid."); return;
+            case EntryKind.Missing: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "missing_token", "Authorization: Bearer <access token> is missing (or, with the hub's statement, Bearer <the connect key>)."); return;
+            case EntryKind.Locked: await Error(ctx, StatusCodes.Status429TooManyRequests, null, -32000, "rate_limited", "Too many wrong tokens from this address. Try again later.", Math.Max(1, entry.Wait)); return;
+            case EntryKind.StatementRequired: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "statement_required", $"The key of a connected app is no person: it needs the hub's statement for this call in {ToolPaths.StatementHeader}."); return;
+            case EntryKind.InvalidStatement: await StatementRefused(ctx, sp, entry.Reason!); return;
+            case EntryKind.Unavailable: await Error(ctx, StatusCodes.Status503ServiceUnavailable, null, -32002, "statement_unavailable", "The hub's statement cannot be checked now (this app is not connected to a hub that is switched on, or the hub cannot be reached).", 5, entry.Reason); return;
+            case EntryKind.InvalidToken: await Error(ctx, StatusCodes.Status401Unauthorized, null, -32001, "invalid_token", "The access token is not valid."); return;
         }
-        scope.UseCaller(caller!);
 
-        if (!sp.GetRequiredService<RateLimit>().Allow("tool-door", caller!.SessionId.ToString("N"), options.CallsPerMinute, out var retry))
+        // a token is a person from the first moment; a statement names its person only after the checks that need the request (5 to 7), but the calls of one person through one connected app are counted from the start
+        Caller? caller = entry.Caller;
+        string limitKey;
+        if (entry.Kind == EntryKind.Hub)
+            limitKey = "hub:" + entry.App!.Id.ToString("N") + ":" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(entry.Hub!.Sub)))[..16];
+        else { scope.UseCaller(caller!); limitKey = caller!.SessionId.ToString("N"); }
+
+        if (!sp.GetRequiredService<RateLimit>().Allow("tool-door", limitKey, options.CallsPerMinute, out var retry))
         {
             await Error(ctx, StatusCodes.Status429TooManyRequests, null, -32000, "rate_limited", $"More than {options.CallsPerMinute} requests a minute for this token.", Math.Max(1, retry));
             return;
@@ -175,12 +271,32 @@ internal static class ToolDoor
             if (!root.TryGetProperty("id", out _)) { ctx.Response.StatusCode = StatusCodes.Status202Accepted; return; }        // a message without an id (notifications/initialized) is only accepted
 
             var parameters = root.TryGetProperty("params", out var pe) && pe.ValueKind == JsonValueKind.Object ? pe : default;
+            ToolStatement? statement = null;
+            if (entry.Kind == EntryKind.Hub)
+            {
+                var (person, claimed, reason, unavailable) = await ResolveHubAsync(sp, scope, entry, m.GetString()!, parameters, ct);
+                if (reason is not null)
+                {
+                    if (unavailable) await Error(ctx, StatusCodes.Status503ServiceUnavailable, id, -32002, "statement_unavailable", "Too many statements are being kept; try again in a minute.", 30, reason);
+                    else await StatementRefused(ctx, sp, reason, id);
+                    return;
+                }
+                if (person is null)
+                {
+                    sp.GetRequiredService<ILoggerFactory>().CreateLogger("Base.Web.ToolDoor").LogWarning("A statement named a person this app does not know (or who is blocked).");
+                    await Error(ctx, StatusCodes.Status404NotFound, id, -32001, "not_found", "No person of this app is linked to this hub person.");
+                    return;
+                }
+                scope.UseCaller(person);
+                caller = person;
+                statement = claimed;
+            }
             switch (m.GetString())
             {
                 case "initialize": await Initialize(ctx, sp, id, parameters); return;
                 case "ping": await Write(ctx, 200, w => { WriteId(w, id); w.WriteStartObject("result"); w.WriteEndObject(); }); return;
-                case "tools/list": await List(ctx, sp, caller, id, parameters, options); return;
-                case "tools/call": await Call(ctx, sp, scope, caller, statement, id, parameters, options, ct); return;
+                case "tools/list": await List(ctx, sp, caller!, id, parameters, options); return;
+                case "tools/call": await Call(ctx, sp, scope, caller!, statement, id, parameters, options, ct); return;
                 default: await Error(ctx, 200, id, -32601, "method_not_found", "This method does not exist (initialize, ping, tools/list, tools/call)."); return;
             }
         }
@@ -248,16 +364,18 @@ internal static class ToolDoor
         var name = parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
 
         // TOOL-05: the line comes before the answer, and without it no data leaves (the name of an unknown tool is never written: it is the caller's text)
+        // a call through the hub's statement also says which client the hub named (its id) and the mode: how it came to run, or, when it did not run, the mode it claimed (TOOL-05); never a value
+        string? Claimed() => statement is { } s ? s.Mode.ToString().ToLowerInvariant() : null;
         async Task<bool> Audit(string tool, string result, string? mode = null, Guid? made = null)
         {
-            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, caller.Via.ToString().ToLowerInvariant(), Plain(caller.Client), tool, result, scope.Client.Address, mode, made, CancellationToken.None); return true; }
+            try { await sp.GetRequiredService<AuditStore>().AddToolCallAsync(caller.Name, caller.Via.ToString().ToLowerInvariant(), Plain(caller.Client), tool, result, scope.Client.Address, mode, made, CancellationToken.None, statement?.ClientId is { } cli ? Plain(cli) : null); return true; }
             catch (Exception e) when (e is Npgsql.NpgsqlException or InvalidOperationException or TimeoutException) { log.LogError("The history of a tool call could not be written ({Type}).", e.GetType().Name); return false; }
         }
         Task Failed() => Error(ctx, 200, id, -32603, "internal_error", "The history could not be written, so nothing was done or answered.");
 
         if (name is null || !catalog.ByName.TryGetValue(name, out var tool))
         {
-            if (!await Audit("unknown", "unknown_tool")) { await Failed(); return; }
+            if (!await Audit("unknown", "unknown_tool", Claimed())) { await Failed(); return; }
             await Error(ctx, 200, id, -32602, "unknown_tool", "This tool does not exist (see tools/list).");
             return;
         }
@@ -284,7 +402,8 @@ internal static class ToolDoor
 
         // a write that ran says how it came to run and which thing it made or changed (an id, never a value, TOOL-05)
         var ran = gate.Run && tool.Op != Op.Read && run.Ok;
-        if (!await Audit(tool.Name, run.Code, ran ? gate.Mode : null, ran ? ToolIds.Of(run.Value, arguments) : null)) { await Failed(); return; }
+        var how = statement is null ? (ran ? gate.Mode : null) : gate.Run ? gate.Mode : Claimed();
+        if (!await Audit(tool.Name, run.Code, how, ran ? ToolIds.Of(run.Value, arguments) : null)) { await Failed(); return; }
 
         JsonNode? shown;
         if (run.Ok) shown = run.Value;
