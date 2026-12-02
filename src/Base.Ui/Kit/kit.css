@@ -2724,3 +2724,9 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 :root[data-scheme="dark"] .badge { filter: saturate(1.1) brightness(1.08); }
 .input, .select, .textarea, .dd-button, .dd-search { background: var(--field); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { background: var(--field); }
+
+/* the buttons of a sheet may wrap a long name; the handle shows on a phone, also on a sheet that is a page; the examples of the demo stand in a card like the reference's elements */
+.sheet-foot .btn { height: auto; min-height: 52px; padding-block: 8px; white-space: normal; text-align: center; line-height: 1.25; }
+@media (max-width: 599px) { .sheet.as-page::before { display: block; } }
+.els .el > :is(form, .stack, .cluster, .chips) { padding: 12px 18px 14px; border-radius: 24px; background: var(--glass); box-shadow: var(--sh); }
+.els .el > .chips { margin: 0; }
