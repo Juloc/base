@@ -348,7 +348,7 @@ public sealed class ToolGateTests
         await kit.ConfirmedAsync(mia);
         var wrong = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "anything"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
-        var events = await db.Data.QueryAsync("select event, detail from account_audit where event like 'tool.%' and event <> 'tool.call' order by id", r => $"{r.GetString(0)}: {r.GetString(1)}", TestContext.Current.CancellationToken);
+        var events = await db.Data.QueryAsync("select event, detail from account_audit where event like 'tool.%' and event not in ('tool.call', 'tool.call.refused') order by id", r => $"{r.GetString(0)}: {r.GetString(1)}", TestContext.Current.CancellationToken);
         Assert.Equal(["tool.free: create_item (free)", "tool.unfree: create_item"], events);
         var shown = StartAppKit.Plain((await kit.VisitAsync($"/people/{mia.Id}/history", admin)).Html);
         Assert.Contains("A tool freed for the AI", shown);
@@ -552,5 +552,55 @@ public sealed class ToolGateTests
         var reply = await SendAsync(kit, RawCall(tool, arguments), "Bearer " + token);
         Assert.Equal(HttpStatusCode.OK, reply.Status);
         return (reply, reply.Result.GetProperty("isError").GetBoolean(), [.. reply.Result.GetProperty("content").EnumerateArray().Select(c => c.GetProperty("text").GetString()!)]);
+    }
+
+    [Fact]
+    public async Task M3_the_history_of_the_tool_door_is_kept_per_person_and_calls_that_did_nothing_never_push_out_what_was_done_or_its_undo()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        var bea = await kit.AddPersonAsync("bea", "member");
+        var audit = kit.App.Services.GetRequiredService<AuditStore>();
+        var ct = TestContext.Current.CancellationToken;
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        await db.ExecAsync("insert into account_audit (at, user_name, event) select now(), 'mia', 'login.ok' from generate_series(1, 1900)");
+
+        // bea has done things, and mia has one write that ran (with its undo possible)
+        var beaItem = Guid.NewGuid();
+        for (var i = 0; i < 3; i++) await audit.AddToolCallAsync("bea", "token", "phone", "read_items", "ok", null, ct: ct);
+        await audit.AddToolCallAsync("bea", "token", "phone", "set_item_done", "ok", null, "do_and_tell", beaItem, ct);
+        await audit.AddToolCallAsync("bea", "token", "phone", "set_item_done", "forbidden", null, ct: ct);
+        var (_, error, _) = await CallAsync(kit, token, "set_item_done", new { id = item, done = true });
+        Assert.False(error);
+        var line = await db.ScalarAsync<long>("select id from account_audit where user_name = 'mia' and event = 'tool.call' and detail like '%mode=do_and_tell%'");
+
+        // mia's AI now calls things that do not exist, that she may not do, that are not valid: 600 times, far more than any limit
+        for (var i = 0; i < 600; i++) await audit.AddToolCallAsync("mia", "token", "the_laptop", "unknown", i % 2 == 0 ? "unknown_tool" : "invalid_arguments", null, ct: ct);
+        // and once through the door itself: the line of a call that did not run is of the other kind
+        await CallAsync(kit, token, "create_item", new { title = "x", note = "" });
+        Assert.Equal(AuditStore.KeepRefusedToolCalls, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'mia' and event = 'tool.call.refused'"));
+        Assert.Contains("mia | via=token client=the_laptop tool=create_item result=approval_needed", await HistoryAsync(db));
+
+        // what was done is still there, with its marker possible, and so is everything of bea's and the rest of the history
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where id = $1 and event = 'tool.call'", line));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'bea' and event = 'tool.call' and detail like '%mode=do_and_tell%'"));
+        Assert.Equal(3, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'bea' and event = 'tool.call' and detail like '%tool=read_items%'"));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'bea' and event = 'tool.call.refused'"));
+        Assert.Equal(1900, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'login.ok'"));
+        var page = await kit.VisitAsync("/settings/ai-activity", mia);
+        Assert.Contains(">Undo<", page.Html);                                                                    // her undo button is still there under 200 lines that did nothing
+        var undone = await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()));
+        Assert.Equal("/settings/ai-activity", StartAppKit.Location(undone.Response));
+        Assert.False(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+
+        // the same flood from bea changes nothing of mia's, and the ran lines are trimmed per person: 600 more reads of bea's leave 500 of hers and mia's lines alone
+        for (var i = 0; i < 600; i++) await audit.AddToolCallAsync("bea", "token", "phone", "read_items", "ok", null, ct: ct);
+        Assert.Equal(AuditStore.KeepToolCalls, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'bea' and event = 'tool.call'"));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'mia' and event = 'tool.call'"));
+        Assert.Equal(AuditStore.KeepRefusedToolCalls, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'mia' and event = 'tool.call.refused'"));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'mia' and event = 'tool.undo'"));
+        // a call that did not run says so in the person's own history too
+        Assert.Contains("Tool call not carried out", StartAppKit.Plain((await kit.VisitAsync("/account", mia)).Html));
     }
 }

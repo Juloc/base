@@ -116,17 +116,18 @@ internal sealed record ToolActivity(IReadOnlyList<ToolActivityRow> Rows);
 [NoTool("what an AI did is for the person to see (TOOL-05)")]
 internal sealed class ReadToolActivity(IServiceProvider services) : Service<None, ToolActivity>
 {
-    public const int Limit = 100;
+    /// <summary>How many of the person's newest calls that ran, and of those that did not, the page shows (the two kinds are asked for apart, so a flood of refused calls never hides a call that was done and its undo button).</summary>
+    public const int Limit = 100, RefusedLimit = 50;
 
     public override ServiceInfo Info => new(Op.Read, Permissions.Session);
 
     protected override async ValueTask<Result<ToolActivity>> Run(Call<None> c)
     {
         var catalog = services.GetRequiredService<ToolCatalog>();
-        var lines = await c.Sql.QueryAsync(AuditStore.ToolActivitySql, AuditStore.Read, c.Ct, c.Caller.Name, Limit * 2);
+        var lines = await c.Sql.QueryAsync(AuditStore.ToolActivitySql, AuditStore.Read, c.Ct, c.Caller.Name, Limit, RefusedLimit, Limit * 2);
         var undone = lines.Where(l => l.Event == AuditStore.ToolUndoEvent).Select(l => AuditStore.Details(l.Detail ?? "").GetValueOrDefault("of")).Where(o => o is not null).ToHashSet();
         var rows = new List<ToolActivityRow>();
-        foreach (var l in lines.Where(l => l.Event == AuditStore.ToolCallEvent).Take(Limit))
+        foreach (var l in lines.Where(l => l.Event is AuditStore.ToolCallEvent or AuditStore.ToolCallRefusedEvent))
         {
             var d = AuditStore.Details(l.Detail ?? "");
             var tool = d.GetValueOrDefault("tool") ?? "";

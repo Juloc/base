@@ -711,6 +711,7 @@ history.token.create.by = Zugangs-Token für dich von einem Administrator erstel
 history.token.revoke = Zugangs-Token zurückgenommen
 history.token.revoke.by = Dein Zugangs-Token von einem Administrator zurückgenommen
 history.tool.call = Werkzeug aufgerufen
+history.tool.call.refused = Werkzeugaufruf nicht ausgeführt
 history.tool.free = Werkzeug für die KI freigegeben
 history.tool.unfree = Werkzeug wieder auf Nachfragen gestellt
 history.tool.undo = Aufruf der KI rückgängig gemacht

@@ -711,6 +711,7 @@ history.token.create.by = Access token made for you by an administrator
 history.token.revoke = Access token taken back
 history.token.revoke.by = Your access token taken back by an administrator
 history.tool.call = Tool called
+history.tool.call.refused = Tool call not carried out
 history.tool.free = A tool freed for the AI
 history.tool.unfree = A tool set back to asking first
 history.tool.undo = A call of the AI undone
