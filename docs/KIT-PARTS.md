@@ -79,6 +79,6 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | live log | K2 (built) | `LogView` (static; a log that appends by itself waits for an app that needs it) |
 | country list | K2 (built) | `CountryList`, `Country` |
 
-## Slice K2 (built in 1.4, decision 363)
+## Slice K2 (built in 1.4, decision 364)
 
 The big interactive parts, each server markup that works without script: `Toast` with `HintAction.Post` (Undo is one tap), the pickers (`ControlKind.Month`, `Time`, the browser's own), `TriState`, `ApplySteps`, `DayRail`, `WeekGrid`, `WeekStrip`, `YearGrid`, `FileRow`, `FileTile`/`FileGrid`, `LogView`, `TerminalScreen`/`RemoteScreen`, `CountryList`. Not built: a log that appends by itself, a drop zone of another look than `FileDrop`. Sources: `Components/KitParts2/` (`Fields.cs`, `Time.cs`, `Files.cs`) and `Components/Toast/`.
