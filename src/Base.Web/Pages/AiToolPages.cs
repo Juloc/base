@@ -11,7 +11,7 @@ namespace Base.Web.Pages;
 /// texts of the app, <c>aitool.&lt;tool&gt;.title</c> and <c>.text</c>, in German and English (the start checks that they are there).
 /// </summary>
 [Page(AiToolsPage.Address, Permissions.Session)]
-internal sealed class AiToolsPage(ReadFreedTools read) : Page
+internal sealed class AiToolsPage(ReadFreedTools read, BaseAppOptions options) : Page
 {
     public const string Address = "/settings/ai-tools";
 
@@ -19,32 +19,19 @@ internal sealed class AiToolsPage(ReadFreedTools read) : Page
 
     private static string StateKind(string state) => state switch { AiToolState.Free => "ok", AiToolState.DoAndTell => "accent", _ => "" };
 
-    /// <summary>The title of a tool: its text of the app, or its name when the app wrote none (the start stops for that, so only a test sees it).</summary>
+    /// <summary>
+    /// The title of a tool: its text of the app (<c>aitool.&lt;tool&gt;.title</c>), or, when the app wrote none (a tool that only reads, or the undo of another: the start asks for texts only of the tools that change data), the name with its
+    /// underscores read as spaces, so a person never sees <c>read_items</c>.
+    /// </summary>
     internal static void Title(ref Html h, string name)
     {
-        h.Open(Tag.Strong);
-        if (!h.TryT("aitool." + name + ".title")) h.Text(name);
-        h.Close(Tag.Strong);
+        if (h.TryT("aitool." + name + ".title")) return;
+        var words = name.Replace('_', ' ');
+        h.Text(words.Length == 0 ? words : char.ToUpperInvariant(words[0]) + words[1..]);
     }
 
     /// <summary>The short text of a tool (nothing when the app wrote none).</summary>
-    internal static void Text(ref Html h, string name) => h.TryT("aitool." + name + ".text");
-
-    private static readonly Column<AiToolRow>[] Columns =
-    [
-        new("aitools.col.tool", static (ref Html h, AiToolRow t) => Title(ref h, t.Name)) { Wrap = true },
-        new("aitools.col.text", static (ref Html h, AiToolRow t) => Text(ref h, t.Name)) { PhoneHide = true },
-        new("aitools.col.state", static (ref Html h, AiToolRow t) =>
-        {
-            if (!t.CanBeFreed) Badge.Write(ref h, "aitools.state.always", "danger");
-            else Badge.Write(ref h, "aitools.state." + t.State, StateKind(t.State));
-        }),
-        new("aitools.col.action", static (ref Html h, AiToolRow t) =>
-        {
-            if (!t.CanBeFreed) return;
-            h.Open(Tag.A); h.Set(Attr.Href, AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name)); h.T("aitools.change"); h.Close(Tag.A);          // a tool name has underscores, which the key of a row does not take
-        }),
-    ];
+    internal static void Text(ref Html h, string name) { h.TryT("aitool." + name + ".text"); }
 
     public override async ValueTask Load(PageContext c)
     {
@@ -56,8 +43,21 @@ internal sealed class AiToolsPage(ReadFreedTools read) : Page
     public override void Define(PageBody page)
     {
         page.Title("aitools.title").Sub("aitools.intro");
-        page.Add(new Table<AiToolRow>(_tools.Tools, Columns, "aitools.empty") { LabelKey = "aitools.title", Empty = new EmptyState(Ic.Key, "aitools.empty") });
-        page.Action(new LinkButton(AiActivityPage.Address, "aitools.activity_link", ButtonKind.Quiet));
+        page.Add(AiTabs.Bar(options, AiToolsPage.Address));
+        if (_tools.Tools.Count == 0) { page.Add(new Card(null, new EmptyState(Ic.Bolt, "aitools.empty")) { Flush = true }); return; }
+        page.Add(new Card(null, new RowList([.. _tools.Tools.Select(t => (IComponent)new ToolRow(t))])) { Flush = true });
+    }
+
+    /// <summary>One tool of the list: a round tile, the title and the words of the tool, its state as a tag and, for a tool that has a choice, the way to change it. A dangerous tool has a lock and no choice.</summary>
+    private sealed class ToolRow(AiToolRow t) : IComponent
+    {
+        public void Write(ref Html h)
+        {
+            IComponent lead = t.CanBeFreed ? new Lead(Ic.Bolt) : new Lead(Ic.Lock, "d");
+            IComponent state = !t.CanBeFreed ? new Badge("aitools.state.always", "danger") : new Badge("aitools.state." + t.State, StateKind(t.State));
+            if (!t.CanBeFreed) new ListRow(lead, new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new RowEnd(state)).Write(ref h);
+            else new ListRow(lead, new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new RowEnd(state, new ChipLink(AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name), "aitools.change"))).Write(ref h);       // a tool name has underscores, which the key of a row does not take
+        }
     }
 }
 
@@ -96,24 +96,26 @@ internal sealed class AiToolPage(ReadFreedTools read, FreeTool free, UnfreeTool 
         var body = new List<IComponent>
         {
             new ProblemNotice(Form.Problem),
-            new Words(t?.Name ?? ""),
+            new Words(t),
             new Form(AiToolsPage.Address + "/" + Uri.EscapeDataString(t?.Name ?? ""), new FormSegmented("mode", "aitools.mode", Form, [.. choices], t?.State ?? AiToolState.Ask)) { Id = id },
             new Muted("aitools.mode_hint"),
         };
         if (t is { HasUndo: true }) body.Add(new Muted("aitools.undo_hint"));
-        page.Title("aitools.title").AddDialog(new DialogCard("aitools.change_title", AiToolsPage.Address, [.. body], [],
-            [new LinkButton(AiToolsPage.Address, "common.cancel", ButtonKind.Quiet), new Button("aitools.save") { FormId = id, IconName = Ic.Key }]));
+        IComponent[] stacked = [new El(Tag.Div, [.. body]).Class("stack")];
+        page.Title("aitools.title").AddDialog(new DialogCard("aitools.change_title", AiToolsPage.Address, stacked, [],
+            [new LinkButton(AiToolsPage.Address, "common.cancel", ButtonKind.Quiet), new Button("aitools.save") { FormId = id, IconName = Ic.Check }]));
     }
 
-    /// <summary>The name and the words of a tool, in a dialog.</summary>
-    private sealed class Words(string name) : IComponent
+    /// <summary>What the person is about to change, as the reference shows what an AI asks for: the words of the tool, and the facts to check in a values box (the tool, how it is now, whether it can be undone).</summary>
+    private sealed class Words(AiToolRow? t) : IComponent
     {
         public void Write(ref Html h)
         {
-            h.Open(Tag.Div); h.Class("stack"u8);
-            h.Open(Tag.P); AiToolsPage.Title(ref h, name); h.Close(Tag.P);
-            h.Open(Tag.P); h.Class("muted"u8); AiToolsPage.Text(ref h, name); h.Close(Tag.P);
-            h.Close(Tag.Div);
+            var name = t?.Name ?? "";
+            h.Open(Tag.P); h.Class("say"u8); AiToolsPage.Text(ref h, name); h.Close(Tag.P);
+            var facts = new List<(string, IComponent)> { ("aitools.fact.tool", new Inline<string>(AiToolsPage.Title, name)), ("aitools.fact.now", new T("aitools.state." + (t?.State ?? AiToolState.Ask))) };
+            if (t is not null) facts.Add(("aitools.fact.undo", new T(t.HasUndo ? "aitools.fact.undo_yes" : "aitools.fact.undo_no")));
+            new Values([.. facts]).Write(ref h);
         }
     }
 }
@@ -124,32 +126,57 @@ internal sealed class AiToolPage(ReadFreedTools read, FreeTool free, UnfreeTool 
 /// never a value (TOOL-05), so the page says which kind of thing was done, not its content.
 /// </summary>
 [Page(AiActivityPage.Address, Permissions.Session, MaxBody = 4096)]
-internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim, ReleaseToolUndo release, IServiceProvider services) : Page
+internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim, ReleaseToolUndo release, IServiceProvider services, BaseAppOptions options) : Page
 {
     public const string Address = "/settings/ai-activity";
 
     private ToolActivity _activity = new([]);
 
-    private static string ResultKind(string result) => result == "ok" ? "ok" : result is "approval_needed" or "approval_mismatch" ? "accent" : "danger";
+    /// <summary>The kind of tag a result gets: done is green, a wait for the person is the colour, a refusal is quiet, a failure is red.</summary>
+    private static string ResultKind(string result) => result switch
+    {
+        "ok" => "ok",
+        "approval_needed" or "approval_mismatch" or "step_up_needed" => "wait",
+        "read_only" or "forbidden" or "critical_tool" => "no",
+        _ => "fail",
+    };
 
-    private static readonly Column<ToolActivityRow>[] Columns =
-    [
-        new("aiact.col.tool", static (ref Html h, ToolActivityRow r) => { if (!r.Tool.StartsWith("unknown", StringComparison.Ordinal)) AiToolsPage.Title(ref h, r.Tool); else h.T("aiact.result.unknown_tool"); }) { Wrap = true },
-        new("aiact.col.when", static (ref Html h, ToolActivityRow r) => h.Moment(r.At)) { PhoneHide = true },
-        new("aiact.col.client", static (ref Html h, ToolActivityRow r) => h.Text(r.Client)) { PhoneHide = true },
-        new("aiact.col.result", static (ref Html h, ToolActivityRow r) =>
+    private static Lead LeadOf(ToolActivityRow r) => r.Undone ? new Lead(Ic.Refresh)
+        : r.Result == "ok" ? new Lead(Ic.Check, "c")
+        : ResultKind(r.Result) == "wait" ? new Lead(Ic.Clock)
+        : new Lead(Ic.X, "d");
+
+    /// <summary>The second line of a call: the client, when, and whether it was done without asking.</summary>
+    private sealed class Sub(ToolActivityRow r) : IComponent
+    {
+        public void Write(ref Html h)
         {
-            if (r.Undone) { Badge.Write(ref h, "aiact.undone", "accent"); return; }
-            h.Open(Tag.Span); h.Class("badge"u8); h.Class(Badge.ClassOf(ResultKind(r.Result)));
-            if (!h.TryT("aiact.result." + r.Result)) h.Text(r.Result);
-            h.Close(Tag.Span);
-            if (r.Mode == AiToolState.DoAndTell) { h.Open(Tag.Div); h.Class("muted"u8); h.T("aiact.did_and_told"); h.Close(Tag.Div); }
-        }),
-        new("aiact.col.action", static (ref Html h, ToolActivityRow r) =>
+            h.Text(r.Client); h.Text(" · "); h.Moment(r.At);
+            if (r.Mode == AiToolState.DoAndTell && !r.Undone) { h.Text(" · "); h.T("aiact.did_and_told"); }
+        }
+    }
+
+    /// <summary>The result as a tag. A code the page has no words for (a refusal of the service itself) reads "Did not work", never the code.</summary>
+    private static void Result(ref Html h, ToolActivityRow r)
+    {
+        if (r.Undone) { Badge.Write(ref h, "aiact.undone", "wait"); return; }
+        h.Open(Tag.Span); h.Class("badge"u8); h.Class(Badge.ClassOf(ResultKind(r.Result)));
+        if (!h.TryT("aiact.result." + r.Result)) h.T("aiact.result.other");
+        h.Close(Tag.Span);
+    }
+
+    private sealed class Line(ToolActivityRow r) : IComponent
+    {
+        public void Write(ref Html h)
         {
-            if (r.CanUndo) PostButton.Write(ref h, AiActivityPage.Address, "aiact.undo", ButtonKind.Outline, null, false, ("line", r.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        }),
-    ];
+            IComponent title = r.Tool.StartsWith("unknown", StringComparison.Ordinal) ? new T("aiact.result.unknown_tool") : new Inline<string>(AiToolsPage.Title, r.Tool);
+            var undo = new Inline<ToolActivityRow>(static (ref Html w, ToolActivityRow row) =>
+            {
+                if (row.CanUndo) PostButton.Write(ref w, AiActivityPage.Address, "aiact.undo", ButtonKind.Outline, null, false, ("line", row.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            }, r);
+            new ListRow(LeadOf(r), title, new Sub(r), new RowEnd(new Inline<ToolActivityRow>(Result, r), undo)).Write(ref h);
+        }
+    }
 
     public override async ValueTask Load(PageContext c)
     {
@@ -180,7 +207,51 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
     public override void Define(PageBody page)
     {
         page.Title("aiact.title").Sub("aiact.intro");
-        page.Add(new Table<ToolActivityRow>(_activity.Rows, Columns, "aiact.empty") { LabelKey = "aiact.title", Empty = new EmptyState(Ic.Key, "aiact.empty") });
-        page.Action(new LinkButton(AiToolsPage.Address, "aiact.tools_link", ButtonKind.Quiet));
+        page.Add(AiTabs.Bar(options, Address));
+        if (_activity.Rows.Count == 0) { page.Add(new Card(null, new EmptyState(Ic.Activity, "aiact.empty")) { Flush = true }); return; }
+        page.Add(new Card(null, new RowList([.. _activity.Rows.Select(r => (IComponent)new Line(r))])) { Flush = true });
+    }
+}
+
+/// <summary>A part written by a function over one value, for a cell of a row whose text a key cannot name (the title of a tool, a time).</summary>
+internal sealed class Inline<T>(Inline<T>.Writer write, T value) : IComponent
+{
+    public delegate void Writer(ref Html h, T value);
+
+    public void Write(ref Html h) => write(ref h, value);
+}
+
+/// <summary>The three pages of a person about their AI, one bar of tabs over them (the person menu has one entry, "AI", and the pages are its tabs). The tokens tab is there only where the app shows the settings pages, which map that page.</summary>
+internal static class AiTabs
+{
+    public static IComponent Bar(BaseAppOptions options, string current)
+    {
+        var items = new List<NavLink>
+        {
+            new(AiToolsPage.Address, "aimenu.tools", current == AiToolsPage.Address, Ic.Bolt),
+            new(AiActivityPage.Address, "aimenu.activity", current == AiActivityPage.Address, Ic.Activity),
+        };
+        if (options.BaseApp.HasFlag(BasePageSet.Settings)) items.Add(new NavLink(AccessTokensPage.Address, "aimenu.tokens", current == AccessTokensPage.Address, Ic.Key));
+        return new Tabs("aimenu.title", [.. items]);
+    }
+}
+
+/// <summary>The small button of a row of a list, as the reference draws it (<c>chip</c>): a link with a short word.</summary>
+internal sealed class ChipLink(string href, string labelKey) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.A); h.Class("chip"u8); h.Set(Attr.Href, href); h.T(labelKey); h.Close(Tag.A);
+    }
+}
+
+/// <summary>What stands at the end of a row when there is more than one thing (a tag and a button): the kit's <c>row-end</c>, which wraps under the text on a phone instead of squeezing it.</summary>
+internal sealed class RowEnd(params IComponent[] parts) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("row-end"u8);
+        foreach (var p in parts) p.Write(ref h);
+        h.Close(Tag.Div);
     }
 }

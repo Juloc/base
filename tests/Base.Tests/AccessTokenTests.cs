@@ -110,7 +110,7 @@ public class AccessTokenTests
             Assert.DoesNotContain(hash, page);
         }
         var list = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", admin.Who)).Html);
-        foreach (var part in new[] { "Claude on the laptop", "root", "Read and write", "Never", "Valid" }) Assert.Contains(part, list);
+        foreach (var part in new[] { "Claude on the laptop", "root", "Read and write", "Not used yet", "Valid" }) Assert.Contains(part, list);
 
         // another one is another token (the proof of the first was used up, so a second needs a second proof)
         await kit.ConfirmedAsync(admin.Who);
@@ -243,8 +243,8 @@ public class AccessTokenTests
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/settings/access-tokens", vic)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{Guid.NewGuid()}/revoke", vic)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await MakeAsync(kit, vic, person: vic.Id)).Response.StatusCode);
-        Assert.Contains("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", vic)).Html);          // a place of the person menu for every signed-in person
-        Assert.Contains("href=\"/settings/access-tokens\"", (await kit.VisitAsync("/", mia)).Html);
+        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/", vic)).Html);          // a place of the person menu for every signed-in person
+        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/", mia)).Html);
 
         // the administrator makes one for mia: it is mia's (she is the person it acts as), and both histories say who made it
         var forMia = await MakeAsync(kit, admin.Who, "for mia", "30", person: mia.Id);
@@ -356,7 +356,7 @@ public class AccessTokenTests
         var (response, html) = await kit.VisitAsync("/settings/access-tokens", admin.Who, acceptLanguage: "de");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var plain = StartAppKit.Plain(html);
-        foreach (var part in new[] { "Zugangs-Token", "Neues Token", "Zuletzt benutzt", "Gültig" }) Assert.Contains(part, plain);
+        foreach (var part in new[] { "Zugangs-Token", "Neues Token", "Noch nie benutzt", "Gültig" }) Assert.Contains(part, plain);
         Assert.NotNull(await CallerOf(kit, token));
 
         // deleting the person deletes their tokens; deleting the administrator who made one keeps the token (created_by becomes empty)
