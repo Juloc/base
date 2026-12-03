@@ -10,6 +10,8 @@ Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselv
 
 **What breaks: nothing.** New components, new classes in `kit.css`, a few new texts; `ListRow`, `Lead` and `RowList` were internal to the base's own pages and are public in `Base.Ui` now with the same arguments (an app that has its own class of one of these names keeps it: its own namespace wins).
 
+- **`PageResult.RedirectOut(Uri to, params string[] allowedHosts)`** (SEC-02, decision 363): the one checked way for a post to go to another server, for an address the server only knows at run time (the authorization address of a bank). The hosts are named by the page's code; https, default port, no userinfo, exact host (IDN-normalised); anything else is a 500 with a log line of host and path. In Development only, a listed loopback host may use http and any port. The answer is a page that moves on (`GoOn`), not a 303 (`form-action 'self'`, decision 239). `OutRedirect.Refusal` is the pure rule. What breaks: nothing.
+
 - **The stopgaps of docker-app, old to new** (an app deletes its `KitParts.cs` and uses `Base.Ui` as it is; the arguments are the same):
 
 | docker-app (`DockerApp`) | base (`Base.Ui`) |
