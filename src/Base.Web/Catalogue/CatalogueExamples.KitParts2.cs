@@ -85,14 +85,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "File rows and file tiles", "A file or a folder as a row with a menu of actions at its end (a folder opens as a link), and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the name on the colour of its kind. The upload field itself is FileDrop, which already takes a dropped file with script and a chosen file without.", typeof(FileRow), typeof(FileTile), typeof(FileGrid))]
+    [Example("Lists", "File rows and file tiles", "A file or a folder as a row with a menu of actions at its end , and the same files as tiles in a grid: the thumbnail of an image (Thumb), or the ending of the name on the colour of its kind. The upload field itself is FileDrop, which already takes a dropped file with script and a chosen file without.", typeof(FileRow), typeof(FileTile), typeof(FileGrid))]
     private static IComponent KitFilesExample()
     {
         // show
         MenuItem[] actions = [MenuItem.Link("catalog.kp2.down", "/base/catalog", "download"), MenuItem.Link("catalog.kp2.rename", "/base/catalog", Ic.Edit), MenuItem.Separator(), MenuItem.Post("catalog.kp2.delete", "/base/catalog", Ic.Trash, true)];
         return new El(Tag.Div,
             new Card("catalog.kp2.files", new RowList(
-                new FileRow("Photos", "12 items", true, actions) { Href = "/base/catalog" },
+                new FileRow("Photos", "12 items", true, actions),
                 new FileRow("report-2026.pdf", "2.4 MB · yesterday", false, actions),
                 new FileRow("backup.tar.gz", "812 MB · 3 days ago", false, actions))),
             new FileGrid("catalog.kp2.tiles",

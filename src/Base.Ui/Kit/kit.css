@@ -3312,3 +3312,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .c-flag { flex: none; width: 28px; font-size: 22px; line-height: 1; text-align: center; }
 .c-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .c-code { flex: none; color: var(--text-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+/* a row with a menu of actions at its end stays one line */
+.row.wrap:has(> b-menu) { flex-wrap: nowrap; }
+.row.wrap:has(> b-menu) > .g { flex: 1 1 0; min-width: 0; }
+.row > b-menu { flex: none; margin-left: auto; }
