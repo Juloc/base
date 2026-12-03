@@ -53,10 +53,9 @@ internal sealed class AiToolsPage(ReadFreedTools read, BaseAppOptions options) :
     {
         public void Write(ref Html h)
         {
-            IComponent lead = t.CanBeFreed ? new Lead(Ic.Bolt) : new Lead(Ic.Lock, "d");
-            IComponent state = !t.CanBeFreed ? new Badge("aitools.state.always", "danger") : new Badge("aitools.state." + t.State, StateKind(t.State));
-            if (!t.CanBeFreed) new ListRow(lead, new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new RowEnd(state)).Write(ref h);
-            else new ListRow(lead, new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new RowEnd(state, new ChipLink(AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name), "aitools.change"))).Write(ref h);       // a tool name has underscores, which the key of a row does not take
+            if (!t.CanBeFreed) { new FlatRow(null, new Lead(Ic.Lock, "d"), new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new Badge("aitools.state.always", "danger")).Write(ref h); return; }
+            // the whole row is the link to the choice (a tool name has underscores, which the key of a row does not take); the tag stays at the right, then the chevron
+            new FlatRow(AiToolsPage.Address + "/" + Uri.EscapeDataString(t.Name), new Lead(Ic.Bolt), new Inline<string>(Title, t.Name), new Inline<string>(Text, t.Name), new Badge("aitools.state." + t.State, StateKind(t.State))).Write(ref h);
         }
     }
 }
@@ -151,7 +150,7 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
     {
         public void Write(ref Html h)
         {
-            h.Text(r.Client); h.Text(" · "); h.Moment(r.At);
+            h.Moment(r.At); h.Text(" · "); h.Text(r.Client);
             if (r.Mode == AiToolState.DoAndTell && !r.Undone) { h.Text(" · "); h.T("aiact.did_and_told"); }
         }
     }
@@ -172,9 +171,9 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
             IComponent title = r.Tool.StartsWith("unknown", StringComparison.Ordinal) ? new T("aiact.result.unknown_tool") : new Inline<string>(AiToolsPage.Title, r.Tool);
             var undo = new Inline<ToolActivityRow>(static (ref Html w, ToolActivityRow row) =>
             {
-                if (row.CanUndo) PostButton.Write(ref w, AiActivityPage.Address, "aiact.undo", ButtonKind.Outline, null, false, ("line", row.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                if (row.CanUndo) PostButton.Write(ref w, AiActivityPage.Address, "aiact.undo", ButtonKind.Quiet, null, false, ("line", row.Line.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             }, r);
-            new ListRow(LeadOf(r), title, new Sub(r), new RowEnd(new Inline<ToolActivityRow>(Result, r), undo)).Write(ref h);
+            new FlatRow(null, LeadOf(r), title, new Sub(r), r.CanUndo ? undo : new Inline<ToolActivityRow>(Result, r)).Write(ref h);
         }
     }
 
@@ -245,13 +244,23 @@ internal sealed class ChipLink(string href, string labelKey) : IComponent
     }
 }
 
-/// <summary>What stands at the end of a row when there is more than one thing (a tag and a button): the kit's <c>row-end</c>, which wraps under the text on a phone instead of squeezing it.</summary>
-internal sealed class RowEnd(params IComponent[] parts) : IComponent
+/// <summary>
+/// One row of a list as the kit draws it: the tile, the text (its own column, which cuts what does not fit) and what stands at the right, at every width: a tag, a chip, and for a row that is a link the chevron (as <c>.addrow</c> has one). Without <paramref name="href"/> the row is not a link.
+/// </summary>
+internal sealed class FlatRow(string? href, IComponent lead, IComponent title, IComponent? sub, params IComponent[] end) : IComponent
 {
     public void Write(ref Html h)
     {
-        h.Open(Tag.Div); h.Class("row-end"u8);
-        foreach (var p in parts) p.Write(ref h);
+        h.Open(Tag.Li);
+        if (href is not null) { h.Open(Tag.A); h.Class("row"u8); h.Set(Attr.Href, href); }
+        else { h.Open(Tag.Div); h.Class("row"u8); }
+        lead.Write(ref h);
+        h.Open(Tag.Div); h.Class("g"u8);
+        h.Open(Tag.Span); h.Class("rn"u8); title.Write(ref h); h.Close(Tag.Span);
+        if (sub is not null) { h.Open(Tag.Span); h.Class("rm"u8); sub.Write(ref h); h.Close(Tag.Span); }
         h.Close(Tag.Div);
+        foreach (var e in end) e.Write(ref h);
+        if (href is not null) { Icon.Write(ref h, Ic.Right, "chev"); h.Close(Tag.A); } else h.Close(Tag.Div);
+        h.Close(Tag.Li);
     }
 }

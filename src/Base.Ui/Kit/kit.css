@@ -2429,6 +2429,8 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .delrow .dot { color: var(--danger); background: color-mix(in oklab, var(--danger) 13%, var(--surface)); }
 .delrow .g { display: flex; flex-direction: column; }
 .delrow .rn { color: var(--danger); }
+.row > .chev { flex: none; width: 16px; height: 16px; color: var(--text-3); transition: transform 0.3s var(--spring); }
+a.row:hover > .chev { transform: translateX(3px); }
 .delrow .chev { flex: none; width: 16px; height: 16px; color: var(--text-3); transition: transform 0.3s var(--spring); }
 .delrow:hover .chev { transform: translateX(3px); }
 

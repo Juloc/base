@@ -110,7 +110,7 @@ public class AccessTokenTests
             Assert.DoesNotContain(hash, page);
         }
         var list = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", admin.Who)).Html);
-        foreach (var part in new[] { "Claude on the laptop", "root", "Read and write", "Not used yet", "Valid" }) Assert.Contains(part, list);
+        foreach (var part in new[] { "Claude on the laptop", "root", "Read and write", "Not used yet", "Take back" }) Assert.Contains(part, list);
 
         // another one is another token (the proof of the first was used up, so a second needs a second proof)
         await kit.ConfirmedAsync(admin.Who);
@@ -356,7 +356,7 @@ public class AccessTokenTests
         var (response, html) = await kit.VisitAsync("/settings/access-tokens", admin.Who, acceptLanguage: "de");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var plain = StartAppKit.Plain(html);
-        foreach (var part in new[] { "Zugangs-Token", "Neues Token", "Noch nie benutzt", "Gültig" }) Assert.Contains(part, plain);
+        foreach (var part in new[] { "Zugangs-Token", "Neues Token", "Noch nie benutzt", "Zurücknehmen" }) Assert.Contains(part, plain);
         Assert.NotNull(await CallerOf(kit, token));
 
         // deleting the person deletes their tokens; deleting the administrator who made one keeps the token (created_by becomes empty)
