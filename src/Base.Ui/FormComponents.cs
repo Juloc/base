@@ -71,11 +71,12 @@ public enum ControlKind { Text, Multiline, Password, Number, Date, Search }
 /// </summary>
 public sealed class FormControl : IComponent
 {
+    private static readonly Attr PwControls = Attr.Of("aria-controls");
     private readonly string _name, _labelKey, _id, _start;
     private readonly FormState _state;
     private readonly ControlKind _kind;
     private readonly int _maxLength;
-    private bool _labelHidden, _required, _echo = true, _raw, _autofocus;
+    private bool _labelHidden, _required, _echo = true, _raw, _autofocus, _reveal;
     private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max;
     private (string Name, string Value)[]? _hintWords, _placeholderWords;
 
@@ -134,6 +135,17 @@ public sealed class FormControl : IComponent
 
     public FormControl Required() { _required = true; return this; }
 
+    /// <summary>
+    /// A password field with an eye at its end that shows what was typed. The eye is a plain button; the script of the kit turns the field to text and back, so without script there is no eye (the style hides it until the kit's script has
+    /// marked it) and the field is the plain password field. Only for a password.
+    /// </summary>
+    public FormControl Reveal()
+    {
+        if (_kind != ControlKind.Password) throw new InvalidOperationException($"The field '{_name}' is not a password: only a password has an eye.");
+        _reveal = true;
+        return this;
+    }
+
     public FormControl Autofocus() { _autofocus = true; return this; }
 
     /// <summary>The value is never written back into the page, even when the form is shown again (a password, a code: they must be typed anew).</summary>
@@ -163,6 +175,7 @@ public sealed class FormControl : IComponent
         else
         {
             if (_kind == ControlKind.Search) { h.Open(Tag.Div); h.Class("search"u8); Icon.Write(ref h, Ic.Search); }
+            if (_reveal) { h.Open(Tag.Div); h.Class("pw"u8); }
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
             h.Set(Attr.Id, _id); h.Set(Attr.NameOf, _name);
             h.Set(Attr.Type, _kind switch { ControlKind.Password => "password", ControlKind.Number => "number", ControlKind.Date => "date", ControlKind.Search => "search", _ => "text" });
@@ -172,6 +185,13 @@ public sealed class FormControl : IComponent
             Common(ref h, error, focus);
             h.Close(Tag.Input);
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
+            if (_reveal)
+            {
+                h.Open(Tag.Button); h.Class("pw-eye"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Set(PwControls, _id); h.AttrT(Attr.AriaLabel, "form.password.show"); h.AttrT(Attr.Title, "form.password.show");
+                Icon.Write(ref h, Ic.Eye, "pw-on"); Icon.Write(ref h, "eye-off", "pw-off");
+                h.Close(Tag.Button);
+                h.Close(Tag.Div);
+            }
         }
         FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
     }
