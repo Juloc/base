@@ -51,7 +51,7 @@ public class InvitePageTests
         Assert.Contains($"<form class=\"auth-form\" method=\"post\" action=\"/invite/{token}\">", html);
         Assert.Contains("type=\"password\"", html);
         Assert.Contains("aria-label=\"Step 1 of 2\"", html);
-        Assert.Empty(Regex.Matches(html, "<script"));                                         // a public page needs no script, not even the registration
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
 
         // a weak password stands at its field; nothing is set up
         var weak = await kit.SendFormAsync($"/invite/{token}", null, ("password", "short"));

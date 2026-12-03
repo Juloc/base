@@ -48,3 +48,17 @@ document.addEventListener('click', (e) => {
   input.type = show ? 'text' : 'password';
   eye.setAttribute('aria-pressed', String(show));
 });
+
+// The recovery codes (.rc, shown once): the Copy button puts the codes on the clipboard, one per line. It stays hidden until this script has marked the box; the Download link is a plain link and needs no script.
+// When the browser refuses the clipboard the codes are selected, so the person can copy them by hand.
+for (const rc of document.querySelectorAll('.rc')) rc.setAttribute('data-live', '');
+document.addEventListener('click', async (e) => {
+  const button = e.target instanceof Element ? e.target.closest('.rc-copy') : null;
+  const list = button?.closest('.rc')?.querySelector('.codes');
+  if (!button || !list) return;
+  const text = [...list.children].map((c) => c.textContent).join('\n');
+  try { await navigator.clipboard.writeText(text); }
+  catch { const r = document.createRange(); r.selectNodeContents(list); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+  button.setAttribute('data-done', '');
+  setTimeout(() => button.removeAttribute('data-done'), 2500);
+});
