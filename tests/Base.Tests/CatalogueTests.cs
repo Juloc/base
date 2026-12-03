@@ -57,12 +57,12 @@ public class CatalogueTests
             Assert.Contains(System.Net.WebUtility.HtmlEncode(e.Code.Split('\n')[0]), html);          // the first line of its C#, encoded
         }
         // living: real components, in their kinds and states
-        Assert.Contains("class=\"btn danger\"", html);
+        Assert.Contains("class=\"btn dgo\"", html);
         Assert.Contains("class=\"field invalid\"", html);                                            // the field in error
         Assert.Contains("class=\"field-error\"", html);
         Assert.Contains("<table class=\"table rich\"", html);
         Assert.Contains("class=\"notice danger\" role=\"alert\"", html);
-        Assert.Contains("<dialog class=\"dialog as-page", html);
+        Assert.Contains("<dialog class=\"sheet as-page", html);
         Assert.Contains("class=\"state\"", html);                                                    // the error card
         Assert.Contains("&lt;b&gt;Encoded&lt;/b&gt; &amp; safe", html);
         Assert.DoesNotContain("<b>Encoded</b>", html);

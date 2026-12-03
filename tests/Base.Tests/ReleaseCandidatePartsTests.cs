@@ -35,16 +35,16 @@ public class ReleaseCandidatePartsTests
         RowAction.Link(ref h, "/blocks/", "a-1", "/release", "common.save", Ic.Check, RowKind.Main);
         RowAction.Link(ref h, "/blocks/", "a-1", "/edit", "common.save", Ic.Edit);
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
-        Assert.Contains("<a class=\"btn mini tick\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
+        Assert.Contains("<a class=\"btn sm tick\" href=\"/blocks/a-1/release\" title=\"Save\"><svg", html);
         Assert.Contains("<span class=\"btn-text\">Save</span></a>", html);
         Assert.Single(Regex.Matches(html, "btn-text"));                                       // the quiet one is an icon with its label already
         Assert.Contains("aria-label=\"Save\" title=\"Save\"", html);
 
         // on a phone (the container's narrow rule) the text leaves the row and the button is as wide as a finger needs; on a wide table nothing changes
-        var css = Repo.Read("src", "Base.Ui", "Theme", "base.css");
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         var phone = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)..];
-        Assert.Matches(@"\.t-acts \.btn\.mini:not\(\.quiet\) \{[^}]*min-width: var\(--control-h\)", phone);
-        Assert.Matches(@"\.t-acts \.btn\.mini:not\(\.quiet\) \.btn-text \{ position: absolute;", phone);
+        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\) \{[^}]*min-width: var\(--control-h\)", phone);
+        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\) \.btn-text \{ position: absolute;", phone);
         Assert.DoesNotContain("btn-text", css[..css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)]);
         // a first column that is content may break instead of ending in dots (opt in; the default stays one line)
         Assert.Contains(".t-text.wrap { overflow: visible; white-space: normal; overflow-wrap: anywhere; }", phone);
