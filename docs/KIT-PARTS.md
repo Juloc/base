@@ -1,6 +1,6 @@
 # Kit parts: what exists, what is built, what is next
 
-The inventory of the parts apps asked for (CODE-07: an app builds a missing part as a stopgap and the base takes it over). Three sources: the stopgaps of docker-app (`KitParts.cs`), the list of the UI designer (`MISSING-PARTS.md` of the ui-designer repository) and the list of the owner's chief chat. Each part is marked **exists** (with its component), **K1** (slice kit-parts-1, built in 1.4, in the catalogue) or **K2** (the next slice: the big interactive parts).
+The inventory of the parts apps asked for (CODE-07: an app builds a missing part as a stopgap and the base takes it over). Three sources: the stopgaps of docker-app (`KitParts.cs`), the list of the UI designer (`MISSING-PARTS.md` of the ui-designer repository) and the list of the owner's chief chat. Each part is marked **exists** (with its component), **K1** (slice kit-parts-1, built in 1.4, in the catalogue) or **K2** (slice kit-parts-2, the big interactive parts, built in 1.4).
 
 Rules of a part: markup from server C#, written for a page that works without script (PAGE-01); the look is in `Kit/kit.css`, no style attribute (SEC-02); every public component has a living example in the catalogue (KIT-02) and `Kit/demo.html` follows it.
 
@@ -47,38 +47,38 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | Part | State | Where |
 |---|---|---|
 | tick button at row start | exists | `TickButton` |
-| week-square year grid | K2 | |
+| week-square year grid | K2 (built) | `YearGrid` |
 | capsule segmented "Art" | exists | `Capsule`, `FormSegmented` |
 | trash icon button at row end | exists | `RowAction` with `Ic.Trash` |
-| date picker field | K2 | with the date, month and time pickers |
+| date picker field | K2 (built) | `FormControl` with `ControlKind.Date` |
 | late text | K1 | `LateText` |
 | empty state card | exists | `EmptyState` |
-| weekday strip with due dots | K2 | |
-| toast with Undo | K2 | with `HintAction.Post` (the hint's action as a post, so Undo needs no link) |
+| weekday strip with due dots | K2 (built) | `WeekStrip`, `StripDay` |
+| toast with Undo | K2 (built) | `Toast`, `HintAction.Post` |
 | segmented machine chooser | exists | `FormSegmented`, `Capsule` |
 | breadcrumb / path bar | K1 | `Breadcrumb` |
-| file thumbnail tile | K2 | |
-| remote desktop and terminal screens | K2 | |
+| file thumbnail tile | K2 (built) | `FileTile`, `FileGrid` |
+| remote desktop and terminal screens | K2 (built) | `TerminalScreen`, `RemoteScreen`, `ConnectionState` |
 | QR code and recovery codes | exists | `QrCode`; the codes are a `CopyText` list |
-| time picker | K2 | |
+| time picker | K2 (built) | `FormControl` with `ControlKind.Time` |
 | cpu, memory, disk icons | K1 | see above |
-| timeline (time rail, blocks by duration, now marker) | K2 | `Timeline` exists for day entries; the time-rail form is K2 |
-| week grid | K2 | |
-| month and date picker | K2 | |
+| timeline (time rail, blocks by duration, now marker) | K2 (built) | `DayRail`, `TimeBlock` (`Timeline` stays the list of day entries) |
+| week grid | K2 (built) | `WeekGrid`, `DayHead` |
+| month and date picker | K2 (built) | `ControlKind.Month`, `ControlKind.Date` |
 | per-calendar tint dot | K1 | `TintDot` |
-| tri-state select | K2 | |
+| tri-state select | K2 (built) | `TriState` |
 | weekday multi-select chips | K1 | `WeekdayChips` |
-| time-of-day field | K2 | with the time picker |
+| time-of-day field | K2 (built) | `ControlKind.Time` |
 | icons calendar and book | K1 | |
-| undo button on change cards | K2 | with the toast |
-| file drop / upload zone | exists | `FileDrop` (the zone of the list is K2 if the designer wants another look) |
-| file row with an actions menu | exists | `ListRow` with a `Menu` at the end |
+| undo button on change cards | K2 (built) | `Toast` with `HintAction.Post`, or a `PostButton` |
+| file drop / upload zone | exists | `FileDrop` (a real file input; with script drag and drop). A drop zone of another look is not built. |
+| file row with an actions menu | K2 (built) | `FileRow` (a `ListRow` with a `Menu`) |
 | switch with a long hint | exists | `FormSwitch` with a hint |
 | tab bar | exists | `Tabs` |
-| apply step list with states | K2 | `Steps` has the flow steps; the check, apply, verify, rollback list with states is K2 |
-| live log | K2 | `LiveFeed` exists; the log look is K2 |
-| country list | K2 | |
+| apply step list with states | K2 (built) | `ApplySteps`, `ApplyStep`, `ApplyState` |
+| live log | K2 (built) | `LogView` (static; a log that appends by itself waits for an app that needs it) |
+| country list | K2 (built) | `CountryList`, `Country` |
 
-## Slice K2 (not built)
+## Slice K2 (built in 1.4, decision 363)
 
-The big interactive ones: timeline with a time rail and a now marker, week grid, date, month and time pickers (and the time-of-day field), file drop zone as a list, live log, terminal screens (remote desktop, extra-key bar, connection state), the week-square year grid, the weekday strip with due dots, a toast with Undo together with `HintAction.Post`, the tri-state select, the apply step list with states, file thumbnail tile, country list. Each needs a decision on script, so none is built ahead.
+The big interactive parts, each server markup that works without script: `Toast` with `HintAction.Post` (Undo is one tap), the pickers (`ControlKind.Month`, `Time`, the browser's own), `TriState`, `ApplySteps`, `DayRail`, `WeekGrid`, `WeekStrip`, `YearGrid`, `FileRow`, `FileTile`/`FileGrid`, `LogView`, `TerminalScreen`/`RemoteScreen`, `CountryList`. Not built: a log that appends by itself, a drop zone of another look than `FileDrop`. Sources: `Components/KitParts2/` (`Fields.cs`, `Time.cs`, `Files.cs`) and `Components/Toast/`.
