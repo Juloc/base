@@ -133,7 +133,7 @@ public partial class DoorPageTests
         Assert.Equal(RecoveryCodes.Count, recovery.Length);
         Assert.Equal(Qr.PathData(Qr.Matrix(Totp.Uri("Start App", "jul", secret))), WebUtility.HtmlDecode(QrPath().Match(step2).Groups[1].Value));
         Assert.Contains("role=\"img\" aria-label=\"QR code for the authenticator app\"", step2);
-        Assert.DoesNotContain("<script", step2);
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", step2);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
 
         // what travels again: the setup code and the name, as hidden fields, and the step
         var hidden = HiddenFields(step2);
@@ -320,7 +320,7 @@ public partial class DoorPageTests
             Assert.DoesNotContain(Wrong, attempt.Html);
             Assert.DoesNotContain(code, attempt.Html);
             Assert.DoesNotContain("000000", attempt.Html);
-            Assert.DoesNotContain("<script", attempt.Html);
+            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", attempt.Html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
             Assert.Null(StartAppKit.SetCookie(attempt.Response, StartAppKit.Cookie).Value);
         }
         Assert.Contains("value=\"nobody\"", wrongName.Html);
@@ -557,7 +557,7 @@ public partial class DoorPageTests
         foreach (var (name, response, html) in pages)
         {
             Assert.True(html.Length > 500, name);
-            Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
             Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotMatch(@"\sstyle\s*=", html);
             Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);

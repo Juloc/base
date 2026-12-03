@@ -54,7 +54,7 @@ document.addEventListener('click', (e) => {
 for (const rc of document.querySelectorAll('.rc')) rc.setAttribute('data-live', '');
 document.addEventListener('click', async (e) => {
   const button = e.target instanceof Element ? e.target.closest('.rc-copy') : null;
-  const list = button ? document.getElementById(button.getAttribute('aria-controls') || '') : null;
+  const list = button?.closest('.rc')?.querySelector('.codes');
   if (!button || !list) return;
   const text = [...list.children].map((c) => c.textContent).join('\n');
   try { await navigator.clipboard.writeText(text); }

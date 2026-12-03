@@ -155,7 +155,7 @@ public partial class HubPageTests
         Assert.DoesNotContain(w.Hub.Url, html);
         Assert.DoesNotContain(TestHub.ClientId, html);
         Assert.DoesNotContain(TestHub.Secret, html);
-        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", html);      // the kit's file for the eye (1.3.1) is the only script of the door
 
         // the next stop travels with the button
         var next = await w.Kit.VisitAsync("/sign-in?next=%2Fitems%2Fnew", null);
