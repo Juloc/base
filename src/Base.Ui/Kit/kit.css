@@ -2804,3 +2804,9 @@ html body .pillbox > nav.pill { display: flex !important; }
 .side > a.on { background: var(--accent-soft); color: var(--accent-ink); }
 .side > a.on:hover { color: var(--accent-ink); }
 .side > a.foot { margin-top: auto; }
+
+/* ---- dark (decision 357): the dangerous button is calm red glass, the danger colour at 14 % behind danger text, with the button's own shadow in that colour ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) .btn.dgo:not(.ghost), :root:not([data-scheme="light"]) .btn.dgo:not(.ghost):hover, :root:not([data-scheme="light"]) .btn.dgo:not(.ghost):active { background: oklch(from var(--danger) l c h / 0.14); color: var(--danger); box-shadow: 0 1px 2px oklch(from var(--danger) l c h / 0.12), 0 10px 22px -14px oklch(from var(--danger) l c h / 0.45); }
+}
+:root[data-scheme="dark"] .btn.dgo:not(.ghost), :root[data-scheme="dark"] .btn.dgo:not(.ghost):hover, :root[data-scheme="dark"] .btn.dgo:not(.ghost):active { background: oklch(from var(--danger) l c h / 0.14); color: var(--danger); box-shadow: 0 1px 2px oklch(from var(--danger) l c h / 0.12), 0 10px 22px -14px oklch(from var(--danger) l c h / 0.45); }
