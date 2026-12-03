@@ -12,15 +12,15 @@ In the browser there is no third-party code at all: no framework, no library, no
 
 ## Font
 
-A variable font in the woff2 format, licensed under the SIL Open Font License 1.1 (the licence text lies beside the file in `src/Base.Ui/Theme/fonts/`). It is used under the OFL as part of the program; it is not sold by itself.
+A variable font in the woff2 format, licensed under the SIL Open Font License 1.1 (the licence text lies beside the file in `src/Base.Ui/Kit/fonts/`). It is used under the OFL as part of the program; it is not sold by itself.
 
 | Font | Used for | File | Source | Copyright |
 |---|---|---|---|---|
-| Inter Tight (variable, upright, weights 100 to 900) | text and headings | `Theme/fonts/InterTightVariable.woff2` (229 KB) | `ofl/intertight/InterTight[wght].ttf` of github.com/google/fonts (built from github.com/rsms/inter-gf-tight), packed to woff2 without any change to the glyphs or the axis (fontTools, brotli) | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight); licence `Theme/fonts/InterTight-OFL.txt` |
+| Inter Tight (variable, upright, weights 100 to 900) | text and headings | `Kit/fonts/InterTightVariable.woff2` (229 KB) | `ofl/intertight/InterTight[wght].ttf` of github.com/google/fonts (built from github.com/rsms/inter-gf-tight), packed to woff2 without any change to the glyphs or the axis (fontTools, brotli) | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight); licence `Kit/fonts/InterTight-OFL.txt` |
 
 Before 1.1 the base carried Inter and Space Grotesk; both are gone.
 
-The icons (`src/Base.Ui/Icons/icons.svg`, drawn once from the `ui/icons.js` of 0.x) are own drawings, taken from JulOS and extended in the same style. The older everyday ones (folder, cloud, globe, shield ...)
+The icons (`src/Base.Ui/Kit/icons.svg`, drawn once from the `ui/icons.js` of 0.x) are own drawings, taken from JulOS and extended in the same style. The older everyday ones (folder, cloud, globe, shield ...)
 follow the style of the Feather set by Cole Bemis (MIT License); where they match it, its MIT licence applies.
 The brand logos (the `brand-*` symbols of the icon file: WhatsApp, Instagram, GitHub, since 0.5.1) are the paths of Simple Icons 16.39.0 (CC0 1.0); the marks
 are trademarks of their owners (Meta Platforms; GitHub Inc.) and are shown only to link to their service.

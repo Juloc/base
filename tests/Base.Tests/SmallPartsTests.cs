@@ -24,7 +24,7 @@ public class SmallPartsTests
         var html = Render(new CopyText("a <key> & more"));
         Assert.StartsWith("<b-copy class=\"copy\" data-icons=\"", html);
         Assert.Contains("<code class=\"secret copy-text\">a &lt;key&gt; &amp; more</code>", html);                 // the text is in the page, selectable, encoded
-        Assert.Contains("class=\"btn mini quiet icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\" hidden>", html);
+        Assert.Contains("class=\"btn sm quiet icon-only copy-btn\" type=\"button\" aria-label=\"Copy\" title=\"Copy\" hidden>", html);
         Assert.Contains("data-done=\"Copied\"", html);
         Assert.Contains("data-failed=\"Copying is not possible here. The text is selected.\"", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
@@ -33,17 +33,17 @@ public class SmallPartsTests
         // the files of the part exist and the script holds no text of its own (I18N-01)
         var assets = new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>());
         Assert.True(assets.Has("c/Copy.js"));
-        Assert.True(assets.Has("c/Copy.css"));
+        Assert.True(assets.Has("kit.css"));
     }
 
     [Fact]
     public void A_dialog_of_size_l_holds_two_columns_in_the_order_they_are_given()
     {
         var html = Render(new DialogCard("common.save", "/back", [new DialogCols([new Text("one")], [new Text("two"), new Text("three")])], [], [], 'l'));
-        Assert.Contains("<dialog class=\"dialog as-page size-l\"", html);
-        Assert.Contains("<div class=\"dialog-cols\"><div class=\"dialog-col\">one</div><div class=\"dialog-col\">twothree</div></div>", html);
+        Assert.Contains("<dialog class=\"sheet as-page size-l\"", html);
+        Assert.Contains("<div class=\"sheet-cols\"><div class=\"sheet-col\">one</div><div class=\"sheet-col\">twothree</div></div>", html);
         Assert.DoesNotContain("size-s", html);
-        Assert.Contains("class=\"dialog as-page size-s\"", Render(new DialogCard("common.save", "/back", [], [], [], 's')));
+        Assert.Contains("class=\"sheet as-page size-s\"", Render(new DialogCard("common.save", "/back", [], [], [], 's')));
     }
 
     [Fact]

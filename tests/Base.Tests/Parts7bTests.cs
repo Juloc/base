@@ -121,7 +121,7 @@ public class Parts7bTests
         var uses = new PageUses();
         var html = Render(Sample(), uses: uses);
         Assert.StartsWith("<figure class=\"panel chart\">", html);
-        Assert.Equal(["c/Chart.css", "c/Chart.js"], uses.Files);
+        Assert.Equal(["c/Chart.js"], uses.Files);
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
         Assert.Contains("class=\"ch-layer ch-s0\"", html);
         Assert.Contains("class=\"ch-layer ch-s7\"", html);                   // a colour given to the series is kept
@@ -191,7 +191,7 @@ public class Parts7bTests
     [Fact]
     public void The_stylesheet_of_the_chart_holds_every_class_its_markup_can_use()
     {
-        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Chart", "Chart.css"));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         for (var i = 0; i < 10; i++) Assert.Contains($".ch-s{i} {{", css);
         for (var p = 0; p <= 100; p++) Assert.Contains($".ch-x-{p} {{ left: {p}%; }}", css);
         for (var w = 2; w <= 12; w++) Assert.Contains($".ch-yw-{w} {{", css);
@@ -237,7 +237,7 @@ public class Parts7bTests
     public void A_feed_row_may_link_its_title_and_carry_a_mark_and_a_series_may_have_a_tone()
     {
         var html = Render(new LiveFeed("feed.empty", [new FeedItem("Host <a>", Href: "/hosts/1?x=1&y=2", MarkKey: "feed.empty")]));
-        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge\">Nothing yet</span></div>", html);
+        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge no\">Nothing yet</span></div>", html);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", [new FeedItem("x", Href: "javascript:alert(1)")])));
         ChartPoint[] points = [new("a", [1, 2]), new("b", [2, 3])];
         var chart = Render(new Chart("c1", [new ChartSeries("Ok", Tone: "ok"), new ChartSeries("Bad", Tone: "danger")], points));
@@ -267,10 +267,10 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(new LiveFeed("feed.empty", Items) { TitleKey = "chart.total", Stream = "/events?x=1&y=2", Max = 25 }, uses: uses);
-        Assert.Equal(["c/LiveFeed.css", "c/LiveFeed.js"], uses.Files);
+        Assert.Equal(["c/LiveFeed.js"], uses.Files);
         Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing yet\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
         Assert.Contains("<span class=\"live-dot\" aria-hidden=\"true\"></span>", html);
-        Assert.Contains("class=\"btn mini quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
+        Assert.Contains("class=\"btn sm quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "javascript:alert(1)" }));
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "/e", Max = 0 }));
@@ -316,7 +316,7 @@ public class Parts7bTests
         var uses = new PageUses();
         var html = Render(Days(Rows()), uses: uses);
         Assert.StartsWith("<section class=\"day-list marks-round\" aria-label=\"Total\"><div class=\"day-days\">", html);
-        Assert.Equal(["c/DayList.css"], uses.Files);                               // no selection and no way on in place: no script
+        Assert.Equal([], uses.Files);                               // no selection and no way on in place: no script
         Assert.Equal(5, Regex.Matches(html, "<section class=\"day( future)?\" data-day").Count);
         Assert.Contains("<section class=\"day future\" data-day=\"2026-12-01\"", html);
         Assert.Contains("<span class=\"day-label\">Tomorrow</span><span class=\"day-value\">5</span>", html);
@@ -405,7 +405,7 @@ public class Parts7bTests
 
         var uses = new PageUses();
         var scripted = Render(new DayListFor(Rows(), new DayMore("/spend?before=2026-11-01", "/spend/days?before=2026-11-01"), new DayMore("/spend?after=2026-12-01", "/spend/days?after=2026-12-01")).Build(), uses: uses);
-        Assert.Equal(["c/DayList.css", "c/DayList.js"], uses.Files);
+        Assert.Equal(["c/DayList.js"], uses.Files);
         Assert.StartsWith("<b-days class=\"day-list marks-round\" aria-label=\"Total\" role=\"region\">", scripted);
         Assert.Contains("href=\"/spend?before=2026-11-01\" rel=\"next\" data-part=\"/spend/days?before=2026-11-01\"", scripted);
         Assert.Contains("href=\"/spend?after=2026-12-01\" rel=\"prev\" data-part=\"/spend/days?after=2026-12-01\"", scripted);
@@ -431,12 +431,12 @@ public class Parts7bTests
             Selection = new TableSelection<Spend>("/spend/bulk", "id", static (ref Html h, Spend r) => h.Set(Attr.Value, r.Id.ToString()), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
         };
         var html = Render(list, uses: uses);
-        Assert.Equal(["c/DayList.css", "c/DayList.js"], uses.Files);
+        Assert.Equal(["c/DayList.js"], uses.Files);
         // the form stands beside the list with the session's token; the boxes and the buttons name it
         Assert.StartsWith("<form id=\"bulk-id\" method=\"post\" action=\"/spend/bulk\"><input type=\"hidden\" name=\"_token\" value=\"test-token\"></form><b-days class=\"day-list marks-round has-select\"", html);
         Assert.Equal(6, Regex.Matches(html, "<input class=\"t-check\" type=\"checkbox\" name=\"id\" value=\"\\d\" form=\"bulk-id\"").Count);
-        Assert.Contains("<div class=\"day-tools\"><button class=\"btn mini\" type=\"button\" aria-pressed=\"false\" data-select>Select</button></div>", html);
-        Assert.Contains("<div class=\"day-bulk\"><button class=\"btn ghost danger\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);
+        Assert.Contains("<div class=\"day-tools\"><button class=\"btn sm\" type=\"button\" aria-pressed=\"false\" data-select>Select</button></div>", html);
+        Assert.Contains("<div class=\"day-bulk\"><button class=\"btn ghost dgo\" type=\"submit\" form=\"bulk-id\" name=\"do\" value=\"delete\">", html);
         Assert.Contains("data-selected=\"{n} selected\" data-done=\"Done\" data-clear=\"Clear the selection\"", html);
         // a row that is chosen from is not one big link: the box is beside it
         Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"><input", html);
@@ -505,7 +505,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(new CategoryPicker("/pick", "category", Tree) { SearchAction = "/pick", Value = "bakery", Recent = ["rent", "nobody", "bakery"], NewHref = "/categories/new", CancelHref = "/back" }, uses: uses);
-        Assert.Equal(["c/CategoryPicker.css", "c/CategoryPicker.js"], uses.Files);
+        Assert.Equal(["c/CategoryPicker.js"], uses.Files);
         Assert.StartsWith("<b-picker class=\"cp\" data-fold=\"Fold {name}\"", html);
         // the search is a form of its own that asks
         Assert.Contains("<form class=\"cp-search\" method=\"get\" action=\"/pick\" role=\"search\">", html);
@@ -533,7 +533,7 @@ public class Parts7bTests
         Assert.Contains("<span class=\"avatar cat-5 cat-soft\" aria-hidden=\"true\">O</span>", html);
         Assert.Contains("<a class=\"cp-row cp-plain cp-new\" href=\"/categories/new\">", html);
         Assert.Contains("<a class=\"btn ghost\" href=\"/back\">Cancel</a>", html);
-        Assert.Contains("<button class=\"btn primary cp-submit\" type=\"submit\">Choose</button>", html);
+        Assert.Contains("<button class=\"btn go cp-submit\" type=\"submit\">Choose</button>", html);
         Assert.Contains("<p class=\"cp-nothing\" hidden>", html);
         NoInlineStyleOrHandler(html);
         Assert.DoesNotContain("<script", html);
@@ -582,7 +582,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(new SidePanel("/items?x=1&y=2", new El(Tag.P, new Text("<Body>"))) { Title = "Help <1>", Foot = new El(Tag.P, new Text("foot")) }, uses: uses);
-        Assert.Equal(["c/SidePanel.css", "c/SidePanel.js"], uses.Files);
+        Assert.Equal(["c/SidePanel.js"], uses.Files);
         Assert.StartsWith("<b-panel><aside class=\"side-panel\" role=\"complementary\" tabindex=\"-1\" aria-labelledby=\"side-panel-title\">", html);
         Assert.Equal(2, Regex.Matches(html, "<a class=\"btn ghost icon-only side-panel-(back|x)\" href=\"/items\\?x=1&amp;y=2\"").Count);
         Assert.Contains("aria-label=\"Back\"", html);
@@ -607,17 +607,17 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(new FileDrop("/import", "file") { HintKey = "chart.total", Accept = ".csv,.txt", Multiple = true, Id = "import-file" }, uses: uses);
-        Assert.Equal(["c/FileDrop.css", "c/FileDrop.js"], uses.Files);
+        Assert.Equal(["c/FileDrop.js"], uses.Files);
         Assert.StartsWith("<form class=\"drop-form\" method=\"post\" action=\"/import\" enctype=\"multipart/form-data\"><input type=\"hidden\" name=\"_token\" value=\"test-token\"><b-drop class=\"drop\" role=\"group\" aria-label=\"Drop a file here\"", html);
         Assert.True(html.IndexOf("name=\"_token\"", StringComparison.Ordinal) < html.IndexOf("type=\"file\"", StringComparison.Ordinal));
         Assert.Contains("<input class=\"drop-input\" id=\"import-file\" type=\"file\" name=\"file\" accept=\".csv,.txt\" multiple>", html);
-        Assert.Contains("<label class=\"btn primary drop-pick\" for=\"import-file\">", html);
+        Assert.Contains("<label class=\"btn go drop-pick\" for=\"import-file\">", html);
         Assert.Contains("<span>Choose files</span>", html);
         Assert.Contains("data-accept=\".csv,.txt\" data-multiple", html);
         Assert.Contains("data-refused=\"{name}: this kind of file does not fit here.\" data-remove=\"Remove {name}\" data-size-b=\"{n} B\" data-size-k=\"{n} KB\" data-size-m=\"{n} MB\"", html);
         Assert.Contains("<ul class=\"drop-files\" hidden></ul>", html);
         Assert.Contains("<p class=\"drop-error\" role=\"alert\" hidden></p>", html);
-        Assert.Contains("<button class=\"btn primary drop-send\" type=\"submit\">Upload</button>", html);
+        Assert.Contains("<button class=\"btn go drop-send\" type=\"submit\">Upload</button>", html);
         Assert.Contains("<p class=\"drop-hint\">Total</p>", html);
         NoInlineStyleOrHandler(html);
         // a single file: no multiple, no accept
@@ -639,7 +639,7 @@ public class Parts7bTests
         var assets = new Assets(typeof(Page).Assembly);
         foreach (var file in new[] { "Chart", "LiveFeed", "DayList", "CategoryPicker", "SidePanel", "FileDrop" })
         {
-            Assert.True(assets.Has($"c/{file}.css"), file + ".css");
+            Assert.True(assets.Has("kit.css"), file + ".css");
             Assert.True(assets.Has($"c/{file}.js"), file + ".js");
         }
     }

@@ -215,7 +215,7 @@ public class Parts102aTests
         var data = HintCookie.Decode(HintCookie.Encode("catalog.hint.counts", [("changed", 12), ("kept", 3)], new HintAction("/l/undo?a=1&b=2", "catalog.hint.undo")));
         var html = Render(Hint.Of(data));
         Assert.Contains("<span class=\"toast-text\">12 changed, 3 kept.</span>", html);
-        Assert.Contains("<a class=\"btn mini toast-action\" href=\"/l/undo?a=1&amp;b=2\">Undo</a>", html);
+        Assert.Contains("<a class=\"btn sm toast-action\" href=\"/l/undo?a=1&amp;b=2\">Undo</a>", html);
         Assert.Contains("toast ok hint has-action", html);
         // a tampered cookie that leaves a place empty, or names a link text that does not exist, never fails the page
         Assert.Equal("", Render(Hint.Of(new HintData("catalog.hint.counts", [("changed", 1)], null))));
@@ -232,6 +232,6 @@ public class Parts102aTests
         Assert.DoesNotContain("<svg", Between(Render(new Confirm("catalog.confirm.title", "catalog.confirm.off_question", "name", "x", "catalog.confirm.off", "/x", "/y"))));
         Assert.Contains("<svg", Between(Render(new Confirm("catalog.confirm.title", "catalog.confirm.off_question", "name", "x", "catalog.confirm.off", "/x", "/y") { IconName = Ic.Trash })));
         Assert.Contains("<svg", Between(Render(new Confirm("catalog.confirm.title", "catalog.confirm.off_question", "name", "x", "catalog.confirm.off", "/x", "/y", danger: false))));       // not a danger: the tick
-        static string Between(string html) { var at = html.IndexOf("btn danger", StringComparison.Ordinal); at = at < 0 ? html.IndexOf("btn primary", StringComparison.Ordinal) : at; return html[at..html.IndexOf("</button>", at, StringComparison.Ordinal)]; }
+        static string Between(string html) { var at = html.IndexOf("btn dgo", StringComparison.Ordinal); at = at < 0 ? html.IndexOf("btn go", StringComparison.Ordinal) : at; return html[at..html.IndexOf("</button>", at, StringComparison.Ordinal)]; }
     }
 }

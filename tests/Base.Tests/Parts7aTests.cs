@@ -120,7 +120,7 @@ public partial class Parts7aTests
     public void The_stepper_writes_links_with_the_state_in_the_address_and_a_disabled_arrow_at_the_end()
     {
         var html = R(new PeriodStepper("/report", Period.Of(PeriodKind.Month, D(2026, 11, 15))) { Max = D(2026, 11, 30), Keep = [("q", "a b&c")] });
-        Assert.Contains("class=\"period\" role=\"group\" aria-label=\"Period\"", html);
+        Assert.Contains("class=\"step\" role=\"group\" aria-label=\"Period\"", html);
         Assert.Contains("href=\"/report?q=a%20b%26c&amp;kind=month&amp;day=2026-10-01\"", html);        // the arrow back
         Assert.Matches(@"<button class=""btn ghost icon-only"" type=""button"" disabled aria-label=""Next period""", html);   // past max: not a link
         Assert.Contains("<span class=\"period-text\">Nov 2026</span>", html);
@@ -216,9 +216,9 @@ public partial class Parts7aTests
     public void A_ring_draws_its_share_as_a_class_of_whole_percent(int value, int max, int percent)
     {
         var html = R(new Ring(value, max));
-        Assert.Contains($"class=\"ring ring-p-{percent}\"", html);
+        Assert.Contains($"class=\"dial dial-p-{percent}\"", html);
         Assert.Contains($"aria-label=\"{value} of {max}\"", html);
-        Assert.Contains($"<span class=\"ring-text\" aria-hidden=\"true\">{value}</span>", html);
+        Assert.Contains($"<span class=\"dial-text\" aria-hidden=\"true\">{value}</span>", html);
         NoScriptHooks(html);
     }
 
@@ -240,7 +240,7 @@ public partial class Parts7aTests
     public void A_number_box_takes_a_text_and_a_change_with_an_arrow_a_word_and_a_tone()
     {
         var html = R(new NumberBox("clock", "1.3 <GB>", "t.label") { Change = new NumberChange("+12 %", ChangeDirection.Up, "warn") });
-        Assert.Contains("<strong class=\"number-value\">1.3 &lt;GB&gt;<span class=\"number-change up warn\">", html);
+        Assert.Contains("<b>1.3 &lt;GB&gt;<span class=\"number-change up warn\">", html);
         Assert.Contains("+12 %</span>", html);
         Assert.Contains("class=\"sr-only\">", html);                                  // the direction is said in words too
         Assert.DoesNotContain("number-change", R(new NumberBox("clock", 5, "t.label")));
@@ -252,7 +252,7 @@ public partial class Parts7aTests
     public void A_ring_takes_a_state_a_text_and_a_label_and_refuses_another_state()
     {
         var html = R(new Ring(7, 30) { State = "warn", Text = "7 <d>", Label = "7 days <left>" });
-        Assert.Contains("class=\"ring warn ring-p-23\"", html);
+        Assert.Contains("class=\"dial warn dial-p-23\"", html);
         Assert.Contains("aria-label=\"7 days &lt;left&gt;\"", html);
         Assert.Contains("7 &lt;d&gt;</span>", html);
         Assert.Throws<ArgumentException>(() => R(new Ring(1, 2) { State = "red\" onclick=\"x" }));
@@ -262,9 +262,9 @@ public partial class Parts7aTests
     public void A_meter_has_its_numbers_for_a_screen_reader_a_least_width_and_the_share_as_a_class()
     {
         var html = R(new Meter(3200, 10000) { LabelKey = "t.label", Text = "3.2 of 10 GB" });
-        Assert.Contains("class=\"meter\" role=\"meter\" aria-label=\"Label\" aria-valuemin=\"0\" aria-valuemax=\"10000\" aria-valuenow=\"3200\" aria-valuetext=\"3.2 of 10 GB\"", html);
+        Assert.Contains("class=\"meter-row\" role=\"meter\" aria-label=\"Label\" aria-valuemin=\"0\" aria-valuemax=\"10000\" aria-valuenow=\"3200\" aria-valuetext=\"3.2 of 10 GB\"", html);
         Assert.Contains("<span class=\"meter-label\">Label</span><span class=\"meter-text\">3.2 of 10 GB</span>", html);
-        Assert.Contains("<i class=\"meter-fill meter-w-32\"></i>", html);
+        Assert.Contains("<i class=\"mfill meter-w-32\"></i>", html);
         // the default words are the percent
         Assert.Contains("aria-valuetext=\"50 %\"", R(new Meter(50, 100)));
         Assert.Contains("<span class=\"meter-text\">50 %</span>", R(new Meter(50, 100)));
@@ -279,7 +279,7 @@ public partial class Parts7aTests
         Assert.Contains("aria-valuemax=\"1\"", R(new Meter(5, 0)));
         // the bare bar of a table cell has only the bar, and its label is its name
         var bare = R(new Meter(10, 100) { Bare = true, LabelText = "Disk <1>", Tone = "warn", Cat = 4 });
-        Assert.Contains("class=\"meter bare warn cat-4\"", bare);
+        Assert.Contains("class=\"meter-row bare warn cat-4\"", bare);
         Assert.Contains("aria-label=\"Disk &lt;1&gt;\"", bare);
         Assert.DoesNotContain("meter-head", bare);
         Assert.Throws<ArgumentException>(() => R(new Meter(1, 2) { Tone = "x\" onclick=\"y" }));
@@ -394,8 +394,8 @@ public partial class Parts7aTests
             new("Today", "warn", "Plain") { Detail = new Text("x"), DetailKey = "t.b" },
         ]));
         Assert.Contains("<strong><a href=\"/runs/1?a=1&amp;b=2\">Run &lt;1&gt;</a></strong>", html);
-        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost mini\" href=\"/runs/1\">", html);
-        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost mini\" href=\"/runs/1/retry\">Beta</a></div>", html);
+        Assert.Contains("<div class=\"timeline-actions\"><a class=\"btn ghost sm\" href=\"/runs/1\">", html);
+        Assert.Contains("Alpha &lt;&amp;&gt;</a><a class=\"btn ghost sm\" href=\"/runs/1/retry\">Beta</a></div>", html);
         Assert.Contains("<details class=\"timeline-fold\" open><summary>", html);
         Assert.Contains("<span>Show the details</span>", html);                    // the default text of the fold
         Assert.Contains("<span>Beta</span></summary><div class=\"timeline-fold-body\">x</div></details>", html);   // its own text
@@ -504,13 +504,13 @@ public partial class Parts7aTests
         Assert.Contains("value=\"tok\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"id\" value=\"&lt;1&gt;\">", html);
         Assert.Contains("name=\"next\" value=\"/list?a=1&amp;b=2\"", html);
-        Assert.Contains("<button class=\"btn mini\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
+        Assert.Contains("<button class=\"btn sm\" type=\"submit\" name=\"do\" value=\"x&quot;y\">", html);
         Assert.EndsWith("Alpha &lt;&amp;&gt;</button></form>", html);
         // a step that cannot be undone leads to the page that asks: a link, no form, no token
         var ask = R(new PostButton("/items/1/forget", "t.b") { ConfirmHref = "/items/1/forget-ask", Kind = ButtonKind.QuietDanger, IconOnly = true, IconName = Ic.Trash }, token: "tok");
         Assert.DoesNotContain("<form", ask);
         Assert.DoesNotContain("tok", ask);
-        Assert.Contains("<a class=\"btn ghost danger icon-only mini\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
+        Assert.Contains("<a class=\"btn ghost dgo icon-only sm\" href=\"/items/1/forget-ask\" aria-label=\"Beta\" title=\"Beta\">", ask);
         Assert.Throws<ArgumentException>(() => R(new PostButton("javascript:alert(1)", "t.a")));
         Assert.Throws<ArgumentException>(() => R(new PostButton("/x", "t.a") { ConfirmHref = "javascript:alert(1)" }));
         NoScriptHooks(html + ask);
@@ -554,7 +554,7 @@ public partial class Parts7aTests
         Assert.Contains("fold-chevron", html);
         Assert.Contains("<div class=\"fold-extra\"><a class=\"btn ghost\" href=\"/x\">", html);
         Assert.Contains("</summary><div class=\"fold-body\">Body &lt;1&gt;</div></details>", html);
-        Assert.Contains("class=\"ring ", html);                                   // the lead stands in the head
+        Assert.Contains("class=\"dial ", html);                                   // the lead stands in the head
         NoScriptHooks(html);
         var closed = R(new FoldCard("t.a", new Text("x")) { TitleText = "Own <title>" });
         Assert.StartsWith("<details class=\"panel fold-card\"><summary", closed);
@@ -653,15 +653,15 @@ public partial class Parts7aTests
             new SplitChoice("t.a", Name: "do", Value: "apply", IconName: Ic.Check),
             new SplitChoice("t.b", Name: "do", Value: "save"),
             new SplitChoice("t.label", Href: "/discard", Danger: true)) { FormId = "f1" });
-        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn primary\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
-        Assert.Contains("<details class=\"split-wrap\"><summary class=\"btn primary split-more\" aria-label=\"More choices\" title=\"More choices\"><svg", html);
+        Assert.StartsWith("<b-menu><div class=\"btn-split\"><button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"apply\"><svg", html);
+        Assert.Contains("<details class=\"split-wrap\"><summary class=\"btn go split-more\" aria-label=\"More choices\" title=\"More choices\"><svg", html);
         Assert.Contains("<div class=\"split-pop\" role=\"group\" aria-label=\"More choices\">", html);
-        Assert.Contains("<button class=\"btn primary\" type=\"submit\" form=\"f1\" name=\"do\" value=\"save\"><span>Beta</span></button>", html);
-        Assert.Contains("<a class=\"btn danger\" href=\"/discard\"><span>Label</span></a>", html);
+        Assert.Contains("<button class=\"btn go\" type=\"submit\" form=\"f1\" name=\"do\" value=\"save\"><span>Beta</span></button>", html);
+        Assert.Contains("<a class=\"btn dgo\" href=\"/discard\"><span>Label</span></a>", html);
         Assert.DoesNotContain("below", html);
         Assert.Contains("btn-split below", R(new SplitButton(new SplitChoice("t.a"), new SplitChoice("t.b")) { Below = true }));
         // a link as the main action
-        Assert.Contains("<div class=\"btn-split\"><a class=\"btn primary\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
+        Assert.Contains("<div class=\"btn-split\"><a class=\"btn go\" href=\"/go\">", R(new SplitButton(new SplitChoice("t.a", Href: "/go"), new SplitChoice("t.b"))));
         NoScriptHooks(html);
     }
 
@@ -722,11 +722,11 @@ public partial class Parts7aTests
     [Fact]
     public void The_files_of_the_ring_and_the_meter_have_a_class_for_every_whole_percent_and_the_parts_name_their_files()
     {
-        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Ring", "Ring.css"));
-        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Meter", "Meter.css"));
+        var ring = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        var meter = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         for (var i = 0; i <= 100; i++)
         {
-            Assert.Contains($".ring-p-{i} {{ --ring-p: {i}; }}", ring);
+            Assert.Contains($".dial-p-{i} {{ --ring-p: {i}; }}", ring);
             Assert.Contains($".meter-w-{i} {{ width: {i}%; }}", meter);
         }
         var uses = new PageUses();
@@ -736,6 +736,6 @@ public partial class Parts7aTests
         new Meter(1, 2).Write(ref h);
         new Menu("t.label", MenuItem.Link("t.a", "/x")).Write(ref h);
         new FoldCard("t.a").Write(ref h);
-        Assert.Equal(["c/Ring.css", "c/Meter.css", "c/Menu.css", "c/Menu.js", "c/FoldCard.css"], uses.Files);
+        Assert.Equal(["c/Menu.js"], uses.Files);
     }
 }

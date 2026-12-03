@@ -87,6 +87,53 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 - **L7, the freed row is read again inside the write** (TOOL-03): a call that runs as freed reads its row again inside its transaction (`for share`) and is refused when it is gone, so taking a tool back stops a call in flight; at start the rows of tools this app does not have are deleted (`FreedToolStore.RemoveUnknownAsync`, logged as a count). Test: `ToolGateTests.L7_*`.
 - **The `stp` claim: a dangerous tool needs a fresh second factor** (TOOL-03, CONTRACT-03, decision 353): the hub's statement may carry `stp`, an optional boolean (`HubStatement.StepUp`, `ToolStatement.StepUp`; another type is refused as `claims`; ignored unless the mode is `approved`). `ToolGate.Decide` refuses an approved call of a `Danger.Dangerous` tool without `stp: true` as `step_up_needed` (`ToolGate.StepUpNeeded`), before the fingerprints are compared; the refusal carries the tool's preview like `approval_needed` and has its line in the history. **Breaking for the signer:** an approved dangerous call without `stp: true` is refused. A routine tool is unchanged. Tests: `ToolGateTests.The_gate_decides_every_cell_of_its_table`, `ToolStatementTests.A_dangerous_tool_needs_the_stp_claim_in_an_approved_statement_and_the_refusal_carries_the_preview_and_has_its_line`, and the `stp` rows of `ToolStatementTests.Every_check_of_the_statement_has_its_own_refusal_and_nothing_runs_and_no_line_is_written`.
 
+**The airy look and the Kit** (decisions 354 and 355, COLOR-01; the owner's choices of 2026-12-02, for every app): the look of "Lavender crisp" gives way to a look with no lines, soft shadows coloured from the accent, calm gradients on fills and every colour from ONE colour; and the look now lives in ONE small folder, `src/Base.Ui/Kit/`, that works without base's server. It ships together with the tool door in 1.3.0. The pages of 1.3 are not redone here (a later slice, after the owner has seen them as mockups).
+
+**What breaks for an app:** no token name goes away. But:
+
+- **The stylesheets are two files now: `tokens.css` and `kit.css`.** `base.css`, `pages.css`, `catalog.css` and the files `c/<Name>.css` of the components are gone (their rules are in `kit.css`); `Theme/` is `Kit/`. A page of the base links `tokens.css` and `kit.css`, then the app's own `app.css` and `p/<Page>.css`. An app's service worker or own page that links `base.css` or `pages.css` must link `kit.css`. `h.Use("c/X.css")` is gone from the parts; `h.Use("kit.js")` is for the slider.
+- `--line`, `--line-2`, `--hair`, `--edge` and `--glass-edge` are now transparent: an own rule that drew a line with one of them draws none. Use `--track` where a bar, a ring or a dot must show as an empty part.
+- The neutrals follow the colour. They were fixed lavender (`#f4f0fe` and so on) and did not follow `--accent-color`; they now carry a trace of the colour's hue, and black gives neutral grey. An app that wrote lavender values of its own for a page background should use `--bg`, `--surface` and `--text`.
+- `--accent` in dark is lighter for a dark colour (at least 0.7), in light darker for a very light one (at most 0.8); `--accent-ink` is lightness 0.49 (light) and 0.82 (dark). Danger, ok and warn are the values of base 0.5.1.
+- The rise of the cards of a page (`.shell-main > .page > *`) is gone; only the head and the rows rise.
+- Renamed classes (old to new):
+
+  | old | new | where |
+  |---|---|---|
+  | `.switch-track` | `.sw` | the track of a switch (`FormSwitch`, the switch of a table); the label stays `.switch` |
+  | `.btn.primary` | `.btn.go` | the main button (`ButtonKind.Primary`, the "+" of the pill, the button of an empty state) |
+  | `.btn.danger`, `.btn.ghost.danger` | `.btn.dgo`, `.btn.ghost.dgo` | the dangerous button (`ButtonKind.Danger`, `QuietDanger`) |
+  | `.btn.mini` | `.btn.sm` | the small button of a row (`.mini` is the segmented choice now, so the button size was renamed) |
+  | `.seg` | `.mini` (with a `<span class="thumb">` first inside) | the segmented choice (`FormSegmented`); the thumb slides by CSS (`:has`), no script |
+  | `.dialog`, `.dialog-head`, `-title`, `-body`, `-foot`, `-foot-start`, `-foot-end`, `-cols`, `-col`, `-scrim` | `.sheet`, `.sheet-head` ... `.sheet-scrim` | the dialog (the element is still a `<dialog>`; `kit.js` opens one with `data-sheet-open`) |
+  | `.dock`, `.dock-act`, `.dock-add`, `.dock-more`, `.dock-more-btn`, `.dock-label` | `.pill`, `.pill-act`, `.pill-add`, `.pill-more`, `.pill-more-btn`, `.pill-label` | the bar of a phone; the places are round icon buttons, their names are for a screen reader |
+  | `.shell-side` | `.side` | the menu of a wide screen |
+  | `.brand-mark` | `.btile` | the tile of the mark of an app; the name of the app is a `<b>` in `.brand` |
+  | `.card-title` | `.ct` | the title of a card |
+  | `.row-lead`, `.row-main`, `.row-title`, `.row-sub` | `.dot`, `.g`, `.rn`, `.rm` | the parts of a row; the tag stands at the right of the row on a phone too |
+  | `.period` | `.step` | the period stepper (its name stays `.period-name`) |
+  | `.number-strip`, `.number-box`, `.number-value`, `.number-label`, `.number-icon`, `.number-text` | `.trio` (with `.n1`, `.n2`, `.n4` for another count), a box is `<div>`/`<a>` with `<b>` and `<span>` | the number boxes (`NumberStrip`); the icon is not written any more |
+  | `.ring`, `.ring-text`, `.ring-p-N` | `.dial`, `.dial-text`, `.dial-p-N` | the number ring (`Ring`); `.ring` is the round mark of the result card now |
+  | `.res` | `.ring` (inside `.resbox`) | the mark of the result card |
+  | `.meter` (the whole), `.meter-bar`, `.meter-fill` | `.meter-row`, `.meter`, `.mfill` | the meter (`Meter`) |
+  | `.quiet` (the quiet link) | `.quiet-link` | `QuietLink`; `.quiet` is the quiet line with an icon under the values box now |
+  | badge kinds `accent`, `warn`, none, `tertiary` | `wait`, `gone`, `no`, `no` (new: `fail`) | `Badge` maps the old names, so a caller that passes `accent` still works; a class written by hand must be renamed |
+  | `base.css`, `pages.css`, `catalog.css`, `c/<Name>.css` | `kit.css` | the stylesheet files |
+  | `Theme/` | `Kit/` | the folder in `src/Base.Ui` (and `base/src/Base.Ui` in an app) |
+  | `Icons/icons.svg` | `Kit/icons.svg` | the icon file |
+
+  Keyframes: the old `rise` (the head of a page) is `head-rise` and the old `grow` (the layers of a chart) is `layer-grow`; `rise` and `grow` are the reference's now (the sheet, the meter). `Chip` has a new last parameter `Add` (the dashed "+ Model" chip), `Lead` takes a variant (`f`, `c`).
+  The look was measured against the reference page `family-design-v2.2.html` by a comparison of computed styles (decision 356).
+
+**When you update:** run `scripts/sync-base.sh`, then look at every page at 375 px and wide, light and dark, in the app's own colour and in one more (a person's colour: yellow, black). Take lines out of your own `app.css`; replace a border by `box-shadow: var(--sh)` or leave it out; take a fill from `var(--accent-fill)` and its text from `var(--on-accent)`; use `.addrow` for the entry that makes a new row and `.delrow` for the one that deletes; change `.switch-track` in your own CSS to `.sw`; link `kit.css` where you linked `base.css` and `pages.css`.
+
+- **Tokens** (`Kit/tokens.css`): every colour from `--accent-base` with oklch; new `--text-3`, `--track`, `--field`, `--accent-2`, `--accent-fill`, `--sh` (and its parts `--sh-hi`, `--sh-1`, `--sh-2`, `--sh-3`), `--shadow-btn`, `--shadow-btn-up`, `--shadow-fill`, `--danger-glow`, `--tile`; `--shadow-card` and `--shadow-float` are `--sh`-based; `--glass` is a near white card in light and a solid lifted surface in dark.
+- **Components** (`Kit/kit.css`, the airy part at its end): buttons (a surface on a shadow, the main one the colour in a gradient, danger a soft red surface with red text and icon), inputs and dropdown buttons (a soft tint, the same at rest and in use, a ring for the focus), switch (54 x 32, a white knob that springs, no ring round the knob), check box and tick (a soft round fill, the colour with its tick when done, a small spring), segmented choice, tab bar and capsule (a soft track, the chosen part lies on it), chips (round, 36 px high with a 44 px hit area), cards, panels, tiles, the pill and the side list (a shadow, no edge), rows (a soft tint under the finger, never a line), solid icon tiles, tags (a dot, a little more colour, they never move), danger rows and menu entries.
+- **The Kit** (decision 355): `Kit/tokens.css`, `Kit/kit.css`, `Kit/kit.js` (optional, no dependency: the fill of the slider), `Kit/icons.svg`, `Kit/fonts/` (Inter Tight and its licence), `Kit/VERSION` (a copy of `VERSION`, kept equal by a test) and `Kit/demo.html`, a static copy of the catalogue's markup that opens as a file with no server and looks as `/base/catalog` does (the test `KitDemoTests` keeps it equal to the catalogue). Light and dark follow `prefers-color-scheme`; `data-scheme` overrides it when set; the colour is `--accent-color` on `:root`.
+- **New parts** (markup and CSS only, the class names of the Family Design page; no page uses them): `FormSlider` (a real `input type="range"`, class `.rng`, with its value `.rv`), `.addrow`, `.delrow`, the values box (`.block.vals`, `.bt`, `.kv` with `.k` and `.v`, the quiet line `.quiet`), the card with the numbers (`.card.hero2`, `.hs`), the result card (`.resbox` with `.ring`), bars (`.bars`, a height is `.h-10` to `.h-100`), the donut (`.donut` with `.legend`) and lines (`.lines`); colours of a series `.s1` to `.s4`. All are in the catalogue.
+- **Tools:** `tools/walkthrough.sh --pictures` takes `WALK_ACCENT=#rrggbb` (the pictures show a person's colour), resolves `{{select ...}}` in a picture's path and makes pictures up to 8000 px high.
+- **Docs:** the description at the top of `tokens.css`, COLOR-01 in `docs/RULES.md`, decisions 354 and 355.
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):

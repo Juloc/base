@@ -38,7 +38,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"shell-side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs\"", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs\"", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
             Assert.Contains(part, html);
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
@@ -62,7 +62,7 @@ public partial class ShellTests
 
         var html = await Page(kit, "/", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
-        Assert.Matches("""<div class="dock"><nav class="shell-tabs".*<div class="dock-act" role="region" aria-label="[^"]+"><a class="btn primary dock-add" href="/items/new"><svg class="icon" """, html);
+        Assert.Matches("""<div class="pill"><nav class="shell-tabs".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new"><svg class="icon" """, html);
     }
 
     [Fact]
@@ -237,7 +237,7 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 3);
         var id = await db.ScalarAsync<Guid>("select id from sk_items limit 1");
 
-        var sprite = Repo.Read("src", "Base.Ui", "Icons", "icons.svg");
+        var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
         var pages = new List<string>();
         foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" })
             pages.Add(await Page(kit, url, member));

@@ -159,7 +159,7 @@ public class ContractPwaTests
         Assert.Contains($"const FILES = '/a/{buildId}/';", worker);
         Assert.Contains("keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))", worker);
         // what it keeps at its install: the page without a network and the look under the build id, nothing else
-        Assert.Contains($"const PRECACHE = ['/offline.html', '/a/{buildId}/tokens.css', '/a/{buildId}/base.css', '/a/{buildId}/pages.css'];", worker);
+        Assert.Contains($"const PRECACHE = ['/offline.html', '/a/{buildId}/tokens.css', '/a/{buildId}/kit.css'];", worker);
         // it writes to the cache in one place only, in the branch of the files under the build id; a page (a navigation) is asked from the network and answered with the offline page, never kept
         Assert.Single(Regex.Matches(worker, @"\.put\("));
         var filesBranch = worker[worker.IndexOf("if (url.pathname.startsWith(FILES))", StringComparison.Ordinal)..worker.IndexOf("// a page: always from the network", StringComparison.Ordinal)];
@@ -174,7 +174,7 @@ public class ContractPwaTests
         Assert.Single(Regex.Matches(worker, @"skipWaiting\(\)"));
         Assert.Contains("if (e.data === 'skip-waiting') self.skipWaiting();", worker);
         // everything the worker names exists
-        foreach (var path in new[] { "/offline.html", $"/a/{buildId}/tokens.css", $"/a/{buildId}/base.css", $"/a/{buildId}/pages.css" })
+        foreach (var path in new[] { "/offline.html", $"/a/{buildId}/tokens.css", $"/a/{buildId}/kit.css" })
             Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
     }
 
