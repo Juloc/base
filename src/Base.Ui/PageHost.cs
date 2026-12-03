@@ -594,7 +594,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (OutRedirect.Refusal(to, result.OutHosts, development) is { } why)
         {
             log.LogError("Page {Route} wanted to redirect out to {Target}: refused, {Reason}", info.Route, OutRedirect.ForLog(to), why);
-            await Plain(ctx, new Error(ErrorKind.Failed, "redirect.refused", "The redirect was refused."), caller);
+            await Plain(ctx, new Error(ErrorKind.Failed, "failed", "The redirect was refused."), caller);
             return;
         }
         log.LogInformation("Page {Route} redirects out to {Target}", info.Route, OutRedirect.ForLog(to));
