@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.3.1 (unreleased)
+## 1.3.1 (2026-12-03)
 
 **What breaks: nothing.** A patch on 1.3.0 for the door and the account pages, after the owner made his first accounts and found three things missing (decision 365). They were never in the 1.x door, only in 0.x; they come back as 0.x had them.
 
