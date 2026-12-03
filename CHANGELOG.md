@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-03)
 
 **The dark shadow is the black whisper** (decision 361, the owner's choice of 2026-12-03: "C, but minimal like B"): in dark every shadow is black at a low alpha (cards `--sh`: top edge, `0 12px 30px -22px` black at 0.30, and only a trace of the accent at 0.06), so no coloured halo shows anywhere; the glow of a selection is halved. Light is unchanged. **What breaks for an app:** nothing, unless it set its own dark shadows from `--sh-1` or `--glow` (now black and fainter).
 
