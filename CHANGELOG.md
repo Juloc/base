@@ -134,6 +134,16 @@ The tool door, slice T5: **the security review of the door, and ten fixes** (dec
 - **Tools:** `tools/walkthrough.sh --pictures` takes `WALK_ACCENT=#rrggbb` (the pictures show a person's colour), resolves `{{select ...}}` in a picture's path and makes pictures up to 8000 px high.
 - **Docs:** the description at the top of `tokens.css`, COLOR-01 in `docs/RULES.md`, decisions 354 and 355.
 
+**The pages of 1.3 in the kit** (decision 357; a mockup for the owner, not merged until he says yes): the three pages of a person about their AI use the parts of the reference, the person menu has one entry "AI" for them, and a person never reads a code.
+
+**What breaks for an app:** nothing in its code. The person menu has one entry "AI" (`/settings/ai-tools`) where there were "AI tools", "What my AI did" and (with the settings pages) "Access tokens"; the pages are tabs of that entry. An app that named its own place with one of these paths keeps its place and gets no "AI" entry.
+
+- **AI tools, What my AI did, Access tokens:** a list of rows in one card (a round tile, the title, a second line, a tag at the end) instead of a table; the facts of one tool and of a token to be taken back are a values box (`block vals`); the way to change or take back is a small `chip` link; "New token" is the add row at the end of the list. A bar of three tabs (Tools, Activity, Tokens) joins the pages; the tokens tab is there where the app shows the settings pages.
+- **Icons:** AI tools `bolt`, what the AI did `activity`, access tokens `key` (the same key as "AI tools" before), the entry "AI" `bolt`. `Ic.Bolt` and `Ic.Activity` are new.
+- **Readable names:** the history says "Waited for a fresh confirmation" for `step_up_needed` and "Did not work" for a code the page has no words for, never the code. A tool with no `aitool.<name>.title` (a read, an undo) is shown by its name with spaces, not `read_items`; the start app has titles for all its tools (`aitool.<tool>.title` in `Texts/en.txt` and `de.txt`).
+- **Tools:** `tools/walkthrough.sh --pictures` opens the person menu on a picture whose name ends with `menu`.
+- **Texts:** new `aimenu.title|tools|activity|tokens`, `aitools.fact.*`, `aiact.result.step_up_needed|other`, `tokens.row_ends|row_used|row_never`, `tokens.fact.ends`; gone are the column texts of the three tables (`aitools.col.*`, `aiact.col.*`, `tokens.col.access|expires|used|state|action`), `aitools.activity_link`, `aiact.tools_link`, `tokens.never` and `tokens.made_text`. Both languages.
+
 ## 1.2.0 (2026-12-02)
 
 **What breaks for an app, in one list** (details in the sections below):
