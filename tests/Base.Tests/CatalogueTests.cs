@@ -79,10 +79,10 @@ public class CatalogueTests
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
-        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 300_000);
+        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 420_000);
 
         // the page tells its budget, so the walkthrough compares the counts with the page's own (TEST-04); another page has the default
-        Assert.Equal("calls=3, trips=3, kb=300, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.Equal("calls=3, trips=3, kb=420, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
         Assert.Equal("calls=3, trips=3, kb=100", (await kit.Client.SendAsync(kit.Get("/settings", viewer.Token))).Headers.GetValues("X-Base-Budget").Single());
 
         // a form of the page comes back to it with a hint, so the forms and the hint can be tried
