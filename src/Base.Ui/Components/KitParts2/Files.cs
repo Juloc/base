@@ -11,10 +11,13 @@ public sealed class FileRow(string name, string? meta, bool folder, params MenuI
     /// <summary>The key of the label of the menu button (for a screen reader); default <c>file.actions</c>.</summary>
     public string ActionsKey { get; init; } = "file.actions";
 
+    private string IconName() => folder ? "folder" : "file";
+    private string Tone() => folder ? "f" : "";
+
     public void Write(ref Html h)
     {
         IComponent[] end = actions.Length == 0 ? [] : [new Menu(ActionsKey, actions)];
-        new ListRow(new Lead(folder ? "folder" : "file", folder ? "f" : ""), new Text(name), meta is null ? null : new Text(meta), end) { Href = actions.Length == 0 ? Href : null }.Write(ref h);
+        new ListRow(new Lead(IconName(), Tone()), new Text(name), meta is null ? null : new Text(meta), end) { Href = actions.Length == 0 ? Href : null }.Write(ref h);
     }
 }
 
