@@ -6,6 +6,10 @@ form.error.too_short = Too short.
 form.error.invalid = This is not valid.
 form.error.out_of_range = Out of the allowed range.
 steps.label = Step {n} of {of}
+form.password.show = Show password
+kit.started = Started
+kit.stopped = Stopped
+kit.bars.now = now
 
 # the shell (SHELL-01), the same words as the 0.x shell
 shell.nav = Sections

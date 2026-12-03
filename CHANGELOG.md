@@ -4,6 +4,39 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.4.0 (unreleased)
+
+Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselves as stopgaps are base parts now**, each a public component with a living example in the catalogue and a section in `Kit/demo.html`; the plan and the rest is `docs/KIT-PARTS.md`. No page of the base uses them yet.
+
+**What breaks: nothing.** New components, new classes in `kit.css`, a few new texts; `ListRow`, `Lead` and `RowList` were internal to the base's own pages and are public in `Base.Ui` now with the same arguments (an app that has its own class of one of these names keeps it: its own namespace wins).
+
+- **The stopgaps of docker-app, old to new** (an app deletes its `KitParts.cs` and uses `Base.Ui` as it is; the arguments are the same):
+
+| docker-app (`DockerApp`) | base (`Base.Ui`) |
+|---|---|
+| `KitParts.Hero(head, strip)` | `new HeroCard(head, strip)` (and `new NumberTrio(new TrioItem(number, label), ...)` for the strip; `Mark` is a tag before the line, `Foot` a meter under the numbers) |
+| `KitParts.List(rows)` | `new RowList(rows)` (writes the `<li>` of each row itself: pass `ListRow`s) |
+| `KitParts.Row(icon, tone, title, sub, href, danger, extra, tags)` | `ListRow.Of(icon, tone, title, sub, href, danger, extra, tags)` |
+| `KitParts.Kv(key, value)` | `new ValueLine(key, value)` |
+| `KitParts.Values(lines)` | `new ValuesBox(lines)` (`Title` is the optional small title) |
+| `KitParts.Result(icon, ok, title, text)` | `new ResultBox(icon, ok, title, text)` |
+| `KitParts.Title(words)` | `new BlockTitle(words)` |
+| `KitParts.Quiet(icon, words)` | `new QuietLine(icon, words)` |
+| `FilterChips`, `CountChip` | the same names in `Base.Ui` |
+| `StartedText(running, at)` | the same name; the texts are `kit.started` and `kit.stopped` of the base (an app's own `machine.started` and `state.exited` go) |
+| `ClockText`, `Moment`, `Counted` | the same names |
+| `Bars(values, labelKey)` | the same name; the word of the last bar is `kit.bars.now` (an app's `load.now` goes) |
+| `Sequence` | stays in the app (plumbing of its live region) |
+
+- **Lists and boxes:** `ListRow` (`Href`, `Danger`, `Extra`), `Lead`, `RowList`, `AddRow`, `DeleteRow`, `ValuesBox`/`ValueLine`, `ResultBox`, `BlockTitle`, `QuietLine`, `HeroCard`, `NumberTrio`/`TrioItem`, `FilterChips`/`CountChip`, `Bars`.
+- **Words:** `StartedText`, `ClockText`, `Moment`, `Counted`; `Html.Ago(at, now)` measures from a given moment (a part shown with a fixed moment).
+- **The head of a page:** `PageTitle`, `TitleRow` (with an `Avatar`), `BackLink`, `BigHeader` (a large round tile), `Breadcrumb`/`Crumb`.
+- **Fields:** `FieldPair` (two fields side by side, also on a phone); `FormControl.Reveal()` (the eye of a password: a plain button, hidden until `kit.js` has marked the field, so without script the field is a plain password field); `Meter.Mark` (a thin mark at a value, a class of whole percent from 0 to 100, `Meter.MarkPercent`).
+- **Small marks:** `StateChip` (wait, ok, fail), `CountdownTag` (calm, amber within the hour, red when passed), `LateText`, `TintDot`, `WeekdayChips` (checkboxes as chips, values 1 to 7, works without script).
+- **Icons:** `bot`, `coin`, `calendar`, `book`, `cpu`, `memory`, `disk`, both packs (`Ic.Bot` and so on); `trash` was there.
+- **Catalogue:** 12 new examples and the list example rebuilt from the new parts; `Kit/demo.html` has them too.
+- **Not in this slice (K2):** the big interactive parts: timeline with a time rail, week grid, date, month and time pickers, file drop zone as a list, live log, terminal screens, the week-square year grid, the weekday strip, a toast with Undo and `HintAction.Post`, the tri-state select, the apply step list with states.
+
 ## 1.3.0 (2026-12-03)
 
 **The dark shadow is the black whisper** (decision 361, the owner's choice of 2026-12-03: "C, but minimal like B"): in dark every shadow is black at a low alpha (cards `--sh`: top edge, `0 12px 30px -22px` black at 0.30, and only a trace of the accent at 0.06), so no coloured halo shows anywhere; the glow of a selection is halved. Light is unchanged. **What breaks for an app:** nothing, unless it set its own dark shadows from `--sh-1` or `--glow` (now black and fainter).
