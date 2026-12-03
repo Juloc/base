@@ -215,7 +215,7 @@ public class ContractPwaTests
         // nobody signed in: the door has none of it
         var door = (await kit.VisitAsync("/sign-in", null)).Html;
         Assert.DoesNotContain("manifest", door);
-        Assert.DoesNotContain("<script", door);
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", door);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
 
         // the module is a plain file under the build id, immutable, and holds no innerHTML
         var src = Regex.Match(html, "src=\"(/a/[0-9a-f]{16}/pwa\\.js)\"").Groups[1].Value;

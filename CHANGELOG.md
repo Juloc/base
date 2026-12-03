@@ -33,7 +33,7 @@ Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselv
 - **Lists and boxes:** `ListRow` (`Href`, `Danger`, `Extra`), `Lead`, `RowList`, `AddRow`, `DeleteRow`, `ValuesBox`/`ValueLine`, `ResultBox`, `BlockTitle`, `QuietLine`, `HeroCard`, `NumberTrio`/`TrioItem`, `FilterChips`/`CountChip`, `Bars`.
 - **Words:** `StartedText`, `ClockText`, `Moment`, `Counted`; `Html.Ago(at, now)` measures from a given moment (a part shown with a fixed moment).
 - **The head of a page:** `PageTitle`, `TitleRow` (with an `Avatar`), `BackLink`, `BigHeader` (a large round tile), `Breadcrumb`/`Crumb`.
-- **Fields:** `FieldPair` (two fields side by side, also on a phone); `FormControl.Reveal()` (the eye of a password: a plain button, hidden until `kit.js` has marked the field, so without script the field is a plain password field); `Meter.Mark` (a thin mark at a value, a class of whole percent from 0 to 100, `Meter.MarkPercent`).
+- **Fields:** `FieldPair` (two fields side by side, also on a phone); `FormControl.Reveal()` (released already in 1.3.1, with the look of 0.x); `Meter.Mark` (a thin mark at a value, a class of whole percent from 0 to 100, `Meter.MarkPercent`).
 - **Small marks:** `StateChip` (wait, ok, fail), `CountdownTag` (calm, amber within the hour, red when passed), `LateText`, `TintDot`, `WeekdayChips` (checkboxes as chips, values 1 to 7, works without script).
 - **Icons:** `bot`, `coin`, `calendar`, `book`, `cpu`, `memory`, `disk`, both packs (`Ic.Bot` and so on); `trash` was there.
 - **Catalogue:** 12 new examples and the list example rebuilt from the new parts; `Kit/demo.html` has them too.
@@ -48,6 +48,14 @@ Kit parts, slice 2 (decision 364): **the interactive parts apps asked for**, eac
 - **Logs and screens:** `LogView` (lines with the level in colour and in words), `TerminalScreen` (title bar with the state of the connection, screen, bar of extra keys with `data-key` for the app's script), `RemoteScreen` (the same frame for a desktop picture), `ConnectionState`; `CountryList` (flag, name, code and a check box each; `CountryList.Read`).
 - **Texts:** `form.tri.*`, `apply.*`, `strip.due.*`, `file.actions`, `log.level.*`, `screen.*` in English and German.
 - **Not in this slice:** a log that appends by itself (the live feed is the stream; a log has no part for it yet), a drop zone of another look than `FileDrop`.
+## 1.3.1 (2026-12-03)
+
+**What breaks: nothing.** A patch on 1.3.0 for the door and the account pages, after the owner made his first accounts and found three things missing (decision 365). They were never in the 1.x door, only in 0.x; they come back as 0.x had them.
+
+- **An eye on every password.** `FormControl.Reveal()` (new, for a password field): a ghost icon button beside the field that shows what was typed and hides it again (`aria-pressed`, the eye and the crossed eye, "Show password" in de and en). Without script the button is not drawn and the field is the plain password field. A page with the eye or the recovery codes links `kit.js` (the one script a door page may have; no inline script, no handler). The door (setup, sign-in, invitation), the change of the password, the new authenticator and the confirm page use it; the password manager still knows the field.
+- **A code input for the six digits.** `FormControl.Code()` (new): ONE input with `autocomplete=one-time-code`, `inputmode=numeric`, `maxlength=6` and `pattern=[0-9]{6}`, so the autofill of a phone and a paste work; a typed code is big, centred and in the mono font. The setup, the invitation, the new authenticator, the confirm page and the sign-in use it. The recovery code of the sign-in stays a plain text field.
+- **Copy and Download for the recovery codes**, wherever they are shown once (setup, invitation, a new authenticator). Download is a plain link (`recovery-codes.txt`: the app's name, the date, one code per line) that the server writes into the page, so it works without script and the codes travel in no other request; Copy is a button that `kit.js` turns on. `Html.SetTextFile` is the one writer of such an address; every other `data:` address stays refused. New texts `recovery.copy`, `recovery.copied`, `recovery.download` and `form.password.show` (de and en). The answer that shows the codes is still `no-store`.
+- The kit (`Kit/kit.css`, `Kit/kit.js`, `Kit/VERSION`) has the classes `.pw`, `.pw-eye` and `.rc`; the walkthrough checks the three things on the setup, the sign-in, the invitation and the account pages.
 
 ## 1.3.0 (2026-12-03)
 

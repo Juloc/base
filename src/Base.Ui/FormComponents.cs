@@ -75,9 +75,9 @@ public sealed class FormControl : IComponent
     private readonly string _name, _labelKey, _id, _start;
     private readonly FormState _state;
     private readonly ControlKind _kind;
-    private readonly int _maxLength;
+    private int _maxLength;
     private bool _labelHidden, _required, _echo = true, _raw, _autofocus, _reveal;
-    private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max;
+    private string? _placeholderKey, _autocomplete, _inputmode, _class, _capitalize, _hintKey, _min, _max, _pattern;
     private (string Name, string Value)[]? _hintWords, _placeholderWords;
 
     /// <param name="name">The name of the field in the post.</param>
@@ -133,6 +133,16 @@ public sealed class FormControl : IComponent
     /// <summary>An extra class of the input (<c>code</c>: the typed code is big and in the middle).</summary>
     public FormControl InputClass(string name) { _class = name; return this; }
 
+    /// <summary>
+    /// The field of a six-digit code (the code of an authenticator app): ONE real input, so a phone's autofill and a paste work, with <c>autocomplete=one-time-code</c>, <c>inputmode=numeric</c>, <c>maxlength=6</c> and
+    /// a pattern of six digits. A typed code is big, in the middle and in the mono font (<c>.input.code</c>, no script). Not for a recovery code, which is longer and not numeric.
+    /// </summary>
+    public FormControl Code()
+    {
+        _class = "code"; _autocomplete = "one-time-code"; _inputmode = "numeric"; _pattern = "[0-9]{6}"; _maxLength = 6; _raw = true; _capitalize = "none";
+        return this;
+    }
+
     public FormControl Required() { _required = true; return this; }
 
     /// <summary>
@@ -175,7 +185,7 @@ public sealed class FormControl : IComponent
         else
         {
             if (_kind == ControlKind.Search) { h.Open(Tag.Div); h.Class("search"u8); Icon.Write(ref h, Ic.Search); }
-            if (_reveal) { h.Open(Tag.Div); h.Class("pw"u8); }
+            if (_reveal) { h.Use("kit.js"); h.Open(Tag.Div); h.Class("input-group"u8); h.Class("pw"u8); }
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
             h.Set(Attr.Id, _id); h.Set(Attr.NameOf, _name);
             h.Set(Attr.Type, _kind switch { ControlKind.Password => "password", ControlKind.Number => "number", ControlKind.Date => "date", ControlKind.Month => "month", ControlKind.Time => "time", ControlKind.Search => "search", _ => "text" });
@@ -187,7 +197,7 @@ public sealed class FormControl : IComponent
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
             if (_reveal)
             {
-                h.Open(Tag.Button); h.Class("pw-eye"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Set(PwControls, _id); h.AttrT(Attr.AriaLabel, "form.password.show"); h.AttrT(Attr.Title, "form.password.show");
+                h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("pw-eye"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Set(PwControls, _id); h.AttrT(Attr.AriaLabel, "form.password.show"); h.AttrT(Attr.Title, "form.password.show");
                 Icon.Write(ref h, Ic.Eye, "pw-on"); Icon.Write(ref h, "eye-off", "pw-off");
                 h.Close(Tag.Button);
                 h.Close(Tag.Div);
@@ -201,6 +211,7 @@ public sealed class FormControl : IComponent
         if (_placeholderKey is not null) { if (_placeholderWords is { } words) h.AttrT(Attr.Placeholder, _placeholderKey, words); else h.AttrT(Attr.Placeholder, _placeholderKey); }
         if (_autocomplete is not null) h.Set(Attr.Autocomplete, _autocomplete);
         if (_inputmode is not null) h.Set(Attr.Inputmode, _inputmode);
+        if (_pattern is not null) h.Set(Attr.Pattern, _pattern);
         if (_raw) { h.Set(Attr.Autocapitalize, _capitalize!); h.Set(Attr.Spellcheck, "false"); }
         if (_required) h.Flag(Attr.Required);
         if (focus) h.Flag(Attr.Autofocus);
