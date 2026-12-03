@@ -2522,7 +2522,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .s4 { --c: var(--cat-5); }
 .bars { display: flex; align-items: flex-end; gap: 10px; height: 130px; padding: 8px 2px 0; }
 .bars > div { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; min-width: 0; }
-.bars i { display: block; width: 100%; height: 40%; border-radius: 10px; background: var(--accent-soft); animation: barup 0.9s var(--spring) backwards; transition: background 0.3s; }
+.bars i { display: block; width: 100%; height: 40%; border-radius: 10px; background: color-mix(in oklab, var(--accent) 28%, var(--surface)); animation: barup 0.9s var(--spring) backwards; transition: background 0.3s; }
 .bars .now i { background: var(--accent); box-shadow: 0 8px 18px -10px oklch(from var(--shc) l c h / 0.6); }
 .bars span { color: var(--text-2); font-size: 11px; }
 .bars i.h-10 { height: 10%; } .bars i.h-20 { height: 20%; } .bars i.h-30 { height: 30%; } .bars i.h-40 { height: 40%; } .bars i.h-50 { height: 50%; }
@@ -2991,3 +2991,4 @@ html body .pillbox > nav.pill { display: flex !important; }
 .row.wrap:has(> .schip) > .g { flex: 1 1 0; min-width: 0; }
 .row > .schip { flex: none; margin-left: auto; }
 .card.hero2 > .meter-row { margin-top: 16px; }
+.resbox + .resbox { margin-top: 12px; }

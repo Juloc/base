@@ -26,7 +26,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Values box and result box", "The box of values to check (a small title, a name at the left and the value at the right), the quiet line under it with a small icon, the title of a block (ct) and the result box: a round mark that is done (green) or neutral, a heading and a line.", typeof(ValuesBox), typeof(ValueLine), typeof(ResultBox), typeof(BlockTitle), typeof(QuietLine))]
+    [Example("Lists", "Values box and quiet line", "The box of values to check (a small title, a name at the left and the value at the right), the quiet line under it with a small icon, and the small title of a block (ct) for a block outside a card.", typeof(ValuesBox), typeof(ValueLine), typeof(BlockTitle), typeof(QuietLine))]
     private static IComponent KitValuesExample()
     {
         // show
@@ -35,9 +35,17 @@ internal static partial class CatalogueExamples
             new ValuesBox(
                 new ValueLine(new Text("Name"), new Text("files.example.com")),
                 new ValueLine(new Text("Size"), new Text("12 MB"))) { Title = new T("catalog.vals.title") },
-            new QuietLine(Ic.Globe, new T("catalog.vals.note")),
+            new QuietLine(Ic.Globe, new T("catalog.vals.note")));
+        // end
+    }
+
+    [Example("Lists", "Result box", "The result box: a round mark that is done (green) or neutral, a heading and a line.", typeof(ResultBox))]
+    private static IComponent KitResultExample()
+    {
+        // show
+        return new El(Tag.Div,
             new ResultBox(Ic.Check, true, new T("catalog.res.title"), new T("catalog.res.text")),
-            new ResultBox(Ic.X, false, new T("catalog.kp.res.no"), new T("catalog.kp.res.no_text"))).Class("stack");
+            new ResultBox(Ic.X, false, new T("catalog.kp.res.no"), new T("catalog.kp.res.no_text")));
         // end
     }
 
