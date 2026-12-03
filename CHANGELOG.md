@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 1.3.0 (unreleased)
 
+**The dark shadow is the black whisper** (decision 361, the owner's choice of 2026-12-03: "C, but minimal like B"): in dark every shadow is black at a low alpha (cards `--sh`: top edge, `0 12px 30px -22px` black at 0.30, and only a trace of the accent at 0.06), so no coloured halo shows anywhere; the glow of a selection is halved. Light is unchanged. **What breaks for an app:** nothing, unless it set its own dark shadows from `--sh-1` or `--glow` (now black and fainter).
+
 The tool door, slice T1: **a caller knows how it came, and a person can have access tokens.** The door itself (`POST /api/mcp/v1`) is not in this slice; nothing maps the token reader yet, so an app that does nothing sees only the new page and the new table.
 
 **What breaks for an app:** nothing. `Caller` has four new trailing fields with defaults; a new migration (`008_access_tokens.sql` of the accounts) runs at start; the person menu has one more place for whoever holds `base.settings`.
