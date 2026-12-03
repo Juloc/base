@@ -10,6 +10,8 @@ Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselv
 
 **What breaks: nothing.** New components, new classes in `kit.css`, a few new texts; `ListRow`, `Lead` and `RowList` were internal to the base's own pages and are public in `Base.Ui` now with the same arguments (an app that has its own class of one of these names keeps it: its own namespace wins).
 
+- **`PageResult.RedirectOut(Uri to, params string[] allowedHosts)`** (SEC-02, decision 363): the one checked way for a post to go to another server, for an address the server only knows at run time (the authorization address of a bank). The hosts are named by the page's code; https, default port, no userinfo, exact host (IDN-normalised); anything else is a 500 with a log line of host and path. In Development only, a listed loopback host may use http and any port. The answer is a page that moves on (`GoOn`), not a 303 (`form-action 'self'`, decision 239). `OutRedirect.Refusal` is the pure rule. What breaks: nothing.
+
 - **The stopgaps of docker-app, old to new** (an app deletes its `KitParts.cs` and uses `Base.Ui` as it is; the arguments are the same):
 
 | docker-app (`DockerApp`) | base (`Base.Ui`) |
@@ -37,7 +39,7 @@ Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselv
 - **Catalogue:** 12 new examples and the list example rebuilt from the new parts; `Kit/demo.html` has them too.
 - **Not in this slice (K2):** the big interactive parts: timeline with a time rail, week grid, date, month and time pickers, file drop zone as a list, live log, terminal screens, the week-square year grid, the weekday strip, a toast with Undo and `HintAction.Post`, the tri-state select, the apply step list with states.
 
-Kit parts, slice 2 (decision 363): **the interactive parts apps asked for**, each a public component that works without script (PAGE-01), a living example in the catalogue and a section of `Kit/demo.html`. No page of the base uses them. **What breaks: nothing** (`HintAction` gets a third argument with a default; `ControlKind` gets two values at its end).
+Kit parts, slice 2 (decision 364): **the interactive parts apps asked for**, each a public component that works without script (PAGE-01), a living example in the catalogue and a section of `Kit/demo.html`. No page of the base uses them. **What breaks: nothing** (`HintAction` gets a third argument with a default; `ControlKind` gets two values at its end). On a phone a block of the week grid is its colour only (the title stays for a screen reader).
 
 - **Toast with Undo:** `Toast(text, action)` (in place, tone `ok` or `danger`) and `HintAction.Post`: with `Post: true` the action of a hint or a toast is a button in a small form with the session's token, so Undo is one tap and needs no page that asks. The cookie carries it as a fifth part `post`; anything else in that place drops the link.
 - **Fields:** `ControlKind.Month` and `ControlKind.Time` beside `Date` (the browser's own pickers in the look of a field, no script calendar); `TriState` (any, yes, no as three radio buttons, posted as an empty value, `1` or `0`, read with `TriState.Parse`); `ApplySteps` with `ApplyStep` and `ApplyState` (waiting, running, done, failed; `ApplySteps.Progress` makes the states of a run, and adds a rollback step after a failure).
