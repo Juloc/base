@@ -2,7 +2,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// A file or a folder as a row of a list (<c>row</c>): a round tile (a folder, or a file with its kind in the tone), the name, a second line (the size and the time) and at the end a menu of actions (<see cref="Menu"/>: download, rename, delete).
-/// The whole row is a link when it has an address (open a folder). It is a <see cref="ListRow"/> made from the pieces a file has, so it sits in a <see cref="RowList"/> with the others.
+/// The whole row is a link when it has an address and no menu (a link must not hold a menu) (open a folder). It is a <see cref="ListRow"/> made from the pieces a file has, so it sits in a <see cref="RowList"/> with the others.
 /// </summary>
 public sealed class FileRow(string name, string? meta, bool folder, params MenuItem[] actions) : IComponent
 {
@@ -14,7 +14,7 @@ public sealed class FileRow(string name, string? meta, bool folder, params MenuI
     public void Write(ref Html h)
     {
         IComponent[] end = actions.Length == 0 ? [] : [new Menu(ActionsKey, actions)];
-        new ListRow(new Lead(folder ? "folder" : "file", folder ? "f" : ""), new Text(name), meta is null ? null : new Text(meta), end) { Href = Href }.Write(ref h);
+        new ListRow(new Lead(folder ? "folder" : "file", folder ? "f" : ""), new Text(name), meta is null ? null : new Text(meta), end) { Href = actions.Length == 0 ? Href : null }.Write(ref h);
     }
 }
 
