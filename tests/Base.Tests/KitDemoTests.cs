@@ -12,7 +12,8 @@ namespace Base.Tests;
 public class KitDemoTests
 {
     // the examples of the demo, in order: the main parts of the look
-    private static readonly string[] Examples = ["buttons", "chips", "notices-and-badges", "choices", "form-with-fields", "period-stepper", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "progress-and-numbers", "number-boxes", "bar-chart--donut-and-line-chart", "pill", "side-menu", "result-card", "dialog-page", "card", "ring--meter-and-spark", "empty-state", "capsule-and-tabs"];
+    private static readonly string[] Examples = ["buttons", "chips", "notices-and-badges", "choices", "form-with-fields", "period-stepper", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "progress-and-numbers", "number-boxes", "bar-chart--donut-and-line-chart", "pill", "side-menu", "result-card", "dialog-page", "card", "ring--meter-and-spark", "empty-state", "capsule-and-tabs",
+        "rows-with-meters--links-and-tags", "values-box-and-quiet-line", "result-box", "hero-card-with-a-number-trio", "filter-chips-with-counts", "words-of-time", "small-bars", "title--back-link-and-big-head", "two-fields--password-eye-and-a-wide-button", "meter-with-a-threshold-mark", "state-chip--countdown--late-text-and-tint-dot", "weekday-chips", "icons-of-the-machine-and-the-day"];
 
     // the head of the demo: the kit by relative path, nothing else. Light and dark follow the device (prefers-color-scheme); <html data-scheme="dark"> would force one; the colour is --accent-color on :root
     private const string Head = """
@@ -46,6 +47,15 @@ public class KitDemoTests
         return found;
     }
 
+    // the title of each example as the catalogue writes it (with its commas): the label of the section in the demo
+    private static Dictionary<string, string> Titles(string page)
+    {
+        var found = new Dictionary<string, string>();
+        foreach (Match m in Regex.Matches(page, @"<section class=""cat-item"" id=""c-([a-z0-9-]+)""><h3 class=""cat-title"">(?:<a [^>]*>)?(.*?)(?:</a>)?</h3>", RegexOptions.Singleline))
+            found[m.Groups[1].Value] = m.Groups[2].Value;
+        return found;
+    }
+
     [Fact]
     public async Task The_demo_page_holds_the_markup_of_the_catalogue_and_needs_nothing_of_the_server()
     {
@@ -53,7 +63,9 @@ public class KitDemoTests
         await using var kit = await StartAppKit.StartAsync(db);
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
         var response = await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token));
-        var demos = Demos(await StartAppKit.Html(response));
+        var catalogue = await StartAppKit.Html(response);
+        var demos = Demos(catalogue);
+        var titles = Titles(catalogue);
         foreach (var id in Examples) Assert.True(demos.ContainsKey(id), "the catalogue has no example '" + id + "'");
 
         var path = Repo.Path_("src", "Base.Ui", "Kit", "demo.html");
@@ -64,7 +76,7 @@ public class KitDemoTests
         var inner = sprite[(sprite.IndexOf('>', sprite.IndexOf("<svg", StringComparison.Ordinal)) + 1)..sprite.LastIndexOf("</svg>", StringComparison.Ordinal)];
         page.Append("<svg class=\"sprite\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">").Append(inner.Trim()).Append("</svg>\n");
         foreach (var id in Examples)
-            page.Append($"<section class=\"el\" data-example=\"{id}\">\n<p class=\"plabel\">{id.Replace('-', ' ')}</p>\n{demos[id]}\n</section>\n");
+            page.Append($"<section class=\"el\" data-example=\"{id}\">\n<p class=\"plabel\">{titles[id]}</p>\n{demos[id]}\n</section>\n");
         page.Append("</main>\n");
         // the reference parts: the markup of the Family Design page copied one to one (decision 356), after the examples of the catalogue
         var reference = File.ReadAllText(Repo.Path_("tests", "Base.Tests", "TestData", "kit-reference-parts.html"));

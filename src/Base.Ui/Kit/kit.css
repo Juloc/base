@@ -2522,7 +2522,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .s4 { --c: var(--cat-5); }
 .bars { display: flex; align-items: flex-end; gap: 10px; height: 130px; padding: 8px 2px 0; }
 .bars > div { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; min-width: 0; }
-.bars i { display: block; width: 100%; height: 40%; border-radius: 10px; background: var(--accent-soft); animation: barup 0.9s var(--spring) backwards; transition: background 0.3s; }
+.bars i { display: block; width: 100%; height: 40%; border-radius: 10px; background: color-mix(in oklab, var(--accent) 28%, var(--surface)); animation: barup 0.9s var(--spring) backwards; transition: background 0.3s; }
 .bars .now i { background: var(--accent); box-shadow: 0 8px 18px -10px oklch(from var(--shc) l c h / 0.6); }
 .bars span { color: var(--text-2); font-size: 11px; }
 .bars i.h-10 { height: 10%; } .bars i.h-20 { height: 20%; } .bars i.h-30 { height: 30%; } .bars i.h-40 { height: 40%; } .bars i.h-50 { height: 50%; }
@@ -2845,3 +2845,150 @@ html body .pillbox > nav.pill { display: flex !important; }
 :root[data-scheme="dark"] .switch input:checked + .sw, :root[data-scheme="dark"] .switch[aria-checked="true"] > .sw, :root[data-scheme="dark"] button.sw[aria-checked="true"] { box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 4px 12px -8px oklch(0 0 0 / 0.20); }
 :root[data-scheme="dark"] .sheet, :root[data-scheme="dark"] .sheet.as-page, :root[data-scheme="dark"] .phone div.sheet { box-shadow: 0 -16px 50px -30px oklch(0 0 0 / 0.25); }
 @media (min-width: 600px) { :root[data-scheme="dark"] :is(.sheet, .sheet.as-page) { box-shadow: 0 24px 70px -34px oklch(0 0 0 / 0.25); } }
+
+/* ---- kit parts 1 (1.4, CODE-07: the parts apps wrote themselves): the head of a page of one thing, the pair of fields, the mark on a meter, the eye of a password, the chip of a state, the late text, the tint dot, the weekday chips, the breadcrumb. Soft surfaces, no lines, tags at the right ---- */
+.title-row, .big-head { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
+.title-row > .g, .big-head > .g { flex: 1 1 0; min-width: 0; }
+.title-row > .badge, .big-head > .badge { flex: none; margin-left: auto; }
+.big-head { gap: 16px; }
+.dot.big:not(.nav-badge) { width: 56px; height: 56px; border-radius: 18px; }
+.dot.big:not(.nav-badge) .icon { width: 26px; height: 26px; }
+.big-head .page-title { font-size: var(--text-xl); }
+.back-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 0 0 -6px; padding: 0 10px 0 4px; border-radius: 22px; color: var(--text-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: background 0.25s, color 0.25s; }
+.back-link .icon { width: 18px; height: 18px; }
+.back-link:hover { background: var(--accent-soft); color: var(--text); }
+.back-link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
+.fld-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fld-pair > * { min-width: 0; }
+.meter > i.mark { margin-left: -1px; }
+.pw { position: relative; }
+.pw > .input { padding-inline-end: 48px; }
+.pw-eye { position: absolute; inset-block: 0; inset-inline-end: 2px; display: none; place-items: center; width: 44px; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--text-2); cursor: pointer; }
+.pw[data-live] > .pw-eye { display: grid; }
+.pw-eye:hover { color: var(--text); }
+.pw-eye:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.pw-eye .pw-off, .pw-eye[aria-pressed="true"] .pw-on { display: none; }
+.pw-eye[aria-pressed="true"] .pw-off { display: block; }
+.schip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.schip .icon { width: 14px; height: 14px; stroke-width: 2.2; }
+.schip > i { flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.schip.ok { background: var(--ok-soft); color: var(--ok); }
+.schip.fail { background: var(--danger-tint); color: var(--danger); }
+@media (prefers-reduced-motion: reduce) { .schip > i { animation: none; } }
+.badge.countdown .icon { width: 13px; height: 13px; }
+.late-text { color: var(--danger); font-weight: 600; }
+.tint-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--text-3)); vertical-align: middle; }
+.wdays { flex-wrap: nowrap; gap: 6px; }
+.wdays .chip { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0; }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.crumbs li + li::before { content: "\203A"; margin: 0 8px; color: var(--text-3); }
+.crumbs a { color: var(--text-2); text-decoration: none; }
+.crumbs a:hover { color: var(--text); }
+.crumbs [aria-current="page"] { color: var(--text); font-weight: 600; }
+.meter-m-0 { left: 0%; }
+.meter-m-1 { left: 1%; }
+.meter-m-2 { left: 2%; }
+.meter-m-3 { left: 3%; }
+.meter-m-4 { left: 4%; }
+.meter-m-5 { left: 5%; }
+.meter-m-6 { left: 6%; }
+.meter-m-7 { left: 7%; }
+.meter-m-8 { left: 8%; }
+.meter-m-9 { left: 9%; }
+.meter-m-10 { left: 10%; }
+.meter-m-11 { left: 11%; }
+.meter-m-12 { left: 12%; }
+.meter-m-13 { left: 13%; }
+.meter-m-14 { left: 14%; }
+.meter-m-15 { left: 15%; }
+.meter-m-16 { left: 16%; }
+.meter-m-17 { left: 17%; }
+.meter-m-18 { left: 18%; }
+.meter-m-19 { left: 19%; }
+.meter-m-20 { left: 20%; }
+.meter-m-21 { left: 21%; }
+.meter-m-22 { left: 22%; }
+.meter-m-23 { left: 23%; }
+.meter-m-24 { left: 24%; }
+.meter-m-25 { left: 25%; }
+.meter-m-26 { left: 26%; }
+.meter-m-27 { left: 27%; }
+.meter-m-28 { left: 28%; }
+.meter-m-29 { left: 29%; }
+.meter-m-30 { left: 30%; }
+.meter-m-31 { left: 31%; }
+.meter-m-32 { left: 32%; }
+.meter-m-33 { left: 33%; }
+.meter-m-34 { left: 34%; }
+.meter-m-35 { left: 35%; }
+.meter-m-36 { left: 36%; }
+.meter-m-37 { left: 37%; }
+.meter-m-38 { left: 38%; }
+.meter-m-39 { left: 39%; }
+.meter-m-40 { left: 40%; }
+.meter-m-41 { left: 41%; }
+.meter-m-42 { left: 42%; }
+.meter-m-43 { left: 43%; }
+.meter-m-44 { left: 44%; }
+.meter-m-45 { left: 45%; }
+.meter-m-46 { left: 46%; }
+.meter-m-47 { left: 47%; }
+.meter-m-48 { left: 48%; }
+.meter-m-49 { left: 49%; }
+.meter-m-50 { left: 50%; }
+.meter-m-51 { left: 51%; }
+.meter-m-52 { left: 52%; }
+.meter-m-53 { left: 53%; }
+.meter-m-54 { left: 54%; }
+.meter-m-55 { left: 55%; }
+.meter-m-56 { left: 56%; }
+.meter-m-57 { left: 57%; }
+.meter-m-58 { left: 58%; }
+.meter-m-59 { left: 59%; }
+.meter-m-60 { left: 60%; }
+.meter-m-61 { left: 61%; }
+.meter-m-62 { left: 62%; }
+.meter-m-63 { left: 63%; }
+.meter-m-64 { left: 64%; }
+.meter-m-65 { left: 65%; }
+.meter-m-66 { left: 66%; }
+.meter-m-67 { left: 67%; }
+.meter-m-68 { left: 68%; }
+.meter-m-69 { left: 69%; }
+.meter-m-70 { left: 70%; }
+.meter-m-71 { left: 71%; }
+.meter-m-72 { left: 72%; }
+.meter-m-73 { left: 73%; }
+.meter-m-74 { left: 74%; }
+.meter-m-75 { left: 75%; }
+.meter-m-76 { left: 76%; }
+.meter-m-77 { left: 77%; }
+.meter-m-78 { left: 78%; }
+.meter-m-79 { left: 79%; }
+.meter-m-80 { left: 80%; }
+.meter-m-81 { left: 81%; }
+.meter-m-82 { left: 82%; }
+.meter-m-83 { left: 83%; }
+.meter-m-84 { left: 84%; }
+.meter-m-85 { left: 85%; }
+.meter-m-86 { left: 86%; }
+.meter-m-87 { left: 87%; }
+.meter-m-88 { left: 88%; }
+.meter-m-89 { left: 89%; }
+.meter-m-90 { left: 90%; }
+.meter-m-91 { left: 91%; }
+.meter-m-92 { left: 92%; }
+.meter-m-93 { left: 93%; }
+.meter-m-94 { left: 94%; }
+.meter-m-95 { left: 95%; }
+.meter-m-96 { left: 96%; }
+.meter-m-97 { left: 97%; }
+.meter-m-98 { left: 98%; }
+.meter-m-99 { left: 99%; }
+.meter-m-100 { left: 100%; }
+.title-row .page-title, .big-head .page-title { font-size: 26px; line-height: 1.15; }
+.row.wrap:has(> .schip) { flex-wrap: nowrap; }
+.row.wrap:has(> .schip) > .g { flex: 1 1 0; min-width: 0; }
+.row > .schip { flex: none; margin-left: auto; }
+.card.hero2 > .meter-row { margin-top: 16px; }
+.resbox + .resbox { margin-top: 12px; }
