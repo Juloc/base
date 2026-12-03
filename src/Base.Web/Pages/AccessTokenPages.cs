@@ -36,9 +36,9 @@ internal sealed class AccessTokensPage(ListAccessTokens list, BaseAppOptions opt
         public void Write(ref Html h)
         {
             var lead = new Lead(Ic.Key, t.State == AccessTokenState.Revoked ? "d" : t.State == AccessTokenState.Active ? null : "f");
-            var state = new Badge("tokens.state." + t.State, StateKind(t.State));
-            if (t.State != AccessTokenState.Active) { new ListRow(lead, new Text(t.Name), new Sub(t), new RowEnd(state)).Write(ref h); return; }
-            new ListRow(lead, new Text(t.Name), new Sub(t), new RowEnd(state, new ChipLink(AccessTokensPage.Address + "/" + t.Id.ToString() + "/revoke", "tokens.revoke"))).Write(ref h);
+            // a valid token shows the way to take it back at the right (that says it is valid); one that ended or was taken back shows its tag
+            IComponent end = t.State == AccessTokenState.Active ? new ChipLink(AccessTokensPage.Address + "/" + t.Id.ToString() + "/revoke", "tokens.revoke") : new Badge("tokens.state." + t.State, StateKind(t.State));
+            new FlatRow(null, lead, new Text(t.Name), new Sub(t), end).Write(ref h);
         }
     }
 
