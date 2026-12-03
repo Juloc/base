@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 1.3.1 (unreleased)
+
+**What breaks: nothing.** A patch on 1.3.0 for the door and the account pages, after the owner made his first accounts and found three things missing (decision 365). They were never in the 1.x door, only in 0.x; they come back as 0.x had them.
+
+- **An eye on every password.** `FormControl.Reveal()` (new, for a password field): a ghost icon button beside the field that shows what was typed and hides it again (`aria-pressed`, the eye and the crossed eye, "Show password" in de and en). Without script the button is not drawn and the field is the plain password field. A page with the eye or the recovery codes links `kit.js` (the one script a door page may have; no inline script, no handler). The door (setup, sign-in, invitation), the change of the password, the new authenticator and the confirm page use it; the password manager still knows the field.
+- **A code input for the six digits.** `FormControl.Code()` (new): ONE input with `autocomplete=one-time-code`, `inputmode=numeric`, `maxlength=6` and `pattern=[0-9]{6}`, so the autofill of a phone and a paste work; a typed code is big, centred and in the mono font. The setup, the invitation, the new authenticator, the confirm page and the sign-in use it. The recovery code of the sign-in stays a plain text field.
+- **Copy and Download for the recovery codes**, wherever they are shown once (setup, invitation, a new authenticator). Download is a plain link (`recovery-codes.txt`: the app's name, the date, one code per line) that the server writes into the page, so it works without script and the codes travel in no other request; Copy is a button that `kit.js` turns on. `Html.SetTextFile` is the one writer of such an address; every other `data:` address stays refused. New texts `recovery.copy`, `recovery.copied`, `recovery.download` and `form.password.show` (de and en). The answer that shows the codes is still `no-store`.
+- The kit (`Kit/kit.css`, `Kit/kit.js`, `Kit/VERSION`) has the classes `.pw`, `.pw-eye` and `.rc`; the walkthrough checks the three things on the setup, the sign-in, the invitation and the account pages.
+
 ## 1.3.0 (2026-12-03)
 
 **The dark shadow is the black whisper** (decision 361, the owner's choice of 2026-12-03: "C, but minimal like B"): in dark every shadow is black at a low alpha (cards `--sh`: top edge, `0 12px 30px -22px` black at 0.30, and only a trace of the accent at 0.06), so no coloured halo shows anywhere; the glow of a selection is halved. Light is unchanged. **What breaks for an app:** nothing, unless it set its own dark shadows from `--sh-1` or `--glow` (now black and fainter).

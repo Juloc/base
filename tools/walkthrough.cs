@@ -603,27 +603,27 @@ var skippedBehaviours = new List<string>();
             await Open(address + "/account/authenticator");
             await DoorFields(expect, "new authenticator, step 1", password: true, code: false, codes: false);
             await Fill(("current", walkPass));
-            await Navigate("document.querySelector('form[action=\"/account/authenticator\"] button[type=submit], dialog form button[type=submit], main form button[type=submit]').click()");
+            await Navigate("document.querySelector('[name=current]').form.requestSubmit()");
             var secret = (await Eval("(document.querySelector('code.secret') || { textContent: '' }).textContent")).Replace(" ", "").Trim();
             expect(secret.Length > 0, "new authenticator: step 2 shows no key");
             if (secret.Length == 0) return;
             await DoorFields(expect, "new authenticator, step 2", password: false, code: true, codes: false);
             await Fill(("code", Totp.Hotp(Base32.Decode(secret), TimeProvider.System.GetUtcNow().ToUnixTimeSeconds() / Totp.StepSeconds)));
-            await Navigate("document.querySelector('form button[type=submit]').click()");
+            await Navigate("document.querySelector('[name=code]').form.requestSubmit()");
             await DoorFields(expect, "the new recovery codes", password: false, code: false, codes: true);
         });
         await Behave("an invitation: the password has an eye, then a code input and recovery codes with a download that holds them all", async expect =>
         {
             await Open(address + "/people/new");
             await Fill(("name", "invited"));
-            await Navigate("document.querySelector('form button[type=submit]').click()");
+            await Navigate("document.querySelector('[name=name]').form.requestSubmit()");
             var token = (await Eval("(document.body.innerText.match(/\\/invite\\/([A-Za-z0-9_-]+)/) || [])[1] || ''"));
             expect(token.Length > 0, "an invitation: the people page showed no invitation link");
             if (token.Length == 0) return;
             await Open(address + "/invite/" + token);
             await DoorFields(expect, "the invitation, step 1", password: true, code: false, codes: false);
             await Fill(("password", walkPass + "x"));
-            await Navigate("document.querySelector('main form button[type=submit]').click()");
+            await Navigate("document.querySelector('[name=password]').form.requestSubmit()");
             await DoorFields(expect, "the invitation, step 2", password: false, code: true, codes: true);
         });
     }
@@ -1066,7 +1066,7 @@ var skippedBehaviours = new List<string>();
     async Task Fill(params (string Name, string Value)[] fields)
     {
         foreach (var (name, value) in fields)
-            if (await Eval($"(() => {{ const e = document.querySelector('main form [name={JsonSerializer.Serialize(name)}]'); if (!e) return 'no'; e.value = {JsonSerializer.Serialize(value)}; return 'ok'; }})()") != "ok")
+            if (await Eval($"(() => {{ const e = document.querySelector('main form [name={JsonSerializer.Serialize(name)}]') || document.querySelector('form [name={JsonSerializer.Serialize(name)}]'); if (!e) return 'no'; e.value = {JsonSerializer.Serialize(value)}; return 'ok'; }})()") != "ok")
                 throw new InvalidOperationException($"The form of the page has no field '{name}'.");
     }
 

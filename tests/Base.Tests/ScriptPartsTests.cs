@@ -203,7 +203,7 @@ public partial class ScriptPartsTests
             Assert.Equal(3, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
-        Assert.DoesNotContain("<script", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
         // a viewer's list has the deferred part and the row links, but no choosing of rows
         var viewerList = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", (await kit.AddPersonAsync("Test Viewer 2", "viewer", "en")).Token)));
         Assert.DoesNotContain("has-select", viewerList);
