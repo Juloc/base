@@ -2822,3 +2822,4 @@ html body .pillbox > nav.pill { display: flex !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .sheet.as-page .sheet-foot { background: var(--lifted); } }     /* the foot is the sheet's own colour in dark (it was the page's, a darker band) */
 :root[data-scheme="dark"] .sheet.as-page .sheet-foot { background: var(--lifted); }
 .table.rich .t-acts .btn.sm:is(.tick, .done) { margin: 0; }     /* a ticked row stood 4 px wider than an open one: its button carried a 2 px margin of its own */
+.sheet-body > .block + p { margin: 16px 2px 0; }     /* the sentence under the values of a question (confirm dialogs) */
