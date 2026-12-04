@@ -17,9 +17,20 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     /// <summary>A form that only asks (a search, a filter): method get, no token, and what is typed lands in the address.</summary>
     public bool Get { get; init; }
 
+    /// <summary>
+    /// A settings form (SHELL-03): its <see cref="SaveBar"/> shows only while a field differs from its first value, and a click on a link or a menu entry while it is changed asks "Save changes?" (<c>kit.js</c>). Without script the save button is always there (PAGE-01).
+    /// </summary>
+    public bool Settings { get; init; }
+
+    private static readonly Attr DataSettings = Attr.Data("settings");
+
+    /// <summary>A settings form (<see cref="Settings"/>) with the usual column of fields; end it with a <see cref="SaveBar"/>.</summary>
+    public static Form ForSettings(string action, params IComponent[] children) => new(action, children) { Settings = true };
+
     public void Write(ref Html h)
     {
         Begin(ref h, action, Layout, Id, Get);
+        if (Settings && !Get) { h.Use("kit.js"); h.Flag(DataSettings); }
         // a form with an id says which form it is in its post, so a page of several forms knows which one was sent and the others keep their own values (FormState)
         if (!Get && Id is not null) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, FormState.FormField); h.Set(Attr.Value, Id); }
         // a failure that belongs to no field ("this name is taken") stands at the top of the form that was posted (else the first form of the page), in words (FORM-02), unless the page took it into its own hands (read Form.Problem)
@@ -29,6 +40,7 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
         foreach (var child in children) child.Write(ref h);
         h.FormId = outer;
         h.Close(Tag.Form);
+        if (Settings && !Get) LeaveDialog.Write(ref h);
     }
 
     /// <summary>Opens a form and writes its hidden token. For a component that writes its own markup (a button of a row): it closes the form itself.</summary>
@@ -60,6 +72,66 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     {
         h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, RequestChecks.TokenField); h.Set(Attr.Value, token);
     }
+}
+
+/// <summary>
+/// The foot of a settings form (<see cref="Form.Settings"/>, SHELL-03, KIT-03): "Discard" (a cross) and "Save" (a tick), sticky at the bottom of the page. With script it shows only while a field differs from its first value and "Discard" puts the first values
+/// back; without script it is the plain save button, always there (PAGE-01).
+/// </summary>
+public sealed class SaveBar(string labelKey = "common.save", string? name = null, string? value = null) : IComponent
+{
+    private static readonly Attr DataDiscard = Attr.Data("discard");
+
+    public void Write(ref Html h)
+    {
+        h.Use("kit.js");
+        h.Open(Tag.Div); h.Class("form-actions"u8); h.Class("save-bar"u8);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, false, false); h.Set(Attr.Type, "button"); h.Flag(DataDiscard);
+        Icon.Write(ref h, Ic.X); h.Open(Tag.Span); h.T("common.discard"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
+        new Button(labelKey) { IconName = Ic.Check, Name = name, Value = value }.Write(ref h);
+        h.Close(Tag.Div);
+    }
+}
+
+/// <summary>
+/// The question that stands after a settings form (SHELL-03): "Save changes?" with Save, Discard and Stay. It is a modal dialog that <c>kit.js</c> opens when a link or a menu entry is pressed while the form is changed; it has no use without script and stays closed.
+/// Save posts the form with the hidden fields <c>leave</c> and <c>next</c> (a path of this server, <see cref="LeaveNext"/>), Discard goes on, Stay closes it.
+/// </summary>
+internal static class LeaveDialog
+{
+    private static readonly Attr DataLeave = Attr.Data("leave");
+
+    private static void Button(ref Html h, string key, string action, ButtonKind kind)
+    {
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, kind, false, false); h.Set(Attr.Type, "button"); h.Set(DataLeave, action); h.T(key); h.Close(Tag.Button);
+    }
+
+    public static void Write(ref Html h)
+    {
+        h.Open(Tag.Dialog); h.Class("sheet"u8); h.Class("blocking"u8); h.Class("size-s"u8); h.Class("leave"u8); h.AttrT(Attr.AriaLabel, "leave.title");
+        h.Open(Tag.Div); h.Class("sheet-head"u8); h.Open(Tag.H2); h.Class("sheet-title"u8); h.T("leave.title"); h.Close(Tag.H2); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("sheet-body"u8); h.Open(Tag.P); h.Class("muted"u8); h.T("leave.text"); h.Close(Tag.P); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("sheet-foot"u8); h.Open(Tag.Div); h.Class("sheet-foot-end"u8);
+        Button(ref h, "leave.stay", "stay", ButtonKind.Quiet);
+        Button(ref h, "leave.discard", "discard", ButtonKind.Outline);
+        Button(ref h, "leave.save", "save", ButtonKind.Primary);
+        h.Close(Tag.Div); h.Close(Tag.Div);
+        h.Close(Tag.Dialog);
+    }
+}
+
+/// <summary>
+/// Where a settings form goes after a successful save when the person pressed a link while it was changed (SHELL-03): the form carries <c>leave=1</c> and <c>next=&lt;path&gt;</c> (written by <c>kit.js</c>). Only a path of this server counts
+/// (<see cref="RequestChecks.IsLocalPath"/>); anything else, and a post without the mark, goes where the page itself sends it.
+/// </summary>
+internal static class LeaveNext
+{
+    public const string Mark = "leave", Field = "next";
+
+    /// <summary>The path to go to instead of <paramref name="own"/>, or <paramref name="own"/> when the post did not ask to leave or named no path of this server.</summary>
+    public static string Choose(FormData form, string own) =>
+        form.Get(Mark) == "1" && RequestChecks.LocalOrNull(form.Get(Field)) is { } next ? next : own;
 }
 
 /// <summary>The kind of control of a <see cref="FormControl"/>.</summary>

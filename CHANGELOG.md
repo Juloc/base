@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased
 
+**Settings save only while changed and ask before leaving (decision 372, SHELL-03). Changes every app's look.** A settings form shows its save bar ("Save" with a tick, "Discard" with a cross, sticky at the bottom) only while a field differs from its first value; a click on a link or a menu entry then asks "Save changes?" (Save, Discard, Stay), and Save goes on to where the person was heading. **What breaks: nothing.** New: `Form.Settings`, `Form.ForSettings`, `SaveBar`, the texts `common.discard` and `leave.*`, classes `.save-bar` and `.sheet.leave`. The settings cards of the base (appearance, AI, installation, the level of the AI connection, `SettingsGroup`) and the start app's settings use it; an app's own settings form changes by `Form.ForSettings` and `new SaveBar()` in place of the `form-actions` div with a save button. Without script nothing changes.
+
 Install link (decision 370, CONTRACT-03, the hub's contract 5.2): **an app that JulOS's Docker app installs links itself to the hub at its first start from `install.json`, and the first central sign-in with the role `admin` is its administrator.** No page, button or text is part of it.
 
 **What breaks: no code, one behaviour (AUTH-09, below).** A new class `InstallLink` runs once in `StartBaseAsync` after the migration; without the file nothing changes. `app_connections.linked_by` may now be null for a link the installer made (it already could be). `AppConnectionStore.SaveAsync` takes `Guid? linkedBy`.

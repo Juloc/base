@@ -3355,3 +3355,18 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 /* a button of a sheet's foot never breaks a word into letters, also in a narrow sheet: its columns are at least as wide as "Abbrechen" with its icon, so a narrow foot has one column (decision 368) */
 .sheet-foot .btn { overflow-wrap: normal; word-break: normal; min-width: min-content; }
 @media (max-width: 599px) { .sheet-foot { grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); } }
+
+/* ---------- the settings form (SHELL-03, KIT-03): the save bar shows only while something is changed; the question before leaving ---------- */
+/* the bar is sticky at the bottom of the window (above the pill of a phone); "Discard" is for script only, so without script the bar is the one save button, always there (PAGE-01) */
+.save-bar { position: sticky; bottom: calc(var(--pill-h) + var(--s5) + env(safe-area-inset-bottom)); z-index: 20; align-items: center; margin-top: var(--s2); padding: var(--s2); border-radius: var(--r-full); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: var(--shadow-card); }
+.save-bar > [data-discard] { display: none; }
+:root[data-live] .save-bar > [data-discard] { display: inline-flex; }
+:root[data-live] form[data-settings]:not([data-dirty]) .save-bar { display: none; }
+@media (min-width: 900px) { .save-bar { bottom: var(--s4); } }
+@media (max-width: 599px) { .save-bar { justify-content: stretch; } .save-bar > .btn { flex: 1 1 0; } }
+@keyframes bar-in { from { opacity: 0; transform: translateY(8px); } }
+:root[data-live] form[data-settings][data-dirty] .save-bar { animation: bar-in var(--dur-m) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { :root[data-live] form[data-settings][data-dirty] .save-bar { animation: none; } }
+/* the question: three buttons in a row; on a phone they share the width */
+.sheet.leave .sheet-foot-end { flex-wrap: nowrap; }
+@media (max-width: 599px) { .sheet.leave .sheet-foot-end { flex-wrap: wrap; } .sheet.leave .sheet-foot-end > .btn { flex: 1 1 100%; } }

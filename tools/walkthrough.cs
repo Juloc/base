@@ -1106,6 +1106,59 @@ var skippedBehaviours = new List<string>();
             await Click("#c-file-drop .drop-file button");
             expect(await Eval("document.querySelectorAll('#c-file-drop .drop-file').length") == "0" && await Eval("document.querySelector('#c-file-drop input[type=file]').files.length") == "0", "removing did not empty the list and the input");
         });
+        // ---- the settings page (SHELL-03): the save bar while something is changed, the question before leaving; it needs a settings page with a switch (the start app's /settings) ----
+        const string SettingsSwitch = "label.switch:has(input[name=hideDone])";
+        const string SaveBarShown = "(() => { const b = document.querySelector('form[data-settings]:has(input[name=hideDone]) .save-bar'); return !!b && b.getBoundingClientRect().height > 0; })()";
+        const string LeaveOpen = "!!document.querySelector('dialog.leave[open]')";
+        await SetView(1440, 900);
+        await BehaveOwn("settings: the save bar appears after a change and goes away after undoing it", async expect =>
+        {
+            await Open(address + "/settings");
+            expect(await Eval(SaveBarShown) == "false", "the save bar shows before anything was changed");
+            await Click(SettingsSwitch);
+            expect(await Until(SaveBarShown), "the save bar did not appear after a change");
+            await Shot("settings-save-bar");
+            await Click(SettingsSwitch);
+            expect(await Until("!" + SaveBarShown), "the save bar did not go away after the change was undone");
+            await Click(SettingsSwitch);
+            expect(await Until(SaveBarShown), "the save bar did not appear again");
+            await Click("form[data-settings]:has(input[name=hideDone]) [data-discard]");
+            expect(await Until("!" + SaveBarShown) && await Eval("document.querySelector('input[name=hideDone]').checked") == await Eval("document.querySelector('input[name=hideDone]').defaultChecked"), "Discard did not put the first value back and hide the bar");
+        });
+        await BehaveOwn("settings: the question before leaving has Stay, Discard and Save, and Escape closes it", async expect =>
+        {
+            const string Link = ".side a.nav-item:not([aria-current])";
+            await Open(address + "/settings");
+            var before = await Eval("document.querySelector('input[name=hideDone]').checked");
+            var target = await Eval($"new URL(document.querySelector('{Link}').href).pathname");
+            await Click(SettingsSwitch);
+            await Click(Link);
+            expect(await Until(LeaveOpen), "a link did not ask while the form is changed");
+            expect(await Eval("location.pathname") == "/settings", "the link was followed before the question was answered");
+            await Shot("settings-leave-question");
+            await Click("dialog.leave [data-leave=stay]");
+            expect(await Eval(LeaveOpen) == "false" && await Eval("location.pathname") == "/settings" && await Eval(SaveBarShown) == "true", "Stay did not close the question and keep the page as it was");
+            await Click(Link);
+            expect(await Until(LeaveOpen), "the question did not open a second time");
+            await Press("Escape");
+            expect(await Until("!" + LeaveOpen), "Escape did not close the question");
+            expect(await Eval("location.pathname") == "/settings", "Escape left the page");
+            await Click(Link);
+            await Click("dialog.leave [data-leave=discard]", navigates: true);
+            expect(await Eval("location.pathname") == target, "Discard did not go on to the link");
+            await Open(address + "/settings");
+            expect(await Eval("document.querySelector('input[name=hideDone]').checked") == before, "Discard saved the change");
+            await Click(SettingsSwitch);
+            await Click(Link);
+            await Until(LeaveOpen);
+            await Click("dialog.leave [data-leave=save]", navigates: true);
+            expect(await Eval("location.pathname") == target, "Save did not go on to the link after saving");
+            await Open(address + "/settings");
+            expect(await Eval("document.querySelector('input[name=hideDone]').checked") != before, "Save did not save the change");
+            await Click(SettingsSwitch);
+            await Click("form[data-settings]:has(input[name=hideDone]) .save-bar button[type=submit]", navigates: true);       // the first value again
+            expect(await Eval("document.querySelector('input[name=hideDone]').checked") == before, "the first value was not saved back");
+        });
         await SetView(1440, 900);
     }
 

@@ -77,6 +77,7 @@ catalog.btn.link = A link button
 catalog.btn.new_tab = Help in a new tab
 catalog.btn.wide = Wide button
 catalog.field.title = Title
+catalog.field.notify = Notify me
 catalog.field.title_ph = What is it about?
 catalog.field.amount = Amount
 catalog.field.date = Date
