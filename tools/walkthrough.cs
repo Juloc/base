@@ -1159,6 +1159,25 @@ var skippedBehaviours = new List<string>();
             await Click("form[data-settings]:has(input[name=hideDone]) .save-bar button[type=submit]", navigates: true);       // the first value again
             expect(await Eval("document.querySelector('input[name=hideDone]').checked") == before, "the first value was not saved back");
         });
+        // ---- the settings menu (SHELL-04): on a settings place the side list (wide) and the pill (phone) start with "Back to the app"; the person menu has one entry for the settings ----
+        await BehaveOwn("the settings menu starts with Back to the app (wide and phone), and the person menu has one entry for the settings", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/settings");
+            expect(await Eval("document.querySelector('.side .nav > :first-child')?.classList.contains('back') === true") == "true", "the side list of the settings does not start with Back to the app");
+            var shown = await Q("(() => { const a = document.querySelector('.side .nav > .back'); const r = a.getBoundingClientRect(); return { w: r.width, text: a.textContent.trim(), icon: !!a.querySelector('svg.icon') }; })()");
+            expect(shown is not null && (double)shown["w"]! > 0 && (string)shown["text"]! != "" && (bool)shown["icon"]!, "Back to the app has no text or no arrow, or no size");
+            expect(await Eval("document.querySelectorAll('.side .nav-item[aria-current=page]').length") == "1", "the settings menu does not mark the current place");
+            expect(await Eval("document.querySelectorAll('#person-menu a.menu-item[href^=\"/settings\"]').length") == "1", "the person menu has not exactly one entry for the settings");
+            await Shot("settings-menu-wide");
+            await Navigate("document.querySelector('.side .nav > .back').click()");
+            expect(await Eval("location.pathname") == "/" && await Eval("document.querySelector('.side .nav > .back') === null") == "true", "Back to the app did not lead to the app's menu");
+            await SetView(375, 800);
+            await Open(address + "/settings");
+            expect(await Eval("document.querySelector('.shell-tabs .tabs-scroll > :first-child')?.classList.contains('back') === true") == "true", "the pill of the settings does not start with Back to the app");
+            await Shot("settings-menu-phone");
+            await SetView(1440, 900);
+        });
         await SetView(1440, 900);
     }
 
