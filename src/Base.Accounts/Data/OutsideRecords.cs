@@ -14,7 +14,7 @@ public static class OutsideState
 }
 
 /// <summary>The connection of a person at a provider with its tokens opened. Server code only (the token worker and the finish step); a token is never shown, logged or put in an address.</summary>
-public sealed record OutsideAccountRow(Guid UserId, string Provider, string Label, string? RefreshToken, string? AccessToken, DateTimeOffset? AccessExpiresAt, string Scopes, string State, string? StateReason, DateTimeOffset ConnectedAt, DateTimeOffset? RejectedAt)
+public sealed record OutsideAccountRow(Guid UserId, string Provider, string Label, string? RefreshToken, string? AccessToken, DateTimeOffset? AccessExpiresAt, string Scopes, string State, string? StateReason, DateTimeOffset ConnectedAt, DateTimeOffset? RejectedAt, int Generation)
 {
     public bool Usable => State == OutsideState.Connected && RefreshToken is { Length: > 0 };
 }

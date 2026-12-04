@@ -40,8 +40,12 @@ public static class OutsideRules
 /// </summary>
 public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvider clock)
 {
-    /// <summary>The owner id a provider's client secret is sealed for (a hash of the purpose and the provider).</summary>
-    public static Guid ClientOwner(string provider) => new(SHA256.HashData(Encoding.UTF8.GetBytes("outside-client|" + provider))[..16]);
+    /// <summary>
+    /// What a sealed value is bound to (the associated data of the <see cref="SecretBox"/>): the provider, the PURPOSE of the value (<c>refresh</c>, <c>access</c>, <c>verifier</c>, <c>code</c>, <c>revoke</c>, <c>client</c>) and the person (none for a client
+    /// secret), hashed to the 16 bytes the box takes. A value moved to another column, another provider or another person's row does not open (decision 367).
+    /// </summary>
+    public static Guid Owner(string purpose, string provider, Guid? person) =>
+        new(SHA256.HashData(Encoding.UTF8.GetBytes($"outside:{provider}:{purpose}:{person?.ToString("D")}"))[..16]);
 
     private string Seal(string plain, Guid owner) => Convert.ToBase64String(box.Encrypt(plain, owner));
 
@@ -58,14 +62,14 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public async Task<OutsideClientRow?> GetClientAsync(string provider, CancellationToken ct = default)
     {
         var rows = await db.QueryAsync("select client_id, secret_sealed from outside_clients where provider = $1", r => (Id: r.GetString(0), Sealed: r.GetString(1)), ct, provider);
-        return rows.Count == 1 && Open(rows[0].Sealed, ClientOwner(provider)) is { } secret ? new OutsideClientRow(rows[0].Id, secret) : null;
+        return rows.Count == 1 && Open(rows[0].Sealed, Owner("client", provider, null)) is { } secret ? new OutsideClientRow(rows[0].Id, secret) : null;
     }
 
     public Task SetClientAsync(string provider, string clientId, string clientSecret, CancellationToken ct = default) =>
         db.ExecAsync("""
             insert into outside_clients (provider, client_id, secret_sealed) values ($1, $2, $3)
             on conflict (provider) do update set client_id = $2, secret_sealed = $3, updated_at = now()
-            """, ct, provider, clientId, Seal(clientSecret, ClientOwner(provider)));
+            """, ct, provider, clientId, Seal(clientSecret, Owner("client", provider, null)));
 
     /// <summary>Whether a client that is not a stand-in's (its id does not start with <c>standin-</c>) is stored: the stand-in refuses to start then.</summary>
     public async Task<bool> HasRealClientAsync(CancellationToken ct = default) =>
@@ -80,7 +84,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         return db.ExecAsync("""
             with purge as (delete from outside_flows where expires_at < $7 or (user_id = $3 and provider = $2))
             insert into outside_flows (state_hash, provider, user_id, session_hash, verifier_sealed, redirect_uri, created_at, expires_at) values ($1, $2, $3, $4, $5, $6, $7, $8)
-            """, ct, stateHash, provider, userId, sessionHash, Seal(verifier, userId), redirectUri, now, now + OutsideRules.FlowLifetime);
+            """, ct, stateHash, provider, userId, sessionHash, Seal(verifier, Owner("verifier", provider, userId)), redirectUri, now, now + OutsideRules.FlowLifetime);
     }
 
     /// <summary>The code that came back waits in the flow until the person's own session finishes it. Only an open flow of this provider without a code takes one; true when it was taken.</summary>
@@ -89,7 +93,7 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
         var now = clock.GetUtcNow();
         var user = await db.ScalarAsync<Guid?>("select user_id from outside_flows where state_hash = $1 and provider = $2 and code_sealed is null and expires_at > $3", ct, stateHash, provider, now);
         if (user is not { } id) return false;
-        return await db.ExecAsync("update outside_flows set code_sealed = $2 where state_hash = $1 and code_sealed is null and expires_at > $3", ct, stateHash, Seal(code, id), now) == 1;
+        return await db.ExecAsync("update outside_flows set code_sealed = $2 where state_hash = $1 and code_sealed is null and expires_at > $3", ct, stateHash, Seal(code, Owner("code", provider, id)), now) == 1;
     }
 
     /// <summary>Spends a flow: the state of the way back is used up on its first look, whatever comes of it.</summary>
@@ -106,17 +110,18 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
             """, r => (Verifier: r.GetString(0), Redirect: r.GetString(1), Code: r.GetString(2)), ct, userId, provider, sessionHash, clock.GetUtcNow());
         if (rows.Count == 0) return null;
         var row = rows[0];
-        return Open(row.Verifier, userId) is { } verifier && Open(row.Code, userId) is { } code ? new OutsideFlowRow(userId, provider, verifier, row.Redirect, code) : null;
+        return Open(row.Verifier, Owner("verifier", provider, userId)) is { } verifier && Open(row.Code, Owner("code", provider, userId)) is { } code ? new OutsideFlowRow(userId, provider, verifier, row.Redirect, code) : null;
     }
 
     // ---------- the connection of a person ----------
 
-    private const string AccountColumns = "user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, state_reason, connected_at, rejected_at";
+    private const string AccountColumns = "user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, state_reason, connected_at, rejected_at, generation";
 
     private OutsideAccountRow ReadAccount(NpgsqlDataReader r)
     {
         var id = r.GetGuid(0);
-        return new(id, r.GetString(1), r.GetString(2), Open(r.TextOrNull(3), id), Open(r.TextOrNull(4), id), r.IsDBNull(5) ? null : r.Time(5), r.GetString(6), r.GetString(7), r.TextOrNull(8), r.Time(9), r.IsDBNull(10) ? null : r.Time(10));
+        var provider = r.GetString(1);
+        return new(id, provider, r.GetString(2), Open(r.TextOrNull(3), Owner("refresh", provider, id)), Open(r.TextOrNull(4), Owner("access", provider, id)), r.IsDBNull(5) ? null : r.Time(5), r.GetString(6), r.GetString(7), r.TextOrNull(8), r.Time(9), r.IsDBNull(10) ? null : r.Time(10), r.GetInt32(11));
     }
 
     /// <summary>The connection with its tokens opened. Server code only.</summary>
@@ -139,36 +144,56 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public Task<Guid?> HolderOfAsync(string provider, string label, CancellationToken ct = default) =>
         db.ScalarAsync<Guid?>("select user_id from outside_accounts where provider = $1 and lower(account_label) = lower($2)", ct, provider, label);
 
+    private const string SaveSql = """
+        with old as (select coalesce(refresh_sealed, access_sealed) as tok, case when refresh_sealed is not null then 'refresh' else 'access' end as purpose, account_label
+                       from outside_accounts where user_id = $1 and provider = $2 and lower(account_label) <> lower($3)),
+             q as (insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at) select $1, $2, tok, purpose, account_label, $8, $8 from old where tok is not null),
+             d as (delete from outside_revoke_queue where provider = $2 and lower(account_label) = lower($3))
+        insert into outside_accounts (user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, connected_at)
+        values ($1, $2, $3, $4, $5, $6, $7, 'connected', $8)
+        on conflict (user_id, provider) do update set
+          refresh_sealed = case when lower(outside_accounts.account_label) = lower($3) then coalesce($4, outside_accounts.refresh_sealed) else $4 end,
+          connected_at = case when lower(outside_accounts.account_label) = lower($3) then outside_accounts.connected_at else $8 end,
+          account_label = $3, access_sealed = $5, access_expires_at = $6, scopes = $7, state = 'connected', state_reason = null, rejected_at = null,
+          generation = outside_accounts.generation + 1
+        """;
+
+    private object?[] SaveArgs(Guid userId, string provider, string label, string? refreshToken, string accessToken, DateTimeOffset accessExpiresAt, string scopes) =>
+        [userId, provider, label, refreshToken is null ? null : Seal(refreshToken, Owner("refresh", provider, userId)), Seal(accessToken, Owner("access", provider, userId)), accessExpiresAt, scopes, clock.GetUtcNow()];
+
     /// <summary>
     /// Saves a finished connect. When the person had ANOTHER account at this provider, its token goes into the revoke queue in the same statement (the old grant is revoked, not just overwritten) and the new account starts fresh;
-    /// for the same account the refresh token stays when the answer brought none. The unique label per provider refuses an account another person holds (a unique violation, 23505).
+    /// for the same account the refresh token stays when the answer brought none. A revoke still waiting for THIS account (an earlier disconnect the provider did not answer, a deleted person who held it) is dropped in the same statement: a provider
+    /// revokes by grant, so the late revoke would end the grant that was just made. The generation goes up, so a refresh that began before this connect changes nothing after it. The unique label per provider refuses an account another person holds
+    /// (23505); a person who is gone is refused by the foreign key (23503).
     /// </summary>
     public Task SaveAsync(Guid userId, string provider, string label, string? refreshToken, string accessToken, DateTimeOffset accessExpiresAt, string scopes, CancellationToken ct = default) =>
-        db.ExecAsync("""
-            with old as (select coalesce(refresh_sealed, access_sealed) as tok from outside_accounts where user_id = $1 and provider = $2 and lower(account_label) <> lower($3)),
-                 q as (insert into outside_revoke_queue (user_id, provider, token_sealed, next_at, created_at) select $1, $2, tok, $8, $8 from old where tok is not null)
-            insert into outside_accounts (user_id, provider, account_label, refresh_sealed, access_sealed, access_expires_at, scopes, state, connected_at)
-            values ($1, $2, $3, $4, $5, $6, $7, 'connected', $8)
-            on conflict (user_id, provider) do update set
-              refresh_sealed = case when lower(outside_accounts.account_label) = lower($3) then coalesce($4, outside_accounts.refresh_sealed) else $4 end,
-              connected_at = case when lower(outside_accounts.account_label) = lower($3) then outside_accounts.connected_at else $8 end,
-              account_label = $3, access_sealed = $5, access_expires_at = $6, scopes = $7, state = 'connected', state_reason = null, rejected_at = null
-            """, ct, userId, provider, label, refreshToken is null ? null : Seal(refreshToken, userId), Seal(accessToken, userId), accessExpiresAt, scopes, clock.GetUtcNow());
+        db.ExecAsync(SaveSql, ct, SaveArgs(userId, provider, label, refreshToken, accessToken, accessExpiresAt, scopes));
 
-    public Task SaveAccessAsync(Guid userId, string provider, string accessToken, DateTimeOffset expiresAt, CancellationToken ct = default) =>
-        db.ExecAsync("update outside_accounts set access_sealed = $3, access_expires_at = $4 where user_id = $1 and provider = $2 and state = 'connected' and refresh_sealed is not null", ct, userId, provider, Seal(accessToken, userId), expiresAt);
+    /// <summary>The same inside a write transaction, so the check that the session still holds (AUTH-12) and the save are one commit.</summary>
+    public async Task SaveAsync(SqlTx tx, Guid userId, string provider, string label, string? refreshToken, string accessToken, DateTimeOffset accessExpiresAt, string scopes, CancellationToken ct = default) =>
+        await tx.ExecAsync(SaveSql, ct, SaveArgs(userId, provider, label, refreshToken, accessToken, accessExpiresAt, scopes));
 
-    /// <summary>The saved access token counts as run out: the next call for an access token refreshes it. Notes when, so a second 401 soon after can end the connection.</summary>
-    public Task RejectAccessAsync(Guid userId, string provider, CancellationToken ct = default) =>
-        db.ExecAsync("update outside_accounts set access_expires_at = null, rejected_at = $3 where user_id = $1 and provider = $2", ct, userId, provider, clock.GetUtcNow());
+    /// <summary>
+    /// Keeps a refreshed access token (and the refresh token the provider rotated, when it sent one) ONLY while the row is still the connect the refresh began under (<paramref name="generation"/>) and still connected: a stale refresh never overwrites a
+    /// fresh reconnect. True when it was kept.
+    /// </summary>
+    public async Task<bool> SaveAccessAsync(Guid userId, string provider, int generation, string accessToken, DateTimeOffset expiresAt, string? rotatedRefreshToken, CancellationToken ct = default) =>
+        await db.ExecAsync("update outside_accounts set access_sealed = $4, access_expires_at = $5, refresh_sealed = coalesce($6, refresh_sealed) where user_id = $1 and provider = $2 and generation = $3 and state = 'connected' and refresh_sealed is not null", ct,
+            userId, provider, generation, Seal(accessToken, Owner("access", provider, userId)), expiresAt, rotatedRefreshToken is null ? null : Seal(rotatedRefreshToken, Owner("refresh", provider, userId))) == 1;
 
-    public Task SetStateAsync(Guid userId, string provider, string state, string? reason, CancellationToken ct = default) =>
-        db.ExecAsync("update outside_accounts set state = $3, state_reason = $4 where user_id = $1 and provider = $2", ct, userId, provider, state, reason);
+    /// <summary>The saved access token counts as run out: the next call for an access token refreshes it. Notes when, so a second 401 soon after can end the connection. Only for the connect it was read under.</summary>
+    public Task RejectAccessAsync(Guid userId, string provider, int generation, CancellationToken ct = default) =>
+        db.ExecAsync("update outside_accounts set access_expires_at = null, rejected_at = $4 where user_id = $1 and provider = $2 and generation = $3", ct, userId, provider, generation, clock.GetUtcNow());
+
+    /// <summary>Sets the state of the connect the caller read (<paramref name="generation"/>): a stale answer never flips a fresh reconnect to <c>needs_reconnect</c>. True when it was set.</summary>
+    public async Task<bool> SetStateAsync(Guid userId, string provider, int generation, string state, string? reason, CancellationToken ct = default) =>
+        await db.ExecAsync("update outside_accounts set state = $4, state_reason = $5 where user_id = $1 and provider = $2 and generation = $3", ct, userId, provider, generation, state, reason) == 1;
 
     /// <summary>The SQL that forgets a connection: its token goes into the revoke queue FIRST, the person's open flow and the connection go, all in one statement.</summary>
     public const string ForgetSql = """
-        with q as (insert into outside_revoke_queue (user_id, provider, token_sealed, next_at, created_at)
-                   select user_id, provider, coalesce(refresh_sealed, access_sealed), $3, $3 from outside_accounts where user_id = $1 and provider = $2 and coalesce(refresh_sealed, access_sealed) is not null),
+        with q as (insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at)
+                   select user_id, provider, coalesce(refresh_sealed, access_sealed), case when refresh_sealed is not null then 'refresh' else 'access' end, account_label, $3, $3 from outside_accounts where user_id = $1 and provider = $2 and coalesce(refresh_sealed, access_sealed) is not null),
              f as (delete from outside_flows where user_id = $1 and provider = $2)
         delete from outside_accounts where user_id = $1 and provider = $2
         """;
@@ -181,20 +206,40 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
 
     // ---------- the queue of tokens to revoke ----------
 
-    /// <summary>A token that must die at the provider is queued first (a refused grant, a disconnect) and leaves the queue only when the provider has answered (<see cref="RevokeDoneAsync"/>).</summary>
-    public Task QueueRevokeAsync(Guid userId, string provider, string token, CancellationToken ct = default) =>
-        db.ExecAsync("insert into outside_revoke_queue (user_id, provider, token_sealed, next_at, created_at) values ($1, $2, $3, $4, $4)", ct, userId, provider, Seal(token, userId), clock.GetUtcNow());
+    /// <summary>
+    /// A token that must die at the provider is queued first (a refused grant, a disconnect) and leaves the queue only when the provider has answered (<see cref="RevokeDoneAsync"/>). <paramref name="label"/> is the account it belongs to, when known: a revoke
+    /// is dropped when a live connection of that account exists by then.
+    /// </summary>
+    public Task QueueRevokeAsync(Guid userId, string provider, string token, string? label = null, CancellationToken ct = default) =>
+        db.ExecAsync("insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at) values ($1, $2, $3, 'revoke', $5, $4, $4)", ct, userId, provider, Seal(token, Owner("revoke", provider, userId)), clock.GetUtcNow(), label);
 
-    /// <summary>The rows whose time has come, tokens opened. A row that cannot be opened (another key) is dropped: there is nothing to revoke with.</summary>
-    public async Task<List<OutsideRevokeRow>> DueRevokesAsync(int max, CancellationToken ct = default)
+    /// <summary>
+    /// The rows whose time has come, tokens opened (of one person when <paramref name="forUser"/> is given). A row that cannot be opened (another key) is dropped: there is nothing to revoke with. A row that a live connection has overtaken is dropped too:
+    /// its account is connected again (or by another person), or the token IS a live token, and a provider revokes by grant, so sending it would end the live grant (<see cref="IsLiveAsync"/>).
+    /// </summary>
+    public async Task<List<OutsideRevokeRow>> DueRevokesAsync(int max, CancellationToken ct = default, Guid? forUser = null)
     {
-        var rows = await db.QueryAsync("select id, user_id, provider, token_sealed, attempts from outside_revoke_queue where next_at <= $1 order by id limit $2",
-            r => (Id: r.GetInt64(0), User: r.GetGuid(1), Provider: r.GetString(2), Token: r.GetString(3), Attempts: r.GetInt32(4)), ct, clock.GetUtcNow(), max);
+        var rows = await db.QueryAsync("select id, user_id, provider, token_sealed, purpose, account_label, attempts from outside_revoke_queue where next_at <= $1 and ($3::uuid is null or user_id = $3) order by id limit $2",
+            r => (Id: r.GetInt64(0), User: r.GetGuid(1), Provider: r.GetString(2), Token: r.GetString(3), Purpose: r.GetString(4), Label: r.TextOrNull(5), Attempts: r.GetInt32(6)), ct, clock.GetUtcNow(), max, forUser);
         var open = new List<OutsideRevokeRow>();
         foreach (var r in rows)
-            if (Open(r.Token, r.User) is { Length: > 0 } token) open.Add(new(r.Id, r.User, r.Provider, token, r.Attempts));
+            if (Open(r.Token, Owner(r.Purpose, r.Provider, r.User)) is { Length: > 0 } token && !await IsLiveAsync(r.Provider, r.Label, token, ct)) open.Add(new(r.Id, r.User, r.Provider, token, r.Attempts));
             else await RevokeDoneAsync(r.Id, ct);
         return open;
+    }
+
+    /// <summary>
+    /// Whether a connection at this provider is alive for the account (<paramref name="label"/>, any person) or holds this very token. Compared after opening: the sealed values carry a random nonce, so they cannot be compared as stored. A few rows at most
+    /// (the people of one app).
+    /// </summary>
+    public async Task<bool> IsLiveAsync(string provider, string? label, string token, CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync("select user_id, account_label, refresh_sealed, access_sealed from outside_accounts where provider = $1 limit 10000",
+            r => (User: r.GetGuid(0), Label: r.GetString(1), Refresh: r.TextOrNull(2), Access: r.TextOrNull(3)), ct, provider);
+        foreach (var r in rows)
+            if ((label is not null && string.Equals(r.Label, label, StringComparison.OrdinalIgnoreCase))
+                || Open(r.Refresh, Owner("refresh", provider, r.User)) == token || Open(r.Access, Owner("access", provider, r.User)) == token) return true;
+        return false;
     }
 
     public Task RevokeDoneAsync(long id, CancellationToken ct = default) => db.ExecAsync("delete from outside_revoke_queue where id = $1", ct, id);

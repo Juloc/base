@@ -859,6 +859,7 @@ err.outside.exchange_failed = Der andere Dienst hat die Anmeldung nicht angenomm
 err.outside.scope = Der andere Dienst hat andere Rechte erteilt als die erfragten, darum wurde nichts gespeichert. Bitte verbinde noch einmal.
 err.outside.account_unknown = Der andere Dienst hat nicht gesagt, welches Konto das ist, darum wurde nichts gespeichert.
 err.outside.account_in_use = Dieses Konto ist hier schon von einer anderen Person verbunden.
+err.outside.person_gone = Die Person, für die diese Verbindung war, gibt es nicht mehr, darum wurde nichts gespeichert.
 err.outside.no_refresh = Der andere Dienst hat keinen dauerhaften Zugang gegeben. Bitte verbinde noch einmal.
 err.outside.standin_client = Solange der Stellvertreter an ist, wird nur ein Client des Stellvertreters genommen.
 history.outside.connect = Ein fremdes Konto verbunden

@@ -16,7 +16,7 @@ public sealed record OutsideConnected(string Label, bool Switched);
 /// The logic of connecting an outside account (decision 367), the one place the doors and the services share: the start of a flow, the finish under the person's own session and the disconnect. An app whose own service must do more at the same moment (keep
 /// its own rows, read the lists of the account) calls these and wraps them in its own service; the services of the base are thin wrappers over the same methods.
 /// </summary>
-public sealed class OutsideConnect(OutsideStore store, OutsideClient client, OutsideHttp http, OutsideRevoker revoker, OutsideStandInGuard standIn, Permissions permissions, AuditStore audit, TimeProvider clock)
+public sealed class OutsideConnect(OutsideStore store, OutsideClient client, OutsideHttp http, OutsideRevoker revoker, OutsideStandInGuard standIn, Permissions permissions, AuditStore audit, ISessionGate gate, DataSources data, TimeProvider clock)
 {
     /// <summary>
     /// Starts a flow for the signed-in person: a random state (only its hash is stored), a PKCE verifier (S256; sealed), the hash of the person's session (only that session may finish it) and the address the person goes to. The redirect address is this app's own
@@ -64,8 +64,8 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClient client, Out
         {
             if (!sameAccount && !otherHolds && (existing is null || label is not null))
             {
-                await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, ct);
-                await revoker.RunDueAsync(ct);
+                await store.QueueRevokeAsync(user, provider.Name, t.RefreshToken ?? t.AccessToken, label, ct);
+                await revoker.TryRunDueAsync(user, ct);
             }
         }
 
@@ -76,11 +76,32 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClient client, Out
         var switching = existing is { Label: not null } && !sameAccount;
         if (t.RefreshToken is null && (switching || existing?.RefreshToken is not { Length: > 0 })) return Error.Invalid("outside.no_refresh", "The provider gave no long-lived access; connect again.");
 
-        try { await store.SaveAsync(user, provider.Name, label, t.RefreshToken, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), provider.ScopeText, ct); }
-        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return Error.Conflict("outside.account_in_use", "This account is connected by another person."); }      // two connects at the same moment
-        if (switching) await revoker.RunDueAsync(ct);
-        await audit.AddAsync(caller.Name, "outside.connect", from.Address, $"provider={provider.Name}", ct);        // the history names the provider only, never the label or a token
+        // the save is a write like any other (AUTH-12): the session and the person are checked AGAIN inside its transaction, because the exchange took a while and the person may have been blocked, deleted or signed out meanwhile
+        var failed = await SaveFramedAsync(caller, provider, from, label, t, ct);
+        if (failed is not null)
+        {
+            if (failed.Code != "outside.account_in_use") await RefuseAsync();          // a connect that another person won at the same moment leaves that person's grant alone; any other refusal revokes this one
+            return failed;
+        }
+        if (switching) await revoker.TryRunDueAsync(user, ct);
         return new OutsideConnected(label, switching);
+    }
+
+    /// <summary>The save of a finished connect in its own write frame: the session still holds (and the person is active), the connection, the revoke queue's cleanup and the history line commit together. Null when it was saved, else the fixed error.</summary>
+    private async Task<Error?> SaveFramedAsync(Caller caller, OutsideProvider provider, ClientInfo from, string label, OutsideTokenResponse t, CancellationToken ct)
+    {
+        await using var tx = await SqlTx.BeginAsync(data.Write, ct);
+        try
+        {
+            if (!await gate.HoldsAsync(tx, caller, ct)) { await tx.RollbackAsync(); return Error.Unauthorized(); }
+            await store.SaveAsync(tx, caller.UserId, provider.Name, label, t.RefreshToken, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), provider.ScopeText, ct);
+            await audit.AddAsync(tx, caller.Name, "outside.connect", from.Address, $"provider={provider.Name}", ct);        // the history names the provider only, never the label or a token
+            await tx.CommitAsync(ct);
+            return null;
+        }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { await tx.RollbackAsync(); return Error.Conflict("outside.account_in_use", "This account is connected by another person."); }       // two connects at the same moment
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.ForeignKeyViolation) { await tx.RollbackAsync(); return Error.Conflict("outside.person_gone", "The person is not there any more."); }              // deleted during the exchange
+        catch { await tx.RollbackAsync(); throw; }
     }
 
     /// <summary>The account label from the app's hook; null when the hook says nothing, throws, or answers a label that is empty, long or has a control character.</summary>
@@ -102,7 +123,7 @@ public sealed class OutsideConnect(OutsideStore store, OutsideClient client, Out
     {
         var had = await store.ForgetAsync(caller.UserId, provider.Name, ct);
         if (had) await audit.AddAsync(caller.Name, "outside.disconnect", from.Address, $"provider={provider.Name}", ct);
-        await revoker.RunDueAsync(ct);
+        await revoker.TryRunDueAsync(caller.UserId, ct);
         return had;
     }
 }
