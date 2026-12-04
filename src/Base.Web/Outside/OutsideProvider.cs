@@ -33,7 +33,7 @@ public sealed record OutsideAccountRequest(string Provider, string AccessToken, 
 /// <param name="TokenUrl">Where the server exchanges a code and refreshes a token.</param>
 /// <param name="RevokeUrl">Where the server revokes a token (RFC 7009).</param>
 /// <param name="Scopes">What the app asks for, each a plain token without space.</param>
-/// <param name="ReturnPath">A path of this app (local, checked at start) where the person lands after the callback, with <c>?outside=&lt;provider&gt;&amp;result=ready|denied|failed</c>. The app's page there finishes the connect (<c>FinishOutsideConnect</c>) and says what happened.</param>
+/// <param name="ReturnPath">A path of this app (local, checked at start) where the person lands after the callback, with <c>?outside=&lt;provider&gt;&amp;result=ready|denied|failed|noclient</c>. The app's page there finishes the connect (<c>FinishOutsideConnect</c>) and says what happened.</param>
 public sealed partial record OutsideProvider(string Name, string AuthorizeUrl, string TokenUrl, string RevokeUrl, IReadOnlyList<string> Scopes, string ReturnPath)
 {
     /// <summary>Extra fields of the authorization address (Google: <c>access_type=offline</c>). Never one of the fields the base writes itself.</summary>
@@ -82,12 +82,12 @@ public sealed partial record OutsideProvider(string Name, string AuthorizeUrl, s
     }
 
     /// <summary>
-    /// The address the person lands on after the callback: the app's return path with the provider and a result word (<c>ready</c>, <c>denied</c>, <c>failed</c>). Built only from the local path the app named and a fixed set of words,
+    /// The address the person lands on after the callback: the app's return path with the provider and a result word (<c>ready</c>, <c>denied</c>, <c>failed</c>, <c>noclient</c>). Built only from the local path the app named and a fixed set of words,
     /// never from anything the provider sent.
     /// </summary>
     public string LandingFor(string result)
     {
-        if (result is not ("ready" or "denied" or "failed")) throw new ArgumentOutOfRangeException(nameof(result));
+        if (result is not ("ready" or "denied" or "failed" or "noclient")) throw new ArgumentOutOfRangeException(nameof(result));
         return ConnectRules.WithQuery(ReturnPath, ("outside", Name), ("result", result));
     }
 }
