@@ -2323,7 +2323,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.dgo:active { box-shadow: 0 1px 2px oklch(0.6 0.2 27 / 0.1), 0 10px 22px -14px var(--danger-glow); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo { background: color-mix(in oklab, var(--danger) 13%, var(--surface)); color: var(--danger); box-shadow: none; }
+.btn.ghost.dgo, .btn.ghost.dgo:hover, .btn.ghost.dgo:active { background: color-mix(in oklab, var(--danger) 13%, var(--surface)); color: var(--danger); box-shadow: 0 1px 2px oklch(0.6 0.2 27 / 0.1), 0 10px 22px -14px var(--danger-glow); }     /* the shadow of the other buttons (decision 368: it had none) */
 .btn.ghost.dgo:hover { background: color-mix(in oklab, var(--danger) 18%, var(--surface)); }
 .btn.icon-only { padding: 0; width: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
@@ -2797,6 +2797,12 @@ html body .pillbox > nav.pill { display: flex !important; }
   :root:not([data-scheme="light"]) .btn.dgo:not(.ghost), :root:not([data-scheme="light"]) .btn.dgo:not(.ghost):hover, :root:not([data-scheme="light"]) .btn.dgo:not(.ghost):active { background: oklch(from var(--danger) l c h / 0.14); color: var(--danger); box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
 }
 :root[data-scheme="dark"] .btn.dgo:not(.ghost), :root[data-scheme="dark"] .btn.dgo:not(.ghost):hover, :root[data-scheme="dark"] .btn.dgo:not(.ghost):active { background: oklch(from var(--danger) l c h / 0.14); color: var(--danger); box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
+
+/* a ghost danger button ("Delete" at the start of a sheet's foot) has a shadow in dark too, the black whisper of decision 361 (decision 368) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) .btn.ghost.dgo, :root:not([data-scheme="light"]) .btn.ghost.dgo:hover, :root:not([data-scheme="light"]) .btn.ghost.dgo:active { box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
+}
+:root[data-scheme="dark"] .btn.ghost.dgo, :root[data-scheme="dark"] .btn.ghost.dgo:hover, :root[data-scheme="dark"] .btn.ghost.dgo:active { box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
 
 /* ---- look-13, round 3 (the paddings, measured against "Reference parts"): a list of rows stands in a card with the card's own inner padding (a row reaches 10 px past its content, so a card with none cut the tiles and the tags at its edge); a second line wraps on a phone; a tab bar is as wide as its tabs on a wide screen; a sheet has one inset (blocks 22 px, text 24 px, as the reference's approval sheet) and two equal buttons ---- */
 .card.flush:has(> .list) { padding: 8px 18px 10px; overflow: visible; }

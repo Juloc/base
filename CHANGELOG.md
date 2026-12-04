@@ -12,6 +12,7 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 
 - **The page background stands still** (point 7): the `drift` animation of `body::before` is gone; the gradient stays as a plain, fixed surface.
 - **A changed value no longer blinks** (point 8): `.flash` and `@keyframes glow` have no look any more (also with reduced motion); `LiveRegion`, `LiveFeed` and `Flash` still set the class, so nothing breaks.
+- **The danger button has the shadow of its siblings** (point 5): `.btn.ghost.dgo` (the "Delete" at the start of a sheet foot) had none in light and dark; it has the danger button's shadow now (light: `0 1px 2px` and the red glow; dark: the black whisper of decision 361).
 
 ## 1.4.0 (2026-12-03)
 
