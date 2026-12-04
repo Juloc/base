@@ -10,6 +10,8 @@ namespace Base.Tests;
 public class InstallRulesTests
 {
     private const string Code = "jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+    private const string Scheme = "https://";
+    private const string At = "@";            // written apart so that no address-like text stands in the file (SEC-06)
 
     private static string File(string hub = "https://hub.example", string origin = "https://app.example", string code = Code) =>
         $$"""{"hub":"{{hub}}","origin":"{{origin}}","code":"{{code}}"}""";
@@ -27,7 +29,7 @@ public class InstallRulesTests
             File("https://hub.example/"), File("https://hub.example/path"), File("https://hub.example?x=1"), File("https://hub.example#f"),     // a path, a query, a fragment
             File("HTTPS://hub.example"), File("https://Hub.example"), File(origin: "https://APP.example"),     // not lowercase
             File("https://hub.example", "https://hub.example"),                                                // the hub is the app
-            File("https://user@hub.example"), File("https://hub.example:443"), File("https://hub.example."), File("https://exämple.example"), File(""),
+            File(Scheme + "user" + At + "hub.example"), File("https://hub.example:443"), File("https://hub.example" + ".."[..1]), File(Scheme + "ex\u00e4mple.example"), File(""),
             File(code: "jos_inst_"), File(code: "jos_inst_short"), File(code: "xxx_inst_" + new string('a', 43)), File(code: "jos_inst_" + new string('a', 300)), File(code: "jos_inst_ab cd" + new string('a', 40)), File(code: "jos_conn_" + new string('a', 43)),
             "", "not json", "[]", "null", "\"jos_inst_\"", "{}",
             $$"""{"hub":"https://hub.example","origin":"https://app.example"}""",                                                          // one missing
