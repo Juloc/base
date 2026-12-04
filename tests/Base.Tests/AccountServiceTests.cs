@@ -271,6 +271,27 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task An_active_administrator_who_signs_in_by_password_counts_so_a_central_sign_in_with_another_role_works_and_a_begun_setup_does_not_count()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var ct = TestContext.Current.CancellationToken;
+
+        // a setup that was begun and not finished is no administrator: nobody can sign in with it, so a central person without the role admin is still refused
+        Assert.True((await a.Service.BeginSetupAsync(a.SetupCode.Value, "jul", TestAccounts.Password, TestAccounts.Ip)).Ok);
+        var early = await a.Hub.SignInAsync(new HubIdentity("sub-mia", "sid-1", "mia", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.Equal("hub.no_admin_yet", early.Error!.Code);
+
+        // a finished setup is an active administrator of the app's own sign-in: the rule is about whether somebody administers, not about where they came from
+        var (_, token, _) = await a.SetUpAsync();
+        Assert.NotNull(token);
+        Assert.Equal(1L, await a.Users.CountActiveAdminsAsync(ct));
+        var member = await a.Hub.SignInAsync(new HubIdentity("sub-mia", "sid-2", "mia", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(member.Ok);
+        Assert.Equal(["member"], member.Value.Roles);
+    }
+
+    [Fact]
     public async Task Setup_stays_closed_while_a_person_of_the_hub_is_the_only_account()
     {
         await using var db = await TestDb.CreateAsync();
