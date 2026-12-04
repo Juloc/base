@@ -40,7 +40,7 @@ public sealed class GrantConnect(ConnectStore store, ConnectOptions options, Aud
             return Error.Conflict("return_changed", "This app was connected with another return address.");
         var code = ConnectRules.NewCode();
         await store.IssueCodeAsync(c.Tx, c.In, c.UserId, ConnectRules.Hash(code), c.Ct);
-        await audit.AddAsync(c.Tx, c.Caller.Name, "connect.grant", c.Client.Address, $"{req.Name} ({req.Origin}) scopes={string.Join(",", c.In.Scopes)}{(existing is null ? "" : " again")}", c.Ct);
+        await audit.AddAsync(c.Tx, c.Caller.Name, "connect.grant", c.Client.Address, $"{req.Name} ({req.Origin}) scopes={string.Join(",", c.In.Scopes)}{(existing is null ? "" : " again")}{(req.NewKey ? " newKey" : "")}", c.Ct);
         return new ConnectGranted(code, existing is not null);
     }
 }
@@ -65,7 +65,8 @@ public sealed class DenyConnect(ConnectOptions options, AuditStore audit) : Serv
 }
 
 /// <summary>
-/// The exchange (<c>POST /api/connect/token</c>): the server of the asking app gives the code, the verifier and the return address, and gets the key once. No session: the code, its verifier and the return address are the proof. A wrong verifier or return
+/// The exchange (<c>POST /api/connect/token</c>): the server of the asking app gives the code, the verifier and the return address, and gets the key once; when the origin already holds a live key it keeps it (and adds the rights), unless the code
+/// was granted for <c>newKey=1</c> (decision 369). No session: the code, its verifier and the return address are the proof. A wrong verifier or return
 /// address uses the code up; a second presentation of a redeemed code fails and, with the right verifier and return address, takes back what the code made (RFC 6749 4.1.2). The history gets an entry for every exchange, replay and failed try of a real
 /// code (never the code, the verifier or a key; a code nobody issued leaves none). Execute: the logic owns its transaction, and the doors count wrong tries per address before anything is compared.
 /// </summary>
