@@ -92,8 +92,8 @@ public sealed class AppConnectionStore(NpgsqlDataSource db, SecretBox box, TimeP
         return Open(row.Origin, row.Sealed) is not null;
     }
 
-    /// <summary>Whether this app holds a key it can open for the connection to another app at this origin; the answer a start needs to know whether to ask for a new key (<c>newKey=1</c>, decision 369).</summary>
-    public async Task<bool> HoldsAppKeyAsync(string origin, CancellationToken ct) => await FindByOriginAsync(origin, ct) is not null;
+    /// <summary>The key this app holds for the connection to another app at this origin, opened here (null: none). It goes only to that granter, as Bearer with the marker of a reconnect (decision 369).</summary>
+    public async Task<string?> HeldAppKeyAsync(string origin, CancellationToken ct) => (await FindByOriginAsync(origin, ct))?.Key;
 
     /// <summary>The connection to a hub (kind <c>hub</c>), if there is one: at most one hub is connected at a time.</summary>
     public async Task<ConnectionRow?> FindHubAsync(CancellationToken ct) =>
