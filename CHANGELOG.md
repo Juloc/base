@@ -6,6 +6,15 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased
 
+AI changes (decisions 375 to 378, TOOL-06): **every change an AI makes through the tool door is recorded with before and after, what it deletes goes to an archive the person can restore, the person sees and undoes it on "what my AI did", and the administrators get one batched notice.**
+
+**What breaks: nothing for an app that changes nothing.** A new migration (`015_ai_changes.sql` of the accounts: `ai_changes`, `ai_archive`), a new rule (TOOL-06), a hosted job in every app (`AiChangeJob`), the instance setting `ai.keepDays` (90 days), texts `aiact.*` and `history.ai.notice`, the pages `/settings/ai-activity/changes/{id}`, and services in every app (all `[NoTool]`). `AuditStore.AddToolCallAsync(tx, ...)` returns the number of the line (it returned nothing). `WriteHooks` has a `Journal`; `ToolWriteFrame`'s hook takes it. A delete tool that names `Restore` must archive, and its preview text should say that a copy is kept.
+
+- **Before and after:** `c.Changed(kind, entity, id, before, after)` and `c.Recording` on the `Call` of a write service; stored inside the write's transaction beside the history line; secrets taken out, sides cut at 16000 characters; a tool that tells nothing gets one plain row. A page's own call records nothing.
+- **Archive:** `c.Archive(entity, id, row)` and `ServiceInfo.Restore` (a `[NoTool]` `Service<AiArchived, None>`); the row exactly as given, 90 days (`ai.keepDays`, 7 to 365), at most 2000 rows a person; a delete tool that archives nothing is refused. The start app's `DeleteItem` archives, `RestoreItem` restores.
+- **The page:** changes first, each with before and after, Undo and Restore as normal form posts with the person's own session, claimed once, for the person's own rows.
+- **The notice:** `IAiChangeNotifier` (default: a line in the person's history), one per person and 15 minutes, only when something changed; a notify part replaces it. The JulOS client is not built.
+
 Install link (decision 370, CONTRACT-03, the hub's contract 5.2): **an app that JulOS's Docker app installs links itself to the hub at its first start from `install.json`, and the first central sign-in with the role `admin` is its administrator.** No page, button or text is part of it.
 
 **What breaks: no code, one behaviour (AUTH-09, below).** A new class `InstallLink` runs once in `StartBaseAsync` after the migration; without the file nothing changes. `app_connections.linked_by` may now be null for a link the installer made (it already could be). `AppConnectionStore.SaveAsync` takes `Guid? linkedBy`.
