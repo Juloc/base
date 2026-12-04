@@ -27,12 +27,12 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true)
         {
             var db = await TestDb.CreateAsync(migrate: false);
             var kit = await StartAppKit.StartAsync(db, options: embeddable || connect ? o => { if (embeddable) o = o with { Embeddable = true }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
             var hub = await TestHub.StartAsync();
-            var w = new World { Db = db, Kit = kit, Hub = hub, Admin = await kit.AddRealPersonAsync("root", "admin") };
+            var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);
             return w;
         }
@@ -213,6 +213,30 @@ public partial class HubPageTests
         Assert.Equal("http://localhost" + HubPaths.Callback, posted["redirect_uri"]);
         Assert.DoesNotContain("client_secret", posted.Keys);                              // the secret travels in the header, not in the body
         Assert.Contains("hub.login", string.Join(' ', await w.Db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task A_fresh_app_takes_only_a_person_with_the_role_admin_as_its_first_and_makes_that_person_the_administrator()
+    {
+        await using var w = await World.CreateAsync(withAdmin: false);
+        // nobody administers this app yet: the hub's installer linked it, and the first central sign-in decides who does (AUTH-09)
+        var member = await w.SignInAsync("sub-mia", "member", "mia");
+        Assert.Equal(HttpStatusCode.SeeOther, member.Status);
+        Assert.Equal("/sign-in?hub_error=hub.failed", member.Where);                       // the page shows its general text, as for any failure the person cannot mend
+        Assert.Null(member.Session);
+        Assert.Equal(0, await w.CountAsync("select count(*) from users"));
+        Assert.Equal(0, await w.CountAsync("select count(*) from sessions"));
+        Assert.Contains("no administrator exists yet", w.Kit.Logs.All);
+
+        var owner = await w.SignInAsync("sub-owner", "admin", "owner", sid: "sid-2");
+        Assert.NotNull(owner.Session);
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync("/people", w.Cookie(owner.Session!))).Response.StatusCode);            // the administrator of this app
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-owner' and 'admin' = any(roles) and state = 'active'"));
+
+        // now the people the owner gave a role come in with it
+        var later = await w.SignInAsync("sub-mia", "member", "mia", sid: "sid-3");
+        Assert.NotNull(later.Session);
+        Assert.Equal(2, await w.CountAsync("select count(*) from users"));
     }
 
     [Fact]

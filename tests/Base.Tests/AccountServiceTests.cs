@@ -231,6 +231,46 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task While_no_administrator_exists_a_central_sign_in_needs_the_role_admin_and_nobody_else_is_made_a_person()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var ct = TestContext.Current.CancellationToken;
+
+        // a fresh app that the hub's installer linked: the hub gives the first person a role of the app, but not admin, so nothing is made
+        foreach (var role in new[] { "member", "viewer" })
+        {
+            var refused = await a.Hub.SignInAsync(new HubIdentity("sub-mia", "sid-1", "mia", role), TestAccounts.Ip, "test agent", ct);
+            Assert.False(refused.Ok);
+            Assert.Equal("hub.no_admin_yet", refused.Error!.Code);
+        }
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'hub.refused' and detail = 'no administrator yet'"));
+        Assert.True(await a.Service.SetupNeededAsync(ct));                                                     // the app is still fresh: the setup code still works
+
+        // the owner of the hub arrives with the role admin: the first person, and the administrator
+        var first = await a.Hub.SignInAsync(new HubIdentity("sub-owner", "sid-2", "owner", "admin"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(first.Ok);
+        Assert.Equal(["admin"], first.Value.Roles);
+        Assert.Equal("admin", (await a.Users.FindByHubSubAsync("sub-owner", ct))!.Role);
+        Assert.Equal(1L, await a.Users.CountActiveAdminsAsync(ct));
+        Assert.False(await a.Service.SetupNeededAsync(ct));
+
+        // from then on the people the owner gave a role come in with it
+        var member = await a.Hub.SignInAsync(new HubIdentity("sub-mia", "sid-3", "mia", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(member.Ok);
+        Assert.Equal(["member"], member.Value.Roles);
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from users"));
+
+        // and when the last administrator is gone again (blocked), the rule is the same as for a fresh app: no new person without the role admin
+        await a.Users.SetStateAsync((await a.Users.FindByHubSubAsync("sub-owner", ct))!.Id, PersonState.Blocked, ct);
+        var late = await a.Hub.SignInAsync(new HubIdentity("sub-ben", "sid-4", "ben", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.Equal("hub.no_admin_yet", late.Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users where hub_sub = 'sub-ben'"));
+    }
+
+    [Fact]
     public async Task Setup_stays_closed_while_a_person_of_the_hub_is_the_only_account()
     {
         await using var db = await TestDb.CreateAsync();
