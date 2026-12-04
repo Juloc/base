@@ -6,6 +6,14 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased
 
+Install link (decision 370, CONTRACT-03, the hub's contract 5.2): **an app that JulOS's Docker app installs links itself to the hub at its first start from `install.json`, and the first central sign-in with the role `admin` is its administrator.** No page, button or text is part of it.
+
+**What breaks: nothing.** A new class `InstallLink` runs once in `StartBaseAsync` after the migration; without the file nothing changes. `app_connections.linked_by` may now be null for a link the installer made (it already could be). `AppConnectionStore.SaveAsync` takes `Guid? linkedBy`.
+
+- **`install.json` in `BASE_DATA`** (`{hub, origin, code}`): read once and deleted at once; used only for a fresh app (no account, no `hub.*` setting, no connection) and only when exactly right (lowercase https origins that differ, a `jos_inst_` code). The exchange is `POST {hub}/api/connect/token` with `{grant: "install", code, origin}` through the guarded connection, fifteen seconds at most (`ConnectClient.InstallAsync`); the answer is used only when `base` and the sign-in issuer are the named hub and the key is a real one. Stored by `ConnectWriter` (factored out of `FinishConnectAsk`), in one transaction, with the history line `connect.install`; a failure is a warning without the code.
+- **AUTH-09 (the next commit):** while no active administrator exists, a central sign-in with a role other than `admin` is refused (`hub.no_admin_yet`, shown with the general text of a failed sign-in) and creates no person.
+- **TestHub** answers the grant `install` for the tests.
+
 Outside accounts (CODE-07, decision 367, the owner's decision of 2026-12-04): **the base connects a person's account at another service, with Google as the first provider config**, so an app does not build the flow, the token store and the revoke queue itself. OAuth 2 authorization code with PKCE `S256`; how an app uses it is the section "Connect an outside account" of `docs/GUIDE.md`. No page, card, button or text for a person is part of it (the owner sees a mockup first).
 
 **What breaks: nothing.** A new option (`BaseAppOptions.Outside`), a migration (`013_outside_accounts.sql` of the accounts: four tables and a trigger on `users`), four services in every app (all `[NoTool]`), new texts (`err.outside.*`, `history.outside.*`), and nothing mapped, no worker started, until an app names a provider. `RawDoors.Of(options)` lists two more doors (outside `/api`) for such an app. One more variable an app may read in Development only: `BASE_OUTSIDE_STANDIN` (OPS-03 says so).

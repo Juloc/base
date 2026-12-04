@@ -397,6 +397,25 @@ if (link is not null) { /* send link.Key, as Bearer, only to link.Base; link.Sco
 - **Errors are words, never the other side's text:** an expired link, a denial, an answer from another address than the one you asked, a refusal, an answer that is not valid, a side that cannot be reached; each is a sentence in the person's language and the form to start again is on the same page.
 - **For tests of your own app:** `new ConnectClient(handler)` takes a handler that reaches the other side in memory; register it before `AddBase` (it is `TryAdd`). `tests/Base.Tests/ConnectAskTests.cs` runs two hosts of the base against each other.
 
+## Installed by JulOS (decision 370)
+
+An app that the Docker app of JulOS installs needs nothing in its code: it links itself to the hub at its first start. The installer writes `install.json` into the app's data folder (`BASE_DATA`, mode `0600`, readable by the user the app runs as):
+
+```json
+{"hub": "https://hub.example", "origin": "https://app.example", "code": "jos_inst_..."}
+```
+
+The base reads it right after the migration and **deletes it at once**, whatever follows. It is used only when all of this holds, and otherwise ignored with one warning in the log (never with the code):
+
+- the app is fresh: no account, no hub setting (`hub.*`) and no connection row;
+- the file is exactly `hub`, `origin` and `code`, nothing more, nothing twice;
+- `hub` and `origin` are lowercase https origins (no path, query, fragment or user) and are not the same; `origin` is the address people use for this app, as the hub made the code for it;
+- `code` starts with `jos_inst_` and has a plain shape.
+
+Then it posts `{grant: "install", code, origin}` to `{hub}/api/connect/token` (at most fifteen seconds; the start never waits longer) and keeps the answer only when `base` and the sign-in issuer are that hub and the key is a real one. The key, the sign-in client (switched on) and the AI connection are stored sealed in one transaction, like a connect from the settings page, and the history has one line `connect.install`.
+
+After that the first person who signs in through the hub **with the role `admin`** becomes the administrator (the hub gives its owner that role in every app); a central sign-in with another role is refused until an administrator exists (AUTH-09). If the link fails the app is a fresh installation: the setup code in the log still works. An app that wants to test this against its own tests registers `new ConnectClient(handler)` first, as for the asking half, and writes the file before `StartBaseAsync` (see `tests/Base.Tests/InstallLinkTests.cs`).
+
 ## Connect an outside account: Google and others (decision 367)
 
 An app that works for a person at another service (Google Tasks, a calendar, a bank) lets the person connect their account there. The base does the whole OAuth 2 flow with PKCE `S256` and keeps the tokens; the app names the provider and uses the token. Nothing of this is mapped until the app names a provider.
