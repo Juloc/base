@@ -23,7 +23,7 @@ document.addEventListener('click', (e) => {
 // button, a question; so the state is read before the others have handled the key (capture), and acted on after them (bubble). Nothing while a text is being composed (IME). Without script the page is as it was (PAGE-01).
 let escapeBusy = false;
 document.addEventListener('keydown', (e) => {
-  escapeBusy = e.key === 'Escape' && !!document.querySelector('.dd-list, .menu:popover-open, [popover]:popover-open, details[open], .dialog[open]');
+  escapeBusy = e.key === 'Escape' && !!document.querySelector('.dd-list, .menu:popover-open, [popover]:popover-open, details[open], .dialog[open], .leave[open]');
 }, true);
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || escapeBusy) return;
@@ -73,3 +73,83 @@ document.addEventListener('click', async (e) => {
   button.setAttribute('data-done', '');
   setTimeout(() => button.removeAttribute('data-done'), 2500);
 });
+
+// The settings form (Form.Settings, SaveBar, SHELL-03). Its save bar shows only while a field differs from its FIRST value (the value the server wrote, read from the defaults of the controls, so a browser that restores typed values on a
+// back step still shows the bar); "Discard" puts the first values back. A click on a link or a menu entry while a form is changed opens the question that stands after the form (Save, Discard, Stay); the browser's own question stands for
+// closing the tab and the back button. Without this script the save button is always there and nothing asks (PAGE-01). The hidden fields the server and this script add (token, form id, leave, next) are no field of the person.
+const SKIP = new Set(['_token', '_form', 'leave', 'next']);
+const values = (form, live) => {
+  const out = [];
+  for (const el of form.elements) {
+    if (!el.name || el.disabled || SKIP.has(el.name)) continue;
+    if (el instanceof HTMLInputElement) {
+      if (['hidden', 'submit', 'button', 'reset', 'file', 'image'].includes(el.type)) continue;
+      if (el.type === 'checkbox' || el.type === 'radio') { if (live ? el.checked : el.defaultChecked) out.push(el.name + '=' + (el.getAttribute('value') ?? 'on')); }
+      else out.push(el.name + '=' + (live ? el.value : el.defaultValue));
+    } else if (el instanceof HTMLTextAreaElement) out.push(el.name + '=' + (live ? el.value : el.defaultValue));
+    else if (el instanceof HTMLSelectElement) {
+      const chosen = [...el.options].filter((o) => (live ? o.selected : o.defaultSelected));
+      if (!chosen.length && !el.multiple && el.options.length) chosen.push(el.options[0]);
+      for (const o of chosen) out.push(el.name + '=' + o.value);
+    }
+  }
+  return out.join('\n');
+};
+const settingsForm = (el) => (el instanceof Element ? el.closest('form[data-settings]') : null);
+const refresh = (form) => form.toggleAttribute('data-dirty', values(form, true) !== values(form, false));
+const dirtyForm = () => document.querySelector('form[data-settings][data-dirty]');
+let leaving = false;                                   // set while the page is being left on purpose (a saved form, a discarded change): the browser's own question stays out of the way
+for (const form of document.querySelectorAll('form[data-settings]')) { refresh(form); form.addEventListener('submit', () => { leaving = true; }); }
+for (const type of ['input', 'change']) document.addEventListener(type, (e) => { const f = settingsForm(e.target); if (f) refresh(f); });
+window.addEventListener('pageshow', () => { for (const form of document.querySelectorAll('form[data-settings]')) refresh(form); leaving = false; });
+document.addEventListener('click', (e) => {
+  const discard = e.target instanceof Element ? e.target.closest('[data-discard]') : null;
+  const form = settingsForm(discard);
+  if (!discard || !form) return;
+  form.reset();
+  for (const select of form.querySelectorAll('select')) select.dispatchEvent(new Event('change', { bubbles: true }));       // a dropdown paints from its select
+  refresh(form);
+});
+window.addEventListener('beforeunload', (e) => { if (!leaving && dirtyForm()) { e.preventDefault(); e.returnValue = ''; } });
+
+const ask = (form, go) => {
+  const dialog = form.nextElementSibling;
+  if (!(dialog instanceof HTMLDialogElement) || !dialog.classList.contains('leave')) { go.discard(); return; }
+  dialog.leave = { form, go };
+  if (!dialog.open) dialog.showModal();
+};
+document.addEventListener('click', (e) => {
+  const button = e.target instanceof Element ? e.target.closest('[data-leave]') : null;
+  const dialog = button?.closest('dialog.leave');
+  if (!button || !dialog?.leave) return;
+  const { form, go } = dialog.leave, what = button.getAttribute('data-leave');
+  dialog.close();
+  if (what === 'discard') { leaving = true; go.discard(); }
+  else if (what === 'save') {
+    const field = (name) => form.querySelector('input[name="' + name + '"]') ?? form.appendChild(Object.assign(document.createElement('input'), { type: 'hidden', name }));
+    field('leave').value = '1';
+    field('next').value = go.next;
+    form.requestSubmit(form.querySelector('.save-bar button[type="submit"]') ?? undefined);       // the save button is the submitter: a form that tells its steps apart by the button's name keeps working
+  }
+});
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || !(e.target instanceof Element) || e.target.closest('dialog.leave')) return;
+  const form = dirtyForm();
+  if (!form) return;
+  const link = e.target.closest('a[href]');
+  if (link) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search && url.hash)) return;       // another place, or a spot of this page
+    e.preventDefault();
+    const to = url.pathname + url.search + url.hash;
+    ask(form, { next: to, discard: () => location.assign(to) });
+    return;
+  }
+  // a menu entry that is a button of another form (the light, the language, sign out): saving stays on this page, discarding sends the entry
+  const entry = e.target.closest('.menu button[type="submit"]');
+  if (entry && entry.form && entry.form !== form) {
+    e.preventDefault();
+    ask(form, { next: location.pathname + location.search, discard: () => entry.form.requestSubmit(entry) });
+  }
+}, true);

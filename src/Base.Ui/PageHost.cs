@@ -401,7 +401,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
                 if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
                     ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), HintCookie.Encode(key, result.HintValues, result.HintAction), Cookies.Options(request, HintAge));
-                if (RequestChecks.IsLocalPath(result.To!)) SeeOther(ctx, scope, result.To!, t0, t1);
+                if (RequestChecks.IsLocalPath(result.To!)) SeeOther(ctx, scope, result.SessionToken is null && !result.EndSession ? LeaveNext.Choose(form, result.To!) : result.To!, t0, t1);
                 else { SetCounts(ctx, scope, 0, t0, t1); await GoOn.WriteAsync(ctx, SetFor(ctx, caller), result.To!); }       // another server: a page that moves on, not a redirect a form-action would refuse
                 return;
 

@@ -103,6 +103,10 @@ A page works without script (PAGE-01): links lead somewhere and forms can be sen
 
 Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
 
+### A settings form: the save bar and the question before leaving (2.0, SHELL-03)
+
+A form of settings is `Form.ForSettings(action, fields..., new SaveBar())` (or `new Form(...) { Settings = true }`). The save bar shows only while a field differs from its first value; "Discard" puts the first values back; a click on a link or a menu entry while it is changed asks "Save changes?". A page whose Post redirects needs nothing: the host goes to the path the person was heading for (`leave=1`, `next`) after a successful save. `SaveBar(labelKey, name, value)` keeps a save button that tells steps by its name. Without script the save button is always there. The catalogue shows it under the form parts.
+
 ## A service
 
 One class, one operation. The framework checks the input, takes the caller, checks the permission in memory, runs a read on the request's one read connection or a write in a transaction of its own (one call, one transaction), commits and counts the call and its trips.

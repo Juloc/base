@@ -41,8 +41,8 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
         page.Add(AppearanceCard.For(_caller, Form, "/settings"));
         page.Add(new AiCard(Form, _ai, "/settings"));
         page.Add(new Card("settings.list",
-            new Form("/settings",
+            Base.Ui.Form.ForSettings("/settings",
                 new FormSwitch("hideDone", "items.hide_done", Form, _hideDone, "settings.hide_done_hint"),
-                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))));
+                new SaveBar())));
     }
 }

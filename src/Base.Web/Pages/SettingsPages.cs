@@ -37,13 +37,13 @@ public sealed class AppearanceCard(FormState state, string scheme, string langua
 
     public void Write(ref Html h) =>
         new Card(Titled ? "settings.appearance" : null,
-            new Form(Action,
+            Form.ForSettings(Action,
                 new HiddenField("next", RequestChecks.LocalOrNull(next) ?? Address),
                 new FormSegmented("scheme", "settings.scheme", state, Schemes, scheme),
                 new ColorChoice("settings.accent", "settings.accent_hint", state, accent),
                 new FormSelect("lang", "settings.language", state, Languages, language) { Dropdown = true },
                 new FormSelect(Zones.Key, "settings.zone", state, Zone, zone).Hint("settings.zone_hint"),
-                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))).Write(ref h);
+                new SaveBar())).Write(ref h);
 }
 
 /// <summary>
@@ -132,10 +132,10 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
         SettingsBack.Apply(page, shell);
         page.Add(new Card(null,
             new ProblemNotice(Form.Problem),
-            new Form("/settings/installation",
+            Base.Ui.Form.ForSettings("/settings/installation",
                 new FormControl("proxies", "install.proxies", Form, ControlKind.Multiline, start: _proxies).Hint("install.proxies_hint").Raw(),
                 new FormControl(Zones.Key, "install.zone", Form, ControlKind.Text, 40, _zone).Hint("install.zone_hint"),
-                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))));
+                new SaveBar())));
     }
 }
 

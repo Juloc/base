@@ -126,6 +126,18 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Settings form", "A form of settings (SHELL-03): the save bar stands at the bottom only while a field differs from its first value, \"Discard\" puts the first values back, and a click on a link or a menu entry while it is changed asks \"Save changes?\" (Save, Discard, Stay). Change a field to see the bar. Without script the save button is always there (PAGE-01).", typeof(SaveBar))]
+    private static IComponent SettingsFormExample()
+    {
+        // show
+        var state = FormState.Empty;
+        return Form.ForSettings("/base/catalog",
+            new FormControl("title", "catalog.field.title", state, maxLength: 100, start: "Family"),
+            new FormSwitch("notify", "catalog.field.notify", state, true),
+            new SaveBar());
+        // end
+    }
+
     [Example("Forms", "A field in error", "A wrong field shows what was entered, its error in words with a mark, and, on a real page, the first one asks for the focus (FORM-02; this example does not, or it would scroll the catalogue to itself). Every wrong field of one post shows at once.", typeof(FormState))]
     private static IComponent FieldErrorExample()
     {

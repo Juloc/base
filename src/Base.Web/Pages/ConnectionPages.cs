@@ -248,12 +248,12 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
         page.Add(new Card("conn.level",
             new Muted("conn.level_hint"),
             new ProblemNotice(IsStep("level-save") ? Form.Problem : null),
-            new Form(Address,
+            Base.Ui.Form.ForSettings(Address,
                 new ModelSelect(Form, _models, Plain(modelJson) ?? "default"),
                 new FormSelect("ai_effort", "conn.effort", Form, EffortChoices, Plain(effortJson) ?? "") { Dropdown = true },
                 new FormControl("ai_cap", "conn.cap", Form, ControlKind.Number, start: cap ?? "").Hint("conn.cap_hint").Range("1", "1000").Placeholder("conn.cap_placeholder"),
                 new FormSwitch("ai_person_header", "conn.person_header", Form, level.TryGetValue(HubAi.PersonHeaderKey, out var ph) && ph == "true", "conn.person_header_hint"),
-                new El(Tag.Div, new Button("conn.save_level") { Name = "do", Value = "level-save", IconName = Ic.Check }).Class("form-actions"))));
+                new SaveBar("conn.save_level", "do", "level-save"))));
     }
 
     /// <summary>A secret that is stored shows only dots as its placeholder (the field itself stays empty and is never filled from the store).</summary>
