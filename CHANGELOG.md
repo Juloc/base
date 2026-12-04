@@ -59,6 +59,13 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 - **A row of four or more buttons stacks on a phone** (point 4): in a sheet foot with four or more buttons (also split between its start and its end) they stand full width one under another below 600 px, in the order of the page; from 600 px they stand in one row, or the fewest rows that fit, with words wrapping between words.
 - **Every text button in an action row, a sheet foot and a split button has an icon at its start** (point 3, `KIT-03`): done on the base's own pages, the catalogue and the start app (Cancel a cross, Save and Done a tick, Back and Next arrows, remove a bin); the walkthrough names a text button without an icon in these places. Apps that keep icon-less buttons there get that fault.
 
+Three kit bugs from Caddy's report (decisions 368 point 6 and 371). **What breaks: nothing.**
+
+- **The eye of a password field shows on fields added later** (a dialog fetched over the page): `kit.js` marks the page live once (`:root[data-live]`), not each field it saw at load; the Copy button of the recovery codes follows the same mark.
+- **Escape on a dialog page** follows its cancel link (the cross of the sheet head), with script only; it does nothing while a dropdown, popover, open `details` or dialog is open, during IME composition or with a modifier. `DialogCard` loads `kit.js`.
+- **The foot of a sheet never covers the last field** (the owner's point 6): on a phone the foot is `position: sticky` at the bottom instead of fixed, so it takes its own room whatever its height.
+- The walkthrough clicks only when nothing moves, checks that the eye is not covered, presses Escape on an edit page, and checks at the end of scrolling that the last field lies above the foot (`SheetFootClear`).
+
 ## 1.4.0 (2026-12-03)
 
 Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselves as stopgaps are base parts now**, each a public component with a living example in the catalogue and a section in `Kit/demo.html`; the plan and the rest is `docs/KIT-PARTS.md`. No page of the base uses them yet.
