@@ -11,6 +11,7 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 **What breaks: nothing.** Classes keep their names; `.flash` stays and has no look.
 
 - **The page background stands still** (point 7): the `drift` animation of `body::before` is gone; the gradient stays as a plain, fixed surface.
+- **A changed value no longer blinks** (point 8): `.flash` and `@keyframes glow` have no look any more (also with reduced motion); `LiveRegion`, `LiveFeed` and `Flash` still set the class, so nothing breaks.
 
 ## 1.4.0 (2026-12-03)
 
