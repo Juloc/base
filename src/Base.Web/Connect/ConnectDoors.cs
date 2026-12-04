@@ -26,7 +26,7 @@ internal sealed partial class ConnectJson : JsonSerializerContext;
 /// The two doors of the connect protocol that answer without a session (CONTRACT-03, SEC-03), mapped only for an app that offers connect (<c>BaseAppOptions.Connect</c>), both from the server of another app, so no Origin, no form token and no cookie:
 /// <list type="bullet">
 /// <item><c>POST /api/connect/token</c>: the exchange. The one-time code, its verifier (PKCE S256) and the return address it was bound to are the proof. Wrong tries are counted per address and the address is blocked (<c>429 rate_limited</c> with
-/// <c>Retry-After</c>) BEFORE anything is compared, so a blocked address does not get through even with the right code. <c>200 {appId, scopes, key, base, signin}</c> once; <c>400 invalid_grant</c> for a wrong verifier, a wrong return address, an old or a
+/// <c>Retry-After</c>) BEFORE anything is compared, so a blocked address does not get through even with the right code. <c>200 {appId, scopes, key, base, signin}</c> once, or <c>{appId, scopes, keyKept: true, base, signin}</c> when the app's live key was kept (a reconnect that only added rights, decision 369); <c>400 invalid_grant</c> for a wrong verifier, a wrong return address, an old or a
 /// used code; <c>400 invalid_request</c> for a body that is not one (it does not count against the limit).</item>
 /// <item><c>DELETE /api/connect/me</c>: the app unlinks itself with its key as Bearer: <c>204</c>, the key is revoked; <c>401 invalid_key</c> for any other value (counted per address, in the bucket the app's own doors use for wrong keys).</item>
 /// </list>
@@ -40,7 +40,7 @@ internal static class ConnectDoors
     /// <summary>How many requests of one address may be at the door at the same moment.</summary>
     private const int MaxRunning = 4;
 
-    private static readonly string[] ReservedFields = ["appid", "scopes", "key", "base"];
+    private static readonly string[] ReservedFields = ["appid", "scopes", "key", "keykept", "base"];
 
     public static void MapConnectDoors(this IEndpointRouteBuilder app)
     {
@@ -121,7 +121,7 @@ internal static class ConnectDoors
     private static async Task WriteGranted(HttpContext ctx, ConnectRedeemed granted, ConnectOptions options)
     {
         IReadOnlyDictionary<string, JsonNode?>? extra = null;
-        try { extra = options.Extra?.Invoke(granted.App); }
+        try { extra = options.ExtraFor is { } forKey ? forKey(granted.App, !granted.KeyKept) : options.Extra?.Invoke(granted.App); }
         catch (Exception e) when (e is not OperationCanceledException) { extra = null; }       // a hook that fails never loses the key the person just allowed: the answer has the fields of the protocol
 
         ctx.Response.StatusCode = StatusCodes.Status200OK;
@@ -135,7 +135,8 @@ internal static class ConnectDoors
             w.WriteStartArray("scopes");
             foreach (var s in granted.Scopes) w.WriteStringValue(s);
             w.WriteEndArray();
-            w.WriteString("key", granted.Key);
+            // the key only when this exchange made one; a kept key is never sent again (decision 369)
+            if (granted.Key is not null) w.WriteString("key", granted.Key); else w.WriteBoolean("keyKept", true);
             w.WriteString("base", granted.Base);
             var signin = extra is not null && extra.TryGetValue("signin", out var given) ? given : null;
             w.WritePropertyName("signin");

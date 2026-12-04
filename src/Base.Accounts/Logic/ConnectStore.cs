@@ -40,8 +40,8 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
     {
         var now = clock.GetUtcNow();
         await tx.ExecAsync("delete from connect_codes where lower(origin) = lower($1) or expires_at < $2", ct, grant.Request.Origin, now - ConnectRules.CodeRetention);
-        await tx.ExecAsync("insert into connect_codes (hash, origin, name, return_uri, challenge, scopes, user_id, base_url, created_at, expires_at, client_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)", ct,
-            codeHash, grant.Request.Origin, grant.Request.Name, grant.Request.Return, grant.Request.Challenge, grant.Scopes, userId, grant.Iss, now, now + ConnectRules.CodeLifetime, grant.Request.ClientId);
+        await tx.ExecAsync("insert into connect_codes (hash, origin, name, return_uri, challenge, scopes, user_id, base_url, created_at, expires_at, client_id, new_key) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)", ct,
+            codeHash, grant.Request.Origin, grant.Request.Name, grant.Request.Return, grant.Request.Challenge, grant.Scopes, userId, grant.Iss, now, now + ConnectRules.CodeLifetime, grant.Request.ClientId, grant.Request.NewKey);
     }
 
     /// <summary>The administrator takes a key back (inside the write's transaction): the hash is cleared and the time noted. Null when there is no live app with this id.</summary>
@@ -66,7 +66,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         {
             var entry = result.Outcome switch
             {
-                ConnectRedeem.Ok => ("connect.exchange", $"{result.Redeemed!.App.Name} ({result.Redeemed.App.Origin}) scopes={string.Join(",", result.Redeemed.App.Scopes)}"),
+                ConnectRedeem.Ok => ("connect.exchange", $"{result.Redeemed!.App.Name} ({result.Redeemed.App.Origin}) scopes={string.Join(",", result.Redeemed.App.Scopes)}{(result.Redeemed.KeyKept ? " key kept" : " new key")}"),
                 ConnectRedeem.Reused => ("connect.reuse", result.Revoked is { } r ? $"{r.Name} ({r.Origin}) key revoked" : "key was already replaced"),
                 _ when result.Known => ("connect.failed", result.Why),
                 _ => (null, null),
@@ -76,8 +76,8 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
             return result;
         }
 
-        string origin, name, ret, challenge, baseUrl; string[] scopes; Guid userId; string? clientId;
-        await using (var cmd = conn.Cmd(tx, "update connect_codes set used = true, used_at = $2 where hash = $1 and not used and expires_at > $2 returning origin, name, return_uri, challenge, scopes, base_url, user_id, client_id", codeHash, now))
+        string origin, name, ret, challenge, baseUrl; string[] scopes; Guid userId; string? clientId; bool newKey;
+        await using (var cmd = conn.Cmd(tx, "update connect_codes set used = true, used_at = $2 where hash = $1 and not used and expires_at > $2 returning origin, name, return_uri, challenge, scopes, base_url, user_id, client_id, new_key", codeHash, now))
         await using (var r = await cmd.ExecuteReaderAsync(ct))
         {
             if (!await r.ReadAsync(ct))
@@ -96,7 +96,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
                 var revoked = await Revoke(conn, tx, "update connected_apps set key_hash = null, revoked_at = $3 where id = $1 and key_hash = $2 returning " + Columns, ct, id, keyHash, now);
                 return await End(new ConnectRedeemResult(ConnectRedeem.Reused, Known: true, Why: "replayed", Revoked: revoked));
             }
-            origin = r.GetString(0); name = r.GetString(1); ret = r.GetString(2); challenge = r.GetString(3); scopes = r.GetFieldValue<string[]>(4); baseUrl = r.GetString(5); userId = r.GetGuid(6); clientId = r.TextOrNull(7);
+            origin = r.GetString(0); name = r.GetString(1); ret = r.GetString(2); challenge = r.GetString(3); scopes = r.GetFieldValue<string[]>(4); baseUrl = r.GetString(5); userId = r.GetGuid(6); clientId = r.TextOrNull(7); newKey = r.GetBoolean(8);
         }
         // from here the code is used up, also when it is refused
         if (!string.Equals(canonicalReturn, ret, StringComparison.Ordinal) || !ConnectRules.VerifierMatches(verifier, challenge))
@@ -109,18 +109,30 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         if (state != "active" || role is null || !permissions.Has(role, BasePermissions.Settings))
             return await End(new ConnectRedeemResult(ConnectRedeem.Invalid, Known: true, Why: "grantor"));
 
+        // ONE statement decides, so two exchanges of one origin at the same moment cannot both rotate the key. The origin has one row. A live key (not revoked) is KEPT unless the code asked for a new one (newKey=1), and the rights of a live
+        // key only grow: the union of what it held and what this grant adds (a reconnect never takes a right away; only unlinking does). A revoked key is renewed, and then only the rights of this grant stand (what was taken back stays taken back).
         var key = ConnectRules.NewKey();
         var keyHashNew = ConnectRules.Hash(key);
         ConnectedApp app;
-        await using (var up = conn.Cmd(tx, $"insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, granted_by, linked_at, client_id, base_url) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) on conflict (lower(origin)) do update set name = excluded.name, return_uri = excluded.return_uri, scopes = excluded.scopes, key_hash = excluded.key_hash, granted_by = excluded.granted_by, linked_at = excluded.linked_at, client_id = excluded.client_id, base_url = excluded.base_url, revoked_at = null returning {Columns}",
-            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId, baseUrl))
+        string? keyHashNow;
+        await using (var up = conn.Cmd(tx, $@"insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, granted_by, linked_at, client_id, base_url) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            on conflict (lower(origin)) do update set name = excluded.name, return_uri = excluded.return_uri, granted_by = excluded.granted_by, linked_at = excluded.linked_at, client_id = excluded.client_id, base_url = excluded.base_url,
+              scopes = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null
+                            then array(select t.s from unnest(connected_apps.scopes || excluded.scopes) with ordinality as t(s, n) group by t.s order by min(t.n)) else excluded.scopes end,
+              key_hash = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null and not $11 then connected_apps.key_hash else excluded.key_hash end,
+              revoked_at = null
+            returning {Columns}, key_hash",
+            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId, baseUrl, newKey))
         await using (var ur = await up.ExecuteReaderAsync(ct))
         {
             await ur.ReadAsync(ct);
             app = Read(ur);
+            keyHashNow = ur.TextOrNull(9);
         }
-        await using (var done = conn.Cmd(tx, "update connect_codes set app_id = $2, key_hash = $3 where hash = $1", codeHash, app.Id, keyHashNew)) await done.ExecuteNonQueryAsync(ct);
-        return await End(new ConnectRedeemResult(ConnectRedeem.Ok, new ConnectRedeemed(app.Id, scopes, key, baseUrl, app), Known: true));
+        var made = keyHashNow == keyHashNew;
+        // the row of the code keeps the app and the hash of the key THIS code made (null when it made none: a replay of it then takes nothing back)
+        await using (var done = conn.Cmd(tx, "update connect_codes set app_id = $2, key_hash = $3 where hash = $1", codeHash, app.Id, made ? keyHashNew : null)) await done.ExecuteNonQueryAsync(ct);
+        return await End(new ConnectRedeemResult(ConnectRedeem.Ok, new ConnectRedeemed(app.Id, app.Scopes, made ? key : null, baseUrl, app), Known: true));
     }
 
     private static async Task<ConnectedApp?> Revoke(NpgsqlConnection conn, NpgsqlTransaction tx, string sql, CancellationToken ct, params object?[] args)
