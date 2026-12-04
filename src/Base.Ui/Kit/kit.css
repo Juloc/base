@@ -3370,3 +3370,69 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 /* the question: three buttons in a row; on a phone they share the width */
 .sheet.leave .sheet-foot-end { flex-wrap: nowrap; }
 @media (max-width: 599px) { .sheet.leave .sheet-foot-end { flex-wrap: wrap; } .sheet.leave .sheet-foot-end > .btn { flex: 1 1 100%; } }
+
+/* ---------- the PC (SHELL-05, decision 374; the owner's word of 2026-12-04: "the PC UI must feel like a PC UI, not like a big mobile UI") ----------
+ * From 1024 px a mouse and a keyboard drive the page: the type of rows and tables is 14 px, a table row about 40 px, the gaps are smaller, the page uses the width (cards stand in a grid, a table is as wide as its page),
+ * a list and its detail can stand side by side (SplitView), a row shows its actions when the mouse is on it or the focus is in it. The numbers are tokens (tokens.css: --text-row, --row-h, --gap-card, --pad-card, --page-narrow,
+ * --page-max); this block is the last of the file, so it wins over the phone's look at equal weight. The phone stays as it was. */
+@media (min-width: 1024px) {
+  .shell-main { padding: var(--s4) var(--s5) var(--s5); }
+  body:has(.pill-act, .action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--s6) + 72px); }
+  .page { max-width: var(--page-max); }
+  .page.narrow { max-width: var(--page-narrow); }
+  .page-title { font-size: 1.75rem; }
+  .page-head { margin: 0 0 var(--s2); }
+  .stack { gap: var(--gap-card); }
+  .stack.l { gap: var(--s4); }
+  .card, .card.pad { padding: var(--pad-card); }
+  .card.flush { padding: 0; }
+  .card.flush > .card-head { padding: var(--s3) var(--s4) 0; }
+  /* the cards of a settings page and any list of cards: a grid that uses the width (two columns of at least 440 px, three on a very wide screen), cards never stretched to the height of their neighbour */
+  .page.columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: var(--gap-card); align-items: start; columns: auto; }
+  .page.columns > * { margin-bottom: 0; }
+  /* a form in a narrow page: the fields keep a readable line, the card uses the page */
+  .page.narrow .card .field, .page.narrow .card .switch, .page.narrow .card .seg-field { max-width: 560px; }
+  /* tables: 14 px, a row of 40 px, tight cells; the table is as wide as its page */
+  .table.rich { font-size: var(--text-row); }
+  .table.rich th { padding: 10px 8px; }
+  .table.rich td { height: var(--row-h); }
+  .table.rich tr.t-group > td { height: var(--row-h); }
+  .table.rich :is(th, td):first-child { padding-left: var(--s4); }
+  .table.rich :is(th, td):last-child { padding-right: var(--s4); }
+  .table.rich td.c-title:first-child { --t-pad: var(--s4); }
+  .table-panel { width: 100%; }
+  .table .t-text, .table.rich .t-text { font-size: inherit; }
+  .table.rich .badge { height: 22px; }
+  /* the small buttons of a row are as high as the row allows */
+  .table.rich .t-acts .btn.sm { min-height: 28px; height: 28px; }
+  .table.rich .t-acts .btn.sm.icon-only { width: 28px; min-width: 28px; padding: 0; }
+  .toolbar { gap: var(--s2); }
+}
+
+/* row actions show while the mouse is on the row or the focus is in it, and stay reachable without the mouse: the buttons are only transparent, so a key reaches them and a focus shows them (a pointer that cannot hover sees them always) */
+@media (min-width: 1024px) and (hover: hover) {
+  .table.rich tr.t-row .t-acts :is(.btn.quiet, b-menu) { opacity: 0; transition: opacity var(--dur) var(--ease); }
+  .table.rich tr.t-row:is(:hover, :focus-within) .t-acts :is(.btn.quiet, b-menu), .table.rich tr.t-row .t-acts b-menu:has(details[open]) { opacity: 1; }
+  .table.rich tr.t-row.off .t-acts :is(.btn.quiet, b-menu) { opacity: 0; }
+  .table.rich tr.t-row.off:is(:hover, :focus-within) .t-acts :is(.btn.quiet, b-menu) { opacity: 0.45; }
+}
+
+/* list and detail side by side (SplitView): the list on the left, the detail on the right, each scrolls on its own; below 1024 px the detail is its own page as ever: the page shows only the detail (the list is the page before it) */
+.split { display: block; }
+.split-list { min-width: 0; }
+.split-detail { min-width: 0; }
+.split > .split-list { display: none; }
+.split-item { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: 0 var(--s3); border-radius: var(--r-row); color: var(--text); text-decoration: none; font: 500 var(--text-m)/1.3 var(--font); }
+.split-item > :first-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.split-item:hover { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.split-item:focus-visible { outline: none; box-shadow: var(--ring); }
+.split-item[aria-current="true"], .split-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); }
+.split-sub { display: block; font-size: var(--text-xs); color: var(--text-2); font-weight: 400; }
+.split-empty { margin: 0; padding: var(--s4) var(--s3); color: var(--text-2); }
+@media (min-width: 1024px) {
+  .split { display: grid; grid-template-columns: minmax(280px, 2fr) minmax(0, 5fr); gap: var(--gap-card); align-items: start; }
+  /* each part scrolls on its own: as high as the window (less the room round the page) and no higher, the page itself does not scroll while a part has more to show */
+  .split-list, .split-detail { position: sticky; top: var(--s4); max-height: calc(100dvh - var(--s4) * 2); overflow-y: auto; overscroll-behavior: contain; }
+  .split-list { display: flex; flex-direction: column; gap: 2px; padding: var(--s2); border-radius: var(--r-card); background: var(--glass); box-shadow: var(--shadow-card); }
+  .split-item { min-height: var(--row-h); font-size: var(--text-row); }
+}

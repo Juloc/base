@@ -1,6 +1,7 @@
 // <b-table>: what a table of the base does with script (CODE-06). Without it the rows are links and forms and work as they are.
 //  1. A click anywhere on a row opens the row's link (not on a button, link or control inside it).
-//  2. Choosing several rows (0.x selection.mode 'button'): the check boxes are hidden until "Select" is pressed; a bar shows how many are chosen and holds copies of the bulk buttons; Escape or "Done"
+//  2. The keyboard (SHELL-05): with the focus on the link of a row, the arrow keys go to the row above and below (the focus moves to its link or, from a row action, to the same kind of control); Enter opens the link as ever.
+//  3. Choosing several rows (0.x selection.mode 'button'): the check boxes are hidden until "Select" is pressed; a bar shows how many are chosen and holds copies of the bulk buttons; Escape or "Done"
 //     ends it. The check boxes and the buttons belong to a form beside the table, so the action is a normal form POST: this script never sends anything.
 // The words (the count, "Done", the labels) come from data- attributes written by the server.
 import { h, icon, word } from './dom.js';
@@ -19,12 +20,29 @@ class BTable extends HTMLElement {
     this.#setSelecting(false);
   };
 
+  #arrows = (e) => {
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const row = e.target.closest?.('tr.t-row');
+    if (!row || !this.contains(row) || e.target.closest('input, select, textarea, details[open], .dd-list')) return;
+    // the same column in the next visible row: the nth control of the cell the focus is in
+    const cell = e.target.closest('td'), cells = [...row.children], at = cells.indexOf(cell);
+    const rows = [...this.querySelectorAll('tbody tr.t-row')].filter((r) => r.offsetParent !== null);
+    const next = rows[rows.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (!next || at < 0) return;
+    const into = next.children[at]?.querySelector('a[href], button:not([disabled]), summary, input');
+    if (!into) return;
+    e.preventDefault();
+    into.focus();
+  };
+
   connectedCallback() {
+    this.addEventListener('keydown', this.#arrows);
     this.addEventListener('click', this.#onClick);
     if (this.classList.contains('has-select')) this.#startChoosing();
   }
 
   disconnectedCallback() {
+    this.removeEventListener('keydown', this.#arrows);
     this.removeEventListener('click', this.#onClick);
     document.removeEventListener('keydown', this.#onKey);
     this.#closeBar();

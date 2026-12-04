@@ -557,6 +557,17 @@ var skippedBehaviours = new List<string>();
         await Task.Delay(100);
     }
 
+    // a key that makes a character (Enter, Space): the browser's own activation of a button or a summary needs the text of the key
+    async Task PressText(string key, string text)
+    {
+        var code = key == " " ? "Space" : key;
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = key, ["code"] = code, ["text"] = text, ["unmodifiedText"] = text });
+        await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = key, ["code"] = code });
+        await Task.Delay(100);
+    }
+
+    async Task MouseAway() => await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = "mouseMoved", ["x"] = 2, ["y"] = 2, ["button"] = "none" });
+
     async Task Type(string text)
     {
         foreach (var ch in text)
@@ -1177,6 +1188,59 @@ var skippedBehaviours = new List<string>();
             expect(await Eval("document.querySelector('.shell-tabs .tabs-scroll > :first-child')?.classList.contains('back') === true") == "true", "the pill of the settings does not start with Back to the app");
             await Shot("settings-menu-phone");
             await SetView(1440, 900);
+        });
+        // ---- the PC (SHELL-05): a table uses the width and is dense, a row's actions show on hover and stay reachable by the keyboard, the list stands beside the entry ----
+        await BehaveOwn("PC layout: at 1440 px a table is wider than 900 px, its rows are about 40 px and its type is 14 px", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/");
+            var t = await Q("(() => { const t = document.querySelector('.table.rich'); if (!t) return null; const r = t.getBoundingClientRect(), td = t.querySelector('tbody tr.t-row > td'); return { w: r.width, h: td ? td.getBoundingClientRect().height : 0, fs: getComputedStyle(t).fontSize }; })()");
+            expect(t is not null, "the list has no table");
+            if (t is null) return;
+            expect((double)t["w"]! > 900, $"at 1440 px the table is only {(double)t["w"]!:0} px wide");
+            expect((double)t["h"]! is >= 36 and <= 46, $"a table row is {(double)t["h"]!:0} px high, not about 40");
+            expect((string)t["fs"]! == "14px", $"the type of the table is {(string)t["fs"]!}, not 14px");
+            await Shot("pc-list");
+        });
+        await BehaveOwn("PC layout: an entry's page has the list beside it, each scrolls on its own; the phone shows only the entry", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/");
+            var link = await Eval("document.querySelector('.table.rich tbody tr.t-row td.c-title a[href]')?.href ?? ''");
+            expect(link.Length > 0, "the list has no entry to open");
+            if (link.Length == 0) return;
+            await Open(link);
+            var wide = await Q("(() => { const l = document.querySelector('.split-list'), d = document.querySelector('.split-detail'); if (!l || !d) return null; const a = l.getBoundingClientRect(), b = d.getBoundingClientRect(); return { lw: a.width, dw: b.width, side: b.left >= a.right - 1, current: l.querySelectorAll('[aria-current=true]').length, own: getComputedStyle(l).overflowY }; })()");
+            expect(wide is not null && (double)wide["lw"]! > 200 && (double)wide["dw"]! > 400 && (bool)wide["side"]!, "the list and the entry do not stand side by side at 1440 px");
+            expect(wide is not null && (int)wide["current"]! == 1 && (string)wide["own"]! is "auto" or "scroll", "the list does not mark the entry shown, or does not scroll on its own");
+            await Shot("pc-split");
+            await SetView(375, 800);
+            await Open(link);
+            expect(await Eval("getComputedStyle(document.querySelector('.split-list')).display") == "none" && await Eval("document.querySelector('.split-detail').getBoundingClientRect().width > 300") == "true", "on a phone the entry is not alone on its page");
+            await SetView(1440, 900);
+        });
+        await Behave("PC layout: a row's three-dots menu shows when the focus is in the row and opens with Enter, Space and the arrow down by the keyboard", async expect =>
+        {
+            await SetView(1440, 900);
+            await Open(address + "/base/catalog");
+            const string Menu = ".table.rich tr.t-row .t-acts details > summary";
+            expect(await Eval($"!!document.querySelector('{Menu}')") == "true", "the catalogue has no table with a row menu");
+            await Eval("document.activeElement?.blur(); window.scrollTo(0, 0)");
+            await Eval($"document.querySelector('{Menu}').scrollIntoView({{ block: 'center' }})");
+            await MouseAway();
+            var rest = await Eval($"getComputedStyle(document.querySelector('{Menu}').closest('b-menu')).opacity");
+            await Eval($"document.querySelector('{Menu}').focus()");
+            expect(await Until($"getComputedStyle(document.querySelector('{Menu}').closest('b-menu')).opacity === '1'"), $"the menu of a row is not shown while the focus is in the row (opacity {rest} at rest)");
+            await PressText("Enter", "\r");
+            expect(await Until($"document.querySelector('{Menu}').closest('details').open"), "Enter on the row's menu button did not open it");
+            await PressText("Enter", "\r");
+            expect(await Until($"!document.querySelector('{Menu}').closest('details').open"), "Enter did not close it again");
+            await PressText(" ", " ");
+            expect(await Until($"document.querySelector('{Menu}').closest('details').open"), "Space on the row's menu button did not open it");
+            await Press("Escape");
+            await Eval($"document.querySelector('{Menu}').focus()");
+            await Press("ArrowDown");
+            expect(await Until($"document.activeElement?.closest('.menu') !== null && document.activeElement.closest('details') === document.querySelector('{Menu}').closest('details')"), "the arrow down did not go to the first entry of the menu");
         });
         await SetView(1440, 900);
     }

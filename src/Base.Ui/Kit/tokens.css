@@ -250,3 +250,27 @@
 @media (min-width: 900px) and (not (pointer: coarse)) {
   :root { --control-h: 36px; }
 }
+
+/* ---- the PC (SHELL-05, decision 374): numbers for a page that a mouse and a keyboard drive. The phone's values are the defaults; from 1024 px the type of rows and tables is 14 px, a table row 40 px and the gaps are smaller. The rules that use them
+ * are the last block of kit.css. A pointer that is coarse (a tablet with a wide screen) keeps the size of a finger (--touch, --control-h). ---- */
+:root {
+  --text-row: var(--text-s);       /* the type of a row and a table */
+  --row-h: 50px;                   /* a table row */
+  --gap-card: var(--s3);           /* between cards and the parts of a page */
+  --pad-card: var(--s3) var(--s4); /* inside a card */
+  --page-narrow: 640px;            /* a form, a detail: lines stay readable */
+  --page-max: none;                /* the widest a page grows */
+}
+@media (min-width: 1024px) {
+  :root {
+    --text-row: 0.875rem;          /* 14 px */
+    --row-h: 40px;
+    --gap-card: var(--s3);
+    --pad-card: var(--s3) var(--s4);
+    --page-narrow: 880px;
+    --page-max: 1680px;
+  }
+}
+@media (min-width: 1024px) and (not (pointer: coarse)) {
+  :root { --input-h: 36px; }
+}
