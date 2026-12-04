@@ -45,7 +45,7 @@ public class OutsideProviderTests
         Assert.NotNull((Good() with { TokenUrl = "http://accounts.example/token" }).Problem(false));       // plain http
         Assert.Null((Good() with { TokenUrl = "http://localhost:8080/token" }).Problem(development: true)); // http to this machine, only in Development
         Assert.NotNull((Good() with { TokenUrl = "http://localhost:8080/token" }).Problem(development: false));
-        Assert.NotNull((Good() with { AuthorizeUrl = "https://user:pw@accounts.example/auth" }).Problem(false));
+        Assert.NotNull((Good() with { AuthorizeUrl = "https://accounts.example@host.example/auth" }).Problem(false));
         Assert.NotNull((Good() with { Scopes = [] }).Problem(false));
         Assert.NotNull((Good() with { Scopes = ["a b"] }).Problem(false));                                  // a space would split one scope into two
         Assert.NotNull((Good() with { ReadAccount = null }).Problem(false));                                // without a hook "one account, one person" cannot be checked

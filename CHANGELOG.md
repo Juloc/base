@@ -4,6 +4,32 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+Outside accounts (CODE-07, decision 367, the owner's decision of 2026-12-04): **the base connects a person's account at another service, with Google as the first provider config**, so an app does not build the flow, the token store and the revoke queue itself. OAuth 2 authorization code with PKCE `S256`; how an app uses it is the section "Connect an outside account" of `docs/GUIDE.md`. No page, card, button or text for a person is part of it (the owner sees a mockup first).
+
+**What breaks: nothing.** A new option (`BaseAppOptions.Outside`), a migration (`013_outside_accounts.sql` of the accounts: four tables and a trigger on `users`), four services in every app (all `[NoTool]`), new texts (`err.outside.*`, `history.outside.*`), and nothing mapped, no worker started, until an app names a provider. `RawDoors.Of(options)` lists two more doors (outside `/api`) for such an app. One more variable an app may read in Development only: `BASE_OUTSIDE_STANDIN` (OPS-03 says so).
+
+- **`BaseAppOptions.Outside = new OutsideOptions([OutsideProviders.Google(scopes, returnPath, readAccount, permission)])`:** the provider (addresses, scopes, extra fields, the permission to connect, a local return path, and the hook that tells which account a grant is for). A provider that cannot be used stops the start.
+- **Doors:** `POST /outside/{provider}/connect` (own origin, session, form token, permission; goes to the provider's host only) and `GET /outside/{provider}/callback` (a `Lax` cookie must equal the state; the flow is spent on the first look; the code is stored sealed; the person lands on the app's return path with `?outside=<provider>&result=ready|denied|failed|noclient`).
+- **Services:** `SaveOutsideClient` (`base.settings`, step-up), `FinishOutsideConnect`, `DisconnectOutside`, `ReadOutsideAccount` (never a token). **Logic for an app's own service:** `OutsideConnect` (`BeginAsync`, `FinishAsync`, `DisconnectAsync`), `OutsideStore.ForgetAsync(tx, ...)`. **For workers:** `OutsideTokens.AccessTokenAsync(person, provider, ct)` and `RejectedAsync(...)`.
+- **The queue of tokens to revoke:** `OutsideRevoker` (a hosted worker): a token leaves only when the provider answered 2xx or 400; a minute doubling to an hour; at most a week; a trigger queues the token of a deleted person.
+- **The stand-in provider** (`OutsideStandIn`, `OutsideStandInState`): Development only, behind `BASE_OUTSIDE_STANDIN`, this machine only; it refuses to start when a real client is stored.
+
+- **Todo's stopgap, old to new** (Todo changes its code in its own work; the details are in the guide):
+
+| Todo | base |
+|---|---|
+| `GoogleDoors` `/google/connect`, `/google/callback` | `/outside/google/connect`, `/outside/google/callback` |
+| `google_client`, `SaveGoogleClient` | `outside_clients`, `SaveOutsideClient` |
+| `google_oauth_flow`, `GoogleFlow` | `outside_flows`, `OutsideRules` |
+| `google_connection` (tokens, `status`, `account_label`) | `outside_accounts` (the sync's own columns stay in an app table) |
+| `GoogleTokens.AccessAsync` | `OutsideTokens.AccessTokenAsync`, `RejectedAsync` for a 401 |
+| `GoogleClient` exchange, refresh, revoke, `Pkce` | `OutsideClient` |
+| `GoogleRevoker`, `google_revoke_queue`, `google_person_deleted` | `OutsideRevoker`, `outside_revoke_queue`, `outside_person_deleted` |
+| `GoogleStandIn`, `GoogleStandInGuard`, `TODO_GOOGLE_STANDIN`, `StandInState` | `OutsideStandIn`, `OutsideStandInGuard`, `BASE_OUTSIDE_STANDIN`, `OutsideStandInState` |
+| `FinishGoogle`, `DisconnectGoogle` | `FinishOutsideConnect`, `DisconnectOutside`, or an own service around `OutsideConnect` |
+
 ## 1.4.0 (2026-12-03)
 
 Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselves as stopgaps are base parts now**, each a public component with a living example in the catalogue and a section in `Kit/demo.html`; the plan and the rest is `docs/KIT-PARTS.md`. No page of the base uses them yet.
