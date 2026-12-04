@@ -792,11 +792,9 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .feed-sub { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .feed-empty { padding: var(--s4) 20px var(--s5); color: var(--text-2); font-size: var(--text-s); }
 
-/* events in place: a row or card lights up briefly */
-@keyframes glow { 0%, 30% { background-color: var(--accent-soft); } 100% { background-color: transparent; } }
-.flash { animation: glow 2s var(--ease-out); }
-.flash > td { animation: glow 2s var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .flash, .flash > td { animation: none !important; background-color: var(--accent-soft); } }
+/* events in place (a row or card used to light up briefly, decision 368: it does not any more) */
+/* a value that changes does not blink any more (decision 368); the class stays so an app that sets it breaks nothing, it only has no look */
+.flash, .flash > td { animation: none; }
 
 /* chart */
 .chart { margin: 0; padding: 16px 20px 12px; position: relative; }
