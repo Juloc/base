@@ -96,7 +96,9 @@ public class PeoplePageTests
         // the menu: People is a place for the administrator, Account is in the person menu, Installation too; the pill of a phone has no menu-only place
         Assert.Contains("<a class=\"nav-item\" href=\"/people\" data-nav=\"/people\"", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/account\"", html);
-        Assert.Contains("<a class=\"menu-item\" href=\"/settings/installation\"", html);
+        Assert.Contains("<a class=\"menu-item\" href=\"/settings\"", html);                  // one entry for the settings (SHELL-04); Installation is a place of the settings menu
+        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/installation\"", html);
+        Assert.Contains("<a class=\"nav-item\" href=\"/settings/installation\"", (await kit.VisitAsync("/settings", admin.Who)).Html);
         Assert.DoesNotContain("data-nav=\"/account\"", html);
         var memberMenu = (await kit.VisitAsync("/", await kit.AddPersonAsync("mo", "member"))).Html;
         Assert.DoesNotContain("href=\"/people\"", memberMenu);

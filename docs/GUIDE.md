@@ -107,6 +107,10 @@ Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `Emp
 
 A form of settings is `Form.ForSettings(action, fields..., new SaveBar())` (or `new Form(...) { Settings = true }`). The save bar shows only while a field differs from its first value; "Discard" puts the first values back; a click on a link or a menu entry while it is changed asks "Save changes?". A page whose Post redirects needs nothing: the host goes to the path the person was heading for (`leave=1`, `next`) after a successful save. `SaveBar(labelKey, name, value)` keeps a save button that tells steps by its name. Without script the save button is always there. The catalogue shows it under the form parts.
 
+### The settings menu (2.0, SHELL-04)
+
+On a settings place the side list and the pill show "Back to the app" and the settings places, and the person menu has ONE entry "Settings". The app's `Foot` place is its first settings place; another page of the app joins the menu with `new Place("/settings/notifications", "notify.title", "bell", Permissions.Session, Settings: true)` (it is in no other menu). A page under a settings place (the app's `/settings/...`) stays in that place by the longest path (SHELL-01).
+
 ## A service
 
 One class, one operation. The framework checks the input, takes the caller, checks the permission in memory, runs a read on the request's one read connection or a write in a transaction of its own (one call, one transaction), commits and counts the call and its trips.

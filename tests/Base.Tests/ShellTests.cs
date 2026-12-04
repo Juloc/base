@@ -92,6 +92,41 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task On_a_settings_place_the_menu_is_the_settings_menu_with_the_way_back_first_and_the_person_menu_has_one_entry()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        // on a place of the app: its own places; the settings are in the person menu as ONE entry (and the account), not one entry per page
+        var home = await Page(kit, "/", member);
+        Assert.DoesNotContain("class=\"nav-item back\"", home);
+        Assert.DoesNotContain("class=\"tab back\"", home);
+        Assert.Contains("<a class=\"menu-item\" href=\"/account\"", home);
+        Assert.Contains("<a class=\"menu-item\" href=\"/settings\" role=\"menuitem\"", home);
+        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/", home);
+        Assert.DoesNotContain("data-nav=\"/account\"", home);
+
+        // on a settings place: "Back to the app" is the first entry of the side list and of the pill, then the places of the settings, the current one marked; the app's own places are gone
+        var settings = await Page(kit, "/settings", member);
+        Assert.Matches("""<aside class="side"><a class="brand".*?</a><nav class="nav" aria-label="[^"]+"><a class="nav-item back" href="/"><svg""", settings);
+        Assert.Matches("""<div class="tabs-scroll"><a class="tab back" href="/"><span class="tab-pill"><svg""", settings);
+        var items = NavItems().Matches(settings).Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal("/settings", items[0]);                                                  // the app's own settings first, then the base's
+        Assert.Contains("/account", items);
+        Assert.Contains("/settings/ai-tools", items);
+        Assert.DoesNotContain("/ask", items);
+        Assert.Equal(["/settings"], NavItems().Matches(settings).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray());
+        Assert.Equal(items.Order(), Tabs().Matches(settings).Select(m => m.Groups[1].Value).Order());   // the same places in the pill
+
+        // a page of the base under the settings (the appearance page, the account) keeps the settings menu
+        Assert.Contains("class=\"nav-item back\"", await Page(kit, "/settings/appearance", member));
+        Assert.Contains("class=\"nav-item back\"", await Page(kit, "/account", member));
+        // the way back leads to the app's first place
+        Assert.Contains("href=\"/\"", Regex.Match(settings, """<a class="nav-item back"[^>]*>""").Value);
+    }
+
+    [Fact]
     public void The_address_of_a_place_may_carry_a_fragment_which_the_match_of_the_current_place_ignores()
     {
         Assert.True(ShellFrame.Fits("/bookings", "/bookings#today"));

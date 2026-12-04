@@ -6,9 +6,11 @@ namespace Base.Ui;
 /// <summary>
 /// A place of the app's menu (SHELL-01): where it leads, the key of its text, its icon, and the permission a person needs to see it (a place the caller may not open is not shown). <paramref name="Also"/> names
 /// more paths that count as this place (the pages of a capsule, a detail page); the address of a place may carry a fragment (<c>/bookings#today</c>), which the match ignores, so the place stays marked on <c>/bookings</c>; the longest matching path decides which place is current. A place with <paramref name="Foot"/> stands in a second group at the bottom of the
-/// side list and in the person menu (the settings). A place with <paramref name="MenuOnly"/> stands only in the person menu (the person's account, the installation): it is not a place to work in, so neither the side list nor the pill of the phone shows it.
+/// side list (the app's settings, the way into the settings menu). A place with <paramref name="MenuOnly"/> is not a place to work in, so neither the side list nor the pill of the phone shows it (the person's account). A place with
+/// <paramref name="Settings"/> belongs to the settings (SHELL-04): it stands in no menu of the app, but on any settings place the side list and the pill show "Back to the app" first and then every settings place (the app's <paramref name="Foot"/> place counts as one).
+/// The person menu has one entry "Settings" that leads to the first of them.
 /// </summary>
-public sealed record Place(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string>? Also = null, bool Foot = false, bool MenuOnly = false);
+public sealed record Place(string Path, string TextKey, string Icon, string Permission, IReadOnlyList<string>? Also = null, bool Foot = false, bool MenuOnly = false, bool Settings = false);
 
 /// <summary>What the shell knows of the app, made once at start: its name, its mark (the app's icon), the places of its menu and its icon pack.</summary>
 public sealed class ShellInfo
@@ -89,8 +91,40 @@ internal static class ShellFrame
     private static string FirstPath(ShellInfo info, RequestScope scope)
     {
         for (var i = 0; i < info.Places.Count; i++)
-            if (Visible(scope, info.Places[i]) && !info.Places[i].Foot && !info.Places[i].MenuOnly) return info.Places[i].Path;
+            if (Visible(scope, info.Places[i]) && !IsSettings(info.Places[i]) && !info.Places[i].MenuOnly) return info.Places[i].Path;
         return "/";
+    }
+
+    /// <summary>A place of the settings (SHELL-04): the app's foot place (its settings) or a place the app or the base marked <see cref="Place.Settings"/>.</summary>
+    internal static bool IsSettings(Place p) => p.Foot || p.Settings;
+
+    /// <summary>The places of the settings menu the person may open, the app's own settings place first, then the others in the order they were given.</summary>
+    internal static List<int> SettingsPlaces(ShellInfo info, RequestScope scope)
+    {
+        var list = new List<int>();
+        for (var i = 0; i < info.Places.Count; i++) if (info.Places[i].Foot && Visible(scope, info.Places[i])) list.Add(i);
+        for (var i = 0; i < info.Places.Count; i++) if (!info.Places[i].Foot && info.Places[i].Settings && Visible(scope, info.Places[i])) list.Add(i);
+        return list;
+    }
+
+    /// <summary>Whether the page is on a place of the settings: then the side list and the pill show the settings menu (SHELL-04).</summary>
+    internal static bool OnSettings(ShellInfo info, int current) => current >= 0 && IsSettings(info.Places[current]);
+
+    /// <summary>"Back to the app": the first entry of the settings menu, to the app's home.</summary>
+    private static void BackItem(ref Html h, string home, bool tab)
+    {
+        if (tab)
+        {
+            h.Open(Tag.A); h.Class("tab"u8); h.Class("back"u8); h.Set(Attr.Href, home);
+            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, Ic.Left); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.T("shell.back_to_app"); h.Close(Tag.Span);
+            h.Close(Tag.A);
+            return;
+        }
+        h.Open(Tag.A); h.Class("nav-item"u8); h.Class("back"u8); h.Set(Attr.Href, home);
+        Icon.Write(ref h, Ic.Left);
+        h.Open(Tag.Span); h.T("shell.back_to_app"); h.Close(Tag.Span);
+        h.Close(Tag.A);
     }
 
     private static void Initial(ref Html h, string name)
@@ -145,13 +179,21 @@ internal static class ShellFrame
         Brand(ref h, info, home, "brand"u8);
         h.Open(Tag.Nav); h.Class("nav"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         var anyFoot = false;
-        for (var i = 0; i < info.Places.Count; i++)
+        var onSettings = OnSettings(info, current);
+        if (onSettings)
         {
-            var p = info.Places[i];
-            if (!Visible(scope, p) || p.MenuOnly) continue;
-            if (p.Foot) { anyFoot = true; continue; }
-            NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
+            // the settings menu takes the place of the app's: the way back first, then every place of the settings (SHELL-04)
+            BackItem(ref h, home, false);
+            foreach (var i in SettingsPlaces(info, scope)) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i], info, caller));
         }
+        else
+            for (var i = 0; i < info.Places.Count; i++)
+            {
+                var p = info.Places[i];
+                if (!Visible(scope, p) || p.MenuOnly || p.Settings) continue;
+                if (p.Foot) { anyFoot = true; continue; }
+                NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
+            }
         h.Close(Tag.Nav);
         if (anyFoot)
         {
@@ -194,10 +236,12 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("pill"u8);
         h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
-        for (var i = 0; i < info.Places.Count; i++)
+        var settingsList = OnSettings(info, current) ? SettingsPlaces(info, scope) : null;
+        if (settingsList is not null) BackItem(ref h, FirstPath(info, scope), true);
+        foreach (var i in settingsList ?? Enumerable.Range(0, info.Places.Count).ToList())
         {
             var p = info.Places[i];
-            if (!Visible(scope, p) || p.MenuOnly) continue;
+            if (settingsList is null && (!Visible(scope, p) || p.MenuOnly || p.Settings)) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
@@ -256,13 +300,22 @@ internal static class ShellFrame
     {
         h.Open(Tag.Div); h.Class("menu"u8); h.Set(Attr.Id, MenuId); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "menu");
         h.Open(Tag.Div); h.Class("menu-label"u8); h.Text(caller.Name); h.Close(Tag.Div);
+        // the person's account, and ONE entry for the settings, which opens the settings menu (SHELL-04); the places of the settings are in that menu, not here
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (!(p.Foot || p.MenuOnly) || !Visible(scope, p)) continue;
+            if (WithoutFragment(p.Path) != "/account" || !Visible(scope, p)) continue;
             h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (i == current) h.Set(Attr.AriaCurrent, "page");
             Icon.Write(ref h, p.Icon);
             h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
+            h.Close(Tag.A);
+        }
+        var entry = SettingsPlaces(info, scope).Where(i => WithoutFragment(info.Places[i].Path) != "/account").Select(i => (int?)i).FirstOrDefault();
+        if (entry is { } e)
+        {
+            h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, WithoutFragment(info.Places[e].Path)); h.Set(Attr.Role, "menuitem"); if (OnSettings(info, current) && WithoutFragment(info.Places[current].Path) != "/account") h.Set(Attr.AriaCurrent, "page");
+            Icon.Write(ref h, Ic.Sliders);
+            h.Open(Tag.Span); h.Class("grow"u8); h.T("settings.title"); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
         Separator(ref h);

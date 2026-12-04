@@ -15,6 +15,7 @@ kit.bars.now = jetzt
 shell.nav = Bereiche
 shell.skip = Zum Inhalt springen
 shell.person_menu = Menü der Person
+shell.back_to_app = Zurück zur App
 shell.sign_out = Abmelden
 settings.scheme_auto = System
 settings.scheme_light = Hell
