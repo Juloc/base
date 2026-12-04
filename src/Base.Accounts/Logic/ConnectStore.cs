@@ -55,7 +55,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
     /// with its verifier AND its return address (proof that the presenter is the holder of the exchange, a real replay) takes back what it made, if that key is still the app's current one; anybody who only knows the code takes back nothing.
     /// The person who allowed it must still be an active person who may connect apps (the permission of the settings): a code of a blocked, deleted or demoted administrator is invalid. The entry of the history commits or fails together with the key.
     /// </summary>
-    public async Task<ConnectRedeemResult> RedeemAsync(string codeHash, string verifier, string canonicalReturn, string ip, CancellationToken ct)
+    public async Task<ConnectRedeemResult> RedeemAsync(string codeHash, string verifier, string canonicalReturn, string ip, string? heldKey, IReadOnlyCollection<string> declared, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         await using var conn = await db.OpenConnectionAsync(ct);
@@ -109,20 +109,22 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         if (state != "active" || role is null || !permissions.Has(role, BasePermissions.Settings))
             return await End(new ConnectRedeemResult(ConnectRedeem.Invalid, Known: true, Why: "grantor"));
 
-        // ONE statement decides, so two exchanges of one origin at the same moment cannot both rotate the key. The origin has one row. A live key (not revoked) is KEPT unless the code asked for a new one (newKey=1), and the rights of a live
-        // key only grow: the union of what it held and what this grant adds (a reconnect never takes a right away; only unlinking does). A revoked key is renewed, and then only the rights of this grant stand (what was taken back stays taken back).
+        // ONE statement decides, so two exchanges of one origin at the same moment cannot both rotate the key. The origin has one row. The key is KEPT only when the asking app PROVED it holds it: it sent the marker keyKeep=1 and the live key of this
+        // origin as Bearer (compared through the stored hash), and the code did not ask for a new one (newKey=1). Anything else makes a fresh key. While the key is live and not asked to be renewed the rights only grow: the union of what it held and
+        // what this grant adds, cut to what this app declares now (a dropped scope does not live on). A revoked key, or newKey=1 (a rotation after a suspected leak must be able to narrow), leaves only the rights of this grant.
         var key = ConnectRules.NewKey();
         var keyHashNew = ConnectRules.Hash(key);
+        var heldHash = heldKey is null ? null : ConnectRules.Hash(heldKey);
         ConnectedApp app;
         string? keyHashNow;
         await using (var up = conn.Cmd(tx, $@"insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, granted_by, linked_at, client_id, base_url) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             on conflict (lower(origin)) do update set name = excluded.name, return_uri = excluded.return_uri, granted_by = excluded.granted_by, linked_at = excluded.linked_at, client_id = excluded.client_id, base_url = excluded.base_url,
-              scopes = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null
-                            then array(select t.s from unnest(connected_apps.scopes || excluded.scopes) with ordinality as t(s, n) group by t.s order by min(t.n)) else excluded.scopes end,
-              key_hash = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null and not $11 then connected_apps.key_hash else excluded.key_hash end,
+              scopes = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null and not $11
+                            then array(select t.s from unnest(connected_apps.scopes || excluded.scopes) with ordinality as t(s, n) where t.s = any($13) group by t.s order by min(t.n)) else excluded.scopes end,
+              key_hash = case when connected_apps.key_hash is not null and connected_apps.revoked_at is null and not $11 and connected_apps.key_hash = $12 then connected_apps.key_hash else excluded.key_hash end,
               revoked_at = null
             returning {Columns}, key_hash",
-            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId, baseUrl, newKey))
+            Ids.New(), origin, name, ret, scopes, keyHashNew, userId, now, clientId, baseUrl, newKey, heldHash, declared.ToArray()))
         await using (var ur = await up.ExecuteReaderAsync(ct))
         {
             await ur.ReadAsync(ct);
@@ -160,7 +162,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
 /// not a service). The limits protect the database and never lock a right key out: a key that is a live key of this app passes whatever other callers from the same address did wrong; only requests that fail are counted (per address, in a bucket
 /// of their own for each scope, apart from the sign-in's and from the unlink's) and a locked address gets its failing requests refused without a count; at most 16 checks of one bucket run at the same moment. A valid key that lacks the scope is a refusal and counts as nothing.
 /// </summary>
-public sealed class ConnectedApps(NpgsqlDataSource db, LoginLimiter limiter)
+public sealed class ConnectedApps(NpgsqlDataSource db, LoginLimiter limiter, ConnectOptions options)
 {
     private const string ItemKey = "base.connected-app";
     private const int MaxRunning = 16;
@@ -186,7 +188,9 @@ public sealed class ConnectedApps(NpgsqlDataSource db, LoginLimiter limiter)
     public async ValueTask<ConnectedApp?> CheckAsync(string? bearer, string scope, CancellationToken ct = default, string? client = null) =>
         client is null ? Scoped(await FindAsync(bearer, ct), scope) : await CheckLimitedAsync(bearer, scope, "ip:connect-door:" + scope + ":" + client, ct);
 
-    private static ConnectedApp? Scoped(ConnectedApp? app, string scope) => app is not null && app.Scopes.Contains(scope, StringComparer.Ordinal) ? app : null;
+    // a scope the app no longer declares (ConnectOptions.Scopes) opens nothing, whatever an old row still holds (decision 369); an app that offers no connect has no declared list, so nothing is cut
+    private ConnectedApp? Scoped(ConnectedApp? app, string scope) =>
+        app is not null && app.Scopes.Contains(scope, StringComparer.Ordinal) && (!options.Enabled || options.Scopes.Any(s => s.Key == scope)) ? app : null;
 
     private async ValueTask<ConnectedApp?> CheckLimitedAsync(string? bearer, string scope, string bucket, CancellationToken ct)
     {
