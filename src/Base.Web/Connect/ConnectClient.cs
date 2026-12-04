@@ -97,14 +97,16 @@ public sealed class ConnectClient : IDisposable
         };
     }
 
-    /// <summary>Exchanges the code for the key, server to server. <paramref name="granter"/> is the origin the person was sent to; the answer is checked (<see cref="Parse"/>).</summary>
-    public async Task<Result<ConnectAnswer>> ExchangeAsync(string granter, string code, string verifier, string returnUri, CancellationToken ct)
+    /// <summary>Exchanges the code for the key, server to server. With <paramref name="heldKey"/> (the key this app holds for this granter) it sends the marker <c>keyKeep=1</c> and the key as Bearer, so the granter may KEEP it (decision 369). <paramref name="granter"/> is the origin the person was sent to; the answer is checked (<see cref="Parse"/>).</summary>
+    public async Task<Result<ConnectAnswer>> ExchangeAsync(string granter, string code, string verifier, string returnUri, CancellationToken ct, string? heldKey = null)
     {
         if (HubUrl.Normalize(granter) is not { } origin) return Fail(ConnectOutcome.Invalid, "The address of the other app is not valid.", ErrorKind.Invalid);
         using var buffer = new MemoryStream();
         using (var w = new Utf8JsonWriter(buffer))
         {
-            w.WriteStartObject(); w.WriteString("code", code); w.WriteString("code_verifier", verifier); w.WriteString("return", returnUri); w.WriteEndObject();
+            w.WriteStartObject(); w.WriteString("code", code); w.WriteString("code_verifier", verifier); w.WriteString("return", returnUri);
+            if (heldKey is not null) w.WriteString("keyKeep", "1");          // the marker (decision 369): this app holds a key for this granter and sends it as Bearer, so the granter may keep it
+            w.WriteEndObject();
         }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(_limit);
@@ -113,6 +115,8 @@ public sealed class ConnectClient : IDisposable
             using var request = new HttpRequestMessage(HttpMethod.Post, origin + ConnectPaths.Token) { Content = new ByteArrayContent(buffer.ToArray()) };
             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            // the held key goes only to the granter the flow was started with (origin above), in Authorization and never in an address
+            if (heldKey is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", heldKey);
             using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             var body = await HubDirectory.ReadAsync(response, limit.Token);
             return response.IsSuccessStatusCode ? Parse(body) : FromGranter(response.StatusCode, body, response);
