@@ -1,0 +1,468 @@
+using System.Net;
+using Base.Accounts;
+using Base.Data;
+using Base.Web;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Base.Tests;
+
+/// <summary>The pure checks of install.json (decision 370): no file, no database, no network.</summary>
+public class InstallRulesTests
+{
+    private const string Code = "jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+    private const string Scheme = "https://";
+    private const string At = "@";            // written apart so that no address-like text stands in the file (SEC-06)
+
+    private static string File(string hub = "https://hub.example", string origin = "https://app.example", string code = Code) =>
+        $$"""{"hub":"{{hub}}","origin":"{{origin}}","code":"{{code}}"}""";
+
+    [Fact]
+    public void The_file_is_exactly_hub_origin_and_code_with_two_lowercase_https_origins_that_differ_and_a_code_of_the_shape_the_hub_makes()
+    {
+        var ok = InstallRules.Read(File());
+        Assert.Equal(new InstallFile("https://hub.example", "https://app.example", Code), ok.File);
+        Assert.True(InstallRules.Read(File("https://hub.example:8443", "https://app.example:9443")).File is not null);       // a port that is not the default one is part of an origin
+
+        string?[] bad =
+        [
+            File("http://hub.example"), File(origin: "http://app.example"),                                    // not https
+            File("https://hub.example/"), File("https://hub.example/path"), File("https://hub.example?x=1"), File("https://hub.example#f"),     // a path, a query, a fragment
+            File("HTTPS://hub.example"), File("https://Hub.example"), File(origin: "https://APP.example"),     // not lowercase
+            File("https://hub.example", "https://hub.example"),                                                // the hub is the app
+            File(Scheme + "user" + At + "hub.example"), File("https://hub.example:443"), File("https://hub.example" + ".."[..1]), File(Scheme + "ex\u00e4mple.example"), File(""),
+            File(code: "jos_inst_"), File(code: "jos_inst_short"), File(code: "xxx_inst_" + new string('a', 43)), File(code: "jos_inst_" + new string('a', 300)), File(code: "jos_inst_ab cd" + new string('a', 40)), File(code: "jos_conn_" + new string('a', 43)),
+            "", "not json", "[]", "null", "\"jos_inst_\"", "{}",
+            $$"""{"hub":"https://hub.example","origin":"https://app.example"}""",                                                          // one missing
+            $$"""{"hub":"https://hub.example","origin":"https://app.example","code":"{{Code}}","extra":"x"}""",                              // one more
+            $$"""{"hub":"https://hub.example","origin":"https://app.example","code":"{{Code}}","code":"{{Code}}"}""",                        // one twice
+            $$"""{"hub":"https://hub.example","origin":"https://app.example","code":1}""",
+            $$"""{"hub":["https://hub.example"],"origin":"https://app.example","code":"{{Code}}"}""",
+        ];
+        foreach (var text in bad)
+        {
+            var read = InstallRules.Read(text!);
+            Assert.Null(read.File);
+            Assert.NotNull(read.Why);
+            Assert.DoesNotContain(Code, read.Why);                // the reason is a fixed word, never a value of the file
+        }
+    }
+}
+
+/// <summary>
+/// The install link at the first start (decision 370, the hub's contract 5.2) against the small hub of the tests (<see cref="TestHub"/>, grant <c>install</c>): the file is read once and deleted at once, whatever follows; it is used only for a fresh app and
+/// only when exactly right; the answer is used only when it is the hub that was named; what it made is stored sealed in one transaction; the code is never in a log, the history or a table; and the first person who signs in as <c>admin</c> becomes the
+/// administrator. Throwaway values only.
+/// </summary>
+public class InstallLinkTests
+{
+    private const string AppOrigin = "https://app.example", HubOrigin = "https://hub.example";
+
+    /// <summary>The way to the hub: the real client with the hub's public name sent to the small hub of the tests in memory-near (loopback) form, recording what is sent.</summary>
+    private sealed class Route(TestHub hub) : DelegatingHandler(new HttpClientHandler { UseProxy = false })
+    {
+        public bool Unreachable;
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (Unreachable) throw new HttpRequestException("no route to the hub");
+            Assert.Equal(HubOrigin, request.RequestUri!.GetLeftPart(UriPartial.Authority));                  // the call goes to the hub that install.json named
+            request.RequestUri = new Uri(hub.Url + request.RequestUri.PathAndQuery);
+            return base.SendAsync(request, ct);
+        }
+    }
+
+    private sealed class World : IAsyncDisposable
+    {
+        public required TestDb Db;
+        public required TestHub Hub;
+        public required Route Route;
+        public required StartAppKit Kit;
+        public required string Dir;
+
+        public string FilePath => Path.Combine(Dir, "install.json");
+
+        public static string FileText(TestHub hub, string? hubOrigin = null, string? origin = null, string? code = null) =>
+            $$"""{"hub":"{{hubOrigin ?? HubOrigin}}","origin":"{{origin ?? AppOrigin}}","code":"{{code ?? hub.InstallCode}}"}""";
+
+        /// <summary>An app that is up (no file at its start). <paramref name="before"/> may put what the app already has into its database first.</summary>
+        public static async Task<World> CreateAsync(Func<TestDb, Task>? before = null)
+        {
+            var db = await TestDb.CreateAsync(migrate: before is not null);
+            if (before is not null) await before(db);
+            var hub = await TestHub.StartAsync();
+            var route = new Route(hub);
+            var dir = Path.Combine(AppContext.BaseDirectory, "install-" + Guid.NewGuid().ToString("N")[..8]);
+            Directory.CreateDirectory(dir);
+            var kit = await StartAppKit.StartAsync(db, configure: b =>
+            {
+                b.Configuration["BASE_DATA"] = dir;
+                b.Services.AddSingleton(new ConnectClient(route));
+            });
+            return new World { Db = db, Hub = hub, Route = route, Kit = kit, Dir = dir };
+        }
+
+        public T Get<T>() where T : notnull => Kit.App.Services.GetRequiredService<T>();
+
+        /// <summary>What the installer does: writes the file; then the start runs the link.</summary>
+        public async Task RunAsync(string text)
+        {
+            await File.WriteAllTextAsync(FilePath, text, TestContext.Current.CancellationToken);
+            await Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        }
+
+        public Task<long> CountAsync(string sql) => Db.ScalarAsync<long>(sql);
+        public Task<long> ConnectionsAsync() => CountAsync("select count(*) from app_connections");
+        public Task<long> HubSettingsAsync() => CountAsync("select count(*) from instance_settings where key like 'hub.%' or key like 'ai.%'");
+        public Task<long> PeopleAsync() => CountAsync("select count(*) from users");
+
+        /// <summary>Nothing of a link is there: no person, no connection, no hub or AI setting.</summary>
+        public async Task AssertFreshAsync()
+        {
+            Assert.Equal(0, await PeopleAsync());
+            Assert.Equal(0, await ConnectionsAsync());
+            Assert.Equal(0, await HubSettingsAsync());
+        }
+
+        /// <summary>What the app wrote to its log, its history, its tables: the code (and the keys) stand in none of them.</summary>
+        public async Task AssertNoSecretAnywhereAsync(params string[] secrets)
+        {
+            var everything = Kit.Logs.All + "\n" + string.Join('\n', await Db.Data.QueryAsync("select event || ' ' || user_name || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken))
+                + "\n" + string.Join('\n', await Db.Data.QueryAsync("select key || ' ' || value::text from instance_settings", r => r.GetString(0), TestContext.Current.CancellationToken))
+                + "\n" + string.Join('\n', await Db.Data.QueryAsync("select coalesce(key_hash, '') || ' ' || coalesce(key_sealed, '') || ' ' || coalesce(name, '') from app_connections", r => r.GetString(0), TestContext.Current.CancellationToken));
+            foreach (var secret in new[] { Hub.InstallCode }.Concat(secrets)) Assert.DoesNotContain(secret, everything);
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Kit.DisposeAsync();
+            await Hub.DisposeAsync();
+            await Db.DisposeAsync();
+            try { Directory.Delete(Dir, true); } catch (IOException) { /* a leftover of a test folder in the build output */ }
+        }
+    }
+
+    // ---- the way it works ----
+
+    [Fact]
+    public async Task A_fresh_app_links_itself_at_start_from_the_file_stores_the_key_and_the_client_sealed_and_deletes_the_file()
+    {
+        await using var w = await World.CreateAsync();
+        await File.WriteAllTextAsync(w.FilePath, World.FileText(w.Hub), TestContext.Current.CancellationToken);
+        await w.Kit.DisposeAsync();
+        // the real way: the file is there when the app starts (StartBaseAsync runs the link after the migration)
+        var kit = await StartAppKit.StartAsync(w.Db, configure: b => { b.Configuration["BASE_DATA"] = w.Dir; b.Services.AddSingleton(new ConnectClient(w.Route)); });
+        w.Kit = kit;
+
+        Assert.False(File.Exists(w.FilePath));
+        // exactly what the contract says is sent: the grant, the code, the origin; no marker, no Bearer, no verifier
+        var (body, authorization) = Assert.Single(w.Hub.InstallRequests);
+        Assert.Equal($$"""{"grant":"install","code":"{{w.Hub.InstallCode}}","origin":"{{AppOrigin}}"}""", body);
+        Assert.Null(authorization);
+
+        // the connection: one row of the hub, with the key's hash only, the rights and the client of the sign-in
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(row);
+        Assert.Equal(HubOrigin, row.Origin);
+        Assert.Equal(HubOrigin, row.BaseUrl);
+        Assert.Equal(["signin", "ai", "tools"], row.Scopes);
+        Assert.Equal(HubOrigin, row.SigninIssuer);
+        Assert.Equal("installed-app", row.SigninClientId);
+        Assert.Equal("https://ai.example", row.AiBase);
+        Assert.Equal(ConnectRules.Hash(TestHub.InstallKey), row.KeyHash);
+        Assert.Equal(ConnectRules.Hash(TestHub.InstallAiKey), row.AiKeyHash);
+        Assert.Null(await w.Db.ScalarAsync<Guid?>("select linked_by from app_connections"));                 // nobody linked it: the installer did
+
+        // the hub's key, the sign-in client and the AI's key are where a connect puts them, and can be used
+        var keys = w.Get<HubKeyStore>();
+        var hubKey = await keys.GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((HubOrigin, TestHub.InstallKey), (hubKey.Url, hubKey.Key));
+        var ai = await keys.GetAiAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(("https://ai.example", TestHub.InstallAiKey), (ai.Url, ai.Key));
+        var sign = await w.Get<HubSettingsStore>().GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((HubOrigin, "installed-app", TestHub.InstallSecret, true), (sign.Url, sign.ClientId, sign.Secret, sign.Enabled));
+        Assert.Equal(HubOrigin, w.Get<HubSettingsStore>().ActiveOrigin);                                       // the sign-in button is on at once
+
+        // ... but in the table they are sealed: no key and no secret in plain text, and the code nowhere (log, history, tables)
+        var stored = string.Join('\n', await w.Db.Data.QueryAsync("select key || ' ' || value::text from instance_settings where key like 'hub.%' or key like 'ai.%'", r => r.GetString(0), TestContext.Current.CancellationToken));
+        Assert.Contains("hub.app_key", stored);
+        Assert.Contains("hub.secret", stored);
+        foreach (var plain in new[] { TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret }) Assert.DoesNotContain(plain, stored);
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
+
+        // one line in the history, with the hub and the rights, and one in the log
+        var history = await w.Db.Data.QueryAsync("select user_name || ' | ' || event || ' | ' || coalesce(detail, '') from account_audit where event = 'connect.install'", r => r.GetString(0), TestContext.Current.CancellationToken);
+        Assert.Equal(["install | connect.install | https://hub.example scopes=signin,ai,tools signin ai=ai.example"], history);
+        Assert.Contains("Linked to https://hub.example by the install link", w.Kit.Logs.All);
+        Assert.Equal(0, await w.PeopleAsync());                                                                  // no person yet; the setup code still works
+        Assert.True(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task The_first_person_who_signs_in_through_the_installed_hub_as_admin_becomes_its_administrator()
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+
+        var hubAccounts = w.Get<HubAccounts>();
+        // the role comes from the hub: 'admin' is the owner at the hub
+        var first = await hubAccounts.SignInAsync(new HubIdentity("sub-owner", "sid-1", "owner", "admin"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        Assert.True(first.Ok);
+        Assert.Equal(["admin"], first.Value.Roles);
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-owner' and state = 'active' and 'admin' = any(roles)"));
+        Assert.Equal(1, await w.Get<UserStore>().CountActiveAdminsAsync(TestContext.Current.CancellationToken));
+        Assert.False(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));      // the setup is closed now (AUTH-09)
+    }
+
+    // ---- the file is deleted whatever follows ----
+
+    public static TheoryData<string> Refused => new()
+    {
+        "not json", "[]", """{"hub":"https://hub.example"}""",
+        """{"hub":"https://hub.example","origin":"https://app.example","code":"jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG","more":"x"}""",
+        """{"hub":"http://hub.example","origin":"https://app.example","code":"jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}""",
+        """{"hub":"https://hub.example/path","origin":"https://app.example","code":"jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}""",
+        """{"hub":"https://HUB.example","origin":"https://app.example","code":"jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}""",
+        """{"hub":"https://hub.example","origin":"https://hub.example","code":"jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}""",
+        """{"hub":"https://hub.example","origin":"https://app.example","code":"jos_conn_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"}""",
+        """{"hub":"https://hub.example","origin":"https://app.example","code":"jos_inst_x"}""",
+    };
+
+    [Theory]
+    [MemberData(nameof(Refused))]
+    public async Task A_file_that_is_not_exactly_right_is_deleted_calls_nobody_and_leaves_the_app_fresh(string text)
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(text);
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);                      // nothing was sent anywhere: bad origins, a bad code and a bad shape stop before the call
+        await w.AssertFreshAsync();
+        Assert.Contains("install.json is refused", w.Kit.Logs.All);
+        await w.AssertNoSecretAnywhereAsync();
+        Assert.True(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_file_that_is_too_big_is_deleted_without_being_read()
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub) + new string(' ', 5000));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+    }
+
+    [Fact]
+    public async Task A_hub_that_refuses_the_code_or_cannot_be_reached_leaves_a_fresh_app_a_warning_without_the_code_and_the_file_deleted()
+    {
+        await using var w = await World.CreateAsync();
+        // the code of the file is not the one the hub made (or it was used already)
+        await w.RunAsync(World.FileText(w.Hub, code: "jos_inst_Zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Single(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+        Assert.Contains("was not accepted by https://hub.example (invalid_grant)", w.Kit.Logs.All);
+        Assert.DoesNotContain("may hold a link", w.Kit.Logs.All);                  // a clear refusal made no link at the hub
+        await w.AssertNoSecretAnywhereAsync("jos_inst_Zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
+
+        // the hub is not there at all
+        w.Route.Unreachable = true;
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        await w.AssertFreshAsync();
+        Assert.Contains("(unreachable)", w.Kit.Logs.All);
+        Assert.Contains("The hub https://hub.example may hold a link for https://app.example: unlink it there, or reinstall with replace.", w.Kit.Logs.All);      // no answer in time: the hub may have made one
+        await w.AssertNoSecretAnywhereAsync();
+    }
+
+    [Fact]
+    public async Task The_exchange_is_bound_by_a_time_limit_so_the_start_never_hangs()
+    {
+        // a hub that never answers: the call ends by its own limit with the word "unreachable"
+        using var client = new ConnectClient(new Hang());
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var result = await client.InstallAsync(HubOrigin, "jos_inst_Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG", AppOrigin, TimeSpan.FromMilliseconds(300), TestContext.Current.CancellationToken);
+        Assert.False(result.Ok);
+        Assert.Equal("connect.unreachable", result.Error!.Code);
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(10));
+        Assert.Equal(TimeSpan.FromSeconds(15), InstallRules.Limit);
+    }
+
+    private sealed class Hang : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) { await Task.Delay(Timeout.Infinite, ct); return new HttpResponseMessage(); }
+    }
+
+    // ---- only a fresh app ----
+
+    [Fact]
+    public async Task An_app_that_has_an_account_ignores_the_file_deletes_it_and_does_not_call_the_hub()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);       // migrated, then a person
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.HubSettingsAsync());
+        Assert.Contains("has an account or a connection already", w.Kit.Logs.All);
+        // even an account that cannot sign in yet counts: the app is no longer fresh
+        await w.Db.ExecAsync("update users set totp_confirmed = false");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+    }
+
+    [Fact]
+    public async Task An_app_that_has_a_hub_setting_or_a_connection_ignores_the_file_deletes_it_and_does_not_call_the_hub()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        // a hub address typed by hand
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('hub.url', '\"https://other.example\"')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        await w.Db.ExecAsync("delete from instance_settings");
+
+        // a connection row (to anything)
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://calendar.example', 'app', 'calendar', 'https://calendar.example', array['demo.read'], now())");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.HubSettingsAsync());
+        Assert.Equal(0, await w.PeopleAsync());
+        await w.AssertNoSecretAnywhereAsync();
+    }
+
+    // ---- only the hub that was named ----
+
+    public enum Wrong { BaseIsAnotherHub, IssuerIsAnotherHub, KeyKept, AiKeyKept, AiOnPlainHttp }
+
+    [Theory]
+    [InlineData(Wrong.BaseIsAnotherHub)]
+    [InlineData(Wrong.IssuerIsAnotherHub)]
+    [InlineData(Wrong.KeyKept)]
+    [InlineData(Wrong.AiKeyKept)]
+    [InlineData(Wrong.AiOnPlainHttp)]
+    public async Task An_answer_that_is_not_the_hub_that_was_named_or_keeps_a_key_it_cannot_keep_stores_nothing(Wrong wrong)
+    {
+        await using var w = await World.CreateAsync();
+        switch (wrong)
+        {
+            case Wrong.BaseIsAnotherHub: w.Hub.InstallBase = "https://elsewhere.example"; break;
+            case Wrong.IssuerIsAnotherHub: w.Hub.InstallIssuer = "https://elsewhere.example"; break;
+            case Wrong.KeyKept: w.Hub.InstallKeyKept = true; break;
+            case Wrong.AiKeyKept: w.Hub.InstallAiKeyKept = true; break;
+            case Wrong.AiOnPlainHttp: w.Hub.InstallAiBase = "http://ai.example"; break;
+        }
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Single(w.Hub.InstallRequests);                    // the hub was asked (its key exists there), but nothing of the answer is used
+        await w.AssertFreshAsync();
+        Assert.Contains("this app starts as a fresh installation", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example: unlink it there, or reinstall with replace", w.Kit.Logs.All);          // the hub made a key nobody here holds
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'connect.install'"));
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
+        Assert.True(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_link_without_the_sign_in_or_the_ai_stores_only_the_key_and_the_row()
+    {
+        await using var w = await World.CreateAsync();
+        w.Hub.InstallWithAi = false;
+        w.Hub.InstallScopes = ["tools"];                         // the sign-in client of the answer is not stored for a right that was not granted
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(["hub.api_url", "hub.app_key"], await w.Db.Data.QueryAsync("select key from instance_settings order by key", r => r.GetString(0), TestContext.Current.CancellationToken));
+        Assert.Null(w.Get<HubSettingsStore>().ActiveOrigin);
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallSecret);
+    }
+
+    [Fact]
+    public async Task A_file_that_is_not_a_regular_file_is_deleted_without_being_opened()
+    {
+        if (!OperatingSystem.IsLinux()) return;                    // mkfifo is a Linux tool
+        await using var w = await World.CreateAsync();
+        using var made = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("mkfifo", w.FilePath) { UseShellExecute = false });
+        if (made is null) return;
+        await made.WaitForExitAsync(TestContext.Current.CancellationToken);
+        if (made.ExitCode != 0) return;                           // no mkfifo here: the test is skipped, nothing else is lost
+        Assert.True(File.Exists(w.FilePath));
+        // opening a FIFO without a writer would block for ever: the start must not open it (the size 0 of a FIFO or a device is the sign)
+        var run = w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        Assert.Same(run, await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken)));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+        Assert.Contains("install.json is refused: not a plain small file", w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_link_of_the_ai_typed_by_hand_makes_the_app_not_fresh_and_is_never_overwritten()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('ai.api_url', '\"https://ai-by-hand.example\"')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("\"https://ai-by-hand.example\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'ai.api_url'"));
+        // the other ai.* settings are no connection: a counter or a switch does not make the app not fresh
+        await w.Db.ExecAsync("delete from instance_settings");
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('ai.enabled', 'true')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Single(w.Hub.InstallRequests);
+    }
+
+    [Fact]
+    public async Task An_ai_object_of_a_right_that_was_not_granted_is_dropped_before_its_checks_and_cannot_break_the_link()
+    {
+        await using var w = await World.CreateAsync();
+        w.Hub.InstallScopes = ["signin"];                          // no ai right ...
+        w.Hub.InstallAiKeyKept = true;                             // ... and an AI object that could not be used (a key it cannot keep)
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(["signin"], row!.Scopes);
+        Assert.Null(row.AiBase);
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key like 'ai.%'"));
+        Assert.DoesNotContain("AI link not usable", w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_setup_that_finishes_while_the_answer_is_stored_cannot_interleave_the_link_waits_for_it_and_then_stores_nothing()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        // a person who is being made at this moment: their transaction is open (not committed) while the exchange runs
+        await using var conn = await w.Db.Data.OpenConnectionAsync(TestContext.Current.CancellationToken);
+        await using var other = await conn.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using (var cmd = new Npgsql.NpgsqlCommand("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])", conn, other))
+            await cmd.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+
+        await File.WriteAllTextAsync(w.FilePath, World.FileText(w.Hub), TestContext.Current.CancellationToken);
+        var run = w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        while (w.Hub.InstallRequests.Count == 0) await Task.Delay(20, TestContext.Current.CancellationToken);       // the first check saw no committed person; the exchange is done
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        Assert.False(run.IsCompleted);                           // the storing waits for the other transaction (the lock on the people), it does not write beside it
+        await other.CommitAsync(TestContext.Current.CancellationToken);
+        await run.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.HubSettingsAsync());
+        Assert.Contains("this app is no longer fresh", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example: unlink it there, or reinstall with replace", w.Kit.Logs.All);
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey);
+    }
+
+    [Fact]
+    public async Task Without_a_file_nothing_happens_and_no_log_line_is_written()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.DoesNotContain("InstallLink", w.Kit.Logs.All);
+        await w.AssertFreshAsync();
+    }
+}

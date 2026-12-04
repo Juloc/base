@@ -328,6 +328,7 @@ err.hub.off = Die Anmeldung über die Zentrale ist ausgeschaltet.
 err.hub.state = Die Anmeldung war abgelaufen oder gehörte zu einem anderen Browser. Bitte noch einmal beginnen.
 err.hub.denied = Die Zentrale hat die Anmeldung abgelehnt.
 err.hub.no_access = Kein Zugang: Die Zentrale hat dir keine Rolle in dieser App gegeben, oder du bist hier gesperrt.
+err.hub.no_admin_yet = Noch kein Administrator: Die Zentrale hat dir eine Rolle gegeben, aber nur ihr Eigentümer (Rolle admin) darf die erste Person einer neuen Installation sein. Die Seite zeigt ihren allgemeinen Text; dieser ist für den Verlauf.
 err.hub.other = Bei der Zentrale hat sich eine andere Person angemeldet. Du bist weiter wie vorher angemeldet.
 err.hub.stale = Die Zentrale hat nicht neu nach der Anmeldung gefragt. Bitte noch einmal versuchen.
 stepup.hub_go = Bei {hub} anmelden

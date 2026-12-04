@@ -328,6 +328,7 @@ err.hub.off = Sign-in through the centre is switched off.
 err.hub.state = The sign-in had run out or belonged to another browser. Please start again.
 err.hub.denied = The centre refused the sign-in.
 err.hub.no_access = No access: the centre gave you no role in this app, or you are blocked here.
+err.hub.no_admin_yet = No administrator exists yet: the centre gave you a role, but only its owner (role admin) may be the first person of a new installation. The page shows its general text; this one is for the history.
 err.hub.other = Another person signed in at the centre. You are still signed in as before.
 err.hub.stale = The centre did not ask for the sign-in again. Please try once more.
 stepup.hub_go = Sign in at {hub}
