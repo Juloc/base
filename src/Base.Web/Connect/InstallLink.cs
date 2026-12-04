@@ -69,8 +69,15 @@ public sealed class InstallLink(string dataDir, DataSources data, AppConnectionS
     /// <summary>The audit event of a link made at start.</summary>
     public const string Event = "connect.install";
 
+    /// <summary>
+    /// Whether this app is still fresh: no user row of any kind, no connection row, no setting of the hub (<c>hub.*</c>) and none of the AI's own connection (<c>ai.api_url</c>, <c>ai.inner_url</c>, <c>ai.app_key</c>, so a link typed by hand is never overwritten).
+    /// The other <c>ai.*</c> settings (the switch, the counters) are not a connection and do not count.
+    /// </summary>
     private const string TakenSql =
-        "select exists (select 1 from users) or exists (select 1 from app_connections) or exists (select 1 from instance_settings where starts_with(key, 'hub.'))";
+        "select exists (select 1 from users) or exists (select 1 from app_connections) or exists (select 1 from instance_settings where starts_with(key, 'hub.') or key in ('ai.api_url', 'ai.inner_url', 'ai.app_key'))";
+
+    /// <summary>The time the read of the file may take: a file of a few hundred bytes never needs more.</summary>
+    private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(5);
 
     /// <summary>What the start does: nothing when there is no file. Never throws.</summary>
     public async Task RunAsync(CancellationToken ct = default)
@@ -83,25 +90,44 @@ public sealed class InstallLink(string dataDir, DataSources data, AppConnectionS
         }
     }
 
+    /// <summary>The hub made a link (or may have) and nobody here holds its key: the installer, or the owner at the hub, has to take it back. Never the code, never a key.</summary>
+    private void MayHold(string hub, string origin) =>
+        log.LogWarning("The hub {Hub} may hold a link for {Origin}: unlink it there, or reinstall with replace.", hub, origin);
+
+    /// <summary>Reads the file once and deletes it, in a <c>finally</c> so that nothing can leave it on disk. Only a regular file with a few bytes is opened (a FIFO and a device have the size 0, a link, a directory and a big file are refused before anything opens them).</summary>
+    private async Task<(string? Text, string? Refused, bool Kept)> TakeFileAsync(string path, CancellationToken ct)
+    {
+        string? text = null, refused = null;
+        var kept = false;
+        try
+        {
+            var info = new FileInfo(path);
+            if (info.LinkTarget is not null || info.Attributes.HasFlag(FileAttributes.Directory) || info.Length is 0 or > InstallRules.MaxFileBytes) refused = "not a plain small file";
+            else
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                limit.CancelAfter(ReadLimit);
+                try { text = await File.ReadAllTextAsync(path, limit.Token); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or OperationCanceledException) { refused = "cannot be read"; }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { refused = "cannot be read"; }
+        finally
+        {
+            // deleted at once, whatever happened above: a code never stays on disk; when it cannot be deleted it is not used either
+            try { File.Delete(path); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { kept = true; }
+        }
+        return (text, refused, kept);
+    }
+
     private async Task RunCoreAsync(CancellationToken ct)
     {
         var path = Path.Combine(dataDir, InstallRules.FileName);
-        var info = new FileInfo(path);
-        if (!info.Exists && info.LinkTarget is null) return;
-        string? text = null, refused = null;
-        if (info.LinkTarget is not null || info.Length > InstallRules.MaxFileBytes) refused = "not a plain small file";
-        else
-        {
-            try { text = await File.ReadAllTextAsync(path, ct); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { refused = "cannot be read"; }
-        }
-        // deleted at once, whatever follows: a code never stays on disk; when it cannot be deleted it is not used either
-        try { File.Delete(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            log.LogWarning("{File} could not be deleted, so it is not used.", InstallRules.FileName);
-            return;
-        }
+        var present = new FileInfo(path);
+        if (!present.Exists && present.LinkTarget is null) return;
+        var (text, refused, kept) = await TakeFileAsync(path, ct);
+        if (kept) { log.LogWarning("{File} could not be deleted, so it is not used.", InstallRules.FileName); return; }
         InstallFile? file = null;
         if (refused is null) (file, refused) = InstallRules.Read(text!);
         if (file is null) { log.LogWarning("{File} is refused: {Why}.", InstallRules.FileName, refused); return; }
@@ -109,27 +135,48 @@ public sealed class InstallLink(string dataDir, DataSources data, AppConnectionS
         if (await data.Write.ScalarAsync<bool>(TakenSql, ct)) { log.LogWarning("{File} is not used: this app has an account or a connection already.", InstallRules.FileName); return; }
 
         var exchanged = await client.InstallAsync(file.Hub, file.Code, file.Origin, InstallRules.Limit, ct);
-        if (!exchanged.Ok) { log.LogWarning("The install link was not accepted by {Hub} ({Outcome}); this app starts as a fresh installation.", file.Hub, ConnectOutcome.Of(exchanged.Error!)); return; }
-        var answer = exchanged.Value;
-        // what is stored is bound to the hub that was named: the key, the sign-in and every server call go where the installer said, not where an answer says
-        var bad = answer.KeyKept ? "a kept key" : ConnectRules.OriginOf(answer.Base) != file.Hub ? "base is not the hub"
-            : answer.SignIn is not null && ConnectRules.OriginOf(answer.SignIn.Issuer) != file.Hub ? "sign-in issuer is not the hub"
-            : answer.Ai is { } ai && (ai.KeyKept || ConnectRules.UriProblem(ai.Base) is not null) ? "AI link not usable" : null;
-        if (bad is not null) { log.LogWarning("The answer of {Hub} is not used ({Why}); this app starts as a fresh installation.", file.Hub, bad); return; }
+        if (!exchanged.Ok)
+        {
+            var outcome = ConnectOutcome.Of(exchanged.Error!);
+            log.LogWarning("The install link was not accepted by {Hub} ({Outcome}); this app starts as a fresh installation.", file.Hub, outcome);
+            // a clear refusal made nothing; no answer in time, an answer that cannot be read or a failure of the hub may have
+            if (outcome is ConnectOutcome.Unreachable or ConnectOutcome.GranterError or ConnectOutcome.BadAnswer) MayHold(file.Hub, file.Origin);
+            return;
+        }
+        // from here the key exists at the hub and was shown to nobody else: every way out that does not store it says so
+        try { if (!await StoreAsync(file, exchanged.Value)) MayHold(file.Hub, file.Origin); }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            log.LogWarning("The install link of {Hub} could not be stored ({Kind}); this app starts as a fresh installation.", file.Hub, e.GetType().Name);
+            MayHold(file.Hub, file.Origin);
+        }
+    }
 
+    /// <summary>Checks the answer and stores what it made. False: nothing was stored (a warning says why).</summary>
+    private async Task<bool> StoreAsync(InstallFile file, ConnectAnswer answer)
+    {
         var scopes = answer.Scopes.Distinct(StringComparer.Ordinal).ToArray();
+        // only what was granted is looked at: an AI object (or a sign-in client) of a right that was not granted is dropped BEFORE its checks, so an unusable one cannot break a link without it
         var signin = scopes.Contains("signin", StringComparer.Ordinal) ? answer.SignIn : null;
         var linkedAi = scopes.Contains("ai", StringComparer.Ordinal) ? answer.Ai : null;
-        var done = CancellationToken.None;         // from here the key exists at the hub and was shown to nobody else: a stop of the host does not cut the storing
+        // what is stored is bound to the hub that was named: the key, the sign-in and every server call go where the installer said, not where an answer says
+        var bad = answer.KeyKept ? "a kept key" : ConnectRules.OriginOf(answer.Base) != file.Hub ? "base is not the hub"
+            : signin is not null && ConnectRules.OriginOf(signin.Issuer) != file.Hub ? "sign-in issuer is not the hub"
+            : linkedAi is not null && (linkedAi.KeyKept || ConnectRules.UriProblem(linkedAi.Base) is not null) ? "AI link not usable" : null;
+        if (bad is not null) { log.LogWarning("The answer of {Hub} is not used ({Why}); this app starts as a fresh installation.", file.Hub, bad); return false; }
+
+        var done = CancellationToken.None;         // a stop of the host does not cut the storing
         await using var tx = await SqlTx.BeginAsync(data.Write, done);
         try
         {
+            // the people of this app are locked against writes until this transaction ends (Postgres does the locking), so a setup that finishes at this moment either is seen by the check below or waits for the commit
+            await tx.ExecAsync("lock table users in share mode", done);
             // the app must still be fresh (checked again inside the transaction, so nothing a person did meanwhile is overwritten)
             if ((await tx.QueryAsync(TakenSql, r => r.GetBoolean(0), done)).FirstOrDefault())
             {
                 await tx.RollbackAsync();
                 log.LogWarning("The install link of {Hub} was not stored: this app is no longer fresh.", file.Hub);
-                return;
+                return false;
             }
             var none = new HubConnection(null, null);
             var write = new ConnectWrite(file.Hub, ConnectionKind.Hub, AskRules.NameOf(answer.Base), answer, scopes, signin?.Issuer, signin?.ClientId, linkedAi?.Base, ConnectRules.Hash(answer.Key!), linkedAi is null ? null : ConnectRules.Hash(linkedAi.Key!),
@@ -142,11 +189,12 @@ public sealed class InstallLink(string dataDir, DataSources data, AppConnectionS
         {
             await tx.RollbackAsync();
             log.LogWarning("The install link of {Hub} could not be stored ({Kind}); this app starts as a fresh installation.", file.Hub, e.GetType().Name);
-            return;
+            return false;
         }
         // the sign-in button reads the hub's settings from memory: tell it, after the commit
         await hubSettings.RefreshAsync(done);
         directory.Forget();
         log.LogInformation("Linked to {Hub} by the install link. The first person who signs in there as an administrator becomes this app's administrator.", file.Hub);
+        return true;
     }
 }

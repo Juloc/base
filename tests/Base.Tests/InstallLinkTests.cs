@@ -262,6 +262,7 @@ public class InstallLinkTests
         Assert.Single(w.Hub.InstallRequests);
         await w.AssertFreshAsync();
         Assert.Contains("was not accepted by https://hub.example (invalid_grant)", w.Kit.Logs.All);
+        Assert.DoesNotContain("may hold a link", w.Kit.Logs.All);                  // a clear refusal made no link at the hub
         await w.AssertNoSecretAnywhereAsync("jos_inst_Zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
 
         // the hub is not there at all
@@ -270,6 +271,7 @@ public class InstallLinkTests
         Assert.False(File.Exists(w.FilePath));
         await w.AssertFreshAsync();
         Assert.Contains("(unreachable)", w.Kit.Logs.All);
+        Assert.Contains("The hub https://hub.example may hold a link for https://app.example: unlink it there, or reinstall with replace.", w.Kit.Logs.All);      // no answer in time: the hub may have made one
         await w.AssertNoSecretAnywhereAsync();
     }
 
@@ -359,6 +361,7 @@ public class InstallLinkTests
         Assert.Single(w.Hub.InstallRequests);                    // the hub was asked (its key exists there), but nothing of the answer is used
         await w.AssertFreshAsync();
         Assert.Contains("this app starts as a fresh installation", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example: unlink it there, or reinstall with replace", w.Kit.Logs.All);          // the hub made a key nobody here holds
         Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'connect.install'"));
         await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
         Assert.True(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
@@ -375,6 +378,82 @@ public class InstallLinkTests
         Assert.Equal(["hub.api_url", "hub.app_key"], await w.Db.Data.QueryAsync("select key from instance_settings order by key", r => r.GetString(0), TestContext.Current.CancellationToken));
         Assert.Null(w.Get<HubSettingsStore>().ActiveOrigin);
         await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallSecret);
+    }
+
+    [Fact]
+    public async Task A_file_that_is_not_a_regular_file_is_deleted_without_being_opened()
+    {
+        if (!OperatingSystem.IsLinux()) return;                    // mkfifo is a Linux tool
+        await using var w = await World.CreateAsync();
+        using var made = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("mkfifo", w.FilePath) { UseShellExecute = false });
+        if (made is null) return;
+        await made.WaitForExitAsync(TestContext.Current.CancellationToken);
+        if (made.ExitCode != 0) return;                           // no mkfifo here: the test is skipped, nothing else is lost
+        Assert.True(File.Exists(w.FilePath));
+        // opening a FIFO without a writer would block for ever: the start must not open it (the size 0 of a FIFO or a device is the sign)
+        var run = w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        Assert.Same(run, await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken)));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+        Assert.Contains("install.json is refused: not a plain small file", w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_link_of_the_ai_typed_by_hand_makes_the_app_not_fresh_and_is_never_overwritten()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('ai.api_url', '\"https://ai-by-hand.example\"')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("\"https://ai-by-hand.example\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'ai.api_url'"));
+        // the other ai.* settings are no connection: a counter or a switch does not make the app not fresh
+        await w.Db.ExecAsync("delete from instance_settings");
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('ai.enabled', 'true')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Single(w.Hub.InstallRequests);
+    }
+
+    [Fact]
+    public async Task An_ai_object_of_a_right_that_was_not_granted_is_dropped_before_its_checks_and_cannot_break_the_link()
+    {
+        await using var w = await World.CreateAsync();
+        w.Hub.InstallScopes = ["signin"];                          // no ai right ...
+        w.Hub.InstallAiKeyKept = true;                             // ... and an AI object that could not be used (a key it cannot keep)
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(["signin"], row!.Scopes);
+        Assert.Null(row.AiBase);
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key like 'ai.%'"));
+        Assert.DoesNotContain("AI link not usable", w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_setup_that_finishes_while_the_answer_is_stored_cannot_interleave_the_link_waits_for_it_and_then_stores_nothing()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        // a person who is being made at this moment: their transaction is open (not committed) while the exchange runs
+        await using var conn = await w.Db.Data.OpenConnectionAsync(TestContext.Current.CancellationToken);
+        await using var other = await conn.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using (var cmd = new Npgsql.NpgsqlCommand("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])", conn, other))
+            await cmd.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+
+        await File.WriteAllTextAsync(w.FilePath, World.FileText(w.Hub), TestContext.Current.CancellationToken);
+        var run = w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        while (w.Hub.InstallRequests.Count == 0) await Task.Delay(20, TestContext.Current.CancellationToken);       // the first check saw no committed person; the exchange is done
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        Assert.False(run.IsCompleted);                           // the storing waits for the other transaction (the lock on the people), it does not write beside it
+        await other.CommitAsync(TestContext.Current.CancellationToken);
+        await run.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.HubSettingsAsync());
+        Assert.Contains("this app is no longer fresh", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example: unlink it there, or reinstall with replace", w.Kit.Logs.All);
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey);
     }
 
     [Fact]
