@@ -12,13 +12,28 @@ public sealed class OutsideRevoker(OutsideStore store, OutsideClient client, Out
 {
     private readonly SemaphoreSlim _one = new(1, 1);
 
-    /// <summary>Tries every row that is due, one batch (at most 20), one at a time so the worker and a service never revoke the same row together.</summary>
+    /// <summary>Tries every row that is due, one batch (at most 20), one at a time so the worker and a service never revoke the same row together. Waits its turn: for the worker and for tests.</summary>
     public async Task RunDueAsync(CancellationToken ct)
     {
         await _one.WaitAsync(ct);
+        await RunLockedAsync(null, ct);
+    }
+
+    /// <summary>
+    /// For a request (finish, disconnect): tries the due rows of THIS person only, and only when nobody else is working the queue; when the worker is busy the request does not wait behind it (it would hold a person's page for a slow provider) and the worker takes the
+    /// row later. Never throws for a provider that does not answer.
+    /// </summary>
+    public async Task TryRunDueAsync(Guid userId, CancellationToken ct)
+    {
+        if (!await _one.WaitAsync(0, ct)) return;
+        await RunLockedAsync(userId, ct);
+    }
+
+    private async Task RunLockedAsync(Guid? forUser, CancellationToken ct)
+    {
         try
         {
-            foreach (var row in await store.DueRevokesAsync(20, ct))
+            foreach (var row in await store.DueRevokesAsync(20, ct, forUser))
             {
                 // a provider the app does not name any more cannot be asked: the row waits (and the week ends it)
                 var done = registry.Find(row.Provider) is { } provider && await client.RevokeAsync(provider, row.Token, ct);

@@ -128,8 +128,11 @@ public class OutsideStoreTests
         var access = await r.Scalar<string>("select access_sealed from outside_accounts");
         Assert.DoesNotContain("refresh-token-value", refresh);
         Assert.DoesNotContain("access-token-value", access);
-        Assert.Equal("refresh-token-value", r.Box.Decrypt(Convert.FromBase64String(refresh), r.Anna));
-        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(refresh), r.Ben));                      // copied into another person's row: it does not open
+        Assert.Equal("refresh-token-value", r.Box.Decrypt(Convert.FromBase64String(refresh), OutsideStore.Owner("refresh", "google", r.Anna)));
+        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(refresh), OutsideStore.Owner("refresh", "google", r.Ben)));       // copied into another person's row: it does not open
+        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(refresh), OutsideStore.Owner("access", "google", r.Anna)));        // moved to another column of the same row: it does not open
+        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(refresh), OutsideStore.Owner("refresh", "other", r.Anna)));        // moved to another provider's row: it does not open
+        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(refresh), r.Anna));                                                // and not under the bare id of the person, as it was bound before decision 367 was finished
         // the same value in Ben's row reads as a lost token, never as Anna's
         await r.Db.ExecAsync("insert into outside_accounts (user_id, provider, account_label, refresh_sealed, access_sealed) values ($1, 'google', 'ben@example.com', $2, $3)", r.Ben, refresh, access);
         var ben = await r.Store.GetAsync(r.Ben, "google", Ct);
@@ -140,7 +143,7 @@ public class OutsideStoreTests
         await r.Store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
         var secret = await r.Scalar<string>("select secret_sealed from outside_clients");
         Assert.DoesNotContain("client-secret-value", secret);
-        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(secret), OutsideStore.ClientOwner("other")));
+        Assert.Null(r.Box.Decrypt(Convert.FromBase64String(secret), OutsideStore.Owner("client", "other", null)));
         Assert.Equal("client-secret-value", (await r.Store.GetClientAsync("google", Ct))!.ClientSecret);
         Assert.True(await r.Store.HasRealClientAsync(Ct));
         await r.Store.SetClientAsync("google", "standin-client", "x", Ct);
@@ -205,7 +208,7 @@ public class OutsideStoreTests
     public async Task A_revoke_that_was_not_answered_stays_and_backs_off_a_done_one_leaves_and_a_week_old_one_is_dropped()
     {
         await using var r = await Rig.CreateAsync();
-        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-one", Ct);
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-one", ct: Ct);
         var row = (await r.Store.DueRevokesAsync(10, Ct)).Single();
         await r.Store.RevokeFailedAsync(row.Id, row.Attempts, Ct);
         Assert.Empty(await r.Store.DueRevokesAsync(10, Ct));                                     // backed off: not due yet
@@ -220,11 +223,102 @@ public class OutsideStoreTests
         await r.Store.RevokeDoneAsync(third.Id, Ct);
         Assert.Empty(await r.Store.DueRevokesAsync(10, Ct));
         // the last resort: a row older than a week goes, a younger one stays
-        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-two", Ct);
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-two", ct: Ct);
         r.Clock.Advance(TimeSpan.FromDays(6));
-        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-three", Ct);
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "token-three", ct: Ct);
         r.Clock.Advance(TimeSpan.FromDays(2));
         await r.Store.PurgeRevokeQueueAsync(Ct);
         Assert.Equal(["token-three"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+    }
+
+    // ---- the review fixes (decision 367) ----
+
+    [Fact]
+    public async Task A_revoke_that_a_live_connection_has_overtaken_is_dropped_because_a_provider_revokes_by_grant()
+    {
+        await using var r = await Rig.CreateAsync();
+        await r.Store.SaveAsync(r.Anna, "google", "Account-One", "refresh-live", "access-live", r.Clock.GetUtcNow().AddHours(1), "s", Ct);
+        // the same account (any case), whoever queued it: the grant that is alive now would die with it
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "an-older-grant-of-the-same-account", "ACCOUNT-ONE", Ct);
+        // a token that IS a live token, whatever the label says
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "refresh-live", ct: Ct);
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "access-live", "another-account", Ct);
+        // an unrelated token of another account, and the same account label at ANOTHER provider, stay
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "token-of-another-account", "another-account", Ct);
+        await r.Store.QueueRevokeAsync(r.Ben, "other", "token-at-another-provider", "Account-One", Ct);
+        Assert.Equal(["token-of-another-account", "token-at-another-provider"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));                  // the overtaken rows are gone, not waiting
+    }
+
+    [Fact]
+    public async Task Saving_a_connect_drops_the_revoke_that_waits_for_the_same_account_and_keeps_other_rows()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-one", "access-one", until, "s", Ct);
+        Assert.True(await r.Store.ForgetAsync(r.Anna, "google", Ct));                                       // disconnected while the provider is down: the revoke waits
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "another", "other-account", Ct);
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+        await r.Store.SaveAsync(r.Anna, "google", "ACC", "refresh-two", "access-two", until, "s", Ct);      // connected again
+        Assert.Equal(["another"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        // the person who held an account is deleted (the trigger queues it), another person connects the same account
+        await r.Store.SaveAsync(r.Ben, "google", "acc-b", "refresh-b", "access-b", until, "s", Ct);
+        await r.Users.DeleteAsync(r.Ben, Ct);
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+        var cy = await r.Users.CreateAsync("cy", "!no-password-matches-this", "made-up-secret", confirmed: true, [], ["member"], replacePending: false, Ct);
+        await r.Store.SaveAsync(cy.Id, "google", "acc-b", "refresh-c", "access-c", until, "s", Ct);
+        Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_revoke_queue"));                  // only the unrelated row of the other account is left
+    }
+
+    [Fact]
+    public async Task A_refresh_that_began_before_a_reconnect_changes_nothing_after_it()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-one", "access-one", until, "s", Ct);
+        var first = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-two", "access-two", until, "s", Ct);       // the person connected again while the refresh was out
+        var second = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        Assert.Equal(first.Generation + 1, second.Generation);
+        // the stale refresh may neither overwrite the new tokens nor mark the new connection as lost
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", first.Generation, "stale-access", until, "stale-rotated-refresh", Ct));
+        Assert.False(await r.Store.SetStateAsync(r.Anna, "google", first.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+        await r.Store.RejectAccessAsync(r.Anna, "google", first.Generation, Ct);
+        var now = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        Assert.Equal(("refresh-two", "access-two", OutsideState.Connected, null), (now.RefreshToken, now.AccessToken, now.State, now.RejectedAt));
+        // the current one may
+        Assert.True(await r.Store.SaveAccessAsync(r.Anna, "google", second.Generation, "access-three", until, "rotated-refresh", Ct));
+        var rotated = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        Assert.Equal(("rotated-refresh", "access-three"), (rotated.RefreshToken, rotated.AccessToken));
+        Assert.True(await r.Store.SetStateAsync(r.Anna, "google", second.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+    }
+
+    [Fact]
+    public async Task Every_sealed_value_is_bound_to_its_provider_its_purpose_and_its_person_also_in_the_queue_and_the_flow()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        var owners = new[] { OutsideStore.Owner("refresh", "google", r.Anna), OutsideStore.Owner("access", "google", r.Anna), OutsideStore.Owner("verifier", "google", r.Anna), OutsideStore.Owner("code", "google", r.Anna),
+            OutsideStore.Owner("revoke", "google", r.Anna), OutsideStore.Owner("refresh", "other", r.Anna), OutsideStore.Owner("refresh", "google", r.Ben), OutsideStore.Owner("client", "google", null) };
+        Assert.Equal(owners.Length, owners.Distinct().Count());
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-one", "access-one", until, "s", Ct);
+        await r.Store.SaveFlowAsync("google", OutsideRules.StateHash("st"), r.Ben, "h", "the-verifier-value", "http://localhost/cb", Ct);
+        await r.Store.SetFlowCodeAsync("google", OutsideRules.StateHash("st"), "the-code-value", Ct);
+        string? Open(string sealedValue, Guid owner) => r.Box.Decrypt(Convert.FromBase64String(sealedValue), owner);
+        var verifier = await r.Scalar<string>("select verifier_sealed from outside_flows");
+        var code = await r.Scalar<string>("select code_sealed from outside_flows");
+        Assert.Equal("the-verifier-value", Open(verifier, OutsideStore.Owner("verifier", "google", r.Ben)));
+        Assert.Null(Open(verifier, OutsideStore.Owner("code", "google", r.Ben)));                           // the verifier is not the code
+        Assert.Equal("the-code-value", Open(code, OutsideStore.Owner("code", "google", r.Ben)));
+        Assert.Null(Open(code, OutsideStore.Owner("code", "other", r.Ben)));
+        // a token copied into the queue by a disconnect keeps its own purpose; one the server queues is sealed as a revoke
+        await r.Store.ForgetAsync(r.Anna, "google", Ct);
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "queued-token", ct: Ct);
+        var rows = await Base.Data.Db.QueryAsync(r.Db.Data, "select purpose, token_sealed, user_id from outside_revoke_queue order by id", x => (Purpose: x.GetString(0), Sealed: x.GetString(1), User: x.GetGuid(2)), Ct);
+        Assert.Equal(["refresh", "revoke"], rows.Select(x => x.Purpose));
+        Assert.Equal("refresh-one", Open(rows[0].Sealed, OutsideStore.Owner("refresh", "google", rows[0].User)));
+        Assert.Null(Open(rows[0].Sealed, OutsideStore.Owner("revoke", "google", rows[0].User)));
+        Assert.Equal("queued-token", Open(rows[1].Sealed, OutsideStore.Owner("revoke", "google", rows[1].User)));
+        Assert.Null(Open(rows[1].Sealed, OutsideStore.Owner("refresh", "google", rows[1].User)));
     }
 }

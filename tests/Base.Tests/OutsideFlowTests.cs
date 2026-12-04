@@ -23,9 +23,18 @@ public class OutsideFlowTests
     {
         public HttpMessageHandler? Inner;
         public bool Down;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Down ? throw new HttpRequestException("the network is down") : new HttpMessageInvoker(Inner!).SendAsync(request, ct);
+        public TaskCompletionSource? Hold;                    // while set, a call to the provider waits (a provider that answers slowly)
+        public TaskCompletionSource? Entered;                 // told when a call is waiting
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (Down) throw new HttpRequestException("the network is down");
+            if (Hold is { } hold) { Entered?.TrySetResult(); await hold.Task; }
+            return await new HttpMessageInvoker(Inner!).SendAsync(request, ct);
+        }
     }
+
+    /// <summary>What a test does at the moment the app asks the provider which account a grant is for (after the exchange, before anything is kept).</summary>
+    private sealed class HookBox { public Func<Task>? Run; }
 
     private sealed class World : IAsyncDisposable
     {
@@ -33,6 +42,7 @@ public class OutsideFlowTests
         public required StartAppKit Kit;
         public required TestPerson Anna, Ben, Cy;            // an administrator, a member, a member
         public required LateHandler Late;
+        public required HookBox Hook;
         public bool OwnsDb = true;
         public required HttpClient Browser;                  // no redirects followed: the browser's own steps are taken one by one
         public OutsideStandInState Stand => Kit.App.Services.GetRequiredService<OutsideStandInState>();
@@ -45,8 +55,12 @@ public class OutsideFlowTests
             var db = shared ?? await TestDb.CreateAsync(migrate: false);
             var late = new LateHandler();
             OutsideStandInState? state = null;
-            Task<OutsideIdentity?> Who(OutsideAccountRequest r, CancellationToken ct) =>
-                Task.FromResult(state?.AccountOf(r.AccessToken) is { Length: > 0 } a ? new OutsideIdentity(a) : null);          // the account call of a real provider, here the stand-in's own
+            var hook = new HookBox();
+            async Task<OutsideIdentity?> Who(OutsideAccountRequest r, CancellationToken ct)
+            {
+                if (hook.Run is { } run) await run();
+                return state?.AccountOf(r.AccessToken) is { Length: > 0 } a ? new OutsideIdentity(a) : null;          // the account call of a real provider, here the stand-in's own
+            }
             var kit = await StartAppKit.StartAsync(db,
                 options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google([Scope], "/settings/google", Who, "items.write")]) },
                 configure: b =>
@@ -58,7 +72,7 @@ public class OutsideFlowTests
             late.Inner = kit.App.GetTestServer().CreateHandler();
             var w = new World
             {
-                OwnsDb = shared is null, Db = db, Kit = kit, Late = late, Browser = new HttpClient(kit.App.GetTestServer().CreateHandler()) { BaseAddress = new Uri("http://localhost") },
+                OwnsDb = shared is null, Db = db, Kit = kit, Late = late, Hook = hook, Browser = new HttpClient(kit.App.GetTestServer().CreateHandler()) { BaseAddress = new Uri("http://localhost") },
                 Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member"), Cy = await kit.AddPersonAsync("cy", "member"),
             };
             await db.ExecAsync("update sessions set confirmed_at = $1", kit.Accounts.Clock.GetUtcNow());       // a sign-in counts as a confirmation of the last five minutes (AUTH-15)
@@ -163,8 +177,9 @@ public class OutsideFlowTests
         Assert.DoesNotContain(refresh, stored);
         Assert.DoesNotContain(w.Stand.Access.Keys.Single(), await w.Db.ScalarAsync<string>("select access_sealed from outside_accounts"));
         var box = w.Svc<SecretBox>();
-        Assert.Equal(refresh, box.Decrypt(Convert.FromBase64String(stored), w.Anna.Id));
-        Assert.Null(box.Decrypt(Convert.FromBase64String(stored), w.Ben.Id));                    // under another person's id it does not open
+        Assert.Equal(refresh, box.Decrypt(Convert.FromBase64String(stored), OutsideStore.Owner("refresh", "google", w.Anna.Id)));
+        Assert.Null(box.Decrypt(Convert.FromBase64String(stored), OutsideStore.Owner("refresh", "google", w.Ben.Id)));        // under another person's id it does not open
+        Assert.Null(box.Decrypt(Convert.FromBase64String(stored), OutsideStore.Owner("access", "google", w.Anna.Id)));       // nor in another column
         var view = await w.RunAsync(w.Anna.Token, w.Svc<ReadOutsideAccount>(), new OutsideProviderInput("google"));
         var json = JsonSerializer.Serialize(view.Value);
         Assert.DoesNotContain(refresh, json);
@@ -291,7 +306,7 @@ public class OutsideFlowTests
         Assert.Equal(0, await TryAsync(null));                                                   // 2xx: gone
         Assert.Contains(refresh, w.Stand.Revoked);
         // 400 (the provider says the token is invalid: revoked already) is as good as done
-        await w.Store.QueueRevokeAsync(w.Ben.Id, "google", "a-token-the-provider-does-not-know", Ct);
+        await w.Store.QueueRevokeAsync(w.Ben.Id, "google", "a-token-the-provider-does-not-know", ct: Ct);
         Assert.Equal(0, await TryAsync(null));
         Assert.Contains("a-token-the-provider-does-not-know", w.Stand.RevokeCalls);
     }
@@ -369,6 +384,113 @@ public class OutsideFlowTests
         w.Clock.Advance(TimeSpan.FromMinutes(11));
         Assert.Equal(OutsideRejection.Retry, await tokens.RejectedAsync(w.Anna.Id, "google", four, Ct));
     }
+
+    // ---- the review fixes (decision 367) ----
+
+    [Fact]
+    public async Task A_late_revoke_never_ends_a_newer_grant_of_the_same_account()
+    {
+        await using var w = await World.CreateAsync();
+        // 1. disconnect while the provider is down, then connect the same account again
+        Assert.True((await w.ConnectAsync(w.Anna, "acc")).Ok);
+        w.Late.Down = true;
+        Assert.True((await w.RunAsync(w.Anna.Token, w.Svc<DisconnectOutside>(), new OutsideProviderInput("google"))).Ok);
+        w.Late.Down = false;
+        Assert.Equal(1, await w.Count("select count(*) from outside_revoke_queue"));
+        Assert.True((await w.ConnectAsync(w.Anna, "acc")).Ok);
+        Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));              // the revoke for that account is gone
+        w.Clock.Advance(TimeSpan.FromHours(2));
+        await w.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.Empty(w.Stand.Revoked);                                                           // nothing was sent: the live grant is alive
+        Assert.True((await w.Svc<OutsideTokens>().AccessTokenAsync(w.Anna.Id, "google", Ct)) is not null);
+        // 2. a person is deleted (the trigger queues the token), another person connects the same account
+        Assert.True((await w.ConnectAsync(w.Ben, "acc-b")).Ok);
+        Assert.Equal(1, await w.Kit.Accounts.Users.DeleteAsync(w.Ben.Id, Ct));
+        Assert.Equal(1, await w.Count("select count(*) from outside_revoke_queue"));
+        Assert.True((await w.ConnectAsync(w.Cy, "acc-b")).Ok);
+        Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
+        w.Clock.Advance(TimeSpan.FromHours(2));
+        await w.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.Empty(w.Stand.Revoked);
+        // 3. a row that arrives late (queued after the live connection) is dropped by the worker, not sent
+        await w.Store.QueueRevokeAsync(w.Ben.Id, "google", "a-grant-of-acc-b", "ACC-B", Ct);
+        w.Clock.Advance(TimeSpan.FromHours(2));
+        await w.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
+        Assert.DoesNotContain("a-grant-of-acc-b", w.Stand.RevokeCalls);
+    }
+
+    [Fact]
+    public async Task A_rotated_refresh_token_is_stored_and_used_for_the_next_refresh()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ConnectAsync(w.Anna, "acc")).Ok);
+        var first = Refresh(w);
+        w.Stand.RotateRefreshTokens = true;
+        var tokens = w.Svc<OutsideTokens>();
+        w.Clock.Advance(TimeSpan.FromMinutes(59));
+        Assert.NotNull(await tokens.AccessTokenAsync(w.Anna.Id, "google", Ct));
+        var rotated = w.Stand.Refresh.Keys.Single();
+        Assert.NotEqual(first, rotated);                                                         // the provider moved on
+        Assert.Equal(rotated, (await w.Store.GetAsync(w.Anna.Id, "google", Ct))!.RefreshToken);
+        w.Clock.Advance(TimeSpan.FromMinutes(59));
+        Assert.NotNull(await tokens.AccessTokenAsync(w.Anna.Id, "google", Ct));                   // the old one would be invalid_grant now: the new one works
+        Assert.Equal(OutsideState.Connected, (await w.Store.GetAsync(w.Anna.Id, "google", Ct))!.State);
+        Assert.NotEqual(rotated, (await w.Store.GetAsync(w.Anna.Id, "google", Ct))!.RefreshToken);
+    }
+
+    [Fact]
+    public async Task A_request_never_waits_behind_the_worker_that_is_waiting_for_a_slow_provider()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.ConnectAsync(w.Anna, "acc")).Ok);
+        await w.Store.QueueRevokeAsync(w.Cy.Id, "google", "some-token", ct: Ct);
+        w.Clock.Advance(TimeSpan.FromSeconds(10));
+        w.Late.Hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        w.Late.Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var worker = Task.Run(() => w.Svc<OutsideRevoker>().RunDueAsync(Ct), Ct);                // the worker is inside a call that does not answer
+        await w.Late.Entered.Task.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+        var refresh = Refresh(w);
+        var disconnect = await w.RunAsync(w.Anna.Token, w.Svc<DisconnectOutside>(), new OutsideProviderInput("google")).WaitAsync(TimeSpan.FromSeconds(20), Ct);   // must not wait for it
+        Assert.True(disconnect.Ok);
+        Assert.False(worker.IsCompleted);
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Equal(1, await w.Count("select count(*) from outside_revoke_queue where purpose = 'refresh'"));       // the row is queued; the worker takes it later
+        w.Late.Hold.SetResult();
+        await worker.WaitAsync(TimeSpan.FromSeconds(20), Ct);
+        w.Late.Hold = null;
+        Assert.DoesNotContain(refresh, w.Stand.Revoked);
+        await w.Svc<OutsideRevoker>().RunDueAsync(Ct);
+        Assert.Contains(refresh, w.Stand.Revoked);
+    }
+
+    [Fact]
+    public async Task A_session_that_ended_or_a_person_who_was_blocked_during_the_exchange_keeps_nothing_and_the_grant_is_revoked()
+    {
+        await using var w = await World.CreateAsync();
+        // signed out (or the session ran out) while the provider was asked
+        Stand(w, "acc-one");
+        var (state, code, cookie, _) = await w.BeginAsync(w.Anna);
+        await w.CallbackAsync(state, code, cookie);
+        w.Hook.Run = () => w.Db.ExecAsync("delete from sessions where user_id = $1", w.Anna.Id);
+        var ended = await w.FinishAsync(w.Anna.Token);
+        Assert.Equal(401, ended.Error!.Status);
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Equal(0, await w.Count("select count(*) from account_audit where event = 'outside.connect'"));
+        Assert.Contains(Refresh(w), w.Stand.Revoked);                                            // nothing depends on the grant: it is revoked
+        // blocked meanwhile
+        w.Stand.Revoked.Clear(); w.Stand.Refresh.Clear();
+        Stand(w, "acc-two");
+        (state, code, cookie, _) = await w.BeginAsync(w.Ben);
+        await w.CallbackAsync(state, code, cookie);
+        w.Hook.Run = () => w.Db.ExecAsync("update users set state = 'blocked' where id = $1", w.Ben.Id);
+        var blocked = await w.FinishAsync(w.Ben.Token);
+        Assert.Equal(401, blocked.Error!.Status);
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Contains(Refresh(w), w.Stand.Revoked);
+    }
+
+    private static void Stand(World w, string account) => w.Stand.Account = account;
 
     // ---- the client of the installation ----
 

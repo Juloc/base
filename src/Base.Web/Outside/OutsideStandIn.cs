@@ -65,6 +65,7 @@ public sealed class OutsideStandInState
     public string Account { get; set; } = "account-1";                       // the account the next consent signs in
     public string? GrantedScope { get; set; }                                // null: what was asked; else what the stand-in says it granted
     public bool NoRefreshToken { get; set; }                                 // a grant without a refresh token
+    public bool RotateRefreshTokens { get; set; }                            // a refresh answers with a NEW refresh token and the old one stops working (as some providers do)
     public int? FailRevoke { get; set; }                                     // the next revoke answers with this status, once
     public string? FailRefresh { get; set; }                                 // the next refresh answers "invalid_grant", or a status such as "503", once
     private int _n;
@@ -124,6 +125,7 @@ internal static class OutsideStandIn
                     if (!s.Refresh.TryGetValue(rt, out var a) || s.Revoked.Contains(rt)) return Json(400, new JsonObject { ["error"] = "invalid_grant" });
                     account = a;
                     scope = s.GrantedScope ?? "";
+                    if (s.RotateRefreshTokens) { s.Refresh.Remove(rt); refresh = "standin-refresh-" + s.NewId("r"); s.Refresh[refresh] = account; }
                 }
                 else return Json(400, new JsonObject { ["error"] = "unsupported_grant_type" });
                 var access = "standin-access-" + s.NewId("a");

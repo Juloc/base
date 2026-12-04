@@ -30,7 +30,7 @@ public sealed class OutsideTokens(OutsideStore store, OutsideClient client, Outs
     {
         if (registry.Find(provider) is not { } p) return null;
         var row = await store.GetAsync(userId, provider, ct);
-        if (row is { State: OutsideState.Connected, RefreshToken: null }) { await store.SetStateAsync(userId, provider, OutsideState.NeedsReconnect, "token_unreadable", ct); return null; }     // sealed under another key: a lost token
+        if (row is { State: OutsideState.Connected, RefreshToken: null }) { await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "token_unreadable", ct); return null; }     // sealed under another key: a lost token
         if (row is not { Usable: true }) return null;
         if (Fresh(row)) return row.AccessToken;
         var gate = _locks.GetOrAdd((userId, provider), _ => new SemaphoreSlim(1, 1));
@@ -40,16 +40,18 @@ public sealed class OutsideTokens(OutsideStore store, OutsideClient client, Outs
             row = await store.GetAsync(userId, provider, ct);                 // another caller may have refreshed while we waited
             if (row is not { Usable: true }) return null;
             if (Fresh(row)) return row.AccessToken;
-            if (await store.GetClientAsync(provider, ct) is not { } cl) { await store.SetStateAsync(userId, provider, OutsideState.NeedsReconnect, "client_missing", ct); return null; }
+            if (await store.GetClientAsync(provider, ct) is not { } cl) { await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "client_missing", ct); return null; }
             try
             {
                 var t = await client.RefreshAsync(p, cl.ClientId, cl.ClientSecret, row.RefreshToken!, ct);
-                await store.SaveAccessAsync(userId, provider, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), ct);
-                return t.AccessToken;
+                // kept only while the row is still the connect this refresh began under; a provider that rotates refresh tokens sends a new one, which replaces the old
+                if (await store.SaveAccessAsync(userId, provider, row.Generation, t.AccessToken, clock.GetUtcNow().AddSeconds(t.ExpiresIn), t.RefreshToken, ct)) return t.AccessToken;
+                // a reconnect (or a disconnect) came in while the provider was asked: what this refresh made belongs to the old connect and is not kept; the caller gets what the new one holds
+                return await store.GetAsync(userId, provider, ct) is { Usable: true } now && Fresh(now) ? now.AccessToken : null;
             }
             catch (OutsideException e) when (e.Failure == OutsideFailure.InvalidGrant)
             {
-                await store.SetStateAsync(userId, provider, OutsideState.NeedsReconnect, "invalid_grant", ct);
+                await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "invalid_grant", ct);
                 return null;
             }
         }
@@ -70,10 +72,10 @@ public sealed class OutsideTokens(OutsideStore store, OutsideClient client, Outs
             if (!string.Equals(row.AccessToken, rejectedToken, StringComparison.Ordinal)) return OutsideRejection.Retry;
             if (row.RejectedAt is { } first && clock.GetUtcNow() - first < OutsideRules.SecondRejection)
             {
-                await store.SetStateAsync(userId, provider, OutsideState.NeedsReconnect, "unauthorized", ct);
+                await store.SetStateAsync(userId, provider, row.Generation, OutsideState.NeedsReconnect, "unauthorized", ct);
                 return OutsideRejection.Reconnect;
             }
-            await store.RejectAccessAsync(userId, provider, ct);
+            await store.RejectAccessAsync(userId, provider, row.Generation, ct);
             return OutsideRejection.Retry;
         }
         finally { gate.Release(); }

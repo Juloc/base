@@ -859,6 +859,7 @@ err.outside.exchange_failed = The other service did not accept the sign-in. Plea
 err.outside.scope = The other service granted other permissions than the ones asked for, so nothing was kept. Please connect again.
 err.outside.account_unknown = The other service did not say which account this is, so nothing was kept.
 err.outside.account_in_use = This account is connected by another person here.
+err.outside.person_gone = The person this connection was for is not there any more, so nothing was kept.
 err.outside.no_refresh = The other service gave no long-lived access. Please connect again.
 err.outside.standin_client = While the stand-in is on, only a client of the stand-in is taken.
 history.outside.connect = Connected an outside account
