@@ -186,7 +186,7 @@ internal static partial class CatalogueExamples
             new El(Tag.Div, new Button("catalog.p7d.dialog.take", ButtonKind.Tonal) { FormId = id }, new Button("catalog.p7d.dialog.keep", ButtonKind.Tonal) { FormId = id }).Class("cluster"));
         return new DialogCard("catalog.p7d.dialog.title", "/base/catalog",
             [new Form("/base/catalog", notice, new FormControl("a", "catalog.p7d.dialog.name", FormState.Empty, start: "files.example.com")) { Id = id }],
-            [new Button("catalog.p7d.dialog.pause", ButtonKind.Quiet) { FormId = id }, new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
+            [new Button("catalog.p7d.dialog.pause", ButtonKind.Quiet) { FormId = id, IconName = Ic.Clock }, new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
             [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save") { FormId = id, IconName = Ic.Check }],
             'l');
         // end
