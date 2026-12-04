@@ -2,7 +2,7 @@
  * Tokens of the look: colours, type, spacing, radii, elevation, motion. Everything else in base.css uses only these.
  *
  * The look is "Airy" (the owner's choice of 2026-12-02, base 1.3, decision 354): no lines at all, soft shadows coloured from the accent, calm gradients on fills,
- * a page gradient that drifts slowly, cards (radius 24), inner parts 14 to 16, buttons and the pill fully round, big switches and round ticks, one floating pill at the bottom of a phone.
+ * a page gradient that stands still, cards (radius 24), inner parts 14 to 16, buttons and the pill fully round, big switches and round ticks, one floating pill at the bottom of a phone.
  * Nothing has a border or a divider: space and a soft shadow (--sh) separate things. The font is Inter Tight. The token names of the Material 3 roles are kept, so no page changes.
  *
  * Since decision 356 every part in kit.css is the owner's Family Design page reproduced value by value (52 px buttons, radius 14 fields, a sliding segmented choice, the pill, the sheet); the tokens give its
