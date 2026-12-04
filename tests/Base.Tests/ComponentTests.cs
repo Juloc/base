@@ -207,7 +207,7 @@ public partial class ComponentTests
         var html = Render(new Confirm("t.a", "t.q", "name", "<Tom> & Jerry", "t.b", "/items/1/delete", "/items/1"));
         Assert.Contains("<p class=\"muted\">Delete &lt;Tom&gt; &amp; Jerry?</p>", html);
         Assert.Contains("<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">", html.Replace("<form id=\"confirm-form\" method=\"post\" action=\"/items/1/delete\">", "<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">"));
-        Assert.Contains("<a class=\"btn ghost\" href=\"/items/1\">Cancel</a><button class=\"btn dgo\" type=\"submit\" form=\"confirm-form\">", html);
+        Assert.Matches("<a class=\"btn ghost\" href=\"/items/1\"><svg class=\"icon\"[^>]*><use [^>]*#x\"></use></svg>Cancel</a><button class=\"btn dgo\" type=\"submit\" form=\"confirm-form\">", html);      // the cross at the start of Cancel (KIT-03)
         Assert.Contains("sheet as-page size-s", html);
     }
 
