@@ -57,6 +57,9 @@ public static class BaseApp
         options.Tools.Check();              // the limits of the tool door (TOOL-05)
         options.Outside?.Check(Microsoft.Extensions.Hosting.HostEnvironmentEnvExtensions.IsDevelopment(builder.Environment));      // a provider that cannot be used stops the start (decision 367)
         services.AddSingleton(new OutsideRegistry(options.Outside?.Providers ?? []));
+        services.TryAddSingleton(_ => OutsideHttp.Create());        // the one client that talks to the providers; a test registers its own first
+        services.AddSingleton<OutsideClient>();
+        services.AddSingleton<OutsideConnect>();
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(options.Connect ?? ConnectOptions.Off);     // before the accounts, which only add the "off" value when nobody did
@@ -236,6 +239,7 @@ public static class BaseApp
             CheckConnectTexts(app, connect);
             app.MapConnectDoors();         // POST /api/connect/token and DELETE /api/connect/me, only for an app that offers connect (RawDoors.Connect)
         }
+        if (options.Outside is { Enabled: true }) app.MapOutsideDoors();       // POST /outside/{provider}/connect and GET /outside/{provider}/callback, only for an app that names a provider (RawDoors.Outside)
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();
         var glyph = app.Services.GetRequiredService<DoorBrand>().Markup;
