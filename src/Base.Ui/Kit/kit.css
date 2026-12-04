@@ -19,7 +19,7 @@ body {
   font: 400 var(--text-m)/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
-/* the page colour, fixed behind everything: the lavender gradient (an app may still set --page-bg) */
+/* the page colour, fixed behind everything: one flat colour, --bg (decision 368; an app may still set --page-bg) */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--page-bg); pointer-events: none; }     /* it stands still (decision 368: the slow drift is gone) */
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -2235,7 +2235,6 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 .look-map td { padding: var(--s2) var(--s3); border-top: 1px solid var(--line); vertical-align: top; }
 .look-sheet { position: relative; max-width: 360px; padding: var(--s5); border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface-2); box-shadow: var(--shadow-3); }
 .look-sheet::before { content: ""; position: absolute; left: 50%; top: 8px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--line-strong); opacity: 0.6; }
-.look-gradient { height: 120px; border-radius: var(--r-l); background: var(--page-bg); border: 1px solid var(--line); display: grid; place-items: center; }
 .cat-demo .shell-tabs { position: static; margin-inline: 0; }
 @media (min-width: 900px) { .cat-item.wide .cat-pair { grid-template-columns: minmax(0, 1fr); } }
 /* the category colours */
