@@ -24,7 +24,7 @@ public class SettingsFormTests
     public void A_settings_form_has_the_save_bar_and_the_question_and_works_without_script()
     {
         var html = Render(Form.ForSettings("/settings", new FormControl("a", "a", FormState.Empty), new SaveBar()));
-        Assert.Contains("data-settings", html);
+        Assert.Matches("""<form class="stack" data-settings method="post" action="/settings">""", html);       // on the form itself, not on its token
         Assert.Contains("class=\"form-actions save-bar\"", html);
         Assert.Contains("data-discard", html);
         // the save button is a plain submit button inside the form: without script the form is sent as ever and the bar is always there

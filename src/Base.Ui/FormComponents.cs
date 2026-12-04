@@ -29,8 +29,8 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
 
     public void Write(ref Html h)
     {
-        Begin(ref h, action, Layout, Id, Get);
-        if (Settings && !Get) { h.Use("kit.js"); h.Flag(DataSettings); }
+        if (Settings && !Get) h.Use("kit.js");
+        Begin(ref h, action, Layout, Id, Get, Settings && !Get);
         // a form with an id says which form it is in its post, so a page of several forms knows which one was sent and the others keep their own values (FormState)
         if (!Get && Id is not null) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, FormState.FormField); h.Set(Attr.Value, Id); }
         // a failure that belongs to no field ("this name is taken") stands at the top of the form that was posted (else the first form of the page), in words (FORM-02), unless the page took it into its own hands (read Form.Problem)
@@ -44,10 +44,11 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     }
 
     /// <summary>Opens a form and writes its hidden token. For a component that writes its own markup (a button of a row): it closes the form itself.</summary>
-    internal static void Begin(ref Html h, string action, string layout, string? id = null, bool get = false)
+    internal static void Begin(ref Html h, string action, string layout, string? id = null, bool get = false, bool settings = false)
     {
         h.Open(Tag.Form); if (layout.Length > 0) h.Class(layout);
         if (id is not null) h.Set(Attr.Id, id);
+        if (settings) h.Flag(DataSettings);
         h.Set(Attr.Method, get ? "get" : "post"); h.Set(Attr.Action, action);
         if (!get && h.FormToken is { } token) Token(ref h, token);
     }

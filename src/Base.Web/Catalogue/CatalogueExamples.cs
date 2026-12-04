@@ -44,6 +44,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "List and detail side by side", "The page of one entry with its list (SHELL-05): from 1024 px the list stands on the left and the entry on the right and each scrolls on its own; below that the page shows only the entry, as a page of its own. Every entry is a real link, the one shown is marked. Make the window narrower than 1024 px to see the phone.", typeof(SplitView))]
+    private static IComponent SplitViewExample()
+    {
+        // show
+        return new SplitView("catalog.split.label",
+            [new SplitItem("/base/catalog", "Family trip", "Open since Monday", Current: true), new SplitItem("/base/catalog", "Insurance"), new SplitItem("/base/catalog", "School plan")],
+            new Card("catalog.split.detail", new El(Tag.P, new T("catalog.card.text")).Class("muted")));
+        // end
+    }
+
     [Example("Frame", "Action bar", "The main step of a page or something that waits for a decision. On a phone it is folded into the pill (the first primary link is the plus, the other actions are in the three-dots menu), on a wide screen it floats at the bottom of the content (here it is held in its box).", typeof(ActionBar))]
     private static IComponent ActionBarExample()
     {

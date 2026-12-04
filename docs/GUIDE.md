@@ -111,6 +111,10 @@ A form of settings is `Form.ForSettings(action, fields..., new SaveBar())` (or `
 
 On a settings place the side list and the pill show "Back to the app" and the settings places, and the person menu has ONE entry "Settings". The app's `Foot` place is its first settings place; another page of the app joins the menu with `new Place("/settings/notifications", "notify.title", "bell", Permissions.Session, Settings: true)` (it is in no other menu). A page under a settings place (the app's `/settings/...`) stays in that place by the longest path (SHELL-01).
 
+### A PC page (2.0, SHELL-05)
+
+Nothing to set: an app gets the PC layout when it syncs the base (from 1024 px: 14 px rows of 40 px, the page uses the width, cards of `Layout("columns")` stand in a grid, a row's actions show on hover and focus). The tokens are in `tokens.css` (`--text-row`, `--row-h`, `--gap-card`, `--pad-card`, `--page-narrow`, `--page-max`); an app's own `app.css` may change them. **List and detail side by side:** in the page that shows ONE entry, `page.Add(new SplitView("items.title", entries, detail))` with `entries` a list of `SplitItem(href, title, sub, current)` (the list the person came from, the entry shown marked) and `detail` the usual parts of the page (a card, its actions); leave the layout of the page as `stack`, not `narrow`. From 1024 px the list stands on the left and the entry on the right, each scrolling on its own; below that the page shows only the entry. The start app's `ItemPage` is the example; the catalogue shows it. Rows move by the arrow keys; the menu of a row (`Menu`) opens by Enter, Space and the arrow down.
+
 ## A service
 
 One class, one operation. The framework checks the input, takes the caller, checks the permission in memory, runs a read on the request's one read connection or a write in a transaction of its own (one call, one transaction), commits and counts the call and its trips.
