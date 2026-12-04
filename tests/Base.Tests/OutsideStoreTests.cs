@@ -240,9 +240,9 @@ public class OutsideStoreTests
         await r.Store.SaveAsync(r.Anna, "google", "Account-One", "refresh-live", "access-live", r.Clock.GetUtcNow().AddHours(1), "s", Ct);
         // the same account (any case), whoever queued it: the grant that is alive now would die with it
         await r.Store.QueueRevokeAsync(r.Ben, "google", "an-older-grant-of-the-same-account", "ACCOUNT-ONE", Ct);
-        // a token that IS a live token, whatever the label says
-        await r.Store.QueueRevokeAsync(r.Ben, "google", "refresh-live", ct: Ct);
-        await r.Store.QueueRevokeAsync(r.Ben, "google", "access-live", "another-account", Ct);
+        // a token that IS a live token of the same person (a token is made per grant per person), whatever the label says
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "refresh-live", ct: Ct);
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "access-live", "another-account", Ct);
         // an unrelated token of another account, and the same account label at ANOTHER provider, stay
         await r.Store.QueueRevokeAsync(r.Ben, "google", "token-of-another-account", "another-account", Ct);
         await r.Store.QueueRevokeAsync(r.Ben, "other", "token-at-another-provider", "Account-One", Ct);
@@ -279,7 +279,7 @@ public class OutsideStoreTests
         var first = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
         await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-two", "access-two", until, "s", Ct);       // the person connected again while the refresh was out
         var second = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
-        Assert.Equal(first.Generation + 1, second.Generation);
+        Assert.True(second.Generation > first.Generation);                                                    // from a sequence: new at every connect, never repeated
         // the stale refresh may neither overwrite the new tokens nor mark the new connection as lost
         Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", first.Generation, "stale-access", until, "stale-rotated-refresh", Ct));
         Assert.False(await r.Store.SetStateAsync(r.Anna, "google", first.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
@@ -291,6 +291,38 @@ public class OutsideStoreTests
         var rotated = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
         Assert.Equal(("rotated-refresh", "access-three"), (rotated.RefreshToken, rotated.AccessToken));
         Assert.True(await r.Store.SetStateAsync(r.Anna, "google", second.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+    }
+
+    [Fact]
+    public async Task A_refresh_that_began_before_a_disconnect_and_a_connect_changes_nothing_after_them()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-one", "access-one", until, "s", Ct);
+        var first = (await r.Store.GetAsync(r.Anna, "google", Ct))!;                                          // the refresh begins here
+        Assert.True(await r.Store.ForgetAsync(r.Anna, "google", Ct));                                          // the row is deleted
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-two", "access-two", until, "s", Ct);        // and made again: a counter per row would be at the same number
+        var second = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        Assert.NotEqual(first.Generation, second.Generation);
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", first.Generation, "stale-access", until, "stale-rotated-refresh", Ct));
+        Assert.False(await r.Store.SetStateAsync(r.Anna, "google", first.Generation, OutsideState.NeedsReconnect, "invalid_grant", Ct));
+        await r.Store.RejectAccessAsync(r.Anna, "google", first.Generation, Ct);
+        var now = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        Assert.Equal(("refresh-two", "access-two", OutsideState.Connected, null), (now.RefreshToken, now.AccessToken, now.State, now.RejectedAt));
+    }
+
+    [Fact]
+    public async Task A_queued_token_that_is_a_live_token_of_the_same_person_is_dropped_and_one_of_another_person_is_kept()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SaveAsync(r.Anna, "google", "acc", "refresh-one", "access-one", until, "s", Ct);
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "refresh-one", null, Ct);                               // no label: only the token itself says it is live
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "access-one", null, Ct);
+        await r.Store.QueueRevokeAsync(r.Ben, "google", "refresh-one", null, Ct);                                // the same text for another person is not Anna's token
+        await r.Store.QueueRevokeAsync(r.Anna, "google", "old-token", null, Ct);
+        Assert.Equal([(r.Ben, "refresh-one"), (r.Anna, "old-token")], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => (d.UserId, d.Token)));
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));                      // the two live ones left the queue
     }
 
     [Fact]
