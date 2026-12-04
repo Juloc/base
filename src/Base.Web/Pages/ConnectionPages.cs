@@ -191,7 +191,7 @@ internal sealed class ConnectionsPage(ReadConnections read, SaveHubSettings save
                 hubCheckNotice,
                 new El(Tag.Div,
                     new Button("common.save") { Name = "do", Value = "hub-save", IconName = Ic.Check },
-                    new Button("hub.check", ButtonKind.Outline) { Name = "do", Value = "hub-check", IconName = null },
+                    new Button("hub.check", ButtonKind.Outline) { Name = "do", Value = "hub-check", IconName = Ic.CheckCircle },
                     hub.Url is null ? new Nothing() : new LinkButton(Address + "/hub/remove", "hub.remove", ButtonKind.QuietDanger) { IconName = Ic.Trash }).Class("form-actions").Class("reverse"))));
         page.Add(new Card("hub.enter",
             new EnterLine("hub.return_address", _origin + HubPaths.Callback),
