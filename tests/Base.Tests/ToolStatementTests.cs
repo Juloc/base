@@ -20,7 +20,7 @@ public sealed class ToolStatementTests
 {
     private const string AzpOfTheAiApp = "ai";
 
-    private sealed class World : IAsyncDisposable
+    internal sealed class World : IAsyncDisposable
     {
         public required TestDb Db;
         public required StartAppKit Kit;
@@ -29,11 +29,11 @@ public sealed class ToolStatementTests
         public required Guid AppId;
         public required UserRow Mia, Bea;
 
-        public static async Task<World> CreateAsync(Func<BaseAppOptions, BaseAppOptions>? options = null, bool configureHub = true)
+        public static async Task<World> CreateAsync(Func<BaseAppOptions, BaseAppOptions>? options = null, bool configureHub = true, Action<Microsoft.AspNetCore.Builder.WebApplicationBuilder>? configure = null)
         {
             var ct = TestContext.Current.CancellationToken;
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: options);
+            var kit = await StartAppKit.StartAsync(db, options: options, configure: configure);
             var hub = await TestHub.StartAsync();
             var key = ConnectRules.NewKey();
             var appId = Guid.NewGuid();
@@ -185,7 +185,7 @@ public sealed class ToolStatementTests
             Assert.True(error);
             Assert.Equal("step_up_needed", Code(text));
             Assert.Contains("second factor", Parse(text)["message"]!.GetValue<string>());
-            Assert.Equal("delete this entry for good", Parse(text)["preview"]!["action"]!.GetValue<string>());
+            Assert.Equal("delete this entry (a copy is kept so it can be restored)", Parse(text)["preview"]!["action"]!.GetValue<string>());
             Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
         }
         // stp only counts with the mode approved: a freed or read statement that says stp is no approval

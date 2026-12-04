@@ -110,7 +110,8 @@ internal sealed class UnfreeTool(AuditStore audit) : Service<string, None>
 /// <summary>One call of an AI as the person sees it: the line of the history (its number), when, the client, the tool, the result, how it came to run and the id of what it made or changed; <see cref="CanUndo"/> says the undo button is offered, <see cref="Undone"/> that it was used.</summary>
 internal sealed record ToolActivityRow(long Line, DateTimeOffset At, string Client, string Tool, string Result, string? Mode, Guid? Id, bool CanUndo, bool Undone);
 
-internal sealed record ToolActivity(IReadOnlyList<ToolActivityRow> Rows);
+/// <summary>The calls of the person's AI and the changes it made (TOOL-06), both newest first.</summary>
+internal sealed record ToolActivity(IReadOnlyList<ToolActivityRow> Rows, IReadOnlyList<AiChangeRow> Changes);
 
 /// <summary>The newest calls of the person's own AI (TOOL-05, from the history by the person's name, never another's) with the undo state of each. A read.</summary>
 [NoTool("what an AI did is for the person to see (TOOL-05)")]
@@ -119,12 +120,20 @@ internal sealed class ReadToolActivity(IServiceProvider services) : Service<None
     /// <summary>How many of the person's newest calls that ran, and of those that did not, the page shows (the two kinds are asked for apart, so a flood of refused calls never hides a call that was done and its undo button).</summary>
     public const int Limit = 100, RefusedLimit = 50;
 
+    /// <summary>How many of the person's newest changes the page shows.</summary>
+    public const int ChangeLimit = 200;
+
     public override ServiceInfo Info => new(Op.Read, Permissions.Session);
 
     protected override async ValueTask<Result<ToolActivity>> Run(Call<None> c)
     {
         var catalog = services.GetRequiredService<ToolCatalog>();
-        var lines = await c.Sql.QueryAsync(AuditStore.ToolActivitySql, AuditStore.Read, c.Ct, c.Caller.Name, Limit, RefusedLimit, Limit * 2);
+        // the calls and the changes in ONE trip (two statements)
+        var batch = c.Sql.Batch();
+        var called = batch.Add(AuditStore.ToolActivitySql, AuditStore.Read, c.Caller.Name, Limit, RefusedLimit, Limit * 2);
+        var changed = batch.Add(AiChangeStore.ListSql, AiChangeStore.ReadRow, c.UserId, ChangeLimit);
+        await batch.RunAsync(c.Ct);
+        var lines = called.Items;
         var undone = lines.Where(l => l.Event == AuditStore.ToolUndoEvent).Select(l => AuditStore.Details(l.Detail ?? "").GetValueOrDefault("of")).Where(o => o is not null).ToHashSet();
         var rows = new List<ToolActivityRow>();
         foreach (var l in lines.Where(l => l.Event is AuditStore.ToolCallEvent or AuditStore.ToolCallRefusedEvent))
@@ -137,7 +146,7 @@ internal sealed class ReadToolActivity(IServiceProvider services) : Service<None
             var canUndo = mode == AiToolState.DoAndTell && d.GetValueOrDefault("result") == "ok" && id is not null && !isUndone && catalog.ByName.TryGetValue(tool, out var entry) && entry.UndoTool is not null;
             rows.Add(new ToolActivityRow(l.Id, l.At, d.GetValueOrDefault("client") ?? "", tool, d.GetValueOrDefault("result") ?? "", mode, id, canUndo, isUndone));
         }
-        return new ToolActivity(rows);
+        return new ToolActivity(rows, changed.Items);
     }
 }
 
@@ -171,6 +180,69 @@ internal sealed class ReleaseToolUndo(AuditStore audit) : Service<long, None>
     protected override async ValueTask<Result<None>> Run(Call<long> c)
     {
         await audit.ReleaseUndoAsync(c.Tx, c.Caller.Name, c.In, c.Ct);
+        return new None();
+    }
+}
+
+/// <summary>One change of the person's own AI with the call it belongs to: whether that call can be undone.</summary>
+internal sealed record AiChangeDetail(AiChangeRow Change, bool CanUndo);
+
+/// <summary>One change of the person's own AI by its number, with the call it belongs to (whether that call can be undone); another person's change is "not found". A read.</summary>
+[NoTool("what an AI changed is for the person to see (TOOL-05, TOOL-06)")]
+internal sealed class ReadAiChange(IServiceProvider services) : Service<long, AiChangeDetail>
+{
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
+
+    protected override async ValueTask<Result<AiChangeDetail>> Run(Call<long> c)
+    {
+        var rows = await c.Sql.QueryAsync(AiChangeStore.OneSql, AiChangeStore.ReadRow, c.Ct, c.UserId, c.In);
+        if (rows.Count != 1) return Error.NotFound();
+        var change = rows[0];
+        // the undo of the call the change belongs to: the same conditions as the list of calls (a do-and-tell call that went well, not undone before, with a tool that names its undo)
+        var lines = await c.Sql.QueryAsync("select id, at, user_name, event, detail, ip from account_audit where user_name = $1 and (id = $2 or (event = $3 and detail like $4))", AuditStore.Read, c.Ct, c.Caller.Name, change.CallLine, AuditStore.ToolUndoEvent, $"of={change.CallLine} %");
+        var call = lines.FirstOrDefault(l => l.Id == change.CallLine && l.Event == AuditStore.ToolCallEvent);
+        var canUndo = false;
+        if (call is not null && !lines.Any(l => l.Event == AuditStore.ToolUndoEvent))
+        {
+            var d = AuditStore.Details(call.Detail ?? "");
+            canUndo = d.GetValueOrDefault("mode") == AiToolState.DoAndTell && d.GetValueOrDefault("result") == "ok" && Guid.TryParse(d.GetValueOrDefault("id"), out _)
+                && services.GetRequiredService<ToolCatalog>().ByName.TryGetValue(d.GetValueOrDefault("tool") ?? "", out var entry) && entry.UndoTool is not null;
+        }
+        return new AiChangeDetail(change, canUndo);
+    }
+}
+
+/// <summary>What <see cref="ClaimAiRestore"/> found: the delete tool (it names the restore service) and the row to put back.</summary>
+internal sealed record AiRestoreRun(string Tool, AiArchived Row);
+
+/// <summary>
+/// The first step of restoring a deleted row from the page (TOOL-06): marks the person's OWN archived row as restored before the restore runs, so a second press, or two at once, finds it claimed and does nothing (a restore must never run twice: the second would put
+/// a copy back). The row must be the person's and not restored; otherwise "not found" and nothing is marked, so another person can never restore it. When the restore then fails, <see cref="ReleaseAiRestore"/> takes the mark back.
+/// </summary>
+[NoTool("an AI never restores for itself (TOOL-06)")]
+internal sealed class ClaimAiRestore(IServiceProvider services, TimeProvider clock) : Service<Guid, AiRestoreRun>
+{
+    public override ServiceInfo Info => new(Op.Write, Permissions.Session);
+
+    protected override async ValueTask<Result<AiRestoreRun>> Run(Call<Guid> c)
+    {
+        var claim = await AiChangeStore.ClaimRestoreAsync(c.Tx, c.UserId, c.In, clock.GetUtcNow(), c.Ct);
+        if (claim is null) return Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).");
+        // a tool that is gone, or names no restore any more: the mark is rolled back with the error
+        if (!services.GetRequiredService<ToolCatalog>().ByName.TryGetValue(claim.Tool, out var tool) || tool.Restore is null) return Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).");
+        return new AiRestoreRun(claim.Tool, new AiArchived(claim.Entity, claim.EntityId, claim.Content));
+    }
+}
+
+/// <summary>Takes the mark of a claimed restore back when the restore itself failed, so the person may press again.</summary>
+[NoTool("an AI never restores for itself (TOOL-06)")]
+internal sealed class ReleaseAiRestore : Service<Guid, None>
+{
+    public override ServiceInfo Info => new(Op.Write, Permissions.Session);
+
+    protected override async ValueTask<Result<None>> Run(Call<Guid> c)
+    {
+        await AiChangeStore.ReleaseRestoreAsync(c.Tx, c.UserId, c.In, c.Ct);
         return new None();
     }
 }
