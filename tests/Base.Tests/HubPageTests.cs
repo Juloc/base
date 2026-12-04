@@ -383,12 +383,12 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync();
         var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
-            .Where(e => e.RoutePattern.RawText!.StartsWith("/api", StringComparison.Ordinal))
+            .Where(e => e.RoutePattern.RawText!.StartsWith("/api", StringComparison.Ordinal))      // the doors of the outside accounts lie outside /api and have their own test (OutsideDoorTests)
             .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["*"]).Select(m => m + " " + e.RoutePattern.RawText))
             .Order().ToArray();
         // the ONE list: the raw doors, and the services that carry [ServiceEndpoint] (a System service is never on it, a mapped one never missing)
         var declared = ServiceEndpoints.Declared(w.Kit.App.Services, w.Kit.App.Services.GetRequiredService<BaseAppOptions>().Doors).Select(d => d.Method + " " + d.Path);
-        Assert.Equal(RawDoors.Of(w.Kit.App.Services.GetRequiredService<BaseAppOptions>()).Select(d => d.Method + " " + d.Path).Concat(declared).Concat(w.Kit.App.Services.GetRequiredService<LiveStreams>().Mapped.Select(m => m.Method + " " + m.Path)).Order().ToArray(), mapped);
+        Assert.Equal(RawDoors.Of(w.Kit.App.Services.GetRequiredService<BaseAppOptions>()).Where(d => d.Path.StartsWith("/api", StringComparison.Ordinal)).Select(d => d.Method + " " + d.Path).Concat(declared).Concat(w.Kit.App.Services.GetRequiredService<LiveStreams>().Mapped.Select(m => m.Method + " " + m.Path)).Order().ToArray(), mapped);
         // the hub's three paths are the ones 0.x had: the hub knows them
         Assert.Equal("/api/auth/hub/begin", HubPaths.Begin);
         Assert.Equal("/api/auth/hub/callback", HubPaths.Callback);

@@ -191,6 +191,8 @@ public partial class RuleFileTests
             {
                 var host = m.Groups[1].Value;
                 if (host is "localhost" or "127.0.0.1" or "www.w3.org" or "aka.ms" or "goo.gl" or "schemas.openid.net" || host.EndsWith(".example", StringComparison.Ordinal) || host.EndsWith(".test", StringComparison.Ordinal) || host == "example.com") continue;
+                // the one config of Google's public OAuth endpoints (OutsideProviders.Google, decision 367): public addresses of a service, not private ones, and in this one file only
+                if ((host is "accounts.google.com" or "oauth2.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
             }
         Assert.True(findings.Count == 0, "possibly private (SEC-06):\n" + string.Join("\n", findings.Distinct().Take(30)));
@@ -237,7 +239,7 @@ public partial class RuleFileTests
     [Fact]
     public void Only_the_documented_environment_settings_exist()
     {
-        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "ASPNETCORE_HTTP_PORTS"];
+        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "BASE_OUTSIDE_STANDIN", "ASPNETCORE_HTTP_PORTS"];
         var used = Code().SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?:cfg|Configuration|configuration)\[""([^""]+)""\]|GetEnvironmentVariable\(""([^""]+)""\)")
             .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
