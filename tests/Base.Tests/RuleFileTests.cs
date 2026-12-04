@@ -381,8 +381,8 @@ public partial class RuleFileTests
     public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
     {
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Contains("@keyframes drift", styles);
-        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\) \{[^}]*body::before[^}]*animation: none", styles);
+        Assert.DoesNotContain("@keyframes drift", styles);      // the page background stands still (decision 368)
+        Assert.DoesNotMatch(@"(?m)^body::before[^\n]*animation:", styles);
         Assert.DoesNotMatch(@"\.(card|panel|tile)[^{]*:(hover|active)\s*\{[^}]*(transform|translate|rotate|scale)", styles);      // no lifting, moving or tilting of a card
     }
 

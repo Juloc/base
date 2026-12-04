@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+The owner's seven kit points from a live app (decision 368). **This changes the look of every app at its next sync** (`src/Base.Ui/Kit/kit.css`); shown to the owner in pictures before a release.
+
+**What breaks: nothing.** Classes keep their names; `.flash` stays and has no look.
+
+- **The page background stands still** (point 7): the `drift` animation of `body::before` is gone; the gradient stays as a plain, fixed surface.
+
 ## 1.4.0 (2026-12-03)
 
 Kit parts, slice 1 (CODE-07, decision 362): **the parts that apps wrote themselves as stopgaps are base parts now**, each a public component with a living example in the catalogue and a section in `Kit/demo.html`; the plan and the rest is `docs/KIT-PARTS.md`. No page of the base uses them yet.
