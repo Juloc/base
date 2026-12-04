@@ -3320,3 +3320,14 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .rc:not([data-live]) .rc-copy { display: none; }                      /* the copy button needs the script; the download link does not */
 .rc-copy .rc-done, .rc-copy[data-done] .rc-label { display: none; }
 .rc-copy[data-done] .rc-done { display: inline; }
+
+/* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
+/* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
+.btn-split > .btn:first-child { min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.sheet-foot .btn-split > .btn:first-child { min-width: min-content; }
+.sheet-foot .btn-split { padding-inline: 0; }     /* the group is not a button: it had the 16 px of the buttons and stood inset from the row */
+@media (max-width: 599px) {
+  .btn-split { display: flex; width: 100%; }
+  .btn-split > .btn:first-child { flex: 1 1 auto; }
+  .sheet-foot .btn-split { grid-column: 1 / -1; }
+}
