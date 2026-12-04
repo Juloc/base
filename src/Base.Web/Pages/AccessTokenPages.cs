@@ -119,7 +119,7 @@ internal sealed class AccessTokenNewPage(ListAccessTokens list, CreateAccessToke
         fields.Add(new FormSwitch("read_only", "tokens.read_only_label", Form, start: true, hintKey: "tokens.read_only_hint"));
         page.AddDialog(new DialogCard("tokens.new", AccessTokensPage.Address,
             [new ProblemNotice(Form.Problem), new Form(AccessTokensPage.Address + "/new", [.. fields]) { Id = id }],
-            [], [new LinkButton(AccessTokensPage.Address, "common.cancel", ButtonKind.Quiet), new Button("tokens.make") { FormId = id, IconName = Ic.Key }]));
+            [], [new LinkButton(AccessTokensPage.Address, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("tokens.make") { FormId = id, IconName = Ic.Key }]));
     }
 }
 
