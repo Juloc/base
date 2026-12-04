@@ -71,8 +71,11 @@ public sealed record ConnectGrantInput(ConnectRequest Request, string[] Scopes, 
 /// <summary>The one-time code of a grant, and whether the origin was connected before.</summary>
 public sealed record ConnectGranted(string Code, bool Reconnect);
 
-/// <summary>What the exchange of a code needs: the code, the verifier and the return address, as the asking app's server sends them.</summary>
-public sealed record ConnectRedeemInput(string Code, string Verifier, string Return);
+/// <summary>
+/// What the exchange of a code needs: the code, the verifier and the return address, as the asking app's server sends them. <see cref="HeldKey"/> is set only when the asking app sent the marker <c>keyKeep=1</c> AND a Bearer key: the key it holds for this
+/// granter. The granter keeps its key only when that is the live key of this very origin (decision 369); anything else makes a fresh key.
+/// </summary>
+public sealed record ConnectRedeemInput(string Code, string Verifier, string Return, string? HeldKey = null);
 
 /// <summary>
 /// What the exchange gives. <see cref="Key"/> is the key, once, in here and nowhere else (the database keeps only its hash), when this exchange MADE one; it is null when the app's live key was KEPT (a reconnect, decision 369): a key is never

@@ -65,12 +65,12 @@ public sealed class DenyConnect(ConnectOptions options, AuditStore audit) : Serv
 }
 
 /// <summary>
-/// The exchange (<c>POST /api/connect/token</c>): the server of the asking app gives the code, the verifier and the return address, and gets the key once; when the origin already holds a live key it keeps it (and adds the rights), unless the code
-/// was granted for <c>newKey=1</c> (decision 369). No session: the code, its verifier and the return address are the proof. A wrong verifier or return
+/// The exchange (<c>POST /api/connect/token</c>): the server of the asking app gives the code, the verifier and the return address, and gets the key once; when the asking app proves it holds the live key of this very origin (the marker <c>keyKeep=1</c> and that key as Bearer) the key is kept and rights are added, unless the code
+/// was granted for <c>newKey=1</c>; every other exchange makes a fresh key (decision 369). No session: the code, its verifier and the return address are the proof. A wrong verifier or return
 /// address uses the code up; a second presentation of a redeemed code fails and, with the right verifier and return address, takes back what the code made (RFC 6749 4.1.2). The history gets an entry for every exchange, replay and failed try of a real
 /// code (never the code, the verifier or a key; a code nobody issued leaves none). Execute: the logic owns its transaction, and the doors count wrong tries per address before anything is compared.
 /// </summary>
-public sealed class RedeemConnect(ConnectStore store) : Service<ConnectRedeemInput, ConnectRedeemed>
+public sealed class RedeemConnect(ConnectStore store, ConnectOptions options) : Service<ConnectRedeemInput, ConnectRedeemed>
 {
     public override ServiceInfo Info => ServiceInfo.Public(Op.Execute);
 
@@ -85,7 +85,7 @@ public sealed class RedeemConnect(ConnectStore store) : Service<ConnectRedeemInp
 
     protected override async ValueTask<Result<ConnectRedeemed>> Run(Call<ConnectRedeemInput> c)
     {
-        var result = await store.RedeemAsync(ConnectRules.Hash(c.In.Code), c.In.Verifier, ConnectRules.Canonical(c.In.Return)!, c.Client.Address, c.Ct);
+        var result = await store.RedeemAsync(ConnectRules.Hash(c.In.Code), c.In.Verifier, ConnectRules.Canonical(c.In.Return)!, c.Client.Address, c.In.HeldKey, [.. options.Scopes.Select(s => s.Key)], c.Ct);
         return result.Outcome == ConnectRedeem.Ok ? result.Redeemed! : Error.Invalid("invalid_grant", "The code is not valid (anymore).");
     }
 }
