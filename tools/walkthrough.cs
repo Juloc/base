@@ -186,7 +186,7 @@ var skippedBehaviours = new List<string>();
         if (r.Script && r.DeferredFailed > 0) Fault($"{r.DeferredFailed} deferred part(s) failed to load");
         if (!r.Script && r.DeferredNoLink > 0) Fault($"{r.DeferredNoLink} deferred part(s) show no plain link without script (PAGE-01)");
         foreach (var form in r.FormsWithoutSubmit.Distinct()) Fault($"the form '{form}' has no way to be sent without script (PAGE-01)");
-        foreach (var b in r.ButtonsWithoutIcon.Distinct()) Fault($"the button '{b}' in an action row has no icon at its start (KIT-03, a proposal pending the owner's yes)");
+        foreach (var b in r.ButtonsWithoutIcon.Distinct()) Fault($"the button '{b}' in an action row has no icon at its start (KIT-03)");
         foreach (var x in r.Console.Distinct()) Fault("console: " + x);
         foreach (var x in r.Requests.Distinct()) Fault("request: " + x);
     }
@@ -330,7 +330,7 @@ var skippedBehaviours = new List<string>();
                     if (els.filter((e) => e.tagName === 'INPUT' && textTypes.includes(e.type)).length === 1) continue;
                     unsent.push(f.getAttribute('action') || f.id || '?');
                   }
-                  // KIT-03 (a proposal, pending the owner's yes): a text button in an action row, a sheet's foot or a split button has an icon at its start (an icon-only button has no text and is left out, and so is a toggle: its words change when it is pressed)
+                  // KIT-03: a text button in an action row, a sheet's foot or a split button has an icon at its start (an icon-only button has no text and is left out, and so is a toggle: its words change when it is pressed)
                   const bare = [...document.querySelectorAll('.sheet-foot .btn, .form-actions .btn, .btn-split .btn, .action-bar .btn')]
                     .filter((b) => !b.classList.contains('icon-only') && !b.closest('.bulk-tools') && !b.hasAttribute('aria-pressed') && b.textContent.trim().length > 0 && !b.querySelector('svg.icon') && (b.getClientRects().length > 0 || b.closest('.split-pop')))
                     .map((b) => b.textContent.trim().slice(0, 30));
