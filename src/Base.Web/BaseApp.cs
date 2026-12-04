@@ -55,6 +55,8 @@ public static class BaseApp
         ApiDoor.Validate(options.Doors, RawDoors.Reserved);      // an own door (SEC-07) may not lie on what the base serves
         options.Connect?.Check();           // a scope that cannot be used stops the start (CONTRACT-03)
         options.Tools.Check();              // the limits of the tool door (TOOL-05)
+        options.Outside?.Check(Microsoft.Extensions.Hosting.HostEnvironmentEnvExtensions.IsDevelopment(builder.Environment));      // a provider that cannot be used stops the start (decision 367)
+        services.AddSingleton(new OutsideRegistry(options.Outside?.Providers ?? []));
         services.AddSingleton(options);
         services.AddSingleton(info);
         services.AddSingleton(options.Connect ?? ConnectOptions.Off);     // before the accounts, which only add the "off" value when nobody did
