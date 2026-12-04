@@ -3331,3 +3331,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
   .btn-split > .btn:first-child { flex: 1 1 auto; }
   .sheet-foot .btn-split { grid-column: 1 / -1; }
 }
+/* 2: opened, the main part, the arrow and the alternatives are one opened control: the arrow turned (already), the seam closed, the ring of an open dropdown round the whole */
+.btn-split:has(> .split-wrap[open]) { border-radius: 26px; box-shadow: var(--ring); }
+.btn-split:has(> .split-wrap[open]) > .btn:first-child, .btn-split:has(> .split-wrap[open]) > .split-wrap > summary.split-more { transform: none; }
+.btn-split:has(> .split-wrap[open]) > .split-wrap > summary.split-more { margin-inline-start: 0; }
