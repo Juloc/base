@@ -45,6 +45,24 @@ internal sealed class TestHub : IAsyncDisposable
     public const string RotatedKid = "test-key-2";
     public int JwksRequests { get; private set; }
 
+    // ---- the install link (decision 370, the hub's contract 5.2): POST /api/connect/token with {grant: "install", code, origin} ----
+
+    public const string InstallKey = "cak_install_key_0000000000000000", InstallAiKey = "cak_install_ai_0000000000000000", InstallSecret = "install-client-secret-0000";
+    /// <summary>The code the hub accepts, once, for <see cref="InstallOrigin"/> (the shape of the real one: <c>jos_inst_</c> and 43 characters).</summary>
+    public string InstallCode { get; set; } = "jos_inst_" + "Abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG";
+    public string InstallOrigin { get; set; } = "https://app.example";
+    /// <summary>The origin the hub calls itself in its answer (<c>base</c> and the sign-in issuer); the tests reach it under another name.</summary>
+    public string InstallBase { get; set; } = "https://hub.example";
+    /// <summary>What <c>signin.issuer</c> says when it is not <see cref="InstallBase"/>.</summary>
+    public string? InstallIssuer { get; set; }
+    public bool InstallKeyKept { get; set; }
+    public bool InstallAiKeyKept { get; set; }
+    public bool InstallWithAi { get; set; } = true;
+    public string InstallAiBase { get; set; } = "https://ai.example";
+    public string[] InstallScopes { get; set; } = ["signin", "ai", "tools"];
+    public bool InstallUsed { get; private set; }
+    public List<(string Body, string? Authorization)> InstallRequests { get; } = [];
+
     private TestHub() => _app = WebApplication.CreateSlimBuilder().Build();
 
     public static async Task<TestHub> StartAsync()
@@ -84,6 +102,27 @@ internal sealed class TestHub : IAsyncDisposable
             JwksRequests++;
             var p = (Rotated ? OtherKey : Key).ExportParameters(false);
             return Results.Json(new { keys = new[] { new { kty = "EC", crv = "P-256", x = B64(p.Q.X!), y = B64(p.Q.Y!), kid = Rotated ? RotatedKid : Kid, use = "sig", alg = "ES256" } } });
+        });
+        app.MapPost("/api/connect/token", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            InstallRequests.Add((body, ctx.Request.Headers.Authorization.Count == 0 ? null : ctx.Request.Headers.Authorization.ToString()));
+            IResult Refused() => Results.Json(new { error = new { code = "invalid_grant", message = "no" } }, statusCode: 400);
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            string? Text(string name) => root.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            if (Text("grant") != "install" || InstallUsed) return Refused();
+            InstallUsed = true;                       // the code is single use; a wrong origin burns it, as at the real hub
+            if (Text("code") != InstallCode || Text("origin") != InstallOrigin) return Refused();
+            var answer = new Dictionary<string, object?>
+            {
+                ["appId"] = "app-install-1", ["scopes"] = InstallScopes, ["base"] = InstallBase,
+                ["signin"] = new { issuer = InstallIssuer ?? InstallBase, clientId = "installed-app", clientSecret = InstallSecret },
+            };
+            if (InstallKeyKept) answer["keyKept"] = true; else answer["key"] = InstallKey;
+            if (InstallWithAi) answer["ai"] = InstallAiKeyKept ? new { @base = InstallAiBase, keyKept = true } : (object)new { @base = InstallAiBase, key = InstallAiKey };
+            return Results.Json(answer);
         });
         app.MapGet("/api/about", () => AboutName is null ? Results.Unauthorized() : Results.Json(new { name = AboutName }));
         app.MapPost("/oidc/token", async (HttpContext ctx) =>
