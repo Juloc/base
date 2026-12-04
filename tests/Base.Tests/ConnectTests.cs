@@ -217,7 +217,7 @@ public class ConnectTests
         public ManualTime Time => Kit.Accounts.Clock;
         public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-        public string Url(Pkce p, string ret = Return, string want = "demo.read", string? state = "state-of-the-asking-app-0001", string? app = "Calendar", string method = "S256")
+        public string Url(Pkce p, string ret = Return, string want = "demo.read", string? state = "state-of-the-asking-app-0001", string? app = "Calendar", string method = "S256", bool newKey = false)
         {
             var pairs = new List<string>();
             if (app is not null) pairs.Add("app=" + Uri.EscapeDataString(app));
@@ -226,6 +226,7 @@ public class ConnectTests
             if (state is not null) pairs.Add("state=" + Uri.EscapeDataString(state));
             pairs.Add("code_challenge=" + Uri.EscapeDataString(p.Challenge));
             pairs.Add("code_challenge_method=" + method);
+            if (newKey) pairs.Add("newKey=1");
             return "/connect?" + string.Join('&', pairs);
         }
 
@@ -255,10 +256,15 @@ public class ConnectTests
             return Q(GoneOn(response, html), "code");
         }
 
-        public async Task<(HttpStatusCode Status, string Body, HttpResponseMessage Response)> ExchangeAsync(string? code, string verifier, string ret = Return, string? raw = null)
+        /// <summary>The exchange as the asking app's server sends it. <paramref name="keyKeep"/> is the marker (decision 369: "1" or 1 is valid, anything else is a mistake) and <paramref name="bearer"/> the key the app says it holds.</summary>
+        public async Task<(HttpStatusCode Status, string Body, HttpResponseMessage Response)> ExchangeAsync(string? code, string verifier, string ret = Return, string? raw = null, object? keyKeep = null, string? bearer = null)
         {
-            var json = raw ?? JsonSerializer.Serialize(new { code, code_verifier = verifier, @return = ret });
-            var response = await Kit.Client.PostAsync("/api/connect/token", new StringContent(json, Encoding.UTF8, "application/json"), Ct);
+            var fields = new Dictionary<string, object?> { ["code"] = code, ["code_verifier"] = verifier, ["return"] = ret };
+            if (keyKeep is not null) fields["keyKeep"] = keyKeep;
+            var json = raw ?? JsonSerializer.Serialize(fields);
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/connect/token") { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+            if (bearer is not null) request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + bearer);
+            var response = await Kit.Client.SendAsync(request, Ct);
             return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct), response);
         }
 
@@ -271,16 +277,17 @@ public class ConnectTests
             return await Kit.Client.SendAsync(request, Ct);
         }
 
-        /// <summary>The whole way: open, allow, exchange. The key the app got.</summary>
-        public async Task<(string Key, JsonElement Answer)> ConnectAsync(Pkce? pkce = null, string ret = Return, string? app = "Calendar")
+        /// <summary>The whole way: open, allow, exchange. The key the app got: it is there unless the app proved it holds the live key (<c>hold</c>, decision 369): then the key is kept, the answer says <c>keyKept</c> and the key is null.</summary>
+        public async Task<(string Key, JsonElement Answer)> ConnectAsync(Pkce? pkce = null, string ret = Return, string? app = "Calendar", string want = "demo.read", bool newKey = false, string? hold = null, params (string Name, string Value)[] ticks)
         {
             pkce ??= Pkce.New();
-            var url = Url(pkce, ret, app: app);
-            var code = await CodeAsync(url);
-            var (status, body, _) = await ExchangeAsync(code, pkce.Verifier, ret);
+            var url = Url(pkce, ret, want: want, app: app, newKey: newKey);
+            var code = await CodeAsync(url, ticks);
+            // hold: the key the asking app holds; it sends the marker and that key as Bearer (decision 369), else it sends neither
+            var (status, body, _) = await ExchangeAsync(code, pkce.Verifier, ret, keyKeep: hold is null ? null : "1", bearer: hold);
             Assert.Equal(HttpStatusCode.OK, status);
             var answer = JsonDocument.Parse(body).RootElement.Clone();
-            return (answer.GetProperty("key").GetString()!, answer);
+            return (answer.TryGetProperty("key", out var key) ? key.GetString()! : null!, answer);
         }
 
         public Task StaleAsync() => Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", Admin.Id);
@@ -858,29 +865,284 @@ public class ConnectTests
     // ---- reconnecting ----
 
     [Fact]
-    public async Task Connecting_the_same_origin_again_replaces_the_key_and_the_old_one_stops()
+    public async Task Connecting_the_same_origin_again_keeps_the_key_and_only_adds_rights_and_the_answer_says_so()
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, a1) = await w.ConnectAsync();
+        Assert.False(a1.TryGetProperty("keyKept", out _));
         await w.FreshAsync();
-        var (second, a2) = await w.ConnectAsync();
-        Assert.NotEqual(first, second);
+        var (second, a2) = await w.ConnectAsync(want: "demo.write", hold: first, ticks: [("scope_demo.write", "1")]);
+        // the key is NOT sent again and the answer says it was kept; the rights are what the key held and what was added
+        Assert.Null(second);
+        Assert.False(a2.TryGetProperty("key", out _));
+        Assert.True(a2.GetProperty("keyKept").GetBoolean());
         Assert.Equal(a1.GetProperty("appId").GetString(), a2.GetProperty("appId").GetString());      // one entry per origin
+        Assert.Equal(["demo.read", "demo.write"], a2.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        // the first key still works, for the old right and for the new one; the database holds the same hash as before
         var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
-        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
-        Assert.NotNull(await apps.CheckAsync(second, "demo.read", World.Ct));
-        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(second)).StatusCode);
-        // an origin that was unlinked can be connected again: the entry lives on with a new key
+        Assert.NotNull(await apps.CheckAsync(first, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(first, "demo.write", World.Ct));
+        Assert.Equal(ConnectRules.Hash(first), await w.Db.ScalarAsync<string>("select key_hash from connected_apps"));
+        Assert.Contains("connect.exchange | (connect) | Calendar (https://cal.example) scopes=demo.read,demo.write key kept", await w.HistoryAsync());
+        // asking for a right it already holds changes nothing; the one entry stays one entry
         await w.FreshAsync();
-        var (third, _) = await w.ConnectAsync();
+        var (_, a3) = await w.ConnectAsync(hold: first);
+        Assert.True(a3.GetProperty("keyKept").GetBoolean());
+        Assert.Equal(["demo.read", "demo.write"], a3.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        // unlinking with the key takes the key and every right back
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(first)).StatusCode);
+        Assert.Null(await apps.CheckAsync(first, "demo.write", World.Ct));
+        // an origin that was unlinked can be connected again: the entry lives on with a NEW key, and only the rights of this grant stand (what was taken back stays taken back)
+        await w.FreshAsync();
+        var (third, a4) = await w.ConnectAsync();
+        Assert.NotNull(third);
+        Assert.NotEqual(first, third);
+        Assert.Equal(["demo.read"], a4.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
         Assert.NotNull(await apps.CheckAsync(third, "demo.read", World.Ct));
+        Assert.Null(await apps.CheckAsync(third, "demo.write", World.Ct));
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is null"));
         // another origin is another entry
         await w.FreshAsync();
         await w.ConnectAsync(ret: "https://other.example/back");
         Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    [Fact]
+    public async Task A_reconnect_never_removes_a_right_even_when_the_person_ticks_less_or_another_right_and_the_union_is_cut_to_what_is_declared_now()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: [("scope_demo.write", "1")]);
+        await w.FreshAsync();
+        // asks for demo.read only, the person ticks demo.read: demo.write stays
+        var (_, again) = await w.ConnectAsync(hold: key);
+        Assert.Equal(["demo.read", "demo.write"], again.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.NotNull(await apps.CheckAsync(key, "demo.write", World.Ct));
+        Assert.Equal("demo.read,demo.write", await w.Db.ScalarAsync<string>("select array_to_string(scopes, ',') from connected_apps"));
+        // a right this app does not declare any more (the row of an older version still holds it) lives on nowhere: it opens nothing at a door and is cut from the union at the next connect
+        await w.Db.ExecAsync("update connected_apps set scopes = array['demo.read', 'demo.write', 'gone.scope']");
+        Assert.Null(await apps.CheckAsync(key, "gone.scope", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        await w.FreshAsync();
+        var (_, cut) = await w.ConnectAsync(hold: key);
+        Assert.True(cut.GetProperty("keyKept").GetBoolean());
+        Assert.Equal(["demo.read", "demo.write"], cut.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        Assert.Equal("demo.read,demo.write", await w.Db.ScalarAsync<string>("select array_to_string(scopes, ',') from connected_apps"));
+    }
+
+    [Fact]
+    public async Task With_newKey_the_new_key_holds_only_the_rights_of_this_grant_so_a_rotation_after_a_leak_can_narrow()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: [("scope_demo.write", "1")]);
+        await w.FreshAsync();
+        var p = Pkce.New();
+        var page = await w.OpenAsync(w.Url(p, newKey: true));
+        Assert.Contains("only the rights you tick below", StartAppKit.Plain(page.Html));                // the page says it in words
+        var (renewed, narrow) = await w.ConnectAsync(p, newKey: true, hold: key);                         // even with the proof of the old key: newKey wins
+        Assert.NotNull(renewed);
+        Assert.Equal(["demo.read"], narrow.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(renewed, "demo.read", World.Ct));
+        Assert.Null(await apps.CheckAsync(renewed, "demo.write", World.Ct));
+        Assert.Equal("demo.read", await w.Db.ScalarAsync<string>("select array_to_string(scopes, ',') from connected_apps"));
+    }
+
+    [Fact]
+    public async Task With_newKey_a_reconnect_makes_a_new_key_and_the_old_one_stops_and_the_word_must_be_one()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, a1) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var p = Pkce.New();
+        var page = await w.OpenAsync(w.Url(p, newKey: true));
+        Assert.Contains("asks for a new key", StartAppKit.Plain(page.Html));                          // the page says that the key will be renewed
+        var (second, a2) = await w.ConnectAsync(p, newKey: true, hold: first);
+        Assert.NotNull(second);
+        Assert.NotEqual(first, second);
+        Assert.False(a2.TryGetProperty("keyKept", out _));
+        Assert.Equal(a1.GetProperty("appId").GetString(), a2.GetProperty("appId").GetString());
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(second, "demo.read", World.Ct));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
+        Assert.Contains("connect.exchange | (connect) | Calendar (https://cal.example) scopes=demo.read new key", await w.HistoryAsync());
+        // a plain page without newKey does not say it; the word is 1 or left out, anything else is an error page
+        await w.FreshAsync();
+        Assert.DoesNotContain("asks for a new key", StartAppKit.Plain((await w.OpenAsync(w.Url(Pkce.New()))).Html));
+        var bad = await w.OpenAsync(w.Url(Pkce.New()) + "&newKey=yes");
+        Assert.Equal(HttpStatusCode.BadRequest, bad.Response.StatusCode);
+        Assert.Contains("newKey", bad.Html);
+        // the first connect of an origin is a new key whatever newKey says
+        await w.FreshAsync();
+        var (other, _) = await w.ConnectAsync(ret: "https://other.example/back", newKey: false);
+        Assert.NotNull(other);
+    }
+
+    [Fact]
+    public async Task A_revoked_key_is_renewed_by_a_reconnect_even_without_newKey_and_the_old_one_stays_dead()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, _) = await w.ConnectAsync();
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        // the administrator takes the key back; a reconnect makes a fresh one (nothing live is kept), the old one stays dead
+        await w.Db.ExecAsync("update connected_apps set key_hash = null, revoked_at = now()");
+        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
+        await w.FreshAsync();
+        var (renewed, a2) = await w.ConnectAsync(hold: first);                                   // the app still holds the dead key and says so: a key that is not live is never kept
+        Assert.NotNull(renewed);
+        Assert.False(a2.TryGetProperty("keyKept", out _));
+        Assert.NotNull(await apps.CheckAsync(renewed, "demo.read", World.Ct));
+        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
+    }
+
+    [Fact]
+    public async Task A_code_that_kept_the_key_made_none_so_its_replay_takes_nothing_back()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.write"), ("scope_demo.write", "1"));
+        var first = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: "1", bearer: key);
+        Assert.True(JsonDocument.Parse(first.Body).RootElement.GetProperty("keyKept").GetBoolean());
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        // the replay with the holder's proof: the code made no key, so there is nothing to take back; the key of the first connect works as before
+        var replay = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: "1", bearer: key);
+        Assert.Equal("invalid_grant", World.ErrorCode(replay.Body));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.write", World.Ct));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null"));
+        Assert.DoesNotContain("connect.reuse", await w.HistoryAsync());
+        Assert.Null(await w.Db.ScalarAsync<string?>("select key_hash from connect_codes where app_id is not null order by created_at desc limit 1"));
+    }
+
+    [Fact]
+    public async Task An_app_that_hands_over_a_second_key_learns_whether_the_key_was_made_and_cannot_forge_keyKept()
+    {
+        var seen = new List<bool>();
+        var options = new ConnectOptions
+        {
+            Scopes = World.Two.Scopes,
+            ExtraFor = (app, made) =>
+            {
+                seen.Add(made);
+                return new Dictionary<string, JsonNode?> { ["ai"] = made ? new JsonObject { ["key"] = "cak_second_key" } : new JsonObject { ["keyKept"] = true }, ["keyKept"] = false, ["Key"] = "not-the-key" };
+            },
+            Extra = _ => throw new InvalidOperationException("ExtraFor is used instead"),
+        };
+        await using var w = await World.CreateAsync(options);
+        var (key, a1) = await w.ConnectAsync();
+        Assert.Equal("cak_second_key", a1.GetProperty("ai").GetProperty("key").GetString());
+        Assert.Equal(["appId", "scopes", "key", "base", "signin", "ai"], a1.EnumerateObject().Select(p => p.Name).ToArray());
+        await w.FreshAsync();
+        var (kept, a2) = await w.ConnectAsync(hold: key);
+        Assert.Null(kept);
+        // the reserved names of the protocol cannot be set by the hook, `keyKept` included: it says true because the key was kept
+        Assert.Equal(["appId", "scopes", "keyKept", "base", "signin", "ai"], a2.EnumerateObject().Select(p => p.Name).ToArray());
+        Assert.True(a2.GetProperty("keyKept").GetBoolean());
+        Assert.True(a2.GetProperty("ai").GetProperty("keyKept").GetBoolean());
+        Assert.Equal([true, false], seen);
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+    }
+
+    [Fact]
+    public async Task An_asker_that_knows_no_marker_gets_a_fresh_key_exactly_as_before_and_the_rights_are_still_the_union()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (first, _) = await w.ConnectAsync();
+        await w.FreshAsync();
+        var (second, a2) = await w.ConnectAsync(want: "demo.write", ticks: [("scope_demo.write", "1")]);             // no marker, no Bearer: an old asking app
+        Assert.NotNull(second);
+        Assert.NotEqual(first, second);
+        Assert.False(a2.TryGetProperty("keyKept", out _));
+        Assert.Equal(["demo.read", "demo.write"], a2.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(second, "demo.write", World.Ct));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    [Fact]
+    public async Task The_key_is_kept_only_when_the_marker_comes_with_the_live_key_of_this_very_origin_as_bearer_else_a_fresh_key_is_made()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        var (other, _) = await w.ConnectAsync(ret: "https://other.example/back");                  // the live key of ANOTHER origin
+        await w.FreshAsync();
+        var (live, _) = await w.ConnectAsync();
+        var dead = live;
+        async Task<(string? Key, JsonElement Answer)> Reconnect(string? marker, string? bearer)
+        {
+            await w.FreshAsync();
+            var pkce = Pkce.New();
+            var code = await w.CodeAsync(w.Url(pkce));
+            var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: marker, bearer: bearer);
+            Assert.Equal(HttpStatusCode.OK, status);
+            var answer = JsonDocument.Parse(body).RootElement.Clone();
+            return (answer.TryGetProperty("key", out var k) ? k.GetString() : null, answer);
+        }
+        // each of these makes a fresh key and stops the old one: the marker without a Bearer, a Bearer without the marker, the key of another origin, a made-up key
+        async Task Fresh(string? marker, string? bearer, string what)
+        {
+            var (key, answer) = await Reconnect(marker, bearer);
+            Assert.NotNull(key);
+            Assert.False(answer.TryGetProperty("keyKept", out _), what);
+            Assert.NotEqual(live, key);
+            Assert.Null(await apps.CheckAsync(live, "demo.read", World.Ct));
+            Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+            Assert.NotNull(await apps.CheckAsync(other, "demo.read", World.Ct));                  // the other origin is never touched
+            dead = live;
+            live = key!;
+        }
+        await Fresh("1", null, "no bearer");
+        await Fresh(null, live, "no marker");
+        await Fresh("1", other, "another origin's key");
+        await Fresh("1", "cak_made-up-0000000000000000000000000000", "a made-up key");
+        // a dead key (an earlier one, the asker did not see the answer of the last exchange) is not kept either: the next connect heals it with a fresh key
+        await Fresh("1", dead, "a dead key");
+        // the live key of this origin with the marker: kept
+        var (none, kept) = await Reconnect("1", live);
+        Assert.Null(none);
+        Assert.True(kept.GetProperty("keyKept").GetBoolean());
+        Assert.NotNull(await apps.CheckAsync(live, "demo.read", World.Ct));
+        Assert.Equal(ConnectRules.Hash(live), await w.Db.ScalarAsync<string>("select key_hash from connected_apps where origin = 'https://cal.example'"));
+        // a key that was revoked is not kept either
+        await w.Db.ExecAsync("update connected_apps set key_hash = null, revoked_at = now() where origin = 'https://cal.example'");
+        var (renewed, again) = await Reconnect("1", live);
+        Assert.NotNull(renewed);
+        Assert.False(again.TryGetProperty("keyKept", out _));
+        // the key never reaches the history
+        Assert.DoesNotContain(live, await w.HistoryAsync());
+        Assert.DoesNotContain(renewed, await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task The_marker_is_1_or_left_out_and_anything_else_is_invalid_request_that_uses_no_code_and_counts_no_wrong_try()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        foreach (var bad in new object[] { "2", "true", "", 2, 0, true, false, new[] { 1 } })
+        {
+            var (status, body, response) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: bad);
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Equal("invalid_request", World.ErrorCode(body));
+            Assert.Null(response.Headers.RetryAfter);
+        }
+        // the code is still there: the marker as the number 1 is the marker (no Bearer: a fresh key)
+        var (okStatus, okBody, _) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: 1);
+        Assert.Equal(HttpStatusCode.OK, okStatus);
+        Assert.True(JsonDocument.Parse(okBody).RootElement.TryGetProperty("key", out _));
+        // a null marker is no marker
+        await w.FreshAsync();
+        var p2 = Pkce.New();
+        var code2 = await w.CodeAsync(w.Url(p2));
+        var raw = "{\"code\":\"" + code2 + "\",\"code_verifier\":\"" + p2.Verifier + "\",\"return\":\"" + Return + "\",\"keyKeep\":null}";
+        var (nullStatus, _, _) = await w.ExchangeAsync(null, p2.Verifier, raw: raw);
+        Assert.Equal(HttpStatusCode.OK, nullStatus);
     }
 
     [Fact]
@@ -1342,11 +1604,14 @@ public class ConnectTests
         Assert.Equal(named, (await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(JsonDocument.Parse(body).RootElement.GetProperty("key").GetString(), World.Ct))!.BaseUrl);
         Assert.Equal("ai", (await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(JsonDocument.Parse(body).RootElement.GetProperty("key").GetString(), World.Ct))!.ClientId);
 
-        // connecting again without an id forgets it: the id belongs to the key, and a key without one cannot use the hub's statements
+        // connecting again without an id forgets it: the id belongs to the key, and a key without one cannot use the hub's statements (the key itself is kept)
+        var key1 = JsonDocument.Parse(body).RootElement.GetProperty("key").GetString()!;
         await w.FreshAsync();
-        var (key2, _) = await w.ConnectAsync();
+        var (key2, again) = await w.ConnectAsync(hold: key1);
+        Assert.Null(key2);
+        Assert.True(again.GetProperty("keyKept").GetBoolean());
         Assert.Null(await w.Db.ScalarAsync<string?>("select client_id from connected_apps"));
-        Assert.Null((await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(key2, World.Ct))!.ClientId);
+        Assert.Null((await w.Kit.App.Services.GetRequiredService<ConnectedApps>().FindAsync(key1, World.Ct))!.ClientId);
 
         // a bad id is an error page here, never a redirect
         var bad = await w.OpenAsync(w.Url(Pkce.New()) + "&client_id=Not%20An%20Id");
