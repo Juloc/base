@@ -330,9 +330,9 @@ var skippedBehaviours = new List<string>();
                     if (els.filter((e) => e.tagName === 'INPUT' && textTypes.includes(e.type)).length === 1) continue;
                     unsent.push(f.getAttribute('action') || f.id || '?');
                   }
-                  // KIT-03 (a proposal, pending the owner's yes): a text button in an action row, a sheet's foot or a split button has an icon at its start (an icon-only button has no text and is left out)
+                  // KIT-03 (a proposal, pending the owner's yes): a text button in an action row, a sheet's foot or a split button has an icon at its start (an icon-only button has no text and is left out, and so is a toggle: its words change when it is pressed)
                   const bare = [...document.querySelectorAll('.sheet-foot .btn, .form-actions .btn, .btn-split .btn, .action-bar .btn')]
-                    .filter((b) => !b.classList.contains('icon-only') && !b.closest('.bulk-tools') && b.textContent.trim().length > 0 && !b.querySelector('svg.icon') && (b.getClientRects().length > 0 || b.closest('.split-pop')))
+                    .filter((b) => !b.classList.contains('icon-only') && !b.closest('.bulk-tools') && !b.hasAttribute('aria-pressed') && b.textContent.trim().length > 0 && !b.querySelector('svg.icon') && (b.getClientRects().length > 0 || b.closest('.split-pop')))
                     .map((b) => b.textContent.trim().slice(0, 30));
                   const parts = [...document.querySelectorAll('b-deferred')];
                   const deferred = { total: parts.length, srcs: parts.map((e) => e.dataset.src),

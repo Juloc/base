@@ -103,7 +103,7 @@ internal sealed class PersonAddPage(ReadRoles readRoles, AddPerson add) : Page
                     new FormControl("name", "people.name", Form, maxLength: 100).Hint("people.name_hint").Hints("off").Raw().Required().Autofocus(),
                     new RoleSelect("role", Form, _roles, start)) { Id = id },
             ],
-            [], [new LinkButton("/people", "common.cancel", ButtonKind.Quiet), new Button("people.add") { FormId = id, IconName = Ic.Plus }]));
+            [], [new LinkButton("/people", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("people.add") { FormId = id, IconName = Ic.Plus }]));
     }
 }
 
