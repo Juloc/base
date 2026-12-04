@@ -280,7 +280,7 @@ public partial class PageBudgetTests
             "GET /settings/access-tokens/ACCESS/revoke => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai-tools => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                        // the person's freed tools: ONE statement (the tools themselves are in memory)
             "GET /settings/ai-tools/set_item_done => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
-            "GET /settings/ai-activity => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                      // the person's own calls and undos: ONE statement
+            "GET /settings/ai-activity => calls=1, trips=2, statements=3, wtrips=0, wstatements=0 " + Default,                      // the person's own calls and undos and the changes of the AI: two statements in ONE trip
             "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
             "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
             "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",

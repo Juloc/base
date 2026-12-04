@@ -18,10 +18,13 @@ public sealed class SetItemDone : Service<DoneChange, None>
     {
         var counts = await c.Tx.QueryAsync("""
             with changed as (update sk_items set done = $3 where id = $1 and user_id = $2 and done is distinct from $3 returning 1)
-            select (select count(*) from changed), (select count(*) from sk_items where id = $1 and user_id = $2)
-            """, static r => (Changed: r.GetInt64(0), Exists: r.GetInt64(1)), c.Ct, c.In.Id, c.UserId, c.In.Done);
-        var (changed, exists) = counts[0];
-        return changed == 1 ? new None() : exists == 1 ? Error.Conflict("item.unchanged", "The entry already is that way.") : Error.NotFound();
+            select (select count(*) from changed), (select count(*) from sk_items where id = $1 and user_id = $2), (select title from sk_items where id = $1 and user_id = $2)
+            """, static r => (Changed: r.GetInt64(0), Exists: r.GetInt64(1), Title: r.IsDBNull(2) ? "" : r.GetString(2)), c.Ct, c.In.Id, c.UserId, c.In.Done);
+        var (changed, exists, title) = counts[0];
+        if (changed != 1) return exists == 1 ? Error.Conflict("item.unchanged", "The entry already is that way.") : Error.NotFound();
+        // tells the base what an AI changed (TOOL-06): the tick, before and after
+        c.Changed("update", "item", c.In.Id.ToString("D"), c.Recording ? new System.Text.Json.Nodes.JsonObject { ["title"] = title, ["done"] = !c.In.Done } : null, c.Recording ? new System.Text.Json.Nodes.JsonObject { ["title"] = title, ["done"] = c.In.Done } : null);
+        return new None();
     }
 }
 
