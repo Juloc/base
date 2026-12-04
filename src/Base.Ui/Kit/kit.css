@@ -3348,3 +3348,6 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
   .btn-split > .btn:first-child, .split-pop > .btn { white-space: nowrap; }
 }
 
+/* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
+.split-pop { left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: 30px; box-shadow: var(--shadow-float); }
+.btn-split.below > .split-pop { bottom: auto; top: 100%; }
