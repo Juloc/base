@@ -533,6 +533,8 @@ var skippedBehaviours = new List<string>();
     // a real click: the mouse moves to the element, presses and releases (so a handler on the row, the button or the box sees what a person's click does)
     async Task Click(string selector, int index = 0, bool navigates = false)
     {
+        // a dialog page rises with a spring for 0.6 s: a click measured while it moves lands beside the button (the cause of the eye of 'f-current' that "did not hide again"): wait until nothing animates
+        for (var i = 0; i < 40 && await Eval("document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
         var (x, y) = await Center(selector, index);
         long began = 0;
         if (navigates)
@@ -592,6 +594,18 @@ var skippedBehaviours = new List<string>();
         behaviours.Add((name, fault));
     }
 
+    // scrolled to the end, nothing in the body of a dialog page lies under its foot (a sticky foot takes its own room; a foot of two rows or a stack of four buttons too)
+    async Task SheetFootClear(Action<bool, string> expect, string where)
+    {
+        await Eval("window.scrollTo(0, document.documentElement.scrollHeight)");
+        await Task.Delay(300);
+        var r = await Q("(() => { const foot = document.querySelector('.sheet.as-page .sheet-foot'), body = document.querySelector('.sheet.as-page .sheet-body'); if (!foot || !body) return null; let low = 0; for (const e of body.querySelectorAll('*')) { const b = e.getBoundingClientRect(); if (b.height > 0 && b.bottom > low) low = b.bottom; } return { low, top: foot.getBoundingClientRect().top, bottom: foot.getBoundingClientRect().bottom, vh: innerHeight }; })()");
+        expect(r is not null, $"{where}: there is no dialog page with a body and a foot");
+        if (r is null) return;
+        expect((double)r["low"]! <= (double)r["top"]! + 0.5, $"{where}: the foot covers the end of the body (the lowest element ends at {(double)r["low"]!:0} px, the foot starts at {(double)r["top"]!:0} px)");
+        expect((double)r["bottom"]! <= (double)r["vh"]! + 0.5, $"{where}: the foot reaches below the window");
+    }
+
     // a behaviour of the start app's own pages (its list of rows): only where those pages are (the base repository, or an app that names them with @behaviours)
     async Task BehaveOwn(string name, Func<Action<bool, string>, Task> steps) { if (pageList.OwnBehaviours) await Behave(name, steps); }
 
@@ -603,6 +617,7 @@ var skippedBehaviours = new List<string>();
         {
             await Open(address + "/account/password");
             await DoorFields(expect, "change password", password: true, code: false, codes: false);
+            await SheetFootClear(expect, "the password dialog");
         });
         await Behave("the account: a new authenticator has an eye, a code input, and its new recovery codes a Copy button and a download with every code", async expect =>
         {
@@ -652,6 +667,8 @@ var skippedBehaviours = new List<string>();
             if (seen is null || (double)seen["w"]! == 0) continue;
             expect((string)seen["tag"]! == "BUTTON" && (string)seen["type"]! == "button" && ((string)seen["name"]!).Length > 0 && (bool)seen["beside"]!, $"{where}: the eye of '{id}' is not a button with a name beside its field");
             expect((string)seen["ac"]! is "current-password" or "new-password", $"{where}: the password field '{id}' has no autocomplete for the password manager ('{seen["ac"]}')");
+            await Eval($"(async () => {{ await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => 0))); document.querySelector({JsonSerializer.Serialize(eye)}).scrollIntoView({{ block: 'center' }}); }})()");
+            expect(await Eval($"(() => {{ const b = document.querySelector({JsonSerializer.Serialize(eye)}).getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!t && !!t.closest('.pw-eye'); }})()") == "true", $"{where}: the middle of the eye of '{id}' is covered by something else");
             await Click(eye);
             expect(await Eval($"document.getElementById({JsonSerializer.Serialize(id)}).type") == "text", $"{where}: a click on the eye of '{id}' does not show the password");
             await Click(eye);
@@ -794,6 +811,30 @@ var skippedBehaviours = new List<string>();
             expect(href is not null, "the list has no row with a link");
             await Click("tbody tr.t-row td.c-col.t-from-m", 0, navigates: true);        // the cell of the creation time: not a link, not a button
             expect(await Eval("location.pathname") == href, $"the click on the row went to {await Eval("location.pathname")}, not to {href}");
+        });
+
+        // a dialog written as a page (DIALOG-01): Escape follows its cancel link like a click (1.4.1, the owner's kit point 6), and the foot never covers the last field (phone and wide)
+        await BehaveOwn("a dialog page: Escape follows its cancel link; scrolled to the end the foot does not cover the last field (phone and wide)", async expect =>
+        {
+            await SetView(1100, 800);
+            await Open(address + "/");
+            var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
+            expect(href is not null, "the list has no row with a link");
+            var edit = href + "/edit";
+            await Open(address + edit);
+            var back = (string?)(await Q("document.querySelector('.sheet.as-page > .sheet-head a[href]')?.getAttribute('href') ?? null"));
+            expect(back is not null && await Eval("document.querySelector('.sheet.as-page .sheet-foot a[href]')?.getAttribute('href') ?? ''") == back, "the cross of the head and the cancel link of the foot do not lead to the same place");
+            await Press("Escape");
+            await Task.Delay(400);
+            expect(back is not null && await Eval("location.pathname + location.search") == back, $"Escape on the edit dialog went to {await Eval("location.pathname")}, not to its cancel link {back}");
+            foreach (var (w, h) in new[] { (375, 812), (1100, 700) })
+            {
+                await SetView(w, h);
+                await Open(address + edit);
+                await SheetFootClear(expect, $"the edit dialog at {w} px");
+                await Open(address + "/items/new");
+                await SheetFootClear(expect, $"the new dialog at {w} px");
+            }
         });
 
         await BehaveOwn("choosing rows: hidden until Select, a bar with the count, Escape ends it (wide)", async expect =>
