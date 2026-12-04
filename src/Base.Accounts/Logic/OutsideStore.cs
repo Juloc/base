@@ -123,11 +123,17 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
     public Task<OutsideAccountRow?> GetAsync(Guid userId, string provider, CancellationToken ct = default) =>
         db.FirstAsync($"select {AccountColumns} from outside_accounts where user_id = $1 and provider = $2", ReadAccount, ct, userId, provider);
 
-    /// <summary>What a person may see: no token is read.</summary>
+    /// <summary>What a person may see, for a read service on the request's read connection: no token is read.</summary>
+    public const string ViewSql = "select provider, account_label, scopes, state, state_reason, connected_at from outside_accounts where user_id = $1 and provider = $2";
+
+    public static OutsideAccountView ReadView(NpgsqlDataReader r) =>
+        new(r.GetString(0), true, r.GetString(1), r.GetString(2).Split(' ', StringSplitOptions.RemoveEmptyEntries), r.GetString(3), r.TextOrNull(4), r.Time(5));
+
+    /// <summary>What there is to see when the person has no connection.</summary>
+    public static OutsideAccountView NoView(string provider) => new(provider, false, null, [], "none", null, null);
+
     public async Task<OutsideAccountView> ViewAsync(Guid userId, string provider, CancellationToken ct = default) =>
-        await db.FirstAsync("select account_label, scopes, state, state_reason, connected_at from outside_accounts where user_id = $1 and provider = $2",
-            r => new OutsideAccountView(provider, true, r.GetString(0), r.GetString(1).Split(' ', StringSplitOptions.RemoveEmptyEntries), r.GetString(2), r.TextOrNull(3), r.Time(4)), ct, userId, provider)
-        ?? new OutsideAccountView(provider, false, null, [], "none", null, null);
+        (await db.QueryAsync(ViewSql, ReadView, ct, userId, provider)).FirstOrDefault() ?? NoView(provider);
 
     /// <summary>The person who holds the account with this label at the provider, if any (one person per account).</summary>
     public Task<Guid?> HolderOfAsync(string provider, string label, CancellationToken ct = default) =>

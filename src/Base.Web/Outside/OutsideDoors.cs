@@ -61,7 +61,8 @@ internal static class OutsideDoors
         if (!begun.Ok) return new GoOnResult(p.LandingFor(begun.Error!.Code == "outside.no_client" ? "noclient" : "failed"));
 
         // the person goes to the provider's host and to no other (decision 363); a refusal is a mistake of the app's configuration: a 500 and a line with host and path, never the query
-        var env = ctx.RequestServices.GetRequiredService<Microsoft.Extensions.Hosting.IHostEnvironment>();
+        // the same environment the page pipeline asks (PageHost.RedirectOutAsync)
+        var env = (ctx.RequestServices.GetService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>() ?? ctx.RequestServices.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>())!;
         var to = Uri.TryCreate(begun.Value.AuthorizeUrl, UriKind.Absolute, out var uri) ? uri : null;
         if (OutRedirect.Refusal(to, [p.AuthorizeHost], Microsoft.Extensions.Hosting.HostEnvironmentEnvExtensions.IsDevelopment(env)) is { } why)
         {
