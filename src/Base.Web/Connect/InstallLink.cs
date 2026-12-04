@@ -192,8 +192,17 @@ public sealed class InstallLink(string dataDir, DataSources data, AppConnectionS
             return false;
         }
         // the sign-in button reads the hub's settings from memory: tell it, after the commit
-        await hubSettings.RefreshAsync(done);
-        directory.Forget();
+        // the link IS stored from here: a failure of these two steps must never read as "not stored" (the hint to unlink would take a working link away)
+        try
+        {
+            await hubSettings.RefreshAsync(done);
+            directory.Forget();
+        }
+        catch (Exception e) when (e is not OutOfMemoryException)
+        {
+            log.LogWarning("Linked to {Hub} by the install link, but the hub settings could not be read again ({Kind}); they take effect after a restart.", file.Hub, e.GetType().Name);
+            return true;
+        }
         log.LogInformation("Linked to {Hub} by the install link. The first person who signs in there as an administrator becomes this app's administrator.", file.Hub);
         return true;
     }
