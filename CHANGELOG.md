@@ -15,6 +15,7 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 - **The danger button has the shadow of its siblings** (point 5): `.btn.ghost.dgo` (the "Delete" at the start of a sheet foot) had none in light and dark; it has the danger button's shadow now (light: `0 1px 2px` and the red glow; dark: the black whisper of decision 361).
 - **The split button keeps its words** (point 1): the main part never breaks a word into letters (`min-width: min-content`), the group has no inset padding in a sheet foot, and below 600 px it takes the whole row.
 - **An opened split button is one opened control** (point 2): the arrow turns, the seam closes and the ring of an open dropdown goes round main part and arrow together.
+- **A row of four or more buttons stacks on a phone** (point 4): in a sheet foot with four or more buttons (also split between its start and its end) they stand full width one under another below 600 px, in the order of the page; from 600 px they stand in one row, or the fewest rows that fit, with words wrapping between words.
 
 ## 1.4.0 (2026-12-03)
 
