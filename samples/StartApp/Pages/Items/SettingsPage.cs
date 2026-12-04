@@ -43,6 +43,6 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
         page.Add(new Card("settings.list",
             new Form("/settings",
                 new FormSwitch("hideDone", "items.hide_done", Form, _hideDone, "settings.hide_done_hint"),
-                new El(Tag.Div, new Button("common.save")).Class("form-actions"))));
+                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))));
     }
 }

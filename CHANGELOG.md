@@ -16,6 +16,7 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 - **The split button keeps its words** (point 1): the main part never breaks a word into letters (`min-width: min-content`), the group has no inset padding in a sheet foot, and below 600 px it takes the whole row.
 - **An opened split button is one opened control** (point 2): the arrow turns, the seam closes and the ring of an open dropdown goes round main part and arrow together.
 - **A row of four or more buttons stacks on a phone** (point 4): in a sheet foot with four or more buttons (also split between its start and its end) they stand full width one under another below 600 px, in the order of the page; from 600 px they stand in one row, or the fewest rows that fit, with words wrapping between words.
+- **A proposal, pending the owner's yes: every text button in an action row, a sheet foot and a split button has an icon at its start** (point 3, `KIT-03`): done on the base's own pages, the catalogue and the start app (Cancel a cross, Save and Done a tick, Back and Next arrows, remove a bin); the walkthrough names a text button without an icon in these places. Apps that keep icon-less buttons there get that fault until the owner decides.
 
 ## 1.4.0 (2026-12-03)
 

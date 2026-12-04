@@ -105,7 +105,7 @@ internal sealed class AccessTokenNewPage(ListAccessTokens list, CreateAccessToke
                     new Values(("tokens.col.name", new Text(made.Name)), ("tokens.col.person", new Text(made.PersonName)), ("tokens.fact.ends", new Inline<DateTimeOffset>(static (ref Html h, DateTimeOffset at) => h.Moment(at), made.ExpiresAt))),
                     new El(Tag.Div, new CopyText(made.Token, "tokens.copy")).Class("line"),
                 ],
-                [], [new LinkButton(AccessTokensPage.Address, "tokens.done", ButtonKind.Primary)]));
+                [], [new LinkButton(AccessTokensPage.Address, "tokens.done", ButtonKind.Primary) { IconName = Ic.Check }]));
             return;
         }
         const string id = "new-token-form";
