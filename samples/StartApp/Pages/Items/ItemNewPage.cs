@@ -32,6 +32,6 @@ internal static class ItemForm
                 new FormControl("note", "items.col.note", state, ControlKind.Multiline, maxLength: 4000, start: note).Hint("items.field.note_hint"),
                 new FormCheck("done", "items.col.done", state, done)) { Id = id }],
             deleteHref is null ? [] : [new LinkButton(deleteHref, "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
-            [new LinkButton(closeHref, "common.cancel", ButtonKind.Quiet), new Button(saveKey, ButtonKind.Primary) { FormId = id }]);
+            [new LinkButton(closeHref, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button(saveKey, ButtonKind.Primary) { FormId = id, IconName = Ic.Check }]);
     }
 }

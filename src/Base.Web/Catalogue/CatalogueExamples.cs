@@ -49,8 +49,8 @@ internal static partial class CatalogueExamples
     {
         // show
         return new ActionBar("catalog.bar.text", Ic.Info,
-            new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet),
-            new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary));
+            new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X },
+            new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check });
         // end
     }
 
