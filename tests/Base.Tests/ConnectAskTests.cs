@@ -80,6 +80,48 @@ public class ConnectAskRulesTests
     }
 
     [Fact]
+    public void An_answer_with_keyKept_is_used_and_a_key_together_with_keyKept_or_neither_is_not()
+    {
+        string Raw(string key, string? extra = null) => $$"""{"appId":"app-1","scopes":["ai"],{{key}}"base":"https://hub.example","signin":null{{(extra is null ? "" : "," + extra)}}}""";
+        var kept = ConnectClient.Parse(Raw("\"keyKept\":true,", "\"ai\":{\"base\":\"https://ai.example\",\"keyKept\":true}"));
+        Assert.True(kept.Ok);
+        Assert.Null(kept.Value.Key);
+        Assert.True(kept.Value.KeyKept);
+        Assert.Equal(new ConnectAiLink("https://ai.example", null), kept.Value.Ai);
+        Assert.True(kept.Value.Ai!.KeyKept);
+        // a key AND a kept AI key (or the other way round) are two separate things and fine
+        var mixed = ConnectClient.Parse(Raw("\"key\":\"cak_0123456789abcdefghijklmnopqrstuvwxyz\",", "\"ai\":{\"base\":\"https://ai.example\",\"keyKept\":true}"));
+        Assert.Equal("cak_0123456789abcdefghijklmnopqrstuvwxyz", mixed.Value.Key);
+        Assert.True(mixed.Value.Ai!.KeyKept);
+        Assert.False(ConnectClient.Parse(Raw("\"keyKept\":true,", "\"ai\":{\"base\":\"https://ai.example\",\"key\":\"cak_aaaaaaaaaaaaaaaaaaaa\"}")).Value.Ai!.KeyKept);
+        // nothing in doubt is used: both, neither, a keyKept that is not the boolean true, a bad key next to keyKept
+        foreach (var bad in new[]
+        {
+            Raw("\"key\":\"cak_0123456789abcdefghijklmnopqrstuvwxyz\",\"keyKept\":true,"), Raw(""), Raw("\"keyKept\":false,"), Raw("\"keyKept\":\"true\","), Raw("\"keyKept\":1,"), Raw("\"keyKept\":null,"), Raw("\"key\":null,\"keyKept\":null,"),
+            Raw("\"keyKept\":true,", "\"ai\":{\"base\":\"https://ai.example\",\"key\":\"cak_aaaaaaaaaaaaaaaaaaaa\",\"keyKept\":true}"),
+            Raw("\"keyKept\":true,", "\"ai\":{\"base\":\"https://ai.example\"}"), Raw("\"keyKept\":true,", "\"ai\":{\"base\":\"https://ai.example\",\"keyKept\":false}"),
+        })
+        {
+            var result = ConnectClient.Parse(bad);
+            Assert.False(result.Ok, bad);
+            Assert.Equal("connect.bad_answer", result.Error!.Code);
+        }
+        Assert.Contains("key_missing", ConnectOutcome.All);
+    }
+
+    [Fact]
+    public void The_rights_after_a_connect_are_what_was_held_and_what_is_new_and_a_new_key_keeps_only_what_the_granter_still_lists()
+    {
+        // a kept key: nothing held is removed, whatever the answer lists
+        Assert.Equal(["ai", "tools"], AskRules.Merge(["ai"], ["tools"], ["tools"], keyKept: true));
+        Assert.Equal(["ai", "signin"], AskRules.Merge(["ai", "signin"], ["signin"], ["signin"], keyKept: true));
+        // a new key: what the granter no longer lists stays gone (a key that was taken back and renewed), what it still lists stays
+        Assert.Equal(["tools"], AskRules.Merge(["ai"], ["tools"], ["tools"], keyKept: false));
+        Assert.Equal(["ai", "tools"], AskRules.Merge(["ai"], ["ai", "tools"], ["tools"], keyKept: false));
+        Assert.Equal(["ai"], AskRules.Merge([], ["ai"], ["ai"], keyKept: false));
+    }
+
+    [Fact]
     public void A_connect_ends_with_one_word_of_a_fixed_list_and_an_error_the_list_does_not_know_is_the_granters_refusal()
     {
         Assert.Equal("expired", ConnectOutcome.Of(new Error(ErrorKind.Conflict, "connect.expired", "x")));
@@ -250,7 +292,8 @@ public class ConnectAskTests
         Assert.Equal("localhost", consent.Host);
         Assert.Equal(5001, consent.Port);
         Assert.Equal("/connect", consent.AbsolutePath);
-        Assert.Equal(["app", "client_id", "code_challenge", "code_challenge_method", "return", "state", "want"], QueryHelpers.ParseQuery(consent.Query).Keys.Order().ToArray());
+        Assert.Equal(["app", "client_id", "code_challenge", "code_challenge_method", "newKey", "return", "state", "want"], QueryHelpers.ParseQuery(consent.Query).Keys.Order().ToArray());
+        Assert.Equal("1", World.Q(consent, "newKey"));                           // this app holds no key for that granter yet: it asks for one (decision 369)
         Assert.Equal("startapp", World.Q(consent, "client_id"));                  // the id this app has at the hub: the granter keeps it for the hub's statements (azp)
         Assert.Equal(Asker + "/connect/back", World.Q(consent, "return"));
         Assert.Equal("demo.read", World.Q(consent, "want"));
@@ -858,28 +901,36 @@ public class ConnectAskTests
     }
 
     [Fact]
-    public async Task L1_what_is_stored_is_written_row_first_so_a_failure_halfway_can_always_be_cleaned_up()
+    public async Task L1_what_is_stored_is_written_in_one_transaction_so_a_failure_halfway_leaves_nothing_and_the_next_connect_makes_a_new_key()
     {
         await using var w = await World.CreateAsync();
-        // the sign-in client cannot be written (a trigger refuses it), after the key was stored: the person sees an error, the row and the history say what happened
+        // the sign-in client cannot be written (a trigger refuses it), after the key was made at the granter: the person sees an error, NOTHING is stored (the row, the hub's key and the AI are one transaction), the history says so
         await w.ADb.ExecAsync("create function refuse_client() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$");
         await w.ADb.ExecAsync("create trigger refuse_client before insert or update on instance_settings for each row when (new.key = 'hub.client_id') execute function refuse_client()");
         var consent = await w.StartAsync("hub");
         var back = await w.AllowAsync(consent, "ai", "signin");
         var (response, _) = await w.BackAsync(back.PathAndQuery);
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.Equal(1, await w.ConnectionsAsync());                                         // the row is there: the key at the granter has a place to be taken back from
-        Assert.Equal(Granter, (await w.Get<HubKeyStore>().GetAsync(World.Ct)).Url);
-        Assert.Contains("storing stopped halfway", await w.HistoryAsync(w.ADb));
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        Assert.Equal("", await w.StoredAsync("hub.app_key"));
+        Assert.Equal("", await w.StoredAsync("ai.app_key"));
+        Assert.Contains("storing failed; nothing was stored", await w.HistoryAsync(w.ADb));
         await w.ADb.ExecAsync("drop trigger refuse_client on instance_settings");
-        // unlinking cleans up: the granter takes the key back and the key here goes (the sign-in client was never stored, so it is not touched)
+        // the granter holds a key nobody here has; connecting again asks for a new one (this app holds none), so that key is replaced and the orphan stops
+        var orphan = await w.GDb.ScalarAsync<string>("select key_hash from connected_apps");
+        var again = await w.StartAsync("hub");
+        Assert.Equal("1", World.Q(again, "newKey"));
+        Assert.Equal("ok", await w.OutcomeAsync((await w.AllowAsync(again, "ai", "signin")).PathAndQuery));
+        Assert.NotEqual(orphan, await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"));
+        // unlinking cleans up: the granter takes the key back and everything here goes
         await w.FreshAsync();
         var (done, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who);
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Equal("", await w.StoredAsync("hub.api_url"));
         Assert.Equal("", await w.StoredAsync("hub.app_key"));
-        Assert.Contains("remote=revoked forgot=key", await w.HistoryAsync(w.ADb));
+        Assert.Contains("remote=revoked forgot=key,signin,ai", await w.HistoryAsync(w.ADb));
     }
 
     [Fact]
@@ -948,7 +999,7 @@ public class ConnectAskTests
     }
 
     [Fact]
-    public async Task L5_another_hub_is_refused_until_the_old_one_is_unlinked_and_the_same_hub_again_replaces_what_it_made()
+    public async Task L5_another_hub_is_refused_until_the_old_one_is_unlinked_and_the_same_hub_again_keeps_the_key_and_what_it_made()
     {
         await using var w = await World.CreateAsync();
         Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
@@ -959,15 +1010,16 @@ public class ConnectAskTests
         Assert.Contains("Unlink it first", StartAppKit.Plain(html));
         Assert.False(await w.SpentAsync());
         Assert.Equal(0, await w.AsksAsync());
-        // the same hub again is fine and replaces the key; asked for the sign-in only, the AI connection the earlier connect made goes, the sign-in client stays
+        // the same hub again is fine and KEEPS the key (decision 369); asked for the sign-in only, the AI connection the earlier connect made stays (a reconnect never takes a right away), and so does the sign-in client
         var oldKey = ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!);
         Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
-        Assert.NotEqual(oldKey, ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!));
-        Assert.Equal("", await w.StoredAsync("ai.api_url"));
-        Assert.Equal("", await w.StoredAsync("ai.app_key"));
+        Assert.Equal(oldKey, ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!));
+        Assert.Equal(AiAddress, (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Url);
+        Assert.Equal(AiKey, (await w.Get<HubKeyStore>().GetAiAsync(World.Ct)).Key);
         Assert.Equal(Granter, (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Url);
         Assert.Equal(1, await w.ConnectionsAsync());
-        Assert.Null(await w.ADb.ScalarAsync<string>("select ai_base from app_connections"));
+        Assert.Equal(AiAddress, await w.ADb.ScalarAsync<string>("select ai_base from app_connections"));
+        Assert.Equal("ai,signin", await w.ADb.ScalarAsync<string>("select array_to_string(scopes, ',') from app_connections"));
         Assert.Equal(Granter, await w.ADb.ScalarAsync<string>("select signin_issuer from app_connections"));          // what the first connect made and is still there is still remembered
         // another hub appearing between the start and the way back: the answer is refused, nothing is stored (the connection of the other hub stays)
         var consent = await w.StartAsync("hub", want: ["ai"]);
@@ -1052,6 +1104,171 @@ public class ConnectAskTests
         Assert.NotEqual("", await v.StoredAsync("hub.app_key"));
         Assert.Contains("remote=none", await v.HistoryAsync(v.ADb));
         Assert.Equal(0, await v.ConnectionsAsync());
+    }
+
+    // ---- a reconnect keeps the key and adds rights (decision 369) ----
+
+    /// <summary>A hub as JulOS does it: the app key is kept on a reconnect; the AI key (a second key) is sent only when it was made, else <c>{base, keyKept: true}</c>; the sign-in client comes with a new secret every time sign-in is asked.</summary>
+    private static ConnectOptions HubThatKeeps(int[]? aiMade = null) => new()
+    {
+        Scopes = [new("ai", "connect.scope.demo"), new("signin", "connect.scope.demo"), ConnectScope.Tools],
+        ExtraFor = (app, made) =>
+        {
+            var extra = new Dictionary<string, JsonNode?>();
+            if (app.Scopes.Contains("signin")) extra["signin"] = new JsonObject { ["issuer"] = Granter, ["clientId"] = "startapp-client", ["clientSecret"] = SignInSecret };
+            if (app.Scopes.Contains("ai"))
+            {
+                if (made) { if (aiMade is not null) aiMade[0]++; extra["ai"] = new JsonObject { ["base"] = AiAddress, ["key"] = AiKey }; }
+                else extra["ai"] = new JsonObject { ["base"] = AiAddress, ["keyKept"] = true };
+            }
+            return extra;
+        },
+    };
+
+    [Fact]
+    public async Task K1_a_second_connect_for_another_right_keeps_the_one_key_and_both_rights_work_with_it()
+    {
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [new("ai", "connect.scope.demo"), ConnectScope.Tools] });
+        Assert.Equal("ok", await w.ConnectAsync("app", scopes: "ai"));
+        var first = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;
+        Assert.Equal(["ai"], first.Scopes);
+        // the second start holds a key for this granter, so it does not ask for a new one
+        var consent = await w.StartAsync("app", scopes: "tools");
+        Assert.False(QueryHelpers.ParseQuery(consent.Query).ContainsKey("newKey"));
+        var back = await w.AllowAsync(consent, "tools");
+        Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
+        var second = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;
+        Assert.Equal(first.Key, second.Key);                                              // the same key, kept sealed
+        Assert.Equal(["ai", "tools"], second.Scopes);                                      // what it held and what was added
+        Assert.Equal(1, await w.ConnectionsAsync());
+        // at the granter: one key, one hash, and it opens both rights; the first connect's key was never replaced
+        var apps = w.G.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Equal(ConnectRules.Hash(first.Key), await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"));
+        Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.NotNull(await apps.CheckAsync(first.Key, "ai", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(first.Key, "tools", World.Ct));
+        Assert.Contains("scopes=ai,tools key kept", await w.HistoryAsync(w.GDb));
+        Assert.Contains("scopes=ai,tools key kept", await w.HistoryAsync(w.ADb));
+        // the key never went over the wire twice: the answer of the second exchange has keyKept and no key field
+        Assert.DoesNotContain(first.Key, await w.HistoryAsync(w.ADb));
+        // unlinking takes the one key (and so both rights) back
+        await w.FreshAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who)).Response.StatusCode);
+        Assert.Null(await apps.CheckAsync(first.Key, "tools", World.Ct));
+    }
+
+    [Fact]
+    public async Task K2_a_kept_key_this_app_does_not_hold_is_key_missing_and_changes_nothing_and_connecting_again_asks_for_a_new_key()
+    {
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [new("ai", "connect.scope.demo"), ConnectScope.Tools] });
+        Assert.Equal("ok", await w.ConnectAsync("app", scopes: "ai"));
+        var old = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;
+        var consent = await w.StartAsync("app", scopes: "tools");
+        var back = await w.AllowAsync(consent, "tools");
+        // the key stored here goes between the start and the way back (the granter will keep its key and point at one this app no longer has)
+        await w.ADb.ExecAsync("update app_connections set key_sealed = null");
+        Assert.Equal("key_missing", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal("ai", await w.ADb.ScalarAsync<string>("select array_to_string(scopes, ',') from app_connections"));            // nothing changed
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.AsksAsync());
+        Assert.Contains("key kept by the granter but not held here", await w.HistoryAsync(w.ADb));
+        Assert.DoesNotContain("connect.link.done | boss | app http://localhost:5001 scopes=ai,tools", await w.HistoryAsync(w.ADb));
+        // the person reads it in words, in both languages
+        var page = await w.A.VisitAsync("/settings/connect?r=key_missing", w.AAdmin.Who);
+        Assert.Contains("no longer holds a key", StartAppKit.Plain(page.Html));
+        var hans = await w.A.AddRealPersonAsync("hans", "admin", language: "de");
+        var german = await w.A.VisitAsync("/settings/connect?r=key_missing", hans.Who, "de");
+        Assert.Contains("keinen Schlüssel", StartAppKit.Plain(german.Html));
+        // connecting again: this app holds no key for the granter now, so the start asks for a new one (newKey=1), and the old key stops
+        var again = await w.StartAsync("app", scopes: "tools");
+        Assert.Equal("1", World.Q(again, "newKey"));
+        var consentPage = await w.G.VisitAsync(again.PathAndQuery, w.GAdmin.Who);
+        Assert.Contains("asks for a new key", StartAppKit.Plain(consentPage.Html));                                                  // the granter's person is told that the key will be renewed
+        Assert.Equal("ok", await w.OutcomeAsync((await w.AllowAsync(again, "tools")).PathAndQuery));
+        var now = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;
+        Assert.NotEqual(old.Key, now.Key);
+        Assert.Equal(["ai", "tools"], now.Scopes);
+        var apps = w.G.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(old.Key, "ai", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(now.Key, "ai", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(now.Key, "tools", World.Ct));
+    }
+
+    [Fact]
+    public async Task K3_an_answer_that_carries_a_key_replaces_every_copy_in_one_transaction_and_a_failure_replaces_none()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        var hubKeys = w.Get<HubKeyStore>();
+        var before = (key: (await hubKeys.GetAsync(World.Ct)).Key!, ai: (await hubKeys.GetAiAsync(World.Ct)).Key!, secret: (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Secret!, row: await w.ADb.ScalarAsync<string>("select key_hash from app_connections"));
+        const string NewHubKey = "cak_0123456789abcdefghijklmnopqr", NewAiKey = "cak_aikey_rotated_000000000";
+        // the granter answers with a NEW key, a new AI key and a new sign-in secret; the last of the writes is refused: not one copy of the old keys is replaced
+        await w.ADb.ExecAsync("create function refuse_ai() returns trigger language plpgsql as $$ begin raise exception 'refused'; end $$");
+        await w.ADb.ExecAsync("create trigger refuse_ai before insert or update on instance_settings for each row when (new.key = 'ai.app_key') execute function refuse_ai()");
+        var consent = await w.StartAsync("hub");
+        var back = await w.AllowAsync(consent, "ai", "signin");
+        w.Net.Fake = _ => Answer(AnswerJson(scopes: "[\"ai\",\"signin\"]", signin: SignIn(Granter), extra: "\"ai\":{\"base\":\"" + AiAddress + "\",\"key\":\"" + NewAiKey + "\"}"));
+        Assert.Equal(HttpStatusCode.InternalServerError, (await w.BackAsync(back.PathAndQuery)).Response.StatusCode);
+        Assert.Equal(before.key, (await hubKeys.GetAsync(World.Ct)).Key);
+        Assert.Equal(before.ai, (await hubKeys.GetAiAsync(World.Ct)).Key);
+        Assert.Equal(before.secret, (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Secret);
+        Assert.Equal(before.row, await w.ADb.ScalarAsync<string>("select key_hash from app_connections"));
+        Assert.Contains("storing failed; nothing was stored", await w.HistoryAsync(w.ADb));
+        await w.ADb.ExecAsync("drop trigger refuse_ai on instance_settings");
+        // without the failure every copy is replaced together, and the row remembers the hashes of the new ones
+        var consent2 = await w.StartAsync("hub");
+        var back2 = await w.AllowAsync(consent2, "ai", "signin");
+        Assert.Equal("ok", await w.OutcomeAsync(back2.PathAndQuery));
+        Assert.Equal(NewHubKey, (await hubKeys.GetAsync(World.Ct)).Key);
+        Assert.Equal(NewAiKey, (await hubKeys.GetAiAsync(World.Ct)).Key);
+        Assert.Equal("secret-0000", (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Secret);
+        Assert.Equal(ConnectRules.Hash(NewHubKey), await w.ADb.ScalarAsync<string>("select key_hash from app_connections"));
+        Assert.Equal(ConnectRules.Hash(NewAiKey), await w.ADb.ScalarAsync<string>("select ai_key_hash from app_connections"));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        foreach (var secret in new[] { before.key, before.ai, NewHubKey, NewAiKey }) Assert.DoesNotContain(secret, await w.HistoryAsync(w.ADb));
+    }
+
+    [Fact]
+    public async Task K4_the_hub_keeps_its_app_key_and_its_ai_key_when_another_right_is_added_and_a_lost_ai_key_asks_for_new_ones()
+    {
+        var made = new[] { 0 };
+        await using var w = await World.CreateAsync(HubThatKeeps(made));
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai"]));
+        var hubKeys = w.Get<HubKeyStore>();
+        var keyHash = ConnectRules.Hash((await hubKeys.GetAsync(World.Ct)).Key!);
+        Assert.Equal(1, made[0]);
+        Assert.Equal("", await w.StoredAsync("hub.client_id"));
+        // adding the sign-in: the app key is kept, the answer's ai is {base, keyKept} and is not asked for now so it is ignored; the sign-in client is new (the hub sends a new secret when sign-in is asked)
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["signin"]));
+        Assert.Equal(1, made[0]);
+        Assert.Equal(keyHash, ConnectRules.Hash((await hubKeys.GetAsync(World.Ct)).Key!));
+        Assert.Equal(keyHash, await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"));
+        Assert.Equal(AiKey, (await hubKeys.GetAiAsync(World.Ct)).Key);
+        Assert.Equal(SignInSecret, (await w.Get<HubSettingsStore>().GetAsync(World.Ct)).Secret);
+        Assert.Equal("ai,signin", await w.ADb.ScalarAsync<string>("select array_to_string(scopes, ',') from app_connections"));
+        Assert.Equal(AiAddress, await w.ADb.ScalarAsync<string>("select ai_base from app_connections"));
+        // asking for both again keeps everything: the AI answer {base, keyKept} points at the AI key this app holds
+        Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
+        Assert.Equal(1, made[0]);
+        Assert.Equal(keyHash, ConnectRules.Hash((await hubKeys.GetAsync(World.Ct)).Key!));
+        Assert.Contains("key kept", await w.HistoryAsync(w.ADb));
+        // the AI key here is cleared by hand: the granter would keep its AI key and this app could not use it, so the start asks for new keys (newKey=1) and the hub makes them
+        await hubKeys.ClearAiAsync(World.Ct);
+        var consent = await w.StartAsync("hub", want: ["ai"]);
+        Assert.Equal("1", World.Q(consent, "newKey"));
+        Assert.Equal("ok", await w.OutcomeAsync((await w.AllowAsync(consent, "ai")).PathAndQuery));
+        Assert.Equal(2, made[0]);
+        Assert.Equal(AiKey, (await hubKeys.GetAiAsync(World.Ct)).Key);
+        Assert.NotEqual(keyHash, await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"));              // the hub made a new app key too
+        Assert.Equal(await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"), ConnectRules.Hash((await hubKeys.GetAsync(World.Ct)).Key!));
+        // an AI answer {base, keyKept} when this app holds no AI key at all is key_missing and nothing changes (the hub forgot nothing, this app lost the key between the start and the way back)
+        var c2 = await w.StartAsync("hub", want: ["ai"]);
+        var b2 = await w.AllowAsync(c2, "ai");
+        await hubKeys.ClearAiAsync(World.Ct);
+        var hubBefore = await w.StoredAsync("hub.app_key");
+        Assert.Equal("key_missing", await w.OutcomeAsync(b2.PathAndQuery));
+        Assert.Equal(hubBefore, await w.StoredAsync("hub.app_key"));
+        Assert.Equal("", await w.StoredAsync("ai.api_url"));
     }
 
     // ---- the client against real sockets ----
