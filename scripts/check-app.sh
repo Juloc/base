@@ -47,15 +47,19 @@ missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | gr
 echo
 echo "Copy of the base against the version it was taken from"
 edited=0
-while read -r hash path; do
-  if [ ! -f "$app/base/$path" ]; then bad MISSING "base/$path"; edited=$((edited + 1))
-  elif [ "$(sha256sum < "$app/base/$path" | cut -d' ' -f1)" != "$hash" ]; then bad CHANGED "base/$path"; edited=$((edited + 1)); fi
-done < "$app/base/MANIFEST"
-while IFS= read -r -d '' f; do
-  rel="${f#"$app/base/"}"
-  case "$rel" in MANIFEST|src/*/bin/*|src/*/obj/*) continue ;; esac
-  grep -qF "  $rel" "$app/base/MANIFEST" || { bad ADDED "base/$rel"; edited=$((edited + 1)); }
-done < <(find "$app/base" -type f -print0)
+# one sha256sum for all files (a process per file took over 40 minutes under Git Bash on Windows); a CR at a line's end (a CRLF checkout) is not part of a name
+while IFS= read -r line; do
+  case "$line" in
+    *": FAILED open or read") bad MISSING "base/${line%: FAILED open or read}" ;;
+    *": FAILED") bad CHANGED "base/${line%: FAILED}" ;;
+    *) continue ;;
+  esac
+  edited=$((edited + 1))
+done < <(cd "$app/base" && tr -d '\r' < MANIFEST | sha256sum -c --quiet 2>/dev/null)
+while IFS= read -r rel; do
+  bad ADDED "base/$rel"; edited=$((edited + 1))
+done < <(comm -13 <(tr -d '\r' < "$app/base/MANIFEST" | sed 's/^[0-9a-f]*  //' | LC_ALL=C sort) \
+                  <(cd "$app/base" && find . -type f ! -path './MANIFEST' ! -path './src/*/bin/*' ! -path './src/*/obj/*' | sed 's|^\./||' | LC_ALL=C sort))
 [ "$edited" -gt 0 ] || note "unchanged ($(wc -l < "$app/base/MANIFEST") files)"
 
 # ---- 2. the copy against this repository: what would sync-base.sh bring? ----
@@ -66,7 +70,7 @@ if [ "$(layout_of_app "$app")" -ne "$(layout_of_source)" ]; then
 else
 tmp="$BASE_TMP/check"; mkdir -p "$tmp"
 copy_base "$tmp"
-behind="$(diff <(sort -k2 "$app/base/MANIFEST") <(sort -k2 "$tmp/base/MANIFEST") | grep '^[<>]' | awk '{print $3}' | sort -u)"
+behind="$(diff <(tr -d '\r' < "$app/base/MANIFEST" | sort -k2) <(tr -d '\r' < "$tmp/base/MANIFEST" | sort -k2) | grep '^[<>]' | awk '{print $3}' | sort -u)"
 if [ -z "$behind" ]; then note "up to date"
 else
   note "$(wc -l <<< "$behind") file(s) differ from base $repo_version (scripts/sync-base.sh brings them):"

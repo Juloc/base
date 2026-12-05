@@ -1,4 +1,4 @@
-# Handover of the base chief (2026-12-04, evening, the move to another PC)
+# Handover of the base chief (2026-12-05, on the Windows PC)
 
 The exact state when work stopped for the move. Delete this file once the next chat has taken it over.
 
@@ -36,3 +36,21 @@ Pictures (recommended: no package for 1.0), passkeys (none in base), mail (none)
 ## Rules that stay
 
 Builders on Sonnet (high effort for sign-in, keys and databases), at most two by day, one at night; one full check per slice; heavy jobs only at a 1-minute load under 8, `nice -n 10`, at most two on the machine; nothing private in the repository; commits as the GitHub noreply address; never force.
+
+## Since the move (2026-12-05)
+
+- The Windows fixes are on `dev-next`: `.gitattributes` (LF everywhere, copied into new apps), the MANIFEST check without CR and in one `sha256sum -c`, the disk test, Chrome or Edge for the walkthrough. Docker in Git Bash may need a clean `DOCKER_CONFIG` (Caddy's finding, not fixed yet).
+- `ai-changes` (decisions 375-378, TOOL-06) is merged with `dev-next` and checked once for both; then `dev`.
+- GitHub is not reachable from this PC (router DNS, the owner decides): commit locally, push later.
+- The owner answered B1-B7 as recommended (through the JulOS chief); their decision lines are still to be written once the JulOS chief names them.
+
+## App requests since the move, in the order above
+
+- Todo: outside accounts: a "remove client" service; a client change revokes the old grants.
+- Todo: HubNotify (connect `want=notify`, `POST /api/apps/notify` at the hub, at most 50 a call, to a hub sub or a role), the person's choice per app, an outbox.
+- School Notes: the file answer (binary, owner check, nosniff, strict CSP) with the file store; a `BeforeDeletePerson` veto inside the delete's transaction (also on a `/confirm` replay) that revokes device tokens; the hand-back to an app scheme after sign-in with an allow-list in `BaseAppOptions` (exact scheme and host; high effort); `HubAi.AskAsync` with model, effort and timeout per call (capped). Stays on net10.
+- The owner: AI without JulOS: the asking half takes the `ai: {base, key}` extra from any granter that granted `ai`; the connections page offers "connect to an AI app"; JulOS stays the default; one AI link at a time.
+- The AI app: `ConnectOptions.ExtraForAsync` (ValueTask, ct; the old form stays) and a hook `ConnectOptions.OnChanged(tx, app, scopesBefore, scopesAfter)` inside revoke, unlink and a narrowed grant. No AI budget in the contract.
+- Calendar: `Card.Id`; a small `LinkButton`; the date field in the page's language, DayRail short blocks, WeekGrid's all-day row and titles under 600 px.
+- The owner (22:10): the swap of the person menu and the settings side menu is for the DESKTOP only; `settings-part` restores the phone's old menu before its merge.
+- Caddy: the bulk-action pill and the external link (see Next, point 3).
