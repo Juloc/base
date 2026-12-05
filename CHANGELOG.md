@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased
+## 2.0.0-dev.1 (on dev; the release will be 2.0.0)
 
 AI changes (decisions 375 to 378, TOOL-06): **every change an AI makes through the tool door is recorded with before and after, what it deletes goes to an archive the person can restore, the person sees and undoes it on "what my AI did", and the administrators get one batched notice.**
 
