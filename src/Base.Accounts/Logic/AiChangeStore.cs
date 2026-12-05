@@ -45,7 +45,7 @@ public static class AiChangeStore
         new(r.GetInt64(0), r.GetInt64(1), r.Time(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.TextOrNull(7), r.TextOrNull(8), r.IsDBNull(9) ? null : r.GetGuid(9), r.IsDBNull(10) ? null : r.Time(10));
 
     /// <summary>
-    /// Writes the changes of one call, inside the transaction of the write (ONE statement: all the rows, and the trim of the older rows of this person to <see cref="KeepChanges"/>). The archive itself has its own age limit (<see cref="PurgeAsync"/>).
+    /// Writes the changes of one call, inside the transaction of the write (ONE statement: all the rows, and the trim of the older rows of this person to <see cref="KeepChanges"/>; the change of a delete whose archived row still waits for a restore is never trimmed, it is the only way to the Restore button). The archive itself has its own age limit (<see cref="PurgeAsync"/>).
     /// </summary>
     public static async ValueTask AddChangesAsync(SqlTx tx, Guid person, long callLine, DateTimeOffset now, string tool, IReadOnlyList<AiChangeEntry> entries, CancellationToken ct)
     {
@@ -56,7 +56,8 @@ public static class AiChangeStore
               select $1, $2, $3, $4, t.kind, t.entity, t.eid, t.before_json::jsonb, t.after_json::jsonb, t.archive
               from unnest($5::text[], $6::text[], $7::text[], $8::text[], $9::text[], $10::uuid[]) as t(kind, entity, eid, before_json, after_json, archive)
             )
-            delete from ai_changes where user_id = $1 and id < coalesce((select min(id) from (select id from ai_changes where user_id = $1 order by id desc limit $11) k), 0)
+            delete from ai_changes c where c.user_id = $1 and c.id < coalesce((select min(id) from (select id from ai_changes where user_id = $1 order by id desc limit $11) k), 0)
+              and not exists (select 1 from ai_archive a where a.id = c.archive_id and a.user_id = c.user_id and a.restored_at is null)
             """, ct, person, callLine, now, tool,
             (object)entries.Select(e => e.Kind).ToArray(), (object)entries.Select(e => e.Entity).ToArray(), (object)entries.Select(e => e.EntityId).ToArray(),
             (object)entries.Select(e => e.Before).ToArray(), (object)entries.Select(e => e.After).ToArray(), (object)entries.Select(e => e.ArchiveId).ToArray(), KeepChanges - entries.Count);

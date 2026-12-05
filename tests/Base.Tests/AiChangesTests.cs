@@ -217,4 +217,24 @@ public sealed class AiChangesTests
         // and the services behind the pages are no tools
         Assert.DoesNotContain(await NamesAsync(w.Kit, token, all: true), n => n.Contains("restore", StringComparison.Ordinal) || n.Contains("ai_change", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public async Task The_trim_of_old_changes_never_deletes_the_change_of_a_delete_whose_archived_row_still_waits_for_a_restore()
+    {
+        await using var w = await World.CreateAsync();
+        var item = await OneItemAsync(w, w.Mia.Id);
+        Assert.False(World.Result(await ApprovedAsync(w, "delete_item", new { id = item })).IsError);
+        var change = await ChangeIdAsync(w, "delete");
+        // more than the newest 500 follow, then one more call trims
+        await w.Db.ExecAsync("insert into ai_changes (user_id, call_line, at, tool, kind, entity, entity_id) select $1, 1, now(), 'update_item', 'update', 'item', g::text from generate_series(1, $2) g", w.Mia.Id, AiChangeStore.KeepChanges + 10);
+        Assert.False(World.Result(await ApprovedAsync(w, "create_item", new { title = "Buy tea", note = "" })).IsError);
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from ai_changes where id = $1", change));          // kept: its Restore is the only way back
+        Assert.True(await w.Db.ScalarAsync<long>("select count(*) from ai_changes where kind <> 'delete'") <= AiChangeStore.KeepChanges);          // the others were trimmed as before
+
+        // once the row is restored, the change is an ordinary old change and goes with the next trim
+        var mia = await w.Kit.AddDeviceAsync(w.Mia.Id);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync(Detail(change), mia, ("do", "restore"))).Response.StatusCode);
+        Assert.False(World.Result(await ApprovedAsync(w, "create_item", new { title = "Buy milk", note = "" })).IsError);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from ai_changes where id = $1", change));
+    }
 }

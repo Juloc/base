@@ -13,6 +13,7 @@ AI changes (decisions 375 to 378, TOOL-06): **every change an AI makes through t
 - **Before and after:** `c.Changed(kind, entity, id, before, after)` and `c.Recording` on the `Call` of a write service; stored inside the write's transaction beside the history line; secrets taken out, sides cut at 16000 characters; a tool that tells nothing gets one plain row. A page's own call records nothing.
 - **Archive:** `c.Archive(entity, id, row)` and `ServiceInfo.Restore` (a `[NoTool]` `Service<AiArchived, None>`); the row exactly as given, 90 days (`ai.keepDays`, 7 to 365), at most 2000 rows a person; a delete tool that archives nothing is refused. The start app's `DeleteItem` archives, `RestoreItem` restores.
 - **The page:** changes first, each with before and after, Undo and Restore as normal form posts with the person's own session, claimed once, for the person's own rows.
+- **After the review (decision 379):** the trim to the newest 500 changes never deletes the change of a delete whose archived row still waits for a restore.
 - **The notice:** `IAiChangeNotifier` (default: a line in the person's history), one per person and 15 minutes, only when something changed; a notify part replaces it. The JulOS client is not built.
 
 Install link (decision 370, CONTRACT-03, the hub's contract 5.2): **an app that JulOS's Docker app installs links itself to the hub at its first start from `install.json`, and the first central sign-in with the role `admin` is its administrator.** No page, button or text is part of it.
