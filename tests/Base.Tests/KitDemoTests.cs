@@ -98,7 +98,7 @@ public class KitDemoTests
     public void The_kit_folder_holds_css_font_and_one_script_and_carries_the_version_of_the_base()
     {
         var dir = Repo.Path_("src", "Base.Ui", "Kit");
-        var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/')).Order().ToArray();
+        var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/')).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(["VERSION", "demo.html", "fonts/InterTight-OFL.txt", "fonts/InterTightVariable.woff2", "icons.svg", "kit.css", "kit.js", "tokens.css"], files);
         Assert.Equal(File.ReadAllText(Repo.Path_("VERSION")).Trim(), File.ReadAllText(Path.Combine(dir, "VERSION")).Trim());
         Assert.Contains("system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", File.ReadAllText(Path.Combine(dir, "tokens.css")));

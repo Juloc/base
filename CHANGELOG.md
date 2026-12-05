@@ -6,6 +6,16 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased
 
+AI changes (decisions 375 to 378, TOOL-06): **every change an AI makes through the tool door is recorded with before and after, what it deletes goes to an archive the person can restore, the person sees and undoes it on "what my AI did", and the administrators get one batched notice.**
+
+**What breaks: nothing for an app that changes nothing.** A new migration (`015_ai_changes.sql` of the accounts: `ai_changes`, `ai_archive`), a new rule (TOOL-06), a hosted job in every app (`AiChangeJob`), the instance setting `ai.keepDays` (90 days), texts `aiact.*` and `history.ai.notice`, the pages `/settings/ai-activity/changes/{id}`, and services in every app (all `[NoTool]`). `AuditStore.AddToolCallAsync(tx, ...)` returns the number of the line (it returned nothing). `WriteHooks` has a `Journal`; `ToolWriteFrame`'s hook takes it. A delete tool that names `Restore` must archive, and its preview text should say that a copy is kept.
+
+- **Before and after:** `c.Changed(kind, entity, id, before, after)` and `c.Recording` on the `Call` of a write service; stored inside the write's transaction beside the history line; secrets taken out, sides cut at 16000 characters; a tool that tells nothing gets one plain row. A page's own call records nothing.
+- **Archive:** `c.Archive(entity, id, row)` and `ServiceInfo.Restore` (a `[NoTool]` `Service<AiArchived, None>`); the row exactly as given, 90 days (`ai.keepDays`, 7 to 365), at most 2000 rows a person; a delete tool that archives nothing is refused. The start app's `DeleteItem` archives, `RestoreItem` restores.
+- **The page:** changes first, each with before and after, Undo and Restore as normal form posts with the person's own session, claimed once, for the person's own rows.
+- **After the review (decision 379):** the trim to the newest 500 changes never deletes the change of a delete whose archived row still waits for a restore; the claim of a Restore and the restore are one transaction (`ReadAiRestore` replaces `ClaimAiRestore` and `ReleaseAiRestore`; `Page.Run(service, input, WriteHooks)`), so a failed restore leaves the row restorable; a change whose archived row was purged shows "No longer kept" and no Restore button (`AiChangeRow.ArchiveKept`, texts `aiact.gone`, `aiact.gone_hint`).
+- **The notice:** `IAiChangeNotifier` (default: a line in the person's history), one per person and 15 minutes, only when something changed; a notify part replaces it. The JulOS client is not built.
+
 Install link (decision 370, CONTRACT-03, the hub's contract 5.2): **an app that JulOS's Docker app installs links itself to the hub at its first start from `install.json`, and the first central sign-in with the role `admin` is its administrator.** No page, button or text is part of it.
 
 **What breaks: no code, one behaviour (AUTH-09, below).** A new class `InstallLink` runs once in `StartBaseAsync` after the migration; without the file nothing changes. `app_connections.linked_by` may now be null for a link the installer made (it already could be). `AppConnectionStore.SaveAsync` takes `Guid? linkedBy`.
@@ -58,6 +68,13 @@ The owner's seven kit points from a live app (decision 368). **This changes the 
 - **An opened split button is one opened control** (point 2): the arrow turns, the seam closes and the ring of an open dropdown goes round main part and arrow together.
 - **A row of four or more buttons stacks on a phone** (point 4): in a sheet foot with four or more buttons (also split between its start and its end) they stand full width one under another below 600 px, in the order of the page; from 600 px they stand in one row, or the fewest rows that fit, with words wrapping between words.
 - **Every text button in an action row, a sheet foot and a split button has an icon at its start** (point 3, `KIT-03`): done on the base's own pages, the catalogue and the start app (Cancel a cross, Save and Done a tick, Back and Next arrows, remove a bin); the walkthrough names a text button without an icon in these places. Apps that keep icon-less buttons there get that fault.
+
+Three kit bugs from Caddy's report (decisions 368 point 6 and 371). **What breaks: nothing.**
+
+- **The eye of a password field shows on fields added later** (a dialog fetched over the page): `kit.js` marks the page live once (`:root[data-live]`), not each field it saw at load; the Copy button of the recovery codes follows the same mark.
+- **Escape on a dialog page** follows its cancel link (the cross of the sheet head), with script only; it does nothing while a dropdown, popover, open `details` or dialog is open, during IME composition or with a modifier. `DialogCard` loads `kit.js`.
+- **The foot of a sheet never covers the last field** (the owner's point 6): on a phone the foot is `position: sticky` at the bottom instead of fixed, so it takes its own room whatever its height.
+- The walkthrough clicks only when nothing moves, checks that the eye is not covered, presses Escape on an edit page, and checks at the end of scrolling that the last field lies above the foot (`SheetFootClear`).
 
 ## 1.4.0 (2026-12-03)
 
