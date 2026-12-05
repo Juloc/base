@@ -823,7 +823,7 @@ var skippedBehaviours = new List<string>();
             var edit = href + "/edit";
             await Open(address + edit);
             var back = (string?)(await Q("document.querySelector('.sheet.as-page > .sheet-head a[href]')?.getAttribute('href') ?? null"));
-            expect(back is not null && await Eval("document.querySelector('.sheet.as-page .sheet-foot a[href]')?.getAttribute('href') ?? ''") == back, "the cross of the head and the cancel link of the foot do not lead to the same place");
+            expect(back is not null && await Eval("document.querySelector('.sheet.as-page .sheet-foot-end a[href]')?.getAttribute('href') ?? ''") == back, "the cross of the head and the cancel link of the foot do not lead to the same place");
             await Press("Escape");
             await Task.Delay(400);
             expect(back is not null && await Eval("location.pathname + location.search") == back, $"Escape on the edit dialog went to {await Eval("location.pathname")}, not to its cancel link {back}");
@@ -837,6 +837,7 @@ var skippedBehaviours = new List<string>();
             }
         });
 
+        await SetView(1440, 900);          // the dialog behaviour above leaves the window at 1100 px, where the table is too narrow for its wide columns
         await BehaveOwn("choosing rows: hidden until Select, a bar with the count, Escape ends it (wide)", async expect =>
         {
             await Open(address + "/");
