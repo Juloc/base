@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.1 (on dev; the release will be 2.0.0)
 
+Outside clients page (decision 381): **`/settings/outside` lets an administrator enter the client of each outside provider** (id shown, secret write-only, step-up). New and not breaking: `ReadOutsideClients`; `SaveOutsideClient` now keeps the stored secret when the secret is empty (a first save still needs it). New texts `outside.*` (en, de).
+
 AI changes (decisions 375 to 378, TOOL-06): **every change an AI makes through the tool door is recorded with before and after, what it deletes goes to an archive the person can restore, the person sees and undoes it on "what my AI did", and the administrators get one batched notice.**
 
 **What breaks: nothing for an app that changes nothing.** A new migration (`015_ai_changes.sql` of the accounts: `ai_changes`, `ai_archive`), a new rule (TOOL-06), a hosted job in every app (`AiChangeJob`), the instance setting `ai.keepDays` (90 days), texts `aiact.*` and `history.ai.notice`, the pages `/settings/ai-activity/changes/{id}`, and services in every app (all `[NoTool]`). `AuditStore.AddToolCallAsync(tx, ...)` returns the number of the line (it returned nothing). `WriteHooks` has a `Journal`; `ToolWriteFrame`'s hook takes it. A delete tool that names `Restore` must archive, and its preview text should say that a copy is kept.
