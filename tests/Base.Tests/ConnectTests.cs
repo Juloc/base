@@ -1824,6 +1824,68 @@ public class ConnectTests
         Assert.NotNull((await x.ConnectAsync()).Key);
     }
 
+    [Fact]
+    public async Task A_replayed_code_that_takes_the_key_back_calls_OnChanged_like_an_unlink()
+    {
+        var seen = new List<Change>();
+        await using var w = await World.CreateAsync(Watching(seen));
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce));
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier, Return);
+        Assert.Equal(HttpStatusCode.OK, status);
+        var key = JsonDocument.Parse(body).RootElement.GetProperty("key").GetString()!;
+        Assert.Single(seen);
+        var (again, _, _) = await w.ExchangeAsync(code, pkce.Verifier, Return);       // the same code, with its verifier and return address: a replay
+        Assert.Equal(HttpStatusCode.BadRequest, again);
+        Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(2, seen.Count);
+        Assert.Equal(["demo.read"], seen[1].Before);
+        Assert.Empty(seen[1].After);
+    }
+
+    [Fact]
+    public async Task A_revoke_and_an_unlink_wait_for_the_lock_of_the_origin_that_an_exchange_holds()
+    {
+        var seen = new List<Change>();
+        await using var w = await World.CreateAsync(Watching(seen));
+        var (key, _) = await w.ConnectAsync();
+        await using var conn = await w.Db.Data.OpenConnectionAsync(World.Ct);
+        await using var tx = await conn.BeginTransactionAsync(World.Ct);
+        await using (var lk = conn.Cmd(tx, "select pg_advisory_xact_lock(hashtextextended(lower($1), 0))", "https://cal.example")) await lk.ExecuteNonQueryAsync(World.Ct);
+        var unlink = w.UnlinkAsync(key);
+        await Task.Delay(1500, World.Ct);
+        Assert.False(unlink.IsCompleted);                                                // it waits for the one lock of the origin, like an exchange does
+        Assert.Single(seen);
+        await tx.CommitAsync(World.Ct);
+        Assert.Equal(HttpStatusCode.NoContent, (await unlink).StatusCode);
+        Assert.Equal(2, seen.Count);
+    }
+
+    [Fact]
+    public async Task A_timeout_or_cancellation_inside_ExtraForAsync_still_gives_the_key()
+    {
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = World.Two.Scopes, ExtraForAsync = (_, _, _) => throw new TaskCanceledException("the hook's own timeout") });
+        var (key, answer) = await w.ConnectAsync();
+        Assert.NotNull(key);
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], answer.EnumerateObject().Select(p => p.Name).ToArray());
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+    }
+
+    [Fact]
+    public async Task A_throwing_OnChanged_on_an_unlink_answers_a_problem_json_500_and_keeps_the_key()
+    {
+        var fail = new[] { true };
+        await using var w = await World.CreateAsync(Watching([], fail));
+        fail[0] = false;
+        var (key, _) = await w.ConnectAsync();
+        fail[0] = true;
+        var r = await w.UnlinkAsync(key);
+        Assert.Equal(HttpStatusCode.InternalServerError, r.StatusCode);
+        Assert.StartsWith("application/json", r.Content.Headers.ContentType!.ToString());
+        Assert.Equal("server_error", World.ErrorCode(await r.Content.ReadAsStringAsync(World.Ct)));
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+    }
+
     private sealed class SpendsWithoutStepUp : IService { public ServiceInfo Info => new(Op.Write, "x") { SpendsProof = true }; }
     private sealed class SpendsOnARead : IService { public ServiceInfo Info => new(Op.Read, "x") { StepUp = "x.y", SpendsProof = true }; }
     private sealed class SpendsFine : IService { public ServiceInfo Info => new(Op.Write, "x") { StepUp = "x.y", SpendsProof = true }; }
