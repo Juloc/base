@@ -83,7 +83,7 @@ copy_base() {
   mkdir -p "$dest/src"
   for m in $modules; do
     mkdir -p "$dest/src/$m"
-    (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 -I{} cp --parents {} "$dest/src/$m/")
+    (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
   done
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
@@ -95,9 +95,9 @@ copy_base() {
   write_manifest "$dest"
 }
 
-# write_manifest <base folder>: one line per file, "hash  path", sorted by path
+# write_manifest <base folder>: one line per file, "hash  path", sorted by path (-t: Git Bash on Windows would write "hash *./path")
 write_manifest() {
-  (cd "$1" && find . -type f -not -name MANIFEST -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sed 's#  \./#  #') > "$1/MANIFEST"
+  (cd "$1" && find . -type f -not -name MANIFEST -print0 | LC_ALL=C sort -z | xargs -0 sha256sum -t | sed 's#  \./#  #') > "$1/MANIFEST"
 }
 
 # I18N-01 (a key is in one module only): the text keys of an app's Texts/<lang>.txt that the app's copy of the base (<app>/base/src/*/Texts) has too, without

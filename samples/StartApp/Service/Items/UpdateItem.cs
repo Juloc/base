@@ -16,7 +16,11 @@ public sealed class UpdateItem : Service<ItemChange, None>
     protected override async ValueTask<Result<None>> Run(Call<ItemChange> c)
     {
         var (title, note, _) = ItemInput.Clean(c.In.Title, c.In.Note);
+        // an AI's call is recorded with before and after (TOOL-06): the entry as it is now is read in the same transaction; a page's call skips it
+        var before = c.Recording ? (await c.Tx.QueryAsync("select title, note, done from sk_items where id = $1 and user_id = $2 for update", static r => ItemJson.Shown(r.GetString(0), r.GetString(1), r.GetBoolean(2)), c.Ct, c.In.Id, c.UserId)).FirstOrDefault() : null;
         var changed = await c.Tx.ExecAsync("update sk_items set title = $3, note = $4, done = $5 where id = $1 and user_id = $2", c.Ct, c.In.Id, c.UserId, title, note, c.In.Done);
-        return changed == 1 ? new None() : Error.NotFound();
+        if (changed != 1) return Error.NotFound();
+        c.Changed("update", "item", c.In.Id.ToString("D"), before, c.Recording ? ItemJson.Shown(title, note, c.In.Done) : null);
+        return new None();
     }
 }
