@@ -104,14 +104,14 @@ public partial class ShellTests
         Assert.DoesNotContain("class=\"tab back\"", home);
         Assert.Contains("<a class=\"menu-item\" href=\"/account\"", home);
         Assert.Contains("<a class=\"menu-item\" href=\"/settings\" role=\"menuitem\"", home);
-        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/", home);
+        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/", home[home.IndexOf("menu-desk", StringComparison.Ordinal)..home.IndexOf("menu-phone", StringComparison.Ordinal)]);   // wide: the short menu; the phone keeps the old one
         Assert.DoesNotContain("data-nav=\"/account\"", home);
 
         // on a settings place: "Back to the app" is the first entry of the side list and of the pill, then the places of the settings, the current one marked; the app's own places are gone
         var settings = await Page(kit, "/settings", member);
         Assert.Matches("""<aside class="side"><a class="brand".*?</a><nav class="nav" aria-label="[^"]+"><a class="nav-item back" href="/"><svg""", settings);
         Assert.DoesNotContain("class=\"tab back\"", settings);                                  // the phone keeps its old menu (decision 373): no way-back tab in the pill
-        Assert.Contains("<div class=\"menu-phone\"><a class=\"menu-item\" href=\"/account\"", settings);   // and the old person menu with the settings places
+        Assert.Contains("<a class=\"menu-item\" href=\"/account\"", settings[settings.IndexOf("menu-phone", StringComparison.Ordinal)..]);   // and the old person menu with the settings places
         var items = NavItems().Matches(settings).Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal("/settings", items[0]);                                                  // the app's own settings first, then the base's
         Assert.Contains("/account", items);

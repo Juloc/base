@@ -97,7 +97,8 @@ public class PeoplePageTests
         Assert.Contains("<a class=\"nav-item\" href=\"/people\" data-nav=\"/people\"", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/account\"", html);
         Assert.Contains("<a class=\"menu-item\" href=\"/settings\"", html);                  // one entry for the settings (SHELL-04); Installation is a place of the settings menu
-        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/installation\"", html);
+        Assert.DoesNotContain("<a class=\"menu-item\" href=\"/settings/installation\"", html[html.IndexOf("menu-desk", StringComparison.Ordinal)..html.IndexOf("menu-phone", StringComparison.Ordinal)]);   // wide: not in the short menu
+        Assert.Contains("<a class=\"menu-item\" href=\"/settings/installation\"", html[html.IndexOf("menu-phone", StringComparison.Ordinal)..]);   // the phone keeps its old menu (decision 373)
         Assert.Contains("<a class=\"nav-item\" href=\"/settings/installation\"", (await kit.VisitAsync("/settings", admin.Who)).Html);
         Assert.DoesNotContain("data-nav=\"/account\"", html);
         var memberMenu = (await kit.VisitAsync("/", await kit.AddPersonAsync("mo", "member"))).Html;
