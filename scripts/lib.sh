@@ -95,9 +95,9 @@ copy_base() {
   write_manifest "$dest"
 }
 
-# write_manifest <base folder>: one line per file, "hash  path", sorted by path
+# write_manifest <base folder>: one line per file, "hash  path", sorted by path (-t: Git Bash on Windows would write "hash *./path")
 write_manifest() {
-  (cd "$1" && find . -type f -not -name MANIFEST -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sed 's#  \./#  #') > "$1/MANIFEST"
+  (cd "$1" && find . -type f -not -name MANIFEST -print0 | LC_ALL=C sort -z | xargs -0 sha256sum -t | sed 's#  \./#  #') > "$1/MANIFEST"
 }
 
 # I18N-01 (a key is in one module only): the text keys of an app's Texts/<lang>.txt that the app's copy of the base (<app>/base/src/*/Texts) has too, without
