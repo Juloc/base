@@ -25,6 +25,7 @@ Full speed on `dev` with every feature, no mockup rounds, no small releases. UI 
 ## Next, in order
 
 1. `settings-part`: the full check, the look, the merge.
+1a. AI changes, Calendar's two gaps: (a) a service that runs as Execute (Calendar's `PlanNow`, `UndoRun`) leaves no AI-change record: give Execute tools a way to record their before and after; (b) the undo of a tool write knows only an id, so only a create or a delete can be undone: keep the before state of an update and restore it.
 2. Caddy's points: the bulk-action pill (desktop at the table's foot, phone inside the navigation pill, replacing "Auswählen"), the external link (URL and IP underlined, the new-tab icon inside the link); Caddy's `DomainStrips` (a strip with its head and three linked label-value parts, one card on the phone).
 3. Calendar: the date and time field in the page's language, DayRail short blocks keep their title, WeekGrid's all-day row and titles under 600 px, `Card.Id`, a small `LinkButton`.
 4. Files (School Notes and Pages, both have stopgaps): a page or service that answers a file (attachment or inline, after the page's guard and permission, nosniff, `Cache-Control: private, no-store`, CSP `default-src 'none'`, `frame-ancestors 'none'`), the file store (upload, quota), sharing a row, a public door.
