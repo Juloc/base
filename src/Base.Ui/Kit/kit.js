@@ -116,14 +116,14 @@ const ask = (form, go) => {
   const dialog = form.nextElementSibling;
   if (!(dialog instanceof HTMLDialogElement) || !dialog.classList.contains('leave')) { go.discard(); return; }
   dialog.leave = { form, go };
-  if (!dialog.open) dialog.showModal();
+  dialog.setAttribute('open', '');       // the open attribute, as every sheet (DIALOG-01)
 };
 document.addEventListener('click', (e) => {
   const button = e.target instanceof Element ? e.target.closest('[data-leave]') : null;
   const dialog = button?.closest('dialog.leave');
   if (!button || !dialog?.leave) return;
   const { form, go } = dialog.leave, what = button.getAttribute('data-leave');
-  dialog.close();
+  dialog.removeAttribute('open');
   if (what === 'discard') { leaving = true; go.discard(); }
   else if (what === 'save') {
     const field = (name) => form.querySelector('input[name="' + name + '"]') ?? form.appendChild(Object.assign(document.createElement('input'), { type: 'hidden', name }));
