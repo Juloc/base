@@ -236,12 +236,11 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("pill"u8);
         h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
-        var settingsList = OnSettings(info, current) ? SettingsPlaces(info, scope) : null;
-        if (settingsList is not null) BackItem(ref h, FirstPath(info, scope), true);
-        foreach (var i in settingsList ?? Enumerable.Range(0, info.Places.Count).ToList())
+        // the phone keeps its old menu (decision 373): the pill shows the places of the app as before, the settings menu is for the wide screen
+        for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (settingsList is null && (!Visible(scope, p) || p.MenuOnly || p.Settings)) continue;
+            if (!Visible(scope, p) || p.MenuOnly) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
@@ -300,7 +299,8 @@ internal static class ShellFrame
     {
         h.Open(Tag.Div); h.Class("menu"u8); h.Set(Attr.Id, MenuId); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "menu");
         h.Open(Tag.Div); h.Class("menu-label"u8); h.Text(caller.Name); h.Close(Tag.Div);
-        // the person's account, and ONE entry for the settings, which opens the settings menu (SHELL-04); the places of the settings are in that menu, not here
+        // wide screen (SHELL-04): the person's account and ONE entry for the settings, which opens the settings menu; the places of the settings are in that menu, not here
+        h.Open(Tag.Div); h.Class("menu-desk"u8);
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
@@ -318,6 +318,19 @@ internal static class ShellFrame
             h.Open(Tag.Span); h.Class("grow"u8); h.T("settings.title"); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
+        h.Close(Tag.Div);
+        // phone: the old menu, the account and every settings place in the person menu (decision 373)
+        h.Open(Tag.Div); h.Class("menu-phone"u8);
+        for (var i = 0; i < info.Places.Count; i++)
+        {
+            var p = info.Places[i];
+            if (!(p.Foot || p.MenuOnly || p.Settings) || !Visible(scope, p)) continue;
+            h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.Role, "menuitem"); if (i == current) h.Set(Attr.AriaCurrent, "page");
+            Icon.Write(ref h, p.Icon);
+            h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
+            h.Close(Tag.A);
+        }
+        h.Close(Tag.Div);
         Separator(ref h);
         // the appearance has three steps: the device decides (the default), light, dark
         Choice(ref h, next, "scheme", "auto", "settings.scheme_auto", Ic.Monitor, caller.Theme == "auto" || (caller.Theme != "light" && caller.Theme != "dark"));

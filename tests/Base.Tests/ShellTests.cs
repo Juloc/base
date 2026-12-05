@@ -110,14 +110,15 @@ public partial class ShellTests
         // on a settings place: "Back to the app" is the first entry of the side list and of the pill, then the places of the settings, the current one marked; the app's own places are gone
         var settings = await Page(kit, "/settings", member);
         Assert.Matches("""<aside class="side"><a class="brand".*?</a><nav class="nav" aria-label="[^"]+"><a class="nav-item back" href="/"><svg""", settings);
-        Assert.Matches("""<div class="tabs-scroll"><a class="tab back" href="/"><span class="tab-pill"><svg""", settings);
+        Assert.DoesNotContain("class=\"tab back\"", settings);                                  // the phone keeps its old menu (decision 373): no way-back tab in the pill
+        Assert.Contains("<div class=\"menu-phone\"><a class=\"menu-item\" href=\"/account\"", settings);   // and the old person menu with the settings places
         var items = NavItems().Matches(settings).Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal("/settings", items[0]);                                                  // the app's own settings first, then the base's
         Assert.Contains("/account", items);
         Assert.Contains("/settings/ai-tools", items);
         Assert.DoesNotContain("/ask", items);
         Assert.Equal(["/settings"], NavItems().Matches(settings).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray());
-        Assert.Equal(items.Order(), Tabs().Matches(settings).Select(m => m.Groups[1].Value).Order());   // the same places in the pill
+        Assert.Contains("/", Tabs().Matches(settings).Select(m => m.Groups[1].Value));                 // the pill still shows the app's places
 
         // a page of the base under the settings (the appearance page, the account) keeps the settings menu
         Assert.Contains("class=\"nav-item back\"", await Page(kit, "/settings/appearance", member));
