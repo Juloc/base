@@ -137,7 +137,11 @@ internal static class ConnectDoors
     private static async Task WriteGranted(HttpContext ctx, ConnectRedeemed granted, ConnectOptions options)
     {
         IReadOnlyDictionary<string, JsonNode?>? extra = null;
-        try { extra = options.ExtraFor is { } forKey ? forKey(granted.App, !granted.KeyKept) : options.Extra?.Invoke(granted.App); }
+        try
+        {
+            extra = options.ExtraForAsync is { } forKeyAsync ? await forKeyAsync(granted.App, !granted.KeyKept, ctx.RequestAborted)
+                : options.ExtraFor is { } forKey ? forKey(granted.App, !granted.KeyKept) : options.Extra?.Invoke(granted.App);
+        }
         catch (Exception e) when (e is not OperationCanceledException) { extra = null; }       // a hook that fails never loses the key the person just allowed: the answer has the fields of the protocol
 
         ctx.Response.StatusCode = StatusCodes.Status200OK;
