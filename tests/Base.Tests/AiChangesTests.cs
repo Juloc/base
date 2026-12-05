@@ -237,4 +237,27 @@ public sealed class AiChangesTests
         Assert.False(World.Result(await ApprovedAsync(w, "create_item", new { title = "Buy milk", note = "" })).IsError);
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from ai_changes where id = $1", change));
     }
+
+    [Fact]
+    public async Task A_restore_that_throws_leaves_the_archived_row_restorable_because_the_claim_and_the_restore_are_one_transaction()
+    {
+        await using var w = await World.CreateAsync();
+        var item = await OneItemAsync(w, w.Mia.Id, "Buy bread", "wholemeal", true);
+        Assert.False(World.Result(await ApprovedAsync(w, "delete_item", new { id = item })).IsError);
+        var change = await ChangeIdAsync(w, "delete");
+        var mia = await w.Kit.AddDeviceAsync(w.Mia.Id);
+
+        // the write of the restore breaks (an exception, not an error result): the claim is rolled back with it
+        await w.Db.ExecAsync("alter table sk_items rename to sk_items_away");
+        try { Assert.NotEqual(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync(Detail(change), mia, ("do", "restore"))).Response.StatusCode); }
+        finally { await w.Db.ExecAsync("alter table sk_items_away rename to sk_items"); }
+        Assert.True(await w.Db.ScalarAsync<bool>("select restored_at is null from ai_archive"));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from sk_items where id = $1", item));
+        Assert.Contains(">Restore<", (await w.Kit.VisitAsync(Detail(change), mia)).Html);
+
+        // and the row can still be restored, once
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync(Detail(change), mia, ("do", "restore"))).Response.StatusCode);
+        Assert.Equal("Buy bread", await w.Db.ScalarAsync<string>("select title from sk_items where id = $1", item));
+        Assert.False(await w.Db.ScalarAsync<bool>("select restored_at is null from ai_archive"));
+    }
 }
