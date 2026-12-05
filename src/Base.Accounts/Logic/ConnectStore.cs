@@ -48,9 +48,17 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
             codeHash, grant.Request.Origin, grant.Request.Name, grant.Request.Return, grant.Request.Challenge, grant.Scopes, userId, grant.Iss, now, now + ConnectRules.CodeLifetime, grant.Request.ClientId, grant.Request.NewKey);
     }
 
-    /// <summary>The administrator takes a key back (inside the write's transaction): the hash is cleared and the time noted. Null when there is no live app with this id.</summary>
-    public async Task<ConnectedApp?> RevokeByIdAsync(SqlTx tx, Guid id, CancellationToken ct) =>
-        (await tx.QueryAsync($"update connected_apps set key_hash = null, revoked_at = $2 where id = $1 and revoked_at is null returning {Columns}", Read, ct, id, clock.GetUtcNow())).FirstOrDefault();
+    /// <summary>One lock per origin, taken first by everything that changes a grant (the exchange, the revoke, the unlink, the replay): the order is always this lock, then the rows, so a "before" read under it is the state the change really changes.</summary>
+    private const string LockSql = "select pg_advisory_xact_lock(hashtextextended(lower($1), 0))";
+
+    /// <summary>The administrator takes a key back (inside the write's transaction): the hash is cleared and the time noted. Null when there is no live app with this id. The lock of its origin is taken before the row changes.</summary>
+    public async Task<ConnectedApp?> RevokeByIdAsync(SqlTx tx, Guid id, CancellationToken ct)
+    {
+        var origin = (await tx.QueryAsync("select origin from connected_apps where id = $1", r => r.GetString(0), ct, id)).FirstOrDefault();
+        if (origin is null) return null;
+        await tx.ExecAsync(LockSql, ct, origin);
+        return (await tx.QueryAsync($"update connected_apps set key_hash = null, revoked_at = $2 where id = $1 and revoked_at is null returning {Columns}", Read, ct, id, clock.GetUtcNow())).FirstOrDefault();
+    }
 
     // ---- the exchange: a transaction of its own ----
 
@@ -87,17 +95,21 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
             if (!await r.ReadAsync(ct))
             {
                 await r.DisposeAsync();
-                await using var find = conn.Cmd(tx, "select used, app_id, key_hash, challenge, return_uri from connect_codes where hash = $1", codeHash);
+                await using var find = conn.Cmd(tx, "select used, app_id, key_hash, challenge, return_uri, origin from connect_codes where hash = $1", codeHash);
                 await using var fr = await find.ExecuteReaderAsync(ct);
                 if (!await fr.ReadAsync(ct)) return new ConnectRedeemResult(ConnectRedeem.Invalid);          // nothing was issued: nothing to commit, nothing to write
                 var wasUsed = fr.GetBoolean(0);
                 var appId = fr.IsDBNull(1) ? (Guid?)null : fr.GetGuid(1);
                 var keyHash = fr.TextOrNull(2);
                 var proof = string.Equals(canonicalReturn, fr.GetString(4), StringComparison.Ordinal) && ConnectRules.VerifierMatches(verifier, fr.GetString(3));
+                var codeOrigin = fr.GetString(5);
                 await fr.DisposeAsync();
                 if (!wasUsed) return await End(new ConnectRedeemResult(ConnectRedeem.Invalid, Known: true, Why: "expired"));
                 if (appId is not { } id || keyHash is null || !proof) return await End(new ConnectRedeemResult(ConnectRedeem.Invalid, Known: true, Why: appId is null ? "failed earlier" : "used"));
+                await using (var lk0 = conn.Cmd(tx, LockSql, codeOrigin)) await lk0.ExecuteNonQueryAsync(ct);
                 var revoked = await Revoke(conn, tx, "update connected_apps set key_hash = null, revoked_at = $3 where id = $1 and key_hash = $2 returning " + Columns, ct, id, keyHash, now);
+                // a replay that takes the key back changes the grant like an unlink: the granter learns of it in the same transaction
+                if (revoked is not null) await NotifyChangedAsync(SqlTx.Over(conn, tx), revoked, revoked.Scopes, [], ct);
                 return await End(new ConnectRedeemResult(ConnectRedeem.Reused, Known: true, Why: "replayed", Revoked: revoked));
             }
             origin = r.GetString(0); name = r.GetString(1); ret = r.GetString(2); challenge = r.GetString(3); scopes = r.GetFieldValue<string[]>(4); baseUrl = r.GetString(5); userId = r.GetGuid(6); clientId = r.TextOrNull(7); newKey = r.GetBoolean(8);
@@ -117,7 +129,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         // origin as Bearer (compared through the stored hash), and the code did not ask for a new one (newKey=1). Anything else makes a fresh key. While the key is live and not asked to be renewed the rights only grow: the union of what it held and
         // what this grant adds, cut to what this app declares now (a dropped scope does not live on). A revoked key, or newKey=1 (a rotation after a suspected leak must be able to narrow), leaves only the rights of this grant.
         // the rights the origin held before (none when its key was taken back); one lock per origin, so the "before" is the state this exchange really changes
-        await using (var lk = conn.Cmd(tx, "select pg_advisory_xact_lock(hashtextextended(lower($1), 0))", origin)) await lk.ExecuteNonQueryAsync(ct);
+        await using (var lk = conn.Cmd(tx, LockSql, origin)) await lk.ExecuteNonQueryAsync(ct);
         string[] before = [];
         await using (var bc = conn.Cmd(tx, "select scopes from connected_apps where lower(origin) = lower($1) and key_hash is not null and revoked_at is null", origin))
         await using (var br = await bc.ExecuteReaderAsync(ct))
@@ -161,7 +173,13 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
     {
         await using var conn = await db.OpenConnectionAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
-        var app = await Revoke(conn, tx, "update connected_apps set key_hash = null, revoked_at = $2 where key_hash = $1 and revoked_at is null returning " + Columns, ct, ConnectRules.Hash(key), clock.GetUtcNow());
+        var hash = ConnectRules.Hash(key);
+        string? origin = null;
+        await using (var find = conn.Cmd(tx, "select origin from connected_apps where key_hash = $1 and revoked_at is null", hash))
+        await using (var fr = await find.ExecuteReaderAsync(ct))
+            if (await fr.ReadAsync(ct)) origin = fr.GetString(0);
+        if (origin is not null) await using (var lk = conn.Cmd(tx, LockSql, origin)) await lk.ExecuteNonQueryAsync(ct);
+        var app = origin is null ? null : await Revoke(conn, tx, "update connected_apps set key_hash = null, revoked_at = $2 where key_hash = $1 and revoked_at is null returning " + Columns, ct, hash, clock.GetUtcNow());
         if (app is not null)
         {
             await audit.AddAsync(conn, tx, "(connect)", "connect.unlink", ip, $"{app.Name} ({app.Origin})", ct);
