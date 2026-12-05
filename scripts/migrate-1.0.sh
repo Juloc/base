@@ -30,7 +30,7 @@ app="$(cd "$app" && pwd)"
 [ "$(layout_of_app "$app")" -eq 0 ] || fail "$app is on the layout of 1.0 already (base/src/Base.Ui exists); sync-base.sh renews its copy"
 git -C "$app" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "$app is not a git repository: the migration works on a branch of the app"
 [ -z "$(git -C "$app" status --porcelain)" ] || fail "the working tree of $app is not clean: commit or stash first (the migration changes many files and never commits)"
-if [ "$force" -eq 0 ] && ! (cd "$app/base" && sha256sum --quiet -c MANIFEST >/dev/null 2>&1); then
+if [ "$force" -eq 0 ] && ! (cd "$app/base" && tr -d '\r' < MANIFEST | sha256sum --quiet -c >/dev/null 2>&1); then
   fail "files in $app/base were changed in the app (see scripts/check-app.sh); --force replaces them anyway"
 fi
 use_source "$source_mode" 1 "$pre"
