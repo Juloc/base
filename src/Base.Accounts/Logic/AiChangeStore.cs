@@ -3,8 +3,8 @@ using Npgsql;
 
 namespace Base.Accounts;
 
-/// <summary>One change of an AI as the page shows it (<see cref="AiChangeStore.ListSql"/>): the call it belongs to, the thing, before and after as JSON text, and the archive of a delete with whether it was restored.</summary>
-public sealed record AiChangeRow(long Id, long CallLine, DateTimeOffset At, string Tool, string Kind, string Entity, string EntityId, string? Before, string? After, Guid? ArchiveId, DateTimeOffset? RestoredAt);
+/// <summary>One change of an AI as the page shows it (<see cref="AiChangeStore.ListSql"/>): the call it belongs to, the thing, before and after as JSON text, and the archive of a delete with whether it was restored and whether the archived row still exists (<c>ArchiveKept</c>: false once the purge took it, then nothing can be restored).</summary>
+public sealed record AiChangeRow(long Id, long CallLine, DateTimeOffset At, string Tool, string Kind, string Entity, string EntityId, string? Before, string? After, Guid? ArchiveId, DateTimeOffset? RestoredAt, bool ArchiveKept);
 
 /// <summary>A change to store: the strings are JSON text already cleaned and cut by the caller (the base's tool door).</summary>
 public sealed record AiChangeEntry(string Kind, string Entity, string EntityId, string? Before, string? After, Guid? ArchiveId);
@@ -29,20 +29,20 @@ public static class AiChangeStore
 
     /// <summary>The newest changes of one person, with the state of the archive of a delete (one statement on the request's read connection).</summary>
     public const string ListSql = """
-        select c.id, c.call_line, c.at, c.tool, c.kind, c.entity, c.entity_id, c.before_json::text, c.after_json::text, c.archive_id, a.restored_at
+        select c.id, c.call_line, c.at, c.tool, c.kind, c.entity, c.entity_id, c.before_json::text, c.after_json::text, c.archive_id, a.restored_at, a.id is not null
         from ai_changes c left join ai_archive a on a.id = c.archive_id and a.user_id = c.user_id
         where c.user_id = $1 order by c.id desc limit $2
         """;
 
     /// <summary>One change of one person by its id (the same columns).</summary>
     public const string OneSql = """
-        select c.id, c.call_line, c.at, c.tool, c.kind, c.entity, c.entity_id, c.before_json::text, c.after_json::text, c.archive_id, a.restored_at
+        select c.id, c.call_line, c.at, c.tool, c.kind, c.entity, c.entity_id, c.before_json::text, c.after_json::text, c.archive_id, a.restored_at, a.id is not null
         from ai_changes c left join ai_archive a on a.id = c.archive_id and a.user_id = c.user_id
         where c.user_id = $1 and c.id = $2
         """;
 
     public static AiChangeRow ReadRow(NpgsqlDataReader r) =>
-        new(r.GetInt64(0), r.GetInt64(1), r.Time(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.TextOrNull(7), r.TextOrNull(8), r.IsDBNull(9) ? null : r.GetGuid(9), r.IsDBNull(10) ? null : r.Time(10));
+        new(r.GetInt64(0), r.GetInt64(1), r.Time(2), r.GetString(3), r.GetString(4), r.GetString(5), r.GetString(6), r.TextOrNull(7), r.TextOrNull(8), r.IsDBNull(9) ? null : r.GetGuid(9), r.IsDBNull(10) ? null : r.Time(10), r.GetBoolean(11));
 
     /// <summary>
     /// Writes the changes of one call, inside the transaction of the write (ONE statement: all the rows, and the trim of the older rows of this person to <see cref="KeepChanges"/>; the change of a delete whose archived row still waits for a restore is never trimmed, it is the only way to the Restore button). The archive itself has its own age limit (<see cref="PurgeAsync"/>).

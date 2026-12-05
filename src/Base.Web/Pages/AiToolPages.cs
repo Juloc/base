@@ -247,7 +247,8 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
             var state = new Inline<AiChangeRow>(static (ref Html w, AiChangeRow row) =>
             {
                 if (row.ArchiveId is null) return;
-                if (row.RestoredAt is not null) Badge.Write(ref w, "aiact.restored", "wait");
+                if (!row.ArchiveKept) Badge.Write(ref w, "aiact.gone", "wait");
+                else if (row.RestoredAt is not null) Badge.Write(ref w, "aiact.restored", "wait");
                 else Badge.Write(ref w, "aiact.restorable", "accent");
             }, r);
             new FlatRow(AiChangePage.AddressOf(r.Id), new Lead(IconOf(r.Kind), r.Kind == "delete" ? "d" : null), title, sub, state).Write(ref h);
@@ -341,9 +342,9 @@ internal sealed class AiChangePage(ReadAiChange read, ClaimToolUndo claimUndo, R
                 new ValueLine(new T("aiact.fact.thing"), new Inline<string>(AiActivityPage.EntityWord, change.Entity))));
             body.Add(new Side("aiact.before", change.Before));
             body.Add(new Side("aiact.after", change.After));
-            if (change.ArchiveId is not null) body.Add(new Muted(change.RestoredAt is null ? "aiact.restore_hint" : "aiact.restored_hint"));
+            if (change.ArchiveId is not null) body.Add(new Muted(!change.ArchiveKept ? "aiact.gone_hint" : change.RestoredAt is null ? "aiact.restore_hint" : "aiact.restored_hint"));
             if (d.CanUndo) end.Add(new PostButton(AddressOf(change.Id), "aiact.undo") { Mini = false, Kind = ButtonKind.Quiet, IconName = Ic.Refresh, Fields = [("do", "undo")] });
-            if (change.ArchiveId is not null && change.RestoredAt is null) end.Add(new PostButton(AddressOf(change.Id), "aiact.restore") { Mini = false, Kind = ButtonKind.Primary, IconName = Ic.Refresh, Fields = [("do", "restore")] });
+            if (change.ArchiveId is not null && change.ArchiveKept && change.RestoredAt is null) end.Add(new PostButton(AddressOf(change.Id), "aiact.restore") { Mini = false, Kind = ButtonKind.Primary, IconName = Ic.Refresh, Fields = [("do", "restore")] });
         }
         IComponent[] stacked = [new El(Tag.Div, [.. body]).Class("stack")];
         page.Title("aiact.title").AddDialog(new DialogCard("aiact.change_title", AiActivityPage.Address, stacked, [], [.. end]));

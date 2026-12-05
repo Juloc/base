@@ -890,4 +890,6 @@ aiact.nothing = Nichts
 aiact.cut = Zu groß für die Anzeige hier.
 aiact.restore_hint = Deine KI hat das gelöscht. Eine Kopie bleibt einige Wochen erhalten; Wiederherstellen legt es zurück.
 aiact.restored_hint = Das wurde zurückgelegt.
+aiact.gone = Nicht mehr aufbewahrt
+aiact.gone_hint = Deine KI hat das gelöscht. Die Kopie wird nicht mehr aufbewahrt, deshalb lässt es sich nicht wiederherstellen.
 history.ai.notice = Hinweis: Die KI hat Änderungen gemacht

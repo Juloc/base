@@ -890,4 +890,6 @@ aiact.nothing = Nothing
 aiact.cut = Too large to show here.
 aiact.restore_hint = Your AI deleted this. A copy is kept for some weeks; Restore puts it back.
 aiact.restored_hint = This was put back.
+aiact.gone = No longer kept
+aiact.gone_hint = Your AI deleted this. The copy is no longer kept, so it cannot be restored.
 history.ai.notice = Notice: the AI made changes
