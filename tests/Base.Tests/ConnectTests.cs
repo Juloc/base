@@ -1671,6 +1671,159 @@ public class ConnectTests
         await Task.CompletedTask;
     }
 
+    // ---- the hooks of the granter: ExtraForAsync and OnChanged (decision 380) ----
+
+    private sealed record Change(string Origin, string[] Before, string[] After);
+
+    private static ConnectOptions Watching(List<Change> seen, bool[]? fail = null) => new()
+    {
+        Scopes = World.Two.Scopes,
+        OnChanged = async (tx, app, before, after, ct) =>
+        {
+            await tx.ExecAsync("select 1", ct);                        // the transaction is open and usable
+            seen.Add(new Change(app.Origin, [.. before], [.. after]));
+            if (fail is { Length: > 0 } && fail[0]) throw new InvalidOperationException("boom");
+        },
+    };
+
+    [Fact]
+    public async Task OnChanged_is_called_once_for_a_first_grant_a_widened_grant_a_narrowed_one_an_unlink_and_a_revoke_and_not_when_the_rights_stay_the_same()
+    {
+        var seen = new List<Change>();
+        await using var w = await World.CreateAsync(Watching(seen));
+        var (key, _) = await w.ConnectAsync();
+        var first = Assert.Single(seen);
+        Assert.Equal("https://cal.example", first.Origin);
+        Assert.Empty(first.Before);
+        Assert.Equal(["demo.read"], first.After);
+
+        // a kept key and one right added: before and after differ
+        await w.FreshAsync();
+        var (kept, _) = await w.ConnectAsync(want: "demo.read,demo.write", hold: key, ticks: [("scope_demo.write", "1")]);
+        Assert.Null(kept);
+        Assert.Equal(2, seen.Count);
+        Assert.Equal(["demo.read"], seen[1].Before);
+        Assert.Equal(["demo.read", "demo.write"], seen[1].After);
+
+        // a kept key and nothing new: the rights stay, no call
+        await w.FreshAsync();
+        await w.ConnectAsync(hold: key);
+        Assert.Equal(2, seen.Count);
+
+        // a new key that narrows the rights is a change
+        await w.FreshAsync();
+        var (narrow, _) = await w.ConnectAsync(newKey: true);
+        Assert.NotNull(narrow);
+        Assert.Equal(3, seen.Count);
+        Assert.Equal(["demo.read", "demo.write"], seen[2].Before);
+        Assert.Equal(["demo.read"], seen[2].After);
+
+        // a new key with the same rights is not
+        await w.FreshAsync();
+        var (same, _) = await w.ConnectAsync(newKey: true);
+        Assert.NotNull(same);
+        Assert.Equal(3, seen.Count);
+
+        // the app unlinks itself; a second try has nothing to change
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(same)).StatusCode);
+        Assert.Equal(4, seen.Count);
+        Assert.Equal(["demo.read"], seen[3].Before);
+        Assert.Empty(seen[3].After);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(same)).StatusCode);
+        Assert.Equal(4, seen.Count);
+
+        // a taken-back key held no rights, so connecting again adds them; then the administrator takes the key back
+        await w.FreshAsync();
+        var (again, _) = await w.ConnectAsync();
+        Assert.NotNull(again);
+        Assert.Equal(5, seen.Count);
+        Assert.Empty(seen[4].Before);
+        await w.FreshAsync();
+        var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who)).Response.StatusCode);
+        Assert.Equal(6, seen.Count);
+        Assert.Equal(["demo.read"], seen[5].Before);
+        Assert.Empty(seen[5].After);
+    }
+
+    [Fact]
+    public async Task A_throwing_OnChanged_undoes_the_revoke_the_unlink_and_the_exchange_and_leaves_no_half_state()
+    {
+        var seen = new List<Change>();
+        var fail = new[] { false };
+        await using var w = await World.CreateAsync(Watching(seen, fail));
+        var (key, _) = await w.ConnectAsync();
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
+        fail[0] = true;
+
+        // the administrator's revoke: the key and the rights stay, the history has no line, the proof is not spent
+        await w.FreshAsync();
+        var revoke = await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who);
+        Assert.NotEqual(HttpStatusCode.SeeOther, revoke.Response.StatusCode);
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.DoesNotContain("connect.revoke", await w.HistoryAsync());
+        Assert.False(await w.SpentAsync());
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null"));
+
+        // the unlink: the same
+        var unlink = await w.UnlinkAsync(key);
+        Assert.NotEqual(HttpStatusCode.NoContent, unlink.StatusCode);
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.DoesNotContain("connect.unlink", await w.HistoryAsync());
+
+        // a widening exchange: the app keeps its old rights and its key, and no exchange line is written
+        await w.FreshAsync();
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
+        var (status, _, _) = await w.ExchangeAsync(code, pkce.Verifier, Return, keyKeep: "1", bearer: key);
+        Assert.NotEqual(HttpStatusCode.OK, status);
+        Assert.Equal(["demo.read"], (await apps.CheckAsync(key, "demo.read", World.Ct))!.Scopes);
+        Assert.Null(await apps.CheckAsync(key, "demo.write", World.Ct));
+
+        // and once the hook works again, the same revoke goes through
+        fail[0] = false;
+        await w.FreshAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who)).Response.StatusCode);
+        Assert.Null(await apps.CheckAsync(key, "demo.read", World.Ct));
+    }
+
+    [Fact]
+    public async Task ExtraForAsync_is_used_before_the_other_hooks_and_a_failure_of_it_still_gives_the_key()
+    {
+        var seen = new List<bool>();
+        var options = new ConnectOptions
+        {
+            Scopes = World.Two.Scopes,
+            ExtraForAsync = async (app, made, ct) =>
+            {
+                await Task.Yield();
+                seen.Add(made);
+                return new Dictionary<string, JsonNode?> { ["ai"] = new JsonObject { ["made"] = made }, ["key"] = "not-the-key" };
+            },
+            ExtraFor = (_, _) => throw new InvalidOperationException("ExtraForAsync is used instead"),
+            Extra = _ => throw new InvalidOperationException("ExtraForAsync is used instead"),
+        };
+        await using var w = await World.CreateAsync(options);
+        var (key, a1) = await w.ConnectAsync();
+        Assert.True(a1.GetProperty("ai").GetProperty("made").GetBoolean());
+        Assert.Equal(["appId", "scopes", "key", "base", "signin", "ai"], a1.EnumerateObject().Select(p => p.Name).ToArray());       // the reserved name `key` of the hook is ignored
+        Assert.StartsWith("cak_", a1.GetProperty("key").GetString());
+        await w.FreshAsync();
+        var (kept, a2) = await w.ConnectAsync(hold: key);
+        Assert.Null(kept);
+        Assert.False(a2.GetProperty("ai").GetProperty("made").GetBoolean());
+        Assert.Equal([true, false], seen);
+
+        // a failure of the hook costs the app nothing
+        await using var v = await World.CreateAsync(new ConnectOptions { Scopes = World.Two.Scopes, ExtraForAsync = (_, _, _) => throw new InvalidOperationException("boom") });
+        var (key2, answer2) = await v.ConnectAsync();
+        Assert.NotNull(key2);
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], answer2.EnumerateObject().Select(p => p.Name).ToArray());
+        await using var x = await World.CreateAsync(new ConnectOptions { Scopes = World.Two.Scopes, ExtraForAsync = async (_, _, _) => { await Task.Yield(); throw new InvalidOperationException("late"); } });
+        Assert.NotNull((await x.ConnectAsync()).Key);
+    }
+
     private sealed class SpendsWithoutStepUp : IService { public ServiceInfo Info => new(Op.Write, "x") { SpendsProof = true }; }
     private sealed class SpendsOnARead : IService { public ServiceInfo Info => new(Op.Read, "x") { StepUp = "x.y", SpendsProof = true }; }
     private sealed class SpendsFine : IService { public ServiceInfo Info => new(Op.Write, "x") { StepUp = "x.y", SpendsProof = true }; }
