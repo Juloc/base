@@ -99,7 +99,7 @@ render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS_UPPER}}|$(tr '[:lower:]-' '[:u
 render "$BASE_SRC/templates/app/Dockerfile" "$target/Dockerfile"
 [ -d "$target/base/ui" ] || sed -i '/^COPY .*\/ui /d' "$target/Dockerfile"       # a base of 1.0 whose modules carry their own look has no ui/ to copy
 render "$BASE_SRC/templates/app/docker-compose.yml" "$target/docker-compose.yml"
-cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$BASE_SRC/Directory.Packages.props" "$target/"
+cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.gitattributes" "$BASE_SRC/.dockerignore" "$BASE_SRC/Directory.Packages.props" "$target/"
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"
 render "$BASE_SRC/templates/app/AGENTS.md" "$target/AGENTS.md"
 render "$BASE_SRC/templates/app/README.md" "$target/README.md"
