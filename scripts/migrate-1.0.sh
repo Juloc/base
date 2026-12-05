@@ -30,7 +30,7 @@ app="$(cd "$app" && pwd)"
 [ "$(layout_of_app "$app")" -eq 0 ] || fail "$app is on the layout of 1.0 already (base/src/Base.Ui exists); sync-base.sh renews its copy"
 git -C "$app" rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "$app is not a git repository: the migration works on a branch of the app"
 [ -z "$(git -C "$app" status --porcelain)" ] || fail "the working tree of $app is not clean: commit or stash first (the migration changes many files and never commits)"
-if [ "$force" -eq 0 ] && ! (cd "$app/base" && sha256sum --quiet -c MANIFEST >/dev/null 2>&1); then
+if [ "$force" -eq 0 ] && ! (cd "$app/base" && tr -d '\r' < MANIFEST | sha256sum --quiet -c >/dev/null 2>&1); then
   fail "files in $app/base were changed in the app (see scripts/check-app.sh); --force replaces them anyway"
 fi
 use_source "$source_mode" 1 "$pre"
@@ -64,6 +64,11 @@ new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
 did "base/ renewed: $old -> $new ($BASE_FROM)"
 if [ -f "$BASE_SRC/global.json" ] && ! cmp -s "$BASE_SRC/global.json" "$app/global.json"; then cp "$BASE_SRC/global.json" "$app/global.json"; did "global.json taken from the base (the SDK stands there)"; fi
+# the base's global.json runs tests on Microsoft.Testing.Platform, which xunit 2 does not support: an app still on xunit 2 keeps the old runner until it moves to xunit.v3
+if grep -rqsE 'Include="xunit"' "$app/Directory.Packages.props" "$app"/tests/*/*.csproj && grep -q '"runner"' "$app/global.json"; then
+  sed -i '/"runner"/d' "$app/global.json"; sed -i -E ':a;N;$!ba;s/,([[:space:]]*\n[[:space:]]*})/\1/g' "$app/global.json"
+  did "global.json: the test runner line is left out, because the tests use xunit 2 (move them to xunit.v3, then take the line from the base again)"
+fi
 # Directory.Packages.props is merged: the base's versions win for the base's packages, a package that only the app names stays (with the comment right above it)
 merge_packages() {   # merge_packages <base file> <app file>: writes the merge to stdout, the names of the kept packages to $BASE_TMP/kept-packages
   local b="$1" a="$2"
@@ -99,10 +104,11 @@ fi
 
 # project references: Base.Web alone becomes Base.Ui, Base.Accounts and Base.Web (the way the start app has it)
 rewrite_refs() {
-  grep -q 'Base\.Ui\.csproj' "$1" || sed -i -E 's#^([[:space:]]*)<ProjectReference Include="(.*)Base\.Web\\Base\.Web\.csproj" />#\1<ProjectReference Include="\2Base.Ui\\Base.Ui.csproj" />\n\1<ProjectReference Include="\2Base.Accounts\\Base.Accounts.csproj" />\n\1<ProjectReference Include="\2Base.Web\\Base.Web.csproj" />#' "$1"
+  # the separator of the reference is kept: a backslash (as dotnet writes it) or a forward slash
+  grep -q 'Base\.Ui\.csproj' "$1" || sed -i -E 's#^([[:space:]]*)<ProjectReference Include="(.*)Base\.Web([\\/])Base\.Web\.csproj" />#\1<ProjectReference Include="\2Base.Ui\3Base.Ui.csproj" />\n\1<ProjectReference Include="\2Base.Accounts\3Base.Accounts.csproj" />\n\1<ProjectReference Include="\2Base.Web\3Base.Web.csproj" />#' "$1"
 }
 rewrite_refs "$csproj"
-while IFS= read -r -d '' t; do grep -q 'Base\.Web\\Base\.Web\.csproj' "$t" && { rewrite_refs "$t"; did "$(rel "$t"): project references rewritten"; }; done < <(find "$app/tests" -name '*.csproj' -not -path '*/obj/*' -print0 2>/dev/null)
+while IFS= read -r -d '' t; do grep -qE 'Base\.Web[\\/]Base\.Web\.csproj' "$t" && { rewrite_refs "$t"; did "$(rel "$t"): project references rewritten"; }; done < <(find "$app/tests" -name '*.csproj' -not -path '*/obj/*' -print0 2>/dev/null)
 grep -q 'Base\.Ui\.csproj' "$csproj" || fail "the project references of $(rel "$csproj") could not be rewritten: it has no line that references base\\src\\Base.Web\\Base.Web.csproj"
 did "$(rel "$csproj"): references Base.Ui, Base.Accounts and Base.Web"
 

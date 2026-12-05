@@ -503,7 +503,9 @@ public class OutsideFlowTests
         Assert.Equal(403, (await w.RunAsync(w.Ben.Token, save, good)).Error!.Status);          // a member lacks base.settings
         Assert.Equal("outside.unknown_provider", (await w.RunAsync(w.Anna.Token, save, good with { Provider = "other" })).Error!.Code);
         Assert.Equal("invalid", (await w.RunAsync(w.Anna.Token, save, good with { ClientId = "has space" })).Error!.Code);
-        Assert.Equal("invalid", (await w.RunAsync(w.Anna.Token, save, good with { ClientSecret = "" })).Error!.Code);
+        Assert.True((await w.RunAsync(w.Anna.Token, save, good with { ClientSecret = "" })).Ok);          // an empty secret keeps the stored one (decision 381)
+        await w.Db.ExecAsync("delete from outside_clients");
+        Assert.Equal("invalid", (await w.RunAsync(w.Anna.Token, save, good with { ClientSecret = "" })).Error!.Code);          // nothing to keep on a first save
         // while the stand-in is on, only a stand-in client is taken
         Assert.Equal("outside.standin_client", (await w.RunAsync(w.Anna.Token, save, new OutsideClientInput("google", "1234-real.example", "real-secret-value"))).Error!.Code);
         Assert.True((await w.RunAsync(w.Anna.Token, save, good)).Ok);

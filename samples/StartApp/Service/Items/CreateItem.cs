@@ -20,6 +20,7 @@ public sealed class CreateItem : Service<NewItem, Guid>
         var (title, note, _) = ItemInput.Clean(c.In.Title, c.In.Note);
         var id = Ids.New();
         await c.Tx.ExecAsync("insert into sk_items (id, user_id, title, note, done) values ($1, $2, $3, $4, $5)", c.Ct, id, c.UserId, title, note, c.In.Done);
+        c.Changed("create", "item", id.ToString("D"), null, c.Recording ? ItemJson.Shown(title, note, c.In.Done) : null);          // tells the base what an AI changed (TOOL-06); a page's call records nothing
         return id;
     }
 }

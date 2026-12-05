@@ -236,7 +236,7 @@ public sealed class ToolGateTests
         Assert.Equal("approval_needed", answer["error"]!.GetValue<string>());
         Assert.Contains("nothing was done", answer["message"]!.GetValue<string>());
         // the refusal says which entry it would be (the preview of the tool), so whoever approves sees it
-        Assert.Equal("delete this entry for good", answer["preview"]!["action"]!.GetValue<string>());
+        Assert.Equal("delete this entry (a copy is kept so it can be restored)", answer["preview"]!["action"]!.GetValue<string>());
         Assert.Equal(await db.ScalarAsync<string>("select title from sk_items where id = $1", item), answer["preview"]!["title"]!.GetValue<string>());
         Assert.Contains("wtrips=0", reply.Counts);
         Assert.Equal(2, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", mia.Id));

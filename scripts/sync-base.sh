@@ -22,7 +22,7 @@ done
 [ -n "$app" ] && [ -f "$app/base/MANIFEST" ] || fail "usage: sync-base.sh <app folder> [--force] [--head] [--major] [--pre]   (the folder must contain base/MANIFEST)"
 app="$(cd "$app" && pwd)"
 
-if [ "$force" != "--force" ] && ! (cd "$app/base" && sha256sum --quiet -c MANIFEST >/dev/null 2>&1); then
+if [ "$force" != "--force" ] && ! (cd "$app/base" && tr -d '\r' < MANIFEST | sha256sum --quiet -c >/dev/null 2>&1); then
   fail "files in $app/base were changed in the app. See scripts/check-app.sh; use --force to overwrite them."
 fi
 old="$(tr -d '[:space:]' < "$app/base/VERSION")"

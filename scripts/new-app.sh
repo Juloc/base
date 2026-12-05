@@ -73,7 +73,7 @@ copy_base "$target"
 # 2. the start project under its new name. The files of its walkthrough and of its page budget go where an app keeps them (scripts/, tests/).
 mkdir -p "$app"
 (cd "$start" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './data/*' -not -name Dockerfile -not -name docker-compose.yml \
-    -not -name walkthrough-pages.txt -not -name walkthrough-seed.sql -not -name budget-seed.sql -print0 | xargs -0 -I{} cp --parents {} "$app/")
+    -not -name walkthrough-pages.txt -not -name walkthrough-seed.sql -not -name budget-seed.sql -print0 | xargs -0 cp --parents -t "$app/")
 for f in $(cd "$app" && find . -name "*$START_APP_NAME*" -not -path './obj/*' | sort -r); do   # deepest first: a folder is renamed after what is in it
   d="$(dirname "$f")"; b="$(basename "$f")"; mv "$app/$f" "$app/$d/${b//$START_APP_NAME/$ns}"
 done
@@ -100,6 +100,8 @@ render "$BASE_SRC/templates/app/Dockerfile" "$target/Dockerfile"
 [ -d "$target/base/ui" ] || sed -i '/^COPY .*\/ui /d' "$target/Dockerfile"       # a base of 1.0 whose modules carry their own look has no ui/ to copy
 render "$BASE_SRC/templates/app/docker-compose.yml" "$target/docker-compose.yml"
 cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$BASE_SRC/Directory.Packages.props" "$target/"
+# every text file LF (2.0); a release made before 2.0 has no .gitattributes of its own, so the line is written here
+if [ -f "$BASE_SRC/.gitattributes" ]; then cp "$BASE_SRC/.gitattributes" "$target/"; else echo '* text=auto eol=lf' > "$target/.gitattributes"; fi
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"
 render "$BASE_SRC/templates/app/AGENTS.md" "$target/AGENTS.md"
 render "$BASE_SRC/templates/app/README.md" "$target/README.md"
