@@ -260,4 +260,28 @@ public sealed class AiChangesTests
         Assert.Equal("Buy bread", await w.Db.ScalarAsync<string>("select title from sk_items where id = $1", item));
         Assert.False(await w.Db.ScalarAsync<bool>("select restored_at is null from ai_archive"));
     }
+
+    [Fact]
+    public async Task A_purged_archived_row_is_shown_as_no_longer_kept_and_has_no_restore_button()
+    {
+        await using var w = await World.CreateAsync();
+        var item = await OneItemAsync(w, w.Mia.Id);
+        Assert.False(World.Result(await ApprovedAsync(w, "delete_item", new { id = item })).IsError);
+        var change = await ChangeIdAsync(w, "delete");
+        var mia = await w.Kit.AddDeviceAsync(w.Mia.Id);
+        Assert.Contains("Can be restored", StartAppKit.Plain((await w.Kit.VisitAsync("/settings/ai-activity", mia)).Html));
+
+        // the archived row is gone (purged), the change stays
+        await w.Db.ExecAsync("delete from ai_archive");
+        var list = StartAppKit.Plain((await w.Kit.VisitAsync("/settings/ai-activity", mia)).Html);
+        Assert.DoesNotContain("Can be restored", list);
+        Assert.Contains("No longer kept", list);
+        var detail = await w.Kit.VisitAsync(Detail(change), mia);
+        Assert.Equal(HttpStatusCode.OK, detail.Response.StatusCode);
+        Assert.DoesNotContain(">Restore<", detail.Html);
+        Assert.Contains("no longer kept", StartAppKit.Plain(detail.Html));
+        // and a post of it restores nothing
+        Assert.NotEqual(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync(Detail(change), mia, ("do", "restore"))).Response.StatusCode);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from sk_items where id = $1", item));
+    }
 }
