@@ -84,6 +84,8 @@ export TMPDIR="$work"
 # a path for .NET and Chromium: on Windows (Git Bash) the Windows form with forward slashes, elsewhere the path as it is
 native() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 if command -v cygpath >/dev/null 2>&1; then export TMP="$(native "$work")" TEMP="$(native "$work")"; fi
+# the shell walkthrough.cs starts for the seed and the SQL: this one (on Windows "bash" alone would be WSL's)
+export WALK_BASH="$(native "$BASH")"
 
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 if [ "${WALK_BUILT:-}" != 1 ]; then

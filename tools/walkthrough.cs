@@ -421,7 +421,7 @@ var skippedBehaviours = new List<string>();
             if (!await Shell()) return "The setup did not sign the test account in.";
             if (Environment.GetEnvironmentVariable("WALK_AFTER_SETUP") is { Length: > 0 } after)
             {
-                using var seed = Process.Start(new ProcessStartInfo("bash") { ArgumentList = { "-c", after } })!;
+                using var seed = Process.Start(new ProcessStartInfo(Bash()) { ArgumentList = { "-c", after } })!;
                 await seed.WaitForExitAsync();
                 if (seed.ExitCode != 0) return "The step after the setup failed (WALK_AFTER_SETUP).";
             }
@@ -1124,7 +1124,7 @@ var skippedBehaviours = new List<string>();
         while (line.IndexOf("{{", StringComparison.Ordinal) is var open and >= 0 && line.IndexOf("}}", open, StringComparison.Ordinal) is var close and > 0)
         {
             if (string.IsNullOrEmpty(sql)) throw new InvalidOperationException("A line of the pages file asks the database ({{...}}) and WALK_SQL is not set.");
-            using var query = Process.Start(new ProcessStartInfo("bash") { ArgumentList = { "-c", sql }, RedirectStandardInput = true, RedirectStandardOutput = true })!;
+            using var query = Process.Start(new ProcessStartInfo(Bash()) { ArgumentList = { "-c", sql }, RedirectStandardInput = true, RedirectStandardOutput = true })!;
             await query.StandardInput.WriteAsync(line[(open + 2)..close]);
             query.StandardInput.Close();
             var answer = (await query.StandardOutput.ReadToEndAsync()).Trim().Split('\n')[0].Trim();
@@ -1204,6 +1204,8 @@ static (int Status, string Path) SplitStatus(string line)
 }
 
 static string Short(string s) => (s.Length > 200 ? s[..200] + "..." : s).Replace('\n', ' ').Replace("|", "\\|");
+// the shell for the seed and the SQL: WALK_BASH (walkthrough.sh names its own; on Windows a bare "bash" would start WSL), else bash
+static string Bash() => Environment.GetEnvironmentVariable("WALK_BASH") is { Length: > 0 } b ? b : "bash";
 
 // "#/" is home, "#/days" days, "#/items/1" items-1
 static string PageName(string path)
