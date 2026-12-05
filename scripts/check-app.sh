@@ -58,7 +58,7 @@ while IFS= read -r line; do
 done < <(cd "$app/base" && tr -d '\r' < MANIFEST | sha256sum -c --quiet 2>/dev/null)
 while IFS= read -r rel; do
   bad ADDED "base/$rel"; edited=$((edited + 1))
-done < <(comm -13 <(tr -d '\r' < "$app/base/MANIFEST" | sed 's/^[0-9a-f]*  //' | LC_ALL=C sort) \
+done < <(comm -13 <(tr -d '\r' < "$app/base/MANIFEST" | sed -E 's/^[0-9a-f]+ [ *](\.\/)?//' | LC_ALL=C sort) \
                   <(cd "$app/base" && find . -type f ! -path './MANIFEST' ! -path './src/*/bin/*' ! -path './src/*/obj/*' | sed 's|^\./||' | LC_ALL=C sort))
 [ "$edited" -gt 0 ] || note "unchanged ($(wc -l < "$app/base/MANIFEST") files)"
 
