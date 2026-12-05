@@ -260,7 +260,7 @@ internal sealed class AiActivityPage(ReadToolActivity read, ClaimToolUndo claim,
 /// person's own session, never the token, once (the first step claims the line or the archived row, so a second press does nothing). Another person's change is a 404.
 /// </summary>
 [Page(AiActivityPage.Address + "/changes/{id}", Permissions.Session, MaxBody = 4096)]
-internal sealed class AiChangePage(ReadAiChange read, ClaimToolUndo claimUndo, ReleaseToolUndo releaseUndo, ClaimAiRestore claimRestore, ReleaseAiRestore releaseRestore, IServiceProvider services) : Page
+internal sealed class AiChangePage(ReadAiChange read, ClaimToolUndo claimUndo, ReleaseToolUndo releaseUndo, ReadAiRestore readRestore, IServiceProvider services) : Page
 {
     private AiChangeDetail? _detail;
 
@@ -284,20 +284,20 @@ internal sealed class AiChangePage(ReadAiChange read, ClaimToolUndo claimUndo, R
         if (what == "undo" && found.Value.CanUndo) return await AiActivityPage.Undo(c, services, claimUndo, releaseUndo, change.CallLine);
         if (what != "restore" || change.ArchiveId is not { } archive) return PageResult.Redirect(AiActivityPage.Address);
         // the archive id comes from the person's own change, never from the form: nobody restores a row by naming it
-        var claimed = await c.Run(claimRestore, archive);
-        if (!claimed.Ok) return PageResult.From(claimed.Error!);
-        // the restore is the person's own act: the service runs as them, with their session and permission, as from any page
-        var tool = services.GetRequiredService<ToolCatalog>().ByName[claimed.Value.Tool];
-        Result<None> done;
-        try { done = await c.Run(tool.Restore!, claimed.Value.Row); }
-        catch (Exception e) when (e is not OperationCanceledException)
+        var waiting = await c.Run(readRestore, archive);
+        if (!waiting.Ok) return PageResult.From(waiting.Error!);
+        // the restore is the person's own act: the service runs as them, with their session and permission, as from any page. The claim of the archived row is made INSIDE the transaction of the restore (after the AUTH-12 check, before the service), so a restore that
+        // fails or throws rolls the claim back with everything else, and a second press or two at once finds the row claimed (decision 379)
+        var tool = services.GetRequiredService<ToolCatalog>().ByName[waiting.Value.Tool];
+        var clock = services.GetRequiredService<TimeProvider>();
+        var row = waiting.Value.Row;
+        var claim = new WriteHooks(Before: async (tx, caller, ct) =>
         {
-            await c.Run(releaseRestore, archive);
-            throw;
-        }
-        if (done.Ok) return PageResult.Redirect(AiActivityPage.Address, "aiact.restored_saved");
-        await c.Run(releaseRestore, archive);
-        return PageResult.From(done.Error!);
+            var claimed = await AiChangeStore.ClaimRestoreAsync(tx, caller.UserId, archive, clock.GetUtcNow(), ct);
+            return claimed is null || claimed.Content != row.Json ? Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).") : null;
+        });
+        var done = await c.Run(tool.Restore!, row, claim);
+        return done.Ok ? PageResult.Redirect(AiActivityPage.Address, "aiact.restored_saved") : PageResult.From(done.Error!);
     }
 
     /// <summary>The lines of one side: a JSON object as its members, any other value as one line. Null: nothing (a create has no before, a delete no after).</summary>

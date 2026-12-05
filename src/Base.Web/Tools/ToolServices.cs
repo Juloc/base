@@ -212,37 +212,23 @@ internal sealed class ReadAiChange(IServiceProvider services) : Service<long, Ai
     }
 }
 
-/// <summary>What <see cref="ClaimAiRestore"/> found: the delete tool (it names the restore service) and the row to put back.</summary>
+/// <summary>What <see cref="ReadAiRestore"/> found: the delete tool (it names the restore service) and the row to put back.</summary>
 internal sealed record AiRestoreRun(string Tool, AiArchived Row);
 
 /// <summary>
-/// The first step of restoring a deleted row from the page (TOOL-06): marks the person's OWN archived row as restored before the restore runs, so a second press, or two at once, finds it claimed and does nothing (a restore must never run twice: the second would put
-/// a copy back). The row must be the person's and not restored; otherwise "not found" and nothing is marked, so another person can never restore it. When the restore then fails, <see cref="ReleaseAiRestore"/> takes the mark back.
+/// The first step of restoring a deleted row from the page (TOOL-06): looks at the person's OWN archived row that waits for a restore and names the restore service to run. It claims nothing: the claim (<see cref="AiChangeStore.ClaimRestoreAsync"/>) is made by the page inside
+/// the transaction of the restore itself (a hook of <c>RequestScope.NextWrite</c>), so a failed restore rolls the claim back and the row is never lost (decision 379), while a second press, or two at once, finds it claimed and does nothing. Not found when the row is not the person's,
+/// is restored already or its tool names no restore any more, so another person can never restore it.
 /// </summary>
 [NoTool("an AI never restores for itself (TOOL-06)")]
-internal sealed class ClaimAiRestore(IServiceProvider services, TimeProvider clock) : Service<Guid, AiRestoreRun>
+internal sealed class ReadAiRestore(IServiceProvider services) : Service<Guid, AiRestoreRun>
 {
-    public override ServiceInfo Info => new(Op.Write, Permissions.Session);
+    public override ServiceInfo Info => new(Op.Read, Permissions.Session);
 
     protected override async ValueTask<Result<AiRestoreRun>> Run(Call<Guid> c)
     {
-        var claim = await AiChangeStore.ClaimRestoreAsync(c.Tx, c.UserId, c.In, clock.GetUtcNow(), c.Ct);
-        if (claim is null) return Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).");
-        // a tool that is gone, or names no restore any more: the mark is rolled back with the error
-        if (!services.GetRequiredService<ToolCatalog>().ByName.TryGetValue(claim.Tool, out var tool) || tool.Restore is null) return Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).");
-        return new AiRestoreRun(claim.Tool, new AiArchived(claim.Entity, claim.EntityId, claim.Content));
-    }
-}
-
-/// <summary>Takes the mark of a claimed restore back when the restore itself failed, so the person may press again.</summary>
-[NoTool("an AI never restores for itself (TOOL-06)")]
-internal sealed class ReleaseAiRestore : Service<Guid, None>
-{
-    public override ServiceInfo Info => new(Op.Write, Permissions.Session);
-
-    protected override async ValueTask<Result<None>> Run(Call<Guid> c)
-    {
-        await AiChangeStore.ReleaseRestoreAsync(c.Tx, c.UserId, c.In, c.Ct);
-        return new None();
+        var waiting = await AiChangeStore.ReadWaitingAsync(c.Sql, c.UserId, c.In, c.Ct);
+        if (waiting is null || !services.GetRequiredService<ToolCatalog>().ByName.TryGetValue(waiting.Tool, out var tool) || tool.Restore is null) return Error.NotFound("ai.restore_unavailable", "This item cannot be restored (anymore).");
+        return new AiRestoreRun(waiting.Tool, new AiArchived(waiting.Entity, waiting.EntityId, waiting.Content));
     }
 }

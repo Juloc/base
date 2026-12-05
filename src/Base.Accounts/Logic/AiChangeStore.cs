@@ -17,7 +17,7 @@ public sealed record AiDueNotice(Guid UserId, string Person, int Count, DateTime
 
 /// <summary>
 /// The changes of an AI and its archive of deleted rows (migration <c>015</c>, decision 375, TOOL-06). Writes take the transaction of the write they tell about (SVC-01); every statement names the person (DATA-03). The store knows no tools and no
-/// secrets: the tool door cleans and cuts what it gives. A restore is claimed once (<see cref="ClaimRestoreAsync"/>) and the claim is taken back when the restore itself failed (<see cref="ReleaseRestoreAsync"/>).
+/// secrets: the tool door cleans and cuts what it gives. A restore is claimed once (<see cref="ClaimRestoreAsync"/>) inside the very transaction of the restore, so a restore that fails takes its claim back with the rollback.
 /// </summary>
 public static class AiChangeStore
 {
@@ -85,9 +85,15 @@ public static class AiChangeStore
         return rows.Count == 1 ? rows[0] : null;
     }
 
-    /// <summary>Takes the claim of a restore back inside the caller's transaction, when the restore itself failed: the person may press again.</summary>
-    public static async ValueTask ReleaseRestoreAsync(SqlTx tx, Guid person, Guid archive, CancellationToken ct) =>
-        await tx.ExecAsync("update ai_archive set restored_at = null where id = $1 and user_id = $2", ct, archive, person);
+    /// <summary>
+    /// The archived row of the person that waits for a restore, to look at before the claim (a read on the request's connection): null when it is not theirs, gone or restored already. The claim itself is <see cref="ClaimRestoreAsync"/>, inside the write that restores.
+    /// </summary>
+    public static async ValueTask<AiRestoreClaim?> ReadWaitingAsync(SqlScope sql, Guid person, Guid archive, CancellationToken ct)
+    {
+        var rows = await sql.QueryAsync("select tool, entity, entity_id, content::text from ai_archive where id = $1 and user_id = $2 and restored_at is null",
+            static r => new AiRestoreClaim(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3)), ct, archive, person);
+        return rows.Count == 1 ? rows[0] : null;
+    }
 
     /// <summary>
     /// Deletes what is older than <paramref name="before"/>: the changes and the archived rows (the keep time of the setting <c>ai.keepDays</c>). Only old rows go: a row written after the limit is never touched. Returns how many of each.
