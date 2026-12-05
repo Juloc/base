@@ -1,0 +1,89 @@
+using System.Net;
+using Base.Accounts;
+using Base.Web;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Base.Tests;
+
+/// <summary>The page of the outside clients (decision 381): who may open and post, that a secret is never written back, that saving needs a fresh proof, and that an empty secret keeps the stored one.</summary>
+public class OutsideClientsPageTests
+{
+    private const string Page = "/settings/outside";
+    private const string Secret = "unit-test-secret-value-1";
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private sealed class World : IAsyncDisposable
+    {
+        public required TestDb Db;
+        public required StartAppKit Kit;
+        public required TestPerson Anna, Ben;
+
+        public static async Task<World> CreateAsync()
+        {
+            var db = await TestDb.CreateAsync(migrate: false);
+            var kit = await StartAppKit.StartAsync(db, options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google(["https://scope.example/a"], "/settings/google", (_, _) => Task.FromResult<OutsideIdentity?>(null), "items.write")]) });
+            var w = new World { Db = db, Kit = kit, Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member") };
+            await w.FreshAsync();
+            return w;
+        }
+
+        public Task FreshAsync() => Db.ExecAsync("update sessions set confirmed_at = $1", Kit.Accounts.Clock.GetUtcNow());
+        public Task StaleAsync() => Db.ExecAsync("update sessions set confirmed_at = null");
+        public Task<(HttpResponseMessage Response, string Html)> SaveAsync(string id, string secret) =>
+            Kit.SendFormAsync(Page, Anna, ("do", "save:google"), ("google_client_id", id), ("google_secret", secret));
+        public Task<OutsideClientRow?> StoredAsync() => Kit.App.Services.GetRequiredService<OutsideStore>().GetClientAsync("google", Ct);
+
+        public async ValueTask DisposeAsync() { await Kit.DisposeAsync(); await Db.DisposeAsync(); }
+    }
+
+    [Fact]
+    public async Task Only_whoever_holds_the_settings_permission_opens_or_posts()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync(Page, w.Ben)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page, w.Ben, ("do", "save:google"), ("google_client_id", "c1.example"), ("google_secret", Secret))).Response.StatusCode);
+        Assert.Null(await w.StoredAsync());
+        var (page, html) = await w.Kit.VisitAsync(Page, w.Anna);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("/outside/google/callback", html);
+        Assert.Contains("href=\"" + Page + "\"", (await w.Kit.VisitAsync("/", w.Anna)).Html);
+    }
+
+    [Fact]
+    public async Task The_secret_is_never_shown_and_an_empty_secret_keeps_the_stored_one()
+    {
+        await using var w = await World.CreateAsync();
+        var (first, firstHtml) = await w.SaveAsync("c1.example", Secret);
+        Assert.Equal(HttpStatusCode.SeeOther, first.StatusCode);
+        Assert.DoesNotContain(Secret, firstHtml);
+        Assert.DoesNotContain(Secret, await w.Db.ScalarAsync<string>("select secret_sealed from outside_clients"));
+        var shown = (await w.Kit.VisitAsync(Page, w.Anna)).Html;
+        Assert.DoesNotContain(Secret, shown);
+        Assert.Contains("c1.example", shown);
+        Assert.Contains("A secret is stored", shown);
+        // the id alone changes: the stored secret stays
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.SaveAsync("c2.example", "")).Response.StatusCode);
+        var stored = (await w.StoredAsync())!;
+        Assert.Equal(("c2.example", Secret), (stored.ClientId, stored.ClientSecret));
+        // a first save without a secret is refused
+        await w.Db.ExecAsync("delete from outside_clients");
+        var (refused, html) = await w.SaveAsync("c3.example", "");
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Null(await w.StoredAsync());
+        Assert.DoesNotContain(Secret, html);
+    }
+
+    [Fact]
+    public async Task Saving_needs_a_fresh_proof()
+    {
+        await using var w = await World.CreateAsync();
+        await w.StaleAsync();
+        Assert.Contains("purpose=outside.client", (await w.Kit.VisitAsync(Page, w.Anna)).Html);        // the page says so before anything is typed
+        var (response, _) = await w.SaveAsync("c1.example", Secret);
+        Assert.NotEqual(0, (int)response.StatusCode);
+        Assert.Null(await w.StoredAsync());
+        await w.FreshAsync();
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.SaveAsync("c1.example", Secret)).Response.StatusCode);
+        Assert.NotNull(await w.StoredAsync());
+    }
+}
