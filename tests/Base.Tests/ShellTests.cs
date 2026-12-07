@@ -160,16 +160,16 @@ public partial class ShellTests
     private static string[] LookAttributes(string html)
     {
         var tag = Regex.Match(html, "<html [^>]*>").Value;
-        return new[] { "radius", "density", "elevation", "font" }.Select(n => Regex.Match(tag, $"data-{n}=\"([^\"]*)\"") is { Success: true } m ? m.Groups[1].Value : "").ToArray();
+        return new[] { "radius", "density", "elevation", "font", "cards", "lists" }.Select(n => Regex.Match(tag, $"data-{n}=\"([^\"]*)\"") is { Success: true } m ? m.Groups[1].Value : "").ToArray();
     }
 
     [Fact]
-    public async Task Every_kind_of_page_carries_the_four_steps_of_the_look_and_the_look_of_the_app_shows_up()
+    public async Task Every_kind_of_page_carries_the_steps_of_the_look_and_the_look_of_the_app_shows_up()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
-        string[] today = ["round", "airy", "soft", "inter-tight"];       // no Look set: the look of base 1.x
+        string[] today = ["round", "airy", "soft", "inter-tight", "soft", "rows"];       // no Look set: the look of base 1.x
         var notFound = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
         notFound.Headers.Add("Accept", "text/html");
         Assert.Equal(today, LookAttributes(await Page(kit, "/", member)));                                              // a page of the shell
@@ -177,9 +177,9 @@ public partial class ShellTests
         Assert.Equal(today, LookAttributes(await StartAppKit.Html(await kit.Client.SendAsync(notFound))));              // an error page
 
         await using var db2 = await TestDb.CreateAsync(migrate: false);
-        var (own, person, _) = await StartAsync(db2, o => o with { Look = new Look(Radius.Soft, Density.Compact, Elevation.None, Font.Plex) });
+        var (own, person, _) = await StartAsync(db2, o => o with { Look = new Look(Radius.Soft, Density.Compact, Elevation.None, Font.Plex, CardVariant.Flat, ListVariant.Dense) });
         await using var _2 = own;
-        string[] theirs = ["soft", "compact", "none", "plex"];
+        string[] theirs = ["soft", "compact", "none", "plex", "flat", "dense"];
         var missing = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
         missing.Headers.Add("Accept", "text/html");
         Assert.Equal(theirs, LookAttributes(await Page(own, "/", person)));
@@ -206,7 +206,7 @@ public partial class ShellTests
         var form = (string density) => kit.Post("/settings/appearance", member, member.FormToken, [new("scheme", "auto"), new("lang", "system"), new("accent", ""), new("accent_custom", "#888888"), new("accent_custom_was", "#888888"), new("density", density)]);
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(form("airy"))).StatusCode);
         var page = LookAttributes(await Page(kit, "/", member));
-        Assert.Equal(["soft", "airy", "soft", "manrope"], page);                  // only the density is the person's; the rest stays the app's
+        Assert.Equal(["soft", "airy", "soft", "manrope", "soft", "rows"], page);                  // only the density is the person's; the rest stays the app's
         Assert.Contains("name=\"density\"", await Page(kit, "/settings/appearance", member));
 
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(form("app"))).StatusCode);

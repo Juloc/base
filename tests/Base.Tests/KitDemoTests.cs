@@ -14,7 +14,8 @@ public class KitDemoTests
     // the examples of the demo, in order: the main parts of the look
     private static readonly string[] Examples = ["buttons", "chips", "notices-and-badges", "choices", "form-with-fields", "period-stepper", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "progress-and-numbers", "number-boxes", "bar-chart--donut-and-line-chart", "pill", "side-menu", "result-card", "dialog-page", "card", "ring--meter-and-spark", "empty-state", "capsule-and-tabs",
         "rows-with-meters--links-and-tags", "values-box-and-quiet-line", "result-box", "hero-card-with-a-number-trio", "filter-chips-with-counts", "words-of-time", "small-bars", "title--back-link-and-big-head", "two-fields--password-eye-and-a-wide-button", "meter-with-a-threshold-mark", "state-chip--countdown--late-text-and-tint-dot", "weekday-chips", "icons-of-the-machine-and-the-day",
-        "toast-with-undo", "date--month-and-time-fields--and-a-choice-of-three", "apply-steps-with-states", "time-rail", "week-grid-and-weekday-strip", "week-square-year-grid", "file-rows-and-file-tiles", "log", "terminal-and-remote-desktop-screens", "country-list"];
+        "toast-with-undo", "date--month-and-time-fields--and-a-choice-of-three", "apply-steps-with-states", "time-rail", "week-grid-and-weekday-strip", "week-square-year-grid", "file-rows-and-file-tiles", "log", "terminal-and-remote-desktop-screens", "country-list",
+        "card-variants", "dense-list", "grouped-list", "list-as-tiles", "table-with-tinted-rows"];
 
     // the head of the demo: the kit by relative path, nothing else. Light and dark follow the device (prefers-color-scheme); <html data-scheme="dark"> would force one; the colour is --accent-color on :root
     private const string Head = """
