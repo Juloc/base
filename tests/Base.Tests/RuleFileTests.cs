@@ -43,10 +43,10 @@ public partial class RuleFileTests
     [Fact]
     public void Only_the_allowed_packages_are_referenced()
     {
-        // CODE-02: what an app may reference; the base itself uses the first four (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
+        // CODE-02: what an app may reference; the base itself uses the first four and the two of the thumbnails (NetVips, FILE-06) (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
         // libsodium for the signatures, pinned in Directory.Packages.props) come with it and are not references of ours
-        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "DuckDB.NET.Data", "DuckDB.NET.Data.Full"];
-        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2"];
+        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "DuckDB.NET.Data", "DuckDB.NET.Data.Full", "NetVips", "NetVips.Native"];
+        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "NetVips", "NetVips.Native"];
         var used = Files(["src", "samples"], "*.csproj").SelectMany(f => Regex.Matches(File.ReadAllText(f), "<PackageReference Include=\"([^\"]+)\"").Select(m => m.Groups[1].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
         Assert.Equal(baseUses.Order(), used.Order());
