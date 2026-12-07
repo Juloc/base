@@ -686,6 +686,9 @@ public sealed class ToolStatementTests
         var args = new { title = "x", note = "" };
         var json = JsonSerializer.Serialize(args);
         var body = Rpc("tools/call", new { name = "create_item", arguments = args });
+        // iat and exp come from the app's clock, which stands still (ManualTime): with the real clock a run that crosses a second made "the end is now" lie after the app's now
+        var clock = w.Kit.Accounts.Clock;
+        Action<Dictionary<string, object>> Pin(Action<Dictionary<string, object>> tamper) => c => { c["iat"] = clock.GetUtcNow().ToUnixTimeSeconds(); c["exp"] = (long)c["iat"] + 60; tamper(c); };
 
         (string Name, string Reason, Action<Dictionary<string, object>> Tamper)[] broken =
         [
@@ -716,7 +719,7 @@ public sealed class ToolStatementTests
         ];
         foreach (var (name, reason, tamper) in broken)
         {
-            var reply = await w.SendAsync(body, w.Hub.Statement("sub-mia", "create_item", json, "chat", tamper: tamper));
+            var reply = await w.SendAsync(body, w.Hub.Statement("sub-mia", "create_item", json, "chat", tamper: Pin(tamper)));
             Assert.True(HttpStatusCode.Unauthorized == reply.Status, $"{name}: {reply.Status}");
             Assert.Equal("invalid_statement", reply.ErrorCode);
             Assert.True(reason == Reason(reply), $"{name}: the word was '{Reason(reply)}'");
@@ -726,9 +729,9 @@ public sealed class ToolStatementTests
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from used_statements"));
 
         // the limit itself is inside: a day after iat to the second, and a short chat; the same statement with a good end runs
-        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(endsAfter: 86400))).IsError);
-        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(endsAfter: 5, chat: new string('Z', 64)))).IsError);
-        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(chat: "a-B_9", more: c => c["stp"] = false))).IsError);          // stp false says nothing
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Pin(Chat(endsAfter: 86400)))).IsError);
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Pin(Chat(endsAfter: 5, chat: new string('Z', 64))))).IsError);
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Pin(Chat(chat: "a-B_9", more: c => c["stp"] = false)))).IsError);          // stp false says nothing
         Assert.Equal(3, await w.ItemsAsync(w.Mia.Id));
 
         // the claims of a chat mean nothing in another mode: a statement that is read, approved or freed is judged as before, whatever else it carries
