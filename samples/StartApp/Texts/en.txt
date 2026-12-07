@@ -43,6 +43,8 @@ hint.deleted_many = Entries deleted.
 
 # the AI question (1.0 step 6b; the words of the 0.x start app)
 nav.ask = Ask the AI
+nav.files = Files
+items.files = Files of this entry
 ask.title = Ask the AI
 ask.intro = A small example: your question and the titles of your open entries go to the AI of the centre.
 ask.question = Question
