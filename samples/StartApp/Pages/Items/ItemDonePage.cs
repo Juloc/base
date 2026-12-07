@@ -1,5 +1,7 @@
+using Base.Accounts;
 using Base.Service;
 using Base.Ui;
+using Base.Web.Notifications;
 
 namespace StartApp.Items;
 
@@ -8,7 +10,7 @@ namespace StartApp.Items;
 /// search and its place. It has no page of its own (a get answers 405). Another person's entry is 404.
 /// </summary>
 [Page("/items/{id:guid}/done", "items.write", PostOnly = true, MaxBody = 4096)]
-public sealed class ItemDonePage(SetItemDone set) : Page
+public sealed class ItemDonePage(SetItemDone set, Notifier notifier) : Page
 {
     public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
 
@@ -16,7 +18,10 @@ public sealed class ItemDonePage(SetItemDone set) : Page
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
-        var result = await c.Run(set, new DoneChange(c.RouteGuid("id") ?? Guid.Empty, form.Get("done") == "1"));
+        var done = form.Get("done") == "1";
+        var result = await c.Run(set, new DoneChange(c.RouteGuid("id") ?? Guid.Empty, done));
+        // the example of an app telling a person something (SHELL-05, GUIDE "Sending a notification"): after the write has committed, one line with a link back to the list; a plain text of the app's choice
+        if (result.Ok && done && c.Caller is { } person) await notifier.SendAsync(person.UserId, new NotificationDraft("item.done", "One entry ticked off", "Well done.", "/", "ok"), c.Ct);
         return result.Ok || result.Error!.Code == "item.unchanged" ? PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("next")) ?? "/", "hint.saved") : PageResult.From(result.Error!);
     }
 }

@@ -111,7 +111,7 @@ public partial class ScriptPartsTests
         Assert.Contains("<title>", html);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(response));
         Assert.Equal("calls=3, trips=3, kb=100, ms=100", response.Headers.GetValues("X-Base-Budget").Single());
-        Assert.Equal(3, Regex.Matches(html, "<script").Count);                                  // a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
+        Assert.Equal(4, Regex.Matches(html, "<script").Count);                                  // the notifications (Notify.js),  a part with no scripted element needs none but the registration of the worker (step 6a) and the report of the device's zone
         Assert.Contains("/pwa.js\"", html);
         Assert.Contains("/c/Zone.js\"", html);
     }
@@ -189,19 +189,19 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, a table whose rows are links and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
-        Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
+        Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
         foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/about" })
         {
             var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
             var dialog = url != "/about" && !url.EndsWith(id.ToString());          // a dialog page links the kit's file for Escape (DIALOG-01, decision 371)
-            Assert.Equal(dialog ? ["c/Dock.js", "c/Zone.js", "kit.js", "pwa.js"] : ["c/Dock.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(dialog ? 4 : 3, Regex.Matches(html, "<script").Count);
+            Assert.Equal(dialog ? ["c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
+            Assert.Equal(dialog ? 5 : 4, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own

@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.16 (on dev; the release will be 2.0.0)
+
+*Notifications (slice 11, decision 399, SHELL-05).* Table `notifications` (migration `019`), `Notifier.SendAsync` for the app's code, `INotificationSink` (the seam for the phone's push, slice 12), the services `ReadNotifications`, `MarkNotificationRead`, `MarkAllNotificationsRead`, `DismissNotification`, `ClearNotifications`, `Caller.Unread` (counted with the session), the bell on every signed-in page (side menu, phone head, desk bar, launcher), the page `/notifications` (works without script), the parts `/notifications/panel` and `/notifications/toast`, the stream `/api/live/notifications`, the element `b-notify` (`Notify.js`), the components `NoticeList`, `NoticeToast`, and the connect scope name `ConnectScope.Notify` (`notify`, the seam for a hub: no door answers yet). The catalogue's demo desk no longer passes its own notices.
+
+**What breaks:** nothing for an app that only updates; a page of a signed-in person grows by the bell and the small `b-notify` element, and the desk's `DeskFrame.Notices` is now optional (none: the base's list).
+
 ## 2.0.0-dev.15 (on dev; the release will be 2.0.0)
 
 *State tag (decision 397, KIT-05).* `StateTag("ok"|"warn"|"blocked"|"hidden"|"waiting")` with `TextKey`, `Text` and `Icon`: a soft tag with an icon for the state of a list entry, built on the classes of `Badge`; `Ic.EyeOff`; the texts `state.*`; catalogue entry "State tag". An app that has its own `StateTag` (ai) switches to the base's and removes its own. Nothing breaks.
