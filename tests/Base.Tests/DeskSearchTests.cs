@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Base.Accounts;
 using Base.Service;
 using Base.Ui;
 using Base.Web;
@@ -21,7 +22,7 @@ public class DeskSearchTests
     private sealed class ContentsSource : ISearchSource
     {
         public string Id => "contents";
-        public string NameKey => "search.source.contents";
+        public string NameKey => "nav.items";
         public string Permission => BasePermissions.Settings;
         public bool OnByDefault => false;
 
@@ -36,7 +37,8 @@ public class DeskSearchTests
     private static async Task<string> Get(StartAppKit kit, TestPerson who, string path, bool part = false)
     {
         var req = kit.Get(path, who.Token);
-        if (part) { req.Headers.Add("X-Base-Part", "1"); req.Headers.Add("Accept", "text/html"); }
+        req.Headers.Add("Accept", "text/html");
+        if (part) req.Headers.Add("X-Base-Part", "1");
         var response = await kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await StartAppKit.Html(response);
@@ -69,7 +71,7 @@ public class DeskSearchTests
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
 
         Assert.Contains("href=\"/settings/appearance\"", await Get(kit, viewer, "/desk/search?q=appearance"));
-        Assert.Contains("href=\"/settings/appearance\"", await Get(kit, viewer, "/desk/search?q=aussehen"));          // the German title finds the page for a person who reads English
+        Assert.Contains("href=\"/settings/appearance\"", await Get(kit, viewer, "/desk/search?q=darstellung"));          // the German title finds the page for a person who reads English
         Assert.Contains("href=\"/people\"", await Get(kit, admin, "/desk/search?q=people"));
         Assert.DoesNotContain("href=\"/people\"", await Get(kit, viewer, "/desk/search?q=people"));                   // a page the person may not open is never offered
         Assert.Contains("href=\"/settings\"", await Get(kit, viewer, "/desk/search?q=settings"));                      // a place of the app (the foot of its menu)
@@ -87,7 +89,7 @@ public class DeskSearchTests
         Assert.DoesNotContain("Contents &lt;b&gt;hit", before);
         // the switch: a form with a box per source the person may use, apps and settings on, the new one off; a source of a permission the person lacks is not in the form
         Assert.Matches(@"<input[^>]*type=""checkbox""[^>]*name=""apps""[^>]*value=""contents""(?![^>]*checked)", before);
-        Assert.DoesNotMatch(@"value=""contents""", await Get(kit, viewer, "/desk/search?q=contents"));
+        Assert.DoesNotMatch(@"name=""apps""[^>]*value=""contents""", await Get(kit, viewer, "/desk/search?q=contents"));
 
         var response = await kit.Client.SendAsync(kit.Post("/desk/search", admin, admin.FormToken, [new("kind", "sources"), new("q", "contents"), new("apps", "apps"), new("apps", "contents")]), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
@@ -156,7 +158,7 @@ public class DeskSearchTests
 
         // an app without a desk keeps what it had: the search of the menu bar opens the start panel
         await using var plain = await StartAsync(db, desk: false);
-        var who = await plain.AddPersonAsync("Test Viewer", "viewer", "en");
+        var who = await plain.AddPersonAsync("Test Other", "viewer", "en");
         var old = await Get(plain, who, "/base/catalog/desk");
         Assert.DoesNotContain("d-spot", old);
         Assert.DoesNotContain("Search.js", old);

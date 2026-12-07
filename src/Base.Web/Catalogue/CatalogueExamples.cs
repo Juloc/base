@@ -390,6 +390,22 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Search results and sources", "The search of the desk (SHELL-03, decision 398): a field (a GET form, so it works without script), the hits grouped by source, and the form that switches the sources of the person. The live panel of the desk fetches the same groups from the server.", typeof(SearchField), typeof(SearchResults), typeof(SearchSourceForm))]
+    private static IComponent SearchExample()
+    {
+        // show
+        var hits = new SearchGroup[]
+        {
+            new("apps", "catalog.search.apps", [new SearchHit("Calendar", "/base/catalog") { Image = "/icon.svg", Sub = "App" }]),
+            new("settings", "catalog.search.settings", [new SearchHit("Calendar settings", "/base/catalog") { Icon = Ic.Sliders }, new SearchHit("Time zone", "/base/catalog") { Icon = Ic.Clock, Sub = "Account" }]),
+        };
+        return new El(Tag.Div,
+            new SearchField("/base/catalog", "cal"),
+            new SearchResults("cal", hits),
+            new SearchSourceForm("/base/catalog", "cal", [new("apps", "catalog.search.apps", true), new("settings", "catalog.search.settings", true), new("contents", "catalog.search.contents", false)])).Class("stack");
+        // end
+    }
+
     [Example("Messages", "State tag", "The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign. Five states with their icon (active, attention, blocked, hidden, waiting); the words and the icon can be replaced.", typeof(StateTag))]
     private static IComponent StateTagExample()
     {

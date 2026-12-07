@@ -961,3 +961,6 @@ state.warn = Achtung
 state.blocked = Gesperrt
 state.hidden = Ausgeblendet
 state.waiting = Wartet
+catalog.search.apps = Apps
+catalog.search.settings = Einstellungen
+catalog.search.contents = Inhalte der Apps
