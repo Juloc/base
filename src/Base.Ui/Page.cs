@@ -38,6 +38,14 @@ public sealed class PageAttribute : Attribute
     /// </summary>
     public bool NeverFramed { get; init; }
 
+    /// <summary>
+    /// The workspace this page shows, one of the four that are script by nature (PAGE-01, decision 389); none for every other page. A page that shows a <see cref="WorkspaceStart"/> must name it here, and only these pages
+    /// may need script. The answer carries <c>X-Base-Workspace</c> with its name.
+    /// </summary>
+    public Workspace Workspace { get; init; }
+
+    public bool IsWorkspace => Workspace != 0;
+
     /// <summary>The query field that marks a visit as already bounced once.</summary>
     public const string BounceMark = "_bounced";
 

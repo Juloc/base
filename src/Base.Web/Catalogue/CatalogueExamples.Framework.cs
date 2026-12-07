@@ -268,6 +268,18 @@ internal static partial class CatalogueExamples
         return new SettingsGroup("catalog.p7d.set.title", ProxyFields, stored, FormState.Empty, "/base/catalog");
         // end
     }
+
+    [Example("Frame", "Workspace, first state", "The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer. A page names which one it is in its attribute, [Page(route, permission) { Workspace = Workspace.Terminal }], and writes a WorkspaceStart: the server's first state, which is all a person sees without script. The desktop shows its app grid or links, each app opening in its own tab; the other three a notice that they need script and the links to the server pages around them.", typeof(WorkspaceStart), typeof(WorkspaceLinks), typeof(WorkspaceLink), typeof(Workspace))]
+    private static IComponent WorkspaceStartExample()
+    {
+        // show
+        WorkspaceLink[] apps = [new("https://files.example.com/", new Text("Files"), NewTab: true), new("https://wiki.example.com/", new Text("Wiki"), NewTab: true)];
+        WorkspaceLink[] around = [new("/base/catalog", new Text("Settings"))];
+        return new El(Tag.Div,
+            new WorkspaceStart(Workspace.Desktop, new WorkspaceLinks(apps)) { Sample = true },
+            new WorkspaceStart(Workspace.Terminal, links: around) { Sample = true }).Class("stack");
+        // end
+    }
 }
 
 /// <summary>What a page writes for a day in a list: <c>h.ShortDate</c> of a day, of a moment, and of a day of another year.</summary>
