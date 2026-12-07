@@ -9,10 +9,10 @@ The hand-over page for the next chat. `dev` = 2.0.0-dev.22 (merge 044f229), ever
 - The hub message client (CONTRACT-04, 404); connect extras, `OnGranted` and the install grant (405); `hubInner` in install.json (406).
 - For other threads: TOOL-03 mode `chat` (394), AI person id from the hub subject (393), StateTag (KIT-05, 397), the Docker socket mark in OPS-02 (396), registration modes and `IRegistrationHook` (AUTH-11, 401), raw doors of an app, GoOn to `*.localhost`, `Facts`, `Place.Check` (400).
 - The file part F1 and F2 (FILE-01 to FILE-05, 407 and 408): storage, quota, attachments, share links with step-up, the public door `/f/<token>`.
+- F3 done (FILE-06, 409): thumbnails with NetVips, off the request, limited loaders; C-13 of the owner's rules still names the package list (not in this repository).
 
 ## Next, in this order (the owner's choices)
 
-1. **F3, thumbnails** with NetVips (the owner allowed the package on 7 Dec: change CODE-02 and C-13, keep libvips up to date, decode in a limited way: size caps, timeouts). The seam is `IFileObserver`.
 2. **Phone notifications as stacked cards** like the mockup (`ui-designer` dev, `designer/src/live/julos-shell/launcher-notifications.html`); today the sheet is the grouped list.
 3. **Page templates, ALL of them** (the owner's card, 7 Dec): list, detail, form, settings, overview with numbers and tiles, wizard (steps), timeline/calendar view, files view. No plan yet: plan, mockups (do not wait for an OK), build.
 

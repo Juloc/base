@@ -63,6 +63,7 @@ internal static class FileDoors
     {
         app.MapPost(FilePaths.Upload, UploadAsync).ExcludeFromDescription();
         app.MapGet(FilePaths.DownloadPattern, DownloadAsync).ExcludeFromDescription();
+        app.MapGet(FilePaths.ThumbPattern, ThumbAsync).ExcludeFromDescription();
         if (options.Share) app.MapGet(FilePaths.PublicPattern, PublicAsync).ExcludeFromDescription();
     }
 
@@ -257,6 +258,27 @@ internal static class FileDoors
         if (!found.Ok) { await Errors(ctx).WriteAsync(ctx, found.Error!, caller); return Results.Empty; }
         await scope.Sql.ReleaseAsync();       // a long download must not hold the request's connection
         return await ServeAsync(ctx, disk, found.Value, ctx.Request.Query["inline"] == "1", log);
+    }
+
+    /// <summary>
+    /// The thumbnail of a picture (FILE-06): the same session, the same rule of who may read (<see cref="OpenFile"/>: the owner, or a person the app's <see cref="IFileAccess"/> lets in) and the same strict headers as the file; WebP and nothing else,
+    /// <c>Cache-Control: private</c>, and a 404 (the same one as for a file that is not there) when the file is not a picture or has no thumbnail.
+    /// </summary>
+    private static async Task<IResult> ThumbAsync(HttpContext ctx, Guid id, OpenFile open, FileDisk disk)
+    {
+        ctx.Response.Headers.CacheControl = "no-store";
+        if (await SessionAsync(ctx) is not { } session) return Results.Empty;
+        var (scope, caller) = session;
+        var found = await scope.Run(open, id, ctx.RequestAborted);
+        if (!found.Ok) { await Errors(ctx).WriteAsync(ctx, found.Error!, caller); return Results.Empty; }
+        await scope.Sql.ReleaseAsync();
+        var stream = FileThumbnails.Wants(found.Value.MediaType) ? disk.OpenThumb(id) : null;
+        if (stream is null) { await Errors(ctx).WriteAsync(ctx, Error.NotFound()); return Results.Empty; }
+        var headers = ctx.Response.Headers;
+        headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'";
+        headers["X-Content-Type-Options"] = "nosniff";
+        headers.CacheControl = "private";
+        return Results.Stream(stream, "image/webp", null, null, new EntityTagHeaderValue("\"" + Convert.ToHexString(found.Value.Sha256).ToLowerInvariant()[..32] + "t\""), enableRangeProcessing: false);
     }
 
     /// <summary>

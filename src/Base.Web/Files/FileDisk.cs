@@ -38,6 +38,18 @@ public sealed class FileDisk(string dataFolder)
         File.Move(temp, to, overwrite: false);
     }
 
+    /// <summary>
+    /// Where the thumbnail of a picture is (FILE-06): the file's own place and the ending <c>.thumb</c>. It is no id-named file, so the sweep of <see cref="Stored"/> never takes it for a stray; it goes with its file (<see cref="Delete"/>).
+    /// </summary>
+    public string ThumbPathOf(Guid id) => PathOf(id) + ".thumb";
+
+    /// <summary>Opens the thumbnail of a file; null when it has none.</summary>
+    public FileStream? OpenThumb(Guid id)
+    {
+        try { return new FileStream(ThumbPathOf(id), new FileStreamOptions { Mode = FileMode.Open, Access = FileAccess.Read, Share = FileShare.Read, Options = FileOptions.Asynchronous | FileOptions.SequentialScan, BufferSize = 4096 }); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+    }
+
     /// <summary>Opens a file of the store for reading; null when its bytes are not there (the caller logs it and answers 404).</summary>
     public FileStream? Open(Guid id)
     {
@@ -48,6 +60,7 @@ public sealed class FileDisk(string dataFolder)
     /// <summary>Removes the bytes of a file; true when something was removed. A missing file is no fault.</summary>
     public bool Delete(Guid id)
     {
+        File.Delete(ThumbPathOf(id));       // the thumbnail goes first and with it, whether or not the bytes are still there (File.Delete of a missing file is no fault)
         var path = PathOf(id);
         if (!File.Exists(path)) return false;
         File.Delete(path);
