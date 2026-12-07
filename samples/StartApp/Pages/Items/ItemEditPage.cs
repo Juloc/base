@@ -22,13 +22,13 @@ public sealed class ItemEditPage(ReadItem read, UpdateItem update) : Page
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var id = c.RouteGuid("id") ?? Guid.Empty;
-        var result = await c.Run(update, new ItemChange(id, form.Get("title"), form.Get("note"), form.Get("done") == "1"));
+        var result = await c.Run(update, new ItemChange(id, form.Get("title"), form.Get("note"), form.Get("done") == "1", form.Get("due")));
         return result.Ok ? PageResult.Redirect("/items/" + id, "hint.saved") : PageResult.From(result.Error!);
     }
 
     public override void Define(PageBody page)
     {
         var id = _item.Id;
-        page.Title("items.edit").AddDialog(ItemForm.Dialog("items.edit", $"/items/{id}/edit", $"/items/{id}", Form, "common.save", _item.Title, _item.Note, _item.Done, $"/items/{id}/delete"));
+        page.Title("items.edit").AddDialog(ItemForm.Dialog("items.edit", $"/items/{id}/edit", $"/items/{id}", Form, "common.save", _item.Title, _item.Note, _item.Done, $"/items/{id}/delete", _item.Due?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? ""));
     }
 }

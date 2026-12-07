@@ -23,8 +23,8 @@ public sealed class RestoreItem : Service<AiArchived, None>
         catch (System.Text.Json.JsonException) { return Error.Invalid("item.not_an_item", "The archived row is not an entry."); }
         if (row is not JsonObject o || !Guid.TryParse((string?)o["id"], out var id) || (string?)o["title"] is not { } title || !DateTimeOffset.TryParse((string?)o["createdAt"], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var created))
             return Error.Invalid("item.not_an_item", "The archived row is not an entry.");
-        var inserted = await c.Tx.ExecAsync("insert into sk_items (id, user_id, title, note, done, created_at) values ($1, $2, $3, $4, $5, $6) on conflict (id) do nothing", c.Ct,
-            id, c.UserId, title, (string?)o["note"] ?? "", (bool?)o["done"] ?? false, created);
+        var inserted = await c.Tx.ExecAsync("insert into sk_items (id, user_id, title, note, done, created_at, due) values ($1, $2, $3, $4, $5, $6, $7::date) on conflict (id) do nothing", c.Ct,
+            id, c.UserId, title, (string?)o["note"] ?? "", (bool?)o["done"] ?? false, created, DateOnly.TryParseExact((string?)o["due"], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var due) ? due : null);
         return inserted == 1 ? new None() : Error.Conflict("item.exists", "An entry with this id exists again.");
     }
 }

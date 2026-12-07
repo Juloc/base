@@ -76,10 +76,10 @@ public partial class ShellTests
         // the member may write: the place "New entry" is there; the viewer may not: it is not shown, in the side menu and in the pill alike
         var memberPage = await Page(kit, "/", member);
         var viewerPage = await Page(kit, "/", viewer);
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/settings"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/settings"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/settings"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/settings"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
 
         // the current place: the list holds the list and the entry's page; the settings hold themselves; the longest matching path decides
         string[] Current(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();

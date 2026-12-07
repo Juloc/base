@@ -33,6 +33,7 @@ public static class StartAppHost
         [
             new("/overview", "nav.overview", "activity", "items.read"),
             new("/", "nav.items", "list", "items.read"),
+            new("/timeline", "nav.timeline", "calendar", "items.read"),
             new("/ask", "nav.ask", "spark", "items.read"),
             new(FilePaths.List, "nav.files", "folder", Permissions.Session),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),

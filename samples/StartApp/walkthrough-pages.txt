@@ -57,3 +57,10 @@
 /files/00000000-0000-7000-8000-0000000000f1/share
 /files/00000000-0000-7000-8000-0000000000f2/delete
 /files/links/00000000-0000-7000-8000-0000000000f9/revoke
+# the timeline (decision 413): this month, and a month far away that holds nothing
+/timeline
+/timeline?kind=month&day=2031-01-01
+# the files page in its other views and orders (the list is the default)
+/files?view=grid
+/files?sort=name
+/files?view=grid&sort=size
