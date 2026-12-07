@@ -1,16 +1,17 @@
 # State of base (2026-12-07, evening)
 
-The hand-over page for the next chat. `dev` = 2.0.0-dev.24, every slice below merged, full tests green (1545), CI `new-app` fixed (7d630c3). Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
+The hand-over page for the next chat. `dev` = 2.0.0-dev.25, every slice below merged, full tests green (1549), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
 
-## Done in 2.0 (decisions 388 to 410)
+## Done in 2.0 (decisions 388 to 411)
 
 - Passkeys (AUTH-17, 388). The desktop shell, all 13 slices (389 to 402): workspace and app grid, desk settings, frame, dock, launcher, context menu, frame policy, windows per device, folders by drag, switcher with live recents, search with sources, notifications (SHELL-05), widgets (SHELL-04).
 - Phone push in every app (403, the CODE-03 exception: JulOS's Web Push ported with the RFC vectors).
 - The hub message client (CONTRACT-04, 404); connect extras, `OnGranted` and the install grant (405); `hubInner` in install.json (406).
 - For other threads: TOOL-03 mode `chat` (394), AI person id from the hub subject (393), StateTag (KIT-05, 397), the Docker socket mark in OPS-02 (396), registration modes and `IRegistrationHook` (AUTH-11, 401), raw doors of an app, GoOn to `*.localhost`, `Facts`, `Place.Check` (400).
 - The file part F1 and F2 (FILE-01 to FILE-05, 407 and 408): storage, quota, attachments, share links with step-up, the public door `/f/<token>`.
-- F3 done (FILE-06, 409): thumbnails with NetVips, off the request, limited loaders; C-13 of the owner's rules still names the package list (not in this repository).
-- Phone notices as joined cards (SHELL-05, 410), like the mockup (it shows joined cards, not fold-out stacks).
+- Rules and guide by lookup: `docs/RULES-INDEX.md`, `docs/GUIDE-CONTENTS.md` (409).
+- F3 done (FILE-06, 410): thumbnails with NetVips, off the request, limited loaders; C-13 of the owner's rules still names the package list (not in this repository).
+- Phone notices as joined cards (SHELL-05, 411), like the mockup (it shows joined cards, not fold-out stacks).
 
 ## Next, in this order (the owner's choices)
 

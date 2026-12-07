@@ -5,8 +5,10 @@
 #   base/src/Base.*   the C# modules, referenced by the app's project
 #   base/ui/          the look (only while a module still embeds files of it; the 1.0 modules carry their own: Base.Ui/Theme)
 #   base/RULES.md     the rulebook of this version
+#   base/RULES-INDEX.md   one line per rule: find the number there, then read only that rule in RULES.md
 #   base/LESSONS.md   what went wrong before, so it happens once (DOC-06)
 #   base/GUIDE.md     how to build a page, a service, a component, the texts (the guide of the base)
+#   base/GUIDE-CONTENTS.md   the headings of GUIDE.md with line ranges
 #   base/tools/       what an app runs on itself: check.sh before a push (TEST-03), the walkthrough (TEST-04)
 #   base/VERSION      the version of the base the copy was taken from
 #   base/COMMIT       the commit of the base repository the copy was taken from ("+changes" when the working tree had changes), so two copies of one version can be told apart
@@ -93,8 +95,10 @@ copy_base() {
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
   echo "$BASE_COMMIT" > "$dest/COMMIT"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
+  [ ! -f "$BASE_SRC/docs/RULES-INDEX.md" ] || cp "$BASE_SRC/docs/RULES-INDEX.md" "$dest/RULES-INDEX.md"   # the short lookup: threads read this, then one rule of RULES.md
   [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"
   [ ! -f "$BASE_SRC/docs/GUIDE.md" ] || cp "$BASE_SRC/docs/GUIDE.md" "$dest/GUIDE.md"
+  [ ! -f "$BASE_SRC/docs/GUIDE-CONTENTS.md" ] || cp "$BASE_SRC/docs/GUIDE-CONTENTS.md" "$dest/GUIDE-CONTENTS.md"
   cp "$BASE_SRC/templates/app/base-README.md" "$dest/README.md"
   write_manifest "$dest"
 }

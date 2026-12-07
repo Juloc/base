@@ -28,7 +28,7 @@ app="$tmp/test-app"
 check "is made (name test-app, title Test App, hue 152)" "$N" test-app "$app" --accent 152 --title "Test App" --head
 ns=TestApp
 files="Dockerfile docker-compose.yml TestApp.slnx CLAUDE.md README.md CHANGELOG.md global.json Directory.Build.props Directory.Packages.props .github/workflows/build.yml .github/dependabot.yml
-  docs/DEVELOPMENT.md scripts/walkthrough-seed.sql scripts/walkthrough-pages.txt dev/screenshots.sh base/MANIFEST base/GUIDE.md base/tools/check.sh
+  docs/DEVELOPMENT.md scripts/walkthrough-seed.sql scripts/walkthrough-pages.txt dev/screenshots.sh base/MANIFEST base/GUIDE.md base/GUIDE-CONTENTS.md base/RULES-INDEX.md base/tools/check.sh
   src/$ns/$ns.csproj src/$ns/${ns}Host.cs src/$ns/Texts/de.txt src/$ns/Texts/en.txt src/$ns/Assets/app.css
   tests/TestDbGuard.cs tests/$ns.Tests/$ns.Tests.csproj tests/$ns.Tests/AppKit.cs tests/$ns.Tests/PageBudgetTests.cs tests/$ns.Tests/budget-seed.sql"
 has_files() { local f; for f in $files; do [ -e "$app/$f" ] || { echo "missing: $f"; return 1; }; done; }

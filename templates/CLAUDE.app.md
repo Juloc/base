@@ -2,6 +2,8 @@
 
 Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (the copy in `base/`).
 
+**Look up, never read whole:** `base/RULES.md`, `base/GUIDE.md` and `docs/DECISIONS.md` are large. Find a rule in `base/RULES-INDEX.md` (one line each), then `grep -n 'AUTH-03 ' base/RULES.md`; find a guide section in `base/GUIDE-CONTENTS.md` and read its lines with `sed -n 'a,bp'`. Keep `docs/STATE.md` a short hand-over page.
+
 0. **The owner's ground rules apply on top** (the agent rules: English, the three-part summary, approvals, nothing private, look versions up live, lessons). On the owner's machine they load by themselves from `~/.claude/CLAUDE.md`.
 1. **The rulebook is [base/RULES.md](base/RULES.md).** Every rule there applies here; cite the numbers (`AUTH-03`) in comments and reviews. A SHOULD rule that this app does not follow is written down with its reason in `docs/DECISIONS.md`. How a page, a service and a component are written: [base/GUIDE.md](base/GUIDE.md).
 2. **`base/` is a copy and is never edited here** (CODE-07). A change to it goes into the base repository and comes back with its `scripts/sync-base.sh`; `scripts/check-app.sh` shows drift. After a sync, the version above changes with it.

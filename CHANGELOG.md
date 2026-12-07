@@ -4,15 +4,21 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.25 (on dev; the release will be 2.0.0)
+
+*Notifications as cards on the phone (decision 411, SHELL-05).* Up to 599 px the notification sheet and page show the entries as cards of the lock-screen mockup: joined by a 3 px seam per app, "App · time" above the title, no group heading. `NoticeList` writes one more span (`notice-from`) per entry, hidden on a wide screen. **What breaks:** nothing; CSS and one span.
+
 ## 2.0.0-dev.24 (on dev; the release will be 2.0.0)
 
-*Notifications as cards on the phone (decision 410, SHELL-05).* Up to 599 px the notification sheet and page show the entries as cards of the lock-screen mockup: joined by a 3 px seam per app, "App · time" above the title, no group heading. `NoticeList` writes one more span (`notice-from`) per entry, hidden on a wide screen. **What breaks:** nothing; CSS and one span.
+*Thumbnails of pictures (step F3 of the file part, decision 410, FILE-06).* After a png, jpeg, gif or webp file is stored, a background worker makes a WebP of at most 256 px beside its bytes (`<id>.thumb`, nothing in the database), decoded in a limited way (only the four loaders of FILE-02, a header check against 40 megapixels, one thread, a timeout). `GET /files/<id>/thumb` reads it under the rule of the file (FILE-03) and 404s when there is none; `Attachments` shows it in a fixed square. Files stored before this version have no thumbnail. New packages: `NetVips` 3.2.0 and `NetVips.Native` 8.18.8 (libvips, bundled; CODE-02, THIRD-PARTY.md), the first change of the package list since DuckDB and Fido2.
+
+**What breaks:** nothing for an app that updates and sets no `Files`. For an app with `Files`: the image grows by the native libvips (about 25 MB per platform), `RawDoors.Files` has one more door (`GET /files/{id:guid}/thumb`, proof Session), `FileDisk` has `ThumbPathOf` and `OpenThumb` and `Delete` also removes the thumbnail, `FilePaths` has `Thumb`, an app that registers its own `IFileObserver` is told as before. An app that copies the Dockerfile of the template needs nothing more (the native library comes with the package).
 
 ## 2.0.0-dev.23 (on dev; the release will be 2.0.0)
 
-*Thumbnails of pictures (step F3 of the file part, decision 409, FILE-06).* After a png, jpeg, gif or webp file is stored, a background worker makes a WebP of at most 256 px beside its bytes (`<id>.thumb`, nothing in the database), decoded in a limited way (only the four loaders of FILE-02, a header check against 40 megapixels, one thread, a timeout). `GET /files/<id>/thumb` reads it under the rule of the file (FILE-03) and 404s when there is none; `Attachments` shows it in a fixed square. Files stored before this version have no thumbnail. New packages: `NetVips` 3.2.0 and `NetVips.Native` 8.18.8 (libvips, bundled; CODE-02, THIRD-PARTY.md), the first change of the package list since DuckDB and Fido2.
+*Rules and guide by lookup, not by reading (decision 409).* `scripts/rules-index.sh` makes `docs/RULES-INDEX.md` (one line per rule: number, level, first sentence) and `docs/GUIDE-CONTENTS.md` (the headings of the guide with line ranges); `scripts/rules-index.sh --check` fails when they are stale and runs in the base's own `tools/check.sh`. `copy_base` (new-app.sh, sync-base.sh) copies both into an app as `base/RULES-INDEX.md` and `base/GUIDE-CONTENTS.md`. The map of this repository moved from `CLAUDE.md` to `docs/MAP.md`; `templates/CLAUDE.app.md` has a line that tells a thread to look up by number and never to read the rulebook, the guide or the decisions whole.
 
-**What breaks:** nothing for an app that updates and sets no `Files`. For an app with `Files`: the image grows by the native libvips (about 25 MB per platform), `RawDoors.Files` has one more door (`GET /files/{id:guid}/thumb`, proof Session), `FileDisk` has `ThumbPathOf` and `OpenThumb` and `Delete` also removes the thumbnail, `FilePaths` has `Thumb`, an app that registers its own `IFileObserver` is told as before. An app that copies the Dockerfile of the template needs nothing more (the native library comes with the package).
+**What breaks:** nothing. Two more files in an app's `base/` (they show as new in the manifest after a sync).
 
 ## 2.0.0-dev.22 (on dev; the release will be 2.0.0)
 
