@@ -1495,6 +1495,17 @@ b-passkey.unsupported { display: none; }
 b-passkey > .passkey-name { width: 100%; }
 
 
+/* ---------- Push.css ---------- */
+/* The switch of the phone push (Push.cs): its control exists only with script, where its room is held from the first paint, so nothing jumps when the element is upgraded. A browser without push gives the room back. Only tokens. */
+b-push { display: flex; flex-direction: column; gap: var(--s2); }
+b-push > [hidden] { display: none; }
+@media (scripting: enabled) {
+  b-push > .switch[hidden] { display: flex; visibility: hidden; }     /* the room is held until the element is upgraded (the script shows it) */
+  b-push > .push-msg[hidden] { display: none; }
+}
+b-push.unsupported { display: none; }
+
+
 /* ---------- DayList.css ---------- */
 /* The day list drawn by the server (DayList.cs, DayList.js): the look is the 0.x look (base.css .day-*). This file adds what real markup needs: a row that is a link, the plain check boxes of choosing,
  * the "Earlier" and "Later" links and where the band sticks. What exists only with script shows through (scripting: enabled) from the first paint and holds its room (SHELL-02). */
