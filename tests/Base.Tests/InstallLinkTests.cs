@@ -46,6 +46,29 @@ public class InstallRulesTests
             Assert.DoesNotContain(Code, read.Why);                // the reason is a fixed word, never a value of the file
         }
     }
+
+    [Fact]
+    public void The_optional_inner_address_of_the_hub_is_exactly_the_form_a_connection_stores_and_never_the_public_one()
+    {
+        string Inner(string inner) => $$"""{"hub":"https://hub.example","origin":"https://app.example","code":"{{Code}}","hubInner":"{{inner}}"}""";
+        foreach (var good in new[] { "http://127.0.0.1:8080", "http://" + "10.0.0." + "1:8080", "http://" + "hub", "http://" + "hub-inner:8080", "http://" + "192.168." + "0.0", "http://" + "172.16." + "0.0:9", "http://localhost:8099", "https://hub-inner.example:8443" })
+            Assert.Equal(good, InstallRules.Read(Inner(good)).File!.HubInner);
+        Assert.Null(InstallRules.Read(File()).File!.HubInner);
+        foreach (var bad in new[]
+        {
+            "http://hub.example", "http://" + "198.51.100." + "5", "http://127.0.0.1:8080/", "http://127.0.0.1:8080/api", "http://127.0.0.1:8080?x=1", "http://127.0.0.1#f", "http://" + "HUB-inner", "ftp://127.0.0.1", "127.0.0.1", "", "http://" + "user" + At + "127.0.0.1",
+            "https://hub.example", "https://app.example",              // the public address of the hub, and the app's own
+            "http://" + "169.254." + "169.254", "http://" + "hub inner", "http://" + "hub-inn\u00ebr", "http://" + new string('a', 200),
+        })
+        {
+            var read = InstallRules.Read(Inner(bad));
+            Assert.Null(read.File);
+            Assert.Equal("hubInner is not an inner address of the hub", read.Why);
+        }
+        Assert.Null(InstallRules.Read($$"""{"hub":"https://hub.example","origin":"https://app.example","code":"{{Code}}","hubInner":1}""").File);
+        Assert.Null(InstallRules.Read($$"""{"hub":"https://hub.example","origin":"https://app.example","code":"{{Code}}","hubInner":"http://127.0.0.1","hubInner":"http://127.0.0.1"}""").File);
+        Assert.Null(InstallRules.Read($$"""{"hub":"https://hub.example","hubInner":"http://127.0.0.1","code":"{{Code}}"}""").File);              // the origin is still needed
+    }
 }
 
 /// <summary>
@@ -62,10 +85,13 @@ public class InstallLinkTests
     {
         public bool Unreachable;
 
+        /// <summary>The origin the call must go to: the hub's public one, or the inner address of the installer (decision 406).</summary>
+        public string Expect = HubOrigin;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             if (Unreachable) throw new HttpRequestException("no route to the hub");
-            Assert.Equal(HubOrigin, request.RequestUri!.GetLeftPart(UriPartial.Authority));                  // the call goes to the hub that install.json named
+            Assert.Equal(Expect, request.RequestUri!.GetLeftPart(UriPartial.Authority));                  // the call goes to the hub that install.json named
             request.RequestUri = new Uri(hub.Url + request.RequestUri.PathAndQuery);
             return base.SendAsync(request, ct);
         }
@@ -81,8 +107,8 @@ public class InstallLinkTests
 
         public string FilePath => Path.Combine(Dir, "install.json");
 
-        public static string FileText(TestHub hub, string? hubOrigin = null, string? origin = null, string? code = null) =>
-            $$"""{"hub":"{{hubOrigin ?? HubOrigin}}","origin":"{{origin ?? AppOrigin}}","code":"{{code ?? hub.InstallCode}}"}""";
+        public static string FileText(TestHub hub, string? hubOrigin = null, string? origin = null, string? code = null, string? inner = null) =>
+            $$"""{"hub":"{{hubOrigin ?? HubOrigin}}","origin":"{{origin ?? AppOrigin}}","code":"{{code ?? hub.InstallCode}}"{{(inner is null ? "" : $$""","hubInner":"{{inner}}" """)}}}""";
 
         /// <summary>An app that is up (no file at its start). <paramref name="before"/> may put what the app already has into its database first.</summary>
         public static async Task<World> CreateAsync(Func<TestDb, Task>? before = null)
@@ -142,6 +168,48 @@ public class InstallLinkTests
     }
 
     // ---- the way it works ----
+
+    [Fact]
+    public async Task With_an_inner_address_the_exchange_and_the_later_calls_go_there_and_everything_people_see_stays_the_public_hub()
+    {
+        await using var w = await World.CreateAsync();
+        w.Route.Expect = "http://127.0.0.1:8080";                          // the public address is never called: the handler fails on any other
+        await w.RunAsync(World.FileText(w.Hub, inner: "http://127.0.0.1:8080"));
+        var (body, authorization) = Assert.Single(w.Hub.InstallRequests);
+        Assert.Equal($$"""{"grant":"install","code":"{{w.Hub.InstallCode}}","origin":"{{AppOrigin}}"}""", body);          // the same body: the inner address is not in it
+        Assert.Null(authorization);
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(row);
+        Assert.Equal((HubOrigin, HubOrigin, HubOrigin), (row.Origin, row.BaseUrl, row.SigninIssuer));                   // the public hub: what is compared, shown and gone to
+        var hubKey = await w.Get<HubKeyStore>().GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((HubOrigin, "http://127.0.0.1:8080", "http://127.0.0.1:8080"), (hubKey.Url, hubKey.InnerUrl, hubKey.CallUrl));       // this server calls the hub by the inner address
+        Assert.Equal(TestHub.InstallKey, hubKey.Key);
+        var sign = await w.Get<HubSettingsStore>().GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(HubOrigin, sign.Url);                                                                           // the sign-in goes to the public address
+        Assert.Equal(HubOrigin, w.Get<HubSettingsStore>().ActiveOrigin);
+        Assert.False(File.Exists(w.FilePath));
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
+    }
+
+    [Fact]
+    public async Task An_inner_address_that_does_not_answer_leaves_a_fresh_app_and_the_public_address_is_not_tried_instead()
+    {
+        await using var w = await World.CreateAsync();
+        w.Route.Unreachable = true;
+        await w.RunAsync(World.FileText(w.Hub, inner: "http://127.0.0.1:8080"));
+        Assert.Empty(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+    }
+
+    [Fact]
+    public async Task A_file_with_an_inner_address_that_is_not_one_is_refused_before_anything_is_sent()
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub, inner: "http://hub.example"));          // a public name over plain http
+        Assert.Empty(w.Hub.InstallRequests);
+        await w.AssertFreshAsync();
+        Assert.False(File.Exists(w.FilePath));
+    }
 
     [Fact]
     public async Task A_fresh_app_links_itself_at_start_from_the_file_stores_the_key_and_the_client_sealed_and_deletes_the_file()
