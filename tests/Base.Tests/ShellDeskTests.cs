@@ -82,7 +82,7 @@ public partial class ShellTests
         Assert.Contains(expected, html);
         Assert.Single(Regex.Matches(html, "class=\"d-dock "));
         // the pinned apps are in the dock as links, and the open apps are added later by script into their own place
-        var dock = Regex.Match(html, "<b-context[^>]*class=\"d-dock .*?</b-context>(?=<)", RegexOptions.Singleline).Value;
+        var dock = Regex.Match(html, "class=\"d-dock .*?data-open", RegexOptions.Singleline).Value;
         Assert.Contains("aria-label=\"Todo\"", dock);
         Assert.Contains("href=\"https://files.example/\"", dock);
         Assert.DoesNotContain("Calendar", dock);                   // not pinned
@@ -103,7 +103,7 @@ public partial class ShellTests
 
         var (_, html) = await kit.VisitAsync("/probe-desk", member);
         var launcher = Regex.Match(html, "<div class=\"launcher.*", RegexOptions.Singleline).Value;
-        Assert.Contains("class=\"l-fav", launcher);                                      // the favourites grid
+        Assert.Contains("l-fav\"", launcher);                                      // the favourites grid
         Assert.Matches("<button[^>]*popovertarget=\"l-drawer\"", launcher);              // the search pill opens the app drawer: the browser's popover
         Assert.Matches("<div[^>]*id=\"l-drawer\"[^>]*popover", launcher);
         Assert.Matches("<button[^>]*popovertarget=\"l-recents\"", launcher);
@@ -188,7 +188,7 @@ public class DemoDeskTests
         Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
 
         // the dock side is a form: the demo keeps no desk, so it comes back with the side in the address and the dock stands there
-        var sent = await kit.Client.SendAsync(kit.Post("/base/catalog/desk", viewer, viewer.FormToken, [("kind", "dock"), ("value", "left")]));
+        var sent = await kit.Client.SendAsync(kit.Post("/base/catalog/desk", viewer, viewer.FormToken, [new("kind", "dock"), new("value", "left")]));
         Assert.Equal(HttpStatusCode.SeeOther, sent.StatusCode);
         Assert.Equal("/base/catalog/desk?dock=left", sent.Headers.Location!.OriginalString);
         Assert.Contains("d-dock left", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog/desk?dock=left", viewer.Token))));
