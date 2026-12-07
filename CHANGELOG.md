@@ -8,7 +8,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 Three small fixes. (1) *Meter:* the fill of a meter passed the end of its track while it grew (reported by the pages app, a meter at 1950 of 2000): the growing animation uses the spring curve, which overshoots by about 4.5 %, so a fill at 96 % or more drew past the bar for a moment (94 % stayed inside). `.mfill` now has `max-width: 100%`; the classes the server writes were right (never above `meter-w-100`, values above the total and a total of zero included). (2) *Actions on a wide screen:* the round "+" of a page (`.pill-act`) floated in the middle of the content on 1440 px and covered lists: the airy rule of the phone pill, later in `kit.css`, won over the wide rule `.pill { display: contents }`, so the actions were placed inside a fixed, translated box. A wide rule after it (`.pill:not(.inline)`) restores the frame. The bar of the actions also had its centring beaten by `.pill-act { margin-left: 2px }` of the same block (it then stood at the left edge over the first column): on a wide screen it now stands in the bottom right corner of the content (`left: auto; right: var(--s4)`).
 
-**What breaks:** nothing.
+(3) *The AI id of a person of JulOS (decision 393, AI-01):* `X-AI-Person` of a person with `users.hub_sub` is derived (`j_` and 30 characters of the base64url of SHA-256 of `ai-person:v1:<hub_sub>`), so the same person has the same id in every app; made on every call, not stored; a person without `hub_sub` keeps the random, stable id of `ai_people`. The setting `ai.person_header` is now ON by default.
+
+**What breaks:** the default of `ai.person_header` changed from off to on: an installation that never stored it now sends `X-AI-Person` (an administrator who wants none switches it off on `/settings/connections`, which stores `false`; the page used to store `true` for on and removes the setting now). `HubAi.PseudonymAsync` returns the derived id for a person of JulOS (new `HubAi.DerivedPerson`). No migration.
 
 ## 2.0.0-dev.10 (on dev; the release will be 2.0.0)
 
