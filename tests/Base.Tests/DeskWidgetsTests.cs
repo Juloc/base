@@ -73,8 +73,13 @@ public class DeskWidgetsTests
         string.Join(",", JsonDocument.Parse(await kit.Db.ScalarAsync<string?>("select coalesce(max(value::text), '[]') from user_settings where user_id = $1 and key = 'desk.widgets'", who.Id) ?? "[]")
             .RootElement.EnumerateArray().Select(e => e.GetProperty("app").GetString() + "/" + e.GetProperty("widget").GetString() + ":" + e.GetProperty("size").GetString()));
 
-    private static async Task<HttpResponseMessage> Get(StartAppKit kit, TestPerson who, string url) =>
-        await kit.Client.SendAsync(kit.Get(url, who.Token, extraCookie: "startapp_dev=" + Device), TestContext.Current.CancellationToken);
+    // a browser asks for HTML: a part answers its small page then (the frame of a desk is a browser), not the fragment a loader gets
+    private static async Task<HttpResponseMessage> Get(StartAppKit kit, TestPerson who, string url)
+    {
+        var request = kit.Get(url, who.Token, extraCookie: "startapp_dev=" + Device);
+        request.Headers.Add("Accept", "text/html");
+        return await kit.Client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
 
     // ---- the data ----
 
@@ -132,7 +137,6 @@ public class DeskWidgetsTests
         // the frame of the own widget is of this server (its page answers 'self'), the one of a listed origin has the exact size in its address, the origin not listed is a link
         Assert.Contains("src=\"/widgets/probe?size=1x1\"", desk);
         Assert.Contains("src=\"https://calendar.example.com/widgets/dates?size=2x1\"", desk);
-        Assert.DoesNotContain("notes.example.com/widgets/recent?size", desk.Replace("href=\"https://notes.example.com/", "").Split("<iframe")[^1].Split("</iframe>")[0] is var _ ? "" : "");
         Assert.Equal(2, Regex.Matches(desk, "<iframe ").Count);
         Assert.Contains("href=\"https://notes.example.com/", desk);
         Assert.All(Regex.Matches(desk, "<iframe [^>]*>").Select(m => m.Value), f =>
@@ -172,7 +176,7 @@ public class DeskWidgetsTests
 
         var open = await StartAppKit.Html(await Get(kit, p, "/probe-widgets?widgets=1"));
         var panel = open[open.IndexOf("id=\"d-wadd\"", StringComparison.Ordinal)..];
-        panel = panel[..panel.IndexOf("</div></div>", StringComparison.Ordinal)];
+        panel = panel[..panel.IndexOf("</form></div>", StringComparison.Ordinal)];
         Assert.Contains("Tasks", panel);
         Assert.Contains("Recent notes", panel);
         Assert.Contains("name=\"size\" value=\"2x2\"", panel);
@@ -196,7 +200,7 @@ public class DeskWidgetsTests
         Assert.Contains("size 2x1", html);
         Assert.DoesNotContain("class=\"d-bar\"", html);
         Assert.DoesNotContain("<nav", html);                                                         // no shell, no pill, no menu
-        Assert.DoesNotContain("<script", html.Replace("src=", "SRC="), StringComparison.Ordinal);    // no inline script
+        Assert.DoesNotMatch("<script(?![^>]*\\ssrc=)", html);                                         // no inline script
         Assert.Contains("frame-ancestors 'self'", string.Join(";", r.Headers.GetValues("Content-Security-Policy")));
         Assert.Equal("SAMEORIGIN", r.Headers.GetValues("X-Frame-Options").Single());
 
@@ -207,7 +211,9 @@ public class DeskWidgetsTests
         var other = await Get(kit, p, "/probe-widgets");
         Assert.Equal("DENY", other.Headers.GetValues("X-Frame-Options").Single());
         // without a session the widget is no page of anybody
-        Assert.Equal(HttpStatusCode.Redirect, (await kit.Client.GetAsync("/widgets/probe?size=1x1", TestContext.Current.CancellationToken)).StatusCode);
+        var anonymous = new HttpRequestMessage(HttpMethod.Get, "/widgets/probe?size=1x1");
+        anonymous.Headers.Add("Accept", "text/html");
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(anonymous, TestContext.Current.CancellationToken)).StatusCode);
     }
 
     [Fact]
@@ -230,7 +236,7 @@ public class DeskWidgetsTests
         // nothing a foreign app says is trusted: a path outside /widgets/, a size that does not exist, a name too long, too many
         using var bad = JsonDocument.Parse("[{\"id\":\"x\",\"name\":{\"en\":\"X\"},\"sizes\":[\"1x1\"],\"path\":\"/admin\"},{\"id\":\"y\",\"name\":{\"en\":\"Y\"},\"sizes\":[\"7x7\"],\"path\":\"/widgets/y\"},{\"id\":\"Z Z\",\"name\":{\"en\":\"Z\"},\"sizes\":[\"1x1\"],\"path\":\"/widgets/z\"},{\"id\":\"ok\",\"name\":{\"en\":\"Ok\"},\"sizes\":[\"1x1\",\"7x7\"],\"path\":\"/widgets/ok?x=1\"}]");
         Assert.Empty(WidgetCatalog.FromAbout("todo", "Todo", "javascript:alert(1)", bad.RootElement, "en"));
-        Assert.Empty(WidgetCatalog.FromAbout("todo", "Todo", "https://todo.example.com", bad.RootElement, "en").Where(x => x.Id != "ok"));
+        Assert.DoesNotContain(WidgetCatalog.FromAbout("todo", "Todo", "https://todo.example.com", bad.RootElement, "en"), x => x.Id != "ok");
         Assert.Empty(WidgetCatalog.FromAbout("todo", "Todo", "https://todo.example.com", bad.RootElement, "en"));    // "ok" has a query in its path: refused too
     }
 

@@ -477,6 +477,28 @@ Slices 1 to 3 of the desktop shell give an app the parts; the page that composes
 - **The switcher (slice 9, decision 395).** Nothing to do: `DeskFrame` writes the `b-switch` element, the overview button of the menu bar and the home bar of a phone, and links `Switch.js`. What the page needs for good cards: list the origins of the programs in `DeskOptions.AppOrigins` and mark the windows `Live = true` (a program that is not framed is no card), and pass `SaveTo` so the windows are kept per device. **Keys on a PC:** Alt+Tab where the page gets it; Alt+` (the key above Tab; Shift goes backwards) everywhere, because a browser never gets Alt+Tab from the system: hold Alt, press the key again and again, let go of Alt to switch, Escape to cancel. **Alt+O** or the button in the menu bar opens the overview of all windows (arrows and Enter, a click, Delete or the close button of a thumbnail). A key pressed while a framed program has the focus goes to that program. **Phone:** the recents button of the launcher opens the cards (sideways to browse, up to close, tap to open, "close all"); a tile of the launcher opens its program full screen, and the bar at its foot is home (tap) and recents (swipe up). At most 6 programs stay alive on a phone. The demo shows its two framed windows with `/base/catalog/desk?live=1` (example addresses: a test routes them).
 - **The search of the desk and how a later app adds a source (slice 10, decision 398).** Set `Desk = new DeskOptions { Apps = caller => myApps }` (the apps the search finds: `AppEntry`, the icon a path of this server) and `SearchAt = "/desk/search"` on the `DeskFrame`: the menu bar's search button, the phone's pill and Ctrl/Cmd+K open the panel of the search of every source; `/desk/search` (page) and `/desk/search/results` (part) are the base's and exist with a desk. A source is a class: `public sealed class NoteSource(NoteStore notes) : ISearchSource { public string Id => "notes"; public string NameKey => "notes.search"; public string Permission => "notes.read"; public bool OnByDefault => false; public async ValueTask<IReadOnlyList<SearchHit>> SearchAsync(SearchQuery q, CancellationToken ct) => ...; }`, registered with `builder.Services.AddSingleton<ISearchSource, NoteSource>()` before `AddBase`; `NameKey` is a text of the app in both languages, `Id` the shape of a desk id. `SearchQuery` gives the words (`Text`, `Folded`), the person (`Caller`, `Allows(permission)`), the limit (8) and `RankOf(text)`/`RankOfKey(textKey)`; a hit is `new SearchHit(title, href) { TitleKey, Sub, Icon, Image }` (text as it is, never markup; the address a path of this server or https, else it is dropped). A source that reads other people's contents or files says `OnByDefault => false`: the person switches it on at `/desk/search`. A source runs on the request's read: keep it to one statement or one call, it is asked on every key of the live search.
 
+## A widget for the desk (decision 402, SHELL-04)
+
+A widget is a tile of the desk and of a phone's home, in one of three sizes: 1x1, 2x1 or 2x2. You design what is in it; the base gives the frame with a fixed height, so nothing jumps. Three steps:
+
+1. Write a `Widget` (a part) at `/widgets/<name>` with its permission. `Content(size)` returns what fills the tile for `WidgetSize.Small`, `Wide` or `Large`; `LoadData(c)` fetches the data first.
+
+```csharp
+[Part("/widgets/open", Permissions.Session)]
+public sealed class OpenWidget(ReadCounts counts) : Widget
+{
+    private int _open;
+    protected override async ValueTask LoadData(PageContext c) => _open = (await c.Run(counts, new None())).Value.Open;
+    protected override IComponent Content(string size) =>
+        new El(Tag.Div, new El(Tag.B, new Text(_open.ToString())), new El(Tag.Span, new Text("open"))).Class("d-big");
+}
+```
+
+2. Declare it once in `BaseAppOptions.Widgets`: `new WidgetInfo("open", new Localized("Open tasks", "Offene Aufgaben"), [WidgetSize.Small, WidgetSize.Wide], "/widgets/open", Permissions.Session)`. `/api/about` tells id, name, sizes and path (never the permission).
+3. Set `Embeddable = true` so the connected hub may frame the page (the same site as the hub, as for a window).
+
+The widget page has no shell, a transparent background and one box of the exact tile size (`wg-page`): use the kit's parts (`RowList` with `ListVariant.Dense`, `Meter`, `Spark`, `d-big` for a big number), keep a part's height inside the box, and give it no scroll. The text is the person's language through `Texts` as on every page. Your own desk (an app with `Desk`) lists its widgets with `WidgetCatalog.Own(options, c)`; a hub reads another app's with `WidgetCatalog.FromAbout(appId, appName, origin, about.widgets, language)` and passes both lists as `DeskFrame.WidgetCatalog` (the origin of the other app must be in `Frames`, else the tile is a link). The desk page also passes `WidgetsOpen = c.Query("widgets") == "1"` for the picker, and posts go to `ChangeDesk` as for the other changes of the desk.
+
 ## An app that is itself a hub or a sign-in centre (decision 400)
 
 Four small things the move of JulOS needed; any app may use them.
