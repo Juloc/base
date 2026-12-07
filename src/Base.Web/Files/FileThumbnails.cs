@@ -7,7 +7,7 @@ using NetVips;
 namespace Base.Web.Files;
 
 /// <summary>
-/// The thumbnails of pictures (FILE-06, decision 409): an <see cref="IFileObserver"/> that, after a png, jpeg, gif or webp file is stored, makes a WebP picture of at most <see cref="Side"/> pixels on its longest side beside the bytes
+/// The thumbnails of pictures (FILE-06, decision 410): an <see cref="IFileObserver"/> that, after a png, jpeg, gif or webp file is stored, makes a WebP picture of at most <see cref="Side"/> pixels on its longest side beside the bytes
 /// (<see cref="FileDisk.ThumbPathOf"/>; never in the database). It runs OFF the request, in one background worker with a small queue (a full queue drops the job: a file without a thumbnail still works).
 /// The picture is decoded in a limited way, because a picture is the oldest way to hand a decoder a bomb: only the four loaders FILE-02 detects are allowed (every other loader of libvips, SVG, PDF, HEIC and the rest, is blocked
 /// for the whole process), the header is read first and a picture above <see cref="MaxPixels"/> is refused before one pixel is decoded, one job runs at a time on one thread with a small cache, and a job that runs longer than

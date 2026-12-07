@@ -13,7 +13,7 @@
     <PackageVersion Include="Fido2.Models" Version="4.3.3" />
     <PackageVersion Include="NSec.Cryptography" Version="25.4.0" />
     <PackageVersion Include="libsodium" Version="1.0.20.1" />
-    <!-- Thumbnails of pictures (FILE-06): NetVips (MIT) is the binding, NetVips.Native (libvips, LGPL-2.1) the native library for every platform. Exact versions; libvips is kept up to date (decision 409, OPS-07). -->
+    <!-- Thumbnails of pictures (FILE-06): NetVips (MIT) is the binding, NetVips.Native (libvips, LGPL-2.1) the native library for every platform. Exact versions; libvips is kept up to date (decision 410, OPS-07). -->
     <PackageVersion Include="NetVips" Version="3.2.0" />
     <PackageVersion Include="NetVips.Native" Version="8.18.8" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Base.Tests;
 
-// The thumbnails of pictures (FILE-06, decision 409): one made beside the bytes, none for what is too large or no picture, only the reader of the file gets it, and it goes with the file.
+// The thumbnails of pictures (FILE-06, decision 410): one made beside the bytes, none for what is too large or no picture, only the reader of the file gets it, and it goes with the file.
 public partial class FileTests
 {
     private static byte[] Picture(int width = 800, int height = 400, string ending = ".png") => (NetVips.Image.Black(width, height) + 120).WriteToBuffer(ending);
