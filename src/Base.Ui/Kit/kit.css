@@ -3428,3 +3428,26 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .ws-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; padding: 0; list-style: none; }
 .ws-links a { color: var(--accent); text-decoration: none; }
 .ws-links a:hover, .ws-links a:focus-visible { text-decoration: underline; }
+
+/* app icon (KIT-04): one image of this server, one shape. The shape is the one variable --ico-r: a rounded square (0.28) on a desktop, a circle (0.5) where .ico-round is set (the phone) */
+:root { --ico-r: 0.28; }
+.ico-round { --ico-r: 0.5; }
+.ico { --i: 52px; width: var(--i); height: var(--i); display: block; flex: none; border-radius: calc(var(--i) * var(--ico-r)); object-fit: cover; box-shadow: 0 1px 2px var(--sh-3), 0 8px 16px -8px var(--sh-1); }
+.ico.s { --i: 22px; } .ico.m { --i: 36px; } .ico.l { --i: 64px; }
+
+/* the grid of apps: the search, the favourites, the folders and the tiles. A tile is the icon over its name; a folder is a tile whose face is four icons and whose panel is a popover */
+.grid { display: flex; flex-direction: column; gap: var(--s3); }
+.grid-search { display: flex; gap: var(--s2); align-items: center; }
+.grid-search .search { flex: 1; min-width: 0; }
+.grid-title { margin: var(--s2) var(--s1) 0; font: 600 var(--text-s)/1.4 var(--font); color: var(--text-2); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--s1); }
+.tl { display: grid; justify-items: center; align-content: start; gap: var(--s2); padding: var(--s3) var(--s1) var(--s2); border: 0; border-radius: var(--r-l); background: none; color: var(--text); font: 400 var(--text-xs)/1.3 var(--font); text-align: center; text-decoration: none; cursor: pointer; }
+.tl > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+.tl:hover, .tl:focus-visible { background: var(--surface-1); }
+.tl .ico { --i: 46px; }
+.ico.fold { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: calc(var(--i) * 0.06); padding: calc(var(--i) * 0.14); background: var(--glass-strong); box-shadow: var(--glass-edge), 0 1px 2px var(--sh-3); }
+.ico.fold > img { width: 100%; height: 100%; min-height: 0; border-radius: calc(var(--i) * 0.09); object-fit: cover; }
+.fo { margin: auto; width: min(252px, calc(100vw - var(--s6, 2rem))); padding: var(--s3) var(--s3) var(--s2); border: 0; border-radius: var(--r-card); background: var(--glass-strong); color: var(--text); box-shadow: var(--glass-edge), var(--sh-3); }
+.fo::backdrop { background: transparent; }
+.fo .ft { margin: var(--s1) 0 var(--s3); text-align: center; font: 600 var(--text-s)/1 var(--font); }
+.fo .tiles { grid-template-columns: 1fr 1fr; }

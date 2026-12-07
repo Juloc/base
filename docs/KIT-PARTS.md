@@ -82,3 +82,11 @@ Rules of a part: markup from server C#, written for a page that works without sc
 ## Slice K2 (built in 1.4, decision 364)
 
 The big interactive parts, each server markup that works without script: `Toast` with `HintAction.Post` (Undo is one tap), the pickers (`ControlKind.Month`, `Time`, the browser's own), `TriState`, `ApplySteps`, `DayRail`, `WeekGrid`, `WeekStrip`, `YearGrid`, `FileRow`, `FileTile`/`FileGrid`, `LogView`, `TerminalScreen`/`RemoteScreen`, `CountryList`. Not built: a log that appends by itself, a drop zone of another look than `FileDrop`. Sources: `Components/KitParts2/` (`Fields.cs`, `Time.cs`, `Files.cs`) and `Components/Toast/`.
+
+## The desktop's parts (2.0, decision 389)
+
+| Part | State | Component |
+|---|---|---|
+| the four workspaces (desktop, remote picture, terminal, file explorer) and their first state without script | built (slice 1) | `Workspace`, `WorkspaceStart`, `WorkspaceLinks`, `WorkspaceLink`; `[Page(...) { Workspace = ... }]` |
+| app icon in one shape (`--ico-r`) | built (slice 2) | `AppIcon`, `.ico` |
+| grid of apps: favourites, folders, tiles, a search that is a GET form | built (slice 2) | `AppGrid`, `AppTile`, `AppFolder` (a popover), `AppEntry`, `AppSearch`, `DeskState` |

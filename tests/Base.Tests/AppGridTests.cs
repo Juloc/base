@@ -21,7 +21,7 @@ public class AppGridTests
     private static readonly AppEntry[] Apps =
     [
         App("todo", "Todo", "tasks aufgaben"), App("calendar", "Kalender", "termine"), App("finance", "Finanzen", "money geld"), App("docs", "Dokumente"),
-        App("notes", "Schulnotizen", "school", href: "https://notes.example.com/"), App("ai", "KI", "ai assistant"), App("cafe", "Café Karte"),
+        App("notes", "Schulnotizen", "school", href: "https://notes.example/"), App("ai", "KI", "ai assistant"), App("cafe", "Café Karte"),
     ];
 
     private static DeskState State(string[]? favourites = null, params DeskFolder[] folders) => DeskState.Empty with { Favourites = favourites ?? [], Folders = folders };
@@ -39,12 +39,12 @@ public class AppGridTests
         Assert.Matches(@"\.ico-round\s*\{[^}]*--ico-r:\s*0\.5", css);
         Assert.Matches(@"\.ico\s*\{[^}]*border-radius:\s*calc\(var\(--i\) \* var\(--ico-r\)\)", css);
         // an icon of another origin is never drawn (SEC-02: img-src is this server): the hub shows another app's icon through its own address
-        Assert.Throws<ArgumentException>(() => new AppIcon("https://other.example.com/icon.svg", "Other"));
-        Assert.Throws<ArgumentException>(() => new AppIcon("//other.example.com/icon.svg", "Other"));
+        Assert.Throws<ArgumentException>(() => new AppIcon("https://other.example/icon.svg", "Other"));
+        Assert.Throws<ArgumentException>(() => new AppIcon("//other.example/icon.svg", "Other"));
         Assert.Throws<ArgumentException>(() => new AppIcon("javascript:alert(1)", "Other"));
         // a tile is the icon and the name in a link; an app of another address opens in its own tab
-        var tile = Render(new AppTile(App("notes", "Schulnotizen", href: "https://notes.example.com/")));
-        Assert.Contains("<a class=\"tl\" href=\"https://notes.example.com/\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ico\" src=\"/app-icons/notes.svg\"", tile);
+        var tile = Render(new AppTile(App("notes", "Schulnotizen", href: "https://notes.example/")));
+        Assert.Contains("<a class=\"tl\" href=\"https://notes.example/\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"ico\" src=\"/app-icons/notes.svg\"", tile);
         Assert.DoesNotContain("target=", Render(new AppTile(App("todo", "Todo"))));
     }
 
@@ -53,17 +53,18 @@ public class AppGridTests
     {
         var state = State(["finance", "todo", "gone"], new DeskFolder("School", ["notes", "docs"]));          // an id nobody has is dropped
         var html = Render(new AppGrid(Apps, state, null, "/"));
-        var favourites = html.IndexOf("class=\"grid-fav\"", StringComparison.Ordinal);
+        var favourites = html.IndexOf("grid-fav", StringComparison.Ordinal);
+        var rest = html.IndexOf("grid-apps", StringComparison.Ordinal);
         var folder = html.IndexOf("class=\"tl folder\"", StringComparison.Ordinal);
-        var rest = html.IndexOf("class=\"grid-apps\"", StringComparison.Ordinal);
-        Assert.True(favourites >= 0 && favourites < folder && folder < rest, "favourites, folders, then the rest");
-        var fav = html[favourites..folder];
+        var panels = html.IndexOf("class=\"fo\"", StringComparison.Ordinal);
+        Assert.True(favourites >= 0 && favourites < rest && rest < folder && folder < panels, "favourites, then the grid with the folders before the other apps");
+        var fav = html[favourites..rest];
         Assert.Equal(["Finanzen", "Todo"], Names(fav));                                                         // in the order the person put them
         // the rest: not a favourite, not in a folder, by name with the case and accents folded (Café between Al... and Ka...)
-        Assert.Equal(["Café Karte", "KI", "Kalender"], Names(html[rest..]));
-        // an app in a folder is in the folder only
-        Assert.DoesNotContain("Schulnotizen</span></a>", html[rest..]);
-        Assert.DoesNotContain("<span>Dokumente</span>", html[rest..]);
+        Assert.Equal(["Café Karte", "Kalender", "KI"], Names(html[rest..panels]));
+        // an app in a folder is in the folder only (in the grid; its panel has it)
+        Assert.DoesNotContain("<span>Dokumente</span>", html[rest..panels]);
+        Assert.Contains("<span>Dokumente</span>", html[panels..]);
     }
 
     [Fact]

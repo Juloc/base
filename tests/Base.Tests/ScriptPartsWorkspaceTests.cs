@@ -12,7 +12,7 @@ namespace Base.Tests;
 /// </summary>
 public partial class ScriptPartsTests
 {
-    private static readonly WorkspaceLink[] AppLinks = [new("http://app-a.example.com/", new Text("App A"), NewTab: true), new("http://app-b.example.com/", new Text("App B"), NewTab: true)];
+    private static readonly WorkspaceLink[] AppLinks = [new("http://app-a.example/", new Text("App A"), NewTab: true), new("http://app-b.example/", new Text("App B"), NewTab: true)];
     private static readonly WorkspaceLink[] Around = [new("/settings", new Text("Settings"))];
 
     [Page("/probe-ws-desktop", Permissions.Session, Workspace = Workspace.Desktop)]
@@ -95,8 +95,8 @@ public partial class ScriptPartsTests
         var (desktop, dHtml) = await kit.VisitAsync("/probe-ws-desktop", member);
         Assert.Equal("desktop", desktop.Headers.GetValues("X-Base-Workspace").Single());
         Assert.Contains("data-workspace=\"desktop\"", dHtml);
-        Assert.Contains("<a href=\"http://app-a.example.com/\" target=\"_blank\" rel=\"noopener noreferrer\">App A</a>", dHtml);
-        Assert.Contains("href=\"http://app-b.example.com/\"", dHtml);
+        Assert.Contains("<a href=\"http://app-a.example/\" target=\"_blank\" rel=\"noopener noreferrer\">App A</a>", dHtml);
+        Assert.Contains("href=\"http://app-b.example/\"", dHtml);
         Assert.DoesNotContain("class=\"notice", dHtml);                    // the desktop has a first state of its own: nothing says it is broken
 
         // the other three: a notice that they need script and a link to the server page around them, which opens
