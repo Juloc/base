@@ -4,9 +4,10 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>
-/// An app as the desktop knows it: its id, name, the address of its icon (a path of THIS server, KIT-04), where it opens (a path of this server or the address of a connected app) and words that find it.
+/// An app as the desktop knows it: its id, name, the address of its icon (a path of THIS server, KIT-04), where it opens (a path of this server or the address of a connected app) and words that find it. <paramref name="Frame"/> is set by the
+/// desktop, never by an app: the host holds the origin of this address in its list of programs a window may show (<see cref="DeskFrames"/>, SEC-02), so the script may open it in a window of the desk; everything else is a link.
 /// </summary>
-public sealed record AppEntry(string Id, string Name, string IconHref, string Href, string Keywords = "");
+public sealed record AppEntry(string Id, string Name, string IconHref, string Href, string Keywords = "", bool Frame = false);
 
 /// <summary>
 /// The icon of an app (KIT-04): an <c>img</c> of this server in one shape. The shape is the variable <c>--ico-r</c> of the stylesheet (a rounded square on a desktop, a circle on a phone), so no markup has two forms.
@@ -36,6 +37,7 @@ public sealed class AppTile(AppEntry app) : IComponent
     {
         h.Open(Tag.A); h.Class("tl"u8); h.Set(Attr.Href, app.Href);
         if (!Base.Service.RequestChecks.IsLocalPath(app.Href)) h.NewTab();
+        DeskDock.MarkFrame(ref h, app);
         new AppIcon(app.IconHref, app.Name).Write(ref h);
         h.Open(Tag.Span); h.Text(app.Name); h.Close(Tag.Span);
         h.Close(Tag.A);

@@ -175,7 +175,7 @@ internal sealed class CataloguePage : Page
 }
 
 /// <summary>
-/// The demo desk of the catalogue at <c>/base/catalog/desk</c> (SHELL-03, decision 389): a whole desktop shell with two example apps (their addresses are <c>*.example</c>), the widgets, two windows and the launcher of a phone.
+/// The demo desk of the catalogue at <c>/base/catalog/desk</c> (SHELL-03, decision 389): a whole desktop shell with two example apps (their addresses are under <c>example.com</c>; the host of the demo lists four of them as programs a window may show, the fifth opens in a tab), the widgets, two windows and the launcher of a phone.
 /// It keeps no desk: the side of the dock is a form that comes back with the side in the address, and the other changes (a pin, a favourite) come back unchanged; a real desktop page hands the posted fields to
 /// <c>ChangeDesk</c>. English only, like the catalogue.
 /// </summary>
@@ -185,10 +185,13 @@ internal sealed class CatalogueDeskPage : Page
     private const string Path = "/base/catalog/desk";
     private static readonly AppEntry[] Apps =
     [
-        new("todo", "Todo", "/icon.svg", Path, "tasks"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example/", "dates"),
-        new("notes", "Notes", "/icon.svg", "https://notes.example/", "school"), new("files", "Files", "/icon.svg", "https://files.example/"),
-        new("docker", "Docker", "/icon.svg", "https://docker.example/"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example/"),
+        new("todo", "Todo", "/icon.svg", Path, "tasks"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates"),
+        new("notes", "Notes", "/icon.svg", "https://notes.example.com/", "school"), new("files", "Files", "/icon.svg", "https://files.example.com/"),
+        new("docker", "Docker", "/icon.svg", "https://docker.example.com/"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/"),
     ];
+
+    /// <summary>What this host knows of the apps a window may show (a real desktop takes it from <c>DeskFrames</c>): four of the example apps; Caddy is not on it and opens in its own tab.</summary>
+    private static readonly string[] Framed = ["https://calendar.example.com", "https://notes.example.com", "https://files.example.com", "https://docker.example.com"];
 
     private string _dock = DeskState.DefaultDock;
     private string? _q;
@@ -203,7 +206,7 @@ internal sealed class CatalogueDeskPage : Page
         var state = DeskState.Empty with
         {
             Dock = _dock, Pinned = ["todo", "calendar", "files"], Favourites = ["todo", "calendar", "notes", "files"], Folders = [new DeskFolder("System", ["docker", "caddy"])],
-            Windows = [new DeskWindow("calendar", "https://calendar.example/", 0.06, 0.06, 0.42, 0.5, "normal"), new DeskWindow("todo", Path, 0.2, 0.22, 0.5, 0.58, "normal")],
+            Windows = [new DeskWindow("calendar", "https://calendar.example.com/", 0.06, 0.06, 0.42, 0.5, "normal"), new DeskWindow("todo", Path, 0.2, 0.22, 0.5, 0.58, "normal")],
         };
         var tasks = new RowList(new ListRow(null, new Text("Call the dentist"), new Text("Today · 10:00")), new ListRow(null, new Text("Hand in the homework"), new Text("Today · 14:00")),
             new ListRow(null, new Text("Weekly shopping"), new Text("Today")), new ListRow(null, new Text("Check the electricity bill"), new Text("Yesterday"))) { Variant = ListVariant.Dense };
@@ -211,6 +214,7 @@ internal sealed class CatalogueDeskPage : Page
         page.Title("catalog.title").Desktop(new DeskFrame(state, Apps, Path)
         {
             Query = _q,
+            Frames = Framed,
             Windows = [new DeskWin(Apps[1], state.Windows[0], new El(Tag.Div, new El(Tag.H2, new Text("Next up")), dates).Class("d-demo")), new DeskWin(Apps[0], state.Windows[1], new El(Tag.Div, new El(Tag.H2, new Text("Today")), tasks).Class("d-demo")) { Focus = true }],
             Widgets = [new El(Tag.Div, new El(Tag.B, new Text("7")), new El(Tag.Span, new Text("tasks open"))).Class("d-big"), new El(Tag.Div, new El(Tag.B, new Text("3")), new El(Tag.Span, new Text("dates today"))).Class("d-big")],
             Glance = new El(Tag.Div, new El(Tag.B, new Text("Mon, 7 Dec")), new El(Tag.Span, new Text("10:30 Dentist · 7 tasks open"))).Class("d-glance"),
