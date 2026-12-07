@@ -117,6 +117,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public ConnectOptions? Connect { get; init; }
 
     /// <summary>
+    /// The app has a desk (decision 389): a person's layout of the desktop (dock side, pinned apps, favourites, folders, widgets, windows, search sources) is kept at their account as settings of the person, read by <c>ReadDesk</c> and changed by <c>ChangeDesk</c>
+    /// (<c>POST /api/desk</c>). Allowed only together with <see cref="Connect"/>: the desk shows the apps that are connected, so the start fails without it. Null (the default): no desk setting, no service, no door.
+    /// </summary>
+    public Base.Web.Desk.DeskOptions? Desk { get; init; }
+
+    /// <summary>
     /// The limits of the tool door <c>POST /api/mcp/v1</c> that every app has (TOOL-02, TOOL-05): the requests of a token a minute, the size of an answer and of a request, the tools of a page of the list. The defaults suit an app; a value out of range stops the start.
     /// </summary>
     public ToolDoorOptions Tools { get; init; } = new();
