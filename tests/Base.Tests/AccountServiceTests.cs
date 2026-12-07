@@ -203,31 +203,57 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public async Task The_last_administrator_keeps_the_role_when_the_hub_says_otherwise()
+    public async Task The_hub_decides_the_role_also_of_the_last_administrator_and_open_sessions_get_it_at_once()
     {
         await using var db = await TestDb.CreateAsync();
         var a = new TestAccounts(db);
-        var first = await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-1", "anna", "admin"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        var ct = TestContext.Current.CancellationToken;
+        var first = await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-1", "anna", "admin"), TestAccounts.Ip, "test agent", ct);
         Assert.True(first.Ok);
+        Assert.Equal(["admin"], (await a.WhoAsync(first.Value.Token)).Roles);
 
-        // the only active administrator: the hub says member, the sign-in works, the role stays
-        var again = await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-2", "anna", "member"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        // the only active administrator: the hub says member, and the hub decides (decision 384, owner of 7 December 2026): the role changes, the sign-in works
+        var again = await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-2", "anna", "member"), TestAccounts.Ip, "test agent", ct);
         Assert.True(again.Ok);
-        Assert.Equal(["admin"], again.Value.Roles);
-        Assert.Equal("admin", (await a.Users.FindByHubSubAsync("sub-anna", TestContext.Current.CancellationToken))!.Role);
-        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'hub.role_kept' and user_name = 'anna'"));
-        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'person.role'"));
+        Assert.Equal(["member"], again.Value.Roles);
+        Assert.Equal("member", (await a.Users.FindByHubSubAsync("sub-anna", ct))!.Role);
+        Assert.Equal(0L, await a.Users.CountActiveAdminsAsync(ct));
 
-        // with a second administrator the role does change
-        await a.Hub.SignInAsync(new HubIdentity("sub-bert", "sid-3", "bert", "admin"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
-        var changed = await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-4", "anna", "member"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
-        Assert.Equal(["member"], changed.Value.Roles);
-        Assert.Equal("member", (await a.Users.FindByHubSubAsync("sub-anna", TestContext.Current.CancellationToken))!.Role);
-        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'person.role' and user_name = 'anna'"));
+        // the session that was open before has the new role at once
+        Assert.Equal(["member"], (await a.WhoAsync(first.Value.Token)).Roles);
 
-        // and now bert is the last one
-        var kept = await a.Hub.SignInAsync(new HubIdentity("sub-bert", "sid-5", "bert", "viewer"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
-        Assert.Equal(["admin"], kept.Value.Roles);
+        // the history says so, and nothing says that a role was kept
+        var detail = await db.ScalarAsync<string>("select detail from account_audit where event = 'person.role' and user_name = 'anna'");
+        Assert.Equal("by the central sign-in, admin to member", detail);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'hub.role_kept'"));
+    }
+
+    [Fact]
+    public async Task When_the_hub_took_admin_from_the_last_administrator_only_the_role_admin_comes_in_from_the_hub_until_one_exists()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var ct = TestContext.Current.CancellationToken;
+        await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-1", "anna", "admin"), TestAccounts.Ip, "test agent", ct);
+        await a.Hub.SignInAsync(new HubIdentity("sub-anna", "sid-2", "anna", "member"), TestAccounts.Ip, "test agent", ct);      // the hub demotes the last administrator
+        Assert.Equal(0L, await a.Users.CountActiveAdminsAsync(ct));
+
+        // AUTH-09 holds again: another person without the role admin is refused and made nobody
+        var refused = await a.Hub.SignInAsync(new HubIdentity("sub-bert", "sid-3", "bert", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.False(refused.Ok);
+        Assert.Equal("hub.no_admin_yet", refused.Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users where hub_sub = 'sub-bert'"));
+
+        // a person the hub gives the role admin is let in and is the administrator; then the others come in with their roles again
+        var admin = await a.Hub.SignInAsync(new HubIdentity("sub-cora", "sid-4", "cora", "admin"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(admin.Ok);
+        Assert.Equal(1L, await a.Users.CountActiveAdminsAsync(ct));
+        var bert = await a.Hub.SignInAsync(new HubIdentity("sub-bert", "sid-5", "bert", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(bert.Ok);
+
+        // the protection of AUTH-12 inside the app stays: the people page cannot take the role from the last administrator
+        var cora = (await a.Users.FindByHubSubAsync("sub-cora", ct))!;
+        Assert.False(await a.Users.TrySetRoleAsync(cora.Id, "member", ct));
     }
 
     [Fact]

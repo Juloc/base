@@ -81,7 +81,7 @@ internal sealed class TestAccounts
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, Audit, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
         Invites = new InviteStore(db.Data, Clock);
         People = new PeopleService(Users, Sessions, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, NullLogger<PeopleService>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);

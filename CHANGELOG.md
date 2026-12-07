@@ -4,7 +4,18 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.2 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.3 (on dev; the release will be 2.0.0)
+
+The hub decides the role, and an emergency access (decision 384, AUTH-12, AUTH-16, the owner's decision of 7 December 2026, finding 2 of the audit): **the sign-in through the hub always applies the hub's role, also for the last administrator, and every app has a separate emergency access against a lock-out.** To open it, a person with access to the server creates an empty file `emergency` in the data folder (`BASE_DATA`, `/data` in the container) and restarts the app; the log then shows an emergency code, and for 30 minutes the page `/emergency` makes a new local administrator (password, authenticator, recovery codes). The file is deleted at the start, the code works once, and the page is a 404 otherwise.
+
+**What breaks:** the hub now demotes the last administrator: the event `hub.role_kept` and its text `history.hub.role_kept` are gone, and the app has no administrator until the hub gives the role admin to somebody (AUTH-09 lets only that in) or the emergency access is used. New in every app: the page `/emergency` (public, 404 outside its window), the services `ReadEmergencyOpen`, `BeginEmergency` and `FinishEmergency` (public, Execute), the singleton `EmergencyAccess`, `EmergencyOpener` (a call in `StartBaseAsync`), the events `emergency.opened` and `emergency.admin`, texts `emergency.*`, `err.emergency.closed`, `form.error.emergency.code`, `history.emergency.*` (en, de). `AccountService` takes an `EmergencyAccess` (`AddBase` registers it), `SetupPage` now derives from `FirstAdminPage`, and `UserStore.SetRoleByHubAsync` is for the hub's sign-in only. No migration. An app needs no change; its owner should know the three lines of the README ("If nobody can sign in").
+
+
+Undo of an AI call (decision 383, TOOL-03, audit of 6 December finding 10): **an undone call stays undone for good, an undo that fails leaves no mark, and the Undo button is offered only while the call's changes are kept.** The state moved from a history line (which the trim deletes) to `ai_changes.undone_at`, and the mark and the undo are one transaction.
+
+**What breaks:** a new migration (`017_ai_undo.sql` of the accounts: `ai_changes.undone_at`, filled from the old `tool.undo` lines). `AuditStore.ClaimUndoAsync` and `ReleaseUndoAsync` are removed (`AiChangeStore.ClaimUndoAsync(tx, person, callLine, tool, id, now, ct)` takes their place); the services `ClaimToolUndo` and `ReleaseToolUndo` are replaced by the read `ReadToolUndo`; `AuditStore.ToolActivitySql` takes three arguments and no longer returns `tool.undo` lines; `AiChangeRow` has a last member `UndoneAt`; `ToolBinder.RunForPageAsync` takes optional `WriteHooks`. No app of the family calls them. A call whose changes were trimmed or purged shows no Undo button any more.
+
+## 2.0.0-dev.2
 
 History by person (decision 382, AUTH-10): **a new person with the name of a deleted one no longer sees the old sign-ins, addresses and AI calls, and cannot undo what the old person's AI did.** The history is read by the person's id; a deleted person's lines stay in the administrators' full history only.
 
