@@ -142,6 +142,8 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.BDesk); h.Class("d-desk"u8); h.Set(Attr.Data("dock"), side);
         if (SaveTo is { } save) h.Set(DataSave, save);
         h.Use("c/Desk.js");
+        h.Use("c/Switch.js");
+        WriteSwitch(ref h);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
         new ContextMenu("desk", DeskMenus.Sides("desk.desk_menu", side, action), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
         WriteBar(ref h, focus, caller);
@@ -155,9 +157,27 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (origins.Count > 0) WriteTemplate(ref h);
         h.Close(Tag.BDesk);
 
-        new Launcher(state, apps, action) { SaveTo = SaveTo, Query = Query, Glance = Glance, Widgets = Widgets, PersonName = caller.Name }.Write(ref h);
+        new Launcher(state, shown, action) { SaveTo = SaveTo, Query = Query, Glance = Glance, Widgets = Widgets, PersonName = caller.Name }.Write(ref h);
         ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu");
         ZoneReporter.Write(ref h, caller);
+    }
+
+    private static readonly Attr DataSwitch = Attr.Data("switch");
+
+    /// <summary>
+    /// The app switcher (decision 395, <c>Switch.js</c>): the strip of Alt+Tab (filled by the script from the windows), the line of an overview without a window, "close all" and the home bar of a phone. It stands BEFORE the menu bar, so that
+    /// <c>b-switch:defined ~</c> shows the overview button only where the script runs (PAGE-01); every word is written here, the script makes no text. Every part is hidden until the script gives the desk a mode.
+    /// </summary>
+    private static void WriteSwitch(ref Html h)
+    {
+        h.Open(Tag.BSwitch); h.Class("d-switch"u8);
+        h.Open(Tag.Div); h.Class("d-altab"u8); h.Set(Attr.Role, "listbox"); h.AttrT(Attr.AriaLabel, "desk.switcher"); h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("d-over-empty"u8); h.Open(Tag.Span); h.T("desk.overview_empty"); h.Close(Tag.Span); h.Close(Tag.Div);
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Tonal, false, false); h.Class("d-clear"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "clear"); h.T("desk.recents_clear"); h.Close(Tag.Button);
+        h.Open(Tag.Div); h.Class("d-homebar"u8);
+        h.Open(Tag.Button); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "home"); h.AttrT(Attr.AriaLabel, "desk.home"); h.AttrT(Attr.Title, "desk.home"); h.Open(Tag.I); h.Close(Tag.I); h.Close(Tag.Button);
+        h.Close(Tag.Div);
+        h.Close(Tag.BSwitch);
     }
 
     private void WriteBar(ref Html h, string focusName, Caller caller)
@@ -171,6 +191,10 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         // the search opens the start popover, whose first line is the search field
         h.Open(Tag.Button); h.Class("d-mb"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, StartId); h.AttrT(Attr.AriaLabel, "desk.search");
         Icon.Write(ref h, Ic.Search);
+        h.Close(Tag.Button);
+        // the overview of all windows: a button that only the script of the switcher shows (Alt+O is its key)
+        h.Open(Tag.Button); h.Class("d-mb"u8); h.Class("d-sw-btn"u8); h.Set(Attr.Type, "button"); h.Set(DataSwitch, "overview"); h.AttrT(Attr.AriaLabel, "desk.overview"); h.AttrT(Attr.Title, "desk.overview");
+        Icon.Write(ref h, Ic.Monitor);
         h.Close(Tag.Button);
         h.Open(Tag.Button); h.Class("d-mb"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, NoticesId); h.AttrT(Attr.AriaLabel, "desk.notices");
         h.Open(Tag.Span); h.Class("d-rel"u8);
