@@ -77,19 +77,7 @@ public class DeskTests
         Assert.NotNull(Normalize("desk.widgets", Many(12, i => $"{{\"app\":\"a{i}\",\"widget\":\"w\",\"size\":\"1x1\"}}")));
         Assert.Null(Normalize("desk.widgets", Many(13, i => $"{{\"app\":\"a{i}\",\"widget\":\"w\",\"size\":\"1x1\"}}")));
 
-        // windows: up to 20; the address is a path of this server or the address of an app (never a script); the place is a fraction of the work area
-        const string Win = "{\"app\":\"todo\",\"href\":\"/items\",\"x\":0.1,\"y\":0.2,\"w\":0.5,\"h\":0.6,\"state\":\"normal\"}";
-        Assert.Equal("[" + Win + "]", Normalize("desk.windows", "[" + Win + "]"));
-        Assert.NotNull(Normalize("desk.windows", "[{\"app\":\"notes\",\"href\":\"https://notes.example/items\",\"x\":0,\"y\":0,\"w\":1,\"h\":1,\"state\":\"max\"}]"));
-        Assert.NotNull(Normalize("desk.windows", Many(20, _ => Win)));
-        Assert.Null(Normalize("desk.windows", Many(21, _ => Win)));
-        Assert.Null(Normalize("desk.windows", Win.Replace("/items", "javascript:alert(1)").Insert(0, "[") + "]"));
-        Assert.Null(Normalize("desk.windows", "[" + Win.Replace("/items", "//other.example/") + "]"));
-        Assert.Null(Normalize("desk.windows", "[" + Win.Replace("\"x\":0.1", "\"x\":1.5") + "]"));
-        Assert.Null(Normalize("desk.windows", "[" + Win.Replace("\"x\":0.1", "\"x\":-0.1") + "]"));
-        Assert.Null(Normalize("desk.windows", "[" + Win.Replace("\"w\":0.5", "\"w\":\"wide\"") + "]"));
-        Assert.Null(Normalize("desk.windows", "[" + Win.Replace("normal", "fullscreen") + "]"));
-        Assert.NotNull(Normalize("desk.windows", "[" + Win.Replace("normal", "left") + "]"));
+        // windows: a list of layouts, one per device, see DeskWindowsTests
     }
 
     // ---- the options: Desk needs Connect, and nothing of it exists without it ----
@@ -126,18 +114,21 @@ public class DeskTests
 
     private static Task<StartAppKit> StartWithProbeAsync(TestDb db) => StartAsync(db, map: app => app.MapPages(t => t == typeof(DeskProbePage), typeof(DeskTests).Assembly));
 
+    private const string Device = "AAAAAAAAAAAAAAAAAAAAAA";
+
     private static HttpRequestMessage Change(StartAppKit kit, TestPerson? who, string json, string? origin = "http://localhost", string? xbase = "1")
     {
         var r = new HttpRequestMessage(HttpMethod.Post, "/api/desk") { Content = new StringContent(json, Encoding.UTF8, "application/json") };
-        if (who is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token);
+        if (who is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token + "; startapp_dev=" + Device);
         if (origin is not null) r.Headers.Add("Origin", origin);
         if (xbase is not null) r.Headers.Add("X-Base", xbase);
         return r;
     }
 
+    /// <summary>The desk as the page reads it; the windows are the ones of the device whose mark the request carries (<see cref="Device"/>).</summary>
     private static async Task<JsonElement> StateOf(StartAppKit kit, TestPerson who)
     {
-        var (_, html) = await kit.VisitAsync("/probe-desk", who);
+        var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/probe-desk", who.Token, extraCookie: "startapp_dev=" + Device), TestContext.Current.CancellationToken));
         var json = System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Match(html, "<pre>(.*?)</pre>", System.Text.RegularExpressions.RegexOptions.Singleline).Groups[1].Value);
         return JsonDocument.Parse(json).RootElement.Clone();
     }
@@ -158,7 +149,7 @@ public class DeskTests
         Assert.Equal(0, empty.GetProperty("windows").GetArrayLength());
 
         // with every kind stored it is still one trip
-        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'desk.dock', '\"right\"'), ($1, 'desk.pinned', '[\"todo\"]'), ($1, 'desk.favourites', '[\"todo\",\"files\"]'), ($1, 'desk.folders', '[{\"name\":\"A\",\"apps\":[\"todo\"]}]'), ($1, 'desk.widgets', '[{\"app\":\"todo\",\"widget\":\"today\",\"size\":\"1x1\"}]'), ($1, 'desk.windows', '[{\"app\":\"todo\",\"href\":\"/\",\"x\":0,\"y\":0,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]'), ($1, 'desk.sources', '[\"apps\"]')", person.Id);
+        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'desk.dock', '\"right\"'), ($1, 'desk.pinned', '[\"todo\"]'), ($1, 'desk.favourites', '[\"todo\",\"files\"]'), ($1, 'desk.folders', '[{\"name\":\"A\",\"apps\":[\"todo\"]}]'), ($1, 'desk.widgets', '[{\"app\":\"todo\",\"widget\":\"today\",\"size\":\"1x1\"}]'), ($1, 'desk.windows', '[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0,\"y\":0,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]}]'), ($1, 'desk.sources', '[\"apps\"]')", person.Id);
         var (full, _) = await kit.VisitAsync("/probe-desk", person);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(full));
         var state = await StateOf(kit, person);

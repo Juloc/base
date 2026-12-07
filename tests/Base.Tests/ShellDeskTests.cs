@@ -176,9 +176,14 @@ public class DemoDeskTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
         var html = await StartAppKit.Html(response);
-        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-bar\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example/" })
+        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-bar\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
             Assert.Contains(part, html);
         Assert.DoesNotContain("class=\"side\"", html);
+        // the demo's host knows its example apps: the frame policy names exactly their origins (decision 390), and the page is still never framed
+        var csp = response.Headers.GetValues("Content-Security-Policy").Single();
+        Assert.Matches("; frame-src (https://[a-z]+\\.example\\.com ?)+$", csp);
+        Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.Contains("data-frame", html);
 
         // the usual budget: no service call, at most three trips, 100 kB
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");

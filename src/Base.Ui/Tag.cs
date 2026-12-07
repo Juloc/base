@@ -72,5 +72,8 @@ public sealed class Tag
     // decision 389 part 5: the element that opens the Menu of an app, a dock item, a window or the desktop at the pointer (the Menu inside it works without script)
     public static readonly Tag BContext = E("b-context");
 
+    // decision 390: the element of the desktop (windows: move, resize, snap, minimise, close) and the template its script copies a new window from
+    public static readonly Tag BDesk = E("b-desk"), Template = E("template");
+
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }
