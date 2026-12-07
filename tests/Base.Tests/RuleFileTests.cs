@@ -363,18 +363,38 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void Every_step_of_the_look_has_its_rule_block_in_the_tokens_and_sets_only_tokens()
+    {
+        // COLOR-01: radius, density, elevation and font are named values; tokens.css has one block per value, keyed on the attribute the server writes on <html>
+        var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
+        foreach (var (name, values) in new (string, Enum[])[] { ("radius", [.. Enum.GetValues<Base.Ui.Radius>().Cast<Enum>()]), ("density", [.. Enum.GetValues<Base.Ui.Density>().Cast<Enum>()]),
+                     ("elevation", [.. Enum.GetValues<Base.Ui.Elevation>().Cast<Enum>()]), ("font", [.. Enum.GetValues<Base.Ui.Font>().Cast<Enum>()]) })
+            foreach (var value in values)
+                Assert.Matches($@":root\[data-{name}=""{Base.Ui.Look.Word(value)}""\]", tokens);
+        // a block sets variables only (no property, no line), and no colour value is written in one
+        foreach (Match block in Regex.Matches(Regex.Replace(tokens, @"/\*.*?\*/", "", RegexOptions.Singleline), @":root\[data-(?:radius|density|elevation|font)=[^{]*\{([^}]*)\}"))
+            foreach (var line in block.Groups[1].Value.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                Assert.StartsWith("--", line);
+        // the person's density is a checked setting, and a phone keeps its targets (MOBILE-01)
+        Assert.Matches(@"OneOf\(""density"", SettingScope\.Person, ""app"", ""compact"", ""normal"", ""airy""\)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
+        Assert.Matches(@"pointer: coarse[^{]*\{[^}]*--row-h:\s*max\(48px", tokens);
+    }
+
+    [Fact]
     public void The_fonts_are_bundled_and_nothing_is_asked_from_another_server()
     {
         // COLOR-01: Inter Tight is a woff2 file of the base, named in @font-face by a relative address; no stylesheet or page names another server for a font
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Inter Tight""[^}]*src:\s*url\(""fonts/InterTightVariable\.woff2""\)", tokens);
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Manrope""[^}]*src:\s*url\(""fonts/ManropeVariable\.woff2""\)", tokens);
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""IBM Plex Sans""[^}]*src:\s*url\(""fonts/IBMPlexSansVariable\.woff2""\)", tokens);
         Assert.DoesNotContain("Space Grotesk", tokens);
-        foreach (var name in new[] { "InterTightVariable.woff2" })
+        foreach (var name in new[] { "InterTightVariable.woff2", "ManropeVariable.woff2", "IBMPlexSansVariable.woff2" })
         {
             var bytes = File.ReadAllBytes(Path.Combine(Repo.Root, "src", "Base.Ui", "Kit", "fonts", name));
             Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
         }
-        foreach (var licence in new[] { "InterTight-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Kit", "fonts", licence));
+        foreach (var licence in new[] { "InterTight-OFL.txt", "Manrope-OFL.txt", "IBMPlexSans-OFL.txt" }) Assert.Contains("SIL OPEN FONT LICENSE", Repo.Read("src", "Base.Ui", "Kit", "fonts", licence));
         Assert.Contains("font-src 'self'", Base.Service.SecurityHeaders.Csp);
         foreach (var css in Files(["src", "samples", "templates"], "*.css")) Assert.DoesNotMatch(@"@import\s+url\(\s*[""']?https?:|fonts\.(googleapis|gstatic)", File.ReadAllText(css));
     }

@@ -67,7 +67,7 @@ public class ErrorPageTests
         }
         var german = await StartAppKit.Html(await kit.Client.SendAsync(Html(kit.Get("/nope", member.Token))));
         Assert.Contains("Seite nicht gefunden", german);
-        Assert.Contains("<html lang=\"de\">", german);
+        Assert.Contains("<html lang=\"de\" data-radius=", german);
         // without Accept the answer is as short as it was
         var plain = await kit.Client.GetAsync("/no/such/page");
         Assert.Equal(HttpStatusCode.NotFound, plain.StatusCode);

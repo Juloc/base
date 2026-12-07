@@ -71,6 +71,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>The icon pack of the whole app, named once (KIT-01): <c>outline</c> (the default) or <c>filled</c>. The two are never mixed on a page.</summary>
     public string IconPack { get; init; } = "outline";
 
+    /// <summary>
+    /// The look of the app apart from its colour (COLOR-01): the radius, the density, the elevation and the font, each a named value; the server writes them as attributes on <c>&lt;html&gt;</c> of every page and <c>Kit/tokens.css</c> turns them into tokens.
+    /// The default is the "Airy" look of base 1.x. A person may choose their own density on the settings page; it wins over the app's.
+    /// </summary>
+    public Base.Ui.Look Look { get; init; } = Base.Ui.Look.Default;
+
     /// <summary>The colour of the app as an angle on the colour wheel (0 to 359): the same number as <c>--accent-hue</c> in its stylesheet (COLOR-01).</summary>
     public int AccentHue { get; init; } = 250;
 

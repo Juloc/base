@@ -84,6 +84,7 @@ public sealed class SettingRules
         SettingRule.OneOf("lang", SettingScope.Person, "de", "en", "system"),
         SettingRule.OneOf("scheme", SettingScope.Person, "auto", "light", "dark"),
         SettingRule.Colour("accent", SettingScope.Person),
+        SettingRule.OneOf("density", SettingScope.Person, "app", "compact", "normal", "airy"),     // the person's density wins over the app's; "app" gives it back (COLOR-01)
         SettingRule.OneOf(Zones.Key, SettingScope.Person, [Zones.Device, .. Zones.Offered]),
         SettingRule.Zone(Zones.DeviceKey, SettingScope.Person),
         SettingRule.Zone(Zones.Key, SettingScope.Instance),

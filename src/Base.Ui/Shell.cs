@@ -18,6 +18,9 @@ public sealed class ShellInfo
     /// </summary>
     public IMenuBadges? Badges { get; init; }
 
+    /// <summary>The look of the app apart from its colour (COLOR-01), written as attributes on <c>&lt;html&gt;</c> of every page.</summary>
+    public Look Look { get; init; } = Look.Default;
+
     public ShellInfo(string appName, Glyph mark, IReadOnlyList<Place> places, bool filledIcons, bool installable = false)
     {
         foreach (var p in places)
