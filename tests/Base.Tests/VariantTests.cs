@@ -62,7 +62,7 @@ public class VariantTests
         foreach (var v in new[] { CardVariant.Flat, CardVariant.Open, CardVariant.Fill })
         {
             var w = Look.Word(v);
-            Assert.Contains($":root[data-cards] .card.v-{w}", rules);          // its own class
+            Assert.Contains($".card.v-{w}", rules);                              // its own class
             Assert.Contains($":root[data-cards=\"{w}\"] .card:not(", rules);    // the app's default, leaving out a card that names its own
         }
         foreach (var v in new[] { ListVariant.Dense, ListVariant.Group, ListVariant.Table, ListVariant.Tiles })
@@ -76,8 +76,8 @@ public class VariantTests
         // Soft and Rows are the look before: no rule of their own, so the default of an app that sets none cannot change
         Assert.DoesNotContain("data-cards=\"soft\"", rules);
         Assert.DoesNotContain("data-lists=\"rows\"", rules);
-        // a card of its own variant wins over any density rule: the attribute is on every page, so the selector has the weight of the density's
-        Assert.Matches(@":root\[data-cards\] \.card\.v-open[^{]*\{[^}]*padding-inline: 0", rules);
+        // an open card has no padding at the sides, also against the heavier rules of the density
+        Assert.Matches(@":root \.card\.v-open:is\(\.pad, \.flush, \.stack\)[^{]*\{[^}]*padding-inline: 0", rules);
     }
 
     [Fact]

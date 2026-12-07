@@ -164,7 +164,7 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task Every_kind_of_page_carries_the_steps_of_the_look_and_the_look_of_the_app_shows_up()
+    public async Task Every_kind_of_page_carries_the_four_steps_of_the_look_and_the_look_of_the_app_shows_up()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
