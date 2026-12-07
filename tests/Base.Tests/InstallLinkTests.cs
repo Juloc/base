@@ -198,6 +198,31 @@ public class InstallLinkTests
     }
 
     [Fact]
+    public async Task The_origin_of_the_file_is_the_default_address_of_the_app_for_passkeys_and_a_link_that_is_refused_sets_none()
+    {
+        await using var w = await World.CreateAsync();
+        await File.WriteAllTextAsync(w.FilePath, World.FileText(w.Hub), TestContext.Current.CancellationToken);
+        await w.Kit.DisposeAsync();
+        w.Kit = await StartAppKit.StartAsync(w.Db, configure: b => { b.Configuration["BASE_DATA"] = w.Dir; b.Services.AddSingleton(new ConnectClient(w.Route)); });
+
+        // stored in the same transaction as the link: the origin of the installer is the value of the setting, which the owner can change later (AUTH-17)
+        Assert.Equal("\"" + AppOrigin + "\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));
+        using var begin = new HttpRequestMessage(HttpMethod.Post, "/api/passkey/login/begin") { Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json") };
+        begin.Headers.Add("Origin", w.Kit.Origin); begin.Headers.Add("X-Base", "1");
+        var options = await w.Kit.Client.SendAsync(begin, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, options.StatusCode);                                                 // passkeys work at once, for the name of the file's origin
+        Assert.Contains("\"rpId\":\"app.example\"", await options.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+
+        // a file that is refused (a hub that does not know the code) leaves no address either
+        await using var v = await World.CreateAsync();
+        await File.WriteAllTextAsync(v.FilePath, World.FileText(v.Hub, code: "jos_inst_" + new string('z', 43)), TestContext.Current.CancellationToken);
+        await v.Kit.DisposeAsync();
+        v.Kit = await StartAppKit.StartAsync(v.Db, configure: b => { b.Configuration["BASE_DATA"] = v.Dir; b.Services.AddSingleton(new ConnectClient(v.Route)); });
+        Assert.Equal(0L, await v.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'site.address'"));
+        await v.AssertFreshAsync();
+    }
+
+    [Fact]
     public async Task The_first_person_who_signs_in_through_the_installed_hub_as_admin_becomes_its_administrator()
     {
         await using var w = await World.CreateAsync();
