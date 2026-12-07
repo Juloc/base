@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.24 (on dev; the release will be 2.0.0)
+
+*Notifications as cards on the phone (decision 410, SHELL-05).* Up to 599 px the notification sheet and page show the entries as cards of the lock-screen mockup: joined by a 3 px seam per app, "App · time" above the title, no group heading. `NoticeList` writes one more span (`notice-from`) per entry, hidden on a wide screen. **What breaks:** nothing; CSS and one span.
+
 ## 2.0.0-dev.23 (on dev; the release will be 2.0.0)
 
 *Thumbnails of pictures (step F3 of the file part, decision 409, FILE-06).* After a png, jpeg, gif or webp file is stored, a background worker makes a WebP of at most 256 px beside its bytes (`<id>.thumb`, nothing in the database), decoded in a limited way (only the four loaders of FILE-02, a header check against 40 megapixels, one thread, a timeout). `GET /files/<id>/thumb` reads it under the rule of the file (FILE-03) and 404s when there is none; `Attachments` shows it in a fixed square. Files stored before this version have no thumbnail. New packages: `NetVips` 3.2.0 and `NetVips.Native` 8.18.8 (libvips, bundled; CODE-02, THIRD-PARTY.md), the first change of the package list since DuckDB and Fido2.
