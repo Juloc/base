@@ -7,7 +7,12 @@ namespace Base.Ui;
 internal static class PageDocument
 {
     /// <summary>The always loaded files of the look, in this order: the tokens, the classes of 0.x, the few rules the server's markup needs, and the app's own stylesheet when it has one (COLOR-01: one variable in it).</summary>
-    private const string FontFile = "fonts/InterTightVariable.woff2";
+    private static string FontFile(Font font) => font switch
+    {
+        Font.Manrope => "fonts/ManropeVariable.woff2",
+        Font.Plex => "fonts/IBMPlexSansVariable.woff2",
+        _ => "fonts/InterTightVariable.woff2",
+    };
     private static readonly string[] Always = ["tokens.css", "kit.css"];
 
     /// <summary>
@@ -49,9 +54,11 @@ internal static class PageDocument
         }
         // the font of the look is asked for at once, with the stylesheets, not only when the first text has been laid out: it is the exact address tokens.css names, so it is fetched once.
         // A font that comes after the first paint moves the text (a sheet at the bottom of a phone moves with its height); crossorigin is needed for a font, even from the same server.
-        if (assets.Has(FontFile))
+        // only the face the page's look uses (Look.Font); the other two are never fetched
+        var fontFile = FontFile(steps.Font);
+        if (assets.Has(fontFile))
         {
-            h.Open(Tag.Link); h.Set(Attr.Rel, "preload"); h.Set(Attr.As, "font"); h.Set(Attr.Type, "font/woff2"); h.Set(Attr.Crossorigin, "anonymous"); h.Set(Attr.Href, assets.Url(FontFile));
+            h.Open(Tag.Link); h.Set(Attr.Rel, "preload"); h.Set(Attr.As, "font"); h.Set(Attr.Type, "font/woff2"); h.Set(Attr.Crossorigin, "anonymous"); h.Set(Attr.Href, assets.Url(fontFile));
         }
         foreach (var file in Always) Style(ref h, assets, file);
         // a part that names a file the build does not have is a mistake of the code: it stops here, not in the browser as a 404

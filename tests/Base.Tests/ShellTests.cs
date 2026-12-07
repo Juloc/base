@@ -183,6 +183,14 @@ public partial class ShellTests
         var missing = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
         missing.Headers.Add("Accept", "text/html");
         Assert.Equal(theirs, LookAttributes(await Page(own, "/", person)));
+        // the font preloaded is the face of the look, not always Inter Tight
+        var theirPage = await Page(own, "/", person);
+        Assert.Contains("IBMPlexSansVariable.woff2", theirPage);
+        Assert.DoesNotContain("InterTightVariable.woff2", theirPage);
+        Assert.Contains("rel=\"preload\"", theirPage);
+        var today1 = await Page(kit, "/", member);
+        Assert.Contains("InterTightVariable.woff2", today1);
+        Assert.DoesNotContain("IBMPlexSansVariable.woff2", today1);
         Assert.Equal(theirs, LookAttributes(await StartAppKit.Html(await own.Client.SendAsync(own.Get("/sign-in")))));
         Assert.Equal(theirs, LookAttributes(await StartAppKit.Html(await own.Client.SendAsync(missing))));
     }
