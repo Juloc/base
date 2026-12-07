@@ -134,27 +134,76 @@ public partial class ShellTests
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        Assert.Contains("<html lang=\"de\">", await Page(kit, "/", member));         // no choice yet: the default language, the device's light (no attribute)
+        Assert.Contains("<html lang=\"de\" data-radius=", await Page(kit, "/", member));         // no choice yet: the default language, the device's light (no attribute)
 
         var dark = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "dark"), new("next", "/settings")]));
         Assert.Equal(HttpStatusCode.SeeOther, dark.StatusCode);
         Assert.Equal("/settings", dark.Headers.Location!.OriginalString);
         Assert.Equal("\"dark\"", await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'scheme'", member.Id));
         var page = await Page(kit, "/settings", member);
-        Assert.Contains("<html lang=\"de\" data-scheme=\"dark\">", page);           // from the first byte: no flash, no script
+        Assert.Contains("<html lang=\"de\" data-scheme=\"dark\" data-radius=", page);           // from the first byte: no flash, no script
 
         var english = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "en"), new("next", "/")]));
         Assert.Equal(HttpStatusCode.SeeOther, english.StatusCode);
         Assert.Equal("\"en\"", await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'lang'", member.Id));
         var again = await Page(kit, "/", member);
-        Assert.Contains("<html lang=\"en\" data-scheme=\"dark\">", again);
+        Assert.Contains("<html lang=\"en\" data-scheme=\"dark\" data-radius=", again);
         Assert.Contains("Things to remember", again);
         Assert.Matches("name=\"scheme\" value=\"dark\" role=\"menuitemradio\" aria-checked=\"true\"", again);
         Assert.Matches("name=\"lang\" value=\"en\" role=\"menuitemradio\" aria-checked=\"true\"", again);
 
         // back to the device's light: "auto" writes no attribute
         await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "auto"), new("next", "/")]));
-        Assert.Contains("<html lang=\"en\">", await Page(kit, "/", member));
+        Assert.Contains("<html lang=\"en\" data-radius=", await Page(kit, "/", member));
+    }
+
+    private static string[] LookAttributes(string html)
+    {
+        var tag = Regex.Match(html, "<html [^>]*>").Value;
+        return new[] { "radius", "density", "elevation", "font" }.Select(n => Regex.Match(tag, $"data-{n}=\"([^\"]*)\"") is { Success: true } m ? m.Groups[1].Value : "").ToArray();
+    }
+
+    [Fact]
+    public async Task Every_kind_of_page_carries_the_four_steps_of_the_look_and_the_look_of_the_app_shows_up()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        string[] today = ["round", "airy", "soft", "inter-tight"];       // no Look set: the look of base 1.x
+        var notFound = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
+        notFound.Headers.Add("Accept", "text/html");
+        Assert.Equal(today, LookAttributes(await Page(kit, "/", member)));                                              // a page of the shell
+        Assert.Equal(today, LookAttributes(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in")))));   // a page of the door
+        Assert.Equal(today, LookAttributes(await StartAppKit.Html(await kit.Client.SendAsync(notFound))));              // an error page
+
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (own, person, _) = await StartAsync(db2, o => o with { Look = new Look(Radius.Soft, Density.Compact, Elevation.None, Font.Plex) });
+        await using var _2 = own;
+        string[] theirs = ["soft", "compact", "none", "plex"];
+        var missing = new HttpRequestMessage(HttpMethod.Get, "/no-such-page");
+        missing.Headers.Add("Accept", "text/html");
+        Assert.Equal(theirs, LookAttributes(await Page(own, "/", person)));
+        Assert.Equal(theirs, LookAttributes(await StartAppKit.Html(await own.Client.SendAsync(own.Get("/sign-in")))));
+        Assert.Equal(theirs, LookAttributes(await StartAppKit.Html(await own.Client.SendAsync(missing))));
+    }
+
+    [Fact]
+    public async Task The_density_a_person_chooses_wins_over_the_apps_and_app_gives_it_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Look = new Look(Radius.Soft, Density.Compact, Elevation.Soft, Font.Manrope) });
+        await using var _ = kit;
+        Assert.Equal("compact", LookAttributes(await Page(kit, "/", member))[1]);
+
+        var form = (string density) => kit.Post("/settings/appearance", member, member.FormToken, [new("scheme", "auto"), new("lang", "system"), new("accent", ""), new("accent_custom", "#888888"), new("accent_custom_was", "#888888"), new("density", density)]);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(form("airy"))).StatusCode);
+        var page = LookAttributes(await Page(kit, "/", member));
+        Assert.Equal(["soft", "airy", "soft", "manrope"], page);                  // only the density is the person's; the rest stays the app's
+        Assert.Contains("name=\"density\"", await Page(kit, "/settings/appearance", member));
+
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(form("app"))).StatusCode);
+        Assert.Equal("compact", LookAttributes(await Page(kit, "/", member))[1]);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await kit.Client.SendAsync(form("roomy"))).StatusCode);
     }
 
     [Fact]

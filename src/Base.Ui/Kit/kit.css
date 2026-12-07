@@ -2294,8 +2294,10 @@ body { line-height: 1.45; }
 
 /* ---- card: a soft shadow, no edge; the title is a small label ---- */
 .card, .panel, .empty, .timeline-card, .day { border: 0; box-shadow: var(--sh); }
-.card { border-radius: 24px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); padding: 8px 18px 10px; margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
+.card { border-radius: var(--r-card); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); padding: var(--pad-card, 8px 18px 10px); margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
 .card.pad { padding: 12px 18px 14px; }
+:root[data-density="normal"] .card.pad { padding: 11px 16px 13px; }     /* the card with more room follows the density too (--pad-card is the plain card) */
+:root[data-density="compact"] .card.pad { padding: 9px 14px 11px; }
 .card.flush { padding: 0; }
 .card.hero2 { padding: 16px 18px 14px; }
 .card .empty, .table-empty .empty, .day-empty .empty { box-shadow: none; }
@@ -2306,7 +2308,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 
 /* ---- buttons: a surface on a soft shadow (.btn), the main one the colour itself in a calm gradient with no sheen (.go, decision 359), a dangerous one a soft red surface with red text (.dgo); a light lift, a soft press ---- */
 .btn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; height: 52px; min-height: 0; min-width: 52px; padding: 0 16px; border: 0; border-radius: 26px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; height: 52px; min-height: 0; min-width: 52px; padding: 0 16px; border: 0; border-radius: var(--r-btn);
   background: var(--surface); color: var(--text); font: inherit; font-weight: 600; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; user-select: none; cursor: pointer;
   box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.08), 0 8px 22px -14px oklch(from var(--shc) l c h / 0.45);
   transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s;
@@ -2384,7 +2386,7 @@ a.chip.on:hover, button.chip.on:hover { background: var(--accent-soft); color: v
 .t-sub-m .badge { background-image: none; }
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
-.row { display: flex; align-items: center; gap: 12px; min-height: 58px; margin: 0 -10px; padding: 6px 10px; border: 0; border-radius: 16px; transition: background 0.25s, transform 0.3s var(--spring); }
+.row { display: flex; align-items: center; gap: 12px; min-height: var(--row-h, 58px); margin: 0 -10px; padding: 6px 10px; border: 0; border-radius: var(--r-l); transition: background 0.25s, transform 0.3s var(--spring); }
 .list { gap: 0; }
 a.row, button.row, .row.link { cursor: pointer; user-select: none; text-decoration: none; color: inherit; }
 
