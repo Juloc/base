@@ -446,6 +446,13 @@ The file must be a regular file with content (a FIFO, a device, a link or a file
 
 After that the first person who signs in through the hub **with the role `admin`** becomes the administrator (the hub gives its owner that role in every app); a central sign-in with another role is refused until an administrator exists (AUTH-09). If the link fails the app is a fresh installation: the setup code in the log still works. An app that wants to test this against its own tests registers `new ConnectClient(handler)` first, as for the asking half, and writes the file before `StartBaseAsync` (see `tests/Base.Tests/InstallLinkTests.cs`).
 
+## Passkeys (decision 388, AUTH-17)
+
+Passkeys work in every app that has the base's accounts and no extra code. Two things are the app's: the address and the room.
+
+1. **Set the address.** An administrator enters the address of the app (for example `https://example.com`) on `/settings/installation`; the origin of `install.json` is the default. It must be a host NAME (not an IP address), `https` (`http` only for `localhost`) and have no path. Without it the passkey buttons are not written and the doors answer 503. A passkey is bound to this host: changing it later makes the old passkeys useless (the password way still works).
+2. **Nothing else.** The sign-in page, `/confirm` and `/account` show the buttons and the list by themselves, only to people with a local account. In your own pages use `new Passkey(PasskeyMode.Confirm)` as the catalogue shows, and ask `PasskeySite.Available` first.
+
 ## If nobody can sign in: the emergency access (decision 384, AUTH-16)
 
 The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):

@@ -43,7 +43,7 @@ Full speed on `dev` with every feature, no mockup rounds, no small releases. UI 
 - Delete the merged branches on GitHub (`ai-changes`, `dev-next`, `kit-bugs`, `kit-owner-points`, `install-link`)? Recommended: yes.
 - The order of the profile menu (settings-part leaves it as it is).
 - B1-B7 were answered as recommended (through the JulOS chief); their decision lines are not written yet: the JulOS chief names them.
-- Still from the big question round: pictures (recommended: no package), passkeys (none in base), mail (none), backup (by JulOS), browsers (Chromium plus a look on his iPhone), device pairing (not for 1.0), a shared PostgreSQL (allow both shapes).
+- Still from the big question round: pictures (recommended: no package), passkeys (in base since 2.0.0-dev.6, decision 388: the owner's choice of 7 December 2026 replaced "none in base"), mail (none), backup (by JulOS), browsers (Chromium plus a look on his iPhone), device pairing (not for 1.0), a shared PostgreSQL (allow both shapes).
 
 ## Windows notes
 
