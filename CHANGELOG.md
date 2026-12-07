@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.14 (on dev; the release will be 2.0.0)
+
+*OPS-02 has an exception for an app that holds the Docker socket (decision 396).* The service `app` may carry ONE `group_add` with ONE group, the machine's docker gid as a number, when a line `# docker: <reason>` marks it (inside the service or on the line above); one mark per file, a reason is required, no group name, no other hardening key. `scripts/check-app.sh` knows the mark; `scripts/test-check-layout.sh` has the cases.
+
+*Fixed:* the test `ToolStatementTests.Chat_a_statement_of_the_mode_chat_is_checked_...` was red whenever its run crossed a second: the statements' `iat` came from the real clock while the app's clock (`ManualTime`) stands still from the start of the test, so "the end is now" (`cex` = `iat`) was after the app's now. The statements of that test now take `iat` and `exp` from the app's clock. No change of the code.
+
+**What breaks:** nothing; it is additive.
+
 ## 2.0.0-dev.13 (on dev; the release will be 2.0.0)
 
 *The app switcher of the desktop (slice 9, decision 395, SHELL-03).* New element `b-switch` (`Components/DeskFrame/Switch.js`, written by `DeskFrame`): on a PC the strip of Alt+Tab (and Alt+`, the key a browser page does receive; Shift backwards, letting go of Alt switches, Escape cancels) and the overview of all windows (Alt+O or the new button of the menu bar; click, Enter, arrows, Delete, the thumbnail's close button); on a phone the recent apps as swipe cards (sideways, up to close, tap to open, "close all"), opened by the recents button or by a swipe up on the home bar of a program that fills the screen. Thumbnails and cards are the real windows, kept alive and scaled by CSS (no screenshot, no icon stand-in); an overlay catches every press; a program without a frame is no card. A phone keeps at most 6 programs alive. New texts `desk.overview`, `desk.switcher`, `desk.overview_empty`, `desk.recents_clear`, `desk.home` (both languages), the tag `Tag.BSwitch`, and the styles `.d-altab`, `.d-at`, `.d-desk.sw-*`, `.d-homebar`, `.d-clear` in `kit.css`. `Desk.js` has a few public methods for it (`windows`, `raise`, `closeWindow`, `openLink`) and ignores moves and snaps while a thumbnail or a card is shown. The catalogue's demo shows its example windows as frames with `?live=1` and has a third window.

@@ -82,12 +82,20 @@ fi
 # The Compose rules (OPS-01, OPS-02) as one line per finding "RULE text". One service may be a sidecar: marked "# sidecar: <reason>" on its own line, it may carry
 # hardening keys and named volumes besides data and db, and has no port; every other service stays minimal; a second sidecar is refused. The one exception: the
 # service "app" may carry ONE group_add with ONE group to share a socket with the sidecar, when the sidecar's mark names it: "# sidecar: <reason>; app joins group <gid>".
+# The other exception: an app that holds the machine's Docker socket itself says so by ONE comment line "# docker: <reason>" inside its service (or on the line above it);
+# then it may carry ONE group_add with ONE group, the machine's docker gid as a number (a name would be looked up in the image, where it is another gid).
 compose_findings() {
   awk '
     /^[a-z]/ { top = $1; sub(/:.*/, "", top); next }
     top == "services" && /^  [a-z0-9_-]+:/ {
       svc = $1; sub(/:.*/, "", svc); order[++n] = svc
+      if (pending) { dsvc = svc; pending = 0 }
+      if ($0 ~ /#[ \t]*docker:/) { r = $0; sub(/^[^#]*#[ \t]*docker:/, "", r); gsub(/[ \t]/, "", r); dmarks++; dsvc = svc; if (r == "") noreason = 1 }
       if ($0 ~ /#[ \t]*sidecar:[ \t]*[^ \t]/) { mark[svc] = 1; sidecars++; mtext[svc] = $0 }
+      next }
+    top == "services" && /^[ \t]*#[ \t]*docker:/ {
+      r = $0; sub(/^[^:]*docker:/, "", r); gsub(/[ \t]/, "", r); dmarks++; if (r == "") noreason = 1
+      if ($0 ~ /^    /) dsvc = svc; else pending = 1
       next }
     top == "services" && /^    [a-z_]+:/ {
       k = $1; sub(/:.*/, "", k); key[svc, k] = 1; cur = k
@@ -100,12 +108,17 @@ compose_findings() {
     top == "volumes" && /^  [a-z0-9_-]+:/ { v = $1; sub(/:.*/, "", v); vols[++nv] = v; next }
     function joins(s,   side, i, t) {
       if (ng[s] != 1 || gid[s] !~ /^[0-9]+$/) return 0
+      if (s == "app" && dsvc == "app" && dmarks == 1) return 1
       for (i = 1; i <= n; i++) if (mark[order[i]]) { side = order[i]; t = mtext[side] }
       return side != "" && t ~ ("app joins group " gid[s] "([^0-9]|$)")
     }
     END {
       split("security_opt cap_drop read_only tmpfs group_add", hard, " ")
       split("cap_add healthcheck user entrypoint command", bad, " ")
+      if (dmarks > 1) print "OPS-02 docker-compose.yml has more than one # docker: mark: one app, one mark"
+      if (noreason) print "OPS-02 docker-compose.yml has a # docker: mark without a reason: say why the app holds the Docker socket"
+      if (dmarks && dsvc != "app") print "OPS-02 docker-compose.yml has a # docker: mark that is not on the service app"
+      if (dmarks && dsvc == "app" && ng["app"] == 1 && gid["app"] !~ /^[0-9]+$/) print "OPS-02 docker-compose.yml: group_add on app must be the Docker group as a number (a name is looked up inside the image, where it is another gid)"
       if (sidecars > 1) print "OPS-02 docker-compose.yml has " sidecars " sidecars: at most one service may be marked # sidecar:"
       for (i = 1; i <= n; i++) {
         s = order[i]
