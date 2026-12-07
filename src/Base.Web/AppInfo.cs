@@ -136,6 +136,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public Base.Web.Desk.DeskOptions? Desk { get; init; }
 
     /// <summary>
+    /// The widgets the app gives to a desk (SHELL-04, decision 402): each a <see cref="Base.Ui.Widget"/> part at <c>/widgets/&lt;name&gt;</c> that draws its tile for the size it is asked. They are told in <c>/api/about</c> (id, name, sizes, path) so a hub
+    /// can list them, and a hub shows them in a frame of the exact tile size, so the app must be <see cref="Embeddable"/> for that. At most 12; a wrong declaration stops the start.
+    /// </summary>
+    public IReadOnlyList<Base.Web.Desk.WidgetInfo> Widgets { get; init; } = [];
+
+    /// <summary>
     /// The limits of the tool door <c>POST /api/mcp/v1</c> that every app has (TOOL-02, TOOL-05): the requests of a token a minute, the size of an answer and of a request, the tools of a page of the list. The defaults suit an app; a value out of range stops the start.
     /// </summary>
     public ToolDoorOptions Tools { get; init; } = new();
