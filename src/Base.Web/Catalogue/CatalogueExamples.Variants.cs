@@ -53,7 +53,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "List as tiles", "One tile per row in a grid, two columns on a phone: the tile holds the lead and the tag on its first line, the name and the lines under them. For apps, files and pictures, where a person looks more than reads. RowList { Variant = ListVariant.Tiles }.")]
+    [Example("Lists", "List as tiles", "One tile per row in a grid, two columns on a phone: the tile holds the lead and the tag on its first line, the name and the lines under them. For apps, files and pictures, where a person looks more than reads. RowList { Variant = ListVariant.Tiles }.", typeof(ListVariant))]
     private static IComponent TilesListExample()
     {
         // show
