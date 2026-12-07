@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.26 (on dev; the release will be 2.0.0)
+
+*Page templates (decision 412).* The start app gets an overview page (`/overview`: numbers that link to the list, a chart of the last eight weeks, the latest entries, a tile to the files; `ReadOverview` in one statement) and a three-step import assistant (`/items/import`: paste, review, summary; `CreateItems` writes at most 50 entries in one transaction and checks again what the hidden fields carried). `docs/GUIDE.md` has a section "Page templates" (kind, file to copy, components). Fixed in `kit.css`: a bare `.done { display: none; }` hid the done steps of `FlowSteps`; it is `div.done` now.
+
+**What breaks:** nothing. Apps that sync get the `kit.css` fix; an app that relied on a bare `.done` being hidden (none known) must hide it itself.
+
 ## 2.0.0-dev.25 (on dev; the release will be 2.0.0)
 
 *Notifications as cards on the phone (decision 411, SHELL-05).* Up to 599 px the notification sheet and page show the entries as cards of the lock-screen mockup: joined by a 3 px seam per app, "App · time" above the title, no group heading. `NoticeList` writes one more span (`notice-from`) per entry, hidden on a wide screen. **What breaks:** nothing; CSS and one span.

@@ -2787,7 +2787,7 @@ div.sheet .block { margin-top: 20px; }
 div.sheet .quiet { animation: up 0.55s var(--spring) 0.48s backwards; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; animation: up 0.55s var(--spring) 0.54s backwards; }
 .acts .btn { min-width: 0; padding: 0; }
-.done { display: none; }
+div.done { display: none; }     /* the approval sheet's own done block (demo.html); a bare .done hid the done step of FlowSteps */
 .refparts { max-width: 1500px; margin: 0 auto; padding: 0 16px; }
 .fld .rng { display: inline-block; }
 .step > .btn, .step > button { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
