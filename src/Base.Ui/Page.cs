@@ -255,6 +255,15 @@ public sealed class PageBody
     internal bool IsDialog { get; private set; }
     internal bool NoHead { get; private set; }
 
+    /// <summary>The desktop shell this page is framed by instead of the SHELL-01 frame (<see cref="DeskFrame"/>, SHELL-03). Only a page that names <c>Workspace.Desktop</c> may; the frame fails the request when it does not.</summary>
+    internal DeskFrame? DesktopFrame { get; private set; }
+
+    public PageBody Desktop(DeskFrame frame)
+    {
+        DesktopFrame = frame;
+        return this;
+    }
+
     /// <summary>The frame of the door: the page is one card in the middle of an empty page (<c>main.auth</c>), as sign-in and setup have always looked.</summary>
     internal bool IsDoor { get; private set; }
 
