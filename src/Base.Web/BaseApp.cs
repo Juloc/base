@@ -249,6 +249,9 @@ public static class BaseApp
         foreach (var language in new[] { "de", "en" })
             foreach (var scope in connect.Scopes)
                 if (!texts.For(language).Has(scope.TextKey)) throw new InvalidOperationException($"Connect: the text '{scope.TextKey}' of the scope '{scope.Key}' is missing in '{language}'.");
+        foreach (var language in new[] { "de", "en" })
+            foreach (var extra in connect.Extras)
+                if (!texts.For(language).Has(extra.TextKey)) throw new InvalidOperationException($"Connect: the text '{extra.TextKey}' of the extra '{extra.Name}' is missing in '{language}'.");
     }
 
     /// <summary>

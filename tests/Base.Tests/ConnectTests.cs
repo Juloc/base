@@ -169,6 +169,114 @@ public class ConnectRulesTests
             Assert.NotNull(ConnectRules.IssProblem(bad));
     }
 
+    // ---- the extras of the request (decision 405) ----
+
+    private static readonly ConnectOptions WithSignin = new() { Scopes = Declared, Extras = ConnectExtra.Signin };
+
+    private static (ConnectRequest? Request, string? Error) CheckWith(ConnectOptions options, string ret, params (string Name, string? Value)[] extras) =>
+        ConnectRules.CheckRequest(options, name => name switch
+        {
+            "app" => "Hub app",
+            "return" => ret,
+            "want" => "demo.read",
+            "state" => State,
+            "code_challenge" => Challenge,
+            "code_challenge_method" => "S256",
+            _ => extras.FirstOrDefault(e => e.Name == name).Value,
+        });
+
+    [Fact]
+    public void An_extra_address_is_checked_like_the_return_address_and_must_have_its_origin()
+    {
+        const string ret = "https://app.example/connect/back";
+        var ok = CheckWith(WithSignin, ret, ("signin_redirect", "https://app.example/oidc/callback"), ("signin_post_logout", "HTTPS://APP.Example:443/bye?x=1"), ("signin_backchannel_logout", "https://app.example/oidc/logout"), ("signin_roles", "admin, member")).Request!;
+        Assert.Equal("https://app.example/oidc/callback", ok.ExtraValues["signin_redirect"]);
+        Assert.Equal("https://app.example/bye?x=1", ok.ExtraValues["signin_post_logout"]);          // the one canonical form
+        Assert.Equal("admin,member", ok.ExtraValues["signin_roles"]);
+        Assert.True(ConnectRules.IsConsistent(ok, WithSignin));
+        // this machine: http to localhost with a return on the same origin
+        Assert.NotNull(CheckWith(WithSignin, "http://localhost:5000/back", ("signin_redirect", "http://localhost:5000/cb")).Request);
+        foreach (var bad in new[]
+        {
+            "https://evil.example/cb", "https://app.example:8443/cb", "http://app.example/cb", "https://sub.app.example/cb",           // another origin, another port, another scheme, another host
+            "https://app.example/cb#frag", "https://" + "user" + At + "app.example/cb", "//app.example/cb", "/cb", "javascript:alert(1)", "https://app.example/cb\\x", "https://*.app.example/cb", "https://app.example/" + new string('a', 300),
+            "https://аpp.example/cb",              // a look-alike letter is another origin
+        })
+        {
+            var result = CheckWith(WithSignin, ret, ("signin_redirect", bad));
+            Assert.Null(result.Request);
+            Assert.StartsWith("signin_redirect:", result.Error);
+        }
+        // http only for this machine, also for the extra: a return on plain http to a name is refused already, an extra cannot make it right
+        Assert.Null(CheckWith(WithSignin, "http://app.example/back", ("signin_redirect", "http://app.example/cb")).Request);
+        // empty is "not given"; a parameter that is not declared is never read
+        Assert.Empty(CheckWith(WithSignin, ret, ("signin_redirect", ""), ("signin_roles", "  "), ("other", "https://evil.example/")).Request!.ExtraValues);
+        Assert.Empty(CheckWith(new ConnectOptions { Scopes = Declared }, ret, ("signin_redirect", "https://evil.example/cb"), ("signin_roles", "BAD ROLE")).Request!.ExtraValues);          // nothing declared: as before
+    }
+
+    [Fact]
+    public void Extra_roles_are_a_comma_list_of_distinct_role_keys()
+    {
+        const string ret = "https://app.example/back";
+        foreach (var good in new[] { "admin", "admin,member", " admin , member ", "a", "role_1,role-2", new string('a', 24) })
+            Assert.NotNull(CheckWith(WithSignin, ret, ("signin_roles", good)).Request);
+        foreach (var bad in new[] { "admin,", ",admin", "admin,,member", "Admin", "1admin", "ad min", "admin;member", "ad/min", new string('a', 25), "a,b,c,d,e,f,g,h,i", "admin,admin", "adm\u00ef", "admin\u0001" })
+        {
+            var result = CheckWith(WithSignin, ret, ("signin_roles", bad));
+            Assert.Null(result.Request);
+            Assert.StartsWith("signin_roles:", result.Error);
+        }
+    }
+
+    [Fact]
+    public void The_granters_own_check_of_the_extras_refuses_with_its_words_and_sees_the_scopes_and_the_checked_values()
+    {
+        IReadOnlyList<string>? sawWant = null;
+        IReadOnlyDictionary<string, string>? sawExtras = null;
+        var options = WithSignin with
+        {
+            CheckExtras = (want, extras) =>
+            {
+                sawWant = want; sawExtras = extras;
+                return extras.ContainsKey("signin_redirect") ? null : "signin_redirect is needed.";
+            },
+        };
+        var refused = CheckWith(options, "https://app.example/back", ("signin_roles", "admin"));
+        Assert.Null(refused.Request);
+        Assert.Equal("signin_redirect is needed.", refused.Error);
+        var ok = CheckWith(options, "https://app.example/back", ("signin_redirect", "https://app.example/cb"), ("signin_roles", "admin")).Request!;
+        Assert.Equal(["demo.read"], sawWant);
+        Assert.Equal("https://app.example/cb", sawExtras!["signin_redirect"]);
+        Assert.True(ConnectRules.IsConsistent(ok, options));
+        Assert.False(ConnectRules.IsConsistent(ok with { Extras = new Dictionary<string, string> { ["signin_roles"] = "admin" } }, options));         // the check of the granter holds again at Allow
+    }
+
+    [Fact]
+    public void A_request_that_comes_back_from_a_form_with_changed_extras_is_not_consistent()
+    {
+        var ok = CheckWith(WithSignin, "https://app.example/back", ("signin_redirect", "https://app.example/cb"), ("signin_roles", "admin")).Request!;
+        Assert.True(ConnectRules.IsConsistent(ok, WithSignin));
+        Assert.False(ConnectRules.IsConsistent(ok with { Extras = new Dictionary<string, string>(ok.ExtraValues) { ["signin_redirect"] = "https://evil.example/cb" } }, WithSignin));            // another origin
+        Assert.False(ConnectRules.IsConsistent(ok with { Extras = new Dictionary<string, string>(ok.ExtraValues) { ["signin_redirect"] = "https://app.example/cb#x" } }, WithSignin));           // not canonical
+        Assert.False(ConnectRules.IsConsistent(ok with { Extras = new Dictionary<string, string>(ok.ExtraValues) { ["undeclared"] = "x" } }, WithSignin));                                           // not declared
+        Assert.False(ConnectRules.IsConsistent(ok with { Extras = new Dictionary<string, string>(ok.ExtraValues) { ["signin_roles"] = "Admin" } }, WithSignin));
+        Assert.False(ConnectRules.IsConsistent(ok, new ConnectOptions { Scopes = Declared }));                                                                                                       // an app that declares none takes none
+    }
+
+    [Fact]
+    public void Extras_that_cannot_be_used_stop_the_start()
+    {
+        new ConnectOptions { Scopes = Declared, Extras = ConnectExtra.Signin }.Check();
+        foreach (var extras in new ConnectExtra[][]
+        {
+            [new("", ConnectExtraKind.Address, "t")], [new("Upper", ConnectExtraKind.Address, "t")], [new("has space", ConnectExtraKind.Address, "t")], [new("1x", ConnectExtraKind.Address, "t")], [new(new string('a', 41), ConnectExtraKind.Address, "t")],
+            [new("return", ConnectExtraKind.Address, "t")], [new("state", ConnectExtraKind.Roles, "t")], [new("newkey", ConnectExtraKind.Roles, "t")], [new("ok", (ConnectExtraKind)9, "t")], [new("ok", ConnectExtraKind.Address, "")],
+            [new("ok", ConnectExtraKind.Address, "t"), new("ok", ConnectExtraKind.Roles, "u")],
+            [.. Enumerable.Range(0, 9).Select(i => new ConnectExtra("x" + i, ConnectExtraKind.Address, "t"))],
+        })
+            Assert.Throws<InvalidOperationException>(() => new ConnectOptions { Scopes = Declared, Extras = extras }.Check());
+    }
+
     [Fact]
     public void Options_that_cannot_be_used_stop_the_start()
     {
@@ -261,6 +369,17 @@ public class ConnectTests
         {
             var fields = new Dictionary<string, object?> { ["code"] = code, ["code_verifier"] = verifier, ["return"] = ret };
             if (keyKeep is not null) fields["keyKeep"] = keyKeep;
+            var json = raw ?? JsonSerializer.Serialize(fields);
+            var request = new HttpRequestMessage(HttpMethod.Post, "/api/connect/token") { Content = new StringContent(json, Encoding.UTF8, "application/json") };
+            if (bearer is not null) request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + bearer);
+            var response = await Kit.Client.SendAsync(request, Ct);
+            return (response.StatusCode, await response.Content.ReadAsStringAsync(Ct), response);
+        }
+
+        /// <summary>The install exchange as the app that is installed sends it: <c>{grant: "install", code, origin}</c>, or a raw body.</summary>
+        public async Task<(HttpStatusCode Status, string Body, HttpResponseMessage Response)> InstallAsync(string? code, string? origin = "https://inst.example", string? raw = null, object? grant = null, string? bearer = null)
+        {
+            var fields = new Dictionary<string, object?> { ["grant"] = grant ?? "install", ["code"] = code, ["origin"] = origin };
             var json = raw ?? JsonSerializer.Serialize(fields);
             var request = new HttpRequestMessage(HttpMethod.Post, "/api/connect/token") { Content = new StringContent(json, Encoding.UTF8, "application/json") };
             if (bearer is not null) request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + bearer);
@@ -1884,6 +2003,384 @@ public class ConnectTests
         Assert.StartsWith("application/json", r.Content.Headers.ContentType!.ToString());
         Assert.Equal("server_error", World.ErrorCode(await r.Content.ReadAsStringAsync(World.Ct)));
         Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+    }
+
+    // ---- extras: the hub's sign-in addresses travel with the code (decision 405) ----
+
+    private static ConnectOptions Hub(List<ConnectGrant>? seen = null, Func<ConnectGrant, SqlTx, Task>? inside = null, Func<IReadOnlyList<string>, IReadOnlyDictionary<string, string>, string?>? check = null) => new()
+    {
+        Scopes = World.Two.Scopes,
+        Extras = ConnectExtra.Signin,
+        CheckExtras = check,
+        OnGranted = async (tx, grant, ct) =>
+        {
+            if (inside is not null) await inside(grant, tx);
+            seen?.Add(grant);
+            return new Dictionary<string, JsonNode?> { ["signin"] = new JsonObject { ["issuer"] = "https://hub.example", ["clientId"] = "cal", ["clientSecret"] = "s3cret-of-the-client", ["roles"] = grant.Extras.GetValueOrDefault("signin_roles") } };
+        },
+    };
+
+    private static string Extras(string url, params (string Name, string Value)[] extras) =>
+        url + string.Concat(extras.Select(e => "&" + e.Name + "=" + Uri.EscapeDataString(e.Value)));
+
+    [Fact]
+    public async Task The_extras_are_shown_stored_with_the_code_and_given_to_the_hook_inside_the_transaction_of_the_exchange()
+    {
+        var seen = new List<ConnectGrant>();
+        var visible = new List<long>();
+        await using var w = await World.CreateAsync(Hub(seen, inside: async (grant, tx) => visible.Add((await tx.QueryAsync("select count(*) from connected_apps where id = $1", r => r.GetInt64(0), World.Ct, grant.App.Id)).Single())));
+        var pkce = Pkce.New();
+        var url = Extras(w.Url(pkce, want: "demo.read"), ("signin_redirect", "https://cal.example/oidc/callback"), ("signin_post_logout", "https://cal.example/"), ("signin_backchannel_logout", "https://cal.example/oidc/logout"), ("signin_roles", "admin,member"));
+        var (page, html) = await w.OpenAsync(url);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("/oidc/callback", html);
+        Assert.Contains("/oidc/logout", html);
+        Assert.Contains("admin,member", html);
+        var code = await w.CodeAsync(url);
+        var stored = await w.Db.ScalarAsync<string>("select extras::text from connect_codes");
+        var json = JsonDocument.Parse(stored).RootElement;
+        Assert.Equal("https://cal.example/oidc/callback", json.GetProperty("signin_redirect").GetString());
+        Assert.Equal("admin,member", json.GetProperty("signin_roles").GetString());
+        Assert.DoesNotContain(code, stored);
+        Assert.Empty(seen);                                           // nothing runs before the exchange: the hook is not asked at Allow
+        var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, status);
+        var grant = Assert.Single(seen);
+        Assert.Equal(ConnectGrant.Consent, grant.Via);
+        Assert.True(grant.KeyMade);
+        Assert.Equal(w.Admin.Id, grant.GrantedBy);
+        Assert.Equal("https://cal.example", grant.App.Origin);
+        Assert.Equal("https://cal.example/oidc/logout", grant.Extras["signin_backchannel_logout"]);
+        Assert.Equal(4, grant.Extras.Count);
+        Assert.Equal([1L], visible);                                  // the row of the app is visible to the hook: it runs in the transaction that made it
+        var answer = JsonDocument.Parse(body).RootElement;
+        Assert.Equal("cal", answer.GetProperty("signin").GetProperty("clientId").GetString());
+        Assert.Equal("admin,member", answer.GetProperty("signin").GetProperty("roles").GetString());
+        Assert.StartsWith("cak_", answer.GetProperty("key").GetString());
+    }
+
+    [Fact]
+    public async Task Bad_extras_are_an_error_page_here_and_never_a_redirect_nor_a_code()
+    {
+        await using var w = await World.CreateAsync(Hub(check: (want, extras) => extras.ContainsKey("signin_redirect") ? null : "signin_redirect is needed."));
+        var pkce = Pkce.New();
+        var good = ("signin_redirect", "https://cal.example/cb");
+        foreach (var bad in new[]
+        {
+            Extras(w.Url(pkce), ("signin_redirect", "https://evil.example/cb")),                                          // another origin than return
+            Extras(w.Url(pkce), ("signin_redirect", "http://cal.example/cb")),                                           // plain http to a name
+            Extras(w.Url(pkce), good, ("signin_post_logout", "https://cal.example/#x")),                                  // a fragment
+            Extras(w.Url(pkce), good, ("signin_backchannel_logout", "https://cal.example:9/hook")),                       // another port
+            Extras(w.Url(pkce), good, ("signin_roles", "Admin")),                                                         // not a role key
+            Extras(w.Url(pkce), good, ("signin_roles", "admin,admin")),
+            Extras(w.Url(pkce), ("signin_roles", "admin")),                                                              // the granter's own check: no redirect
+        })
+        {
+            var (response, html) = await w.OpenAsync(bad);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.DoesNotContain("refresh", html, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("evil.example/cb\"", html);
+            var (postResponse, postHtml) = await w.AllowAsync(bad);
+            Assert.Equal(HttpStatusCode.BadRequest, postResponse.StatusCode);
+            Assert.DoesNotContain("http-equiv=\"refresh\"", postHtml);
+        }
+        Assert.Equal(0, await w.CodesAsync());
+        // a value given twice counts as not given: nobody hides a second address behind the first
+        var twice = w.Url(pkce) + "&signin_redirect=" + Uri.EscapeDataString("https://cal.example/cb") + "&signin_redirect=" + Uri.EscapeDataString("https://evil.example/cb");
+        Assert.Equal(HttpStatusCode.BadRequest, (await w.OpenAsync(twice)).Response.StatusCode);             // here: not given, so the granter's check says it is needed
+    }
+
+    [Fact]
+    public async Task An_extra_that_the_granter_does_not_declare_is_ignored_as_before()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var pkce = Pkce.New();
+        var url = Extras(w.Url(pkce), ("signin_redirect", "https://evil.example/cb"), ("signin_roles", "BAD ROLE"));
+        Assert.Equal(HttpStatusCode.OK, (await w.OpenAsync(url)).Response.StatusCode);
+        var code = await w.CodeAsync(url);
+        Assert.Null(await w.Db.ScalarAsync<string?>("select extras::text from connect_codes"));
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code, pkce.Verifier)).Status);
+    }
+
+    [Fact]
+    public async Task A_hook_that_throws_inside_the_exchange_undoes_it_and_the_code_can_be_tried_again()
+    {
+        var fail = new[] { true };
+        await using var w = await World.CreateAsync(Hub(inside: (_, tx) => fail[0] ? throw new InvalidOperationException("boom") : Task.CompletedTask));
+        var pkce = Pkce.New();
+        var code = await w.CodeAsync(Extras(w.Url(pkce), ("signin_redirect", "https://cal.example/cb")));
+        var failed = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.InternalServerError, failed.Status);
+        Assert.StartsWith("application/json", failed.Response.Content.Headers.ContentType!.ToString());
+        Assert.Equal("server_error", World.ErrorCode(failed.Body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));        // no key
+        Assert.False(await w.Db.ScalarAsync<bool>("select used from connect_codes"));               // the code is as it was
+        Assert.DoesNotContain("connect.exchange", await w.HistoryAsync());
+        fail[0] = false;
+        var again = await w.ExchangeAsync(code, pkce.Verifier);
+        Assert.Equal(HttpStatusCode.OK, again.Status);
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    // ---- the install grant (decision 405) ----
+
+    private sealed class Codes
+    {
+        public const string Good = "jos_inst_goodcodegoodcodegoodcodegood";
+        public readonly Dictionary<string, (string Origin, bool Expired)> Made = new() { [Good] = ("https://inst.example", false) };
+        public readonly HashSet<string> Used = [];
+        public readonly List<ConnectInstallCall> Calls = [];
+        public IReadOnlyList<string> Scopes = ["demo.read"];
+        public IReadOnlyDictionary<string, string>? Extras = new Dictionary<string, string> { ["signin_redirect"] = "https://inst.example/cb", ["signin_roles"] = "admin" };
+        public string? Base = "https://hub.example";
+        public string? Name = "Installed";
+        public string? ClientId = "inst-app";
+        public bool RefuseExisting;
+
+        public ConnectOptions Options(List<ConnectGrant>? seen = null, List<Change>? changed = null) => new()
+        {
+            Scopes = World.Two.Scopes,
+            Extras = ConnectExtra.Signin,
+            Install = async (tx, call, ct) =>
+            {
+                await tx.ExecAsync("select 1", ct);                              // the transaction is open and usable
+                Calls.Add(call);
+                if (!Made.TryGetValue(call.Code, out var made)) return ConnectInstallResult.Refused();          // a code nobody made
+                if (!Used.Add(call.Code)) return ConnectInstallResult.Refused(true, "used");
+                if (made.Expired) return ConnectInstallResult.Refused(true, "expired");
+                if (made.Origin != call.Origin) return ConnectInstallResult.Refused(true, "origin");             // burnt, like a wrong verifier
+                if (RefuseExisting && call.Existing is not null) { return ConnectInstallResult.Refused(true, "already linked"); }
+                return ConnectInstallResult.Granted(new ConnectInstallGrant(Scopes, Name, ClientId, Base, Extras));
+            },
+            OnChanged = (tx, app, before, after, ct) => { changed?.Add(new Change(app.Origin, [.. before], [.. after])); return ValueTask.CompletedTask; },
+            OnGranted = (tx, grant, ct) =>
+            {
+                seen?.Add(grant);
+                return ValueTask.FromResult<IReadOnlyDictionary<string, JsonNode?>?>(new Dictionary<string, JsonNode?> { ["signin"] = new JsonObject { ["issuer"] = "https://hub.example", ["clientId"] = "inst-app", ["clientSecret"] = "s3cret-of-the-client" } });
+            },
+        };
+    }
+
+    [Fact]
+    public async Task An_install_grant_makes_a_fresh_key_with_the_rights_of_the_hook_and_runs_the_hooks_inside_the_transaction()
+    {
+        var codes = new Codes();
+        var seen = new List<ConnectGrant>();
+        var changed = new List<Change>();
+        await using var w = await World.CreateAsync(codes.Options(seen, changed));
+        var (status, body, response) = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        var answer = JsonDocument.Parse(body).RootElement;
+        Assert.Equal(["appId", "scopes", "key", "base", "signin"], answer.EnumerateObject().Select(p => p.Name).ToArray());
+        var key = answer.GetProperty("key").GetString()!;
+        Assert.StartsWith("cak_", key);
+        Assert.Equal(["demo.read"], answer.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+        Assert.Equal("https://hub.example", answer.GetProperty("base").GetString());               // the address the hook named
+        Assert.Equal("inst-app", answer.GetProperty("signin").GetProperty("clientId").GetString());
+        // the key works at the app's own door, with the scope the hook granted and no other
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.Null(await apps.CheckAsync(key, "demo.write", World.Ct));
+        var row = Assert.Single(await w.Db.Data.QueryAsync("select origin, name, client_id, base_url, granted_by is null, key_hash, return_uri from connected_apps", r => (r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetBoolean(4), r.GetString(5), r.GetString(6)), World.Ct));
+        Assert.Equal(("https://inst.example", "Installed", "inst-app", "https://hub.example", true, ConnectRules.Hash(key), "https://inst.example"), row);
+        // the hooks: the hook of the install saw the call, OnChanged the first rights, OnGranted the grant with its extras
+        var call = Assert.Single(codes.Calls);
+        Assert.Equal(("https://inst.example", Codes.Good), (call.Origin, call.Code));
+        Assert.Null(call.Existing);
+        var change = Assert.Single(changed);
+        Assert.Equal("https://inst.example", change.Origin);
+        Assert.Empty(change.Before);
+        Assert.Equal(["demo.read"], change.After);
+        var grant = Assert.Single(seen);
+        Assert.Equal((ConnectGrant.Install, true, null), (grant.Via, grant.KeyMade, grant.GrantedBy));
+        Assert.Equal("admin", grant.Extras["signin_roles"]);
+        // the history has a line without the code or the key; the exchange wrote no row of a connect code
+        var history = await w.HistoryAsync();
+        Assert.Contains("connect.installed | (connect) | Installed (https://inst.example) scopes=demo.read", history);
+        Assert.DoesNotContain(Codes.Good, history);
+        Assert.DoesNotContain(key, history);
+        Assert.Equal(0, await w.CodesAsync());
+        var everything = w.Kit.Logs.All + "\n" + history;
+        Assert.DoesNotContain(key, everything);
+        Assert.DoesNotContain(Codes.Good, everything);
+    }
+
+    [Fact]
+    public async Task An_install_grant_is_refused_when_the_granter_has_no_install_hook_and_nothing_is_counted()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        for (var i = 0; i < 25; i++)
+        {
+            var (status, body, _) = await w.InstallAsync(Codes.Good);
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Equal("unsupported_grant_type", World.ErrorCode(body));                          // not a wrong try: nothing was compared
+        }
+        var pkce = Pkce.New();
+        Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(await w.CodeAsync(w.Url(pkce)), pkce.Verifier)).Status);          // the address is not locked
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from account_audit where event like 'connect.install%'"));
+        // another grant type is no install either
+        await using var v = await World.CreateAsync(new Codes().Options());
+        Assert.Equal("unsupported_grant_type", World.ErrorCode((await v.InstallAsync(Codes.Good, grant: "authorization_code")).Body));
+        Assert.Equal("unsupported_grant_type", World.ErrorCode((await v.InstallAsync(Codes.Good, grant: 1)).Body));
+    }
+
+    [Fact]
+    public async Task An_install_body_that_is_not_one_is_an_invalid_request_that_asks_nothing_and_counts_nothing()
+    {
+        var codes = new Codes();
+        await using var w = await World.CreateAsync(codes.Options());
+        foreach (var (code, origin) in new (string?, string?)[]
+        {
+            (null, "https://inst.example"), (Codes.Good, null), ("", "https://inst.example"), (new string('x', 201), "https://inst.example"),
+            (Codes.Good, "https://inst.example/"), (Codes.Good, "https://INST.example"), (Codes.Good, "http://inst.example"), (Codes.Good, "https://inst.example/path"), (Codes.Good, "https://" + "u" + At + "inst.example"),
+            (Codes.Good, "inst.example"), (Codes.Good, "https://inst.example#x"), (Codes.Good, "https://*.example"),
+        })
+        {
+            var (status, body, _) = await w.InstallAsync(code, origin);
+            Assert.Equal(HttpStatusCode.BadRequest, status);
+            Assert.Equal("invalid_request", World.ErrorCode(body));
+        }
+        Assert.Equal(HttpStatusCode.BadRequest, (await w.InstallAsync(null, raw: "not json")).Status);
+        Assert.Empty(codes.Calls);                                    // the hook was never asked
+        Assert.Equal(HttpStatusCode.OK, (await w.InstallAsync(Codes.Good)).Status);            // and the address is not locked
+    }
+
+    [Fact]
+    public async Task A_wrong_used_expired_or_foreign_install_code_is_refused_counted_and_a_replay_makes_nothing()
+    {
+        var codes = new Codes();
+        codes.Made["jos_inst_expired"] = ("https://inst.example", true);
+        codes.Made["jos_inst_foreign"] = ("https://other.example", false);
+        await using var w = await World.CreateAsync(codes.Options());
+        // a code nobody made: refused and no line in the history (an attacker would only fill it)
+        var nobody = await w.InstallAsync("jos_inst_nobody-made-this");
+        Assert.Equal(HttpStatusCode.BadRequest, nobody.Status);
+        Assert.Equal("invalid_grant", World.ErrorCode(nobody.Body));
+        Assert.DoesNotContain("connect.failed", await w.HistoryAsync());
+        // expired, and a code made for another origin (it is burnt): refused with a line that says why, never the code
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.InstallAsync("jos_inst_expired")).Body));
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.InstallAsync("jos_inst_foreign")).Body));
+        var history = await w.HistoryAsync();
+        Assert.Contains("connect.failed | (connect) | install: expired", history);
+        Assert.Contains("connect.failed | (connect) | install: origin", history);
+        Assert.DoesNotContain("jos_inst_", history);
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Equal("invalid_grant", World.ErrorCode((await w.InstallAsync("jos_inst_foreign", "https://other.example")).Body));                  // burnt: even for the right origin now
+        // the good code, once; a replay is refused and makes nothing: the key stays the one it was
+        var first = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        var key = JsonDocument.Parse(first.Body).RootElement.GetProperty("key").GetString()!;
+        var replay = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.BadRequest, replay.Status);
+        Assert.Equal("invalid_grant", World.ErrorCode(replay.Body));
+        Assert.DoesNotContain("key", replay.Body.Replace("\"error\"", ""), StringComparison.Ordinal);
+        Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        // wrong tries are limited per address before anything is compared, as for the other exchange
+        var last = HttpStatusCode.BadRequest;
+        var tries = 0;
+        for (; tries < 40 && last != HttpStatusCode.TooManyRequests; tries++) last = (await w.InstallAsync("jos_inst_wrong-" + tries)).Status;
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        var blocked = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.Status);
+        Assert.Equal("rate_limited", World.ErrorCode(blocked.Body));
+        Assert.True(int.Parse(blocked.Response.Headers.GetValues("Retry-After").Single()) >= 1);
+        var calls = codes.Calls.Count;
+        await w.InstallAsync(Codes.Good);
+        Assert.Equal(calls, codes.Calls.Count);                       // not even asked while the address is locked
+        // the same lock holds for the other grant: it is one door
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await w.ExchangeAsync("x", "y")).Status);
+    }
+
+    [Fact]
+    public async Task An_install_grant_always_makes_a_fresh_key_the_old_one_stops_and_the_hook_sees_the_live_connection()
+    {
+        var codes = new Codes();
+        codes.Made["jos_inst_second-code-second-code-xx"] = ("https://inst.example", false);
+        var changed = new List<Change>();
+        await using var w = await World.CreateAsync(codes.Options(changed: changed));
+        var old = JsonDocument.Parse((await w.InstallAsync(Codes.Good)).Body).RootElement.GetProperty("key").GetString()!;
+        // a bearer key and the marker are not proof here: an install never keeps a key
+        var again = await w.InstallAsync("jos_inst_second-code-second-code-xx", bearer: old);
+        Assert.Equal(HttpStatusCode.OK, again.Status);
+        var key = JsonDocument.Parse(again.Body).RootElement.GetProperty("key").GetString()!;
+        Assert.NotEqual(old, key);
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        Assert.Null(await apps.CheckAsync(old, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Equal("https://inst.example", codes.Calls[1].Existing!.Origin);                     // the hook could refuse a takeover ...
+        Assert.Single(changed);                                                                  // ... and the rights did not change, so OnChanged ran once only
+        // ... and when it does, the key stays
+        codes.RefuseExisting = true;
+        codes.Made["jos_inst_third-code-third-code-xxx"] = ("https://inst.example", false);
+        var refused = await w.InstallAsync("jos_inst_third-code-third-code-xxx");
+        Assert.Equal("invalid_grant", World.ErrorCode(refused.Body));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        // an install revokes like any key: the app unlinks itself with it
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_install_grant_the_rules_cannot_use_is_undone_and_never_leaves_a_key()
+    {
+        foreach (var spoil in new Action<Codes>[]
+        {
+            c => c.Scopes = ["not.declared"],                                                       // no right this app declares
+            c => c.Scopes = [],
+            c => c.Extras = new Dictionary<string, string> { ["undeclared"] = "x" },                // an extra nobody declared
+            c => c.Extras = new Dictionary<string, string> { ["signin_redirect"] = "https://evil.example/cb" },       // not on the origin of the app
+            c => c.Extras = new Dictionary<string, string> { ["signin_roles"] = "Admin" },
+            c => c.Base = "http://hub.example",                                                      // this app's own address must be https
+            c => c.Name = "bad\nname",
+            c => c.ClientId = "Bad Id",
+        })
+        {
+            var codes = new Codes();
+            spoil(codes);
+            await using var w = await World.CreateAsync(codes.Options());
+            var (status, body, _) = await w.InstallAsync(Codes.Good);
+            Assert.Equal(HttpStatusCode.InternalServerError, status);
+            Assert.Equal("server_error", World.ErrorCode(body));
+            Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+            Assert.DoesNotContain("connect.installed", await w.HistoryAsync());
+        }
+        // an address of the granter that does not come from the hook is the one the request came to; plain http to a name is no address for a key
+        var plain = new Codes { Base = null };
+        await using var v = await World.CreateAsync(plain.Options());
+        Assert.Equal(HttpStatusCode.OK, (await v.InstallAsync(Codes.Good)).Status);              // the test host answers on http://localhost: this machine
+        Assert.Equal("http://localhost", await v.Db.ScalarAsync<string>("select base_url from connected_apps"));
+        // unknown rights are dropped, the known ones stay
+        var mixed = new Codes { Scopes = ["demo.write", "no.such", "demo.write"] };
+        await using var m = await World.CreateAsync(mixed.Options());
+        var answer = JsonDocument.Parse((await m.InstallAsync(Codes.Good)).Body).RootElement;
+        Assert.Equal(["demo.write"], answer.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
+    }
+
+    [Fact]
+    public async Task A_hook_that_throws_in_an_install_undoes_it_and_the_hooks_own_writes()
+    {
+        var throwing = new Codes().Options() with { OnGranted = (_, _, _) => throw new InvalidOperationException("boom") };
+        await using var w = await World.CreateAsync(throwing);
+        var (status, body, _) = await w.InstallAsync(Codes.Good);
+        Assert.Equal(HttpStatusCode.InternalServerError, status);
+        Assert.Equal("server_error", World.ErrorCode(body));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        var hookFails = new Codes().Options() with { Install = (_, _, _) => throw new InvalidOperationException("boom") };
+        await using var v = await World.CreateAsync(hookFails);
+        Assert.Equal(HttpStatusCode.InternalServerError, (await v.InstallAsync(Codes.Good)).Status);
+        // a refusal of the hook is not a failure: what it wrote is committed (a burnt code stays burnt)
+        var wrote = new Codes().Options() with
+        {
+            Install = async (tx, call, ct) =>
+            {
+                await tx.ExecAsync("insert into account_audit (at, user_name, event, ip, detail) values (now(), 'hook', 'hook.burnt', null, null)", ct);
+                return ConnectInstallResult.Refused(true, "burnt");
+            },
+        };
+        await using var x = await World.CreateAsync(wrote);
+        Assert.Equal("invalid_grant", World.ErrorCode((await x.InstallAsync(Codes.Good)).Body));
+        Assert.Contains("hook.burnt", await x.HistoryAsync());
     }
 
     private sealed class SpendsWithoutStepUp : IService { public ServiceInfo Info => new(Op.Write, "x") { SpendsProof = true }; }
