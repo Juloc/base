@@ -346,7 +346,7 @@ public partial class RuleFileTests
     {
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and the "+" and "⋯" of the page at its end
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*30px", styles);   // one fixed, round box, never wider than the screen
+        Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
         Assert.Matches(@"\.pill \.tab, \.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles);                       // a place is a round button of a fixed width, every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
@@ -377,7 +377,7 @@ public partial class RuleFileTests
                 Assert.StartsWith("--", line);
         // the person's density is a checked setting, and a phone keeps its targets (MOBILE-01)
         Assert.Matches(@"OneOf\(""density"", SettingScope\.Person, ""app"", ""compact"", ""normal"", ""airy""\)", Repo.Read("src", "Base.Web", "Settings", "SettingRules.cs"));
-        Assert.Matches(@"pointer: coarse[^{]*\{[^}]*--row-h:\s*max\(48px", tokens);
+        Assert.Matches(@"pointer: coarse[^{]*\{[^}]*--row-h:\s*48px", tokens);
     }
 
     [Fact]
