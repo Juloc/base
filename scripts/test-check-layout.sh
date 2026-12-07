@@ -85,6 +85,27 @@ sed -i 's|^    group_add: \["10002"\]|&\n    read_only: true|' "$app/docker-comp
 run
 check "a second hardening key on the app still fails" has "OPS-02 .*read_only on app"
 cp "$orig" "$app/docker-compose.yml"
+# the app holds the machine's Docker socket (OPS-02, "# docker: <reason>" inside its service): one group_add with the machine's docker gid, a number
+docker_app() { sed "s|^    build: \.|&\n$1|; s|^      - data:/data|&\n$2|" "$orig"; }      # $1 the mark line(s), $2 the group_add lines
+mark='    # docker: the app starts and stops containers through the socket'
+dock() { docker_app "$1" "$2" > "$app/docker-compose.yml"; run; }
+dock "$mark" '    group_add: ["998"]'
+check "a marked app with one numeric group_add passes" bash -c '! grep -E "OPS-0[12]" "$1" && grep -qx 0 "$2"' _ "$tmp/out" "$tmp/code"
+dock "$mark" '    group_add:\n      - 998'
+check "the list form of one numeric group passes" bash -c '! grep -E "OPS-0[12]" "$1" && grep -qx 0 "$2"' _ "$tmp/out" "$tmp/code"
+dock "" '    group_add: ["998"]'
+check "an unmarked app with a group_add fails" has "OPS-02 .*group_add on app"
+dock "$mark" '    group_add: ["998", "999"]'
+check "a marked app with two groups fails" has "OPS-02 .*group_add on app"
+dock "$mark" '    group_add: ["docker"]'
+check "a marked app with a group name (not a number) fails" has "OPS-02 .*group_add on app.*number"
+dock "$mark\n    # docker: and again" '    group_add: ["998"]'
+check "two marks fail" has "OPS-02 .*more than one # docker:"
+dock '    # docker:' '    group_add: ["998"]'
+check "a mark without a reason fails" has "OPS-02 .*# docker: .*reason"
+dock "$mark" '    group_add: ["998"]\n    read_only: true'
+check "a marked app still may not carry another hardening key" has "OPS-02 .*read_only on app"
+cp "$orig" "$app/docker-compose.yml"
 
 echo "an app with each fault"
 p="$app/src/LayApp"
