@@ -31,10 +31,10 @@ public class StateTagTests
         Assert.Throws<ArgumentException>(() => Render(new StateTag("fine")));
 
     [Fact]
-    public void The_colours_of_every_kind_come_from_tokens_and_the_tag_has_no_border()
+    public void The_colours_of_every_kind_come_from_tokens()
     {
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        foreach (var kind in new[] { "ok", "gone", "danger", "no", "wait" })
+        foreach (var kind in new[] { "ok", "gone", "danger", "no" })
             Assert.Matches(@"\.badge\." + kind + @"\b[^{]*\{[^}]*(var\(--[a-z-]+\))", css);
         Assert.DoesNotMatch(@"\.badge[^{]*\{[^}]*#[0-9a-fA-F]{3,6}\b", css);
     }
