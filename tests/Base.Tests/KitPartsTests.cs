@@ -41,6 +41,29 @@ public class KitPartsTests
         Assert.DoesNotContain("class=\"mark", Render(new Meter(62, 100)));
     }
 
+    [Theory]
+    [InlineData(1950, 2000, "meter-w-98")]
+    [InlineData(1990, 2000, "meter-w-100")]
+    [InlineData(2000, 2000, "meter-w-100")]
+    [InlineData(2500, 2000, "meter-w-100")]
+    [InlineData(94, 100, "meter-w-94")]
+    public void The_fill_of_a_meter_is_a_class_that_never_passes_the_whole_bar(int value, int max, string fill)
+    {
+        Assert.Contains("mfill " + fill + "\"", Render(new Meter(value, max)));
+        Assert.Contains("mfill " + fill + "\"", Render(new Meter((double)value, max)));
+    }
+
+    // The fill grows with the spring curve, which overshoots by about 4.5 %: a bar at 98 % passed the end of its track
+    // while it grew (reported by the pages app, a meter at 1950 of 2000; 94 % stayed inside).
+    [Fact]
+    public void The_fill_of_a_meter_is_held_inside_its_track_also_while_it_grows()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var rule = System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*animation:[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Assert.Single(rule);
+        Assert.Contains("max-width: 100%", rule[0].Value);
+    }
+
     [Fact]
     public void A_countdown_is_calm_far_away_amber_within_the_hour_and_red_when_it_has_passed()
     {
