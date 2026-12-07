@@ -110,6 +110,12 @@ public static class BaseApp
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder
         services.AddSingleton<Base.Web.Files.FileUploads>();
+        if (options.Files is not null)
+        {
+            services.AddSingleton<Base.Web.Files.FileThumbnails>();      // the thumbnails of pictures (FILE-06): an observer with its own background worker
+            services.AddSingleton<Base.Web.Files.IFileObserver>(sp => sp.GetRequiredService<Base.Web.Files.FileThumbnails>());
+            services.AddHostedService(sp => sp.GetRequiredService<Base.Web.Files.FileThumbnails>());
+        }
         if (options.Files is not null) services.AddHostedService<Base.Web.Files.FilePurgeWorker>();      // the purge, the sweep of the disk and the temporary files; only for an app that has the file part
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
         services.AddBaseAi();                            // the AI through the hub (AI-01): the key store and the one client; no code of it is new in 1.0

@@ -90,6 +90,7 @@ public static class RawDoors
     [
         new("POST", FilePaths.Upload, DoorProof.Session),
         new("GET", FilePaths.DownloadPattern, DoorProof.Session),
+        new("GET", FilePaths.ThumbPattern, DoorProof.Session),
         .. (options.Share ? [new RawDoor("GET", FilePaths.PublicPattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
     ];
 
