@@ -159,7 +159,8 @@ public partial class RegistrationTests
             Assert.Equal(HttpStatusCode.NotFound, (await w.VisitAsync("/register")).Response.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await w.FormAsync("/register", null, ("user", "eve"), ("password", Password))).Response.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await w.VisitAsync("/people/invite", mia.Who)).Response.StatusCode);
-            Assert.Equal(HttpStatusCode.NotFound, (await w.FormAsync("/people/invite", mia.Who, ("name", "eve"))).Response.StatusCode);
+            // a page that is not mapped answers a post of a signed-in person as any unknown address does (405 here); a page that is mapped but closed says 404
+            Assert.Contains((await w.FormAsync("/people/invite", mia.Who, ("name", "eve"))).Response.StatusCode, registration ? new[] { HttpStatusCode.NotFound } : new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
             Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from users where lower(name) = 'eve'"));
             Assert.DoesNotContain("href=\"/register\"", (await w.VisitAsync("/sign-in")).Html);                // no link to it either
             Assert.Empty(w.Hook.Asked);
@@ -250,7 +251,7 @@ public partial class RegistrationTests
         Assert.DoesNotContain("name=\"code\"", form.Html);                                          // no code of a log: the page is for strangers
         Assert.Contains("href=\"/register\"", (await w.VisitAsync("/sign-in")).Html);               // the sign-in page leads to it
 
-        var (first, step2, secret, done, _) = await w.RegisterAsync("Eve", hint: "calendar");
+        var (first, step2, secret, _, _) = await w.RegisterAsync("Eve", hint: "calendar", finish: false);
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Contains("aria-label=\"Step 2 of 2\"", step2);
         Assert.Equal(RecoveryCodes.Count, Regex.Matches(step2, """<span>[A-Z0-9]{4}(?:-[A-Z0-9]{4}){3}</span>""").Count);
@@ -259,7 +260,8 @@ public partial class RegistrationTests
         Assert.DoesNotContain(">eve<", (await w.VisitAsync("/people", w.Admin.Who)).Html);
         Assert.Empty(w.Hook.Joined);
 
-        Assert.Equal(HttpStatusCode.SeeOther, done!.StatusCode);
+        var (done, _) = await w.FormAsync("/register", null, ("step", "2"), ("user", "Eve"), ("totp", w.Kit.Accounts.Code(secret)), ("saved", "1"), ("for", "calendar"));
+        Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         var cookie = StartAppKit.SetCookie(done, StartAppKit.Cookie).Value;
         Assert.NotEmpty(cookie!);
         Assert.Equal("active", await w.StateOf("eve"));
@@ -461,7 +463,7 @@ public partial class RegistrationTests
         var secret = SecretText().Match(step1.Html).Groups[1].Value.Replace(" ", "");
 
         w.Hook.Throw = true;
-        await Assert.ThrowsAnyAsync<Exception>(async () => await w.Kit.Accounts.People.FinishInviteAsync(anna.Invite.Token, w.Kit.Accounts.Code(secret), TestAccounts.Ip, "test agent"));
+        await Assert.ThrowsAnyAsync<Exception>(async () => await w.Kit.App.Services.GetRequiredService<PeopleService>().FinishInviteAsync(anna.Invite.Token, w.Kit.Accounts.Code(secret), TestAccounts.Ip, "test agent"));
         Assert.Equal("invited", await w.StateOf("anna"));                                              // not active, the link not used
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from invites where used_at is not null"));
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from user_settings where key = 'hooked'"));      // the row the hook wrote is gone with it
