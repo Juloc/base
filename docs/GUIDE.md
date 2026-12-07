@@ -553,6 +553,17 @@ For an app whose accounts are local and that lets people come in without the adm
    It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
 4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
 
+## Files of a person and links to them (decision 407 and 408, FILE-01 to FILE-05)
+
+An app that keeps documents (an invoice on an entry, a photo on a task) takes the file part of the base and writes no door of its own. Four steps.
+
+1. **Switch it on.** `BaseAppOptions.Files = new FilesOptions()` (`Share: false` for an app that must not send a file out by a link). The bytes go to the `files` folder of the data volume (`BASE_DATA`, OPS-01), so the volume must be backed up with the database. Two settings appear on `/settings/installation`: the largest file (`files.max_mb`, 50) and the space of a person (`files.quota_mb`, 2048). Add a place `/files` to your menu if people should find their files in one list.
+2. **Show the files of a thing.** In the page of the thing call the service `ListFiles` once (`new FileQuery(ownerKey)`, the key is your own label: `"item:" + id`; it is checked: `kind:id` of letters, digits, `_` and `-`), map the rows to `AttachmentEntry` and put `new Attachments(ownerKey, entries, returnTo)` in a `Card`; `CanUpload = false` for a person who may only read. The owner key is a LABEL, not a permission: the base checks that the file is the person's own, your page checks that the person may see the thing (`Items` shows how). Count it as one service call and one trip (a batch of three statements) in your page budget.
+3. **Let another person read a file** only through your own rule: `services.AddSingleton<IFileAccess, MyAccess>()` with `MayReadAsync(caller, file, ct)`. It is asked only when the file is not the caller's own, so an owner is never slowed by it and a missing rule means nobody else reads. Do not read the table yourself.
+4. **React to a file** with an `IFileObserver` (`SavedAsync`, `RemovedAsync`): the place for a thumbnail or an index; an exception in an observer is logged and does not undo the file.
+
+What you get without writing it: `POST /files/upload` (a plain multipart form; with script `FileDrop` takes dropped files), `GET /files/<id>` for the owner, `/files` (the list and the space), the confirm and delete questions, the card on `/account`, and, with `Share`, the link pages and `GET /f/<token>`. What you must know: a file is served as an attachment with the type its bytes say, never the type the browser declared; the name shown is cleaned; a person deletes a file and it is gone for every link at once, its bytes a day later. The public address of a link is made from the request's origin: set `site.address` and a proxy that tells the app its host (`ProxyTrust`) before you hand out links.
+
 ## If nobody can sign in: the emergency access (decision 384, AUTH-16)
 
 The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):

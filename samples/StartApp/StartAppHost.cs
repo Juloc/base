@@ -24,6 +24,8 @@ public static class StartAppHost
         Migrations = [Migrations],
         Description = new Localized("A small list of things to remember.", "Eine kleine Liste von Dingen, die man nicht vergessen will."),
         Icon = "bookmark",
+        // the file part (decision 407): a person keeps files, attaches them to an entry and shares one by link; the page /files is in the menu
+        Files = new FilesOptions(),
         // the one setting of the list: the person's own filter, which is also the default of the "open only" choice
         Settings = [SettingRule.Bool("items.hideDone", SettingScope.Person)],
         // the menu: the list, and the settings at the foot (and in the person menu)
@@ -31,6 +33,7 @@ public static class StartAppHost
         [
             new("/", "nav.items", "list", "items.read"),
             new("/ask", "nav.ask", "spark", "items.read"),
+            new(FilePaths.List, "nav.files", "folder", Permissions.Session),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
         ],
         Roles =
