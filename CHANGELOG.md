@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.26 (on dev; the release will be 2.0.0)
+
+*Page templates, part B: the month grid and a better files page (decision 413).* New part `MonthGrid` (`MonthChip`, `MonthDay`; weeks by seven days, today marked, chips or a count, links; the month chosen by `PeriodStepper`), in the kit and the catalogue. The start app gets the page `/timeline` (the grid beside a `DayList` of the month) and a nullable `due` day on its entries (migration `002_due.sql`, a date field in the forms, `NewItem` and `ItemChange` take `Due`). The page `/files` of every app with `Files` now has a list/grid switch (`?view=grid`), an order (`?sort=name|size|date`), thumbnails in the grid and a low upload row beside the space; `FileTile` takes an `Actions` menu and a `MetaPart`, `FileGrid` a list, `FileMenu` is the one place of a file's menu and of the type rules (`Attachments` uses it), `AttachmentMeta` is the second line of a file.
+
+**What breaks:** nothing. An app made from the start app gets migration 002 with it.
+
 ## 2.0.0-dev.25 (on dev; the release will be 2.0.0)
 
 *Notifications as cards on the phone (decision 411, SHELL-05).* Up to 599 px the notification sheet and page show the entries as cards of the lock-screen mockup: joined by a 3 px seam per app, "App · time" above the title, no group heading. `NoticeList` writes one more span (`notice-from`) per entry, hidden on a wide screen. **What breaks:** nothing; CSS and one span.
