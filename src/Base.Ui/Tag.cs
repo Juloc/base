@@ -67,7 +67,7 @@ public sealed class Tag
     public static readonly Tag Figure = E("figure"), Figcaption = E("figcaption"), BChart = E("b-chart"), BFeed = E("b-feed"), BDays = E("b-days"), BPicker = E("b-picker"), BPanel = E("b-panel"), BDrop = E("b-drop"), BRegion = E("b-region");
 
     // step 7d: the element of a time (a moment the page names, with its machine-readable form)
-    public static readonly Tag Time = E("time"), BCopy = E("b-copy"), BZone = E("b-zone");
+    public static readonly Tag Time = E("time"), BCopy = E("b-copy"), BZone = E("b-zone"), BPasskey = E("b-passkey");
 
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }

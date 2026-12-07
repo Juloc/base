@@ -188,6 +188,17 @@ table.add = Add
 copy.label = Copy
 copy.done = Copied
 copy.failed = Copying is not possible here. The text is selected.
+passkey.sign_in = Sign in with a passkey
+passkey.add = Add a passkey
+passkey.confirm = Confirm with a passkey instead
+passkey.or_password = or with a password
+passkey.name = Name of the passkey
+passkey.default_name = Passkey
+passkey.busy = Waiting for your device ...
+passkey.failed = The passkey was not accepted. Please try again, or use your password.
+passkey.limit = You have the most passkeys there can be. Remove one first.
+passkey.wait = Too many attempts. Please wait a minute and try again.
+passkey.unavailable = Passkeys are not set up on this installation.
 shell.badge_new = Something new here
 shell.badge_attention = Needs attention
 # step 7b: the chart, the live feed, the day list, the category picker, the side panel and the file drop

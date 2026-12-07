@@ -1482,6 +1482,19 @@ b-copy > .copy-btn[hidden] { display: none; }
 b-copy.copied > .copy-btn { color: var(--ok-ink, var(--accent-ink)); }
 
 
+/* ---------- Passkey.css ---------- */
+/* The part of the passkey ceremony (Passkey.cs): its buttons exist only with script, where their room is held from the first paint, so nothing jumps when the element is upgraded. A browser without WebAuthn gives the room back. Only tokens. */
+b-passkey { display: flex; flex-direction: column; gap: var(--s3); }
+b-passkey > [hidden] { display: none; }
+@media (scripting: enabled) {
+  b-passkey > .btn[hidden], b-passkey > .input[hidden] { display: inline-flex; visibility: hidden; }     /* the room is held until the element is upgraded (the script shows them) */
+  b-passkey > .auth-or[hidden] { display: flex; visibility: hidden; }
+  b-passkey > .passkey-msg[hidden] { display: none; }
+}
+b-passkey.unsupported { display: none; }
+b-passkey > .passkey-name { width: 100%; }
+
+
 /* ---------- DayList.css ---------- */
 /* The day list drawn by the server (DayList.cs, DayList.js): the look is the 0.x look (base.css .day-*). This file adds what real markup needs: a row that is a link, the plain check boxes of choosing,
  * the "Earlier" and "Later" links and where the band sticks. What exists only with script shows through (scripting: enabled) from the first paint and holds its room (SHELL-02). */
