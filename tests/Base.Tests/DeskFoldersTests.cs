@@ -61,14 +61,24 @@ public class DeskFoldersTests
     private static async Task<HttpStatusCode> Form(StartAppKit kit, TestPerson who, params (string, string)[] fields) =>
         (await kit.Client.SendAsync(kit.Post("/probe-grid", who, who.FormToken, fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2))), TestContext.Current.CancellationToken)).StatusCode;
 
+    // jsonb keeps its own order of keys and spaces: compare the value, not the text
+    private static string? Canon(string? json) => json is null ? null : Sorted(System.Text.Json.Nodes.JsonNode.Parse(json))!.ToJsonString();
+
+    private static System.Text.Json.Nodes.JsonNode? Sorted(System.Text.Json.Nodes.JsonNode? n) => n switch
+    {
+        System.Text.Json.Nodes.JsonObject o => new System.Text.Json.Nodes.JsonObject(o.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => KeyValuePair.Create(p.Key, Sorted(p.Value)))),
+        System.Text.Json.Nodes.JsonArray a => new System.Text.Json.Nodes.JsonArray(a.Select(Sorted).ToArray()),
+        _ => n?.DeepClone(),
+    };
+
     private static async Task<string?> Stored(StartAppKit kit, TestPerson who, string key) =>
-        await kit.Db.ScalarAsync<string?>("select max(value::text) from user_settings where user_id = $1 and key = $2", who.Id, key);
+        Canon(await kit.Db.ScalarAsync<string?>("select max(value::text) from user_settings where user_id = $1 and key = $2", who.Id, key));
 
     // the folders of a rendered page as "name:app,app", from the buttons of the grid and their panels
     private static string[] FoldersIn(string html)
     {
         var start = html.IndexOf("class=\"d-start", StringComparison.Ordinal);
-        var grid = html[start..html.IndexOf("</b-desk>", start, StringComparison.Ordinal)];
+        var grid = Regex.Replace(html[start..html.IndexOf("</b-desk>", start, StringComparison.Ordinal)], "<template.*?</template>", "", RegexOptions.Singleline);
         return [.. Regex.Matches(grid, "<div class=\"fo\"[^>]*><div class=\"ft\">([^<]*)</div><div class=\"tiles\">(.*?)</div>", RegexOptions.Singleline)
             .Select(m => m.Groups[1].Value + ":" + string.Join(",", Regex.Matches(m.Groups[2].Value, "data-app=\"([^\"]+)\"").Select(a => a.Groups[1].Value)))];
     }
@@ -100,12 +110,12 @@ public class DeskFoldersTests
 
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"folder\",\"name\":\"Work\",\"apps\":[\"todo\",\"calendar\",\"notes\"]}"));
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"folder\",\"name\":\"Play\",\"apps\":[\"notes\",\"files\"]}"));        // notes moves
-        Assert.Equal("[{\"name\":\"Work\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"Play\",\"apps\":[\"notes\",\"files\"]}]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[{\"name\":\"Work\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"Play\",\"apps\":[\"notes\",\"files\"]}]"), await Stored(kit, person, "desk.folders"));
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"folder\",\"name\":\"Work\",\"apps\":[\"todo\"]}"));              // one app left: no folder
-        Assert.Equal("[{\"name\":\"Play\",\"apps\":[\"notes\",\"files\"]}]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[{\"name\":\"Play\",\"apps\":[\"notes\",\"files\"]}]"), await Stored(kit, person, "desk.folders"));
         // a rename keeps the place of the folder
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"folder\",\"was\":\"Play\",\"name\":\"Fun\",\"apps\":[\"notes\",\"files\"]}"));
-        Assert.Equal("[{\"name\":\"Fun\",\"apps\":[\"notes\",\"files\"]}]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[{\"name\":\"Fun\",\"apps\":[\"notes\",\"files\"]}]"), await Stored(kit, person, "desk.folders"));
     }
 
     [Fact]
@@ -118,19 +128,19 @@ public class DeskFoldersTests
         // todo is in two folders (the first keeps it), "Lone" has one app (dissolves), the rest stays
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person,
             "{\"kind\":\"folders\",\"folders\":[{\"name\":\"A\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"B\",\"apps\":[\"todo\",\"notes\",\"files\"]},{\"name\":\"Lone\",\"apps\":[\"docker\"]}]}"));
-        Assert.Equal("[{\"name\":\"A\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"B\",\"apps\":[\"notes\",\"files\"]}]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[{\"name\":\"A\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"B\",\"apps\":[\"notes\",\"files\"]}]"), await Stored(kit, person, "desk.folders"));
         // the same name twice, a name too long, too many folders: refused, nothing written
         Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"folders\",\"folders\":[{\"name\":\"A\",\"apps\":[\"a1\",\"a2\"]},{\"name\":\"a\",\"apps\":[\"b1\",\"b2\"]}]}"));
         Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"folders\",\"folders\":[{\"name\":\"" + new string('n', 41) + "\",\"apps\":[\"a1\",\"a2\"]}]}"));
         Assert.Equal(HttpStatusCode.BadRequest, await Json(kit, person, "{\"kind\":\"folders\"}"));
-        Assert.Equal("[{\"name\":\"A\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"B\",\"apps\":[\"notes\",\"files\"]}]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[{\"name\":\"A\",\"apps\":[\"todo\",\"calendar\"]},{\"name\":\"B\",\"apps\":[\"notes\",\"files\"]}]"), await Stored(kit, person, "desk.folders"));
 
         // the order of the favourites: the same apps, another order; an app that is no favourite is not added by it
         await Json(kit, person, "{\"kind\":\"favourite\",\"value\":\"todo\"}");
         await Json(kit, person, "{\"kind\":\"favourite\",\"value\":\"notes\"}");
         await Json(kit, person, "{\"kind\":\"favourite\",\"value\":\"files\"}");
         Assert.Equal(HttpStatusCode.NoContent, await Json(kit, person, "{\"kind\":\"order\",\"apps\":[\"files\",\"todo\",\"docker\",\"notes\"]}"));
-        Assert.Equal("[\"files\",\"todo\",\"notes\"]", await Stored(kit, person, "desk.favourites"));
+        Assert.Equal(Canon("[\"files\",\"todo\",\"notes\"]"), await Stored(kit, person, "desk.favourites"));
     }
 
     // ---- without script ----
@@ -162,7 +172,7 @@ public class DeskFoldersTests
         await Form(kit, person, ("kind", "folder"), ("name", "Work"), ("apps", "todo"), ("apps", "calendar"));
         await Form(kit, person, ("kind", "folder"), ("was", "Work"), ("name", "Work"), ("delete", "1"), ("apps", "todo"), ("apps", "calendar"));
         Assert.Empty(FoldersIn(await Seen(kit, person)));
-        Assert.Equal("[]", await Stored(kit, person, "desk.folders"));
+        Assert.Equal(Canon("[]"), await Stored(kit, person, "desk.folders"));
     }
 
     [Fact]
@@ -176,7 +186,7 @@ public class DeskFoldersTests
 
         var html = await Seen(kit, person);
         var start = html.IndexOf("class=\"d-start", StringComparison.Ordinal);
-        var grid = html[start..html.IndexOf("</b-desk>", start, StringComparison.Ordinal)];
+        var grid = Regex.Replace(html[start..html.IndexOf("</b-desk>", start, StringComparison.Ordinal)], "<template.*?</template>", "", RegexOptions.Singleline);
         // the form of the folder (in its panel) and the form for a new folder: method post, the token, the kind, a text field of at most 40 and a box for every app
         var forms = Regex.Matches(grid, "<form[^>]*method=\"post\"[^>]*>(?:(?!</form>).)*name=\"kind\" value=\"folder\"(?:(?!</form>).)*</form>", RegexOptions.Singleline).Select(m => m.Value).ToList();
         Assert.Equal(2, forms.Count);
@@ -210,8 +220,9 @@ public class DeskFoldersTests
                 Assert.Matches("(?m)^" + Regex.Escape(key) + " = .+$", Repo.Read("src", "Base.Ui", "Texts", lang + ".txt"));
 
         // the catalogue's plain grid (no desk behind it) has neither the script nor the forms
-        var plain = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", person.Token), TestContext.Current.CancellationToken));
+        var plain = HtmlWriterTests.Render((ref Html h) => new AppGrid(Apps, DeskState.Empty, null, "/").Write(ref h), HtmlWriterTests.Texts([("grid.search", "Search"), ("grid.search_go", "Go")]));
         Assert.DoesNotContain("<b-grid", plain);
+        Assert.DoesNotContain("<form class=\"stack\"", plain);
     }
 
     // ---- the script ----
