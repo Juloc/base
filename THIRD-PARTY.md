@@ -17,6 +17,8 @@ A variable font in the woff2 format, licensed under the SIL Open Font License 1.
 | Font | Used for | File | Source | Copyright |
 |---|---|---|---|---|
 | Inter Tight (variable, upright, weights 100 to 900) | text and headings | `Kit/fonts/InterTightVariable.woff2` (229 KB) | `ofl/intertight/InterTight[wght].ttf` of github.com/google/fonts (built from github.com/rsms/inter-gf-tight), packed to woff2 without any change to the glyphs or the axis (fontTools, brotli) | Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight); licence `Kit/fonts/InterTight-OFL.txt` |
+| Manrope (variable, upright, Latin, weights 200 to 800) | text and headings, when an app chooses it (`Look.Font`) | `Kit/fonts/ManropeVariable.woff2` (24 KB) | the npm package `@fontsource-variable/manrope` 5.3.2 (github.com/fontsource/font-files), built from `ofl/manrope` of github.com/google/fonts (github.com/googlefonts/manrope); used as downloaded | Copyright 2019 The Manrope Project Authors (https://github.com/googlefonts/manrope); SIL OFL 1.1, `Kit/fonts/Manrope-OFL.txt` |
+| IBM Plex Sans (variable, upright, Latin, weights 100 to 700) | text and headings, when an app chooses it (`Look.Font`) | `Kit/fonts/IBMPlexSansVariable.woff2` (46 KB) | the npm package `@fontsource-variable/ibm-plex-sans` (github.com/fontsource/font-files), built from `ofl/ibmplexsans` of github.com/google/fonts (github.com/IBM/plex); used as downloaded | Copyright 2019 IBM Corp.; SIL OFL 1.1, `Kit/fonts/IBMPlexSans-OFL.txt` |
 
 Before 1.1 the base carried Inter and Space Grotesk; both are gone.
 
