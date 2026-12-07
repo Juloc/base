@@ -308,6 +308,19 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Widget tiles", "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of four), each a box of a fixed height, so a tile never changes its room (SHELL-02). WidgetFrame(entry, size, action) writes one: a skeleton of the exact box, the content, a grip that only the script shows (Widgets.js orders the tiles by dragging) and the context menu (the sizes the widget has, earlier, later, remove; posts to the desktop page, kind widget and widget_move). The content of an app's widget is its own Widget part (a Part that draws for ?size=), shown in a sandboxed frame of the tile's size, never as foreign markup in the desk; a host's own tile may pass its own content (WidgetEntry.Content) as here. The person chooses at /base/catalog/desk?widgets=1.", typeof(WidgetFrame), typeof(WidgetEntry), typeof(Widget), typeof(WidgetSize))]
+    private static IComponent WidgetTilesExample()
+    {
+        // show
+        var number = new WidgetEntry("todo", "Todo", "open", "Open tasks", [WidgetSize.Small, WidgetSize.Wide], "/base/catalog", new El(Tag.Div, new El(Tag.B, new Text("7")), new El(Tag.Span, new Text("tasks open"))).Class("d-big"));
+        var dates = new WidgetEntry("calendar", "Calendar", "today", "Today", [WidgetSize.Wide, WidgetSize.Large], "/base/catalog", new RowList(new ListRow(null, new Text("Dentist"), new Text("10:30")), new ListRow(null, new Text("Training"), new Text("18:30"))) { Variant = ListVariant.Dense });
+        return new El(Tag.Div,
+            new WidgetFrame(number, WidgetSize.Small, "/base/catalog"),
+            new WidgetFrame(dates, WidgetSize.Wide, "/base/catalog"),
+            new WidgetFrame(dates, WidgetSize.Large, "/base/catalog")).Class("wg-showcase");
+        // end
+    }
+
     [Example("Actions", "Context menu", "The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on a touch screen (about half a second) or the Menu key / Shift+F10; Escape and a press outside close it. ContextMenu(kind, menu, host) writes the custom element b-context around the host and its existing Menu; kind is app, dock, window or desk. Without script the Menu's own \"⋯\" is there, so nothing needs the script (PAGE-01). The changes of the desk post to the page of the desktop, which hands the fields to ChangeDesk (DeskChange.FromForm).", typeof(ContextMenu))]
     private static IComponent ContextMenuExample()
     {

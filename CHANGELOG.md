@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.18 (on dev; the release will be 2.0.0)
+
+*Widget tiles (slice 13, decision 402, SHELL-04).* Three fixed sizes (`WidgetSize`: 1x1, 2x1, 2x2), `Widget : Part` (an app's widget: `Content(size)`, a bare page at `/widgets/<name>`), `BaseAppOptions.Widgets` (`WidgetInfo`), `/api/about` with an optional `widgets` list, `WidgetEntry`, `WidgetFrame`, `WidgetCatalog.Own` and `WidgetCatalog.FromAbout` (for a hub; nothing a foreign app says is trusted), `DeskFrame.WidgetCatalog` and `WidgetsOpen`, `ChangeDesk` kinds `widget_move` and `widgets`, the picker `?widgets=1`, the element `b-widgets` (`Widgets.js`, drag by the grip), the tile's context menu (kind `widget`, `ContextMenu.Mark`), `SecurityHeaders.FrameSelfKey` and `WidgetPageKey`, `Tag.Iframe`, `Tag.BWidgets`, the texts `desk.widget*`, a catalogue entry "Widget tiles" and the demo desk with three tiles. Another app's widget is shown in a sandboxed frame of the exact tile size, never as markup in the desk; no new connect scope.
+
+**What breaks:** `DeskFrame.Widgets` and `Launcher.Widgets` (loose components) are gone for `DeskFrame.WidgetCatalog`; the `widget` change of `ChangeDesk` with a widget that is there now changes its size where it stands instead of moving it to the end; a Desktop page that frames a widget of its own server has `frame-src 'self'`.
+
 ## 2.0.0-dev.17 (on dev; the release will be 2.0.0)
 
 *Four seams for an app that is itself a hub (decision 400).* `BaseAppOptions.RawDoors` (an app's own endpoints that are no page, in the base's one list: `RawDoors.Of`, `RawDoors.Check`, `RawDoors.ReservedFor`); `GoOn.Allowed` takes `http://<name>.localhost[:port]` (https unchanged, no other http host); `Facts` is a public part with a catalogue entry; `Place.Check` (a check on the person, from memory) hides a place in the menu and the search of the desk while the page still checks its own permission.
