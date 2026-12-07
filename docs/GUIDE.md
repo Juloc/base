@@ -486,6 +486,24 @@ Four small things the move of JulOS needed; any app may use them.
 - **`Facts`.** `new Facts(("people.col.role", new Text("Member")), ("people.col.state", new Badge(...)))` writes the list of facts; replace your stopgap with it.
 - **A place for one person.** `new Place("/centre", "centre.title", Ic.Key, "base.people", Check: c => c.Name == owner)` shows the place only to the owner in the menu and the search; the page must still check, a hidden place is no guard.
 
+## An app that takes people in by itself: registration, approval and the hook (decision 401, AUTH-11)
+
+For an app whose accounts are local and that lets people come in without the administrator doing it for each (JulOS is the example; an ordinary app with a hub keeps the hub's flow).
+
+1. **Switch it on:** `Registration = new RegistrationOptions { Role = "member" }` in `BaseAppOptions` (the role must be one of the app's and not the administrator). From then on `/settings/installation` has the choice "How people come in" with four words: `invite` (the default), `members` (a signed-in person invites at `/people/invite`: link that page where members are), `approval` (`/register` is open, an administrator lets people in at `/people/{id}/approve`; a person who waits is shown on `/people` as "Waiting"), `open` (`/register` is open and signs the person in). Without the option none of these pages exists.
+2. **Link it:** the sign-in page links `/register` itself when a stranger may ask. An app that hosts several things sends `/register?for=<word>`; the word (letters, digits, `._:-`, at most 64) comes back to the hook as `PersonJoined.Hint`.
+3. **Write your own rows in the same transaction:** `services.AddSingleton<IRegistrationHook, MyHook>()` with
+   ```csharp
+   public ValueTask<Error?> CanRegisterAsync(string? hint, CancellationToken ct) => ValueTask.FromResult<Error?>(null);        // optional: say no before step 1
+   public async ValueTask<Error?> JoinedAsync(SqlTx tx, PersonJoined joined, CancellationToken ct)
+   {
+       await tx.ExecAsync("insert into my_members (person, ...) values ($1, ...)", ct, joined.UserId);     // commits with the person, or not at all
+       return null;                                                                                        // an Error (its message is shown) or a throw undoes everything
+   }
+   ```
+   It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
+4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
+
 ## If nobody can sign in: the emergency access (decision 384, AUTH-16)
 
 The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):
