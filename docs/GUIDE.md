@@ -446,6 +446,16 @@ The file must be a regular file with content (a FIFO, a device, a link or a file
 
 After that the first person who signs in through the hub **with the role `admin`** becomes the administrator (the hub gives its owner that role in every app); a central sign-in with another role is refused until an administrator exists (AUTH-09). If the link fails the app is a fresh installation: the setup code in the log still works. An app that wants to test this against its own tests registers `new ConnectClient(handler)` first, as for the asking half, and writes the file before `StartBaseAsync` (see `tests/Base.Tests/InstallLinkTests.cs`).
 
+## If nobody can sign in: the emergency access (decision 384, AUTH-16)
+
+The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):
+
+1. Create an empty file `emergency` in the data folder and restart the app: `docker compose exec app touch /data/emergency && docker compose restart app`.
+2. Read the emergency code in the log (`docker compose logs app`, the line `EMERGENCY ACCESS`), open `/emergency` within 30 minutes and make a new administrator with a password and an authenticator app.
+3. The file is deleted at the start and the code works once. The new account is local: the hub never changes its role. Give the role admin to somebody at the hub, or keep this account, and remove it or demote it in the app when it is not needed.
+
+The page does not exist (404) in an app that was not opened this way, and the history shows `emergency.opened` and `emergency.admin`.
+
 ## Connect an outside account: Google and others (decision 367)
 
 An app that works for a person at another service (Google Tasks, a calendar, a bank) lets the person connect their account there. The base does the whole OAuth 2 flow with PKCE `S256` and keeps the tokens; the app names the provider and uses the token. Nothing of this is mapped until the app names a provider.
