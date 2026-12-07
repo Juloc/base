@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.11 (on dev; the release will be 2.0.0)
+
+Three small fixes. (1) *Meter:* the fill of a meter passed the end of its track while it grew (reported by the pages app, a meter at 1950 of 2000): the growing animation uses the spring curve, which overshoots by about 4.5 %, so a fill at 96 % or more drew past the bar for a moment (94 % stayed inside). `.mfill` now has `max-width: 100%`; the classes the server writes were right (never above `meter-w-100`, values above the total and a total of zero included).
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.10 (on dev; the release will be 2.0.0)
 
 Slice 8 of the desktop shell (decision 392, KIT-04, SHELL-03): **folders in the app grid, arranged like on a phone.** A desktop's grid (`AppGrid.Manage`, set by `DeskFrame` and `Launcher`) shows two small forms without script (the folder's own: name, a box for every app, save, delete; and one for a new folder), posted to the desktop page with the form token and handed to `ChangeDesk` as kind `folder` (`DeskChange.FromForm`, new fields `was` and `delete`). With script the grid is `<b-grid>` (`Components/AppGrid/Grid.js`): a tile dropped on a tile makes a folder of both (named "Folder"/"Ordner", then "Folder 2"), dropped on a folder it joins, dragged out of an open folder it leaves, favourites and the tiles of a folder are put in order by dropping; a mouse drags after 6 px, a finger after a short hold (a swipe still scrolls); Space, the arrow keys, Enter and Escape do the same from the keyboard. The script sends the folders and the order of the favourites through new `ChangeDesk` kinds `folders` (all folders at once) and `order` (favourites), debounced, to `SaveTo` (`DeskFrame.SaveTo`, `Launcher.SaveTo`, `AppGrid.SaveTo`). The server tidies: an app is in one folder at most (`desk.folders` with an app in two folders is refused), a folder of fewer than two apps dissolves (also when the grid draws one whose other apps are unknown). New: `Tag.BGrid`, `Attr.FormNoValidate`, `AppTile.Arrange` (`data-app`), the texts `grid.folder_new` to `grid.moved`, kit classes `grid-new`, `fo-edit`, `grid-pick`, `grid-ghost`, and the fifth script that fetches (listed in `RuleFileTests`).
