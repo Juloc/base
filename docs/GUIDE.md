@@ -161,6 +161,16 @@ No LINQ and no string building on the write path. The writer encodes every value
 
 `Texts/de.txt` and `Texts/en.txt`, lines `key = value`, lower-case keys (letters, digits, dots, dashes), `#` for a comment. Both files hold exactly the same keys (the start fails and `check-app.sh` says so otherwise); German is the default. Use `h.T("key")` or the key where a component takes one; a number or a word goes in as `{name}`. A key that the base has too stops the start, naming the key and both files; take a new name, or write `#! override` on the line above the key in both files to replace the base's text on purpose. A code the server sends (`Error.Invalid("too_many", ...)`) needs `err.too_many` in both files (I18N-02).
 
+## Sending a notification (decision 399, SHELL-05)
+
+Every app has the bell, the page `/notifications` and the toast; the app only says what to tell whom. Inject `Notifier` and call it AFTER the write it tells about has committed (in a page's `Post` after `c.Run` returned, in a worker when its job is done), never inside a write's transaction:
+
+```csharp
+await notifier.SendAsync(personId, new NotificationDraft("backup.late", "The backup is late", "It has not run since yesterday.", "/settings", "warn"), ct);
+```
+
+`kind` is your word for the sort (`a-z`, digits, dot, dash, underscore), the title and body are plain text in the person's language as you choose it, `link` is a path of this server or an https address, `level` is `info`, `ok`, `warn` or `danger`. Give a `Key` when the notification is a state that is told again (a disk at 90 %, then 94 %): the later one replaces the earlier. A wrong draft is an `ArgumentException` at the line that made it. For the phone's push (the next slice) register an `INotificationSink` with `AddSingleton`; the base ships none and a failing one never fails the send. The start app sends one when an entry is ticked off (`ItemDonePage`).
+
 ## A part that arrives late
 
 What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:

@@ -163,6 +163,8 @@ internal static class ShellFrame
                 if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i], info, caller));
             h.Close(Tag.Nav);
         }
+        // the bell: the notifications of the person (SHELL-05, decision 399), counted with the caller, so it costs no trip
+        Bell.WriteSide(ref h, caller.Unread, Bell.Address == path);
         h.Open(Tag.Button); h.Class("person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, MenuId); h.Set(Attr.AriaHasPopup, "menu");
         Initial(ref h, caller.Name);
         h.Open(Tag.Span); h.Class("person-name"u8); h.Text(caller.Name); h.Close(Tag.Span);
@@ -177,6 +179,7 @@ internal static class ShellFrame
         Brand(ref h, info, home, "head-brand"u8);
         h.Open(Tag.Div); h.Class("shell-title"u8); h.Set(Attr.AriaHidden, "true"); if (titleKey is not null) h.T(titleKey); else if (titleText is not null) h.Text(titleText); h.Close(Tag.Div);
         h.Open(Tag.Span); h.Class("grow"u8); h.Close(Tag.Span);
+        Bell.Write(ref h, caller.Unread, "head-bell");
         h.Open(Tag.Button); h.Class("person-button"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.AriaLabel, "shell.person_menu"); h.Set(Attr.AriaHasPopup, "menu"); h.Set(Attr.PopoverTarget, MenuId);
         Initial(ref h, caller.Name);
         h.Close(Tag.Button);
@@ -212,6 +215,7 @@ internal static class ShellFrame
         h.Close(Tag.Div);
 
         PersonMenu(ref h, info, scope, caller, next, current);
+        NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
     }

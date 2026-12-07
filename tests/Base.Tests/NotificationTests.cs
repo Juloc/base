@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Base.Accounts;
 using Base.Service;
+using Base.Ui;
 using Base.Web;
 using Base.Web.Desk;
 using Base.Web.Notifications;
@@ -142,13 +143,13 @@ public class NotificationTests
         Assert.True(rows.Single(r => r.Id == a1).Read);
         Assert.False(rows.Single(r => r.Id == a2).Read);
 
-        await Post(kit, ann, "/notifications", new("do", "all"));
+        await Post(kit, ann, "/notifications", new KeyValuePair<string, string>("do", "all"));
         Assert.All(await List(kit, ann), n => Assert.True(n.Read));
         Assert.False((await List(kit, bob)).Single().Read);                              // Bob's stay as they were
 
         await Post(kit, ann, "/notifications", new("do", "dismiss"), new("id", a2.ToString()));
         Assert.Equal([a1], (await List(kit, ann)).Select(n => n.Id));
-        await Post(kit, ann, "/notifications", new("do", "clear"));
+        await Post(kit, ann, "/notifications", new KeyValuePair<string, string>("do", "clear"));
         Assert.Empty(await List(kit, ann));
         Assert.Single(await List(kit, bob));
         Assert.True(b1 > 0);
@@ -316,6 +317,6 @@ public class NotificationTests
         Assert.Equal("notify", ConnectScope.NotifyKey);
         Assert.Equal("connect.scope.notify", ConnectScope.Notify.TextKey);
         foreach (var file in new[] { "en.txt", "de.txt" })
-            Assert.Matches("(?m)^connect\\.scope\\.notify = .+$", Repo.Read("src", "Base.Web", "Texts", file) + Repo.Read("src", "Base.Ui", "Texts", file) + Repo.Read("src", "Base.Accounts", "Texts", file));
+            Assert.Matches("(?m)^connect\\.scope\\.notify = .+$", Repo.Read("src", "Base.Web", "Texts", file) + Repo.Read("src", "Base.Ui", "Texts", file));
     }
 }
