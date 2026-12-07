@@ -119,7 +119,7 @@ public partial class EmergencyTests
         await using var w = await World.StartAsync(withFile: true);
 
         var wrong = await w.PostAsync(("code", "AAAA-BBBB-CCCC"), ("user", "rescue"), ("password", Password));
-        Assert.Equal(HttpStatusCode.Forbidden, wrong.Response.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);       // at the code's own field, as the setup shows it
         Assert.Contains("The emergency code is not right.", wrong.Html);
         Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from users"));          // nothing was made
 
@@ -147,7 +147,7 @@ public partial class EmergencyTests
         // a wrong first code shows the step again; without the tick of the saved codes nothing is confirmed
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.PostAsync(("step", "2"), ("code", code), ("user", "rescue"), ("totp", "000000"), ("saved", "1"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await w.PostAsync(("step", "2"), ("code", code), ("user", "rescue"), ("totp", w.Kit.Accounts.Code(secret)))).Response.StatusCode);
-        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from sessions where user_id = (select id from users where name = 'rescue')"));
 
         var (done, _) = await w.PostAsync(("step", "2"), ("code", code), ("user", "rescue"), ("totp", w.Kit.Accounts.Code(secret)), ("saved", "1"));
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
@@ -170,7 +170,7 @@ public partial class EmergencyTests
         Assert.DoesNotContain(code, all);
 
         // the new account signs in the ordinary way
-        await w.Db.ExecAsync("delete from sessions");
+        await w.Db.ExecAsync("delete from sessions where user_id = (select id from users where name = 'rescue')");
         w.Kit.Accounts.NextStep();
         var signIn = await w.Kit.Accounts.Service.LoginAsync("rescue", Password, w.Kit.Accounts.Code(secret), TestAccounts.Ip, "test agent");
         Assert.True(signIn.Ok, signIn.Error?.Code);

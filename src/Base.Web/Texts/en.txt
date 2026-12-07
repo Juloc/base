@@ -33,11 +33,17 @@ recovery.copy = Copy
 recovery.copied = Copied
 recovery.download = Download
 setup.finish = Done
+emergency.title = Emergency access
+emergency.intro = Somebody with access to the server opened this page. It makes a new administrator account for {name} with its own password and authenticator; it is not linked to the central sign-in. The code stands in the log of the server, works once and only for a short time after the start.
+emergency.code = Emergency code
+emergency.code_placeholder = Emergency code from the log
 
 err.auth.failed = Sign-in failed. Check user name, password and code.
 err.setup.order = Please enter user name and password first.
+err.emergency.closed = The emergency access is not open.
 
 form.error.setup.code = The setup code is not right. It stands in the log of the server.
+form.error.emergency.code = The emergency code is not right. It stands in the log of the server.
 form.error.account.name = 1 to 32 characters of a-z, 0-9, dot, dash and underscore.
 form.error.password.short = The password needs at least 12 characters.
 form.error.password.long = The password is too long.
@@ -201,6 +207,8 @@ history.event = Event
 history.when = Time
 history.from = Address
 history.setup.done = Account created
+history.emergency.opened = Emergency access opened at the start
+history.emergency.admin = Administrator made through the emergency access
 history.login.ok = Signed in
 history.login.failed = Sign-in failed
 history.logout = Signed out
