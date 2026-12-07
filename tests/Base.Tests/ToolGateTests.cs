@@ -457,6 +457,72 @@ public sealed class ToolGateTests
     }
 
     [Fact]
+    public async Task An_undone_call_stays_undone_after_the_history_is_trimmed_and_cannot_run_a_second_time()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        Assert.False((await CallAsync(kit, token, "set_item_done", new { id = item, done = true })).IsError);
+        var line = await db.ScalarAsync<long>("select id from account_audit where event = 'tool.call' and detail like '%mode=do_and_tell%'");
+        Assert.Equal("/settings/ai-activity", StartAppKit.Location((await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response));
+        Assert.False(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+
+        // more history events than the history keeps: the general trim deletes the line that said "undone", the call line stays
+        await db.ExecAsync("insert into account_audit (at, user_name, event) select now(), 'mia', 'login.ok' from generate_series(1, $1)", AuditStore.Keep + 50);
+        await db.ExecAsync("delete from account_audit where event = 'tool.undo'");          // what the trim does once the history is over its limit
+
+        // the person sees it undone still, no button, and a second press is refused and does not run the undo again
+        var page = await kit.VisitAsync("/settings/ai-activity", mia);
+        Assert.DoesNotContain(">Undo<", page.Html);
+        Assert.Contains("Undone", StartAppKit.Plain(page.Html));
+        await db.ExecAsync("update sk_items set done = true where id = $1", item);          // the person ticked it again by hand
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response.StatusCode);
+        Assert.True(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+    }
+
+    [Fact]
+    public async Task An_undo_that_fails_leaves_no_mark_and_the_call_can_still_be_undone()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        Assert.False((await CallAsync(kit, token, "set_item_done", new { id = item, done = true })).IsError);
+        var line = await db.ScalarAsync<long>("select id from account_audit where event = 'tool.call' and detail like '%mode=do_and_tell%'");
+
+        // the write of the undo breaks (an exception): nothing stays marked, in the history or on the change
+        await db.ExecAsync("alter table sk_items rename to sk_items_away");
+        try { Assert.NotEqual(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response.StatusCode); }
+        finally { await db.ExecAsync("alter table sk_items_away rename to sk_items"); }
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'tool.undo'"));
+        Assert.Contains(">Undo<", (await kit.VisitAsync("/settings/ai-activity", mia)).Html);
+
+        // and the undo still works, once
+        Assert.Equal("/settings/ai-activity", StartAppKit.Location((await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response));
+        Assert.False(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_call_whose_changes_are_gone_offers_no_undo()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, mia, item, token) = await WorldAsync(db);
+        await using var _ = kit;
+        await FreeAsync(db, mia.Id, "set_item_done", "do_and_tell");
+        Assert.False((await CallAsync(kit, token, "set_item_done", new { id = item, done = true })).IsError);
+        var line = await db.ScalarAsync<long>("select id from account_audit where event = 'tool.call' and detail like '%mode=do_and_tell%'");
+        Assert.Contains(">Undo<", (await kit.VisitAsync("/settings/ai-activity", mia)).Html);
+
+        // the changes of the call are trimmed or purged: the undo is not offered any more, and a post does nothing
+        await db.ExecAsync("delete from ai_changes");
+        Assert.DoesNotContain(">Undo<", (await kit.VisitAsync("/settings/ai-activity", mia)).Html);
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.SendFormAsync("/settings/ai-activity", mia, ("line", line.ToString()))).Response.StatusCode);
+        Assert.True(await db.ScalarAsync<bool>("select done from sk_items where id = $1", item));
+    }
+
+    [Fact]
     public async Task Person_B_cannot_free_see_or_undo_person_As_tools_and_calls()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
