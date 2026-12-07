@@ -77,6 +77,19 @@ public class KitPartsTests
         Assert.True(after.Success, "a wide rule that gives the pill display: contents stands after the airy rule of the phone pill");
     }
 
+    // With the frame restored the wide bar is placed by its own rule; the leftover `.pill-act { margin-left: 2px }` of the airy block beats its `margin-inline: auto`,
+    // so it stood at the left edge of the content over the first column. It stands in the bottom right corner of the content, where no text starts.
+    [Fact]
+    public void On_a_wide_screen_the_actions_of_a_page_sit_at_the_corner_and_not_over_the_text()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var wide = System.Text.RegularExpressions.Regex.Match(css, @"\n  \.pill-act \{(?<body>[^}]*)\}");
+        Assert.True(wide.Success, "the wide rule of .pill-act");
+        Assert.DoesNotContain("margin-inline: auto", wide.Groups["body"].Value);
+        Assert.Contains("left: auto", wide.Groups["body"].Value);
+        Assert.Matches(@"right: var\(--s\d\)", wide.Groups["body"].Value);
+    }
+
     [Fact]
     public void A_countdown_is_calm_far_away_amber_within_the_hour_and_red_when_it_has_passed()
     {
