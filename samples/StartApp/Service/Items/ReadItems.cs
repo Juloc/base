@@ -10,7 +10,8 @@ namespace StartApp.Items;
 /// <param name="OpenOnly">Only what is not done; null means the person's own setting <c>items.hideDone</c>.</param>
 public sealed record ItemsQuery(string? After = null, int Limit = PageRequest.DefaultLimit, string? Search = null, bool? OpenOnly = null);
 
-public sealed record ItemRow(Guid Id, string Title, string Note, bool Done, DateTimeOffset CreatedAt);
+/// <param name="Due">The day the entry is due, or null (the timeline shows an entry on it).</param>
+public sealed record ItemRow(Guid Id, string Title, string Note, bool Done, DateTimeOffset CreatedAt, DateOnly? Due = null);
 
 /// <summary>The page of entries, and whether only the open ones were asked for (what the filter then shows as chosen).</summary>
 public sealed record ItemList(Page<ItemRow> Items, bool OpenOnly);
@@ -31,16 +32,16 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
     // f always has one row (the filter), the join to the entries may find none: then the entry columns are null
     private const string Sql = """
         with f as (select coalesce($5::boolean, (select value = 'true'::jsonb from user_settings where user_id = $1 and key = 'items.hideDone'), false) as open_only)
-        select f.open_only, i.id, i.title, i.note, i.done, i.created_at
+        select f.open_only, i.id, i.title, i.note, i.done, i.created_at, i.due
         from f left join lateral (
-            select id, title, note, done, created_at from sk_items
+            select id, title, note, done, created_at, due from sk_items
             where user_id = $1 and id < $2 and (not f.open_only or not done) and ($4::text is null or title ilike $4 escape '\')
             order by id desc limit $3) i on true
         order by i.id desc
         """;
 
     private static (bool OpenOnly, ItemRow? Item) Row(NpgsqlDataReader r) =>
-        (r.GetBoolean(0), r.IsDBNull(1) ? null : new ItemRow(r.GetGuid(1), r.GetString(2), r.GetString(3), r.GetBoolean(4), r.GetFieldValue<DateTimeOffset>(5)));
+        (r.GetBoolean(0), r.IsDBNull(1) ? null : new ItemRow(r.GetGuid(1), r.GetString(2), r.GetString(3), r.GetBoolean(4), r.GetFieldValue<DateTimeOffset>(5), r.IsDBNull(6) ? null : r.GetFieldValue<DateOnly>(6)));
 
     /// <summary>The text between percent signs, with the signs of the pattern itself taken literally.</summary>
     private static string? Pattern(string? search) =>
