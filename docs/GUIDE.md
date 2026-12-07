@@ -103,6 +103,23 @@ A page works without script (PAGE-01): links lead somewhere and forms can be sen
 
 Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `StateTag`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
 
+## Page templates (decision 412)
+
+An app made by `scripts/new-app.sh` starts from the start app, and its pages are the templates: each one is a real, working page built only from catalogue components, with its service, texts (German and English), budget and walkthrough line. To make a page of a kind, copy the file, the service it calls and its texts, rename, and replace the entries by what your app keeps. Every template follows the same rules: a page calls services (PAGE-02), stays within 3 calls and 100 kB (PERF-01), works without script (PAGE-01), does not jump (SHELL-02), uses colours of the tokens only and parts rows by tint and space, not by lines (decision 387). On a wide screen a page uses the room (`columns`, a table, side-by-side cards); on a phone (375 px) it is one column.
+
+| Kind | Copy this (start app, `samples/StartApp/`) | Built from |
+|---|---|---|
+| list | `Pages/Items/ItemsPage.cs` + `ItemsPage.css`, `Service/Items/ReadItems.cs` | `Table` with `Column`, `Capsule`, search form, `Pager`, `RowAction`, bulk `TableSelection`, `EmptyState`, `ActionBar`, `Deferred` numbers (`ItemCountsPart`, `LiveRegion`) |
+| detail | `Pages/Items/ItemPage.cs`, `Service/Items/ReadItem.cs` | `Card`, facts list, `Attachments`, a toggle form, links to the edit and delete questions |
+| form (dialog page) | `Pages/Items/ItemNewPage.cs`, `ItemEditPage.cs`, `ItemDeletePage.cs` | `DialogCard`, `Form`, `FormControl`, `FormCheck`, `Confirm`; a failed post shows every wrong field (FORM-02) |
+| settings | `Pages/Items/SettingsPage.cs` | `Card`, `FormSwitch`, the base's `AppearanceCard` and `AiCard` |
+| overview | `Pages/Items/OverviewPage.cs`, `Service/Items/ReadOverview.cs` | `NumberStrip`/`NumberBox` (each a link to the list it counts), `Chart` (eight weeks, two layers), `RowList` with `ListRow` and `Moment`, a link tile; `Layout("columns")`; ONE statement for the numbers and the weeks |
+| wizard | `Pages/Items/ItemsImportPage.cs`, `Service/Items/CreateItems.cs`, `Data/Items/ImportLines.cs` | `FlowSteps`, `Form`, `FormControl`, `Counted`, `Notice`; every step a form post, the state in hidden fields, never trusted |
+| timeline | `Pages/Items/TimelinePage.cs` | `Timeline`, `DayList`, `PeriodStepper` |
+| files | the base's own `/files` page (the `Files` option of `BaseAppOptions`, decision 407) | `Files`, `FileDrop`, `Attachments` |
+
+**The wizard's rules.** A step is a form post to the same address; step 1 posts what the person typed, step 2 (the review) is the answer to that post and carries the text in a hidden field, the choices as check boxes. Nothing from a hidden field is believed: the last step parses the text again and ONE write service checks it once more (its `Validate`, FORM-02), writes everything in ONE transaction (SVC-01, DATA-03: the owner in the statement) and has a cap on the count (here 50; a longer paste is refused with a wrong field, never cut quietly). The summary is a page of its own after a redirect (`?done=N`, only a number to show, clamped), so a reload writes nothing twice. The form token and the origin travel as with every form (SEC-04). **The overview's rules.** Numbers and chart come from one service and one statement; a number that is slow moves into a `Part` behind a `Deferred`. Its rows link to the detail, its tiles to the page that lists what they count.
+
 ## A service
 
 One class, one operation. The framework checks the input, takes the caller, checks the permission in memory, runs a read on the request's one read connection or a write in a transaction of its own (one call, one transaction), commits and counts the call and its trips.
