@@ -83,8 +83,12 @@ public class AppGridTests
         // the folder's face is the first four icons
         Assert.Equal(2, Regex.Matches(Regex.Match(html, @"<span class=""ico fold"">.*?</span>").Value, "<img").Count);
         // two folders never share an id
-        var two = Render(new AppGrid(Apps, State([], new DeskFolder("A", ["todo"]), new DeskFolder("B", ["docs"])), null, "/"));
+        var two = Render(new AppGrid(Apps, State([], new DeskFolder("A", ["todo", "calendar"]), new DeskFolder("B", ["docs", "finance"])), null, "/"));
         Assert.Equal(2, Regex.Matches(two, "popovertarget=\"([^\"]+)\"").Select(m => m.Groups[1].Value).Distinct().Count());
+        // a folder that holds one app (the others are gone) is no folder: the app stands among the others (decision 392)
+        var one = Render(new AppGrid(Apps, State([], new DeskFolder("Half", ["todo", "gone"])), null, "/"));
+        Assert.DoesNotContain("popovertarget", one);
+        Assert.Contains("<span>Todo</span>", one);
     }
 
     [Fact]

@@ -79,6 +79,7 @@ public static partial class DeskRules
             if (e.ValueKind != JsonValueKind.Object || Name(e, "name", MaxFolderName) is not { } name) return null;
             if (!e.TryGetProperty("apps", out var apps) || Ids(apps, MaxFolderApps) is not { } ids) return null;
             if (folders.Any(f => AppSearch.Fold(f.Name) == AppSearch.Fold(name))) return null;           // two folders of one name are one too many
+            if (folders.Any(f => f.Apps.Intersect(ids).Any())) return null;                              // an app is in one folder at most (decision 392)
             folders.Add((name, ids));
         }
         return Write(w =>
