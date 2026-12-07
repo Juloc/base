@@ -12,9 +12,9 @@ namespace Base.Tests;
 /// </summary>
 public class DeskSwitcherTests
 {
-    private static async Task<(HttpResponseMessage Response, string Html)> DeskPage(StartAppKit kit, string path)
+    private static async Task<(HttpResponseMessage Response, string Html)> DeskPage(StartAppKit kit, string path, TestPerson? who = null)
     {
-        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+        var viewer = who ?? await kit.AddPersonAsync("Test Viewer", "viewer", "en");
         var response = await kit.Client.SendAsync(kit.Get(path, viewer.Token), TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (response, await StartAppKit.Html(response));
@@ -25,7 +25,8 @@ public class DeskSwitcherTests
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
-        var (_, desk) = await DeskPage(kit, "/base/catalog/desk");
+        var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
+        var (_, desk) = await DeskPage(kit, "/base/catalog/desk", viewer);
 
         // the element, inside the desk, before the menu bar, so that its :defined shows the button that only it can serve (PAGE-01: no script, no button)
         var tag = Regex.Match(desk, "<b-switch[^>]*>").Value;
@@ -42,7 +43,7 @@ public class DeskSwitcherTests
         Assert.DoesNotMatch(@"\sstyle\s*=", desk);
 
         // a page that is no desktop has none of it
-        var (_, plain) = await DeskPage(kit, "/");
+        var (_, plain) = await DeskPage(kit, "/", viewer);
         Assert.DoesNotContain("b-switch", plain);
         Assert.DoesNotContain("data-switch", plain);
         Assert.DoesNotContain("Switch.js", plain);
@@ -90,6 +91,6 @@ public class DeskSwitcherTests
         Assert.Matches(@"scale\(var\(--k\)\)", css);
         // the lines of the switcher's block: no border or outline as a decoration (the owner's rule): a ring is a shadow
         var block = string.Join("\n", css.Split('\n').Where(l => Regex.IsMatch(l, @"\.d-desk\.sw-|\.d-altab|\.d-homebar|\.d-over-empty")));
-        Assert.DoesNotMatch(@"\bborder(-[a-z]+)?\s*:\s*[1-9]|\boutline\s*:\s*[1-9]", block);
+        Assert.DoesNotMatch(@"\bborder(-(top|right|bottom|left|width|style|color))?\s*:\s*[1-9a-z]|\boutline\s*:\s*[1-9a-z]", block);
     }
 }
