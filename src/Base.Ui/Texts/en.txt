@@ -199,6 +199,15 @@ passkey.failed = The passkey was not accepted. Please try again, or use your pas
 passkey.limit = You have the most passkeys there can be. Remove one first.
 passkey.wait = Too many attempts. Please wait a minute and try again.
 passkey.unavailable = Passkeys are not set up on this installation.
+push.switch = Push on this device
+push.switch_hint = Notifications of this app as a message on the phone.
+push.busy = One moment ...
+push.denied = Notifications are blocked for this site in the browser. Allow them in the browser's settings.
+push.failed = Push could not be switched on. Please try again.
+push.limit = You have the most devices there can be. Remove one first.
+push.taken = This device already belongs to another person. Remove it there first.
+push.unavailable = Push is not set up on this installation.
+push.wait = Too many attempts. Please wait a minute and try again.
 shell.badge_new = Something new here
 shell.badge_attention = Needs attention
 # step 7b: the chart, the live feed, the day list, the category picker, the side panel and the file drop

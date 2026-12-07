@@ -171,6 +171,16 @@ await notifier.SendAsync(personId, new NotificationDraft("backup.late", "The bac
 
 `kind` is your word for the sort (`a-z`, digits, dot, dash, underscore), the title and body are plain text in the person's language as you choose it, `link` is a path of this server or an https address, `level` is `info`, `ok`, `warn` or `danger`. Give a `Key` when the notification is a state that is told again (a disk at 90 %, then 94 %): the later one replaces the earlier. A wrong draft is an `ArgumentException` at the line that made it. For the phone's push (the next slice) register an `INotificationSink` with `AddSingleton`; the base ships none and a failing one never fails the send. The start app sends one when an entry is ticked off (`ItemDonePage`).
 
+## Phone push (decision 403, SHELL-05)
+
+Every notification you send with `Notifier.SendAsync` also reaches the phones of that person that switched push on, in the background and encrypted; the app writes no code for it. What the app needs:
+
+- **The address.** The instance setting `site.address` (an https origin, set on `/settings/installation`; the install link of the hub pre-fills it). The VAPID identity of the app names it. Without it there is no push: no card, no sending, the doors answer 503.
+- **The base's worker.** `BaseAppOptions.Installable` (the default) and NO `sw.js` in the app's own `wwwroot`. A worker of its own wins over the base's; then the app has no switch (a worker that does not handle `push` would show the browser's own "updated in the background" message). An app that must keep its worker adds two handlers: `push` that ALWAYS calls `registration.showNotification` with plain text from `event.data.json()` (`{v, t: title, b: body, u: path of this site, g: tag}`) and `notificationclick` that opens the link only when its origin is the worker's own; copy them from `Pwa.PagesWorker` and keep the tests of `PushTests` for them.
+- **The person's choice.** On `/account` a card "Push to the phone" lists the person's devices (each can be removed, also without script) and has the switch for THIS device (script, a browser with push, on an iPhone only for the app added to the Home Screen). Nothing is asked of the app.
+
+What a person gets is what the notification holds: a title (100 characters), a body (300) and, when `link` is a path of this server, a click that opens it; a link to another origin stays in the bell only. Write both for a lock screen (`level` `danger` wakes the phone, `warn` is normal, the rest is low). Nothing secret belongs in a notification: it passes the browser vendor's push service, encrypted, but it is shown on the lock screen. At most 60 messages per person and hour are pushed; more stay in the bell. A test of an app that sends notifications needs no push service: `PushSink` only queues, and nothing connects out while no person has a device; to see what is sent, register your own client before `AddBase` with `builder.Services.AddSingleton(new PushHttp(new HttpClient(fakeHandler)))` (as `PushTests` does).
+
 ## A part that arrives late
 
 What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:
