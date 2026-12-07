@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.1 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.2 (on dev; the release will be 2.0.0)
+
+History by person (decision 382, AUTH-10): **a new person with the name of a deleted one no longer sees the old sign-ins, addresses and AI calls, and cannot undo what the old person's AI did.** The history is read by the person's id; a deleted person's lines stay in the administrators' full history only.
+
+**What breaks:** a new migration (`016_audit_person.sql` of the accounts: `account_audit.user_id`, filled for old lines that are not older than their person). `AuditStore.ListForUserAsync` takes the person's id (it took the name); `AuditStore.ClaimUndoAsync(tx, userId, userName, line, ip, ct)` and `ReleaseUndoAsync(tx, userId, line, ct)` take the id. No app of the family calls them. Writing the history is unchanged.
+
+## 2.0.0-dev.1
 
 Outside clients page (decision 381): **`/settings/outside` lets an administrator enter the client of each outside provider** (id shown, secret write-only, step-up). New and not breaking: `ReadOutsideClients`; `SaveOutsideClient` now keeps the stored secret when the secret is empty (a first save still needs it). New texts `outside.*` (en, de).
 

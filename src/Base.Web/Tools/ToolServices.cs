@@ -130,7 +130,7 @@ internal sealed class ReadToolActivity(IServiceProvider services) : Service<None
         var catalog = services.GetRequiredService<ToolCatalog>();
         // the calls and the changes in ONE trip (two statements)
         var batch = c.Sql.Batch();
-        var called = batch.Add(AuditStore.ToolActivitySql, AuditStore.Read, c.Caller.Name, Limit, RefusedLimit, Limit * 2);
+        var called = batch.Add(AuditStore.ToolActivitySql, AuditStore.Read, c.UserId, Limit, RefusedLimit, Limit * 2);
         var changed = batch.Add(AiChangeStore.ListSql, AiChangeStore.ReadRow, c.UserId, ChangeLimit);
         await batch.RunAsync(c.Ct);
         var lines = called.Items;
@@ -164,7 +164,7 @@ internal sealed class ClaimToolUndo(IServiceProvider services, AuditStore audit)
 
     protected override async ValueTask<Result<ToolUndoClaim>> Run(Call<long> c)
     {
-        var claimed = await audit.ClaimUndoAsync(c.Tx, c.Caller.Name, c.In, c.Client.Address, c.Ct);
+        var claimed = await audit.ClaimUndoAsync(c.Tx, c.UserId, c.Caller.Name, c.In, c.Client.Address, c.Ct);
         if (claimed is not { } line) return Error.NotFound("tool.undo_unavailable", "This call cannot be undone (anymore).");
         if (!services.GetRequiredService<ToolCatalog>().ByName.TryGetValue(line.Tool, out var entry) || entry.UndoTool is null) return Error.NotFound("tool.undo_unavailable", "This call cannot be undone (anymore).");       // the mark is rolled back with the error
         return new ToolUndoClaim(entry.UndoTool, line.Id);
@@ -179,7 +179,7 @@ internal sealed class ReleaseToolUndo(AuditStore audit) : Service<long, None>
 
     protected override async ValueTask<Result<None>> Run(Call<long> c)
     {
-        await audit.ReleaseUndoAsync(c.Tx, c.Caller.Name, c.In, c.Ct);
+        await audit.ReleaseUndoAsync(c.Tx, c.UserId, c.In, c.Ct);
         return new None();
     }
 }
@@ -199,7 +199,7 @@ internal sealed class ReadAiChange(IServiceProvider services) : Service<long, Ai
         if (rows.Count != 1) return Error.NotFound();
         var change = rows[0];
         // the undo of the call the change belongs to: the same conditions as the list of calls (a do-and-tell call that went well, not undone before, with a tool that names its undo)
-        var lines = await c.Sql.QueryAsync("select id, at, user_name, event, detail, ip from account_audit where user_name = $1 and (id = $2 or (event = $3 and detail like $4))", AuditStore.Read, c.Ct, c.Caller.Name, change.CallLine, AuditStore.ToolUndoEvent, $"of={change.CallLine} %");
+        var lines = await c.Sql.QueryAsync("select id, at, user_name, event, detail, ip from account_audit where user_id = $1 and (id = $2 or (event = $3 and detail like $4))", AuditStore.Read, c.Ct, c.UserId, change.CallLine, AuditStore.ToolUndoEvent, $"of={change.CallLine} %");
         var call = lines.FirstOrDefault(l => l.Id == change.CallLine && l.Event == AuditStore.ToolCallEvent);
         var canUndo = false;
         if (call is not null && !lines.Any(l => l.Event == AuditStore.ToolUndoEvent))

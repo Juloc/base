@@ -348,5 +348,5 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
 
     public Task<int> RecoveryLeftAsync(SessionIdentity who, CancellationToken ct = default) => users.RecoveryLeftAsync(who.UserId, ct);
 
-    public Task<IReadOnlyList<AuditEntry>> HistoryAsync(SessionIdentity who, int limit = 50, CancellationToken ct = default) => audit.ListForUserAsync(who.UserName, limit, ct);
+    public Task<IReadOnlyList<AuditEntry>> HistoryAsync(SessionIdentity who, int limit = 50, CancellationToken ct = default) => audit.ListForUserAsync(who.UserId, limit, ct);
 }
