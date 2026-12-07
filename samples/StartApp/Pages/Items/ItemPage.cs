@@ -7,11 +7,12 @@ namespace StartApp.Items;
 /// (a small form that posts). Another person's entry is 404.
 /// </summary>
 [Page("/items/{id:guid}", "items.read")]
-public sealed class ItemPage(ReadItem read) : Page
+public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Page
 {
     private ItemRow _item = new(Guid.Empty, "", "", false, default);
     private bool _canWrite;
     private string _here = "/";
+    private IReadOnlyList<AttachmentEntry> _files = [];
 
     public override async ValueTask Load(PageContext c)
     {
@@ -20,7 +21,12 @@ public sealed class ItemPage(ReadItem read) : Page
         var result = await c.Run(read, c.RouteGuid("id") ?? Guid.Empty);
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _item = result.Value;
+        // the files of this entry (decision 407): the owner key is the entry's address, so the part of the base needs nothing of this app's tables
+        var attached = await c.Run(files, new Base.Web.Files.FileQuery(OwnerKey(_item.Id)));
+        if (attached.Ok) _files = Base.Web.Files.FileEntries.Of(attached.Value.Files);
     }
+
+    private static string OwnerKey(Guid id) => "item:" + id;
 
     private sealed class Facts(ItemRow item) : IComponent
     {
@@ -42,6 +48,7 @@ public sealed class ItemPage(ReadItem read) : Page
         if (_canWrite) page.Action(new LinkButton($"/items/{id}/edit", "common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
         IComponent note = _item.Note.Length > 0 ? new El(Tag.P, new Text(_item.Note)).Class("pre") : new El(Tag.P, new T("items.no_note")).Class("muted");
         page.Add(new Card(null, note, new Facts(_item)));
+        page.Add(new Card("items.files", new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite }));
         if (!_canWrite) return;
         var toggle = new Form($"/items/{id}/done", new HiddenField("next", _here), new HiddenField("done", _item.Done ? "0" : "1"),
             new Button(ItemWords.Toggle(_item.Done), _item.Done ? ButtonKind.Outline : ButtonKind.Primary) { IconName = _item.Done ? Ic.Refresh : Ic.Check }) { Layout = "" };

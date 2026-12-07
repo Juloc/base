@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the two short lookup files that threads read instead of the big ones (decision 407):
+# Makes the two short lookup files that threads read instead of the big ones (decision 409):
 #   docs/RULES-INDEX.md      one line per rule of docs/RULES.md: number, level, first sentence
 #   docs/GUIDE-CONTENTS.md   the headings of docs/GUIDE.md with their line ranges, for sed -n 'a,bp'
 #   scripts/rules-index.sh           write both
