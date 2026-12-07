@@ -181,6 +181,21 @@ Every notification you send with `Notifier.SendAsync` also reaches the phones of
 
 What a person gets is what the notification holds: a title (100 characters), a body (300) and, when `link` is a path of this server, a click that opens it; a link to another origin stays in the bell only. Write both for a lock screen (`level` `danger` wakes the phone, `warn` is normal, the rest is low). Nothing secret belongs in a notification: it passes the browser vendor's push service, encrypted, but it is shown on the lock screen. At most 60 messages per person and hour are pushed; more stay in the bell. A test of an app that sends notifications needs no push service: `PushSink` only queues, and nothing connects out while no person has a device; to see what is sent, register your own client before `AddBase` with `builder.Services.AddSingleton(new PushHttp(new HttpClient(fakeHandler)))` (as `PushTests` does).
 
+## Messages to people through the hub (decision 404, CONTRACT-04)
+
+When the app belongs to a hub (JulOS), it can tell people things on their phones through the hub, even when the person has the app closed. This is not the bell of `Notifier` (a person of THIS app, in this app's own list): it is a message the hub delivers to a person it knows, with the app's name in front, within its limits (20 messages an app and hour, 5 a person, quiet hours). The app writes no contract code.
+
+1. **Say so.** `BaseAppOptions { SendsHubMessages = true }`. The connect page then has the tick "Messages to people through the centre" (the sign-in is asked for with it), and the connections page has the card with the state. Without the option there is no tick, no worker, and `QueueAsync` is refused.
+2. **Queue inside the write that causes it.** Inject `HubMessages` and call it with the transaction of that write (a `SqlTx`, as in a logic method of the three layers):
+
+   ```csharp
+   await messages.QueueAsync(tx, new HubMessage("event.crash", "Web stopped", "Stopped at 03:12, exit code 137.",
+       HubAudience.OfRole("admin"), href: "/stacks/web", dedupe: "crash-web-2026-12-07"), ct);
+   ```
+
+   `kind` is your fixed word (a log may say it), `title` is one line of at most 60 characters and `body` at most 200, plain text and nothing private (it goes to a lock screen). `href` is a path of THIS app (`/stacks/web`, no scheme, no `//`, no space): the hub joins it with the address it has for the app. The audience is `HubAudience.OfPerson(hubSub)` (the `sub` of the person's sign-in through the hub; for a person of the app `users.hub_sub`) or `OfRole("admin")`; the hub reaches only people who hold a role in this app. Give a `dedupe` key when the same thing can happen many times: the same key for the same audience is dropped by the hub for 30 minutes, and by the outbox while one still waits (`QueueAsync` answers false then). A wrong message throws an `ArgumentException` (check it with `message.Problem()` first when you want a message instead).
+3. **That is all.** `HubMessageFlusher` sends the outbox in the background while the app is connected to the hub with the right `notify`, and waits (a day at most, 500 at most) when the hub is away or says slow down; a refusal of the hub drops the message with its code. `ReadHubMessages` (a service, the administrator's) tells the app's own settings page how many wait and the last problem. The base keeps no text of a message in a log.
+
 ## A part that arrives late
 
 What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:

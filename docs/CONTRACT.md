@@ -107,7 +107,7 @@ From the hub: `DELETE /api/hub/link` with the hub key; the hub revokes both keys
 
 ### When the hub is away: nothing fails
 
-App sessions are the app's own and keep working; its own sign-in form stays; AI calls answer `unavailable`; push messages wait in a small outbox (100, 24 hours); bindings (section 4) keep working app to app. Hub polls are slow (health 30 s, state 60 s, with back-off).
+App sessions are the app's own and keep working; its own sign-in form stays; AI calls answer `unavailable`; push messages wait in the base's outbox (500, 24 hours); bindings (section 4) keep working app to app. Hub polls are slow (health 30 s, state 60 s, with back-off).
 
 ## 3. Stage 3: what the hub may show and do
 
@@ -163,6 +163,8 @@ The app answers `200 {"ok":true,"message":"Trash emptied"}` (over 10 s: `202` an
 ```
 `audience` is `{ "person": id }` or `{ "role": "admin" }`, **only people who hold a role in this app**; never everyone, never someone else's people. Limits: title 60 and body 200 characters, plain text, `href` relative (the hub joins it with the registered address), 20 messages per app per hour, 5 per person per hour, the same `dedupe` is dropped for 30 minutes, quiet hours of the person apply. The hub **prefixes the app name** so no app can pass as the hub, and keeps the rule of PUSH.md: nothing private in a message.
 
+**Built (step H5, base 2.0.0-dev.20, CONTRACT-04, decision 404):** the hub's door exists (JulOS, 2 December 2026: answer `{results:[{person,delivered}],dropped?}` with `delivered` one of `hub`, `app`, `quiet`, `limit`, `none`, `failed`; errors `{error:{code,message}}`; `429 rate_limited`, `403 scope_missing` and `app_disabled`; the right `notify` is given only together with the sign-in through the hub) and so is the base's client. An app sets `BaseAppOptions.SendsHubMessages = true` and calls `HubMessages.QueueAsync(tx, new HubMessage(kind, title, body, HubAudience.OfRole("admin"), "/stacks/web", dedupe), ct)` inside its own write; the outbox (table `hub_messages`, at most 500 waiting, 24 hours, the older dropped with a code) is sent by `HubMessageFlusher` while the app is connected to the hub with the scope `notify`, with a backoff on 429, 5xx, a redirect and silence, and a drop on any other 4xx. The administrator ticks "Messages to people through the centre" on `/settings/connect` (the sign-in comes with it), and sees the state on `/settings/connections`. Nothing is forwarded from the bell automatically.
+
 **Roles.** The schema's `roles` is what the hub offers when assigning people; the chosen ones arrive in the sign-in statement as `roles`. Unknown roles are ignored, none means no access. Every app has `admin` and `member`.
 
 **Backup and update.** The app keeps its own backup (base Data part); the contract adds `backup` in state (last time, ok; the hub can push "no backup for 3 days") and the reserved routine action `backup.run`. **Restore stays in the app** (critical, recovery key); the hub never restores. `update` in state says a newer version is known; the hub shows a quiet note and **never updates an app** (SELF-UPDATE.md).
@@ -207,7 +209,7 @@ A provider MUST mark every row with its `person`, never return the data of a sha
 | Roles per app in people management and in the sign-in statement | M |
 | Bindings: grants, pair keys, the Connections view | M |
 
-The **base brings** (an app writes no contract code): middleware for errors, rate limits and key checks; `health` and `about` from one object; the *Connections* page; the encrypted key store; a hub client with timeouts and the notify outbox; claim-to-role mapping; audit hooks; `frame-ancestors` from the linked hub. The app only describes itself:
+The **base brings** (an app writes no contract code): middleware for errors, rate limits and key checks; `health` and `about` from one object; the *Connections* page; the encrypted key store; a hub client with timeouts and the notify outbox (built, step H5); claim-to-role mapping; audit hooks; `frame-ancestors` from the linked hub. The app only describes itself:
 
 ```csharp
 builder.AddBase(app => app

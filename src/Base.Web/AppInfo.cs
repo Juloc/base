@@ -59,6 +59,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public RegistrationOptions? Registration { get; init; }
 
+    /// <summary>
+    /// The app tells people things through the hub (CONTRACT-04, decision 404): its code calls <see cref="HubMessages.QueueAsync"/> inside its writes, a background service sends the outbox to the hub's message door, and the connect page offers the tick for
+    /// the right <c>notify</c> (which asks for the sign-in through the hub with it: the hub writes only to people who hold a role in this app). Off by default: an app that does not send has no worker, no tick and no card, and a call to
+    /// <see cref="HubMessages.QueueAsync"/> is refused. The hub's scope <c>notify</c> is the right this app holds at the hub to SEND; it is not <see cref="ConnectScope.Notify"/>, the right a hub would be given to READ this app's notifications (decision 399, not built).
+    /// </summary>
+    public bool SendsHubMessages { get; init; }
+
     /// <summary>The app's own settings (the base brings language, light or dark and the trusted proxies).</summary>
     public IReadOnlyList<SettingRule> Settings { get; init; } = [];
 
