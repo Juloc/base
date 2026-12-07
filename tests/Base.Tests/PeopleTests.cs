@@ -1,5 +1,6 @@
 using Base.Accounts;
 using Base.Core;
+using Base.Data;
 using Base.Service;
 
 namespace Base.Tests;
@@ -197,6 +198,45 @@ public class PeopleTests
         Assert.Contains(events, e => e.Event == "person.role" && e.Detail!.Contains("member to viewer"));
         Assert.Contains(events, e => e.Event == "person.blocked");
         Assert.DoesNotContain(events, e => (e.Detail ?? "").Contains(made.Invite.Token) || (e.Detail ?? "").Contains(TestAccounts.Password));
+    }
+
+    [Fact]
+    public async Task A_new_person_with_the_name_of_a_deleted_one_never_sees_or_claims_the_old_history()
+    {
+        // the history belongs to a person, not to a name (AUTH-10): sign-ins with their addresses and the calls of an AI stay with the one who made them
+        await using var db = await TestDb.CreateAsync();
+        var (_, a, jul) = await AdminAsync(db);
+        var ct = TestContext.Current.CancellationToken;
+        var (old, _) = await JoinAsync(a, jul, "anna", "member");
+        await a.Audit.AddAsync("anna", "login.ok", "198.51.100.23", null, ct);              // the old anna signed in from her address
+        long call;                                                                            // and her AI changed something she could undo
+        await using (var write = await SqlTx.BeginAsync(db.Data, ct))
+        {
+            call = await a.Audit.AddToolCallAsync(write, "anna", "token", "laptop", "set_item_done", "ok", "198.51.100.23", "do_and_tell", Guid.NewGuid(), null, ct);
+            await write.CommitAsync(ct);
+        }
+        var oldLines = await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'anna'");
+        Assert.True(oldLines >= 4);                                                         // created, invited, used, signed in, the call
+
+        Assert.True((await a.People.DeleteAsync(jul, old.Person.Id, TestAccounts.Ip)).Ok);
+        var (fresh, token) = await JoinAsync(a, jul, "anna", "member");
+        var who = await a.WhoAsync(token);
+
+        // her own history, and the administrator's view of her, hold only what happened to HER
+        var own = await a.Service.HistoryAsync(who, 200, ct);
+        Assert.DoesNotContain(own, e => e.Ip == "198.51.100.23" || e.Event is "login.ok" or "tool.call");
+        Assert.Contains(own, e => e.Event == "invite.used");
+        var seen = (await a.People.HistoryAsync(fresh.Person.Id, ct))!;
+        Assert.DoesNotContain(seen, e => e.Ip == "198.51.100.23" || e.Event is "login.ok" or "tool.call");
+        Assert.Contains(seen, e => e.Event == "invite.used");
+
+        // and she cannot undo what the old anna's AI did
+        await using var tx = await SqlTx.BeginAsync(db.Data, ct);
+        Assert.Null(await a.Audit.ClaimUndoAsync(tx, who.UserId, "anna", call, TestAccounts.Ip, ct));
+        await tx.RollbackAsync();
+
+        // the old lines are not lost: the administrators' full history keeps them
+        Assert.Contains(await a.Audit.ListAsync(200, ct), e => e.Ip == "198.51.100.23" && e.Event == "login.ok");
     }
 }
 
