@@ -208,11 +208,11 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
   .page-back { display: block; }
   .shell-main { padding-inline: var(--s6); padding-top: var(--s5); padding-bottom: var(--s6); }
   body:has(.pill-act, .action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--s7) + 72px); }
-  /* the pill is only a frame: the places stand in the side list, the actions of the page float at the bottom as the bar of actions */
+  /* the pill is only a frame: the places stand in the side list, the actions of the page stand in the bottom right corner of the content */
   .pill { display: contents; }
   .shell-tabs { display: none; }
   .pill-act {
-    position: fixed; z-index: 30; left: calc(var(--side-w) + var(--s3)); right: var(--s3); bottom: var(--s5); margin-inline: auto; width: fit-content; max-width: min(560px, calc(100vw - 24px)); align-self: auto;
+    position: fixed; z-index: 30; left: auto; right: var(--s4); bottom: var(--s5); margin-inline: 0; width: fit-content; max-width: min(560px, calc(100vw - var(--side-w) - var(--s5))); align-self: auto;
     padding: 6px; border-left: 0; gap: var(--s2); border-radius: calc(22px * var(--r-k)); border: 1px solid var(--glass-edge); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: 0 8px 30px -12px var(--glow);
   }
   .pill-act > .icon { display: block; margin-left: var(--s3); color: var(--accent-ink); }
@@ -2520,7 +2520,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .trio b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
 .trio span { color: var(--text-2); font-size: 12px; }
 .meter { position: relative; height: 6px; margin: 12px 0 2px; border-radius: calc(5px * var(--r-k)); background: var(--accent-soft); overflow: visible; }
-.mfill { height: 100%; border-radius: inherit; background: var(--accent); animation: grow 1s var(--spring) 0.3s backwards; }
+.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--accent); animation: grow 1s var(--spring) 0.3s backwards; }
 .mfill.warnf { background: var(--danger); }
 .meter > i:not(.mfill) { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text-3); }
 .resbox { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: calc(24px * var(--r-k)); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--sh); transition: transform 0.35s var(--spring), box-shadow 0.35s; }
@@ -2553,6 +2553,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- the pill of a phone: one floating box above the gesture bar, the places as round icon buttons, the current one the colour itself; the "+" and "⋯" of the page at its end ---- */
 .pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: var(--r-btn); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 40px -18px oklch(from var(--shc) l c h / 0.55), 0 2px 8px -4px oklch(from var(--shc) l c h / 0.2); }
 .pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; }
+/* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
+@media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { height: auto; }
 .tabs-scroll { height: auto; gap: 4px; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
 .pill .tab, .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); }
