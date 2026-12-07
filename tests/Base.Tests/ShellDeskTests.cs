@@ -181,7 +181,7 @@ public class DemoDeskTests
         Assert.DoesNotContain("class=\"side\"", html);
         // the demo's host knows its example apps: the frame policy names exactly their origins (decision 390), and the page is still never framed
         var csp = response.Headers.GetValues("Content-Security-Policy").Single();
-        Assert.Matches("; frame-src (https://[a-z]+\\.example\\.com ?)+;", csp);
+        Assert.Matches("; frame-src (https://[a-z]+\\.example\\.com ?)+$", csp);
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.Contains("data-frame", html);
 

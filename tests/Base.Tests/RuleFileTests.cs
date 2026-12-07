@@ -121,8 +121,9 @@ public partial class RuleFileTests
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
         // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the address and the session's token the server wrote into the element, to this origin, in the background, once per tab and zone
+        // and, from 2.0 (decision 390), the layout of the windows (Desk.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, from the page of the desktop
         // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
-        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         var passkeyScript = Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js");
         Assert.Contains("this.dataset", passkeyScript);                                                 // the doors and the words are what the server wrote into the element
         Assert.Contains("credentials: 'same-origin'", passkeyScript);
@@ -190,7 +191,7 @@ public partial class RuleFileTests
                 if (Regex.IsMatch(text, @"PRIVATE KEY-----|ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|AKIA[0-9A-Z]{16}|xox[bp]-[0-9A-Za-z-]{10}")) findings.Add($"{rel}: looks like a key or token");
             }
             foreach (Match m in Regex.Matches(text, @"[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+"))
-                if (!Regex.IsMatch(m.Value, @"@(example\.(com|org|net)|[a-z0-9.-]+\.example|[a-z0-9.-]+\.test)$") && m.Value != "noreply@anthropic.com" && !Regex.IsMatch(m.Value, @"@[0-9a-f]{40}$"))
+                if (!Regex.IsMatch(m.Value, @"@([a-z0-9.-]*example\.(com|org|net)|[a-z0-9.-]+\.example|[a-z0-9.-]+\.test)$") && m.Value != "noreply@anthropic.com" && !Regex.IsMatch(m.Value, @"@[0-9a-f]{40}$"))
                     findings.Add($"{rel}: mail address {m.Value}");
         }
         // in code (not in the prose of docs/) a named server is only this machine, an example name, or the namespace of SVG
@@ -199,7 +200,7 @@ public partial class RuleFileTests
             foreach (Match m in Regex.Matches(File.ReadAllText(file), @"https?://([A-Za-z0-9.-]+)"))
             {
                 var host = m.Groups[1].Value;
-                if (host is "localhost" or "127.0.0.1" or "www.w3.org" or "aka.ms" or "goo.gl" or "schemas.openid.net" || host.EndsWith(".example", StringComparison.Ordinal) || host.EndsWith(".test", StringComparison.Ordinal) || host == "example.com") continue;
+                if (host is "localhost" or "127.0.0.1" or "www.w3.org" or "aka.ms" or "goo.gl" or "schemas.openid.net" || host.EndsWith(".example", StringComparison.Ordinal) || host.EndsWith(".test", StringComparison.Ordinal) || host == "example.com" || host.EndsWith(".example.com", StringComparison.Ordinal)) continue;
                 // the one config of Google's public OAuth endpoints (OutsideProviders.Google, decision 367): public addresses of a service, not private ones, and in this one file only
                 if ((host is "accounts.google.com" or "oauth2.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
