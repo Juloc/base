@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.3 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.4 (on dev; the release will be 2.0.0)
+
+The look steps (decision 385, COLOR-01, the owner's choice of 7 December 2026, slice L1): **an app names its radius, density, elevation and font in `BaseAppOptions.Look`, and a person may choose their own density.** The server writes `data-radius`, `data-density`, `data-elevation` and `data-font` on `<html>` of every page; `Kit/tokens.css` has one block per value (square, soft, round; compact, normal, airy; none, soft, strong; Inter Tight, Manrope, IBM Plex Sans) and two new tokens, `--row-h` and `--pad-card`, which `.row` and `.card` now read. Manrope and IBM Plex Sans are bundled beside Inter Tight (SIL OFL 1.1, `THIRD-PARTY.md`). On a phone a row stays at 48 px and a control at 44 px whatever the look. The default is `Look.Default` (round, airy, soft, Inter Tight), today's look.
+
+**What breaks:** nothing for an app that sets no `Look`; every page's `<html>` now carries the four attributes after `lang` and `data-scheme` (a test that matches the exact tag changes). New: `Look`, `Radius`, `Density`, `Elevation`, `Font` (Base.Ui), `BaseAppOptions.Look`, `ShellInfo.Look`, `Caller.Density` (last optional member), the person setting `density`, the density choice in `AppearanceCard` (texts `settings.density*`), the kit folder has the fonts `ManropeVariable.woff2`, `IBMPlexSansVariable.woff2` and their licences. No migration. The card, the row and the button radius follow the steps; other fixed radii and shadows in `kit.css` do not yet.
+
+## 2.0.0-dev.3 (on dev)
 
 The hub decides the role, and an emergency access (decision 384, AUTH-12, AUTH-16, the owner's decision of 7 December 2026, finding 2 of the audit): **the sign-in through the hub always applies the hub's role, also for the last administrator, and every app has a separate emergency access against a lock-out.** To open it, a person with access to the server creates an empty file `emergency` in the data folder (`BASE_DATA`, `/data` in the container) and restarts the app; the log then shows an emergency code, and for 30 minutes the page `/emergency` makes a new local administrator (password, authenticator, recovery codes). The file is deleted at the start, the code works once, and the page is a 404 otherwise.
 
