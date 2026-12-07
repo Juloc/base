@@ -188,6 +188,17 @@ table.add = Hinzufügen
 copy.label = Kopieren
 copy.done = Kopiert
 copy.failed = Kopieren ist hier nicht möglich. Der Text ist markiert.
+passkey.sign_in = Mit Passkey anmelden
+passkey.add = Passkey hinzufügen
+passkey.confirm = Stattdessen mit Passkey bestätigen
+passkey.or_password = oder mit Passwort
+passkey.name = Name des Passkeys
+passkey.default_name = Passkey
+passkey.busy = Warte auf dein Gerät ...
+passkey.failed = Der Passkey wurde nicht angenommen. Versuche es noch einmal oder nimm dein Passwort.
+passkey.limit = Du hast die höchste Zahl an Passkeys. Entferne zuerst einen.
+passkey.wait = Zu viele Versuche. Bitte warte eine Minute und versuche es noch einmal.
+passkey.unavailable = Passkeys sind auf dieser Installation nicht eingerichtet.
 shell.badge_new = Hier ist etwas Neues
 shell.badge_attention = Braucht Aufmerksamkeit
 # step 7b: the chart, the live feed, the day list, the category picker, the side panel and the file drop

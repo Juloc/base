@@ -86,13 +86,13 @@ internal sealed class AppearancePage(SaveSettings save, ShellInfo? shell = null)
 }
 
 /// <summary>
-/// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>) and the installation's time zone (1.0; UTC until set). One address or network per line; an empty
+/// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>), the installation's time zone (1.0; UTC until set) and the address of this app, the one thing passkeys are bound to (AUTH-17; empty: no passkeys). One address or network per line; an empty
 /// list takes the setting back to its default (every private network counts as a proxy). A wrong line stands at the field.
 /// </summary>
 [Page("/settings/installation", BasePermissions.Settings, MaxBody = 8192)]
 internal sealed class InstallationSettingsPage(ReadInstallationSettings read, SaveInstallationSettings save, ShellInfo? shell = null) : Page
 {
-    private string _proxies = "", _zone = "";
+    private string _proxies = "", _zone = "", _site = "";
 
     public override async ValueTask Load(PageContext c)
     {
@@ -102,6 +102,11 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
         {
             try { _proxies = string.Join('\n', JsonSerializer.Deserialize<string[]>(json) ?? []); }
             catch (JsonException) { _proxies = ""; }
+        }
+        if (settings.Value.TryGetValue(PasskeySite.SettingKey, out var siteJson))
+        {
+            try { _site = JsonSerializer.Deserialize<string>(siteJson) ?? ""; }
+            catch (JsonException) { _site = ""; }
         }
         if (settings.Value.TryGetValue(Zones.Key, out var zoneJson))
         {
@@ -116,7 +121,9 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
         var change = list.Length == 0 ? SettingChange.Reset(ProxyTrust.SettingKey) : new SettingChange(ProxyTrust.SettingKey, JsonSerializer.Serialize(list));
         var zone = form.Get(Zones.Key).Trim();
         var zoneChange = zone.Length == 0 ? SettingChange.Reset(Zones.Key) : SettingChange.Text(Zones.Key, zone);
-        var result = await c.Run(save, new SaveSettingsInput([change, zoneChange]));
+        var site = form.Get("site").Trim();
+        var siteChange = site.Length == 0 ? SettingChange.Reset(PasskeySite.SettingKey) : SettingChange.Text(PasskeySite.SettingKey, site);
+        var result = await c.Run(save, new SaveSettingsInput([change, zoneChange, siteChange]));
         if (result.Ok) return PageResult.Redirect("/settings/installation", "settings.saved");
         // the rule refuses a line that is no address or network (or too many lines): it stands at the field in words, as the 0.x card showed it
         var error = result.Error!;
@@ -125,6 +132,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             var fields = new Dictionary<string, string>();
             if (wrong.ContainsKey(ProxyTrust.SettingKey)) fields["proxies"] = "install.proxies_bad";
             if (wrong.ContainsKey(Zones.Key)) fields[Zones.Key] = "install.zone_bad";
+            if (wrong.ContainsKey(PasskeySite.SettingKey)) fields["site"] = "install.site_bad";
             error = new Error(error.Kind, error.Code, error.Message, fields);
         }
         return PageResult.Again(error);
@@ -138,6 +146,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             new ProblemNotice(Form.Problem),
             new Form("/settings/installation",
                 new FormControl("proxies", "install.proxies", Form, ControlKind.Multiline, start: _proxies).Hint("install.proxies_hint").Raw(),
+                new FormControl("site", "install.site", Form, ControlKind.Text, 200, _site).Hint("install.site_hint").Raw(),
                 new FormControl(Zones.Key, "install.zone", Form, ControlKind.Text, 40, _zone).Hint("install.zone_hint"),
                 new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))));
     }

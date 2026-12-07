@@ -162,6 +162,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Passkey button", "The button of the passkey ceremony: sign in, add a passkey to the account, or confirm a step instead of typing the password. It is written only where the instance has an address (PasskeySite) and is shown only with script and a browser that has WebAuthn; without them the password way is the page.", typeof(Passkey))]
+    private static IComponent PasskeyExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new Passkey(PasskeyMode.SignIn) { Next = "/", DividerKey = "passkey.or_password" },
+            new Passkey(PasskeyMode.Add) { ConfirmUrl = "/confirm?purpose=passkey.add&next=%2Faccount" }).Class("stack");
+        // end
+    }
+
     [Example("Frame", "Dialog in two columns", "The body of a large dialog (size l, 940 px) in two columns. Wide the columns stand side by side; below 760 px the second stands under the first.", typeof(DialogCard), typeof(DialogCols))]
     private static IComponent DialogColsExample()
     {
