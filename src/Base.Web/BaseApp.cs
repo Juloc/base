@@ -80,7 +80,8 @@ public static class BaseApp
         services.AddSingleton(sp => new Migrator(sp.GetRequiredService<DataSources>().Write, [AccountsModule.Migrations, BaseApp.Migrations, .. options.Migrations], options.MigrationTable));
         services.TryAddSingleton(TimeProvider.System);   // time from one place (CODE-05); a test registers its own clock before these calls
         services.AddBaseAccounts(options.Name, SecretBox.ResolveKey(cfg["BASE_SECRET_KEY"], cfg["BASE_DATA"] ?? "data"), cfg["BASE_SETUP_CODE"], options.Roles);
-        services.AddSingleton(new SettingRules([.. SettingRules.OfTheBase, .. options.Settings]));
+        if (options.Desk is not null && options.Connect is not { Enabled: true }) throw new InvalidOperationException("Desk needs Connect: the desk shows the apps that are connected to this one (decision 389). Set BaseAppOptions.Connect too.");
+        services.AddSingleton(new SettingRules([.. SettingRules.OfTheBase, .. (options.Desk is null ? [] : Base.Web.Desk.DeskRules.All), .. options.Settings]));
         services.AddSingleton<SettingsStore>();
         services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, options.Assembly);
         services.AddSingleton<IClientReader, WebClientReader>();

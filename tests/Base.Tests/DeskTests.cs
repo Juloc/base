@@ -9,6 +9,7 @@ using Base.Web;
 using Base.Web.Desk;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using StartApp;
 
 namespace Base.Tests;
@@ -195,15 +196,15 @@ public class DeskTests
         var ct = TestContext.Current.CancellationToken;
         async Task<HttpStatusCode> Send(TestPerson who, string json) => (await kit.Client.SendAsync(Change(kit, who, json), ct)).StatusCode;
 
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"pin\",\"value\":\"todo\"}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"pin\",\"value\":\"files\"}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"pin\",\"value\":\"todo\",\"on\":false}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"favourite\",\"value\":\"todo\"}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"dock\",\"value\":\"left\"}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"folder\",\"name\":\"System\",\"apps\":[\"docker\",\"caddy\"]}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"widget\",\"value\":\"todo\",\"widget\":\"today\",\"size\":\"2x1\"}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"windows\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]}"));
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"sources\",\"apps\":[\"apps\"]}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"pin\",\"value\":\"todo\"}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"pin\",\"value\":\"files\"}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"pin\",\"value\":\"todo\",\"on\":false}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"favourite\",\"value\":\"todo\"}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"dock\",\"value\":\"left\"}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"folder\",\"name\":\"System\",\"apps\":[\"docker\",\"caddy\"]}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"widget\",\"value\":\"todo\",\"widget\":\"today\",\"size\":\"2x1\"}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"windows\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"sources\",\"apps\":[\"apps\"]}"));
 
         var a = await StateOf(kit, ann);
         Assert.Equal("left", a.GetProperty("dock").GetString());
@@ -221,7 +222,7 @@ public class DeskTests
         Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from user_settings where user_id = $1 and key like 'desk.%'", bob.Id));
         Assert.Equal(7L, await db.ScalarAsync<long>("select count(*) from user_settings where user_id = $1 and key like 'desk.%'", ann.Id));
         // a person who sends an id of someone else gets the field dropped (unknown to the input) and still changes only their own
-        Assert.Equal(HttpStatusCode.OK, await Send(bob, $"{{\"kind\":\"dock\",\"value\":\"right\",\"userId\":\"{ann.Id}\"}}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(bob, $"{{\"kind\":\"dock\",\"value\":\"right\",\"userId\":\"{ann.Id}\"}}"));
         Assert.Equal("left", (await StateOf(kit, ann)).GetProperty("dock").GetString());
         Assert.Equal("right", (await StateOf(kit, bob)).GetProperty("dock").GetString());
 
@@ -238,7 +239,7 @@ public class DeskTests
         Assert.Equal(HttpStatusCode.BadRequest, await Send(ann, "{\"kind\":\"pin\",\"value\":\"one-more\"}"));
         Assert.Equal("left", (await StateOf(kit, ann)).GetProperty("dock").GetString());
         // a folder with no apps is gone
-        Assert.Equal(HttpStatusCode.OK, await Send(ann, "{\"kind\":\"folder\",\"name\":\"System\",\"apps\":[]}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send(ann, "{\"kind\":\"folder\",\"name\":\"System\",\"apps\":[]}"));
         Assert.Equal(0, (await StateOf(kit, ann)).GetProperty("folders").GetArrayLength());
     }
 
@@ -256,7 +257,7 @@ public class DeskTests
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(Change(kit, person, Body, origin: null), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(Change(kit, person, Body, xbase: null), ct)).StatusCode);
         Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from user_settings where user_id = $1 and key = 'desk.dock'", person.Id));
-        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Change(kit, person, Body), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await kit.Client.SendAsync(Change(kit, person, Body), ct)).StatusCode);
         Assert.Equal("left", (await StateOf(kit, person)).GetProperty("dock").GetString());
         // only a post
         var get = new HttpRequestMessage(HttpMethod.Get, "/api/desk");
