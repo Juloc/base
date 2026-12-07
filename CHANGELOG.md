@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.11 (on dev; the release will be 2.0.0)
 
-Three small fixes. (1) *Meter:* the fill of a meter passed the end of its track while it grew (reported by the pages app, a meter at 1950 of 2000): the growing animation uses the spring curve, which overshoots by about 4.5 %, so a fill at 96 % or more drew past the bar for a moment (94 % stayed inside). `.mfill` now has `max-width: 100%`; the classes the server writes were right (never above `meter-w-100`, values above the total and a total of zero included).
+Three small fixes. (1) *Meter:* the fill of a meter passed the end of its track while it grew (reported by the pages app, a meter at 1950 of 2000): the growing animation uses the spring curve, which overshoots by about 4.5 %, so a fill at 96 % or more drew past the bar for a moment (94 % stayed inside). `.mfill` now has `max-width: 100%`; the classes the server writes were right (never above `meter-w-100`, values above the total and a total of zero included). (2) *Actions on a wide screen:* the round "+" of a page (`.pill-act`) floated in the middle of the content on 1440 px and covered lists: the airy rule of the phone pill, later in `kit.css`, won over the wide rule `.pill { display: contents }`, so the actions were placed inside a fixed, translated box. A wide rule after it (`.pill:not(.inline)`) restores the frame. The bar of the actions also had its centring beaten by `.pill-act { margin-left: 2px }` of the same block (it then stood at the left edge over the first column): on a wide screen it now stands in the bottom right corner of the content (`left: auto; right: var(--s4)`).
 
 **What breaks:** nothing.
 
