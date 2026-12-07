@@ -5,7 +5,7 @@ select ('00000000-0000-7000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, u.
        (array['Water the plants', 'Call the plumber about the kitchen tap', 'Renew the library card', 'Book the train to the coast',
               'A long title that has to wrap on a phone because it says rather more than a title usually does'])[1 + n % 5],
        case when n % 3 = 0 then 'A note with a few words, so the detail page has something to show.' else '' end,
-       n % 4 = 0, now() - make_interval(hours => n * 7)
+       n % 4 = 0, now() - make_interval(hours => n * 90)
 from generate_series(1, 14) as n, (select id from users order by created_at limit 1) as u;
 
 -- Three more people for the people pages: one active, one blocked, one invited who has no link any more (a link is a secret nobody can write into a file). Made-up names, no password and no key that anybody could use.

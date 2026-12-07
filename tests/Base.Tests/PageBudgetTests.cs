@@ -173,7 +173,7 @@ public partial class PageBudgetTests
             Assert.True(StartAppKit.ForeignWork(response) is null, url + ": " + StartAppKit.ForeignWork(response));       // no connection of its own behind an Execute service (PERF-02)
             asked.Add(("GET " + url, StartAppKit.Numbers(response)));
         }
-        foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about", "/items/counts", "/ask", "/settings/ai" }) await Get(url);
+        foreach (var url in new[] { "/", "/?q=Item&open=1", "/?after=garbage&open=0", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about", "/items/counts", "/ask", "/settings/ai", "/overview", "/items/import", "/items/import?done=3" }) await Get(url);
 
         async Task Post(string url, params (string, string)[] fields)
         {
@@ -182,6 +182,7 @@ public partial class PageBudgetTests
             asked.Add(("POST " + url, StartAppKit.Numbers(response)));
         }
         await Post("/items/new", ("title", "New"), ("note", ""));
+        await Post("/items/import", ("step", "2"), ("lines", "One\nTwo"), ("keep", "0"), ("keep", "1"));
         await Post($"/items/{id}/edit", ("title", "Changed"), ("note", "x"));
         await Post($"/items/{id}/done", ("done", "1"), ("next", "/"));
         await Post("/settings/appearance", ("scheme", "dark"), ("lang", "en"), ("accent", "#1e6fd9"), ("accent_custom", "#888888"), ("accent_custom_was", "#888888"));       // the base's card posts to the base's own address (step 6a)
@@ -199,8 +200,8 @@ public partial class PageBudgetTests
         string[] expected =
         [
             "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
-            "GET /items/ID => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai,           // the settings page: its own setting (one trip) and the AI card's state (one batch, one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
-            "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
+            "GET /items/ID => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai, "GET /overview => calls=2, trips=3, statements=3, wtrips=0, wstatements=0", "GET /items/import => " + Nothing, "GET /items/import?done=3 => " + Nothing,           // the settings page: its own setting (one trip) and the AI card's state (one batch, one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
+            "POST /items/new => " + Write, "POST /items/import => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
             "POST /settings/appearance => " + Write, "POST /settings/appearance => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /settings => " + Write, "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
         ];
         Assert.Equal(expected, table);

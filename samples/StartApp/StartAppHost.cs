@@ -31,6 +31,7 @@ public static class StartAppHost
         // the menu: the list, and the settings at the foot (and in the person menu)
         Places =
         [
+            new("/overview", "nav.overview", "activity", "items.read"),
             new("/", "nav.items", "list", "items.read"),
             new("/ask", "nav.ask", "spark", "items.read"),
             new(FilePaths.List, "nav.files", "folder", Permissions.Session),
