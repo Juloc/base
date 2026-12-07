@@ -346,7 +346,7 @@ public class AccountServiceTests
         Assert.Equal("stepup.needed", (await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Error!.Code);
 
         // the history says what it was for; never the password
-        var history = await a.Audit.ListForUserAsync("jul", 20);
+        var history = await a.Audit.ListForUserAsync(who.UserId, 20);
         var ok = Assert.Single(history, e => e.Event == "stepup.ok");
         Assert.Equal("bank.key", ok.Detail);
         Assert.DoesNotContain(history, e => (e.Detail ?? "").Contains(TestAccounts.Password, StringComparison.Ordinal));
@@ -373,7 +373,7 @@ public class AccountServiceTests
         var locked = await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key");
         Assert.Equal("too_many", locked.Error!.Code);
         Assert.Equal("too_many", (await a.Service.ChangePasswordAsync(who, TestAccounts.Password, "another long password", TestAccounts.Ip)).Error!.Code);
-        Assert.Equal(5, (await a.Audit.ListForUserAsync("jul", 20)).Count(e => e.Event == "stepup.failed" && e.Detail == "dns.key"));
+        Assert.Equal(5, (await a.Audit.ListForUserAsync(who.UserId, 20)).Count(e => e.Event == "stepup.failed" && e.Detail == "dns.key"));
 
         a.Clock.Advance(TimeSpan.FromSeconds(31));
         Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key")).Ok);
