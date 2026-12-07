@@ -9,6 +9,7 @@
 #   base/GUIDE.md     how to build a page, a service, a component, the texts (the guide of the base)
 #   base/tools/       what an app runs on itself: check.sh before a push (TEST-03), the walkthrough (TEST-04)
 #   base/VERSION      the version of the base the copy was taken from
+#   base/COMMIT       the commit of the base repository the copy was taken from ("+changes" when the working tree had changes), so two copies of one version can be told apart
 #   base/MANIFEST     SHA-256 of every file of the copy, so drift can be shown
 # Nothing in base/ is edited in the app. A change goes into the base repository and comes back with sync-base.sh.
 
@@ -44,6 +45,8 @@ fail() { echo "error: $*" >&2; exit 1; }
 # Sets BASE_NEWER_MAJOR to the newest stable tag of a higher major than the one used (empty when there is none).
 BASE_TMP="$(mktemp -d)"; trap 'rm -rf "$BASE_TMP"' EXIT
 BASE_SRC="$BASE_ROOT"; BASE_FROM="this working tree"; BASE_NEWER_MAJOR=""
+# the commit the source is (written to base/COMMIT): HEAD of the working tree, with "+changes" when it has changes that are not committed
+BASE_COMMIT="$(git -C "$BASE_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)$([ -z "$(git -C "$BASE_ROOT" status --porcelain 2>/dev/null)" ] || echo +changes)"
 BASE_STABLE_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
 base_tags() { git -C "$BASE_ROOT" -c versionsort.suffix=- tag -l 'v[0-9]*' --sort=-v:refname; }
 use_source() {
@@ -63,7 +66,7 @@ use_source() {
   fi
   mkdir -p "$BASE_TMP/release"
   git -C "$BASE_ROOT" archive "$tag" | tar -x -C "$BASE_TMP/release"
-  BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"
+  BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"; BASE_COMMIT="$(git -C "$BASE_ROOT" rev-list -n 1 "$tag")"
 }
 # base_major <version or tag>: the first number (v1.2.3 and 1.2.3 give 1)
 base_major() { local v="${1#v}"; echo "${v%%.*}"; }
@@ -88,6 +91,7 @@ copy_base() {
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"
   cp "$BASE_SRC/VERSION" "$dest/VERSION"
+  echo "$BASE_COMMIT" > "$dest/COMMIT"
   cp "$BASE_SRC/docs/RULES.md" "$dest/RULES.md"
   [ ! -f "$BASE_SRC/docs/LESSONS.md" ] || cp "$BASE_SRC/docs/LESSONS.md" "$dest/LESSONS.md"
   [ ! -f "$BASE_SRC/docs/GUIDE.md" ] || cp "$BASE_SRC/docs/GUIDE.md" "$dest/GUIDE.md"

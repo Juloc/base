@@ -35,7 +35,7 @@ case "$app_version" in *-*) pre=pre ;; esac
 use_source "$source_mode" "$([ "$cross" -eq 1 ] && echo any || base_major "$app_version")" "$pre"
 repo_version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 echo "App:  $app"
-echo "Base: copy is $app_version, the base is $repo_version ($BASE_FROM)"
+echo "Base: copy is $app_version (commit $(cat "$app/base/COMMIT" 2>/dev/null || echo "not named: synced before base 2.0.0-dev.3")), the base is $repo_version ($BASE_FROM, commit $BASE_COMMIT)"
 major_hint
 # how many releases the copy is behind: said loudly from three on, not failed (an app syncs when its owner says so)
 missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | grep -E "$BASE_STABLE_RE" | sed 's/^v//' | awk -v a="$app_version" -v b="$repo_version" '
@@ -70,7 +70,7 @@ if [ "$(layout_of_app "$app")" -ne "$(layout_of_source)" ]; then
 else
 tmp="$BASE_TMP/check"; mkdir -p "$tmp"
 copy_base "$tmp"
-behind="$(diff <(tr -d '\r' < "$app/base/MANIFEST" | sort -k2) <(tr -d '\r' < "$tmp/base/MANIFEST" | sort -k2) | grep '^[<>]' | awk '{print $3}' | sort -u)"
+behind="$(diff <(tr -d '\r' < "$app/base/MANIFEST" | sort -k2) <(tr -d '\r' < "$tmp/base/MANIFEST" | sort -k2) | grep '^[<>]' | awk '{print $3}' | grep -vx COMMIT | sort -u)"      # the commit alone is no difference of the files
 if [ -z "$behind" ]; then note "up to date"
 else
   note "$(wc -l <<< "$behind") file(s) differ from base $repo_version (scripts/sync-base.sh brings them):"
