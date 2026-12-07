@@ -97,6 +97,42 @@ public sealed class ToolGateTests
     }
 
     [Fact]
+    public void The_gate_decides_every_cell_of_the_table_for_the_mode_chat()
+    {
+        // mode chat (decision 394): "yes for this chat" holds for the routine tools of one app, for the hub's caller only; dangerous always asks, critical never runs
+        var hub = Who(Via.Hub);                                                // a statement of the mode chat is no approval of a call: the caller is not marked approved
+        var routine = Entry(Op.Write, Danger.Routine);
+        var routineUndo = Entry(Op.Write, Danger.Routine, "undo_a_tool");
+        var dangerous = Entry(Op.Write, Danger.Dangerous);
+        var critical = Entry(Op.Write, Danger.Critical);
+        var read = Entry(Op.Read, Danger.None);
+
+        Assert.True(ToolGate.Decide(hub, read, ToolMode.Chat, null, null, null).Run);
+        foreach (var tool in new[] { routine, routineUndo })
+        {
+            var ok = ToolGate.Decide(hub, tool, ToolMode.Chat, null, null, null);
+            Assert.True(ok.Run);
+            Assert.Equal("chat", ok.Mode);
+            Assert.True(ToolGate.Decide(hub, tool, ToolMode.Chat, null, null, FreedMode.Free).Run);        // the person's list changes nothing: the chat's yes is not the list's
+        }
+        // dangerous always asks, also with stp and with a list that says free; and the refusal carries the preview like every other
+        foreach (var stp in new[] { false, true })
+        {
+            var asked = ToolGate.Decide(hub, dangerous, ToolMode.Chat, null, null, FreedMode.Free, stp);
+            Assert.False(asked.Run);
+            Assert.Equal(ToolGate.ApprovalNeeded, asked.Code);
+            Assert.True(asked.WantsPreview);
+        }
+        // critical never runs, in this mode too
+        Assert.Equal(ToolGate.CriticalTool, ToolGate.Decide(hub, critical, ToolMode.Chat, null, null, FreedMode.Free, true).Code);
+        // a chat's yes is for the hub's caller only: a token or a caller that came another way never gets it by claiming it
+        foreach (var other in new[] { Who(), Who(Via.Rule), Who(Via.Browser) })
+            Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(other, routine, ToolMode.Chat, null, null, null).Code);
+        // a read-only caller never writes
+        Assert.Equal(ToolGate.ReadOnly, ToolGate.Decide(Who(Via.Hub, readOnly: true), routine, ToolMode.Chat, null, null, null).Code);
+    }
+
+    [Fact]
     public void The_fingerprint_of_the_arguments_really_given_is_the_one_the_gate_compares()
     {
         // what the person approved, in the order and the spacing the hub wrote it, and what a model sends: the same values are the same fingerprint, another value is not

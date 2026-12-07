@@ -9,7 +9,7 @@ namespace Base.Web;
 /// How a call came to claim its right to run (TOOL-03). <see cref="Read"/>: it only reads. <see cref="Approved"/>: the person approved THIS call with THESE values (the hub's signed statement names a fingerprint, see <see cref="ToolArgs"/>).
 /// <see cref="Freed"/>: the person freed the tool; the app's own list decides, whatever a statement claims. A caller that came with an access token claims nothing: the door gives it <see cref="Read"/> for a read and <see cref="Freed"/> for a write.
 /// </summary>
-internal enum ToolMode { Read, Approved, Freed }
+internal enum ToolMode { Read, Approved, Freed, Chat }
 
 /// <summary>
 /// What the way in says about a call besides who the person is: the <see cref="ToolMode"/> and, for <see cref="ToolMode.Approved"/>, the fingerprint of the values that were approved (null otherwise), and, for <see cref="ToolMode.Approved"/>, whether the hub says the approval used a fresh second factor (<see cref="StepUp"/>, the claim <c>stp</c>; false for every other mode), and the id of the client the hub names
