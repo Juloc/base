@@ -137,6 +137,12 @@ public static class AppSearch
 /// </summary>
 public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, string? query, string action) : IComponent
 {
+    /// <summary>A start of the ids of the folders' panels, for a page that has the grid twice (the start popover and the launcher's drawer): an id is on a page once.</summary>
+    public string IdPrefix { get; init; } = "";
+
+    /// <summary>Every tile of the grid carries the context menu of an app (pin to the dock, to the favourites; decision 389 part 5), posted to <c>action</c>: the page of the desktop. Off for a grid that is only a list.</summary>
+    public bool ContextMenus { get; init; }
+
     public void Write(ref Html h)
     {
         var byId = new Dictionary<string, AppEntry>(StringComparer.Ordinal);
@@ -189,17 +195,17 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
         var rest = apps.Where(a => !shown.Contains(a.Id) && !inFolder.Contains(a.Id)).DistinctBy(a => a.Id).OrderBy(a => AppSearch.Fold(a.Name), StringComparer.Ordinal).ToList();
         if (favourites.Count > 0 && (folders.Count > 0 || rest.Count > 0)) { h.Open(Tag.H2); h.Class("grid-title"u8); h.T("grid.apps"); h.Close(Tag.H2); }
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class("grid-apps"u8);
-        var made = folders.Select(f => new AppFolder(f.N.ToString(CultureInfo.InvariantCulture), f.Name, f.Apps)).ToList();
+        var made = folders.Select(f => new AppFolder(IdPrefix + f.N.ToString(CultureInfo.InvariantCulture), f.Name, f.Apps)).ToList();
         foreach (var folder in made) folder.WriteButton(ref h);
-        foreach (var app in rest) new AppTile(app).Write(ref h);
+        foreach (var app in rest) DeskTiles.Write(ref h, app, state, action, ContextMenus);
         h.Close(Tag.Div);
         foreach (var folder in made) folder.WritePanel(ref h);
     }
 
-    private static void Tiles(ref Html h, string cls, IReadOnlyList<AppEntry> list)
+    private void Tiles(ref Html h, string cls, IReadOnlyList<AppEntry> list)
     {
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class(cls);
-        foreach (var app in list) new AppTile(app).Write(ref h);
+        foreach (var app in list) DeskTiles.Write(ref h, app, state, action, ContextMenus);
         h.Close(Tag.Div);
     }
 }

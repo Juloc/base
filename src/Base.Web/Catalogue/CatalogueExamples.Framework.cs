@@ -294,6 +294,32 @@ internal static partial class CatalogueExamples
         return new AppGrid(apps, desk, null, "/base/catalog");
         // end
     }
+
+    [Example("Frame", "Desktop shell: dock, window, launcher", "The desktop shell of a page with Workspace.Desktop (SHELL-03, decision 389; the whole thing is at /base/catalog/desk). From 600 px wide a page is framed by DeskFrame instead of the side menu and the pill: the menu bar, the wallpaper with its windows, and the dock (DeskDock) with the pinned apps at the bottom, left or right as the person chose (DeskState.Dock). A window (DeskWin) is where the desk left it, with its title bar and menu; a phone gets the launcher (Launcher): at a glance, the favourites, the search pill that opens the app drawer, and the recent apps as cards, all of it the browser's own popovers and a GET form, so it works without script. Here the dock and the launcher stand in the flow of the page.", typeof(DeskFrame), typeof(DeskDock), typeof(DeskWin), typeof(Launcher), typeof(DeskWindow))]
+    private static IComponent DeskShellExample()
+    {
+        // show
+        AppEntry[] apps = [new("todo", "Todo", "/icon.svg", "/base/catalog"), new("calendar", "Calendar", "/icon.svg", "/base/catalog"), new("files", "Files", "/icon.svg", "https://files.example/")];
+        var desk = DeskState.Empty with { Pinned = ["todo", "files"], Favourites = ["todo", "calendar"], Windows = [new DeskWindow("todo", "/base/catalog", 0.1, 0.1, 0.5, 0.5, "normal")] };
+        return new El(Tag.Div,
+            new DeskDock(desk.Dock, [apps[0], apps[2]], "/base/catalog") { Inline = true },
+            new DeskWin(apps[0], desk.Windows[0], new Text("The page of the app, with its own shell.")) { Focus = true },
+            new Launcher(desk, apps, "/base/catalog") { Inline = true, Glance = new Text("Mon, 7 Dec, 2 tasks open") }).Class("stack");
+        // end
+    }
+
+    [Example("Actions", "Context menu", "The Menu of an app tile, a dock item, a window's title bar or the desktop, opened where the person points (decision 389 part 5): a right click, a long press on a touch screen (about half a second) or the Menu key / Shift+F10; Escape and a press outside close it. ContextMenu(kind, menu, host) writes the custom element b-context around the host and its existing Menu; kind is app, dock, window or desk. Without script the Menu's own \"⋯\" is there, so nothing needs the script (PAGE-01). The changes of the desk post to the page of the desktop, which hands the fields to ChangeDesk (DeskChange.FromForm).", typeof(ContextMenu))]
+    private static IComponent ContextMenuExample()
+    {
+        // show
+        var app = new AppEntry("todo", "Todo", "/icon.svg", "/base/catalog");
+        var menu = new Menu("desk.app_menu",
+            MenuItem.Link("desk.open", app.Href, Ic.External),
+            MenuItem.Separator(),
+            MenuItem.Post("desk.pin", "/base/catalog", Ic.Grid, false, ("kind", "pin"), ("value", "todo"), ("on", "1")));
+        return new ContextMenu("app", menu, new AppTile(app)) { Class = "d-tile" };
+        // end
+    }
 }
 
 /// <summary>What a page writes for a day in a list: <c>h.ShortDate</c> of a day, of a moment, and of a day of another year.</summary>

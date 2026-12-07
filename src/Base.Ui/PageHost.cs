@@ -482,6 +482,11 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             foreach (var c in body.Children) c.Write(ref b);
             b.Close(Tag.Main);
         }
+        else if (caller is not null && shell is not null && body.DesktopFrame is { } desk)
+        {
+            // the desktop shell (SHELL-03) takes the place of the frame below: a page that names Workspace.Desktop; the page's other children are not written (the desktop is its frame)
+            desk.Write(ref b, shell, scope, caller, here);
+        }
         else if (caller is not null && shell is not null)
         {
             // the frame of every page of a signed-in person (SHELL-01): it reads nothing, everything it shows came with the caller
