@@ -4,7 +4,7 @@ namespace Base.Ui;
 public sealed record AttachmentEntry(Guid Id, string Name, long Size, string MediaType, DateTimeOffset CreatedAt, int Links = 0);
 
 /// <summary>
-/// The files that belong to something of an app (decision 407, FILE-05): a dense list of the files of one owner key (<c>item:42</c>), each with a menu (open when it is a picture or a pdf, download, share by link, delete), and under it the upload field
+/// The files that belong to something of an app (decision 407, FILE-05): a list of the files of one owner key (<c>item:42</c>), each with a menu (open when it is a picture or a pdf, download, share by link, delete), and under it the upload field
 /// (<see cref="FileDrop"/>, with the owner key and the page to return to as hidden fields before the file). Everything is links and forms of the file part: it works without script, and with script the field takes dropped files. The list comes from the service
 /// <c>ListFiles</c> (one call) and the page that shows it passes the entries here; the component knows no SQL and no disk. Put it inside a <see cref="Card"/> of the page. A page that shows two lists gives each its own <see cref="Id"/>.
 /// </summary>
@@ -52,7 +52,7 @@ public sealed class Attachments(string ownerKey, IReadOnlyList<AttachmentEntry> 
                 items.Add(MenuItem.Separator());
                 items.Add(MenuItem.Link("files.delete", FilePaths.Delete(f.Id, returnTo), Ic.Trash, danger: true));
                 return (IComponent)new ListRow(new Lead("file"), new Text(f.Name), new Meta(f), new Menu("files.actions", [.. items]));
-            })) { Variant = ListVariant.Dense });
+            })));
         if (CanUpload)
             content.Add(new FileDrop(FilePaths.Upload, "file") { Id = Id, HintKey = "files.drop_hint", Accept = Accept, Hidden = [("owner", ownerKey), ("return", returnTo)] });
         new El(Tag.Div, [.. content]).Class("stack").Write(ref h);

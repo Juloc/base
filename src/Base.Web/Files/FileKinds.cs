@@ -20,10 +20,13 @@ public static class FileKinds
     /// <summary>Pictures (a thumbnail is made of these later, F3).</summary>
     public static bool IsImage(string type) => type is "image/png" or "image/jpeg" or "image/gif" or "image/webp";
 
+    // the first byte is 0x89: a text literal would encode it as two bytes (U+0089 in UTF-8), so the signature is bytes
+    private static ReadOnlySpan<byte> PngSignature => [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
     /// <summary>The type the first bytes say, from the allow-list: a picture (png, jpeg, gif, webp), a pdf, a zip, plain text (valid UTF-8 without control characters but tab, line breaks and form feed), else <see cref="Binary"/>. Never SVG or HTML: they have no signature here, and a text file that holds them is text/plain, served as an attachment.</summary>
     public static string Sniff(ReadOnlySpan<byte> head)
     {
-        if (head.StartsWith("\x89PNG\r\n\x1a\n"u8)) return "image/png";
+        if (head.StartsWith(PngSignature)) return "image/png";
         if (head.Length >= 3 && head[0] == 0xFF && head[1] == 0xD8 && head[2] == 0xFF) return "image/jpeg";
         if (head.StartsWith("GIF87a"u8) || head.StartsWith("GIF89a"u8)) return "image/gif";
         if (head.Length >= 12 && head[..4].SequenceEqual("RIFF"u8) && head.Slice(8, 4).SequenceEqual("WEBP"u8)) return "image/webp";

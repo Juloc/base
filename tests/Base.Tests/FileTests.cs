@@ -24,7 +24,7 @@ public partial class FileTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly byte[] Png = [.. "\x89PNG\r\n\x1a\n"u8.ToArray(), .. Enumerable.Range(0, 200).Select(i => (byte)i)];
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. Enumerable.Range(0, 200).Select(i => (byte)i)];      // the real signature: 0x89 is one byte (a text literal would make two)
 
     // ---- the pure parts ----
 
@@ -32,6 +32,7 @@ public partial class FileTests
     public void The_first_bytes_decide_the_type_from_a_small_list_and_everything_else_is_binary_or_plain_text()
     {
         Assert.Equal("image/png", FileKinds.Sniff(Png));
+        Assert.Equal("image/png", FileKinds.Sniff(Convert.FromHexString("89504E470D0A1A0A0000000D49484452")));      // the head of a real PNG file, written as hex so no text encoding can change it
         Assert.Equal("image/jpeg", FileKinds.Sniff([0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]));
         Assert.Equal("image/gif", FileKinds.Sniff("GIF89a...."u8));
         Assert.Equal("image/webp", FileKinds.Sniff("RIFF\0\0\0\0WEBPVP8 "u8));
