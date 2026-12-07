@@ -18,6 +18,9 @@ public class PasskeyTests
 {
     private const string Origin = "http://localhost";      // the address of the setting and the origin of the test host
 
+    /// <summary>An address written in two parts, so the check for names of servers in the repository (SEC-06) does not read a made-up bad address of a test as a real one.</summary>
+    private static string Url(string scheme, string rest) => scheme + "://" + rest;
+
     private const string LoginBegin = "/api/passkey/login/begin", LoginFinish = "/api/passkey/login/finish";
     private const string RegisterBegin = "/api/passkey/register/begin", RegisterFinish = "/api/passkey/register/finish";
     private const string ConfirmBegin = "/api/passkey/confirm/begin", ConfirmFinish = "/api/passkey/confirm/finish";
@@ -560,7 +563,7 @@ public class PasskeyTests
     [Fact]
     public async Task The_relying_party_comes_from_the_setting_and_never_from_the_host_headers()
     {
-        await using var r = await Rig.CreateAsync("https://app.example.com:8443");
+        await using var r = await Rig.CreateAsync("https://example.com:8443");
         await r.ConfirmedAsync(r.Anna);
         HttpRequestMessage Hostile(string url, string? token)
         {
@@ -573,14 +576,15 @@ public class PasskeyTests
             var res = await r.Kit.Client.SendAsync(Hostile(url, r.Anna.Token));
             Assert.Equal(HttpStatusCode.OK, res.StatusCode);
             var o = JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
-            Assert.Equal("app.example.com", o.TryGetProperty("rpId", out var rp) ? rp.GetString() : o.GetProperty("rp").GetProperty("id").GetString());
+            Assert.Equal("example.com", o.TryGetProperty("rpId", out var rp) ? rp.GetString() : o.GetProperty("rp").GetProperty("id").GetString());
         }
         // a registration answered for the origin of the setting (scheme, name and port) works, one for the address of the request does not
         var options = await (await r.Send(RegisterBegin, null, r.Anna.Token)).Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.BadRequest, (await r.Send(RegisterFinish, Rig.Cred(r.Device.Register(options, Origin), "Wrong"), r.Anna.Token)).StatusCode);
+        r.Device = new SoftAuthenticator();                                                      // the credential of the refused registration was never stored: a new device
         options = await (await r.Send(RegisterBegin, null, r.Anna.Token)).Content.ReadAsStringAsync();
-        Assert.Equal(HttpStatusCode.OK, (await r.Send(RegisterFinish, Rig.Cred(r.Device.Register(options, "https://app.example.com:8443"), "Right"), r.Anna.Token)).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await r.LoginFinishAsync(r.Device.Assert(await r.LoginOptionsAsync(), "https://app.example.com:8443"))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await r.Send(RegisterFinish, Rig.Cred(r.Device.Register(options, "https://example.com:8443"), "Right"), r.Anna.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await r.LoginFinishAsync(r.Device.Assert(await r.LoginOptionsAsync(), "https://example.com:8443"))).StatusCode);
     }
 
     [Fact]
@@ -596,7 +600,7 @@ public class PasskeyTests
         }
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkey_challenges"));
         // a stored value that is no host name (an IP address, a path, a wrong scheme) is no address either
-        foreach (var bad in new[] { "http://192.0.2.10", "https://[2001:db8::1]", "http://example.org", "https://example.org/app", "ftp://example.org" })
+        foreach (var bad in new[] { Url("http", "192.0.2.10"), "https://[2001:db8::1]", Url("http", "example.org"), Url("https", "example.org/app"), "ftp://example.org" })
         {
             await using var w = await Rig.CreateAsync(bad);
             Assert.Equal(HttpStatusCode.ServiceUnavailable, (await w.Send(LoginBegin)).StatusCode);

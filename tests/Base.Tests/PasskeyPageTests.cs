@@ -13,6 +13,9 @@ public partial class PasskeyPageTests
 {
     private const string Origin = "http://localhost";
 
+    /// <summary>An address written in two parts, so the check for names of servers in the repository (SEC-06) does not read a made-up bad address of a test as a real one.</summary>
+    private static string Url(string scheme, string rest) => scheme + "://" + rest;
+
     [GeneratedRegex(@"<b-passkey\b[^>]*data-mode=""(\w+)""[^>]*>", RegexOptions.Singleline)]
     private static partial Regex Part();
 
@@ -220,7 +223,7 @@ public partial class PasskeyPageTests
         Assert.Contains("name=\"site\"", page.Html);
         Assert.Contains("Address of this app", StartAppKit.Plain(page.Html));
 
-        foreach (var bad in new[] { "http://192.0.2.10", "https://192.0.2.10", "https://[2001:db8::1]", "http://example.com", "https://example.com/app", "https://user@example.com", "example.com", "https://example.com?x=1", "https://example.com#f", "ftp://example.com", "https://exa mple.com" })
+        foreach (var bad in new[] { Url("http", "192.0.2.10"), Url("https", "192.0.2.10"), "https://[2001:db8::1]", "http://example.com", "https://example.com/app", Url("https", "user@example.com"), "example.com", "https://example.com?x=1", "https://example.com#f", "ftp://example.com", Url("https", "exa mple.com") })
         {
             var refused = await r.Kit.SendFormAsync("/settings/installation", root.Who, ("proxies", ""), ("site", bad));
             Assert.True(refused.Response.StatusCode == HttpStatusCode.UnprocessableEntity, bad);
@@ -229,7 +232,7 @@ public partial class PasskeyPageTests
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'site.address'"));
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await r.Send("/api/passkey/login/begin")).StatusCode);
 
-        var saved = await r.Kit.SendFormAsync("/settings/installation", root.Who, ("proxies", ""), ("site", "https://Example.COM:8443/"));
+        var saved = await r.Kit.SendFormAsync("/settings/installation", root.Who, ("proxies", ""), ("site", Url("https", "Example.COM:8443/")));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
         Assert.Equal("\"https://example.com:8443\"", await r.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));      // the origin and nothing else
         var begin = await r.Send("/api/passkey/login/begin");

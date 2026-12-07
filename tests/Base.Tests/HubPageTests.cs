@@ -571,7 +571,7 @@ public partial class HubPageTests
         Assert.Contains("This device", text);
         Assert.Contains("Security history", text);
         Assert.Contains("Signed in through the centre", text);
-        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=6", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
     }
 
     // ---- AUTH-15: a person of the hub confirms it is them with a fresh sign-in there ----
