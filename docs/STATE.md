@@ -13,7 +13,7 @@ The hand-over page for the next chat. `dev` = 2.0.0-dev.22 (merge 044f229), ever
 ## Next, in this order (the owner's choices)
 
 1. **F3, thumbnails** with NetVips (the owner allowed the package on 7 Dec: change CODE-02 and C-13, keep libvips up to date, decode in a limited way: size caps, timeouts). The seam is `IFileObserver`.
-2. **Phone notifications as stacked cards** like the mockup (`ui-designer` dev, `designer/src/live/julos-shell/launcher-notifications.html`); today the sheet is the grouped list.
+2. **Done (dec. 410): phone notifications as joined cards** like the mockup (`ui-designer` dev, `designer/src/live/julos-shell/launcher-notifications.html`); today the sheet is the grouped list.
 3. **Page templates, ALL of them** (the owner's card, 7 Dec): list, detail, form, settings, overview with numbers and tiles, wizard (steps), timeline/calendar view, files view. No plan yet: plan, mockups (do not wait for an OK), build.
 
 ## How to work here

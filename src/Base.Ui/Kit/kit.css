@@ -3825,6 +3825,26 @@ a.notice-title:hover { text-decoration: underline; }
 .d-notices .notice-item { background: color-mix(in oklab, var(--text) 6%, transparent); }
 .d-notices .notice-item.warn { background: var(--warn-soft); }
 .d-notices .notice-item.danger { background: var(--danger-soft); }
+.notice-from { display: none; }
+/* a phone (the mockup of the lock screen): no group heading; each app's entries are cards joined with a 3 px seam, rounded at the ends of the block, the card says "App · time" above its title */
+@media (max-width: 599px) {
+  .notice-app { display: none; }
+  .notice-items { gap: 3px; }
+  .notice-item { padding: 14px 16px 14px var(--s5); border-radius: 10px; background: var(--surface); }
+  .d-notices .notice-item { background: var(--surface); }
+  .notice-item:first-child { border-top-left-radius: 28px; border-top-right-radius: 28px; }
+  .notice-item:last-child { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+  .notice-item.warn, .d-notices .notice-item.warn { background: var(--warn-soft); }
+  .notice-item.danger, .d-notices .notice-item.danger { background: var(--danger-soft); }
+  .notice-item.ok { background: var(--ok-soft); }
+  .notice-item.unread::before { left: 8px; top: 20px; }
+  .notice-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 0; }
+  .notice-from, .notice-time { display: block; order: -2; color: var(--text-2); font: 500 var(--text-xs)/1.2 var(--font); }
+  .notice-time { order: -1; }
+  .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
+  .notice-title, .notice-body { flex: 0 0 100%; }
+  .notice-title { font-size: var(--text-m); line-height: 1.25; }
+}
 b-notify.toasts { display: flex; }
 .toast b { font-weight: 650; }
 .toast-demo .toast.hint { animation: none; width: 100%; max-width: 440px; }
