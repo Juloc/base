@@ -10,6 +10,6 @@ internal static class ItemJson
     public static JsonObject Shown(string title, string note, bool done) => new() { ["title"] = title, ["note"] = note, ["done"] = done };
 
     /// <summary>The whole row, for the archive.</summary>
-    public static JsonObject Row(Guid id, string title, string note, bool done, DateTimeOffset createdAt) =>
-        new() { ["id"] = id.ToString("D"), ["title"] = title, ["note"] = note, ["done"] = done, ["createdAt"] = createdAt.ToString("O", CultureInfo.InvariantCulture) };
+    public static JsonObject Row(Guid id, string title, string note, bool done, DateTimeOffset createdAt, DateOnly? due) =>
+        new() { ["id"] = id.ToString("D"), ["title"] = title, ["note"] = note, ["done"] = done, ["createdAt"] = createdAt.ToString("O", CultureInfo.InvariantCulture), ["due"] = due?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) };
 }
