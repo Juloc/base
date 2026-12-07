@@ -99,6 +99,11 @@ public static class BaseApp
         services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
         services.AddSingleton<LiveStreams>();
         services.AddSingleton<Base.Web.Notifications.Notifier>();      // what an app's code calls to tell a person something (decision 399)
+        services.TryAddSingleton(_ => Base.Web.Push.PushHttp.Create());   // the phone push (decision 403): the one client that only connects to public addresses; a test puts in its own before AddBase
+        services.AddSingleton<Base.Web.Push.PushSender>();
+        services.AddSingleton<Base.Web.Push.PushDispatcher>();
+        services.AddHostedService<Base.Web.Push.PushWorker>();
+        services.AddSingleton<Notifications.INotificationSink, Base.Web.Push.PushSink>();     // the push is a sink of the notifications: the call returns at once, the sending is in the background
         services.AddSingleton<HealthState>();
         services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>()));      // the tools of the app, made once; a tool without a description stops the start (MapBase asks for it)
         services.AddSingleton<RateLimit>();
@@ -281,6 +286,7 @@ public static class BaseApp
         app.MapAbout(info, options);
         app.MapHubDoors();
         app.MapPasskeyDoors();           // the six doors of the passkey ceremony (AUTH-17, RawDoors.All)
+        app.MapPushDoors();              // the three doors of the phone push the script of the account page reaches (decision 403, RawDoors.All)
         if (options.Connect is { Enabled: true } connect)
         {
             CheckConnectTexts(app, connect);
