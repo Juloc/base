@@ -78,6 +78,9 @@ public sealed class Tag
     // decision 395: the element of the app switcher inside the desk (Alt+Tab strip, the overview, the phone's cards; Switch.js)
     public static readonly Tag BSwitch = E("b-switch");
 
+    // decision 402: the widget tiles of the desk (Widgets.js orders them by dragging; they work without it) and the frame of another app's widget
+    public static readonly Tag BWidgets = E("b-widgets"), Iframe = E("iframe");
+
     // decision 392: the app grid with folders the person arranges by drag and drop (Grid.js); the grid works without it
     public static readonly Tag BGrid = E("b-grid");
 
