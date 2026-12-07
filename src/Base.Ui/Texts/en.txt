@@ -303,3 +303,16 @@ screen.connecting = Connecting
 screen.connected = Connected
 screen.lost = Connection lost
 screen.keys = Extra keys
+
+# the first state of a workspace without script (PAGE-01)
+workspace.remote.needs = The remote picture needs script, and script is off. The pages around it still work:
+workspace.terminal.needs = The terminal needs script, and script is off. The pages around it still work:
+workspace.files.needs = The file explorer needs script, and script is off. The pages around it still work:
+
+# the grid of apps (decision 389)
+grid.search = Search apps
+grid.search_go = Search
+grid.favourites = Favourites
+grid.apps = Apps
+grid.none = No app found
+grid.none_text = Try another word.

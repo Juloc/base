@@ -470,6 +470,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         using var head = new PooledBuffer(2048);
         var uses = new PageUses();
         foreach (var file in ownFiles) uses.Add(file);
+        uses.Workspace = info.Workspace;
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
         var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller), page.PostedForm);
         b.Open(Tag.Body);
@@ -521,6 +522,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             $"shell;dur={Ms(t0, t1):0.0}, data;dur={Ms(t1, t2):0.0}, render;dur={Ms(t2, t3):0.0}, total;dur={Ms(t0, t3):0.0}");
         SetCountsHeader(response, scope, bytes);
         response.Headers["X-Base-Budget"] = _budgetHeader;
+        if (info.IsWorkspace) response.Headers["X-Base-Workspace"] = WorkspaceStart.Name(info.Workspace);
         response.ContentLength = bytes;
         CheckBudget(scope, bytes);
 

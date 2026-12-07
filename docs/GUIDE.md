@@ -453,6 +453,15 @@ Passkeys work in every app that has the base's accounts and no extra code. Two t
 1. **Set the address.** An administrator enters the address of the app (for example `https://example.com`) on `/settings/installation`; the origin of `install.json` is the default. It must be a host NAME (not an IP address), `https` (`http` only for `localhost`) and have no path. Without it the passkey buttons are not written and the doors answer 503. A passkey is bound to this host: changing it later makes the old passkeys useless (the password way still works).
 2. **Nothing else.** The sign-in page, `/confirm` and `/account` show the buttons and the list by themselves, only to people with a local account. In your own pages use `new Passkey(PasskeyMode.Confirm)` as the catalogue shows, and ask `PasskeySite.Available` first.
 
+## The parts of a desktop (decision 389, PAGE-01, KIT-04)
+
+Slices 1 to 3 of the desktop shell give an app the parts; the page that composes the desktop is the app's own (JulOS's).
+
+- **A workspace page** names which of the four script-by-nature things it is and writes its first state: `[Page("/desktop", Permissions.Session, Workspace = Workspace.Desktop)]` and `page.Add(new WorkspaceStart(Workspace.Desktop, new AppGrid(apps, desk, c.Query("q"), "/desktop")))`. The remote picture, the terminal and the file explorer write `new WorkspaceStart(Workspace.Terminal, links: [...])`: a notice that script is needed and the links to the server pages around it. A page that writes a `WorkspaceStart` without naming it fails.
+- **An app's icon** is `new AppIcon("/icon.svg", name)` (or `AppTile`, which writes icon and name as a link); the address is a path of this server, another app's icon comes through your own address that serves it. The shape is `--ico-r` of the stylesheet: put the class `ico-round` on a container to get the circle.
+- **The grid** is `AppGrid(apps, desk, query, action)`; `apps` are `AppEntry(id, name, iconHref, href, keywords)`, `desk` is the person's `DeskState`, `query` the value of `?q=`, `action` the path of the page.
+- **The desk of a person.** Set `Desk = new DeskOptions()` in `BaseAppOptions` (together with `Connect`). `ReadDesk` gives the `DeskState` (one trip); `ChangeDesk` takes a `DeskChange` (kinds `pin`, `favourite`, `folder`, `dock`, `windows`, `widget`, `sources`), from a script at `POST /api/desk` (header `X-Base: 1`) or from a form without script: `c.Run(changeDesk, DeskChange.FromForm(form))`.
+
 ## If nobody can sign in: the emergency access (decision 384, AUTH-16)
 
 The hub decides the role, also of the last administrator, so an app can end up with no administrator (the hub took the role, or the hub is gone). Every app has an emergency access that needs only access to the server, and nothing in the app's code. Tell the person who runs the app these three lines (the README that `new-app.sh` writes has them):

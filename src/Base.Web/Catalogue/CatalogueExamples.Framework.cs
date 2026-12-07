@@ -12,8 +12,8 @@ internal static partial class CatalogueExamples
 
     private static readonly Route[] Plain =
     [
-        new(RouteId(11), "files.example.com", "192.0.2.10:8080", true),
-        new(RouteId(12), "wiki.example.com", "192.0.2.11:3000", true),
+        new(RouteId(11), "files.example", "192.0.2.10:8080", true),
+        new(RouteId(12), "wiki.example", "192.0.2.11:3000", true),
         new(RouteId(13), "old.example.com", "192.0.2.12:80", false),
     ];
 
@@ -64,12 +64,12 @@ internal static partial class CatalogueExamples
         // show
         Route[] tree =
         [
-            new(RouteId(21), "files.example.com", "192.0.2.10:8080", true,
+            new(RouteId(21), "files.example", "192.0.2.10:8080", true,
             [
                 new(RouteId(22), "/static", "192.0.2.10:8081", true),
                 new(RouteId(23), "/api", "192.0.2.10:9000", true, [new(RouteId(24), "/api/v1", "192.0.2.10:9001", true), new(RouteId(25), "/api/v2", "192.0.2.10:9002", true)]),
             ]),
-            new(RouteId(26), "wiki.example.com", "192.0.2.11:3000", true),
+            new(RouteId(26), "wiki.example", "192.0.2.11:3000", true),
             new(RouteId(27), "a-very-long-name-of-a-route.internal.subdomain.example.com", "192.0.2.12:3000", true, [new(RouteId(28), "/a-long-path/that-goes-on-and-on/for-a-while/without-end", "192.0.2.12:3001", true)]),
         ];
         Column<Route>[] columns =
@@ -137,7 +137,7 @@ internal static partial class CatalogueExamples
         return new Table<Route>(Plain, columns, "catalog.empty.title")
         {
             LabelKey = "catalog.p7d.table.label",
-            Active = new TableActive<Route>("table.active", static r => r.On, static r => r.Id, "/base/catalog/", "/active", "/base/catalog") { Has = static r => r.Name != "wiki.example.com" },
+            Active = new TableActive<Route>("table.active", static r => r.On, static r => r.Id, "/base/catalog/", "/active", "/base/catalog") { Has = static r => r.Name != "wiki.example" },
         };
         // end
     }
@@ -179,7 +179,7 @@ internal static partial class CatalogueExamples
         var state = FormState.Empty;
         return new DialogCard("catalog.p7d.dialog.title", "/base/catalog",
             [new DialogCols(
-                [new FormControl("a", "catalog.p7d.dialog.name", state, start: "files.example.com"), new FormControl("b", "catalog.p7d.dialog.target", state, start: "192.0.2.10:8080")],
+                [new FormControl("a", "catalog.p7d.dialog.name", state, start: "files.example"), new FormControl("b", "catalog.p7d.dialog.target", state, start: "192.0.2.10:8080")],
                 [new FormSwitch("c", "catalog.p7d.dialog.tls", state, true, "catalog.p7d.dialog.tls_hint"), new FormControl("d", "catalog.p7d.dialog.note", state, ControlKind.Multiline)])],
             [],
             [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save") { IconName = Ic.Check }],
@@ -195,7 +195,7 @@ internal static partial class CatalogueExamples
         var notice = new Notice("warn", new T("catalog.p7d.dialog.notice"),
             new El(Tag.Div, new Button("catalog.p7d.dialog.take", ButtonKind.Tonal) { FormId = id }, new Button("catalog.p7d.dialog.keep", ButtonKind.Tonal) { FormId = id }).Class("cluster"));
         return new DialogCard("catalog.p7d.dialog.title", "/base/catalog",
-            [new Form("/base/catalog", notice, new FormControl("a", "catalog.p7d.dialog.name", FormState.Empty, start: "files.example.com")) { Id = id }],
+            [new Form("/base/catalog", notice, new FormControl("a", "catalog.p7d.dialog.name", FormState.Empty, start: "files.example")) { Id = id }],
             [new Button("catalog.p7d.dialog.pause", ButtonKind.Quiet) { FormId = id, IconName = Ic.Clock }, new LinkButton("/base/catalog", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }],
             [new LinkButton("/base/catalog", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save") { FormId = id, IconName = Ic.Check }],
             'l');
@@ -266,6 +266,32 @@ internal static partial class CatalogueExamples
         // show
         var stored = new Dictionary<string, string> { ["proxy.cert_warn_days"] = "30", ["proxy.email"] = "\"ops@example.com\"", ["proxy.hosts"] = "[\"a.example.com\",\"b.example.com\"]" };
         return new SettingsGroup("catalog.p7d.set.title", ProxyFields, stored, FormState.Empty, "/base/catalog");
+        // end
+    }
+
+    [Example("Frame", "Workspace, first state", "The four things that are script by nature (PAGE-01): an app's desktop, a remote picture, a terminal and a file explorer. A page names which one it is in its attribute, [Page(route, permission) { Workspace = Workspace.Terminal }], and writes a WorkspaceStart: the server's first state, which is all a person sees without script. The desktop shows its app grid or links, each app opening in its own tab; the other three a notice that they need script and the links to the server pages around them.", typeof(WorkspaceStart), typeof(WorkspaceLinks), typeof(WorkspaceLink), typeof(Workspace))]
+    private static IComponent WorkspaceStartExample()
+    {
+        // show
+        WorkspaceLink[] apps = [new("https://files.example/", new Text("Files"), NewTab: true), new("https://wiki.example/", new Text("Wiki"), NewTab: true)];
+        WorkspaceLink[] around = [new("/base/catalog", new Text("Settings"))];
+        return new El(Tag.Div,
+            new WorkspaceStart(Workspace.Desktop, new WorkspaceLinks(apps)) { Sample = true },
+            new WorkspaceStart(Workspace.Terminal, links: around) { Sample = true }).Class("stack");
+        // end
+    }
+
+    [Example("Lists", "App grid with a folder", "The apps of a desktop (decision 389, KIT-04): a search field that is a GET form (?q=, filtered on the server, case and accents folded; the name that starts with it first, then a word that starts with it, then anywhere), the favourites on top, then the person's folders and the other apps by name. An app's icon is an image of this server in one shape (AppIcon: the variable --ico-r, a rounded square, a circle on a phone). A folder is a tile whose button opens its apps in the browser's own popover, so it works without script; an app of another address opens in its own tab.", typeof(AppGrid), typeof(AppTile), typeof(AppFolder), typeof(AppIcon), typeof(AppEntry), typeof(DeskState), typeof(DeskFolder))]
+    private static IComponent AppGridExample()
+    {
+        // show
+        AppEntry[] apps =
+        [
+            new("todo", "Todo", "/icon.svg", "/base/catalog"), new("calendar", "Calendar", "/icon.svg", "/base/catalog"), new("files", "Files", "/icon.svg", "https://files.example/"),
+            new("notes", "School notes", "/icon.svg", "/base/catalog", "school"), new("docker", "Docker", "/icon.svg", "/base/catalog"), new("caddy", "Caddy", "/icon.svg", "/base/catalog"),
+        ];
+        var desk = DeskState.Empty with { Favourites = ["todo", "calendar"], Folders = [new DeskFolder("System", ["docker", "caddy"])] };
+        return new AppGrid(apps, desk, null, "/base/catalog");
         // end
     }
 }
