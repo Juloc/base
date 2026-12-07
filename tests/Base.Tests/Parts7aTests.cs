@@ -364,6 +364,19 @@ public partial class Parts7aTests
         Assert.Throws<ArgumentException>(() => R(new Timeline("t.label", [new("Today", "great", "x")])));
     }
 
+    /// <summary>
+    /// The least number of bytes of several measurements of the same work (TEST-01). The counter of a thread is also moved by what the runtime does around it while the full suite runs in parallel (a collection that another thread
+    /// triggers, a method promoted to optimised code, a refill of the allocation context, which counts in blocks): that only ever ADDS bytes, so the smallest of many runs is the work itself, and an entry that allocates anything
+    /// still shows in every run, which is what the tests check. A warm-up of 10 comes first.
+    /// </summary>
+    private static long Least(Func<long> measure)
+    {
+        for (var i = 0; i < 10; i++) measure();
+        var least = long.MaxValue;
+        for (var i = 0; i < 25; i++) least = Math.Min(least, measure());
+        return least;
+    }
+
     [Fact]
     public void A_timeline_of_200_entries_allocates_no_more_than_one_of_2()
     {
@@ -379,9 +392,8 @@ public partial class Parts7aTests
         }
         var small = new Timeline("t.label", entries.Take(2).ToArray());
         var large = new Timeline("t.label", entries);
-        for (var i = 0; i < 5; i++) { Allocated(small); Allocated(large); }
-        var a2 = Allocated(small);
-        var a200 = Allocated(large);
+        var a2 = Least(() => Allocated(small));
+        var a200 = Least(() => Allocated(large));
         Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
     }
 
@@ -429,9 +441,8 @@ public partial class Parts7aTests
         }
         var small = new Timeline("t.label", entries.Take(2).ToArray());
         var large = new Timeline("t.label", entries);
-        for (var i = 0; i < 5; i++) { Allocated(small); Allocated(large); }
-        var a2 = Allocated(small);
-        var a200 = Allocated(large);
+        var a2 = Least(() => Allocated(small));
+        var a200 = Least(() => Allocated(large));
         Assert.True(a200 <= a2 + 128, $"2 entries allocated {a2} bytes, 200 entries {a200} bytes: the entries are not streamed");
     }
 
@@ -537,9 +548,8 @@ public partial class Parts7aTests
             for (var i = 0; i < n; i++) PostButton.Write(ref w, "/items/", id, "/resume", "t.b", ButtonKind.Quiet, Ic.Refresh, false, ("next", "/list"), ("id", "x"));
             return GC.GetAllocatedBytesForCurrentThread() - before;
         }
-        for (var i = 0; i < 5; i++) { Allocated(2); Allocated(200); }
-        var a2 = Allocated(2);
-        var a200 = Allocated(200);
+        var a2 = Least(() => Allocated(2));
+        var a200 = Least(() => Allocated(200));
         Assert.True(a200 <= a2 + 128, $"2 buttons allocated {a2} bytes, 200 buttons {a200} bytes");
     }
 
