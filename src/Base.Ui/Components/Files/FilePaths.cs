@@ -11,6 +11,11 @@ public static class FilePaths
 
     public const string DownloadPattern = "/files/{id:guid}", PublicPattern = "/f/{token}";
 
+    public const string ThumbPattern = "/files/{id:guid}/thumb";
+
+    /// <summary>The thumbnail of a picture (FILE-06); 404 when the file has none (not a picture, too large, or not made yet).</summary>
+    public static string Thumb(Guid id) => $"/files/{id}/thumb";
+
     public static string Download(Guid id) => $"/files/{id}";
 
     /// <summary>The same, shown in the browser when the type is a picture or a pdf (any other type is still a download, FILE-03).</summary>
