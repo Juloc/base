@@ -221,6 +221,8 @@ public sealed partial class HubAi : IDisposable
         }, ct);
     }
 
+    internal static string DerivedPerson(string hubSub) => "";   // stub of the red test
+
     /// <summary>The person's pseudonym towards the hub: 128 random bits, made at the first call and kept (one per person and app); never derived from the id or the name.</summary>
     internal async Task<string> PseudonymAsync(Guid userId, CancellationToken ct)
     {

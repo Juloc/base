@@ -442,7 +442,9 @@ public class ConnectionsPageTests
         Assert.Equal("\"example/deep\"", await w.StoredAsync("ai.model"));
         Assert.Equal("\"high\"", await w.StoredAsync("ai.effort"));
         Assert.Equal("25", await w.StoredAsync("ai.daily_calls_cap"));
-        Assert.Equal("true", await w.StoredAsync("ai.person_header"));
+        Assert.Equal("", await w.StoredAsync("ai.person_header"));                                           // on is the default: the switch on takes the setting away
+        await w.PostAsync("level-save", ("ai_model", "example/deep"), ("ai_effort", "high"), ("ai_cap", "25"));
+        Assert.Equal("false", await w.StoredAsync("ai.person_header"));                                       // off is stored
         var shown = (await w.VisitAsync()).Html;
         Assert.Contains("<option value=\"example/deep\" selected", shown);                                    // the stored model is in the choice before any check
         Assert.Contains("<option value=\"high\" selected", shown);
