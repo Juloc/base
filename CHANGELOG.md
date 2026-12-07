@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.15 (on dev; the release will be 2.0.0)
+
+*State tag (decision 397, KIT-05).* `StateTag("ok"|"warn"|"blocked"|"hidden"|"waiting")` with `TextKey`, `Text` and `Icon`: a soft tag with an icon for the state of a list entry, built on the classes of `Badge`; `Ic.EyeOff`; the texts `state.*`; catalogue entry "State tag". An app that has its own `StateTag` (ai) switches to the base's and removes its own. Nothing breaks.
+
 ## 2.0.0-dev.14 (on dev; the release will be 2.0.0)
 
 *OPS-02 has an exception for an app that holds the Docker socket (decision 396).* The service `app` may carry ONE `group_add` with ONE group, the machine's docker gid as a number, when a line `# docker: <reason>` marks it (inside the service or on the line above); one mark per file, a reason is required, no group name, no other hardening key. `scripts/check-app.sh` knows the mark; `scripts/test-check-layout.sh` has the cases.

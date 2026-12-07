@@ -101,7 +101,7 @@ A page works without script (PAGE-01): links lead somewhere and forms can be sen
 
 **The look (Lavender crisp, 1.1).** A flat page colour (no gradient, decision 368), frosted cards with accent lines, round buttons, Inter Tight bundled in the base (nothing is asked from another server), and on a phone one floating pill with the places, the "+" (the primary link of the page's `ActionBar`) and the "⋯" (its other actions). An app changes none of it except its colour (`--accent-color` or `--accent-hue`, COLOR-01); `--font` and `--font-head` are tokens, not something to set. A row button with the check icon (`RowKind.Main`, `Ic.Check`) is a round tick left of the title on a phone, `RowKind.Done` is the same ticked, for a done row. The main button of a row of buttons is the last one, at the right.
 
-Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
+Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `StateTag`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
 
 ## A service
 

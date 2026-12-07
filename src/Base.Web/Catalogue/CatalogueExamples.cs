@@ -390,6 +390,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Messages", "State tag", "The state of an entry in a list: a soft tag with an icon, so the colour is never the only sign. Five states with their icon (active, attention, blocked, hidden, waiting); the words and the icon can be replaced.", typeof(StateTag))]
+    private static IComponent StateTagExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new StateTag("ok"), new StateTag("warn"), new StateTag("blocked"), new StateTag("hidden"), new StateTag("waiting"),
+            new StateTag("ok") { Icon = Ic.Key, TextKey = "catalog.badge.done" }).Class("cluster");
+        // end
+    }
+
     [Example("Messages", "Hint", "The short line a page shows once after an action. It is a text key the previous request left in a cookie; the pipeline places it, a page does not. It may carry whole numbers for its text ({changed}, {kept}: checked as numbers when read, never words or data) and one link of the own server (Undo). Send any form of this page to see it at the bottom.", typeof(Hint), typeof(HintAction))]
     private static IComponent HintExample()
     {
