@@ -25,26 +25,88 @@ internal sealed class FileMeter(FileUse use) : IComponent
 }
 
 /// <summary>
-/// The page of the person's files (decision 407): the space used, the upload field and every file with its menu (open, download, share by link, delete). The files that an app attached to its own rows (their owner key names the row) are in this list too: it is the one
-/// place a person sees all they keep. The upload goes to <c>POST /files/upload</c> and comes back here. Any signed-in person; only their own files (the service names the owner, DATA-03).
+/// The page of the person's files (decisions 407 and 413): the space used beside the upload field, and every file as a dense table or as a grid of tiles with the thumbnail of a picture (<c>?view=list|grid</c>), ordered by day, name or size
+/// (<c>?sort=date|name|size</c>). Both views are plain links and work without script; the menu of a file (open, download, share by link, delete) is the same in both. The files that an app attached to its own rows (their owner key names the
+/// row) are in this list too: it is the one place a person sees all they keep. The upload goes to <c>POST /files/upload</c> and comes back to this address, view and order kept. Any signed-in person; only their own files (the service names the
+/// owner, DATA-03). One service call.
 /// </summary>
 [Page(FilePaths.List, Permissions.Session)]
 internal sealed class FilesPage(ListFiles list, BaseAppOptions options) : Page
 {
     private FileList _files = new([], new FileUse(0, 0, 0));
+    private bool _grid;
+    private FileSortKey _sort;
+    private string _here = FilePaths.List;
 
     public override async ValueTask Load(PageContext c)
     {
+        _grid = c.Query("view") == "grid";
+        _sort = FileSort.Parse(c.Query("sort"));
+        _here = c.Here;
         var result = await c.Run(list, new FileQuery());
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _files = result.Value;
     }
 
+    /// <summary>The address of this page with a view and an order (the default of each is left out).</summary>
+    private static string Address(bool grid, FileSortKey sort)
+    {
+        var parts = new List<string>(2);
+        if (grid) parts.Add("view=grid");
+        if (sort != FileSortKey.Date) parts.Add("sort=" + FileSort.Word(sort));
+        return parts.Count == 0 ? FilePaths.List : FilePaths.List + "?" + string.Join('&', parts);
+    }
+
+    private static readonly Column<AttachmentEntry>[] Columns =
+    [
+        new("files.col.name", static (ref Html h, AttachmentEntry f) => h.Text(f.Name)) { Link = static (ref Html h, AttachmentEntry f) => { if (FileMenu.OpensInBrowser(f.MediaType)) h.SetUrl(Attr.Href, "/files/", f.Id, "?inline=1"); else h.SetUrl(Attr.Href, "/files/", f.Id); }, Wrap = true },
+        new("files.col.size", static (ref Html h, AttachmentEntry f) => h.Bytes(f.Size)) { End = true },
+        new("files.col.date", static (ref Html h, AttachmentEntry f) => h.Moment(f.CreatedAt)) { From = ColumnFrom.M },
+        new("files.col.shared", static (ref Html h, AttachmentEntry f) => { if (f.Links > 0) Badge.Write(ref h, "files.shared", "accent"); }) { From = ColumnFrom.L, PhoneHide = true },
+    ];
+
     public override void Define(PageBody page)
     {
-        page.Title("files.title").Sub("files.intro").Layout("narrow stack");
-        page.Add(new Card("files.space", new FileMeter(_files.Use), new Muted("files.limits_hint")));
-        page.Add(new Card("files.mine", new Attachments("", FileEntries.Of(_files.Files), FilePaths.List) { CanShare = options.Files?.Share == true }));
+        page.Title("files.title").Sub("files.intro");
+        var share = options.Files?.Share == true;
+        // the space and the upload side by side on a wide screen, one under the other on a phone
+        page.Add(new El(Tag.Div,
+            new Card("files.space", new FileMeter(_files.Use), new Muted("files.limits_hint")),
+            new Card(null, new El(Tag.Div, new FileDrop(FilePaths.Upload, "file") { Id = "files-up", Hidden = [("owner", ""), ("return", _here)] }).Class("files-up"))).Class("duo"));
+        var entries = FileSort.Apply(FileEntries.Of(_files.Files), _sort);
+        page.Add(new El(Tag.Div,
+            new Capsule("files.sort",
+                new NavLink(Address(_grid, FileSortKey.Date), "files.sort.date", Current: _sort == FileSortKey.Date),
+                new NavLink(Address(_grid, FileSortKey.Name), "files.sort.name", Current: _sort == FileSortKey.Name),
+                new NavLink(Address(_grid, FileSortKey.Size), "files.sort.size", Current: _sort == FileSortKey.Size)),
+            new Capsule("files.view",
+                new NavLink(Address(false, _sort), "files.view.list", Current: !_grid),
+                new NavLink(Address(true, _sort), "files.view.grid", Current: _grid))).Class("files-bar"));
+        var empty = new EmptyState(Ic.Folder, "files.empty", "files.empty_text");
+        if (_grid)
+        {
+            if (entries.Count == 0) page.Add(empty);
+            else page.Add(new FileGrid("files.mine", [.. entries.Select(f => new FileTile(f.Name)
+            {
+                Thumb = FileMenu.HasThumb(f.MediaType) ? FilePaths.Thumb(f.Id) : null,
+                Ending = FileTile.EndingOf(f.Name),
+                Cat = FileMenu.Colour(f.MediaType),
+                Href = FileMenu.OpensInBrowser(f.MediaType) ? FilePaths.Inline(f.Id) : FilePaths.Download(f.Id),
+                MetaPart = new AttachmentMeta(f),
+                Actions = FileMenu.Of(f, share, _here),
+            })]));
+        }
+        else
+        {
+            var here = _here;
+            page.Add(new Table<AttachmentEntry>(entries, Columns, "files.empty")
+            {
+                LabelKey = "files.mine",
+                Variant = ListVariant.Table,
+                Empty = empty,
+                Actions = (ref Html h, AttachmentEntry f) => FileMenu.Of(f, share, here).Write(ref h),
+            });
+        }
     }
 }
 
