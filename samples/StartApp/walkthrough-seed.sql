@@ -52,3 +52,13 @@ from (select name from users order by created_at limit 1) u,
   (interval '1 hour', 'tool.call', 'via=token client=Claude_on_the_laptop tool=delete_item result=approval_needed')
 ) as t(ago, event, detail);
 update account_audit set detail = 'of=' || (select id from account_audit where event = 'tool.call' and detail like '%0000000000f3%') || ' tool=set_item_done' where event = 'tool.undo' and detail = 'of=0 tool=set_item_done';
+
+-- Notifications of the first person (SHELL-05, decision 399): three apps, one read, a warning and a danger one, a link and one without, one long body, so the page, the centre and the sheet are walked with a list in it. Made-up text.
+insert into notifications (user_id, app, kind, title, body, link, level, created_at, read_at)
+select u.id, t.app, t.kind, t.title, t.body, t.link, t.level, now() - t.ago, t.read_at
+from (select id from users order by created_at limit 1) as u, (values
+  ('startapp', 'item.done', 'One entry ticked off', 'Well done.', '/', 'ok', interval '5 minutes', null::timestamptz),
+  ('startapp', 'backup.late', 'The backup is late', 'It has not run since yesterday evening; a long line so the row has to wrap on a phone and still reads well.', '/settings', 'warn', interval '3 hours', null),
+  ('calendar', 'sync.failed', 'The calendar could not be read', 'The address answered with an error.', 'https://calendar.example/status', 'danger', interval '1 day', null),
+  ('notes', 'note.shared', 'A note was shared with you', '', null, 'info', interval '2 days', now() - interval '1 day')
+) as t(app, kind, title, body, link, level, ago, read_at);

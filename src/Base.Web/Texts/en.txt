@@ -557,6 +557,7 @@ connect.no_name = The app gives no name. Trust the address above.
 connect.given_name = Name as given by the app (only its claim; trust the address above):
 connect.client_id = Id at the hub, as the app gives it (only its claim; the hub's statements for tool calls name this id):
 connect.scope.tools = Use this app's tools as a person, one call at a time, when the hub signed that call for them
+connect.scope.notify = Let this app read the notifications it has for a person, to show them with those of other apps
 connect.known = This address is already connected as "{name}". The rights you tick below are added to the ones it has. If the app shows that it holds its current key, that key stays; otherwise a new key is made and the old one stops working. Nothing is taken away.
 connect.known_revoked = This address was connected as "{name}" and its key was taken back. Connecting again makes a new key.
 connect.new_key = This app asks for a new key. If you allow it, its current key stops working, and the new key holds only the rights you tick below (the rights it has now are not carried over).

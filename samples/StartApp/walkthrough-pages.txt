@@ -10,6 +10,10 @@
 /base/catalog
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
+# the notifications of the person (SHELL-05): the page and the two parts the centre and the toast fetch
+/notifications
+/notifications/panel
+/notifications/toast?id={{select id from notifications order by id limit 1}}
 # the base's own pages (1.0 step 6a). Taken by hand, not here: /confirm (it leads on at once while the proof of the sign-in stands), the pages of an invitation (a link is a secret shown once, and a dead link counts against the address, so twelve visits would lock it).
 /account
 /account/password
