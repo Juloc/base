@@ -308,3 +308,11 @@ screen.keys = Zusatztasten
 workspace.remote.needs = Das Fernbild braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:
 workspace.terminal.needs = Das Terminal braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:
 workspace.files.needs = Der Dateimanager braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:
+
+# das Raster der Apps (Entscheidung 389)
+grid.search = Apps suchen
+grid.search_go = Suchen
+grid.favourites = Favoriten
+grid.apps = Apps
+grid.none = Keine App gefunden
+grid.none_text = Versuch ein anderes Wort.

@@ -15,7 +15,7 @@ public class KitDemoTests
     private static readonly string[] Examples = ["buttons", "chips", "notices-and-badges", "choices", "form-with-fields", "period-stepper", "list-with-an-add-row-and-a-delete-row", "values-box-and-number-trio", "progress-and-numbers", "number-boxes", "bar-chart--donut-and-line-chart", "pill", "side-menu", "result-card", "dialog-page", "card", "ring--meter-and-spark", "empty-state", "capsule-and-tabs",
         "rows-with-meters--links-and-tags", "values-box-and-quiet-line", "result-box", "hero-card-with-a-number-trio", "filter-chips-with-counts", "words-of-time", "small-bars", "title--back-link-and-big-head", "two-fields--password-eye-and-a-wide-button", "meter-with-a-threshold-mark", "state-chip--countdown--late-text-and-tint-dot", "weekday-chips", "icons-of-the-machine-and-the-day",
         "toast-with-undo", "date--month-and-time-fields--and-a-choice-of-three", "apply-steps-with-states", "time-rail", "week-grid-and-weekday-strip", "week-square-year-grid", "file-rows-and-file-tiles", "log", "terminal-and-remote-desktop-screens", "country-list",
-        "card-variants", "dense-list", "grouped-list", "list-as-tiles", "table-with-tinted-rows"];
+        "card-variants", "dense-list", "grouped-list", "list-as-tiles", "table-with-tinted-rows", "workspace--first-state", "app-grid-with-a-folder"];
 
     // the head of the demo: the kit by relative path, nothing else. Light and dark follow the device (prefers-color-scheme); <html data-scheme="dark"> would force one; the colour is --accent-color on :root
     private const string Head = """
@@ -36,6 +36,7 @@ public class KitDemoTests
     private static string Normalise(string html)
     {
         html = Regex.Replace(html, @"/a/[0-9a-f]{16}/icons\.svg#|/a/test/icons\.svg#", "#");        // the sprite is inline in the demo: an external <use> does not work from a file
+        html = html.Replace("src=\"/icon.svg\"", "src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23888'/%3E%3C/svg%3E\"");     // the app icon is an image of the server; the demo has no server, so a plain square stands in
         html = Regex.Replace(html, @"(name=""_token""[^>]*value="")[^""]*", "$1demo");
         html = Regex.Replace(html, @"(value="")[^""]{20,}(""[^>]*name=""_token"")", "$1demo$2");
         return html;
