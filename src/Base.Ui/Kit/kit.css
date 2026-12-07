@@ -3400,6 +3400,177 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .fo .ft { margin: var(--s1) 0 var(--s3); text-align: center; font: 600 var(--text-s)/1 var(--font); }
 .fo .tiles { grid-template-columns: 1fr 1fr; }
 
+/* ---------- the desktop shell (SHELL-03, decision 389 parts 4 and 5) ----------
+ * From 600 px wide a page with Workspace.Desktop is the desk (DeskFrame): the wall, the menu bar, the windows, the dock; below it the launcher of a phone (Launcher). Frosted glass (--g) for what floats, no lines: a thing is told from
+ * its neighbour by glass, a soft shadow and tint. Only tokens. Every panel is the browser's popover (it opens without script); a popover is NEVER given a display of its own here: an author rule would win over the browser's "closed = none". */
+:root {
+  --g: color-mix(in oklab, var(--surface) 56%, transparent);               /* frosted glass, thin */
+  --g-strong: color-mix(in oklab, var(--surface) 76%, transparent);        /* frosted glass for panels that carry text */
+  --g-blur: blur(30px) saturate(175%);
+  --g-edge: inset 0 1px 0 var(--hi-2), inset 0 0 0 1px var(--hi);          /* the light edge of glass */
+  --lift-1: 0 1px 2px var(--sh-3), 0 6px 18px -8px var(--sh-1);
+  --lift-2: var(--shadow-float), 0 30px 70px -30px var(--scrim-block);
+  --lift-3: var(--shadow-float), 0 60px 120px -34px var(--scrim-block);   /* the focused window */
+}
+span.ico { display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); }
+span.ico > .icon { width: calc(var(--i) * 0.5); height: calc(var(--i) * 0.5); }
+.ico.soft { background: var(--g-strong); color: var(--text); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), 0 1px 2px var(--sh-3); }
+
+/* the wall: soft colour fields from the category tokens over the page colour, a dune and a vignette give it depth (the launcher has the fields too) */
+.d-wall, .launcher {
+  background: var(--bg);
+  background-image:
+    radial-gradient(70% 62% at 12% 4%, color-mix(in oklab, var(--cat-0) 46%, var(--bg)), transparent 72%),
+    radial-gradient(58% 60% at 92% 12%, color-mix(in oklab, var(--cat-6) 40%, var(--bg)), transparent 72%),
+    radial-gradient(80% 68% at 72% 104%, color-mix(in oklab, var(--cat-4) 42%, var(--bg)), transparent 72%),
+    radial-gradient(50% 42% at 0% 100%, color-mix(in oklab, var(--cat-3) 28%, var(--bg)), transparent 72%),
+    linear-gradient(160deg, var(--surface-3), var(--surface-4));
+}
+.d-wall { position: absolute; inset: 0; overflow: hidden; }
+.d-wall::before { content: ""; position: absolute; inset: auto -10% -22% -10%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--text) 16%, transparent), transparent); filter: blur(30px); }
+.d-wall::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, color-mix(in oklab, var(--text) 18%, transparent)); pointer-events: none; }
+
+/* which one shows: the launcher below 600 px, the desk from it (one address serves both) */
+.d-desk { display: none; }
+@media (min-width: 600px) {
+  .d-desk { display: block; position: fixed; inset: 0; overflow: hidden; font: 400 var(--text-s)/1.35 var(--font); color: var(--text); --row-h: 34px; --control-h: 32px; }
+  .launcher:not(.inline) { display: none; }
+}
+.d-desk a:not(.btn), .launcher a:not(.btn) { text-decoration: none; color: inherit; }
+
+/* the menu bar: start, the app in front, then search, the bell, date and time and the person at the right */
+.d-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 20; height: 32px; display: flex; align-items: center; gap: 2px; padding: 0 10px; background: var(--g); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), 0 8px 24px -14px var(--sh-1); font-size: var(--text-s); }
+.d-mb { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border: 0; border-radius: 7px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
+.d-mb b { font-weight: 650; }
+.d-mb .icon { width: 16px; height: 16px; }
+.d-start-btn { width: 30px; padding: 0; justify-content: center; }
+.d-start-btn .icon { width: 18px; height: 18px; }
+.d-gap { flex: 1; }
+.d-rel { position: relative; display: inline-flex; }
+.d-cnt { position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 4px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); box-shadow: 0 0 0 2px var(--surface); }
+.d-clock { font-variant-numeric: tabular-nums; cursor: default; }
+.d-person { padding: 0; width: 24px; justify-content: center; }
+.d-person .avatar { width: 22px; height: 22px; font-size: 11px; }
+
+/* the work area: the windows and the widgets */
+.d-work { position: absolute; inset: 32px 0 0 0; pointer-events: none; }      /* the empty work area is the wall's: its context menu */
+.d-work > *, .d-widget { pointer-events: auto; }
+.d-widgets { pointer-events: none; position: absolute; top: 22px; right: 22px; z-index: 3; display: grid; grid-template-columns: repeat(2, 200px); gap: 16px; }
+.d-desk[data-dock="right"] .d-widgets { right: 110px; }
+.d-widget { width: 200px; height: 172px; padding: 14px; border-radius: 22px; background: var(--g); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.d-big { display: flex; flex-direction: column; gap: 4px; }
+.d-big > b { font: 300 44px/1 var(--font-head); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.d-big > span { color: var(--text-2); font-size: var(--text-s); }
+
+/* the windows: where the desk left them (a step of 5 % of the work area), the focused one raised. The title bar is the window's context menu. */
+.d-win { position: relative; display: flex; flex-direction: column; min-height: 200px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-2), 0 24px 50px -28px var(--sh-1); }
+.d-win.focus { box-shadow: var(--lift-3), var(--g-edge); }
+.d-work > .d-win { position: absolute; left: var(--wx, 5%); top: var(--wy, 5%); width: var(--ww, 40%); height: var(--wh, 50%); z-index: 5; }
+.d-work > .d-win.focus { z-index: 8; }
+.d-work > .d-win.st-max { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
+.d-work > .d-win.st-left { left: 0; top: 0; width: 50%; height: 100%; }
+.d-work > .d-win.st-right { left: 50%; top: 0; width: 50%; height: 100%; }
+.d-win.st-min { display: none; }
+.d-wbar { display: flex; align-items: center; gap: 10px; height: 40px; padding-left: 14px; border-radius: 14px 14px 0 0; background: var(--surface-2); color: var(--text-2); flex: none; }
+.d-win.focus > .d-wbar { background: var(--surface-1); color: var(--text); }
+.d-wbar b { font-weight: 600; font-size: var(--text-s); }
+.d-wbar .ico { --i: 22px; box-shadow: none; }
+.d-grow { flex: 1; }
+.d-wbody { flex: 1; min-height: 0; padding: 12px 14px; overflow: hidden; border-radius: 0 0 14px 14px; }
+.d-demo h2 { margin: 0 0 8px; font: 500 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.015em; }
+/* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
+.wx-0 { --wx: 0%; } .wx-5 { --wx: 5%; } .wx-10 { --wx: 10%; } .wx-15 { --wx: 15%; } .wx-20 { --wx: 20%; }
+.wx-25 { --wx: 25%; } .wx-30 { --wx: 30%; } .wx-35 { --wx: 35%; } .wx-40 { --wx: 40%; } .wx-45 { --wx: 45%; }
+.wx-50 { --wx: 50%; } .wx-55 { --wx: 55%; } .wx-60 { --wx: 60%; } .wx-65 { --wx: 65%; } .wx-70 { --wx: 70%; }
+.wx-75 { --wx: 75%; } .wx-80 { --wx: 80%; } .wx-85 { --wx: 85%; } .wx-90 { --wx: 90%; } .wx-95 { --wx: 95%; }
+.wx-100 { --wx: 100%; }
+.wy-0 { --wy: 0%; } .wy-5 { --wy: 5%; } .wy-10 { --wy: 10%; } .wy-15 { --wy: 15%; } .wy-20 { --wy: 20%; }
+.wy-25 { --wy: 25%; } .wy-30 { --wy: 30%; } .wy-35 { --wy: 35%; } .wy-40 { --wy: 40%; } .wy-45 { --wy: 45%; }
+.wy-50 { --wy: 50%; } .wy-55 { --wy: 55%; } .wy-60 { --wy: 60%; } .wy-65 { --wy: 65%; } .wy-70 { --wy: 70%; }
+.wy-75 { --wy: 75%; } .wy-80 { --wy: 80%; } .wy-85 { --wy: 85%; } .wy-90 { --wy: 90%; } .wy-95 { --wy: 95%; }
+.wy-100 { --wy: 100%; }
+.ww-0 { --ww: 0%; } .ww-5 { --ww: 5%; } .ww-10 { --ww: 10%; } .ww-15 { --ww: 15%; } .ww-20 { --ww: 20%; }
+.ww-25 { --ww: 25%; } .ww-30 { --ww: 30%; } .ww-35 { --ww: 35%; } .ww-40 { --ww: 40%; } .ww-45 { --ww: 45%; }
+.ww-50 { --ww: 50%; } .ww-55 { --ww: 55%; } .ww-60 { --ww: 60%; } .ww-65 { --ww: 65%; } .ww-70 { --ww: 70%; }
+.ww-75 { --ww: 75%; } .ww-80 { --ww: 80%; } .ww-85 { --ww: 85%; } .ww-90 { --ww: 90%; } .ww-95 { --ww: 95%; }
+.ww-100 { --ww: 100%; }
+.wh-0 { --wh: 0%; } .wh-5 { --wh: 5%; } .wh-10 { --wh: 10%; } .wh-15 { --wh: 15%; } .wh-20 { --wh: 20%; }
+.wh-25 { --wh: 25%; } .wh-30 { --wh: 30%; } .wh-35 { --wh: 35%; } .wh-40 { --wh: 40%; } .wh-45 { --wh: 45%; }
+.wh-50 { --wh: 50%; } .wh-55 { --wh: 55%; } .wh-60 { --wh: 60%; } .wh-65 { --wh: 65%; } .wh-70 { --wh: 70%; }
+.wh-75 { --wh: 75%; } .wh-80 { --wh: 80%; } .wh-85 { --wh: 85%; } .wh-90 { --wh: 90%; } .wh-95 { --wh: 95%; }
+.wh-100 { --wh: 100%; }
+
+/* the dock: floats, glass, the pinned apps (and, from script, the open ones in .d-open). Bottom, left or right as the person chose. */
+.d-dock { position: absolute; z-index: 20; left: 50%; bottom: 14px; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px; border-radius: 30px; background: var(--g); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+.d-dock.left, .d-dock.right { translate: 0 -50%; top: 50%; bottom: auto; flex-direction: column; padding: 12px 9px; }
+.d-dock.left { left: 12px; }
+.d-dock.right { left: auto; right: 12px; }
+.d-dock.inline { position: relative; inset: auto; translate: none; width: max-content; max-width: 100%; margin: 0 auto; flex-direction: row; }
+.d-dk { position: relative; display: grid; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.d-item { display: grid; }
+.d-dock .d-gap { width: 6px; flex: none; }
+.d-dock.left .d-gap, .d-dock.right .d-gap { width: auto; height: 6px; }
+.d-open { display: contents; }
+
+/* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
+b-context { display: block; position: relative; }
+b-context > b-menu > .menu-wrap { position: absolute; top: 0; right: 0; z-index: 2; }
+b-context > b-menu summary.btn { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; background: var(--g-strong); box-shadow: var(--g-edge); }
+b-context > b-menu summary.btn .icon { width: 14px; height: 14px; }
+b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible) { opacity: 0; pointer-events: none; }
+.menu-wrap > .menu.at-pointer { position: fixed; inset: auto; margin: 0; z-index: 60; }
+.d-tile .tl, .d-dk, .d-wbar { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.d-tile > .tl { width: 100%; }
+.d-wall > b-menu > .menu-wrap { top: 44px; right: auto; left: 10px; }
+.d-dock > b-menu > .menu-wrap { top: -6px; right: -6px; }
+.d-dock.left > b-menu > .menu-wrap { top: -6px; right: -6px; }
+.d-item > b-menu > .menu-wrap { top: -4px; right: -4px; }
+.d-wbar > b-menu { display: contents; }
+.d-wbar > b-menu > .menu-wrap { position: relative; top: auto; right: auto; margin-right: 6px; }
+.d-wbar b-menu summary.btn { background: none; box-shadow: none; }
+
+/* the panels the bar and the dock open: start (the app grid), notices; the person menu is the shell's own */
+.d-start, .d-notices { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; }
+.d-start { left: 50%; translate: -50% 0; bottom: 98px; width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 160px); padding: 22px; border-radius: 28px; }
+.d-desk[data-dock="left"] .d-start, .d-desk[data-dock="right"] .d-start { bottom: 24px; max-height: calc(100dvh - 90px); }
+.d-start .tiles { grid-template-columns: repeat(6, 1fr); }
+.d-start .tl .ico { --i: 46px; }
+.d-notices { right: 10px; top: 40px; width: min(392px, calc(100vw - 20px)); max-height: calc(100dvh - 120px); padding: 14px; border-radius: 26px; }
+.d-shown { z-index: 25; }
+.menu.d-menu[popover] { top: 40px; right: 10px; left: auto; bottom: auto; }
+@media (max-width: 599px) { .menu.d-menu[popover] { top: calc(env(safe-area-inset-top) + 60px); right: var(--s3); } }
+
+/* the launcher of a phone (a Pixel-like home: at a glance, widgets, the favourites, the pinned apps, the search pill) */
+.launcher { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: env(safe-area-inset-top); }
+.launcher.inline { position: relative; inset: auto; height: 640px; max-width: 420px; margin: 0 auto; border-radius: 28px; }
+.l-top { display: flex; align-items: flex-start; padding: 12px 20px 0 24px; }
+.l-glance { flex: 1; min-width: 0; }
+.d-glance > b { display: block; font: 300 40px/1.05 var(--font-head); letter-spacing: -0.035em; }
+.d-glance > span { display: block; margin-top: 6px; font: 500 var(--text-m)/1.2 var(--font); }
+.l-widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px 20px 0; }
+.l-widget { height: 160px; padding: 14px 16px; border-radius: 28px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); overflow: hidden; }
+.l-fav { grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: 20px 12px 0; }
+.launcher .tl { padding: 0; gap: 6px; border-radius: var(--r-m); }
+.launcher .tl .ico { --i: 56px; }
+.launcher .tl > span:last-child { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-dock { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: auto; padding: 0 12px 16px; justify-items: center; }
+.l-dock .tl { position: relative; }
+.l-dock .tl > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.l-bar { display: flex; gap: 10px; margin: 0 16px 26px; padding-bottom: env(safe-area-inset-bottom); }
+.l-pill, .l-round { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text-2); font: 400 var(--text-m)/1 var(--font); cursor: pointer; }
+.l-pill { flex: 1; padding: 0 18px; }
+.l-round { flex: none; width: 54px; justify-content: center; color: var(--text); }
+.l-pill .icon, .l-round .icon { width: 22px; height: 22px; }
+.l-drawer, .l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; }
+.l-drawer { left: 0; right: 0; top: 64px; bottom: 0; width: auto; height: auto; padding: 10px 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
+.l-recents { left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; padding: 72px 20px 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
+.l-drawer::backdrop, .l-recents::backdrop { background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.l-handle { width: 36px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--text-3); opacity: 0.6; }
+.l-drawer .tiles { grid-template-columns: repeat(4, 1fr); }
+.l-card { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding: 14px 16px; border-radius: 24px; background: var(--surface); box-shadow: var(--lift-1); font: 500 var(--text-m)/1.2 var(--font); }
+.l-card .ico { --i: 40px; }
+
 /* ---------- the variants of cards and lists (COLOR-01, decision 387) ----------
  * The app's default stands on <html> (data-cards, data-lists); a single card or list names its own as a class (v-flat, v-dense, ...), which wins over the default (the default selectors leave out what has a v- class).
  * NO lines: no border, no divider, no outline as a decoration. Rows are parted by a tint (--surface-1 on every second row) or by space. Only tokens, no colour value. Soft cards and Rows lists are the look above, so they have no rule here. */

@@ -8,6 +8,8 @@
 /items/{{select id from sk_items order by id limit 1}}/delete
 /about
 /base/catalog
+# the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
+/base/catalog/desk
 # the base's own pages (1.0 step 6a). Taken by hand, not here: /confirm (it leads on at once while the proof of the sign-in stands), the pages of an invitation (a link is a secret shown once, and a dead link counts against the address, so twelve visits would lock it).
 /account
 /account/password
