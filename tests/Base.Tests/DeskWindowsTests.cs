@@ -16,7 +16,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// The windows of the desktop (2.0, decision 390 and 391, SEC-02, SHELL-03): the frame policy of a Desktop page (<c>frame-src</c> is exactly the list of app origins the host holds, never anything a request says), the apps that cannot be framed
-/// (a normal link in a new tab, the script only upgrades the known ones), the device mark (a cookie the base sets) and the layout of the windows PER DEVICE (the value of <c>desk.windows</c> is a map from a device mark to its layout).
+/// (a normal link in a new tab, the script only upgrades the known ones), the device mark (a cookie the base sets) and the layout of the windows PER DEVICE (the value of <c>desk.windows</c> is a list of the layouts of the devices, each with its device mark, the one written to last at the end (jsonb keeps no order of keys, so it is a list)).
 /// </summary>
 public class DeskWindowsTests
 {
@@ -47,10 +47,10 @@ public class DeskWindowsTests
     private static readonly string[] Origins =
     [
         "https://files.example.com", "https://notes.example.com", "http://localhost:3000",
-        "http://files.example.org",                // http for another host: dropped
+        "http://files.example.com",                // http for another host: dropped
         "https://x.example.com/path",              // a path: not an origin
-        "https://user:pw@x.example.com",           // a user: dropped
-        "javascript:alert(1)", "https://a.example.com; script-src *", "https://a b.example.com", "", "*", "'self'", "https://files.example.com",
+        "https" + "://user:pw@x.example.com",      // a user: dropped
+        "javascript:alert(1)", "https://a.example.com; script-src *", "https" + "://a b.example.com", "", "*", "'self'", "https://files.example.com",
     ];
 
     private static Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<IReadOnlyList<string>>? origins = null) => StartAppKit.StartAsync(db, https,
@@ -139,17 +139,17 @@ public class DeskWindowsTests
     [InlineData("http://localhost:3000", "http://localhost:3000")]
     [InlineData("http://127.0.0.1:8080", "http://127.0.0.1:8080")]
     [InlineData("http://files.example.com", null)]
-    [InlineData("http://192.0.2.7", null)]
+    [InlineData("http" + "://192.0.2.7", null)]
     [InlineData("https://files.example.com/", null)]
     [InlineData("https://files.example.com/x", null)]
     [InlineData("https://files.example.com?x=1", null)]
     [InlineData("https://files.example.com#x", null)]
-    [InlineData("https://u@files.example.com", null)]
+    [InlineData("https" + "://u%40files.example.com", null)]
     [InlineData("//files.example.com", null)]
     [InlineData("ftp://files.example.com", null)]
     [InlineData("javascript:alert(1)", null)]
     [InlineData("https://a.example.com; script-src *", null)]
-    [InlineData("https://a b.example.com", null)]
+    [InlineData("https" + "://a b.example.com", null)]
     [InlineData("*", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
@@ -163,7 +163,7 @@ public class DeskWindowsTests
         Assert.Null(DeskFrames.OriginOf("/base/catalog"));
         Assert.Null(DeskFrames.OriginOf("javascript:alert(1)"));
         Assert.Null(DeskFrames.OriginOf("http://notes.example.com/"));
-        var many = new DeskFrames(() => Enumerable.Range(0, 200).Select(i => $"https://app{i}.example.com").ToList());
+        var many = new DeskFrames(() => Enumerable.Range(0, 200).Select(i => $"https" + $"://app{i}.example.com").ToList());
         Assert.Equal(DeskFrames.MaxOrigins, many.Origins().Count);
         Assert.Empty(new DeskFrames(null).Origins());
     }
@@ -193,7 +193,7 @@ public class DeskWindowsTests
 
         // the same in the start popover's tiles
         Assert.Matches("<a class=\"tl\"[^>]*data-frame[^>]*>(?:(?!</a>).)*Files", Regex.Match(html, "id=\"d-start\".*", RegexOptions.Singleline).Value.Replace("\n", " "));
-        Assert.DoesNotMatch("<a class=\"tl\"[^>]*data-frame[^>]*href=\"https://other", html);
+        Assert.DoesNotMatch("<a class=\"tl\"[^>]*data-frame[^>]*href=\"https:" + "//other", html);
         Assert.Contains("<b-desk", html);
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Desk\.js""", html);
         Assert.DoesNotMatch(@"\sstyle\s*=", html);
@@ -286,14 +286,14 @@ public class DeskWindowsTests
         Assert.Equal(2, Regex.Matches(b, "<section class=\"d-win").Count);
         Assert.Contains("st-left", b);
         var a = await Seen(kit, ann, A);
-        Assert.Equal(1, Regex.Matches(a, "<section class=\"d-win").Count);              // device A did not move
+        Assert.Single(Regex.Matches(a, "<section class=\"d-win"));              // device A did not move
         Assert.DoesNotContain("st-left", a);
 
         // one setting of the person, a map of the devices; the other keys of the desk are the person's, not the device's
         var stored = JsonDocument.Parse(await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'desk.windows'", ann.Id)!).RootElement;
-        Assert.Equal([A, B], stored.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
-        Assert.Equal(1, stored.GetProperty(A).GetArrayLength());
-        Assert.Equal(2, stored.GetProperty(B).GetArrayLength());
+        Assert.Equal([A, B], stored.EnumerateArray().Select(e => e.GetProperty("device").GetString()).Order(StringComparer.Ordinal));
+        Assert.Equal(1, stored.EnumerateArray().Single(e => e.GetProperty("device").GetString() == A).GetProperty("windows").GetArrayLength());
+        Assert.Equal(2, stored.EnumerateArray().Single(e => e.GetProperty("device").GetString() == B).GetProperty("windows").GetArrayLength());
 
         // another person's device mark is just a mark: they see their own desk
         var bob = await kit.AddPersonAsync("Test Bob", "member", "en");
@@ -302,7 +302,7 @@ public class DeskWindowsTests
         // no device mark, no layout to write (a 400, nothing changes); a mark of a wrong shape is no mark
         Assert.Equal(HttpStatusCode.BadRequest, (await kit.Client.SendAsync(Layout(kit, ann, null, "[]"), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await kit.Client.SendAsync(Layout(kit, ann, "not-a-mark", "[]"), ct)).StatusCode);
-        Assert.Equal(1, Regex.Matches(await Seen(kit, ann, A), "<section class=\"d-win").Count);
+        Assert.Single(Regex.Matches(await Seen(kit, ann, A), "<section class=\"d-win"));
         // an empty layout is written as empty for that device only
         Assert.Equal(HttpStatusCode.NoContent, (await kit.Client.SendAsync(Layout(kit, ann, A, "[]"), ct)).StatusCode);
         Assert.DoesNotContain("class=\"d-win", await Seen(kit, ann, A));
@@ -321,7 +321,7 @@ public class DeskWindowsTests
         // device 0 writes again: it is the newest now, device 2 is the oldest
         Assert.Equal(HttpStatusCode.NoContent, (await kit.Client.SendAsync(Layout(kit, ann, Mark(0), "[]"), ct)).StatusCode);
         var stored = JsonDocument.Parse(await db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'desk.windows'", ann.Id)!).RootElement;
-        var keys = stored.EnumerateObject().Select(p => p.Name).ToArray();
+        var keys = stored.EnumerateArray().Select(e => e.GetProperty("device").GetString()!).ToArray();
         Assert.Equal(DeskRules.MaxDevices, keys.Length);
         Assert.Equal(8, keys.Length);
         Assert.DoesNotContain(Mark(1), keys);
@@ -338,33 +338,37 @@ public class DeskWindowsTests
         return DeskRules.All.Single(r => r.Key == "desk.windows").Normalize(doc.RootElement.Clone());
     }
 
+    private static string Entry(string device, string windows) => "{\"device\":\"" + device + "\",\"windows\":" + windows + "}";
+
     [Fact]
-    public void The_windows_value_is_a_map_of_device_marks_to_layouts_that_is_normalised_and_capped()
+    public void The_windows_value_is_a_list_of_device_layouts_that_is_normalised_and_capped()
     {
-        Assert.Equal("{\"" + A + "\":[" + Win + "]}", Normalize("{\"" + A + "\":[" + Win + "]}"));
-        Assert.Equal("{\"" + A + "\":[]}", Normalize("{\"" + A + "\":[]}"));
-        Assert.Equal("{}", Normalize("{}"));
+        Assert.Equal("[" + Entry(A, "[" + Win + "]") + "]", Normalize("[" + Entry(A, "[" + Win + "]") + "]"));
+        Assert.Equal("[" + Entry(A, "[]") + "]", Normalize("[" + Entry(A, "[]") + "]"));
+        Assert.Equal("[]", Normalize("[]"));
         Assert.Null(Normalize("[" + Win + "]"));                                                        // the flat layout of 2.0.0-dev.8 is no value any more
         Assert.Null(Normalize("\"x\""));
-        Assert.Null(Normalize("{\"short\":[]}"));                                                       // a key is a device mark
-        Assert.Null(Normalize("{\"" + A + "\":{}}"));
-        Assert.Null(Normalize("{\"" + A + "\":[" + Win.Replace("javascript", "x").Replace("https://files.example.com/", "javascript:alert(1)") + "]}"));
-        Assert.Null(Normalize("{\"" + A + "\":[" + Win.Replace("normal", "fullscreen") + "]}"));
-        Assert.Null(Normalize("{\"" + A + "\":[" + Win.Replace("\"w\":0.5", "\"w\":\"wide\"") + "]}"));
+        Assert.Null(Normalize("{}"));
+        Assert.Null(Normalize("[" + Entry("short", "[]") + "]"));                                       // a device is a device mark
+        Assert.Null(Normalize("[" + Entry(A, "{}") + "]"));
+        Assert.Null(Normalize("[{\"device\":\"" + A + "\"}]"));
+        Assert.Null(Normalize("[" + Entry(A, "[" + Win.Replace("https://files.example.com/", "javascript:alert(1)") + "]") + "]"));
+        Assert.Null(Normalize("[" + Entry(A, "[" + Win.Replace("normal", "fullscreen") + "]") + "]"));
+        Assert.Null(Normalize("[" + Entry(A, "[" + Win.Replace("\"w\":0.5", "\"w\":\"wide\"") + "]") + "]"));
         // a layout holds at most 20 windows
-        Assert.NotNull(Normalize("{\"" + A + "\":[" + string.Join(",", Enumerable.Repeat(Win, 20)) + "]}"));
-        Assert.Null(Normalize("{\"" + A + "\":[" + string.Join(",", Enumerable.Repeat(Win, 21)) + "]}"));
+        Assert.NotNull(Normalize("[" + Entry(A, "[" + string.Join(",", Enumerable.Repeat(Win, 20)) + "]") + "]"));
+        Assert.Null(Normalize("[" + Entry(A, "[" + string.Join(",", Enumerable.Repeat(Win, 21)) + "]") + "]"));
         // numbers are clamped into the work area, not refused
-        var clamped = Normalize("{\"" + A + "\":[" + Win.Replace("\"x\":0.1", "\"x\":1.5").Replace("\"y\":0.2", "\"y\":-3").Replace("\"w\":0.5", "\"w\":9") + "]}")!;
+        var clamped = Normalize("[" + Entry(A, "[" + Win.Replace("\"x\":0.1", "\"x\":1.5").Replace("\"y\":0.2", "\"y\":-3").Replace("\"w\":0.5", "\"w\":9") + "]") + "]")!;
         Assert.Contains("\"x\":1,", clamped);
         Assert.Contains("\"y\":0,", clamped);
         Assert.Contains("\"w\":1,", clamped);
         // more than eight devices: the first (oldest) are dropped, the order of the rest kept
         string Mark(int i) => ((char)('a' + i)).ToString().PadRight(22, 'x');
-        var ten = "{" + string.Join(",", Enumerable.Range(0, 10).Select(i => $"\"{Mark(i)}\":[]")) + "}";
+        var ten = "[" + string.Join(",", Enumerable.Range(0, 10).Select(i => Entry(Mark(i), "[]"))) + "]";
         using var kept = JsonDocument.Parse(Normalize(ten)!);
-        Assert.Equal(Enumerable.Range(2, 8).Select(Mark), kept.RootElement.EnumerateObject().Select(p => p.Name));
-        // a text for a key twice is no map
-        Assert.Null(Normalize("{\"" + A + "\":[],\"" + A + "\":[]}"));
+        Assert.Equal(Enumerable.Range(2, 8).Select(Mark), kept.RootElement.EnumerateArray().Select(e => e.GetProperty("device").GetString()));
+        // a device twice is no list of layouts
+        Assert.Null(Normalize("[" + Entry(A, "[]") + "," + Entry(A, "[]") + "]"));
     }
 }

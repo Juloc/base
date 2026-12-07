@@ -77,7 +77,7 @@ public class DeskTests
         Assert.NotNull(Normalize("desk.widgets", Many(12, i => $"{{\"app\":\"a{i}\",\"widget\":\"w\",\"size\":\"1x1\"}}")));
         Assert.Null(Normalize("desk.widgets", Many(13, i => $"{{\"app\":\"a{i}\",\"widget\":\"w\",\"size\":\"1x1\"}}")));
 
-        // windows: a map of device marks to layouts, see DeskWindowsTests
+        // windows: a list of layouts, one per device, see DeskWindowsTests
     }
 
     // ---- the options: Desk needs Connect, and nothing of it exists without it ----
@@ -149,7 +149,7 @@ public class DeskTests
         Assert.Equal(0, empty.GetProperty("windows").GetArrayLength());
 
         // with every kind stored it is still one trip
-        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'desk.dock', '\"right\"'), ($1, 'desk.pinned', '[\"todo\"]'), ($1, 'desk.favourites', '[\"todo\",\"files\"]'), ($1, 'desk.folders', '[{\"name\":\"A\",\"apps\":[\"todo\"]}]'), ($1, 'desk.widgets', '[{\"app\":\"todo\",\"widget\":\"today\",\"size\":\"1x1\"}]'), ($1, 'desk.windows', '{\"AAAAAAAAAAAAAAAAAAAAAA\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0,\"y\":0,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]}'), ($1, 'desk.sources', '[\"apps\"]')", person.Id);
+        await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'desk.dock', '\"right\"'), ($1, 'desk.pinned', '[\"todo\"]'), ($1, 'desk.favourites', '[\"todo\",\"files\"]'), ($1, 'desk.folders', '[{\"name\":\"A\",\"apps\":[\"todo\"]}]'), ($1, 'desk.widgets', '[{\"app\":\"todo\",\"widget\":\"today\",\"size\":\"1x1\"}]'), ($1, 'desk.windows', '[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0,\"y\":0,\"w\":0.5,\"h\":0.5,\"state\":\"normal\"}]}]'), ($1, 'desk.sources', '[\"apps\"]')", person.Id);
         var (full, _) = await kit.VisitAsync("/probe-desk", person);
         Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(full));
         var state = await StateOf(kit, person);

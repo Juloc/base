@@ -3479,6 +3479,40 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-grow { flex: 1; }
 .d-wbody { flex: 1; min-height: 0; padding: 12px 14px; overflow: hidden; border-radius: 0 0 14px 14px; }
 .d-demo h2 { margin: 0 0 8px; font: 500 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.015em; }
+/* the windows with script (Desk.js, decision 390): the controls, the edges, the snap preview and the program in its frame. Without script none of it shows. */
+.d-wctl { display: none; order: 9; margin-left: 4px; border-radius: 0 14px 0 0; overflow: hidden; }
+b-desk:defined .d-wctl { display: flex; }
+.d-wc { display: grid; place-items: center; width: 46px; height: 40px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.d-wc:hover, .d-wc:focus-visible { background: var(--surface-3); outline: none; }
+.d-wc .icon { width: 16px; height: 16px; }
+.d-wc.max i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.d-wc.close:hover, .d-wc.close:focus-visible { background: var(--danger); color: var(--on-danger); }
+b-desk:defined .d-wbar { cursor: grab; }
+.d-wbar:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+b-desk.dragging, b-desk.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+b-desk.dragging iframe { pointer-events: none; }
+.d-rs { position: absolute; z-index: 2; }
+.d-rs[data-edge="n"] { top: -4px; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
+.d-rs[data-edge="s"] { bottom: -4px; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
+.d-rs[data-edge="e"] { right: -4px; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
+.d-rs[data-edge="w"] { left: -4px; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
+.d-rs[data-edge="ne"] { top: -4px; right: -4px; width: 16px; height: 16px; cursor: nesw-resize; }
+.d-rs[data-edge="sw"] { bottom: -4px; left: -4px; width: 16px; height: 16px; cursor: nesw-resize; }
+.d-rs[data-edge="nw"] { top: -4px; left: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
+.d-rs[data-edge="se"] { bottom: -4px; right: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
+.d-win.st-max > .d-rs, .d-win.st-left > .d-rs, .d-win.st-right > .d-rs { display: none; }
+.d-win.live > .d-wbody { position: relative; padding: 0; }
+.d-win.live > .d-wbody > iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 0 0 14px 14px; background: var(--surface); }
+.d-win.live:not(.focus) > .d-wbody::after { content: ""; position: absolute; inset: 0; }     /* the first press on a window behind brings it to the front, not into the program */
+.d-snap { display: none; position: absolute; z-index: 15; pointer-events: none; border-radius: 14px; background: color-mix(in oklab, var(--accent-fill) 22%, transparent); box-shadow: var(--g-edge); }
+.d-snap.left, .d-snap.right, .d-snap.max { display: block; top: 6px; height: calc(100% - 12px); }
+.d-snap.left { left: 6px; width: calc(50% - 9px); }
+.d-snap.right { right: 6px; width: calc(50% - 9px); }
+.d-snap.max { left: 6px; width: calc(100% - 12px); }
+.d-dk[data-running]::after { content: ""; position: absolute; bottom: -7px; width: 5px; height: 5px; border-radius: 50%; background: var(--text); }
+.d-dock.left .d-dk[data-running]::after, .d-dock.right .d-dk[data-running]::after { bottom: auto; top: 50%; translate: 0 -50%; }
+.d-dock.left .d-dk[data-running]::after { left: -9px; }
+.d-dock.right .d-dk[data-running]::after { right: -9px; }
 /* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
 .wx-0 { --wx: 0%; } .wx-5 { --wx: 5%; } .wx-10 { --wx: 10%; } .wx-15 { --wx: 15%; } .wx-20 { --wx: 20%; }
 .wx-25 { --wx: 25%; } .wx-30 { --wx: 30%; } .wx-35 { --wx: 35%; } .wx-40 { --wx: 40%; } .wx-45 { --wx: 45%; }
