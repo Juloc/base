@@ -43,9 +43,10 @@ public partial class RuleFileTests
     [Fact]
     public void Only_the_allowed_packages_are_referenced()
     {
-        // CODE-02: what an app may reference; the base itself uses the first three (DuckDB is for apps that keep logs and statistics)
-        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "DuckDB.NET.Data", "DuckDB.NET.Data.Full"];
-        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens"];
+        // CODE-02: what an app may reference; the base itself uses the first four (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
+        // libsodium for the signatures, pinned in Directory.Packages.props) come with it and are not references of ours
+        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "DuckDB.NET.Data", "DuckDB.NET.Data.Full"];
+        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2"];
         var used = Files(["src", "samples"], "*.csproj").SelectMany(f => Regex.Matches(File.ReadAllText(f), "<PackageReference Include=\"([^\"]+)\"").Select(m => m.Groups[1].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
         Assert.Equal(baseUses.Order(), used.Order());
@@ -120,7 +121,13 @@ public partial class RuleFileTests
         Assert.Contains("url.origin !== location.origin", Repo.Read("src", "Base.Ui", "Components", "Script", "stream.js"));
         // a script sends nothing: the fetches are the loader of a deferred part and of the earlier days of a day list (step 7b), which ask this origin only, with a get
         // and, from the release candidate of 1.0, the report of the device's zone (Zone.js), the one script that posts: the address and the session's token the server wrote into the element, to this origin, in the background, once per tab and zone
-        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
+        Assert.Equal(["src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        var passkeyScript = Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js");
+        Assert.Contains("this.dataset", passkeyScript);                                                 // the doors and the words are what the server wrote into the element
+        Assert.Contains("credentials: 'same-origin'", passkeyScript);
+        Assert.Contains("'X-Base': '1'", passkeyScript);                                                // SEC-04: the header of a script, with the own origin the browser sends
+        Assert.DoesNotMatch(@"document\.cookie|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|innerHTML", passkeyScript);
         var zoneScript = Repo.Read("src", "Base.Ui", "Components", "Zone", "Zone.js");
         Assert.Contains("this.dataset", zoneScript);                                                    // the address, the field and the token are what the server wrote into the element, never the script's own
         Assert.Contains("credentials: 'same-origin'", zoneScript);
@@ -167,6 +174,8 @@ public partial class RuleFileTests
         {
             var text = File.ReadAllText(file);
             var rel = Rel(file);
+            // a version of four numbers (a package) is no address
+            if (rel == "Directory.Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
             foreach (Match m in Regex.Matches(text, @"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])"))
             {

@@ -400,7 +400,8 @@ public class InstallLinkTests
         w.Hub.InstallScopes = ["tools"];                         // the sign-in client of the answer is not stored for a right that was not granted
         await w.RunAsync(World.FileText(w.Hub));
         Assert.Equal(1, await w.ConnectionsAsync());
-        Assert.Equal(["hub.api_url", "hub.app_key"], await w.Db.Data.QueryAsync("select key from instance_settings order by key", r => r.GetString(0), TestContext.Current.CancellationToken));
+        // the key and the row of the hub, and the origin of the file as the default address of the app for passkeys (AUTH-17)
+        Assert.Equal(["hub.api_url", "hub.app_key", "site.address"], await w.Db.Data.QueryAsync("select key from instance_settings order by key", r => r.GetString(0), TestContext.Current.CancellationToken));
         Assert.Null(w.Get<HubSettingsStore>().ActiveOrigin);
         await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallSecret);
     }
