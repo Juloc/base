@@ -14,12 +14,14 @@ public sealed class DeskDock(string side, IReadOnlyList<AppEntry> pinned, string
 
     private static readonly Attr DataApp = Attr.Data("app"), DataFrame = Attr.Data("frame");
 
-    /// <summary>On the link of an app a window may show: its id and the mark the script reads (<c>data-frame</c>); the script opens a window instead of the tab, and without script the link stays what it is.</summary>
-    internal static void MarkFrame(ref Html h, AppEntry app)
+    /// <summary>
+    /// On the link of an app: <c>data-app</c> (the id; always on a dock item, so the script can show a dot on the item of a program that has a window, and on a tile only for a program a window may show) and, for a program a window may show,
+    /// the mark the script reads (<c>data-frame</c>): it opens a window instead of the tab. Without script the link stays what it is.
+    /// </summary>
+    internal static void MarkFrame(ref Html h, AppEntry app, bool dock = false)
     {
-        if (!app.Frame) return;
-        h.Set(DataApp, app.Id);
-        h.Flag(DataFrame);
+        if (dock || app.Frame) h.Set(DataApp, app.Id);
+        if (app.Frame) h.Flag(DataFrame);
     }
 
     /// <summary>The side the desk writes: <c>left</c>, <c>right</c>, else <c>bottom</c>.</summary>
@@ -40,7 +42,7 @@ public sealed class DeskDock(string side, IReadOnlyList<AppEntry> pinned, string
             {
                 var item = new Inline((ref Html i) =>
                 {
-                    i.Open(Tag.A); i.Class("d-dk"u8); i.Set(Attr.Href, app.Href); if (!Base.Service.RequestChecks.IsLocalPath(app.Href)) i.NewTab(); i.Set(Attr.AriaLabel, app.Name); i.Set(Attr.Title, app.Name); MarkFrame(ref i, app);
+                    i.Open(Tag.A); i.Class("d-dk"u8); i.Set(Attr.Href, app.Href); if (!Base.Service.RequestChecks.IsLocalPath(app.Href)) i.NewTab(); i.Set(Attr.AriaLabel, app.Name); i.Set(Attr.Title, app.Name); MarkFrame(ref i, app, dock: true);
                     new AppIcon(app.IconHref, app.Name).Write(ref i);
                     i.Close(Tag.A);
                 });
