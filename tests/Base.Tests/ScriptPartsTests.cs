@@ -200,8 +200,9 @@ public partial class ScriptPartsTests
         {
             var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
             var dialog = url != "/about" && !url.EndsWith(id.ToString());          // a dialog page links the kit's file for Escape (DIALOG-01, decision 371)
-            Assert.Equal(dialog ? ["c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(dialog ? 5 : 4, Regex.Matches(html, "<script").Count);
+            var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
+            Assert.Equal(dialog ? ["c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
+            Assert.Equal(dialog || drop ? 5 : 4, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
