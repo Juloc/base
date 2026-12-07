@@ -38,6 +38,9 @@ public sealed class Attachments(string ownerKey, IReadOnlyList<AttachmentEntry> 
 
     private static readonly string[] Inline = ["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"];
 
+    // the types that get a thumbnail (FILE-06); the image has a fixed size (the avatar's), so nothing jumps when it arrives (SHELL-02). A picture without a thumbnail shows an empty tile.
+    private static readonly string[] Pictures = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+
     public void Write(ref Html h)
     {
         var content = new List<IComponent>();
@@ -51,7 +54,7 @@ public sealed class Attachments(string ownerKey, IReadOnlyList<AttachmentEntry> 
                 if (CanShare) items.Add(MenuItem.Link("files.share", FilePaths.Share(f.Id, returnTo), Ic.Globe));
                 items.Add(MenuItem.Separator());
                 items.Add(MenuItem.Link("files.delete", FilePaths.Delete(f.Id, returnTo), Ic.Trash, danger: true));
-                return (IComponent)new ListRow(new Lead("file"), new Text(f.Name), new Meta(f), new Menu("files.actions", [.. items]));
+                return (IComponent)new ListRow(Array.IndexOf(Pictures, f.MediaType) >= 0 ? new Avatar { Image = FilePaths.Thumb(f.Id), Square = true } : new Lead("file"), new Text(f.Name), new Meta(f), new Menu("files.actions", [.. items]));
             })));
         if (CanUpload)
             content.Add(new FileDrop(FilePaths.Upload, "file") { Id = Id, HintKey = "files.drop_hint", Accept = Accept, Hidden = [("owner", ownerKey), ("return", returnTo)] });

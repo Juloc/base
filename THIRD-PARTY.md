@@ -7,6 +7,7 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 | Npgsql | the PostgreSQL driver | PostgreSQL License |
 | Konscious.Security.Cryptography.Argon2 | the password hash (Argon2id) | MIT |
 | Microsoft.IdentityModel.JsonWebTokens (with Microsoft.IdentityModel.Tokens, Logging, Abstractions) | checks the signed tokens of the hub (sign-in through the hub) | MIT |
+| NetVips (the .NET binding) and NetVips.Native (libvips with its codecs) | the thumbnails of pictures (FILE-06), only png, jpeg, gif and webp | NetVips MIT, libvips LGPL-2.1 (shared library, used unchanged) |
 
 In the browser there is no third-party code at all: no framework, no library, nothing from another server. The only third-party file is the font below; the app serves it itself.
 

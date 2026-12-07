@@ -906,14 +906,14 @@ public partial class FileTests
         await using var w = await World.CreateAsync();
         var options = w.Kit.App.Services.GetRequiredService<BaseAppOptions>();
         var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
-            .Where(e => e.RoutePattern.RawText!.StartsWith("/f/", StringComparison.Ordinal) || e.RoutePattern.RawText == "/files/upload" || e.RoutePattern.RawText == "/files/{id:guid}")
+            .Where(e => e.RoutePattern.RawText!.StartsWith("/f/", StringComparison.Ordinal) || e.RoutePattern.RawText == "/files/upload" || e.RoutePattern.RawText == "/files/{id:guid}" || e.RoutePattern.RawText == "/files/{id:guid}/thumb")
             .SelectMany(e => e.Metadata.GetMetadata<HttpMethodMetadata>()!.HttpMethods.Select(m => m + " " + e.RoutePattern.RawText)).Order().ToArray();
         var listed = RawDoors.Files(options.Files!).Select(d => d.Method + " " + d.Path).Order().ToArray();
         Assert.Equal(listed, mapped);
-        Assert.Equal(["GET /f/{token}", "GET /files/{id:guid}", "POST /files/upload"], listed);
+        Assert.Equal(["GET /f/{token}", "GET /files/{id:guid}", "GET /files/{id:guid}/thumb", "POST /files/upload"], listed);
         Assert.Equal(DoorProof.Link, RawDoors.Files(options.Files!).Single(d => d.Path == FilePaths.PublicPattern).Proof);
         Assert.Equal(DoorProof.Session, RawDoors.Files(options.Files!).Single(d => d.Path == FilePaths.Upload).Proof);
-        Assert.Equal(RawDoors.Files(options.Files!), RawDoors.Of(options).Where(d => d.Path is "/files/upload" or "/files/{id:guid}" or "/f/{token}"));
+        Assert.Equal(RawDoors.Files(options.Files!), RawDoors.Of(options).Where(d => d.Path is "/files/upload" or "/files/{id:guid}" or "/files/{id:guid}/thumb" or "/f/{token}"));
         // an app cannot declare one of them as its own
         Assert.Throws<InvalidOperationException>(() => RawDoors.Check(options with { RawDoors = [new RawDoor("GET", "/f/{code}", DoorProof.None)] }));
         Assert.Throws<InvalidOperationException>(() => RawDoors.Check(options with { RawDoors = [new RawDoor("POST", "/files/upload", DoorProof.None)] }));
