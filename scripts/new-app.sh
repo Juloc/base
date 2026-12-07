@@ -111,7 +111,7 @@ render "$BASE_SRC/templates/app/DEVELOPMENT.md" "$target/docs/DEVELOPMENT.md"
 render "$BASE_SRC/templates/app/CHANGELOG.md" "$target/CHANGELOG.md"
 # rows and pages for the walkthrough of the example feature (TEST-04); the app replaces them together with the feature
 mkdir -p "$target/scripts"
-for f in walkthrough-seed.sql walkthrough-pages.txt; do [ ! -f "$start/$f" ] || render "$start/$f" "$target/scripts/$f"; done
+for f in walkthrough-seed.sql walkthrough-pages.txt; do [ ! -f "$start/$f" ] || { render "$start/$f" "$target/scripts/$f"; sed -i "s/$START_APP_ID/$name/g" "$target/scripts/$f"; }; done   # the seed names the app id too (its notifications, decision 399)
 render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.props"
 # the solution: the app, its tests and every module the copy of the base has
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"
