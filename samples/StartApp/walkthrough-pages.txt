@@ -3,6 +3,9 @@
 # "@start /path" names the page a signed-in person lands on when it is not "/" (an app whose home is elsewhere). "@behaviours" runs the behaviours of the start app's own pages (a list of rows with choosing, the head over a long list, a deferred part);
 # they are for the start app's pages, so an app with its own pages leaves it out (the base repository always runs them).
 /items/new
+# the assistant (a template): step 1 by get, and the summary of step 3; step 2 is only an answer to a post
+/items/import
+/items/import?done=3
 /items/{{select id from sk_items order by id limit 1}}
 /items/{{select id from sk_items order by id limit 1}}/edit
 /items/{{select id from sk_items order by id limit 1}}/delete

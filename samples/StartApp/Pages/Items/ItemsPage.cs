@@ -83,6 +83,6 @@ public sealed class ItemsPage(ReadItems read) : Page
         });
         page.Add(new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null));
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }));
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }));
     }
 }
