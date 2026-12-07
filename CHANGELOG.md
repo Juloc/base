@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.17 (on dev; the release will be 2.0.0)
+
+*Four seams for an app that is itself a hub (decision 400).* `BaseAppOptions.RawDoors` (an app's own endpoints that are no page, in the base's one list: `RawDoors.Of`, `RawDoors.Check`, `RawDoors.ReservedFor`); `GoOn.Allowed` takes `http://<name>.localhost[:port]` (https unchanged, no other http host); `Facts` is a public part with a catalogue entry; `Place.Check` (a check on the person, from memory) hides a place in the menu and the search of the desk while the page still checks its own permission.
+
+**What breaks:** nothing; every new member has a default. `Place` has one more positional member at the end (`Check`), so a `new Place(...)` with all arguments by position still compiles; a `with` expression is unchanged.
+
 ## 2.0.0-dev.16 (on dev; the release will be 2.0.0)
 
 *Notifications (slice 11, decision 399, SHELL-05).* Table `notifications` (migration `019`), `Notifier.SendAsync` for the app's code, `INotificationSink` (the seam for the phone's push, slice 12), the services `ReadNotifications`, `MarkNotificationRead`, `MarkAllNotificationsRead`, `DismissNotification`, `ClearNotifications`, `Caller.Unread` (counted with the session), the bell on every signed-in page (side menu, phone head, desk bar, launcher), the page `/notifications` (works without script), the parts `/notifications/panel` and `/notifications/toast`, the stream `/api/live/notifications`, the element `b-notify` (`Notify.js`), the components `NoticeList`, `NoticeToast`, and the connect scope name `ConnectScope.Notify` (`notify`, the seam for a hub: no door answers yet). The catalogue's demo desk no longer passes its own notices.
