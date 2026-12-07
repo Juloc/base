@@ -627,6 +627,145 @@ public sealed class ToolStatementTests
         Assert.Equal(ReplayOutcome.Replayed, replays.TryUse("ai", "k0", w.Kit.Accounts.Clock.GetUtcNow() + TimeSpan.FromSeconds(60)));    // nothing used was forgotten to make room
     }
 
+    // ---- the mode chat (decision 394) ----
+
+    /// <summary>The claims of a statement of the mode chat: the chat, the app, and the end of the chat's yes (<paramref name="endsAfter"/> seconds after <c>iat</c>). Any of them can be made wrong or left out.</summary>
+    private static Action<Dictionary<string, object>> Chat(string? chat = "chat_01-A", string? app = "startapp", long? endsAfter = 3600, Action<Dictionary<string, object>>? more = null) => c =>
+    {
+        if (chat is not null) c["chat"] = chat;
+        if (app is not null) c["app"] = app;
+        if (endsAfter is { } after) c["cex"] = (long)c["iat"] + after;
+        more?.Invoke(c);
+    };
+
+    [Fact]
+    public async Task Chat_a_statement_of_the_mode_chat_runs_a_read_and_a_routine_write_asks_for_a_dangerous_one_and_the_line_names_the_chat_and_no_value()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 1);
+        var item = await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", w.Mia.Id);
+        static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
+
+        // a routine write runs although the person freed nothing in this app: the chat's yes is the right
+        var created = World.Result(await w.CallAsync("create_item", new { title = "Buy plutonium", note = "secret note" }, mode: "chat", tamper: Chat()));
+        Assert.False(created.IsError);
+        var made = Guid.Parse(Parse(created.Text).GetValue<string>());
+        Assert.Equal(w.Mia.Id, await w.Db.ScalarAsync<Guid>("select user_id from sk_items where id = $1", made));
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+        // a routine tool that names its undo runs too, and a read
+        Assert.False(World.Result(await w.CallAsync("set_item_done", new { id = item, done = true }, mode: "chat", tamper: Chat())).IsError);
+        Assert.False(World.Result(await w.CallAsync("read_items", new { }, mode: "chat", tamper: Chat())).IsError);
+
+        // a dangerous tool always asks: nothing is done, and the refusal carries the preview; stp does not change it (the statement may not carry it, see the refusals)
+        var asked = World.Result(await w.CallAsync("delete_item", new { id = made }, mode: "chat", tamper: Chat()));
+        Assert.True(asked.IsError);
+        Assert.Equal("approval_needed", Code(asked.Text));
+        Assert.Equal("delete this entry (a copy is kept so it can be restored)", Parse(asked.Text)["preview"]!["action"]!.GetValue<string>());
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+        // another person's statement of the same chat is that person's: person B's chat is not person A's yes
+        Assert.Equal(0, await w.ItemsAsync(w.Bea.Id));
+        Assert.False(World.Result(await w.CallAsync("create_item", new { title = "bea", note = "" }, sub: "sub-bea", mode: "chat", tamper: Chat())).IsError);
+        Assert.Equal(1, await w.ItemsAsync(w.Bea.Id));
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+
+        // the history: how it came, the client, the chat; for a write that ran the mode chat and the id; never a value, never the statement
+        var lines = await HistoryAsync(w.Db);
+        Assert.Contains($"mia | via=hub client=Claude_Code cli=claude-code chat=chat_01-A tool=create_item result=ok mode=chat id={made:D}", lines);
+        Assert.Contains("mia | via=hub client=Claude_Code cli=claude-code chat=chat_01-A tool=read_items result=ok mode=read", lines);
+        Assert.Contains("mia | via=hub client=Claude_Code cli=claude-code chat=chat_01-A tool=delete_item result=approval_needed mode=chat", lines);
+        var everything = await w.Db.ScalarAsync<string>("select string_agg(coalesce(detail, ''), ' ') from account_audit");
+        foreach (var never in new[] { "plutonium", "secret", "sub-mia" }) Assert.DoesNotContain(never, everything);
+        // a change of an AI is recorded as every write of the door is (TOOL-06)
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from ai_changes where user_id = $1 and tool = 'create_item'", w.Mia.Id));
+    }
+
+    [Fact]
+    public async Task Chat_a_statement_of_the_mode_chat_is_checked_for_its_chat_its_app_and_its_end_before_anything_runs_and_the_end_is_at_most_a_day_after_iat()
+    {
+        await using var w = await World.CreateAsync();
+        var args = new { title = "x", note = "" };
+        var json = JsonSerializer.Serialize(args);
+        var body = Rpc("tools/call", new { name = "create_item", arguments = args });
+
+        (string Name, string Reason, Action<Dictionary<string, object>> Tamper)[] broken =
+        [
+            ("the chat is missing", "chat_invalid", Chat(chat: null)),
+            ("the chat is empty", "chat_invalid", Chat(chat: "")),
+            ("the chat is 65 characters", "chat_invalid", Chat(chat: new string('a', 65))),
+            ("the chat has a space", "chat_invalid", Chat(chat: "chat 1")),
+            ("the chat has a dot", "chat_invalid", Chat(chat: "chat.1")),
+            ("the chat has a slash", "chat_invalid", Chat(chat: "../chat")),
+            ("the chat has a line break", "chat_invalid", Chat(chat: "chat\n1")),
+            ("the chat has a letter outside ASCII", "chat_invalid", Chat(chat: "chät")),
+            ("the chat is a number", "chat_invalid", Chat(more: c => c["chat"] = 7)),
+            ("the chat is null", "chat_invalid", Chat(more: c => c["chat"] = null!)),
+            ("the statement also carries a fingerprint (fp)", "chat_invalid", Chat(more: c => c["fp"] = "x")),
+            ("the statement also carries stp", "chat_invalid", Chat(more: c => c["stp"] = true)),
+            ("the app is missing", "chat_app", Chat(app: null)),
+            ("the app is another app", "chat_app", Chat(app: "notes")),
+            ("the app is in other case", "chat_app", Chat(app: "StartApp")),
+            ("the app is a list", "chat_app", Chat(more: c => c["app"] = new[] { "startapp" })),
+            ("the end is missing", "chat_end", Chat(endsAfter: null)),
+            ("the end is now", "chat_end", Chat(endsAfter: 0)),
+            ("the end is past", "chat_end", Chat(endsAfter: -10)),
+            ("the end is a day and a second after iat", "chat_end", Chat(endsAfter: 86401)),
+            ("the end is a year after iat", "chat_end", Chat(endsAfter: 31_536_000)),
+            ("the end is a text", "chat_end", Chat(endsAfter: null, more: c => c["cex"] = "9999999999")),
+            ("the end is a fraction", "chat_end", Chat(endsAfter: null, more: c => c["cex"] = 1.5)),
+            ("the end is far beyond any date", "chat_end", Chat(endsAfter: null, more: c => c["cex"] = long.MaxValue)),
+        ];
+        foreach (var (name, reason, tamper) in broken)
+        {
+            var reply = await w.SendAsync(body, w.Hub.Statement("sub-mia", "create_item", json, "chat", tamper: tamper));
+            Assert.True(HttpStatusCode.Unauthorized == reply.Status, $"{name}: {reply.Status}");
+            Assert.Equal("invalid_statement", reply.ErrorCode);
+            Assert.True(reason == Reason(reply), $"{name}: the word was '{Reason(reply)}'");
+        }
+        Assert.Equal(0, await w.ItemsAsync(w.Mia.Id));
+        Assert.Empty(await HistoryAsync(w.Db));                      // refused before the person is known: no line, as for every refused statement
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from used_statements"));
+
+        // the limit itself is inside: a day after iat to the second, and a short chat; the same statement with a good end runs
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(endsAfter: 86400))).IsError);
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(endsAfter: 5, chat: new string('Z', 64)))).IsError);
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat(chat: "a-B_9", more: c => c["stp"] = false))).IsError);          // stp false says nothing
+        Assert.Equal(3, await w.ItemsAsync(w.Mia.Id));
+
+        // the claims of a chat mean nothing in another mode: a statement that is read, approved or freed is judged as before, whatever else it carries
+        Assert.False(World.Result(await w.CallAsync("read_items", new { }, mode: "read", tamper: Chat(chat: "no good", app: "notes", endsAfter: -5))).IsError);
+        // and the mode chat is not approved: the same call as approved with the claims of a chat is judged as approved
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "approved", tamper: Chat(chat: "no good", app: "notes", endsAfter: -5))).IsError);
+    }
+
+    [Fact]
+    public async Task Chat_a_statement_of_the_mode_chat_is_used_once_also_after_a_restart_and_a_key_that_is_no_chat_statement_never_gets_the_mode()
+    {
+        await using var w = await World.CreateAsync();
+        var args = new { title = "Buy tea", note = "" };
+        var json = JsonSerializer.Serialize(args);
+        var statement = w.Hub.Statement("sub-mia", "create_item", json, "chat", tamper: Chat());
+        var body = Rpc("tools/call", new { name = "create_item", arguments = args });
+
+        Assert.False(World.Result(await w.SendAsync(body, statement)).IsError);
+        Assert.Equal("replay", Reason(await w.SendAsync(body, statement)));
+        w.Kit.App.Services.GetRequiredService<StatementReplays>().Forget();                                // a restart: the memory is empty, the database keeps the use of a write
+        Assert.Equal("replay", Reason(await w.SendAsync(body, statement)));
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from used_statements where expires_at > now()"));
+        // one statement is one call: the next call of the same chat needs a statement of its own
+        Assert.False(World.Result(await w.CallAsync("create_item", args, mode: "chat", tamper: Chat())).IsError);
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+
+        // a statement is for exactly this call also in the mode chat: other values, or another tool, are refused with the same words as for any mode
+        var other = await w.SendAsync(Rpc("tools/call", new { name = "create_item", arguments = new { title = "Buy plutonium", note = "" } }), w.Hub.Statement("sub-mia", "create_item", json, "chat", tamper: Chat()));
+        Assert.Equal("args", Reason(other));
+        var another = await w.SendAsync(body, w.Hub.Statement("sub-mia", "read_items", "{}", "chat", tamper: Chat()));
+        Assert.Equal("tool", Reason(another));
+        Assert.Equal(2, await w.ItemsAsync(w.Mia.Id));
+        // the word chat is the statement's own: a statement that says freed, with the claims of a chat, is judged as freed (the person's list is empty, so it asks)
+        Assert.Equal("approval_needed", Parse(World.Result(await w.CallAsync("create_item", args, mode: "freed", tamper: Chat())).Text)["error"]!.GetValue<string>());
+    }
+
     // ---- the history ----
 
     [Fact]
