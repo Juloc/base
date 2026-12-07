@@ -64,6 +64,19 @@ public class KitPartsTests
         Assert.Contains("max-width: 100%", rule[0].Value);
     }
 
+    // The airy block of kit.css sets the pill of a phone (fixed, centred, translated) after the wide rule `.pill { display: contents }` and so won over it:
+    // on 1440 px the box stayed a fixed, translated box in the middle of the screen and the actions of the page (.pill-act) were positioned inside it,
+    // so the round "+" floated in the middle of the content and covered lists (seen on base 2.0.0-dev.3, still on dev.10).
+    [Fact]
+    public void On_a_wide_screen_the_pill_is_no_box_and_the_actions_are_placed_by_the_window_the_last_rule_decides()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var phone = css.IndexOf("\n.pill { position: fixed;", StringComparison.Ordinal);
+        Assert.True(phone > 0, "the airy rule of the pill");
+        var after = System.Text.RegularExpressions.Regex.Match(css[phone..], @"@media \(min-width: 900px\) \{ \.pill:not\(\.inline\) \{ display: contents; \} \}");
+        Assert.True(after.Success, "a wide rule that gives the pill display: contents stands after the airy rule of the phone pill");
+    }
+
     [Fact]
     public void A_countdown_is_calm_far_away_amber_within_the_hour_and_red_when_it_has_passed()
     {
