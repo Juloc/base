@@ -479,20 +479,15 @@ public class HubAiTests
     }
 
     [Fact]
-    public async Task The_pseudonym_of_a_person_goes_only_when_switched_on_and_is_never_who_they_are()
+    public async Task The_pseudonym_of_a_person_goes_unless_switched_off_and_is_never_who_they_are()
     {
         await using var w = await World.CreateAsync();
         var ben = await w.PersonAsync("ben");
-        // off by default: the hub learns nothing about the person
-        Assert.True((await w.AskAsync()).Ok);
-        Assert.False(Assert.Single(w.Hub.Chats).Headers.ContainsKey(HubAi.PersonHeader));
-        Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from ai_people"));
-        // on: a random value per person, the same at every call, never the id or the name
-        await w.SetInstanceAsync(HubAi.PersonHeaderKey, true);
+        // on by default (the AI gateway counts and limits per person, across apps): a random value per person, the same at every call, never the id or the name
         Assert.True((await w.AskAsync()).Ok);
         Assert.True((await w.AskAsync()).Ok);
         Assert.True((await w.AskAsync(ben)).Ok);
-        var sent = w.Hub.Chats.Skip(1).Select(c => c.Headers[HubAi.PersonHeader]).ToArray();
+        var sent = w.Hub.Chats.Select(c => c.Headers[HubAi.PersonHeader]).ToArray();
         Assert.Equal(sent[0], sent[1]);
         Assert.NotEqual(sent[0], sent[2]);
         Assert.All(sent, p => Assert.Matches("^[0-9a-f]{32}$", p));
@@ -504,6 +499,43 @@ public class HubAiTests
         // it goes with the person
         await w.Db.ExecAsync("delete from users where id = $1", ben);
         Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from ai_people"));
+        // switched off by the administrator: the hub learns nothing about the person
+        await w.SetInstanceAsync(HubAi.PersonHeaderKey, false);
+        Assert.True((await w.AskAsync()).Ok);
+        Assert.False(w.Hub.Chats.Last().Headers.ContainsKey(HubAi.PersonHeader));
+    }
+
+    [Fact]
+    public async Task A_person_of_the_hub_has_the_same_derived_id_in_every_app_and_none_is_stored()
+    {
+        const string sub = "hub-person-0001";
+        // what JulOS derives, written out here on its own: "j_" and the base64url of SHA-256 of "ai-person:v1:" and the subject, cut to 32 characters
+        var expected = "j_" + Convert.ToBase64String(global::System.Security.Cryptography.SHA256.HashData(global::System.Text.Encoding.UTF8.GetBytes("ai-person:v1:" + sub))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        expected = expected[..32];
+        Assert.Equal(32, expected.Length);
+        Assert.Equal(expected, HubAi.DerivedPerson(sub));
+        var seen = new List<string>();
+        for (var app = 0; app < 2; app++)                                                                                                // two apps, two databases, the same subject
+        {
+            await using var w = await World.CreateAsync();
+            await w.Db.ExecAsync("update users set hub_sub = $2 where id = $1", w.AdminId, sub);
+            Assert.True((await w.AskAsync()).Ok);
+            Assert.True((await w.AskAsync()).Ok);
+            seen.AddRange(w.Hub.Chats.Select(c => c.Headers[HubAi.PersonHeader]));
+            Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from ai_people"));                                            // derived on every call, never stored
+        }
+        Assert.Equal(4, seen.Count);
+        Assert.All(seen, id => Assert.Equal(expected, id));
+        Assert.Matches("^[A-Za-z0-9_-]{22,64}$", expected);
+        Assert.DoesNotContain(sub, expected);
+    }
+
+    [Fact]
+    public async Task Another_subject_has_another_derived_id()
+    {
+        Assert.NotEqual(HubAi.DerivedPerson("hub-person-0001"), HubAi.DerivedPerson("hub-person-0002"));
+        Assert.StartsWith("j_", HubAi.DerivedPerson("x"));
+        await Task.CompletedTask;
     }
 
     [Fact]

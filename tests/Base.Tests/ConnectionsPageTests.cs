@@ -442,14 +442,16 @@ public class ConnectionsPageTests
         Assert.Equal("\"example/deep\"", await w.StoredAsync("ai.model"));
         Assert.Equal("\"high\"", await w.StoredAsync("ai.effort"));
         Assert.Equal("25", await w.StoredAsync("ai.daily_calls_cap"));
-        Assert.Equal("true", await w.StoredAsync("ai.person_header"));
+        Assert.Equal("", await w.StoredAsync("ai.person_header"));                                           // on is the default: the switch on takes the setting away
+        await w.PostAsync("level-save", ("ai_model", "example/deep"), ("ai_effort", "high"), ("ai_cap", "25"));
+        Assert.Equal("false", await w.StoredAsync("ai.person_header"));                                       // off is stored
         var shown = (await w.VisitAsync()).Html;
         Assert.Contains("<option value=\"example/deep\" selected", shown);                                    // the stored model is in the choice before any check
         Assert.Contains("<option value=\"high\" selected", shown);
         Assert.Contains("value=\"25\"", shown);
 
         // the default of the hub and of the model and an empty cap take the settings away
-        await w.PostAsync("level-save", ("ai_model", "default"), ("ai_effort", ""), ("ai_cap", ""));
+        await w.PostAsync("level-save", ("ai_model", "default"), ("ai_effort", ""), ("ai_cap", ""), ("ai_person_header", "1"));
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%'"));
 
         // a cap that is not a whole number of 1 to 1000 stands at its field in words; a made-up model changes nothing
