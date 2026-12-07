@@ -126,7 +126,14 @@ public partial class RuleFileTests
         // and, from 2.0 (decision 402), the order of the widget tiles (Widgets.js): the debounced post of the desk's own address (data-save, POST /api/desk) with the header X-Base, only the kind widgets, from the page of the desktop
         // and, from 2.0 (decision 398), the live search of the desk (Search.js): a get of the part /desk/search/results with the header X-Base-Part and the typed words, put in by the one fragment()
         // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
+        Assert.Contains("this.dataset", pushScript);                                                    // the doors and the words are what the server wrote into the element
+        Assert.Contains("credentials: 'same-origin'", pushScript);
+        Assert.Contains("'X-Base': '1'", pushScript);                                                   // SEC-04: the header of a script, with the own origin the browser sends
+        Assert.DoesNotMatch(@"document\.cookie|localStorage|sessionStorage|XMLHttpRequest|sendBeacon|innerHTML", pushScript);
+        Assert.DoesNotMatch(@"https?://", pushScript);                                                  // no address of its own: it asks the doors the server wrote into the element, and the push service is the browser's
         var passkeyScript = Repo.Read("src", "Base.Ui", "Components", "Passkey", "Passkey.js");
         Assert.Contains("this.dataset", passkeyScript);                                                 // the doors and the words are what the server wrote into the element
         Assert.Contains("credentials: 'same-origin'", passkeyScript);
@@ -645,5 +652,21 @@ public partial class RuleFileTests
         Assert.Contains("templates/app/CHANGELOG.md\" \"$target/CHANGELOG.md\"", newApp);
         Assert.Contains("DOC-01", Repo.Read("templates", "CLAUDE.app.md"));
     }
-}
 
+    [Fact]
+    public void The_one_piece_of_cryptography_we_wrote_is_web_push_in_one_file_from_the_primitives_of_dotnet_with_the_vectors_of_the_standard_as_its_test()
+    {
+        // CODE-03 has ONE written exception (decision 403): the Web Push code taken over from JulOS. No other file of the base, of the sample or of the templates names a primitive that makes a key agreement, a signature or a key derivation
+        // (AES-GCM of the SecretBox and the hash of a token are the primitives CODE-03 already allows, used by their own classes)
+        var primitives = new Regex(@"\b(HKDF|ECDiffieHellman|ECDsa|DeriveRawSecretAgreement|RSA\.Create|DSA\.Create|Rfc2898DeriveBytes|ChaCha20Poly1305)\b");
+        var users = Files(["src", "samples", "templates", "tools"], "*.cs").Where(f => primitives.IsMatch(File.ReadAllText(f))).Select(Rel).ToArray();
+        Assert.Equal(["src/Base.Accounts/Logic/WebPush.cs"], users);
+        // that file uses the platform and nothing else (no package, no other file of ours)
+        foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Accounts/Logic/WebPush.cs")), @"^using ([\w.]+);", RegexOptions.Multiline))
+            Assert.StartsWith("System", m.Groups[1].Value);
+        // and the vector of RFC 8291 appendix A is the test of it: the whole body of the example, byte for byte
+        var test = Repo.Read("tests", "Base.Tests", "WebPushTests.cs");
+        Assert.Contains("DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN", test);
+        Assert.Contains("Encryption_matches_the_test_vector_of_RFC_8291", test);
+    }
+}
