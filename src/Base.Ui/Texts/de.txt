@@ -303,3 +303,8 @@ screen.connecting = Verbindet
 screen.connected = Verbunden
 screen.lost = Verbindung verloren
 screen.keys = Zusatztasten
+
+# der erste Zustand einer Arbeitsfläche ohne Script (PAGE-01)
+workspace.remote.needs = Das Fernbild braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:
+workspace.terminal.needs = Das Terminal braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:
+workspace.files.needs = Der Dateimanager braucht Script, und Script ist aus. Die Seiten drumherum gehen weiter:

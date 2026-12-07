@@ -3422,3 +3422,9 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
   .table-panel.v-table .table.rich tr.t-row, .table-panel.v-dense .table.rich tr.t-row, :root[data-lists="table"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row, :root[data-lists="dense"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row { border-top: 0; border-radius: var(--r-s); }
   .table-panel.v-table .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), .table-panel.v-dense .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), :root[data-lists="table"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), :root[data-lists="dense"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even) { background: var(--tint, var(--surface-1)); }
 }
+
+/* workspace (PAGE-01): the first state a desktop, a remote picture, a terminal or a file explorer shows without script; the script takes the element over */
+.workspace { display: flex; flex-direction: column; gap: var(--s4); }
+.ws-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; padding: 0; list-style: none; }
+.ws-links a { color: var(--accent); text-decoration: none; }
+.ws-links a:hover, .ws-links a:focus-visible { text-decoration: underline; }
