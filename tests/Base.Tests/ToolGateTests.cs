@@ -573,7 +573,7 @@ public sealed class ToolGateTests
         var home = (await kit.VisitAsync("/account", mia)).Html;
         Assert.Contains("/settings/ai-tools", home);
         // an AI cannot free a tool or undo a call itself: none of the services is a tool
-        foreach (var t in new[] { typeof(ReadFreedTools), typeof(FreeTool), typeof(UnfreeTool), typeof(ReadToolActivity), typeof(ClaimToolUndo), typeof(ReleaseToolUndo) })
+        foreach (var t in new[] { typeof(ReadFreedTools), typeof(FreeTool), typeof(UnfreeTool), typeof(ReadToolActivity), typeof(ReadToolUndo) })
             Assert.DoesNotContain(kit.App.Services.GetRequiredService<ToolCatalog>().All, e => e.Service == t);
     }
 
