@@ -436,7 +436,8 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.NotFound, (await w.UnlinkAsync("cak_x")).StatusCode);
         var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText!).ToArray();
         Assert.DoesNotContain(mapped, p => p == "/connect" || p.StartsWith("/api/connect", StringComparison.OrdinalIgnoreCase));
-        Assert.Equal(RawDoors.All, RawDoors.Of(w.Kit.App.Services.GetRequiredService<BaseAppOptions>()));
+        var options = w.Kit.App.Services.GetRequiredService<BaseAppOptions>();
+        Assert.Equal([.. RawDoors.All, .. RawDoors.Files(options.Files!)], RawDoors.Of(options));      // the base's doors and, as the start app offers files, theirs: connect adds none
         // the paths stay reserved: no own door may lie on them, offered or not
         Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/connect", _ => ValueTask.FromResult(true), 10)], RawDoors.Reserved));
         // ... and with the option the two endpoints are mapped, and they are exactly the list of the raw doors

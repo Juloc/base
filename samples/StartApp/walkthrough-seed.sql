@@ -62,3 +62,16 @@ from (select id from users order by created_at limit 1) as u, (values
   ('calendar', 'sync.failed', 'The calendar could not be read', 'The address answered with an error.', 'https://calendar.example/status', 'danger', interval '1 day', null),
   ('notes', 'note.shared', 'A note was shared with you', '', null, 'info', interval '2 days', now() - interval '1 day')
 ) as t(app, kind, title, body, link, level, ago, read_at);
+
+-- Files for the file part (decision 407, the pages /files, /files/<id>/share and the list on the first entry): four made-up files, three attached to the first entry, one of the person alone, and one live link. No bytes are on disk for them (a download is not walked); the hashes are filler.
+insert into files (id, user_id, owner_key, name, media_type, declared_type, size, sha256, created_at)
+select ('00000000-0000-7000-8000-0000000000f' || n)::uuid, u.id,
+       case when n <= 3 then 'item:00000000-0000-7000-8000-000000000001' else '' end,
+       (array['receipt-march.pdf', 'photo of the tap.png', 'notes.txt', 'a-file-with-a-rather-long-name-that-has-to-wrap-on-a-phone-because-it-says-more-than-a-name-usually-does.zip'])[n],
+       (array['application/pdf', 'image/png', 'text/plain', 'application/zip'])[n],
+       (array['application/pdf', 'image/png', 'text/plain', 'application/zip'])[n],
+       (array[184320, 2411724, 1536, 73400320])[n], sha256(convert_to('seed-file-' || n, 'UTF8')), now() - make_interval(hours => n * 5)
+from generate_series(1, 4) as n, (select id from users order by created_at limit 1) as u;
+insert into file_links (id, file_id, user_id, token_hash, created_at, expires_at, max_downloads, downloads)
+select '00000000-0000-7000-8000-0000000000f9'::uuid, '00000000-0000-7000-8000-0000000000f1'::uuid, u.id, sha256(convert_to('seed-link-not-a-token', 'UTF8')), now() - interval '1 day', now() + interval '6 days', 5, 2
+from (select id from users order by created_at limit 1) as u;

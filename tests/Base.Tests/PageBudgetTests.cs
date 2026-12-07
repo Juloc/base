@@ -199,7 +199,7 @@ public partial class PageBudgetTests
         string[] expected =
         [
             "GET / => " + Read, "GET /?q=Item&open=1 => " + Read, "GET /?after=garbage&open=0 => " + Read, "GET /items/new => " + Nothing,
-            "GET /items/ID => " + Read, "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai,           // the settings page: its own setting (one trip) and the AI card's state (one batch, one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
+            "GET /items/ID => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /items/ID/edit => " + Read, "GET /items/ID/delete => " + Read, "GET /settings => calls=2, trips=3, statements=5, wtrips=0, wstatements=0", "GET /about => " + Nothing, "GET /items/counts => " + Read, "GET /ask => " + Ai, "GET /settings/ai => " + Ai,           // the settings page: its own setting (one trip) and the AI card's state (one batch, one trip). The part: the caller, then its one statement (the list page itself keeps its two trips: the counting moved here)
             "POST /items/new => " + Write, "POST /items/ID/edit => " + Write, "POST /items/ID/done => " + Write,
             "POST /settings/appearance => " + Write, "POST /settings/appearance => calls=1, trips=1, statements=1, wtrips=4, wstatements=3", "POST /settings => " + Write, "POST /preferences => " + Write, "POST /items/ID/delete => " + Write,
         ];
@@ -255,7 +255,7 @@ public partial class PageBudgetTests
         const string Default = "[calls=3, trips=3, kb=100]";
         string[] expected =
         [
-            "GET /account => calls=1, trips=2, statements=7, wtrips=0, wstatements=0 " + Default,                                    // one page read: the recovery codes left, the devices, the history, the passkeys, whether the account is local and the devices of the phone push in ONE batch (the caller is the other trip)
+            "GET /account => calls=2, trips=3, statements=9, wtrips=0, wstatements=0 " + Default,                                    // the files' space (an app that offers files: its own batch of the settings and the sum) and one page read: the recovery codes left, the devices, the history, the passkeys, whether the account is local and the devices of the phone push in ONE batch (the caller is the other trip)
             "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
             "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=16, kb=100]",
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
