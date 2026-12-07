@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.2 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.3 (on dev; the release will be 2.0.0)
+
+Undo of an AI call (decision 383, TOOL-03, audit of 6 December finding 10): **an undone call stays undone for good, an undo that fails leaves no mark, and the Undo button is offered only while the call's changes are kept.** The state moved from a history line (which the trim deletes) to `ai_changes.undone_at`, and the mark and the undo are one transaction.
+
+**What breaks:** a new migration (`017_ai_undo.sql` of the accounts: `ai_changes.undone_at`, filled from the old `tool.undo` lines). `AuditStore.ClaimUndoAsync` and `ReleaseUndoAsync` are removed (`AiChangeStore.ClaimUndoAsync(tx, person, callLine, tool, id, now, ct)` takes their place); the services `ClaimToolUndo` and `ReleaseToolUndo` are replaced by the read `ReadToolUndo`; `AuditStore.ToolActivitySql` takes three arguments and no longer returns `tool.undo` lines; `AiChangeRow` has a last member `UndoneAt`; `ToolBinder.RunForPageAsync` takes optional `WriteHooks`. No app of the family calls them. A call whose changes were trimmed or purged shows no Undo button any more.
+
+## 2.0.0-dev.2
 
 History by person (decision 382, AUTH-10): **a new person with the name of a deleted one no longer sees the old sign-ins, addresses and AI calls, and cannot undo what the old person's AI did.** The history is read by the person's id; a deleted person's lines stay in the administrators' full history only.
 

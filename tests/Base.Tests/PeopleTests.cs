@@ -232,7 +232,7 @@ public class PeopleTests
 
         // and she cannot undo what the old anna's AI did
         await using var tx = await SqlTx.BeginAsync(db.Data, ct);
-        Assert.Null(await a.Audit.ClaimUndoAsync(tx, who.UserId, "anna", call, TestAccounts.Ip, ct));
+        Assert.False(await AiChangeStore.ClaimUndoAsync(tx, who.UserId, call, "set_item_done", Guid.NewGuid(), DateTimeOffset.UtcNow, ct));
         await tx.RollbackAsync();
 
         // the old lines are not lost: the administrators' full history keeps them
