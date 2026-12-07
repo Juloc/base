@@ -3832,8 +3832,9 @@ a.notice-title:hover { text-decoration: underline; }
   .notice-items { gap: 3px; }
   .notice-item { padding: 14px 16px 14px var(--s5); border-radius: 10px; background: var(--surface); }
   .d-notices .notice-item { background: var(--surface); }
-  .notice-item:first-child { border-top-left-radius: 28px; border-top-right-radius: 28px; }
-  .notice-item:last-child { border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+  .notice-item:first-child { border-radius: 28px 28px 10px 10px; }
+  .notice-item:last-child { border-radius: 10px 10px 28px 28px; }
+  .notice-item:only-child { border-radius: 28px; }
   .notice-item.warn, .d-notices .notice-item.warn { background: var(--warn-soft); }
   .notice-item.danger, .d-notices .notice-item.danger { background: var(--danger-soft); }
   .notice-item.ok { background: var(--ok-soft); }
