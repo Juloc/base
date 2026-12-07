@@ -172,6 +172,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Forms", "Push switch", "The switch \"Push on this device\" of the account page (decision 403): it asks the browser for the permission and makes the subscription for the phone push, then tells the app's doors. It is written only where push can work (the app has an address and the base's worker) and is shown only with script and a browser that has service workers and push; without script the account page lists the devices with a form to remove each. Here it is the real one: it subscribes this browser for the signed-in person, as on the account page.", typeof(PushSwitch))]
+    private static IComponent PushSwitchExample()
+    {
+        // show
+        return new El(Tag.Div, new PushSwitch()).Class("stack");
+        // end
+    }
+
     [Example("Frame", "Dialog in two columns", "The body of a large dialog (size l, 940 px) in two columns. Wide the columns stand side by side; below 760 px the second stands under the first.", typeof(DialogCard), typeof(DialogCols))]
     private static IComponent DialogColsExample()
     {
