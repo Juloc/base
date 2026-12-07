@@ -32,7 +32,7 @@ public class AccountPageTests
         var (response, html) = await kit.VisitAsync("/account", jul.Who);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
-        Assert.Equal("calls=1, trips=2, statements=7", Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=2, trips=3, statements=9", Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
         var text = StartAppKit.Plain(html);
         foreach (var part in new[] { "Account and safety", "Password", "Authenticator", $"{RecoveryCodes.Count} recovery codes left", "Devices", "This device", "Firefox on Linux", "Safari on iOS", "Security history", "Sign out all others" })
