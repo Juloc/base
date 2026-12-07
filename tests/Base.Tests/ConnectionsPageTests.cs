@@ -451,7 +451,7 @@ public class ConnectionsPageTests
         Assert.Contains("value=\"25\"", shown);
 
         // the default of the hub and of the model and an empty cap take the settings away
-        await w.PostAsync("level-save", ("ai_model", "default"), ("ai_effort", ""), ("ai_cap", ""));
+        await w.PostAsync("level-save", ("ai_model", "default"), ("ai_effort", ""), ("ai_cap", ""), ("ai_person_header", "1"));
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key like 'ai.%'"));
 
         // a cap that is not a whole number of 1 to 1000 stands at its field in words; a made-up model changes nothing
