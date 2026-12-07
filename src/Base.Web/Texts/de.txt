@@ -680,6 +680,18 @@ err.connect.other_hub = Diese App ist mit einer anderen Zentrale verbunden. Tren
 err.connect.key_missing = Diese App hat keinen Schlüssel für die andere App mehr. Verbinde noch einmal.
 err.linkto.other_hub = Diese App ist mit einer anderen Zentrale verbunden. Trenne diese zuerst und verbinde dann noch einmal.
 form.error.linkto.other_hub = Diese App ist mit einer anderen Zentrale verbunden. Trenne diese zuerst und verbinde dann noch einmal.
+linkto.want_notify = Meldungen an Personen über die Zentrale
+err.linkto.notify_needs_signin = Meldungen gehen an Personen, die sich über die Zentrale anmelden: verlange das Anmelden mit.
+form.error.linkto.notify_needs_signin = Meldungen gehen an Personen, die sich über die Zentrale anmelden: verlange das Anmelden mit.
+
+# Meldungen an Personen über den Hub (Entscheidung 404, CONTRACT-04): die Karte auf der Seite der Verbindungen
+hubmsg.title = Meldungen über die Zentrale
+hubmsg.intro = Was diese App Personen mitteilt (ein Absturz, eine Warnung), geht über die Zentrale auf ihre Handys. Das läuft im Hintergrund; ist die Zentrale nicht erreichbar, warten die Meldungen bis zu einem Tag.
+hubmsg.state_off = Die Zentrale hat dieser App das Recht für Meldungen nicht gegeben. Verbinde sie und setze den Haken bei "Meldungen an Personen über die Zentrale".
+hubmsg.state_ready = Diese App darf Meldungen über die Zentrale senden.
+hubmsg.connect = Mit der Zentrale verbinden
+hubmsg.waiting = Wartet auf das Senden: {count}
+hubmsg.last = Letztes Problem: {code}
 
 # Zugangs-Token (1.3, TOOL-02): die Schlüssel einer Person zur Werkzeug-Tür
 tokens.title = Zugangs-Token
