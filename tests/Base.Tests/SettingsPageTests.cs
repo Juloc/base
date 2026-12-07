@@ -196,6 +196,16 @@ public class SettingsPageTests
     }
 
     [Fact]
+    public void The_density_rule_takes_only_the_three_densities_and_app()
+    {
+        var rule = SettingRules.OfTheBase.Single(r => r.Key == "density");
+        Assert.Equal(SettingScope.Person, rule.Scope);
+        string? Normalize(string json) { using var doc = JsonDocument.Parse(json); return rule.Normalize(doc.RootElement.Clone()); }
+        foreach (var good in new[] { "app", "compact", "normal", "airy" }) Assert.Equal($"\"{good}\"", Normalize($"\"{good}\""));
+        foreach (var bad in new[] { "\"roomy\"", "\"Airy\"", "\"\"", "5", "null", "[\"airy\"]" }) Assert.Null(Normalize(bad));
+    }
+
+    [Fact]
     public async Task The_appearance_card_posts_to_the_base_and_leads_back_only_to_a_path_of_this_server()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

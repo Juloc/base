@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.3 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.4 (on dev; the release will be 2.0.0)
+
+The look steps (decision 386, COLOR-01, the owner's choice of 7 December 2026, slice L1): **an app names its radius, density, elevation and font in `BaseAppOptions.Look`, and a person may choose their own density.** The server writes `data-radius`, `data-density`, `data-elevation` and `data-font` on `<html>` of every page; `Kit/tokens.css` has one block per value (square, soft, round; compact, normal, airy; none, soft, strong; Inter Tight, Manrope, IBM Plex Sans) and two new tokens, `--row-h` and `--pad-card`, which `.row` and `.card` now read. Manrope and IBM Plex Sans are bundled beside Inter Tight (SIL OFL 1.1, `THIRD-PARTY.md`). On a phone a row stays at 48 px and a control at 44 px whatever the look. The default is `Look.Default` (round, airy, soft, Inter Tight), today's look.
+
+**What breaks:** nothing for an app that sets no `Look`; every page's `<html>` now carries the four attributes after `lang` and `data-scheme` (a test that matches the exact tag changes). New: `Look`, `Radius`, `Density`, `Elevation`, `Font` (Base.Ui), `BaseAppOptions.Look`, `ShellInfo.Look`, `Caller.Density` (last optional member), the person setting `density`, the density choice in `AppearanceCard` (texts `settings.density*`), the kit folder has the fonts `ManropeVariable.woff2`, `IBMPlexSansVariable.woff2` and their licences. No migration. Every radius of 6 px or more in `kit.css` is `calc(Npx * var(--r-k))` (the factor `--r-k`: round 1, soft 0.6, square 0.33), and buttons, chips, segmented choices, tags and the phone pill and nav use `--r-btn`; the shadows of a button (`--shadow-btn-hover`, `-down`, `-go`, `-danger`) are tokens, so `data-elevation="none"` removes them. The preloaded font is the face of the look. In the default look nothing changes by a pixel.
+
+## 2.0.0-dev.3 (on dev)
 
 Commit of the copy (decision 385): **`sync-base.sh` and `new-app.sh` write `base/COMMIT`, the commit of the base the copy was taken from** (`+changes` when the working tree had uncommitted changes), and `check-app.sh` names it, so two copies of the same version can be told apart. Not breaking: a copy without the file says "not named".
 
