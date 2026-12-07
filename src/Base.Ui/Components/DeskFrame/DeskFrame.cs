@@ -155,7 +155,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (origins.Count > 0) WriteTemplate(ref h);
         h.Close(Tag.BDesk);
 
-        new Launcher(state, apps, action) { Query = Query, Glance = Glance, Widgets = Widgets, PersonName = caller.Name }.Write(ref h);
+        new Launcher(state, apps, action) { SaveTo = SaveTo, Query = Query, Glance = Glance, Widgets = Widgets, PersonName = caller.Name }.Write(ref h);
         ShellFrame.PersonMenu(ref h, info, scope, caller, next, "d-menu");
         ZoneReporter.Write(ref h, caller);
     }
@@ -198,7 +198,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         var open = Searching(Query);
         OpenPanel(ref h, StartId, "d-start", "d-shown", open);
         if (open) new LinkButton(action, "common.close", ButtonKind.Quiet) { IconName = Ic.X, IconOnly = true }.Write(ref h);
-        new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true }.Write(ref h);
+        new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true, Manage = true, SaveTo = SaveTo }.Write(ref h);
         h.Close(Tag.Div);
     }
 

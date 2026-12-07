@@ -75,5 +75,8 @@ public sealed class Tag
     // decision 390: the element of the desktop (windows: move, resize, snap, minimise, close) and the template its script copies a new window from
     public static readonly Tag BDesk = E("b-desk"), Template = E("template");
 
+    // decision 392: the app grid with folders the person arranges by drag and drop (Grid.js); the grid works without it
+    public static readonly Tag BGrid = E("b-grid");
+
     public static readonly Tag Meta = V("meta"), Link = V("link"), Br = V("br"), Img = V("img"), Input = V("input");
 }

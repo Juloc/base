@@ -3399,6 +3399,20 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .fo::backdrop { background: transparent; }
 .fo .ft { margin: var(--s1) 0 var(--s3); text-align: center; font: 600 var(--text-s)/1 var(--font); }
 .fo .tiles { grid-template-columns: 1fr 1fr; }
+/* arranging the grid (decision 392): the forms without script, and what the script of b-grid shows while a tile is dragged. No lines: a drop target is told by tint. */
+.grid-new, .fo-edit { margin-top: var(--s2); }
+.grid-new > summary, .fo-edit > summary { display: flex; align-items: center; min-height: 34px; list-style: none; cursor: pointer; font: 400 var(--text-s)/1.4 var(--font); color: var(--text-2); }
+.grid-new > summary::-webkit-details-marker, .fo-edit > summary::-webkit-details-marker { display: none; }
+.grid-new > summary::marker, .fo-edit > summary::marker { content: ""; }
+.grid-new form, .fo-edit form { padding-top: var(--s2); }
+.grid-pick { position: relative; display: flex; flex-direction: column; max-height: 200px; overflow: auto; }
+.grid-form-foot { display: flex; flex-wrap: wrap; gap: var(--s2); }
+b-grid .tl { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+b-grid .tl.lifted { opacity: 0.4; }
+b-grid .tl.drop, b-grid .fo.drop { background: color-mix(in oklab, var(--accent) 18%, transparent); transform: scale(1.06); }
+.grid-ghost { position: fixed; inset: auto; left: 0; top: 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; width: 52px; height: 52px; filter: drop-shadow(0 6px 10px var(--sh-3)); }
+.grid-ghost:popover-open { display: block; }
+.grid-ghost .ico { --i: 52px; transform: scale(1.12); }
 
 /* ---------- the desktop shell (SHELL-03, decision 389 parts 4 and 5) ----------
  * From 600 px wide a page with Workspace.Desktop is the desk (DeskFrame): the wall, the menu bar, the windows, the dock; below it the launcher of a phone (Launcher). Frosted glass (--g) for what floats, no lines: a thing is told from
