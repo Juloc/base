@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.4 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.5 (on dev; the release will be 2.0.0)
+
+Variants of cards and lists (decision 387, COLOR-01, the owner's approved mockup of 7 December 2026, slice L2): **an app names the default look of its cards and lists, and a single card, list or table may name its own.** `Look` has two more members, `Cards` (`CardVariant`: Soft, Flat, Open, Fill) and `Lists` (`ListVariant`: Rows, Dense, Group, Table, Tiles), both optional with today's look as the default; the server writes them as `data-cards` and `data-lists` on `<html>` of every page. `Card.Variant`, `RowList.Variant` and `Table<T>.Variant` write a class `v-flat`, `v-dense` and so on, which wins over the default. New: `RowGroup(titleKey, rows)` for a `RowList` in the Group look. All of it is CSS in `Kit/kit.css` and has no line: dense rows and table rows are parted by tinting every second one with `--surface-1` (`--surface-2` inside a flat card), groups by space. A phone shows a table row as two lines, as before; a column that is not needed there is `PhoneHide`. Five catalogue entries with their code (`card-variants`, `dense-list`, `grouped-list`, `list-as-tiles`, `table-with-tinted-rows`), the same in `Kit/demo.html`. The walkthrough names a page with more than one Fill card.
+
+**What breaks:** nothing for an app that sets neither; every page's `<html>` carries `data-cards` and `data-lists` after `data-font` (a test that matches the exact tag changes). No migration.
+
+## 2.0.0-dev.4 (on dev)
 
 The look steps (decision 386, COLOR-01, the owner's choice of 7 December 2026, slice L1): **an app names its radius, density, elevation and font in `BaseAppOptions.Look`, and a person may choose their own density.** The server writes `data-radius`, `data-density`, `data-elevation` and `data-font` on `<html>` of every page; `Kit/tokens.css` has one block per value (square, soft, round; compact, normal, airy; none, soft, strong; Inter Tight, Manrope, IBM Plex Sans) and two new tokens, `--row-h` and `--pad-card`, which `.row` and `.card` now read. Manrope and IBM Plex Sans are bundled beside Inter Tight (SIL OFL 1.1, `THIRD-PARTY.md`). On a phone a row stays at 48 px and a control at 44 px whatever the look. The default is `Look.Default` (round, airy, soft, Inter Tight), today's look.
 

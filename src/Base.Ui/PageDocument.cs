@@ -34,10 +34,11 @@ internal static class PageDocument
         h.Open(Tag.Html); h.Set(Attr.Lang, set.Language);
         // the person's choice sits on the root element from the first byte, so the page never flashes the wrong light or dark (the 0.x scheme attribute of tokens.css)
         if (caller is { Theme: "light" or "dark" } themed) h.Set(Attr.DataScheme, themed.Theme);
-        // the four steps of the look (COLOR-01) sit on the root element too, from the first byte; the person's own density wins over the app's
+        // the steps of the look (COLOR-01) sit on the root element too, from the first byte; the person's own density wins over the app's
         var steps = look ?? Look.Default;
         h.Set(Attr.DataRadius, Look.Word(steps.Radius)); h.Set(Attr.DataDensity, steps.DensityFor(caller?.Density));
         h.Set(Attr.DataElevation, Look.Word(steps.Elevation)); h.Set(Attr.DataFont, Look.Word(steps.Font));
+        h.Set(Attr.DataCards, Look.Word(steps.Cards)); h.Set(Attr.DataLists, Look.Word(steps.Lists));     // the default variants of cards and lists (decision 387)
         h.Open(Tag.Head);
         h.Open(Tag.Meta); h.Set(Attr.Charset, "utf-8");
         h.Open(Tag.Meta); h.Set(Attr.NameOf, "viewport"); h.Set(Attr.Content, "width=device-width, initial-scale=1");
