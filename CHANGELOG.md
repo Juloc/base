@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.28 (on dev; the release will be 2.0.0)
+
+*One connection to the hub carries all its rights (decision 416, CONTRACT-03).* New `BaseAppOptions.HubScopes` (default empty): the extra rights this app may ask the hub for, e.g. `["vault", "hosts", "agent"]`, checked at the start (a scope name, not `ai`, `signin` or `notify`, no duplicate, at most ten rights in all). `/settings/connect` shows one tick for each (the text `linkto.want.<name>` when the app has one in both languages, else the name), the start for kind `hub` accepts the built-in rights and these, and `AppConnections.GetAsync(hubOrigin)` now returns the hub's one key with the granted scopes (while the stored connection still holds that key). No more silent overwrite: a start for an address connected as the other kind is refused (`linkto.is_hub`, `linkto.is_app`), a finished connect never overwrites a row of the other kind (`ConnectOutcome.OtherKind`), and the upsert of `AppConnectionStore.SaveAsync` (now returns a bool) no longer changes `kind`. `PageAttribute.KeepOnStepUp` accepts an entry ending with `*` as a prefix. New texts `err.linkto.is_hub`, `err.linkto.is_app`, `linkto.r.other_kind`, `err.connect.other_kind`.
+
+**What breaks:** nothing. An app that connected to JulOS as "app" and as "hub" lost one of the two before (the second overwrote the first); it now connects once as hub, with the extra rights in `HubScopes`. `AppConnections.GetAsync` of the hub's origin returned null before and returns the hub's key now.
+
 ## 2.0.0-dev.27 (on dev; the release will be 2.0.0)
 
 *Real icons of other apps on a desk (decision 414).* A hub that sets `DeskOptions.AppIcons` (app id to `ForeignAppIcon(Origin, Icon, AccentHue)`, from its memory) gets `GET /desk/icons/{id}.png` (`DeskPaths.Icon(id)` for `AppEntry.IconHref`): the app's own `/icon-192.png` when it is a small PNG, else a picture the base draws from the symbol and the hue. Session only, `RawDoors.Desk`. New `DeskPaths.Search` (public; the search page's address, so a host need not write `/desk/search`).
