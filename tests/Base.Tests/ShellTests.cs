@@ -60,9 +60,24 @@ public partial class ShellTests
         await using var _ = kit;
         await kit.SeedItemsAsync(member.Id, 2);
 
-        var html = await Page(kit, "/", member);
+        var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
-        Assert.Matches("""<div class="pill"><nav class="shell-tabs".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new"><svg class="icon" """, html);
+        Assert.Matches("""<div class="pill"><nav class="shell-tabs".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
+    }
+
+    [Fact]
+    public async Task A_bar_in_pill_mode_is_not_folded_but_stands_in_the_page_with_all_its_actions()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 2);
+
+        var html = await Page(kit, "/", member);
+        Assert.Contains("class=\"action-bar float-bar action-pill\"", html);
+        Assert.DoesNotContain("pill-act", html);                                  // nothing is folded into the pill of the places (no plus, no three dots)
+        Assert.Contains("href=\"/items/import\"", html);                          // every action stands in the pill itself
+        Assert.Contains("href=\"/items/new\"", html);
     }
 
     [Fact]
@@ -89,6 +104,46 @@ public partial class ShellTests
         Assert.Equal(["/items/new"], Current(await Page(kit, "/items/new", member)));
         // the same place is marked in the pill of the phone
         Assert.Single(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success && m.Groups[1].Value == "/settings");
+    }
+
+    [GeneratedRegex("""<nav class="nav nav-settings".*?</nav>""", RegexOptions.Singleline)]
+    private static partial Regex SettingsNav();
+
+    [Fact]
+    public async Task Under_the_settings_the_side_menu_shows_the_areas_the_person_may_open_and_on_no_other_page()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db);
+        await using var _ = kit;
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+        await kit.SeedItemsAsync(member.Id, 1);
+
+        // every page under the settings (the app's own, the areas of the base, a page that counts as one) has the switch; a page of work never has it
+        foreach (var url in new[] { "/settings", "/settings/appearance", "/account", "/settings/ai-tools", "/settings/access-tokens" })
+        {
+            var html = await Page(kit, url, member);
+            Assert.Contains("class=\"shell settings-mode\"", html);
+            Assert.Matches("""<a class="nav-item nav-back" href="/overview">""", html);        // the way back to the app: its first place
+            Assert.Single(SettingsNav().Matches(html));
+        }
+        foreach (var url in new[] { "/", "/overview", "/timeline", "/files" })
+        {
+            var html = await Page(kit, url, member);
+            Assert.DoesNotContain("settings-mode", html);
+            Assert.DoesNotContain("nav-settings", html);
+        }
+
+        // the settings menu holds the foot place and the areas, not the places of work, and the current area is marked
+        var menu = SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value;
+        Assert.Equal(["/overview", "/settings", "/settings/appearance", "/account", "/settings/ai-tools"], Regex.Matches(menu, @"<a class=""nav-item[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
+        Assert.Contains("href=\"/settings/appearance\" data-nav=\"/settings/appearance\" aria-current=\"page\"", menu);
+
+        // an area the person may not open is not in the menu, and its page answers 403 as before (hiding is no guard, SEC-03)
+        Assert.DoesNotContain("/settings/installation", menu);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Get("/settings/installation", member.Token))).StatusCode);
+        var adminMenu = SettingsNav().Match(await Page(kit, "/settings", admin)).Value;
+        Assert.Contains("href=\"/settings/installation\"", adminMenu);
+        Assert.Contains("href=\"/settings/connections\"", adminMenu);
     }
 
     [Fact]

@@ -218,9 +218,10 @@ public class SettingsPageTests
         Assert.Equal(HttpStatusCode.OK, alone.Response.StatusCode);
         Assert.Contains("action=\"/settings/appearance\"", alone.Html);
         Assert.Contains("name=\"scheme\" value=\"dark\"", alone.Html);
+        // the app's settings page no longer repeats the card (decision 422): it links to the area, whose card leads back to the area itself
         var inApp = (await kit.VisitAsync("/settings", member)).Html;
-        Assert.Contains("action=\"/settings/appearance\"", inApp);
-        Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/settings\">", inApp);
+        Assert.Contains("class=\"area-item\" href=\"/settings/appearance\"", inApp);
+        Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/settings/appearance\">", alone.Html);
         Assert.Contains("name=\"hideDone\"", inApp);
 
         string[] fields = ["scheme", "dark", "lang", "en", "accent", "", "accent_custom", "#888888", "accent_custom_was", "#888888"];

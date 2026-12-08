@@ -23,7 +23,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
     private static readonly Column<ItemRow>[] Columns =
     [
         new("items.col.title", static (ref Html h, ItemRow r) => h.Text(r.Title)) { Link = static (ref Html h, ItemRow r) => h.SetUrl(Attr.Href, "/items/", r.Id), SortKey = "title" },
-        new("items.col.state", static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done))) { SortKey = "state" },
+        new("items.col.state", static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done), fixedWidth: true)) { SortKey = "state" },
         new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.M, SortKey = "created" },     // only where the table itself is 800 px wide; on a phone it is in the second line
     ];
 
@@ -109,6 +109,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         });
         if (_open is { } entry) page.Add(ItemPanel.Build(entry, _canWrite, Address(_openParam, null), here));
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }));
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true });
     }
 }
