@@ -260,9 +260,16 @@ class BTable extends HTMLElement {
     const boxes = this.#boxes(), n = boxes.filter((b) => b.checked).length;
     for (const box of boxes) box.closest('tr').classList.toggle('selected', box.checked);
     if (this.#all) { this.#all.checked = n > 0 && n === boxes.length; this.#all.indeterminate = n > 0 && n < boxes.length; }
-    if (n === 0) { this.#closeBar(); return; }
+    document.dispatchEvent(new Event('b-selection'));                          // the action pill of the page (ActionPill.js) counts again; boxes set by script send no 'change'
+    if (n === 0 || this.#pilled(boxes)) { this.#closeBar(); return; }
     if (!this.#bar) this.#openBar();
     this.#text.textContent = word(this, 'selected').replace('{n}', String(n));
+  }
+
+  // the page's action pill takes over the selection (ActionBar.SelectionForm = the form of the check boxes): the table writes no bar of its own then
+  #pilled(boxes) {
+    const form = boxes[0]?.getAttribute('form');
+    return !!form && [...document.querySelectorAll('b-pillsel')].some((p) => p.dataset.selectForm === form);
   }
 
   #openBar() {

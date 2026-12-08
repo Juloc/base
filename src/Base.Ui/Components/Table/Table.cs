@@ -30,6 +30,9 @@ public sealed class TableSelection<TRow>(string action, string name, RowValue<TR
 
     /// <summary>The id of the form the check boxes and the buttons belong to (the form stands beside the table, because a row may hold forms of its own and forms do not nest).</summary>
     public string FormId => "bulk-" + name;
+
+    /// <summary>The bulk actions as buttons of the form, for the page's action pill: <c>new ActionBar(...) { Pill = true, SelectionForm = sel.FormId, SelectionActions = sel.PillActions() }</c>. The table then shows no bar of its own when the pill is on the page (script).</summary>
+    public IComponent[] PillActions() => [.. actions.Select(a => new Button(a.LabelKey, a.Kind) { IconName = a.Icon, FormId = FormId, Name = ActionField, Value = a.Value })];
 }
 
 /// <summary>

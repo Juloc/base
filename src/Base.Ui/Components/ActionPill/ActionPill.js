@@ -3,8 +3,10 @@
 class BPillSel extends HTMLElement {
   #form = null;
   #onChange = (e) => { if (e.target instanceof HTMLInputElement && e.target.type === 'checkbox' && e.target.form === this.#form) this.#update(); };
+  #onSel = () => this.#update();
   #onClear = () => {
-    for (const box of this.#boxes(true)) box.checked = false;
+    // a 'change' per box: the table (rows marked) listens to it, and so does this pill
+    for (const box of this.#boxes(true)) if (box.checked) { box.checked = false; box.dispatchEvent(new Event('change', { bubbles: true })); }
     this.#update();
   };
 
@@ -12,12 +14,14 @@ class BPillSel extends HTMLElement {
     this.#form = document.getElementById(this.dataset.selectForm);
     if (!this.#form) return;
     document.addEventListener('change', this.#onChange);
+    document.addEventListener('b-selection', this.#onSel);
     this.querySelector('.pill-sel-clear')?.addEventListener('click', this.#onClear);
     this.#update();
   }
 
   disconnectedCallback() {
     document.removeEventListener('change', this.#onChange);
+    document.removeEventListener('b-selection', this.#onSel);
     this.querySelector('.pill-sel-clear')?.removeEventListener('click', this.#onClear);
   }
 
