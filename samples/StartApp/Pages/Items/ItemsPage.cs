@@ -23,8 +23,10 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
     private static readonly Column<ItemRow>[] Columns =
     [
         new("items.col.title", static (ref Html h, ItemRow r) => h.Text(r.Title)) { Link = static (ref Html h, ItemRow r) => h.SetUrl(Attr.Href, "/items/", r.Id), SortKey = "title" },
-        new("items.col.state", static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done), fixedWidth: true)) { SortKey = "state" },
-        new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.M, SortKey = "created" },     // only where the table itself is 800 px wide; on a phone it is in the second line
+        // the state is a tag with an icon and a word in a column of its own, all of the same width (C2, A8); on a phone it stands in the second line under the title
+        new("items.col.state", static (ref Html h, ItemRow r) => StateTag.Write(ref h, ItemWords.Tag(r.Done), ItemWords.State(r.Done))) { SortKey = "state" },
+        new("items.col.due", static (ref Html h, ItemRow r) => { if (r.Due is { } d) h.ShortDate(d); }) { From = ColumnFrom.M },
+        new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.L, PhoneHide = true, SortKey = "created" },     // only where the table itself is 1000 px wide; the phone's second line has the state and the day it is due
     ];
 
     public override async ValueTask Load(PageContext c)
@@ -82,7 +84,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         if (!_sort.Equals(("created", true))) { keep.Add(("sort", _sort.Key)); keep.Add(("dir", _sort.Descending ? "desc" : "asc")); }
         var bar = new El(Tag.Div,
             new Toolbar("items.search", "/") { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep },
-            new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly))).Class("table-bar");
+            new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly))).Class("table-bar-head");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
         var openId = _open?.Id;
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
