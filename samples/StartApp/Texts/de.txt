@@ -16,6 +16,7 @@ items.none.title = Nichts gefunden
 items.none.text = Kein Eintrag passt zur Suche oder zum Filter.
 items.new = Neuer Eintrag
 items.add = Hinzufügen
+items.open_page = Seite öffnen
 items.edit = Eintrag bearbeiten
 items.field.note_hint = Optional. Zeilenumbrüche bleiben erhalten.
 items.search = In der Merkliste suchen

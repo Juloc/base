@@ -193,12 +193,12 @@ public partial class StartAppPageTests
         var open = await Page(kit, "/?open=1", member);
         Assert.DoesNotContain("Water plants", open);
         Assert.Contains("Call the dentist", open);
-        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"page\"", open);
+        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"true\"", open);
         Assert.Contains("Water plants", await Page(kit, "/?open=0", member));
         await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'items.hideDone', 'true')", member.Id);
         var byDefault = await Page(kit, "/", member);
         Assert.DoesNotContain("Water plants", byDefault);
-        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"page\"", byDefault);
+        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"true\"", byDefault);
         Assert.Contains("Water plants", await Page(kit, "/?open=0", member));                     // the page's own choice wins over the setting
         // a search keeps the choice of the page
         Assert.Contains("name=\"open\" value=\"0\"", await Page(kit, "/?open=0&q=a", member));
@@ -215,19 +215,19 @@ public partial class StartAppPageTests
         await db.ExecAsync("insert into sk_items (id, user_id, title) select gen_random_uuid(), $1, 'Row ' || g from generate_series(1, 120) g", member.Id);
 
         var first = await Page(kit, "/?q=Row&open=1", member);
-        Assert.Equal(50, Regex.Matches(first, "<tr class=\"t-row\">").Count);
+        Assert.Equal(50, Regex.Matches(first, "<tr class=\"t-row\"[ >]").Count);
         string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide\" href=\"(\\?[^\"]+)\" rel=\"next\">").Groups[1].Value);
         var next = Next(first);
         Assert.Matches("^\\?q=Row&open=1&after=[A-Za-z0-9_-]+$", next);
         var second = await Page(kit, "/" + next, member);
         var third = await Page(kit, "/" + Next(second), member);
-        Assert.Equal(50, Regex.Matches(second, "<tr class=\"t-row\">").Count);
-        Assert.Equal(20, Regex.Matches(third, "<tr class=\"t-row\">").Count);
+        Assert.Equal(50, Regex.Matches(second, "<tr class=\"t-row\"[ >]").Count);
+        Assert.Equal(20, Regex.Matches(third, "<tr class=\"t-row\"[ >]").Count);
         Assert.DoesNotContain("rel=\"next\"", third);                                               // the last page has no way on
         var all = Regex.Matches(first + second + third, "Row [0-9]+").Select(m => m.Value).ToList();
         Assert.Equal(120, all.Distinct().Count());                                                  // no row twice, none missed
         // a cursor that is none starts the list again
-        Assert.Equal(50, Regex.Matches(await Page(kit, "/?after=garbage", member), "<tr class=\"t-row\">").Count);
+        Assert.Equal(50, Regex.Matches(await Page(kit, "/?after=garbage", member), "<tr class=\"t-row\"[ >]").Count);
     }
 
     [Fact]
