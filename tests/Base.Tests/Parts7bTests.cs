@@ -165,7 +165,7 @@ public class Parts7bTests
     public void A_chart_without_data_says_so_and_wrong_data_stops_at_the_writer()
     {
         var empty = Render(new Chart("c2", [new("A")], []) { TitleKey = "chart.total" });
-        Assert.Contains("<p class=\"ch-empty\">No data</p>", empty);
+        Assert.Contains("<p class=\"ch-empty\">No data yet.</p>", empty);
         Assert.DoesNotContain("ch-layer", empty);
         Assert.DoesNotContain("<table", empty);
         Assert.Throws<ArgumentException>(() => Render(new Chart("c3", [new("A"), new("B")], [new ChartPoint("x", [1])])));
