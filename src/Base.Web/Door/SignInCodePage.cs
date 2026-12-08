@@ -9,7 +9,7 @@ namespace Base.Web.Door;
 /// The sign-in, step 2 (AUTH-06, AUTH-07, AUTH-08, decision 417): the code of the authenticator app, asked only after the password was right. The page belongs to the pending step that <see cref="SignInPage"/> made: its token is in an HttpOnly cookie (limited to
 /// the sign-in pages, five minutes), never in a field or an address, and the password is nowhere on this page. Without that cookie, or when the step ran out, was used or had its tries used up, the page leads back to the first step. A wrong code counts against the
 /// address, the person and the step like a wrong password (AUTH-05; five codes, then the step is gone) and says the same words as every failed sign-in (AUTH-08). A recovery code goes in the same place: <c>?recovery=1</c> shows a plain text field instead of the number
-/// keyboard (a link, no script). Success makes the session exactly as the sign-in always did (the pipeline sets the cookie and clears the one of the step) and leads to <c>next</c> when that is a path of this server, else to the start.
+/// keyboard (a link, no script). A box "Remember this device for 30 days" (off) belongs to the form: ticked, a right code also makes a remembered device and its cookie (AUTH-18, decision 419). Success makes the session exactly as the sign-in always did (the pipeline sets the cookie and clears the one of the step) and leads to <c>next</c> when that is a path of this server, else to the start.
 /// </summary>
 // Budget: the check of the step and the post (the step, the person, the code, the step used up, the session, the audit line and its trim, the count of the recovery codes) are Execute services whose logic owns its connections, PERF-02.
 [Budget(Calls = 3, Trips = 8)]
@@ -36,11 +36,11 @@ internal sealed class SignInCodePage(SignInCode signInCode, ReadSignInStep readS
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var next = RequestChecks.LocalOrNull(form.Get("next"));
-        var result = await c.Run(signInCode, new SignInCodeInput(c.StepToken ?? "", form.Get("code")));
+        var result = await c.Run(signInCode, new SignInCodeInput(c.StepToken ?? "", form.Get("code"), form.Get("remember") == "1"));
         if (result.Ok)
         {
             var signedIn = result.Value;
-            return PageResult.SignedIn(next ?? "/", signedIn.Token, signedIn.RecoveryLeft <= 3 ? "auth.recovery_few" : null);
+            return PageResult.SignedIn(next ?? "/", signedIn.Token, signedIn.RecoveryLeft <= 3 ? "auth.recovery_few" : null, signedIn.DeviceToken);
         }
         // the step is gone (ran out, used, the fifth code was wrong): the person begins again, and is told so
         if (result.Error!.Code == AccountService.StepGone.Code || await c.Run(readStep, c.StepToken ?? "") is not { Ok: true, Value: true })
@@ -62,6 +62,7 @@ internal sealed class SignInCodePage(SignInCode signInCode, ReadSignInStep readS
         {
             new Muted(recovery ? "auth.code_line_recovery" : "auth.code_line"),
             code,
+            new FormCheck("remember", "auth.remember", Form),           // "Remember this device for 30 days", off unless ticked (AUTH-18)
             new El(Tag.Div, new QuietLink(other.TrimEnd('?'), recovery ? "auth.use_app" : "auth.use_recovery")).Class("auth-aside"),
         };
         if (next is not null) fields.Add(new HiddenField("next", next));

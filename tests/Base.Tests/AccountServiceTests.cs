@@ -349,31 +349,31 @@ public class AccountServiceTests
         var who = await a.WhoAsync(token);
 
         // the sign-in with password and code is a proof of its own: right after it the step passes without asking
-        Assert.True((await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Ok);
+        Assert.True((await a.Service.RequireConfirmedAsync(who)).Ok);
         var state = (await a.Service.StepUpStateAsync(who))!;
         Assert.Equal((StepUpWays.Password, true), (state.Way, state.Fresh));
         Assert.InRange(state.Until!.Value, a.Clock.GetUtcNow() + AccountService.StepUpWindow - TimeSpan.FromSeconds(1), a.Clock.GetUtcNow() + AccountService.StepUpWindow);
         // five minutes later it does not
         a.Clock.Advance(AccountService.StepUpWindow + TimeSpan.FromSeconds(1));
-        var needed = await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key");
+        var needed = await a.Service.RequireConfirmedAsync(who);
         Assert.Equal("stepup.needed", needed.Error!.Code);
         Assert.Equal(403, needed.Error.Status);
         Assert.False((await a.Service.StepUpStateAsync(who))!.Fresh);
 
-        // the password sent with the request confirms, and the proof then stands for this session for five minutes
-        Assert.True((await a.Service.RequireConfirmedAsync(who, TestAccounts.Password, TestAccounts.Ip, "bank.key")).Ok);
+        // a press of the button confirms (decision 418: no password, no code), and the confirmation then stands for this session for five minutes
+        Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Ip, "bank.key")).Ok);
         a.Clock.Advance(TimeSpan.FromMinutes(4));
-        Assert.True((await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Ok);
+        Assert.True((await a.Service.RequireConfirmedAsync(who)).Ok);
         // ... for this session only: another device has its own proof (here its sign-in two minutes ago), the first one's ran out
         a.NextStep();
         var other = (await a.Service.LoginAsync("jul", TestAccounts.Password, a.Code(await SecretOf(a)), "192.0.2.8", "other")).Value.Token;
         a.Clock.Advance(TimeSpan.FromMinutes(2));
-        Assert.True((await a.Service.RequireConfirmedAsync(await a.WhoAsync(other), null, "192.0.2.8", "bank.key")).Ok);
-        Assert.Equal("stepup.needed", (await a.Service.RequireConfirmedAsync(who, null, TestAccounts.Ip, "bank.key")).Error!.Code);
+        Assert.True((await a.Service.RequireConfirmedAsync(await a.WhoAsync(other))).Ok);
+        Assert.Equal("stepup.needed", (await a.Service.RequireConfirmedAsync(who)).Error!.Code);
 
         // the history says what it was for; never the password
         var history = await a.Audit.ListForUserAsync(who.UserId, 20);
-        var ok = Assert.Single(history, e => e.Event == "stepup.ok");
+        var ok = Assert.Single(history, e => e.Event == "stepup.confirmed");
         Assert.Equal("bank.key", ok.Detail);
         Assert.DoesNotContain(history, e => (e.Detail ?? "").Contains(TestAccounts.Password, StringComparison.Ordinal));
     }
@@ -382,29 +382,23 @@ public class AccountServiceTests
         (await a.Users.FindByNameAsync("jul"))!.TotpSecret;
 
     [Fact]
-    public async Task A_wrong_password_when_confirming_counts_and_locks()
+    public async Task A_press_confirms_without_a_password_or_a_code_and_writes_only_the_purpose_to_the_history()
     {
         await using var db = await TestDb.CreateAsync();
         var a = new TestAccounts(db);
         var (_, token, _) = await a.SetUpAsync();
         var who = await a.WhoAsync(token);
+        a.Clock.Advance(AccountService.StepUpWindow + TimeSpan.FromSeconds(1));
+        Assert.Equal("stepup.needed", (await a.Service.RequireConfirmedAsync(who)).Error!.Code);
 
-        for (var i = 0; i < 5; i++)
-        {
-            var wrong = await a.Service.ConfirmAsync(who, "not the password", TestAccounts.Ip, "dns.key");
-            Assert.Equal("password.current", wrong.Error!.Code);
-            Assert.Equal("password.current", wrong.Error.Fields!["current"]);
-        }
-        // locked, also for the right password, and it counted against the same account as the account's own page (AUTH-05)
-        var locked = await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key");
-        Assert.Equal("too_many", locked.Error!.Code);
-        Assert.Equal("too_many", (await a.Service.ChangePasswordAsync(who, TestAccounts.Password, "another long password", TestAccounts.Ip)).Error!.Code);
-        Assert.Equal(5, (await a.Audit.ListForUserAsync(who.UserId, 20)).Count(e => e.Event == "stepup.failed" && e.Detail == "dns.key"));
-
-        a.Clock.Advance(TimeSpan.FromSeconds(31));
-        Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Password, TestAccounts.Ip, "dns.key")).Ok);
-        // the lock of the account is lifted by the success; nothing of a confirmation is a way in by itself (no session, no cookie)
+        // nothing is typed: the press alone confirms, as often as it is pressed, and the purpose is cleaned like any text of the history
+        Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Ip, "dns.key")).Ok);
+        Assert.True((await a.Service.RequireConfirmedAsync(who)).Ok);
+        Assert.True((await a.Service.ConfirmAsync(who, TestAccounts.Ip, "x y<z>")).Ok);
+        var lines = (await a.Audit.ListForUserAsync(who.UserId, 20)).Where(e => e.Event == "stepup.confirmed").Select(e => e.Detail).ToArray();
+        Assert.Equal(["xyz", "dns.key"], lines);
+        // nothing of it is a way in by itself (no session), and no failure is counted: there is nothing to get wrong
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.DoesNotContain(await a.Audit.ListForUserAsync(who.UserId, 20), e => e.Event == "stepup.failed");
     }
 }
-

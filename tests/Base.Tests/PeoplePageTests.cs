@@ -302,7 +302,7 @@ public class PeoplePageTests
         Assert.Contains("Deleting a person cannot be undone.", StartAppKit.Plain(confirm.Html));
 
         // one press: the proof is given on the confirm page and the delete runs by itself
-        var done = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "people.delete"), ("next", $"/people/{mia.Id}/delete"), ("resume", resume!));
+        var done = await kit.SendFormAsync("/confirm", admin.Who, ("purpose", "people.delete"), ("next", $"/people/{mia.Id}/delete"), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/people", StartAppKit.Location(done.Response));
         Assert.Equal("people.deleted", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);

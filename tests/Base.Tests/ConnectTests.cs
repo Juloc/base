@@ -1676,7 +1676,7 @@ public class ConnectTests
         // one press is enough (AUTH-15): the confirm page proves with the id of the kept post, the server runs the revoke itself, the key stops at once, the proof is used up (the service spends it), the history says who took which app back
         var resume = StartAppKit.ResumeId(needed.Response);
         Assert.NotNull(resume);
-        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "connect.revoke"), ("next", $"{list}/{id}/revoke"), ("resume", resume!));
+        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("purpose", "connect.revoke"), ("next", $"{list}/{id}/revoke"), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal(list, StartAppKit.Location(done.Response));
         Assert.True(await w.SpentAsync());
