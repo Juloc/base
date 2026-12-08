@@ -2599,16 +2599,16 @@ a.row:hover > .chev { transform: translateX(3px); }
 .sheet::before { content: ""; position: static; display: block; flex: none; width: 40px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: var(--hair-2); opacity: 1; }
 .sheet-head { padding: 10px 14px 0 22px; }
 .sheet-title { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; }
-.sheet-body { padding: 8px 22px 0; }
-.sheet-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; padding: 24px 22px 28px; border: 0; }
+.sheet-body { padding: 8px 22px 6px; }       /* the room under the last field: the body scrolls, so it clips what sticks out (the focus ring and the lower edge of a field were cut off, decision 417) */
+.sheet-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; padding: 18px 22px 28px; border: 0; }
 .sheet-foot-start, .sheet-foot-end { display: contents; }
 .sheet-foot .btn, .sheet-foot .btn-split { flex: none; width: 100%; min-width: 0; padding-inline: 16px; }
 @media (min-width: 600px) {
   .sheet { border-radius: calc(28px * var(--r-k)); box-shadow: 0 30px 80px -30px var(--glow); }
   .sheet::before { display: none; }
   .sheet-head { padding: 22px 16px 0 24px; }
-  .sheet-body { padding: 8px 24px 0; }
-  .sheet-foot { padding: 24px 24px 22px; }
+  .sheet-body { padding: 8px 24px 6px; }
+  .sheet-foot { padding: 18px 24px 22px; }
   .sheet-foot .btn, .sheet-foot .btn-split { flex: none; width: 100%; padding-inline: 16px; }
 }
 .sheet.as-page { border-radius: calc(30px * var(--r-k)); box-shadow: var(--sh); border: 0; }

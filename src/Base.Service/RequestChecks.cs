@@ -20,6 +20,25 @@ public static class Cookies
     public static string SessionName(AppId app, bool https) => Name(app, "sid", https);
     public static string HintName(AppId app, bool https) => Name(app, "hint", https);
 
+    /// <summary>The path the cookie of the pending second step of a sign-in is limited to: it goes to the sign-in pages and nowhere else (decision 417).</summary>
+    public const string StepPath = "/sign-in";
+
+    /// <summary>
+    /// The cookie of the pending second step of a sign-in (AUTH-06). Its path is not <c>/</c>, so the prefix <c>__Host-</c> is not possible; over https it carries <c>__Secure-</c> (it must be Secure), over plain http (localhost) none.
+    /// </summary>
+    public static string StepName(AppId app, bool https) => https ? $"__Secure-{app.Value}_step" : $"{app.Value}_step";
+
+    /// <summary>HttpOnly, SameSite=Strict, Secure over https, limited to <see cref="StepPath"/>, at most as old as the step itself.</summary>
+    public static CookieOptions StepOptions(HttpRequest request, TimeSpan maxAge) => new()
+    {
+        HttpOnly = true,
+        Secure = request.IsHttps,
+        SameSite = SameSiteMode.Strict,
+        Path = StepPath,
+        MaxAge = maxAge,
+        IsEssential = true,
+    };
+
     public static CookieOptions Options(HttpRequest request, TimeSpan maxAge) => new()
     {
         HttpOnly = true,

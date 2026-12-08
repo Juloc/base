@@ -210,7 +210,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         // load: all data, before the first byte is written
         var page = (Page)_make(ctx.RequestServices, null);
         page.Begin(_keep);
-        var pc = new PageContext(scope, caller, ctx.Request, ct, memory: resume);
+        var pc = new PageContext(scope, caller, ctx.Request, ct, memory: resume, app: app);
         await page.Load(pc);
         if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent(), confirm, null), t0, t1); return; }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
@@ -243,7 +243,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var t1 = Stopwatch.GetTimestamp();
 
         var page = (PartPage)_make(ctx.RequestServices, null);
-        var pc = new PageContext(scope, caller, ctx.Request, ctx.RequestAborted);
+        var pc = new PageContext(scope, caller, ctx.Request, ctx.RequestAborted, app: app);
         await page.Load(pc);
         if (pc.Error is { } failed) { await FragmentFailed(ctx, failed); return; }
         if (pc.RedirectTo is not null) { await FragmentFailed(ctx, Error.NotFound()); return; }
@@ -359,7 +359,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var ct = ctx.RequestAborted;
         var page = (Page)_make(ctx.RequestServices, null);
         page.Begin(_keep);
-        var pc = new PageContext(scope, caller, request, ct, resumed, resume);
+        var pc = new PageContext(scope, caller, request, ct, resumed, resume, app);
         var result = await page.Post(pc, form);
         if (pc.StepUp is { } confirm)
         {
@@ -401,6 +401,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
                 else if (result.EndSession)
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
+                if (result.StepToken is { } step)
+                    ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), step, Cookies.StepOptions(request, TimeSpan.FromMinutes(5)));
+                else if (result.ClearStep)
+                    ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), "", Cookies.StepOptions(request, TimeSpan.Zero));
                 if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
                     ctx.Response.Cookies.Append(Cookies.HintName(app, request.IsHttps), HintCookie.Encode(key, result.HintValues, result.HintAction), Cookies.Options(request, HintAge));
                 if (RequestChecks.IsLocalPath(result.To!)) SeeOther(ctx, scope, result.To!, t0, t1);

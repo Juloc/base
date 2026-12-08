@@ -9,6 +9,9 @@ public sealed record AccountOptions(string Issuer);
 
 public sealed record SignedIn(string User, string[] Roles, string Token, int RecoveryLeft);
 
+/// <summary>The password was right and the person has an authenticator: no session yet, the code is asked for. <c>StepToken</c> goes into the cookie of the step (AUTH-06, decision 417), nowhere else, and is never logged.</summary>
+public sealed record SignInBegun(string StepToken);
+
 public sealed record SetupStart(string Secret, string Uri, string[] Recovery);
 
 public sealed record TotpStart(string Secret, string Uri);
