@@ -94,5 +94,15 @@ check "an app of 1.0 syncs inside its major" test "$rc" -eq 0 -a "$(ver)" = 2.0.
 out="$("$C" "$app" 2>&1)"
 check "check-app compares an app of 1.0 with the base of 1.0 (up to date)" has "up to date" "$out"
 
+echo "an app whose copy is a pre-release of a major that has no tag yet (the base is building 3.0 on dev: 3.0.0-dev.1, no v3 tag)"
+echo 3.0.0-dev.1 > "$repo/VERSION"; g add -A; g commit -q -m "dev 3.0.0-dev.1"
+rm -rf "$app"; mkdir -p "$app"; (source "$repo/scripts/lib.sh"; BASE_SRC="$tmp/seed"; rm -rf "$BASE_SRC"; mkdir -p "$BASE_SRC"; git -C "$repo" archive HEAD | tar -x -C "$BASE_SRC"; copy_base "$app") >/dev/null
+out="$("$C" "$app" 2>&1)"; rc=$?
+check "check-app does not stop at the source (no 'no stable release tag'; it goes on to the rules)" bash -c '! grep -q "no stable release tag" <<< "$1" && grep -q "^Rules" <<< "$1"' _ "$out"
+check "...compares with the working tree and says why" bash -c 'grep -q "the base is 3.0.0-dev.1 (this working tree" <<< "$1" && grep -q "no tag of major 3 yet" <<< "$1"' _ "$out"
+check "...and sets no tag" test -z "$(g tag -l 'v3*')"
+out="$("$S" "$app" 2>&1)"; rc=$?
+check "sync-base still refuses to take an untagged tree by itself (exit 1)" test "$rc" -eq 1
+
 if [ "${#failed[@]}" -eq 0 ]; then echo "sync guard: green"; exit 0; fi
 echo "sync guard: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1
