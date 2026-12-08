@@ -91,6 +91,11 @@ public static class BaseApp
             services.AddSingleton<Base.Web.Desk.ISearchSource, Base.Web.Desk.AppsSource>();
             services.AddSingleton<Base.Web.Desk.ISearchSource, Base.Web.Desk.SettingsSource>();
         }
+        if (options.Desk?.AppIcons is { } appIcons)
+        {
+            services.TryAddSingleton(_ => Base.Web.Desk.DeskIconHttp.Create());       // a test puts in its own (a fake handler) before AddBase
+            services.AddSingleton(sp => new Base.Web.Desk.DeskIcons(appIcons, sp.GetRequiredService<Base.Web.Desk.DeskIconHttp>(), sp.GetRequiredService<TimeProvider>()));
+        }
         services.AddSingleton(sp => new Base.Web.Desk.SearchSources(sp.GetServices<Base.Web.Desk.ISearchSource>()));
         services.AddSingleton(new SettingRules([.. SettingRules.OfTheBase, .. (options.Files is null ? [] : SettingRules.OfFiles), .. (options.Desk is null ? [] : Base.Web.Desk.DeskRules.All), .. (options.Registration is null ? [] : SettingRules.OfRegistration), .. options.Settings]));
         services.AddSingleton<SettingsStore>();
@@ -315,6 +320,7 @@ public static class BaseApp
             if (app.Services.GetRequiredService<OutsideStandInGuard>().On) app.MapOutsideStandIn();       // /standin/outside/..., 404 under any host but this machine
         }
         if (options.Files is { } files) app.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
+        if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(app);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)
         app.MapLiveStream(Base.Ui.NotifyHost.Stream, Permissions.Session, caller => Base.Web.Notifications.Notifier.Topic(caller.UserId));      // the bell and the toast (decision 399): the person's own topic
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
         var assets = app.Services.GetRequiredService<Assets>();

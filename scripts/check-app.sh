@@ -32,11 +32,16 @@ bad() { printf '  %-8s %s\n' "$1" "$2"; problems=$((problems + 1)); }
 app_version="$(tr -d '[:space:]' < "$app/base/VERSION")"
 # an app whose copy is itself a pre-release (1.0.0-dev.2) is compared with the pre-release line of its major: with no stable tag yet it could never pass otherwise (tools/check.sh calls this without arguments)
 case "$app_version" in *-*) pre=pre ;; esac
+# a pre-release copy of a major that has no tag at all yet (2.0.0-dev.N while 2.0 is built on dev): compare with this working tree instead of stopping. Only a check: sync-base.sh still
+# takes an untagged tree only with --head, and no tag is ever set here (a release is the owner's step)
+untagged=""
+if [ "$source_mode" = release ] && [ "$cross" -eq 0 ] && [ "$pre" = pre ] && ! has_source_tag "$(base_major "$app_version")" pre; then source_mode=head; untagged="$(base_major "$app_version")"; fi
 use_source "$source_mode" "$([ "$cross" -eq 1 ] && echo any || base_major "$app_version")" "$pre"
 repo_version="$(tr -d '[:space:]' < "$BASE_SRC/VERSION")"
 echo "App:  $app"
 echo "Base: copy is $app_version (commit $(cat "$app/base/COMMIT" 2>/dev/null || echo "not named: synced before base 2.0.0-dev.3")), the base is $repo_version ($BASE_FROM, commit $BASE_COMMIT)"
 major_hint
+[ -z "$untagged" ] || echo "note: no tag of major $untagged yet (its versions are pre-releases on dev), so the copy is compared with this working tree; check out dev for a fair comparison."
 # how many releases the copy is behind: said loudly from three on, not failed (an app syncs when its owner says so)
 missed="$(git -C "$BASE_ROOT" tag -l 'v[0-9]*' --sort=v:refname 2>/dev/null | grep -E "$BASE_STABLE_RE" | sed 's/^v//' | awk -v a="$app_version" -v b="$repo_version" '
   function cmp(x, y,   i, p, q) { split(x, p, "."); split(y, q, "."); for (i = 1; i <= 3; i++) { if (p[i] + 0 != q[i] + 0) return (p[i] + 0 < q[i] + 0) ? -1 : 1 } return 0 }
@@ -73,7 +78,7 @@ copy_base "$tmp"
 behind="$(diff <(tr -d '\r' < "$app/base/MANIFEST" | sort -k2) <(tr -d '\r' < "$tmp/base/MANIFEST" | sort -k2) | grep '^[<>]' | awk '{print $3}' | grep -vx COMMIT | sort -u)"      # the commit alone is no difference of the files
 if [ -z "$behind" ]; then note "up to date"
 else
-  note "$(wc -l <<< "$behind") file(s) differ from base $repo_version (scripts/sync-base.sh brings them):"
+  note "$(wc -l <<< "$behind") file(s) differ from base $repo_version (scripts/sync-base.sh$([ -z "$untagged" ] || echo " --head") brings them):"
   sed 's/^/    base\//' <<< "$behind" | head -40
   [ "$(wc -l <<< "$behind")" -le 40 ] || note "  ..."
 fi

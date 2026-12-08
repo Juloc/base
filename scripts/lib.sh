@@ -70,6 +70,14 @@ use_source() {
   git -C "$BASE_ROOT" archive "$tag" | tar -x -C "$BASE_TMP/release"
   BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"; BASE_COMMIT="$(git -C "$BASE_ROOT" rev-list -n 1 "$tag")"
 }
+# has_source_tag <major>|any [pre]: whether use_source release would find a tag (the same choice of tags), without failing
+has_source_tag() {
+  local major="${1:-any}" re="$BASE_STABLE_RE" tags
+  [ "${2:-}" != pre ] || re='^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+  tags="$(base_tags | grep -E "$re" || true)"
+  [ "$major" = any ] || tags="$(grep -E "^v$major\." <<< "$tags" || true)"
+  [ -n "$tags" ]
+}
 # base_major <version or tag>: the first number (v1.2.3 and 1.2.3 give 1)
 base_major() { local v="${1#v}"; echo "${v%%.*}"; }
 # major_hint: one line when a newer major exists than the one used

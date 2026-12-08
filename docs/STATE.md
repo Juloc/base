@@ -1,8 +1,8 @@
-# State of base (2026-12-07, evening)
+# State of base (2026-12-08)
 
-The hand-over page for the next chat. `dev` = 2.0.0-dev.26, every slice below merged, full tests green (1549), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
+The hand-over page for the next chat. `dev` = 2.0.0-dev.27, every slice below merged, full tests green (1576), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
 
-## Done in 2.0 (decisions 388 to 413)
+## Done in 2.0 (decisions 388 to 415)
 
 - Passkeys (AUTH-17, 388). The desktop shell, all 13 slices (389 to 402): workspace and app grid, desk settings, frame, dock, launcher, context menu, frame policy, windows per device, folders by drag, switcher with live recents, search with sources, notifications (SHELL-05), widgets (SHELL-04).
 - Phone push in every app (403, the CODE-03 exception: JulOS's Web Push ported with the RFC vectors).
@@ -12,6 +12,7 @@ The hand-over page for the next chat. `dev` = 2.0.0-dev.26, every slice below me
 - Rules and guide by lookup: `docs/RULES-INDEX.md`, `docs/GUIDE-CONTENTS.md` (409).
 - F3 done (FILE-06, 410): thumbnails with NetVips, off the request, limited loaders; C-13 of the owner's rules still names the package list (not in this repository).
 - Phone notices as joined cards (SHELL-05, 411), like the mockup (it shows joined cards, not fold-out stacks).
+- 8 Dec: real icons of other apps on a desk (414, `DeskOptions.AppIcons`, `/desk/icons/<id>.png`), `DeskPaths.Search` public; fixes (415): passkey autofill without a field, catalogue widgets at 375 px, check-app.sh with a 2.0.0-dev copy (no v2 tag needed).
 - Page templates, all eight (412, 413): list, detail, form, settings were there; new: overview `/overview`, import assistant `/items/import`, month grid `MonthGrid` + `/timeline` (items got a `due` day), files view (list/grid, sort, thumbnails). Table in GUIDE "Page templates".
 
 ## Next, in this order (the owner's choices)
