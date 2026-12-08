@@ -38,11 +38,12 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
     public override void Define(PageBody page)
     {
         page.Title("settings.title").Layout("columns");
-        page.Add(AppearanceCard.For(_caller, Form, "/settings"));
+        // a phone has no side menu: the areas (the look, the account, the AI, the installation) are a list first (decision 422); the look of the app is the area "Appearance", so it is not repeated here
+        page.Add(new SettingsAreas());
         page.Add(new AiCard(Form, _ai, "/settings"));
         page.Add(new Card("settings.list",
-            new Form("/settings",
-                new FormSwitch("hideDone", "items.hide_done", Form, _hideDone, "settings.hide_done_hint"),
-                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))));
+            new Form("/settings", new FormSwitch("hideDone", "items.hide_done", Form, _hideDone, "settings.hide_done_hint")) { Id = "list-settings" }));
+        // the save step is the page's action pill; its button names the form, so it works without script
+        page.Add(new ActionBar(null, null, new LinkButton("/settings", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save") { FormId = "list-settings", IconName = Ic.Check }) { Pill = true });
     }
 }

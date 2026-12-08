@@ -3796,6 +3796,47 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .files-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
 .files-bar > .capsule { width: auto; flex: 0 1 auto; }
 
+/* ---------- decision 422: the settings menu, the action pill, even tags with icons, the list of areas ---------- */
+/* under the settings the side menu shows the areas: "back to the app" on top, a quiet title over each group (tint and space, no line: decision 387) */
+.nav-label { padding: var(--s4) var(--s3) var(--s1); color: var(--text-2); font: 600 var(--text-label)/1.3 var(--font); letter-spacing: 0.12em; text-transform: uppercase; }
+.nav-back { margin-bottom: var(--s1); color: var(--text); font-weight: 600; }
+.nav-settings { flex: 1 1 auto; }
+/* a phone has no side menu: the settings are the list of areas (.area-list) and the page of an area with its way back in the head; the pill of places has no place there, only the actions of the page */
+@media (max-width: 899px) {
+  .settings-mode .shell-tabs { display: none; }
+  .settings-mode .pill:not(:has(.pill-act)) { display: none; }
+  .settings-mode .action-pill { bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
+}
+.area-list { display: flex; flex-direction: column; gap: 2px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface); }
+.area-item { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: var(--s2) var(--s3); border-radius: var(--r-l); color: var(--text); text-decoration: none; }
+.area-item:nth-child(even) { background: var(--surface-1); }
+.area-item:hover { background: var(--surface-2); }
+.area-item > .icon { margin-left: auto; color: var(--text-2); }
+.area-mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--r-m); background: var(--surface-2); color: var(--text); }
+.area-text { display: flex; flex-direction: column; min-width: 0; font: 400 var(--text-s)/1.3 var(--font); color: var(--text-2); }
+.area-text > b { color: var(--text); font: 600 var(--text-m)/1.3 var(--font); }
+@media (min-width: 900px) { .area-list { display: none; } }
+.cat-demo .area-list { display: flex; }
+
+/* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
+.action-pill { gap: var(--s1); padding: 6px; box-shadow: var(--shadow-float); }
+.action-pill .btn { min-height: 46px; border-radius: var(--r-btn); }
+.action-pill .btn.ghost, .action-pill .btn.quiet { border-color: transparent; }
+b-pillsel.pill-sel { display: flex; align-items: center; gap: var(--s1); }
+b-pillsel.pill-sel[hidden] { display: none; }
+.pill-sel-count { padding-inline: var(--s3); font: 600 var(--text-s)/1.3 var(--font); white-space: nowrap; }
+.pill-sel-n { margin-right: 0.35em; }
+.action-pill.selecting > :not(.pill-sel) { display: none; }
+@media (min-width: 900px) {
+  .action-bar, .float-bar, .selection-bar { right: 0; }
+  .action-bar, .float-bar, .selection-bar { left: var(--side-w); }
+  .pill-act { right: 0; left: var(--side-w); margin-inline: auto; border: 0; box-shadow: var(--shadow-float); }
+}
+
+/* a tag has an icon of its kind (the colour is never the only sign, KIT-05); .fixed gives every tag of a column one width */
+.badge > .icon { width: 14px; height: 14px; flex: none; stroke-width: 2; }
+.badge.fixed { min-width: 7em; justify-content: center; }
+
 /* ---------- the variants of cards and lists (COLOR-01, decision 387) ----------
  * The app's default stands on <html> (data-cards, data-lists); a single card or list names its own as a class (v-flat, v-dense, ...), which wins over the default (the default selectors leave out what has a v- class).
  * NO lines: no border, no divider, no outline as a decoration. Rows are parted by a tint (--surface-1 on every second row) or by space. Only tokens, no colour value. Soft cards and Rows lists are the look above, so they have no rule here. */
