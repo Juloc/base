@@ -377,7 +377,7 @@ public partial class HubPageTests
         // every session that exists, and the own form, go on as if nothing happened
         Assert.True(await w.AliveAsync(w.Admin.Token));
         w.Kit.Accounts.NextStep();
-        var signedIn = await w.Kit.SendFormAsync("/sign-in", null, ("user", "root"), ("password", TestAccounts.Password), ("code", w.Kit.Accounts.Code(w.Admin.Secret)));
+        var signedIn = await w.Kit.SignInAsync("root", TestAccounts.Password, w.Kit.Accounts.Code(w.Admin.Secret));
         Assert.Equal(HttpStatusCode.SeeOther, signedIn.Response.StatusCode);
         Assert.Equal("/", StartAppKit.Location(signedIn.Response));
         Assert.NotNull(StartAppKit.SetCookie(signedIn.Response, StartAppKit.Cookie).Value);

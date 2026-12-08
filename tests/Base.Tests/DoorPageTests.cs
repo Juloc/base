@@ -79,6 +79,37 @@ public partial class DoorPageTests
     private static KeyValuePair<string, string>[] SignInFields(string user, string password, string code, params (string, string)[] more) =>
         Fields([("user", user), ("password", password), ("code", code), .. more]);
 
+    /// <summary>
+    /// A person who signs in as a browser does, in two steps (decision 417): name and password to <c>/sign-in</c>, then, when that led to the second step with its cookie, the code to <c>/sign-in/code</c>. The answer is the last one: the second step's, or the first
+    /// step's when the password was refused. <c>next</c> and <c>recovery</c> go where a page writes them.
+    /// </summary>
+    private static async Task<HttpResponseMessage> SignInFull(StartAppKit kit, KeyValuePair<string, string>[] fields)
+    {
+        string? Of(string name) => fields.Where(f => f.Key == name).Select(f => f.Value).FirstOrDefault();
+        var first = await kit.Client.SendAsync(Post(kit, "/sign-in", Fields(("user", Of("user") ?? ""), ("password", Of("password") ?? "")).Concat(Of("next") is { } n ? [new KeyValuePair<string, string>("next", n)] : [])), TestContext.Current.CancellationToken);
+        if (first.StatusCode != HttpStatusCode.SeeOther || !(first.Headers.Location?.OriginalString.StartsWith("/sign-in/code") ?? false)) return first;
+        var name = StartAppKit.SetCookie(first, StepCookie).Value is not null ? StepCookie : StartAppKit.SecureStepCookie;
+        var step = StartAppKit.SetCookie(first, name).Value ?? "";
+        return await kit.Client.SendAsync(Post(kit, "/sign-in/code", Fields(("code", Of("code") ?? "")).Concat(fields.Where(f => f.Key is "next" or "recovery")), cookie: name + "=" + step), TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Step 1 only: the password was right, and the cookie of the pending step comes back as a <c>Cookie</c> header value (<c>name=value</c>).</summary>
+    private static async Task<string> BeginStepAsync(StartAppKit kit, string user, string password, string? next = null)
+    {
+        var first = await kit.Client.SendAsync(Post(kit, "/sign-in", Fields([("user", user), ("password", password), .. next is null ? Array.Empty<(string, string)>() : [("next", next)]])), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.SeeOther, first.StatusCode);
+        var name = StartAppKit.SetCookie(first, StepCookie).Value is not null ? StepCookie : StartAppKit.SecureStepCookie;
+        return name + "=" + StartAppKit.SetCookie(first, name).Value;
+    }
+
+    private static async Task<(HttpResponseMessage Response, string Html)> SendFull(StartAppKit kit, KeyValuePair<string, string>[] fields)
+    {
+        var response = await SignInFull(kit, fields);
+        return (response, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    private const string StepCookie = StartAppKit.StepCookie;
+
     private static Task<long> Users(TestDb db) => db.ScalarAsync<long>("select count(*) from users");
     private static Task<long> Sessions(TestDb db) => db.ScalarAsync<long>("select count(*) from sessions");
 
@@ -240,7 +271,7 @@ public partial class DoorPageTests
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.Equal("/?after=abc", HiddenFields(form)["next"]);                 // the way to the next page travels with the form
 
-        var ok = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret), ("next", "/?after=abc"))));
+        var ok = await SendFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret), ("next", "/?after=abc")));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
         Assert.Equal("/?after=abc", ok.Response.Headers.Location!.OriginalString);
         Assert.Equal("no-store", ok.Response.Headers.CacheControl?.ToString());
@@ -264,7 +295,7 @@ public partial class DoorPageTests
         await using var _ = kit;
         var (secret, _) = await AccountAsync(kit);
 
-        var ok = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
+        var ok = await SendFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
         var (_, header) = StartAppKit.SetCookie(ok.Response, StartAppKit.SecureCookie);
         Assert.NotNull(header);
@@ -292,7 +323,7 @@ public partial class DoorPageTests
         var (_, form) = await Send(kit, Get(kit, "/sign-in?next=" + Uri.EscapeDataString(next)));
         Assert.False(HiddenFields(form).ContainsKey("next"));
         // in the form: the sign-in works and leads to the start
-        var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret), ("next", next))));
+        var ok = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret), ("next", next)));
         Assert.Equal(HttpStatusCode.SeeOther, ok.StatusCode);
         Assert.Equal("/", ok.Headers.Location!.OriginalString);
     }
@@ -307,14 +338,16 @@ public partial class DoorPageTests
         var code = kit.Accounts.Code(secret);
         const string Wrong = "wrong horse battery staple";
 
-        var wrongName = await Send(kit, Post(kit, "/sign-in", SignInFields("nobody", Password, code)));
-        var wrongPassword = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Wrong, code)));
-        var wrongCode = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, "000000")));
+        var wrongName = await SendFull(kit, SignInFields("nobody", Password, code));
+        var wrongPassword = await SendFull(kit, SignInFields("jul", Wrong, code));
+        // the right password with a wrong code: step 2
+        var step = await BeginStepAsync(kit, "jul", Password);
+        var wrongCode = await Send(kit, Post(kit, "/sign-in/code", Fields(("code", "000000")), cookie: step));
 
         foreach (var attempt in new[] { wrongName, wrongPassword, wrongCode })
         {
             Assert.Equal(HttpStatusCode.UnprocessableEntity, attempt.Response.StatusCode);
-            Assert.Equal("Sign-in failed. Check user name, password and code.", Notice(attempt.Html));
+            Assert.Equal("Sign-in failed. Check your entries.", Notice(attempt.Html));
             Assert.Contains("role=\"alert\"", attempt.Html);
             Assert.DoesNotContain(Password, attempt.Html);
             Assert.DoesNotContain(Wrong, attempt.Html);
@@ -325,13 +358,16 @@ public partial class DoorPageTests
         }
         Assert.Contains("value=\"nobody\"", wrongName.Html);
         Assert.Contains("value=\"jul\"", wrongPassword.Html);
-        Assert.Contains("value=\"jul\"", wrongCode.Html);
-        // password and code come back empty
-        Assert.Matches(@"id=""f-password"" name=""password"" type=""password"" value=""""", wrongCode.Html);
+        // a wrong name and a wrong password are the same page, down to the byte, apart from the name that comes back; the password comes back empty
+        Assert.Equal(wrongName.Html.Replace("value=\"nobody\"", "value=\"jul\""), wrongPassword.Html);
+        Assert.Matches(@"id=""f-password"" name=""password"" type=""password"" value=""""", wrongPassword.Html);
+        // the second step shows no name and no password at all, and the code comes back empty
+        Assert.DoesNotContain("name=\"user\"", wrongCode.Html);
+        Assert.DoesNotContain("name=\"password\"", wrongCode.Html);
         Assert.Matches(@"id=""f-code"" name=""code"" type=""text"" value=""""", wrongCode.Html);
         Assert.Equal(0L, await Sessions(db));
 
-        // the page of a failed sign-in is the same page as the first one, apart from the notice
+        // the page of a failed first step is the same page as the first one, apart from the notice
         var fresh = await Send(kit, Get(kit, "/sign-in"));
         Assert.Equal(wrongName.Html.Replace(" value=\"nobody\"", " value=\"\"").Replace(NoticeBlock(wrongName.Html), ""), fresh.Html);
     }
@@ -347,10 +383,10 @@ public partial class DoorPageTests
         var (secret, _) = await AccountAsync(kit);
 
         for (var i = 0; i < 5; i++)
-            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", "wrong horse battery staple", "000000")))).StatusCode);
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, (await SignInFull(kit, SignInFields("jul", "wrong horse battery staple", "000000"))).StatusCode);
 
         // now even the right answer waits, and the page says for how long (30 seconds at first)
-        var locked = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
+        var locked = await SendFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
         Assert.Equal(HttpStatusCode.TooManyRequests, locked.Response.StatusCode);
         Assert.Equal("Too many attempts. Please try again in 30 seconds.", Notice(locked.Html));
         Assert.Equal("30", locked.Response.Headers.RetryAfter!.Delta!.Value.TotalSeconds.ToString());
@@ -358,7 +394,7 @@ public partial class DoorPageTests
 
         // when the wait is over the right answer signs in
         kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(31));
-        var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
+        var ok = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
         Assert.Equal(HttpStatusCode.SeeOther, ok.StatusCode);
     }
 
@@ -370,28 +406,31 @@ public partial class DoorPageTests
         await using var _ = kit;
         var (_, recovery) = await AccountAsync(kit);
 
-        // the number keyboard of the normal page, a plain text field on the page for a recovery code, a link between them (decision 79 did it with script)
-        var normal = (await Send(kit, Get(kit, "/sign-in"))).Html;
+        // the number keyboard of the normal page, a plain text field on the page for a recovery code, a link between them (decision 79 did it with script); both are the second step (decision 417)
+        var step = await BeginStepAsync(kit, "jul", Password);
+        var normal = (await Send(kit, Get(kit, "/sign-in/code", step))).Html;
         Assert.Contains("inputmode=\"numeric\"", normal);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in?recovery=1\">Use a recovery code instead</a>", normal);
-        var plain = (await Send(kit, Get(kit, "/sign-in?recovery=1&next=%2F"))).Html;
+        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?recovery=1\">Use a recovery code instead</a>", normal);
+        var plain = (await Send(kit, Get(kit, "/sign-in/code?recovery=1&next=%2F", step))).Html;
         Assert.DoesNotContain("inputmode", plain);
         Assert.Contains("placeholder=\"Recovery code\"", plain);
-        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in?next=%2F\">Use the code from the app instead</a>", plain);
+        Assert.Contains("<a class=\"quiet-link\" href=\"/sign-in/code?next=%2F\">Use the code from the app instead</a>", plain);
         Assert.Equal("1", HiddenFields(plain)["recovery"]);
+        // the first step has no field for a code at all
+        Assert.DoesNotContain("name=\"code\"", (await Send(kit, Get(kit, "/sign-in"))).Html);
 
-        var first = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, recovery[0], ("recovery", "1"))));
+        var first = await SendFull(kit, SignInFields("jul", Password, recovery[0], ("recovery", "1")));
         Assert.Equal(HttpStatusCode.SeeOther, first.Response.StatusCode);
         Assert.Equal(1L, await Sessions(db));
 
-        var second = await Send(kit, Post(kit, "/sign-in", SignInFields("jul", Password, recovery[0], ("recovery", "1"))));
+        var second = await SendFull(kit, SignInFields("jul", Password, recovery[0], ("recovery", "1")));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, second.Response.StatusCode);
-        Assert.Equal("Sign-in failed. Check user name, password and code.", Notice(second.Html));
+        Assert.Equal("Sign-in failed. Check your entries.", Notice(second.Html));
         Assert.DoesNotContain("inputmode", second.Html);                         // the failed page stays in the mode the person was in
         Assert.Equal(1L, await Sessions(db));
 
         // another code works, and in the same form the one before the person has spaces in it
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, recovery[1].ToLowerInvariant().Replace("-", " "))))).StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await SignInFull(kit, SignInFields("jul", Password, recovery[1].ToLowerInvariant().Replace("-", " ")))).StatusCode);
     }
 
     [Fact]
@@ -401,7 +440,7 @@ public partial class DoorPageTests
         var (kit, _) = await StartAsync(db);
         await using var _ = kit;
         var (secret, _) = await AccountAsync(kit);
-        var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
+        var ok = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
         var cookie = StartAppKit.Cookie + "=" + CookieValue(ok);
 
         var signIn = await kit.Client.SendAsync(Get(kit, "/sign-in?next=%2Fabout", cookie));
@@ -422,11 +461,16 @@ public partial class DoorPageTests
 
         var de = (await Send(kit, Get(kit, "/sign-in", language: "de-DE,de;q=0.9"))).Html;
         Assert.Contains("lang=\"de\"", de);
-        Assert.Contains("placeholder=\"Code aus der App (6 Ziffern)\"", de);
-        Assert.Contains("Stattdessen Wiederherstellungscode", de);
+        Assert.Contains(">Weiter<", de);
         var en = (await Send(kit, Get(kit, "/sign-in", language: "en-US,en;q=0.9"))).Html;
         Assert.Contains("lang=\"en\"", en);
-        Assert.Contains("placeholder=\"Code from the app (6 digits)\"", en);
+        Assert.Contains(">Next<", en);
+        // the second step has its words in both languages as well
+        var step = await BeginStepAsync(kit, "jul", Password);
+        var deStep = (await Send(kit, Get(kit, "/sign-in/code", step, "de-DE,de;q=0.9"))).Html;
+        Assert.Contains("placeholder=\"Code aus der App (6 Ziffern)\"", deStep);
+        Assert.Contains("Stattdessen Wiederherstellungscode", deStep);
+        Assert.Contains("placeholder=\"Code from the app (6 digits)\"", (await Send(kit, Get(kit, "/sign-in/code", step, "en-US,en;q=0.9"))).Html);
         // the mark of the app: its icon drawn from the same glyphs as the installed icon
         Assert.Matches("""<span class="btile"><svg class="icon" viewbox="0 0 24 24" aria-hidden="true" focusable="false">(<(path|circle|rect)[^>]*></(path|circle|rect)>)+</svg></span>""", en);
         Assert.Contains("A small list of things to remember.", en);              // the line under the title: the description of the app
@@ -451,7 +495,7 @@ public partial class DoorPageTests
         var (kit, _) = await StartAsync(db);
         await using var _ = kit;
         var (secret, _) = await AccountAsync(kit);
-        var signIn = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
+        var signIn = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
         var cookie = StartAppKit.Cookie + "=" + CookieValue(signIn);
         var token = await db.ScalarAsync<string>("select form_token from sessions");
 
@@ -550,7 +594,7 @@ public partial class DoorPageTests
         await Add("sign-in", Get(kit, "/sign-in?next=%2F"));
         await Add("sign-in, recovery", Get(kit, "/sign-in?recovery=1"));
         await Add("sign-in, failed", Post(kit, "/sign-in", SignInFields("ann", "wrong horse battery staple", "000000")));
-        for (var i = 0; i < 5; i++) await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("ann", "wrong horse battery staple", "000000")));
+        for (var i = 0; i < 5; i++) await SignInFull(kit, SignInFields("ann", "wrong horse battery staple", "000000"));
         await Add("sign-in, locked", Post(kit, "/sign-in", SignInFields("ann", Password, kit.Accounts.Code(seeded.Secret))));
 
         Assert.Equal(8, pages.Count);
@@ -599,10 +643,10 @@ public partial class DoorPageTests
         var stale = await kit.Client.SendAsync(Get(kit, "/sign-in", StartAppKit.Cookie + "=no-such-session"));
         Assert.Equal("calls=2, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(stale));
         // a sign-in is Op.Execute: the hash of the password is exempt from the time budget (PERF-01) and the logic owns its connections, which are counted since 1.0.2 (PERF-02): the person, the recovery code, the session, the audit line and its trimming, the count of the codes
-        var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, kit.Accounts.Code(secret))));
-        Assert.Equal("calls=1, trips=6, statements=6, wtrips=0, wstatements=0", StartAppKit.Numbers(ok));
+        var ok = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
+        Assert.Equal("calls=1, trips=8, statements=8, wtrips=0, wstatements=0", StartAppKit.Numbers(ok));
         // a failed one shows the page again: the page is loaded again for the answer (one read and the hub's name)
-        var failed = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", "wrong horse battery staple", "000000")));
+        var failed = await SignInFull(kit, SignInFields("jul", "wrong horse battery staple", "000000"));
         Assert.Equal("calls=3, trips=4, statements=4, wtrips=0, wstatements=0", StartAppKit.Numbers(failed));
         // a sign-out: one read for the caller, then the logic's own statements on connections of their own (counted since 1.0.2)
         var cookie = StartAppKit.Cookie + "=" + CookieValue(ok);
@@ -631,15 +675,15 @@ public partial class DoorPageTests
 
         kit.Accounts.NextStep();
         const string Wrong = "wrong horse battery staple";
-        await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Wrong, "654321")));
+        await SignInFull(kit, SignInFields("jul", Wrong, "654321"));
         secrets.AddRange([Wrong, "654321"]);
 
         var code = kit.Accounts.Code(secret);
-        var ok = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, code)));
+        var ok = await SignInFull(kit, SignInFields("jul", Password, code));
         var cookie = CookieValue(ok);
         var token = await db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(cookie));
         secrets.AddRange([code, cookie, token]);
-        var byRecovery = await kit.Client.SendAsync(Post(kit, "/sign-in", SignInFields("jul", Password, recovery[3])));
+        var byRecovery = await SignInFull(kit, SignInFields("jul", Password, recovery[3]));
         secrets.Add(CookieValue(byRecovery));
         await kit.Client.SendAsync(Post(kit, "/sign-out", Fields(("_token", token)), cookie: StartAppKit.Cookie + "=" + cookie));
 

@@ -12,6 +12,13 @@ auth.use_app = Use the code from the app instead
 auth.sign_in = Sign in
 auth.sign_out = Sign out
 auth.recovery_few = Only a few recovery codes are left. Set up the authenticator again in the settings to get new ones.
+auth.next = Next
+auth.code_title = Enter the code
+auth.code_line = Open the authenticator app and type the code it shows.
+auth.code_line_recovery = Type one of your recovery codes. Each works once.
+auth.start_again = Start again
+auth.step_gone = The sign-in took too long or was interrupted. Please start again.
+err.auth.step_gone = The sign-in took too long or was interrupted. Please start again.
 
 setup.title = Set up
 setup.intro = First start: your account for {name}. It administers the installation.
@@ -38,7 +45,7 @@ emergency.intro = Somebody with access to the server opened this page. It makes 
 emergency.code = Emergency code
 emergency.code_placeholder = Emergency code from the log
 
-err.auth.failed = Sign-in failed. Check user name, password and code.
+err.auth.failed = Sign-in failed. Check your entries.
 err.setup.order = Please enter user name and password first.
 err.emergency.closed = The emergency access is not open.
 

@@ -128,9 +128,11 @@ public sealed class PageContext
     private readonly ResumedPost? _resumed;
     private readonly Dictionary<string, Microsoft.Extensions.Primitives.StringValues>? _resumedQuery;
     private readonly ResumeMemory? _memory;
+    private readonly AppId? _app;
 
-    internal PageContext(RequestScope scope, Caller? caller, Microsoft.AspNetCore.Http.HttpRequest request, CancellationToken ct, ResumedPost? resumed = null, ResumeMemory? memory = null)
+    internal PageContext(RequestScope scope, Caller? caller, Microsoft.AspNetCore.Http.HttpRequest request, CancellationToken ct, ResumedPost? resumed = null, ResumeMemory? memory = null, AppId? app = null)
     {
+        _app = app;
         _scope = scope;
         Caller = caller;
         _request = request;
@@ -144,6 +146,12 @@ public sealed class PageContext
     /// Whether this person's session still keeps the post that the resume id (<c>resume</c> of the confirm page's address) names; false for no id, a wrong one, one of another session, or an old one. Takes nothing and tells nothing else: the kept post is never readable.
     /// </summary>
     public bool ResumeKept(string? id) => Caller is { } c && _memory?.Exists(c.SessionId, id) == true;
+
+    /// <summary>
+    /// The token of the pending second step of a sign-in (the cookie the first step set, <see cref="PageResult.NextStep"/>), or null when the request has none. It only names a step, which the server looks up by its hash and checks (its address, its age, its tries);
+    /// nothing else of a request is read through it.
+    /// </summary>
+    public string? StepToken => _app is { } app && _request.Cookies.TryGetValue(Cookies.StepName(app, _request.IsHttps), out var v) && v.Length is > 0 and <= 100 ? v : null;
 
     /// <summary>Who asks. Null only on a public page that someone opens without a session.</summary>
     public Caller? Caller { get; }

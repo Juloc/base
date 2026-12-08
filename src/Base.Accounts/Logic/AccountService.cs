@@ -10,9 +10,11 @@ namespace Base.Accounts;
 /// Every failure counts against the address and the account (AUTH-05); every change of an account is written to the history (AUTH-10).
 /// </summary>
 public sealed class AccountService(UserStore users, SessionStore sessions, PasswordHasher hasher, LoginLimiter limiter, SetupCode setupCode, EmergencyAccess emergency, AuditStore audit,
-    AccountOptions options, TimeProvider clock, ILogger<AccountService> log)
+    SignInStepStore steps, AccountOptions options, TimeProvider clock, ILogger<AccountService> log)
 {
-    private static readonly Error LoginFailed = new(ErrorKind.Unauthorized, "auth.failed", "Sign-in failed. Check user name, password and code.");
+    private static readonly Error LoginFailed = new(ErrorKind.Unauthorized, "auth.failed", "Sign-in failed. Check your entries.");
+    /// <summary>The pending second step is missing, ran out, was used, had its tries used or belongs to another address: the person begins again (the page leads to the first step).</summary>
+    public static readonly Error StepGone = new(ErrorKind.Unauthorized, "auth.step_gone", "The sign-in took too long or was interrupted. Please start again.");
     private static readonly Error SetupDone = Error.Conflict("setup.done", "The setup is already finished.");
     private static readonly Error BadInput = Error.Invalid("input", "The input is not valid.");
     private static readonly Error WrongCode = new(ErrorKind.Unauthorized, "totp.wrong", "The code is not right. Check the entry in the app and the clock of the phone; a code works once.");
@@ -129,15 +131,20 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     /// <summary>So many sign-ins of one address may be checked at the same time (the password check needs 64 MiB per attempt).</summary>
     public const int MaxLoginsInFlightPerAddress = 3;
 
-    public async Task<Result<SignedIn>> LoginAsync(string? userName, string? password, string? code, string ip, string? userAgent, CancellationToken ct = default)
+    /// <summary>
+    /// The first step of the sign-in: name and password only (AUTH-01, AUTH-05, AUTH-08). A wrong name or password answers the same words and takes as long as ever (the hash is always computed, an unknown name against a dummy); the person's second factor is not
+    /// looked at before the password is right, so the answer never tells whether an account has one. With a right password and an authenticator the answer is a pending step (<see cref="SignInBegun.StepToken"/>, no session yet); the failures of this step count
+    /// as before and the counters are NOT reset here, only by a finished sign-in, so a password that is known gives no way round the limit on codes. The password is never kept.
+    /// </summary>
+    public async Task<Result<SignInBegun>> BeginLoginAsync(string? userName, string? password, string ip, CancellationToken ct = default)
     {
         var busy = "busy:" + ip;
         if (!limiter.TryBegin(busy, MaxLoginsInFlightPerAddress)) return Error.TooMany(5);
-        try { return await LoginCoreAsync(userName, password, code, ip, userAgent, ct); }
+        try { return await BeginCoreAsync(userName, password, ip, ct); }
         finally { limiter.End(busy); }
     }
 
-    private async Task<Result<SignedIn>> LoginCoreAsync(string? userName, string? password, string? code, string ip, string? userAgent, CancellationToken ct)
+    private async Task<Result<SignInBegun>> BeginCoreAsync(string? userName, string? password, string ip, CancellationToken ct)
     {
         var name = PasswordPolicy.NormalizeUserName(userName);
         string[] keys = name is null ? ["ip:" + ip] : ["ip:" + ip, "user:" + name];
@@ -149,15 +156,8 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         // an unknown name is checked against a dummy hash: the answer takes as long as for a known one
         var (passwordOk, needsRehash) = await hasher.VerifyAsync(password, user?.PasswordHash ?? await hasher.DummyHashAsync());
 
-        var secondOk = false; var byRecovery = false;
-        if (user is not null && passwordOk && !string.IsNullOrWhiteSpace(code) && code.Length <= 40)
-        {
-            // the step that spends the code is atomic: the same code works once, also with two requests at the same moment
-            if (RecoveryCodes.LooksLikeRecoveryCode(code)) secondOk = byRecovery = await users.ConsumeRecoveryCodeAsync(user.Id, RecoveryCodes.Hash(code), ct);
-            else if (Totp.Check(user.TotpSecret, Clean(code), user.TotpLastStep, clock.GetUtcNow()) is { } step) secondOk = await users.TryAdvanceTotpStepAsync(user.Id, step, ct);
-        }
-
-        if (user is null || !passwordOk || !secondOk)
+        // a person without a confirmed authenticator has no way in (AUTH-06): it is a failure like any other, never a different answer
+        if (user is null || !passwordOk || !user.TotpConfirmed || user.TotpSecret.Length == 0)
         {
             foreach (var k in keys) limiter.Fail(k);
             log.LogWarning("Sign-in failed for {User} from {Ip}", name ?? "?", ip);
@@ -166,11 +166,65 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         }
 
         if (needsRehash) await users.SetPasswordAsync(user.Id, await hasher.HashAsync(password), endSessions: false, ct);
+        var token = await steps.IssueAsync(user.Id, ip, clock.GetUtcNow(), ct);
+        return new SignInBegun(token);
+    }
+
+    /// <summary>Whether the pending step of this cookie is still open for this address (nothing is counted): the page of the second step asks it before it shows the field.</summary>
+    public Task<bool> SignInStepOpenAsync(string? stepToken, string ip, CancellationToken ct = default) =>
+        string.IsNullOrEmpty(stepToken) || stepToken.Length > 100 ? Task.FromResult(false) : steps.IsOpenAsync(stepToken, ip, clock.GetUtcNow(), ct);
+
+    /// <summary>
+    /// The second step: the code (of the authenticator, or a recovery code, AUTH-07) for the pending step of the cookie. A wrong code counts against the address and the person like a wrong password (AUTH-05) and against the step, which allows
+    /// <see cref="SignInStepStore.MaxTries"/> and is then gone (<see cref="StepGone"/>: the person begins again). A step that is missing, ran out, was used or belongs to another address is the same <see cref="StepGone"/>. A right code uses the step up, then
+    /// the session is made as the one-form sign-in made it. The words of a wrong code are those of any failed sign-in (AUTH-08).
+    /// </summary>
+    public async Task<Result<SignedIn>> FinishLoginAsync(string? stepToken, string? code, string ip, string? userAgent, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(stepToken) || stepToken.Length > 100) return StepGone;
+        var now = clock.GetUtcNow();
+        // the address first: a lockout of the address stops guessing before a step is even looked at
+        if (limiter.WaitSeconds("ip:" + ip) is > 0 and var ipWait) return Error.TooMany(ipWait);
+        var tried = await steps.TryAsync(stepToken, ip, now, ct);
+        if (tried is null) { limiter.Fail("ip:" + ip); return StepGone; }
+        var user = await users.FindByIdAsync(tried.Value.User, ct);
+        if (user is null || !user.CanSignInLocally) { await steps.DropAsync(stepToken, ct); return StepGone; }
+        string[] keys = ["ip:" + ip, "user:" + user.Name];
+        if (limiter.WaitSeconds(keys) is > 0 and var wait) return Error.TooMany(wait);
+
+        var secondOk = false; var byRecovery = false;
+        if (!string.IsNullOrWhiteSpace(code) && code.Length <= 40)
+        {
+            // the step that spends the code is atomic: the same code works once, also with two requests at the same moment
+            if (RecoveryCodes.LooksLikeRecoveryCode(code)) secondOk = byRecovery = await users.ConsumeRecoveryCodeAsync(user.Id, RecoveryCodes.Hash(code), ct);
+            else if (Totp.Check(user.TotpSecret, Clean(code), user.TotpLastStep, now) is { } step) secondOk = await users.TryAdvanceTotpStepAsync(user.Id, step, ct);
+        }
+        // the step is used up in the same breath: a second request with the same cookie finds nothing
+        if (secondOk && !await steps.UseAsync(stepToken, ip, now, ct)) secondOk = false;
+
+        if (!secondOk)
+        {
+            foreach (var k in keys) limiter.Fail(k);
+            log.LogWarning("Sign-in failed for {User} from {Ip}", user.Name, ip);
+            await AuditAsync(user.Name, "login.failed", ip);
+            // the last try is spent: the step goes with it (the person begins again), it does not wait to run out
+            if (tried.Value.Tries >= SignInStepStore.MaxTries) await steps.DropAsync(stepToken, ct);
+            return LoginFailed;
+        }
+
         limiter.Succeed("user:" + user.Name);
         var token = await sessions.CreateAsync(user.Id, ip, userAgent, ct, confirmedAt: clock.GetUtcNow());
         log.LogInformation("Signed in: {User} from {Ip}{Recovery}", user.Name, ip, byRecovery ? " (recovery code)" : "");
         await AuditAsync(user.Name, "login.ok", ip, byRecovery ? "recovery code" : null);
         return new SignedIn(user.Name, user.Roles, token, await users.RecoveryLeftAsync(user.Id, ct));
+    }
+
+    /// <summary>Both steps in one call, for a caller that holds name, password and code together (tests, tools). The page never uses it: it asks for the code only after the password.</summary>
+    public async Task<Result<SignedIn>> LoginAsync(string? userName, string? password, string? code, string ip, string? userAgent, CancellationToken ct = default)
+    {
+        var begun = await BeginLoginAsync(userName, password, ip, ct);
+        if (!begun.Ok) return begun.Error!;
+        return await FinishLoginAsync(begun.Value.StepToken, code, ip, userAgent, ct);
     }
 
     private static string Clean(string? code) => (code ?? "").Replace(" ", "");
