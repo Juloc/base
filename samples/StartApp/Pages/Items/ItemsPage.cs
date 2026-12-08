@@ -19,7 +19,7 @@ public sealed class ItemsPage(ReadItems read) : Page
     private static readonly Column<ItemRow>[] Columns =
     [
         new("items.col.title", static (ref Html h, ItemRow r) => h.Text(r.Title)) { Link = static (ref Html h, ItemRow r) => h.SetUrl(Attr.Href, "/items/", r.Id) },
-        new("items.col.state", static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done))),
+        new("items.col.state", static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done), fixedWidth: true)),
         new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.M },     // only where the table itself is 800 px wide; on a phone it is in the second line
     ];
 

@@ -192,7 +192,7 @@ public partial class ScriptPartsTests
         Assert.Equal(["c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
-        var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", member.Token)));
+        var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
         Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)

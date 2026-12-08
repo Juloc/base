@@ -3833,6 +3833,11 @@ b-pillsel.pill-sel[hidden] { display: none; }
   .pill-act { right: 0; left: var(--side-w); margin-inline: auto; border: 0; box-shadow: var(--shadow-float); }
 }
 
+/* page tabs (decision 422): a pill track with the active tab raised, each tab as wide as its words (a few tabs do not stretch over the page); a phone keeps the track as wide as the page and the tabs share it */
+.tabbar { display: inline-flex; grid-auto-columns: auto; min-width: 0; padding: 4px; gap: 2px; }
+.tabbar-item { flex: 1 1 auto; height: 36px; padding: 0 var(--s4); }
+@media (max-width: 599px) { .tabbar { display: flex; width: 100%; } }
+
 /* a tag has an icon of its kind (the colour is never the only sign, KIT-05); .fixed gives every tag of a column one width */
 .badge > .icon { width: 14px; height: 14px; flex: none; stroke-width: 2; }
 .badge.fixed { min-width: 7em; justify-content: center; }
