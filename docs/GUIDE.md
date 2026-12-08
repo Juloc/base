@@ -213,6 +213,21 @@ When the app belongs to a hub (JulOS), it can tell people things on their phones
    `kind` is your fixed word (a log may say it), `title` is one line of at most 60 characters and `body` at most 200, plain text and nothing private (it goes to a lock screen). `href` is a path of THIS app (`/stacks/web`, no scheme, no `//`, no space): the hub joins it with the address it has for the app. The audience is `HubAudience.OfPerson(hubSub)` (the `sub` of the person's sign-in through the hub; for a person of the app `users.hub_sub`) or `OfRole("admin")`; the hub reaches only people who hold a role in this app. Give a `dedupe` key when the same thing can happen many times: the same key for the same audience is dropped by the hub for 30 minutes, and by the outbox while one still waits (`QueueAsync` answers false then). A wrong message throws an `ArgumentException` (check it with `message.Problem()` first when you want a message instead).
 3. **That is all.** `HubMessageFlusher` sends the outbox in the background while the app is connected to the hub with the right `notify`, and waits (a day at most, 500 at most) when the hub is away or says slow down; a refusal of the hub drops the message with its code. `ReadHubMessages` (a service, the administrator's) tells the app's own settings page how many wait and the last problem. The base keeps no text of a message in a log.
 
+## A list as an explorer: sort, panel and row menu (decision 421)
+
+`Table.Explorer = true` is the same table as a card with a bar (`Head`: a `Toolbar` and `Chips`), dense tinted rows with no lines, a foot (`Foot`: the count and the `Pager`), and two-line rows on a phone. On top of it, each part is optional:
+
+- **Sort:** give a column `SortKey = "title"` and the table `Sort = new TableSort(key, descending, addressWithoutSortAndAfter)`. The header is a plain link (`?sort=title&dir=asc`). Read the query with `TableSort.Parse(c.Query("sort"), c.Query("dir"), allowedKeys, defaultKey, defaultDescending)`: a key that is not declared is the default. The service must whitelist the key again and choose one of its own fixed statements; a sorted list still pages by cursor (LIST-01), so the cursor holds the sort value and the id (`Cursor.Encode(value, id)`; see `ReadItems`).
+- **Panel:** `Panel = new TablePanel<R>("/items/", "/panel", static r => r.Id) { IsOpen = r => r.Id == openId }`. Write a `[Part("/items/{id:guid}/panel", permission)]` that answers a `SidePanel`, and let the page write the same panel when its address has `?panel=<id>` (`TablePanel<R>.Query`); build it in ONE function both use. With script a click on a row fetches the part and shows it beside the table, `history.replaceState` keeps the address, Esc or the close link closes it; without script the title link goes to the entry's page, and `?panel=` works by itself (a page with the panel written by the server, so PAGE-01 holds). On a phone the panel is a full sheet with a back arrow.
+- **Row menu:** `RowMenu = new TableMenu<R>(static r => r.Id, MenuItem.Link("common.edit", "/items/" + TableMenu<R>.IdMark + "/edit", Ic.Edit), ...)`. The menu is written ONCE as a template (a menu per row would be most of the page's bytes, PERF-04); script copies it into every row with the row's id, shows the "⋯" there and opens it at the pointer on a right click, a long press or the menu key. `TableMenu<R>.HereMark` stands where a form's `next` belongs. Without script the row's page has the same actions.
+- **Columns:** `Key = "items"` keeps the widths the person gave the columns in the browser (a grip on the header, by script); without script the widths are fixed by the stylesheet.
+
+```csharp
+page.Add(new Table<ItemRow>(rows, Columns, "items.empty") { Explorer = true, Key = "items", Head = bar, Foot = foot,
+    Sort = new TableSort(sort.Key, sort.Descending, "/"), Panel = new TablePanel<ItemRow>("/items/", "/panel", static r => r.Id),
+    RowMenu = menu, Selection = bulk });
+```
+
 ## A part that arrives late
 
 What a page cannot afford in its own request (a count, a slow query) is a `Part`, a component of its own address, and the page holds its room with `Deferred` of a fixed height:
