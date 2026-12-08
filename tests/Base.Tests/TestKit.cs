@@ -69,6 +69,7 @@ internal sealed class TestAccounts
     public AccountService Service { get; }
     public InviteStore Invites { get; }
     public SignInStepStore SignInSteps { get; }
+    public RememberedDeviceStore Devices { get; }
     public PeopleService People { get; }
     public HubAccounts Hub { get; }
     public AppRoles Roles { get; } = new([new(Base.Accounts.Roles.Admin, new Localized("Administrator")), new("member", new Localized("Member")), new("viewer", new Localized("Viewer"))]);
@@ -82,10 +83,11 @@ internal sealed class TestAccounts
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
         SignInSteps = new SignInStepStore(db.Data);
+        Devices = new RememberedDeviceStore(db.Data);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, NullLogger<PeopleService>.Instance);
+        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, NullLogger<PeopleService>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
 

@@ -23,6 +23,7 @@ public class PasskeyTests
 
     private const string LoginBegin = "/api/passkey/login/begin", LoginFinish = "/api/passkey/login/finish";
     private const string RegisterBegin = "/api/passkey/register/begin", RegisterFinish = "/api/passkey/register/finish";
+    // decision 418: a passkey no longer confirms a step; these two doors are gone and must answer as no door
     private const string ConfirmBegin = "/api/passkey/confirm/begin", ConfirmFinish = "/api/passkey/confirm/finish";
 
     internal sealed class Rig : IAsyncDisposable
@@ -84,14 +85,6 @@ public class PasskeyTests
 
         public async Task<HttpResponseMessage> LoginAsync(SoftAuthenticator.Behaviour? how = null, SoftAuthenticator.Cred? pick = null, SoftAuthenticator? device = null) =>
             await LoginFinishAsync((device ?? Device).Assert(await LoginOptionsAsync(), Origin, how, pick));
-
-        public async Task<HttpResponseMessage> ConfirmAsync(TestPerson? who = null, SoftAuthenticator.Behaviour? how = null)
-        {
-            who ??= Anna;
-            var begin = await Send(ConfirmBegin, null, who.Token);
-            Assert.Equal(HttpStatusCode.OK, begin.StatusCode);
-            return await Send(ConfirmFinish, Cred(Device.Assert(await begin.Content.ReadAsStringAsync(), Origin, how)), who.Token);
-        }
 
         public static string CookieOf(HttpResponseMessage r) => StartAppKit.SetCookie(r, StartAppKit.Cookie).Value ?? throw new InvalidOperationException("no session cookie");
 
@@ -279,33 +272,24 @@ public class PasskeyTests
     // ---- whose a passkey is ----
 
     [Fact]
-    public async Task The_user_handle_of_the_answer_must_belong_to_the_owner_of_the_credential_for_a_sign_in_and_for_a_confirmation()
+    public async Task The_user_handle_of_the_answer_must_belong_to_the_owner_of_the_credential_for_a_sign_in()
     {
         await using var r = await Rig.CreateAsync();
         await r.RegisterAsync();
         await r.ClearProof();
         Assert.Equal(HttpStatusCode.Unauthorized, (await r.LoginAsync(new(UserHandle: Guid.NewGuid().ToByteArray()))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await r.LoginAsync(new(OmitUserHandle: true))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.ConfirmAsync(how: new(UserHandle: Guid.NewGuid().ToByteArray()))).StatusCode);
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null"));
     }
 
     [Fact]
-    public async Task A_credential_of_another_person_cannot_sign_in_as_them_or_confirm_for_them()
+    public async Task A_credential_of_another_person_cannot_sign_in_as_them()
     {
         await using var r = await Rig.CreateAsync();
         var bert = await r.Kit.AddPersonAsync("bert", "member");
         await r.RegisterAsync();
         await r.Db.ExecAsync("update passkeys set user_id = $1", bert.Id);              // the credential id belongs to bert now; the user handle in the passkey is anna's
         Assert.Equal(HttpStatusCode.Unauthorized, (await r.LoginAsync()).StatusCode);
-        await r.ClearProof();
-        // confirming: anna has no passkey of her own, begin finds none
-        Assert.Equal(HttpStatusCode.BadRequest, (await r.Send(ConfirmBegin, null, r.Anna.Token)).StatusCode);
-        // and bert's passkey is no way to confirm for anna even if the answer arrives
-        await r.Db.ExecAsync("update passkeys set user_id = $1", r.Anna.Id);
-        var begin = await r.Send(ConfirmBegin, null, r.Anna.Token);
-        await r.Db.ExecAsync("update passkeys set user_id = $1", bert.Id);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.Send(ConfirmFinish, Rig.Cred(r.Device.Assert(await begin.Content.ReadAsStringAsync(), Origin)), r.Anna.Token)).StatusCode);
     }
 
     [Fact]
@@ -386,17 +370,11 @@ public class PasskeyTests
         string Fake(string challenge) => r.Device.Assert(Options(challenge), Origin, new(RpId: "localhost", Challenge: challenge));
         async Task<string> Login() => ChallengeOf(await r.LoginOptionsAsync());
         async Task<string> Register() { await r.ConfirmedAsync(r.Anna); return ChallengeOf(await (await r.Send(RegisterBegin, null, r.Anna.Token)).Content.ReadAsStringAsync()); }
-        async Task<string> Confirm() => ChallengeOf(await (await r.Send(ConfirmBegin, null, r.Anna.Token)).Content.ReadAsStringAsync());
         Task<HttpResponseMessage> AsRegister(string c) => r.Send(RegisterFinish, Rig.Cred(r.Device.Register(Options(c), Origin, new(Challenge: c)), "Foreign"), r.Anna.Token);
-        Task<HttpResponseMessage> AsConfirm(string c) => r.Send(ConfirmFinish, Rig.Cred(Fake(c)), r.Anna.Token);
         Task<HttpResponseMessage> AsLogin(string c) => r.LoginFinishAsync(Fake(c));
 
         Assert.Equal(HttpStatusCode.BadRequest, (await AsRegister(await Login())).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await AsRegister(await Confirm())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await AsConfirm(await Login())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await AsConfirm(await Register())).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await AsLogin(await Register())).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await AsLogin(await Confirm())).StatusCode);
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
     }
 
@@ -421,48 +399,30 @@ public class PasskeyTests
         Assert.Equal(20L, await r.Db.ScalarAsync<long>("select count(*) from passkeys where user_id = $1", r.Anna.Id));
     }
 
-    // ---- confirming an action ----
+    // ---- a passkey no longer confirms a step (decision 418) ----
 
     [Fact]
-    public async Task A_passkey_confirms_like_a_code_and_a_wrong_one_does_not()
+    public async Task A_passkey_confirms_nothing_any_more_the_two_doors_are_gone_and_a_press_does_it()
     {
         await using var r = await Rig.CreateAsync();
         await r.RegisterAsync();
         await r.ClearProof();
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.ConfirmAsync(how: new(UserVerified: false))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.ConfirmAsync(how: new(Origin: "https://evil.example"))).StatusCode);
-        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null"));         // both failures freed nothing
-        Assert.True(await r.AuditCount("stepup.failed") >= 2);
-
-        var ok = await r.ConfirmAsync();
-        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
-        Assert.True((await Json(ok)).TryGetProperty("until", out _));
+        foreach (var url in new[] { ConfirmBegin, ConfirmFinish })
+            Assert.True((await r.Send(url, null, r.Anna.Token)).StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed);
+        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null"));
+        // the only way is the button of the confirm page, which needs no passkey
+        Assert.Equal(HttpStatusCode.SeeOther, (await r.Kit.SendFormAsync("/confirm", r.Anna, ("purpose", "passkey.add"), ("next", "/account"))).Response.StatusCode);
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null and user_id = $1", r.Anna.Id));
-        // the proof counts for the framework: a service with a step-up runs now (adding a passkey asks for it)
         Assert.Equal(HttpStatusCode.OK, (await r.Send(RegisterBegin, null, r.Anna.Token)).StatusCode);
     }
 
     [Fact]
-    public async Task A_confirmation_challenge_cannot_be_used_from_another_session()
-    {
-        await using var r = await Rig.CreateAsync();
-        await r.RegisterAsync();
-        var second = await r.Kit.AddDeviceAsync(r.Anna.Id);
-        await r.ClearProof();
-        var begin = await r.Send(ConfirmBegin, null, r.Anna.Token);
-        var answer = r.Device.Assert(await begin.Content.ReadAsStringAsync(), Origin);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.Send(ConfirmFinish, Rig.Cred(answer), second.Token)).StatusCode);
-        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null"));
-    }
-
-    [Fact]
-    public async Task Without_user_verification_nothing_signs_in_or_confirms()
+    public async Task Without_user_verification_nothing_signs_in()
     {
         await using var r = await Rig.CreateAsync();
         await r.RegisterAsync();
         await r.ClearProof();
         Assert.Equal(HttpStatusCode.Unauthorized, (await r.LoginAsync(new(UserVerified: false))).StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, (await r.ConfirmAsync(how: new(UserVerified: false))).StatusCode);
         Assert.Equal(1L, await r.Sessions());        // only the first session
     }
 
@@ -529,7 +489,7 @@ public class PasskeyTests
     {
         await using var r = await Rig.CreateAsync();
         await r.ConfirmedAsync(r.Anna);
-        foreach (var url in new[] { LoginBegin, LoginFinish, RegisterBegin, RegisterFinish, ConfirmBegin, ConfirmFinish })
+        foreach (var url in new[] { LoginBegin, LoginFinish, RegisterBegin, RegisterFinish })
         {
             Assert.Equal(HttpStatusCode.Forbidden, (await r.Kit.Client.SendAsync(r.Req(url, null, r.Anna.Token, origin: null))).StatusCode);                    // no origin
             Assert.Equal(HttpStatusCode.Forbidden, (await r.Kit.Client.SendAsync(r.Req(url, null, r.Anna.Token, origin: "https://evil.example"))).StatusCode);   // a foreign origin
@@ -538,8 +498,8 @@ public class PasskeyTests
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkey_challenges"));
         // a GET is no door
         Assert.True((await r.Kit.Client.SendAsync(r.Req(LoginBegin, null, null, method: HttpMethod.Get))).StatusCode is HttpStatusCode.MethodNotAllowed or HttpStatusCode.NotFound);
-        // the three doors of a person without a session
-        foreach (var url in new[] { RegisterBegin, RegisterFinish, ConfirmBegin, ConfirmFinish })
+        // the two doors of a person without a session
+        foreach (var url in new[] { RegisterBegin, RegisterFinish })
             Assert.Equal(HttpStatusCode.Unauthorized, (await r.Send(url)).StatusCode);
     }
 
@@ -592,7 +552,7 @@ public class PasskeyTests
     {
         await using var r = await Rig.CreateAsync(address: null);
         await r.ConfirmedAsync(r.Anna);
-        foreach (var url in new[] { LoginBegin, RegisterBegin, ConfirmBegin })
+        foreach (var url in new[] { LoginBegin, RegisterBegin })
         {
             var res = await r.Send(url, null, r.Anna.Token);
             Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
@@ -620,7 +580,6 @@ public class PasskeyTests
         var register = await r.Send(RegisterBegin, null, r.Anna.Token);
         Assert.Equal(HttpStatusCode.Forbidden, register.StatusCode);
         Assert.Equal("passkey.local_only", await ErrorCode(register));
-        Assert.Equal(HttpStatusCode.Forbidden, (await r.Send(ConfirmBegin, null, r.Anna.Token)).StatusCode);
         Assert.Equal(1L, await r.Sessions());
     }
 
@@ -646,7 +605,7 @@ public class PasskeyTests
         await using var r = await Rig.CreateAsync();
         await r.RegisterAsync();
         await r.ConfirmedAsync(r.Anna);
-        await r.Send(ConfirmBegin, null, r.Anna.Token);
+        await r.Send(RegisterBegin, null, r.Anna.Token);
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
         await r.Db.ExecAsync("delete from users where id = $1", r.Anna.Id);
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));

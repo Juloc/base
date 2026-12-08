@@ -153,6 +153,11 @@ public sealed class PageContext
     /// </summary>
     public string? StepToken => _app is { } app && _request.Cookies.TryGetValue(Cookies.StepName(app, _request.IsHttps), out var v) && v.Length is > 0 and <= 100 ? v : null;
 
+    /// <summary>
+    /// The token of a device the person asked the sign-in to remember (the cookie of <see cref="Cookies.DeviceName"/>, AUTH-18), or null when the request has none. It only names a device; the server looks it up by its hash for the person whose password was right.
+    /// </summary>
+    public string? DeviceToken => _app is { } app && _request.Cookies.TryGetValue(Cookies.DeviceName(app, _request.IsHttps), out var v) && v.Length is > 0 and <= 100 ? v : null;
+
     /// <summary>Who asks. Null only on a public page that someone opens without a session.</summary>
     public Caller? Caller { get; }
 

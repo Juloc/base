@@ -170,7 +170,7 @@ public class ConnectionsPageTests
         Assert.Contains(w.Hub.Url, await w.StoredAsync("hub.url"));
 
         // confirmed with the password: back on the page, and now the same post stores it
-        var ok = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "hub.secret"), ("next", Page));
+        var ok = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("purpose", "hub.secret"), ("next", Page));
         Assert.Equal(Page, StartAppKit.Location(ok.Response));
         var stored = await w.PostAsync("hub-save", ("hub_url", w.Hub.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret), ("hub_enabled", "1"));
         Assert.Equal(HttpStatusCode.SeeOther, stored.Response.StatusCode);
@@ -382,7 +382,7 @@ public class ConnectionsPageTests
         Assert.NotNull(resume);
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.secret'"));
         // the person proves and presses nothing more: the same post runs again with the kept form and stores the secret
-        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "hub.secret"), ("next", Page), ("resume", resume!));
+        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("purpose", "hub.secret"), ("next", Page), ("resume", resume!));
         Assert.Equal(Page, StartAppKit.Location(done.Response));
         Assert.Equal("settings.saved", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);
         Assert.NotEqual("", await w.StoredAsync("hub.secret"));
@@ -396,7 +396,7 @@ public class ConnectionsPageTests
         var keyResume = StartAppKit.ResumeId(key.Response);
         Assert.NotNull(keyResume);
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
-        var keyDone = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("proof", TestAccounts.Password), ("purpose", "ai.key"), ("next", Page), ("resume", keyResume!));
+        var keyDone = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("purpose", "ai.key"), ("next", Page), ("resume", keyResume!));
         Assert.Equal(Page, StartAppKit.Location(keyDone.Response));
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
         Assert.DoesNotContain(TestAiHub.Key, await w.StoredAsync("hub.app_key"));

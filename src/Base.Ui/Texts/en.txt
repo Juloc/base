@@ -190,7 +190,6 @@ copy.done = Copied
 copy.failed = Copying is not possible here. The text is selected.
 passkey.sign_in = Sign in with a passkey
 passkey.add = Add a passkey
-passkey.confirm = Confirm with a passkey instead
 passkey.or_password = or with a password
 passkey.name = Name of the passkey
 passkey.default_name = Passkey

@@ -154,7 +154,7 @@ public partial class PasskeyPageTests
         Assert.NotNull(resume);
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));        // nothing was removed without the proof
 
-        var done = await r.Kit.SendFormAsync("/confirm", r.Anna, ("proof", TestAccounts.Password), ("purpose", "passkey.remove"), ("next", url), ("resume", resume!));
+        var done = await r.Kit.SendFormAsync("/confirm", r.Anna, ("purpose", "passkey.remove"), ("next", url), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/account", StartAppKit.Location(done.Response));
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
@@ -187,7 +187,7 @@ public partial class PasskeyPageTests
     // ---- the confirm page ----
 
     [Fact]
-    public async Task The_confirm_page_offers_the_passkey_instead_only_to_a_person_who_has_one()
+    public async Task The_confirm_page_never_offers_a_passkey_it_is_one_button_for_everybody()
     {
         await using var r = await PasskeyTests.Rig.CreateAsync();
         await r.ClearProof();
@@ -195,18 +195,13 @@ public partial class PasskeyPageTests
         Assert.DoesNotContain("<b-passkey", without);
         Assert.Contains("action=\"/confirm\"", without);
 
+        // also a person who has a passkey: decision 418, the page asks for no password, no code and no passkey
         await OnePasskey(r);
         await r.ClearProof();
         var (_, html) = await r.Kit.VisitAsync("/confirm?purpose=people.delete&next=/people", r.Anna);
-        Assert.Equal("confirm", Part().Match(html).Groups[1].Value);
-        Assert.Contains("Confirm with a passkey instead", StartAppKit.Plain(html));
-        Assert.Contains("action=\"/confirm\"", html);                                          // the password form is all there as before (PAGE-01)
-        Assert.Matches(@"(?s)<b-passkey\b.*?<button[^>]*\bhidden\b", html);
-
-        // a person of the hub confirms at the hub, never with a local passkey
-        await r.Db.ExecAsync("update users set hub_sub = 'sub-anna', totp_confirmed = false where id = $1", r.Anna.Id);
-        var (_, hub) = await r.Kit.VisitAsync("/confirm?purpose=people.delete&next=/people", r.Anna);
-        Assert.DoesNotContain("<b-passkey", hub);
+        Assert.DoesNotContain("<b-passkey", html);
+        Assert.DoesNotContain("passkey", StartAppKit.Plain(html), StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("action=\"/confirm\"", html);
     }
 
     // ---- the address ----

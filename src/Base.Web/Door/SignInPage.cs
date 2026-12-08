@@ -7,7 +7,8 @@ namespace Base.Web.Door;
 
 /// <summary>
 /// The sign-in, step 1: name and password only (AUTH-01, decision 417). A failure shows the same words whatever was wrong (AUTH-08), keeps the name and empties the password;
-/// a lockout says how long to wait. A right password makes no session: the server keeps a pending second step (its token only in an HttpOnly cookie, never the password) and leads to <see cref="SignInCodePage"/>, which asks for the code (AUTH-06).
+/// a lockout says how long to wait. A right password makes no session: the server keeps a pending second step (its token only in an HttpOnly cookie, never the password) and leads to <see cref="SignInCodePage"/>, which asks for the code (AUTH-06); only a right password
+/// together with a remembered device of that person (its cookie, AUTH-18) makes the session at once.
 /// <c>next</c> (a path of this server, else the start) travels on to that page. A signed-in person goes to the start; while
 /// no account exists the page leads to the setup. While a hub is switched on and complete (and nobody is signed in) the button "Sign in with <name>" stands on top, as in 0.x (AUTH-13): a form that posts to the hub's begin door
 /// (<see cref="HubPaths.Begin"/>), with the next stop. The own form works whether the hub is there or not; a flow that failed comes back with <c>?hub_error=&lt;code&gt;</c>, and only a code that has a text is shown.
@@ -41,11 +42,13 @@ internal sealed class SignInPage(ReadSetupState setupState, SignIn signIn, ReadH
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
-        var result = await c.Run(signIn, new SignInInput(form.Get("user"), form.Get("password")));
+        var result = await c.Run(signIn, new SignInInput(form.Get("user"), form.Get("password"), c.DeviceToken));
         if (!result.Ok) return PageResult.Again(result.Error!);
-        // the password was right: no session yet, the code is asked for on the next page (the password goes no further than this request)
         var next = RequestChecks.LocalOrNull(form.Get("next"));
-        return PageResult.NextStep(SignInCodePage.Path + (next is null ? "" : "?next=" + Uri.EscapeDataString(next)), result.Value.StepToken);
+        // the password was right and this person's remembered device came with it (AUTH-18): the session is made, the code is not asked again
+        if (result.Value.Done is { } done) return PageResult.SignedIn(next ?? "/", done.Token, done.RecoveryLeft <= 3 ? "auth.recovery_few" : null);
+        // the password was right: no session yet, the code is asked for on the next page (the password goes no further than this request)
+        return PageResult.NextStep(SignInCodePage.Path + (next is null ? "" : "?next=" + Uri.EscapeDataString(next)), result.Value.StepToken!);
     }
 
     public override void Define(PageBody page)
