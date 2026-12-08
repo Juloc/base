@@ -89,12 +89,18 @@ public sealed class StateTag(string state) : IComponent
         _ => throw new ArgumentException("A state tag has no state '" + state + "' (ok, warn, blocked, hidden or waiting).", nameof(state)),
     };
 
-    public void Write(ref Html h)
+    public void Write(ref Html h) => Write(ref h, state, TextKey, Text, Icon, Fixed);
+
+    /// <summary>
+    /// The tag straight into the writer, for a cell of a table (a <c>static</c> lambda makes no object per row, decision 424): <c>StateTag.Write(ref h, "ok", "items.state.done")</c>. Every tag has the same width by default, so a column of them is even
+    /// (A8); the state is a word with an icon in a column of its own, never only a dot (C2).
+    /// </summary>
+    public static void Write(ref Html h, string state, string? textKey = null, string? text = null, string? icon = null, bool even = true)
     {
-        var (kind, icon) = Of(state);
-        h.Open(Tag.Span); h.Class("badge"u8); h.Class(kind); if (Fixed) h.Class("fixed"u8);
-        Base.Ui.Icon.Write(ref h, Icon ?? icon);
-        if (Text is not null) h.Text(Text); else h.T(TextKey ?? "state." + state);
+        var (kind, defaultIcon) = Of(state);
+        h.Open(Tag.Span); h.Class("badge"u8); h.Class(kind); if (even) h.Class("fixed"u8);
+        Base.Ui.Icon.Write(ref h, icon ?? defaultIcon);
+        if (text is not null) h.Text(text); else h.T(textKey ?? "state." + state);
         h.Close(Tag.Span);
     }
 }
