@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.36 (on dev; the release will be 2.0.0)
+
+*Three stopgaps of the Files app taken over (decision 427, CODE-07, UI-06, UI-08, UI-25).* (1) An icon beside words in a table cell, a paragraph or a link of one (`td a > .icon`, `p > .icon`) sits in the line, centred on the text, 8 px before it; no wrapper needed. Buttons, menu items and chips are left as they were. (2) `.badge.fixed` is 11em wide (was a minimum of 7em), enough for "Fehlgeschlagen"; a longer word is cut, never wrapped. (3) Without script the action pill with `SelectionForm` shows the bulk actions (no count, no clear button) and the table's own buttons under the table are hidden; with script nothing changes.
+
+**What breaks:** nothing. An app may drop its wrapper around icons in links, its wider `.badge.fixed` and its own bulk buttons under the table; a fixed tag is now exactly 11em, not "at least 7em".
+
 ## 2.0.0-dev.35 (on dev; the release will be 2.0.0)
 
 *The owner's UI rulebook* (8 Dec; decisions 423 to 426, rules UI-01 to UI-29; the readable source and the log of the owner's words is `docs/UI-RULES.md` in UI Designer). The settings: the first line of the settings menu is "‹ app" (the one way back), the app's own settings first, then System, then Me, "Sign out" last; the person at the foot of the menu (and the phone's avatar) is a link to `/account`, no popover; the foot holds only Settings and the person, the bell is in the title row (wide) or the head (phone). The explorer table: one bar (search, chips, select, an optional `Table.Status`), one "⋯" row menu, 36x20 switches and 28 px buttons in rows, groups as header rows in the table's own columns with one 16 px indent, two-line phone rows, `StateTag.Write` for a state column. Pages: on a phone with a back link the head carries the title and the big page title is hidden; settings pages are one column of at most 720 px (`.page.narrow`); `Layout("columns")` is a grid with `Card.Wide`/`Card.Tall`; many places on the phone's pill and chip rows fade at a cut edge; `Chart`/`Spark` without data write a short sentence. The walkthrough reports parts that stick out of their box (UI-06) and explorer rows outside 32 to 36 px (UI-17); `UiRuleTests` holds a ceiling on free spacing values in `kit.css`.
