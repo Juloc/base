@@ -17,7 +17,7 @@ public class TableFormsTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("c.more", "More"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.active", "Active"), ("table.details", "Show the details"),
-        ("table.select_row", "Select this row"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"));
+        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"));
 
     private static string Render(IComponent c)
     {
@@ -30,6 +30,33 @@ public class TableFormsTests
     private static int Count(string html, string pattern) => Regex.Matches(html, pattern).Count;
 
     private static readonly R A = new(G(1), "alpha", true), B = new(G(2), "beta", false), C = new(G(3), "gamma <&>", true);
+
+    [Fact]
+    public void An_explorer_writes_one_bar_with_the_head_the_select_toggle_and_the_status_and_the_groups_end_columns_exist_when_only_a_group_has_them()
+    {
+        // decision 424: the table writes the bar; the status stands at its right end with its one action; a group with a switch makes the switch column even when no row has one
+        TableGroup<R>[] groups = [new("example.com", [A]) { Count = 1, Active = new TableSwitch("/g/1/active", true, "table.active", "/back") }];
+        var html = Render(new Table<R>(new TableGroups<R>(groups), Columns, "t.empty")
+        {
+            Explorer = true,
+            Head = new El(Tag.Div, new T("c.name")).Class("table-bar-head"),
+            Status = new TableStatus(new T("c.more"), "/review", "c.name"),
+            Selection = new TableSelection<R>("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check)),
+        });
+        Assert.Equal(1, Count(html, "<div class=\"table-bar\">"));
+        Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn sm quiet t-select\"", html);
+        Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn sm\" href=\"/review\">Name</a></div>", html);
+        Assert.Equal(0, Count(html, "class=\"bulk-tools\""));             // the explorer has no second place for "Select"
+        Assert.Equal(3, Count(html, "class=\"c-active\""));               // the header's, the group head's and the row's own empty cell that keeps the column
+    }
+
+    [Fact]
+    public void A_state_tag_is_written_into_the_writer_for_a_cell_with_its_icon_its_word_and_one_width()
+    {
+        var html = Render(new Table<R>([A, B], [new("c.name", static (ref Html h, R r) => StateTag.Write(ref h, r.On ? "ok" : "waiting", "c.more"))], "t.empty"));
+        Assert.Equal(2, Count(html, "class=\"badge (ok|wait) fixed\""));
+        Assert.Equal(2, Count(html, ">More</span>"));
+    }
 
     [Fact]
     public void A_group_is_a_tbody_with_a_head_a_fold_button_a_count_and_a_switch_and_its_rows_stay_in_the_page_when_it_is_closed()
@@ -49,8 +76,9 @@ public class TableFormsTests
         Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"example.com\" checked>", html);
         Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"old.example.net\">", html);
         Assert.Contains("<span class=\"t-gname\">example.com</span><span class=\"t-gcount\">2</span>", html);
-        // the head spans the row: a check column, two columns and the switch column of the header (none here) make three cells
-        Assert.Contains("<td colspan=\"3\"><div class=\"t-ghead\">", html);
+        // the head has the cells of the rows' end columns (decision 424): the name spans the check column and the two columns, and the switch of the group stands in the switch column, under the header's
+        Assert.Contains("<td class=\"c-gname\" colspan=\"3\"><div class=\"t-ghead\">", html);
+        Assert.Contains("<td class=\"c-active\"><form method=\"post\" action=\"/g/1/active\">", html);
         // the group's switch: a small form with the token, where to come back to (encoded), and a button that posts the opposite
         Assert.Contains("<form method=\"post\" action=\"/g/1/active\"><input type=\"hidden\" name=\"_token\" value=\"form-token\"><input type=\"hidden\" name=\"next\" value=\"/back?x=1&amp;y=2\">", html);
         Assert.Contains("role=\"switch\" aria-checked=\"true\" aria-label=\"Active\"", html);
