@@ -48,7 +48,7 @@ public partial class PageBudgetTests
         foreach (var part in new[] { "shell;dur=", "data;dur=", "render;dur=", "total;dur=" }) Assert.Contains(part, response.Headers.GetValues("Server-Timing").Single());
 
         // 50 rows and a way to the next ones; the person's language is German
-        Assert.Equal(50, Regex.Matches(html, "<tr class=\"t-row\">").Count); // 50 rows (and the head row, which has no class)
+        Assert.Equal(50, Regex.Matches(html, "<tr class=\"t-row\"[ >]").Count); // 50 rows (and the head row, which has no class)
         Assert.Matches("href=\"\\?after=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("lang=\"de\"", html);
         Assert.Matches("Item &lt;[0-9]+&gt; &amp; more", html);      // a title is encoded (the list shows no note any more, as the 0.x list did not)
@@ -65,7 +65,7 @@ public partial class PageBudgetTests
         var second = await client.SendAsync(kit.Get("/" + next, member.Token));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.StartsWith("calls=1, trips=2, statements=2, ", second.Headers.GetValues("X-Base-Counts").Single());
-        Assert.Equal(50, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr class=\"t-row\">").Count);
+        Assert.Equal(50, Regex.Matches(await second.Content.ReadAsStringAsync(), "<tr class=\"t-row\"[ >]").Count);
     }
 
     [Fact]

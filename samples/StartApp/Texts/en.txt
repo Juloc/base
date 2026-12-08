@@ -16,6 +16,7 @@ items.none.title = Nothing found
 items.none.text = No entry matches the search or the filter.
 items.new = New entry
 items.add = Add
+items.open_page = Open page
 items.edit = Edit entry
 items.field.note_hint = Optional. Line breaks are kept.
 items.search = Search the list
