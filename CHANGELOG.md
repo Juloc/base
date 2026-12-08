@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.33 (on dev; the release will be 2.0.0)
+
+*Fix:* the catalogue's attachments example asked for a thumbnail of a made-up file, a 404 without script in every app without `Files` (found by Caddy's walkthrough). `Attachments.Thumbs` (default true) is false there.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.32 (on dev; the release will be 2.0.0)
 
 *The explorer table, the side panel of a list and the row menu (decision 421, KIT-02, PAGE-01, PERF-04, LIST-01).* `Table.Explorer` gives the table the look of the owner's mockups (a card with a bar and a foot, rows of 34 px, every second tinted, no lines, a phone with two-line rows) with `Head`, `Foot`, `Key`; `Column.SortKey` with `Table.Sort` (`TableSort.Parse` whitelists the key; links, no script needed); `Table.Panel` (`TablePanel`: a click opens the row's `SidePanel` part beside the table, `?panel=<id>` is the same without script) and `Table.RowMenu` (`TableMenu`: one template for all rows, opened by "⋯", a right click or a long press); columns can be widened by script and the widths are kept. `SidePanel` is a floating card now (`--panel-w` 420 px, no line); its Esc works while a closed menu is on the page. `Components/Script/menu-at.js` is the shared place of a list at the pointer. The start app's list uses all of it (sorted by cursor: `ReadItems` takes `Sort` and `Ascending`). **Changes for apps:** rows with a panel or a menu carry attributes (`<tr class="t-row" data-panel=... data-id=...>`); a test that counts `<tr class="t-row">` should allow them; the panel look changed for every `SidePanel`.
