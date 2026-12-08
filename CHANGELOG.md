@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.27 (on dev; the release will be 2.0.0)
+
+*Real icons of other apps on a desk (decision 414).* A hub that sets `DeskOptions.AppIcons` (app id to `ForeignAppIcon(Origin, Icon, AccentHue)`, from its memory) gets `GET /desk/icons/{id}.png` (`DeskPaths.Icon(id)` for `AppEntry.IconHref`): the app's own `/icon-192.png` when it is a small PNG, else a picture the base draws from the symbol and the hue. Session only, `RawDoors.Desk`. New `DeskPaths.Search` (public; the search page's address, so a host need not write `/desk/search`).
+
+*Fixes (decision 415).* The passkey part no longer asks the sign-in door on its own where no field asks for passkeys (the catalogue answered 503 in every app without an address). The widget showcase of the catalogue fits 375 px. `scripts/check-app.sh` no longer stops for a 2.0.0-dev copy (no v2 tag yet): it compares with the working tree and says so, so `tools/check.sh` of an app can end green again.
+
+**What breaks:** nothing. `RawDoors.Of` lists the icon door only for a host with `AppIcons`.
+
 ## 2.0.0-dev.26 (on dev; the release will be 2.0.0)
 
 *Page templates (decision 412).* The start app gets an overview page (`/overview`: numbers that link to the list, a chart of the last eight weeks, the latest entries, a tile to the files; `ReadOverview` in one statement) and a three-step import assistant (`/items/import`: paste, review, summary; `CreateItems` writes at most 50 entries in one transaction and checks again what the hidden fields carried). `docs/GUIDE.md` has a section "Page templates" (kind, file to copy, components). Fixed in `kit.css`: a bare `.done { display: none; }` hid the done steps of `FlowSteps`; it is `div.done` now.
