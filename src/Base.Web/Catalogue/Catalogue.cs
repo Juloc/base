@@ -217,7 +217,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options) : Page
         page.Title("catalog.title").Desktop(new DeskFrame(state, Apps, Path)
         {
             Query = _q,
-            SearchAt = options.Desk is null ? null : Base.Web.Desk.DeskSearchPage.Address,       // an app with a desk has the search of every source (decision 398)
+            SearchAt = options.Desk is null ? null : Base.Web.Desk.DeskPaths.Search,       // an app with a desk has the search of every source (decision 398)
             Frames = Framed,
             Windows = [new DeskWin(Apps[1], state.Windows[0], new El(Tag.Div, new El(Tag.H2, new Text("Next up")), dates).Class("d-demo")) { Live = _live }, new DeskWin(Apps[2], state.Windows[1], new El(Tag.Div, new El(Tag.H2, new Text("Notes")), new Text("A note about the week.")).Class("d-demo")) { Live = _live }, new DeskWin(Apps[0], state.Windows[2], new El(Tag.Div, new El(Tag.H2, new Text("Today")), tasks).Class("d-demo")) { Focus = true }],
             WidgetCatalog = WidgetsDemo.All, WidgetsOpen = _widgets,
