@@ -71,9 +71,9 @@ public class ConnectionsPageTests
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page, member, ("do", "hub-save"), ("hub_url", "https://hub.example.test"))).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.SendFormAsync(Page + "/hub/remove", member)).Response.StatusCode);
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
-        // the menu of the administrator has the place, the member's has not
-        Assert.Contains("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/", w.Admin.Who)).Html);
-        Assert.DoesNotContain("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/", member)).Html);
+        // the settings menu of the administrator has the area, the member's has not
+        Assert.Contains("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/settings", w.Admin.Who)).Html);
+        Assert.DoesNotContain("href=\"/settings/connections\"", (await w.Kit.VisitAsync("/settings", member)).Html);
     }
 
     // ---- the empty page ----

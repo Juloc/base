@@ -1649,7 +1649,7 @@ public class ConnectTests
         Assert.Contains($"href=\"{list}/{id}/revoke\"", html);
         Assert.DoesNotContain(key, html);                                                       // never a key
         Assert.DoesNotContain(ConnectRules.Hash(key), html);                                    // not even its hash
-        Assert.Contains($"href=\"{list}\"", (await w.Kit.VisitAsync("/", w.Admin.Who)).Html);   // a place of the person menu
+        Assert.Contains($"href=\"{list}\"", (await w.Kit.VisitAsync("/settings", w.Admin.Who)).Html);   // an area of the settings menu
 
         // who: a member sees and does nothing; an app without connect has no such page
         var member = await w.Kit.AddPersonAsync("mia", "member");
@@ -1745,7 +1745,7 @@ public class ConnectTests
         await using var w = await World.CreateAsync();
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync("/settings/connected-apps", w.Admin.Who)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"/settings/connected-apps/{Guid.NewGuid()}/revoke", w.Admin.Who)).Response.StatusCode);
-        Assert.DoesNotContain("/settings/connected-apps", (await w.Kit.VisitAsync("/", w.Admin.Who)).Html);
+        Assert.DoesNotContain("/settings/connected-apps", (await w.Kit.VisitAsync("/settings", w.Admin.Who)).Html);
     }
 
     [Fact]

@@ -430,7 +430,8 @@ var skippedBehaviours = new List<string>();
                 if (seed.ExitCode != 0) return "The step after the setup failed (WALK_AFTER_SETUP).";
             }
 
-            // the door with an account: sign out through the person menu's own form, walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code
+            // the door with an account: sign out through the form that ends the settings menu (decision 423), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code
+            await Open(address + "/settings");
             await Navigate("document.querySelector('form[action=\"/sign-out\"] button').click()");
             if (pictures.Count == 0 && recovery.Count > 0) await WalkAsync("sign-in", "/sign-in");
             await Open(address + "/sign-in");
