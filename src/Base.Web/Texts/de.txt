@@ -12,6 +12,13 @@ auth.use_app = Stattdessen Code aus der App
 auth.sign_in = Anmelden
 auth.sign_out = Abmelden
 auth.recovery_few = Nur noch wenige Wiederherstellungscodes übrig. Richte in den Einstellungen den Authenticator neu ein, dann gibt es neue.
+auth.next = Weiter
+auth.code_title = Code eingeben
+auth.code_line = Öffne die Authenticator-App und gib den angezeigten Code ein.
+auth.code_line_recovery = Gib einen deiner Wiederherstellungscodes ein. Jeder gilt nur einmal.
+auth.start_again = Neu beginnen
+auth.step_gone = Die Anmeldung hat zu lange gedauert oder wurde unterbrochen. Bitte neu beginnen.
+err.auth.step_gone = Die Anmeldung hat zu lange gedauert oder wurde unterbrochen. Bitte neu beginnen.
 
 setup.title = Einrichten
 setup.intro = Erster Start: dein Konto für {name}. Es verwaltet die Installation.
@@ -38,7 +45,7 @@ emergency.intro = Jemand mit Zugang zum Server hat diese Seite geöffnet. Sie le
 emergency.code = Notfall-Code
 emergency.code_placeholder = Notfall-Code aus dem Log
 
-err.auth.failed = Anmeldung fehlgeschlagen. Benutzername, Passwort und Code prüfen.
+err.auth.failed = Anmeldung fehlgeschlagen. Eingaben prüfen.
 err.setup.order = Bitte zuerst Benutzername und Passwort eingeben.
 err.emergency.closed = Der Notzugang ist nicht offen.
 

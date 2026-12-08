@@ -22,6 +22,8 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
 
     public const string Cookie = "startapp_sid";
     public const string SecureCookie = "__Host-startapp_sid";
+    public const string StepCookie = "startapp_step";
+    public const string SecureStepCookie = "__Secure-startapp_step";
 
     public WebApplication App { get; private set; } = null!;
     public HttpClient Client { get; private set; } = null!;

@@ -91,13 +91,21 @@ public partial class DoorFieldsTests
         await kit.Accounts.SetUpAsync("jul");
 
         async Task<string> Page(string url) => await (await kit.Client.SendAsync(new HttpRequestMessage(HttpMethod.Get, url), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        var normal = await Page("/sign-in");
-        Assert.Matches("""<button class="btn ghost icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password"[^>]*>""", normal);
-        Assert.Contains("autocomplete=\"current-password\"", normal);
+        var first = await Page("/sign-in");
+        Assert.Matches("""<button class="btn ghost icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password"[^>]*>""", first);
+        Assert.Contains("autocomplete=\"current-password\"", first);
+        Assert.DoesNotContain("name=\"code\"", first);                                    // the code is asked in the second step (decision 417)
+
+        // the second step: the person has given the password, the cookie of the pending step comes with the visit
+        var begun = await kit.Client.SendAsync(new HttpRequestMessage(HttpMethod.Post, "/sign-in") { Content = new FormUrlEncodedContent([new("user", "jul"), new("password", TestAccounts.Password)]), Headers = { { "Origin", kit.Origin } } }, TestContext.Current.CancellationToken);
+        var step = StartAppKit.StepCookie + "=" + StartAppKit.SetCookie(begun, StartAppKit.StepCookie).Value;
+        async Task<string> StepPage(string url) { var req = new HttpRequestMessage(HttpMethod.Get, url); req.Headers.Add("Cookie", step); return await (await kit.Client.SendAsync(req, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken); }
+        var normal = await StepPage("/sign-in/code");
+        Assert.DoesNotMatch(@"id=""f-password""", normal);                                  // no password on this page
         var code = Regex.Match(normal, """<input class="input code" id="f-code"[^>]*>""").Value;
         foreach (var part in new[] { "autocomplete=\"one-time-code\"", "inputmode=\"numeric\"", "maxlength=\"6\"", "pattern=\"[0-9]{6}\"" }) Assert.Contains(part, code);
 
-        var recovery = Regex.Match(await Page("/sign-in?recovery=1"), """<input class="input code" id="f-code"[^>]*>""").Value;
+        var recovery = Regex.Match(await StepPage("/sign-in/code?recovery=1"), """<input class="input code" id="f-code"[^>]*>""").Value;
         Assert.DoesNotContain("pattern=", recovery);
         Assert.DoesNotContain("maxlength=\"6\"", recovery);
         Assert.DoesNotContain("data:text/plain", normal);

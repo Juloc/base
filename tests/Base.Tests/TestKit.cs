@@ -68,6 +68,7 @@ internal sealed class TestAccounts
     public SetupCode SetupCode { get; } = new("TEST-CODE-0000");
     public AccountService Service { get; }
     public InviteStore Invites { get; }
+    public SignInStepStore SignInSteps { get; }
     public PeopleService People { get; }
     public HubAccounts Hub { get; }
     public AppRoles Roles { get; } = new([new(Base.Accounts.Roles.Admin, new Localized("Administrator")), new("member", new Localized("Member")), new("viewer", new Localized("Viewer"))]);
@@ -80,8 +81,9 @@ internal sealed class TestAccounts
         Users = new UserStore(db.Data, new SecretBox(TestKeys.Key));
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
+        SignInSteps = new SignInStepStore(db.Data);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
         Invites = new InviteStore(db.Data, Clock);
         People = new PeopleService(Users, Sessions, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, NullLogger<PeopleService>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
