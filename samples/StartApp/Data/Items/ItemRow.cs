@@ -4,6 +4,7 @@ namespace StartApp.Items;
 internal static class ItemWords
 {
     public static string State(bool done) { if (done) return "items.state.done"; return "items.state.open"; }
+    public static string Tag(bool done) { if (done) return "ok"; return "waiting"; }     // the state of a StateTag
     public static string BadgeKind(bool done) { if (done) return "ok"; return "accent"; }
     public static string Toggle(bool done) { if (done) return "items.mark_open"; return "items.mark_done"; }
 }

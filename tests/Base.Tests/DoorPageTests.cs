@@ -500,8 +500,8 @@ public partial class DoorPageTests
         var token = await db.ScalarAsync<string>("select form_token from sessions");
 
         // the page has the button: a small form with the token of the session
-        var (_, home) = await Send(kit, Get(kit, "/", cookie));
-        Assert.Contains("<form method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"" + token + "\">", home);       // in the person menu of the shell
+        var (_, home) = await Send(kit, Get(kit, "/settings", cookie));
+        Assert.Contains("<form method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"" + token + "\">", home);       // the last entry of the settings menu
         Assert.Contains("Sign out</span></button>", home);
 
         // a get is no sign-out (a link must never do it)
