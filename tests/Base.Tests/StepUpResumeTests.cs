@@ -83,10 +83,10 @@ public class StepUpResumeTests
         public Task<(HttpResponseMessage Response, string Html)> PostAsync(TestPerson? who = null) =>
             Kit.SendFormAsync(Url, who ?? Admin.Who, ("name", "Ada"), ("secret", Secret));
 
-        /// <summary>The confirm page's own form with the right password and the id of the kept post.</summary>
-        public Task<(HttpResponseMessage Response, string Html)> ConfirmAsync(string? resume, TestPerson? who = null, string proof = TestAccounts.Password, string? next = null)
+        /// <summary>The confirm page's own form (its one button, decision 418) with the id of the kept post.</summary>
+        public Task<(HttpResponseMessage Response, string Html)> ConfirmAsync(string? resume, TestPerson? who = null, string? next = null)
         {
-            (string, string)[] fields = [("proof", proof), ("purpose", "test.step"), ("next", next ?? Url), .. resume is null ? Array.Empty<(string, string)>() : [("resume", resume)]];
+            (string, string)[] fields = [("purpose", "test.step"), ("next", next ?? Url), .. resume is null ? Array.Empty<(string, string)>() : [("resume", resume)]];
             return Kit.SendFormAsync("/confirm", who ?? Admin.Who, fields);
         }
 
@@ -187,12 +187,9 @@ public class StepUpResumeTests
         var posted = await w.PostAsync();
         var resume = StartAppKit.ResumeId(posted.Response)!;
         var confirmPage = await w.Kit.VisitAsync(StartAppKit.Location(posted.Response), w.Admin.Who);
-        var wrong = await w.ConfirmAsync(resume, proof: "not the password");                         // a wrong proof shows the form again, still without the kept post
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
-        Assert.Contains($"name=\"resume\" value=\"{resume}\"", wrong.Html);                         // and keeps the id for the next try
         var done = await w.ConfirmAsync(resume);
 
-        foreach (var text in new[] { posted.Html, confirmPage.Html, wrong.Html, done.Html, StartAppKit.Location(posted.Response), StartAppKit.Location(done.Response), string.Join(" ", done.Response.Headers.Select(h => h.Key + string.Join("", h.Value))) })
+        foreach (var text in new[] { posted.Html, confirmPage.Html, done.Html, StartAppKit.Location(posted.Response), StartAppKit.Location(done.Response), string.Join(" ", done.Response.Headers.Select(h => h.Key + string.Join("", h.Value))) })
             Assert.DoesNotContain(Secret, text);
         Assert.DoesNotContain(Secret, w.Kit.Logs.All);
         // not in any table (every text of every column of the whole database, as a row's text)
@@ -230,7 +227,7 @@ public class StepUpResumeTests
         Assert.Equal(HttpStatusCode.OK, offered.Response.StatusCode);
         Assert.Contains("Continue", StartAppKit.Plain(offered.Html));
         Assert.Empty(w.Step.Ran);
-        var go = await w.ConfirmAsync(resume, proof: "");
+        var go = await w.ConfirmAsync(resume);
         Assert.Equal(w.Url, StartAppKit.Location(go.Response));
         Assert.Single(w.Step.Ran);
     }

@@ -94,7 +94,7 @@ public class StepUpPageTests
     }
 
     [Fact]
-    public async Task The_confirm_page_asks_for_the_password_leads_back_and_counts_a_wrong_one()
+    public async Task The_confirm_page_is_one_button_leads_back_and_a_forged_press_confirms_nothing()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
@@ -107,24 +107,30 @@ public class StepUpPageTests
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         var text = StartAppKit.Plain(html);
         Assert.Contains("Confirm it is you", text);
-        Assert.Contains("Enter your password. The confirmation then holds on this device for five minutes.", text);
+        Assert.Contains("Press the button to confirm. The confirmation then holds on this device for five minutes.", text);
         Assert.Contains("name=\"purpose\" value=\"test.step\"", html);
         Assert.Contains($"name=\"next\" value=\"{back}\"", html);
+        // decision 418: the page asks for nothing to type: no password, no code, no passkey; one button
+        Assert.DoesNotContain("name=\"proof\"", html);
+        Assert.DoesNotContain("type=\"password\"", html);
+        Assert.DoesNotContain("<b-passkey", html);
+        Assert.Contains(">Confirm<", html);
 
-        // a wrong password stands at its field and is counted: written to the history and, in the end, locked like a sign-in
-        var wrong = await kit.SendFormAsync("/confirm", admin.Who, ("proof", "not the password"), ("purpose", "test.step"), ("next", back));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
-        Assert.Contains("The current password is not right.", wrong.Html);
-        Assert.Contains("stepup.failed", string.Join(' ', await db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+        // a press without the token of the form, or from another origin, confirms nothing (SEC-04)
+        var forged = new[] { new KeyValuePair<string, string>("purpose", "test.step"), new KeyValuePair<string, string>("next", back) };
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/confirm", admin.Who, null, forged), TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post("/confirm", admin.Who, admin.Who.FormToken, forged, origin: "https://evil.example"), TestContext.Current.CancellationToken)).StatusCode);
         Assert.Null(await db.ScalarAsync<DateTimeOffset?>("select confirmed_at from sessions where user_id = $1", admin.Id));
+        Assert.DoesNotContain("stepup.confirmed", string.Join(' ', await db.Data.QueryAsync("select event from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
 
-        // the right password: back to where the person came from, with a hint, and the proof stands
-        var ok = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("purpose", "test.step"), ("next", back));
+        // the press: back to where the person came from, with a hint, the confirmation stands and the history says what it was for. A "proof" an old form might still send is not read.
+        var ok = await kit.SendFormAsync("/confirm", admin.Who, ("proof", "ignored"), ("purpose", "test.step"), ("next", back));
         Assert.Equal(HttpStatusCode.SeeOther, ok.Response.StatusCode);
         Assert.Equal(back, StartAppKit.Location(ok.Response));
-        Assert.Contains("stepup.ok", string.Join(' ', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+        Assert.Contains("stepup.confirmed test.step", string.Join(' ', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
+        Assert.DoesNotContain("ignored", string.Join(' ', await db.Data.QueryAsync("select coalesce(detail, '') from account_audit", r => r.GetString(0), TestContext.Current.CancellationToken)));
         Assert.True(await db.ScalarAsync<bool>("select confirmed_at is not null from sessions where user_id = $1", admin.Id));
-        // while the proof stands the confirm page leads on at once
+        // while the confirmation stands the confirm page leads on at once
         Assert.Equal("/people", StartAppKit.Location((await kit.VisitAsync("/confirm?next=%2Fpeople", admin.Who)).Response));
     }
 
@@ -145,38 +151,38 @@ public class StepUpPageTests
             // (the person menu's forms come back to this very page, a path of this server, whose query holds what was asked: that is no way to another server)
             Assert.DoesNotMatch("name=\"next\" value=\"(https?:|//|\\\\|javascript:)", visit.Html);
             Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/\"><input type=\"hidden\" name=\"purpose\" value=\"\">", visit.Html);
-            var posted = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", next));
+            var posted = await kit.SendFormAsync("/confirm", admin.Who, ("next", next));
             Assert.Equal("/", StartAppKit.Location(posted.Response));
         }
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
-        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", "/people"))).Response));
+        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync("/confirm", admin.Who, ("next", "/people"))).Response));
         // the confirm page is for a person who is signed in
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/confirm", null)).Response.StatusCode);
     }
 
     [Fact]
-    public async Task Wrong_proofs_lock_the_confirmation_like_a_sign_in_and_the_hub_way_without_a_hub_says_it_is_off()
+    public async Task A_person_of_the_hub_confirms_with_the_same_button_and_a_press_is_never_a_failure_that_counts()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
 
-        var last = HttpStatusCode.OK;
-        var tries = 0;
-        for (; tries < 20 && last != HttpStatusCode.TooManyRequests; tries++)
-            last = (await kit.SendFormAsync("/confirm", admin.Who, ("proof", "wrong " + tries), ("next", "/"))).Response.StatusCode;
-        Assert.Equal(HttpStatusCode.TooManyRequests, last);
-        var locked = await kit.SendFormAsync("/confirm", admin.Who, ("proof", TestAccounts.Password), ("next", "/"));
-        Assert.Equal(HttpStatusCode.TooManyRequests, locked.Response.StatusCode);
-        Assert.Contains("Too many attempts.", locked.Html);
-        Assert.Null(await db.ScalarAsync<DateTimeOffset?>("select confirmed_at from sessions where user_id = $1", admin.Id));
+        // there is nothing to get wrong, so nothing locks: twenty presses are twenty presses
+        for (var tries = 0; tries < 20; tries++)
+        {
+            await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
+            Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/confirm", admin.Who, ("purpose", "test.step"), ("next", "/"))).Response.StatusCode);
+        }
+        Assert.DoesNotContain(await kit.Accounts.Audit.ListForUserAsync(admin.Id, 50), e => e.Event == "stepup.failed");
 
-        // a person of the hub without a password here confirms at the hub (the whole way is HubPageTests); while no hub is on, the page says so and only offers the way back
+        // a person of the hub has no password here and asks for nothing else: the same page, the same button
         var hubPerson = await kit.Accounts.Hub.SignInAsync(new HubIdentity("hub-sub-1", "hub-sid-1", "hubby", "member"), TestAccounts.Ip, "agent");
         await db.ExecAsync("update sessions set confirmed_at = null where user_id = (select id from users where name = 'hubby')");
-        var (page, html) = await kit.VisitAsync("/confirm?next=%2F", new TestPerson(Guid.Empty, hubPerson.Value.Token, ""));
+        var who = new TestPerson(Guid.Empty, hubPerson.Value.Token, "");
+        var (page, html) = await kit.VisitAsync("/confirm?next=%2F", who);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Contains("Signing in through the centre is switched off.", StartAppKit.Plain(html));
+        Assert.Contains("Press the button to confirm.", StartAppKit.Plain(html));
         Assert.DoesNotContain("name=\"proof\"", html);
+        Assert.DoesNotContain("Sign in at", StartAppKit.Plain(html));
     }
 }

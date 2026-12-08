@@ -571,13 +571,13 @@ public partial class HubPageTests
         Assert.Contains("This device", text);
         Assert.Contains("Security history", text);
         Assert.Contains("Signed in through the centre", text);
-        Assert.Equal("calls=2, trips=3, statements=9", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=2, trips=3, statements=10", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
     }
 
     // ---- AUTH-15: a person of the hub confirms it is them with a fresh sign-in there ----
 
     [Fact]
-    public async Task A_person_of_the_hub_confirms_with_a_fresh_sign_in_there_and_the_old_session_is_replaced()
+    public async Task The_confirm_door_of_the_hub_still_asks_the_hub_to_sign_the_person_in_again_and_replaces_the_old_session()
     {
         await using var w = await World.CreateAsync();
         // a sign-in the hub let through without asking (its own session is an hour old) is no proof
@@ -587,15 +587,13 @@ public partial class HubPageTests
         var (page, html) = await w.Kit.VisitAsync(confirm, who);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         var text = StartAppKit.Plain(html);
-        Assert.Contains("Sign in at Test Hub once more.", text);
-        Assert.Contains("Sign in at Test Hub", text);
-        Assert.DoesNotContain("name=\"proof\"", html);                                     // she has no password here: nothing to type
-        Assert.Contains($"action=\"{HubPaths.Confirm}\"", html);
+        // decision 418: the page is one button for everybody, also for her; it no longer leads to the hub (the door below stays for a post of its own)
+        Assert.Contains("Press the button to confirm.", text);
+        Assert.DoesNotContain("Sign in at Test Hub", text);
+        Assert.DoesNotContain("name=\"proof\"", html);
+        Assert.DoesNotContain($"action=\"{HubPaths.Confirm}\"", html);
         Assert.Contains("name=\"purpose\" value=\"dns.key\"", html);
         Assert.Contains("name=\"next\" value=\"/items/new\"", html);
-        // whatever is typed confirms nothing: the password form is not even there, and a post of it is refused as a wrong proof
-        var typed = await w.Kit.SendFormAsync("/confirm", who, ("proof", TestAccounts.Password), ("purpose", "dns.key"), ("next", "/items/new"));
-        Assert.NotEqual(HttpStatusCode.SeeOther, typed.Response.StatusCode);
 
         // the hub is asked to sign her in again, not to pass an old sign-in through
         async Task<(string Url, string Flow)> BeginConfirmAsync()
@@ -616,8 +614,7 @@ public partial class HubPageTests
         Assert.Null(other.Session);
         Assert.True(await w.AliveAsync(old));
         Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub = 'sub-ben'"));
-        var (_, shown) = await w.Kit.VisitAsync(other.Where, who);
-        Assert.Contains("Another person signed in at the centre.", StartAppKit.Plain(shown));
+        Assert.Equal(HttpStatusCode.OK, (await w.Kit.VisitAsync(other.Where, who)).Response.StatusCode);       // the confirm page shows (the code of the failure is not told any more: nothing leads there)
 
         // the hub answers with an old sign-in again: no proof
         (url, flow) = await BeginConfirmAsync();
