@@ -39,6 +39,13 @@ public sealed class PageAttribute : Attribute
     public bool NeverFramed { get; init; }
 
     /// <summary>
+    /// The page's script makes &lt;style&gt; elements (the DOM renderer of a terminal library does): the answer gets a fresh nonce, <c>style-src-elem 'self' 'nonce-…'</c> in its policy and the nonce in
+    /// <c>&lt;meta name="style-nonce"&gt;</c> for the script to put on its elements (SEC-02, decision 420). <c>script-src</c> and style attributes stay as strict as on every other page.
+    /// A page that does not say so has no nonce. The pages that do are listed in a test.
+    /// </summary>
+    public bool StyleNonce { get; init; }
+
+    /// <summary>
     /// The workspace this page shows, one of the four that are script by nature (PAGE-01, decision 389); none for every other page. A page that shows a <see cref="WorkspaceStart"/> must name it here, and only these pages
     /// may need script. The answer carries <c>X-Base-Workspace</c> with its name.
     /// </summary>

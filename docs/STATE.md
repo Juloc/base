@@ -15,6 +15,10 @@ The hand-over page for the next chat. `dev` = 2.0.0-dev.30 (a confirmation is on
 - 8 Dec: real icons of other apps on a desk (414, `DeskOptions.AppIcons`, `/desk/icons/<id>.png`), `DeskPaths.Search` public; fixes (415): passkey autofill without a field, catalogue widgets at 375 px, check-app.sh with a 2.0.0-dev copy (no v2 tag needed).
 - Page templates, all eight (412, 413): list, detail, form, settings were there; new: overview `/overview`, import assistant `/items/import`, month grid `MonthGrid` + `/timeline` (items got a `due` day), files view (list/grid, sort, thumbnails). Table in GUIDE "Page templates".
 
+## Paused (8 Dec, the owner said stop)
+
+On branch `claude/project-thread-c0qj45`, NOT on `dev`: two-step sign-in (417), one-button confirm (418), remember device 30 days (419), vendored libraries + style nonce (420); `dev` has up to 416. The owner: base 2.0 is NOT done. Side menu, overall design and layout, tables and admin settings are unusable for him; earlier feedback was not applied. Next: collect his design feedback, ask him by cards what goes in, mockups PC (dense) and phone, build only after his OK; then Caddy as the first app.
+
 ## Next, in this order (the owner's choices)
 
 1. Nothing open from the 7 December list. Known small points: a fresh picture shows an empty tile until its thumbnail exists; old files get no thumbnail; MonthGrid not in `Kit/demo.html`; week starts Monday (no setting). Ask the owner what comes next (KI-Freigaben in JulOS may bring base wishes).

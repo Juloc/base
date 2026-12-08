@@ -696,3 +696,22 @@ Move the existing rows by a migration of the app: `google_connection` to `outsid
 - **Tree rows do not fold (closed, not built):** `Table.Children` shows the children of a row always. A fold would have to hide exactly the rows of one parent, and CSS can only do that for rows that share an ancestor with the parent's check box: that needs a `<tbody>` for each parent with its children, and a group already is a `<tbody>` (they cannot nest), so it would break groups; without that, a sibling selector hides the children of every later parent too, or only the first child, and a deeper level cannot be scoped at all. Script would be the way (a fold that hides rows by their level), and a fold of rows by script is what the page must not need (PAGE-01). A page that needs a fold shows the children on the row's own page (`Detail`, or a link), or uses `TableGroup` (a block folds as a whole).
 - **A step-up is one button (decision 418, AUTH-15):** a service that names `StepUp` leads the person to `/confirm`, which shows the words `stepup.for.<purpose>` (give your purpose a text in both languages) and one button; no password, code or passkey is asked, and a step that spends the proof asks for a fresh press each time. The AI never presses it. An app changes nothing; a test that confirms posts the page's own form (`purpose`, `next`, `resume`) with the token of the session, no proof field.
 - **Remember this device (decision 419, AUTH-18):** `/sign-in/code` has a box "Remember this device for 30 days"; ticked, a right code makes a device cookie (path `/sign-in`, `PageContext.DeviceToken`, `PageResult.SignedIn(..., deviceToken)`), and `/account` lists the devices with a button each. The first step then skips the code for a right password and a valid device of that person (`SignInBegun.Done`). An app changes nothing; `TestAccounts` takes a `RememberedDeviceStore` (`new AccountService(..., signInSteps, devices, ...)`, `new PeopleService(users, sessions, devices, ...)`).
+
+## A browser library of someone else: vendor it (decision 420, CODE-06, SEC-02)
+
+An app that needs a library in the browser (a terminal, a chart) copies its built files into the repository; there is no npm and no build step.
+
+1. Put the files in `src/<App>/Vendor/<library>/` as the library publishes them (`xterm.js`, `xterm.css`, `addon-fit.js`), with a `VERSION` file (the version and where the files came from) and the library's `LICENSE`. Only `.js`, `.css` and `.woff2`, each at most 2 MiB; no html, svg or wasm. Update it by replacing the copy and the `VERSION`.
+2. Embed them in the csproj (the base's own files and your page files are embedded the same way): `<EmbeddedResource Include="Vendor\**\*.js;Vendor\**\*.css;Vendor\**\*.woff2" LogicalName="assets/v/%(RecursiveDir)%(Filename)%(Extension)" />`. A name or type that is not allowed stops the start.
+3. A page links them like its own files, in the order they must run: `h.Use("v/xterm/xterm.css"); h.Use("v/xterm/xterm.js"); h.Use("v/xterm/addon-fit.js");` and then its own `p/<Page>.js`. They come under `/a/<build id>/v/xterm/...` with the strict headers and long caching. A script of the library is a module script: a library that only sets a global (`Terminal`) works; one that needs `window` to be the top-level `this` does not.
+
+If the library writes `<style>` elements (the DOM renderer of xterm does; its WebGL renderer does not), declare it on the page, `[Page("/terminal", "terminal.use", StyleNonce = true)]`. The answer then has `style-src-elem 'self' 'nonce-…'` with a new nonce each time, and `<meta name="style-nonce" content="…">`. The page's script reads it and gives it to the library, or sets it on every `<style>` made while the terminal opens:
+
+```js
+const nonce = document.querySelector('meta[name="style-nonce"]').content;
+const make = document.createElement.bind(document);
+document.createElement = (tag, o) => { const el = make(tag, o); if (String(tag).toLowerCase() === 'style') el.nonce = nonce; return el; };
+const term = new Terminal({ cursorBlink: true });   // restore createElement after term.open(...) when it is done
+```
+
+`style` attributes made as markup and `script-src` stay blocked as on every page; `el.style.x = ...` in script is not a CSP matter. List the pages of your app that declare `StyleNonce` in a test, so none gets it by accident (see `VendorTests.Only_the_listed_pages_declare_the_style_nonce`).
