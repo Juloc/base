@@ -182,6 +182,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     {
         if (info.NeverFramed) ctx.Items.Remove(Base.Service.SecurityHeaders.FrameKey);
         if (isWidget) ctx.Items[Base.Service.SecurityHeaders.WidgetPageKey] = true;
+        if (info.StyleNonce) ctx.Items[Base.Service.SecurityHeaders.StyleNonceKey] = Base.Service.SecurityHeaders.NewStyleNonce();
         Base.Service.SecurityHeaders.Apply(ctx);
     }
 
@@ -529,7 +530,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
         b.Close(Tag.Body);
         b.Close(Tag.Html);
-        PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses, shell?.Installable ?? false, shell?.Look);
+        PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses, shell?.Installable ?? false, shell?.Look, ctx.Items[Base.Service.SecurityHeaders.StyleNonceKey] as string);
         var t3 = Stopwatch.GetTimestamp();
 
         var bytes = head.WrittenCount + content.WrittenCount;
