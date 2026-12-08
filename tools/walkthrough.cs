@@ -356,7 +356,7 @@ var skippedBehaviours = new List<string>();
                       if (ps.display === 'contents') continue;
                       if (ps.overflowX !== 'visible' || ps.overflowY !== 'visible' || ps.position === 'fixed' || ps.transform !== 'none' || p.matches(':popover-open, .sr-only') || (ps.display === 'none')) return null;
                       if (p === document.body || p === d) break;
-                      if (!box && isBox(ps)) { box = p; break; }
+                      if (!box && isBox(ps)) box = p;
                     }
                     let miss = 0;
                     if (q.right > w + 1) miss = Math.round(q.right - w); else if (q.left < -1) miss = Math.round(-q.left);
@@ -376,7 +376,7 @@ var skippedBehaviours = new List<string>();
                     if (x) { outside.push(x); if (outside.length >= 6) break; }
                   }
                   // UI-C1: rows of an explorer table are 32 to 36 px high on a wide window
-                  const tall = w >= 1000 ? [...document.querySelectorAll('table.t-explorer tr.t-row')].filter((tr) => tr.getBoundingClientRect().height > 0).map((tr) => Math.round(tr.getBoundingClientRect().height)).filter((h) => h < 32 || h > 36) : [];
+                  const tall = w >= 1000 ? [...document.querySelectorAll('.t-explorer tr.t-row')].filter((tr) => tr.getBoundingClientRect().height > 0).map((tr) => Math.round(tr.getBoundingClientRect().height)).filter((h) => h < 32 || h > 36) : [];
                   const parts = [...document.querySelectorAll('b-deferred')];
                   const deferred = { total: parts.length, srcs: parts.map((e) => e.dataset.src),
                     pending: parts.filter((e) => e.dataset.state !== 'done' && e.dataset.state !== 'failed').length, failed: parts.filter((e) => e.dataset.state === 'failed').length,
