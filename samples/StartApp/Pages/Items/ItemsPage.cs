@@ -85,6 +85,8 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
             new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly))).Class("table-bar");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
         var openId = _open?.Id;
+        var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
+            new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) : null;
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
         {
             LabelKey = "items.title",
@@ -98,8 +100,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)
             RowMenu = _canWrite ? RowMenuWrite : RowMenuRead,
             // several entries can be chosen and deleted together; only a person who may write is offered it
-            Selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
-                new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) : null,
+            Selection = selection,
             Empty = empty,
             Actions = _canWrite ? (ref Html h, ItemRow r) =>
             {
@@ -109,6 +110,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         });
         if (_open is { } entry) page.Add(ItemPanel.Build(entry, _canWrite, Address(_openParam, null), here));
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true });
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
     }
 }

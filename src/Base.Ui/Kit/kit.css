@@ -3915,7 +3915,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .cat-demo .area-list { display: flex; }
 
 /* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
-.action-pill { gap: var(--s1); padding: 6px; box-shadow: var(--shadow-float); }
+.action-pill { gap: var(--s1); padding: 6px; background: color-mix(in oklab, var(--surface) 97%, transparent); box-shadow: var(--shadow-float); }     /* nearly solid: a row behind it must not show through the words */
 .action-pill .btn { min-height: 46px; border-radius: var(--r-btn); }
 .action-pill .btn.ghost, .action-pill .btn.quiet { border-color: transparent; }
 b-pillsel.pill-sel { display: flex; align-items: center; gap: var(--s1); }
@@ -3937,6 +3937,7 @@ b-pillsel.pill-sel[hidden] { display: none; }
 /* a tag has an icon of its kind (the colour is never the only sign, KIT-05); .fixed gives every tag of a column one width */
 .badge > .icon { width: 14px; height: 14px; flex: none; stroke-width: 2; }
 .badge.fixed { min-width: 7em; justify-content: center; }
+@container t-table (max-width: 799px) { .t-sub-m .badge.fixed { min-width: 0; } }     /* the second line of a phone row is plain text: no room kept for a column */
 
 /* ---------- the variants of cards and lists (COLOR-01, decision 387) ----------
  * The app's default stands on <html> (data-cards, data-lists); a single card or list names its own as a class (v-flat, v-dense, ...), which wins over the default (the default selectors leave out what has a v- class).

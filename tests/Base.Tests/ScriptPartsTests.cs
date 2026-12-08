@@ -189,7 +189,7 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, an explorer table whose rows are links, open a panel and a menu (Menu.js, SidePanel.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/SidePanel.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/ActionPill.js", "c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/SidePanel.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
