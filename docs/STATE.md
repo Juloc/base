@@ -15,9 +15,9 @@ The hand-over page for the next chat. `dev` = 2.0.0-dev.30 (a confirmation is on
 - 8 Dec: real icons of other apps on a desk (414, `DeskOptions.AppIcons`, `/desk/icons/<id>.png`), `DeskPaths.Search` public; fixes (415): passkey autofill without a field, catalogue widgets at 375 px, check-app.sh with a 2.0.0-dev copy (no v2 tag needed).
 - Page templates, all eight (412, 413): list, detail, form, settings were there; new: overview `/overview`, import assistant `/items/import`, month grid `MonthGrid` + `/timeline` (items got a `due` day), files view (list/grid, sort, thumbnails). Table in GUIDE "Page templates".
 
-## Paused (8 Dec, the owner said stop)
+## Design round (8 Dec)
 
-On branch `claude/project-thread-c0qj45`, NOT on `dev`: two-step sign-in (417), one-button confirm (418), remember device 30 days (419), vendored libraries + style nonce (420); `dev` has up to 416. The owner: base 2.0 is NOT done. Side menu, overall design and layout, tables and admin settings are unusable for him; earlier feedback was not applied. Next: collect his design feedback, ask him by cards what goes in, mockups PC (dense) and phone, build only after his OK; then Caddy as the first app.
+The owner: base 2.0 is NOT done; design first. His answers and the mockups: project files `design/base-redesign/` (index.html). Being built: Explorer table + side panel (421), settings menu switch + action pill + status badges with icons (422). Then Caddy as the first app on it (graphite accent).
 
 ## Next, in this order (the owner's choices)
 
