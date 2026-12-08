@@ -515,6 +515,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             foreach (var c in body.Children)
             {
                 if (c is ActionBar bar) (bars ??= []).Add(bar);
+                else if (c is SettingsAreas) ShellFrame.AreaList(ref b, shell, scope);
                 else c.Write(ref b);
             }
             b.Close(Tag.Div);
