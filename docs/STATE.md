@@ -1,6 +1,6 @@
 # State of base (2026-12-08)
 
-The hand-over page for the next chat. `dev` = 2.0.0-dev.28, every slice below merged, full tests green (1576), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
+The hand-over page for the next chat. `dev` = 2.0.0-dev.29 (the sign-in in two steps, decision 417), every slice below merged, full tests green (1576), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
 
 ## Done in 2.0 (decisions 388 to 415)
 
