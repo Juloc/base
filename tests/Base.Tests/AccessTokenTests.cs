@@ -243,8 +243,8 @@ public class AccessTokenTests
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/settings/access-tokens", vic)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{Guid.NewGuid()}/revoke", vic)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await MakeAsync(kit, vic, person: vic.Id)).Response.StatusCode);
-        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/", vic)).Html);          // a place of the person menu for every signed-in person
-        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/", mia)).Html);
+        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/settings", vic)).Html);          // an area of the settings menu for every signed-in person
+        Assert.Contains("href=\"/settings/ai-tools\"", (await kit.VisitAsync("/settings", mia)).Html);
 
         // the administrator makes one for mia: it is mia's (she is the person it acts as), and both histories say who made it
         var forMia = await MakeAsync(kit, admin.Who, "for mia", "30", person: mia.Id);

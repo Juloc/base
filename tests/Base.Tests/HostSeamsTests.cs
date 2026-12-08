@@ -164,17 +164,17 @@ public class HostSeamsTests
     }
 
     [Fact]
-    public async Task A_person_menu_place_and_the_search_of_the_desk_follow_the_check_too_and_hiding_is_not_a_guard()
+    public async Task A_settings_area_and_the_search_of_the_desk_follow_the_check_too_and_hiding_is_not_a_guard()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var only = new Place("/settings/only-anna", "settings.title", Ic.Sliders, Permissions.Session, MenuOnly: true, Check: c => c.Name == "anna");
+        var only = new Place("/settings/only-anna", "settings.title", Ic.Sliders, Permissions.Session, MenuOnly: true, Check: c => c.Name == "anna", SettingsGroup: "settings.group.system");
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Places = [.. o.Places, only] });
         var anna = await kit.AddPersonAsync("anna", "admin", "en");
         var bob = await kit.AddPersonAsync("bob", "admin", "en");
         var ct = TestContext.Current.CancellationToken;
 
-        Assert.Contains("href=\"/settings/only-anna\"", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", anna.Token), ct)));
-        Assert.DoesNotContain("/settings/only-anna", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", bob.Token), ct)));
+        Assert.Contains("href=\"/settings/only-anna\"", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", anna.Token), ct)));
+        Assert.DoesNotContain("/settings/only-anna", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings", bob.Token), ct)));
         // the check is for the menu: the place is the app's page and answers by its own permission (here: any signed-in person), which the guard checks, not the menu
         Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(kit.Get("/settings/only-anna", bob.Token), ct)).StatusCode);   // the sample has no such page: the point is that the menu never decided anything
         Assert.True(new Place("/x", "k", Ic.Plus, Permissions.Session).Check is null);                              // none: as before

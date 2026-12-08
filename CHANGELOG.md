@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.35 (on dev; the release will be 2.0.0)
+
+*The owner's UI rulebook* (8 Dec; decisions 423 to 426, rules UI-01 to UI-29; the readable source and the log of the owner's words is `docs/UI-RULES.md` in UI Designer). The settings: the first line of the settings menu is "‹ app" (the one way back), the app's own settings first, then System, then Me, "Sign out" last; the person at the foot of the menu (and the phone's avatar) is a link to `/account`, no popover; the foot holds only Settings and the person, the bell is in the title row (wide) or the head (phone). The explorer table: one bar (search, chips, select, an optional `Table.Status`), one "⋯" row menu, 36x20 switches and 28 px buttons in rows, groups as header rows in the table's own columns with one 16 px indent, two-line phone rows, `StateTag.Write` for a state column. Pages: on a phone with a back link the head carries the title and the big page title is hidden; settings pages are one column of at most 720 px (`.page.narrow`); `Layout("columns")` is a grid with `Card.Wide`/`Card.Tall`; many places on the phone's pill and chip rows fade at a cut edge; `Chart`/`Spark` without data write a short sentence. The walkthrough reports parts that stick out of their box (UI-06) and explorer rows outside 32 to 36 px (UI-17); `UiRuleTests` holds a ceiling on free spacing values in `kit.css`.
+
+**What breaks:** `Table.Head` is only the content of the bar now (wrap it in `.table-bar-head`; an old `.table-bar` wrapper still renders); the group head of a grouped table is cells of the table's columns; `Bell.WriteSide` is gone; the shell has no person popover (`DeskFrame` keeps its own); tests that look for menu entries on `/` find them under `/settings`; tests matching `<nav class="shell-tabs"` need a prefix match; apps using `Layout("columns")` should check their order. Apps re-check their own pages against UI-01 to UI-29.
+
 ## 2.0.0-dev.34 (on dev; the release will be 2.0.0)
 
 *The phone's pill shows the names under the icons* (the owner, 8 Dec, on Caddy live): each place is an icon with its name below (11 px); many places swipe sideways as before.

@@ -53,19 +53,20 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
         if (_latest.Count == 0) return new Card("overview.latest", new EmptyState(Ic.Bookmark, "items.empty"));
         var rows = _latest.Select(i => (IComponent)new ListRow(new Lead(i.Done ? Ic.Check : Ic.Clock, i.Done ? "ok" : null), new Text(i.Title), new Moment(i.CreatedAt),
             new Badge(ItemWords.State(i.Done), ItemWords.BadgeKind(i.Done))) { Href = "/items/" + i.Id });
-        return new Card("overview.latest", new RowList(rows) { Variant = ListVariant.Dense }) { Flush = true };
+        return new Card("overview.latest", new RowList(rows) { Variant = ListVariant.Dense }) { Flush = true, Tall = true };
     }
 
     /// <summary>A link tile to a page of the base: the files of the person (decision 407). The row is the whole link.</summary>
     private static IComponent FilesTile() =>
-        new Card("overview.files", new RowList(new ListRow(new Lead(Ic.Folder), new T("nav.files"), new T("overview.files_text"), new Icon(Ic.Right, "chev")) { Href = FilePaths.List })) { Flush = true };
+        new Card("overview.files", new RowList(new ListRow(new Lead(Ic.Folder), new T("nav.files"), new T("overview.files_text"), new Icon(Ic.Right, "chev")) { Href = FilePaths.List })) { Flush = true, Wide = true };
 
     public override void Define(PageBody page)
     {
         page.Title("overview.title").Sub("overview.sub").Layout("columns");
+        // a grid (decision 425): the numbers and the chart in the left column, the latest entries as high as both beside them, the link tile over the whole row
         page.Add(Numbers());
-        page.Add(Weeks());
         page.Add(Latest());
+        page.Add(Weeks());
         page.Add(FilesTile());
     }
 }

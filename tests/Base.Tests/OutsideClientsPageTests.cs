@@ -46,7 +46,7 @@ public class OutsideClientsPageTests
         var (page, html) = await w.Kit.VisitAsync(Page, w.Anna);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.Contains("/outside/google/callback", html);
-        Assert.Contains("href=\"" + Page + "\"", (await w.Kit.VisitAsync("/", w.Anna)).Html);
+        Assert.Contains("href=\"" + Page + "\"", (await w.Kit.VisitAsync("/settings", w.Anna)).Html);
     }
 
     [Fact]

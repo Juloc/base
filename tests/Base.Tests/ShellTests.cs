@@ -38,7 +38,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs\"", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
             Assert.Contains(part, html);
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
@@ -62,7 +62,7 @@ public partial class ShellTests
 
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
-        Assert.Matches("""<div class="pill"><nav class="shell-tabs".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
+        Assert.Matches("""<div class="pill"><nav class="shell-tabs[^"]*".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public partial class ShellTests
 
         // the settings menu holds the foot place and the areas, not the places of work, and the current area is marked
         var menu = SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value;
-        Assert.Equal(["/overview", "/settings", "/settings/appearance", "/account", "/settings/ai-tools"], Regex.Matches(menu, @"<a class=""nav-item[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
+        Assert.Equal(["/overview", "/settings", "/account", "/settings/appearance", "/settings/ai-tools"], Regex.Matches(menu, @"<a class=""nav-item[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
         Assert.Contains("href=\"/settings/appearance\" data-nav=\"/settings/appearance\" aria-current=\"page\"", menu);
 
         // an area the person may not open is not in the menu, and its page answers 403 as before (hiding is no guard, SEC-03)
@@ -162,24 +162,34 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_person_menu_opens_without_script_and_holds_the_forms_of_light_and_language_and_sign_out()
+    public async Task The_person_is_a_link_to_the_account_the_bell_is_in_the_head_and_the_settings_menu_ends_with_sign_out()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
+        // B5: no popover menu any more; the person at the foot of the menu and the avatar of the phone's head are links to the area Account
         var html = await Page(kit, "/", member);
-        Assert.Contains("<div class=\"menu\" id=\"person-menu\" popover=\"\" role=\"menu\">", html);
-        Assert.Equal(2, Regex.Matches(html, "popovertarget=\"person-menu\"").Count);                  // the head's button (phone) and the side list's (wide)
-        // light or dark: three small forms; language: two; sign out: one; each posts with the token of the session
-        foreach (var (name, value) in new[] { ("scheme", "auto"), ("scheme", "light"), ("scheme", "dark"), ("lang", "de"), ("lang", "en") })
-            Assert.Matches($"<form method=\"post\" action=\"/preferences\"><input type=\"hidden\" name=\"_token\" value=\"{member.FormToken}\"><input type=\"hidden\" name=\"next\" value=\"/\"><button class=\"menu-item\" type=\"submit\" name=\"{name}\" value=\"{value}\"", html);
-        Assert.Contains($"<form method=\"post\" action=\"/sign-out\"><input type=\"hidden\" name=\"_token\" value=\"{member.FormToken}\">", html);
-        // the choice in force is marked: the system's light, and the language of the page
-        Assert.Matches("name=\"scheme\" value=\"auto\" role=\"menuitemradio\" aria-checked=\"true\"", html);
-        Assert.Matches("name=\"lang\" value=\"de\" role=\"menuitemradio\" aria-checked=\"true\"", html);
-        // the menu knows the page it is on, so the answer is that page again
-        Assert.Contains("name=\"next\" value=\"/settings\"", await Page(kit, "/settings", member));
+        Assert.DoesNotContain("person-menu", html);
+        Assert.DoesNotContain("popovertarget=\"person-menu\"", html);
+        Assert.Matches("""<a class="person" href="/account" aria-label="[^"]+">""", html);
+        Assert.Matches("""<a class="person-button" href="/account" aria-label="[^"]+">""", html);
+        // B7: the foot of the side menu holds the settings and the person, and no bell; the bell is in the head (one, for both sizes)
+        Assert.DoesNotContain("side-bell", html);
+        Assert.Single(Regex.Matches(html, "class=\"bell head-bell\""));
+        var foot = Regex.Match(html, """<nav class="nav nav-foot".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Equal(["/settings", "/account"], Regex.Matches(foot, @"<a class=""[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
+
+        // the settings menu: the way back first ("‹ app name"), sign out last (a form, no script needed), and one way back only (none beside the title)
+        var settings = await Page(kit, "/account", member);
+        var menu = SettingsNav().Match(settings).Value;
+        Assert.StartsWith("<nav class=\"nav nav-settings\"", menu);
+        Assert.Matches("""^<nav[^>]*><a class="nav-item nav-back" href="/overview">.*?<span>[^<]+</span></a>""", menu);
+        Assert.Matches($"""<form method="post" action="/sign-out"><input type="hidden" name="_token" value="{member.FormToken}"><button class="nav-item nav-signout" type="submit">.*?</button></form></nav>$""", menu);
+        Assert.DoesNotContain("page-back", settings);
+        Assert.Contains("class=\"shell-head has-back\"", settings);                       // the phone: the way back at the left, with the title beside it
+        // the phone's list of areas ends with the same sign out
+        Assert.Matches("""<nav class="area-list".*?<button class="area-item nav-signout" type="submit">""", await Page(kit, "/settings", member));
     }
 
     [Fact]
@@ -204,8 +214,6 @@ public partial class ShellTests
         var again = await Page(kit, "/", member);
         Assert.Contains("<html lang=\"en\" data-scheme=\"dark\" data-radius=", again);
         Assert.Contains("Things to remember", again);
-        Assert.Matches("name=\"scheme\" value=\"dark\" role=\"menuitemradio\" aria-checked=\"true\"", again);
-        Assert.Matches("name=\"lang\" value=\"en\" role=\"menuitemradio\" aria-checked=\"true\"", again);
 
         // back to the device's light: "auto" writes no attribute
         await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("scheme", "auto"), new("next", "/")]));

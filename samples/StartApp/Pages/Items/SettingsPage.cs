@@ -37,7 +37,7 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
 
     public override void Define(PageBody page)
     {
-        page.Title("settings.title").Layout("columns");
+        page.Title("settings.title").Layout("narrow stack");
         // a phone has no side menu: the areas (the look, the account, the AI, the installation) are a list first (decision 422); the look of the app is the area "Appearance", so it is not repeated here
         page.Add(new SettingsAreas());
         page.Add(new AiCard(Form, _ai, "/settings"));
