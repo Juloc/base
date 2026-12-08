@@ -303,7 +303,10 @@ internal static class ShellFrame
         // and what the page wants to do floats at the bottom as the bar of actions. The places are a plain list of links, the "⋯" a popover: nothing in it needs script (PAGE-01).
         h.Use("c/Dock.js");
         h.Open(Tag.Div); h.Class("pill"u8);
-        h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
+        // more places than fit the phone's pill swipe sideways: the row then has a soft edge at its cut (A6, decision 425)
+        var tabCount = 0;
+        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea) tabCount++;
+        h.Open(Tag.Nav); h.Class("shell-tabs"u8); if (tabCount > 5) h.Class("many"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
         for (var i = 0; i < info.Places.Count; i++)
         {
