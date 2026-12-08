@@ -180,14 +180,14 @@ public class ConnectAskTests
 
         public static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-        public static async Task<World> CreateAsync(ConnectOptions? connect = null)
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null, string[]? hubScopes = null)
         {
             var gdb = await TestDb.CreateAsync(migrate: false);
             var g = await StartAppKit.StartAsync(gdb, options: o => o with { Connect = connect ?? HubLike() });
             g.UseOrigin(Granter);
             var net = new Net(g.App.GetTestServer().CreateHandler());
             var adb = await TestDb.CreateAsync(migrate: false);
-            var a = await StartAppKit.StartAsync(adb, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
+            var a = await StartAppKit.StartAsync(adb, options: hubScopes is null ? null : o => o with { HubScopes = hubScopes }, configure: b => b.Services.AddSingleton(new ConnectClient(net)));
             a.UseOrigin(Asker);
             return new World { GDb = gdb, ADb = adb, G = g, A = a, Net = net, GAdmin = await g.AddRealPersonAsync("root", "admin"), AAdmin = await a.AddRealPersonAsync("boss", "admin") };
         }
@@ -215,7 +215,7 @@ public class ConnectAskTests
         {
             await A.ConfirmedAsync(AAdmin.Who);
             var fields = new List<(string, string)> { ("do", "start"), ("kind", kind), ("granter", granter) };
-            if (kind == "hub") fields.AddRange((want ?? ["ai", "signin"]).Select(w => ("want_" + w, "1")));
+            if (kind == "hub") fields.AddRange((want ?? ["ai", "signin"]).Select(w => (w is "ai" or "signin" or "notify" ? "want_" + w : "want_hub_" + w, "1")));
             else fields.Add(("scopes", scopes ?? "demo.read"));
             var (response, html) = await A.SendFormAsync("/settings/connect", AAdmin.Who, [.. fields]);
             return GoneOn(response, html);
@@ -393,7 +393,7 @@ public class ConnectAskTests
 
         var row = await w.ADb.Data.QueryAsync("select kind, key_sealed, signin_issuer, ai_base, base_url from app_connections", r => (r.GetString(0), r.IsDBNull(1), r.GetString(2), r.GetString(3), r.GetString(4)), World.Ct);
         Assert.Equal(("hub", true, Granter, AiAddress, Granter), Assert.Single(row));              // the hub's key lives with the hub's settings; the row remembers what the connect made
-        Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));                    // not a key of another app
+        Assert.Equal(hub.Key, (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key);  // the hub's origin hands out the hub's one key (decision 416)
 
         // nothing is stored in clear: settings, rows, history, log
         var everything = string.Join(' ', await w.ADb.Data.QueryAsync("select value::text from instance_settings", r => r.GetString(0), World.Ct))
@@ -1124,6 +1124,112 @@ public class ConnectAskTests
             return extra;
         },
     };
+
+    // ---- one connection to the hub carries all its rights (decision 416, CONTRACT-03) ----
+
+    private static ConnectOptions HubWithVault() => new() { Scopes = [new("ai", "connect.scope.demo"), new("signin", "connect.scope.demo"), new("vault", "connect.scope.demo"), new("demo.read", "connect.scope.demo")], Extra = HubLike().Extra };
+
+    [Fact]
+    public async Task H1_a_declared_extra_right_of_the_hub_is_asked_stored_and_the_one_hub_key_carries_it()
+    {
+        await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
+        // the page shows one tick for it, labelled with the name (the app has no text for it)
+        var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
+        Assert.Contains("name=\"want_hub_vault\"", page.Html);
+        Assert.Contains(">vault<", page.Html);
+        var consent = await w.StartAsync("hub", want: ["signin", "vault"]);
+        Assert.Equal("signin,vault", World.Q(consent, "want"));
+        var back = await w.AllowAsync(consent, "signin", "vault");
+        Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
+        var hub = await w.Get<HubKeyStore>().GetAsync(World.Ct);
+        var connection = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;               // the hub's origin: the ONE key, with the rights the connect granted
+        Assert.Equal(hub.Key, connection.Key);
+        Assert.Equal(Granter, connection.Base);
+        Assert.Equal(["signin", "vault"], connection.Scopes);
+        Assert.Equal(await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"), ConnectRules.Hash(connection.Key));
+        Assert.NotNull(await w.G.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(connection.Key, "vault", World.Ct));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        // a key set by hand since is not the connection's: nothing is handed out
+        await w.ADb.ExecAsync("delete from instance_settings where key = 'hub.app_key'");
+        Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
+    }
+
+    [Fact]
+    public async Task H2_a_right_the_app_did_not_declare_is_never_asked_for_the_hub()
+    {
+        await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
+        await w.A.ConfirmedAsync(w.AAdmin.Who);
+        // an undeclared name alone: nothing to ask for (the page reads only the declared ticks)
+        var (_, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_hub_demo.read", "1"));
+        Assert.DoesNotMatch(Refresh, html);
+        Assert.Equal(0, await w.AsksAsync());
+        // an app that declares none has no tick for it either
+        await using var plain = await World.CreateAsync(HubWithVault());
+        Assert.DoesNotContain("want_hub_", (await plain.A.VisitAsync("/settings/connect", plain.AAdmin.Who)).Html);
+        await plain.A.ConfirmedAsync(plain.AAdmin.Who);
+        var (r2, h2) = await plain.A.SendFormAsync("/settings/connect", plain.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"), ("want_hub_vault", "1"));
+        Assert.Matches(Refresh, h2);                                                                    // the signin is asked ...
+        Assert.DoesNotContain("vault", World.Q(World.GoneOn(r2, h2), "want"));                              // ... and the undeclared vault is not
+    }
+
+    [Fact]
+    public async Task H3_an_address_is_connected_as_one_kind_only_and_nothing_is_overwritten()
+    {
+        // an app connection first: a connect as the hub to the same address is refused, the row stays
+        await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
+        Assert.Equal("ok", await w.ConnectAsync("app", scopes: "demo.read"));
+        var key = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key;
+        await w.A.ConfirmedAsync(w.AAdmin.Who);
+        var (_, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"));
+        Assert.DoesNotMatch(Refresh, html);
+        Assert.Contains("connected as another app", StartAppKit.Plain(html));
+        Assert.Equal(0, await w.AsksAsync());
+        Assert.Equal("app", await w.ADb.ScalarAsync<string>("select kind from app_connections"));
+        Assert.Equal(key, (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key);
+        // and the other way round: the hub's connection first, an app connect to its address is refused
+        await using var v = await World.CreateAsync(HubWithVault(), ["vault"]);
+        Assert.Equal("ok", await v.ConnectAsync("hub", ["signin", "vault"]));
+        await v.A.ConfirmedAsync(v.AAdmin.Who);
+        var (_, html2) = await v.A.SendFormAsync("/settings/connect", v.AAdmin.Who, ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
+        Assert.DoesNotMatch(Refresh, html2);
+        Assert.Contains("connected as the hub", StartAppKit.Plain(html2));
+        Assert.Equal(0, await v.AsksAsync());
+        Assert.Equal("hub", await v.ADb.ScalarAsync<string>("select kind from app_connections"));
+        Assert.Equal(["signin", "vault"], (await v.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Scopes);
+    }
+
+    [Fact]
+    public async Task H4_a_row_of_the_other_kind_that_appears_between_start_and_answer_is_never_overwritten()
+    {
+        await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
+        var consent = await w.StartAsync("hub", want: ["signin", "vault"]);
+        var back = await w.AllowAsync(consent, "signin", "vault");
+        // the race: an app connection to the same address is stored before the answer is taken
+        await w.ADb.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values ($1, $2, 'app', 'x', $2, array['demo.read'], now())", Guid.NewGuid(), Granter);
+        Assert.Equal("other_kind", await w.OutcomeAsync(back.PathAndQuery));
+        Assert.Equal("app", await w.ADb.ScalarAsync<string>("select kind from app_connections"));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Null((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key);                                // no key of the hub was stored
+        Assert.Equal("", await w.StoredAsync("hub.api_url"));
+        // the store itself refuses too: the upsert never changes the kind
+        var store = w.Get<AppConnectionStore>();
+        await using var tx = await SqlTx.BeginAsync(w.Get<DataSources>().Write, World.Ct);
+        Assert.False(await store.SaveAsync(tx, Granter, "hub", "x", Granter, null, ["signin"], null, null, null, null, null, null, null, World.Ct));
+        await tx.RollbackAsync();
+        Assert.Equal("app", await w.ADb.ScalarAsync<string>("select kind from app_connections"));
+    }
+
+    [Fact]
+    public async Task H5_a_wrong_list_of_extra_hub_rights_stops_the_start()
+    {
+        foreach (var bad in new[] { new[] { "ai" }, ["signin"], ["notify"], ["bad name"], [""], ["vault", "vault"], ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"] })
+        {
+            await using var db = await TestDb.CreateAsync(migrate: false);
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await (await StartAppKit.StartAsync(db, options: o => o with { HubScopes = bad })).DisposeAsync());
+        }
+        await using var ok = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(ok, options: o => o with { HubScopes = ["vault", "hosts", "agent"] });
+    }
 
     [Fact]
     public async Task K1_a_second_connect_for_another_right_keeps_the_one_key_and_both_rights_work_with_it()
