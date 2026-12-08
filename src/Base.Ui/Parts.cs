@@ -136,9 +136,17 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
     public bool Flush { get; init; }
     public CardVariant? Variant { get; init; }
 
+    /// <summary>On a page of the layout <c>columns</c> (a grid): the card takes the whole row (decision 425).</summary>
+    public bool Wide { get; init; }
+
+    /// <summary>On a page of the layout <c>columns</c>: the card stands as high as two rows, so a column of two cards beside it ends level (decision 425).</summary>
+    public bool Tall { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Section); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
+        if (Wide) h.Class("wide"u8);
+        if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
         if (titleKey is not null) { h.Open(Tag.H2); h.Class("ct"u8); h.T(titleKey); h.Close(Tag.H2); }
         foreach (var c in children) c.Write(ref h);

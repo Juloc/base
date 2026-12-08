@@ -38,7 +38,7 @@ public partial class ShellTests
         await using var _ = kit;
 
         var html = await Page(kit, "/", member);
-        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs\"", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
+        foreach (var part in new[] { "<div class=\"shell\">", "<aside class=\"side\">", "<header class=\"shell-head\">", "<main class=\"shell-main\" id=\"main\" tabindex=\"-1\">", "<nav class=\"shell-tabs", "class=\"tabs-scroll\"", "class=\"skip\" href=\"#main\"" })
             Assert.Contains(part, html);
         // the page head: one title (h1), a second line
         Assert.Single(Regex.Matches(html, "<h1 "));
@@ -62,7 +62,7 @@ public partial class ShellTests
 
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
-        Assert.Matches("""<div class="pill"><nav class="shell-tabs".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
+        Assert.Matches("""<div class="pill"><nav class="shell-tabs[^"]*".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
     }
 
     [Fact]
