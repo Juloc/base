@@ -1,6 +1,6 @@
 # State of base (2026-12-08)
 
-The hand-over page for the next chat. `dev` = 2.0.0-dev.31 (vendored libraries, decision 420; (a confirmation is one button, decision 418; a device is remembered for 30 days, decision 419; before them the sign-in in two steps, decision 417), every slice below merged, full tests green (1576), `scripts/test-new-app.sh` green. Never checked here: the walkthrough (`tools/check.sh` needs Docker), real phones, Safari and Firefox.
+The hand-over page for the next chat. `dev` = 2.0.0-dev.32: the redesign of 8 Dec (explorer table 421, settings menu + action pill + badges 422) on top of two-step sign-in 417, one-button confirm 418, remembered device 419, vendored libraries 420. Full tests 1640, one budget raised (catalogue 470 kB). Walkthrough never run (no Docker).
 
 ## Done in 2.0 (decisions 388 to 415)
 
