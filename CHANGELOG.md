@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.34 (on dev; the release will be 2.0.0)
+
+*The phone's pill shows the names under the icons* (the owner, 8 Dec, on Caddy live): each place is an icon with its name below (11 px); many places swipe sideways as before.
+
+**What breaks:** nothing; the pill is a little taller (52 px tabs).
+
 ## 2.0.0-dev.33 (on dev; the release will be 2.0.0)
 
 *Fix:* the catalogue's attachments example asked for a thumbnail of a made-up file, a 404 without script in every app without `Files` (found by Caddy's walkthrough). `Attachments.Thumbs` (default true) is false there.
