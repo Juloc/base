@@ -237,9 +237,11 @@ public partial class StartAppPageTests
         var (kit, member, _, viewer) = await StartAsync(db);
         await using var _ = kit;
 
-        var page = await Page(kit, "/settings", member);
-        foreach (var part in new[] { "name=\"scheme\" value=\"dark\"", "name=\"accent\" value=\"#1e6fd9\"", "name=\"accent_custom\"", "<select class=\"select\"", "name=\"hideDone\"", "href=\"/a/" })
+        // the look is the area "Appearance" of the settings (decision 422); the page of the app holds the list setting
+        var page = await Page(kit, "/settings/appearance", member);
+        foreach (var part in new[] { "name=\"scheme\" value=\"dark\"", "name=\"accent\" value=\"#1e6fd9\"", "name=\"accent_custom\"", "<select class=\"select\"", "href=\"/a/" })
             Assert.Contains(part, page);
+        Assert.Contains("name=\"hideDone\"", await Page(kit, "/settings", member));
         Assert.Contains("swatches.css", page);                                                      // the dots of the presets are a file of their own, linked where the colour choice is
 
         // appearance (the base's card, which posts to the base's own address and leads back to the page it was on): a preset colour, dark, English
@@ -250,7 +252,7 @@ public partial class StartAppPageTests
         // the free colour wins when it was changed; the app's own colour takes the setting away
         await Send(kit, "/settings/appearance", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "#Aa11bb"), ("accent_custom_was", "#888888"));
         Assert.Contains("\"#aa11bb\"", await Settings(db, member));
-        var page2 = await Page(kit, "/settings", member);
+        var page2 = await Page(kit, "/settings/appearance", member);
         Assert.Contains("<link rel=\"stylesheet\" href=\"/accent/aa11bb.css\">", page2);
         Assert.Contains("class=\"swatch-dot free chosen\"", page2);
         await Send(kit, "/settings/appearance", member, ("scheme", "light"), ("lang", "system"), ("accent", ""), ("accent_custom", "#aa11bb"), ("accent_custom_was", "#aa11bb"));

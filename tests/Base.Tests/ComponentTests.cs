@@ -82,7 +82,7 @@ public partial class ComponentTests
     [Fact]
     public void A_badge_is_a_span_with_the_kind_as_a_class()
     {
-        Assert.Equal("<span class=\"badge ok\">Beta</span>", Render(new Badge("t.b", "ok")));
+        Assert.Equal("<span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span>", Render(new Badge("t.b", "ok")));
         Assert.Equal("<span class=\"badge no\">Beta</span>", Render(new Badge("t.b")));
     }
 
@@ -357,8 +357,8 @@ public partial class ComponentTests
             + "<th class=\"c-title\" scope=\"col\">Alpha &lt;&amp;&gt;</th><th scope=\"col\">Beta</th><th class=\"r t-from-l\" scope=\"col\">Label</th><th class=\"m-hide t-from-xl\" scope=\"col\">A hint</th><th class=\"c-act\" scope=\"col\"><span class=\"sr-only\">Actions</span></th></tr></thead><tbody>", html);
         // the title: a link to the row's page; the other columns hidden on a two-line row and written again in its second line (not the one that hides on a phone)
         Assert.Contains($"<tr class=\"t-row\"><td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/{id}\">&lt;Row&gt; &amp; one</a></span></div>"
-            + "<div class=\"t-sub-m\"><span><span class=\"badge ok\">Beta</span></span><span>7</span></div></td>", html);
-        Assert.Contains("<td class=\"c-col m-hide\"><span class=\"badge ok\">Beta</span></td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
+            + "<div class=\"t-sub-m\"><span><span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span></span><span>7</span></div></td>", html);
+        Assert.Contains("<td class=\"c-col m-hide\"><span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span></td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
             + "<button class=\"btn sm tick\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);

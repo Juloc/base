@@ -730,3 +730,31 @@ const term = new Terminal({ cursorBlink: true });   // restore createElement aft
 ```
 
 `style` attributes made as markup and `script-src` stay blocked as on every page; `el.style.x = ...` in script is not a CSP matter. List the pages of your app that declare `StyleNonce` in a test, so none gets it by accident (see `VendorTests.Only_the_listed_pages_declare_the_style_nonce`).
+
+## The settings menu, the action pill and the tags (decision 422, SHELL-01, KIT-05)
+
+**Settings areas.** A place with `SettingsGroup` is an area of the settings; it is in no menu of places. On every page under your `Foot` place or an area, the side menu shows "Back to the app" and the areas the person may open instead of your places (`permission` and `Check` of a place work as always, and the page still checks its own, SEC-03):
+
+```csharp
+Places =
+[
+    new("/overview", "nav.overview", "activity", "items.read"),
+    new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),              // the foot place: the first entry of the settings menu
+    new("/settings/lists", "settings.lists", "list", "items.write", SettingsGroup: "settings.group.app", SubKey: "settings.lists_sub"),   // your own area
+],
+```
+
+The base adds its own areas (Appearance, Account, AI, Installation, Connections, ...) in the groups "Personal" and "Installation". On a phone put `new SettingsAreas()` first on your `/settings` page: it is the tappable list of the areas, hidden from 900 px where the menu has them. Your area is a normal page: `page.Title(...)`, `SettingsBack.Apply` is for the base's own; use `page.Back("/settings")`.
+
+**Action pill.** `new ActionBar(null, null, discard, save) { Pill = true }` is a round, soft pill at the bottom centre of the content with every action in it (also on a phone). The save button of a form that stands elsewhere names it:
+
+```csharp
+page.Add(new Card("settings.list", new Form("/settings", fields) { Id = "list-settings" }));
+page.Add(new ActionBar(null, null,
+    new LinkButton("/settings", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X },
+    new Button("common.save") { FormId = "list-settings", IconName = Ic.Check }) { Pill = true });
+```
+
+A bar without `Pill` is as before: on a phone folded into the pill of the places ("+" and "..."). For a list with check boxes: `SelectionForm = "bulk-items"` (the id of the form the boxes belong to) and `SelectionActions = [new Button("common.delete", ButtonKind.QuietDanger) { FormId = "bulk-items", Name = "action", Value = "delete" }]`; with script the pill turns into "N selected, actions, clear" while a box is ticked, without script the pill stays and the form keeps its own bulk buttons.
+
+**Tags.** `new Badge("state.open", "wait")` has its icon by itself (`ok` check-circle, `warn` alert, `danger` x-circle, `wait` clock, `no` pause, `info` info); a badge without a kind is a label and has none. `IconName` names another, `IconName = ""` takes it away. A column of tags is even with `Fixed = true` (or `Badge.Write(ref h, key, kind, fixedWidth: true)` in a cell); `StateTag` has `Fixed` too. **Tabs** (`Tabs`) are links in a pill track, the active tab raised; no script.
