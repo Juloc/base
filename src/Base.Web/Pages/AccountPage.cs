@@ -90,6 +90,17 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
     }
 }
 
+/// <summary>The label is "Firefox · Linux" (fixed words of the server, <see cref="DeviceLabels"/>): shown in the words of the person's language like a device of the list above ("Firefox on Linux").</summary>
+internal sealed class RememberedName(string label) : IComponent
+{
+    public void Write(ref Html h)
+    {
+        if (label.Split(" · ") is [var browser, var os]) h.T("devices.on", ("browser", browser), ("os", os));
+        else if (label.Length > 0) h.Text(label);
+        else h.T("devices.unknown");
+    }
+}
+
 /// <summary>One remembered device (AUTH-18): its short name, since when and until when it skips the code, and the way to forget it. The name is a fixed word list of the server, never a piece of what the browser said.</summary>
 internal sealed class RememberedRow(RememberedDevice d) : IComponent
 {
@@ -98,13 +109,9 @@ internal sealed class RememberedRow(RememberedDevice d) : IComponent
         public void Write(ref Html h) => h.T("remembered.sub", ("since", h.When(d.CreatedAt)), ("until", h.When(d.ExpiresAt)));
     }
 
-    private sealed class Name(string label) : IComponent
-    {
-        public void Write(ref Html h) { if (label.Length > 0) h.Text(label); else h.T("devices.unknown"); }
-    }
-
     public void Write(ref Html h) =>
-        new ListRow(new Lead(Ic.Phone), new Name(d.Label), new Sub(d), new LinkButton($"/account/remembered/{d.Id}/forget", "remembered.forget", ButtonKind.QuietDanger)).Write(ref h);
+        new ListRow(new Lead(d.Label.EndsWith("Android", StringComparison.Ordinal) || d.Label.EndsWith("iOS", StringComparison.Ordinal) ? Ic.Phone : Ic.Laptop), new RememberedName(d.Label), new Sub(d),
+            new LinkButton($"/account/remembered/{d.Id}/forget", "remembered.forget", ButtonKind.QuietDanger)).Write(ref h);
 }
 
 /// <summary>"3 recovery codes left": the number, never the codes (AUTH-07).</summary>

@@ -30,7 +30,7 @@ internal sealed class RememberedForgetPage(ReadAccount read, ForgetRememberedDev
 
     public override void Define(PageBody page) =>
         page.Title("remembered.forget_title").AddDialog(new ConfirmDialog("remembered.forget_title",
-            [new Muted(new El(Tag.Strong, _device is { Label.Length: > 0 } d ? new Text(d.Label) : new T("devices.unknown"))), new Muted("remembered.forget_text")], "remembered.forget", $"/account/remembered/{_device?.Id}/forget", "/account"));
+            [new Muted(new El(Tag.Strong, new RememberedName(_device?.Label ?? ""))), new Muted("remembered.forget_text")], "remembered.forget", $"/account/remembered/{_device?.Id}/forget", "/account"));
 }
 
 /// <summary>The question before every remembered device is forgotten (AUTH-18): each asks for the code again at its next sign-in.</summary>
