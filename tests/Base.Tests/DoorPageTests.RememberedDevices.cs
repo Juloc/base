@@ -303,7 +303,7 @@ public partial class DoorPageTests
         var (_, account) = await kit.VisitAsync("/account", julPerson);
         var text = StartAppKit.Plain(account);
         Assert.Contains("Remembered devices", text);
-        Assert.Contains("Firefox · Linux", text);
+        Assert.Contains("Firefox on Linux", text[text.IndexOf("Remembered devices", StringComparison.Ordinal)..]);          // the stored "Firefox · Linux" in the words of the language
         Assert.DoesNotContain("Safari", text);                                                          // bob's is bob's
         Assert.Contains("Forget all", text);
         Assert.DoesNotContain(device!.Split('=', 2)[1], account);                                         // never the token
