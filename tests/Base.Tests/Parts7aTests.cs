@@ -13,7 +13,7 @@ public partial class Parts7aTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.label", "Label"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"), ("t.dns", "Record {name}"), ("t.cnt.one", "{n} change"), ("t.cnt.other", "{n} changes"), ("t.meta", "by {actor}"),
+        ("t.label", "Label"), ("spark.empty", "No data yet"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"), ("t.dns", "Record {name}"), ("t.cnt.one", "{n} change"), ("t.cnt.other", "{n} changes"), ("t.meta", "by {actor}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
         ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
@@ -323,7 +323,7 @@ public partial class Parts7aTests
         Assert.DoesNotContain("aria-hidden", named);
         NoScriptHooks(plain + named);
         // no values: the two paths are empty and nothing breaks
-        Assert.Contains("<path class=\"sp-line\" d=\"\">", R(new Spark([])));
+        Assert.Contains("class=\"spark-empty\">No data yet<", R(new Spark([])));
     }
 
     // ---- timeline ----
