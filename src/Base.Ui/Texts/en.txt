@@ -89,6 +89,9 @@ table.selected = {n} selected
 table.select_row = Select this row
 table.select_all = Select all rows
 table.clear = Clear the selection
+table.row_menu = More actions for this row
+table.resize = Change the width of this column
+table.shown = {n} shown
 number.strip = Numbers
 
 # the installable app (1.0 step 6a): the offer that a new version waits, in the module that registers the worker
