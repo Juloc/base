@@ -39,6 +39,26 @@ public static class Cookies
         IsEssential = true,
     };
 
+    /// <summary>
+    /// The cookie of a remembered device (AUTH-18, decision 419): the token of a device the person asked the sign-in to remember for <see cref="DeviceDays"/> days. Like the step it is limited to <see cref="StepPath"/> (it is needed by the first step of the sign-in and
+    /// goes nowhere else), so the prefix <c>__Host-</c> is not possible; over https it carries <c>__Secure-</c>, over plain http (localhost) none.
+    /// </summary>
+    public static string DeviceName(AppId app, bool https) => https ? $"__Secure-{app.Value}_device" : $"{app.Value}_device";
+
+    /// <summary>The days a remembered device is valid, counted from the day it was made (not moved by use).</summary>
+    public const int DeviceDays = 30;
+
+    /// <summary>HttpOnly, SameSite=Strict, Secure over https, limited to <see cref="StepPath"/>.</summary>
+    public static CookieOptions DeviceOptions(HttpRequest request, TimeSpan maxAge) => new()
+    {
+        HttpOnly = true,
+        Secure = request.IsHttps,
+        SameSite = SameSiteMode.Strict,
+        Path = StepPath,
+        MaxAge = maxAge,
+        IsEssential = true,
+    };
+
     public static CookieOptions Options(HttpRequest request, TimeSpan maxAge) => new()
     {
         HttpOnly = true,

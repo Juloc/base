@@ -401,6 +401,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
                 else if (result.EndSession)
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
+                if (result.DeviceToken is { } device)
+                    ctx.Response.Cookies.Append(Cookies.DeviceName(app, request.IsHttps), device, Cookies.DeviceOptions(request, TimeSpan.FromDays(Cookies.DeviceDays)));
                 if (result.StepToken is { } step)
                     ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), step, Cookies.StepOptions(request, TimeSpan.FromMinutes(5)));
                 else if (result.ClearStep)

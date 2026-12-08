@@ -139,6 +139,9 @@ public sealed class PageResult
     /// <summary>The token of the pending second step of a sign-in to put into its cookie with a redirect (<see cref="NextStep"/>); never rendered and never logged.</summary>
     internal string? StepToken { get; private init; }
 
+    /// <summary>The token of a remembered device to put into its own cookie with a redirect (<see cref="SignedIn"/>, AUTH-18); never rendered and never logged.</summary>
+    internal string? DeviceToken { get; private init; }
+
     /// <summary>Clear the cookie of the pending second step with this redirect (a sign-in that is finished, or a step that is over).</summary>
     internal bool ClearStep { get; private init; }
 
@@ -155,11 +158,11 @@ public sealed class PageResult
 
     /// <summary>
     /// A sign-in succeeded: 303 to a page of this server and the session cookie with it. The pipeline owns the cookie (its name, its rules, AUTH-02); the page
-    /// only hands over the value the service returned.
+    /// only hands over the value the service returned. <paramref name="deviceToken"/>: the person asked to remember this device (AUTH-18), which goes into its own cookie.
     /// </summary>
-    public static PageResult SignedIn(string to, string sessionToken, string? hintKey = null) =>
+    public static PageResult SignedIn(string to, string sessionToken, string? hintKey = null, string? deviceToken = null) =>
         RequestChecks.IsLocalPath(to) && !string.IsNullOrEmpty(sessionToken)
-            ? new(Kind.Redirect, to, hintKey) { SessionToken = sessionToken, ClearStep = true }
+            ? new(Kind.Redirect, to, hintKey) { SessionToken = sessionToken, ClearStep = true, DeviceToken = string.IsNullOrEmpty(deviceToken) ? null : deviceToken }
             : throw new ArgumentException("A sign-in goes to a path of this server and brings a session.", nameof(to));
 
     /// <summary>
