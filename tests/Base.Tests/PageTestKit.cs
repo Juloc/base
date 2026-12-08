@@ -54,6 +54,17 @@ internal sealed partial class StartAppKit
         return (response, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
+    /// <summary>A person who signs in through the pages, in two steps (decision 417): name and password, then the code with the cookie of the pending step. The answer is the second step's (or the first's when the password was refused).</summary>
+    public async Task<(HttpResponseMessage Response, string Html)> SignInAsync(string user, string password, string code)
+    {
+        var first = await SendFormAsync("/sign-in", null, ("user", user), ("password", password));
+        var name = StartAppKit.SetCookie(first.Response, StartAppKit.StepCookie).Value is not null ? StartAppKit.StepCookie : StartAppKit.SecureStepCookie;
+        if (first.Response.StatusCode != HttpStatusCode.SeeOther || StartAppKit.SetCookie(first.Response, name).Value is not { Length: > 0 } step) return first;
+        var req = Post("/sign-in/code", null, null, [new KeyValuePair<string, string>("code", code)], extra: ("Cookie", name + "=" + step));
+        var response = await Client.SendAsync(req, TestContext.Current.CancellationToken);
+        return (response, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
     /// <summary>The words of the text shown at a field or in a notice, decoded.</summary>
     public static string Plain(string html) => WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]+>", " "));
 
