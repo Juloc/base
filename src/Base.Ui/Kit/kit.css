@@ -4157,3 +4157,45 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .shell-head > :not(.head-bell), .shell-head.has-back .shell-title { display: none; }
   .shell-main { padding-top: var(--s2); }
 }
+
+/* ---------- decision 425: pages (UI-RULES A3 to A6, A9, B4, D1, D3 to D6): one title, the bell in the title's row, soft edges, one column of settings, a grid of cards ---------- */
+/* B4 on a phone: where the head carries the title (a page with the way back: settings areas and deep pages) the page does not write it again; its second line and its actions stay.
+   A top-level place keeps the app's name in the head and its own big title in the page. */
+@media (max-width: 899px) {
+  .shell-body:has(> .shell-head.has-back) .shell-main .page-head .page-title { display: none; }
+  .shell-body:has(> .shell-head.has-back) .shell-main .page-head:not(:has(.page-sub, .page-actions)) { display: none; }
+}
+/* the bell on a wide screen stands in the row of the page title, at its right end; the head takes no room of its own, and the title's row leaves it room */
+@media (min-width: 900px) {
+  .shell-body { position: relative; }
+  .shell-head { position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
+  .shell-main { padding-top: var(--s5); }
+  .shell-main .page-head { min-height: var(--touch); padding-right: calc(var(--touch) + var(--s2)); }
+  .shell-main:not(:has(.page-head)) { padding-right: calc(var(--s6) + var(--touch)); }
+}
+/* A6: a row that swipes sideways never ends in a hard cut: a soft edge, and room at the ends so the first and the last entry are clear of it */
+.shell-tabs.many .tabs-scroll { padding-inline: var(--s5); -webkit-mask-image: linear-gradient(90deg, transparent, black var(--s5), black calc(100% - var(--s5)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--s5), black calc(100% - var(--s5)), transparent); }
+@media (max-width: 599px) {
+  :is(.swipe, .chips.swipe, .capsule.swipe) { padding-inline-end: var(--s5); --fade-r: var(--s5); }
+}
+/* A5, A9: one edge and three sizes inside a card: heading, label, field, hint and rows start at one left edge; the hint of a switch is as small as every hint; a notice is small text */
+.field > label, .field-label { margin-inline: 0; padding-inline: 0; }
+.field-hint, .switch-text .field-hint { padding-inline: 0; font-size: var(--text-xs); }
+.card .notice { font-size: var(--text-xs); }
+/* D4: settings are one column, about 720 px wide, the cards stacked */
+.page.narrow { max-width: 720px; }
+/* D3: a card of a settings page that holds a form of its own has its buttons small, at the card's right end; the page's one save is the pill */
+.page.narrow .card .form-actions { justify-content: flex-end; }
+.page.narrow .card .form-actions.reverse { justify-content: flex-start; }
+.page.narrow .card .btn:not(.icon-only) { height: 36px; min-height: 36px; min-width: 0; padding-inline: var(--s3); }
+/* D1: cards in a row are as high as the row and filled; the grid has no holes (a card may be a whole row, or two rows high) */
+.page.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); columns: auto; align-items: stretch; }
+.page.columns > * { margin-bottom: 0; }
+@media (min-width: 1200px) {
+  .page.columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page.columns > .wide { grid-column: 1 / -1; }
+  .page.columns > .tall { grid-row: span 2; }
+}
+/* D6: a chart or a spark without data is a short sentence, not an empty plot */
+.ch-empty { position: static; display: block; padding: var(--s4) 0; }
+.spark-empty { color: var(--text-2); font-size: var(--text-xs); }
