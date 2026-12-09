@@ -4242,3 +4242,11 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* D6: a chart or a spark without data is a short sentence, not an empty plot */
 .ch-empty { position: static; display: block; padding: var(--s4) 0; }
 .spark-empty { color: var(--text-2); font-size: var(--text-xs); }
+
+/* InfoTip (decision 433, UI-RULES D7): the (i) beside a field opens its help as a popover under it, right edges together; the button is its anchor (a popover's invoker) */
+.info-tip { inset: auto; position-area: bottom span-left; margin: var(--s2) 0 0 var(--s3); max-width: min(360px, calc(100vw - var(--s6))); padding: var(--s3) var(--s4); border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); font-size: var(--text-s); line-height: 1.45; }
+/* a form in one line (Layout = "line", UI-RULES D7): the field takes the room, and a button beside it is exactly as high as the field, so top and bottom are level */
+form.line > .field { flex: 1 1 auto; min-width: 0; }
+form.line > .btn { height: var(--input-h); min-height: 0; }
+form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
+
