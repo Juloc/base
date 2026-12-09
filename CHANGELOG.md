@@ -30,6 +30,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 **What breaks:** nothing. A group head has one more (empty) cell per `From` column.
 
+## 2.0.0-dev.40 (on dev; the release will be 2.0.0)
+
+*`scripts/check-app.sh` knows `Vendor/` (decision 432).* A vendored browser library (decision 420) is a layer folder of its own, and its scripts are left out of the SEC-05 check (they are not the app's code).
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.39 (on dev; the release will be 2.0.0)
 
 *The state of a phone row is never cut (decision 430, UI-08).* A column with `State = true` marks its cell and its part of a phone row's second line with `c-state`; on a phone that part does not shrink, the other parts are cut to dots first.
