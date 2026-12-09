@@ -369,6 +369,31 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_row_gap_keeps_the_place_of_a_missing_action_and_a_menu_without_button_writes_no_more_span()
+    {
+        var id = Guid.Parse("01930000-0000-7000-8000-000000000001");
+        string Write(bool button)
+        {
+            var table = new Table<Row>([new Row(id, "one", 7, true)], Columns, "t.empty")
+            {
+                LabelKey = "t.label",
+                Actions = static (ref Html h, Row r) => { RowAction.Gap(ref h); RowAction.Link(ref h, "/items/", r.Id, "/edit", "t.a", Ic.Edit); },
+                RowMenu = new TableMenu<Row>(static r => r.Id, MenuItem.Link("common.edit", "/items/" + TableMenu<Row>.IdMark, Ic.Edit)) { Button = button },
+            };
+            var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+            var h = new Html(buffer, T(("table.row_menu", "Row menu"), ("common.edit", "Edit")), "TOK");
+            table.Write(ref h);
+            return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
+        }
+        var with = Write(true);
+        Assert.Contains("<div class=\"t-acts\"><span class=\"t-gap\" aria-hidden=\"true\"></span><a class=\"btn sm quiet icon-only\"", with);
+        Assert.Contains("<span class=\"t-more\"></span>", with);
+        var without = Write(false);
+        Assert.DoesNotContain("t-more", without);
+        Assert.Contains("<template class=\"t-menu\">", without);                  // the menu is still there for the right click
+    }
+
+    [Fact]
     public void A_column_with_OwnLine_stands_in_a_block_of_its_own_in_the_second_line_and_the_others_keep_theirs()
     {
         Column<Row>[] columns =
