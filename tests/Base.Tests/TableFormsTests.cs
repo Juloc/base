@@ -77,7 +77,9 @@ public class TableFormsTests
         Assert.Contains("<label class=\"t-fold\"><input class=\"t-fold-in\" type=\"checkbox\" aria-label=\"old.example.net\">", html);
         Assert.Contains("<span class=\"t-gname\">example.com</span><span class=\"t-gcount\">2</span>", html);
         // the head has the cells of the rows' end columns (decision 424): the name spans the check column and the two columns, and the switch of the group stands in the switch column, under the header's
-        Assert.Contains("<td class=\"c-gname\" colspan=\"3\"><div class=\"t-ghead\">", html);
+        // a column that shows only from a width is not counted by the name: it has an empty cell with its class, which the container query hides with the column (decision 432)
+        Assert.Contains("<td class=\"c-gname\" colspan=\"2\"><div class=\"t-ghead\">", html);
+        Assert.Equal(2, Count(html, "</div></td><td class=\"t-from-m\"></td><td class=\"c-active\">"));
         Assert.Contains("<td class=\"c-active\"><form method=\"post\" action=\"/g/1/active\">", html);
         // the group's switch: a small form with the token, where to come back to (encoded), and a button that posts the opposite
         Assert.Contains("<form method=\"post\" action=\"/g/1/active\"><input type=\"hidden\" name=\"_token\" value=\"form-token\"><input type=\"hidden\" name=\"next\" value=\"/back?x=1&amp;y=2\">", html);
@@ -90,6 +92,17 @@ public class TableFormsTests
         Assert.Equal(1, Count(html, "<tr class=\"t-row off\">"));           // only the row of the group that is off
         Assert.Equal(3, Count(html, "class=\"t-check\""));
         Assert.Equal(1, Count(html, "<b-table "));
+    }
+
+    [Fact]
+    public void A_row_of_a_group_opens_a_panel_unless_the_table_says_it_has_none()
+    {
+        TableGroup<R>[] groups = [new("example.com", [A, B]) { Count = 2 }];
+        var html = Render(new Table<R>(new TableGroups<R>(groups), Columns, "t.empty") { Panel = new TablePanel<R>("/r/", "/panel", static r => r.Id) { Has = static r => r.Name != B.Name, IsOpen = static r => r.Name == A.Name } });
+        Assert.Equal(1, Count(html, "data-panel=\"/r/"));                      // the row that has one, in a group
+        Assert.Contains("data-panel=\"/r/" + A.Id + "/panel\"", html);
+        Assert.Equal(1, Count(html, "<tr class=\"t-row opened\""));
+        Assert.Equal(1, Count(html, "data-id="));                               // the other row has no id and no address: a click follows its link
     }
 
     [Fact]

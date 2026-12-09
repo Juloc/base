@@ -109,6 +109,27 @@ public class SmallPartsTests
     }
 
     [Fact]
+    public void A_settings_group_can_leave_out_its_card_and_its_save_and_several_sections_share_one_form_that_the_pill_saves()
+    {
+        string Show(IComponent c) { var b = new System.Buffers.ArrayBufferWriter<byte>(); var h = new Html(b, SetTexts, "form-token"); c.Write(ref h); return System.Text.Encoding.UTF8.GetString(b.WrittenSpan); }
+        var none = new Dictionary<string, string>();
+        var plain = Show(new SettingsGroup("set.title", Fields, none, FormState.Empty, "/s") { Save = false, Card = false, Id = "g1" });
+        Assert.DoesNotContain("Save", plain);
+        Assert.DoesNotContain("class=\"card", plain);
+        Assert.DoesNotContain("Group", plain);                                      // no card, no title
+        Assert.Contains("id=\"g1\"", plain);
+        Assert.Contains("name=\"p.days\"", plain);
+
+        var one = Show(new SettingsForm([new("set.title", [Fields[0], Fields[1]]), new("set.title", [Fields[2], Fields[3]]) { NoteKey = "set.days_hint" }], none, FormState.Empty, "/s") { Id = "all" });
+        Assert.Equal(1, one.Split("<form ").Length - 1);                            // ONE form for both cards
+        Assert.Equal(2, one.Split(">Group<").Length - 1);
+        Assert.Contains("id=\"all\"", one);
+        Assert.Contains("name=\"p.level\"", one);
+        Assert.DoesNotContain("Save", one);                                          // the pill's button saves
+        Assert.Contains("Save", Show(new SettingsForm([new("set.title", [Fields[0]])], none, FormState.Empty, "/s") { Save = true }));
+    }
+
+    [Fact]
     public void A_setting_may_show_a_placeholder_from_a_key_or_from_data_and_data_is_encoded()
     {
         SettingField[] fields = [SettingField.Text("p.listen", "set.email", 20) with { PlaceholderValue = "caddy:443 <x>" }, SettingField.Text("p.email", "set.email", 20) with { PlaceholderKey = "set.low" }, SettingField.Text("p.none", "set.email", 20)];
