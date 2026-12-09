@@ -425,3 +425,4 @@ notif.toast_open = Öffnen
 month.more = +{n}
 month.entries.one = {n} Eintrag
 month.entries.other = {n} Einträge
+infotip.label = Hilfe

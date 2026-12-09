@@ -4,6 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.47 (on dev; the release will be 2.0.0)
+
+- *The (i) beside a field (decision 436, UI-RULES D7).* `InfoTip(id, textKey)` writes an (i) button whose help opens as a popover under it; it replaces the To-Do app's stopgap. Text key `infotip.label`.
+- *Field and button level (decision 436, D7).* A `Form` with `Layout = "line"` gives the field the room and makes a button beside it as high as the field (44 px), top and bottom level.
+- *`scripts/check-app.sh` knows `Vendor/` (decision 435, renumbered from a second 432).* A vendored browser library (decision 420) is a layer folder of its own, and its scripts are left out of SEC-05. `VERSION` is back in step (a merge had set it to dev.40 after dev.44; dev.45 and dev.46 are the other thread's).
+
+**What breaks:** nothing (new parts only).
 ## 2.0.0-dev.46 (on dev; the release will be 2.0.0)
 
 - Row actions of an explorer table stand in fixed places (UI-19, decision 434): `RowAction.Gap(ref h)` writes the empty place of an action a row lacks (one small icon button wide, hidden on a phone with the quiet buttons), and the action cell no longer wraps. A group head's `Actions` line up with the rows' places (a Gap before them).
@@ -36,12 +43,6 @@ what apps rely on; such changes are marked **Breaking**.
 *Six gaps found by the Caddy app (decision 432).* (1) A group head of a `Table` no longer counts columns hidden by `From=`: its buttons and switch stay in the last visible cells at every width. (2) `SettingsGroup.Save` and `.Card` turn the button and the card off; `SettingsForm` with `SettingsSection`s puts several cards under one form that the page's pill saves (`Button.FormId`). (3) A `Deferred` in `TableStatus.Text` is drawn small by the kit. (4) The filter chips of a table on a phone fade softly at both ends and the last chip scrolls fully into view. (5) `TablePanel.Has` lets a row have no panel (grouped tables work with a panel); the guide shows the smallest code. (6) The catalogue's explorer example has the whole width (`Example(..., Wide = true)`), so its rows are 34 px as on a computer (UI-17).
 
 **What breaks:** nothing. A group head has one more (empty) cell per `From` column.
-
-## 2.0.0-dev.40 (on dev; the release will be 2.0.0)
-
-*`scripts/check-app.sh` knows `Vendor/` (decision 432).* A vendored browser library (decision 420) is a layer folder of its own, and its scripts are left out of the SEC-05 check (they are not the app's code).
-
-**What breaks:** nothing.
 
 ## 2.0.0-dev.39 (on dev; the release will be 2.0.0)
 
