@@ -24,7 +24,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
     [
         new("items.col.title", static (ref Html h, ItemRow r) => h.Text(r.Title)) { Link = static (ref Html h, ItemRow r) => h.SetUrl(Attr.Href, "/items/", r.Id), SortKey = "title" },
         // the state is a tag with an icon and a word in a column of its own, all of the same width (C2, A8); on a phone it stands in the second line under the title
-        new("items.col.state", static (ref Html h, ItemRow r) => StateTag.Write(ref h, ItemWords.Tag(r.Done), ItemWords.State(r.Done))) { SortKey = "state" },
+        new("items.col.state", static (ref Html h, ItemRow r) => StateTag.Write(ref h, ItemWords.Tag(r.Done), ItemWords.State(r.Done))) { SortKey = "state", State = true },
         new("items.col.due", static (ref Html h, ItemRow r) => { if (r.Due is { } d) h.ShortDate(d); }) { From = ColumnFrom.M },
         new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.L, PhoneHide = true, SortKey = "created" },     // only where the table itself is 1000 px wide; the phone's second line has the state and the day it is due
     ];
