@@ -118,7 +118,7 @@ echo "namespace LayApp; public sealed class Job : Microsoft.Extensions.Hosting.B
 # the right places are not warned about
 echo "namespace LayApp; public sealed class Ok { System.Net.Http.HttpClient C = new(); }" > "$p/Integrations/Ok.cs"
 echo "namespace LayApp; public sealed class OkJob : Microsoft.Extensions.Hosting.BackgroundService { protected override System.Threading.Tasks.Task ExecuteAsync(System.Threading.CancellationToken t) => System.Threading.Tasks.Task.CompletedTask; }" > "$p/Workers/OkJob.cs"
-# a vendored library (decision 420) is a layer folder of its own and its script is not the app's: no SEC-05 for it (decision 432)
+# a vendored library (decision 420) is a layer folder of its own and its script is not the app's: no SEC-05 for it (decision 435)
 mkdir -p "$p/Vendor/lib"; echo 'document.body.innerHTML = "<b>x</b>";' > "$p/Vendor/lib/lib.min.js"
 run
 check "an unknown top folder is named" has 'WARN SVC-01 .*LayApp/Stuff/ is not a layer folder'

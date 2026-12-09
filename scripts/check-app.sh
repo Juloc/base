@@ -212,7 +212,7 @@ rules_10() {
     ! grep -nE '<script(>| [^>]*[^c]>)[^<]' "$f" >/dev/null || bad SEC-02 "$rel has an inline script"
     ! grep -nE '(src|href)="(https?:)?//' "$f" >/dev/null || bad SEC-02 "$rel loads something from another server"
   done < <(find "$app/src" -name '*.html' -not -path '*/bin/*' -not -path '*/obj/*' -print0 2>/dev/null)
-  # SEC-05: the scripts beside the pages (and in wwwroot) never build markup from text; a vendored library (Vendor/, decision 420) is not the app's code and is left out (decision 432)
+  # SEC-05: the scripts beside the pages (and in wwwroot) never build markup from text; a vendored library (Vendor/, decision 420) is not the app's code and is left out (decision 435)
   while IFS= read -r -d '' f; do
     rel="${f#"$app/"}"
     ! grep -nE '\.innerHTML|insertAdjacentHTML|document\.write|\beval\(' "$f" >/dev/null || bad SEC-05 "$rel builds markup from text (the base's one function for a fragment of the own server is the only way)"
