@@ -2266,6 +2266,7 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) td.c-act { margin: 0; }
   .t-explorer .t-text, .t-explorer .t-sub-m { overflow-wrap: normal; word-break: normal; hyphens: none; }
   .t-explorer .t-sub-m > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .t-explorer .t-sub-m > span.c-state { flex: none; }     /* the state of a phone row is never cut to dots; the other parts shrink first (decision 430) */
   .t-explorer .t-sub-m code, .t-explorer .t-sub-m .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t-explorer .table.rich tr.t-group { display: flex; align-items: center; margin: var(--s4) var(--s2) 0; padding-inline: var(--s2); }
   .t-explorer .table.rich tr.t-group:first-child { margin-top: 0; }
