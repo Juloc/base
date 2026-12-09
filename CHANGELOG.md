@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.38 (on dev; the release will be 2.0.0)
+
+*A state column keeps room for its tag (decision 429, UI-08).* `Column<TRow>.State = true` marks a column of `StateTag.Write`; on a wide explorer table its header is as wide as the fixed tag plus the cell's padding, so the fixed layout no longer squeezes the tag and cuts it. `.badge.fixed` is 9rem (the same width wherever it stands).
+
+**What breaks:** nothing. Apps mark their state columns with `State = true` and may drop their own wider columns.
+
 ## 2.0.0-dev.37 (on dev; the release will be 2.0.0)
 
 *Two faults of dev.36 found by the Files app (decision 428, UI-06, UI-25).* (1) Without script the bulk actions now really show in the action pill (the kit's global `[hidden] { display: none !important }` won before). (2) The action pill and its bulk actions wrap to a second row when they need more room than the pill has, so nothing is cut on a phone or sticks out on a wide screen. (3) `.badge.fixed` is 13em wide (11em still cut "Fehlgeschlagen" with its icon).
