@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *The state of a phone row is never cut (decision 430, UI-08).* A column with `State = true` marks its cell and its part of a phone row's second line with `c-state`; on a phone that part does not shrink, the other parts are cut to dots first.
 
+*Fixed column widths (decision 431).* `Column<TRow>.Width = ColumnWidth.Narrow` (8rem) or `Medium` (12rem) gives a column of a wide explorer table a fixed width, the first (title) column too; a title with a width no longer takes 44 %, and the columns left on `Auto` share the rest.
+
 **What breaks:** nothing.
 
 ## 2.0.0-dev.38 (on dev; the release will be 2.0.0)
