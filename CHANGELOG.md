@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.39 (on dev; the release will be 2.0.0)
+
+*Six gaps found by the Caddy app (decision 430).* (1) A group head of a `Table` no longer counts columns hidden by `From=`: its buttons and switch stay in the last visible cells at every width. (2) `SettingsGroup.Save` and `.Card` turn the button and the card off; `SettingsForm` with `SettingsSection`s puts several cards under one form that the page's pill saves (`Button.FormId`). (3) A `Deferred` in `TableStatus.Text` is drawn small by the kit. (4) The filter chips of a table on a phone fade softly at both ends and the last chip scrolls fully into view. (5) `TablePanel.Has` lets a row have no panel (grouped tables work with a panel); the guide shows the smallest code. (6) The catalogue's explorer example has the whole width (`Example(..., Wide = true)`), so its rows are 34 px as on a computer (UI-17).
+
+**What breaks:** nothing. A group head has one more (empty) cell per `From` column.
+
 ## 2.0.0-dev.38 (on dev; the release will be 2.0.0)
 
 *A state column keeps room for its tag (decision 429, UI-08).* `Column<TRow>.State = true` marks a column of `StateTag.Write`; on a wide explorer table its header is as wide as the fixed tag plus the cell's padding, so the fixed layout no longer squeezes the tag and cuts it. `.badge.fixed` is 9rem (the same width wherever it stands).
