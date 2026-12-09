@@ -127,6 +127,12 @@ public class SmallPartsTests
         Assert.Contains("name=\"p.level\"", one);
         Assert.DoesNotContain("Save", one);                                          // the pill's button saves
         Assert.Contains("Save", Show(new SettingsForm([new("set.title", [Fields[0]])], none, FormState.Empty, "/s") { Save = true }));
+
+        // a note with a link to a page of this app: the link is encoded, a path that leaves the server writes no link
+        var linked = Show(new SettingsForm([new("set.title", [Fields[0]]) { NoteKey = "set.days_hint", NoteLinkKey = "set.title", NoteHref = "/x?a=1&b=<2>" }], none, FormState.Empty, "/s"));
+        Assert.Contains("1 to 90 <a href=\"/x?a=1&amp;b=&lt;2&gt;\">Group</a></p>", linked);
+        foreach (var away in new[] { "https://example.com/", "//example.com/" })
+            Assert.DoesNotContain("<a href", Show(new SettingsForm([new("set.title", [Fields[0]]) { NoteKey = "set.days_hint", NoteLinkKey = "set.title", NoteHref = away }], none, FormState.Empty, "/s")));
     }
 
     [Fact]
