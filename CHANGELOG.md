@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.42 (on dev; the release will be 2.0.0)
+
+*TableStatus keeps the height of its button* (found by Caddy: a deferred status with text AND a button pushed the bar down, CLS 0.055 to 0.098): the status is 32 px high from the start, and `TextCh` counts the button's word too. An app drops its own `min-width`/`height` for `.table-status .deferred-box`.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.41 (on dev; the release will be 2.0.0)
 
 *Three gaps found by the Caddy app (decision 433).* (1) The catalogue's example "Settings under one form" shows the action pill that saves it, so the walkthrough no longer reports 16 forms without a way to be sent (the check was right, the example lacked its button). (2) `SettingsSection` takes `NoteWords` and a link (`NoteLinkKey`, `NoteHref`, a local path) in its note. (3) `TableStatus` takes `TextCh` (a multiple of 4, 4 to 60) that reserves the width of the status text, so a `Deferred` status moves nothing when it arrives (SHELL-02).
