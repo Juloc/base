@@ -46,6 +46,10 @@ public class TableFormsTests
         Assert.Equal(1, Count(html, "<div class=\"table-bar\">"));
         Assert.Contains("<div class=\"table-bar-head\">Name</div><button class=\"btn sm quiet t-select\"", html);
         Assert.Contains("<div class=\"table-status\"><span class=\"table-status-text\">More</span><a class=\"btn sm\" href=\"/review\">Name</a></div>", html);
+        // a reserved width of the text: a class, so the bar does not move when a Deferred text arrives (SHELL-02); a width that is no step is refused
+        var held = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 28) });
+        Assert.Contains("<span class=\"table-status-text tsw-28\">", held);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 30) }));
         Assert.Equal(0, Count(html, "class=\"bulk-tools\""));             // the explorer has no second place for "Select"
         Assert.Equal(3, Count(html, "class=\"c-active\""));               // the header's, the group head's and the row's own empty cell that keeps the column
     }
