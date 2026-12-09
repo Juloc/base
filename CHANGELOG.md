@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.39 (on dev; the release will be 2.0.0)
+
+*The state of a phone row is never cut (decision 430, UI-08).* A column with `State = true` marks its cell and its part of a phone row's second line with `c-state`; on a phone that part does not shrink, the other parts are cut to dots first.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.38 (on dev; the release will be 2.0.0)
 
 *A state column keeps room for its tag (decision 429, UI-08).* `Column<TRow>.State = true` marks a column of `StateTag.Write`; on a wide explorer table its header is as wide as the fixed tag plus the cell's padding, so the fixed layout no longer squeezes the tag and cuts it. `.badge.fixed` is 9rem (the same width wherever it stands).

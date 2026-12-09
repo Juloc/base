@@ -555,6 +555,7 @@ public sealed class Table<TRow> : IComponent
             h.Open(Tag.Td);
             if (c == 0) h.Class("c-title"u8); else h.Class("c-col"u8);
             if (col.End) h.Class("r"u8);
+            if (c > 0 && col.State) h.Class("c-state"u8);
             // on a two-line row the other columns stand in the second line of the first cell, so their own cells are hidden there
             if (c > 0) h.Class("m-hide"u8);
             if (c > 0) { var from = FromClass(col.From); if (!from.IsEmpty) h.Class(from); }
@@ -624,6 +625,7 @@ public sealed class Table<TRow> : IComponent
             }
             if (!opened) { h.Open(Tag.Div); h.Class("t-sub-m"u8); opened = true; }
             h.Open(Tag.Span);
+            if (columns[c].State) h.Class("c-state"u8);     // the tag keeps its word; the other parts give way (decision 430)
             WriteCell(ref h, columns[c], row, withLink: false);
             h.Close(Tag.Span);
         }
