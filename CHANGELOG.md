@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.48 (on dev; the release will be 2.0.0)
+
+*State tags are stronger (decision 437; the owner's words of 9 Dec).* The fill of a coloured tag (ok, waiting, warn, gone, danger) is about twice as strong, a waiting tag has the accent's ink, and a tag carries a slight shadow in its own colour. A neutral tag and the plain text of a phone row's second line are unchanged.
+
+**What breaks:** nothing (the look of tags changes in every app).
+
 ## 2.0.0-dev.47 (on dev; the release will be 2.0.0)
 
 - *The (i) beside a field (decision 436, UI-RULES D7).* `InfoTip(id, textKey)` writes an (i) button whose help opens as a popover under it; it replaces the To-Do app's stopgap. Text key `infotip.label`.
