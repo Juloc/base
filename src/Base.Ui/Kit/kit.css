@@ -913,7 +913,7 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .t-acts, .t-acts-m { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .t-acts { flex-wrap: nowrap; }
 .t-acts > * { flex: none; }
-.t-gap { display: block; flex: none; width: 34px; height: 34px; }     /* the empty place of an action a row lacks (RowAction.Gap, UI-19): one small icon button wide and high */
+.t-gap { display: block; flex: none; width: 34px; height: 1px; }     /* the empty place of an action a row lacks (RowAction.Gap, UI-19): one small icon button wide and high */
 .table.rich td.c-act > b-menu > details > summary { display: none; }     /* a row menu without its "⋯" (TableMenu.Button = false): only the pointer opens it */
 .t-acts-m { display: none; }
 .btn.sm.quiet.danger-ink { color: var(--danger); }
@@ -2281,6 +2281,15 @@ b-table { display: block; }
 .t-explorer .table.rich tr.t-group.off > td { color: var(--text-3); }
 .t-explorer .table.rich tr.t-group .t-acts .menu-wrap > summary, .t-explorer .table.rich tr.t-group .t-acts .btn.sm { width: 28px; height: 28px; min-height: 0; padding: 0; }
 .t-explorer .table.rich tr.t-group .t-acts .icon { width: 18px; height: 18px; }
+/* fixed places of the row actions (UI-19, RowAction.Gap): in rows and group heads every icon button and every gap is one slot wide, and the head's cell ends where the rows' cell ends, so the same icon stands exactly above the same icon */
+.t-explorer .t-acts { --t-slot: 28px; }
+.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > :is(.btn.sm.icon-only, .t-gap), .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm.icon-only { width: var(--t-slot); min-width: var(--t-slot); }
+.t-explorer .table.rich tr.t-group > td.c-act { padding: 0 8px 0 0; }
+.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > *, .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm { margin: 0; }
+/* the column is as wide as its slots (a fixed table layout does not grow it): 3, 4 or 5 slots of 28 px, 4 px apart, and the cell's 8 px */
+.t-explorer .table.rich:has(.t-acts > :nth-child(3)) :is(th, td).c-act { width: 100px; }
+.t-explorer .table.rich:has(.t-acts > :nth-child(4)) :is(th, td).c-act { width: 132px; }
+.t-explorer .table.rich:has(.t-acts > :nth-child(5)) :is(th, td).c-act { width: 164px; }
 /* a child row (a tree) is a row with one more step of indent: no block, no corner, no colour of its own beyond the zebra */
 .t-explorer .table.rich tr.t-child > td { --t-own: transparent; background: transparent !important; box-shadow: none !important; }
 .t-explorer .table.rich tr.t-child:nth-child(even) > td { --t-own: var(--surface-1); background: var(--surface-1) !important; }

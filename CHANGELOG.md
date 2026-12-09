@@ -4,10 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.45 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.46 (on dev; the release will be 2.0.0)
 
 - Row actions of an explorer table stand in fixed places (UI-19, decision 434): `RowAction.Gap(ref h)` writes the empty place of an action a row lacks (one small icon button wide, hidden on a phone with the quiet buttons), and the action cell no longer wraps. A group head's `Actions` line up with the rows' places (a Gap before them).
 - `TableMenu.Button = false` drops the "⋯" button of the rows; the right click, the long press and the menu key still open the row's menu. Default unchanged (true).
+- In an explorer table every icon button and gap of a row or a group head is one slot of 28 px, 4 px apart, without margins, and the column is as wide as 3, 4 or 5 slots need, so the same icon stands exactly above the same icon (measured in the catalogue).
 - Catalogue: the explorer table shows visible actions in fixed places. New text key `table.open`.
 
 ## 2.0.0-dev.44 (on dev; the release will be 2.0.0)

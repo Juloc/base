@@ -101,10 +101,10 @@ internal static partial class CatalogueExamples
             {
                 RowAction.Link(ref h, "/base/catalog#", r.Id, "", "table.open", Ic.External, RowKind.Quiet, newTab: true);
                 RowAction.Link(ref h, "/base/catalog#", r.Id, "", "common.edit", Ic.Edit);
-                if (r.Target.EndsWith(".11", StringComparison.Ordinal)) RowAction.Gap(ref h); else RowAction.Link(ref h, "/base/catalog#", r.Id, "", "table.add", Ic.Plus);
+                if (r.Target.Contains(".11:", StringComparison.Ordinal)) RowAction.Gap(ref h); else RowAction.Link(ref h, "/base/catalog#", r.Id, "", "table.add", Ic.Plus);
             },
-            // the "⋯" is dropped because every action is visible; a right click, a long press or the menu key still opens the row's menu
-            RowMenu = new TableMenu<Route>(static r => r.Id, MenuItem.Link("common.edit", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.Edit), MenuItem.Separator(), MenuItem.Link("common.delete", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.Trash, danger: true)) { Button = false },
+            // the "⋯" is dropped because every action is visible; the menu holds the same actions and delete (UI-19), and a right click, a long press or the menu key still opens the row's menu
+            RowMenu = new TableMenu<Route>(static r => r.Id, MenuItem.Link("table.open", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.External), MenuItem.Link("common.edit", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.Edit), MenuItem.Link("table.add", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.Plus), MenuItem.Separator(), MenuItem.Link("common.delete", "/base/catalog#" + TableMenu<Route>.IdMark, Ic.Trash, danger: true)) { Button = false },
         };
         // end
     }
