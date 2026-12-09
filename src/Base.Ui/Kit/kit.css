@@ -2248,7 +2248,9 @@ b-table { display: block; }
   /* the chips swipe: room at both ends as wide as the soft edge, so at rest and at the end no chip is under the fade, and in between both edges fade (nothing sets .more-left, so the left edge is part of the mask itself); the row reaches the card's edge (decision 432) */
   .t-explorer .table-bar .chips.swipe { flex: 1 1 0; margin-inline: calc(-1 * var(--s3)) 0; padding-inline: var(--s3) var(--s5);
     -webkit-mask-image: linear-gradient(90deg, transparent, black var(--s3), black calc(100% - var(--s5)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--s3), black calc(100% - var(--s5)), transparent); }
-  .table-status { flex: 1 1 100%; justify-content: space-between; margin-left: 0; }
+  .table-status { flex: 1 1 100%; min-width: 0; justify-content: space-between; margin-left: 0; }
+  /* on its own line the status text takes what the action leaves: the room is held by the line, so TextCh never makes the page wider than a phone (MOBILE-02, found by Caddy) */
+  .table-status-text[class*="tsw-"] { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 }
 /* a small switch inside a table: the row is 34 px, so the switch is 36 by 20 and has no margin or padding of a form's switch (FormSwitch in a cell does the same); the target stays the row's height */
 .table.rich .switch { min-height: 0; margin: 0; padding: 0; gap: 0; justify-content: flex-end; }
