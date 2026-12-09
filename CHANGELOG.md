@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.43 (on dev; the release will be 2.0.0)
+
+- The status of an explorer table is exactly 32 px high, and every button in it (also one that a deferred status brings with its text) takes the small height, so the bar no longer grows when the status arrives (SHELL-02, found by Caddy on /routes). `TextCh` must count the button too.
+
 ## 2.0.0-dev.42 (on dev; the release will be 2.0.0)
 
 *TableStatus keeps the height of its button* (found by Caddy: a deferred status with text AND a button pushed the bar down, CLS 0.055 to 0.098): the status is 32 px high from the start, and `TextCh` counts the button's word too. An app drops its own `min-width`/`height` for `.table-status .deferred-box`.
