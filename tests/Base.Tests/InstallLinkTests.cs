@@ -261,8 +261,8 @@ public class InstallLinkTests
         var history = await w.Db.Data.QueryAsync("select user_name || ' | ' || event || ' | ' || coalesce(detail, '') from account_audit where event = 'connect.install'", r => r.GetString(0), TestContext.Current.CancellationToken);
         Assert.Equal(["install | connect.install | https://hub.example scopes=signin,ai,tools signin ai=ai.example"], history);
         Assert.Contains("Linked to https://hub.example by the install link", w.Kit.Logs.All);
-        Assert.Equal(0, await w.PeopleAsync());                                                                  // no person yet; the setup code still works
-        Assert.True(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, await w.PeopleAsync());                                                                  // no person yet; the hub's administrator is the way in, the setup is closed (decision 463)
+        Assert.False(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -305,6 +305,60 @@ public class InstallLinkTests
         Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-owner' and state = 'active' and 'admin' = any(roles)"));
         Assert.Equal(1, await w.Get<UserStore>().CountActiveAdminsAsync(TestContext.Current.CancellationToken));
         Assert.False(await w.Get<AccountService>().SetupNeededAsync(TestContext.Current.CancellationToken));      // the setup is closed now (AUTH-09)
+    }
+
+    // ---- a linked app without accounts needs no setup (AUTH-09, decision 463) ----
+
+    private static HttpRequestMessage Page(StartAppKit kit, HttpMethod method, string url, params (string, string)[] fields)
+    {
+        var req = new HttpRequestMessage(method, url);
+        if (method == HttpMethod.Post) { req.Content = new FormUrlEncodedContent(fields.Select(f => new KeyValuePair<string, string>(f.Item1, f.Item2))); req.Headers.Add("Origin", kit.Origin); }
+        req.Headers.Add("Accept-Language", "en");
+        return req;
+    }
+
+    [Fact]
+    public async Task A_linked_app_without_accounts_has_no_setup_not_by_page_and_not_by_a_direct_post_with_the_right_code()
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+
+        var page = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Get, "/setup"), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.SeeOther, page.StatusCode);
+        Assert.Equal("/sign-in", page.Headers.Location!.OriginalString);                                         // the page is not offered
+
+        var post = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Post, "/setup", ("code", TestKeys.SetupCode), ("user", "intruder"), ("password", TestAccounts.Password)), TestContext.Current.CancellationToken);
+        var html = await post.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("aria-label=\"Step 2 of 2\"", html);
+        Assert.Equal(0, await w.PeopleAsync());                                                                  // the right code made nobody
+
+        // the same through the service of the logic, the way the 0.x door calls it
+        var begun = await w.Get<AccountService>().BeginSetupAsync(TestKeys.SetupCode, "intruder", TestAccounts.Password, TestAccounts.Ip, TestContext.Current.CancellationToken);
+        Assert.False(begun.Ok);
+        Assert.Equal(0, await w.PeopleAsync());
+    }
+
+    [Fact]
+    public async Task The_sign_in_of_a_linked_app_without_accounts_is_the_hub_button_alone_and_starts_by_script_unless_a_flow_failed()
+    {
+        await using var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub));
+
+        var fresh = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Get, "/sign-in?next=%2Fabout"), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, fresh.StatusCode);
+        var html = await fresh.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.Contains("action=\"" + HubPaths.Begin + "\"", html);
+        Assert.DoesNotContain("type=\"password\"", html);
+        Assert.Contains("<b-autostart>", html);
+        Assert.Contains("c/AutoStart.js", html);
+        Assert.Contains("name=\"next\" value=\"/about\"", html);                                                 // next travels on
+
+        var failed = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Get, "/sign-in?hub_error=hub.failed"), TestContext.Current.CancellationToken);
+        var again = await failed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("<b-autostart>", again);                                                           // no loop: the person presses
+        Assert.DoesNotContain("AutoStart.js", again);
+        Assert.DoesNotContain("type=\"password\"", again);
     }
 
     // ---- the file is deleted whatever follows ----
