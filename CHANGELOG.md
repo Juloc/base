@@ -4,6 +4,17 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.51 (on dev; the release will be 2.0.0)
+
+*Five parts the To-Do app built as stopgaps (decision 439, CODE-07).*
+- `DialogCard { Over = true }`: the dialog stands over the page it was asked from (a window in the middle, a sheet from below on a phone, the page dimmed behind it), written by the page itself, so it works without script.
+- `Place { NotInSettingsMenu = true }` on the foot place: the settings menu does not list "Settings" as an entry (an app whose settings page only leads to its areas). The person menu and the gear still lead to it.
+- `BaseAppOptions.AiTab = new AiAppTab(path, textKey, icon)`: the app's own tab stands first over the base's AI pages and the AI entry leads to it, so the app's AI switches and the base's pages are one area. The app's page writes `AiTabs.Bar(options, path)`.
+- An explorer table: shift and a click on a check box chooses the range; a right click on a chosen row with more than one chosen opens the menu of the selection (the page's bulk buttons, same post).
+- `Chip(..., Count: n)` writes a small number after the words, `Chips { ShowLabel = true }` the group's label in front; `MonthSquares` shows twelve months as squares with the initial of who did it. Text keys `months.m1` to `months.m12`, `months.label`.
+
+**What breaks:** nothing (new options; defaults as before).
+
 ## 2.0.0-dev.50 (on dev; the release will be 2.0.0)
 
 *A frame with a top bar instead of a side menu (decision 438; asked by the Files app, its mockups approved by the owner on 9 Dec).* `BaseAppOptions.Frame = AppFrame.TopBar`: no side menu and no phone tab bar; one bar at the top with the app's icon and name, a place for the page (`PageBody.TopBarSlot(part)`, e.g. tabs), the bell, a gear to the settings for whom may open them, and the person. The settings keep the switched side menu with the way back; on a phone they are the list of areas with a back arrow. Actions stay in the pill. Default unchanged (`AppFrame.Menu`).
