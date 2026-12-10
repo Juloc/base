@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.62 (on dev; the release will be 2.0.0)
+
+*Fix: with the top bar frame every signed-in page was empty on a wide screen (decision 461; found by the Files app's walkthrough in Docker, a fault of dev.53).* `flex-basis: 0` let `.shell-body` stand on the line of the head with no width. It now also has `min-width: 50%`, which does not fit beside the head, so it goes to the next line, beside the settings menu where there is one.
+
+*Three faults of the walkthrough (decision 462; listed by the Files app).* The toast of a notification opened by its address and the catalogue's demo desk now have a heading without script (the toast "Mitteilungen", the desk its title for screen readers), and the walkthrough no longer looks for the phone's pill of places in an app with the top bar frame, which has none.
+
+**What breaks:** nothing. The Files app's stopgap in app.css can go.
+
 ## 2.0.0-dev.61 (on dev; the release will be 2.0.0)
 
 *A secret shown once, as a part for every app (decision 460; from the JulOS thread, its recovery key).* `new ShownOnceBox(values, fileName, fileText)` is the look of the base's recovery codes: the values in a fixed-width box, Copy (script) and Download (a text file the server writes into the link, so it works without script). One value (a key) breaks anywhere instead of leaving the box. The recovery codes now use it.
