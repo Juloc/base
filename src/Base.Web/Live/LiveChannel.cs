@@ -45,6 +45,21 @@ public sealed class LiveHub
         Publish(topic, Base.Ui.LiveRegion.EventName, region);
     }
 
+    /// <summary>
+    /// Tells the streams of a topic that a cell of a live table changed (<see cref="Base.Ui.TableLive{TRow}"/>, decision 446): the event <c>cell</c> with <c>{row, col, text, state}</c>. <paramref name="text"/> is the cell's new words in the
+    /// person's language (encoded where the script puts them: as text); <paramref name="state"/> (ok, warn, blocked, hidden, waiting) makes the cell a state tag with those words; null leaves it plain text.
+    /// </summary>
+    public void PublishCell(string topic, string row, string col, string text, string? state = null)
+    {
+        if (!Base.Ui.LiveRegion.IsName(col)) throw new ArgumentException("A live key is 1 to 40 characters of a-z, 0-9, dot, dash, underscore.", nameof(col));
+        if (state is not null && state is not ("ok" or "warn" or "blocked" or "hidden" or "waiting")) throw new ArgumentException("A state is ok, warn, blocked, hidden or waiting.", nameof(state));
+        var data = System.Text.Json.JsonSerializer.Serialize(new CellEvent(row, col, text, state), CellJson);
+        Publish(topic, "cell", data);
+    }
+
+    private sealed record CellEvent(string row, string col, string text, string? state);
+    private static readonly System.Text.Json.JsonSerializerOptions CellJson = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+
     public LiveSubscription Subscribe(string topic)
     {
         var channel = Channel.CreateBounded<LiveEvent>(new BoundedChannelOptions(Backlog) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
