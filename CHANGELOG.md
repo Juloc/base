@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.61 (on dev; the release will be 2.0.0)
+
+*A secret shown once, as a part for every app (decision 460; from the JulOS thread, its recovery key).* `new ShownOnceBox(values, fileName, fileText)` is the look of the base's recovery codes: the values in a fixed-width box, Copy (script) and Download (a text file the server writes into the link, so it works without script). One value (a key) breaks anywhere instead of leaving the box. The recovery codes now use it.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.60 (on dev; the release will be 2.0.0)
 
 *Security: the auth secret of a push device is stored sealed (decision 449, found by the JulOS thread).* `push_subscriptions.auth` was plain; with the endpoint and the p256dh key beside it, anyone who read a dump could push in the app's name to that device. Migration 026 adds `auth_sealed` (SecretBox, bound to the row's id); new and updated devices are stored sealed, and the start of the app seals the old rows once (`PushStore.SealOldAsync`).
