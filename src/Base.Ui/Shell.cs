@@ -23,6 +23,12 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     /// </summary>
     public bool NotInSettingsMenu { get; init; }
 
+    /// <summary>
+    /// The key of a small tag after the place's name in the settings menu and the phone's list of areas (decision 441, the Files app's approved mockup): "Admin" (<c>shell.tag_admin</c>) on an area only
+    /// administrators see. Words, no colour. Null: none.
+    /// </summary>
+    public string? TagKey { get; init; }
+
     /// <summary>Whether the person passes the place's own check (true when it has none); a check that throws says no.</summary>
     public bool Passes(Caller caller)
     {
@@ -209,7 +215,7 @@ internal static class ShellFrame
             h.Open(Tag.A); h.Class("area-item"u8); h.Set(Attr.Href, p.Path);
             h.Open(Tag.Span); h.Class("area-mark"u8); Icon.Write(ref h, p.Icon); h.Close(Tag.Span);
             h.Open(Tag.Span); h.Class("area-text"u8);
-            h.Open(Tag.B); h.T(p.TextKey); h.Close(Tag.B);
+            h.Open(Tag.B); h.T(p.TextKey); if (p.TagKey is not null) { h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); } h.Close(Tag.B);
             if (p.SubKey is not null) { h.Open(Tag.Span); h.T(p.SubKey); h.Close(Tag.Span); }
             h.Close(Tag.Span);
             Icon.Write(ref h, Ic.Right);
@@ -254,6 +260,7 @@ internal static class ShellFrame
         h.Open(Tag.A); h.Class("nav-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (current) h.Set(Attr.AriaCurrent, "page");
         Icon.Write(ref h, p.Icon);
         h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
+        if (p.TagKey is not null) { h.Open(Tag.Span); h.Class("badge"u8); h.Class("nav-tag"u8); h.T(p.TagKey); h.Close(Tag.Span); }
         badge.Write(ref h);
         h.Close(Tag.A);
     }

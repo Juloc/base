@@ -4047,6 +4047,8 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 }
 .area-list { display: flex; flex-direction: column; gap: 2px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface); }
 .area-list > .nav-label:first-child { padding-top: var(--s2); }
+.nav-item > .nav-tag { margin-left: auto; flex: none; }
+.area-text > b > .nav-tag { margin-left: var(--s2); vertical-align: middle; font-weight: 600; }
 .area-item { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: var(--s2) var(--s3); border-radius: var(--r-l); color: var(--text); text-decoration: none; }
 .area-item:nth-child(even) { background: var(--surface-1); }
 .area-item:hover { background: var(--surface-2); }

@@ -449,4 +449,21 @@ public partial class ShellTests
         Assert.True(app >= 0 && app < tools.IndexOf("href=\"/settings/ai-activity\"", StringComparison.Ordinal));
         Assert.Contains("aria-current=\"page\"", SettingsNav().Match(tools).Value);     // the base's page counts as the same area
     }
+
+    [Fact]
+    public async Task An_area_may_carry_a_tag_and_the_base_tags_its_admin_areas_when_the_app_asks()
+    {
+        // decision 441
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { TagAdminAreas = true });
+        await using var _ = kit;
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+
+        var html = await Page(kit, "/settings/appearance", admin);
+        var nav = SettingsNav().Match(html).Value;
+        Assert.Matches("href=\"/settings/installation\"[^>]*>.*?<span class=\"badge nav-tag\">Admin</span>", nav);
+        Assert.DoesNotMatch("href=\"/settings/appearance\"[^>]*>(?:(?!</a>).)*nav-tag", nav);
+        Assert.Contains("<span class=\"badge nav-tag\">Admin</span></b>", await Page(kit, "/settings", admin));              // the phone's list of areas
+        Assert.DoesNotContain("nav-tag", SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value);
+    }
 }
