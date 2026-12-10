@@ -408,13 +408,18 @@ public partial class ShellTests
         Assert.Contains("<div class=\"shell topbar\">", html);
         Assert.Contains("top-bar", html);
         Assert.Contains("class=\"top-slot\"", html);
-        Assert.Contains("top-gear", html);
+        Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
+        Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
         Assert.Contains("person-button", html);
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
 
-        // the settings keep the switched side menu with the way back
+        // the settings keep the switched side menu with the way back; the app's own settings come first, before any group title
         var settings = await Page(kit, "/settings", member);
+        var nav = SettingsNav().Match(settings).Value;
+        Assert.True(nav.IndexOf("href=\"/settings\"", StringComparison.Ordinal) < nav.IndexOf("nav-label", StringComparison.Ordinal));
+        Assert.Contains("<nav class=\"area-list\"", settings);
+        Assert.Contains("class=\"nav-label\"", settings[settings.IndexOf("<nav class=\"area-list\"", StringComparison.Ordinal)..]);
         Assert.Contains("<aside class=\"side\">", settings);
         Assert.Contains("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
@@ -443,5 +448,22 @@ public partial class ShellTests
         var app = tools.IndexOf("href=\"/settings/ai-app\"", StringComparison.Ordinal);
         Assert.True(app >= 0 && app < tools.IndexOf("href=\"/settings/ai-activity\"", StringComparison.Ordinal));
         Assert.Contains("aria-current=\"page\"", SettingsNav().Match(tools).Value);     // the base's page counts as the same area
+    }
+
+    [Fact]
+    public async Task An_area_may_carry_a_tag_and_the_base_tags_its_admin_areas_when_the_app_asks()
+    {
+        // decision 441
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { TagAdminAreas = true });
+        await using var _ = kit;
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+
+        var html = await Page(kit, "/settings/appearance", admin);
+        var nav = SettingsNav().Match(html).Value;
+        Assert.Matches("href=\"/settings/installation\"[^>]*>.*?<span class=\"badge nav-tag\">Admin</span>", nav);
+        Assert.DoesNotMatch("href=\"/settings/appearance\"[^>]*>(?:(?!</a>).)*nav-tag", nav);
+        Assert.Contains("<span class=\"badge nav-tag\">Admin</span></b>", await Page(kit, "/settings", admin));              // the phone's list of areas
+        Assert.DoesNotContain("nav-tag", SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value);
     }
 }
