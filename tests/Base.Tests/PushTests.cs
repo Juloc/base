@@ -169,6 +169,28 @@ public class PushTests
     // ---- the key of the app ----
 
     [Fact]
+    public async Task The_auth_secret_of_a_device_is_stored_sealed_and_an_old_plain_one_is_sealed_at_the_start()
+    {
+        // decision 449: with the endpoint and p256dh beside it, a plain auth secret in a dump would let anyone push in the app's name
+        await using var r = await Rig.CreateAsync();
+        var ct = TestContext.Current.CancellationToken;
+        var phone = new Device();
+        await r.SubscribeAsync(r.Ann, phone);
+        Assert.True(await r.Db.ScalarAsync<bool>("select auth is null and auth_sealed is not null from push_subscriptions where user_id = $1", r.Ann.Id));      // nothing plain
+        var sealedAuth = await r.Db.ScalarAsync<byte[]>("select auth_sealed from push_subscriptions where user_id = $1", r.Ann.Id);
+        Assert.DoesNotContain(Convert.ToBase64String(phone.Auth), System.Text.Encoding.Latin1.GetString(sealedAuth));
+        Assert.Equal(phone.Auth, (await r.Store.SubscriptionsAsync(r.Ann.Id, ct)).Single().Auth);            // the sender still gets it
+        // a row from before: read as it is, then sealed once by the start
+        var old = new Device();
+        await r.Db.ExecAsync("insert into push_subscriptions (user_id, endpoint, p256dh, auth, label) values ($1, 'https://push.example.test/old', $2, $3, 'Old phone')", r.Bob.Id, old.Public, old.Auth);
+        Assert.Equal(old.Auth, (await r.Store.SubscriptionsAsync(r.Bob.Id, ct)).Single().Auth);
+        Assert.Equal(1, await r.Store.SealOldAsync(ct));
+        Assert.Equal(0, await r.Store.SealOldAsync(ct));
+        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from push_subscriptions where auth is not null"));
+        Assert.Equal(old.Auth, (await r.Store.SubscriptionsAsync(r.Bob.Id, ct)).Single().Auth);
+    }
+
+    [Fact]
     public async Task The_private_key_of_the_app_is_made_once_and_stored_sealed()
     {
         await using var r = await Rig.CreateAsync();
