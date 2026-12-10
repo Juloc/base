@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.49 (on dev; the release will be 2.0.0)
+
+*Two opt-ins of the content policy (decision 450, SEC-02; for the Remote app's in-browser vault).* `BaseAppOptions.AllowWasm` (default false) puts `'wasm-unsafe-eval'` in `script-src` of every answer of the app (files and workers too); `BaseAppOptions.ConnectSources` (`Func<IServiceProvider, IReadOnlyList<string>>`, default null, asked for every request: return a cached value) adds https origins after `connect-src 'self'` (origin form, at most 10, anything else dropped, a throwing function gives none). New in `SecurityHeaders`: `WasmKey`, `ConnectKey`, `ConnectOrigin`, `CleanConnect`, `MaxConnectOrigins`. Never a request value, never `'unsafe-eval'` or `'unsafe-inline'`.
+
+**What breaks:** nothing (both are off by default and the policy is then byte-identical).
+
 ## 2.0.0-dev.48 (on dev; the release will be 2.0.0)
 
 *State tags are stronger (decision 437; the owner's words of 9 Dec).* The fill of a coloured tag (ok, waiting, warn, gone, danger) is about twice as strong, a waiting tag has the accent's ink, and a tag carries a slight shadow in its own colour. A neutral tag and the plain text of a phone row's second line are unchanged.
