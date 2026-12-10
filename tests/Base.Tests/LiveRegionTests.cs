@@ -74,6 +74,11 @@ public class LiveRegionTests
         Assert.Contains("\"state\":\"ok\"", b.Data);
         Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "Not A Key", "x"));
         Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "cpu", "x", "red"));
+        // decision 448: the app's own icon of the state, as StateTag(Icon = ...); only with a state
+        hub.PublishCell("t", "abc", "health", "Nicht gesund", "blocked", "alert");
+        Assert.True(sub.Reader.TryRead(out var c));
+        Assert.EndsWith("\"state\":\"blocked\",\"icon\":\"alert\"}", c.Data);
+        Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "cpu", "x", null, "alert"));
     }
 
     [Fact]
@@ -86,6 +91,7 @@ public class LiveRegionTests
         Assert.StartsWith("<b-log class=\"panel livelog\" role=\"region\"", html);
         Assert.Contains("data-stream=\"/api/live/x\"", html);
         Assert.Contains("data-lwarn=\"warn\"", html);
+        Assert.Contains("data-zone=\"", html);
         Assert.Contains("class=\"input log-search\"", html);
         Assert.Contains("<a class=\"btn sm quiet log-download\" href=\"/x/log.txt\" title=\"Download\" download>", html);
         Assert.Contains("<span class=\"ll-x\">disk &lt;full&gt;</span>", html);
@@ -106,5 +112,9 @@ public class LiveRegionTests
         Assert.True(sub.Reader.TryRead(out var e));
         Assert.Equal(new LiveEvent("log", "{\"t\":\"14:02:15\",\"text\":\"GET / 200\",\"level\":\"warn\"}"), e);
         Assert.Throws<ArgumentException>(() => hub.PublishLog("t", "x", null, "fatal"));
+        // decision 448: the moment instead of a written time, in UTC; each log writes it in its person's zone
+        hub.PublishLog("t", "up", new DateTimeOffset(2026, 12, 10, 15, 4, 5, TimeSpan.FromHours(1)), "info");
+        Assert.True(sub.Reader.TryRead(out var m));
+        Assert.Equal("{\"at\":\"2026-12-10T14:04:05.000Z\",\"text\":\"up\",\"level\":\"info\"}", m.Data);
     }
 }
