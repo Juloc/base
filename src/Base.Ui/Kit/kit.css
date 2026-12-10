@@ -1775,7 +1775,13 @@ b-log { display: block; }
 .livelog { overflow: hidden; }
 .log-bar { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); flex-wrap: wrap; }
 .log-title { flex: 1 1 auto; margin: 0; font: 700 var(--text-m)/1.2 var(--font); }
-.log-search { flex: 0 1 16rem; min-width: 8rem; height: 34px; min-height: 34px; }     /* as high as the small buttons beside it */
+.livelog .log-search { flex: 0 1 16rem; min-width: 8rem; height: 34px; min-height: 34px; }     /* as high as the small buttons beside it */
+/* on a phone: the title and the three buttons as icons on the first line, the search on a line of its own (the words stay for a screen reader) */
+@media (max-width: 640px) {
+  .livelog .log-search { order: 9; flex: 1 1 100%; }
+  .log-bar .btn.sm > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .log-bar .btn.sm { padding: 0; }
+}
 .livelog .logv { height: min(60vh, 34rem); max-height: none; border-radius: 0; }
 .livelog.no-times .ll-t { display: none; }
 .livelog.paused .live-dot { animation: none; opacity: 0.35; }

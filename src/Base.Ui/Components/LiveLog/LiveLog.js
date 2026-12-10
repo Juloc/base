@@ -97,6 +97,7 @@ class BLog extends HTMLElement {
     if (this.#toggle) {
       this.#toggle.replaceChildren(icon(this, this.#paused ? 'play' : 'pause'), h('span', { text: word(this, this.#paused ? 'resume' : 'pause') }));
       this.#toggle.setAttribute('aria-pressed', String(this.#paused));
+      this.#toggle.title = word(this, this.#paused ? 'resume' : 'pause');     // on a phone the button is its icon
     }
     if (this.#waiting) this.#waiting.textContent = this.#queue.length ? word(this, 'waiting').replace('{n}', String(this.#queue.length)) : '';
   }
