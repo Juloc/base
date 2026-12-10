@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.64 (on dev; the release will be 2.0.0)
+
+*An app in a desk window can sign in at the hub (decision 464).* New `DeskOptions.FramesOwnSignIn` (default false): a host that is also the sign-in centre of the apps in its windows gets `frame-src 'self' <app origins>` on its desktop page, so the app's frame can go to the hub's `/oidc/authorize` (which answers `frame-ancestors 'self'`). Without it nothing changes; the desktop page is still never framed.
+
+**What breaks:** nothing. A hub that is a sign-in centre sets `FramesOwnSignIn = true`.
+
 ## 2.0.0-dev.63 (on dev; the release will be 2.0.0)
 
 *A linked app needs no setup (decision 463; the owner's one-button install from JulOS).* While the app is connected to the hub with a complete, switched-on sign-in, the first setup is closed (page and post, no setup code in the log) and the hub's administrator is the way in (AUTH-09). `/sign-in` of such an app, as long as nobody can sign in, is the hub's button alone and is pressed by the new part `AutoStart` (`<b-autostart>`) with script, not after a failed flow (`hub_error`). New: `HubSignInOffer`, `ReadDoorState`. Once a person exists, nothing changes.

@@ -104,6 +104,38 @@ public class DeskWindowsTests
     }
 
     [Fact]
+    public async Task A_desktop_of_a_sign_in_centre_also_frames_its_own_origin_and_one_that_is_not_never_does()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        string[] app = ["https://app.example"];
+
+        // the host says it is the sign-in centre (decision 464): 'self' first, then the app origins; the page itself is still never framed
+        await using (var kit = await StartAppKit.StartAsync(db, false,
+            options: o => o with { Desk = new DeskOptions { AppOrigins = () => app, FramesOwnSignIn = true }, Connect = StartAppHost.ConnectDemo },
+            map: a => a.MapPages(t => t == typeof(FramesProbePage), typeof(DeskWindowsTests).Assembly)))
+        {
+            var who = await kit.AddPersonAsync("Test Person", "member", "en");
+            var desk = await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token), ct);
+            Assert.Equal(["'self'", "https://app.example"], FrameSrc(desk));
+            Assert.Contains("frame-ancestors 'none'", desk.Headers.GetValues("Content-Security-Policy").Single());
+            Assert.Empty(FrameSrc(await kit.Client.SendAsync(kit.Get("/", who.Token), ct)));     // no other page frames anything
+        }
+
+        // without it, and with no widget of its own: only the app origin, or 'none' with no origin
+        await using (var kit = await StartAsync(db, origins: () => app))
+        {
+            var who = await kit.AddPersonAsync("Test Person", "member", "en");
+            Assert.Equal(["https://app.example"], FrameSrc(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token), ct)));
+        }
+        await using (var kit = await StartAsync(db, origins: () => []))
+        {
+            var who = await kit.AddPersonAsync("Test Person", "member", "en");
+            Assert.Equal(["'none'"], FrameSrc(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token), ct)));
+        }
+    }
+
+    [Fact]
     public async Task A_request_can_not_add_an_origin_to_the_frame_policy()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

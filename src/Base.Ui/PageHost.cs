@@ -566,7 +566,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private void DesktopAnswer(HttpContext ctx, RequestScope scope, DeskFrame desktop)
     {
         ctx.Items[Base.Service.SecurityHeaders.FrameSrcKey] = desktop.Origins;
-        if (desktop.NeedsSelfFrame) ctx.Items[Base.Service.SecurityHeaders.FrameSelfKey] = true;
+        if (desktop.NeedsSelfFrame || ctx.RequestServices.GetService<DeskFrames>() is { FramesOwnSignIn: true }) ctx.Items[Base.Service.SecurityHeaders.FrameSelfKey] = true;
         Base.Service.SecurityHeaders.Apply(ctx);
         if (scope.Client.Device is null) ctx.Response.Cookies.Append(DeviceMark.CookieName(app, ctx.Request.IsHttps), DeviceMark.New(), DeviceMark.Options(ctx.Request));
     }
