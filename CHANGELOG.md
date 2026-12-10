@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.58 (on dev; the release will be 2.0.0)
+
+*A live log (decision 447; asked by the Docker app, the owner's wish for a container's logs).* `new LiveLog(label, lines) { Stream, DownloadHref, Max }` is the `LogView` with a bar. With a stream it appends each event `log` (`LiveHub.PublishLog(topic, text, time, level)`) at the bottom and follows only while it stands at the bottom; the bar has a search over the lines, a switch for the times (kept in the browser), pause with a count of the waiting lines, and the download link. Without script it is the plain log with the download.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.57 (on dev; the release will be 2.0.0)
 
 *Live values in a table (decision 446; asked by the Docker app, the owner's choice for its lists).* `Table.Live = new TableLive<R>(stream, row => id)` and `LiveKey = "cpu"` on a column: the server sends `LiveHub.PublishCell(topic, row, col, text, state)` and the script puts the new words, or a new state tag, into that cell only (wide and in the phone row's second line). Ticks, search, sort, open groups and the scroll stay.

@@ -41,7 +41,7 @@ public class LiveRegionTests
         var assets = new Assets(typeof(Page).Assembly);
         Assert.True(assets.Has("c/stream.js"));
         Assert.True(assets.Has("c/LiveRegion.js"));
-        foreach (var file in new[] { "LiveFeed", "LiveRegion" })
+        foreach (var file in new[] { "LiveFeed", "LiveRegion", "LiveLog", "Table" })
         {
             var js = new StreamReader(typeof(Page).Assembly.GetManifestResourceStream($"assets/c/{file}.js")!).ReadToEnd();
             Assert.Contains("from './stream.js'", js);
@@ -74,5 +74,37 @@ public class LiveRegionTests
         Assert.Contains("\"state\":\"ok\"", b.Data);
         Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "Not A Key", "x"));
         Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "cpu", "x", "red"));
+    }
+
+    [Fact]
+    public void A_live_log_is_the_log_view_under_a_bar_and_names_its_stream_and_level_words_only_when_it_follows_one()
+    {
+        // decision 447
+        var uses = new PageUses();
+        LogLine[] lines = [new("warn", "disk <full>", "14:02:12")];
+        var html = Render(new LiveLog("feed.pause", lines) { Stream = "/api/live/x", DownloadHref = "/x/log.txt" }, uses);
+        Assert.StartsWith("<b-log class=\"panel livelog\" role=\"region\"", html);
+        Assert.Contains("data-stream=\"/api/live/x\"", html);
+        Assert.Contains("data-lwarn=\"warn\"", html);
+        Assert.Contains("class=\"input log-search\"", html);
+        Assert.Contains("<a class=\"btn sm quiet log-download\" href=\"/x/log.txt\" title=\"Download\" download>", html);
+        Assert.Contains("<span class=\"ll-x\">disk &lt;full&gt;</span>", html);
+        Assert.Equal(["c/LiveLog.js"], uses.Files);
+        var plain = new PageUses();
+        var still = Render(new LiveLog("feed.pause", lines), plain);
+        Assert.StartsWith("<section class=\"panel livelog\"", still);
+        Assert.DoesNotContain("log-search", still);
+        Assert.Empty(plain.Files);
+    }
+
+    [Fact]
+    public void A_log_line_is_told_through_the_hub_as_json()
+    {
+        var hub = new LiveHub();
+        using var sub = hub.Subscribe("t");
+        hub.PublishLog("t", "GET / 200", "14:02:15", "warn");
+        Assert.True(sub.Reader.TryRead(out var e));
+        Assert.Equal(new LiveEvent("log", "{\"t\":\"14:02:15\",\"text\":\"GET / 200\",\"level\":\"warn\"}"), e);
+        Assert.Throws<ArgumentException>(() => hub.PublishLog("t", "x", null, "fatal"));
     }
 }
