@@ -57,6 +57,17 @@ public sealed class LiveHub
         Publish(topic, "cell", data);
     }
 
+    /// <summary>
+    /// Appends a line to the live logs of a topic (<see cref="Base.Ui.LiveLog"/>, decision 447): the event <c>log</c> with <c>{t, text, level}</c>. <paramref name="time"/> is shown as it is (the app writes it in the person's zone, or null);
+    /// <paramref name="level"/> is debug, info, warn or error. The script puts every value in as text.
+    /// </summary>
+    public void PublishLog(string topic, string text, string? time = null, string level = "info")
+    {
+        if (level is not ("debug" or "info" or "warn" or "error")) throw new ArgumentException("A level is debug, info, warn or error.", nameof(level));
+        Publish(topic, "log", System.Text.Json.JsonSerializer.Serialize(new LogEvent(time, text, level), CellJson));
+    }
+
+    private sealed record LogEvent(string? t, string text, string level);
     private sealed record CellEvent(string row, string col, string text, string? state);
     private static readonly System.Text.Json.JsonSerializerOptions CellJson = new() { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
