@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.59 (on dev; the release will be 2.0.0)
+
+*Two gaps the Docker app found in the live parts (decision 448).* `LiveHub.PublishCell(..., state, icon)`: a live state tag can carry the app's own icon, as `StateTag(Icon = ...)` does, so it looks the same before and after the first live value. `LiveHub.PublishLog(topic, text, DateTimeOffset at, level)`: the event carries the moment (`at`, UTC) and each person's log writes it in that person's zone (`data-zone`, the zone of the page), because a stream is shared by people in different zones.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.58 (on dev; the release will be 2.0.0)
 
 *A live log (decision 447; asked by the Docker app, the owner's wish for a container's logs).* `new LiveLog(label, lines) { Stream, DownloadHref, Max }` is the `LogView` with a bar. With a stream it appends each event `log` (`LiveHub.PublishLog(topic, text, time, level)`) at the bottom and follows only while it stands at the bottom; the bar has a search over the lines, a switch for the times (kept in the browser), pause with a count of the waiting lines, and the download link. Without script it is the plain log with the download.
