@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.63 (on dev; the release will be 2.0.0)
+
+*A linked app needs no setup (decision 463; the owner's one-button install from JulOS).* While the app is connected to the hub with a complete, switched-on sign-in, the first setup is closed (page and post, no setup code in the log) and the hub's administrator is the way in (AUTH-09). `/sign-in` of such an app, as long as nobody can sign in, is the hub's button alone and is pressed by the new part `AutoStart` (`<b-autostart>`) with script, not after a failed flow (`hub_error`). New: `HubSignInOffer`, `ReadDoorState`. Once a person exists, nothing changes.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.62 (on dev; the release will be 2.0.0)
 
 *Fix: with the top bar frame every signed-in page was empty on a wide screen (decision 461; found by the Files app's walkthrough in Docker, a fault of dev.53).* `flex-basis: 0` let `.shell-body` stand on the line of the head with no width. It now also has `min-width: 50%`, which does not fit beside the head, so it goes to the next line, beside the settings menu where there is one.
