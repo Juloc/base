@@ -4,13 +4,19 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.49 (on dev; the release will be 2.0.0)
+## 2.0.0-dev.50 (on dev; the release will be 2.0.0)
 
 *A frame with a top bar instead of a side menu (decision 438; asked by the Files app, its mockups approved by the owner on 9 Dec).* `BaseAppOptions.Frame = AppFrame.TopBar`: no side menu and no phone tab bar; one bar at the top with the app's icon and name, a place for the page (`PageBody.TopBarSlot(part)`, e.g. tabs), the bell, a gear to the settings for whom may open them, and the person. The settings keep the switched side menu with the way back; on a phone they are the list of areas with a back arrow. Actions stay in the pill. Default unchanged (`AppFrame.Menu`).
 - Three icons for an explorer (asked by the Files app): `Ic.Scissors` (cut), `Ic.Sort`, `Ic.Sidebar` (the panel), in both packs.
 - The "Open files" button of the account page has its icon (KIT-03, the walkthrough found it).
 
 **What breaks:** nothing (a new option; default as before).
+
+## 2.0.0-dev.49 (on dev; the release will be 2.0.0)
+
+*Two opt-ins of the content policy (decision 450, SEC-02; for the Remote app's in-browser vault).* `BaseAppOptions.AllowWasm` (default false) puts `'wasm-unsafe-eval'` in `script-src` of every answer of the app (files and workers too); `BaseAppOptions.ConnectSources` (`Func<IServiceProvider, IReadOnlyList<string>>`, default null, asked for every request: return a cached value) adds https origins after `connect-src 'self'` (origin form, at most 10, anything else dropped, a throwing function gives none). New in `SecurityHeaders`: `WasmKey`, `ConnectKey`, `ConnectOrigin`, `CleanConnect`, `MaxConnectOrigins`. Never a request value, never `'unsafe-eval'` or `'unsafe-inline'`.
+
+**What breaks:** nothing (both are off by default and the policy is then byte-identical).
 
 ## 2.0.0-dev.48 (on dev; the release will be 2.0.0)
 
