@@ -87,7 +87,7 @@ public class LiveRegionTests
         Assert.Contains("data-stream=\"/api/live/x\"", html);
         Assert.Contains("data-lwarn=\"warn\"", html);
         Assert.Contains("class=\"input log-search\"", html);
-        Assert.Contains("<a class=\"btn sm quiet log-download\" href=\"/x/log.txt\" download>", html);
+        Assert.Contains("<a class=\"btn sm quiet log-download\" href=\"/x/log.txt\" title=\"Download\" download>", html);
         Assert.Contains("<span class=\"ll-x\">disk &lt;full&gt;</span>", html);
         Assert.Equal(["c/LiveLog.js"], uses.Files);
         var plain = new PageUses();

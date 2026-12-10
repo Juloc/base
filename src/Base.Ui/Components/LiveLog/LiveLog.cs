@@ -48,17 +48,17 @@ public sealed class LiveLog(string labelKey, IReadOnlyList<LogLine> lines) : ICo
         {
             // what works only with script (hidden without it, kit.css): the search, the times, the count of waiting lines and pause; each holds its room from the first paint
             h.Open(Tag.Input); h.Class("input"u8); h.Class("log-search"u8); h.Set(Attr.Type, "search"); h.AttrT(Attr.Placeholder, "common.search"); h.AttrT(Attr.AriaLabel, "log.search");
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-times"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "true");
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-times"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.Title, "log.times"); h.Set(Attr.AriaPressed, "true");
             Icon.Write(ref h, Ic.Clock); h.Open(Tag.Span); h.T("log.times"); h.Close(Tag.Span);
             h.Close(Tag.Button);
             h.Open(Tag.Span); h.Class("feed-waiting"u8); h.Set(Attr.AriaLive, "polite"); h.Close(Tag.Span);
-            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-toggle"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false");
+            h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-toggle"u8); h.Set(Attr.Type, "button"); h.AttrT(Attr.Title, "feed.pause"); h.Set(Attr.AriaPressed, "false");
             Icon.Write(ref h, Ic.Pause); h.Open(Tag.Span); h.T("feed.pause"); h.Close(Tag.Span);
             h.Close(Tag.Button);
         }
         if (DownloadHref is not null)
         {
-            h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-download"u8); h.Set(Attr.Href, DownloadHref); h.Flag(Attr.Download);
+            h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("quiet"u8); h.Class("log-download"u8); h.Set(Attr.Href, DownloadHref); h.AttrT(Attr.Title, "log.download"); h.Flag(Attr.Download);
             Icon.Write(ref h, "download"); h.Open(Tag.Span); h.T("log.download"); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
