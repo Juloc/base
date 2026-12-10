@@ -395,4 +395,28 @@ public partial class ShellTests
         var form = await kit.Client.SendAsync(kit.Get("/items/new", member.Token));
         Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(form));
     }
+
+    [Fact]
+    public async Task The_top_bar_frame_has_no_side_menu_and_no_tabs_but_keeps_the_settings_menu()
+    {
+        // decision 438: Frame = AppFrame.TopBar (an app whose pages need the width, like a file explorer)
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { Frame = AppFrame.TopBar });
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        Assert.Contains("<div class=\"shell topbar\">", html);
+        Assert.Contains("top-bar", html);
+        Assert.Contains("class=\"top-slot\"", html);
+        Assert.Contains("top-gear", html);
+        Assert.Contains("person-button", html);
+        Assert.DoesNotContain("<aside class=\"side\">", html);
+        Assert.DoesNotContain("<nav class=\"shell-tabs", html);
+
+        // the settings keep the switched side menu with the way back
+        var settings = await Page(kit, "/settings", member);
+        Assert.Contains("<aside class=\"side\">", settings);
+        Assert.Contains("nav-settings", settings);
+        Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
+    }
 }
