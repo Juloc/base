@@ -4,6 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.52 (on dev; the release will be 2.0.0)
+
+*The settings of the top bar frame (decision 440; found by the Files app).*
+- The settings menu lists the app's own settings (the foot place) first, before the groups of areas; it no longer falls into a group.
+- In the top bar the gear opens the first area at once on a wide screen (its menu holds the rest); on a phone it opens the list of areas.
+- The phone's list of areas has the group titles, as the side menu has them.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.51 (on dev; the release will be 2.0.0)
 
 *Five parts the To-Do app built as stopgaps (decision 439, CODE-07).*
