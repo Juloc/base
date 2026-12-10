@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.60 (on dev; the release will be 2.0.0)
+
+*Security: the auth secret of a push device is stored sealed (decision 449, found by the JulOS thread).* `push_subscriptions.auth` was plain; with the endpoint and the p256dh key beside it, anyone who read a dump could push in the app's name to that device. Migration 026 adds `auth_sealed` (SecretBox, bound to the row's id); new and updated devices are stored sealed, and the start of the app seals the old rows once (`PushStore.SealOldAsync`).
+
+**What breaks:** nothing (the devices stay switched on; a row whose secret no longer opens, after the secret key was replaced, is skipped like an unreachable device).
+
 ## 2.0.0-dev.59 (on dev; the release will be 2.0.0)
 
 *Two gaps the Docker app found in the live parts (decision 448).* `LiveHub.PublishCell(..., state, icon)`: a live state tag can carry the app's own icon, as `StateTag(Icon = ...)` does, so it looks the same before and after the first live value. `LiveHub.PublishLog(topic, text, DateTimeOffset at, level)`: the event carries the moment (`at`, UTC) and each person's log writes it in that person's zone (`data-zone`, the zone of the page), because a stream is shared by people in different zones.
