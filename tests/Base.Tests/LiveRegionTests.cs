@@ -117,4 +117,15 @@ public class LiveRegionTests
         Assert.True(sub.Reader.TryRead(out var m));
         Assert.Equal("{\"at\":\"2026-12-10T14:04:05.000Z\",\"text\":\"up\",\"level\":\"info\"}", m.Data);
     }
+
+    [Fact]
+    public void A_secret_shown_once_has_its_values_copy_and_a_download_written_by_the_server_and_refuses_a_bad_file_name()
+    {
+        // decision 460 (the recovery codes' look, public for JulOS's recovery key)
+        var html = Render(new ShownOnceBox(["RK-<1>"], "recovery-key.txt", "App\nRK-<1>\n"));
+        Assert.Contains("<div class=\"codes one\"><span>RK-&lt;1&gt;</span></div>", html);
+        Assert.Contains("class=\"btn ghost rc-copy\"", html);
+        Assert.Contains("download=\"recovery-key.txt\" href=\"data:text/plain;charset=utf-8,App%0ARK-%3C1%3E%0A\"", html);
+        Assert.Throws<ArgumentException>(() => Render(new ShownOnceBox(["x"], "../x.txt", "x")));
+    }
 }
