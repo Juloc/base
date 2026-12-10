@@ -932,6 +932,8 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
  * shows only from 800, 1000 or 1200 px of the panel's width. */
 .table-panel { container: t-table / inline-size; }
 @container t-table (max-width: 799px) { .table.rich .t-from-m { display: none; } }
+/* a column the person hid with the header's menu, or one hidden at first (Column.Hideable / Hidden, decision 445) */
+.table.rich .t-hid { display: none; }
 @container t-table (max-width: 999px) { .table.rich .t-from-l { display: none; } }
 @container t-table (max-width: 1199px) { .table.rich .t-from-xl { display: none; } }
 @container t-table (max-width: 639px) {
