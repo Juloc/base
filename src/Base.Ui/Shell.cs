@@ -17,6 +17,12 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     /// <summary>Whether this is a settings area (decision 422).</summary>
     public bool IsArea => SettingsGroup is not null;
 
+    /// <summary>
+    /// The foot place is not written as an entry of the settings menu (decision 439, from the To-Do app): for an app whose settings page only leads to its areas, where "Settings" would stand twice.
+    /// Its pages still count as the settings, and the person menu and the gear still lead to it.
+    /// </summary>
+    public bool NotInSettingsMenu { get; init; }
+
     /// <summary>Whether the person passes the place's own check (true when it has none); a check that throws says no.</summary>
     public bool Passes(Caller caller)
     {
@@ -152,7 +158,7 @@ internal static class ShellFrame
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
-            if (!Visible(scope, p) || !(p.IsArea || (p.Foot && !p.MenuOnly))) continue;
+            if (!Visible(scope, p) || !(p.IsArea || (p.Foot && !p.MenuOnly)) || (!p.IsArea && p.NotInSettingsMenu)) continue;
             if (p.SettingsGroup is not null && p.SettingsGroup != group)
             {
                 group = p.SettingsGroup;

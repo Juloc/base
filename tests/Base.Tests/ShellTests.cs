@@ -419,4 +419,29 @@ public partial class ShellTests
         Assert.Contains("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
     }
+
+    [Fact]
+    public async Task The_foot_place_may_stay_out_of_the_settings_menu_and_an_app_tab_joins_the_ai_area()
+    {
+        // decision 439: NotInSettingsMenu, BaseAppOptions.AiTab
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with
+        {
+            Places = [.. o.Places.Select(p => p.Foot && !p.MenuOnly ? p with { NotInSettingsMenu = true } : p)],
+            AiTab = new Base.Web.AiAppTab("/settings/ai-app", "items.title", Ic.Star),
+        });
+        await using var _ = kit;
+
+        var nav = SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value;
+        Assert.NotEmpty(nav);
+        Assert.DoesNotContain("href=\"/settings\"", nav);
+        Assert.Contains("href=\"/settings/appearance\"", nav);
+        Assert.Contains("href=\"/settings/ai-app\"", nav);          // the AI area's entry leads to the app's tab
+        Assert.DoesNotContain("href=\"/settings/ai-tools\"", nav);
+
+        var tools = await Page(kit, "/settings/ai-tools", member);
+        var app = tools.IndexOf("href=\"/settings/ai-app\"", StringComparison.Ordinal);
+        Assert.True(app >= 0 && app < tools.IndexOf("href=\"/settings/ai-activity\"", StringComparison.Ordinal));
+        Assert.Contains("aria-current=\"page\"", SettingsNav().Match(tools).Value);     // the base's page counts as the same area
+    }
 }
