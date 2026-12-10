@@ -253,9 +253,26 @@ public static class BaseApp
         app.UseMiddleware<PagesErrorBoundary>();
         app.UseMiddleware<UnknownAddress>();
         // the hub may frame the app only while the app allows it and the hub is connected and switched on (SEC-01); the pages that apply the headers again keep that origin (SecurityHeaders.FrameKey)
-        var embeddable = app.Services.GetRequiredService<BaseAppOptions>().Embeddable;
+        var appOptions = app.Services.GetRequiredService<BaseAppOptions>();
+        var embeddable = appOptions.Embeddable;
         var hub = app.Services.GetRequiredService<HubSettingsStore>();
-        app.Use((ctx, next) => { Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null); return next(ctx); });
+        // the app's own opt-ins to the content policy (SEC-02, decision 450) travel in ctx.Items like the frame ancestor, so every later Apply of the same request keeps them; they come from the app's options only, never from a request
+        var connectLog = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Base.ContentPolicy");
+        var connectFailed = 0;
+        app.Use((ctx, next) =>
+        {
+            if (appOptions.AllowWasm) ctx.Items[Base.Service.SecurityHeaders.WasmKey] = true;
+            if (appOptions.ConnectSources is { } sources)
+            {
+                try { ctx.Items[Base.Service.SecurityHeaders.ConnectKey] = Base.Service.SecurityHeaders.CleanConnect(sources(ctx.RequestServices)); }
+                catch (Exception e)       // fail closed: no extra origin; said once, not on every request
+                {
+                    if (Interlocked.Exchange(ref connectFailed, 1) == 0) connectLog.LogError(e, "ConnectSources threw: the content policy has no extra connect origin.");
+                }
+            }
+            Base.Service.SecurityHeaders.Apply(ctx, embeddable ? hub.ActiveOrigin : null);
+            return next(ctx);
+        });
         app.UseMiddleware<DoorGuard>();        // an own door under /api (SEC-07) answers by its own check, before anything else looks at the request
         app.UseResponseCompression();
         // the app's own files in its wwwroot (its icon, its worker): the base maps no endpoint for a name the app brings itself (Pwa.MapPwa), so these serve it; the browser asks every time (ETag)
