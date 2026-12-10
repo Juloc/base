@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.55 (on dev; the release will be 2.0.0)
+
+*The phone's pill starts at its first place (decision 444; the owner's choice of 10 Dec, found by the AI app).* A pill with more places than fit is still swiped, but it no longer scrolls to the current place: on every page it starts at the first one, so the visible places do not jump between pages (with and without script alike).
+
+**What breaks:** nothing (the current place of a long pill may now stand outside the visible part until it is swiped).
+
 ## 2.0.0-dev.54 (on dev; the release will be 2.0.0)
 
 *A security fix of a package (decision 443).* `Microsoft.Bcl.Cryptography`, which comes with the token library and Fido2, is pinned to 10.0.16: 10.0.2 has a HIGH advisory (GHSA-jhxf-6qff-p2jg), and with warnings as errors the build stopped.
