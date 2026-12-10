@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - The settings menu lists the app's own settings (the foot place) first, before the groups of areas; it no longer falls into a group.
 - In the top bar the gear opens the first area at once on a wide screen (its menu holds the rest); on a phone it opens the list of areas.
 - The phone's list of areas has the group titles, as the side menu has them.
+- `Place { TagKey = "shell.tag_admin" }` writes a small tag after an area's name (menu and phone list); `BaseAppOptions.TagAdminAreas = true` tags the base's own admin areas the same way (decision 441).
 
 **What breaks:** nothing.
 
