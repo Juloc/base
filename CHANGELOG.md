@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.57 (on dev; the release will be 2.0.0)
+
+*Live values in a table (decision 446; asked by the Docker app, the owner's choice for its lists).* `Table.Live = new TableLive<R>(stream, row => id)` and `LiveKey = "cpu"` on a column: the server sends `LiveHub.PublishCell(topic, row, col, text, state)` and the script puts the new words, or a new state tag, into that cell only (wide and in the phone row's second line). Ticks, search, sort, open groups and the scroll stay.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.56 (on dev; the release will be 2.0.0)
 
 *Columns the person hides by a right click on the header (decision 445; the owner's wish of 9 December, asked by the Docker app and the Caddy routes).* A column with `Hideable = true` can be hidden and shown again: a right click or the menu key on the table's header opens a menu with a tick for each such column, kept in this browser by the table's `Key` (as the widths). `Hidden = true` makes a column hidden at first (without script it stays hidden, and it is left out of a phone row's second line). The first column cannot be either.

@@ -77,6 +77,24 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void A_live_table_names_its_stream_its_rows_and_the_cells_of_its_live_columns_also_in_the_phone_line()
+    {
+        // decision 446: data-stream on the table, data-id on each row, data-live on the cells (wide and phone) of a column with a LiveKey
+        Column<R>[] columns =
+        [
+            new("c.name", static (ref Html h, R r) => h.Text(r.Name)),
+            new("c.more", static (ref Html h, R r) => h.Text("x" + r.Name)) { LiveKey = "cpu" },
+        ];
+        var html = Render(new Table<R>([A], columns, "t.empty") { Live = new TableLive<R>("/api/live/x", static r => r.Name) });
+
+        Assert.Contains("data-stream=\"/api/live/x\"", html);
+        Assert.Contains("<tr class=\"t-row\" data-id=\"alpha\">", html);
+        Assert.Contains("<span data-live=\"cpu\">xalpha</span>", html);
+        Assert.Contains("<td class=\"c-col m-hide\" data-live=\"cpu\">xalpha</td>", html);
+        Assert.Throws<ArgumentException>(() => Render(new Table<R>([A], [columns[0], columns[1] with { LiveKey = "Bad Key" }], "t.empty") { Live = new TableLive<R>("/x", static r => r.Name) }));
+    }
+
+    [Fact]
     public void A_state_tag_is_written_into_the_writer_for_a_cell_with_its_icon_its_word_and_one_width()
     {
         var html = Render(new Table<R>([A, B], [new("c.name", static (ref Html h, R r) => StateTag.Write(ref h, r.On ? "ok" : "waiting", "c.more"))], "t.empty"));

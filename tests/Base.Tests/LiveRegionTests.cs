@@ -59,4 +59,20 @@ public class LiveRegionTests
         Assert.Equal(new LiveEvent("region", "tiles"), e);
         Assert.Throws<ArgumentException>(() => hub.PublishRegion("t", "Not A Name"));
     }
+
+    [Fact]
+    public void A_cell_of_a_live_table_is_told_through_the_hub_as_json_with_its_row_column_words_and_state()
+    {
+        // decision 446
+        var hub = new LiveHub();
+        using var sub = hub.Subscribe("t");
+        hub.PublishCell("t", "abc\"1", "cpu", "12 %");
+        hub.PublishCell("t", "abc", "state", "Läuft", "ok");
+        Assert.True(sub.Reader.TryRead(out var a));
+        Assert.Equal(new LiveEvent("cell", "{\"row\":\"abc\\u00221\",\"col\":\"cpu\",\"text\":\"12 %\"}"), a);
+        Assert.True(sub.Reader.TryRead(out var b));
+        Assert.Contains("\"state\":\"ok\"", b.Data);
+        Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "Not A Key", "x"));
+        Assert.Throws<ArgumentException>(() => hub.PublishCell("t", "a", "cpu", "x", "red"));
+    }
 }
