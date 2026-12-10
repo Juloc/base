@@ -4046,6 +4046,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .settings-mode .action-pill { bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
 }
 .area-list { display: flex; flex-direction: column; gap: 2px; padding: var(--s2); border-radius: var(--r-card); background: var(--surface); }
+.area-list > .nav-label:first-child { padding-top: var(--s2); }
 .area-item { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: var(--s2) var(--s3); border-radius: var(--r-l); color: var(--text); text-decoration: none; }
 .area-item:nth-child(even) { background: var(--surface-1); }
 .area-item:hover { background: var(--surface-2); }
@@ -4098,6 +4099,7 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 .top-slot { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s2); overflow: hidden; }
 .shell.topbar > .shell-head { position: sticky; top: 0; z-index: 20; background: var(--surface); }
 .top-gear[aria-current="page"] { background: var(--accent-soft); color: var(--on-accent-soft); }
+.shell.topbar > .shell-head > .top-gear.wide-only { display: none; }
 .shell.topbar .shell-main { padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); }
 @media (max-width: 899px) {
   .shell.topbar:has(> .shell-head.has-back) .shell-main .page-head .page-title { display: none; }     /* B4: the head carries the title of a deep page */
@@ -4111,6 +4113,8 @@ body:has(.shell.topbar .pill-act, .shell.topbar .action-bar) .shell.topbar .shel
   .shell.topbar > .shell-head > .head-brand { display: flex; }
   .shell.topbar > .shell-head > .btn:first-child, .shell.topbar > .shell-head .shell-title { display: none; }     /* a wide screen's way back is the first line of the settings menu (B4) */
   .shell.topbar > .shell-head > :is(.head-bell, .top-gear, .person-button) { display: grid; }
+  .shell.topbar > .shell-head > .top-gear.phone-only { display: none; }
+  .shell.topbar > .shell-head > .top-gear.wide-only { display: grid; }
   .shell.topbar > .shell-head > .top-slot { display: flex; }
   .shell.topbar .side { top: calc(var(--head-h) + var(--s4)); height: calc(100dvh - var(--head-h) - var(--s4)); }
   .shell.topbar .shell-body { min-height: calc(100dvh - var(--head-h) - var(--s4)); }

@@ -408,13 +408,18 @@ public partial class ShellTests
         Assert.Contains("<div class=\"shell topbar\">", html);
         Assert.Contains("top-bar", html);
         Assert.Contains("class=\"top-slot\"", html);
-        Assert.Contains("top-gear", html);
+        Assert.Contains("top-gear phone-only\" href=\"/settings\"", html);       // decision 440: a phone's gear opens the list of areas, a wide screen's the first area
+        Assert.Matches("top-gear wide-only\" href=\"/[a-z/-]*\"", html);
         Assert.Contains("person-button", html);
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
 
-        // the settings keep the switched side menu with the way back
+        // the settings keep the switched side menu with the way back; the app's own settings come first, before any group title
         var settings = await Page(kit, "/settings", member);
+        var nav = SettingsNav().Match(settings).Value;
+        Assert.True(nav.IndexOf("href=\"/settings\"", StringComparison.Ordinal) < nav.IndexOf("nav-label", StringComparison.Ordinal));
+        Assert.Contains("<nav class=\"area-list\"", settings);
+        Assert.Contains("class=\"nav-label\"", settings[settings.IndexOf("<nav class=\"area-list\"", StringComparison.Ordinal)..]);
         Assert.Contains("<aside class=\"side\">", settings);
         Assert.Contains("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
