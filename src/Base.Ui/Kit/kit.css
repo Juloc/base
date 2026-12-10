@@ -598,6 +598,7 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 
 /* ---------- code shown to a person: recovery codes, a secret to type ---------- */
 .codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s2); padding: var(--s3); border-radius: var(--r-m); background: var(--surface-2); font-family: var(--font-mono); font-size: var(--text-m); text-align: center; }
+.codes.one { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }     /* one long value (a key) breaks anywhere instead of leaving the box (ShownOnceBox, decision 460) */
 .secret { padding: var(--s2) var(--s3); border-radius: var(--r-m); background: var(--surface-2); font-family: var(--font-mono); font-size: var(--text-s); word-break: break-all; }
 .qr { width: 196px; max-width: 100%; margin-inline: auto; padding: var(--s2); border-radius: var(--r-m); background: #fff; }
 .qr svg { width: 100%; height: auto; }
