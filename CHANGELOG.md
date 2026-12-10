@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.54 (on dev; the release will be 2.0.0)
+
+*A security fix of a package (decision 443).* `Microsoft.Bcl.Cryptography`, which comes with the token library and Fido2, is pinned to 10.0.16: 10.0.2 has a HIGH advisory (GHSA-jhxf-6qff-p2jg), and with warnings as errors the build stopped.
+
+**What breaks:** nothing. **Every app** adds the same line to its own `Directory.Packages.props` (the sync does not touch that file): `<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />`.
+
 ## 2.0.0-dev.53 (on dev; the release will be 2.0.0)
 
 *Two faults found by the Files app (decision 442).*
