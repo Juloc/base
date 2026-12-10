@@ -16,7 +16,7 @@ public partial class Parts7aTests
         ("t.label", "Label"), ("spark.empty", "No data yet"), ("number.up", "up"), ("number.down", "down"), ("number.flat", "same"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("ring.of", "{value} of {max}"), ("timeline.ok", "OK"), ("timeline.warn", "Warning"), ("timeline.danger", "Failed"), ("timeline.details", "Show the details"), ("t.left", "{value} left of {max}"), ("t.dns", "Record {name}"), ("t.cnt.one", "{n} change"), ("t.cnt.other", "{n} changes"), ("t.meta", "by {actor}"),
         ("steps.done", "(done)"), ("toolbar.active", "Active filters"), ("toolbar.remove", "Remove the filter {name}"), ("common.search", "Search"), ("common.more_choices", "More choices"),
         ("period.label", "Period"), ("period.previous", "Previous period"), ("period.next", "Next period"), ("period.choose", "Choose the kind"), ("period.month", "Month"), ("period.quarter", "Quarter"),
-        ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"),
+        ("period.year", "Year"), ("period.quarter_short", "Q{q} {year}"), ("period.m1", "Jan"), ("period.m2", "Feb"), ("period.m11", "Nov"), ("period.m12", "Dec"), ("months.m1", "J"), ("months.m2", "F"), ("months.label", "Done in {n} of the last 12 months"), ("t.dlg", "New"), ("common.close", "Close"),
     ];
 
     private static string R(IComponent c, string? token = null, IconSet? icons = null)
@@ -158,6 +158,39 @@ public partial class Parts7aTests
         Assert.Contains("icons.svg#check", html);
         Assert.DoesNotContain("<Jerry>", html);
         Assert.Throws<ArgumentException>(() => R(new Chips("t.label", new Chip("javascript:alert(1)", "t.b"))));          // an address is checked where it is set
+    }
+
+    [Fact]
+    public void A_chip_may_carry_a_count_and_a_group_may_show_its_label()
+    {
+        // decision 439
+        var html = R(new Chips("t.label", new Chip("/x", "t.b", true, Count: 14), new Chip("/x?a=1", null, Text: "Home", Count: 3), new Chip("/x?a=2", "t.a")) { ShowLabel = true });
+        Assert.StartsWith("<div class=\"chips swipe\" role=\"group\" aria-label=\"Label\"><span class=\"chips-label\" aria-hidden=\"true\">Label</span>", html);
+        Assert.Contains("Beta<span class=\"chip-count\">14</span></a>", html);
+        Assert.Contains("Home<span class=\"chip-count\">3</span></a>", html);
+        Assert.Single(Regex.Matches(html, "chip-count\">14"));
+        Assert.Equal(2, Regex.Matches(html, "chip-count").Count);
+        Assert.DoesNotContain("chips-label", R(new Chips("t.label", new Chip("/x", "t.b"))));
+    }
+
+    [Fact]
+    public void Twelve_months_are_squares_with_the_initial_of_who_did_it_and_one_sentence_for_a_screen_reader()
+    {
+        var html = R(new MonthSquares(new MonthSquare(new DateOnly(2026, 1, 1), 2, "<alex>"), new MonthSquare(new DateOnly(2026, 2, 1), 0, null)));
+        Assert.StartsWith("<div class=\"month-squares\" role=\"img\" aria-label=\"Done in 1 of the last 12 months\">", html);
+        Assert.Contains("<span class=\"ms on\">&lt;</span><span class=\"ms\"></span>", html);
+        Assert.Contains("<span class=\"mn\" aria-hidden=\"true\">J</span><span class=\"mn\" aria-hidden=\"true\">F</span>", html);
+    }
+
+    [Fact]
+    public void A_dialog_over_the_page_has_a_scrim_and_is_no_page_of_its_own()
+    {
+        var over = R(new DialogCard("t.dlg", "/items", [], [], []) { Over = true });
+        Assert.StartsWith("<div class=\"sheet-scrim\"></div><dialog class=\"sheet\" ", over);
+        Assert.DoesNotContain("as-page", over);
+        var page = R(new DialogCard("t.dlg", "/items", [], [], []));
+        Assert.StartsWith("<dialog class=\"sheet as-page\" ", page);
+        Assert.DoesNotContain("sheet-scrim", page);
     }
 
     [Fact]
