@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.53 (on dev; the release will be 2.0.0)
+
+*Two faults found by the Files app (decision 442).*
+- A card without a title: its first text or form no longer touches the card's top edge.
+- The top bar frame on a wide screen: a long line that does not wrap (a switch's hint) no longer pushes the page under the side menu of the settings.
+
+**What breaks:** nothing.
+
 ## 2.0.0-dev.52 (on dev; the release will be 2.0.0)
 
 *The settings of the top bar frame (decision 440; found by the Files app).*
