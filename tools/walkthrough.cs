@@ -937,6 +937,24 @@ var skippedBehaviours = new List<string>();
             await Press("Escape");
         });
 
+        await BehaveOwn("a right click on a table's header hides and shows a column the person may hide (wide)", async expect =>
+        {
+            // decision 445: the catalogue's explorer table marks its target and state columns Hideable
+            await Open(address + "/base/catalog");
+            const string table = "b-table[data-cols]";
+            expect(await Eval($"document.querySelectorAll('{table} thead th[data-col]').length >= 2") == "true", "the explorer of the catalogue has no column the person may hide");
+            await Click($"{table} thead th.c-title", 0, button: "right");
+            expect(await Eval("document.querySelectorAll('.t-cols-menu .menu [role=menuitemcheckbox][aria-checked=true]').length >= 2") == "true", "a right click on the header did not open the menu of the columns with a tick each");
+            await Click(".t-cols-menu .menu [role=menuitemcheckbox]", 0);
+            expect(await Eval($"getComputedStyle(document.querySelector('{table} thead th[data-col]')).display === 'none' && [...document.querySelectorAll('{table} tbody tr.t-row')].every((r) => getComputedStyle(r.children[[...r.closest('table').querySelectorAll('thead th')].indexOf(r.closest('table').querySelector('thead th[data-col]'))]).display === 'none')") == "true", "the column is not hidden in the header and every row");
+            expect(await Eval($"[...document.querySelectorAll('{table} table')].every((t) => t.scrollWidth <= t.parentElement.clientWidth + 1)") == "true", "the table is wider than its card after a column was hidden");
+            await Click($"{table} thead th.c-title", 0, button: "right");
+            expect(await Eval("document.querySelector('.t-cols-menu .menu [role=menuitemcheckbox]')?.getAttribute('aria-checked')") == "false", "the hidden column has a tick in the menu");
+            await Click(".t-cols-menu .menu [role=menuitemcheckbox]", 0);
+            expect(await Eval($"getComputedStyle(document.querySelector('{table} thead th[data-col]')).display !== 'none'") == "true", "the column did not come back");
+            await Shot("table-columns-wide");
+        });
+
         await SetView(375, 812);
         await BehaveOwn("choosing rows on a phone: the boxes appear on two-line rows after Select", async expect =>
         {

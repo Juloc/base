@@ -17,7 +17,7 @@ public class TableFormsTests
     ];
 
     private static TextSet Texts => HtmlWriterTests.Texts(("c.name", "Name"), ("c.more", "More"), ("t.empty", "Nothing"), ("table.actions", "Actions"), ("table.active", "Active"), ("table.details", "Show the details"),
-        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"));
+        ("table.select_row", "Select this row"), ("table.resize", "Resize"), ("table.row_menu", "More"), ("table.select", "Select"), ("table.done", "Done"), ("table.selected", "{n} selected"), ("table.clear", "Clear"), ("table.select_all", "All"), ("a.del", "Delete"), ("table.columns", "Columns"));
 
     private static string Render(IComponent c)
     {
@@ -52,6 +52,28 @@ public class TableFormsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Status = new TableStatus(new T("c.more"), TextCh: 30) }));
         Assert.Equal(0, Count(html, "class=\"bulk-tools\""));             // the explorer has no second place for "Select"
         Assert.Equal(3, Count(html, "class=\"c-active\""));               // the header's, the group head's and the row's own empty cell that keeps the column
+    }
+
+    [Fact]
+    public void A_column_the_person_may_hide_is_named_in_its_header_and_one_hidden_at_first_is_hidden_in_every_row_and_shortens_the_group_name()
+    {
+        // decision 445: Hideable marks the header (data-col) for the script's menu; Hidden writes t-hid on the header and the row cells and keeps the column out of a phone row; a group's name spans one column less
+        Column<R>[] columns =
+        [
+            new("c.name", static (ref Html h, R r) => h.Text(r.Name)),
+            new("c.more", static (ref Html h, R r) => h.Text("x" + r.Name)) { Hideable = true },
+            new("c.name", static (ref Html h, R r) => h.Text("y" + r.Name)) { Hidden = true },
+        ];
+        TableGroup<R>[] groups = [new("example.com", [A, B]) { Count = 2 }];
+        var html = Render(new Table<R>(new TableGroups<R>(groups), columns, "t.empty") { Explorer = true });
+
+        Assert.Contains("<b-table class=\"panel table-panel t-explorer\" data-resize=\"Resize\" data-cols=\"Columns\"", html);
+        Assert.Contains("<th data-col=\"1\" scope=\"col\">More</th>", html);
+        Assert.Contains("<th class=\"t-hid\" data-col=\"2\" scope=\"col\">Name</th>", html);
+        Assert.Equal(2, Count(html, "<td class=\"c-col m-hide t-hid\">yalpha|<td class=\"c-col m-hide t-hid\">ybeta"));
+        Assert.Contains("<td class=\"c-gname\" colspan=\"2\">", html);       // three columns, one hidden
+        Assert.DoesNotContain("<span>yalpha", html);                                  // not in the phone row's second line
+        Assert.Throws<ArgumentException>(() => Render(new Table<R>([A], [Columns[0] with { Hideable = true }, Columns[1]], "t.empty")));
     }
 
     [Fact]
