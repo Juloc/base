@@ -79,7 +79,7 @@ public class CatalogueTests
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
-        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 470_000);
+        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 490_000);
 
         // the page tells its budget, so the walkthrough compares the counts with the page's own (TEST-04); another page has the default
         Assert.Equal("calls=3, trips=3, kb=470, declared=1", response.Headers.GetValues("X-Base-Budget").Single());

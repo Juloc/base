@@ -28,7 +28,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Chart bars", "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), drawn on the server in the series' colours. The scale is the highest single value, not the sum; the legend, the tip, Format and Height work as on the area chart. Without script it is the whole chart.")]
+    [Example("Parts with script", "Chart bars", "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), drawn on the server in the series' colours. The scale is the highest single value, not the sum; the legend, the tip, Format and Height work as on the area chart. Without script it is the whole chart.", typeof(Chart), typeof(ChartKind), typeof(ChartMath))]
     private static IComponent ChartBarsExample()
     {
         // show
@@ -40,7 +40,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Chart horizontal bars", "One row per point with a bar per series (Kind = ChartKind.BarsHorizontal): the names of the rows stand at the left, the values under the bars. Good for a ranking or long names; the height is the plot's usual Height, so give a chart with many rows more of it.")]
+    [Example("Parts with script", "Chart horizontal bars", "One row per point with a bar per series (Kind = ChartKind.BarsHorizontal): the names of the rows stand at the left, the values under the bars. Good for a ranking or long names; the height is the plot's usual Height, so give a chart with many rows more of it.", typeof(Chart), typeof(ChartKind))]
     private static IComponent ChartBarsHorizontalExample()
     {
         // show
