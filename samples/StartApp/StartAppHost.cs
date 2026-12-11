@@ -66,7 +66,7 @@ public static class StartAppHost
         var definition = options is null ? Options : options(Options);
         if (args.Contains(ConnectDemoFlag) || args.Contains(DeskDemoFlag)) definition = definition with { Connect = ConnectDemo };
         if (args.Contains(DeskDemoFlag))
-            definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/")] } };
+            definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.AddBase(definition);
         var app = builder.Build();
         app.UseBase();

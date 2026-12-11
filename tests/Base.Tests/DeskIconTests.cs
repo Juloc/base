@@ -1,5 +1,6 @@
 using System.Net;
 using Base.Accounts;
+using Base.Ui;
 using Base.Web;
 using Base.Web.Desk;
 using Microsoft.Extensions.DependencyInjection;
@@ -107,4 +108,133 @@ public class DeskIconTests
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(kit, who, "todo")).Response.StatusCode);
         Assert.Equal(1, handler.Calls);
     }
+
+    private static HttpResponseMessage Json(string json) => Ok(System.Text.Encoding.UTF8.GetBytes(json), "application/manifest+json");
+
+    [Theory]
+    [InlineData("{\"base_symbol\":\"check\"}", "check")]
+    [InlineData("{\"name\":\"x\",\"base_symbol\":\"calendar\",\"icons\":[]}", "calendar")]
+    [InlineData("{\"base_symbol\":\"no-such-symbol\"}", null)]
+    [InlineData("{\"base_symbol\":\"\\\"><script>alert(1)</script>\"}", null)]
+    [InlineData("{\"base_symbol\":\"javascript:alert(1)\"}", null)]
+    [InlineData("{\"base_symbol\":\"Check\"}", null)]
+    [InlineData("{\"base_symbol\":5}", null)]
+    [InlineData("{\"base_symbol\":[\"check\"]}", null)]
+    [InlineData("[\"check\"]", null)]
+    [InlineData("<html>check</html>", null)]
+    [InlineData("", null)]
+    public async Task The_manifest_symbol_is_taken_only_when_it_is_a_known_name_in_small_json(string body, string? expected)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var handler = new Handler(r => Json(body));
+        var icons = new DeskIcons(id => new ForeignAppIcon("http://todo.example:8080"), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+        Assert.Equal(expected, await icons.SymbolAsync("todo", Ct));
+        Assert.Equal("http://todo.example:8080/manifest.webmanifest", handler.Last!.ToString());
+    }
+
+    [Theory]
+    [InlineData("big")]
+    [InlineData("redirect")]
+    [InlineData("error")]
+    public async Task A_big_or_redirected_or_failed_manifest_gives_no_symbol_and_is_not_asked_again_at_once(string kind)
+    {
+        var handler = new Handler(_ => kind switch
+        {
+            "big" => Json("{\"base_symbol\":\"check\",\"pad\":\"" + new string('x', DeskIcons.MaxManifestBytes) + "\"}"),
+            "redirect" => new HttpResponseMessage(HttpStatusCode.Redirect) { Headers = { Location = new Uri("http://elsewhere.example/manifest.webmanifest") } },
+            _ => new HttpResponseMessage(HttpStatusCode.InternalServerError),
+        });
+        var icons = new DeskIcons(id => new ForeignAppIcon("http://todo.example:8080"), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+        Assert.Null(await icons.SymbolAsync("todo", Ct));
+        Assert.Null(await icons.SymbolAsync("todo", Ct));
+        Assert.Equal(1, handler.Calls);                                     // a failure is kept for ten minutes
+        Assert.Null(DeskIcons.ParseSymbol("{\"base_symbol\":\"check\"}"u8.ToArray().Concat(new byte[DeskIcons.MaxManifestBytes]).ToArray()));
+    }
+
+    [Fact]
+    public async Task The_desk_fills_a_missing_symbol_from_the_host_then_the_manifest_and_never_waits()
+    {
+        var gate = new TaskCompletionSource();
+        var handler = new Handler(_ => { gate.Task.Wait(); return Json("{\"base_symbol\":\"bell\"}"); });
+        ForeignAppIcon? Known(string id) => id switch { "todo" => new("http://todo.example:8080", "check"), "files" => new("http://files.example:8080", "not-a-symbol"), "own" => new("http://own.example:8080", null), _ => null };
+        var icons = new DeskIcons(Known, new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+        AppEntry A(string id, string? symbol = null) => new(id, id, "/icon.svg", "/", Symbol: symbol);
+        var first = icons.Fill([A("todo"), A("files"), A("local"), A("own", "star")]);
+        Assert.Equal("check", first[0].Symbol);                              // the host's icon first
+        Assert.Null(first[1].Symbol);                                        // an unknown host icon: the manifest is asked in the background, the letter this time
+        Assert.Null(first[2].Symbol);                                        // not a foreign app: left alone
+        Assert.Equal("star", first[3].Symbol);                               // an app's own symbol stays
+        icons.Fill([A("files")]);                                            // one fetch at a time
+        gate.SetResult();
+        Assert.Equal("bell", await icons.SymbolAsync("files", Ct));
+        Assert.Equal("bell", icons.Fill([A("files")])[0].Symbol);            // now from the cache
+        Assert.InRange(handler.Calls, 1, 1);
+    }
+
+    [Fact]
+    public async Task The_base_fills_the_symbol_of_a_foreign_app_itself_the_host_calls_nothing()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var kit = await StartAppKit.StartAsync(db,
+            options: o => o with
+            {
+                Desk = new DeskOptions { Apps = _ => [new AppEntry("files", "Files", DeskPaths.Icon("files"), "https://files.example.com/")], AppIcons = id => id == "files" ? new ForeignAppIcon("http://files.example:8080", "bell") : null },
+                Connect = StartAppHost.ConnectDemo,
+            },
+            configure: b => b.Services.AddSingleton(new DeskIconHttp(new HttpClient(new Handler(_ => new HttpResponseMessage(HttpStatusCode.NotFound))))));
+        await using var _ = kit;
+        var who = await kit.AddPersonAsync("Test Member", "member", "en");
+        var req = kit.Get("/desk/search?q=files", who.Token);
+        req.Headers.Add("Accept", "text/html");
+        var html = await StartAppKit.Html(await kit.Client.SendAsync(req, Ct));
+        Assert.Contains("https://files.example.com/", html);
+        Assert.Contains("#bell\"", html);                                  // the host's symbol, on the row of the app
+        Assert.DoesNotContain("<img", html[html.IndexOf("search-group", StringComparison.Ordinal)..]);
+    }
+
+    private sealed class StallingStream : Stream
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) { await Task.Delay(Timeout.Infinite, ct); return 0; }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override bool CanRead => true; public override bool CanSeek => false; public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException(); public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task A_body_that_stalls_ends_at_the_deadline_and_frees_the_gate()
+    {
+        var stall = true;
+        var handler = new Handler(_ => stall ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StallingStream()) } : Json("{\"base_symbol\":\"check\"}"));
+        var icons = new DeskIcons(_ => new ForeignAppIcon("http://todo.example:8080"), new DeskIconHttp(new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan }), TimeProvider.System);
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Null(await icons.SymbolAsync("todo", Ct));
+        Assert.True(started.Elapsed < DeskIcons.Deadline + TimeSpan.FromSeconds(3), "the fetch ended at the deadline");
+        // the gate is free again: a background refresh can start (it is stale-free for ten minutes, so use a second id with a fast answer)
+        stall = false;
+        var other = new DeskIcons(_ => new ForeignAppIcon("http://todo.example:8080"), new DeskIconHttp(new HttpClient(handler)), TimeProvider.System);
+        Assert.Equal("check", await other.SymbolAsync("todo", Ct));
+        Assert.Null(icons.Symbol("todo"));                                  // still failed and kept for ten minutes: no second fetch, no hang
+    }
+
+    [Fact]
+    public async Task A_failed_refresh_keeps_the_good_symbol_for_a_shorter_time()
+    {
+        var clock = new Base.Core.ManualTime(DateTimeOffset.UnixEpoch);
+        var good = true;
+        var handler = new Handler(_ => good ? Json("{\"base_symbol\":\"check\"}") : new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        var icons = new DeskIcons(_ => new ForeignAppIcon("http://todo.example:8080"), new DeskIconHttp(new HttpClient(handler)), clock);
+        Assert.Equal("check", await icons.SymbolAsync("todo", Ct));
+        good = false;
+        clock.Advance(DeskIcons.GoodFor + TimeSpan.FromSeconds(1));
+        Assert.Equal("check", await icons.SymbolAsync("todo", Ct));        // the refresh failed, the old symbol stays
+        Assert.Equal(2, handler.Calls);
+        clock.Advance(DeskIcons.FailedFor - TimeSpan.FromSeconds(1));
+        Assert.Equal("check", await icons.SymbolAsync("todo", Ct));
+        Assert.Equal(2, handler.Calls);                                     // and is not asked again before the short time ends
+    }
 }
+

@@ -38,7 +38,7 @@ public sealed record DeskOptions
 
 /// <summary>Where an app lives and how to draw its icon when its own cannot be had (<see cref="DeskOptions.AppIcons"/>).</summary>
 /// <param name="Origin">scheme://host[:port] of the app as the host holds it; an internal address (http://todo.example:8080) is fine, it is never taken from a request.</param>
-/// <param name="Icon">The name of an icon of the base's icon file for the drawn fallback; none or an unknown name draws the grid.</param>
+/// <param name="Icon">The name of an icon of the base's icon file: the symbol of the app's themed icon on the desk (KIT-04) and the drawn fallback of the PNG door; an unknown name counts as none (the desk then asks the app's manifest, else shows the letter).</param>
 /// <param name="AccentHue">The hue of the app for the drawn fallback; none draws a neutral grey.</param>
 public sealed record ForeignAppIcon(string Origin, string? Icon = null, int? AccentHue = null);
 

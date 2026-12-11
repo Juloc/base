@@ -163,7 +163,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
             if (!byId.TryGetValue(window.App, out var app)) continue;
             any = true;
             h.Open(Tag.A); h.Class("l-card"u8); h.Set(Attr.Href, window.Href); if (!Base.Service.RequestChecks.IsLocalPath(window.Href)) h.NewTab();
-            new AppIcon(app.IconHref, app.Name).Write(ref h);
+            new AppIcon(app).Write(ref h);
             h.Open(Tag.Span); h.Text(app.Name); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
