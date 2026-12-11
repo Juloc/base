@@ -65,8 +65,8 @@ public class DeskTests
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"\",\"apps\":[]}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"a\\nb\",\"apps\":[]}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\",\"apps\":[]},{\"name\":\"a\",\"apps\":[]}]"));     // two folders of one name are one too many
-        Assert.NotNull(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(200, i => $"\"a{i}\"")}}}]"));
-        Assert.Null(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(201, i => $"\"a{i}\"")}}}]"));
+        Assert.NotNull(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(24, i => $"\"a{i}\"")}}}]"));
+        Assert.Null(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(25, i => $"\"a{i}\"")}}}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\"}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\",\"apps\":[\"BAD ID\"]}]"));
 
