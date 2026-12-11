@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased (branch phone-desk; the chief gives the version at the merge)
+## 2.0.0-dev.67 (on dev; the release will be 2.0.0)
 
 *The desk of a phone behaves like a launcher (decision 467).* Back never leaves the page: it closes an open panel, else leaves the program in front or the overview for the home screen (the program stays in the overview, like on a Pixel) (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. An app page in a desk window starts the hub sign-in by itself once (marker `bd_auto=1` in the way back, so no loop); outside a frame nothing changes. The walkthrough has a behaviour for all of it.
 
