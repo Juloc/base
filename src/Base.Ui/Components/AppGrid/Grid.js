@@ -100,6 +100,7 @@ class BGrid extends HTMLElement {
     const tile = e.target.closest?.(TILE);
     if (!tile || !this.contains(tile)) return;
     const touch = e.pointerType !== 'mouse';
+    if (touch && this.closest('b-home')) return;                     // on a phone's home screen the launcher (Home.js) carries a held app to the home screen
     const press = { tile, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, started: false };
     this.#press = press;
     if (touch) press.timer = setTimeout(() => this.#lift(press, press.x, press.y), HOLD);
