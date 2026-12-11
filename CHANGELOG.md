@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (on dev; the release will be 2.0.0)
+
+*The button of a dangerous step is its confirmation (decision 465, AUTH-15; the owner's decision of 11 December).* A form with `Form.Confirms = "<purpose>"` (or `ConfirmDialog.Confirms`) posted with the session's form token from the own origin confirms the step whose `StepUp` is that purpose, in that request only, writes `stepup.confirmed` and runs the step: one press, no `/confirm` page. A token, the hub's statement and a post without the form token never confirm; another purpose is not allowed; `SpendsProof` is used up by the press. The delete of a person is converted.
+
+**What breaks:** a stand-in `ISessionGate` (a test) must implement `RecordPressAsync`; `SessionAccess` takes the `AuditStore`. An app converts a step by putting `Confirms` on its form; unconverted steps keep `/confirm`.
+
 ## 2.0.0-dev.64 (on dev; the release will be 2.0.0)
 
 *An app in a desk window can sign in at the hub (decision 464).* New `DeskOptions.FramesOwnSignIn` (default false): a host that is also the sign-in centre of the apps in its windows gets `frame-src 'self' <app origins>` on its desktop page, so the app's frame can go to the hub's `/oidc/authorize` (which answers `frame-ancestors 'self'`). Without it nothing changes; the desktop page is still never framed.

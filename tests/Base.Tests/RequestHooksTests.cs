@@ -17,6 +17,7 @@ public class RequestHooksTests
         public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
         public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
+        public ValueTask RecordPressAsync(Base.Data.SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => ValueTask.CompletedTask;
     }
 
     private static RequestScope Scope(Caller? signedIn, WriteNotifier? writes = null, PersonRequestNotifier? requests = null)
