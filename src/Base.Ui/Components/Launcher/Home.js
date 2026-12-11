@@ -31,6 +31,9 @@ class BHome extends HTMLElement {
     this.addEventListener('contextmenu', this.#menu, true);
     this.addEventListener('dragstart', this.#nodrag);
     this.addEventListener('keydown', this.#key);
+    this.addEventListener('focusout', this.#focusout);
+    addEventListener('blur', this.#lost);
+    document.addEventListener('visibilitychange', this.#hidden);
     this.addEventListener('touchmove', this.#touchmove, { passive: false });
     this.addEventListener('touchstart', this.#tstart, { passive: true });
     this.addEventListener('touchend', this.#tend, { passive: true });
@@ -43,6 +46,9 @@ class BHome extends HTMLElement {
     this.removeEventListener('contextmenu', this.#menu, true);
     this.removeEventListener('dragstart', this.#nodrag);
     this.removeEventListener('keydown', this.#key);
+    this.removeEventListener('focusout', this.#focusout);
+    removeEventListener('blur', this.#lost);
+    document.removeEventListener('visibilitychange', this.#hidden);
     this.removeEventListener('touchmove', this.#touchmove);
     this.removeEventListener('touchstart', this.#tstart);
     this.removeEventListener('touchend', this.#tend);
@@ -90,13 +96,14 @@ class BHome extends HTMLElement {
   #click = (e) => { if (this.#swallow) { e.preventDefault(); e.stopPropagation(); } };
 
   #down = (e) => {
-    if (this.#drag || this.#press || this.#pick || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    this.#unpick();                                                       // a pick of the keyboard does not block the pointer
+    if (this.#drag || this.#press || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const tile = e.target.closest?.(TILE);
     if (!tile || !this.contains(tile)) return;
     const zone = this.#zone(tile);
     const touch = e.pointerType !== 'mouse';
     if (!zone) return;
-    const press = { tile, zone, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, held: false };
+    const press = { id: e.pointerId, tile, zone, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, held: false };
     this.#press = press;
     if (touch) press.timer = setTimeout(() => this.#hold(press), HOLD);
     addEventListener('pointermove', this.#move);
@@ -107,7 +114,7 @@ class BHome extends HTMLElement {
 
   #move = (e) => {
     const press = this.#press;
-    if (!press) return;
+    if (!press || e.pointerId !== press.id) return;                       // a second finger is not this press
     press.x = e.clientX; press.y = e.clientY;
     const far = Math.hypot(e.clientX - press.sx, e.clientY - press.sy);
     if (this.#drag) { this.#follow(e.clientX, e.clientY); return; }
@@ -119,6 +126,7 @@ class BHome extends HTMLElement {
   #up = (e) => {
     const drag = this.#drag;
     const press = this.#press;
+    if (press && e.pointerId !== press.id) return;
     if (!drag) {
       const held = press?.held;
       this.#end();
@@ -130,7 +138,7 @@ class BHome extends HTMLElement {
     this.#drop(drag, over);
   };
 
-  #cancel = (e) => { if (e.isTrusted) this.#end(); };         // my own pointercancel (sent to the context menu) is not the browser's
+  #cancel = (e) => { if (e.isTrusted && (!this.#press || e.pointerId === this.#press.id)) this.#end(); };         // my own pointercancel (sent to the context menu) is not the browser's
 
   #esc = (e) => { if (e.key === 'Escape' && (this.#drag || this.#press)) { e.preventDefault(); e.stopPropagation(); this.#end(); } };
 
@@ -376,6 +384,11 @@ class BHome extends HTMLElement {
     tile.focus();
   }
 
+  // the focus leaves the home screen: a pick is let go; the window loses the focus or the page is hidden: a drag ends where it is (nothing is dropped)
+  #focusout = (e) => { if (this.#pick && !this.contains(e.relatedTarget)) this.#unpick(); };
+  #lost = () => { if (this.#drag || this.#press) this.#end(); };
+  #hidden = () => { if (document.hidden) this.#lost(); };
+
   #unpick() { this.#pick?.classList.remove('lifted'); this.#pick = null; }
 
   #say(key, name) {
@@ -392,7 +405,7 @@ class BHome extends HTMLElement {
     const id = tile.dataset.app;
     const home = (name, at) => ({ kind: 'home', value: id, name, at, apps: ids.home, pins: ids.dock });
     const folderOfPanel = () => { const panel = tile.closest('.fo'); return this.#folderButtons().map((b) => this.#folder(b)).find((f) => f.panel === panel); };
-    const leave = () => { const f = folderOfPanel(); return f ? [{ kind: 'folder', name: f.name, apps: f.apps.filter((a) => a !== id) }] : []; };
+    const leave = () => { const f = folderOfPanel(); const rest = f ? f.apps.filter((a) => a !== id) : []; if (rest.length === 1) ids.home = [...ids.home, ...rest]; return f ? [{ kind: 'folder', name: f.name, apps: f.apps.filter((a) => a !== id) }] : []; };
     let steps = [];
     let structural = true;
 
@@ -470,6 +483,7 @@ class BHome extends HTMLElement {
       let after = this.#scroller;
       for (const p of panels) { after.after(p); after = p; }
       fav.scrollTop = was;
+      this.#unpick();
     } catch { location.reload(); }
   }
 }
