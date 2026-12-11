@@ -125,12 +125,12 @@ public class DeskWindowsTests
         // without it, and with no widget of its own: only the app origin, or 'none' with no origin
         await using (var kit = await StartAsync(db, origins: () => app))
         {
-            var who = await kit.AddPersonAsync("Test Person", "member", "en");
+            var who = await kit.AddPersonAsync("Second Person", "member", "en");
             Assert.Equal(["https://app.example"], FrameSrc(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token), ct)));
         }
         await using (var kit = await StartAsync(db, origins: () => []))
         {
-            var who = await kit.AddPersonAsync("Test Person", "member", "en");
+            var who = await kit.AddPersonAsync("Third Person", "member", "en");
             Assert.Equal(["'none'"], FrameSrc(await kit.Client.SendAsync(kit.Get("/probe-frames", who.Token), ct)));
         }
     }
