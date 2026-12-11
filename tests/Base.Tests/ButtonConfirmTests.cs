@@ -168,4 +168,49 @@ public class ButtonConfirmTests
         // nothing stands in the database for a later request
         Assert.False(await StandsAsync(db, kit, admin));
     }
+
+    [Fact]
+    public async Task A_press_is_good_for_exactly_one_call_so_a_second_call_of_the_same_purpose_needs_a_confirmation()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var ct = TestContext.Current.CancellationToken;
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var vic = await kit.AddPersonAsync("vic", "viewer");
+        var delete = kit.App.Services.GetRequiredService<DeletePerson>();
+        Assert.False(delete.Info.SpendsProof);                  // not a step that spends its proof: the press still serves one call only
+        await using var scope = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>());
+        await scope.ResolveCallerAsync(admin.Token, ct);
+        scope.ConfirmByButton("people.delete");
+
+        Assert.True((await scope.Run(delete, mia.Id, ct)).Ok);
+        Assert.Equal(StepUpRule.NeededCode, (await scope.Run(delete, vic.Id, ct)).Error!.Code);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", vic.Id));
+        Assert.Equal("stepup.confirmed people.delete", await HistoryAsync(db));
+    }
+
+    [Fact]
+    public async Task A_refused_step_that_is_no_write_leaves_no_history_line_and_gives_the_press_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        var ct = TestContext.Current.CancellationToken;
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var delete = kit.App.Services.GetRequiredService<DeletePerson>();
+        Assert.Equal(Op.Execute, delete.Info.Op);
+        await using var scope = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>());
+        await scope.ResolveCallerAsync(admin.Token, ct);
+        scope.ConfirmByButton("people.delete");
+
+        // nobody deletes themselves: the service refuses, so nothing is confirmed in the history
+        var refused = await scope.Run(delete, admin.Id, ct);
+        Assert.False(refused.Ok);
+        Assert.NotEqual(StepUpRule.NeededCode, refused.Error!.Code);
+        Assert.Equal("", await HistoryAsync(db));
+        // the press is still there for the step the person meant, and that one is written once it returned Ok
+        Assert.True((await scope.Run(delete, mia.Id, ct)).Ok);
+        Assert.Equal("stepup.confirmed people.delete", await HistoryAsync(db));
+    }
 }
