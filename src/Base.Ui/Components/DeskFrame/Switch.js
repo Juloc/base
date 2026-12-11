@@ -89,15 +89,11 @@ class BSwitch extends HTMLElement {
     history.pushState({ bdesk: 'top' }, '');
   };
 
-  // what Back does: the panel that is open, else the program in front (it is closed), else the cards or the overview; nothing at the home screen
+  // what Back does, like the Pixel: the panel that is open, else the program in front or the cards: the home screen shows and the program stays in the overview (it is hidden, not closed); nothing at the home screen
   #back() {
     const panel = [...document.querySelectorAll(':popover-open')].at(-1);
     if (panel) { panel.hidePopover(); return; }
-    const mode = this.#mode;
-    if (!mode) return;
-    const win = mode === 'sw-app' ? this.#front() : null;
-    this.#leave();
-    if (win && win.isConnected) this.#desk.closeWindow(win);
+    if (this.#mode) this.#leave();
   }
 
   // "close all": every program goes, then the cards, and the home screen shows

@@ -972,7 +972,7 @@ var skippedBehaviours = new List<string>();
             await Press("Escape");
         });
 
-        await BehaveOwn("the desk on a phone: the home screen has icons and a dock, Back closes the app and shows home, close all ends on home, a swipe up from the edge opens the apps", async expect =>
+        await BehaveOwn("the desk on a phone: the home screen has icons and a dock, Back shows home and keeps the app in the overview, close all ends on home, a swipe up from the edge opens the apps", async expect =>
         {
             await Open(address + "/base/catalog/desk?live=1");
             const string desk = "document.querySelector('b-desk')";
@@ -990,7 +990,7 @@ var skippedBehaviours = new List<string>();
             await Shot("desk-phone-app");
             await Back();
             expect(await Until($"!{desk}.classList.contains('sw-app')"), "Back left the app open");
-            expect(await Eval("document.querySelector(\".d-work > .d-win[data-app='calendar']\") === null") == "true", "Back did not close the app");
+            expect(await Eval("document.querySelector(\".d-work > .d-win[data-app='calendar']\") !== null") == "true", "Back closed the app: it must stay in the overview");
             expect(await Eval("location.pathname") == "/base/catalog/desk", "Back left the page");
             await Back();
             expect(await Eval("location.pathname") == "/base/catalog/desk", "Back on the home screen left the page");
@@ -1001,6 +1001,10 @@ var skippedBehaviours = new List<string>();
             await Click("button[popovertarget='l-recents']");
             expect(await Until($"{desk}.classList.contains('sw-cards')"), "the recents button did not open the apps");
             await Shot("desk-phone-overview");
+            await Back();
+            expect(await Until($"!{desk}.classList.contains('sw-cards')"), "Back did not close the overview");
+            await Click("button[popovertarget='l-recents']");
+            expect(await Until($"{desk}.classList.contains('sw-cards')"), "the recents button did not open the apps again");
             await Click("[data-switch='clear']");
             expect(await Until($"!{desk}.classList.contains('sw-cards') && !{desk}.classList.contains('sw-app') && {desk}.querySelectorAll('.d-work > .d-win').length === 0", 4000), "close all left the overview open or an app open");
             // a swipe up from the bottom edge opens the overview
