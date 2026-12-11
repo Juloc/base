@@ -185,6 +185,12 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
     /// </summary>
     public bool Manage { get; init; }
 
+    /// <summary>
+    /// The drawer of a phone (decision 469): the search, then every app by name in one flat grid, no favourites, no folders, no forms (the folders live on the home screen). The tiles name their apps, for the launcher's script
+    /// that carries a held app onto the home screen. Not arranged by itself (no <c>b-grid</c>).
+    /// </summary>
+    public bool Flat { get; init; }
+
     /// <summary>Where the script of an arranged grid posts the folders and the order (<c>POST /api/desk</c>); none: it only changes the page in front of the person (the catalogue's demo keeps no desk).</summary>
     public string? SaveTo { get; init; }
 
@@ -198,6 +204,7 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
         if (arrange) WriteScript(ref h);
         WriteSearch(ref h);
         if (searching) WriteFound(ref h, query!);
+        else if (Flat) WriteFlat(ref h);
         else WriteAll(ref h, byId);
         h.Close(arrange ? Tag.BGrid : Tag.Div);
     }
@@ -230,6 +237,13 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
         var found = AppSearch.Filter(apps, q);
         if (found.Count == 0) { new EmptyState(Ic.Search, "grid.none", "grid.none_text").Write(ref h); return; }
         Tiles(ref h, "grid-apps", found);
+    }
+
+    private void WriteFlat(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("tiles"u8); h.Class("grid-apps"u8);
+        foreach (var app in apps.DistinctBy(a => a.Id).OrderBy(a => AppSearch.Fold(a.Name), StringComparer.Ordinal)) DeskTiles.Write(ref h, app, state, action, ContextMenus, true);
+        h.Close(Tag.Div);
     }
 
     private void WriteAll(ref Html h, Dictionary<string, AppEntry> byId)
@@ -274,7 +288,7 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
     private void Tiles(ref Html h, string cls, IReadOnlyList<AppEntry> list)
     {
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class(cls);
-        foreach (var app in list) DeskTiles.Write(ref h, app, state, action, ContextMenus, Manage && cls == "grid-fav");
+        foreach (var app in list) DeskTiles.Write(ref h, app, state, action, ContextMenus, Flat || (Manage && cls == "grid-fav"));
         h.Close(Tag.Div);
     }
 }
