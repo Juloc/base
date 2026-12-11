@@ -445,8 +445,8 @@ public partial class ShellTests
         var outside = head.Replace(menu, "");
         Assert.DoesNotContain("head-bell", menu);
         Assert.DoesNotContain("person-button", menu);
-        Assert.Equal(1, Regex.Matches(outside, "head-bell").Count);
-        Assert.Equal(1, Regex.Matches(outside, "person-button").Count);
+        Assert.Single(Regex.Matches(outside, "head-bell"));
+        Assert.Single(Regex.Matches(outside, "person-button"));
     }
 
     [Fact]
