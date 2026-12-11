@@ -160,8 +160,8 @@ class BHome extends HTMLElement {
     for (const d of this.querySelectorAll('b-menu > details[open]')) d.open = false;
     // an open drawer or folder closes: the icon is carried over the home screen
     for (const p of this.querySelectorAll('.l-drawer:popover-open, .fo:popover-open')) { try { p.hidePopover(); } catch { /* gone */ } }
-    const icon = press.tile.querySelector('img');
-    const ghost = h('div', { class: 'grid-ghost', popover: 'manual' }, icon ? h('img', { class: 'ico', src: icon.getAttribute('src'), alt: '', width: 52, height: 52 }) : null);
+    const icon = press.tile.querySelector('.ico');
+    const ghost = h('div', { class: 'grid-ghost', popover: 'manual' }, icon ? icon.cloneNode(true) : null);       // the themed icon (decision 468) is copied, not drawn from text
     this.append(ghost);
     ghost.showPopover();
     this.#drag = { tile: press.tile, zone: press.zone, ghost, over: null, ids: { home: this.#ids(this.#homeUnits()), dock: this.#ids(this.#dockUnits()) } };
