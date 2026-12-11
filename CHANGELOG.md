@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (branch phone-desk; the chief gives the version at the merge)
 
-*The desk of a phone behaves like a launcher (decision 466).* Back never leaves the page: it closes an open panel, else the program in front, else the overview, and lands on the home screen (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. The walkthrough has a behaviour for all of it.
+*The desk of a phone behaves like a launcher (decision 467).* Back never leaves the page: it closes an open panel, else the program in front, else the overview, and lands on the home screen (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. The walkthrough has a behaviour for all of it.
 
 **What breaks:** nothing. Only the desk shell of a phone changes; pages of apps look as before.
 

@@ -69,7 +69,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
             if (WidgetsAvailable) { h.Open(Tag.Div); h.Class("l-wmore"u8); new LinkButton(action + "?widgets=1", "desk.widgets_add", ButtonKind.Quiet) { IconName = Ic.Plus }.Write(ref h); h.Close(Tag.Div); }
         }
 
-        // the home screen (decision 466): the favourites, else every app in a grid, so a person who has chosen nothing yet does not find an empty screen; the pinned apps stand in the dock, else the first four
+        // the home screen (decision 467): the favourites, else every app in a grid, so a person who has chosen nothing yet does not find an empty screen; the pinned apps stand in the dock, else the first four
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class("l-fav"u8);
         var favourites = state.Favourites.Where(byId.ContainsKey).ToList();
         foreach (var id in favourites.Count > 0 ? favourites : apps.Select(a => a.Id).Distinct(StringComparer.Ordinal)) DeskTiles.Write(ref h, byId[id], state, action, true);

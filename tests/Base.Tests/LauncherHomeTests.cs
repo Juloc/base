@@ -4,7 +4,7 @@ using Base.Ui;
 namespace Base.Tests;
 
 /// <summary>
-/// The home screen of a phone's launcher (decision 466): the favourites in a grid and the pinned apps in the dock; a person who has chosen nothing still finds every app and a dock (the hub's desk was empty), and the strip at the
+/// The home screen of a phone's launcher (decision 467): the favourites in a grid and the pinned apps in the dock; a person who has chosen nothing still finds every app and a dock (the hub's desk was empty), and the strip at the
 /// bottom edge that the swipe up starts from is there.
 /// </summary>
 public class LauncherHomeTests
