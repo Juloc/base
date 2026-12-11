@@ -147,6 +147,25 @@ public class AccessTokenTests
     }
 
     [Fact]
+    public async Task The_buttons_of_the_forms_are_the_confirmation_one_press_makes_and_takes_back_a_token_without_a_proof()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);
+        await using var _ = kit;
+        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
+        Assert.Contains("name=\"_confirms\" value=\"token.create\"", (await kit.VisitAsync("/settings/access-tokens/new", admin.Who)).Html);
+        var (response, html) = await kit.SendFormAsync("/settings/access-tokens/new", admin.Who, ("name", "Laptop"), ("days", "30"), ("_confirms", "token.create"));
+        Assert.NotNull(TokenOf(html));                                                        // made, the token is shown once; no detour
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var id = await db.ScalarAsync<Guid>("select id from access_tokens");
+        Assert.Contains("name=\"_confirms\" value=\"token.revoke\"", (await kit.VisitAsync($"/settings/access-tokens/{id}/revoke", admin.Who)).Html);
+        var revoked = await kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", admin.Who, ("_confirms", "token.revoke"));
+        Assert.Equal("/settings/access-tokens", StartAppKit.Location(revoked.Response));
+        Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens"));
+        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", admin.Id));
+    }
+
+    [Fact]
     public async Task Making_and_taking_back_need_a_proof_that_is_used_up_and_write_the_history_without_the_value()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

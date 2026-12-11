@@ -721,14 +721,14 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var url = w.Url(Pkce.New());
-        // without a proof the page shows only the way to confirm, no form
+        // without a proof the page shows the same form: its button is the confirmation (decision 465), it names the purpose
         await w.StaleAsync();
         var page = await w.OpenAsync(url);
         Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
-        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain(page.Html));
-        Assert.DoesNotContain("name=\"do\" value=\"allow\"", page.Html);
-        Assert.Contains("/confirm?purpose=connect.grant&amp;next=", page.Html);
-        // a post without the proof is led to the confirm page and back to THIS request (the query and all), and costs nothing
+        Assert.DoesNotContain("Confirm that it is you first.", StartAppKit.Plain(page.Html));
+        Assert.Contains("name=\"do\" value=\"allow\"", page.Html);
+        Assert.Contains("name=\"_confirms\" value=\"connect.grant\"", page.Html);
+        // a post without the proof (a form that does not name the purpose) is led to the confirm page and back to THIS request (the query and all), and costs nothing
         var needed = await w.AllowAsync(url);
         Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
         var where = StartAppKit.Detour(needed.Response);
@@ -746,7 +746,24 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.SeeOther, again.Response.StatusCode);
         Assert.StartsWith("/confirm?purpose=connect.grant", StartAppKit.Location(again.Response));
         Assert.Equal(1, await w.CodesAsync());
-        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain((await w.OpenAsync(url)).Html));
+    }
+
+    [Fact]
+    public async Task The_allow_button_of_the_consent_page_is_the_confirmation_one_press_issues_the_code_and_leaves_no_proof()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var url = w.Url(Pkce.New());
+        await w.StaleAsync();
+        Assert.Equal(0, await w.CodesAsync());
+        // the form of the page names the purpose and carries the token: one press, no /confirm
+        var done = await w.AllowAsync(url, (StepUpRule.ButtonField, "connect.grant"));
+        Assert.Equal(HttpStatusCode.OK, done.Response.StatusCode);
+        Assert.Equal(1, await w.CodesAsync());
+        Assert.True(await w.SpentAsync());
+        // the press was for that one grant: the next post of the form is a new press, and a post without the field still asks
+        var again = await w.AllowAsync(url);
+        Assert.StartsWith("/confirm?purpose=connect.grant", StartAppKit.Location(again.Response));
+        Assert.Equal(1, await w.CodesAsync());
     }
 
     [Fact]
@@ -1632,6 +1649,20 @@ public class ConnectTests
     // ---- the review: the administrator sees and takes back what was connected ----
 
     [Fact]
+    public async Task The_take_back_button_is_the_confirmation_one_press_takes_the_key_back_without_a_proof()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        const string list = "/settings/connected-apps";
+        var (key, _) = await w.ConnectAsync();
+        var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
+        await w.StaleAsync();
+        var done = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"));
+        Assert.Equal(list, StartAppKit.Location(done.Response));
+        Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.True(await w.SpentAsync());
+    }
+
+    [Fact]
     public async Task The_administrator_lists_connected_apps_and_takes_a_key_back_with_a_fresh_proof_that_is_used_up_and_a_member_can_do_neither()
     {
         await using var w = await World.CreateAsync(World.Two);
@@ -1664,6 +1695,7 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
         Assert.Contains("Take back the key of this app?", StartAppKit.Plain(question.Html));
         Assert.Contains("Calendar", question.Html);
+        Assert.Contains("name=\"_confirms\" value=\"connect.revoke\"", question.Html);        // the button is the confirmation (decision 465)
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"{list}/{Guid.NewGuid()}/revoke", w.Admin.Who)).Response.StatusCode);
 
         // without a fresh proof the post is led to the confirm page and back, and nothing is revoked
