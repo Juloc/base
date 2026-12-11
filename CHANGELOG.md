@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (branch phone-desk; the chief gives the version at the merge)
+
+*The desk of a phone behaves like a launcher (decision 466).* Back never leaves the page: it closes an open panel, else the program in front, else the overview, and lands on the home screen (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. The walkthrough has a behaviour for all of it.
+
+**What breaks:** nothing. Only the desk shell of a phone changes; pages of apps look as before.
+
 ## 2.0.0-dev.64 (on dev; the release will be 2.0.0)
 
 *An app in a desk window can sign in at the hub (decision 464).* New `DeskOptions.FramesOwnSignIn` (default false): a host that is also the sign-in centre of the apps in its windows gets `frame-src 'self' <app origins>` on its desktop page, so the app's frame can go to the hub's `/oidc/authorize` (which answers `frame-ancestors 'self'`). Without it nothing changes; the desktop page is still never framed.
