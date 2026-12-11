@@ -78,12 +78,24 @@ public class OutsideClientsPageTests
     {
         await using var w = await World.CreateAsync();
         await w.StaleAsync();
-        Assert.Contains("purpose=outside.client", (await w.Kit.VisitAsync(Page, w.Anna)).Html);        // the page says so before anything is typed
+        Assert.Contains("name=\"_confirms\" value=\"outside.client\"", (await w.Kit.VisitAsync(Page, w.Anna)).Html);        // the form names the purpose: Save is the confirmation (decision 465)
+        // a form that does not name it is led to /confirm
         var (response, _) = await w.SaveAsync("c1.example", Secret);
-        Assert.NotEqual(0, (int)response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
+        Assert.StartsWith("/confirm?purpose=outside.client", StartAppKit.Location(response));
         Assert.Null(await w.StoredAsync());
         await w.FreshAsync();
         Assert.Equal(HttpStatusCode.SeeOther, (await w.SaveAsync("c1.example", Secret)).Response.StatusCode);
+        Assert.NotNull(await w.StoredAsync());
+    }
+
+    [Fact]
+    public async Task The_save_button_is_the_confirmation_one_press_stores_the_client_without_a_proof()
+    {
+        await using var w = await World.CreateAsync();
+        await w.StaleAsync();
+        var (response, _) = await w.Kit.SendFormAsync(Page, w.Anna, ("do", "save:google"), ("google_client_id", "c1.example"), ("google_secret", Secret), ("_confirms", "outside.client"));
+        Assert.Equal(Page, StartAppKit.Location(response));
         Assert.NotNull(await w.StoredAsync());
     }
 }

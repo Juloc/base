@@ -157,12 +157,13 @@ public class ConnectionsPageTests
         await using var w = await World.CreateAsync(hub: true);
         await w.StaleAsync();
 
-        // the page says it before the person types anything
+        // the forms name the purposes of their secrets, so Save is the confirmation (decision 465); no note about confirming first
         var (_, before) = await w.VisitAsync();
-        Assert.Contains("To save a secret or a key, first confirm that it is you.", StartAppKit.Plain(before));
-        Assert.Contains("href=\"/confirm?purpose=conn&amp;next=%2Fsettings%2Fconnections\"", before);
+        Assert.DoesNotContain("first confirm that it is you", StartAppKit.Plain(before));
+        Assert.Contains("name=\"_confirms\" value=\"hub.secret\"", before);
+        Assert.Contains("name=\"_confirms\" value=\"ai.key\"", before);
 
-        // the post without a fresh proof: what is not a secret is saved, the secret is not, and the person is led to the confirm page and back
+        // a post of a form that does not name the purpose, without a fresh proof: what is not a secret is saved, the secret is not, and the person is led to the confirm page and back
         var detour = await w.PostAsync("hub-save", ("hub_url", w.Hub!.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret));
         Assert.Equal(HttpStatusCode.SeeOther, detour.Response.StatusCode);
         Assert.Equal("/confirm?purpose=hub.secret&next=%2Fsettings%2Fconnections", StartAppKit.Detour(detour.Response));
@@ -401,6 +402,28 @@ public class ConnectionsPageTests
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.app_key'"));
         Assert.DoesNotContain(TestAiHub.Key, await w.StoredAsync("hub.app_key"));
         Assert.DoesNotContain(TestAiHub.Key, w.Logs);
+    }
+
+    [Fact]
+    public async Task The_save_button_of_the_hub_the_ai_and_the_own_ai_is_the_confirmation_one_press_stores_the_secret_without_a_proof()
+    {
+        await using var w = await World.CreateAsync(hub: true, ai: true);
+        await w.StaleAsync();
+        var hub = await w.PostAsync("hub-save", ("hub_url", w.Hub!.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret), ("_confirms", "hub.secret"));
+        Assert.Equal(Page, StartAppKit.Location(hub.Response));                                                // no detour to /confirm
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from instance_settings where key = 'hub.secret'"));
+        await w.StaleAsync();
+        var ai = await w.PostAsync("ai-save", ("ai_url", w.Ai!.Url), ("ai_key", TestAiHub.Key), ("_confirms", "ai.key"));
+        Assert.Equal(Page, StartAppKit.Location(ai.Response));
+        Assert.NotEqual("", await w.StoredAsync("hub.app_key"));
+        await w.StaleAsync();
+        var own = await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key), ("_confirms", "ai.key"));
+        Assert.Equal(Page, StartAppKit.Location(own.Response));
+        Assert.NotEqual("", await w.StoredAsync("ai.app_key"));
+        // a secret posted with the purpose of ANOTHER step is not confirmed
+        await w.StaleAsync();
+        var wrong = await w.PostAsync("hub-save", ("hub_url", w.Hub.Url), ("hub_client_id", TestHub.ClientId), ("hub_secret", TestHub.Secret + "x"), ("_confirms", "ai.key"));
+        Assert.StartsWith("/confirm?purpose=hub.secret", StartAppKit.Location(wrong.Response));
     }
 
     [Fact]
