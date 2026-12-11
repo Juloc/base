@@ -110,7 +110,7 @@ public sealed class AppsSource(BaseAppOptions options) : ISearchSource
     public ValueTask<IReadOnlyList<SearchHit>> SearchAsync(SearchQuery q, CancellationToken ct)
     {
         var apps = options.Desk?.Apps?.Invoke(q.Caller) ?? [];
-        IReadOnlyList<SearchHit> hits = [.. AppSearch.Filter(apps, q.Text).Select(a => new SearchHit(a.Name, a.Href) { Image = a.IconHref })];
+        IReadOnlyList<SearchHit> hits = [.. AppSearch.Filter(apps, q.Text).Select(a => new SearchHit(a.Name, a.Href) { Image = a.IconHref, Symbol = a.Symbol })];
         return ValueTask.FromResult(hits);
     }
 }
