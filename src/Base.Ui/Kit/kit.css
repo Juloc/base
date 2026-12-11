@@ -3898,20 +3898,22 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible
 .d-glance > span { display: block; margin-top: 6px; font: 500 var(--text-m)/1.2 var(--font); }
 .l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 12px; padding: 18px 20px 0; }
 .l-widgets:empty { display: none; }
-.l-widgets { align-content: start; }
-.l-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the glance, the widgets and the home grid are one scroll area (decision 469); the dock and the search bar stay */
-.l-top, .l-wmore, .l-dock, .l-bar { flex-shrink: 0; }
+.l-widgets { align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
+.l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
+.l-top, .l-wmore, .l-fav, .l-dock, .l-bar { flex-shrink: 0; }
 .l-wmore { padding: 6px 20px 0; display: flex; justify-content: center; }
 .l-widgets .wg { border-radius: 28px; background: var(--g-strong); box-shadow: var(--g-edge), var(--lift-1); }
 .l-fav { grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: 20px 12px 0; }
-.l-fav { align-content: start; }
+.l-fav { align-content: start; margin-top: auto; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the apps stand fully visible above the dock at their own height; beyond five rows they scroll */
 .l-edge { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(22px + env(safe-area-inset-bottom)); touch-action: none; }       /* a swipe up from the bottom edge opens the open apps (Switch.js) */
 .launcher .tl { padding: 0; gap: 6px; border-radius: var(--r-m); }
 .launcher .tl .ico { --i: 56px; }
 .launcher .tl > span:last-child { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.l-fav .tl > span:last-child, .l-fav .tl.folder > span:last-child { max-width: 100%; color: oklch(1 0 0); text-shadow: 0 1px 3px oklch(0 0 0 / 0.6), 0 0 1px oklch(0 0 0 / 0.5); font-weight: 500; }       /* names under the icons, on the wallpaper, readable in light and dark */
+.l-fav .tl > span:last-child, .l-fav .tl.folder > span:last-child { max-width: 100%; color: var(--text); text-shadow: 0 0 2px var(--surface), 0 0 6px var(--surface), 0 1px 12px var(--surface); font-weight: 500; }       /* names under the icons, on the wallpaper, readable in light and dark */
 b-home .tl { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 b-home .tl.lifted { opacity: 0.35; }
+b-home .l-fav > *, b-home .l-dock > * { transition: transform 160ms ease; }
+b-home.sliding .l-fav > *, b-home.sliding .l-dock > * { will-change: transform; }
 b-home .tl.held { transform: scale(1.1); }
 b-home .tl.drop, b-home .l-dock.drop { background: color-mix(in oklab, var(--accent) 22%, transparent); }
 b-home .tl.drop-before { box-shadow: -4px 0 0 var(--accent); }

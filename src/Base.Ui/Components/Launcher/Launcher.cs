@@ -149,7 +149,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
         DeskFrame.OpenPanel(ref h, DrawerId, "l-drawer", "l-shown", open);
         h.Open(Tag.Div); h.Class("l-handle"u8); h.Close(Tag.Div);
         if (open) new LinkButton(action, "common.close", ButtonKind.Quiet) { IconName = Ic.X, IconOnly = true }.Write(ref h);
-        new AppGrid(apps, state, Query, action) { IdPrefix = "l-", ContextMenus = true, Manage = true, SaveTo = SaveTo }.Write(ref h);
+        new AppGrid(apps, state, Query, action) { IdPrefix = "l-", ContextMenus = true, Flat = true }.Write(ref h);
         h.Close(Tag.Div);
     }
 
