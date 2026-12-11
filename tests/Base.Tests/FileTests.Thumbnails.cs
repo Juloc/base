@@ -78,7 +78,9 @@ public partial class FileTests
             await thumbs.DrainAsync(Ct);
             Assert.False(await thumbs.MakeAsync(id, disk.PathOf(id), Ct), name);             // asked directly, whatever the type said: refused, never thrown
             Assert.False(File.Exists(disk.ThumbPathOf(id)), name);
-            Assert.Equal(HttpStatusCode.NotFound, (await w.GetAsync($"/files/{id}/thumb", w.Ann)).StatusCode);
+            var door = await w.GetAsync($"/files/{id}/thumb", w.Ann);
+            Assert.Equal(HttpStatusCode.OK, door.StatusCode);                                            // a picture without a thumbnail gets the picture icon, not a 404 (the list already wrote its <img>)
+            Assert.Equal("image/svg+xml", door.Content.Headers.ContentType!.MediaType);
             Assert.Equal(HttpStatusCode.OK, (await w.GetAsync($"/files/{id}", w.Ann)).StatusCode);       // the file itself is as it was
         }
     }
