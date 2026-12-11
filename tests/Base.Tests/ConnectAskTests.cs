@@ -462,8 +462,9 @@ public class ConnectAskTests
         await w.StaleAsync();
         var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
         Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
-        Assert.Contains("Confirm that it is you first.", StartAppKit.Plain(page.Html));
-        // without a proof: the pipeline leads to the confirm page and back, nothing is made, and what was typed comes back
+        Assert.DoesNotContain("Confirm that it is you first.", StartAppKit.Plain(page.Html));
+        Assert.Contains("name=\"_confirms\" value=\"connect.ask\"", page.Html);          // the button of the form is the confirmation (decision 465)
+        // a form that does not name the purpose: the pipeline leads to the confirm page and back, nothing is made, and what was typed comes back
         var (response, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
         Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
         Assert.StartsWith("/confirm?purpose=connect.ask&next=", StartAppKit.Location(response));
@@ -720,6 +721,40 @@ public class ConnectAskTests
         var texts = w.A.App.Services.GetRequiredService<Base.Ui.TextCatalog>();
         foreach (var language in new[] { "de", "en" })
             foreach (var word in ConnectOutcome.All) Assert.True(texts.For(language).Has("linkto.r." + word), $"{language} linkto.r.{word}");
+    }
+
+    [Fact]
+    public async Task The_button_of_the_start_form_is_the_confirmation_one_press_starts_the_connect_without_a_proof()
+    {
+        await using var w = await World.CreateAsync();
+        await w.StaleAsync();
+        var (response, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"), ("_confirms", "connect.ask"));
+        Assert.NotEqual(HttpStatusCode.SeeOther, response.StatusCode);                  // not led to /confirm: the page goes on to the granter
+        Assert.Equal(1, await w.AsksAsync());
+        Assert.True(await w.SpentAsync());
+    }
+
+    [Fact]
+    public async Task The_buttons_of_unlink_and_forget_are_the_confirmation_of_their_own_step_in_one_press()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        var id = await w.ConnectionIdAsync();
+        await w.StaleAsync();
+        var question = await w.A.VisitAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        Assert.Contains("name=\"_confirms\" value=\"connect.unlink\"", question.Html);
+        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who, ("_confirms", "connect.unlink"));
+        Assert.Equal("/settings/connect", StartAppKit.Location(done));
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Contains("stepup.confirmed | boss | connect.unlink", await w.HistoryAsync(w.ADb));
+
+        Assert.Equal("ok", await w.ConnectAsync("app"));
+        await w.StaleAsync();
+        var forget = await w.A.VisitAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who);
+        Assert.Contains("name=\"_confirms\" value=\"connect.unlink\"", forget.Html);
+        var (forgot, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who, ("_confirms", "connect.unlink"));
+        Assert.Equal("/settings/connect", StartAppKit.Location(forgot));
+        Assert.Equal(0, await w.ConnectionsAsync());
     }
 
     // ---- unlink ----

@@ -661,6 +661,19 @@ public partial class FileTests
     }
 
     [Fact]
+    public async Task The_button_of_the_share_form_is_the_confirmation_one_press_makes_the_link()
+    {
+        await using var w = await World.CreateAsync();
+        await w.UploadAsync(w.Ann, "hello"u8.ToArray(), "hello.txt");
+        var id = await w.LastFileAsync();
+        await w.Db.ExecAsync("update sessions set confirmed_at = null");
+        Assert.Contains("name=\"_confirms\" value=\"files.share\"", (await w.Kit.VisitAsync($"/files/{id}/share", w.Ann.Who)).Html);
+        var made = await w.Kit.SendFormAsync($"/files/{id}/share", w.Ann.Who, ("days", "7"), ("_confirms", "files.share"));
+        Assert.Equal(HttpStatusCode.OK, made.Response.StatusCode);                            // the answer shows the address once, no detour
+        Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
+    }
+
+    [Fact]
     public async Task The_token_is_shown_once_stored_only_as_a_hash_and_never_written_to_the_history_or_any_column()
     {
         await using var w = await World.CreateAsync();

@@ -154,6 +154,7 @@ public partial class PasskeyPageTests
         Assert.NotNull(resume);
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));        // nothing was removed without the proof
 
+        Assert.Contains("name=\"_confirms\" value=\"passkey.remove\"", (await r.Kit.VisitAsync(url, r.Anna)).Html);
         var done = await r.Kit.SendFormAsync("/confirm", r.Anna, ("purpose", "passkey.remove"), ("next", url), ("resume", resume!));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/account", StartAppKit.Location(done.Response));
@@ -164,6 +165,19 @@ public partial class PasskeyPageTests
         Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", r.Anna.Token))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", device.Token))).StatusCode);
         Assert.Equal(HttpStatusCode.SeeOther, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", viaPasskey))).StatusCode);       // to the sign-in
+    }
+
+    [Fact]
+    public async Task The_remove_button_is_the_confirmation_one_press_removes_the_passkey_without_a_proof()
+    {
+        await using var r = await PasskeyTests.Rig.CreateAsync();
+        var id = await OnePasskey(r, "Phone");
+        var url = $"/account/passkeys/{id}/remove";
+        await r.ClearProof();
+        var done = await r.Kit.SendFormAsync(url, r.Anna, ("_confirms", "passkey.remove"));
+        Assert.Equal("/account", StartAppKit.Location(done.Response));
+        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
+        Assert.Equal(1L, await r.AuditCount("passkey.deleted"));
     }
 
     [Fact]

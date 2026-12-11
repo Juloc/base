@@ -10,6 +10,18 @@ what apps rely on; such changes are marked **Breaking**.
 
 **What breaks:** nothing. Only the desk shell of a phone changes; pages of apps look as before.
 
+## 2.0.0-dev.66 (on dev; the release will be 2.0.0)
+
+*Every dangerous step that starts from a form is confirmed by its button (decision 466).* The connect pages (consent, start, unlink, forget, take back an app), the access tokens, the outside clients, the secrets and keys of the connections page, freeing an AI tool, removing a passkey and making a file link now name their purpose on the form (`Confirms`): one press, no `/confirm` page, and no "confirm first" note. Row buttons can do the same (`PostButton.Confirms`, `PostButton.WriteConfirming`, `RowAction.Post(..., confirms)`). A press that has run its step stays used even when its history line cannot be written.
+
+**What breaks:** the texts `conn.confirm_first`, `connect.confirm_first`, `linkto.confirm_first` and `outside.confirm_first` are gone (an app that shows them takes its own). The pages of the base no longer take a `TimeProvider` they only used for that note.
+
+## 2.0.0-dev.65 (on dev; the release will be 2.0.0)
+
+*The button of a dangerous step is its confirmation (decision 465, AUTH-15; the owner's decision of 11 December).* A form with `Form.Confirms = "<purpose>"` (or `ConfirmDialog.Confirms`) posted with the session's form token from the own origin confirms the step whose `StepUp` is that purpose, in that request only, writes `stepup.confirmed` and runs the step: one press, no `/confirm` page. A token, the hub's statement and a post without the form token never confirm; another purpose is not allowed; `SpendsProof` is used up by the press. The delete of a person is converted.
+
+**What breaks:** a stand-in `ISessionGate` (a test) must implement `RecordPressAsync`; `SessionAccess` takes the `AuditStore`. An app converts a step by putting `Confirms` on its form; unconverted steps keep `/confirm`.
+
 ## 2.0.0-dev.64 (on dev; the release will be 2.0.0)
 
 *An app in a desk window can sign in at the hub (decision 464).* New `DeskOptions.FramesOwnSignIn` (default false): a host that is also the sign-in centre of the apps in its windows gets `frame-src 'self' <app origins>` on its desktop page, so the app's frame can go to the hub's `/oidc/authorize` (which answers `frame-ancestors 'self'`). Without it nothing changes; the desktop page is still never framed.

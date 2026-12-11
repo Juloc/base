@@ -401,6 +401,15 @@ public sealed class ToolGateTests
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from freed_tools"));
         Assert.Equal("approval_needed", Parse((await CallAsync(kit, token, "create_item", new { title = "x", note = "" })).Texts[0])["error"]!.GetValue<string>());
 
+        // the form of the page names the purpose: its button is the confirmation, one press frees without a proof (decision 465)
+        Assert.Contains("name=\"_confirms\" value=\"tool.free\"", (await kit.VisitAsync("/settings/ai-tools/create_item", mia)).Html);
+
+        var pressed = await kit.SendFormAsync("/settings/ai-tools/set_item_done", mia, ("mode", "do_and_tell"), ("_confirms", "tool.free"));
+        Assert.Equal("/settings/ai-tools", StartAppKit.Location(pressed.Response));                  // one press, no detour
+        Assert.Equal("do_and_tell", await db.ScalarAsync<string>("select mode from freed_tools where user_id = $1 and tool = 'set_item_done'", mia.Id));
+        await db.ExecAsync("delete from freed_tools where tool = 'set_item_done'");
+        await db.ExecAsync("delete from account_audit where detail like 'set_item_done%'");       // the history of this test is read below
+
         // with it: freed, the proof is gone, and the next freeing asks again
         await kit.ConfirmedAsync(mia);
         var done = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "free"));
