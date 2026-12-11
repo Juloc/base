@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.67 (on dev; the release will be 2.0.0)
 
+*The home screen of a phone is arranged like the Pixel launcher (decision 469).* The names show under the icons, the glance, widgets and apps scroll together, holding an icon opens its menu and dragging arranges (order, folders, the dock of four, "Remove"), holding an app in the drawer carries it onto the home screen, a swipe up opens the drawer. New service kind `home` of `POST /api/desk`, new script `Home.js`.
+
 *The desk of a phone behaves like a launcher (decision 467).* Back never leaves the page: it closes an open panel, else leaves the program in front or the overview for the home screen (the program stays in the overview, like on a Pixel) (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. An app page in a desk window starts the hub sign-in by itself once (marker `bd_auto=1` in the way back, so no loop); outside a frame nothing changes. The walkthrough has a behaviour for all of it.
 
 **What breaks:** nothing. Only the desk shell of a phone changes; pages of apps look as before.

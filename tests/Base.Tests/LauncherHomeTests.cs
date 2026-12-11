@@ -44,6 +44,28 @@ public class LauncherHomeTests
     }
 
     [Fact]
+    public void The_home_screen_is_one_scroll_area_with_the_names_under_the_icons_and_none_in_the_dock()
+    {
+        var html = Render(DeskState.Empty with { Favourites = ["a", "b"], Pinned = ["c"] }, Apps);
+        Assert.StartsWith("<b-home class=\"launcher", html);
+        var scroll = html.IndexOf("l-scroll", StringComparison.Ordinal);
+        Assert.True(scroll > 0 && scroll < html.IndexOf("l-top", StringComparison.Ordinal) && html.IndexOf("l-fav", StringComparison.Ordinal) < html.IndexOf("l-dock", StringComparison.Ordinal));
+        Assert.Contains("data-app=\"a\"", html);                                  // the home grid is arranged: its icons name their apps
+        Assert.Contains("<span>A</span>", html);                                    // the name is in the markup (the stylesheet hides it in the dock only)
+        Assert.Contains("value=\"off-home\"", html);                               // the menu of an icon removes it from home
+        Assert.Contains("class=\"l-remove\"", html);
+    }
+
+    [Fact]
+    public void An_app_in_a_folder_is_a_folder_on_the_home_screen_not_a_second_icon()
+    {
+        var html = Render(DeskState.Empty with { Favourites = ["a", "b", "c"], Folders = [new DeskFolder("Work", ["a", "b"])] }, Apps);
+        Assert.Single(Regex.Matches(html, "data-app=\"a\""), m => m.Index < html.IndexOf("l-dock", StringComparison.Ordinal));       // only in the folder's panel
+        Assert.Contains("data-app=\"c\"", html);
+        Assert.Contains("popovertarget=\"fo-h-0\"", html);
+    }
+
+    [Fact]
     public void The_inline_launcher_of_the_catalogue_has_no_edge_strip()
     {
         Assert.DoesNotContain("l-edge", Render(DeskState.Empty, Apps, inline: true));
