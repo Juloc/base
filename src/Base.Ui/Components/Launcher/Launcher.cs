@@ -85,7 +85,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
             if (list.Count >= 2) { folders.Add((i, state.Folders[i].Name, list)); foreach (var a in list) inFolder.Add(a.Id); }
         }
         var favourites = state.Favourites.Where(id => byId.ContainsKey(id) && !inFolder.Contains(id)).Distinct(StringComparer.Ordinal).ToList();
-        var shown = state.Favourites.Count > 0 ? favourites : [.. apps.Select(a => a.Id).Distinct(StringComparer.Ordinal).Where(id => !inFolder.Contains(id))];
+        var shown = state.Favourites.Count > 0 || state.Arranged ? favourites : [.. apps.Select(a => a.Id).Distinct(StringComparer.Ordinal).Where(id => !inFolder.Contains(id))];
         h.Open(Tag.Div); h.Class("tiles"u8); h.Class("l-fav"u8);
         foreach (var id in shown) DeskTiles.Write(ref h, byId[id], state, action, true, true, shown);
         var made = folders.Select(f => new AppFolder("h-" + f.N.ToString(CultureInfo.InvariantCulture), f.Name, f.Apps) { AllApps = apps, Action = action }).ToList();
@@ -102,7 +102,7 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
 
         h.Open(Tag.Div); h.Class("l-dock"u8);
         var dock = state.Pinned.Where(byId.ContainsKey).Take(HomeDock).ToList();
-        if (dock.Count == 0) dock = apps.Select(a => a.Id).Distinct(StringComparer.Ordinal).Take(HomeDock).ToList();
+        if (dock.Count == 0 && !state.Arranged) dock = apps.Select(a => a.Id).Distinct(StringComparer.Ordinal).Take(HomeDock).ToList();
         foreach (var id in dock) DeskTiles.Write(ref h, byId[id], state, action, true, true);
         h.Close(Tag.Div);
 

@@ -79,6 +79,14 @@ public class LauncherHomeTests
     }
 
     [Fact]
+    public void An_arranged_desk_with_no_favourites_shows_an_empty_home_screen_not_every_app()
+    {
+        var html = Render(DeskState.Empty with { Arranged = true, Pinned = ["c"] }, Apps);
+        Assert.Equal(0, Tiles(html, "fav", "dock"));
+        Assert.Equal(1, Tiles(html, "dock", "edge"));
+    }
+
+    [Fact]
     public void The_inline_launcher_of_the_catalogue_has_no_edge_strip()
     {
         Assert.DoesNotContain("l-edge", Render(DeskState.Empty, Apps, inline: true));

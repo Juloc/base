@@ -31,7 +31,7 @@ internal static class DeskMenus
     {
         var pinned = state.Pinned.Contains(app.Id);
         var fields = new List<(string, string)> { ("kind", "home"), ("name", "off-home"), ("value", app.Id) };
-        if (state.Favourites.Count == 0) foreach (var id in shown) fields.Add(("apps", id));
+        if (state.Favourites.Count == 0 && !state.Arranged) foreach (var id in shown) fields.Add(("apps", id));
         return new Menu("desk.app_menu",
             MenuItem.Link("desk.open", app.Href, Ic.External),
             MenuItem.Separator(),
