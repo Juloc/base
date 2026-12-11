@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased (on dev; the release will be 2.0.0)
+## 2.0.0-dev.66 (on dev; the release will be 2.0.0)
 
 *Every dangerous step that starts from a form is confirmed by its button (decision 466).* The connect pages (consent, start, unlink, forget, take back an app), the access tokens, the outside clients, the secrets and keys of the connections page, freeing an AI tool, removing a passkey and making a file link now name their purpose on the form (`Confirms`): one press, no `/confirm` page, and no "confirm first" note. Row buttons can do the same (`PostButton.Confirms`, `PostButton.WriteConfirming`, `RowAction.Post(..., confirms)`). A press that has run its step stays used even when its history line cannot be written.
 
