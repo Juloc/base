@@ -102,7 +102,7 @@ public partial class ShellTests
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
 
         var (_, html) = await kit.VisitAsync("/probe-desk", member);
-        var launcher = Regex.Match(html, "<div class=\"launcher.*", RegexOptions.Singleline).Value;
+        var launcher = Regex.Match(html, "<b-home class=\"launcher.*", RegexOptions.Singleline).Value;
         Assert.Contains("l-fav\"", launcher);                                      // the favourites grid
         Assert.Matches("<button[^>]*popovertarget=\"l-drawer\"", launcher);              // the search pill opens the app drawer: the browser's popover
         Assert.Matches("<div[^>]*id=\"l-drawer\"[^>]*popover", launcher);
