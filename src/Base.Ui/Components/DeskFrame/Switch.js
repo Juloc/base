@@ -74,7 +74,7 @@ class BSwitch extends HTMLElement {
     document.removeEventListener('pointercancel', this.#edgeCancel);
   }
 
-  // ---- Back on a phone (decision 466) ----
+  // ---- Back on a phone (decision 467) ----
 
   // the page's own entry is marked "base" and an entry "top" is put on it; the person always stands on "top", so Back lands on "base" and never on the page before (a sign-in, say)
   #guard() {
