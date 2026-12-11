@@ -561,6 +561,30 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void A_row_button_can_name_the_step_it_confirms_so_its_button_is_the_confirmation_and_the_others_do_not()
+    {
+        var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(Words), "tok");
+        PostButton.WriteConfirming(ref h, "things.delete", "/items/", id, "/delete", "t.b", ButtonKind.QuietDanger, null, false, ("next", "/list"));
+        PostButton.WriteConfirming(ref h, "things.wipe", "/wipe", "t.b");
+        RowAction.Post(ref h, "/items/", id, "/remove", "t.b", Ic.Trash, RowKind.Danger, "do", "1", "/list", "things.remove");
+        RowAction.Post(ref h, "/items/", "key", "/remove", "t.b", Ic.Trash, RowKind.Danger, "do", "1", "/list", "things.key");
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        foreach (var purpose in new[] { "things.delete", "things.wipe", "things.remove", "things.key" })
+            Assert.Contains($"<input type=\"hidden\" name=\"_confirms\" value=\"{purpose}\">", html);
+        Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(html, "name=\"_confirms\"").Count);
+        // the instance form and a row without a purpose
+        var one = R(new PostButton("/items/1/go", "t.a") { Confirms = "things.go" }, token: "tok");
+        Assert.Contains("name=\"_confirms\" value=\"things.go\"", one);
+        Assert.DoesNotContain("_confirms", R(new PostButton("/items/1/go", "t.a"), token: "tok"));
+        var plain = new ArrayBufferWriter<byte>();
+        var h2 = new Html(plain, HtmlWriterTests.Texts(Words), "tok");
+        RowAction.Post(ref h2, "/items/", id, "/done", "t.b", Ic.Check, RowKind.Main, "done", "1", "/list");
+        Assert.DoesNotContain("_confirms", Encoding.UTF8.GetString(plain.WrittenSpan));
+    }
+
+    [Fact]
     public void The_static_post_button_of_a_list_makes_the_same_form_and_200_of_them_allocate_what_2_do()
     {
         var id = Guid.Parse("11111111-2222-3333-4444-555555555555");
