@@ -28,6 +28,7 @@ public class PwaTests
         Assert.Equal("standalone", m.GetProperty("display").GetString());
         Assert.Matches("^#[0-9a-f]{6}$", m.GetProperty("theme_color").GetString()!);
         Assert.Matches("^#[0-9a-f]{6}$", m.GetProperty("background_color").GetString()!);
+        Assert.Equal(Options().Icon, m.GetProperty("base_symbol").GetString());       // the app's own glyph name, for the themed icon of a desk (decision 468)
         var icons = m.GetProperty("icons").EnumerateArray().ToArray();
         Assert.Contains(icons, i => i.GetProperty("sizes").GetString() == "192x192" && i.GetProperty("type").GetString() == "image/png");
         Assert.Contains(icons, i => i.GetProperty("sizes").GetString() == "512x512" && i.GetProperty("purpose").GetString() == "any");

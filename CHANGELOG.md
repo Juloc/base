@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.67 (on dev; the release will be 2.0.0)
 
+*The desk's app icons are themed (decision 468, the owner's choice of 11 December).* Every app icon of the desk is one symbol of the kit's icon set in the tint of the theme (the same for every app), in the one shape; an app without a symbol shows its first letter. A family app announces its symbol as `base_symbol` in its manifest, and the desk reads it (small, cached, never waited for). The pictures of the apps are gone from the desk.
+
 *The desk of a phone behaves like a launcher (decision 467).* Back never leaves the page: it closes an open panel, else leaves the program in front or the overview for the home screen (the program stays in the overview, like on a Pixel) (two history entries, kept by `Switch.js`). "Close all" now closes the programs and the overview and shows the home screen. The home screen shows every app when the person has no favourites and the first four in the dock when nothing is pinned (it was empty); a swipe up from the bottom edge opens the overview. An app page in a desk window starts the hub sign-in by itself once (marker `bd_auto=1` in the way back, so no loop); outside a frame nothing changes. The walkthrough has a behaviour for all of it.
 
 **What breaks:** nothing. Only the desk shell of a phone changes; pages of apps look as before.
