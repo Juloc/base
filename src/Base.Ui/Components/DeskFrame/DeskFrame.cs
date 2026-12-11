@@ -47,7 +47,7 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
         var a = app;
         var title = new Inline((ref Html w) =>
         {
-            new AppIcon(a.IconHref, a.Name).Write(ref w);
+            new AppIcon(a).Write(ref w);
             w.Open(Tag.B); w.Text(a.Name); w.Close(Tag.B);
             w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
