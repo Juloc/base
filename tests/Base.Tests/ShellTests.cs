@@ -425,6 +425,30 @@ public partial class ShellTests
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task The_phone_bar_has_one_menu_with_the_bell_the_settings_and_the_account_and_no_other_bell_or_person(bool topBar)
+    {
+        // the owner's decision of 2026-12-11: the calm phone bar; the bell, the gear and the person are drawn outside the menu for a wide screen only (the stylesheet hides them below 900 px)
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => topBar ? o with { Frame = AppFrame.TopBar } : o);
+        await using var _ = kit;
+
+        var html = await Page(kit, "/", member);
+        var head = Regex.Match(html, """<header class="shell-head.*?</header>""", RegexOptions.Singleline).Value;
+        Assert.Contains("popovertarget=\"head-more\"", head);
+        var menu = Regex.Match(head, """<div class="menu head-more-menu".*?</div>$""", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(menu);
+        Assert.Equal(["/notifications", "/settings", "/account"], Regex.Matches(menu, @"<a class=""menu-item"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
+        // outside the menu the bell and the person stay (for the wide screen), and the menu does not repeat their classes
+        var outside = head.Replace(menu, "");
+        Assert.DoesNotContain("head-bell", menu);
+        Assert.DoesNotContain("person-button", menu);
+        Assert.Equal(1, Regex.Matches(outside, "head-bell").Count);
+        Assert.Equal(1, Regex.Matches(outside, "person-button").Count);
+    }
+
     [Fact]
     public async Task The_foot_place_may_stay_out_of_the_settings_menu_and_an_app_tab_joins_the_ai_area()
     {
