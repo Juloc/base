@@ -115,15 +115,16 @@ public sealed class ReadDesk(SettingRules rules) : Service<None, DeskState>
 /// One change of the desk. <see cref="Kind"/> is <c>pin</c> and <c>favourite</c> (<see cref="Value"/> is the app, <see cref="On"/> says add or take away), <c>dock</c> (<see cref="Value"/> is the side), <c>folder</c> (the folder
 /// <see cref="Name"/> holds exactly <see cref="Apps"/>, <see cref="Was"/> is the name it had before when it is renamed; none: the folder is gone), <c>widget</c> (<see cref="Value"/> is the app, <see cref="Widget"/> and <see cref="Size"/> the widget; <see cref="On"/> adds or takes away),
 /// <c>folders</c> (all folders at once, <see cref="Folders"/>: the script's drag and drop), <c>order</c> (the favourites in the order of <see cref="Apps"/>; no app is added by it),
+/// <c>home</c> (the phone's home screen, decision 469: <see cref="Value"/> is the app, <see cref="Name"/> where it goes, see <see cref="HomeArrange"/>, at <see cref="At"/> of the list the person saw, <see cref="Apps"/> the favourites and <see cref="Pins"/> the dock as shown),
 /// <c>windows</c> (the whole layout of THIS device, <see cref="Windows"/>; the device is the one whose mark the request's cookie carries, never a field of the input) and <c>sources</c> (the switched-on sources, <see cref="Apps"/>). There is no person in it: it is always the caller's own desk.
 /// </summary>
-public sealed record DeskChange(string Kind, string? Value = null, bool On = true, string? Name = null, IReadOnlyList<string>? Apps = null, IReadOnlyList<DeskWindow>? Windows = null, string? Widget = null, string? Size = null, string? Was = null, IReadOnlyList<DeskFolder>? Folders = null)
+public sealed record DeskChange(string Kind, string? Value = null, bool On = true, string? Name = null, IReadOnlyList<string>? Apps = null, IReadOnlyList<DeskWindow>? Windows = null, string? Widget = null, string? Size = null, string? Was = null, IReadOnlyList<DeskFolder>? Folders = null, int? At = null, IReadOnlyList<string>? Pins = null)
 {
-    public static readonly string[] Kinds = ["pin", "favourite", "folder", "folders", "order", "dock", "windows", "widget", "widget_move", "widgets", "sources"];
+    public static readonly string[] Kinds = ["pin", "favourite", "folder", "folders", "order", "home", "dock", "windows", "widget", "widget_move", "widgets", "sources"];
 
     /// <summary>The change a form without script posts: the fields <c>kind</c>, <c>value</c>, <c>name</c>, <c>widget</c>, <c>size</c>, <c>apps</c> (one or more), <c>was</c> (the name a folder had) and <c>on</c> (<c>0</c> takes away; anything else adds); a folder form with <c>delete=1</c> sends no apps, so its folder is gone. The windows and all the folders at once are the script's.</summary>
     public static DeskChange FromForm(FormData form) =>
-        new(form.Get("kind"), Blank(form.Get("value")), form.Get("on") != "0", Blank(form.Get("name")), form.Get("delete") == "1" ? [] : form.GetAll("apps"), null, Blank(form.Get("widget")), Blank(form.Get("size")), Blank(form.Get("was")));
+        new(form.Get("kind"), Blank(form.Get("value")), form.Get("on") != "0", Blank(form.Get("name")), form.Get("delete") == "1" ? [] : form.GetAll("apps"), null, Blank(form.Get("widget")), Blank(form.Get("size")), Blank(form.Get("was")), null, int.TryParse(form.Get("at"), out var at) ? at : null, form.GetAll("pins") is { Count: > 0 } pins ? pins : null);
 
     private static string? Blank(string s) => s.Length == 0 ? null : s;
 }
@@ -153,6 +154,13 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
                 v.OptionalText("was", i.Was, DeskRules.MaxFolderName);
                 break;
             case "folders": if (i.Folders is null) v.Fail("folders", Validator.Required); break;
+            case "home":
+                if (!DeskRules.IsId(i.Value)) v.Fail("value", Validator.NotValid);
+                if (i.Name is null || !HomeArrange.Targets.Contains(i.Name)) v.Fail("name", Validator.NotValid);
+                if (i.At is < 0 or > DeskRules.MaxFavourites) v.Fail("at", Validator.NotValid);
+                if (i.Apps is not null && (i.Apps.Count > DeskRules.MaxPinned || !i.Apps.All(a => DeskRules.IsId(a)))) v.Fail("apps", Validator.NotValid);
+                if (i.Pins is not null && (i.Pins.Count > DeskRules.MaxPinned || !i.Pins.All(a => DeskRules.IsId(a)))) v.Fail("pins", Validator.NotValid);
+                break;
             case "order": if (i.Apps is null) v.Fail("apps", Validator.Required); break;
             case "widget_move":
                 if (!DeskRules.IsId(i.Value)) v.Fail("value", Validator.NotValid);
@@ -178,6 +186,7 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
             v.Fail("device", Validator.Required);                         // no mark, no device to keep a layout for: the desktop page sets it before it shows
             return v.Error!;
         }
+        if (i.Kind == "home") return await Home(c);
         (string Key, object Value) change = i.Kind switch
         {
             "pin" => (DeskRules.Pinned, Toggle([.. (await Current(c, DeskRules.Pinned)).Pinned], i.Value!, i.On)),
@@ -202,6 +211,30 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
             return v.Error!;
         }
         await c.Tx.ExecAsync(SettingsStore.UpsertManySql, c.Ct, c.UserId, new[] { key }, new[] { stored });
+        return new None();
+    }
+
+    /// <summary>The home screen of a phone (decision 469): the favourites and the pinned apps change together, each checked by the rule of its key, and nothing is written when one is refused.</summary>
+    private async ValueTask<Result<None>> Home(Call<DeskChange> c)
+    {
+        var i = c.In;
+        var favourites = (await Current(c, DeskRules.Favourites)).Favourites;
+        var pinned = (await Current(c, DeskRules.Pinned)).Pinned;
+        var (fav, pins) = HomeArrange.Apply(favourites, pinned, i.Apps ?? [], i.Pins ?? [], i.Value!, i.Name!, i.At ?? int.MaxValue);
+        var keys = new[] { DeskRules.Favourites, DeskRules.Pinned };
+        var stored = new List<string>(2);
+        foreach (var (key, list) in new[] { (DeskRules.Favourites, fav), (DeskRules.Pinned, pins) })
+        {
+            using var doc = JsonDocument.Parse(JsonSerializer.Serialize(list, DeskServices.Json));
+            if (rules.Find(SettingScope.Person, key)!.Normalize(doc.RootElement.Clone()) is not { } one)
+            {
+                var v = new Validator();
+                v.Fail("value", Validator.OutOfRange);
+                return v.Error!;
+            }
+            stored.Add(one);
+        }
+        await c.Tx.ExecAsync(SettingsStore.UpsertManySql, c.Ct, c.UserId, keys, stored.ToArray());
         return new None();
     }
 
