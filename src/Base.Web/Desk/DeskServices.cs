@@ -96,7 +96,7 @@ internal static class DeskServices
         var dock = DeskState.DefaultDock;
         if (stored.TryGetValue(DeskRules.Dock, out var d))
             try { if (JsonSerializer.Deserialize<string>(d, Json) is { } side && DeskRules.DockSides.Contains(side)) dock = side; } catch (JsonException) { }
-        return new DeskState(dock, List<string>(DeskRules.Pinned), List<string>(DeskRules.Favourites), List<DeskFolder>(DeskRules.Folders), List<DeskWidget>(DeskRules.Widgets), Windows(), List<string>(DeskRules.Sources));
+        return new DeskState(dock, List<string>(DeskRules.Pinned), List<string>(DeskRules.Favourites), List<DeskFolder>(DeskRules.Folders), List<DeskWidget>(DeskRules.Widgets), Windows(), List<string>(DeskRules.Sources), stored.TryGetValue(DeskRules.Arranged, out var arranged) && arranged.Trim() == "true");
     }
 }
 
@@ -158,7 +158,7 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
                 if (!DeskRules.IsId(i.Value)) v.Fail("value", Validator.NotValid);
                 if (i.Name is null || !HomeArrange.Targets.Contains(i.Name)) v.Fail("name", Validator.NotValid);
                 if (i.At is < 0 or > DeskRules.MaxFavourites) v.Fail("at", Validator.NotValid);
-                if (i.Apps is not null && (i.Apps.Count > DeskRules.MaxPinned || !i.Apps.All(a => DeskRules.IsId(a)))) v.Fail("apps", Validator.NotValid);
+                if (i.Apps is not null && (i.Apps.Count > DeskRules.MaxFavourites || !i.Apps.All(a => DeskRules.IsId(a)))) v.Fail("apps", Validator.NotValid);
                 if (i.Pins is not null && (i.Pins.Count > DeskRules.MaxPinned || !i.Pins.All(a => DeskRules.IsId(a)))) v.Fail("pins", Validator.NotValid);
                 break;
             case "order": if (i.Apps is null) v.Fail("apps", Validator.Required); break;
@@ -187,6 +187,7 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
             return v.Error!;
         }
         if (i.Kind == "home") return await Home(c);
+        if (i.Kind is "folder" or "folders") return await Folders(c);
         (string Key, object Value) change = i.Kind switch
         {
             "pin" => (DeskRules.Pinned, Toggle([.. (await Current(c, DeskRules.Pinned)).Pinned], i.Value!, i.On)),
@@ -194,8 +195,6 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
             "dock" => (DeskRules.Dock, i.Value!),
             "sources" => (DeskRules.Sources, i.Apps ?? []),
             "windows" => (DeskRules.Windows, DeskRules.WithLayout(await Raw(c, DeskRules.Windows), c.Client.Device!, i.Windows ?? [])),
-            "folder" => (DeskRules.Folders, Tidy(Folder([.. (await Current(c, DeskRules.Folders)).Folders], i))),
-            "folders" => (DeskRules.Folders, Tidy([.. i.Folders!])),
             "order" => (DeskRules.Favourites, Ordered((await Current(c, DeskRules.Favourites)).Favourites, i.Apps!)),
             "widgets" => (DeskRules.Widgets, Reordered([.. (await Current(c, DeskRules.Widgets)).Widgets], i.Apps!)),
             "widget_move" => (DeskRules.Widgets, Moved([.. (await Current(c, DeskRules.Widgets)).Widgets], i)),
@@ -214,18 +213,13 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
         return new None();
     }
 
-    /// <summary>The home screen of a phone (decision 469): the favourites and the pinned apps change together, each checked by the rule of its key, and nothing is written when one is refused.</summary>
-    private async ValueTask<Result<None>> Home(Call<DeskChange> c)
+    /// <summary>Normalizes each value by the rule of its key and stores them all in one write; nothing is written when one is refused.</summary>
+    private async ValueTask<Result<None>> Store(Call<DeskChange> c, params (string Key, object Value)[] changes)
     {
-        var i = c.In;
-        var favourites = (await Current(c, DeskRules.Favourites)).Favourites;
-        var pinned = (await Current(c, DeskRules.Pinned)).Pinned;
-        var (fav, pins) = HomeArrange.Apply(favourites, pinned, i.Apps ?? [], i.Pins ?? [], i.Value!, i.Name!, i.At ?? int.MaxValue);
-        var keys = new[] { DeskRules.Favourites, DeskRules.Pinned };
-        var stored = new List<string>(2);
-        foreach (var (key, list) in new[] { (DeskRules.Favourites, fav), (DeskRules.Pinned, pins) })
+        var stored = new List<string>(changes.Length);
+        foreach (var (key, value) in changes)
         {
-            using var doc = JsonDocument.Parse(JsonSerializer.Serialize(list, DeskServices.Json));
+            using var doc = JsonDocument.Parse(JsonSerializer.Serialize(value, DeskServices.Json));
             if (rules.Find(SettingScope.Person, key)!.Normalize(doc.RootElement.Clone()) is not { } one)
             {
                 var v = new Validator();
@@ -234,8 +228,37 @@ public sealed class ChangeDesk(SettingRules rules) : Service<DeskChange, None>
             }
             stored.Add(one);
         }
-        await c.Tx.ExecAsync(SettingsStore.UpsertManySql, c.Ct, c.UserId, keys, stored.ToArray());
+        await c.Tx.ExecAsync(SettingsStore.UpsertManySql, c.Ct, c.UserId, changes.Select(x => x.Key).ToArray(), stored.ToArray());
         return new None();
+    }
+
+    /// <summary>The home screen of a phone (decision 469): the favourites, the pinned apps and the mark "arranged" change together, each checked by the rule of its key.</summary>
+    private async ValueTask<Result<None>> Home(Call<DeskChange> c)
+    {
+        var i = c.In;
+        var favourites = (await Current(c, DeskRules.Favourites)).Favourites;
+        var pinned = (await Current(c, DeskRules.Pinned)).Pinned;
+        var arranged = (await Current(c, DeskRules.Arranged)).Arranged;
+        var (fav, pins) = HomeArrange.Apply(favourites, pinned, arranged, i.Apps ?? [], i.Pins ?? [], i.Value!, i.Name!, i.At ?? int.MaxValue);
+        return await Store(c, (DeskRules.Favourites, fav), (DeskRules.Pinned, pins), (DeskRules.Arranged, true));
+    }
+
+    /// <summary>
+    /// The folders change (kinds <c>folder</c> and <c>folders</c>). An app that was in a folder on the home screen and is in none now (a folder dissolved, an app taken out) would be on no screen, so it goes back to the favourites, at the end
+    /// (decision 469); a desk that has not been arranged and has no favourites shows every app anyway, so nothing is added there.
+    /// </summary>
+    private async ValueTask<Result<None>> Folders(Call<DeskChange> c)
+    {
+        var i = c.In;
+        var before = (await Current(c, DeskRules.Folders)).Folders;
+        var after = i.Kind == "folder" ? Tidy(Folder([.. before], i)) : Tidy([.. i.Folders!]);
+        var kept = new HashSet<string>(after.SelectMany(f => f.Apps), StringComparer.Ordinal);
+        var orphans = before.Where(f => f.Apps.Count >= 2).SelectMany(f => f.Apps).Distinct().Where(a => !kept.Contains(a)).ToList();
+        if (orphans.Count == 0) return await Store(c, (DeskRules.Folders, after));
+        var favourites = (await Current(c, DeskRules.Favourites)).Favourites;
+        var arranged = (await Current(c, DeskRules.Arranged)).Arranged;
+        if (favourites.Count == 0 && !arranged) return await Store(c, (DeskRules.Folders, after));
+        return await Store(c, (DeskRules.Folders, after), (DeskRules.Favourites, favourites.Concat(orphans.Where(a => !favourites.Contains(a))).ToList()));
     }
 
     /// <summary>The desk as one key of it is stored now, read inside the transaction and locked (a second change of the same person waits); a value no rule accepts any more counts as empty.</summary>

@@ -35,7 +35,7 @@ public class DeskTests
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
-        Assert.Equal(["desk.dock", "desk.favourites", "desk.folders", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
         Assert.All(DeskRules.All, r => Assert.Equal(SettingScope.Person, r.Scope));
 
         // the dock: three sides
@@ -46,8 +46,8 @@ public class DeskTests
         Assert.Equal("[\"todo\",\"files.app\"]", Normalize("desk.pinned", "[\"todo\", \"files.app\"]"));
         Assert.NotNull(Normalize("desk.pinned", Many(20, i => $"\"app{i}\"")));
         Assert.Null(Normalize("desk.pinned", Many(21, i => $"\"app{i}\"")));
-        Assert.NotNull(Normalize("desk.favourites", Many(24, i => $"\"app{i}\"")));
-        Assert.Null(Normalize("desk.favourites", Many(25, i => $"\"app{i}\"")));
+        Assert.NotNull(Normalize("desk.favourites", Many(200, i => $"\"app{i}\"")));
+        Assert.Null(Normalize("desk.favourites", Many(201, i => $"\"app{i}\"")));
         Assert.Null(Normalize("desk.pinned", "[\"Not An Id\"]"));            // a shape of an id: lower case, digits, dot, dash, underscore
         Assert.Null(Normalize("desk.pinned", "[\"<script>\"]"));
         Assert.Null(Normalize("desk.pinned", "[\"a\",\"a\"]"));              // twice is no list of apps
@@ -65,8 +65,8 @@ public class DeskTests
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"\",\"apps\":[]}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"a\\nb\",\"apps\":[]}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\",\"apps\":[]},{\"name\":\"a\",\"apps\":[]}]"));     // two folders of one name are one too many
-        Assert.NotNull(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(24, i => $"\"a{i}\"")}}}]"));
-        Assert.Null(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(25, i => $"\"a{i}\"")}}}]"));
+        Assert.NotNull(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(200, i => $"\"a{i}\"")}}}]"));
+        Assert.Null(Normalize("desk.folders", $"[{{\"name\":\"A\",\"apps\":{Many(201, i => $"\"a{i}\"")}}}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\"}]"));
         Assert.Null(Normalize("desk.folders", "[{\"name\":\"A\",\"apps\":[\"BAD ID\"]}]"));
 

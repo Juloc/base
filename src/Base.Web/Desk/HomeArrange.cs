@@ -3,7 +3,7 @@ namespace Base.Web.Desk;
 /// <summary>
 /// The arrangement of a phone's home screen (decision 469): where an app goes when the person drops it on the favourites (<c>home</c>), in the dock (<c>dock</c>), or on the remove target (<c>off-home</c> takes it
 /// from the favourites only, <c>off-dock</c> from the dock only; an app is never uninstalled). Pure: the lists in, the lists out, so the service only stores what this returns. The place is an index into the list the person SAW with the app
-/// itself left out (<c>shown</c>); a stored list that is still empty (a new desk shows every app, and the first four in the dock) takes over what was shown, so the first arrangement makes the shown apps the favourites.
+/// itself left out (<c>shown</c>); a desk that has not been arranged yet (<paramref name="arranged"/> false) and has an empty list takes over what was shown (a new desk shows every app, and the first four in the dock), so the first arrangement makes the shown apps the favourites; after it an empty list stays empty. The favourites hold up to <see cref="DeskRules.MaxFavourites"/> apps (200), so a first arrangement keeps every shown app of any real desk.
 /// </summary>
 public static class HomeArrange
 {
@@ -12,10 +12,10 @@ public static class HomeArrange
 
     public static readonly string[] Targets = ["home", "dock", "off-home", "off-dock"];
 
-    public static (List<string> Favourites, List<string> Pinned) Apply(IReadOnlyList<string> favourites, IReadOnlyList<string> pinned, IReadOnlyList<string> shownHome, IReadOnlyList<string> shownDock, string app, string to, int at)
+    public static (List<string> Favourites, List<string> Pinned) Apply(IReadOnlyList<string> favourites, IReadOnlyList<string> pinned, bool arranged, IReadOnlyList<string> shownHome, IReadOnlyList<string> shownDock, string app, string to, int at)
     {
-        var fav = (favourites.Count == 0 ? shownHome : favourites).Distinct().Take(DeskRules.MaxFavourites).ToList();
-        var pins = (pinned.Count == 0 ? shownDock.Take(DockSize) : pinned).Distinct().ToList();
+        var fav = (favourites.Count == 0 && !arranged ? shownHome : favourites).Distinct().Take(DeskRules.MaxFavourites).ToList();
+        var pins = (pinned.Count == 0 && !arranged ? shownDock.Take(DockSize) : pinned).Distinct().ToList();
         var wasAt = fav.IndexOf(app);
         switch (to)
         {
