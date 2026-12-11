@@ -99,7 +99,6 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     internal void MarkConfirmed(DateTimeOffset at) { if (Caller is { } c) Caller = c with { ConfirmedAt = at }; }
 
     private string? _pressed;
-    private bool _pressSpent;
 
     /// <summary>
     /// The page pipeline calls this when the post of a form carried the purpose of a step in <see cref="StepUpRule.ButtonField"/> together with the session's form token from the own origin (decision 465, AUTH-15): the button of that form is then the confirmation of a
@@ -149,10 +148,11 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
             // a dangerous step asks for a proof of the last minutes before anything is read or written (AUTH-15): refused with its own code, so the page can lead to the confirm page and back
             if (info.StepUp is { } purpose && !StepUpRule.IsFresh(known.ConfirmedAt, (clock ?? TimeProvider.System).GetUtcNow()))
             {
-                // unless the button of the form of THIS post is the confirmation of exactly this step (decision 465): a browser session, the form token and the own origin were checked by the pipeline; a step that spends its proof can be pressed once per request
-                if (known.Via != Via.Browser || _pressed != purpose || (info.SpendsProof && _pressSpent))
+                // unless the button of the form of THIS post is the confirmation of exactly this step (decision 465): a browser session, the form token and the own origin were checked by the pipeline; the press is good for exactly ONE call: it is taken here, before the call starts, and given back only if that call fails
+                if (known.Via != Via.Browser || _pressed != purpose)
                     return ValueTask.FromResult<Result<TOut>>(StepUpRule.Needed(purpose));
-                return RunPressed(service, input, known with { PressedFor = purpose }, hooks, ct);
+                _pressed = null;
+                return RunPressed(service, input, known with { PressedFor = purpose }, hooks, purpose, ct);
             }
             caller = known;
         }
@@ -161,23 +161,21 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
     }
 
     /// <summary>
-    /// A step whose button was its confirmation (decision 465): the history line <c>stepup.confirmed</c> with the purpose is written (in the step's own transaction for a write, else before the step runs), then the step runs with a caller that carries the press for this one call.
-    /// A step that spends its proof uses the press up; when the call is refused or fails the press is given back, as a spent proof is rolled back.
+    /// A step whose button was its confirmation (decision 465): the step runs with a caller that carries the press for this one call, and the history line <c>stepup.confirmed</c> with the purpose is written in the step's own transaction for a write, else after the step
+    /// returned Ok (a step that was refused, by the rights re-read (AUTH-12) or by the service itself, leaves no line). The press was taken by <see cref="Run{TIn, TOut}"/> before the call: when the call is refused or fails it is given back, as a spent proof is rolled back.
     /// </summary>
-    private async ValueTask<Result<TOut>> RunPressed<TIn, TOut>(Service<TIn, TOut> service, TIn input, Caller caller, WriteHooks? hooks, CancellationToken ct)
+    private async ValueTask<Result<TOut>> RunPressed<TIn, TOut>(Service<TIn, TOut> service, TIn input, Caller caller, WriteHooks? hooks, string purpose, CancellationToken ct)
     {
-        var spends = service.Info.SpendsProof;
-        if (spends) _pressSpent = true;
         try
         {
-            if (service.Info.Op != Op.Write) await gate.RecordPressAsync(null, caller, Client.Address, ct);
             var result = await Dispatch(service, input, caller, hooks, ct);
-            if (spends && !result.Ok) _pressSpent = false;
+            if (!result.Ok) _pressed = purpose;
+            else if (service.Info.Op != Op.Write) await gate.RecordPressAsync(null, caller, Client.Address, ct);
             return result;
         }
         catch
         {
-            if (spends) _pressSpent = false;
+            _pressed = purpose;
             throw;
         }
     }
