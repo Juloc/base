@@ -30,6 +30,6 @@ internal static class FramedSignIn
         return Marked(path) ? path : path + (path.Contains('?', StringComparison.Ordinal) ? "&" : "?") + Marker;
     }
 
-    /// <summary>Whether the page starts the hub's flow by itself: in a frame, the hub offered, no failed flow, and no earlier automatic start for this visit.</summary>
-    public static bool ShouldStart(bool inFrame, bool hubOffered, bool hubFailed, string? next) => inFrame && hubOffered && !hubFailed && !Marked(next);
+    /// <summary>Whether the page starts the hub's flow by itself: in a frame, the hub offered, no failed flow, and no earlier automatic start for this visit, and a way back the hub keeps (<see cref="HubSignIn.SafePath"/>: short, plain characters), else the marker would be dropped and the guard lost.</summary>
+    public static bool ShouldStart(bool inFrame, bool hubOffered, bool hubFailed, string? next) => inFrame && hubOffered && !hubFailed && !Marked(next) && HubSignIn.SafePath(Mark(next)) is not null;
 }
