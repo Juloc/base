@@ -438,7 +438,7 @@ public partial class ShellTests
         var html = await Page(kit, "/", member);
         var head = Regex.Match(html, """<header class="shell-head.*?</header>""", RegexOptions.Singleline).Value;
         Assert.Contains("popovertarget=\"head-more\"", head);
-        var menu = Regex.Match(head, """<div class="menu head-more-menu".*?</div>$""", RegexOptions.Singleline).Value;
+        var menu = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
         Assert.NotEmpty(menu);
         Assert.Equal(["/notifications", "/settings", "/account"], Regex.Matches(menu, @"<a class=""menu-item"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
         // outside the menu the bell and the person stay (for the wide screen), and the menu does not repeat their classes

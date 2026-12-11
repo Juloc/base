@@ -164,13 +164,13 @@ public class Parts7bTests
     [Fact]
     public void The_bars_of_a_point_share_a_slot_side_by_side_and_a_bar_is_as_long_as_its_share_of_the_top()
     {
-        // two points, two series: each slot is 50 wide, the pair takes 72 % of it, centred, side by side
+        // two points, two series: each slot is 50 wide, the pair takes 72 % (36) of it, centred (7 of room each side), side by side
         var (a0, s) = ChartMath.BarSlot(0, 2, 0, 2);
         var (a1, _) = ChartMath.BarSlot(0, 2, 1, 2);
-        Assert.Equal(9, a0, 6);
+        Assert.Equal(7, a0, 6);
         Assert.Equal(18, s, 6);
         Assert.Equal(a0 + s, a1, 6);
-        Assert.Equal(59, ChartMath.BarSlot(1, 2, 0, 2).Start, 6);          // the second slot starts at 50, with the same 9 of room
+        Assert.Equal(57, ChartMath.BarSlot(1, 2, 0, 2).Start, 6);          // the second slot starts at 50, with the same 7 of room
         Assert.Equal(72, ChartMath.BarSlot(0, 1, 0, 1).Size, 6);            // one bar alone takes the whole group
         Assert.Equal(50, ChartMath.BarLength(40, 80));
         Assert.Equal(0, ChartMath.BarLength(-3, 80));
