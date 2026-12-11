@@ -171,7 +171,7 @@ public class Parts7bTests
         Assert.Equal(18, s, 6);
         Assert.Equal(a0 + s, a1, 6);
         Assert.Equal(59, ChartMath.BarSlot(1, 2, 0, 2).Start, 6);          // the second slot starts at 50, with the same 9 of room
-        Assert.Equal(ChartMath.BarSlot(0, 1, 0, 1).Size, 72, 6);            // one bar alone takes the whole group
+        Assert.Equal(72, ChartMath.BarSlot(0, 1, 0, 1).Size, 6);            // one bar alone takes the whole group
         Assert.Equal(50, ChartMath.BarLength(40, 80));
         Assert.Equal(0, ChartMath.BarLength(-3, 80));
         Assert.Equal(100, ChartMath.BarLength(200, 80));                    // above the top it is cut
