@@ -109,6 +109,15 @@ public class Parts102aTests
         Assert.DoesNotContain("webkitdirectory", Render(new FileDrop("/up", "site")));
     }
 
+    [Fact]
+    public void A_drop_writes_the_capture_attribute_only_when_asked_and_refuses_other_words()
+    {
+        Assert.Contains("capture=\"environment\"", Render(new FileDrop("/up", "photo") { Accept = "image/*", Capture = "environment" }));
+        Assert.Contains("capture=\"user\"", Render(new FileDrop("/up", "photo") { Capture = "user" }));
+        Assert.DoesNotContain("capture", Render(new FileDrop("/up", "photo")));
+        Assert.Throws<ArgumentException>(() => Render(new FileDrop("/up", "photo") { Capture = "rear" }));
+    }
+
     // ---- the short date ----
 
     [Fact]
