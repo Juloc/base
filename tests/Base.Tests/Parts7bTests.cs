@@ -162,6 +162,36 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void The_bars_of_a_point_share_a_slot_side_by_side_and_a_bar_is_as_long_as_its_share_of_the_top()
+    {
+        // two points, two series: each slot is 50 wide, the pair takes 72 % of it, centred, side by side
+        var (a0, s) = ChartMath.BarSlot(0, 2, 0, 2);
+        var (a1, _) = ChartMath.BarSlot(0, 2, 1, 2);
+        Assert.Equal(9, a0, 6);
+        Assert.Equal(18, s, 6);
+        Assert.Equal(a0 + s, a1, 6);
+        Assert.Equal(59, ChartMath.BarSlot(1, 2, 0, 2).Start, 6);          // the second slot starts at 50, with the same 9 of room
+        Assert.Equal(ChartMath.BarSlot(0, 1, 0, 1).Size, 72, 6);            // one bar alone takes the whole group
+        Assert.Equal(50, ChartMath.BarLength(40, 80));
+        Assert.Equal(0, ChartMath.BarLength(-3, 80));
+        Assert.Equal(100, ChartMath.BarLength(200, 80));                    // above the top it is cut
+    }
+
+    [Theory]
+    [InlineData(ChartKind.Bars, "ch-bars", false)]
+    [InlineData(ChartKind.BarsHorizontal, "ch-bars-h", true)]
+    public void A_bar_chart_writes_one_rect_per_value_scaled_by_the_highest_single_value_and_works_without_script(ChartKind kind, string cls, bool horizontal)
+    {
+        var html = Render(new Chart("cb", [new("A", 1), new("B")], [new ChartPoint("x", [30, 40]), new ChartPoint("y", [0, 80])]) { Kind = kind });
+        Assert.Contains(cls, html);
+        Assert.Equal(3, Regex.Matches(html, "<rect ").Count);               // the zero has no bar
+        Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
+        Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
+        Assert.Contains(horizontal ? "width=\"100\"" : "height=\"100\"", html);   // 80 is the highest value and the scale tops at 80: the longest bar fills the plot
+        Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
+    }
+
+    [Fact]
     public void A_chart_without_data_says_so_and_wrong_data_stops_at_the_writer()
     {
         var empty = Render(new Chart("c2", [new("A")], []) { TitleKey = "chart.total" });

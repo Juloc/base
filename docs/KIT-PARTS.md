@@ -71,7 +71,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | time-of-day field | K2 (built) | `ControlKind.Time` |
 | icons calendar and book | K1 | |
 | undo button on change cards | K2 (built) | `Toast` with `HintAction.Post`, or a `PostButton` |
-| file drop / upload zone | exists | `FileDrop` (a real file input; with script drag and drop). A drop zone of another look is not built. |
+| file drop / upload zone | exists | `FileDrop` (a real file input; with script drag and drop; `Capture` opens the camera of a phone). A drop zone of another look is not built. |
 | file row with an actions menu | K2 (built) | `FileRow` (a `ListRow` with a `Menu`) |
 | switch with a long hint | exists | `FormSwitch` with a hint |
 | tab bar | exists | `Tabs` |

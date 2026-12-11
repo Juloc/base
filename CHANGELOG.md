@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
+
+*The phone's top bar is calm (decision 470, the owner's decision of 11 December).* Below 900 px both frames show the way back, one title, the page's slot and a ⋮ menu with Notifications (and the unread count), Settings and the account; a dot on the ⋮ tells of unread notifications. The brand, bell, gear and person button leave the phone's bar, and the page's big heading and sub text step aside when the bar carries the title (the page's actions stay). New text `shell.head_more`. *Charts can be bars (decision 471):* `Chart.Kind` is `Area` (default), `Bars` or `BarsHorizontal`. *`FileDrop.Capture` (decision 472)* opens the camera on a phone. *Six icons (decision 473):* image, video, music, archive, share, link, and `Ic.Image` and the others. *The thumb door (decision 474)* answers the picture icon, not a 404, for a picture whose thumbnail is not there.
+
+**What breaks:** nothing for the wide layout. A page that styled `.head-bell`, `.person-button` or `.top-gear` on a phone finds them hidden there; a test that expects 404 from `/files/<id>/thumb` of a picture without a thumbnail now gets 200 `image/svg+xml`.
+
 ## 2.0.0-dev.68 (on dev; the release will be 2.0.0)
 
 *The desk's app icons are themed (decision 468, the owner's choice of 11 December).* Every app icon of the desk is one symbol of the kit's icon set in the tint of the theme (the same for every app), in the one shape; an app without a symbol shows its first letter. A family app announces its symbol as `base_symbol` in its manifest, and the desk reads it (small, cached, never waited for). The pictures of the apps are gone from the desk.
