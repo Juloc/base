@@ -42,4 +42,13 @@ public class FramedSignInTests
         Assert.False(FramedSignIn.InFrame(top.Request));
         Assert.False(FramedSignIn.InFrame(new DefaultHttpContext().Request));
     }
+
+    [Fact]
+    public void A_way_back_the_hub_would_drop_never_starts_by_itself()
+    {
+        Assert.True(FramedSignIn.ShouldStart(true, true, false, "/items?q=a"));
+        Assert.False(FramedSignIn.ShouldStart(true, true, false, "/items?q=a,b"));                       // a comma: SafePath refuses, the marker would be lost
+        Assert.False(FramedSignIn.ShouldStart(true, true, false, "/" + new string('a', 200)));           // too long with the marker
+        Assert.All(new[] { "/items?q=a,b", "/x+y", "/a@b", "/a;b", "/a(b)", "/a!" }, n => Assert.False(FramedSignIn.ShouldStart(true, true, false, n)));
+    }
 }
