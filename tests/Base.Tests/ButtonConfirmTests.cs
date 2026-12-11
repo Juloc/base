@@ -213,4 +213,37 @@ public class ButtonConfirmTests
         Assert.True((await scope.Run(delete, mia.Id, ct)).Ok);
         Assert.Equal("stepup.confirmed people.delete", await HistoryAsync(db));
     }
+
+    private sealed class ThrowingHistory(Caller who) : ICallerReader, ISessionGate
+    {
+        public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
+        public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
+        public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
+        public ValueTask RecordPressAsync(SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => throw new InvalidOperationException("the history is down");
+    }
+
+    private sealed class Dangerous : Service<None, string>
+    {
+        public int Ran;
+        public override ServiceInfo Info => new(Op.Execute, "things.write") { StepUp = "things.delete" };
+        protected override ValueTask<Result<string>> Run(Call<None> c) { Ran++; return ValueTask.FromResult<Result<string>>("done"); }
+    }
+
+    [Fact]
+    public async Task A_history_line_that_cannot_be_written_after_the_step_ran_does_not_give_the_press_back()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var source = Npgsql.NpgsqlDataSource.Create("Host=192.0.2.1;Database=none;Username=none;Password=none;Timeout=1");       // never connected to
+        var who = new Caller(Guid.NewGuid(), "member", "Test Person", "en", "auto", null, Guid.NewGuid(), "token", false, null);
+        var sessions = new ThrowingHistory(who);
+        await using var scope = new RequestScope(new DataSources(source, source), sessions, sessions, new Permissions(new Dictionary<string, string[]> { ["member"] = ["things.write"] }), TimeProvider.System);
+        await scope.ResolveCallerAsync("any", ct);
+        var service = new Dangerous();
+        scope.ConfirmByButton("things.delete");
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await scope.Run(service, default, ct));
+        Assert.Equal(1, service.Ran);                                                              // the step ran
+        // the press was used: a second call asks to confirm again, it does not run on a press that is gone
+        Assert.Equal(StepUpRule.NeededCode, (await scope.Run(service, default, ct)).Error!.Code);
+        Assert.Equal(1, service.Ran);
+    }
 }
