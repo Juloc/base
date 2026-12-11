@@ -3,11 +3,11 @@
 //   - hold an icon: it lifts and its menu opens; move the finger and the menu closes and the icon follows (a mouse drags after a few pixels, without a hold);
 //   - drop between icons: the order changes; on an icon: a folder of both; on a folder: it joins; on the dock: it is pinned (a full dock swaps with the icon under the finger); the "Remove" target at the top takes the
 //     icon from the home screen only (it is never uninstalled); an icon of the dock dragged up onto the home screen leaves the dock;
-//   - hold an app in the drawer (touch): the drawer closes and the icon is carried onto the home screen;
+//   - hold an app in the drawer: the drawer closes and the icon is carried onto the home screen;
 //   - a swipe up on the home screen opens the drawer, a swipe down at the top of the drawer closes it (not from the strip at the bottom edge, which Switch.js uses for the open apps).
 // What it sends to POST /api/desk (this origin, header X-Base): kind "home" (an app, where it goes, the place, and the favourites and dock as they were shown, so the first arrangement of a desk makes the shown apps the
 // favourites) and kind "folder" (a folder's name and its apps). Each change is sent as it is made, one after the other. No markup is made from text: nodes are made with createElement and textContent (dom.js, SEC-05).
-import { h, word } from './dom.js';
+import { h, word, fragment } from './dom.js';
 import { openMenuAt } from './menu-at.js';
 
 const SLOP = 6;            // px a mouse must move before a press is a drag, and a held finger before it drags
@@ -95,8 +95,7 @@ class BHome extends HTMLElement {
     if (!tile || !this.contains(tile)) return;
     const zone = this.#zone(tile);
     const touch = e.pointerType !== 'mouse';
-    // the drawer's own grid arranges with a mouse; a finger holding an app there carries it onto the home screen
-    if (!zone || (zone === 'drawer' && !touch)) return;
+    if (!zone) return;
     const press = { tile, zone, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, held: false };
     this.#press = press;
     if (touch) press.timer = setTimeout(() => this.#hold(press), HOLD);
@@ -178,6 +177,53 @@ class BHome extends HTMLElement {
     this.#mark(drag.over, false);
     this.#mark(over, true);
     drag.over = over;
+    this.#room(over);
+  }
+
+  /** The icons slide aside to open the gap under the finger (the Pixel does): the row of the home grid, or the dock. Only a transform, so the drop can still land where the gap is. */
+  #room(over) {
+    const drag = this.#drag;
+    const grid = over?.kind === 'gap' ? this.#fav : over?.kind === 'dock' && over.free ? this.#dock : null;
+    for (const box of [this.#fav, this.#dock]) if (box !== grid) this.#slide(box, null);
+    if (grid) this.#slide(grid, over.at, drag);
+  }
+
+  /** Puts the children of a box in the places they would have with a gap at <at> (null: back where they are). */
+  #slide(box, at, drag) {
+    if (!box) return;
+    const kids = [...box.children];
+    if (at === null) { for (const k of kids) if (k.style.transform) k.style.transform = ''; return; }
+    const home = box === this.#fav;
+    const own = this.#unit(drag.tile);
+    const tiles = kids.filter((k) => !k.matches('button.folder') && k !== own);
+    const rest = kids.filter((k) => k.matches('button.folder'));
+    const order = [...tiles.slice(0, at), null, ...tiles.slice(at), ...rest];          // null: the gap
+    const cells = this.#cells(box, kids, order.length, home);
+    order.forEach((k, i) => {
+      if (!k) return;
+      const from = this.#rect(k);
+      const to = cells[i];
+      k.style.transform = `translate(${Math.round(to.x - from.x)}px, ${Math.round(to.y - from.y)}px)`;
+    });
+    if (box.contains(own) && own.style.transform) own.style.transform = '';
+  }
+
+  /** The place of an element as it lies without any transform: the grid's own, measured from the layout. */
+  #rect(el) {
+    const r = el.getBoundingClientRect();
+    const m = new DOMMatrix(getComputedStyle(el).transform);
+    return { x: r.left - m.m41, y: r.top - m.m42 };
+  }
+
+  /** The places of a grid of <n> cells: the ones its children have, and the next ones in the same rhythm (a gap of the next row). */
+  #cells(box, kids, n, home) {
+    const cols = home ? 4 : 4;
+    const known = kids.map((k) => this.#rect(k));
+    const w = known.length > 1 && known[1].y === known[0].y ? known[1].x - known[0].x : box.getBoundingClientRect().width / cols;
+    const rowH = known.find((p) => p.y > known[0].y)?.y - known[0].y || (kids[0]?.getBoundingClientRect().height ?? 80) + 12;
+    const left = known.length ? known[0].x : box.getBoundingClientRect().left;
+    const top = known.length ? known[0].y : box.getBoundingClientRect().top;
+    return Array.from({ length: n }, (_, i) => ({ x: left + (i % cols) * w, y: top + Math.floor(i / cols) * rowH }));
   }
 
   #mark(over, on) {
@@ -199,7 +245,7 @@ class BHome extends HTMLElement {
       let at = others.filter((u) => { const r = u.getBoundingClientRect(); return x > r.left + r.width / 2; }).length;
       const under = others.findIndex((u) => { const r = u.getBoundingClientRect(); return x >= r.left && x <= r.right; });
       if (under >= 0) at = under;                                // a full dock swaps with the icon under the finger (the server knows)
-      return { kind: 'dock', el: dock, at };
+      return { kind: 'dock', el: dock, at, free: others.length < 4 };
     }
     const panel = document.elementFromPoint(x, y)?.closest('.fo');
     if (panel && this.contains(panel) && !panel.closest('.l-drawer')) return { kind: 'panel', el: panel, button: this.#folderButtons().find((b) => this.#panel(b) === panel) };
@@ -243,6 +289,8 @@ class BHome extends HTMLElement {
     press?.tile.classList.remove('held');
     if (drag) {
       this.#mark(drag.over, false);
+      for (const box of [this.#fav, this.#dock]) if (box) for (const k of box.children) { k.style.transition = 'none'; k.style.transform = ''; }
+      requestAnimationFrame(() => { for (const box of [this.#fav, this.#dock]) if (box) for (const k of box.children) k.style.transition = ''; });
       drag.tile.classList.remove('lifted');
       try { drag.ghost.hidePopover(); } catch { /* already gone */ }
       drag.ghost.remove();
@@ -253,16 +301,23 @@ class BHome extends HTMLElement {
 
   // ---- the swipes: up on the home screen opens the drawer, down at the top of the drawer closes it ----
 
+  /** The box under the finger that can still scroll up (the widgets, the apps beyond five rows): a swipe up there scrolls it, it does not open the drawer. At its end it does. */
+  #scrollsUp(target) {
+    for (const sel of ['.l-widgets', '.l-fav']) {
+      const box = target.closest?.(sel);
+      if (box && box.scrollHeight > box.clientHeight + 1 && box.scrollTop + box.clientHeight < box.scrollHeight - 2) return true;
+    }
+    return false;
+  }
+
   #tstart = (e) => {
     if (e.touches.length !== 1) { this.#swipe = null; return; }
     const t = e.touches[0];
-    const drawer = this.#drawer;
-    const inDrawer = e.target.closest?.('.l-drawer');
+    const inDrawer = !!e.target.closest?.('.l-drawer');
     this.#swipe = {
-      x: t.clientX, y: t.clientY, drawer: !!inDrawer, scroll: (inDrawer ? drawer : this.#scroller)?.scrollTop ?? 0,
-      ok: !e.target.closest?.('.l-edge, .fo, .l-recents') && !this.querySelector('.l-recents:popover-open') && !this.#press && !this.#drag,
+      x: t.clientX, y: t.clientY, drawer: inDrawer, scroll: this.#drawer?.scrollTop ?? 0,
+      ok: !e.target.closest?.('.l-edge, .fo, .l-recents') && !this.querySelector('.l-recents:popover-open') && !this.#press && !this.#drag && (inDrawer || !this.#scrollsUp(e.target)),
     };
-    this.#swipe.last = [t.clientX, t.clientY];
   };
 
   #tcancel = () => { this.#swipe = null; };
@@ -281,8 +336,7 @@ class BHome extends HTMLElement {
       if (dy > SWIPE && s.scroll === 0 && drawer.scrollTop === 0 && drawer.matches(':popover-open')) drawer.hidePopover();
       return;
     }
-    // up, and the home screen did not scroll under the finger (a long one scrolls first, then the next swipe opens the drawer)
-    if (-dy > SWIPE && (this.#scroller?.scrollTop ?? 0) === s.scroll && !document.querySelector(':popover-open') && !drawer.matches(':popover-open')) drawer.showPopover();
+    if (-dy > SWIPE && !document.querySelector(':popover-open') && !drawer.matches(':popover-open')) drawer.showPopover();
   };
 
   // ---- the keyboard: Space picks an icon of the home screen up, the arrow keys choose the place, Enter drops it, Escape cancels ----
@@ -394,8 +448,29 @@ class BHome extends HTMLElement {
           if (!r.ok) { ok = false; break; }
         } catch { ok = false; break; }
       }
-      if (structural || !ok) location.reload();                   // the server's picture is the true one
+      if (!ok) location.reload();                                 // the server's picture is the true one
+      else if (structural) await this.#refresh();
     });
+  }
+
+  /** The page is fetched again (this address, this origin) and the parts a change touches are put in place of the old ones: the home grid, the folders' panels and the dock; nothing else moves. SEC-05: the one fragment() makes the nodes. */
+  async #refresh() {
+    try {
+      const answer = await fetch(location.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+      if (!answer.ok || new URL(answer.url).origin !== location.origin) throw new Error('status ' + answer.status);
+      const incoming = fragment(await answer.text()).querySelector('b-home');
+      const fav = incoming?.querySelector('.l-fav');
+      const dock = incoming?.querySelector('.l-dock');
+      if (!fav || !dock) throw new Error('no launcher');
+      const panels = [...incoming.querySelectorAll('.fo')].filter((p) => !p.closest('.l-drawer'));
+      const was = this.#fav.scrollTop;
+      for (const p of [...this.querySelectorAll('.fo')]) if (!p.closest('.l-drawer')) p.remove();
+      this.#fav.replaceWith(fav);
+      this.#dock.replaceWith(dock);
+      let after = this.#scroller;
+      for (const p of panels) { after.after(p); after = p; }
+      fav.scrollTop = was;
+    } catch { location.reload(); }
   }
 }
 

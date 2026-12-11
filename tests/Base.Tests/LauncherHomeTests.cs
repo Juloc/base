@@ -66,6 +66,19 @@ public class LauncherHomeTests
     }
 
     [Fact]
+    public void The_drawer_of_a_phone_is_one_flat_grid_of_every_app_by_name_without_headings_folders_or_forms()
+    {
+        var html = Render(DeskState.Empty with { Favourites = ["c"], Folders = [new DeskFolder("Work", ["a", "b"])] }, Apps);
+        var drawer = html[html.IndexOf("id=\"l-drawer\"", StringComparison.Ordinal)..html.IndexOf("id=\"l-recents\"", StringComparison.Ordinal)];
+        Assert.DoesNotContain("grid-title", drawer);
+        Assert.DoesNotContain("class=\"fo\"", drawer);
+        Assert.DoesNotContain("<form class=\"fo-", drawer);
+        Assert.DoesNotContain("<b-grid", drawer);
+        Assert.Equal(6, Regex.Matches(drawer, "data-app=\"").Count);
+        Assert.True(drawer.IndexOf("data-app=\"a\"", StringComparison.Ordinal) < drawer.IndexOf("data-app=\"b\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void The_inline_launcher_of_the_catalogue_has_no_edge_strip()
     {
         Assert.DoesNotContain("l-edge", Render(DeskState.Empty, Apps, inline: true));
