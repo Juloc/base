@@ -23,8 +23,11 @@ public sealed class DeskIconHttp(HttpClient client)
 /// it is its real artwork) when it is a small, plain PNG; else one drawn here from a symbol and a hue. Foreign bytes are never passed on unless they are a PNG of 16 to 1024 pixels a side: no SVG, no HTML. A good picture is kept 6 hours, a failure 10 minutes;
 /// one fetch at a time per app.
 /// </summary>
-public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp http, TimeProvider time)
+public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp http, TimeProvider time) : IAppSymbols
 {
+    /// <summary>The whole fetch of one file, the body included: the client's timeout does not cover a body that drips.</summary>
+    public static readonly TimeSpan Deadline = TimeSpan.FromSeconds(3);
+
     public const int MaxBytes = 256 * 1024, MaxEntries = 500;
     public static readonly TimeSpan GoodFor = TimeSpan.FromHours(6), FailedFor = TimeSpan.FromMinutes(10);
 
@@ -72,15 +75,18 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
         if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0 || uri.PathAndQuery != "/") return null;
         try
         {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(Deadline);
+            var token = limit.Token;
             using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(uri, path));
-            using var response = await http.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await http.Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
             if (response.StatusCode != System.Net.HttpStatusCode.OK || response.Content.Headers.ContentLength > max) return null;
-            await using var body = await response.Content.ReadAsStreamAsync(ct);
+            await using var body = await response.Content.ReadAsStreamAsync(token);
             var buffer = new byte[max + 1];
             var n = 0;
             while (n < buffer.Length)
             {
-                var read = await body.ReadAsync(buffer.AsMemory(n), ct);
+                var read = await body.ReadAsync(buffer.AsMemory(n), token);
                 if (read == 0) break;
                 n += read;
             }
@@ -115,7 +121,9 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
         try
         {
             var symbol = ParseSymbol(await FetchBodyAsync(app.Origin, "/manifest.webmanifest", MaxManifestBytes, ct) ?? []);
-            slot.Sym = new Sym(symbol, app.Origin, time.GetUtcNow() + (symbol is null ? FailedFor : GoodFor));
+            // a failed refresh keeps the symbol that was good, for a shorter time
+            if (symbol is null && slot.Sym is { Symbol: { } old } before && before.Origin == app.Origin) slot.Sym = new Sym(old, app.Origin, time.GetUtcNow() + FailedFor);
+            else slot.Sym = new Sym(symbol, app.Origin, time.GetUtcNow() + (symbol is null ? FailedFor : GoodFor));
         }
         finally { slot.SymGate.Release(); }
     }
@@ -128,6 +136,7 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
         if (!DeskPaths.IsIconId(id) || apps(id) is not { } app || SlotFor(id) is not { } slot) return null;
         var kept = slot.Sym is { } s && s.Origin == app.Origin ? s.Symbol : null;
         if (Fresh(slot, app) || !slot.SymGate.Wait(0)) return kept;
+        if (Fresh(slot, app)) { slot.SymGate.Release(); return kept; }       // another refresh finished between the two looks
         _ = Task.Run(() => RefreshSymbolAsync(slot, app, CancellationToken.None));
         return kept;
     }

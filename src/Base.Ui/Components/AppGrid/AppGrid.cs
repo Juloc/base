@@ -9,6 +9,12 @@ namespace Base.Ui;
 /// </summary>
 public sealed record AppEntry(string Id, string Name, string IconHref, string Href, string Keywords = "", bool Frame = false, string? Symbol = null);
 
+/// <summary>What the host's web layer gives the desk: the apps of a list with the symbol they lack (decision 468). It never waits for the network.</summary>
+public interface IAppSymbols
+{
+    IReadOnlyList<AppEntry> Fill(IReadOnlyList<AppEntry> apps);
+}
+
 /// <summary>
 /// The icon of an app (KIT-04, the owner's decision of 11 December 2026): a themed icon, one symbol of the kit's icon set (or the first letter of the name when the app has none, or the name is not a symbol of the set) in the tint of the theme,
 /// in one shape. The shape is the variable <c>--ico-r</c> of the stylesheet (a rounded square on a desktop, a circle on a phone), the tint is <c>--ico-bg</c> and <c>--ico-fg</c> of the tokens, so no markup has two forms. There is no picture of an app
