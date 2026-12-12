@@ -219,6 +219,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (caller is not null && ctx.RequestServices.GetService<DeskFrames>()?.DeskPath is { } deskRoute && !info.IsPublic && !info.PostOnly && !info.NeverFramed && !info.IsWorkspace && DeskPlaces.IsTopLevelVisit(ctx.Request) && OwnPlaces(ctx)
             && DeskPlaces.DeepLink(deskRoute, ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) is { } toDesk)
         {
+            ctx.Response.Headers.Append("Vary", "Sec-Fetch-Dest");
             SeeOther(ctx, scope, toDesk, t0, t1);
             return;
         }

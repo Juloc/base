@@ -1,7 +1,7 @@
 // The filter of the desk's "open a window" messages (decision 501), run by DeskDockTests in node: DeskOpenFilter.mjs is a copy of Components/DeskFrame/DeskOpenFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
+import { placeAllowed, acceptOpen, cleanTitle, cleanUrl, MAX_TITLE } from './DeskOpenFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -46,4 +46,11 @@ test('the title is plain text of at most 120 characters', () => {
 test('the shape is fixed: other types, arrays and odd prototypes are dropped', () => {
   for (const data of [null, 'x', 5, [], { t: 'base.dock', items: [] }, { t: 'base.desk.nope' }, Object.create({ t: 'base.desk.open', url: '/x' })])
     assert.equal(ok({ data, origin: APP, source: frame }), null);
+});
+
+test('a place is decoded and compared without case, by whole segments', () => {
+  for (const bad of ['/%73ign-out', '/%61pi/x', '/Desk', '/desk/', '/API/x', '/sign-in', '/connect', '/connect/x', '/oidc/a', '/.well-known/x', '/a%2F%2Fb', '/a%5Cb', '/a%00b', '/%E0%A4%A', '//x'])
+    assert.equal(placeAllowed(bad, '/desk'), false, bad);
+  for (const good of ['/', '/hosts', '/connections', '/sign-in-help', '/apis'])
+    assert.equal(placeAllowed(good, '/desk'), true, good);
 });
