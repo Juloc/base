@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (on desk-dock)
+
+*An app can show its own sub-items as pills in the desk's dock (decision 475).* `BaseAppOptions.Dock = true` (with `Embeddable`) puts `"base_dock": true` in the manifest; the desk then listens to messages from that app's window only (the iframe it made, exactly the app's origin, text in a fixed shape, at most 50 items, an optional small PNG icon), draws them as pills right of the app's dock icon, and passes a click back to that frame alone. The app's side is `Kit/dock.js`: `baseDock.set(items)` and `baseDock.onPick(fn)`, loaded by the page itself when the app opted in. New catalogue entry "Dock pills of an app", new `.d-pills` and `.d-pill` in the kit. The phone's desk shows nothing of it.
+
+**What breaks:** nothing. An app that does not set `Dock` is never heard and its pages are as before. The desk now reads the manifest of every listed app once per 6 hours (it did for apps without a host symbol only).
+
 ## 2.0.0-dev.68 (on dev; the release will be 2.0.0)
 
 *The desk's app icons are themed (decision 468, the owner's choice of 11 December).* Every app icon of the desk is one symbol of the kit's icon set in the tint of the theme (the same for every app), in the one shape; an app without a symbol shows its first letter. A family app announces its symbol as `base_symbol` in its manifest, and the desk reads it (small, cached, never waited for). The pictures of the apps are gone from the desk.
