@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Round 2b of the user test of 12 December: rows, tables, forms and small parts (decisions 520 and up; night 12 Dec, decided for the owner).*
 - **Rows and ticks (decision 520).** One tick column at every width (phone 44 px, wide 28 px slot, open rows too), select mode apart from the done tick (`b-table.selecting`), titles wrap to two lines, `Table.KeepHeadWhenEmpty`, the group row of a plain rich table on a phone, `Table.ShowActionsOnPhone` (on by itself for a table with a `Column.NewTab` link and no row menu). `ColumnFrom` already measures the table's own width (container query); the group head's colspan sum was checked against the header.
+- **Tables, bars and tap targets (decision 521).** `.t-text.wrap` breaks anywhere (the files table fits at 768), one height and radius for the search, chips and buttons of a table bar, tap targets of 40 px (44 on touch) for buttons, chips, segmented items, stepper arrows, sort links, fold toggles and notice titles.
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 
