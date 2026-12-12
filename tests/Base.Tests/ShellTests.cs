@@ -27,7 +27,7 @@ public partial class ShellTests
     [GeneratedRegex("""<a class="nav-item" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
     private static partial Regex NavItems();
 
-    [GeneratedRegex("""<a class="tab" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
+    [GeneratedRegex("""<a class="(?:tab|menu-item)" href="([^"]+)" data-nav="[^"]*"[^>]*?( aria-current="page")?>""")]   // the places of the pill: the slots, and the ones the fifth slot "More" holds (decision 477)
     private static partial Regex Tabs();
 
     [Fact]

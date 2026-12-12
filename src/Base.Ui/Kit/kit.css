@@ -4384,12 +4384,12 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .pill:has(.shell-tabs):not(.inline) { width: min(calc(100vw - 24px), 440px); }
   .pill .shell-tabs { flex: 1 1 auto; }
   .pill .tabs-scroll { overflow: visible; width: 100%; }
-  .pill .tab { flex: 1 1 58px; min-width: 0; width: auto; padding-inline: 2px; }
+  .pill .tab { flex: 1 1 58px; min-width: 0; width: auto; padding-inline: var(--s1); }
   .pill .tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pill .tab.tab-more { background: none; border: 0; font: inherit; cursor: pointer; }
-  .pill-act { position: absolute; right: 0; bottom: calc(100% + 8px); margin: 0; padding: 0; border: 0; gap: var(--s2); }
-  .pill-act > .btn.pill-more-btn { background: var(--surface); box-shadow: 0 8px 20px -10px oklch(from var(--shc) l c h / 0.55); }
-  .menu.tabs-more-menu[popover] { top: auto; left: auto; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--pill-h) + var(--s3) + var(--s2) + 64px + env(safe-area-inset-bottom)); min-width: 200px; }
+  .pill-act { position: absolute; right: 0; bottom: calc(100% + var(--s2)); margin: 0; padding: 0; border: 0; gap: var(--s2); }
+  .pill-act > .btn.pill-more-btn { background: var(--surface); box-shadow: var(--shadow-float); }
+  .menu.tabs-more-menu[popover] { top: auto; left: auto; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--pill-h) + var(--s3) + var(--s2) + var(--touch) + var(--s4) + env(safe-area-inset-bottom)); min-width: 200px; }
 }
 
 /* ---- decision 480: toasts, switch hints, the room under the bar ---- */
@@ -4415,7 +4415,7 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
   .shell-main > .page-head:not(:has(.page-title)) { margin: 0 0 var(--s2); min-height: 0; padding-right: 0; }
 }
 @media (min-width: 900px) { html:has(.shell.topbar) { scroll-padding-top: calc(var(--head-h) + var(--s3)); } }
-@keyframes toast-down { from { transform: translateY(-16px); opacity: 0; } }
+@keyframes toast-down { from { transform: translateY(calc(var(--s4) * -1)); opacity: 0; } }
 
 /* ---- decision 481: a dialog on its own address is part of the page ---- */
 @media (max-width: 599px) {
