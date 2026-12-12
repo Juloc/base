@@ -14,6 +14,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 **What breaks:** nothing. An app that does not set `Dock` is never heard and its pages are as before. The desk now reads the manifest of every listed app once per 6 hours (it did for apps without a host symbol only). Review fixes: a window restored before the manifest was cached learns `data-dock` from the server's own page when its app first sends and is then asked to send again (no reload needed); the helper `dock.js` applies the desk's limits (valid unique ids, count 0 to 99, title cut, at most 50 items) so one bad item never drops all pills; the desk cuts a huge title by length first and looks at one message per window per animation frame; a manifest that was read counts as an answer for the full 6 hours (also with no symbol and no dock), so listings start no new fetch.
 
+*The walkthrough cleans up and queues itself (decision 476).* It removes the picture folders of a checkout that is gone; `tools/check.sh` and `tools/walkthrough.sh` run in a slot of the job queue `devq` where it exists, and a walkthrough inside a check shares the check's slot.
+
 ## 2.0.0-dev.68 (on dev; the release will be 2.0.0)
 
 *The walkthrough follows decisions 399, 421 and 424 (no product change).* Its steps for a row click (opens the side panel), choosing rows (explorer boxes on wide, the action pill's count), the pill's delete button, the phone's pill and the one event stream per address check what those decisions made on purpose.
