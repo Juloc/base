@@ -35,8 +35,11 @@ public class RenderAllocationTests
         var large = new Table<Row>(rows, Columns, "empty");
 
         for (var i = 0; i < 5; i++) { Allocated(small, texts, out _); Allocated(large, texts, out _); } // warm up: JIT, caches
-        var a2 = Allocated(small, texts, out var bytes2);
-        var a200 = Allocated(large, texts, out var bytes200);
+        // the least of five runs: the runtime may recompile a method (tiered JIT) during one run and allocate for itself,
+        // while an object made per row shows in every run (red once in a full suite on 12 December, green alone)
+        var a2 = Enumerable.Range(0, 5).Min(_ => Allocated(small, texts, out _));
+        var a200 = Enumerable.Range(0, 5).Min(_ => Allocated(large, texts, out _));
+        Allocated(small, texts, out var bytes2); Allocated(large, texts, out var bytes200);
 
         TestContext.Current.SendDiagnosticMessage($"allocated: 2 rows {a2} bytes, 200 rows {a200} bytes (HTML {bytes2} and {bytes200} bytes)");
         Assert.True(bytes200 > 50 * bytes2 / 2, "the 200 rows were really written");
@@ -80,8 +83,11 @@ public class RenderAllocationTests
         var large = new Table<Item>(rows, ItemColumns, "empty") { LabelKey = "c.name", Actions = actions };
 
         for (var i = 0; i < 5; i++) { Allocated(small, texts, out _); Allocated(large, texts, out _); }
-        var a2 = Allocated(small, texts, out var bytes2);
-        var a200 = Allocated(large, texts, out var bytes200);
+        // the least of five runs: the runtime may recompile a method (tiered JIT) during one run and allocate for itself,
+        // while an object made per row shows in every run (red once in a full suite on 12 December, green alone)
+        var a2 = Enumerable.Range(0, 5).Min(_ => Allocated(small, texts, out _));
+        var a200 = Enumerable.Range(0, 5).Min(_ => Allocated(large, texts, out _));
+        Allocated(small, texts, out var bytes2); Allocated(large, texts, out var bytes200);
 
         TestContext.Current.SendDiagnosticMessage($"allocated with links, second lines and row buttons: 2 rows {a2} bytes, 200 rows {a200} bytes (HTML {bytes2} and {bytes200} bytes)");
         Assert.True(bytes200 > 50 * bytes2 / 2, "the 200 rows were really written");
