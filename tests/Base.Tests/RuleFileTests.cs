@@ -621,11 +621,18 @@ public partial class RuleFileTests
         // the account of the walkthrough is made on this machine only, and nothing of it is written anywhere
         Assert.Contains("\"localhost\" or \"127.0.0.1\" or \"[::1]\"", walk);
         Assert.DoesNotMatch(@"(WriteLine|WriteAllText|Append)[^\n]*password", walk);
-        // pictures stay outside the repository, and only the last three runs are kept
+        // pictures stay outside the repository, and only the last run is kept (decision 476)
         var sh = Repo.Read("tools", "walkthrough.sh");
         Assert.Contains("${XDG_DATA_HOME:-$HOME/.local/share}/base-walkthrough", sh);
-        Assert.Contains("tail -n +4", sh);
-        Assert.Contains("docker rm -f -v", sh);                            // the throwaway database goes with its volume
+        Assert.Contains("tail -n +2", sh);
+        Assert.Contains("docker rm -f -v", sh);                            // the throwaway database goes with its container
+        // the throwaway databases keep their data in memory and are marked, so nothing is left on the disk (decision 476 (4))
+        var probe = Repo.Read("tools", "probe-db.sh");
+        Assert.Contains("--tmpfs $v", probe);
+        Assert.Contains("--label base.probe=$kind --label base.probe.pid=$$", probe);
+        Assert.Contains("docker rm -fv", probe);
+        foreach (var user in new[] { sh, check, Repo.Read("scripts", "test.sh"), Repo.Read("scripts", "test-new-app.sh"), Repo.Read("scripts", "measure.sh") })
+            Assert.Contains("probe_sweep; probe=\"$(probe_args ", user);
     }
 
     // ---- DOC ----
