@@ -305,7 +305,7 @@ invite.intro = {user} wurde in {app} eingeladen (Rolle: {role}). Wähle ein Pass
 invite.password_placeholder = Passwort, mindestens 12 Zeichen
 
 stepup.title = Bestätige, dass du es bist
-stepup.press = Drücke die Taste zum Bestätigen. Die Bestätigung gilt danach fünf Minuten auf diesem Gerät.
+stepup.press = Tippe auf „Bestätigen“. Die Bestätigung gilt danach fünf Minuten auf diesem Gerät.
 stepup.confirm = Bestätigen
 stepup.done = Bestätigt. Du kannst jetzt weitermachen.
 stepup.continue = Weiter
