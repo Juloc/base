@@ -13,17 +13,19 @@ It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 4
 
 - **PC:** an explorer table (UI-17). Each row is one thing with its state in words. The table is sortable and has one toolbar above it with search, filters and Select. Filter chips appear only when a list can hold more than about six items.
 - **Phone:** two-line rows (UI-23): the name, then the most important fact. The one quick action of a row (a tick or a switch) sits at the right.
-- **Opening:** a tap on a row opens its details (P2). The row's other actions are in its "⋯", the same in every list.
+- **Opening:** a tap on a row opens its own page (P2). The row's other actions are in its "⋯", the same in every list.
 - **"+ New":** on a PC at the right of the page head. On a phone it is a round button at the bottom right, above the pill and never inside it, so it never covers a place. An app has one way to add.
 
 ![P1 at 375](patterns/p1-list-375.jpg) ![P1 at 1440](patterns/p1-list-1440.png) ![P1 at 375, dark](patterns/p1-list-375-dark.jpg)
 
 ## P2 · Details of one item (apps)
 
-- **PC:** a click on the row opens the side panel on the right (UI-22) with the facts on top and the actions in its foot. The list stays.
-- **Phone:** the same panel fills the screen as a sheet, with the way back at the top left.
-- **One way only:** the panel and the phone sheet are the same view at the same address (`?panel=<id>`), with the same actions in the same order. No second detail page and no extra sheet stand beside them. A page of its own exists only as the fallback without script.
-- **Lists a person switches through often** (chats, sessions) may show the list on the left and the open item on the right as two panes on a PC.
+The owner (12 December): no side panel for details; each item has its own page.
+
+- **Default:** a tap or click on the row opens the item's own page, the same on a PC and a phone. The page shows the facts on top and the actions in one row, and the way back sits top left. A link to it always works.
+- **Only where it truly helps** does an item open in place instead: a short detail with at most three extra facts and no actions of its own (a log line, a notification) expands in its row, or a small dialog opens over the list. In both cases only one item is open at a time, never all of them together.
+- **One way only:** there is no side panel, no extra sheet beside the page, and no second detail view. The explorer's side panel (UI-22, decision 421) goes away.
+- **Lists a person switches through often** (chats, sessions) may show the list and the open item side by side on a PC, as one page.
 
 ![P2 at 375](patterns/p2-detail-375.jpg) ![P2 at 1440](patterns/p2-detail-1440.png)
 
@@ -83,7 +85,7 @@ It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 4
 
 ## What changes in the apps (after the owner's yes)
 
-- **Sub-pages beside a side panel go away.** Docker's, Caddy's and To-Do's second detail views become the one panel (P2).
+- **Side panels for details go away.** Docker's, Caddy's and To-Do's details become the item's own page (P2); UI-22 changes.
 - **Edit and confirm pages over an empty page go away.** Few fields become a dialog over their page (P3). A step that can be undone gets Undo instead of a question (P4).
 - **The round "+"** sits at the bottom right above the pill on a phone and in the page head on a PC (P1).
 - **The phone pill** gets "More"; Caddy's eight protection tabs become sections (P5).
