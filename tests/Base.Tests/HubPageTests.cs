@@ -697,8 +697,10 @@ public partial class HubPageTests
         {
             var html = await PageAsync(w);
             Assert.Contains("<meta name=\"base-desk\" content=\"" + w.Hub.Url + "\">", html);          // the hub the app is connected to: the origin it lets frame it
-            Assert.Matches(@"<script type=""module"" src=""/dock\.js[^""]*""></script>", html);
-            Assert.True((await w.Http.GetAsync("/dock.js", ct)).IsSuccessStatusCode);
+            var src = System.Text.RegularExpressions.Regex.Match(html, @"<script type=""module"" src=""(/a/[^/""]+/dock\.js)""></script>");
+            Assert.True(src.Success);
+            Assert.True(html.IndexOf(src.Value, StringComparison.Ordinal) < html.IndexOf("</head>", StringComparison.Ordinal));          // in the head, before the page's own modules
+            Assert.True((await w.Http.GetAsync(src.Groups[1].Value, ct)).IsSuccessStatusCode);
             var cutoff = await w.Http.SendAsync(w.Kit.Get("/sign-in", null), ct);
             Assert.DoesNotContain("base-desk", await cutoff.Content.ReadAsStringAsync(ct));               // nobody signed in: no helper
         }

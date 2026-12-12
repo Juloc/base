@@ -3861,16 +3861,17 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-dock.left .d-gap, .d-dock.right .d-gap { width: auto; height: 6px; }
 .d-open { display: contents; }
 /* the pills of an app in the dock (decision 475): the sub-items an app that opted in shows next to its icon (the windows of a remote machine); text and one small image, drawn by Desk.js, one button each. The active one is the soft accent, aria-current. At the left or the right edge only the mark shows (the title is its label and tooltip) */
-.d-pills { display: flex; align-items: center; gap: 6px; flex: none; }
+.d-pills { display: flex; align-items: center; gap: 8px; flex: none; }
+.d-dock.inline .d-pills { flex-wrap: wrap; justify-content: center; flex: 0 1 auto; min-width: 0; }
 .d-dock.left .d-pills, .d-dock.right .d-pills { flex-direction: column; }
-.d-pill { display: inline-flex; align-items: center; gap: 7px; max-width: 12rem; min-height: 32px; padding: 3px 12px 3px 4px; border: 0; border-radius: var(--r-full); background: var(--g-strong); color: var(--text); font: 500 var(--text-s)/1 var(--font); cursor: pointer; box-shadow: var(--g-edge); }
+.d-pill { display: inline-flex; align-items: center; gap: 8px; max-width: 12rem; min-height: 32px; padding: 4px 12px 4px 4px; border: 0; border-radius: var(--r-full); background: var(--g-strong); color: var(--text); font: 500 var(--text-s)/1 var(--font); cursor: pointer; box-shadow: var(--g-edge); }
 .d-pill:hover { background: var(--accent-soft); }
 .d-pill[aria-current] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
 .d-pill .pi { display: grid; place-items: center; flex: none; width: 24px; height: 24px; overflow: hidden; border-radius: var(--r-full); background: var(--ico-bg); color: var(--ico-fg); font: 650 var(--text-xs)/1 var(--font); }
 .d-pill .pi img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .d-pill .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-pill .n { flex: none; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--r-full); background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); }
-.d-dock.left .d-pill, .d-dock.right .d-pill { padding: 3px; }
+.d-dock.left .d-pill, .d-dock.right .d-pill { padding: 4px; }
 .d-dock.left .d-pill :is(.t, .n), .d-dock.right .d-pill :is(.t, .n) { display: none; }
 
 /* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
