@@ -45,13 +45,13 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
     {
         var id = _item.Id;
         page.TitleOf(_item.Title).Back("/").Layout("narrow stack");
-        if (_canWrite) page.Action(new LinkButton($"/items/{id}/edit", "common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true });
+        if (_canWrite) page.Action(new LinkButton($"/items/{id}/edit", "common.edit", ButtonKind.Quiet) { IconName = Ic.Edit, IconOnly = true, Dialog = true });
         IComponent note = _item.Note.Length > 0 ? new El(Tag.P, new Text(_item.Note)).Class("pre") : new El(Tag.P, new T("items.no_note")).Class("muted");
         page.Add(new Card(null, note, new Facts(_item)));
         page.Add(new Card("items.files", new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite }));
         if (!_canWrite) return;
         var toggle = new Form($"/items/{id}/done", new HiddenField("next", _here), new HiddenField("done", _item.Done ? "0" : "1"),
             new Button(ItemWords.Toggle(_item.Done), _item.Done ? ButtonKind.Outline : ButtonKind.Primary) { IconName = _item.Done ? Ic.Refresh : Ic.Check }) { Layout = "" };
-        page.Add(new El(Tag.Div, new LinkButton($"/items/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }, toggle).Class("cluster").Class("between"));
+        page.Add(new El(Tag.Div, new LinkButton($"/items/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash, Dialog = true }, toggle).Class("cluster").Class("between"));
     }
 }

@@ -582,6 +582,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private HintData? ReadHint(HttpContext ctx)
     {
         var name = Cookies.HintName(app, ctx.Request.IsHttps);
+        if (ctx.Request.Headers.ContainsKey(ProbeHeader)) return null;        // the dialog script only asks whether the page is still there; the hint stays for the page it reloads
         if (!ctx.Request.Cookies.TryGetValue(name, out var raw)) return null;
         ctx.Response.Cookies.Append(name, "", Cookies.Options(ctx.Request, TimeSpan.Zero));
         return HintCookie.Decode(raw);
@@ -650,10 +651,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         await GoOn.WriteAsync(ctx, SetFor(ctx, caller), to!.AbsoluteUri);
     }
 
+    /// <summary>The request header of a fetch made by the dialog script; <c>X-Base-Probe</c> asks for a page without reading the hint.</summary>
+    internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
+
     private static void SeeOther(HttpContext ctx, RequestScope scope, string to, long t0, long t1)
     {
-        ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
-        ctx.Response.Headers.Location = to;
+        // a dialog the script fetched (DialogHost.js, decision 483) must not follow the redirect (that would read the hint in the fetch): it gets the address in a header and decides itself
+        if (ctx.Request.Headers.ContainsKey(DialogHeader)) { ctx.Response.StatusCode = StatusCodes.Status204NoContent; ctx.Response.Headers["X-Base-Location"] = to; }
+        else { ctx.Response.StatusCode = StatusCodes.Status303SeeOther; ctx.Response.Headers.Location = to; }
         ctx.Response.Headers.CacheControl = "no-store";
         SetCounts(ctx, scope, 0, t0, t1);
     }

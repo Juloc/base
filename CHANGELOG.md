@@ -18,6 +18,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 *The walkthrough cleans up and queues itself (decision 476).* It removes the picture folders of a checkout that is gone; `tools/check.sh` and `tools/walkthrough.sh` run in a slot of the job queue `devq` where it exists, and a walkthrough inside a check shares the check's slot.
 
+*Fix round 2 (the family sheet, decisions 483 to 490).*
+- A dialog opens over the page with script (`DialogHost.js`, `LinkButton.Dialog`, `MenuItem.Link(dialog: true)`, `TableSelection.Dialog`) and stays a page without it; DIALOG-01 changes: this script opens the one modal. The page underneath loads again after a save; Back never returns to a saved form.
+
 ## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
 
 *The phone's top bar is calm (decision 470, the owner's decision of 11 December).* Below 900 px both frames show the way back, one title, the page's slot and a ⋮ menu with Notifications (and the unread count), Settings and the account; a dot on the ⋮ tells of unread notifications. The brand, bell, gear and person button leave the phone's bar, and the page's big heading and sub text step aside when the bar carries the title (the page's actions stay). New text `shell.head_more`. *Charts can be bars (decision 471):* `Chart.Kind` is `Area` (default), `Bars` or `BarsHorizontal`. *`FileDrop.Capture` (decision 472)* opens the camera on a phone. *Six icons (decision 473):* image, video, music, archive, share, link, and `Ic.Image` and the others. *The thumb door (decision 474)* answers the picture icon, not a 404, for a picture whose thumbnail is not there.

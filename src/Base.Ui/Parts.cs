@@ -291,9 +291,13 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     /// <summary>The link opens in a new tab (<c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>): for a page of another place the person comes back from (a help page, a document). The address is checked as every address is.</summary>
     public bool NewTab { get; init; }
 
+    /// <summary>The address is a dialog page (a <see cref="DialogCard"/>): with script the link opens that card as a dialog over the page the person is on (<c>DialogHost.js</c>, decision 483); without script it is a page of the shell.</summary>
+    public bool Dialog { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly);
         h.Close(Tag.A);
@@ -354,7 +358,7 @@ public sealed class DialogCard(string titleKey, string closeHref, IComponent[] b
 
     public void Write(ref Html h)
     {
-        h.Use("kit.js");        // Escape follows the cross of the head (DIALOG-01)
+        h.Use("kit.js"); h.Use("c/DialogHost.js");        // Escape follows the cross of the head (DIALOG-01)
         if (Over) { h.Open(Tag.Div); h.Class("sheet-scrim"u8); h.Close(Tag.Div); }
         h.Open(Tag.Dialog); h.Class("sheet"u8); if (!Over) h.Class("as-page"u8);
         if (size == 's') h.Class("size-s"u8); else if (size == 'l') h.Class("size-l"u8);
