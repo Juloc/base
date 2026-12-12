@@ -2399,7 +2399,7 @@ b-table { display: block; }
 .toast.hint { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 6s forwards; }
 .toast.hint.has-action { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 12s forwards; }
 .toast-action { flex: 0 0 auto; }
-@keyframes hint-away { to { opacity: 0; visibility: hidden; } }
+@keyframes hint-away { 99% { opacity: 0; visibility: visible; } to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
 /* ---------- a dialog written as a page (DIALOG-01) ----------
  * The dialog of 0.x is fixed to the window (a sheet from below on a phone, a window in the middle on a wide screen). As a page of its own it stands in the flow of the page, centred,
@@ -4391,3 +4391,27 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .pill-act > .btn.pill-more-btn { background: var(--surface); box-shadow: 0 8px 20px -10px oklch(from var(--shc) l c h / 0.55); }
   .menu.tabs-more-menu[popover] { top: auto; left: auto; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--pill-h) + var(--s3) + var(--s2) + 64px + env(safe-area-inset-bottom)); min-width: 200px; }
 }
+
+/* ---- decision 480: toasts, switch hints, the room under the bar ---- */
+/* a toast is a solid surface with the text colour of the page turned over (always readable, light and dark); a menu or a popover never grows past the screen (A05) */
+.toast { background: var(--text); color: var(--bg); opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.toast .toast-text, .toast .icon { color: inherit; }
+.toast.ok .icon:first-child { color: color-mix(in oklab, var(--ok) 70%, var(--bg)); }
+.menu-wrap > .menu { max-width: calc(100vw - 16px); }
+/* A13: the hint under a switch is read whole, it wraps */
+.switch-text .field-hint { overflow: visible; text-overflow: clip; white-space: normal; }
+/* Remote 4: a field or an anchor the browser scrolls to never hides under the sticky bar (the bar is sticky on a phone, and in the top bar frame on every width) */
+html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
+@media (max-width: 899px) {
+  html { scroll-padding-top: calc(var(--head-h) + var(--s3) + env(safe-area-inset-top, 0px)); }
+  /* a phone's toast appears under the bar, never over the pill, the "+" or the button just pressed (A31, Calendar 2) */
+  .toasts, body:has(.pill-act, .action-bar, .float-bar, .selection-bar) .toasts { top: calc(var(--head-h) + var(--s2) + env(safe-area-inset-top, 0px)); bottom: auto; }
+  .toast { animation-name: toast-down; }
+  .toast.hint { animation-name: toast-down, hint-away; }
+  /* A16: the same gap under the bar on every page: the first thing of the page starts var(--s3) below it, whatever it is */
+  .shell-main { padding-top: var(--s3); }
+  .shell-main > :first-child, .shell-main > .page-head:first-child { margin-top: 0; }
+  .shell-main > .page-head:not(:has(.page-title, .page-actions > *, .page-back)) { display: none; }
+}
+@media (min-width: 900px) { html:has(.shell.topbar) { scroll-padding-top: calc(var(--head-h) + var(--s3)); } }
+@keyframes toast-down { from { transform: translateY(-16px); opacity: 0; } }
