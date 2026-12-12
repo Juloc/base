@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 namespace Base.Tests;
 
 /// <summary>
-/// The pills an app shows in the desk's dock (decision 475, SEC-05): the filter that decides which messages the desk takes runs in node (it is one pure function, <c>DockFilter.js</c>); the desk and the helper are read for the things that must
-/// never be there (markup from a message, a target origin of "*").
+/// The windows an app asks the desk for (decision 501, SEC-05; the pills of decision 475 are gone): the filter that decides which messages the desk takes runs in node (it is one pure function, <c>DeskOpenFilter.js</c>); the desk and the
+/// helper are read here for the things that must never be there (markup from a message, a target origin of "*", a message listener that does not check its source).
 /// </summary>
 public class DeskDockTests
 {
@@ -12,17 +12,15 @@ public class DeskDockTests
     private static string Helper => Repo.Read("src", "Base.Ui", "Kit", "dock.js");
 
     [Fact]
-    public async Task The_message_filter_takes_only_the_listed_app_its_origin_and_its_frame_and_only_plain_text_in_the_fixed_shape()
+    public async Task The_message_filter_takes_only_the_windows_own_frame_and_origin_and_an_address_of_that_origin()
     {
         var node = new[] { "/usr/bin/node", "/usr/local/bin/node" }.FirstOrDefault(File.Exists);
         Assert.SkipWhen(node is null, "node is not installed here; the desk and the helper are still read by the tests beside this one");
-        var dir = Directory.CreateTempSubdirectory("base-dock-");
+        var dir = Directory.CreateTempSubdirectory("base-desk-open-");
         try
         {
-            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DockFilter.js"), Path.Combine(dir.FullName, "DockFilter.mjs"));
-            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-filter.test.mjs"), Path.Combine(dir.FullName, "dock-filter.test.mjs"));
-            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-helper.test.mjs"), Path.Combine(dir.FullName, "dock-helper.test.mjs"));
-            File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.src.js"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DeskOpenFilter.js"), Path.Combine(dir.FullName, "DeskOpenFilter.mjs"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "desk-open-filter.test.mjs"), Path.Combine(dir.FullName, "desk-open-filter.test.mjs"));
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", dir.FullName]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -34,37 +32,34 @@ public class DeskDockTests
     }
 
     [Fact]
-    public void The_desk_draws_the_pills_from_text_only_and_answers_only_to_the_exact_origin_of_the_frame()
+    public void The_desk_draws_titles_from_text_only_and_listens_once_to_the_frames_it_made()
     {
         var desk = Desk;
         Assert.DoesNotContain("innerHTML", desk);
         Assert.DoesNotContain("outerHTML", desk);
         Assert.DoesNotContain("insertAdjacentHTML", desk);
-        Assert.Single(Regex.Matches(desk, "DOMParser"));                                       // only to read the server's own page for data-dock (the parsed document is never inserted)
-        Assert.DoesNotContain("importNode(doc", desk);
-        Assert.Contains("requestAnimationFrame(this.#flush)", desk);                           // one message per window per frame
+        Assert.DoesNotContain("DOMParser", desk);
         Assert.DoesNotContain("createContextualFragment", desk);
         Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
-        Assert.Contains("acceptDock(e, ", desk);
+        Assert.Contains("acceptOpen(e, ", desk);
         Assert.Contains("f.contentWindow === e.source", desk);
-        // every message to a frame names its origin, never "*"
-        var posts = Regex.Matches(desk, @"postMessage\(([^;]*)\);");
-        Assert.Equal(2, posts.Count);                                                          // hello and pick, nothing else
-        foreach (Match m in posts) { Assert.DoesNotContain("'*'", m.Groups[1].Value); Assert.EndsWith("origin", m.Groups[1].Value.Trim()); }
-        Assert.Contains("aria-current", desk);
+        Assert.DoesNotContain("postMessage", desk);                                            // the desk answers nobody: no pill, no pick
+        Assert.DoesNotContain("base.dock", desk);                                              // the pills are gone: base.dock messages are never read
         Assert.Contains("textContent", desk);
-        Assert.Contains("img.src = item.icon", desk);                                          // the one image: a property, no markup
     }
 
     [Fact]
-    public void The_helper_posts_to_the_parent_at_the_desk_origin_only_and_hears_only_that_parent()
+    public void The_helper_posts_to_the_parent_at_the_desk_origin_only_and_keeps_the_old_calls_as_no_ops()
     {
         var helper = Helper;
         Assert.DoesNotContain("'*'", helper);
         Assert.DoesNotContain("\"*\"", helper);
         Assert.DoesNotContain("innerHTML", helper);
-        Assert.Matches(@"window\.parent\.postMessage\(\{ t: 'base\.dock', items: last \}, desk\)", helper);
-        Assert.Contains("e.source !== window.parent || e.origin !== desk", helper);
+        Assert.Matches(@"window\.parent\.postMessage\(message, desk\)", helper);
         Assert.Contains("window.parent !== window", helper);                                   // not framed: nothing
+        Assert.Contains("base.desk.open", helper);
+        Assert.Contains("base.desk.title", helper);
+        Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
+        Assert.DoesNotContain("addEventListener", helper);                                     // the helper hears nobody
     }
 }
