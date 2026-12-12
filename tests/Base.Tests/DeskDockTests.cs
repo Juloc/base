@@ -9,6 +9,7 @@ namespace Base.Tests;
 public class DeskDockTests
 {
     private static string Desk => Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Desk.js");
+    private static string Helper => Repo.Read("src", "Base.Ui", "Kit", "dock.js");
 
     [Fact]
     public async Task The_message_filter_takes_only_the_listed_app_its_origin_and_its_frame_and_only_plain_text_in_the_fixed_shape()
@@ -49,5 +50,17 @@ public class DeskDockTests
         Assert.Contains("aria-current", desk);
         Assert.Contains("textContent", desk);
         Assert.Contains("img.src = item.icon", desk);                                          // the one image: a property, no markup
+    }
+
+    [Fact]
+    public void The_helper_posts_to_the_parent_at_the_desk_origin_only_and_hears_only_that_parent()
+    {
+        var helper = Helper;
+        Assert.DoesNotContain("'*'", helper);
+        Assert.DoesNotContain("\"*\"", helper);
+        Assert.DoesNotContain("innerHTML", helper);
+        Assert.Matches(@"window\.parent\.postMessage\(\{ t: 'base\.dock', items: last \}, desk\)", helper);
+        Assert.Contains("e.source !== window.parent || e.origin !== desk", helper);
+        Assert.Contains("window.parent !== window", helper);                                   // not framed: nothing
     }
 }
