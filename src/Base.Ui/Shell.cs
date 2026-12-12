@@ -269,7 +269,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
-    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null)
+    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, MenuItem[]? headMenu = null)
     {
         var current = Current(info, scope, path);
         var home = FirstPath(info, scope);
@@ -280,7 +280,7 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("shell"u8); if (top) h.Class("topbar"u8);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
         // the top bar (decision 438) stands above everything on every width
-        if (top) TopBar(ref h, info, scope, caller, path, back, titleKey, titleText, home, settings, slot);
+        if (top) TopBar(ref h, info, scope, caller, path, back, titleKey, titleText, home, settings, slot, headMenu);
 
         // the menu on the left (wide), the same under the settings. An app with the top bar has no menu of places
         if (!top) h.Open(Tag.Aside); if (!top) h.Class("side"u8);
@@ -314,12 +314,12 @@ internal static class ShellFrame
 
         // the body: the head (phone), then the page
         h.Open(Tag.Div); h.Class("shell-body"u8);
-        if (!top) Head(ref h, info, scope, caller, back, titleKey, titleText, home, slot);
+        if (!top) Head(ref h, info, scope, caller, back, titleKey, titleText, home, slot, headMenu);
         h.Open(Tag.Main); h.Class("shell-main"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
     }
 
     /// <summary>The head of a phone in the menu frame: the way back or the brand, the title, the bell, the person.</summary>
-    private static void Head(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string? back, string? titleKey, string? titleText, string home, IComponent? slot)
+    private static void Head(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string? back, string? titleKey, string? titleText, string home, IComponent? slot, MenuItem[]? headMenu = null)
     {
         h.Open(Tag.Header); h.Class("shell-head"u8); if (back is not null) h.Class("has-back"u8);
         if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
@@ -331,7 +331,7 @@ internal static class ShellFrame
         h.Open(Tag.A); h.Class("person-button"u8); h.Set(Attr.Href, PersonHref(info, scope)); h.AttrT(Attr.AriaLabel, "shell.account");
         Initial(ref h, caller.Name);
         h.Close(Tag.A);
-        HeadMore(ref h, info, scope, caller);
+        HeadMore(ref h, info, scope, caller, headMenu);
         h.Close(Tag.Header);
     }
 
@@ -341,7 +341,7 @@ internal static class ShellFrame
     /// The calm phone bar (decision of 2026-12-11): below 900 px the head keeps the way back, ONE title, the page's slot and this "⋮"; the bell, the gear and the person stand in its popover (it opens without script).
     /// A small dot on the button tells that something is unread. A wide screen hides button and menu: it keeps its own bell, gear and person.
     /// </summary>
-    private static void HeadMore(ref Html h, ShellInfo info, RequestScope scope, Caller caller)
+    private static void HeadMore(ref Html h, ShellInfo info, RequestScope scope, Caller caller, MenuItem[]? pageItems = null)
     {
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8); h.Set(Attr.Type, "button");
         h.Set(Attr.PopoverTarget, HeadMoreId); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.head_more"); h.AttrT(Attr.Title, "shell.head_more");
@@ -349,6 +349,8 @@ internal static class ShellFrame
         if (caller.Unread > 0) { h.Open(Tag.Span); h.Class("head-dot"u8); h.Open(Tag.Span); h.Class("sr-only"u8); h.T("notif.unread"); h.Close(Tag.Span); h.Close(Tag.Span); }
         h.Close(Tag.Button);
         h.Open(Tag.Div); h.Class("menu"u8); h.Class("head-more-menu"u8); h.Set(Attr.Id, HeadMoreId); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "menu");
+        // the page's own lines come first (decision 523), then a line, then the bell, the settings and the account
+        if (pageItems is not null) { Menu.Lines(ref h, pageItems); h.Open(Tag.Div); h.Class("menu-sep"u8); h.Set(Attr.Role, "separator"); h.Close(Tag.Div); }
         h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Role, "menuitem");
         Icon.Write(ref h, Ic.Bell);
         h.Open(Tag.Span); h.Class("grow"u8); h.T("notif.bell"); h.Close(Tag.Span);
@@ -390,7 +392,7 @@ internal static class ShellFrame
         h.Close(Tag.A);
     }
 
-    private static void TopBar(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, bool settings, IComponent? slot)
+    private static void TopBar(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, string home, bool settings, IComponent? slot, MenuItem[]? headMenu = null)
     {
         h.Open(Tag.Header); h.Class("shell-head"u8); h.Class("top-bar"u8); if (back is not null) h.Class("has-back"u8);
         if (back is not null) new LinkButton(back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
@@ -413,7 +415,7 @@ internal static class ShellFrame
         h.Open(Tag.A); h.Class("person-button"u8); h.Set(Attr.Href, account); h.AttrT(Attr.AriaLabel, "shell.account"); if (Fits(path, account)) h.Set(Attr.AriaCurrent, "page");
         Initial(ref h, caller.Name);
         h.Close(Tag.A);
-        HeadMore(ref h, info, scope, caller);
+        HeadMore(ref h, info, scope, caller, headMenu);
         h.Close(Tag.Header);
     }
 

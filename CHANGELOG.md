@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Rows and ticks (decision 520).** One tick column at every width (phone 44 px, wide 28 px slot, open rows too), select mode apart from the done tick (`b-table.selecting`), titles wrap to two lines, `Table.KeepHeadWhenEmpty`, the group row of a plain rich table on a phone, `Table.ShowActionsOnPhone` (on by itself for a table with a `Column.NewTab` link and no row menu). `ColumnFrom` already measures the table's own width (container query); the group head's colspan sum was checked against the header.
 - **Tables, bars and tap targets (decision 521).** `.t-text.wrap` breaks anywhere (the files table fits at 768), one height and radius for the search, chips and buttons of a table bar, tap targets of 40 px (44 on touch) for buttons, chips, segmented items, stepper arrows, sort links, fold toggles and notice titles.
 - **One family of dates (decision 522).** `Format.Stamp`, `Format.Axis`, `h.Stamp`, `h.StampText`, `ChartPoint.Day`; the day list heading is the short date; texts `fmt.stamp`, `fmt.stamp_today`, `fmt.stamp_yesterday`, `fmt.axis`. **What changes:** a page that showed `h.Moment` through the base's own pages now shows the stamp (an app that wants it too switches `h.Moment` to `h.Stamp`).
+- **One ⋮ per phone screen (decision 523).** `PageBody.HeadMenu(MenuItem[])`, `Menu.Lines`; the files page's order and view are lines of the bar's ⋮ on a phone; no drag text on a phone; the files card says "Space" once.
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 
