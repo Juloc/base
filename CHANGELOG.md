@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (round 2b)
+
+*Round 2b of the user test of 12 December: rows, tables, forms and small parts (decisions 520 and up; night 12 Dec, decided for the owner).*
+- **Rows and ticks (decision 520).** One tick column at every width (phone 44 px, wide 28 px slot, open rows too), select mode apart from the done tick (`b-table.selecting`), titles wrap to two lines, `Table.KeepHeadWhenEmpty`, the group row of a plain rich table on a phone, `Table.ShowActionsOnPhone` (on by itself for a table with a `Column.NewTab` link and no row menu). `ColumnFrom` already measures the table's own width (container query); the group head's colspan sum was checked against the header.
+
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 
 *The tools leave nothing on the disk (decision 476).* The walkthrough keeps only the last run of each app and keeps the app's log beside its pictures; every throwaway PostgreSQL of check, tests and walkthrough keeps its data in memory, is labelled `base.probe`, and each start removes the probes of a shell that is gone (`tools/probe-db.sh`).
