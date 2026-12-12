@@ -27,7 +27,7 @@ The owner (12 December): no side panel for details; each item has its own page.
 - **One way only:** there is no side panel, no extra sheet beside the page, and no second detail view. The explorer's side panel (UI-22, decision 421) goes away.
 - **Lists a person switches through often** (chats, sessions) may show the list and the open item side by side on a PC, as one page.
 
-![P2 at 375](patterns/p2-detail-375.jpg) ![P2 at 1440](patterns/p2-detail-1440.png)
+![P2 at 375](patterns/p2-detail-375.jpg) ![P2 at 1440](patterns/p2-detail-1440.jpg)
 
 ## P3 · Editing (apps)
 
@@ -55,7 +55,7 @@ The owner (12 December): no side panel for details; each item has its own page.
 - **Several things from a list:** tick boxes in rows. Choosing rows starts with **Select** on a phone (on a PC the boxes are always there); the action pill then shows the count and the actions for the selection.
 - **A place in the app:** the menu. On a PC that is the side menu; on a phone it is the pill with at most five slots, which with six or more places means four places and "More". An app has at most about seven places. Sub-parts of a page are tabs at the top of the page (UI-11), at most about four; more become sections inside a tab.
 
-![P5 at 375](patterns/p5-choose-375.jpg) ![P5 at 1440](patterns/p5-choose-1440.png) ![P5 More menu at 375](patterns/p5-more-375.jpg)
+![P5 at 375](patterns/p5-choose-375.jpg) ![P5 at 1440](patterns/p5-choose-1440.jpg) ![P5 More menu at 375](patterns/p5-more-375.jpg)
 
 ## P6 · Where things are (apps)
 
