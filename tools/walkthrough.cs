@@ -914,16 +914,17 @@ var skippedBehaviours = new List<string>();
             // Escape clears the choice only in Select mode (Table.js adds its key handler there); the explorer's pill takes none, so it is not checked here
         });
 
-await BehaveOwn("the bar's button sends the chosen rows to the confirmation page", async expect =>
+await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a dialog over the list (decisions 483, 485)", async expect =>
         {
             await Open(address + "/");
             if (await Eval("(document.querySelector('[data-select]')?.getBoundingClientRect().height ?? 0) > 0") == "true") await Click("[data-select]");      // an explorer's boxes are always there
             await Click("tbody input.t-check", 0);
             await Click("tbody input.t-check", 2);
             var chosen = JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('tbody input.t-check:checked')].map((b) => b.value).sort())"))!.AsArray().Select(n => (string)n!).ToArray();
-            await Click(".action-pill b-pillsel button[name=do][value=delete]", 0, navigates: true);
-            expect(await Eval("location.pathname") == "/items/bulk", $"the bar's button went to {await Eval("location.pathname")}");
-            var sent = JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('input[name=id]')].map((b) => b.value).sort())"))!.AsArray().Select(n => (string)n!).ToArray();
+            await Click(".action-pill b-pillsel button[name=do][value=delete]", 0);
+            expect(await Until("document.querySelector('dialog.sheet.blocking[open] input[name=confirm]') !== null", 5000), $"the bar's button opened no confirm dialog (address {await Eval("location.pathname")})");
+            expect(await Eval("location.pathname") == "/", "the confirm left the list page");
+            var sent = JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('dialog.sheet input[name=id]')].map((b) => b.value).sort())"))!.AsArray().Select(n => (string)n!).ToArray();
             expect(chosen.Length == 2 && sent.SequenceEqual(chosen), "the confirmation page does not hold exactly the chosen rows");
             expect(await Eval("document.querySelector('input[name=confirm]') !== null") == "true", "the confirmation page asks nothing (no confirm field)");
         });
