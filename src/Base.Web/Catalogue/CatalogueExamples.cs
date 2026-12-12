@@ -515,7 +515,7 @@ internal static partial class CatalogueExamples
     private static IComponent ConfirmExample()
     {
         // show
-        return new Confirm("catalog.confirm.off_title", "catalog.confirm.off_question", "name", "Groceries <weekly>", "catalog.confirm.off", "/base/catalog", "/base/catalog") { IconName = Ic.XCircle };
+        return new Confirm("catalog.confirm.off_title", "catalog.confirm.off_question", "name", "Groceries (weekly)", "catalog.confirm.off", "/base/catalog", "/base/catalog") { IconName = Ic.XCircle };
         // a delete names the bin: new Confirm(..., "common.delete", action, back) { IconName = Ic.Trash }
         // end
     }
@@ -525,7 +525,7 @@ internal static partial class CatalogueExamples
     {
         // show
         return new ConfirmDialog("catalog.confirm.off_title",
-            [new Muted(new El(Tag.Strong, new Text("Groceries <weekly>"))), new Muted("catalog.confirm.off_question2")],
+            [new Muted(new El(Tag.Strong, new Text("Groceries (weekly)"))), new Muted("catalog.confirm.off_question2")],
             "catalog.confirm.off", "/base/catalog", "/base/catalog", danger: true, icon: Ic.XCircle) { Id = "confirm-dialog-form" };
         // end
     }

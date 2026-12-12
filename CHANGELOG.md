@@ -13,6 +13,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **One ⋮ per phone screen (decision 523).** `PageBody.HeadMenu(MenuItem[])`, `Menu.Lines`; the files page's order and view are lines of the bar's ⋮ on a phone; no drag text on a phone; the files card says "Space" once.
 - **Room under the content, skeletons as high as their part (decision 524).** `.pill-act` counts for the room under `.shell-main` below 900 px; the start app's counts skeleton is 80 px on a phone.
 - **Dialogs and toasts (decision 525).** `EmptyState.Dialog`, a neutral dark scrim (`--scrim-block`), specific toast texts (`settings.saved`, `aitools.saved` and the start app's `hint.*`), the phone foot with start buttons, the row-menu sheet names its row (`Table.js`).
+- **Small parts (decision 526):** `PageBody.KeepTitle()`, Swipe.js (more-left/right, centred tab), hidden h1 on Widget pages, icon on "Connect to the centre", select chevron, `LiveOptions.PerPerson` 12, dark contrast of `--text-3` and the danger badge, one wording for inviting a person.
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 

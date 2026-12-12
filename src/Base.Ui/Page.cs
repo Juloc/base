@@ -275,6 +275,16 @@ public sealed class PageBody
     internal bool IsDialog { get; private set; }
     internal bool NoHead { get; private set; }
 
+    /// <summary>The page keeps its own title on a phone (Caddy 7): the calm bar hides it there, because the bar says it already; a deep page whose bar says only the way back (an item, a person) asks for it.</summary>
+    internal bool KeepsTitle { get; private set; }
+
+    /// <summary>A deep page on a phone keeps its title and sub in the page (the bar then shows no title of its own); wide screens are as before.</summary>
+    public PageBody KeepTitle()
+    {
+        KeepsTitle = true;
+        return this;
+    }
+
     /// <summary>What the page puts into the top bar of an app with <see cref="AppFrame.TopBar"/> (decision 438), between the app's name and the bell: its tabs, a path. Ignored by the menu frame.</summary>
     internal IComponent? TopSlot { get; private set; }
 
