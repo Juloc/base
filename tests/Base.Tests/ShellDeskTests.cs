@@ -54,8 +54,8 @@ public partial class ShellTests
         var (response, html) = await kit.VisitAsync("/probe-desk", member);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
-        // the desktop shell: the menu bar (start, the app's name, search, bell, date and time, the person menu), the wall, the window, the dock and the launcher of a phone
-        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-bar\"", "class=\"d-wall\"", "class=\"d-work\"", "class=\"d-win focus", "class=\"d-dock ", "class=\"launcher", "id=\"d-start\"", "id=\"person-menu\"", "Todo content" })
+        // the desktop shell: the taskbar (start, the apps, then the tray: search, bell, clock with the date, the person menu), the wall, the window and the launcher of a phone
+        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "<b-clock", "class=\"d-wall\"", "class=\"d-work\"", "class=\"d-win focus", "class=\"d-dock ", "class=\"launcher", "id=\"d-start\"", "id=\"person-menu\"", "Todo content" })
             Assert.Contains(part, html);
         Assert.Contains("popovertarget=\"d-start\"", html);       // the start button opens the browser's own popover: no script
         Assert.Contains("<time", html);                            // date and time
@@ -68,30 +68,34 @@ public partial class ShellTests
     }
 
     [Theory]
-    [InlineData("left", "d-dock left")]
-    [InlineData("right", "d-dock right")]
-    [InlineData("bottom", "d-dock bottom")]
-    [InlineData("top", "d-dock bottom")]        // a side the desk does not know is the default
-    public async Task The_dock_stands_on_the_side_the_person_chose(string chosen, string expected)
+    [InlineData("left")]
+    [InlineData("right")]
+    [InlineData("bottom")]
+    public async Task The_taskbar_is_always_at_the_bottom_and_has_no_side_to_choose(string chosen)
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartDeskAsync(db);
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
 
         var (_, html) = await kit.VisitAsync("/probe-desk?dock=" + chosen, member);
-        Assert.Contains(expected, html);
+        Assert.Contains("d-dock bottom", html);
         Assert.Single(Regex.Matches(html, "class=\"d-dock "));
-        // the pinned apps are in the dock as links, and the open apps are added later by script into their own place
+        Assert.DoesNotContain("d-dock left", html);
+        Assert.DoesNotContain("d-dock right", html);
+        Assert.DoesNotContain("data-dock=", html);
+        // the pinned apps are in the taskbar as links, and the open apps are added later by script into their own place
         var dock = Regex.Match(html, "class=\"d-dock .*?data-open", RegexOptions.Singleline).Value;
         Assert.Contains("aria-label=\"Todo\"", dock);
         Assert.Contains("href=\"https://files.example/\"", dock);
         Assert.DoesNotContain("Calendar", dock);                   // not pinned
         Assert.Contains("data-open", dock);
-        // the side is changeable by a form: one small post per side with the change of ChangeDesk (kind and value) and the session's token
-        var forms = Regex.Matches(html, "<form[^>]*method=\"post\"[^>]*>(?:(?!</form>).)*name=\"kind\" value=\"dock\"(?:(?!</form>).)*</form>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-        Assert.NotEmpty(forms);
-        Assert.Contains("name=\"value\" value=\"left\"", string.Concat(forms.Select(f => f.Value)));
-        Assert.Contains("name=\"_token\"", forms[0].Value, StringComparison.OrdinalIgnoreCase);
+        // the tray stands at the right of the same bar: search, the bell, the clock (its zone is the person's, the script keeps it running) and the person
+        var tray = Regex.Match(html, "class=\"d-tray\".*?</b-clock>", RegexOptions.Singleline).Value;
+        Assert.Contains("popovertarget=\"d-notices\"", tray);
+        Assert.Contains("<b-clock", tray);
+        Assert.Contains("<time", tray);
+        // the dock side is no setting any more: no form for it anywhere
+        Assert.DoesNotMatch("name=\"kind\" value=\"dock\"", html);
     }
 
     [Fact]
@@ -134,7 +138,7 @@ public partial class ShellTests
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
 
         var (_, html) = await kit.VisitAsync("/probe-desk", member);
-        foreach (var kind in new[] { "app", "dock", "window", "desk" })
+        foreach (var kind in new[] { "app", "dock", "window" })        // the desk's own menu (add a widget) is there only when the host has widgets: the demo desk
         {
             var hooks = Regex.Matches(html, $"<b-context[^>]*data-context=\"{kind}\"[^>]*>(.*?)</b-context>", RegexOptions.Singleline);
             Assert.True(hooks.Count >= 1, $"no context hook of the kind {kind}");
@@ -166,7 +170,7 @@ public partial class ShellTests
 public class DemoDeskTests
 {
     [Fact]
-    public async Task The_demo_desk_is_a_whole_desktop_inside_the_usual_budget_and_a_dock_form_comes_back_to_it()
+    public async Task The_demo_desk_is_a_whole_desktop_inside_the_usual_budget()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
@@ -176,9 +180,10 @@ public class DemoDeskTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
         var html = await StartAppKit.Html(response);
-        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-bar\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
+        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
             Assert.Contains(part, html);
         Assert.DoesNotContain("class=\"side\"", html);
+        Assert.Contains("data-context=\"desk\"", html);        // the demo has widgets: the desk's menu offers to add one
         // the demo's host knows its example apps: the frame policy names exactly their origins (decision 390), and the page is still never framed
         var csp = response.Headers.GetValues("Content-Security-Policy").Single();
         Assert.Matches("; frame-src (https://[a-z]+\\.example\\.com ?)+$", csp);
@@ -191,11 +196,5 @@ public class DemoDeskTests
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
         Assert.InRange(int.Parse(m.Groups[3].Value), 1, 100_000);
         Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
-
-        // the dock side is a form: the demo keeps no desk, so it comes back with the side in the address and the dock stands there
-        var sent = await kit.Client.SendAsync(kit.Post("/base/catalog/desk", viewer, viewer.FormToken, [new("kind", "dock"), new("value", "left")]));
-        Assert.Equal(HttpStatusCode.SeeOther, sent.StatusCode);
-        Assert.Equal("/base/catalog/desk?dock=left", sent.Headers.Location!.OriginalString);
-        Assert.Contains("d-dock left", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog/desk?dock=left", viewer.Token))));
     }
 }

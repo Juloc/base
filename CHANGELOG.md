@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (desk-pc)
+
+*The desk on a PC works like Windows 11 (decisions 500 to 505, the owner's patterns D1 to D3).* **The taskbar** replaces the dock and the menu bar: one bar at the bottom with the start button, the pinned and the open apps (one icon each, a dot when running, a bar when in front, a list of the windows of an app with several), and at the right the search, the bell and the clock with the date in the person's time zone from the first paint. The dock-side setting is gone. **Windows on request:** `Kit/dock.js` has `baseDesk.open(url, title)` and `baseDesk.title(text)`; the desk takes them only from the window's own frame and exact origin, only for an address of that origin. **Breaking for Remote:** the dock pills of decision 475 are gone (`base.dock` messages are ignored, `baseDock.set` and `onPick` do nothing); sessions are windows now. **Places as windows:** `DeskOptions.OwnPlaces` and `DeskFrame.Places` open an app's own pages as windows of its desk (they answer `frame-ancestors 'self'`), and a visit from the address bar to such a page leads to the desk with that window open (`/?open=/hosts`). **Fixes:** the Alt+Tab switcher picks with Enter and a click (K04), the start panel's search has the focus and filters while typing (K09), the notifications panel shows a loading sign and marks and dismisses in place (K11), an open app that is not pinned shows its icon in the taskbar (K01), a desk without script names itself.
+
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 
 *The tools leave nothing on the disk (decision 476).* The walkthrough keeps only the last run of each app and keeps the app's log beside its pictures; every throwaway PostgreSQL of check, tests and walkthrough keeps its data in memory, is labelled `base.probe`, and each start removes the probes of a shell that is gone (`tools/probe-db.sh`).
