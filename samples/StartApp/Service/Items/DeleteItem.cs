@@ -17,7 +17,7 @@ public sealed class DeleteItem : Service<Guid, None>
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {
-        var rows = await c.Tx.QueryAsync("delete from sk_items where id = $1 and user_id = $2 returning id, title, note, done, created_at, due",
+        var rows = await c.Tx.QueryAsync("delete from sk_items where id = $1 and user_id = $2 and deleted_at is null returning id, title, note, done, created_at, due",
             static r => ItemJson.Row(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetBoolean(3), r.GetFieldValue<DateTimeOffset>(4), r.IsDBNull(5) ? null : r.GetFieldValue<DateOnly>(5)), c.Ct, c.In, c.UserId);
         if (rows.Count != 1) return Error.NotFound();
         c.Archive("item", c.In.ToString("D"), rows[0]);          // a no-op for a page; for an AI's call the row is kept in the same transaction
@@ -33,7 +33,7 @@ public sealed class PreviewDeleteItem : Service<Guid, DeletePreview>
 
     protected override async ValueTask<Result<DeletePreview>> Run(Call<Guid> c)
     {
-        var titles = await c.Sql.QueryAsync("select title from sk_items where id = $1 and user_id = $2", static r => r.GetString(0), c.Ct, c.In, c.UserId);
+        var titles = await c.Sql.QueryAsync("select title from sk_items where id = $1 and user_id = $2 and deleted_at is null", static r => r.GetString(0), c.Ct, c.In, c.UserId);
         return titles.Count == 1 ? new DeletePreview("delete this entry (a copy is kept so it can be restored)", titles[0]) : Error.NotFound();
     }
 }

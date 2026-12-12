@@ -19,7 +19,7 @@ public sealed class ApiReadItems : Service<ApiItemsQuery, IReadOnlyList<ItemRow>
     protected override Error? Validate(ApiItemsQuery input) => input.Limit is >= 1 and <= 100 ? null : Error.Invalid("invalid", "The limit is 1 to 100.");
 
     protected override async ValueTask<Result<IReadOnlyList<ItemRow>>> Run(Call<ApiItemsQuery> c) =>
-        await c.Sql.QueryAsync("select id, title, note, done, created_at from sk_items where user_id = $1 order by id desc limit $2",
+        await c.Sql.QueryAsync("select id, title, note, done, created_at from sk_items where user_id = $1 and deleted_at is null order by id desc limit $2",
             static r => new ItemRow(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetBoolean(3), r.GetFieldValue<DateTimeOffset>(4)), c.Ct, c.UserId, c.In.Limit);
 }
 
@@ -49,5 +49,5 @@ public sealed class ApiPurgeDone : Service<None, int>
     public override ServiceInfo Info => new(Op.Write, "items.write") { StepUp = "items.purge" };
 
     protected override async ValueTask<Result<int>> Run(Call<None> c) =>
-        await c.Tx.ExecAsync("delete from sk_items where user_id = $1 and done", c.Ct, c.UserId);
+        await c.Tx.ExecAsync("delete from sk_items where user_id = $1 and deleted_at is null and done", c.Ct, c.UserId);
 }

@@ -187,22 +187,22 @@ public partial class ScriptPartsTests
         static string[] Scripts(string html) => [.. Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"[^>]*></script>").Select(m => m.Groups[1].Value)];
         static string[] Styles(string html) => [.. Regex.Matches(html, "<link rel=\"stylesheet\" href=\"/a/[0-9a-f]{16}/([^\"]+)\">").Select(m => m.Groups[1].Value)];
 
-        // the list: a deferred part, an explorer table whose rows are links, open a panel and a menu (Menu.js, SidePanel.js) and can be chosen; its own file beside it (ItemsPage.css)
+        // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/ActionPill.js", "c/Deferred.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/SidePanel.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/ActionPill.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
         Assert.Equal(["c/Color.js", "c/Dock.js", "c/Dropdown.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(settings).Order(StringComparer.Ordinal));
         Assert.DoesNotContain("p/ItemsPage", settings);                                              // another page's own file is not linked
         // pages whose parts need no script ship none but the registration of the worker (the app is installable, step 6a)
-        foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/about" })
+        foreach (var url in new[] { "/items/new", $"/items/{id}", $"/items/{id}/edit", "/about" })
         {
             var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, member.Token)));
             var dialog = url != "/about" && !url.EndsWith(id.ToString());          // a dialog page links the kit's file for Escape (DIALOG-01, decision 371)
             var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
-            Assert.Equal(dialog ? ["c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(dialog || drop ? 5 : 4, Regex.Matches(html, "<script").Count);
+            Assert.Equal(dialog ? ["c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
+            Assert.Equal(dialog || drop ? 6 : 4, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own
@@ -303,12 +303,12 @@ public partial class ScriptPartsTests
         var asked = await Send(kit, "/items/bulk", member, ("do", "delete"), ("id", mine[0].ToString()), ("id", mine[1].ToString()), ("id", theirs[0].ToString()), ("id", mine[1].ToString()), ("id", "not-an-id"));
         Assert.Equal(HttpStatusCode.OK, asked.StatusCode);
         var question = await asked.Content.ReadAsStringAsync();
-        Assert.Contains("3 entries are deleted for good.", question);                          // what was sent, valid and once each; it says nothing of whose they are
+        Assert.Contains("Delete 3 entries for good?", question);                          // what was sent, valid and once each; it says nothing of whose they are
         Assert.Contains("name=\"confirm\" value=\"1\"", question);
         Assert.Contains($"name=\"id\" value=\"{mine[0]}\"", question);
         Assert.DoesNotContain("not-an-id", question);
         Assert.Equal(8, await db.ScalarAsync<long>("select count(*) from sk_items"));
-        Assert.Equal("calls=0, trips=1, statements=1, wtrips=0, wstatements=0", StartAppKit.Numbers(asked));
+        Assert.Equal("calls=1, trips=2, statements=2, wtrips=0, wstatements=0", StartAppKit.Numbers(asked));       // the caller, then the titles it names
 
         // step 2: confirmed. ONE call, ONE write transaction (the check of the session, the statement, the commit); only the person's own two go
         var done = await Send(kit, "/items/bulk", member, ("confirm", "1"), ("id", mine[0].ToString()), ("id", mine[1].ToString()), ("id", theirs[0].ToString()));

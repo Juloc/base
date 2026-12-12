@@ -38,7 +38,7 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
         select f.open_only, i.id, i.title, i.note, i.done, i.created_at, i.due
         from f left join lateral (
             select id, title, note, done, created_at, due from sk_items
-            where user_id = $1 and ($7::boolean or {0}) and (not f.open_only or not done) and ($4::text is null or title ilike $4 escape '\')
+            where user_id = $1 and deleted_at is null and ($7::boolean or {0}) and (not f.open_only or not done) and ($4::text is null or title ilike $4 escape '\')
             order by {1} limit $3) i on true
         order by {2}
         """;

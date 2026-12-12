@@ -67,6 +67,7 @@ public static class StartAppHost
         if (args.Contains(ConnectDemoFlag) || args.Contains(DeskDemoFlag)) definition = definition with { Connect = ConnectDemo };
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
+        builder.Services.AddBinPurge("sk_items");        // the housekeeping of the bin (decision 484): what went into it more than 30 days ago is removed
         builder.AddBase(definition);
         var app = builder.Build();
         app.UseBase();
@@ -76,7 +77,7 @@ public static class StartAppHost
         var live = app.Services.GetRequiredService<LiveHub>();
         app.Services.GetRequiredService<WriteNotifier>().Subscribe(done =>
         {
-            if (done.UserId is { } user && done.Service.Namespace == typeof(StartAppHost).Namespace + ".Items" && done.Service.Name is "CreateItem" or "UpdateItem" or "DeleteItem" or "SetItemDone" or "DeleteItems" or "ApiCreateItem")
+            if (done.UserId is { } user && done.Service.Namespace == typeof(StartAppHost).Namespace + ".Items" && done.Service.Name is "CreateItem" or "UpdateItem" or "DeleteItem" or "TrashItem" or "UndoTrashItem" or "SetItemDone" or "DeleteItems" or "ApiCreateItem")
             {
                 live.Publish("items:" + user, "changed");
                 live.PublishRegion("items:" + user, "counts");

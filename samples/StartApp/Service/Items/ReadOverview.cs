@@ -26,10 +26,10 @@ public sealed class ReadOverview : Service<None, Overview>
                count(*) filter (where created_at >= date_trunc('week', now()))::int, count(*)::int,
                array(select w.s::date from generate_series(date_trunc('week', now()) - interval '7 weeks', date_trunc('week', now()), interval '1 week') w(s) order by w.s),
                array(select count(i.id) filter (where not i.done)::int from generate_series(date_trunc('week', now()) - interval '7 weeks', date_trunc('week', now()), interval '1 week') w(s)
-                     left join sk_items i on i.user_id = $1 and i.created_at >= w.s and i.created_at < w.s + interval '1 week' group by w.s order by w.s),
+                     left join sk_items i on i.user_id = $1 and i.deleted_at is null and i.created_at >= w.s and i.created_at < w.s + interval '1 week' group by w.s order by w.s),
                array(select count(i.id) filter (where i.done)::int from generate_series(date_trunc('week', now()) - interval '7 weeks', date_trunc('week', now()), interval '1 week') w(s)
-                     left join sk_items i on i.user_id = $1 and i.created_at >= w.s and i.created_at < w.s + interval '1 week' group by w.s order by w.s)
-        from sk_items where user_id = $1
+                     left join sk_items i on i.user_id = $1 and i.deleted_at is null and i.created_at >= w.s and i.created_at < w.s + interval '1 week' group by w.s order by w.s)
+        from sk_items where user_id = $1 and deleted_at is null
         """;
 
     protected override async ValueTask<Result<Overview>> Run(Call<None> c)

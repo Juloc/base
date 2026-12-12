@@ -412,6 +412,7 @@ public class EventStreamTests
         Assert.Equal("too_many", body.GetProperty("code").GetString());                                        // the writer of the door shaped it
         Assert.Equal("5", second.Headers.RetryAfter!.Delta!.Value.TotalSeconds.ToString());
         var otherKey = await HoldAsync(kit, Long(OtherKey));
+        for (var i = 0; i < 60 && Volatile.Read(ref probe.Started) < 2; i++) await Task.Delay(50, TestContext.Current.CancellationToken);      // the ready frame is sent before the producer's first step: on a busy machine it comes a moment later
         Assert.Equal(2, probe.Started);
         first.Left.Cancel(); otherKey.Left.Cancel();
         first.Response.Dispose(); otherKey.Response.Dispose();

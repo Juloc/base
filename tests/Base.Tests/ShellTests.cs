@@ -74,7 +74,7 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 2);
 
         var html = await Page(kit, "/", member);
-        Assert.Contains("class=\"action-bar float-bar action-pill\"", html);
+        Assert.Contains("class=\"action-bar float-bar action-pill in-head-wide\"", html);        // on a computer the same actions are also in the head (decision 489)
         Assert.DoesNotContain("pill-act", html);                                  // nothing is folded into the pill of the places (no plus, no three dots)
         Assert.Contains("href=\"/items/import\"", html);                          // every action stands in the pill itself
         Assert.Contains("href=\"/items/new\"", html);
@@ -106,11 +106,8 @@ public partial class ShellTests
         Assert.DoesNotContain(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success);
     }
 
-    [GeneratedRegex("""<nav class="nav nav-settings".*?</nav>""", RegexOptions.Singleline)]
-    private static partial Regex SettingsNav();
-
     [Fact]
-    public async Task Under_the_settings_the_side_menu_shows_the_areas_the_person_may_open_and_on_no_other_page()
+    public async Task Under_the_settings_the_app_menu_stays_and_the_areas_are_sections_of_one_page_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
@@ -118,32 +115,29 @@ public partial class ShellTests
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
         await kit.SeedItemsAsync(member.Id, 1);
 
-        // every page under the settings (the app's own, the areas of the base, a page that counts as one) has the switch; a page of work never has it
-        foreach (var url in new[] { "/settings", "/settings/appearance", "/account", "/settings/ai-tools", "/settings/access-tokens" })
-        {
-            var html = await Page(kit, url, member);
-            Assert.Contains("class=\"shell settings-mode\"", html);
-            Assert.Matches("""<a class="nav-item nav-back" href="/overview">""", html);        // the way back to the app: its first place
-            Assert.Single(SettingsNav().Matches(html));
-        }
-        foreach (var url in new[] { "/", "/overview", "/timeline", "/files" })
+        // the menu of the app stays on every page (decision 488): no swapped menu, no way back to the app in it
+        foreach (var url in new[] { "/settings", "/settings/appearance", "/account", "/settings/ai-tools", "/settings/access-tokens", "/overview" })
         {
             var html = await Page(kit, url, member);
             Assert.DoesNotContain("settings-mode", html);
             Assert.DoesNotContain("nav-settings", html);
+            Assert.DoesNotContain("nav-back", html);
+            Assert.Contains("href=\"/overview\"", html);
         }
+        // a sub page goes back to the settings
+        Assert.Contains("class=\"shell-head has-back\"", await Page(kit, "/settings/appearance", member));
+        Assert.Matches("""<a class="[^"]*" href="/settings"[^>]*aria-label""", await Page(kit, "/settings/appearance", member));
 
-        // the settings menu holds the foot place and the areas, not the places of work, and the current area is marked
-        var menu = SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value;
-        Assert.Equal(["/overview", "/settings", "/account", "/settings/appearance", "/settings/ai-tools"], Regex.Matches(menu, @"<a class=""nav-item[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
-        Assert.Contains("href=\"/settings/appearance\" data-nav=\"/settings/appearance\" aria-current=\"page\"", menu);
-
-        // an area the person may not open is not in the menu, and its page answers 403 as before (hiding is no guard, SEC-03)
-        Assert.DoesNotContain("/settings/installation", menu);
+        // the page lists what the person may open, personal first; Administration only for an administrator (hiding is no guard: the page answers 403, SEC-03)
+        var list = await Page(kit, "/settings", member);
+        Assert.Contains("href=\"/settings/appearance\"", list);
+        Assert.DoesNotContain("href=\"/settings/installation\"", list);
+        Assert.DoesNotContain("Verwaltung", list);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Get("/settings/installation", member.Token))).StatusCode);
-        var adminMenu = SettingsNav().Match(await Page(kit, "/settings", admin)).Value;
-        Assert.Contains("href=\"/settings/installation\"", adminMenu);
-        Assert.Contains("href=\"/settings/connections\"", adminMenu);
+        var adminList = await Page(kit, "/settings", admin);
+        Assert.Contains("href=\"/settings/installation\"", adminList);
+        Assert.Contains("href=\"/settings/connections\"", adminList);
+        Assert.True(adminList.IndexOf("Persönlich", StringComparison.Ordinal) is >= 0 and var first && first < adminList.IndexOf("Verwaltung", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -168,27 +162,20 @@ public partial class ShellTests
         var (kit, member, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // B5: no popover menu any more; the person at the foot of the menu and the avatar of the phone's head are links to the area Account
+        // the person at the foot of the menu opens a small menu (decision 487): Account, Look, Sign out; the avatar of the phone's head stays a link to the account
         var html = await Page(kit, "/", member);
-        Assert.DoesNotContain("person-menu", html);
-        Assert.DoesNotContain("popovertarget=\"person-menu\"", html);
-        Assert.Matches("""<a class="person" href="/account" aria-label="[^"]+">""", html);
+        Assert.Matches("""<button class="person" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="[^"]+">""", html);
         Assert.Matches("""<a class="person-button" href="/account" aria-label="[^"]+">""", html);
-        // B7: the foot of the side menu holds the settings and the person, and no bell; the bell is in the head (one, for both sizes)
+        var foot = Regex.Match(html, """<div class="menu foot-menu".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Contains("href=\"/account\"", foot);
+        Assert.Contains("action=\"/sign-out\"", foot);
+        Assert.Contains("action=\"/preferences\"", foot);
+        // the foot holds the settings and the person, and no bell; the bell is in the head (one, for both sizes)
         Assert.DoesNotContain("side-bell", html);
         Assert.Single(Regex.Matches(html, "class=\"bell head-bell\""));
-        var foot = Regex.Match(html, """<nav class="nav nav-foot".*?</nav>""", RegexOptions.Singleline).Value;
-        Assert.Equal(["/settings", "/account"], Regex.Matches(foot, @"<a class=""[^""]*"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
-
-        // the settings menu: the way back first ("‹ app name"), sign out last (a form, no script needed), and one way back only (none beside the title)
+        // the phone's list of areas ends with the same sign out; the shell head has the way back at the left with the title beside it
         var settings = await Page(kit, "/account", member);
-        var menu = SettingsNav().Match(settings).Value;
-        Assert.StartsWith("<nav class=\"nav nav-settings\"", menu);
-        Assert.Matches("""^<nav[^>]*><a class="nav-item nav-back" href="/overview">.*?<span>[^<]+</span></a>""", menu);
-        Assert.Matches($"""<form method="post" action="/sign-out"><input type="hidden" name="_token" value="{member.FormToken}"><button class="nav-item nav-signout" type="submit">.*?</button></form></nav>$""", menu);
-        Assert.DoesNotContain("page-back", settings);
-        Assert.Contains("class=\"shell-head has-back\"", settings);                       // the phone: the way back at the left, with the title beside it
-        // the phone's list of areas ends with the same sign out
+        Assert.Contains("class=\"shell-head has-back\"", settings);
         Assert.Matches("""<nav class="area-list".*?<button class="area-item nav-signout" type="submit">""", await Page(kit, "/settings", member));
     }
 
@@ -359,7 +346,7 @@ public partial class ShellTests
 
         var sprite = Repo.Read("src", "Base.Ui", "Kit", "icons.svg");
         var pages = new List<string>();
-        foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete", "/settings", "/about" })
+        foreach (var url in new[] { "/", "/?q=Item&open=1", "/items/new", $"/items/{id}", $"/items/{id}/edit", "/settings", "/about" })
             pages.Add(await Page(kit, url, member));
         pages.Add(await Page(kit, "/", viewer));
         foreach (var url in new[] { "/sign-in", "/about" }) pages.Add(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url))));
@@ -414,14 +401,10 @@ public partial class ShellTests
         Assert.DoesNotContain("<aside class=\"side\">", html);
         Assert.DoesNotContain("<nav class=\"shell-tabs", html);
 
-        // the settings keep the switched side menu with the way back; the app's own settings come first, before any group title
+        // the settings are the one page of the areas under the same frame (decision 488)
         var settings = await Page(kit, "/settings", member);
-        var nav = SettingsNav().Match(settings).Value;
-        Assert.True(nav.IndexOf("href=\"/settings\"", StringComparison.Ordinal) < nav.IndexOf("nav-label", StringComparison.Ordinal));
         Assert.Contains("<nav class=\"area-list\"", settings);
-        Assert.Contains("class=\"nav-label\"", settings[settings.IndexOf("<nav class=\"area-list\"", StringComparison.Ordinal)..]);
-        Assert.Contains("<aside class=\"side\">", settings);
-        Assert.Contains("nav-settings", settings);
+        Assert.DoesNotContain("nav-settings", settings);
         Assert.DoesNotContain("<nav class=\"shell-tabs", settings);
     }
 
@@ -461,17 +444,17 @@ public partial class ShellTests
         });
         await using var _ = kit;
 
-        var nav = SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value;
-        Assert.NotEmpty(nav);
-        Assert.DoesNotContain("href=\"/settings\"", nav);
-        Assert.Contains("href=\"/settings/appearance\"", nav);
-        Assert.Contains("href=\"/settings/ai-app\"", nav);          // the AI area's entry leads to the app's tab
-        Assert.DoesNotContain("href=\"/settings/ai-tools\"", nav);
+        var list = await Page(kit, "/settings", member);
+        var areas = Regex.Match(list, """<nav class="area-list".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(areas);
+        Assert.DoesNotContain("href=\"/settings\"", areas);
+        Assert.Contains("href=\"/settings/appearance\"", areas);
+        Assert.Contains("href=\"/settings/ai-app\"", areas);          // the AI area's entry leads to the app's tab
+        Assert.DoesNotContain("href=\"/settings/ai-tools\"", areas);
 
         var tools = await Page(kit, "/settings/ai-tools", member);
         var app = tools.IndexOf("href=\"/settings/ai-app\"", StringComparison.Ordinal);
         Assert.True(app >= 0 && app < tools.IndexOf("href=\"/settings/ai-activity\"", StringComparison.Ordinal));
-        Assert.Contains("aria-current=\"page\"", SettingsNav().Match(tools).Value);     // the base's page counts as the same area
     }
 
     [Fact]
@@ -483,11 +466,9 @@ public partial class ShellTests
         await using var _ = kit;
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
 
-        var html = await Page(kit, "/settings/appearance", admin);
-        var nav = SettingsNav().Match(html).Value;
-        Assert.Matches("href=\"/settings/installation\"[^>]*>.*?<span class=\"badge nav-tag\">Admin</span>", nav);
-        Assert.DoesNotMatch("href=\"/settings/appearance\"[^>]*>(?:(?!</a>).)*nav-tag", nav);
-        Assert.Contains("<span class=\"badge nav-tag\">Admin</span></b>", await Page(kit, "/settings", admin));              // the phone's list of areas
-        Assert.DoesNotContain("nav-tag", SettingsNav().Match(await Page(kit, "/settings/appearance", member)).Value);
+        var adminList = await Page(kit, "/settings", admin);
+        Assert.Matches("href=\"/settings/installation\"[^>]*>.*?<span class=\"badge nav-tag\">Admin</span>", adminList);
+        Assert.DoesNotMatch("href=\"/settings/appearance\"[^>]*>(?:(?!</a>).)*nav-tag", adminList);
+        Assert.DoesNotContain("nav-tag", await Page(kit, "/settings", member));
     }
 }
