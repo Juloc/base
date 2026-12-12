@@ -114,18 +114,23 @@ internal static class ShellFrame
     {
         var best = -1;
         var bestLength = -1;
+        // a page of the base that is no place (the notifications, the account, the settings pages) is held by no place at "/" (A03, decision 478): a wrong mark is worse than none
+        var baseOnly = path != "/" && (InSettings(info, path) || IsBasePage(path));
         for (var i = 0; i < info.Places.Count; i++)
         {
             var p = info.Places[i];
             if (!Visible(scope, p)) continue;
             var length = WithoutFragment(p.Path).Length;
-            if (Fits(path, p.Path) && length > bestLength) { best = i; bestLength = length; }
+            if (!(baseOnly && length <= 1) && Fits(path, p.Path) && length > bestLength) { best = i; bestLength = length; }
             if (p.Also is null) continue;
             foreach (var also in p.Also)
-                if (Fits(path, also) && WithoutFragment(also).Length > bestLength) { best = i; bestLength = WithoutFragment(also).Length; }
+                if (!(baseOnly && WithoutFragment(also).Length <= 1) && Fits(path, also) && WithoutFragment(also).Length > bestLength) { best = i; bestLength = WithoutFragment(also).Length; }
         }
         return best;
     }
+
+    /// <summary>The pages the base itself serves that are no place of an app: the bell's list, the account, the person's own settings pages.</summary>
+    private static bool IsBasePage(string path) => Fits(path, Bell.Address) || Fits(path, "/account") || Fits(path, PreferencesPath);
 
     private static string FirstPath(ShellInfo info, RequestScope scope)
     {
