@@ -26,6 +26,16 @@ public class AppGridTests
 
     private static DeskState State(string[]? favourites = null, params DeskFolder[] folders) => DeskState.Empty with { Favourites = favourites ?? [], Folders = folders };
 
+    [Fact]
+    public void The_dock_mark_stands_on_a_link_only_when_the_app_opted_in_and_may_be_framed()
+    {
+        var app = App("remote", "Remote", href: "https://remote.example/");
+        string Tile(AppEntry a) => Render(new AppTile(a));
+        Assert.DoesNotContain("data-dock", Tile(app with { Frame = true }));                 // not opted in
+        Assert.DoesNotContain("data-dock", Tile(app with { Dock = true }));                  // opted in but not framable: a link in a new tab, nothing to hear
+        Assert.Matches(@"<a class=""tl""[^>]*data-frame[^>]*data-dock", Tile(app with { Frame = true, Dock = true }));
+    }
+
     private static string[] Names(string html) => [.. Regex.Matches(html, @"<a class=""tl""[^>]*><span class=""ico themed""[^>]*>.*?</span><span>([^<]*)</span></a>").Select(m => m.Groups[1].Value)];
 
     [Fact]
