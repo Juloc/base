@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.70 (on dev; the release will be 2.0.0)
 
-*Fix round 1 of the user test of 12 December (decisions 477 to 481).* A phone can sign out (the ⋮ menu, and a card on `/account`). The pill has at most five slots, the fifth "More" with the rest; the "+" sits above the pill. A page of the base that is no place marks no place (`/notifications`, `/account`, the settings). Error pages use the signed-in person's language. Menus stay on screen and 8 px from what opens them, toasts are solid and appear under the bar on a phone, switch hints wrap, `scroll-padding-top` follows the bar, and the space under the bar is the same everywhere. A dialog on its own address shows its title once on a phone and keeps its foot in one row.
+*Fix round 1 of the user test of 12 December (decisions 477 to 482).* A phone can sign out (the ⋮ menu, and a card on `/account`). The pill has at most five slots, the fifth "More" with the rest; the "+" sits above the pill. A page of the base that is no place marks no place (`/notifications`, `/account`, the settings). Error pages use the signed-in person's language. Menus stay on screen and 8 px from what opens them, toasts are solid and appear under the bar on a phone, switch hints wrap, `scroll-padding-top` follows the bar, and the space under the bar is the same everywhere. A dialog on its own address shows its title once on a phone and keeps its foot in one row.
 
 **What breaks:** a page that styled `.shell-tabs.many` or counted on the pill scrolling finds one fixed row of five slots; `.pill-act` is absolutely placed above the pill below 900 px.
 

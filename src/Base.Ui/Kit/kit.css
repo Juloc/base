@@ -4447,3 +4447,8 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 /* it stands in the page: no rise from below (it was drawn again after every refusal) and no handle of a sheet */
 .sheet.as-page, .sheet.as-page:not(.cat-demo *) { animation: none; }
 .sheet.as-page::before { content: none; display: none; }
+
+/* ---- decision 482: the fill of an option (hover, selected) is inset, so neighbours never touch; the border is clear and takes no fill ---- */
+.dd-option, .menu-item { border-block: 2px solid transparent; background-clip: padding-box; }
+.menu-item { min-height: calc(var(--control-h) + 4px); }
+.dd-option { min-height: 46px; }
