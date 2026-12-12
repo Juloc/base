@@ -4376,5 +4376,5 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 @media (prefers-reduced-motion: reduce) { .ch-bar { animation: none; } }
 .ch-bars-h .ch-y { position: absolute; top: 0; bottom: 0; right: calc(100% + 6px); display: flex; flex-direction: column; }
 .ch-bars-h .ch-y span { position: static; transform: none; flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; width: var(--ch-y-w, 32px); overflow: hidden; }
-.ch-bars-h .ch-cursor { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 0; border-left: 0; border-top: 1px dashed color-mix(in oklab, var(--text) 35%, transparent); }
+.ch-bars-h .ch-cursor { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 1px; border-left: 0; background: color-mix(in oklab, var(--text) 35%, transparent); }
 @media (forced-colors: active) { .ch-bar { stroke: Canvas; } }
