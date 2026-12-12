@@ -446,7 +446,7 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("pill"u8);
         // at most five slots (decision 477): with six or more places the fifth slot is "More", a popover with the rest (it opens without script); the place the person is in, when it stands in "More", marks "More"
         var tabs = new List<int>();
-        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea) tabs.Add(i);
+        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea && !info.Places[i].Foot) tabs.Add(i);   // the settings (the foot place) are in the ⋮ menu of a phone, never a slot (decision 470)
         var direct = tabs.Count > MaxSlots ? MaxSlots - 1 : tabs.Count;
         h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);

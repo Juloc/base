@@ -93,8 +93,8 @@ public partial class ShellTests
         var viewerPage = await Page(kit, "/", viewer);
         Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
         Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/overview", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
 
         // the current place: the list holds the list and the entry's page; the settings hold themselves; the longest matching path decides
         string[] Current(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
@@ -102,8 +102,8 @@ public partial class ShellTests
         Assert.Equal(["/settings"], Current(await Page(kit, "/settings", member)));
         Assert.Equal(["/"], Current(await Page(kit, "/items/" + await db.ScalarAsync<Guid>("select id from sk_items limit 1"), member)));
         Assert.Equal(["/items/new"], Current(await Page(kit, "/items/new", member)));
-        // the same place is marked in the pill of the phone
-        Assert.Single(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success && m.Groups[1].Value == "/settings");
+        // the settings are no slot of the phone's pill (they are in the ⋮ menu, decision 482): nothing in the pill is marked there
+        Assert.DoesNotContain(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success);
     }
 
     [GeneratedRegex("""<nav class="nav nav-settings".*?</nav>""", RegexOptions.Singleline)]
