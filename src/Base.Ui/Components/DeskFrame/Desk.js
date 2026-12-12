@@ -6,7 +6,7 @@
 // policy allows (SEC-02). At most MAX windows (on a phone at most PHONE_MAX: the oldest leaves the recents like on Android). The switcher (Switch.js, decision 395) shows the windows as thumbnails and cards by classes of this element and
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
-import { acceptOpen } from './DeskOpenFilter.js';
+import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
 
 const MAX = 20;
 const PHONE_MAX = 6;            // the programs a phone keeps alive at once
@@ -24,6 +24,16 @@ const STATES = ['min', 'max', 'left', 'right'];
 
 // an address a program is shown at: absolute, https or http (the policy of the page then decides which origins are framed)
 const web = (href) => { try { const p = new URL(href, location.href).protocol; return p === 'https:' || p === 'http:'; } catch { return false; } };
+// the address for a tab of its own: an address of this server carries ?nodesk=1, so the server does not lead the visit back to the desk (decision 503)
+const apart = (href) => {
+  try {
+    const u = new URL(href, location.href);
+    if (u.origin !== location.origin) return href;
+    u.searchParams.set('nodesk', '1');
+    return u.pathname + u.search + u.hash;
+  } catch { return href; }
+};
+
 // a link's address as an absolute one (a relative address is one of this server)
 const absolute = (href) => { try { return new URL(href, location.href).href; } catch { return href; } };
 
@@ -363,8 +373,7 @@ class BDesk extends HTMLElement {
     let u;
     try { u = new URL(href, location.href); } catch { return null; }
     if (u.origin !== location.origin || u.username || u.password) return null;
-    if (u.pathname.replace(/\/+$/, '') === this.#deskPath.replace(/\/+$/, '')) return null;
-    if (/^\/(api\/|sign-in|sign-out|connect|oidc\/|\.well-known\/)/i.test(u.pathname)) return null;
+    if (!placeAllowed(u.pathname, this.#deskPath)) return null;
     return u.pathname + u.search + u.hash;
   }
 
@@ -433,6 +442,8 @@ class BDesk extends HTMLElement {
 
   // a new window of the app of <from> at an address of its origin; one that shows the same address already comes to the front instead
   #openUrl(from, url, title) {
+    // an address of the desk's own origin (a window of an own place) is a place like any other: the same filter as a click on a link
+    if (this.#originOf(from) === location.origin) { const path = this.#placeAt(url); if (!path) return null; url = absolute(path); }
     const have = this.#all.find((w) => w.dataset.app === from.dataset.app && absolute(w.dataset.href ?? '') === url);
     if (have) { if (title) this.#retitle(have, title); this.#focus(have); return have; }
     const win = this.#make(from.dataset.app, from.getAttribute('aria-label') ?? '', url, from.querySelector('.d-wbar .ico'));
@@ -491,7 +502,7 @@ class BDesk extends HTMLElement {
     const mark = win.querySelector('.d-wbar .ico');
     if (mark && icon) mark.replaceWith(icon.cloneNode(true));
     const open = win.querySelector('.d-wbar a.menu-item');
-    if (open) { open.setAttribute('href', href); open.setAttribute('target', '_blank'); open.setAttribute('rel', 'noopener noreferrer'); }
+    if (open) { open.setAttribute('href', apart(href)); open.setAttribute('target', '_blank'); open.setAttribute('rel', 'noopener noreferrer'); }
     const n = this.#all.length % 6;
     this.#place(win, { x: 0.06 + n * 0.03, y: 0.05 + n * 0.04, w: 0.6, h: 0.72 });
     this.#work.append(win);
