@@ -3858,7 +3858,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-dock .d-start-btn { margin-right: 4px; }
 .d-open { display: contents; }
 /* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
-.d-wlist { position: absolute; z-index: 24; bottom: 54px; display: grid; gap: 2px; min-width: 200px; max-width: 320px; padding: 6px; border-radius: 16px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+.d-wlist { position: absolute; z-index: 24; bottom: 54px; display: grid; gap: 4px; min-width: 200px; max-width: 320px; padding: 8px; border-radius: 16px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
 .d-wlist[hidden] { display: none; }
 .d-wlist.inline { position: static; width: max-content; }
 .d-wlist button { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 500 var(--text-s)/1.2 var(--font); text-align: left; cursor: pointer; }

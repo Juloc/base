@@ -31,7 +31,7 @@ public class DeskSwitcherTests
         // the element, inside the desk, before the menu bar, so that its :defined shows the button that only it can serve (PAGE-01: no script, no button)
         var tag = Regex.Match(desk, "<b-switch[^>]*>").Value;
         Assert.Contains("class=\"d-switch\"", tag);
-        Assert.True(desk.IndexOf("<b-switch", StringComparison.Ordinal) < desk.IndexOf("class=\"d-bar\"", StringComparison.Ordinal));
+        Assert.True(desk.IndexOf("<b-switch", StringComparison.Ordinal) < desk.IndexOf("class=\"d-dock ", StringComparison.Ordinal));
         Assert.True(desk.IndexOf("</b-switch>", StringComparison.Ordinal) < desk.IndexOf("</b-desk>", StringComparison.Ordinal));
         Assert.Matches(@"<script[^>]*src=""/a/[0-9a-f]{16}/c/Switch\.js""", desk);
 

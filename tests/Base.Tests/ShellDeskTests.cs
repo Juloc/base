@@ -138,7 +138,7 @@ public partial class ShellTests
         var member = await kit.AddPersonAsync("Test Person", "member", "en");
 
         var (_, html) = await kit.VisitAsync("/probe-desk", member);
-        foreach (var kind in new[] { "app", "dock", "window", "desk" })
+        foreach (var kind in new[] { "app", "dock", "window" })        // the desk's own menu (add a widget) is there only when the host has widgets: the demo desk
         {
             var hooks = Regex.Matches(html, $"<b-context[^>]*data-context=\"{kind}\"[^>]*>(.*?)</b-context>", RegexOptions.Singleline);
             Assert.True(hooks.Count >= 1, $"no context hook of the kind {kind}");
@@ -183,6 +183,7 @@ public class DemoDeskTests
         foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
             Assert.Contains(part, html);
         Assert.DoesNotContain("class=\"side\"", html);
+        Assert.Contains("data-context=\"desk\"", html);        // the demo has widgets: the desk's menu offers to add one
         // the demo's host knows its example apps: the frame policy names exactly their origins (decision 390), and the page is still never framed
         var csp = response.Headers.GetValues("Content-Security-Policy").Single();
         Assert.Matches("; frame-src (https://[a-z]+\\.example\\.com ?)+$", csp);
