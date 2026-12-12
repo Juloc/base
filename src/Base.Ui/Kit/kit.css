@@ -4415,3 +4415,21 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 }
 @media (min-width: 900px) { html:has(.shell.topbar) { scroll-padding-top: calc(var(--head-h) + var(--s3)); } }
 @keyframes toast-down { from { transform: translateY(-16px); opacity: 0; } }
+
+/* ---- decision 481: a dialog on its own address is part of the page ---- */
+@media (max-width: 599px) {
+  /* the bar carries the title on a phone (it is the page's title there); the card keeps its heading for a screen reader only */
+  .sheet.as-page > .sheet-head > .sheet-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sheet.as-page > .sheet-head { justify-content: flex-end; padding-block: var(--s1) 0; min-height: 0; }
+  /* K16, A19: the foot is ONE row: the other actions (Delete) as icon buttons first, then Cancel, the main button last; the name of an icon button stays for a screen reader */
+  .sheet-foot { display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
+  .sheet-foot-start, .sheet-foot-end { display: flex; gap: var(--s2); }
+  .sheet-foot-start { flex: none; }
+  .sheet-foot-start .btn:has(> .icon) { flex: none; width: var(--touch); padding: 0; gap: 0; font-size: 0; }
+  .sheet-foot-start .btn:has(> .icon) > .icon { font-size: 1rem; }
+  .sheet-foot-end { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+  .sheet-foot-end .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
+}
+/* it stands in the page: no rise from below (it was drawn again after every refusal) and no handle of a sheet */
+.sheet.as-page, .sheet.as-page:not(.cat-demo *) { animation: none; }
+.sheet.as-page::before { content: none; display: none; }
