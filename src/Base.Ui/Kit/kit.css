@@ -4582,3 +4582,15 @@ input[type="color"] { min-height: 40px; }
 @media (pointer: coarse), (max-width: 899px) { .drop .drop-title, .drop .drop-hint { display: none; } }
 /* 6. Room under the content for the pill and the "+" at 375 and 768 (Calendar 1): the "+" (.pill-act) counts like the action bar, so the end of a long page is never under them */
 @media (max-width: 899px) { body:has(.pill-act) .shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + 72px + env(safe-area-inset-bottom)); } }
+/* 7. Caddy 3: a phone sheet's foot with start buttons keeps every button on screen. The start buttons stand in a row of their own; the end group is two columns (Cancel and the next one),
+   and the main button, last, takes the whole row when the count is odd, so its long label wraps instead of pushing Cancel under or out of the sheet. */
+@media (max-width: 599px) {
+  .sheet-foot:has(> .sheet-foot-start) { display: flex; flex-wrap: wrap; }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start { display: flex; flex: 1 1 100%; }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn, .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { width: 100%; min-width: 0; }
+}
+/* 7. the row-menu sheet at 375 names its row (Table.js writes the title as its first line) */
+.menu-row-name { display: none; }
+@media (max-width: 599px) { .t-explorer .t-more .menu-wrap[open] > .menu > .menu-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; padding: var(--s1) var(--s3) var(--s2); color: var(--text); font-weight: 650; font-size: var(--text-m); text-transform: none; letter-spacing: 0; } }

@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **One family of dates (decision 522).** `Format.Stamp`, `Format.Axis`, `h.Stamp`, `h.StampText`, `ChartPoint.Day`; the day list heading is the short date; texts `fmt.stamp`, `fmt.stamp_today`, `fmt.stamp_yesterday`, `fmt.axis`. **What changes:** a page that showed `h.Moment` through the base's own pages now shows the stamp (an app that wants it too switches `h.Moment` to `h.Stamp`).
 - **One ⋮ per phone screen (decision 523).** `PageBody.HeadMenu(MenuItem[])`, `Menu.Lines`; the files page's order and view are lines of the bar's ⋮ on a phone; no drag text on a phone; the files card says "Space" once.
 - **Room under the content, skeletons as high as their part (decision 524).** `.pill-act` counts for the room under `.shell-main` below 900 px; the start app's counts skeleton is 80 px on a phone.
+- **Dialogs and toasts (decision 525).** `EmptyState.Dialog`, a neutral dark scrim (`--scrim-block`), specific toast texts (`settings.saved`, `aitools.saved` and the start app's `hint.*`), the phone foot with start buttons, the row-menu sheet names its row (`Table.js`).
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 

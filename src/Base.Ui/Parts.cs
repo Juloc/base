@@ -129,6 +129,9 @@ public sealed class StateTag(string state) : IComponent
 /// </summary>
 public sealed class EmptyState(string icon, string titleKey, string? textKey = null, string? actionHref = null, string? actionKey = null, string actionIcon = Ic.Plus) : IComponent
 {
+    /// <summary>The first step opens as a dialog over the page, as the same button in the page head does (decision 525), and stays a link to its own page without script.</summary>
+    public bool Dialog { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Div); h.Class("empty"u8);
@@ -138,6 +141,7 @@ public sealed class EmptyState(string icon, string titleKey, string? textKey = n
         if (actionHref is not null && actionKey is not null)
         {
             h.Open(Tag.A); h.Class("btn"u8); h.Class("go"u8); h.Set(Attr.Href, actionHref);
+            if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
             Icon.Write(ref h, actionIcon); h.T(actionKey);
             h.Close(Tag.A);
         }

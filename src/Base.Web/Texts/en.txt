@@ -319,7 +319,7 @@ install.proxies = Trusted proxies
 install.proxies_hint = Addresses or networks of the reverse proxy in front of this app, one per line (for example 192.0.2.10 or 192.0.2.0/24). Empty: every private network counts as a proxy.
 install.zone = Time zone
 install.zone_hint = The zone of every date and time for a person who has not chosen one and whose device has not told it (for example Europe/Berlin). Empty: UTC.
-settings.saved = Saved.
+settings.saved = Settings saved.
 
 err.stepup.needed = Confirm it is you first.
 err.stepup.hub = Confirm it is you with a new sign-in at the centre.
@@ -797,7 +797,7 @@ aitools.mode.do_and_tell = Do and tell
 aitools.mode_hint = "Ask first" changes nothing until you approve. "Free" lets the AI use the tool at once. Dangerous tools, such as deleting, always ask and cannot be freed.
 aitools.undo_hint = "Do and tell" runs the tool at once, writes it on the page "What my AI did" and lets you undo it there with one button.
 aitools.save = Save
-aitools.saved = Saved.
+aitools.saved = Tool setting saved.
 aiact.title = What my AI did
 aiact.intro = What your AI did through an access token, newest first: the changes it made, with how it was before and after, and every call. A change that was done and told can be undone here, and what your AI deleted can be restored.
 aiact.empty = Your AI has not called a tool yet.
