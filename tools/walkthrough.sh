@@ -78,6 +78,9 @@ app_pid=""
 cleanup() {
   [ -z "$app_pid" ] || { kill "$app_pid" 2>/dev/null; wait "$app_pid" 2>/dev/null; }
   docker rm -f -v "$pg" >/dev/null 2>&1
+  # the app's own log stays beside the pictures, also when the app did not start, so a failed run can be read afterwards
+  [ -f "$work/app.log" ] && mkdir -p "$out" && cp "$work/app.log" "$out/app.log"
+  [ -f "$work/build.log" ] && mkdir -p "$out" && cp "$work/build.log" "$out/build.log"
   rm -rf "$work"
 }
 trap cleanup EXIT
