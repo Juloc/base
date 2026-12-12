@@ -4412,6 +4412,7 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
   .shell-main { padding-top: var(--s3); }
   .shell-main > :first-child, .shell-main > .page-head:first-child { margin-top: 0; }
   .shell-main > .page-head:not(:has(.page-title, .page-actions > *, .page-back)) { display: none; }
+  .shell-main > .page-head:not(:has(.page-title)) { margin: 0 0 var(--s2); min-height: 0; padding-right: 0; }
 }
 @media (min-width: 900px) { html:has(.shell.topbar) { scroll-padding-top: calc(var(--head-h) + var(--s3)); } }
 @keyframes toast-down { from { transform: translateY(-16px); opacity: 0; } }
