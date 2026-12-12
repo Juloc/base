@@ -32,7 +32,7 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var result = await c.Run(save, new SaveSettingsInput([SettingChange.Flag("items.hideDone", form.Get("hideDone") == "1")]));
-        return result.Ok ? PageResult.Redirect("/settings", "hint.saved") : PageResult.From(result.Error!);
+        return result.Ok ? PageResult.Redirect("/settings", "hint.settings_saved") : PageResult.From(result.Error!);
     }
 
     public override void Define(PageBody page)
