@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Base.Tests;
@@ -187,6 +188,10 @@ public partial class RuleFileTests
         {
             var text = File.ReadAllText(file);
             var rel = Rel(file);
+            // a picture is read as the texts it carries (metadata, comments): runs of at least 12 printable characters; its pixels are no text,
+            // and a few random bytes can look like a mail address (a screenshot of the user test, 12 December)
+            if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico")
+                text = string.Join('\n', Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"[\x20-\x7e]{12,}").Select(m => m.Value));
             // a version of four numbers (a package) is no address
             if (rel == "Directory.Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
