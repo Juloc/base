@@ -1,69 +1,89 @@
 # The family's patterns (draft for the owner, 12 December 2026)
 
-One way for each kind of step, in every app and on the desk. A person who has learned it once in one app finds it the same in all others. It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 424, 465) and closes the gaps the user test of 12 December found (several ways for one thing, extra pages that hold one button, side panels in one app and sub-pages in another). Mockups at 375 and 1440 px: [patterns/](patterns/).
+One way for each kind of step, so a person who has learned it in one app finds it the same in all others. Two parts with their own rules:
 
-**Rule of thumb.** Show more of what is on screen: expand in place. A short task that ends where it began: a dialog. A long task, or something a person wants to link to or find in the menu: a page. Never two ways for the same thing, and no page that only holds one button.
+- **The apps (P1 to P6)** are pages: lists, details, forms. These rules hold in every app, in a browser tab and inside a desk window.
+- **The desk (D1 to D4)** is not a page but a desktop like Windows 11 or macOS: a taskbar, icons, windows, one system. The owner: in JulOS there is no normal page except the sign-in; everything else is an app in a window.
 
-## P1 · A list of things to open
+It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 424, 465, 470) and on the user test of 12 December and the proposals of the app chats (several ways for one thing, pages that hold one button, side panels in one app and sub-pages in another). The pictures are mockups made from the real kit at 375 and 1440 px.
 
-Items, files, sessions, routes, apps and windows are all one list, the same everywhere.
+**Rule of thumb for apps.** To show more of what is on screen, expand it in place. A short task that ends where it began is a dialog over the page it came from. A long task, or something a person wants to link to or find in the menu, is a page. There are never two ways for the same thing, and no page holds only one button.
 
-- **PC:** an explorer table (UI-17): one row a thing, its state in words, sortable, one toolbar above it (search, filters, Select).
-- **Phone:** two-line rows (UI-23): the name, then the most important fact; the one quick action (tick, switch) at the right.
-- **Opening** a row shows its details (P2). Row actions are in the row's "⋯" (and visible on a PC, UI-19).
-- **The main action** ("+ New") is in the action pill at the bottom on a phone and at the right of the page head on a PC (UI-25), never floating in the middle.
-- **The desk** follows the same pattern: the open windows of all apps are one list (the taskbar on a PC, the recents on a phone). An app's own sub-things, such as Remote's sessions, appear as pills of that app in the taskbar (decision 475), not as a second bar of its own.
+## P1 · A list of things to open (apps)
+
+- **PC:** an explorer table (UI-17). Each row is one thing with its state in words. The table is sortable and has one toolbar above it with search, filters and Select. Filter chips appear only when a list can hold more than about six items.
+- **Phone:** two-line rows (UI-23): the name, then the most important fact. The one quick action of a row (a tick or a switch) sits at the right.
+- **Opening:** a tap on a row opens its details (P2). The row's other actions are in its "⋯", the same in every list.
+- **"+ New":** on a PC at the right of the page head. On a phone it is a round button at the bottom right, above the pill and never inside it, so it never covers a place. An app has one way to add.
 
 ![P1 at 375](patterns/p1-list-375.jpg) ![P1 at 1440](patterns/p1-list-1440.png) ![P1 at 375, dark](patterns/p1-list-375-dark.jpg)
 
-## P2 · Details of one item
+## P2 · Details of one item (apps)
 
-- **PC:** a click on the row opens the side panel on the right (UI-22) with the facts and the actions. The list stays.
-- **Phone:** the same content as a full page, reached by the way back at the top left.
-- **One way only:** the panel and the phone page are the same view at the same address (`?panel=<id>`). There is no second detail page beside the panel.
-- **Expand in place** instead of a panel only where a thing has at most three extra facts and no actions of its own, for example a log line or a notification.
+- **PC:** a click on the row opens the side panel on the right (UI-22) with the facts on top and the actions in its foot. The list stays.
+- **Phone:** the same panel fills the screen as a sheet, with the way back at the top left.
+- **One way only:** the panel and the phone sheet are the same view at the same address (`?panel=<id>`), with the same actions in the same order. No second detail page and no extra sheet stand beside them. A page of its own exists only as the fallback without script.
+- **Lists a person switches through often** (chats, sessions) may show the list on the left and the open item on the right as two panes on a PC.
 
 ![P2 at 375](patterns/p2-detail-375.jpg) ![P2 at 1440](patterns/p2-detail-1440.png)
 
-## P3 · Editing
+## P3 · Editing (apps)
 
-- **One value** (a name, a switch, a date): changed in place, saved at once, with a short "Saved" and an Undo.
-- **A few fields (up to about six):** a dialog over the list or the panel. On a PC it is centred; on a phone it is a sheet from the bottom. Its foot is one row: Cancel, then the main button at the right. Delete stays out of the edit dialog and goes into the item's "⋯".
-- **A long form, several steps or an upload:** its own page with the way back, saved by the action pill (UI-26).
+- **One value** (a name, a switch, a date) is changed in place and saved at once, followed by "Saved" with Undo.
+- **A few fields (up to about six)** are edited in a dialog over the page it was opened from, never over an empty page. On a PC the dialog is centred; on a phone it is a sheet from the bottom. Its foot is one row: Cancel, then the main button at the right. Delete is not in it; it stays in the item's "⋯".
+- **A long form, several steps or an upload** gets its own page with the way back, saved by the action pill (UI-26). A long "New" form asks only for the fields it needs and folds the rest under "More settings".
 - **New** uses the same form as editing.
+- **Small lists in the settings** (labels, areas, people): a tap opens one dialog for both new and edit, and "Remove" is inside that dialog.
 
 ![P3 at 375](patterns/p3-edit-375.jpg) ![P3 at 1440](patterns/p3-edit-1440.png) ![P3 at 375, dark](patterns/p3-edit-375-dark.jpg)
 
-## P4 · Confirming
+## P4 · Confirming (apps)
 
-- **A step that can be undone** (delete to the bin, tick off, hide, move) needs no question. It happens at once, and a toast says what happened with **Undo** for about eight seconds.
-- **A step that cannot be undone** (delete for good, sign out other devices, uninstall, a key change) gets a small dialog that names the thing ("Delete 'Water the plants' for good?") and one button with the action's own name ("Delete for good"). That button is the confirmation (decision 465): there is no second page and no typing.
-- **Several items** are counted and named in the question ("Delete 3 entries for good: …").
+- **A step that can be undone** (moving to the bin, ticking off, hiding, moving) needs no question. It happens at once, and a toast says what happened, with **Undo** for about eight seconds. Deleted things go to a bin for 30 days. base gets the parts for this: the Undo toast and keeping a deleted row.
+- **A step that cannot be undone** (delete for good, empty the bin, sign out other devices, uninstall, a key change) gets a small dialog over the page you are on. It names the thing ("Delete 'Water the plants' for good?") and has one button with the action's own name ("Delete for good"). That button is the confirmation (decision 465): there is no second page and no typing.
+- **Several items** are counted and named in the question.
 
 ![P4 at 375](patterns/p4-confirm-375.jpg) ![P4 at 1440](patterns/p4-confirm-1440.png)
 
-## P5 · Choosing
+## P5 · Choosing (apps)
 
-- **One of two:** a switch, if the choice is on or off.
-- **One of up to five:** a segmented control. On a phone it uses its own row and never breaks a word.
-- **One of many:** a dropdown with search, or a list with one tick if the choices need room.
-- **Several of a list:** tick boxes in rows. Choosing rows of a list starts with **Select**; the action pill then shows the count and the actions for the selection.
-- **A place in the app:** the menu (the side menu on a PC, the pill on a phone with at most five places and "More"). Sub-parts of a page are tabs at the top of the page (UI-11), never extra menu entries.
+- **On or off:** a switch.
+- **One of up to five:** a segmented control. On a phone it gets its own row and never breaks a word.
+- **One of many:** a dropdown with search.
+- **Several things from a list:** tick boxes in rows. Choosing rows starts with **Select** on a phone (on a PC the boxes are always there); the action pill then shows the count and the actions for the selection.
+- **A place in the app:** the menu. On a PC that is the side menu; on a phone it is the pill with at most five slots, which with six or more places means four places and "More". An app has at most about seven places. Sub-parts of a page are tabs at the top of the page (UI-11), at most about four; more become sections inside a tab.
 
 ![P5 at 375](patterns/p5-choose-375.jpg) ![P5 at 1440](patterns/p5-choose-1440.png)
 
-## P6 · Where things are
+## P6 · Where things are (apps)
 
-- **Settings, notifications and the account** are behind the ⋮ on a phone and in the foot of the menu on a PC (decision 470, UI-16).
-- **The way back** has one fixed place: top left (UI-13).
-- **A message about what just happened** is a toast: at the top on a phone, at the bottom right on a PC. It never covers the pill or the button just pressed.
+- **The main action of a page** is at the right of the page head on a PC. A tab's own action sits in the same place.
+- **Settings, notifications, the account and sign-out** are behind the ⋮ on a phone (decision 470) and in the foot of the menu on a PC (UI-16).
+- **The settings** list the personal areas first (account, look, AI), then one group "Administration" (people, installation, connections) shown only to administrators. All connections are on one page with folding sections: the hub, other apps and outside accounts.
+- **The way back** has one fixed place, top left (UI-13).
+- **A toast** about what just happened appears at the top on a phone and at the bottom right on a PC. It never covers the pill, a bar of the app or the button just pressed, and once faded it no longer catches taps.
 
 ![P6 at 375](patterns/p6-where-375.jpg) ![P6 toast at 375](patterns/p6-where-toast-375.jpg) ![P6 at 1440](patterns/p6-where-1440.png)
 
-## What changes in the apps (when the owner says yes)
+## D1 to D4 · The desk
 
-- **Sub-pages beside a side panel go away.** Docker's and Caddy's detail sub-pages become the panel (P2).
-- **Edit pages with a few fields become dialogs.** The start app's "Edit entry" and To-Do's quick add are examples (P3).
-- **Confirm pages for steps that can be undone go away.** An Undo toast replaces them (P4); base gets the Undo toast as a part.
-- **Remote's own pill bar for its sessions** becomes pills in the desk's taskbar (P1, decision 475).
-- **A floating round "+"** moves into the action pill on a phone and into the page head on a PC (P1).
+- **D1 Taskbar (PC).** One bar at the bottom: the start button, pinned apps, and the open windows grouped per app. Hovering shows a preview, and an app with several windows shows the list of its windows. The clock and the tray sit at the right. Everything that is open is in this one place.
+- **D2 Only windows.** After the sign-in there is no page that replaces the desk. Every place of an app, including the desk's own settings, store and approvals and base's account and people pages, opens as a window. A window may have a list of sections on its left, like the settings of Windows 11.
+- **D3 Windows on request.** An app inside a window can ask the desk to open another window with an address (a checked message), so it needs no tab row of its own. A link typed into the address bar opens the desk with that window.
+- **D4 Phone.** The home screen has several pages with dots, a wallpaper, and widgets placed in the grid. A swipe down from the top shows the notifications and quick settings. An open app fills the screen, and Back returns to the home screen. The recents list is the phone's "everything that is open".
+
+## Questions for the owner (where apps and desk meet, or where a rule of his would change)
+
+1. **Remote's sessions on the desk.** Should they become windows of the Remote app in the taskbar's list of its windows (recommended: one place for everything that is open), or stay pills next to Remote's dock icon (decision 475, built today)?
+2. **An app inside a desk window** keeps its own menu (side menu or pill) but has no tab row or window system of its own (recommended). Is that right?
+3. **The account menu on a PC.** Keep Settings and the person in the foot of the side menu, where the person opens a small menu with Account, Look and Sign out (recommended), or use the phone's ⋮ on the PC too?
+4. **Tiles for things you start** (apps, Remote's connections) and rows for data (entries, files, routes)? Recommended: yes, tiles only for what is started like a program.
+
+## What changes in the apps (after the owner's yes)
+
+- **Sub-pages beside a side panel go away.** Docker's, Caddy's and To-Do's second detail views become the one panel (P2).
+- **Edit and confirm pages over an empty page go away.** Few fields become a dialog over their page (P3). A step that can be undone gets Undo instead of a question (P4).
+- **The round "+"** sits at the bottom right above the pill on a phone and in the page head on a PC (P1).
+- **The phone pill** gets "More"; Caddy's eight protection tabs become sections (P5).
+- **The settings** get one connections page and the "Administration" group (P6).
+- **JulOS** turns all its places into windows; Remote's sessions follow question 1 (D1 to D3).
