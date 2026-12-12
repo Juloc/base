@@ -1,0 +1,24 @@
+/* Mockup-only helpers for docs/patterns/*.html. Nothing here belongs to the kit. */
+@media (min-width: 900px) { .m-phone { display: none !important; } }
+@media (max-width: 899px) { .m-wide { display: none !important; } }
+.m-cases { display: flex; flex-direction: column; gap: var(--s6); }
+.m-case { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.m-cap { font: 650 var(--text-s)/1.4 var(--font); color: var(--text-2); }
+.m-stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3); padding: var(--s4); border-radius: var(--r-xl); background: var(--scrim); overflow: hidden; }
+.m-stage > .sheet { position: static; translate: none; margin: 0; width: min(560px, 100%); max-height: none; border-radius: var(--r-xl); animation: none; }
+.m-stage > .sheet::before { display: none; }
+.m-stage.m-page { align-items: stretch; background: var(--surface-1); padding: 0; justify-content: flex-start; }
+.m-stage.m-tall { align-items: stretch; background: var(--surface-1); padding: 0 0 var(--s3); }
+.m-pagebar { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); }
+.m-padd { padding: var(--s3) var(--s4); }
+.m-pillrow { display: flex; justify-content: center; padding: var(--s3); }
+.m-static { position: static !important; transform: none !important; translate: none !important; inset: auto !important; }
+.m-names { margin: 0 0 var(--s3) var(--s4); }
+.m-dim { display: none; }
+.m-ddlist { position: static; margin-top: var(--s1); }
+/* where the owner's rule puts a toast: top on a phone, bottom right on a PC (the kit's own .toasts stands at the bottom centre) */
+.m-toast-p { position: fixed; z-index: 70; top: calc(var(--head-h, 56px) + var(--s2)); left: 50%; translate: -50% 0; width: min(440px, calc(100vw - 24px)); }
+@media (min-width: 900px) { .m-toast-p { top: auto; bottom: var(--s5); left: auto; right: var(--s5); translate: none; } }
+.list-bar { position: static !important; }
+.m-toast-p { display: none !important; } body.m-t .m-toast-p { display: flex !important; }
+*, *::before, *::after { animation: none !important; transition: none !important; }
