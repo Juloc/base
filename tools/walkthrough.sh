@@ -11,7 +11,7 @@
 #                                      (a picture whose name ends with "menu" shows the person menu open)
 #
 # WALK_APP_ARGS gives the app command-line flags of its own (the start app's --connect-demo, for the pictures of the consent page).
-# Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; the last 3 runs are kept, and the folders of a checkout that is gone are removed.
+# Pictures and summary.md go outside the repository, to ~/.local/share/base-walkthrough/<app>/<time>/; only the last run is kept, and the folders of a checkout that is gone are removed.
 # An app may add two files: scripts/walkthrough-pages.txt (more paths, one per line, "#/items/<id>"; "403 /path" for a page that answers that status on purpose, a public refusal page; "@start /path" when the page a signed-in person lands on is not "/"; "@behaviours" when it has the
 # start app's own pages and wants their behaviours run too) and scripts/walkthrough-seed.sql
 # (rows for the test account, run with psql once the account exists; "select id from users limit 1" is its person).
@@ -126,8 +126,8 @@ mkdir -p "$out"
 status=0
 WALK_CHROME="$chrome" nice -n 10 dotnet run "$here/walkthrough.cs" -- "$address" "$(native "$out")" "$code" || status=$?
 [ -z "$pictures_dir" ] || exit "$status"           # the README's folder is not pruned
-# keep the last 3 runs
-ls -1dt "$home"/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf
+# keep only the last run (the disk, decision 476)
+ls -1dt "$home"/*/ 2>/dev/null | tail -n +2 | xargs -r rm -rf
 # remember whose runs these are; the folders of a checkout or worktree that is gone are removed (only folders with this mark, decision 476)
 native "$root" > "$home/.root"
 for d in "$home"/../*/; do
