@@ -14,7 +14,7 @@ public sealed class ReadItem : Service<Guid, ItemRow>
 
     protected override async ValueTask<Result<ItemRow>> Run(Call<Guid> c)
     {
-        var rows = await c.Sql.QueryAsync("select id, title, note, done, created_at, due from sk_items where id = $1 and user_id = $2", Row, c.Ct, c.In, c.UserId);
+        var rows = await c.Sql.QueryAsync("select id, title, note, done, created_at, due from sk_items where id = $1 and user_id = $2 and deleted_at is null", Row, c.Ct, c.In, c.UserId);
         return rows.Count == 1 ? rows[0] : Error.NotFound();
     }
 }

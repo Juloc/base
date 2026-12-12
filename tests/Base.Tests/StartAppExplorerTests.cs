@@ -110,12 +110,13 @@ public class StartAppExplorerTests
 
         var html = await Page(kit, "/", member);
         // the form that holds the chosen rows carries the session's token (SEC-04), and every row's box and every button name it
-        Assert.Matches("<form id=\"bulk-id\" method=\"post\" action=\"/items/bulk\"><input type=\"hidden\" name=\"_token\" value=\"[^\"]+\"></form>", html);
+        Assert.Matches("<form id=\"bulk-id\" method=\"post\" action=\"/items/bulk\" data-dialog><input type=\"hidden\" name=\"_token\" value=\"[^\"]+\"></form>", html);
         Assert.Equal(6, Regex.Matches(html, "name=\"id\" value=\"[0-9a-f-]{36}\" form=\"bulk-id\"").Count);
         // ONE menu for all rows as an inert template, with the id as a mark: no id of a row in it, so a page of 50 rows holds it once (PERF-04)
         Assert.Single(Regex.Matches(html, "<template class=\"t-menu\">"));
         var template = Regex.Match(html, "<template class=\"t-menu\">.*?</template>", RegexOptions.Singleline).Value;
         Assert.Contains("href=\"/items/{id}/edit\"", template);
+        Assert.Contains("action=\"/items/{id}/trash\"", template);       // the delete posts (decision 484): the bin and the Undo, no question
         Assert.DoesNotMatch("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", template);
         Assert.Equal(6, Regex.Matches(html, "<span class=\"t-more\"></span>").Count);
         // a person who may not write gets no check box, no bulk form and a menu that only opens the page
@@ -125,55 +126,38 @@ public class StartAppExplorerTests
     }
 
     [Fact]
-    public async Task The_panel_of_an_entry_is_the_same_on_the_page_and_as_a_part_with_the_permission_of_the_list_and_never_shows_another_persons_entry()
+    public async Task A_row_opens_the_entrys_own_page_with_all_its_facts_and_never_shows_another_persons_entry()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, other, viewer) = await StartAsync(db);
         await using var _ = kit;
-        await db.ExecAsync("insert into sk_items (id, user_id, title, note) values ('00000000-0000-7000-8000-000000000001', $1, 'Mine <b>', 'A note'), ('00000000-0000-7000-8000-000000000002', $2, 'Theirs', 'Secret'), ('00000000-0000-7000-8000-000000000003', $3, 'Viewer entry', '')", member.Id, other.Id, viewer.Id);
+        await db.ExecAsync("insert into sk_items (id, user_id, title, note, due) values ('00000000-0000-7000-8000-000000000001', $1, 'Mine <b>', 'A note', '2026-12-24'), ('00000000-0000-7000-8000-000000000002', $2, 'Theirs', 'Secret', null), ('00000000-0000-7000-8000-000000000003', $3, 'Viewer entry', '', null)", member.Id, other.Id, viewer.Id);
         const string mine = "00000000-0000-7000-8000-000000000001", theirs = "00000000-0000-7000-8000-000000000002";
 
-        // the page writes the panel when its address says so (what works without script): the title encoded, the row marked open, a close link that is the list without the panel
-        var page = await Page(kit, "/?panel=" + mine, member);
-        Assert.Contains("<aside class=\"side-panel\"", page);
-        Assert.Contains("Mine &lt;b&gt;</h2>", page);
-        Assert.Matches($"<tr class=\"t-row opened\" data-panel=\"/items/{mine}/panel\" data-id=\"{mine}\">", page);
-        Assert.Contains("class=\"btn ghost icon-only side-panel-x\" href=\"/\"", page);
-        Assert.Matches($"action=\"/items/{mine}/done\"[^>]*><input type=\"hidden\" name=\"_token\"", page);       // a form of the panel has the token (SEC-04)
+        // the list has no panel: a row is a link to the entry's page (UI-22, decision 486)
+        var list = await Page(kit, "/", member);
+        Assert.DoesNotContain("data-panel", list);
+        Assert.DoesNotContain("side-panel", list);
+        Assert.Contains($"href=\"/items/{mine}\"", list);
 
-        // the part answers the fragment for a click (the loader's header): the panel alone, no head and no shell, the same content
-        var request = kit.Get($"/items/{mine}/panel", member.Token);
-        request.Headers.Add("X-Base-Part", "1");
-        var part = await kit.Client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.OK, part.StatusCode);
-        var fragment = await part.Content.ReadAsStringAsync();
-        Assert.StartsWith("<b-panel>", fragment);
-        Assert.DoesNotContain("<html", fragment);
-        Assert.Contains("Mine &lt;b&gt;</h2>", fragment);
-        Assert.Contains("A note", fragment);
+        // the page: the title encoded, the note, the facts of the old panel with the day it is due, the actions in one row
+        var page = await Page(kit, "/items/" + mine, member);
+        Assert.Contains("Mine &lt;b&gt;", page);
+        Assert.Contains("A note", page);
+        Assert.Contains("Due", page);
+        Assert.Contains("24 Dec", page);
+        Assert.Contains("actions-row", page);
+        Assert.Matches($"action=\"/items/{mine}/trash\"[^>]*><input type=\"hidden\" name=\"_token\"", page);       // the delete is a post with the session's token (SEC-04)
 
-        // another person's entry: no panel on the page, 404 for the part (DATA-03), and no word of it in either
-        var foreignPage = await Page(kit, "/?panel=" + theirs, member);
-        Assert.DoesNotContain("side-panel", foreignPage);
-        Assert.DoesNotContain("Secret", foreignPage);
-        var foreign = kit.Get($"/items/{theirs}/panel", member.Token);
-        foreign.Headers.Add("X-Base-Part", "1");
-        var refused = await kit.Client.SendAsync(foreign);
-        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
-        Assert.DoesNotContain("Secret", await refused.Content.ReadAsStringAsync());
-        Assert.DoesNotContain("side-panel", await Page(kit, "/?panel=not-an-id", member));
+        // another person's entry is 404 and says nothing of it (DATA-03)
+        var foreign = await kit.Client.SendAsync(kit.Get($"/items/{theirs}", member.Token));
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        Assert.DoesNotContain("Secret", await foreign.Content.ReadAsStringAsync());
 
-        // no session: the guard of the list is the guard of the part
-        var anonymous = kit.Get($"/items/{mine}/panel");
-        anonymous.Headers.Add("X-Base-Part", "1");
-        var denied = await kit.Client.SendAsync(anonymous);
-        Assert.NotEqual(HttpStatusCode.OK, denied.StatusCode);
-        Assert.DoesNotContain("A note", await denied.Content.ReadAsStringAsync());
-
-        // a person who may read and not write sees the panel of their own entry without the buttons that change it
-        var readOnly = await Page(kit, "/?panel=00000000-0000-7000-8000-000000000003", viewer);
-        Assert.Contains("side-panel", readOnly);
+        // a person who may read and not write sees the entry without the buttons that change it
+        var readOnly = await Page(kit, "/items/00000000-0000-7000-8000-000000000003", viewer);
         Assert.DoesNotContain("/done", readOnly);
-        Assert.DoesNotContain("/delete", readOnly);
+        Assert.DoesNotContain("/trash", readOnly);
+        Assert.DoesNotContain("/edit", readOnly);
     }
 }

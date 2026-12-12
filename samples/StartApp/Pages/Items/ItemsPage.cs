@@ -5,11 +5,11 @@ namespace StartApp.Items;
 
 /// <summary>
 /// The list of the start app, as an explorer table (decision 421): a search in the title and the choice "open only" in the bar of the card (a form that asks and links), the entries by cursor, newest first or in the order of the
-/// header the person chose (plain links, <c>?sort=&amp;dir=</c>), the title of a row a link to its page, a tick that is a small form per row, the row's menu, choosing rows to delete, and the entry's panel beside the list: a click on a
-/// row opens it by script, and <c>?panel=&lt;id&gt;</c> writes it on the page itself, which is what works without script. The empty state offers the first step, "New entry" is in the action bar. The rows are streamed by the table.
+/// header the person chose (plain links, <c>?sort=&amp;dir=</c>), the title of a row a link to its page, a tick that is a small form per row, the row's menu, choosing rows to delete; a click on a row opens the entry's own
+/// page (decision 486, UI-22: no panel for details). The empty state offers the first step, "New entry" is in the action bar. The rows are streamed by the table.
 /// </summary>
 [Page("/", "items.read")]
-public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
+public sealed class ItemsPage(ReadItems readList) : Page
 {
     private ItemList _list = new(new Page<ItemRow>([], null), false);
     private string _query = "";
@@ -17,7 +17,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
     private bool _canWrite;
     private string _here = "/";
     private (string Key, bool Descending) _sort = ("created", true);
-    private ItemRow? _open;                          // the entry whose panel is written on the page (?panel=<id>), when the person may read it
 
     // the columns that sort: the keys are the ones of the service (ReadItems.Sorts); the page asks the table for them and the service whitelists them again
     private static readonly Column<ItemRow>[] Columns =
@@ -40,8 +39,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _openParam, _sort.Key, !_sort.Descending));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
-        // the panel the address asks for: the same service and permission as the panel's own part; an entry that is not the person's, or no id, shows no panel and no error
-        if (Ids.TryParse(c.Query(TablePanel<ItemRow>.Query), out var openId) && await c.Run(readOne, openId) is { Ok: true } one) _open = one.Value;
     }
 
     /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
@@ -55,13 +52,11 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         return parts.Count == 0 ? "/" : "?" + string.Join('&', parts);
     }
 
-    private static readonly TableMenu<ItemRow> RowMenuRead = new(static r => r.Id, MenuItem.Link("items.open_page", "/items/" + TableMenu<ItemRow>.IdMark, Ic.Eye));
-
+    // a row opens the entry's own page (P2, decision 486); the row's other actions are in its "⋯"
     private static readonly TableMenu<ItemRow> RowMenuWrite = new(static r => r.Id,
-        MenuItem.Link("items.open_page", "/items/" + TableMenu<ItemRow>.IdMark, Ic.Eye),
         MenuItem.Link("common.edit", "/items/" + TableMenu<ItemRow>.IdMark + "/edit", Ic.Edit, dialog: true),
         MenuItem.Separator(),
-        MenuItem.Link("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/delete", Ic.Trash, danger: true, dialog: true));
+        MenuItem.Post("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/trash", Ic.Trash, true, ("next", TableMenu<ItemRow>.HereMark)));
 
     private string EmptyText() { if (_canWrite) return "items.empty.text"; return "items.empty.read_only"; }
 
@@ -86,7 +81,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
             new Toolbar("items.search", "/") { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep },
             new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly))).Class("table-bar-head");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
-        var openId = _open?.Id;
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
@@ -97,10 +91,8 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
             Head = bar,
             Foot = shown,
             Sort = new TableSort(_sort.Key, _sort.Descending, Address(_openParam, null, withSort: false)),
-            // a click on a row shows the entry beside the list (script); the link of the title is the way without it
-            Panel = new TablePanel<ItemRow>("/items/", "/panel", static r => r.Id) { IsOpen = r => r.Id == openId },
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)
-            RowMenu = _canWrite ? RowMenuWrite : RowMenuRead,
+            RowMenu = _canWrite ? RowMenuWrite : null,
             // several entries can be chosen and deleted together; only a person who may write is offered it
             Selection = selection,
             Empty = empty,
@@ -110,8 +102,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
                 else RowAction.Post(ref h, "/items/", r.Id, "/done", "items.tick", Ic.Check, RowKind.Main, "done", "1", here);
             } : null,
         });
-        if (_open is { } entry) page.Add(ItemPanel.Build(entry, _canWrite, Address(_openParam, null), here));
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }) { Pill = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }) { Pill = true, InHeadWide = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
     }
 }

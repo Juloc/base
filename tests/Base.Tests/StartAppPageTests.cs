@@ -58,7 +58,7 @@ public partial class StartAppPageTests
         Assert.Contains("two\nlitres", detail);
         var edit = await Page(kit, $"/items/{id}/edit", member);
         Assert.Contains("value=\"Buy &lt;milk&gt; &amp; eggs\"", edit);
-        Assert.Contains($"href=\"/items/{id}/delete\"", edit);                                    // delete stands bottom left: its own question
+        Assert.Contains($"formaction=\"/items/{id}/trash\"", edit);                                // delete stands at the left of the foot: it posts at once (decision 484)
 
         // edit: title, note and done
         var changed = await Send(kit, $"/items/{id}/edit", member, ("title", "Buy bread"), ("note", ""), ("done", "1"));
@@ -76,16 +76,14 @@ public partial class StartAppPageTests
         Assert.True(await db.ScalarAsync<bool>("select done from sk_items where id = $1", id));
         Assert.Equal("/", (await Send(kit, $"/items/{id}/done", member, ("done", "0"), ("next", "https://evil.example/"))).Headers.Location!.OriginalString);
 
-        // delete: a question first (the button names the action), then the post
-        var ask = await Page(kit, $"/items/{id}/delete", member);
-        Assert.Contains("Delete this entry?", ask);
-        Assert.Contains("“Buy bread” is deleted for good.", ask);
-        Assert.Contains($"action=\"/items/{id}/delete\"", ask);
-        Assert.Contains($"href=\"/items/{id}\"", ask);                                            // cancel is a link back
-        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items"));
-        var deleted = await Send(kit, $"/items/{id}/delete", member);
+        // delete: no question, the entry goes to the bin and can be taken back (decision 484)
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items where deleted_at is null"));
+        var deleted = await Send(kit, $"/items/{id}/trash", member);
         Assert.Equal(HttpStatusCode.SeeOther, deleted.StatusCode);
-        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items"));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sk_items where deleted_at is null"));
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items"));                // still there, in the bin
+        Assert.Equal(HttpStatusCode.SeeOther, (await Send(kit, $"/items/{id}/undo", member)).StatusCode);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items where deleted_at is null"));
     }
 
     [Fact]
@@ -97,11 +95,12 @@ public partial class StartAppPageTests
         await Send(kit, "/items/new", other, ("title", "Private"), ("note", "secret note"));
         var id = await OneId(db, "Private");
 
-        foreach (var url in new[] { $"/items/{id}", $"/items/{id}/edit", $"/items/{id}/delete" })
+        foreach (var url in new[] { $"/items/{id}", $"/items/{id}/edit" })
             Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(kit.Get(url, member.Token))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/edit", member, ("title", "Mine now"), ("note", ""))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/done", member, ("done", "1"))).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/delete", member)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/trash", member)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Send(kit, $"/items/{id}/undo", member)).StatusCode);
         // the answer says nothing about the entry
         Assert.DoesNotContain("Private", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get($"/items/{id}", member.Token))));
         Assert.DoesNotContain("Private", await Page(kit, "/", member));
@@ -128,11 +127,11 @@ public partial class StartAppPageTests
         Assert.Contains("Viewer entry", html);                                            // may read what is theirs
         Assert.DoesNotContain("Shared in spirit", html);
         var detail = await Page(kit, $"/items/{mine}", viewer);
-        foreach (var write in new[] { "/edit", "/delete", "/done" }) Assert.DoesNotContain(write, detail);
+        foreach (var write in new[] { "/edit", "/trash", "/done" }) Assert.DoesNotContain(write, detail);
 
-        foreach (var (url, fields) in new (string, (string, string)[])[] { ("/items/new", [("title", "x")]), ($"/items/{mine}/edit", [("title", "x")]), ($"/items/{mine}/done", [("done", "1")]), ($"/items/{mine}/delete", []) })
+        foreach (var (url, fields) in new (string, (string, string)[])[] { ("/items/new", [("title", "x")]), ($"/items/{mine}/edit", [("title", "x")]), ($"/items/{mine}/done", [("done", "1")]), ($"/items/{mine}/trash", []) })
             Assert.Equal(HttpStatusCode.Forbidden, (await Send(kit, url, viewer, fields)).StatusCode);
-        foreach (var url in new[] { "/items/new", $"/items/{mine}/edit", $"/items/{mine}/delete" })
+        foreach (var url in new[] { "/items/new", $"/items/{mine}/edit" })
             Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Get(url, viewer.Token))).StatusCode);
         Assert.Equal(("Viewer entry", false), (await db.ScalarAsync<string>("select title from sk_items where id = $1", mine), await db.ScalarAsync<bool>("select done from sk_items where id = $1", mine)));
         Assert.Equal(2, await db.ScalarAsync<long>("select count(*) from sk_items"));
