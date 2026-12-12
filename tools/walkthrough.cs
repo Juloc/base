@@ -903,6 +903,22 @@ var skippedBehaviours = new List<string>();
             }
         });
 
+        // a dialog opened from a page that has forms of its own saves to the dialog's form, not to the page under it (DialogHost.js posted to the submitter's formAction, which is the address of the page when the button has no formaction)
+        await BehaveOwn("a dialog over a page with its own forms: Save posts to the dialog's form and the title changes (wide)", async expect =>
+        {
+            await SetView(1100, 800);
+            await Open(address + "/");
+            var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
+            expect(href is not null, "the list has no row with a link");
+            await Open(address + href);
+            await Click("a[href$='/edit'][data-dialog]", 0);
+            expect(await Until("document.querySelector('dialog.sheet.blocking[open] form [name=title]') !== null", 4000), "the edit dialog did not open over the entry's page");
+            var title = "Changed in the dialog " + Environment.TickCount64;
+            await Eval($"(() => {{ const f = document.querySelector('dialog.sheet.blocking[open] form [name=title]'); f.value = {JsonSerializer.Serialize(title)}; f.dispatchEvent(new Event('input', {{ bubbles: true }})); return 'ok'; }})()");
+            await Click("dialog.sheet.blocking[open] .sheet-foot button[type=submit]", 0);
+            expect(await Until($"document.body.innerText.includes({JsonSerializer.Serialize(title)}) && document.querySelector('dialog[open]') === null", 5000), "Save in the dialog did not change the title (the post went to the page under it?)");
+        });
+
         await SetView(1440, 900);          // the dialog behaviour above leaves the window at 1100 px, where the table is too narrow for its wide columns
         await BehaveOwn("choosing rows: the explorer shows the boxes on wide, the action pill shows the count (wide)", async expect =>
         {
