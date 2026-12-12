@@ -16,11 +16,14 @@ public static class FileEntries
 /// <summary>The use of the space as a bar with its words (used of the whole, in MB); amber from 80 percent, red when it is full.</summary>
 internal sealed class FileMeter(FileUse use) : IComponent
 {
+    /// <summary>False when the card round it already has the word as its heading (a card "Space" over a bar "Space" said it twice, A27).</summary>
+    public bool Labelled { get; init; } = true;
+
     public void Write(ref Html h)
     {
         var usedMb = use.Used / 1048576.0;
         var quotaMb = use.Quota / 1048576.0;
-        new Meter(usedMb, quotaMb) { LabelKey = "files.space", TextKey = "files.used_of", Tone = use.Used >= use.Quota ? "danger" : use.Used * 5 >= use.Quota * 4 ? "warn" : "" }.Write(ref h);
+        new Meter(usedMb, quotaMb) { LabelKey = Labelled ? "files.space" : null, TextKey = "files.used_of", Tone = use.Used >= use.Quota ? "danger" : use.Used * 5 >= use.Quota * 4 ? "warn" : "" }.Write(ref h);
     }
 }
 
@@ -68,10 +71,20 @@ internal sealed class FilesPage(ListFiles list, BaseAppOptions options) : Page
     public override void Define(PageBody page)
     {
         page.Title("files.title").Sub("files.intro");
+        // on a phone the order and the view are lines of the bar's one "⋮" (decision 523); the two capsules are for a wide screen
+        page.HeadMenu(
+            MenuItem.Heading("files.sort"),
+            MenuItem.Link("files.sort.date", Address(_grid, FileSortKey.Date), null, current: _sort == FileSortKey.Date),
+            MenuItem.Link("files.sort.name", Address(_grid, FileSortKey.Name), null, current: _sort == FileSortKey.Name),
+            MenuItem.Link("files.sort.size", Address(_grid, FileSortKey.Size), null, current: _sort == FileSortKey.Size),
+            MenuItem.Separator(),
+            MenuItem.Heading("files.view"),
+            MenuItem.Link("files.view.list", Address(false, _sort), null, current: !_grid),
+            MenuItem.Link("files.view.grid", Address(true, _sort), null, current: _grid));
         var share = options.Files?.Share == true;
         // the space and the upload side by side on a wide screen, one under the other on a phone
         page.Add(new El(Tag.Div,
-            new Card("files.space", new FileMeter(_files.Use), new Muted("files.limits_hint")),
+            new Card("files.space", new FileMeter(_files.Use) { Labelled = false }, new Muted("files.limits_hint")),
             new Card(null, new El(Tag.Div, new FileDrop(FilePaths.Upload, "file") { Id = "files-up", Hidden = [("owner", ""), ("return", _here)] }).Class("files-up"))).Class("duo"));
         var entries = FileSort.Apply(FileEntries.Of(_files.Files), _sort);
         page.Add(new El(Tag.Div,

@@ -76,6 +76,22 @@ public class FormatTests
     private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
     [Fact]
+    public void The_stamp_writer_and_the_page_menu_lines_of_the_phone_bar()
+    {
+        var now = new DateTimeOffset(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
+        var ctx = new FormatContext(Berlin, now);
+        Assert.Equal("<time datetime=\"2026-12-12T16:37:00Z\">heute 17:37</time>", Show("de", (ref Html h) => h.Stamp(new DateTimeOffset(2026, 12, 12, 16, 37, 0, TimeSpan.Zero)), ctx));
+        // decision 523: a page's own lines are first in the bar's one "⋮"; HeadMenu takes them, and no lines means no group at all
+        var body = new PageBody().HeadMenu(MenuItem.Heading("common.cancel"), MenuItem.Link("common.cancel", "/x", null, current: true));
+        Assert.Equal(2, body.HeadMenuItems!.Length);
+        Assert.Null(new PageBody().HeadMenu().HeadMenuItems);
+        var lines = Show("en", (ref Html h) => Menu.Lines(ref h, body.HeadMenuItems!));
+        Assert.StartsWith("<div class=\"menu-label\">", lines);
+        Assert.Contains("href=\"/x\"", lines);
+        Assert.DoesNotContain("class=\"menu\"", lines);        // lines only: the panel is the bar's own
+    }
+
+    [Fact]
     public void One_family_of_dates_a_stamp_near_now_a_stamp_far_off_and_an_axis_date()
     {
         // decision 522: "heute 17:37" and "gestern 17:37" near now, "2. Dez. 2026, 17:37" otherwise; English the same shape; the axis without the weekday
