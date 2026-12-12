@@ -14,6 +14,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Room under the content, skeletons as high as their part (decision 524).** `.pill-act` counts for the room under `.shell-main` below 900 px; the start app's counts skeleton is 80 px on a phone.
 - **Dialogs and toasts (decision 525).** `EmptyState.Dialog`, a neutral dark scrim (`--scrim-block`), specific toast texts (`settings.saved`, `aitools.saved` and the start app's `hint.*`), the phone foot with start buttons, the row-menu sheet names its row (`Table.js`).
 - **Small parts (decision 526):** `PageBody.KeepTitle()`, Swipe.js (more-left/right, centred tab), hidden h1 on Widget pages, icon on "Connect to the centre", select chevron, `LiveOptions.PerPerson` 12, dark contrast of `--text-3` and the danger badge, one wording for inviting a person.
+- **Five faults of the first look (decision 527):** the phone "+" keeps its dialog mark, one "+" on a PC with `InHeadWide`, `ShowOnChangeOf` survives the move into the pill, a one-row dialog foot at 375, the "More" tab styled as current; `Swipe.js` is the custom element `b-swipe` (`Tag.BSwipe`).
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 

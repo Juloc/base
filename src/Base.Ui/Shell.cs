@@ -502,17 +502,22 @@ internal static class ShellFrame
     {
         LinkButton? add = null;
         var rest = new List<IComponent>();
+        var direct = new List<IComponent>();      // the buttons of a bar that shows only on a change (ActionBar.ShowOnChangeOf): they stand in the pill itself, never behind the "⋯" (round 2b, Calendar c)
+        string? watched = null;
+        var inHead = false;
         foreach (var bar in bars)
             foreach (var a in bar.Actions)
-                if (add is null && a is LinkButton { Kind: ButtonKind.Primary } link) add = link;
+                if (bar.ShowOnChangeOf is { } changing) { watched = changing; direct.Add(a); }
+                else if (add is null && a is LinkButton { Kind: ButtonKind.Primary } link) { add = link; inHead = bar.InHeadWide; }
                 else rest.Add(a);
         var first = bars[0];
-        h.Open(Tag.Div); h.Class("pill-act"u8); h.Set(Attr.Role, "region"); h.AttrT(Attr.AriaLabel, first.TextKey ?? "bar.actions");
+        h.Open(Tag.Div); h.Class("pill-act"u8); if (inHead) h.Class("in-head-wide"u8); h.Set(Attr.Role, "region"); h.AttrT(Attr.AriaLabel, first.TextKey ?? "bar.actions");
         if (first.IconName is not null) Icon.Write(ref h, first.IconName);
         if (first.TextKey is not null) { h.Open(Tag.Span); h.Class("action-bar-text"u8); h.T(first.TextKey); h.Close(Tag.Span); }
         if (add is not null)
         {
             h.Open(Tag.A); h.Class("btn"u8); h.Class("go"u8); h.Class("pill-add"u8); h.Set(Attr.Href, add.Href);
+            if (add.Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }      // the copy keeps the dialog mark, or a phone opens the card as a page (Calendar a)
             Icon.Write(ref h, add.IconName ?? Ic.Plus);
             h.Open(Tag.Span); h.T(add.LabelKey); h.Close(Tag.Span);
             h.Close(Tag.A);
@@ -527,6 +532,11 @@ internal static class ShellFrame
             if (first.TextKey is not null) { h.Open(Tag.Div); h.Class("menu-label"u8); h.Class("pill-label"u8); h.T(first.TextKey); h.Close(Tag.Div); }
             foreach (var a in rest) a.Write(ref h);
             h.Close(Tag.Div);
+        }
+        if (watched is not null)
+        {
+            foreach (var a in direct) a.Write(ref h);
+            h.Use("c/ActionPill.js"); h.Open(Tag.BChanged); h.Set(Attr.DataSelectForm, watched); h.Close(Tag.BChanged);
         }
         h.Close(Tag.Div);
     }
