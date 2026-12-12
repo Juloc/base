@@ -187,7 +187,7 @@ public sealed class Capsule(string labelKey, params NavLink[] items) : IComponen
 {
     public void Write(ref Html h)
     {
-        h.Open(Tag.Nav); h.Class("capsule"u8); h.Class("swipe"u8); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Use("c/Swipe.js"); h.Open(Tag.Nav); h.Class("capsule"u8); h.Class("swipe"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("capsule-item"u8); h.Set(Attr.Href, i.Href); if (i.Current) h.Set(Attr.AriaCurrent, "page");
@@ -209,7 +209,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class("swipe"u8); if (Small) h.Class("s"u8); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Use("c/Swipe.js"); h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class("swipe"u8); if (Small) h.Class("s"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("tabbar-item"u8); h.Set(Attr.Href, i.Href);
@@ -331,11 +331,11 @@ public sealed class Pager(string? nextHref) : IComponent
 }
 
 /// <summary>The head of a page (<c>.page-head</c> of the 0.x shell): a way back, one title, a second line and the main action at the right.</summary>
-public sealed class PageHead(string? titleKey, string? titleText, string? subKey, string? subText, string? back, IReadOnlyList<IComponent> actions, IReadOnlyList<IComponent>? wide = null) : IComponent
+public sealed class PageHead(string? titleKey, string? titleText, string? subKey, string? subText, string? back, IReadOnlyList<IComponent> actions, IReadOnlyList<IComponent>? wide = null, bool keepOnPhone = false) : IComponent
 {
     public void Write(ref Html h)
     {
-        h.Open(Tag.Div); h.Class("page-head"u8);
+        h.Open(Tag.Div); h.Class("page-head"u8); if (keepOnPhone) h.Class("keep-title"u8);
         if (back is not null)
         {
             h.Open(Tag.Span); h.Class("page-back"u8);

@@ -685,8 +685,8 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
   -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, black var(--fade-l), black calc(100% - var(--fade-r)), transparent 100%); }
 .swipe::-webkit-scrollbar { display: none; }
-.swipe.more-left { --fade-l: 18px; }
-.swipe.more-right { --fade-r: 18px; }
+.swipe.more-left { --fade-l: 28px; }
+.swipe.more-right { --fade-r: 28px; }
 
 /* tabs: a white bar, radius 14, a light shadow, the chosen tab soft. A capsule (links to places) looks the same. */
 .tabbar, .capsule { display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -2230,9 +2230,7 @@ b-table { display: block; }
 .t-explorer .table-bar { flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); }
 .t-explorer .table-bar .list-bar { flex: 1 1 240px; max-width: 320px; }
 .t-explorer .table-bar .list-bar-search .input { min-height: var(--input-h); }
-.t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; --fade-r: 24px;
-  -webkit-mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent); }
-.t-explorer .table-bar .chips.swipe.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent); }
+.t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; }     /* the soft edge is the base .swipe one: Swipe.js sets more-left and more-right only where the row overflows */
 .t-explorer .table-bar .chip { flex: none; white-space: nowrap; }
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
@@ -2268,8 +2266,7 @@ b-table { display: block; }
 @container t-table (max-width: 639px) {
   .t-explorer .table-bar .list-bar { flex: 1 1 100%; max-width: none; }
   /* the chips swipe: room at both ends as wide as the soft edge, so at rest and at the end no chip is under the fade, and in between both edges fade (nothing sets .more-left, so the left edge is part of the mask itself); the row reaches the card's edge (decision 432) */
-  .t-explorer .table-bar .chips.swipe { flex: 1 1 0; margin-inline: calc(-1 * var(--s3)) 0; padding-inline: var(--s3) var(--s5);
-    -webkit-mask-image: linear-gradient(90deg, transparent, black var(--s3), black calc(100% - var(--s5)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--s3), black calc(100% - var(--s5)), transparent); }
+  .t-explorer .table-bar .chips.swipe { flex: 1 1 0; margin-inline: calc(-1 * var(--s3)) 0; padding-inline: var(--s3) var(--s5); }
   .table-status { flex: 1 1 100%; min-width: 0; justify-content: space-between; margin-left: 0; }
   /* on its own line the status text takes what the action leaves: the room is held by the line, so TextCh never makes the page wider than a phone (MOBILE-02, found by Caddy) */
   .table-status-text[class*="tsw-"] { flex: 1 1 auto; min-width: 0; overflow: hidden; }
@@ -4594,3 +4591,17 @@ input[type="color"] { min-height: 40px; }
 /* 7. the row-menu sheet at 375 names its row (Table.js writes the title as its first line) */
 .menu-row-name { display: none; }
 @media (max-width: 599px) { .t-explorer .t-more .menu-wrap[open] > .menu > .menu-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; padding: var(--s1) var(--s3) var(--s2); color: var(--text); font-weight: 650; font-size: var(--text-m); text-transform: none; letter-spacing: 0; } }
+
+/* 8. Caddy 7: a page that keeps its title on a phone (PageBody.KeepTitle): the title and the sub stay in the page, the bar's own title steps aside */
+@media (max-width: 899px) {
+  .shell:has(.page-head.keep-title) > .shell-head > .shell-title, .shell-body:has(.page-head.keep-title) > .shell-head > .shell-title { display: none; }
+  .shell-body:has(> .shell-head.has-back) .shell-main .page-head.keep-title .page-title { display: block; }
+  .shell-body:has(> .shell-head.has-back) .shell-main .page-head.keep-title:not(:has(.page-sub, .page-actions)) { display: flex; }
+  .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head.keep-title :is(.page-title, .page-sub) { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
+  .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head.keep-title:not(:has(.page-actions)) { position: static; width: auto; height: auto; margin: var(--s2) 0; overflow: visible; clip-path: none; }
+}
+/* Docker F4: the native select kept its room for the chevron but a later rule's background shorthand took the glyph away; it is drawn again (a mid grey that reads on light and dark) */
+.select:not(.dd-native) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: 44px; }
+/* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
+.badge.danger, .badge.fail, .badge.countdown.danger { color: var(--on-danger-soft); }
+.t-sub-m .badge.danger { color: var(--on-danger-soft); }

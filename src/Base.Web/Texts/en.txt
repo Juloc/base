@@ -259,7 +259,7 @@ history.hub.settings = Centre settings changed
 history.hub.connection = Connection to the centre changed
 
 people.title = People
-people.add = Add person
+people.add = Invite person
 people.add_title = Invite a person
 people.name = User name
 people.name_hint = Lower-case letters, digits, dot, dash and underscore.
@@ -278,7 +278,7 @@ people.local = This installation
 people.last_seen = last active {when}
 people.never = never signed in
 people.invite_until = Link valid until {date}
-people.invite_expired = The link has expired
+people.invite_expired = link expired
 people.change_role = Change role
 people.role_of = The role of {name}.
 people.role_saved = Role changed.

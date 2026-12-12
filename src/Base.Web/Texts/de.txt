@@ -259,7 +259,7 @@ history.hub.settings = Einstellungen der Zentrale geändert
 history.hub.connection = Verbindung zur Zentrale geändert
 
 people.title = Personen
-people.add = Person hinzufügen
+people.add = Person einladen
 people.add_title = Person einladen
 people.name = Benutzername
 people.name_hint = Kleinbuchstaben, Ziffern, Punkt, Bindestrich und Unterstrich.
@@ -278,7 +278,7 @@ people.local = Diese Installation
 people.last_seen = zuletzt aktiv {when}
 people.never = noch nie angemeldet
 people.invite_until = Link gültig bis {date}
-people.invite_expired = Der Link ist abgelaufen
+people.invite_expired = Link abgelaufen
 people.change_role = Rolle ändern
 people.role_of = Die Rolle von {name}.
 people.role_saved = Rolle geändert.
