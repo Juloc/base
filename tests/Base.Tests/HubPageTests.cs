@@ -27,10 +27,10 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true, bool dock = false)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect ? o => { if (embeddable) o = o with { Embeddable = true }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
+            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect ? o => { if (embeddable) o = o with { Embeddable = true, Dock = dock }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);
@@ -686,6 +686,35 @@ public partial class HubPageTests
         Assert.Contains("frame-ancestors 'none'", off.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("DENY", off.Headers.GetValues("X-Frame-Options").Single());
         Assert.False(await EmbedAsync());
+    }
+
+    [Fact]
+    public async Task An_app_with_the_dock_names_the_origin_of_its_hub_for_dock_js_and_every_other_app_does_not()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        async Task<string> PageAsync(World w) { var r = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), ct); r.EnsureSuccessStatusCode(); return await r.Content.ReadAsStringAsync(ct); }
+        await using (var w = await World.CreateAsync(embeddable: true, dock: true))
+        {
+            var html = await PageAsync(w);
+            Assert.Contains("<meta name=\"base-desk\" content=\"" + w.Hub.Url + "\">", html);          // the hub the app is connected to: the origin it lets frame it
+            var src = System.Text.RegularExpressions.Regex.Match(html, @"<script type=""module"" src=""(/a/[^/""]+/dock\.js)""></script>");
+            Assert.True(src.Success);
+            Assert.True(html.IndexOf(src.Value, StringComparison.Ordinal) < html.IndexOf("</head>", StringComparison.Ordinal));          // in the head, before the page's own modules
+            Assert.True((await w.Http.GetAsync(src.Groups[1].Value, ct)).IsSuccessStatusCode);
+            var cutoff = await w.Http.SendAsync(w.Kit.Get("/sign-in", null), ct);
+            Assert.DoesNotContain("base-desk", await cutoff.Content.ReadAsStringAsync(ct));               // nobody signed in: no helper
+        }
+        await using (var w = await World.CreateAsync(embeddable: true))                                    // embeddable, but no dock
+        {
+            var html = await PageAsync(w);
+            Assert.DoesNotContain("base-desk", html);
+            Assert.DoesNotContain("dock.js", html);
+        }
+        await using (var w = await World.CreateAsync(embeddable: true, dock: true, enabled: false))         // the hub switched off: nothing to name
+        {
+            var html = await PageAsync(w);
+            Assert.DoesNotContain("base-desk", html);
+        }
     }
 
     [Fact]
