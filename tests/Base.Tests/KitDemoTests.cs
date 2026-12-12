@@ -101,7 +101,7 @@ public class KitDemoTests
     {
         var dir = Repo.Path_("src", "Base.Ui", "Kit");
         var files = Directory.GetFiles(dir, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(dir, f).Replace('\\', '/')).Order(StringComparer.Ordinal).ToArray();
-        Assert.Equal(["VERSION", "demo.html", "fonts/IBMPlexSans-OFL.txt", "fonts/IBMPlexSansVariable.woff2", "fonts/InterTight-OFL.txt", "fonts/InterTightVariable.woff2", "fonts/Manrope-OFL.txt", "fonts/ManropeVariable.woff2", "dock.js", "icons.svg", "kit.css", "kit.js", "tokens.css"], files);
+        Assert.Equal(["VERSION", "demo.html", "dock.js", "fonts/IBMPlexSans-OFL.txt", "fonts/IBMPlexSansVariable.woff2", "fonts/InterTight-OFL.txt", "fonts/InterTightVariable.woff2", "fonts/Manrope-OFL.txt", "fonts/ManropeVariable.woff2", "icons.svg", "kit.css", "kit.js", "tokens.css"], files);
         Assert.Equal(File.ReadAllText(Repo.Path_("VERSION")).Trim(), File.ReadAllText(Path.Combine(dir, "VERSION")).Trim());
         Assert.Contains("system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif", File.ReadAllText(Path.Combine(dir, "tokens.css")));
         // no dependency: the script imports nothing and the styles import nothing
