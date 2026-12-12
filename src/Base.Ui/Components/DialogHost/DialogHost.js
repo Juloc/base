@@ -73,12 +73,13 @@ async function post(e) {
   const form = e.target;
   if (!(form instanceof HTMLFormElement) || (form.method || '').toLowerCase() !== 'post') return;
   e.preventDefault();
+  const own = e.currentTarget;      // read before the await: after the dispatch it is null, and null is also what host is before a dialog was opened
   const data = new FormData(form, e.submitter);
   const multipart = (form.enctype || '').startsWith('multipart');
   let got = {};
   try { got = await send(dialogUrl((e.submitter && e.submitter.formAction) || form.action, location.href) || location.pathname, { method: 'POST', body: multipart ? data : new URLSearchParams(data) }); } catch { /* below */ }
-  if (got.card) { if (e.currentTarget === host) show(got.card); else fill(e.currentTarget, got.card); return; }
-  if (got.to) { if (e.currentTarget === host) await done(got.to); else location.replace(dialogUrl(got.to, location.href) || '/'); return; }
+  if (got.card) { if (own === host) show(got.card); else fill(own, got.card); return; }
+  if (got.to) { if (own === host) await done(got.to); else location.replace(dialogUrl(got.to, location.href) || '/'); return; }
   form.submit();
 }
 
