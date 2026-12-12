@@ -441,19 +441,41 @@ internal static class ShellFrame
         }
         h.Use("c/Dock.js");
         h.Open(Tag.Div); h.Class("pill"u8);
-        // more places than fit the phone's pill swipe sideways: the row then has a soft edge at its cut (A6, decision 425)
-        var tabCount = 0;
-        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea) tabCount++;
-        h.Open(Tag.Nav); h.Class("shell-tabs"u8); if (tabCount > 5) h.Class("many"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
+        // at most five slots (decision 477): with six or more places the fifth slot is "More", a popover with the rest (it opens without script); the place the person is in, when it stands in "More", marks "More"
+        var tabs = new List<int>();
+        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea) tabs.Add(i);
+        var direct = tabs.Count > MaxSlots ? MaxSlots - 1 : tabs.Count;
+        h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
-        for (var i = 0; i < info.Places.Count; i++)
+        for (var n = 0; n < direct; n++)
         {
+            var i = tabs[n];
             var p = info.Places[i];
-            if (!Visible(scope, p) || p.MenuOnly || p.IsArea) continue;
             h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); if (i == current) h.Set(Attr.AriaCurrent, "page");
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
+        }
+        if (direct < tabs.Count)
+        {
+            var inMore = false;
+            for (var n = direct; n < tabs.Count; n++) if (tabs[n] == current) inMore = true;
+            h.Open(Tag.Button); h.Class("tab"u8); h.Class("tab-more"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, TabsMoreId); h.Set(Attr.AriaHasPopup, "menu"); if (inMore) h.Set(Attr.AriaCurrent, "page");
+            h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, Ic.More); h.Close(Tag.Span);
+            h.Open(Tag.Span); h.T("shell.tabs_more"); h.Close(Tag.Span);
+            h.Close(Tag.Button);
+            h.Open(Tag.Div); h.Class("menu"u8); h.Class("tabs-more-menu"u8); h.Set(Attr.Id, TabsMoreId); h.Set(Attr.Popover, ""); h.Set(Attr.Role, "menu");
+            for (var n = direct; n < tabs.Count; n++)
+            {
+                var i = tabs[n];
+                var p = info.Places[i];
+                h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, p.Path); h.Set(Attr.DataNav, p.Path); h.Set(Attr.Role, "menuitem"); if (i == current) h.Set(Attr.AriaCurrent, "page");
+                Icon.Write(ref h, p.Icon);
+                h.Open(Tag.Span); h.Class("grow"u8); h.T(p.TextKey); h.Close(Tag.Span);
+                BadgeOf(badges, p, info, caller).Write(ref h);
+                h.Close(Tag.A);
+            }
+            h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
         h.Close(Tag.Nav);
@@ -468,6 +490,9 @@ internal static class ShellFrame
     }
 
     private const string MoreId = "pill-more";
+    private const string TabsMoreId = "tabs-more";
+    /// <summary>The slots of the phone's pill (decision 477).</summary>
+    private const int MaxSlots = 5;
 
     /// <summary>
     /// The actions of the page's action bars, at the end of the pill: the first primary link is the "+" (its icon, its label for a screen reader; on a wide screen the button with its label), every other action stands in the
