@@ -133,6 +133,55 @@ public class DeskIconTests
     }
 
     [Theory]
+    [InlineData("{\"base_dock\":true}", true)]
+    [InlineData("{\"name\":\"x\",\"base_dock\":true,\"base_symbol\":\"check\"}", true)]
+    [InlineData("{\"base_dock\":false}", false)]
+    [InlineData("{\"base_dock\":\"true\"}", false)]
+    [InlineData("{\"base_dock\":1}", false)]
+    [InlineData("{\"base_dock\":{\"a\":true}}", false)]
+    [InlineData("{\"base_dock\":[true]}", false)]
+    [InlineData("{\"base_dock\":null}", false)]
+    [InlineData("{\"other\":true}", false)]
+    [InlineData("[true]", false)]
+    [InlineData("true", false)]
+    [InlineData("<html>base_dock</html>", false)]
+    [InlineData("", false)]
+    public void The_manifest_dock_opt_in_is_the_boolean_true_and_nothing_else(string body, bool expected)
+    {
+        Assert.Equal(expected, DeskIcons.ParseDock(System.Text.Encoding.UTF8.GetBytes(body)));
+        Assert.False(DeskIcons.ParseDock(System.Text.Encoding.UTF8.GetBytes("{\"base_dock\":true,\"pad\":\"" + new string('x', DeskIcons.MaxManifestBytes) + "\"}")));       // a big body is none
+    }
+
+    [Fact]
+    public async Task The_dock_opt_in_comes_from_the_same_cache_as_the_symbol_and_follows_the_last_manifest()
+    {
+        var body = "{\"base_dock\":true}";
+        var handler = new Handler(_ => Json(body));
+        var time = new FakeTime();
+        var icons = new DeskIcons(id => id == "remote" ? new ForeignAppIcon("http://remote.example:8080", "monitor") : null, new DeskIconHttp(new HttpClient(handler)), time);
+        AppEntry A(string id) => new(id, id, "/icon.svg", "/");
+        Assert.False(icons.Fill([A("remote")])[0].Dock);                                 // not known yet: never waits
+        await icons.SymbolAsync("remote", Ct);
+        var filled = icons.Fill([A("remote"), A("local")]);
+        Assert.True(filled[0].Dock);
+        Assert.Equal("monitor", filled[0].Symbol);                                        // the host's symbol still wins
+        Assert.False(filled[1].Dock);                                                     // not a foreign app
+        Assert.True(icons.Dock("remote"));
+        // the app takes the opt-in back: the next manifest (after the cache time) turns it off
+        body = "{\"name\":\"x\"}";
+        time.Advance(DeskIcons.GoodFor + TimeSpan.FromMinutes(1));
+        await icons.SymbolAsync("remote", Ct);
+        Assert.False(icons.Dock("remote"));
+    }
+
+    private sealed class FakeTime : TimeProvider
+    {
+        private DateTimeOffset _now = DateTimeOffset.UtcNow;
+        public override DateTimeOffset GetUtcNow() => _now;
+        public void Advance(TimeSpan by) => _now += by;
+    }
+
+    [Theory]
     [InlineData("big")]
     [InlineData("redirect")]
     [InlineData("error")]
@@ -168,7 +217,7 @@ public class DeskIconTests
         gate.SetResult();
         Assert.Equal("bell", await icons.SymbolAsync("files", Ct));
         Assert.Equal("bell", icons.Fill([A("files")])[0].Symbol);            // now from the cache
-        Assert.InRange(handler.Calls, 1, 1);
+        Assert.InRange(handler.Calls, 1, 3);                                 // one manifest per foreign app (the symbol and the dock opt-in come from the same file), never two for one app
     }
 
     [Fact]
