@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.68 (on dev; the release will be 2.0.0)
 
+*The walkthrough follows decisions 399, 421 and 424 (no product change).* Its steps for a row click (opens the side panel), choosing rows (explorer boxes on wide, the action pill's count), the pill's delete button, the phone's pill and the one event stream per address check what those decisions made on purpose.
+
 *The desk's app icons are themed (decision 468, the owner's choice of 11 December).* Every app icon of the desk is one symbol of the kit's icon set in the tint of the theme (the same for every app), in the one shape; an app without a symbol shows its first letter. A family app announces its symbol as `base_symbol` in its manifest, and the desk reads it (small, cached, never waited for). The pictures of the apps are gone from the desk.
 
 *The home screen of a phone is arranged like the Pixel launcher (decision 469).* The names show under the icons, the glance, widgets and apps scroll together, holding an icon opens its menu and dragging arranges (order, folders, the dock of four, "Remove"), holding an app in the drawer carries it onto the home screen, a swipe up opens the drawer; the home screen does not scroll as a whole (widgets in their own box, the apps above the dock), icons make room while dragging, changes refresh the parts in place, and the phone's drawer is one flat A to Z grid. New service kind `home` of `POST /api/desk`, new script `Home.js`.
