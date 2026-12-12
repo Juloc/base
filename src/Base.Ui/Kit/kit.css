@@ -4448,7 +4448,5 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 .sheet.as-page, .sheet.as-page:not(.cat-demo *) { animation: none; }
 .sheet.as-page::before { content: none; display: none; }
 
-/* ---- decision 482: the fill of an option (hover, selected) is inset, so neighbours never touch; the border is clear and takes no fill ---- */
-.dd-option, .menu-item { border-block: 2px solid transparent; background-clip: padding-box; }
-.menu-item { min-height: calc(var(--control-h) + 4px); }
-.dd-option { min-height: 46px; }
+/* ---- decision 482: neighbouring options never touch: a gap of 2 px above and below each (a margin, so the hover and selected fill stays inside) ---- */
+.dd-option, .menu-item { margin-block: calc(var(--s1) / 2); }
