@@ -91,6 +91,6 @@ The big interactive parts, each server markup that works without script: `Toast`
 | app icon in one shape (`--ico-r`) | built (slice 2) | `AppIcon`, `.ico` |
 | grid of apps: favourites, folders, tiles, a search that is a GET form | built (slice 2) | `AppGrid`, `AppTile`, `AppFolder` (a popover), `AppEntry`, `AppSearch`, `DeskState` |
 | desktop frame: menu bar, wall, windows, popovers (start, notices, person) | built (slice 4) | `DeskFrame`, `DeskWin`, `PageBody.Desktop` |
-| dock at the bottom, left or right | built (slice 4) | `DeskDock` |
+| taskbar at the bottom (decision 500; the dock sides are gone) | built | `DeskDock`, `b-clock` (`Clock.js`) |
 | launcher of a phone: glance, widgets, favourites, search pill, app drawer, recent apps | built (slice 4) | `Launcher` |
 | context menu on app, dock item, window, desktop (right click, long press, Menu key) | built (slice 5) | `ContextMenu`, `b-context` (`ContextMenu.js`) |
