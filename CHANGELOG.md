@@ -4,9 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
-
-*The phone's top bar is calm (decision 470, the owner's decision of 11 December).* Below 900 px both frames show the way back, one title, the page's slot and a ⋮ menu with Notifications (and the unread count), Settings and the account; a dot on the ⋮ tells of unread notifications. The brand, bell, gear and person button leave the phone's bar, and the page's big heading and sub text step aside when the bar carries the title (the page's actions stay). New text `shell.head_more`. *Charts can be bars (decision 471):* `Chart.Kind` is `Area` (default), `Bars` or `BarsHorizontal`. *`FileDrop.Capture` (decision 472)* opens the camera on a phone. *Six icons (decision 473):* image, video, music, archive, share, link, and `Ic.Image` and the others. *The thumb door (decision 474)* answers the picture icon, not a 404, for a picture whose thumbnail is not there.
+## 2.0.0-dev.70 (on dev; the release will be 2.0.0)
 
 *Fix round 1 of the user test of 12 December (decisions 477 to 481).* A phone can sign out (the ⋮ menu, and a card on `/account`). The pill has at most five slots, the fifth "More" with the rest; the "+" sits above the pill. A page of the base that is no place marks no place (`/notifications`, `/account`, the settings). Error pages use the signed-in person's language. Menus stay on screen and 8 px from what opens them, toasts are solid and appear under the bar on a phone, switch hints wrap, `scroll-padding-top` follows the bar, and the space under the bar is the same everywhere. A dialog on its own address shows its title once on a phone and keeps its foot in one row.
 
@@ -14,7 +12,19 @@ what apps rely on; such changes are marked **Breaking**.
 
 **What breaks:** nothing for the wide layout. A page that styled `.head-bell`, `.person-button` or `.top-gear` on a phone finds them hidden there; a test that expects 404 from `/files/<id>/thumb` of a picture without a thumbnail now gets 200 `image/svg+xml`.
 
+*An app can show its own sub-items as pills in the desk's dock (decision 475).* `BaseAppOptions.Dock = true` (with `Embeddable`) puts `"base_dock": true` in the manifest; the desk then listens to messages from that app's window only (the iframe it made, exactly the app's origin, text in a fixed shape, at most 50 items, an optional small PNG icon), draws them as pills right of the app's dock icon, and passes a click back to that frame alone. The app's side is `Kit/dock.js`: `baseDock.set(items)` and `baseDock.onPick(fn)`, loaded by the page itself when the app opted in. New catalogue entry "Dock pills of an app", new `.d-pills` and `.d-pill` in the kit. The phone's desk shows nothing of it.
+
+**What breaks:** nothing. An app that does not set `Dock` is never heard and its pages are as before. The desk now reads the manifest of every listed app once per 6 hours (it did for apps without a host symbol only). Review fixes: a window restored before the manifest was cached learns `data-dock` from the server's own page when its app first sends and is then asked to send again (no reload needed); the helper `dock.js` applies the desk's limits (valid unique ids, count 0 to 99, title cut, at most 50 items) so one bad item never drops all pills; the desk cuts a huge title by length first and looks at one message per window per animation frame; a manifest that was read counts as an answer for the full 6 hours (also with no symbol and no dock), so listings start no new fetch.
+
+*The walkthrough cleans up and queues itself (decision 476).* It removes the picture folders of a checkout that is gone; `tools/check.sh` and `tools/walkthrough.sh` run in a slot of the job queue `devq` where it exists, and a walkthrough inside a check shares the check's slot.
+
+## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
+
+*The phone's top bar is calm (decision 470, the owner's decision of 11 December).* Below 900 px both frames show the way back, one title, the page's slot and a ⋮ menu with Notifications (and the unread count), Settings and the account; a dot on the ⋮ tells of unread notifications. The brand, bell, gear and person button leave the phone's bar, and the page's big heading and sub text step aside when the bar carries the title (the page's actions stay). New text `shell.head_more`. *Charts can be bars (decision 471):* `Chart.Kind` is `Area` (default), `Bars` or `BarsHorizontal`. *`FileDrop.Capture` (decision 472)* opens the camera on a phone. *Six icons (decision 473):* image, video, music, archive, share, link, and `Ic.Image` and the others. *The thumb door (decision 474)* answers the picture icon, not a 404, for a picture whose thumbnail is not there.
+
 ## 2.0.0-dev.68 (on dev; the release will be 2.0.0)
+
+*The walkthrough follows decisions 399, 421 and 424 (no product change).* Its steps for a row click (opens the side panel), choosing rows (explorer boxes on wide, the action pill's count), the pill's delete button, the phone's pill and the one event stream per address check what those decisions made on purpose.
 
 *The desk's app icons are themed (decision 468, the owner's choice of 11 December).* Every app icon of the desk is one symbol of the kit's icon set in the tint of the theme (the same for every app), in the one shape; an app without a symbol shows its first letter. A family app announces its symbol as `base_symbol` in its manifest, and the desk reads it (small, cached, never waited for). The pictures of the apps are gone from the desk.
 

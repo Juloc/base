@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Base.Tests;
@@ -91,7 +92,7 @@ public partial class RuleFileTests
         Assert.Equal(["src/Base.Ui/Components/Script/dom.js"], writes.Order(StringComparer.Ordinal).ToArray());
     }
 
-    private static IEnumerable<string> PartScripts() => Files(["src"], "*.js").Where(f => Rel(f) != "src/Base.Ui/Kit/kit.js");     // kit.js is the kit's own one script: plain, no custom element, no import (KitDemoTests)
+    private static IEnumerable<string> PartScripts() => Files(["src"], "*.js").Where(f => Rel(f) is not ("src/Base.Ui/Kit/kit.js" or "src/Base.Ui/Kit/dock.js"));     // kit.js and dock.js (decision 475) are the kit's own plain scripts: no custom element, no import (KitDemoTests)
     // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/
     private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css"));
 
@@ -100,7 +101,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js" or "menu-at.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js" or "menu-at.js" or "DockFilter.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -187,6 +188,10 @@ public partial class RuleFileTests
         {
             var text = File.ReadAllText(file);
             var rel = Rel(file);
+            // a picture is read as the texts it carries (metadata, comments): runs of at least 12 printable characters; its pixels are no text,
+            // and a few random bytes can look like a mail address (a screenshot of the user test, 12 December)
+            if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico")
+                text = string.Join('\n', Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"[\x20-\x7e]{12,}").Select(m => m.Value));
             // a version of four numbers (a package) is no address
             if (rel == "Directory.Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
