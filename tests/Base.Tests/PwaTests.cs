@@ -12,6 +12,18 @@ public class PwaTests
     private static BaseAppOptions Options() => StartAppHost.Options;
 
     [Fact]
+    public async Task The_manifest_says_base_dock_only_for_an_app_that_declared_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using (var plain = await StartAppKit.StartAsync(db))
+            Assert.False(JsonDocument.Parse(await plain.Client.GetStringAsync("/manifest.webmanifest")).RootElement.TryGetProperty("base_dock", out _));
+        await using var docked = await StartAppKit.StartAsync(db, options: o => o with { Dock = true, Embeddable = true });
+        var m = JsonDocument.Parse(await docked.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
+        Assert.Equal(JsonValueKind.True, m.GetProperty("base_dock").ValueKind);
+        Assert.Throws<InvalidOperationException>(() => Describe.Check(StartAppHost.Options with { Dock = true }));      // the pills go to the hub that frames the app
+    }
+
+    [Fact]
     public async Task The_manifest_is_served_from_the_options_and_names_installable_icons()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

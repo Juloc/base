@@ -562,6 +562,22 @@ public sealed class OpenWidget(ReadCounts counts) : Widget
 
 The widget page has no shell, a transparent background and one box of the exact tile size (`wg-page`): use the kit's parts (`RowList` with `ListVariant.Dense`, `Meter`, `Spark`, `d-big` for a big number), keep a part's height inside the box, and give it no scroll. The text is the person's language through `Texts` as on every page. Your own desk (an app with `Desk`) lists its widgets with `WidgetCatalog.Own(options, c)`; a hub reads another app's with `WidgetCatalog.FromAbout(appId, appName, origin, about.widgets, language)` and passes both lists as `DeskFrame.WidgetCatalog` (the origin of the other app must be in `Frames`, else the tile is a link). The desk page also passes `WidgetsOpen = c.Query("widgets") == "1"` for the picker, and posts go to `ChangeDesk` as for the other changes of the desk.
 
+## Sub-items of an app in the desk's dock (decision 475, SEC-05)
+
+An app that shows a list of its own (for Remote: the windows of the remote machine) can show them as pills in the dock of the hub's desk, next to its icon. The desk only draws and passes clicks back; what the items mean stays the app's. Three steps:
+
+1. Declare it once: `Dock = true` in `BaseAppOptions` (it needs `Embeddable = true`; the start stops otherwise). The manifest then says `"base_dock": true`, the desk reads it like `base_symbol` (strict: the boolean `true` only, cached 6 hours), and only then listens to this app's window. An app that does not declare it is never heard.
+2. Send the list from the page's script. The page loads `dock.js` itself (first of the modules) and names the desk's origin, taken from the hub the app is connected to, in `<meta name="base-desk">`; nothing is sent when the page is not framed.
+
+```js
+baseDock.set([{ id: 'w1', title: 'Terminal', active: true, count: 2 }, { id: 'w2', title: 'Editor', active: false }]);   // replaces the pills; [] removes them
+const stop = baseDock.onPick((id) => activate(id));      // a click on a pill; the desk has brought the window to the front already
+```
+
+3. The shape is fixed: at most 50 items; `id` 1 to 64 of `A-Za-z0-9_.:-`, unique; `title` text (cut to 80 characters); `active` a boolean; `count` an integer 0 to 99 (optional); `icon` (optional) a `data:image/png;base64,...` of at most 16 KB, else the item shows a letter. One bad item drops the whole message (a half list would lie). Send the full list again after every change; the desk replaces what it shows, removes it when the window closes and asks again (`base.dock.hello`, answered by `dock.js`) after every load of the frame.
+
+How it stays safe: the desk takes a message only from the iframe it made for that app, from exactly that app's origin, and only if the app opted in; it draws with `textContent` and sets the one image by property, never markup; a click goes to that frame alone with its exact origin as target, never `"*"`. `dock.js` posts to `window.parent` with the desk's origin as target and hears only that parent. The phone's desk shows nothing of this at first. The window of an app is marked by the desk once its manifest has been read (the first page after the app starts may come without; the next one has it).
+
 ## An app that is itself a hub or a sign-in centre (decision 400)
 
 Four small things the move of JulOS needed; any app may use them.
