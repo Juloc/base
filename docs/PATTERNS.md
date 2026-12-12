@@ -53,7 +53,7 @@ It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 4
 - **Several things from a list:** tick boxes in rows. Choosing rows starts with **Select** on a phone (on a PC the boxes are always there); the action pill then shows the count and the actions for the selection.
 - **A place in the app:** the menu. On a PC that is the side menu; on a phone it is the pill with at most five slots, which with six or more places means four places and "More". An app has at most about seven places. Sub-parts of a page are tabs at the top of the page (UI-11), at most about four; more become sections inside a tab.
 
-![P5 at 375](patterns/p5-choose-375.jpg) ![P5 at 1440](patterns/p5-choose-1440.png)
+![P5 at 375](patterns/p5-choose-375.jpg) ![P5 at 1440](patterns/p5-choose-1440.png) ![P5 More menu at 375](patterns/p5-more-375.jpg)
 
 ## P6 · Where things are (apps)
 
@@ -66,6 +66,8 @@ It builds on the rules the owner already chose (UI-10 to UI-28, decisions 421, 4
 ![P6 at 375](patterns/p6-where-375.jpg) ![P6 toast at 375](patterns/p6-where-toast-375.jpg) ![P6 at 1440](patterns/p6-where-1440.png)
 
 ## D1 to D4 · The desk
+
+![Desk at 1440](patterns/p-desk-1440.png)
 
 - **D1 Taskbar (PC).** One bar at the bottom: the start button, pinned apps, and the open windows grouped per app. Hovering shows a preview, and an app with several windows shows the list of its windows. The clock and the tray sit at the right. Everything that is open is in this one place.
 - **D2 Only windows.** After the sign-in there is no page that replaces the desk. Every place of an app, including the desk's own settings, store and approvals and base's account and people pages, opens as a window. A window may have a list of sections on its left, like the settings of Windows 11.
