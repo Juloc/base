@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.70 (on dev; the release will be 2.0.0)
 
+*Fix: a dialog page that posts shows the next card in place.* `DialogHost.js` read `e.currentTarget` after its `await` (where it is null, and so equal to the unset `host`), so the answer of a card that is a page (the new authenticator, an invitation) opened a second dialog on top of it; it keeps the card it was posted from first. The walkthrough steps of the account and the invitation wait for the next card instead of a page load.
+
 *Fix round 1 of the user test of 12 December (decisions 477 to 482).* A phone can sign out (the ⋮ menu, and a card on `/account`). The pill has at most five slots, the fifth "More" with the rest; the "+" sits above the pill. A page of the base that is no place marks no place (`/notifications`, `/account`, the settings). Error pages use the signed-in person's language. Menus stay on screen and 8 px from what opens them, toasts are solid and appear under the bar on a phone, switch hints wrap, `scroll-padding-top` follows the bar, and the space under the bar is the same everywhere. A dialog on its own address shows its title once on a phone and keeps its foot in one row.
 
 **What breaks:** a page that styled `.shell-tabs.many` or counted on the pill scrolling finds one fixed row of five slots; `.pill-act` is absolutely placed above the pill below 900 px.
@@ -17,6 +19,16 @@ what apps rely on; such changes are marked **Breaking**.
 **What breaks:** nothing. An app that does not set `Dock` is never heard and its pages are as before. The desk now reads the manifest of every listed app once per 6 hours (it did for apps without a host symbol only). Review fixes: a window restored before the manifest was cached learns `data-dock` from the server's own page when its app first sends and is then asked to send again (no reload needed); the helper `dock.js` applies the desk's limits (valid unique ids, count 0 to 99, title cut, at most 50 items) so one bad item never drops all pills; the desk cuts a huge title by length first and looks at one message per window per animation frame; a manifest that was read counts as an answer for the full 6 hours (also with no symbol and no dock), so listings start no new fetch.
 
 *The walkthrough cleans up and queues itself (decision 476).* It removes the picture folders of a checkout that is gone; `tools/check.sh` and `tools/walkthrough.sh` run in a slot of the job queue `devq` where it exists, and a walkthrough inside a check shares the check's slot. It now keeps only the last run of each app (the disk ran full twice on 12 December). The app's log and build log are kept beside the pictures (`app.log`, `build.log`), also when the app did not start; every port and container name was already free per run (`127.0.0.1:0`, `walk-pg-<pid>`), so two checks side by side do not collide inside base's tools. Every throwaway PostgreSQL of base's tools now keeps its data in memory (a tmpfs, no Docker volume), is labelled `base.probe`, and each start removes the probes of a shell that is gone (`tools/probe-db.sh`, decision 476).
+
+*Fix round 2 (the family sheet, decisions 483 to 490).*
+- A dialog opens over the page with script (`DialogHost.js`, `LinkButton.Dialog`, `MenuItem.Link(dialog: true)`, `TableSelection.Dialog`) and stays a page without it; DIALOG-01 changes: this script opens the one modal. The page underneath loads again after a save; Back never returns to a saved form.
+- **The bin (decision 484).** `Bin` in Base.Data, `AddBinPurge`, `RestoreFile`/`/files/{id}/restore`, `common.undo`; a deleted file stays 30 days (was one); the delete of a file and of an entry posts at once and the toast has Undo. **What breaks:** `/files/{id}/delete` takes only a post (it was a question page).
+- **A confirm that names the thing (decision 485).** `Confirm.TitleValues`, `DialogCard.TitleValues`, `common.delete_for_good`, `TableSelection.Dialog`.
+- **Details on their own page (decision 486).** The start app's list has no side panel (UI-22 changes); `SidePanel` stays.
+- **The person menu (decision 487).** The person at the foot of the side menu is a button with a small menu (UI-14 changes); text `shell.look`.
+- **Settings in the app's menu (decision 488).** The menu of the settings areas is gone (UI-12 changes): `Place.Parent`, `SettingsAreas.Parent`, `ActionBar.ShowOnChangeOf`, groups "Personal" and "Administration". **What breaks:** a page that styled `.settings-mode` or `.nav-settings` finds neither.
+- **Page actions in the head on a computer; the row menu as a sheet on a phone (decision 489).** `ActionBar.InHeadWide`.
+- **The foot of a dialog (decision 490);** a dialog page has no cross on a phone and its bar arrow leads back.
 
 ## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
 

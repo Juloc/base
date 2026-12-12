@@ -24,6 +24,6 @@ public sealed class ReadMonthItems : Service<MonthQuery, IReadOnlyList<ItemRow>>
     }
 
     protected override async ValueTask<Result<IReadOnlyList<ItemRow>>> Run(Call<MonthQuery> c) =>
-        await c.Sql.QueryAsync("select id, title, note, done, created_at, due from sk_items where user_id = $1 and due between $2 and $3 order by due, done, id limit 300",
+        await c.Sql.QueryAsync("select id, title, note, done, created_at, due from sk_items where user_id = $1 and deleted_at is null and due between $2 and $3 order by due, done, id limit 300",
             static r => new ItemRow(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetBoolean(3), r.GetFieldValue<DateTimeOffset>(4), r.GetFieldValue<DateOnly>(5)), c.Ct, c.UserId, c.In.From, c.In.To);
 }

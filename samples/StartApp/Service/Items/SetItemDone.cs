@@ -17,8 +17,8 @@ public sealed class SetItemDone : Service<DoneChange, None>
     protected override async ValueTask<Result<None>> Run(Call<DoneChange> c)
     {
         var counts = await c.Tx.QueryAsync("""
-            with changed as (update sk_items set done = $3 where id = $1 and user_id = $2 and done is distinct from $3 returning 1)
-            select (select count(*) from changed), (select count(*) from sk_items where id = $1 and user_id = $2), (select title from sk_items where id = $1 and user_id = $2)
+            with changed as (update sk_items set done = $3 where id = $1 and user_id = $2 and deleted_at is null and done is distinct from $3 returning 1)
+            select (select count(*) from changed), (select count(*) from sk_items where id = $1 and user_id = $2 and deleted_at is null), (select title from sk_items where id = $1 and user_id = $2 and deleted_at is null)
             """, static r => (Changed: r.GetInt64(0), Exists: r.GetInt64(1), Title: r.IsDBNull(2) ? "" : r.GetString(2)), c.Ct, c.In.Id, c.UserId, c.In.Done);
         var (changed, exists, title) = counts[0];
         if (changed != 1) return exists == 1 ? Error.Conflict("item.unchanged", "The entry already is that way.") : Error.NotFound();
@@ -38,7 +38,7 @@ public sealed class UndoItemDone : Service<Guid, None>
 
     protected override async ValueTask<Result<None>> Run(Call<Guid> c)
     {
-        var changed = await c.Tx.ExecAsync("update sk_items set done = not done where id = $1 and user_id = $2", c.Ct, c.In, c.UserId);
+        var changed = await c.Tx.ExecAsync("update sk_items set done = not done where id = $1 and user_id = $2 and deleted_at is null", c.Ct, c.In, c.UserId);
         return changed == 1 ? new None() : Error.NotFound();
     }
 }

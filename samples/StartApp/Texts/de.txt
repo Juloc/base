@@ -35,11 +35,16 @@ settings.list = Merkliste
 settings.hide_done_hint = Gilt auf jedem Gerät, auf dem du angemeldet bist.
 hint.saved = Gespeichert.
 hint.deleted = Eintrag gelöscht.
+hint.item_trashed = Eintrag gelöscht.
+hint.item_restored = Eintrag zurückgeholt.
+hint.item_done = Eintrag abgehakt.
+hint.item_reopened = Eintrag wieder geöffnet.
 about.title = Über diese Seite
 about.text = Diese Seite ist für alle offen, auch ohne Anmeldung.
 items.counts = Zahlen der Liste
-items.bulk_delete_title = Diese Einträge löschen?
-items.bulk_delete_text = {n} Einträge werden endgültig gelöscht.
+items.bulk_delete_title = {n} Einträge endgültig löschen?
+items.bulk_delete_text = Sie sind dann für immer weg und nicht zurückzuholen: {titles}
+items.bulk_title = Einträge löschen
 hint.deleted_many = Einträge gelöscht.
 
 # die KI-Frage (1.0 Schritt 6b; die Worte der 0.x-Startapp)

@@ -1680,7 +1680,7 @@ public class ConnectTests
         Assert.Contains($"href=\"{list}/{id}/revoke\"", html);
         Assert.DoesNotContain(key, html);                                                       // never a key
         Assert.DoesNotContain(ConnectRules.Hash(key), html);                                    // not even its hash
-        Assert.Contains($"href=\"{list}\"", (await w.Kit.VisitAsync("/settings", w.Admin.Who)).Html);   // an area of the settings menu
+        Assert.Contains($"href=\"{list}\"", (await w.Kit.VisitAsync("/settings/connections", w.Admin.Who)).Html);   // an area under Connections (decision 488)
 
         // who: a member sees and does nothing; an app without connect has no such page
         var member = await w.Kit.AddPersonAsync("mia", "member");

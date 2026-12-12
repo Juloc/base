@@ -18,7 +18,7 @@ public sealed class CountItems : Service<None, ItemCounts>
     protected override async ValueTask<Result<ItemCounts>> Run(Call<None> c)
     {
         var rows = await c.Sql.QueryAsync(
-            "select count(*) filter (where not done)::int, count(*) filter (where done)::int, count(*)::int from sk_items where user_id = $1",
+            "select count(*) filter (where not done)::int, count(*) filter (where done)::int, count(*)::int from sk_items where user_id = $1 and deleted_at is null",
             static r => new ItemCounts(r.GetInt32(0), r.GetInt32(1), r.GetInt32(2)), c.Ct, c.UserId);
         return rows[0];
     }
