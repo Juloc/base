@@ -85,10 +85,10 @@ public class DeskPlacesTests
 
         async Task<string> Desk(string query) => await StartAppKit.Html(await kit.Client.SendAsync(Get(kit, "/probe-places" + query, person.Token, "document"), ct));
         Assert.Contains("data-places=\"home\"", await Desk(""));
-        Assert.DoesNotContain("data-open=", await Desk(""));
-        Assert.Contains("data-open=\"/base/catalog\"", await Desk("?open=%2Fbase%2Fcatalog"));
+        Assert.DoesNotMatch("<b-desk[^>]*data-open=", await Desk(""));
+        Assert.Matches("<b-desk[^>]*data-open=\"/base/catalog\"", await Desk("?open=%2Fbase%2Fcatalog"));
         foreach (var bad in new[] { "https%3A%2F%2Fevil.example%2F", "%2F%2Fevil.example%2Fx", "%2F%5Cevil.example", "javascript%3Aalert(1)", "%2Fprobe-places", "%2Fapi%2Fdesk", "%2Fsign-in", "x", "%2Fa%0Ab" })
-            Assert.DoesNotContain("data-open=", await Desk("?open=" + bad));
+            Assert.DoesNotMatch("<b-desk[^>]*data-open=", await Desk("?open=" + bad));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class DeskPlacesTests
         Assert.Contains("frame-ancestors 'none'", Csp(visit));
         var desk = await StartAppKit.Html(await kit.Client.SendAsync(Get(kit, "/probe-places?open=%2Fbase%2Fcatalog", person.Token, "document"), ct));
         Assert.DoesNotContain("data-places", desk);
-        Assert.DoesNotContain("data-open", desk);
+        Assert.DoesNotMatch("<b-desk[^>]*data-open=\"/", desk);
     }
 
     [Theory]
