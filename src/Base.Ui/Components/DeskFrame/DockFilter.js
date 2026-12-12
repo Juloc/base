@@ -23,8 +23,9 @@ export function cleanIcon(v) {
   return v;
 }
 
-/** the title cut to MAX_TITLE characters (not in the middle of a character) */
+/** the title cut to MAX_TITLE characters (not in the middle of a character); a string over 4 * MAX_TITLE units is cut first, so its length costs nothing */
 export function cutTitle(s) {
+  if (s.length > 4 * MAX_TITLE) s = s.slice(0, 4 * MAX_TITLE);      // before Array.from: a huge string is never walked whole (a character takes at most two units)
   const chars = Array.from(s);
   return chars.length > MAX_TITLE ? chars.slice(0, MAX_TITLE).join('') : s;
 }

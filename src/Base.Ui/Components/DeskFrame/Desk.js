@@ -213,9 +213,45 @@ class BDesk extends HTMLElement {
     // the window is found by the source of the message: the frame this desk made, never a name in the message
     const win = this.#all.find((w) => { const f = this.#frameOf(w); return f && f.contentWindow && f.contentWindow === e.source; });
     if (!win) return;
-    const items = acceptDock(e, this.#frameOf(win).contentWindow, this.#originOf(win), win.hasAttribute('data-dock'));
-    if (items) this.#pill(win, items);
+    if (!win.hasAttribute('data-dock')) { this.#learn(win); return; }
+    // at most one message per window is looked at per animation frame: the last one wins, a flood costs nothing more
+    this.#queue.set(win, { data: e.data, origin: e.origin, source: e.source });
+    if (!this.#frame) this.#frame = requestAnimationFrame(this.#flush);
   };
+
+  #queue = new Map();           // window -> the last message not yet looked at
+  #frame = 0;
+  #asked = new Map();           // app id -> the time of the last look at the server's answer (at most one per 15 s)
+
+  #flush = () => {
+    this.#frame = 0;
+    const queue = [...this.#queue];
+    this.#queue.clear();
+    for (const [win, e] of queue) {
+      const frame = this.#frameOf(win);
+      if (!win.isConnected || !frame) continue;
+      const items = acceptDock(e, frame.contentWindow, this.#originOf(win), win.hasAttribute('data-dock'));
+      if (items) this.#pill(win, items);
+    }
+  };
+
+  // A window the server wrote before the manifest of its app was cached has no data-dock. The desk learns it later from the server's own
+  // answer (the same page, read again, never parsed into the document): when the window or a link of that app carries data-dock there, the
+  // window gets it and the app is asked to send again. The origin and source checks stay as they are; the message that came is dropped.
+  async #learn(win) {
+    const id = win.dataset.app;
+    if (!id || (this.#asked.get(id) ?? 0) > Date.now() - 15000) return;
+    this.#asked.set(id, Date.now());
+    try {
+      const r = await fetch(location.pathname + location.search, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
+      if (!r.ok) return;
+      const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+      const known = [...doc.querySelectorAll('[data-app][data-dock]')].some((n) => n.dataset.app === id);
+      if (!known || !win.isConnected) return;
+      win.setAttribute('data-dock', '');
+      this.#hello(win);
+    } catch { /* offline: the next message tries again */ }
+  }
 
   // the app is asked to send its items again (after the frame loaded): to that frame only, to its exact origin
   #hello(win) {

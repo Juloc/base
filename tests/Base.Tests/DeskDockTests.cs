@@ -21,6 +21,8 @@ public class DeskDockTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "DockFilter.js"), Path.Combine(dir.FullName, "DockFilter.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-filter.test.mjs"), Path.Combine(dir.FullName, "dock-filter.test.mjs"));
+            File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dock-helper.test.mjs"), Path.Combine(dir.FullName, "dock-helper.test.mjs"));
+            File.Copy(Repo.Path_("src", "Base.Ui", "Kit", "dock.js"), Path.Combine(dir.FullName, "dock.src.js"));
             var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", dir.FullName]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
@@ -38,7 +40,9 @@ public class DeskDockTests
         Assert.DoesNotContain("innerHTML", desk);
         Assert.DoesNotContain("outerHTML", desk);
         Assert.DoesNotContain("insertAdjacentHTML", desk);
-        Assert.DoesNotContain("DOMParser", desk);
+        Assert.Single(Regex.Matches(desk, "DOMParser"));                                       // only to read the server's own page for data-dock (the parsed document is never inserted)
+        Assert.DoesNotContain("importNode(doc", desk);
+        Assert.Contains("requestAnimationFrame(this.#flush)", desk);                           // one message per window per frame
         Assert.DoesNotContain("createContextualFragment", desk);
         Assert.Single(Regex.Matches(desk, @"addEventListener\('message'"));                    // ONE listener
         Assert.Contains("acceptDock(e, ", desk);

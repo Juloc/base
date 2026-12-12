@@ -1,7 +1,7 @@
 // The filter of the desk's dock messages (decision 475), run by DeskDockTests in node: DockFilter.mjs is a copy of Components/DeskFrame/DockFilter.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { acceptDock, cleanIcon, MAX_ITEMS, MAX_TITLE, MAX_ICON } from './DockFilter.mjs';
+import { acceptDock, cleanIcon, cutTitle, MAX_ITEMS, MAX_TITLE, MAX_ICON } from './DockFilter.mjs';
 
 const APP = 'https://remote.example';
 const frame = {};                       // stands for the contentWindow of the app's iframe
@@ -116,4 +116,14 @@ test('the icon is a small PNG data address; any other icon is dropped, the item 
   without('data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(16360 - 11 + 4));         // one block over the limit
   without(5); without(null); without({}); without(['x']);
   assert.notEqual(cleanIcon('data:image/png;base64,iVBORw0KGgo' + 'A'.repeat(16360 - 11)), null);     // the limit itself is allowed
+});
+
+test('a huge title is cut by its length before it is walked, and still gives MAX_TITLE characters', () => {
+  const big = 'a'.repeat(5_000_000);
+  const t0 = Date.now();
+  const r = ok(msg([item({ title: big })]));
+  assert.equal(r[0].title.length, MAX_TITLE);
+  assert.ok(Date.now() - t0 < 500);
+  assert.equal(ok(msg([item({ title: '😀'.repeat(1000) })]))[0].title, '😀'.repeat(MAX_TITLE));      // not in the middle of a character
+  assert.equal(cutTitle('x'.repeat(4 * MAX_TITLE + 1)).length, MAX_TITLE);
 });

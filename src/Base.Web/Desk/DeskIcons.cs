@@ -139,7 +139,7 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
             else
             {
                 var kept = symbol ?? before?.Symbol;
-                slot.Sym = new Sym(kept, app.Origin, time.GetUtcNow() + (symbol is null && !dock ? FailedFor : GoodFor), dock);
+                slot.Sym = new Sym(kept, app.Origin, time.GetUtcNow() + (body is null ? FailedFor : GoodFor), dock);      // a manifest that was read is an answer (also "no symbol, no dock") for the full time; only a failed fetch is asked again soon
             }
         }
         finally { slot.SymGate.Release(); }

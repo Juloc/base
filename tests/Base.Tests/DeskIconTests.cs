@@ -174,6 +174,27 @@ public class DeskIconTests
         Assert.False(icons.Dock("remote"));
     }
 
+    [Fact]
+    public async Task A_manifest_that_was_read_answers_for_the_full_time_even_without_symbol_and_dock_and_listings_start_no_new_fetch()
+    {
+        var handler = new Handler(_ => Json("{\"name\":\"x\"}"));
+        var time = new FakeTime();
+        var icons = new DeskIcons(id => id == "remote" ? new ForeignAppIcon("http://remote.example:8080", null) : null, new DeskIconHttp(new HttpClient(handler)), time);
+        AppEntry A(string id) => new(id, id, "/icon.svg", "/");
+        await icons.SymbolAsync("remote", Ct);
+        var before = handler.Calls;
+        time.Advance(FailedFor() + TimeSpan.FromMinutes(1));          // past the short time of a failed fetch
+        for (var i = 0; i < 20; i++) icons.Fill([A("remote")]);
+        await Task.Delay(100, Ct);
+        Assert.Equal(before, handler.Calls);
+        time.Advance(DeskIcons.GoodFor);                                // the 6 h refresh stays
+        icons.Fill([A("remote")]);
+        await Task.Delay(200, Ct);
+        Assert.True(handler.Calls > before);
+    }
+
+    private static TimeSpan FailedFor() => DeskIcons.FailedFor;
+
     private sealed class FakeTime : TimeProvider
     {
         private DateTimeOffset _now = DateTimeOffset.UtcNow;
