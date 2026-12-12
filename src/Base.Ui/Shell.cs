@@ -364,6 +364,13 @@ internal static class ShellFrame
         Initial(ref h, caller.Name);
         h.Open(Tag.Span); h.Class("grow"u8); h.Text(caller.Name); h.Open(Tag.Span); h.Class("sr-only"u8); h.Text(" ("); h.T("shell.account"); h.Text(")"); h.Close(Tag.Span); h.Close(Tag.Span);
         h.Close(Tag.A);
+        // a phone has no person menu: "Sign out" is the last line here (a form, so it works without script; decision 477)
+        Form.Begin(ref h, "/sign-out", "");
+        h.Open(Tag.Button); h.Class("menu-item"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.Role, "menuitem");
+        Icon.Write(ref h, Ic.Logout);
+        h.Open(Tag.Span); h.Class("grow"u8); h.T("shell.sign_out"); h.Close(Tag.Span);
+        h.Close(Tag.Button);
+        h.Close(Tag.Form);
         h.Close(Tag.Div);
     }
 
