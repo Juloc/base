@@ -1,4 +1,4 @@
-# The family's patterns (draft for the owner, 12 December 2026)
+# The family's patterns (agreed with the owner, 12 December 2026)
 
 One way for each kind of step, so a person who has learned it in one app finds it the same in all others. Two parts with their own rules:
 
@@ -76,12 +76,15 @@ The owner (12 December): no side panel for details; each item has its own page.
 - **D3 Windows on request.** An app inside a window can ask the desk to open another window with an address (a checked message), so it needs no tab row of its own. A link typed into the address bar opens the desk with that window.
 - **D4 Phone.** The home screen has several pages with dots, a wallpaper, and widgets placed in the grid. A swipe down from the top shows the notifications and quick settings. An open app fills the screen, and Back returns to the home screen. The recents list is the phone's "everything that is open".
 
-## Questions for the owner (where apps and desk meet, or where a rule of his would change)
+## The owner's decisions (12 December 2026)
 
-1. **Remote's sessions on the desk.** Should they become windows of the Remote app in the taskbar's list of its windows (recommended: one place for everything that is open), or stay pills next to Remote's dock icon (decision 475, built today)?
-2. **An app inside a desk window** keeps its own menu (side menu or pill) but has no tab row or window system of its own (recommended). Is that right?
-3. **The account menu on a PC.** Keep Settings and the person in the foot of the side menu, where the person opens a small menu with Account, Look and Sign out (recommended), or use the phone's ⋮ on the PC too?
-4. **Tiles for things you start** (apps, Remote's connections) and rows for data (entries, files, routes)? Recommended: yes, tiles only for what is started like a program.
+The owner said yes to this sheet ("Ja, bauen") with his changes to P2 (details on their own page) and to the menus (a small gap between options). He answered the open questions:
+
+1. **Remote's sessions** become windows of the Remote app in the taskbar, which shows the list of its windows as Windows 11 does. The dock pills of decision 475 give way to this.
+2. **The settings** stay inside the app's normal menu as a page with sections, so the app's menu stays visible. UI-12 changes.
+3. **The person button on a PC** opens a small menu with Account, Look and Sign out, as on the desk.
+4. **An app inside a desk window** keeps its own menu but has no tab row or window system of its own (the recommendation, not asked again).
+5. **Tiles for things you start** (apps, Remote's connections) and rows for data: the recommendation, still to be confirmed when the parts are built.
 
 ## What changes in the apps (after the owner's yes)
 
@@ -90,4 +93,5 @@ The owner (12 December): no side panel for details; each item has its own page.
 - **The round "+"** sits at the bottom right above the pill on a phone and in the page head on a PC (P1).
 - **The phone pill** gets "More"; Caddy's eight protection tabs become sections (P5).
 - **The settings** get one connections page and the "Administration" group (P6).
-- **JulOS** turns all its places into windows; Remote's sessions follow question 1 (D1 to D3).
+- **JulOS** turns all its places into windows, and Remote's sessions become windows in the taskbar (D1 to D3).
+- **The rules** UI-12 (settings), UI-14 (the person button) and UI-22 (side panel) change with the first parts that follow this sheet.
