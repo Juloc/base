@@ -89,6 +89,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             Explorer = true,
             Key = "items",
             Head = bar,
+            KeepHeadWhenEmpty = filtered,
             Foot = shown,
             Sort = new TableSort(_sort.Key, _sort.Descending, Address(_openParam, null, withSort: false)),
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)

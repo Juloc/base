@@ -4495,3 +4495,45 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
   .t-explorer:has(.t-more .menu-wrap[open]) { position: relative; z-index: 70; }     /* above the pill: the table is a stacking context of its own */
   .t-explorer .t-more .menu-wrap[open]::after { content: ""; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }
 }
+
+/* ---------- Round 2b (night 12 Dec): rows, ticks, tables, toolbars, tap targets ---------- */
+/* 1. One tick column (A07, A09, K13): a done button and an open tick are the same box on a phone (44 px, the explorer's 28 px slot rule made the done one narrower),
+   and on a wide table an open row has its tick too, the same round look at the size of a slot (before, the open tick was hidden there). */
+@container t-table (max-width: 639px) {
+  .t-explorer .table.rich tr.t-row .t-acts > form > .btn.sm:is(.tick, .done) { width: var(--touch); min-width: var(--touch); height: var(--touch); min-height: var(--touch); }
+}
+@container t-table (min-width: 640px) {
+  .table.rich .t-acts .btn.sm.tick .btn-text { display: none; }
+  .table.rich .t-acts .btn.sm:is(.tick, .done) { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--accent-ink); }
+  .t-explorer .table.rich tr.t-row .t-acts > form > .btn.sm:is(.tick, .done) { width: var(--t-slot); min-width: var(--t-slot); height: var(--t-slot); min-height: var(--t-slot); }
+  .table.rich .t-acts .btn.sm:is(.tick, .done)::after { content: none; }
+  .table.rich .t-acts .btn.sm:is(.tick, .done)::before { content: ""; grid-area: 1 / 1; width: 22px; height: 22px; border-radius: 50%; background: var(--track); transition: background var(--dur-m) var(--ease); }
+  .table.rich .t-acts .btn.sm:is(.tick, .done) .icon { grid-area: 1 / 1; width: 15px; height: 15px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; color: var(--on-accent); transition: stroke-dashoffset 0.22s var(--ease-soft); }
+  .table.rich .t-acts .btn.sm.done::before { background: var(--accent-fill); }
+  .table.rich .t-acts .btn.sm.done .icon { stroke-dashoffset: 0; }
+  .table.rich .t-acts .btn.sm.tick:hover .icon { stroke-dashoffset: 0; color: var(--accent-ink); opacity: 0.6; }
+  .table.rich .t-acts .btn.sm:is(.tick, .done):hover { background: none; }
+}
+/* A10: choosing rows is not ticking them off. While a table chooses, its rows' own tick or done button steps aside (one circle per row), and the box to choose with is a rounded square, so
+   a chosen row never looks like a done entry; the state stays in the second line. */
+b-table.selecting .table.rich .t-acts > form:has(.btn.sm:is(.tick, .done)) { display: none; }
+b-table .c-sel .t-check::before { border-radius: 8px; }
+b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border-color: transparent; }
+b-table .c-sel .t-check:checked::after { border-color: var(--on-accent); }
+/* K18, A06: a title wraps to two lines and ends in dots after that (it was cut to one line at every size); a name without a space (a file name) breaks where it must */
+.table.rich td.c-title .t-text:not(.wrap), .t-explorer .table.rich td.c-title .t-text:not(.wrap) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; }
+/* Remote: the group row of a plain rich table on a phone is one row (the title, then the buttons at the right), not four stacked cells of 50 px (a 250 px block) */
+@container t-table (max-width: 639px) {
+  .table.rich tr.t-group { display: flex; align-items: center; }
+  .table-panel:not(.t-explorer) .table.rich tr.t-group { background: var(--surface-1); }
+  .table-panel:not(.t-explorer) .table.rich tr.t-group > td { background: transparent; }
+  .table.rich tr.t-group > td { height: auto; min-height: 50px; }
+  .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
+  .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
+  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-hid, :empty) { display: none; }
+  /* Remote: a table whose row link opens something else (or that asks for it, ShowActionsOnPhone) keeps the row's quiet buttons on a phone: there is no row page to reach them from */
+  .table.rich.t-showq .t-acts .btn.quiet:not(.done) { display: inline-flex; }
+  .t-explorer .table.rich.t-showq tr.t-row > td.c-act { display: block; grid-area: 1 / 4; }
+  .t-explorer .table.rich.t-showq tr.t-row .t-acts { display: inline-flex; }
+  .t-explorer .table.rich.t-showq tr.t-row .t-acts > :not(.t-more) { grid-area: auto; }
+}
