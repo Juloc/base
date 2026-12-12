@@ -851,14 +851,27 @@ var skippedBehaviours = new List<string>();
         });
         await SetView(1440, 900);
 
-        await BehaveOwn("a click anywhere on a row opens its side panel (wide)", async expect =>
+        await BehaveOwn("a click anywhere on a row opens the entry's own page (wide)", async expect =>
         {
             await Open(address + "/");
             var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
             expect(href is not null, "the list has no row with a link");
-            await Click("tbody tr.t-row td.c-col.t-from-m", 0);        // the cell of the creation time: not a link, not a button (decisions 399, 421: the explorer opens the row's side panel, the address gets panel=)
-            expect(await Until("location.search.includes('panel=') && document.querySelector('b-panel') !== null", 4000), $"the click on the row did not open the side panel (address {await Eval("location.pathname + location.search")})");
-            expect(await Eval("location.pathname") == "/", "the click on the row left the list page");
+            await Click("tbody tr.t-row td.c-col.t-from-m", 0);        // the cell of the creation time: not a link, not a button (decision 486: a row opens the item's own page, there is no side panel)
+            expect(await Until($"location.pathname === {System.Text.Json.JsonSerializer.Serialize(href)}", 4000), $"the click on the row did not open the entry's page (address {await Eval("location.pathname + location.search")})");
+            expect(await Eval("document.querySelector('b-panel') === null") == "true", "a side panel was opened");
+        });
+
+        // a dialog over the page (decision 483): the link opens the card over the list, Escape closes it, the list stays where it was
+        await BehaveOwn("a link to a dialog opens it over the page with script; Escape closes it and the list stays (wide)", async expect =>
+        {
+            await Open(address + "/");
+            await Click("a[href='/items/new']", 0);
+            expect(await Until("document.querySelector('dialog.sheet.blocking[open]') !== null", 4000), "the dialog did not open over the list");
+            expect(await Eval("location.pathname") == "/", "the dialog changed the page's address");
+            expect(await Eval("document.querySelector('dialog.sheet.blocking .sheet-title')?.textContent?.trim() ?? ''") != "", "the dialog has no title");
+            await Press("Escape");
+            expect(await Until("document.querySelector('dialog.sheet.blocking') === null", 3000), "Escape did not close the dialog");
+            expect(await Eval("location.pathname") == "/", "closing the dialog left the list");
         });
 
         // a dialog written as a page (DIALOG-01): Escape follows its cancel link like a click (1.4.1, the owner's kit point 6), and the foot never covers the last field (phone and wide)

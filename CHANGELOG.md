@@ -20,6 +20,13 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Fix round 2 (the family sheet, decisions 483 to 490).*
 - A dialog opens over the page with script (`DialogHost.js`, `LinkButton.Dialog`, `MenuItem.Link(dialog: true)`, `TableSelection.Dialog`) and stays a page without it; DIALOG-01 changes: this script opens the one modal. The page underneath loads again after a save; Back never returns to a saved form.
+- **The bin (decision 484).** `Bin` in Base.Data, `AddBinPurge`, `RestoreFile`/`/files/{id}/restore`, `common.undo`; a deleted file stays 30 days (was one); the delete of a file and of an entry posts at once and the toast has Undo. **What breaks:** `/files/{id}/delete` takes only a post (it was a question page).
+- **A confirm that names the thing (decision 485).** `Confirm.TitleValues`, `DialogCard.TitleValues`, `common.delete_for_good`, `TableSelection.Dialog`.
+- **Details on their own page (decision 486).** The start app's list has no side panel (UI-22 changes); `SidePanel` stays.
+- **The person menu (decision 487).** The person at the foot of the side menu is a button with a small menu (UI-14 changes); text `shell.look`.
+- **Settings in the app's menu (decision 488).** The menu of the settings areas is gone (UI-12 changes): `Place.Parent`, `SettingsAreas.Parent`, `ActionBar.ShowOnChangeOf`, groups "Personal" and "Administration". **What breaks:** a page that styled `.settings-mode` or `.nav-settings` finds neither.
+- **Page actions in the head on a computer; the row menu as a sheet on a phone (decision 489).** `ActionBar.InHeadWide`.
+- **The foot of a dialog (decision 490);** a dialog page has no cross on a phone and its bar arrow leads back.
 
 ## 2.0.0-dev.69 (on dev; the release will be 2.0.0)
 

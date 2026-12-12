@@ -8,7 +8,6 @@
 /items/import?done=3
 /items/{{select id from sk_items order by id limit 1}}
 /items/{{select id from sk_items order by id limit 1}}/edit
-/items/{{select id from sk_items order by id limit 1}}/delete
 /about
 /base/catalog
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
@@ -52,10 +51,9 @@
 /settings/ai-tools
 /settings/ai-tools/set_item_done
 /settings/ai-activity
-# the file part (decision 407): the page of the files, the page that shares one, the question before deleting it and before taking a link back
+# the file part (decision 407): the page of the files, the page that shares one and the question before taking a link back (deleting a file is a post with an Undo)
 /files
 /files/00000000-0000-7000-8000-0000000000f1/share
-/files/00000000-0000-7000-8000-0000000000f2/delete
 /files/links/00000000-0000-7000-8000-0000000000f9/revoke
 # the timeline (decision 413): this month, and a month far away that holds nothing
 /timeline

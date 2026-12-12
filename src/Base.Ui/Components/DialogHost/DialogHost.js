@@ -76,7 +76,7 @@ async function post(e) {
   const data = new FormData(form, e.submitter);
   const multipart = (form.enctype || '').startsWith('multipart');
   let got = {};
-  try { got = await send(dialogUrl(form.action, location.href) || location.pathname, { method: 'POST', body: multipart ? data : new URLSearchParams(data) }); } catch { /* below */ }
+  try { got = await send(dialogUrl((e.submitter && e.submitter.formAction) || form.action, location.href) || location.pathname, { method: 'POST', body: multipart ? data : new URLSearchParams(data) }); } catch { /* below */ }
   if (got.card) { if (e.currentTarget === host) show(got.card); else fill(e.currentTarget, got.card); return; }
   if (got.to) { if (e.currentTarget === host) await done(got.to); else location.replace(dialogUrl(got.to, location.href) || '/'); return; }
   form.submit();

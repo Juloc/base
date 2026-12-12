@@ -1,0 +1,78 @@
+namespace Base.Tests;
+
+/// <summary>The rules the family sheet of 12 December changed (decisions 486 to 488): UI-12 the settings, UI-14 the person menu, UI-22 the row.</summary>
+public partial class UiRuleTests
+{
+    private static async Task<string> BodyAsync(StartAppKit kit, string url, TestPerson who)
+    {
+        var request = kit.Get(url, who.Token);
+        request.Headers.Add("Accept", "text/html,application/xhtml+xml");
+        var response = await kit.Client.SendAsync(request, TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task The_settings_are_one_page_with_the_menu_staying_and_every_sub_page_goes_back_to_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var admin = await kit.AddPersonAsync("Test Admin", "admin", "en");
+        var member = await kit.AddPersonAsync("Test Member", "member", "en");
+
+        var settings = await BodyAsync(kit, "/settings", admin);
+        Assert.Contains("<h1 class=\"page-title\">Settings</h1>", settings);
+        Assert.DoesNotContain("nav-settings", settings);                       // the menu of the app stays: no second menu of areas
+        Assert.DoesNotContain("settings-mode", settings);
+        Assert.Contains("href=\"/overview\"", settings);                       // the places of the app are still in the menu
+        Assert.Contains("class=\"area-list\"", settings);
+        var personal = settings.IndexOf("Personal", StringComparison.Ordinal);
+        var administration = settings.IndexOf("Administration", StringComparison.Ordinal);
+        Assert.True(personal > 0 && administration > personal, "the personal areas come first, then the group Administration");
+        Assert.DoesNotContain("Administration", await BodyAsync(kit, "/settings", member));      // only administrators see it
+
+        foreach (var sub in new[] { "/account", "/settings/appearance", "/settings/installation", "/settings/connections" })
+        {
+            var html = await BodyAsync(kit, sub, admin);
+            var back = html.IndexOf("class=\"page-back\"", StringComparison.Ordinal);
+            Assert.True(back > 0 && html.Substring(back, 200).Contains("href=\"/settings\"", StringComparison.Ordinal), sub + ": the way back leads to the settings");
+            Assert.DoesNotContain("nav-settings", html);
+        }
+        // Save and Cancel appear only once something has changed (script): the bar carries the element that hides it until then
+        Assert.Contains("<b-changed", settings);
+        var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
+        Assert.DoesNotContain("SettingsNav(", shell);
+    }
+
+    [Fact]
+    public async Task The_person_at_the_foot_of_the_menu_opens_a_small_menu_with_account_look_and_sign_out()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var member = await kit.AddPersonAsync("Test Member", "member", "en");
+        var html = await BodyAsync(kit, "/", member);
+        Assert.Contains("popovertarget=\"foot-menu\"", html);
+        var start = html.IndexOf("id=\"foot-menu\"", StringComparison.Ordinal);
+        Assert.True(start > 0, "the small menu of the person is written");
+        var menu = html[start..html.IndexOf("</form></div>", start, StringComparison.Ordinal)];
+        Assert.Contains("href=\"/account\"", menu);
+        foreach (var word in new[] { "Account", "Look", "Light", "Dark", "System", "Sign out" }) Assert.Contains(word, menu);
+        Assert.DoesNotContain("<a class=\"person\"", html);                      // no longer a link to the settings
+    }
+
+    [Fact]
+    public void A_row_of_the_start_app_opens_the_entrys_own_page_and_no_page_of_it_writes_a_side_panel()
+    {
+        var pages = Directory.GetFiles(Repo.Path_("samples", "StartApp", "Pages"), "*.cs", SearchOption.AllDirectories);
+        foreach (var file in pages)
+        {
+            var text = File.ReadAllText(file);
+            Assert.DoesNotContain("SidePanel", text);
+            Assert.DoesNotContain("TablePanel", text);
+        }
+        var item = Repo.Read("samples", "StartApp", "Pages", "Items", "ItemPage.cs");
+        Assert.Contains("items.col.due", item);                                  // all the facts of the old panel, the day it is due included
+        Assert.Contains("actions-row", item);                                    // the actions in one row
+        Assert.True(File.Exists(Repo.Path_("src", "Base.Ui", "Components", "SidePanel", "SidePanel.cs")), "the component stays for lists a person switches through often");
+    }
+}

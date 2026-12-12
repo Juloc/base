@@ -29,6 +29,6 @@ public sealed class ItemEditPage(ReadItem read, UpdateItem update) : Page
     public override void Define(PageBody page)
     {
         var id = _item.Id;
-        page.Title("items.edit").AddDialog(ItemForm.Dialog("items.edit", $"/items/{id}/edit", $"/items/{id}", Form, "common.save", _item.Title, _item.Note, _item.Done, $"/items/{id}/delete", _item.Due?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? ""));
+        page.Title("items.edit").AddDialog(ItemForm.Dialog("items.edit", $"/items/{id}/edit", $"/items/{id}", Form, "common.save", _item.Title, _item.Note, _item.Done, $"/items/{id}/trash", _item.Due?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? ""));
     }
 }

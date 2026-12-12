@@ -35,11 +35,16 @@ settings.list = List
 settings.hide_done_hint = Applies on every device you are signed in on.
 hint.saved = Saved.
 hint.deleted = Entry deleted.
+hint.item_trashed = Entry deleted.
+hint.item_restored = Entry restored.
+hint.item_done = Entry ticked off.
+hint.item_reopened = Entry opened again.
 about.title = About this page
 about.text = This page is open to everybody, signed in or not.
 items.counts = Numbers of the list
-items.bulk_delete_title = Delete these entries?
-items.bulk_delete_text = {n} entries are deleted for good.
+items.bulk_delete_title = Delete {n} entries for good?
+items.bulk_delete_text = They are gone for good and cannot be brought back: {titles}
+items.bulk_title = Delete entries
 hint.deleted_many = Entries deleted.
 
 # the AI question (1.0 step 6b; the words of the 0.x start app)

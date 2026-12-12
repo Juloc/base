@@ -615,7 +615,7 @@ public sealed class ToolGateTests
             Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync(path, mia)).Response.StatusCode);
         }
         // the places are in the person's menu for every signed-in person
-        var home = (await kit.VisitAsync("/account", mia)).Html;
+        var home = (await kit.VisitAsync("/settings", mia)).Html;
         Assert.Contains("/settings/ai-tools", home);
         // an AI cannot free a tool or undo a call itself: none of the services is a tool
         foreach (var t in new[] { typeof(ReadFreedTools), typeof(FreeTool), typeof(UnfreeTool), typeof(ReadToolActivity), typeof(ReadToolUndo) })

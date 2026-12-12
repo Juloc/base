@@ -515,7 +515,7 @@ public partial class FileTests
         Assert.Equal(HttpStatusCode.OK, (await w.GetAsync($"/files/{priv}", w.Ann)).StatusCode);
         Assert.Equal(["item:shared", "item:private"], rule.Asked);                  // Ben's two asks; Ann's own download asked nobody
         // the rule opens a download, never a change: Ben can neither delete nor share Ann's file
-        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"/files/{shared}/delete", w.Ben.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Kit.VisitAsync($"/files/{shared}/delete", w.Ben.Who)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"/files/{shared}/share", w.Ben.Who)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.SendFormAsync($"/files/{shared}/delete", w.Ben.Who)).Response.StatusCode);
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from files where deleted_at is not null"));
@@ -547,9 +547,9 @@ public partial class FileTests
         Assert.Contains("ben.txt", benList); Assert.DoesNotContain("ann.txt", benList);
         // Ben's every step on Ann's file: the question, the share page, the post of each, a link
         await w.Kit.ConfirmedAsync(w.Ben.Who);
-        foreach (var path in new[] { $"/files/{annFile}/delete", $"/files/{annFile}/share" })
+        foreach (var path in new[] { $"/files/{annFile}/delete", $"/files/{annFile}/share" })        // the delete is a post only (decision 484): its get is 405
         {
-            Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync(path, w.Ben.Who)).Response.StatusCode);
+            Assert.Equal(path.EndsWith("/delete") ? HttpStatusCode.MethodNotAllowed : HttpStatusCode.NotFound, (await w.Kit.VisitAsync(path, w.Ben.Who)).Response.StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.SendFormAsync(path, w.Ben.Who, ("days", "7"))).Response.StatusCode);
         }
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
@@ -577,7 +577,7 @@ public partial class FileTests
 
         var gone = await w.Kit.SendFormAsync($"/files/{id}/delete", w.Ann.Who);
         Assert.Equal(HttpStatusCode.SeeOther, gone.Response.StatusCode);
-        Assert.Equal("files.deleted", Hint(gone.Response));
+        Assert.StartsWith("files.deleted", Hint(gone.Response));       // with the Undo action behind it (decision 484)
         Assert.Equal(HttpStatusCode.NotFound, (await w.GetAsync($"/files/{id}", w.Ann)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await w.GetAsync("/f/" + token)).StatusCode);
         Assert.DoesNotContain("d.txt", (await w.Kit.VisitAsync("/files", w.Ann.Who)).Html);

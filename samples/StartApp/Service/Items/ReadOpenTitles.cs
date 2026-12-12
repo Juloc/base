@@ -10,5 +10,5 @@ public sealed class ReadOpenTitles : Service<None, string[]>
     public override ServiceInfo Info => new(Op.Read, "items.read");
 
     protected override async ValueTask<Result<string[]>> Run(Call<None> c) =>
-        (await c.Sql.QueryAsync("select title from sk_items where user_id = $1 and not done order by id desc limit 30", static r => r.GetString(0), c.Ct, c.UserId)).ToArray();
+        (await c.Sql.QueryAsync("select title from sk_items where user_id = $1 and deleted_at is null and not done order by id desc limit 30", static r => r.GetString(0), c.Ct, c.UserId)).ToArray();
 }

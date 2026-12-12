@@ -95,14 +95,14 @@ public class PeoplePageTests
         Assert.Contains("href=\"/people/new\"", html);
         // the menu: People is a place for the administrator, Account is in the person menu, Installation too; the pill of a phone has no menu-only place
         Assert.Contains("<a class=\"nav-item\" href=\"/people\" data-nav=\"/people\"", html);
-        Assert.Contains("<a class=\"person\" href=\"/account\"", html);
+        Assert.Contains("<button class=\"person\" type=\"button\" popovertarget=\"foot-menu\"", html);
         Assert.DoesNotContain("data-nav=\"/account\"", html);
         var settingsMenu = (await kit.VisitAsync("/settings", await kit.AddPersonAsync("ad2", "admin"))).Html;
-        Assert.Contains("href=\"/settings/installation\" data-nav=\"/settings/installation\"", settingsMenu);
+        Assert.Contains("href=\"/settings/installation\"", settingsMenu);
         var memberMenu = (await kit.VisitAsync("/", await kit.AddPersonAsync("mo", "member"))).Html;
         Assert.DoesNotContain("href=\"/people\"", memberMenu);
         Assert.DoesNotContain("href=\"/settings/installation\"", memberMenu);
-        Assert.Contains("<a class=\"person\" href=\"/account\"", memberMenu);
+        Assert.Contains("<button class=\"person\" type=\"button\" popovertarget=\"foot-menu\"", memberMenu);
     }
 
     [Fact]
