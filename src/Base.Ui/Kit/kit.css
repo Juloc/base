@@ -4580,3 +4580,5 @@ input[type="color"] { min-height: 40px; }
 .head-more-menu .menu-label { padding: var(--s2) var(--s3) 0; }
 /* A27: a phone has nothing to drag a file onto: no drop text there, only the button */
 @media (pointer: coarse), (max-width: 899px) { .drop .drop-title, .drop .drop-hint { display: none; } }
+/* 6. Room under the content for the pill and the "+" at 375 and 768 (Calendar 1): the "+" (.pill-act) counts like the action bar, so the end of a long page is never under them */
+@media (max-width: 899px) { body:has(.pill-act) .shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + 72px + env(safe-area-inset-bottom)); } }

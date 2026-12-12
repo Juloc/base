@@ -70,9 +70,9 @@ public sealed class ItemsPage(ReadItems readList) : Page
             : new EmptyState(Ic.Bookmark, "items.empty", EmptyText(), _canWrite ? "/items/new" : null, "items.new");
         var firstStepShown = !filtered && _list.Items.Items.Count == 0;
         var here = _here;
-        // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The numbers are one row of 40 px on a wide screen and on a phone (B2: text, no boxes).
+        // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The numbers are one row of 40 px on a wide screen and 80 px on a phone, where the label stands under the number (B2: text, no boxes); the skeleton has the same height, so the list does not move when they arrive (SHELL-02, round 2b).
         // the numbers follow the live stream: a write says "counts" and the region asks the part again (LiveRegion), so another tab or device shows the new numbers without a reload
-        page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 40, 40)));
+        page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 40, 80)));
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
         if (_openParam is { } p) keep.Add(("open", p ? "1" : "0"));
