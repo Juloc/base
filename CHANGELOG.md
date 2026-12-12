@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
 
+*The tools leave nothing on the disk (decision 476).* The walkthrough keeps only the last run of each app and keeps the app's log beside its pictures; every throwaway PostgreSQL of check, tests and walkthrough keeps its data in memory, is labelled `base.probe`, and each start removes the probes of a shell that is gone (`tools/probe-db.sh`).
+
 *Fix: a dialog page that posts shows the next card in place.* `DialogHost.js` read `e.currentTarget` after its `await` (where it is null, and so equal to the unset `host`), so the answer of a card that is a page (the new authenticator, an invitation) opened a second dialog on top of it; it keeps the card it was posted from first. The walkthrough steps of the account and the invitation wait for the next card instead of a page load.
 
 *Fix round 2 (the family sheet, decisions 483 to 490).*
