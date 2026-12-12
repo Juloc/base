@@ -14,11 +14,29 @@ const framed = window.parent !== window && desk !== '';
 const picks = new Set();
 let last = null;      // the items as last set (null: none yet)
 
+// The same limits the desk applies (DockFilter.js, decision 475): the desk drops a whole message for one bad item, so the helper keeps only items the desk takes: a valid id, no duplicate id, a count of 0 to 99, a title of at most 80 characters, at most 50 items.
+const ID = /^[A-Za-z0-9_.:-]{1,64}$/;
+const MAX_ITEMS = 50, MAX_TITLE = 80;
+const cutTitle = (s) => { if (s.length > 4 * MAX_TITLE) s = s.slice(0, 4 * MAX_TITLE); const c = Array.from(s); return c.length > MAX_TITLE ? c.slice(0, MAX_TITLE).join('') : s; };
+
 const clean = (item) => {
-  const o = { id: String(item?.id ?? ''), title: String(item?.title ?? ''), active: item?.active === true };
-  if (Number.isInteger(item?.count)) o.count = item.count;
+  const id = item?.id;
+  if (typeof id !== 'string' || !ID.test(id)) return null;
+  const o = { id, title: cutTitle(String(item?.title ?? '')), active: item?.active === true };
+  if (Number.isInteger(item?.count)) o.count = Math.min(99, Math.max(0, item.count));
   if (typeof item?.icon === 'string') o.icon = item.icon;
   return o;
+};
+
+const cleanAll = (items) => {
+  const seen = new Set(), out = [];
+  for (const item of items) {
+    const o = clean(item);
+    if (!o || seen.has(o.id)) continue;
+    seen.add(o.id); out.push(o);
+    if (out.length === MAX_ITEMS) break;
+  }
+  return out;
 };
 
 const send = () => {
@@ -27,7 +45,7 @@ const send = () => {
 };
 
 export const baseDock = {
-  set(items) { last = Array.isArray(items) ? items.map(clean) : []; send(); },
+  set(items) { last = Array.isArray(items) ? cleanAll(items) : []; send(); },
   onPick(fn) { if (typeof fn !== 'function') return () => {}; picks.add(fn); return () => picks.delete(fn); },
 };
 
