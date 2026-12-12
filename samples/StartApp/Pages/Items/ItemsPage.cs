@@ -59,9 +59,9 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
 
     private static readonly TableMenu<ItemRow> RowMenuWrite = new(static r => r.Id,
         MenuItem.Link("items.open_page", "/items/" + TableMenu<ItemRow>.IdMark, Ic.Eye),
-        MenuItem.Link("common.edit", "/items/" + TableMenu<ItemRow>.IdMark + "/edit", Ic.Edit),
+        MenuItem.Link("common.edit", "/items/" + TableMenu<ItemRow>.IdMark + "/edit", Ic.Edit, dialog: true),
         MenuItem.Separator(),
-        MenuItem.Link("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/delete", Ic.Trash, danger: true));
+        MenuItem.Link("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/delete", Ic.Trash, danger: true, dialog: true));
 
     private string EmptyText() { if (_canWrite) return "items.empty.text"; return "items.empty.read_only"; }
 
@@ -88,7 +88,7 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
         var openId = _open?.Id;
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
-            new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) : null;
+            new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
         {
             LabelKey = "items.title",
@@ -112,6 +112,6 @@ public sealed class ItemsPage(ReadItems readList, ReadItem readOne) : Page
         });
         if (_open is { } entry) page.Add(ItemPanel.Build(entry, _canWrite, Address(_openParam, null), here));
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
-        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus }) { Pill = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
+        if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }) { Pill = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });
     }
 }
