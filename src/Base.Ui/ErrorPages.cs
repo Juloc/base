@@ -67,7 +67,7 @@ public sealed class ErrorPages(TextCatalog texts, Assets assets, ShellInfo? shel
     /// </summary>
     private async ValueTask<Caller?> SignedInAsync(HttpContext ctx)
     {
-        if (app is null || ctx.RequestServices.GetService<RequestScope>() is not { } scope) return null;
+        if (app is null || ctx.RequestServices?.GetService<RequestScope>() is not { } scope) return null;
         try { return await scope.ResolveCallerAsync(ctx.Request.Cookies[Cookies.SessionName(app, ctx.Request.IsHttps)], ctx.RequestAborted); }
         catch (Exception e) when (e is not OperationCanceledException and not OutOfMemoryException) { return null; }
     }
