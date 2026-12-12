@@ -61,7 +61,7 @@ internal sealed class FilesPage(ListFiles list, BaseAppOptions options) : Page
     [
         new("files.col.name", static (ref Html h, AttachmentEntry f) => h.Text(f.Name)) { Link = static (ref Html h, AttachmentEntry f) => { if (FileMenu.OpensInBrowser(f.MediaType)) h.SetUrl(Attr.Href, "/files/", f.Id, "?inline=1"); else h.SetUrl(Attr.Href, "/files/", f.Id); }, Wrap = true },
         new("files.col.size", static (ref Html h, AttachmentEntry f) => h.Bytes(f.Size)) { End = true },
-        new("files.col.date", static (ref Html h, AttachmentEntry f) => h.Moment(f.CreatedAt)) { From = ColumnFrom.M },
+        new("files.col.date", static (ref Html h, AttachmentEntry f) => h.Stamp(f.CreatedAt)) { From = ColumnFrom.M },
         new("files.col.shared", static (ref Html h, AttachmentEntry f) => { if (f.Links > 0) Badge.Write(ref h, "files.shared", "accent"); }) { From = ColumnFrom.L, PhoneHide = true },
     ];
 
@@ -156,7 +156,7 @@ internal sealed class FileSharePage(ReadFileWithLinks read, CreateFileLink creat
         {
             public void Write(ref Html h)
             {
-                h.T("files.link_expires", ("date", h.When(link.ExpiresAt)));
+                h.T("files.link_expires", ("date", h.StampText(link.ExpiresAt)));
                 h.Text(" · ");
                 if (link.MaxDownloads is { } max) h.T("files.link_downloads_of", ("n", link.Downloads), ("max", max)); else h.T("files.link_downloads", ("n", link.Downloads));
             }
@@ -187,7 +187,7 @@ internal sealed class FileSharePage(ReadFileWithLinks read, CreateFileLink creat
                 [
                     new Notice("warn", new T("files.link_once")),
                     new El(Tag.Div, new CopyText(url, "files.copy")).Class("line"),
-                    new Muted(new Inline<DateTimeOffset>(static (ref Html h, DateTimeOffset at) => h.T("files.link_expires", ("date", h.When(at))), made.ExpiresAt)),
+                    new Muted(new Inline<DateTimeOffset>(static (ref Html h, DateTimeOffset at) => h.T("files.link_expires", ("date", h.StampText(at))), made.ExpiresAt)),
                 ],
                 [], [new LinkButton(FilePaths.Share(_id, _back), "files.done", ButtonKind.Primary) { IconName = Ic.Check }]));
             return;
@@ -211,7 +211,7 @@ internal sealed class FileFacts(StoredFile file) : IComponent
     {
         h.Bytes(file.Size);
         h.Text(" · ");
-        h.Moment(file.CreatedAt);
+        h.Stamp(file.CreatedAt);
     }
 }
 

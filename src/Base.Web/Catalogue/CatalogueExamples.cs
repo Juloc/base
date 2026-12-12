@@ -222,7 +222,7 @@ internal static partial class CatalogueExamples
                 if (r.Done) Badge.Write(ref h, "catalog.badge.done", "ok");
                 else Badge.Write(ref h, "catalog.badge.open", "");
             }),
-            new("catalog.table.created", static (ref Html h, Row r) => h.Moment(r.At)) { From = ColumnFrom.M },
+            new("catalog.table.created", static (ref Html h, Row r) => h.Stamp(r.At)) { From = ColumnFrom.M },
         ];
         return new Table<Row>(Rows, columns, "catalog.empty.title")
         {
@@ -596,7 +596,7 @@ internal static partial class CatalogueExamples
         Column<Row>[] columns =
         [
             new("catalog.table.name", static (ref Html h, Row r) => h.Text(r.Title)) { Link = static (ref Html h, Row r) => h.SetUrl(Attr.Href, "/items/", r.Id) },
-            new("catalog.table.created", static (ref Html h, Row r) => h.Moment(r.At)) { From = ColumnFrom.M },
+            new("catalog.table.created", static (ref Html h, Row r) => h.Stamp(r.At)) { From = ColumnFrom.M },
         ];
         return new Table<Row>(Rows, columns, "catalog.empty.title")
         {

@@ -76,6 +76,25 @@ public class FormatTests
     private static readonly TimeZoneInfo Berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
     [Fact]
+    public void One_family_of_dates_a_stamp_near_now_a_stamp_far_off_and_an_axis_date()
+    {
+        // decision 522: "heute 17:37" and "gestern 17:37" near now, "2. Dez. 2026, 17:37" otherwise; English the same shape; the axis without the weekday
+        var now = new DateTimeOffset(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);                      // 21:00 on the 12th in Berlin
+        var today = new DateTimeOffset(2026, 12, 12, 16, 37, 0, TimeSpan.Zero);
+        var yesterday = new DateTimeOffset(2026, 12, 11, 16, 37, 0, TimeSpan.Zero);
+        var older = new DateTimeOffset(2026, 12, 2, 16, 37, 0, TimeSpan.Zero);
+        Assert.Equal("heute 17:37", Run(b => Format.Stamp(b, today, now, Berlin, De)));
+        Assert.Equal("gestern 17:37", Run(b => Format.Stamp(b, yesterday, now, Berlin, De)));
+        Assert.Equal("2. Dez. 2026, 17:37", Run(b => Format.Stamp(b, older, now, Berlin, De)));
+        Assert.Equal("today 16:37", Run(b => Format.Stamp(b, today, now, TimeZoneInfo.Utc, En)));
+        Assert.Equal("yesterday 16:37", Run(b => Format.Stamp(b, yesterday, now, TimeZoneInfo.Utc, En)));
+        Assert.Equal("2 Dec 2026, 16:37", Run(b => Format.Stamp(b, older, now, TimeZoneInfo.Utc, En)));
+        Assert.Equal("19. Okt.", Run(b => Format.Axis(b, new DateOnly(2026, 10, 19), De)));
+        Assert.Equal("19 Oct", Run(b => Format.Axis(b, new DateOnly(2026, 10, 19), En)));
+        Assert.Equal("Mi., 2. Dez.", Run(b => Format.ShortDate(b, new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 12), De)));    // the date in a list
+    }
+
+    [Fact]
     public void Dates_and_times_are_written_in_the_zone_and_the_pattern_of_the_language()
     {
         var at = new DateTimeOffset(2026, 11, 30, 13, 5, 9, TimeSpan.Zero);
