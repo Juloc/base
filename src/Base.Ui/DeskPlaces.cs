@@ -16,7 +16,7 @@ public static class DeskPlaces
     public const string Open = "open";
 
     // places that are never shown as a window: the doors and the API (they answer files and data, or are the sign-in itself)
-    private static readonly string[] Never = ["/api/", "/sign-in", "/sign-out", "/connect", "/oidc/", "/.well-known/"];
+    private static readonly string[] Never = ["/api", "/sign-in", "/sign-out", "/connect", "/oidc", "/.well-known"];
 
     /// <summary>
     /// Whether a navigation of the person's browser itself, to a page, asks for the document: <c>GET</c> and <c>Sec-Fetch-Dest: document</c>. A page in a window (<c>iframe</c>), a fetch, an image and a request without the header (a tool, an old browser) all get the page.
@@ -34,9 +34,13 @@ public static class DeskPlaces
     {
         if (!RequestChecks.IsLocalPath(open) || open!.Length > MaxOpen) return null;
         var end = open.AsSpan().IndexOfAny('?', '#');
-        var path = end < 0 ? open : open[..end];
-        if (string.Equals(path.TrimEnd('/'), deskPath.TrimEnd('/'), StringComparison.Ordinal)) return null;
-        foreach (var never in Never) if (path.StartsWith(never, StringComparison.OrdinalIgnoreCase) || path.Equals(never.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return null;
+        var raw = end < 0 ? open : open[..end];
+        string path;
+        try { path = Uri.UnescapeDataString(raw); } catch (UriFormatException) { return null; }
+        if (path.Contains("//", StringComparison.Ordinal) || path.Contains('\\') || path.Any(char.IsControl)) return null;
+        if (string.Equals(path.TrimEnd('/'), deskPath.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return null;
+        // whole path segments: /connect and /connect/x are doors, /connections is not
+        foreach (var never in Never) if (path.Equals(never, StringComparison.OrdinalIgnoreCase) || path.StartsWith(never + "/", StringComparison.OrdinalIgnoreCase)) return null;
         return open;
     }
 

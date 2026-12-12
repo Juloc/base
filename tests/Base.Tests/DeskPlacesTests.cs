@@ -120,6 +120,18 @@ public class DeskPlacesTests
     [InlineData("/sign-in?next=/x", null)]
     [InlineData("/api/live", null)]
     [InlineData("/oidc/authorize", null)]
+    [InlineData("/%73ign-out", null)]
+    [InlineData("/%61pi/x", null)]
+    [InlineData("/Desk", null)]
+    [InlineData("/API/x", null)]
+    [InlineData("/a%2F%2Fb", null)]
+    [InlineData("/a%5Cb", null)]
+    [InlineData("/a%00b", null)]
+    [InlineData("/connections", "/connections")]
+    [InlineData("/sign-in-help", "/sign-in-help")]
+    [InlineData("/connect", null)]
+    [InlineData("/connect/x", null)]
+    [InlineData("/apis", "/apis")]
     [InlineData("", null)]
     [InlineData(null, null)]
     public void The_open_path_rules(string? given, string? expected) => Assert.Equal(expected, DeskPlaces.OpenPath(given, "/desk"));
@@ -130,5 +142,21 @@ public class DeskPlacesTests
         Assert.Equal("/?open=%2Fhosts%3Fa%3Db%26c%3Dd", DeskPlaces.DeepLink("/", "/hosts?a=b&c=d"));
         Assert.Null(DeskPlaces.DeepLink("/", "/" + new string('a', 1100)));
         Assert.Null(DeskPlaces.DeepLink("/", "/"));      // the desk itself
+    }
+
+    [Fact]
+    public async Task A_visit_that_is_marked_nodesk_is_not_led_to_the_desk_and_a_redirect_varies_by_the_destination()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await Start(db, ownPlaces: true);
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+
+        var led = await kit.Client.SendAsync(Get(kit, "/base/catalog", person.Token, "document"), ct);
+        Assert.Equal(HttpStatusCode.SeeOther, led.StatusCode);
+        Assert.Contains("Sec-Fetch-Dest", string.Join(",", led.Headers.Vary));
+        var alone = await kit.Client.SendAsync(Get(kit, "/base/catalog?nodesk=1", person.Token, "document"), ct);
+        Assert.Equal(HttpStatusCode.OK, alone.StatusCode);
+        Assert.False(DeskPlaces.IsTopLevelVisit(new Microsoft.AspNetCore.Http.DefaultHttpContext { Request = { Method = "GET", QueryString = new("?x=1&nodesk=1") } }.Request));
     }
 }

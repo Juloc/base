@@ -54,3 +54,14 @@ export function acceptOpen(event, frameWindow, appOrigin) {
   }
   return null;
 }
+
+// whether a path of this server may be shown as a window of its own place (the server refuses the same, DeskPlaces.OpenPath): it is decoded first, so %73ign-out is sign-out, and compared without case;
+// not the desk itself, no //, backslash or control character, and no door or API by whole segment (/connect and /connect/x, not /connections)
+export function placeAllowed(pathname, deskPath) {
+  let p;
+  try { p = decodeURIComponent(pathname); } catch { return false; }
+  if (p.includes('//') || p.includes('\\') || /[\u0000-\u001f\u007f]/.test(p)) return false;
+  p = p.toLowerCase();
+  if (p.replace(/\/+$/, '') === String(deskPath).toLowerCase().replace(/\/+$/, '')) return false;
+  return !/^\/(api|sign-in|sign-out|connect|oidc|\.well-known)(\/|$)/.test(p);
+}
