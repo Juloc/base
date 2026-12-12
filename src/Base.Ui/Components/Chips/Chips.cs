@@ -30,6 +30,7 @@ public sealed class Chips(string labelKey, params Chip[] items) : IComponent
             if (c.Count is { } n) { h.Open(Tag.Span); h.Class("chip-count"u8); h.Number(n); h.Close(Tag.Span); }
             h.Close(Tag.A);
         }
+        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
         h.Close(Tag.Div);
     }
 

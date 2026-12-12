@@ -195,6 +195,7 @@ public sealed class Capsule(string labelKey, params NavLink[] items) : IComponen
             h.T(i.TextKey);
             h.Close(Tag.A);
         }
+        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
         h.Close(Tag.Nav);
     }
 }
@@ -218,6 +219,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
             h.Open(Tag.Span); h.T(i.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
+        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
         h.Close(Tag.Nav);
     }
 }

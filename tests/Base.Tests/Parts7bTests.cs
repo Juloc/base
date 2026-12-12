@@ -352,8 +352,8 @@ public class Parts7bTests
         Assert.Contains("<span class=\"day-label\">Tomorrow</span><span class=\"day-value\">5</span>", html);
         Assert.Contains("<span class=\"day-label today\">Today</span><span class=\"day-value\">-15</span>", html);   // -3.5 and -12: the sum of that day's two rows, written whole
         Assert.Contains("<span class=\"day-label\">Yesterday</span>", html);
-        Assert.Contains("<span class=\"day-label\">Monday, November 23</span>", html);
-        Assert.Contains("<span class=\"day-label\">Sunday, January 5, 2025</span>", html);                             // the year only when it is not this year
+        Assert.Contains("<span class=\"day-label\">Mon 23 Nov</span>", html);
+        Assert.Contains("<span class=\"day-label\">Sun 5 Jan 2025</span>", html);                             // the year only when it is not this year
         Assert.Contains("<h3 class=\"day-head\" id=\"day-20261130\">", html);
         Assert.Contains("aria-labelledby=\"day-20261130\"", html);
         Assert.Contains("<span class=\"day-title\">Tomorrow &lt;b&gt;</span>", html);
@@ -400,8 +400,8 @@ public class Parts7bTests
         var html = Render(Days(Rows()), "de");
         Assert.Contains("<span class=\"day-label today\">Heute</span>", html);
         Assert.Contains("<span class=\"day-label\">Gestern</span>", html);
-        Assert.Contains("<span class=\"day-label\">Montag, 23. November</span>", html);
-        Assert.Contains("<span class=\"day-label\">Sonntag, 5. Januar 2025</span>", html);
+        Assert.Contains("<span class=\"day-label\">Mo., 23. Nov.</span>", html);
+        Assert.Contains("<span class=\"day-label\">So., 5. Jan. 2025</span>", html);
         // every weekday and month has a text in both languages
         foreach (var lang in new[] { "en", "de" })
         {
