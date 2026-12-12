@@ -4,6 +4,7 @@ using Base.Data;
 using Base.Service;
 using Base.Ui;
 using Base.Web.Desk;
+using StartApp;
 using Microsoft.AspNetCore.Builder;
 
 namespace Base.Tests;
@@ -14,7 +15,7 @@ namespace Base.Tests;
 /// </summary>
 public class DeskPlacesTests
 {
-    private static readonly AppEntry[] Apps = [new("home", "Home", "/icon.svg", "/probe-places"), new("files", "Files", "https://files.example.com/")];
+    private static readonly AppEntry[] Apps = [new("home", "Home", "/icon.svg", "/probe-places"), new("files", "Files", "/icon.svg", "https://files.example.com/")];
 
     [Page("/probe-places", Permissions.Session, Workspace = Workspace.Desktop)]
     public sealed class PlacesProbePage : Page
