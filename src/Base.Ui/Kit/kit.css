@@ -268,7 +268,7 @@ body:has(:is(textarea, [contenteditable]:not([contenteditable="false"]), input:n
 /* opened (0.4.7, the owner's wish): every alternative is a button of the split button's own shape, width and height, stacked directly above it, the first one nearest */
 .split-pop { position: absolute; z-index: 45; left: 0; right: 0; bottom: calc(100% + var(--s2)); display: flex; flex-direction: column-reverse; gap: var(--s2); animation: fade-in var(--dur) linear; }
 .btn-split.below > .split-pop { bottom: auto; top: calc(100% + var(--s2)); flex-direction: column; }
-.split-pop > .btn { width: 100%; box-shadow: var(--sh); }
+.split-pop > .btn { width: 100%; box-shadow: var(--shadow-float); }
 .btn.busy { position: relative; color: transparent !important; pointer-events: none; }
 .btn.busy::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; animation: spin 0.7s linear infinite; }
 .btn.go.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
@@ -820,7 +820,7 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .ch-axis span.first { transform: none; }
 .ch-axis span.last { transform: translateX(-100%); }
 .ch-cursor { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed color-mix(in oklab, var(--text) 35%, transparent); pointer-events: none; }
-.ch-tip { position: absolute; z-index: 5; top: 6px; min-width: 160px; padding: 10px 12px; border-radius: calc(12px * var(--r-k)); background: var(--text); color: var(--bg); font-size: var(--text-xs); line-height: 1.5; pointer-events: none; box-shadow: var(--sh); }
+.ch-tip { position: absolute; z-index: 5; top: 6px; min-width: 160px; padding: 10px 12px; border-radius: calc(12px * var(--r-k)); background: var(--text); color: var(--bg); font-size: var(--text-xs); line-height: 1.5; pointer-events: none; box-shadow: var(--shadow-float); }
 .ch-tip b { display: block; font-size: var(--text-s); }
 .ch-tip-row { display: flex; align-items: center; gap: 6px; }
 .ch-tip-row span:last-child { margin-left: auto; padding-left: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -2571,7 +2571,7 @@ body { line-height: 1.45; }
 .card .empty, .table-empty .empty, .day-empty .empty { box-shadow: none; }
 .ct { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .tile { border: 0; background: var(--glass); box-shadow: var(--sh); transition: box-shadow 0.3s; }
-a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--sh); }
+a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .tile:focus-visible { outline: none; box-shadow: var(--ring); }
 
 /* ---- buttons: a surface on a soft shadow (.btn), the main one the colour itself in a calm gradient with no sheen (.go, decision 359), a dangerous one a soft red surface with red text (.dgo); a light lift, a soft press ---- */
@@ -2618,7 +2618,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--sh); }
 .btn.sm.busy::after { width: 16px; height: 16px; }
 .btn-split > .split-more { box-shadow: var(--shadow-btn-go); margin-inline-start: 2px; }
 .btn-split > .btn:first-child { margin-inline-end: 0; }
-.split-pop > .btn { box-shadow: var(--sh); }
+.split-pop > .btn { box-shadow: var(--shadow-float); }
 @media (min-width: 900px) {
   .pill-more > .btn, .pill-more form > .btn { background: var(--surface); }
   .pill-more > .btn.go { background: var(--accent-fill); color: var(--on-accent); }
@@ -2874,7 +2874,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .menu-item:focus-visible { box-shadow: var(--ring); }
 .menu, .dd-list, .float-bar, .selection-bar, .action-bar { border: 0; }
 .dd-option.active { background: var(--accent-soft); }
-.toast { box-shadow: var(--sh); }
+.toast { box-shadow: var(--shadow-float); }
 .shell-head.scrolled { box-shadow: 0 14px 30px -24px var(--sh-1); }
 .nav-badge.dot { box-shadow: 0 0 0 2px var(--surface); }
 
@@ -3634,7 +3634,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 }
 
 /* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
-.split-pop { left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--sh); }
+.split-pop { left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
 .btn-split.below > .split-pop { bottom: auto; top: 100%; }
 /* a button of a sheet's foot never breaks a word into letters, also in a narrow sheet: its columns are at least as wide as "Abbrechen" with its icon, so a narrow foot has one column (decision 368) */
 .sheet-foot .btn { overflow-wrap: normal; word-break: normal; min-width: min-content; }
@@ -4098,7 +4098,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .cat-demo .area-list { display: flex; }
 
 /* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
-.action-pill { flex-wrap: wrap; justify-content: center; gap: var(--s1); padding: 6px; background: color-mix(in oklab, var(--surface) 97%, transparent); box-shadow: var(--sh); }     /* nearly solid: a row behind it must not show through the words */
+.action-pill { flex-wrap: wrap; justify-content: center; gap: var(--s1); padding: 6px; background: color-mix(in oklab, var(--surface) 97%, transparent); box-shadow: var(--shadow-float); }     /* nearly solid: a row behind it must not show through the words */
 .action-pill .btn { min-height: 46px; border-radius: var(--r-btn); }
 .action-pill .btn.ghost, .action-pill .btn.quiet { border-color: transparent; }
 b-pillsel.pill-sel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); min-width: 0; }     /* more actions than room: the pill wraps to a second row, never cut or sticking out (UI-06) */
@@ -4115,7 +4115,7 @@ b-pillsel.pill-sel[hidden] { display: none; }
 @media (min-width: 900px) {
   .action-bar, .float-bar, .selection-bar { right: 0; }
   .action-bar, .float-bar, .selection-bar { left: var(--side-w); }
-  .pill-act { right: 0; left: var(--side-w); margin-inline: auto; border: 0; box-shadow: var(--sh); }
+  .pill-act { right: 0; left: var(--side-w); margin-inline: auto; border: 0; box-shadow: var(--shadow-float); }
 }
 
 /* page tabs (decision 422): a pill track with the active tab raised, each tab as wide as its words (a few tabs do not stretch over the page); a phone keeps the track as wide as the page and the tabs share it */
@@ -4420,7 +4420,7 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 /* ---- decision 481: a dialog on its own address is part of the page ---- */
 @media (max-width: 599px) {
   /* the bar carries the title on a phone (it is the page's title there); the card keeps its heading for a screen reader only */
-  .sheet.as-page > .sheet-head > .sheet-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sheet.as-page > .sheet-head > .sheet-title { position: absolute; width: 0; height: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sheet.as-page > .sheet-head { justify-content: flex-end; padding-block: var(--s1) 0; min-height: 0; }
   /* K16, A19: the foot is ONE row: the other actions (Delete) as icon buttons first, then Cancel, the main button last; the name of an icon button stays for a screen reader */
   .sheet-foot { display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
