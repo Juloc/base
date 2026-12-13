@@ -4,6 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+*Parts that apps had copied because the base kept them internal or lacked them (decisions 578 to 585).*
+
+- **`ToolArgs.Fingerprint(JsonElement)` is public (decision 578).** A hub that makes a statement computes the fingerprint of the approved arguments with the base's own code; a refused input (a name twice, a lone surrogate, a number that is no finite double) throws `FormatException` with the reason. Nothing else of `ToolArgs` is public.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
