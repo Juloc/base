@@ -39,11 +39,9 @@ public sealed class HubMessageFlusher : BackgroundService
     {
         (_db, _connections, _keys, _clock, _log) = (db, connections, keys, clock, log);
         // no redirect (the key must not travel on), no proxy, never to a link-local address; the time limit is ours, per call
-        _http = new HttpClient(new SocketsHttpHandler
-        {
-            AllowAutoRedirect = false, UseProxy = false, UseCookies = false, ConnectCallback = HubDirectory.GuardedConnectAsync, ConnectTimeout = TimeSpan.FromSeconds(5),
-            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-        }) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        var handler = HubDirectory.CreateHandler();
+        handler.PooledConnectionLifetime = TimeSpan.FromMinutes(5);
+        _http = new HttpClient(handler) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
     }
 
     /// <summary>How long one call may take. Settable for tests only.</summary>

@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Base.Accounts;
+using Base.Web.Net;
+using Base.Web.Push;
 
 namespace Base.Tests;
 
@@ -142,7 +144,7 @@ public sealed class WebPushTests
     [InlineData("2002:7f00:1::1", false)]                                    // 6to4 with a private address inside
     [InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2", false)]              // Teredo
     [InlineData("2001:db8::1", false)]                                       // the range for documentation
-    public void Resolved_addresses_in_private_ranges_are_refused(string ip, bool pub) => Assert.Equal(pub, PushEndpoint.IsPublic(IPAddress.Parse(Dotted(ip))));
+    public void Resolved_addresses_in_private_ranges_are_refused(string ip, bool pub) => Assert.Equal(pub, Outbound.IsAllowed(IPAddress.Parse(Dotted(ip)), PushEndpoint.Rules));
 
     [Fact]
     public void A_new_vapid_pair_is_a_point_on_the_curve_and_a_private_part_that_signs_for_it()
