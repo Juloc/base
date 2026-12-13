@@ -148,6 +148,40 @@ public class FormatTests
         Assert.Equal(-1, Format.DayDiff(evening, night.GetUtcNow(), Berlin));
     }
 
+    private static string Rate(double v, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Rate(b, v, s)]); }
+    private static string Dur(TimeSpan v, FormatSpec s) { Span<char> b = stackalloc char[Format.BufferSize]; return new string(b[..Format.Duration(b, v, s)]); }
+
+    [Fact]
+    public void Rate_uses_powers_of_1000_and_one_decimal_below_ten()
+    {
+        Assert.Equal("12\u00a0MB/s", Rate(12_000_000, En));
+        Assert.Equal("1.5\u00a0MB/s", Rate(1_500_000, En));
+        Assert.Equal("1,5\u00a0MB/s", Rate(1_500_000, De));
+        Assert.Equal("999\u00a0B/s", Rate(999, De));
+        Assert.Equal("0\u00a0B/s", Rate(0, En));
+    }
+
+    [Fact]
+    public void Duration_picks_the_largest_whole_unit()
+    {
+        Assert.Equal("59 s", Dur(TimeSpan.FromSeconds(59), En));
+        Assert.Equal("1 min", Dur(TimeSpan.FromSeconds(61), En));
+        Assert.Equal("59 min", Dur(TimeSpan.FromMinutes(59), En));
+        Assert.Equal("2 h", Dur(new TimeSpan(2, 59, 0), En));
+        Assert.Equal("41 d", Dur(TimeSpan.FromDays(41.5), En));
+        Assert.Equal("41 Tg.", Dur(TimeSpan.FromDays(41), De));
+        Assert.Equal("5 Min.", Dur(TimeSpan.FromMinutes(5), De));
+        Assert.Equal("2 Std.", Dur(TimeSpan.FromHours(2), De));
+        Assert.Equal("7 Sek.", Dur(TimeSpan.FromSeconds(7), De));
+    }
+
+    [Fact]
+    public void Duration_of_a_negative_span_is_zero()
+    {
+        Assert.Equal("0 s", Dur(TimeSpan.FromMinutes(-5), En));
+        Assert.Equal("0 Sek.", Dur(TimeSpan.FromDays(-1), De));
+    }
+
     private static string Show(string language, Wr w, FormatContext? ctx = null)
     {
         var buffer = new ArrayBufferWriter<byte>();
