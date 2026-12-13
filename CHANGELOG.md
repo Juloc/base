@@ -12,6 +12,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`HubPeople` (decision 579).** `HubPeople.SubOfAsync(Guid userId)` returns the hub `sub` of an active person (null for a person who signs in locally, is blocked, invited, or unknown); `ActiveAsync()` returns `HubPerson(UserId, Sub)` for every active person with a sub, ordered by name. It is a store read without a caller (the system's); show it to a person only behind `base.people`.
 
+- **`AppConnections.GetHubAsync` (decision 580).** `connections.GetHubAsync(ct)` gives the connection to the hub (`Origin`, `Base` = the address to call, `Key`, `Scopes`) without knowing the hub's origin: the same answer as `GetAsync(origin)` for the hub, null when this app is connected to no hub or its key was changed by hand since.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*

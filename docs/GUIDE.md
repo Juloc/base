@@ -499,6 +499,7 @@ if (link is not null) { /* send link.Key, as Bearer, only to link.Base; link.Sco
 ```
 
 - **Disconnect** (`/settings/connect`, the link in the list): the other side is told to take the key back, then this app forgets it; what the connect made at the hub (the sign-in client, the AI connection) is removed too, but only if it is still as the connect made it. It needs a fresh proof like the connect itself. If the other side cannot be told, nothing is forgotten and the page offers "Forget without telling it".
+- **The connected hub without its address:** `await connections.GetHubAsync(ct)` is the same answer as `GetAsync` for the hub's origin (decision 580): `link.Base` is the address to call, `link.Key` the key, `link.Scopes` the rights; null when this app is connected to no hub.
 - **Errors are words, never the other side's text:** an expired link, a denial, an answer from another address than the one you asked, a refusal, an answer that is not valid, a side that cannot be reached; each is a sentence in the person's language and the form to start again is on the same page.
 - **For tests of your own app:** `new ConnectClient(handler)` takes a handler that reaches the other side in memory; register it before `AddBase` (it is `TryAdd`). `tests/Base.Tests/ConnectAskTests.cs` runs two hosts of the base against each other.
 
