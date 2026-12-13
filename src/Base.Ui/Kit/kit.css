@@ -4628,3 +4628,6 @@ input[type="color"] { min-height: 40px; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > :last-child:nth-child(odd) { grid-column: auto; }
 }
 .swipe > b-swipe { display: none; }     /* the marker of Swipe.js: no box, so no gap or last-child rule sees it */
+
+/* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
+form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }

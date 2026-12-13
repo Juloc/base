@@ -18,6 +18,8 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - `FormControl.Id(...)` gives a field its own id (two forms with a same-named field clashed on `f-<name>`); `Page.Form` and `FormState.PostedId` can be read by the app. (decision 540)
 
+- /settings/connect: choosing "Another app" hides the centre's ticks (sign-in, AI), so none shows ticked there. (decision 541)
+
 ## 2.0.0 (2026-12-13)
 
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
