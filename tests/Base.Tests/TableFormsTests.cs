@@ -241,6 +241,16 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void Escape_clears_a_chosen_row_outside_select_mode_unless_a_menu_a_dropdown_or_a_dialog_is_open()
+    {
+        // the script itself is looked at in the walkthrough; here the two things that must stay: the listener follows the choice (not only the mode or the bar), and the guard
+        var script = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Table", "Table.js"));
+        Assert.Contains("if (n > 0) document.addEventListener('keydown', this.#onKey);", script);          // the pill's choice has no bar, which was the only thing that listened
+        Assert.Contains("details[open] > .menu", script);
+        Assert.Contains("e.target.closest?.('.dd-list, .menu')", script);
+    }
+
+    [Fact]
     public void A_row_may_say_it_has_no_switch_or_no_check_box_and_its_cell_stays_empty_and_keeps_its_room()
     {
         var table = new Table<R>([A, B, C], Columns, "t.empty")
