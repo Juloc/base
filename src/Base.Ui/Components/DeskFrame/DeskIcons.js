@@ -113,12 +113,20 @@ if (icons && box && desk) {
     const cell = cellAt(e.clientX, e.clientY);
     return cell && !occupied(cell.col, cell.row, dragged) ? cell : null;
   };
-  desk.addEventListener('dragover', (e) => { const cell = freeCell(e); showCell(cell); if (cell) e.preventDefault(); });
+  // a dragged icon is always taken by the wall: a drop that nobody handles would make the browser open the icon's link (it navigates to a dragged link)
+  desk.addEventListener('dragover', (e) => {
+    if (!dragged || e.target.closest?.(TILE)) return;
+    const cell = freeCell(e);
+    showCell(cell);
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = cell ? 'move' : 'none';
+  });
   desk.addEventListener('drop', (e) => {
+    if (!dragged || e.target.closest?.(TILE)) return;
+    e.preventDefault();
     const cell = freeCell(e);
     showCell(null);
     if (!cell) return;
-    e.preventDefault();
     const tile = dragged;
     dragged = null;
     put(tile, cell.col, cell.row);

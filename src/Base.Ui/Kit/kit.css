@@ -3845,11 +3845,12 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 /* motion (Desk.js): a window glides into a snap place, to full size and back, and fades and shrinks to the taskbar and back; while it is dragged it moves by translate and is not eased. None under reduced motion. */
 .d-work > .d-win { transition: left 0.22s var(--ease-soft, ease), top 0.22s var(--ease-soft, ease), width 0.22s var(--ease-soft, ease), height 0.22s var(--ease-soft, ease), border-radius 0.22s var(--ease-soft, ease), opacity 0.18s ease, scale 0.18s ease, display 0.18s allow-discrete; }
 .d-work > .d-win.st-min { opacity: 0; scale: 0.9; }
-@starting-style { .d-work > .d-win:not(.st-min) { opacity: 0; scale: 0.92; } }
+@keyframes win-in { from { opacity: 0; scale: 0.92; } }
+.d-work > .d-win.d-in { animation: win-in 0.18s var(--ease-soft, ease); }      /* a window that opens or comes back from the taskbar (Desk.js); never on the first paint of a saved layout */
 .d-work > .d-win.moving, .d-desk.dragging .d-work > .d-win { transition: none; }
 .d-work > .d-win.moving { will-change: translate; }
 .d-desk.sw-over .d-work > .d-win { transition: none; }
-@media (prefers-reduced-motion: reduce) { .d-work > .d-win { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .d-work > .d-win { transition: none; } .d-work > .d-win.d-in { animation: none; } }
 .d-wbar { display: flex; align-items: center; gap: 10px; height: 40px; padding-left: 14px; border-radius: 14px 14px 0 0; background: var(--surface-2); color: var(--text-2); flex: none; }
 .d-win.focus > .d-wbar { background: var(--surface-1); color: var(--text); }
 .d-wbar b { font-weight: 600; font-size: var(--text-s); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }     /* a narrow window's title is one line with an ellipsis, never wrapped in a word */
