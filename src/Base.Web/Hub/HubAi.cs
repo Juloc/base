@@ -16,7 +16,8 @@ namespace Base.Web;
 /// <summary>The fixed codes of everything that can go wrong with an AI call; each has a text <c>err.&lt;code&gt;</c> in German and English (I18N-02).</summary>
 public static class AiCodes
 {
-    public const string Off = "ai_off", Unavailable = "ai_unavailable", Limit = "ai_limit", UsedUp = "ai_used_up", Failed = "ai_failed", UnsupportedInput = "ai_unsupported_input";
+    public const string Off = "ai_off", Unavailable = "ai_unavailable", Limit = "ai_limit", UsedUp = "ai_used_up", Failed = "ai_failed",
+        FilesNotAllowed = "ai_files_not_allowed", UnsupportedInput = "ai_unsupported_input";
 
     /// <summary>The person has not switched the AI on, or no hub is set up.</summary>
     public static Error OffError() => new Error(ErrorKind.Unavailable, "ai_off", "The AI is off.");
@@ -27,6 +28,8 @@ public static class AiCodes
     /// <summary>No usable answer (not JSON, no text, too large, a request the hub refused).</summary>
     public static Error FailedError() => new Error(ErrorKind.BadGateway, "ai_failed", "The AI did not give a usable answer.");
 
+    /// <summary>The hub does not let this app send pictures (the entry of the app has "files" off): the owner of the hub has to allow them for the app. Nothing to retry.</summary>
+    public static Error FilesNotAllowedError() => new Error(ErrorKind.Unavailable, "ai_files_not_allowed", "The AI is not allowed to take pictures for this app.");
     /// <summary>A picture the AI cannot take: another type, too many, one that cannot be read, too large together, or a model that reads no pictures (the hub's <c>unsupported_input</c>). Refused before any call when the base can tell.</summary>
     public static Error UnsupportedInputError() => new Error(ErrorKind.Invalid, "ai_unsupported_input", "The AI cannot take this picture.");
 
@@ -43,7 +46,7 @@ public static class AiCodes
         "provider_error", "provider_unavailable", "provider_not_ready", "provider_off", "provider_unverified", "ai_disabled", "timeout",
     ];
     // the request could not be used (a bug of the app or a text too large): no answer
-    private static readonly HashSet<string> FailedCodes = ["bad_request", "bad_person", "request_too_large", "files_not_allowed"];
+    private static readonly HashSet<string> FailedCodes = ["bad_request", "bad_person", "request_too_large"];
 
     /// <summary>
     /// The hub's error <c>code</c> as one of ours; the HTTP status decides only for a code we do not know. The hub's message is never read.
@@ -53,6 +56,8 @@ public static class AiCodes
     {
         if (hubCode is not null && UsedUpCodes.Contains(hubCode)) return UsedUpError(resetsAt);
         if (hubCode is not null && UnavailableCodes.Contains(hubCode)) return UnavailableError();
+        if (hubCode == "files_not_allowed") return FilesNotAllowedError();
+        if (hubCode == "unsupported_input") return UnsupportedInputError();
         if (hubCode is not null && FailedCodes.Contains(hubCode)) return FailedError();
         if (status == 429) return UsedUpError(resetsAt);
         if (status is >= 500 or 401 or 403) return UnavailableError();
@@ -100,7 +105,7 @@ public sealed record AiState(bool Configured, bool Enabled, int UsedToday, int L
 /// The one AI client of every app (AI-01): <c>await ai.AskAsync(person, "tasks.sort", system, text)</c> gives the answer text or a fixed error code.
 /// The order: the person switched it on and a hub is set up (else <c>ai_off</c>); the call is counted BEFORE it is made, against the person's daily limit and
 /// the daily cap for everybody, in one locked statement (else <c>ai_limit</c>, nothing goes to the hub); then <c>POST {hub}/api/ai/v1/chat</c> with the app key as
-/// Bearer, 60 seconds at most and an answer of 200 KB at most; the hub's error code becomes <c>ai_used_up</c>, <c>ai_unavailable</c> or <c>ai_failed</c>.
+/// Bearer, 60 seconds at most and an answer of 200 KB at most; the hub's error code becomes <c>ai_used_up</c>, <c>ai_unavailable</c>, <c>ai_failed</c> or, for pictures, <c>ai_files_not_allowed</c> and <c>ai_unsupported_input</c>.
 /// It never sends a token of the person (no <c>X-Hub-Token</c>: the key acts for the app, never as a person) and logs only the purpose and the code.
 /// Unless the administrator switches <c>ai.person_header</c> off (on by default: the AI gateway of JulOS counts and limits per person across the apps), it sends <c>X-AI-Person</c>:
 /// for a person of JulOS an id derived from their subject, the same in every app, for another person a random one made and kept here; the hub counts per person without knowing who it is.
