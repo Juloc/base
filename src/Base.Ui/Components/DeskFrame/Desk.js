@@ -544,7 +544,7 @@ class BDesk extends HTMLElement {
     }
     // the icons on the wall (decision 506): one click selects, a double-click or Enter (a click without a count) opens; without this script an icon is a plain link
     const icon = e.target.closest('.d-icons a.tl');
-    if (!e.target.closest('.d-icons .d-tile')) this.querySelector('.d-icons .sel')?.classList.remove('sel');
+    if (!e.target.closest('.d-icons .tl')) this.querySelector('.d-icons .sel')?.classList.remove('sel');
     if (icon && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
       this.querySelector('.d-icons .sel')?.classList.remove('sel');
       icon.classList.add('sel');

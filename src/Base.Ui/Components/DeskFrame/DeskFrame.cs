@@ -231,7 +231,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         var (ids, folders) = Launcher.HomeSet(state, shown, byId, action, "dw-");
         if (ids.Count == 0 && folders.Count == 0) return;
         h.Open(Tag.Nav); h.Class("d-icons"u8); h.AttrT(Attr.AriaLabel, "grid.apps");
-        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, true, false);
+        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, false);
         foreach (var folder in folders) folder.WriteButton(ref h);
         h.Close(Tag.Nav);
         foreach (var folder in folders) folder.WritePanel(ref h);
