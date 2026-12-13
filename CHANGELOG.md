@@ -34,6 +34,10 @@ what apps rely on; such changes are marked **Breaking**.
 - **`ServiceInfo.NoUndo` (TOOL-06, decision 556).** A write that cannot be undone by its nature (Mail's send) says `NoUndo = true`, allowed only with `Danger = Danger.Dangerous` (the start stops otherwise). It is recorded like any tool write, but its history line cannot be undone (`tool_no_undo`), /settings/ai-activity shows "Cannot be undone" instead of Undo, and tools/list marks it `_meta.noUndo: true`.
 - **The AI takes pictures** (AI-01, decision 555): `ai.AskAsync(person, purpose, system, text, images, ct)` with `AiImage(mediaType, bytes)`; four pictures at most, png, jpeg, webp or gif; a large picture (over 4 MB or 2048 px) is shrunk before it is sent and an unreadable one is refused with `ai_unsupported_input`; the hub's refusals are the new codes `ai_files_not_allowed` and `ai_unsupported_input` (texts in German and English; `files_not_allowed` was `ai_failed` before). The text-only call is unchanged.
 
+- **CODE-07: no stopgaps in apps (decision 574).** An app no longer builds a missing base part itself; it tells the base chief and the base delivers it with priority as a dev tag. Existing stopgaps are replaced and removed.
+
+*check.sh runs the tests of an app still on xunit 2 (no Microsoft.Testing.Platform in global.json) as `dotnet test <project>` (decision 573).*
+
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
 
 *The walkthrough names a page it cannot fetch as a fault and walks on, instead of ending with a bare "Failed to fetch" (decision 572).*
