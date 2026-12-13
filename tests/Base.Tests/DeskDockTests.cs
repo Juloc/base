@@ -62,4 +62,34 @@ public class DeskDockTests
         Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
         Assert.DoesNotContain("addEventListener", helper);                                     // the helper hears nobody
     }
+
+    [Fact]
+    public void A_window_follows_the_title_of_its_page_and_nodesk_is_taken_out_of_the_address_before_the_hash()
+    {
+        var desk = Desk;
+        Assert.Contains("#follow(win, frame)", desk);
+        Assert.Contains("MutationObserver", desk);
+        Assert.DoesNotContain("'nodesk=1'", desk.Replace("searchParams.set('nodesk', '1')", ""));      // the mark goes through the one function that keeps the #hash last (decision 509)
+        var kit = Repo.Read("src", "Base.Ui", "Kit", "kit.js");
+        Assert.Contains("searchParams.delete('nodesk')", kit);
+        Assert.Contains("history.replaceState", kit);
+    }
+
+    [Fact]
+    public void A_window_of_an_own_place_is_matched_to_its_pinned_taskbar_entry_by_address_so_no_extra_icon_is_made()
+    {
+        var desk = Desk;
+        Assert.Contains("#shows(item, win)", desk);
+        Assert.Contains("covered.has(win)", desk);                                             // an extra icon only for a window no pinned entry shows
+        Assert.Contains("list.includes(front)", desk);                                        // the front bar goes to the entry that shows the front window
+    }
+
+    [Fact]
+    public void A_folder_icon_on_the_wall_is_selected_by_one_click_and_opened_once_by_a_double_click_or_enter()
+    {
+        var desk = Desk;
+        Assert.Contains(".d-icons button.tl.folder", desk);
+        Assert.Contains("!panel.matches(':popover-open')", desk);                              // never toggled: the two clicks of a double-click must not open and shut it
+        Assert.Contains("showPopover", desk);
+    }
 }
