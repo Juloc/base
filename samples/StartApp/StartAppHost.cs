@@ -22,8 +22,6 @@ public static class StartAppHost
     public static BaseAppOptions Options => new(AppIdValue, "Start App", typeof(StartAppHost).Assembly)
     {
         Migrations = [Migrations],
-        // a third language to prove the path (decision 563): Texts/id.txt holds only the few texts of this app that have an Indonesian line; the rest reads as English
-        Languages = ["de", "en", "id"],
         Description = new Localized("A small list of things to remember.", "Eine kleine Liste von Dingen, die man nicht vergessen will."),
         Icon = "bookmark",
         // the file part (decision 407): a person keeps files, attaches them to an entry and shares one by link; the page /files is in the menu
