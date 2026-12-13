@@ -97,6 +97,7 @@ copy_base() {
   rm -rf "$dest"
   mkdir -p "$dest/src"
   for m in $modules; do
+    [ "$m" != Base.Ocr ] || [ -d "$BASE_SRC/src/$m" ] || continue   # optional: a base from before OCR-01 has no Base.Ocr
     mkdir -p "$dest/src/$m"
     (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
   done
