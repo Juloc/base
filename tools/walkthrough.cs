@@ -394,7 +394,7 @@ var skippedBehaviours = new List<string>();
                     const x = reach(e);
                     if (x) { outside.push(x); if (outside.length >= 6) break; }
                   }
-                  // KIT-06: a tag, chip, badge or pill keeps at least 4 px to the text or part next to it on its line; the kit parts write a gap themselves, so a glued one is a part that forgot it
+                  // KIT-06: a tag, chip, badge or pill keeps at least 3 px (a word space is 3.3 to 4.8 px at 13 to 16 px fonts; a glued one is 0 to 1 px) to the text or part next to it on its line; the kit parts write a gap themselves, so a glued one is a part that forgot it
                   const touching = [];
                   const gapOf = (a, b) => (a.right <= b.left ? b.left - a.right : b.right <= a.left ? a.left - b.right : -1);
                   const sameLine = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >= Math.min(a.height, b.height) / 2;
@@ -420,7 +420,7 @@ var skippedBehaviours = new List<string>();
                       while (n && !(r = sideRect(n, side === 0))) n = side ? n.nextSibling : n.previousSibling;
                       if (!r || !n) continue;
                       const g = gapOf(q, r);
-                      if (g >= 0 && g < 4 && sameLine(q, r)) { touching.push("'" + wordOf(n, side === 0) + "' touches " + nameOf(t)); break; }
+                      if (g >= 0 && g < 3 && sameLine(q, r)) { touching.push("'" + wordOf(n, side === 0) + "' touches " + nameOf(t)); break; }
                     }
                   }
                   // UI-C1: rows of an explorer table are 32 to 36 px high on a wide window
@@ -1477,7 +1477,7 @@ sealed class View(string page, string name, int width)
     public int FillCards { get; set; }
     /// <summary>Parts that stick out of their box or the window (UI-06) and the heights of explorer rows outside 32 to 36 px on a wide window (UI-17).</summary>
     public List<string> Sticking { get; } = [];
-    /// <summary>A tag, chip or badge with under 4 px to the text or part next to it on its line (KIT-06).</summary>
+    /// <summary>A tag, chip or badge with under 3 px to the text or part next to it on its line (KIT-06).</summary>
     public List<string> Touching { get; } = [];
     public List<int> BadRows { get; } = [];
     /// <summary>The deferred parts of the page (step 5): how many, how many had not arrived when the page was at rest, how many failed, how many have no plain link, and their addresses.</summary>
