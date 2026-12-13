@@ -126,6 +126,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Actions", "Speak button", "A quiet icon button that speaks a text with the voice of the device in a given language (a word to learn). It is written hidden and shown by its script only where the browser can speak. It takes the voice of the exact language, else one of the same language (Indonesian also as \"in\"), and with none it says so quietly and speaks nothing: never with a wrong voice.", typeof(SpeakButton))]
+    private static IComponent SpeakButtonExample()
+    {
+        // show
+        return new El(Tag.Div, new T("catalog.speak.word"), new SpeakButton("selamat pagi", "id-ID"), new SpeakButton("guten Morgen", "de-DE")).Class("cluster");
+        // end
+    }
+
     [Example("Actions", "Quiet link", "A link that looks like a quiet text button (a second way at the door, a way on without a form).", typeof(QuietLink))]
     private static IComponent QuietLinkExample()
     {
