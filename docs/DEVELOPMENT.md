@@ -24,6 +24,10 @@ To look at the start app, `tools/check.sh` walks it (pictures included), or make
 - Decisions with their reasons: [DECISIONS.md](DECISIONS.md). Third-party code: [THIRD-PARTY.md](../THIRD-PARTY.md).
 - The contract between an app and the hub (draft; stage 1 is built): [CONTRACT.md](CONTRACT.md). The first trial against a real hub: [HUB-TRIAL.md](HUB-TRIAL.md). The agreed design is `docs/BASE.md` in the JulOS repository.
 
+## The quick check on GitHub
+
+`tools/check-gh.sh` (in an app `base/tools/check-gh.sh`) pushes the branch and waits for the GitHub run of `tools/check.sh --quick`; it ends with `check: green (GitHub run <url>)` or `check: red (...)` and the failing lines. Use it for a builder's quick check in a public repository: the runners are free and run in parallel, so the local queue (`devq`) stays free. It refuses a private repository (paid minutes), uncommitted changes and `main`. The full check with the walkthrough before a merge into `dev` stays local through `devq`.
+
 ## The speed of the check
 
 The owner looks at the speed of `check.sh` about once a week (his wish of 13 December 2026): the base chief runs the check of the start app and of one real app (To-Do) on a quiet machine, writes the times of the steps and of the walkthrough with its number of views into the table below, and looks for the step that grew. The walkthrough prints its views; the step times are the lines of `check.sh`.
