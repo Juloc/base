@@ -331,6 +331,7 @@ err.people.managed_by_hub = The role of this person comes from the central sign-
 err.people.name_taken = This name is taken.
 err.people.role = This role does not exist.
 err.people.self = You cannot do this to yourself.
+err.person.delete_vetoed = The app does not allow this person to be deleted.
 err.people.unknown = This person does not exist (any more).
 err.totp.expired = The new key has expired. Please start again.
 err.input = The input is not valid.
