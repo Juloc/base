@@ -12,10 +12,10 @@ namespace Base.Web.Files;
 /// viewer cannot draw inside a sandbox (its policy is <c>default-src 'none'</c> alone). A stream is copied in small pieces and never held whole in memory.
 /// <para>
 /// The permission is checked BEFORE any byte: a door maps <c>GET</c> with <see cref="GuardedAsync"/>, which asks for the session and the permission first and only then lets the app's code look the file up and make the answer (SEC-03). The door is declared in
-/// <see cref="BaseAppOptions.RawDoors"/> with <see cref="DoorProof.Session"/>. Only a raw door can answer a file: a page answers HTML and a service answers JSON.
+/// <see cref="BaseAppOptions.RawDoors"/> with <see cref="DoorProof.Session"/>. A page answers a file with <c>PageContext.File</c> (a GET) or <c>PageResult.File</c> (a post); its own guard is the page's. A service answers JSON.
 /// </para>
 /// </summary>
-public sealed class FileAnswer : IResult
+public sealed class FileAnswer : Base.Ui.IFileAnswer
 {
     private readonly byte[]? _bytes;
     private readonly Stream? _stream;

@@ -247,6 +247,15 @@ public sealed class PageContext
     /// <summary>Gives up: the request ends with this error (a status and a short text).</summary>
     public void Fail(Error error) => Error = error;
 
+    /// <summary>Set by <see cref="File"/>: the answer is then this file and nothing is rendered.</summary>
+    internal IFileAnswer? Answered { get; private set; }
+
+    /// <summary>
+    /// Answers this GET with a file instead of the page (decision 586): a download at <c>/sites/{id}/download?path=...</c>. Call it from <c>Load</c> once the page has checked that the person may have the file; the session and the permission of the page
+    /// were checked before <c>Load</c> ran. The answer is the strict one of <c>FileAnswer</c> (<c>PageContext.File(FileAnswer.Stream(stream, "application/zip", "site.zip"))</c>).
+    /// </summary>
+    public void File(IFileAnswer answer) => Answered = answer ?? throw new ArgumentNullException(nameof(answer));
+
     /// <summary>Set by <see cref="Redirect"/>: the answer is then a 303 to this path and nothing is rendered.</summary>
     public string? RedirectTo { get; private set; }
 
