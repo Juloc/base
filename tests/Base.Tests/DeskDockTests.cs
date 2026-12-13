@@ -83,4 +83,13 @@ public class DeskDockTests
         Assert.Contains("covered.has(win)", desk);                                             // an extra icon only for a window no pinned entry shows
         Assert.Contains("list.includes(front)", desk);                                        // the front bar goes to the entry that shows the front window
     }
+
+    [Fact]
+    public void A_folder_icon_on_the_wall_is_selected_by_one_click_and_opened_once_by_a_double_click_or_enter()
+    {
+        var desk = Desk;
+        Assert.Contains(".d-icons button.tl.folder", desk);
+        Assert.Contains("!panel.matches(':popover-open')", desk);                              // never toggled: the two clicks of a double-click must not open and shut it
+        Assert.Contains("showPopover", desk);
+    }
 }

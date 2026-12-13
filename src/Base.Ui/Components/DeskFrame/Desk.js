@@ -571,6 +571,16 @@ class BDesk extends HTMLElement {
       return;
     }
     // the icons on the wall (decision 506): one click selects, a double-click or Enter (a click without a count) opens; without this script an icon is a plain link
+    const folder = e.target.closest('.d-icons button.tl.folder');
+    if (folder && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+      // a folder: the same select and open as an app; its own click would toggle the panel, so the two clicks of a double-click would open and shut it
+      e.preventDefault();
+      this.querySelector('.d-icons .sel')?.classList.remove('sel');
+      folder.classList.add('sel');
+      const panel = document.getElementById(folder.getAttribute('popovertarget') ?? '');
+      if (e.detail !== 1 && panel && !panel.matches(':popover-open')) panel.showPopover?.();
+      return;
+    }
     const icon = e.target.closest('.d-icons a.tl');
     if (!e.target.closest('.d-icons .tl')) this.querySelector('.d-icons .sel')?.classList.remove('sel');
     if (icon && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
