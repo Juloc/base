@@ -12,7 +12,7 @@ internal static partial class CatalogueExamples
 {
     // ---- Parts with script (step 7b) ----
 
-    [Example("Parts with script", "Chart", "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series that is neither good nor bad, the last one), three guide lines with their numbers (four round steps, whole numbers for counts), an axis, a legend and a sentence and a hidden table for a screen reader. The title of a tip is a text key with values (ChartPoint.TitleKey and TitleValues), so it follows the person's language. With script a dark tip with every value follows the pointer, a tap and the arrow keys, and the keys of the legend become buttons that hide or show a layer (the scale stays, the table keeps every value). Without script that is the whole chart and the legend is plain text.", typeof(Chart), typeof(ChartSeries), typeof(ChartPoint))]
+    [Example("Parts with script", "Chart", "A stacked area chart drawn on the server: smooth layers in graphite (UI-01: a series with no colour and no tone; a Colour 0 to 9 gives a category colour, or a tone: ok, warn, danger, as the third layer here, and neutral for a series that is neither good nor bad, the last one), three guide lines with their numbers (four round steps, whole numbers for counts), an axis, a legend and a sentence and a hidden table for a screen reader. The title of a tip is a text key with values (ChartPoint.TitleKey and TitleValues), so it follows the person's language. With script a dark tip with every value follows the pointer, a tap and the arrow keys, and the keys of the legend become buttons that hide or show a layer (the scale stays, the table keeps every value). Without script that is the whole chart and the legend is plain text.", typeof(Chart), typeof(ChartSeries), typeof(ChartPoint))]
     private static IComponent ChartExample()
     {
         // show
@@ -36,7 +36,7 @@ internal static partial class CatalogueExamples
         double[][] values = [[120, 90], [140, 110], [95, 130], [180, 150], [160, 170], [210, 160]];
         var points = new ChartPoint[months.Length];
         for (var i = 0; i < months.Length; i++) points[i] = new ChartPoint(months[i], values[i]);
-        return new Chart("catalog-chart-bars", [new ChartSeries("2026", 1), new ChartSeries("2025", Tone: "neutral")], points) { Kind = ChartKind.Bars, Height = 160 };
+        return new Chart("catalog-chart-bars", [new ChartSeries("2026"), new ChartSeries("2025")], points) { Kind = ChartKind.Bars, Height = 160 };
         // end
     }
 
@@ -48,7 +48,7 @@ internal static partial class CatalogueExamples
         double[][] values = [[42, 30], [18, 24], [35, 12], [60, 55]];
         var points = new ChartPoint[names.Length];
         for (var i = 0; i < names.Length; i++) points[i] = new ChartPoint(names[i], values[i]);
-        return new Chart("catalog-chart-bars-h", [new ChartSeries("This month", 0), new ChartSeries("Last month", Tone: "neutral")], points) { Kind = ChartKind.BarsHorizontal, Height = 190 };
+        return new Chart("catalog-chart-bars-h", [new ChartSeries("This month"), new ChartSeries("Last month")], points) { Kind = ChartKind.BarsHorizontal, Height = 190 };
         // end
     }
 
@@ -135,6 +135,7 @@ internal static partial class CatalogueExamples
             Link = static (ref Html h, Spend r) => h.SetUrl(Attr.Href, "/base/catalog?spend=", r.Id),
             Today = Today,
             Earlier = new DayMore("/base/catalog/days", Part: "/base/catalog/days"),
+            Selectable = static r => r.Place != "Landlord",      // the rent is only expected: a line with a link and no box
             Selection = new TableSelection<Spend>(Here, "spend", static (ref Html h, Spend r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
         };
         // the part that answers the earlier days: a class with [Part(route, permission)] whose Define returns the same list with Fragment = true (see CatalogueDaysPart)
