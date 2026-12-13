@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>
 /// The button that puts ONE part of the page over the whole window and takes it back (decision 623): a terminal, a picture of a remote screen, an editor. The part is any element of the page that has an id (<paramref name="targetId"/>); while it is
 /// full it carries the class <c>full-window</c> of the kit (fixed, over the bars and the pill, under the dialogs and toasts, the safe area as padding, no rounded corners). The button is a toggle (<c>aria-pressed</c>); Escape and the browser's way back
-/// leave it, and the focus stays in the part and the button. In a window of the desk the part fills the frame of that window. Without script the button stays hidden (PAGE-01): the part is then simply shown where it stands.
+/// leave it, and the focus goes to the button and back (no trap: dialogs and menus over the part keep their focus). In a window of the desk the part fills the frame of that window. Without script the button stays hidden (PAGE-01): the part is then simply shown where it stands.
 /// The sprite has no icon for it (no maximize or minimize), so the button is a word; the base does not draw one (CODE-07).
 /// </summary>
 /// <param name="targetId">The id of the part (an element of the same page).</param>

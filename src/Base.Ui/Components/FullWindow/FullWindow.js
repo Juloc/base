@@ -2,12 +2,14 @@
 // Without this script the button stays hidden and the part is shown where it stands. The words come from data- attributes the server wrote (I18N-01).
 //   - the button is a toggle: aria-pressed, and the visible word changes (the name for a screen reader stays the same)
 //   - Escape and the browser's way back leave it; the way in adds one history entry, so "back" does not leave the page
-//   - the focus stays in the part or the button while it is full; it goes back to the button on leaving
+//   - the focus goes to the button on entering (unless it is in the part already) and back to it on leaving; the part is not inert: dialogs, sheets and menus over it keep their own focus
 //   - a part that vanishes (the page is replaced) takes the state with it
 
 /** Whether a key press asks to leave: Escape that no part has used for itself. Pure, so it can be tried alone. */
-export function leavesOnKey(event) {
-  return event.key === 'Escape' && !event.defaultPrevented && !event.isComposing;
+export function leavesOnKey(event, doc = document) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return false;
+  // an open dialog, a popover (menu) or an open menu takes the Escape first
+  return !doc.querySelector('dialog[open], :popover-open, .menu-wrap[open], details[open] > .menu');
 }
 
 const STATE = 'fullWindow';
@@ -19,11 +21,6 @@ class BFullWindow extends HTMLElement {
   #click = () => (this.#on ? this.#leave(true) : this.#enter());
   #key = (event) => { if (this.#on && leavesOnKey(event)) { event.preventDefault(); this.#leave(true); } };
   #pop = () => { if (this.#on && history.state?.[STATE] !== this.#button.dataset.fullWindow) this.#leave(false); };
-  #focus = (event) => {
-    if (!this.#on || !this.#part) return;
-    if (this.#part.contains(event.target) || this.#button.contains(event.target)) return;
-    this.#button.focus();          // the focus never goes to the page behind the part
-  };
 
   connectedCallback() {
     this.#button = this.querySelector('[data-full-window]');
@@ -34,7 +31,7 @@ class BFullWindow extends HTMLElement {
 
   disconnectedCallback() {
     this.#button?.removeEventListener('click', this.#click);
-    if (this.#on) this.#leave(false);
+    if (this.#on) this.#leave(history.state?.[STATE] === this.#button.dataset.fullWindow);
   }
 
   #enter() {
@@ -46,7 +43,6 @@ class BFullWindow extends HTMLElement {
     this.#show();
     history.pushState({ ...history.state, [STATE]: this.#button.dataset.fullWindow }, '');
     document.addEventListener('keydown', this.#key);
-    document.addEventListener('focusin', this.#focus);
     addEventListener('popstate', this.#pop);
     if (!this.#part.contains(document.activeElement)) this.#button.focus();
   }
@@ -55,7 +51,6 @@ class BFullWindow extends HTMLElement {
   #leave(fromUs) {
     this.#on = false;
     document.removeEventListener('keydown', this.#key);
-    document.removeEventListener('focusin', this.#focus);
     removeEventListener('popstate', this.#pop);
     this.#part?.classList.remove('full-window');
     this.#button.classList.remove('fw-on');
