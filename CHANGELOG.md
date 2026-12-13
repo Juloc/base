@@ -20,6 +20,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`TextFold.Fold(string)` (decision 583).** Folds full-width ASCII, the ligatures `ﬀ ﬁ ﬂ ﬃ ﬄ` (and `ﬅ ﬆ`) and letter + combining mark to the plain or precomposed letter, case kept, `ß` untouched, linear time, no ICU needed: `TextFold.Fold("tu\u0308r") == "tür"`. Compare folded texts (add `OrdinalIgnoreCase` for case).
 
+- **`ISqlRead` (decision 584).** `SqlScope` and `SqlTx` implement the new public `ISqlRead` (`Batch()` and `QueryAsync<T>`, the signatures they had): a function `Task<X> Read(ISqlRead sql, ...)` works on a page's read connection and inside a write's transaction; it cannot write.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
