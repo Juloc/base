@@ -320,6 +320,18 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_feed_row_takes_words_for_its_title_and_its_second_line_joined_with_a_separator_of_its_own()
+    {
+        var row = LiveFeed.Row(Real["en"], new FeedItem(Words.Join("; ", Words.Key("feed.empty"), Words.Data("<b>x</b>")), Sub: Words.Join(" / ", Words.Key("chart.total"), Words.Data("a\"b"), Words.Key("feed.tone.ok"))));
+        Assert.Contains("<div class=\"feed-title-line\">Nothing yet; &lt;b&gt;x&lt;/b&gt;</div>", row);
+        Assert.DoesNotContain("<b>", row);
+        Assert.Contains("Total / a&quot;b / OK</div>", row);
+        Assert.Contains("<div class=\"feed-sub\">", row);
+        // no separator given: the one of every list of words
+        Assert.Contains("<div class=\"feed-title-line\">Nothing yet · x</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Join(Words.Separator, Words.Key("feed.empty"), Words.Data("x")))));
+    }
+
+    [Fact]
     public void One_row_for_a_stream_is_one_line_of_the_same_markup_with_everything_encoded()
     {
         var row = LiveFeed.Row(Real["en"], new FeedItem("<img src=x onerror=alert(1)>", FeedTone.Muted, Sub: "a\"b"));
