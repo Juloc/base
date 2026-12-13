@@ -125,6 +125,38 @@ public static class TimeGrid
 }
 
 /// <summary>
+/// One all-day thing for <see cref="DayRail.AllDay"/> or <see cref="WeekGrid.AllDay"/> (decision 630): its title, the colour of its dot (0 to 9) and, perhaps, where it leads. <see cref="Neutral"/> is a thing of another app (no colour
+/// dot); <see cref="External"/> with an address marks that the link leaves this app (the icon after the title); <see cref="LabelKey"/> is the text key of the link's name, with <c>{title}</c>.
+/// </summary>
+public readonly record struct AllDayChip(string Title, int Cat = 0, string? Href = null)
+{
+    public bool Neutral { get; init; }
+    public bool External { get; init; }
+    public string? LabelKey { get; init; }
+}
+
+/// <summary>The all-day row (<c>chips tg-allday</c>) written above a time grid: chips that wrap, so they never touch the head below.</summary>
+internal static class AllDayRow
+{
+    internal static void Write(ref Html h, IReadOnlyList<AllDayChip> chips)
+    {
+        if (chips.Count == 0) return;
+        h.Open(Tag.Div); h.Class("chips"u8); h.Class("tg-allday"u8);
+        foreach (var c in chips)
+        {
+            var link = c.Href is not null;
+            h.Open(link ? Tag.A : Tag.Span); h.Class("chip"u8); if (c.Neutral) h.Class("neutral"u8); if (link) h.Set(Attr.Href, c.Href!);
+            if (link && c.LabelKey is not null) h.AttrT(Attr.AriaLabel, c.LabelKey, ("title", c.Title));
+            if (!c.Neutral) new TintDot(c.Cat).Write(ref h);
+            h.Open(Tag.Span); h.Class("chip-t"u8); h.Text(c.Title); h.Close(Tag.Span);      // the title is cut with an ellipsis, the icon stays on its line
+            if (link && c.External) Icon.Write(ref h, Ic.External);
+            h.Close(link ? Tag.A : Tag.Span);
+        }
+        h.Close(Tag.Div);
+    }
+}
+
+/// <summary>
 /// A day as a time rail (<c>tg</c>): the hours at the left, the blocks of the day at the right, each as high as it lasts, and a line where it is now. Server markup and style only, no script. Blocks that overlap stand side by side
 /// (up to three). <see cref="Now"/> is the minute of the day to mark (null: no mark).
 /// </summary>
@@ -134,11 +166,15 @@ public sealed class DayRail(string labelKey, IReadOnlyList<TimeBlock> blocks) : 
     public int ToHour { get; init; } = 18;
     public int? Now { get; init; }
 
+    /// <summary>The all-day things of the day, in a row of chips right above the rail (decision 630); none: nothing is written.</summary>
+    public IReadOnlyList<AllDayChip> AllDay { get; init; } = [];
+
     public void Write(ref Html h)
     {
         var (from, to) = TimeGrid.Window(FromHour, ToHour);
         var rows = (to - from) * 4;
         var lanes = TimeGrid.Lanes(blocks);
+        AllDayRow.Write(ref h, AllDay);
         h.Open(Tag.Div); h.Class("tg"u8); h.Class("tg-day"u8); h.Class(TimeGrid.RowsClass(rows)); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
         TimeGrid.Rail(ref h, from, to);
         TimeGrid.Track(ref h, 2, rows, false);
@@ -149,12 +185,15 @@ public sealed class DayRail(string labelKey, IReadOnlyList<TimeBlock> blocks) : 
 }
 
 /// <summary>
-/// A week as seven columns with blocks (<c>wk</c>): the head of each day (the weekday and the date, today marked), the hours at the left and each block in its day, as high as it lasts. <see cref="Blocks"/> are the pairs of the index of a day
-/// (0 to 6, as in <c>days</c>) and its block. On a phone the columns are narrow; a block shows what fits of its title.
+/// A week as columns with blocks (<c>wk</c>): the head of each day (the weekday and the date, today marked), the hours at the left and each block in its day, as high as it lasts. The pairs of <c>blocks</c> are the index of a day
+/// (0 to 6, as in <c>days</c>) and its block. One to seven days (decision 631): with fewer than seven the class <c>wk-nN</c> sets the columns; with seven, on a phone the columns are narrow and a block is its colour only (decision 364), with
+/// three or fewer it keeps its title (cut with an ellipsis) and its time on every width. <see cref="AllDay"/> are the all-day things above the head, each with the short weekday of its day in front.
 /// </summary>
 public sealed class WeekGrid(string labelKey, IReadOnlyList<DayHead> days, IReadOnlyList<(int Day, TimeBlock Block)> blocks) : IComponent
 {
     private static readonly string[] WeekdayKeys = ["", "fmt.weekday.1", "fmt.weekday.2", "fmt.weekday.3", "fmt.weekday.4", "fmt.weekday.5", "fmt.weekday.6", "fmt.weekday.7"];
+
+    private static readonly string[] ColumnsClass = ["", "wk-n1", "wk-n2", "wk-n3", "wk-n4", "wk-n5", "wk-n6"];
 
     public int FromHour { get; init; } = 8;
     public int ToHour { get; init; } = 18;
@@ -162,15 +201,31 @@ public sealed class WeekGrid(string labelKey, IReadOnlyList<DayHead> days, IRead
     /// <summary>The minute of the day to mark in the column of today (null: no mark).</summary>
     public int? Now { get; init; }
 
+    /// <summary>The all-day things of the days (the index of a day, as in <c>days</c>, and its chip), in the order given, above the head (decision 630). Not drawn aligned to the columns.</summary>
+    public IReadOnlyList<(int Day, AllDayChip Chip)> AllDay { get; init; } = [];
+
     public void Write(ref Html h)
     {
         var (from, to) = TimeGrid.Window(FromHour, ToHour);
         var rows = (to - from) * 4;
-        h.Open(Tag.Div); h.Class("wk"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
+        var n = Math.Min(7, days.Count);
+        h.Open(Tag.Div); h.Class("wk"u8); if (n is >= 1 and < 7) h.Class(ColumnsClass[n]); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
+        if (AllDay.Count > 0)
+        {
+            var chips = new List<AllDayChip>(AllDay.Count);
+            foreach (var (day, chip) in AllDay)
+            {
+                if (day < 0 || day >= n) continue;
+                var name = h.Plain(WeekdayKeys[Math.Clamp(days[day].Weekday, 1, 7)]);
+                chips.Add(chip with { Title = name + " · " + chip.Title });
+            }
+            AllDayRow.Write(ref h, chips);
+        }
         h.Open(Tag.Div); h.Class("wk-head"u8);
         h.Open(Tag.Span); h.Close(Tag.Span);
-        foreach (var d in days)
+        for (var i = 0; i < n; i++)
         {
+            var d = days[i];
             h.Open(Tag.Span); h.Class("wk-day"u8); if (d.Today) { h.Class("today"u8); h.Set(Attr.AriaCurrent, "date"); }
             h.Open(Tag.Span); h.T(WeekdayKeys[Math.Clamp(d.Weekday, 1, 7)]); h.Close(Tag.Span);
             h.Open(Tag.B); h.Number(d.DayOfMonth); h.Close(Tag.B);

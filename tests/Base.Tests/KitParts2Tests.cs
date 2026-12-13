@@ -183,4 +183,61 @@ public class KitParts2Tests
         Assert.Contains("<button class=\"btn sm toast-action\" type=\"submit\">Undo</button>", post);
         Assert.DoesNotContain("<form", Render(new Toast(new T("t.text")), texts));
     }
+
+    private static readonly (string, string)[] WeekTexts = [("w.l", "Week"), ("fmt.weekday.1", "Mon"), ("fmt.weekday.2", "Tue"), ("fmt.weekday.3", "Wed"), ("fmt.weekday.4", "Thu"), ("fmt.weekday.5", "Fri"), ("fmt.weekday.6", "Sat"), ("fmt.weekday.7", "Sun"), ("a.open", "Open {title}")];
+
+    private static DayHead[] Heads(int n) => [.. Enumerable.Range(0, n).Select(i => new DayHead(i % 7 + 1, i + 1))];
+
+    [Fact]
+    public void WeekGrid_ThreeDays_WritesColumnClass()
+    {
+        var html = Render(new WeekGrid("w.l", Heads(3), [(0, new TimeBlock("A", 9 * 60, 60))]), WeekTexts);
+        Assert.Contains("<div class=\"wk wk-n3\"", html);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "class=\"wk-day").Count);
+    }
+
+    [Fact]
+    public void WeekGrid_SevenDays_NoColumnClass()
+    {
+        var html = Render(new WeekGrid("w.l", Heads(7), []), WeekTexts);
+        Assert.Contains("<div class=\"wk\"", html);
+        Assert.DoesNotContain("wk-n", html);
+    }
+
+    [Fact]
+    public void WeekGrid_AllDay_PrefixesWeekday()
+    {
+        var html = Render(new WeekGrid("w.l", Heads(3), []) { AllDay = [(1, new AllDayChip("Holiday", 2)), (2, new AllDayChip("Birthday", 4, "/x"))] }, WeekTexts);
+        Assert.Contains("Tue · Holiday", html);
+        Assert.Contains("Wed · Birthday", html);
+        Assert.True(html.IndexOf("tg-allday", StringComparison.Ordinal) < html.IndexOf("wk-head", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("Tue · Holiday", StringComparison.Ordinal) < html.IndexOf("Wed · Birthday", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WeekGrid_EmptyAllDay_WritesNoChips()
+    {
+        Assert.DoesNotContain("tg-allday", Render(new WeekGrid("w.l", Heads(3), []), WeekTexts));
+        Assert.DoesNotContain("tg-allday", Render(new DayRail("w.l", []), WeekTexts));
+    }
+
+    [Fact]
+    public void DayRail_AllDay_ExternalHasIconAndLabel()
+    {
+        var html = Render(new DayRail("w.l", []) { AllDay = [new AllDayChip("Pay rent", 0, "/todo/1") { Neutral = true, External = true, LabelKey = "a.open" }] }, WeekTexts);
+        Assert.Contains("aria-label=\"Open Pay rent\"", html);
+        Assert.Contains("chip neutral", html);
+        Assert.Contains("chip-t", html);
+        Assert.Contains("external", html);
+        Assert.DoesNotContain("tint-dot", html);
+        Assert.True(html.IndexOf("tg-allday", StringComparison.Ordinal) < html.IndexOf("class=\"tg tg-day", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void WeekGrid_MoreThanSevenDays_DoesNotThrow()
+    {
+        var html = Render(new WeekGrid("w.l", Heads(9), [(8, new TimeBlock("Z", 9 * 60, 30))]) { AllDay = [(8, new AllDayChip("Lost"))] }, WeekTexts);
+        Assert.DoesNotContain("wk-n", html);
+        Assert.Equal(7, System.Text.RegularExpressions.Regex.Matches(html, "class=\"wk-day").Count);
+    }
 }

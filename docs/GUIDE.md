@@ -823,3 +823,10 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 **Page actions in the head on a computer (decision 489).** `new ActionBar(...) { Pill = true, InHeadWide = true }`: on a computer its own actions are written in the page head at the right of the title and the bar floats only while rows are chosen; on a phone the pill and its round button stay.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.
+
+## The week parts: all-day row, weeks of one to seven days, phone and wide (decisions 630 to 632)
+
+- **An all-day row.** `new DayRail(label, blocks) { AllDay = [new AllDayChip("Anna's birthday", cat)] }`; in a week `new WeekGrid(label, heads, blocks) { AllDay = [(dayIndex, chip)] }` writes the chips above the head with the short weekday of each day in front. `AllDayChip` has `Neutral` (a thing of another app: no dot), `External` (with `Href`: the icon after the title) and `LabelKey` (the link's name with `{title}`). Empty means nothing is written.
+- **Weeks of one to seven days.** Hand `WeekGrid` the days you show; with fewer than seven it sets the columns itself, and with three or fewer a block keeps its title and time on a phone too. Seven days stay as before (a block is its colour on a phone).
+- **A part for a phone, a part for a wide screen.** `new PhoneOnly(part)` and `new WideOnly(part)` (`Block = true` for a `div`) are both written and the style hides one at 600 px; no script.
+- **Switching a calendar-like app over:** a day writes `DayRail { AllDay = ... }`; a week writes two `WeekGrid` (three days in `PhoneOnly`, seven in `WideOnly`, each with `AllDay`) and its previous and next links in the same wrappers; then delete the app's own all-day chips, its three-day grid rules, its `v-phone`/`v-wide` rules and its To-Do chip rules where no other part still uses them.

@@ -56,7 +56,7 @@ internal static partial class CatalogueExamples
             new TimeBlock("Call with Mia", 13 * 60 + 15, 60, 3),
             new TimeBlock("Backup window", 13 * 60 + 30, 90, 5),
             new TimeBlock("Planning", 16 * 60, 60, 4)])
-        { FromHour = 8, ToHour = 18, Now = 11 * 60 + 20 };
+        { FromHour = 8, ToHour = 18, Now = 11 * 60 + 20, AllDay = [new AllDayChip("Anna's birthday", 3)] };
         // end
     }
 
@@ -73,6 +73,28 @@ internal static partial class CatalogueExamples
                 (0, new TimeBlock("Stand-up", 9 * 60, 30, 0)), (1, new TimeBlock("Review", 10 * 60, 90, 6)), (2, new TimeBlock("Lunch", 12 * 60, 60, 2)),
                 (3, new TimeBlock("Planning", 9 * 60 + 30, 120, 4)), (3, new TimeBlock("Call", 10 * 60, 45, 3)), (4, new TimeBlock("Release", 14 * 60, 90, 5)), (5, new TimeBlock("Run", 8 * 60 + 30, 60, 1))])
             { FromHour = 8, ToHour = 16, Now = 11 * 60 }).Class("stack");
+        // end
+    }
+
+    [Example("Lists", "All-day row, short weeks, phone and wide", "The all-day things above a time grid: chips with a colour dot (none for a thing of another app; an icon after a link that leaves the app), in a week with the weekday in front. Seven columns keep their blocks as colour on a phone; three keep title and time. PhoneOnly and WideOnly show one of two parts on each side of 600 px.", typeof(AllDayChip), typeof(DayRail), typeof(WeekGrid), typeof(PhoneOnly), typeof(WideOnly))]
+    private static IComponent TimeAllDay()
+    {
+        // show
+        DayHead[] seven = [new(1, 30), new(2, 1), new(3, 2), new(4, 3, true), new(5, 4), new(6, 5), new(7, 6)];
+        DayHead[] three = [seven[3], seven[4], seven[5]];
+        return new El(Tag.Div,
+            new WeekGrid("catalog.kp2.week", seven, [(1, new TimeBlock("Review", 10 * 60, 90, 6)), (3, new TimeBlock("Planning", 9 * 60 + 30, 120, 4))])
+            {
+                FromHour = 9, ToHour = 13,
+                AllDay = [(0, new AllDayChip("Holiday", 2)), (4, new AllDayChip("Pay rent", 0, "/base/catalog") { Neutral = true, External = true, LabelKey = "catalog.kp2.open_title" })]
+            },
+            new WeekGrid("catalog.kp2.week", three, [(0, new TimeBlock("Planning, a long name", 9 * 60 + 30, 120, 4)), (1, new TimeBlock("Release", 10 * 60, 90, 5))])
+            {
+                FromHour = 9, ToHour = 13,
+                AllDay = [(0, new AllDayChip("Anna's birthday", 3))]
+            },
+            new PhoneOnly(new Muted(new T("catalog.kp2.only_phone"))),
+            new WideOnly(new Muted(new T("catalog.kp2.only_wide")))).Class("stack");
         // end
     }
 
