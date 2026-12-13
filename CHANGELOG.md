@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+*Fix: the walkthrough's chart step waits for the legend buttons.* It read them once right after the page loaded; on a busy machine the chart's script had not made them buttons yet, and an app's check was red without a fault (the AI app).
+
 ## 2.0.0-dev.73 (on dev; the release will be 2.0.0)
 
 *Fix: from 600 px the desk is no longer an empty wallpaper (decision 506).* The person's grid (tiles and folders of the phone's home screen) stands as icons on the wall: a column from the top left that flows on, labels readable in light and dark; one click selects, a double-click or Enter opens, a folder opens its panel; without script an icon is a link. A new desk pins the first four apps in the taskbar (`Launcher.DockIds`, the phone's rule). New: `.d-icons` in the kit.
