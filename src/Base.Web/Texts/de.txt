@@ -513,6 +513,7 @@ catalog.p7d.table.all = Alle
 catalog.p7d.table.changes = {n} Änderungen warten
 catalog.p7d.table.review = Prüfen
 catalog.p7d.table.state = Zustand
+catalog.p7d.table.mark = pausiert
 catalog.p7d.dialog.title = Eine Route
 catalog.p7d.dialog.name = Name
 catalog.p7d.dialog.target = Ziel
