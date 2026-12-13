@@ -1,4 +1,5 @@
 using Base.Accounts;
+using Base.Data;
 using Base.Core;
 using Npgsql;
 
@@ -29,7 +30,10 @@ public class OutsideStoreTests
             var users = new UserStore(db.Data, box);
             var anna = await users.CreateAsync("anna", "!no-password-matches-this", "made-up-secret", confirmed: true, [], ["admin"], replacePending: false, Ct);
             var ben = await users.CreateAsync("ben", "!no-password-matches-this", "made-up-secret", confirmed: true, [], ["member"], replacePending: false, Ct);
-            return new Rig { Db = db, Clock = clock, Box = box, Users = users, Store = new OutsideStore(db.Data, box, clock), Anna = anna.Id, Ben = ben.Id };
+            var store = new OutsideStore(db.Data, box, clock);
+            await store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);                  // a connection is kept only while its provider has a client (decision 581)
+            await store.SetClientAsync("other", "standin-other", "other-secret-value", Ct);                         // a stand-in's id, so a test of "a real client" counts only the one it sets
+            return new Rig { Db = db, Clock = clock, Box = box, Users = users, Store = store, Anna = anna.Id, Ben = ben.Id };
         }
 
         public Task<T> Scalar<T>(string sql, params object?[] args) => Db.ScalarAsync<T>(sql, args);
@@ -141,7 +145,7 @@ public class OutsideStoreTests
         Assert.Equal("refresh-token-value", (await r.Store.GetAsync(r.Anna, "google", Ct))!.RefreshToken);
         // the client secret is bound to its provider
         await r.Store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
-        var secret = await r.Scalar<string>("select secret_sealed from outside_clients");
+        var secret = await r.Scalar<string>("select secret_sealed from outside_clients where provider = 'google'");
         Assert.DoesNotContain("client-secret-value", secret);
         Assert.Null(r.Box.Decrypt(Convert.FromBase64String(secret), OutsideStore.Owner("client", "other", null)));
         Assert.Equal("client-secret-value", (await r.Store.GetClientAsync("google", Ct))!.ClientSecret);
@@ -190,6 +194,93 @@ public class OutsideStoreTests
         Assert.DoesNotContain("refresh-one", await r.Scalar<string>("select token_sealed from outside_revoke_queue"));      // sealed in the queue too
         Assert.False(await r.Store.ForgetAsync(r.Anna, "google", Ct));                                                 // nothing left, nothing queued twice
         Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task Removing_a_client_deletes_it_with_the_flows_and_connections_of_that_provider_and_queues_their_tokens()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+        await r.Store.SetClientAsync("other", "other-id.example", "other-secret-value", Ct);
+        await r.Store.SaveAsync(r.Anna, "google", "a@example.com", "refresh-anna", "access-anna", until, "s", Ct);
+        await r.Store.SaveAsync(r.Ben, "google", "b@example.com", null, "access-ben", until, "s", Ct);
+        await r.Store.SaveAsync(r.Anna, "other", "a@other.example", "refresh-other", "access-other", until, "s", Ct);
+        await r.Store.SaveFlowAsync("google", OutsideRules.StateHash("g"), r.Ben, "h", "v", "http://localhost/cb", Ct);
+        await r.Store.SaveFlowAsync("other", OutsideRules.StateHash("o"), r.Ben, "h", "v", "http://localhost/cb", Ct);
+
+        Assert.True(await r.Store.RemoveClientAsync("google", Ct));
+
+        Assert.Null(await r.Store.GetClientAsync("google", Ct));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_accounts where provider = 'google'"));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_flows where provider = 'google'"));
+        // the tokens are queued sealed (a refresh token, else the access token), so the provider is still told to end the grants
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(["access-ben", "refresh-anna"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token).Order());
+        Assert.DoesNotContain("refresh-anna", string.Concat(await r.Db.Data.QueryAsync("select token_sealed from outside_revoke_queue", rd => rd.GetString(0), Ct)));
+        // another provider is untouched
+        Assert.Equal("other-secret-value", (await r.Store.GetClientAsync("other", Ct))!.ClientSecret);
+        Assert.Equal("refresh-other", (await r.Store.GetAsync(r.Anna, "other", Ct))!.RefreshToken);
+        Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_flows"));
+        // nothing left: false, and nothing queued twice
+        Assert.False(await r.Store.RemoveClientAsync("google", Ct));
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task A_connect_whose_client_was_removed_meanwhile_saves_nothing_and_queues_the_new_token()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        Assert.True(await r.Store.SaveAsync(r.Anna, "google", "a@example.com", "refresh-one", "access-one", until, "s", Ct));       // with the client: kept
+        Assert.True(await r.Store.RemoveClientAsync("google", Ct));
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(["refresh-one"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        await r.Store.RevokeDoneAsync((await r.Store.DueRevokesAsync(10, Ct)).Single().Id, Ct);
+
+        // the same save, after the removal: nothing is saved (a new account, and the same person's other account), the token is queued, in the statement itself
+        Assert.False(await r.Store.SaveAsync(r.Ben, "google", "b@example.com", "refresh-ben", "access-ben", until, "s", Ct));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_accounts where provider = 'google'"));
+        Assert.Equal(["refresh-ben"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        Assert.DoesNotContain("refresh-ben", await r.Scalar<string>("select token_sealed from outside_revoke_queue"));            // sealed in the queue too
+        // without a refresh token the access token is what is queued; the other provider is unaffected
+        Assert.False(await r.Store.SaveAsync(r.Anna, "google", "a@example.com", null, "access-anna", until, "s", Ct));
+        Assert.Contains("access-anna", (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        Assert.True(await r.Store.SaveAsync(r.Anna, "other", "a@other.example", "refresh-other", "access-other", until, "s", Ct));
+        Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_accounts"));
+        // inside a transaction the same: false, and the queue row commits with it
+        await using (var tx = await SqlTx.BeginAsync(r.Db.Data, Ct))
+        {
+            Assert.False(await r.Store.SaveAsync(tx, r.Ben, "google", "b@example.com", "refresh-tx", "access-tx", until, "s", Ct));
+            await tx.CommitAsync(Ct);
+        }
+        Assert.Contains("refresh-tx", (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+    }
+
+    [Fact]
+    public async Task A_refresh_whose_client_was_removed_meanwhile_keeps_nothing_and_queues_what_the_provider_made()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SaveAsync(r.Anna, "google", "a@example.com", "refresh-one", "access-one", until, "s", Ct);
+        var row = (await r.Store.GetAsync(r.Anna, "google", Ct))!;
+        // with the client the refresh is kept and nothing is queued
+        Assert.True(await r.Store.SaveAccessAsync(r.Anna, "google", row.Generation, "access-two", until, "rotated-refresh", Ct));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+        // the client goes while the provider is asked: the row goes with it (its own token is queued), and the late answer is queued too
+        Assert.True(await r.Store.RemoveClientAsync("google", Ct));
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", row.Generation, "access-three", until, "rotated-two", Ct));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_accounts"));
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(["rotated-refresh", "rotated-two"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token).Order());
+        // no rotated refresh token: the access token is queued
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", row.Generation, "access-four", until, null, Ct));
+        Assert.Contains("access-four", (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token));
+        // a stale refresh with the client present queues nothing
+        await r.Store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+        var before = await r.Scalar<long>("select count(*) from outside_revoke_queue");
+        Assert.False(await r.Store.SaveAccessAsync(r.Anna, "google", row.Generation, "access-five", until, "rotated-five", Ct));
+        Assert.Equal(before, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
     }
 
     [Fact]

@@ -8,13 +8,16 @@ using UglyToad.PdfPig.Tokens;
 namespace Base.Ocr;
 
 /// <summary>
-/// The reader behind <see cref="IOcr"/> (OCR-01). One read at a time in the process; the engine is made on the first read and kept; ONNX runs on one thread; every read is cancelled after
+/// The reader behind <see cref="IOcr"/> (OCR-01). One read at a time in the process; the engine is made on the first read and kept until <see cref="OcrOptions.IdleRelease"/> passes without a read (then it is disposed and the next read makes it again); ONNX runs on one thread; every read is cancelled after
 /// <see cref="OcrOptions.Timeout"/>; a file over a limit is refused before it is decoded.
 /// </summary>
-internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
+internal sealed class OcrReader(OcrOptions options, TimeProvider? time = null) : IOcr, IDisposable
 {
     private readonly SemaphoreSlim _one = new(1, 1);
+    private readonly TimeProvider _clock = time ?? TimeProvider.System;
     private RapidOcr? _engine;
+    private ITimer? _timer;
+    private DateTimeOffset _lastUse;
 
     public async Task<Result<OcrResult>> ReadAsync(string path, string mediaType, CancellationToken ct)
     {
@@ -42,6 +45,7 @@ internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
         }
         finally
         {
+            _lastUse = _clock.GetUtcNow();
             _one.Release();
             Memory.GiveBack();      // a picture of many megapixels leaves native memory behind; hand it back (decision of 0.4.7)
         }
@@ -102,16 +106,9 @@ internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
 
     private async Task<Result<OcrResult>> ReadPdfAsync(string path, CancellationToken ct)
     {
-        // the pages are counted from the bytes BEFORE a PDF library opens the file (a lying /Count or a broken table must not decide)
-        int? counted;
-        try
-        {
-            await using var stream = File.OpenRead(path);
-            counted = PdfPages.Count(stream, ct);
-        }
-        catch (IOException) { return Fail("ocr_unreadable", "The file could not be read."); }
-        if (counted is null) return Fail("ocr_unreadable", "The PDF has no pages this reader finds.");
-        if (counted > options.MaxPdfPages) return Fail("ocr_too_many_pages", "The PDF has too many pages.");
+        // the one count of the module (PdfPages): from the bytes before the library opens the file, then the library's own
+        var counted = PdfPages.Count(path, ct, options.MaxPdfPages);
+        if (!counted.Ok) return counted.Error!;
 
         var lines = new List<OcrLine>();
         var recognised = false;
@@ -122,7 +119,6 @@ internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
         {
             int pageCount;
             try { pageCount = doc.NumberOfPages; } catch (Exception e) when (e is not OperationCanceledException) { return Fail("ocr_unreadable", "The PDF could not be read."); }
-            if (pageCount > options.MaxPdfPages) return Fail("ocr_too_many_pages", "The PDF has too many pages.");
             for (var number = 1; number <= pageCount; number++)
             {
                 ct.ThrowIfCancellationRequested();
@@ -168,12 +164,45 @@ internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
 
     // ---- the engine ----
 
+    /// <summary>Whether the engine (the ONNX sessions and models) is in memory; false before the first read and after the idle release.</summary>
+    internal bool EngineLoaded => _engine is not null;
+
     private RapidOcr Engine()
     {
         if (_engine is not null) return _engine;
         var engine = new RapidOcr();
         engine.InitModels(numThread: 1);        // the models of the package (PP-OCRv5, latin), ONNX on one thread
-        return _engine = engine;
+        _engine = engine;
+        if (options.IdleRelease > TimeSpan.Zero)
+        {
+            var every = TimeSpan.FromTicks(Math.Max(options.IdleRelease.Ticks / 4, TimeSpan.FromMilliseconds(50).Ticks));
+            _timer = _clock.CreateTimer(_ => ReleaseIfIdle(), null, every, every);
+        }
+        return engine;
+    }
+
+    /// <summary>
+    /// Disposes the engine when no read has run for <see cref="OcrOptions.IdleRelease"/> (decision 613); the next read loads it again. It takes the same lock as a read and never waits for it: a read in flight holds the lock, so the engine is never
+    /// disposed under a call, and the timer simply checks again later. True when the engine was released.
+    /// </summary>
+    internal bool ReleaseIfIdle()
+    {
+        try
+        {
+            if (!_one.Wait(0)) return false;
+        }
+        catch (ObjectDisposedException) { return false; }
+        try
+        {
+            if (_engine is null || options.IdleRelease <= TimeSpan.Zero || _clock.GetUtcNow() - _lastUse < options.IdleRelease) return false;
+            _timer?.Dispose();
+            _timer = null;
+            _engine.Dispose();
+            _engine = null;
+        }
+        finally { _one.Release(); }
+        Memory.GiveBack();
+        return true;
     }
 
     private static Result<OcrResult> Fail(string code, string message) => new Error(ErrorKind.Invalid, code, message);
@@ -188,6 +217,7 @@ internal sealed class OcrReader(OcrOptions options) : IOcr, IDisposable
 
     public void Dispose()
     {
+        _timer?.Dispose();
         _engine?.Dispose();
         _one.Dispose();
     }
