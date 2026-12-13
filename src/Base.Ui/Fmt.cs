@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// The formats of <see cref="Format"/> as strings in the language of the request, for the places that take a text value (<c>h.T("key", "n", value)</c>, a cell, an attribute) where the writers of <see cref="FormatWriters"/>
+/// The formats of <see cref="Format"/> as strings in the language of the request, for the places that take a text value (<c>h.T(textKey, "n", value)</c>, a cell, an attribute) where the writers of <see cref="FormatWriters"/>
 /// (<c>h.Num</c>, <c>h.Bytes</c>, ...) write into the page. The same functions, so a string equals what the writer writes.
 /// </summary>
 public static class Fmt
