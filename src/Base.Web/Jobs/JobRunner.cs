@@ -95,7 +95,7 @@ public sealed class JobRunner : BackgroundService
                 try { await RunIfDueAsync(job, ct); }
                 catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
                 {
-                    _log.LogWarning(e, "The state of the timed job {Job} could not be kept.", job.Name);          // the table was not reachable: the job is tried again at the next tick
+                    _log.LogWarning("The state of the timed job {Job} could not be kept ({Type}).", job.Name, e.GetType().Name);          // the table was not reachable: the job is tried again at the next tick
                 }
             }
             await SetHealthAsync(ct);
@@ -121,7 +121,7 @@ public sealed class JobRunner : BackgroundService
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            _log.LogWarning(e, "The timed job {Job} failed ({Failures} in a row).", job.Name, failures + 1);
+            _log.LogWarning("The timed job {Job} failed ({Failures} in a row, {Type}).", job.Name, failures + 1, e.GetType().Name);          // the type only: the exception may hold what a person entered
             failures++;
             code = e is JobFailedException f ? f.Code : FailedCode;
         }
@@ -158,7 +158,7 @@ public sealed class JobRunner : BackgroundService
             {
                 var seen = _wake.Version;          // a wake during the tick is kept for the sleep after it
                 try { await TickAsync(stoppingToken); }
-                catch (Exception e) when (e is not OperationCanceledException) { _log.LogWarning(e, "A tick of the timed jobs failed; the next one tries again."); }
+                catch (Exception e) when (e is not OperationCanceledException) { _log.LogWarning("A tick of the timed jobs failed ({Type}); the next one tries again.", e.GetType().Name); }
                 await _wake.SleepAsync(_options.Grain, seen, _clock, stoppingToken);
             }
         }

@@ -41,6 +41,12 @@ public sealed class JobQueueTests
         protected override ValueTask<Result<string>> Run(Call<None> c) => ValueTask.FromResult<Result<string>>("system");
     }
 
+    private sealed class SysInsert : Service<string, int>
+    {
+        public override ServiceInfo Info => ServiceInfo.System(Op.Write);
+        protected override async ValueTask<Result<int>> Run(Call<string> c) => await c.Tx.ExecAsync("insert into jt_fence (n) values ($1)", c.Ct, c.In);
+    }
+
     private sealed class Logs : ILogger<JobWorkers>
     {
         public List<string> Lines { get; } = [];
@@ -60,6 +66,7 @@ public sealed class JobQueueTests
         public required Probe Probe { get; init; }
         public required Logs Log { get; init; }
         public required SessionAccess Access { get; init; }
+        public required SystemCalls Calls { get; init; }
 
         public async Task<Guid> EnqueueAsync(string key, object? payload = null, DateTimeOffset? runAt = null, Guid? person = null, string kind = "probe")
         {
@@ -92,7 +99,7 @@ public sealed class JobQueueTests
         var regs = new[] { new JobHandlerRegistration("probe", maxAttempts, 1, typeof(Probe)) };
         var queue = new JobQueue(db.Data, regs, o, time);
         var log = new Logs();
-        return new Kit { Db = db, Accounts = accounts, Clock = manual, Queue = queue, Workers = new JobWorkers(queue, regs, services, calls, o, new JobWake(), time, null, log), Probe = probe, Log = log, Access = access };
+        return new Kit { Db = db, Accounts = accounts, Clock = manual, Queue = queue, Workers = new JobWorkers(queue, regs, services, calls, o, new JobWake(), time, null, log), Probe = probe, Log = log, Access = access, Calls = calls };
     }
 
     [Fact]
@@ -336,6 +343,24 @@ public sealed class JobQueueTests
         Assert.True(cancelled);
         Assert.Equal("running", await kit.StateAsync(id2));
         Assert.Equal(thief, await kit.Db.ScalarAsync<Guid>("select lease from base_jobs where id = $1", id2));
+    }
+
+    [Fact]
+    public async Task A_service_write_of_a_worker_whose_lease_was_taken_away_is_refused_and_rolled_back_and_one_of_the_current_worker_is_not()
+    {
+        await using var kit = await StartAsync();
+        var ct = TestContext.Current.CancellationToken;
+        await kit.Db.ExecAsync("create table jt_fence (n text)");
+        await kit.EnqueueAsync("receipt-1");
+        var old = (await kit.Queue.TakeAsync("probe", ct))!;
+        kit.Clock.Advance(TimeSpan.FromMinutes(6));
+        var fresh = (await kit.Queue.TakeAsync("probe", ct))!;
+        JobRun RunOf(TakenJob t) => new(t.Id, "probe", t.Key, null, t.Payload, t.Attempt, t.MaxAttempts, new JobLease(t.Id, t.Lease), kit.Calls);
+
+        await Assert.ThrowsAsync<JobLeaseLostException>(async () => await RunOf(old).CallAsync<string, int>(new SysInsert(), "stale", ct));
+        Assert.Equal(0L, await kit.Db.ScalarAsync<long>("select count(*) from jt_fence"));
+        Assert.True((await RunOf(fresh).CallAsync<string, int>(new SysInsert(), "current", ct)).Ok);
+        Assert.Equal(["current"], await kit.Db.ScalarAsync<string[]>("select array_agg(n) from jt_fence"));
     }
 
     [Fact]
