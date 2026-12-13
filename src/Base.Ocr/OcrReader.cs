@@ -106,16 +106,9 @@ internal sealed class OcrReader(OcrOptions options, TimeProvider? time = null) :
 
     private async Task<Result<OcrResult>> ReadPdfAsync(string path, CancellationToken ct)
     {
-        // the pages are counted from the bytes BEFORE a PDF library opens the file (a lying /Count or a broken table must not decide)
-        int? counted;
-        try
-        {
-            await using var stream = File.OpenRead(path);
-            counted = PdfPages.Count(stream, ct);
-        }
-        catch (IOException) { return Fail("ocr_unreadable", "The file could not be read."); }
-        if (counted is null) return Fail("ocr_unreadable", "The PDF has no pages this reader finds.");
-        if (counted > options.MaxPdfPages) return Fail("ocr_too_many_pages", "The PDF has too many pages.");
+        // the one count of the module (PdfPages): from the bytes before the library opens the file, then the library's own
+        var counted = PdfPages.Count(path, ct, options.MaxPdfPages);
+        if (!counted.Ok) return counted.Error!;
 
         var lines = new List<OcrLine>();
         var recognised = false;
@@ -126,7 +119,6 @@ internal sealed class OcrReader(OcrOptions options, TimeProvider? time = null) :
         {
             int pageCount;
             try { pageCount = doc.NumberOfPages; } catch (Exception e) when (e is not OperationCanceledException) { return Fail("ocr_unreadable", "The PDF could not be read."); }
-            if (pageCount > options.MaxPdfPages) return Fail("ocr_too_many_pages", "The PDF has too many pages.");
             for (var number = 1; number <= pageCount; number++)
             {
                 ct.ThrowIfCancellationRequested();
