@@ -123,12 +123,19 @@ public static class Outbound
 
     /// <summary>
     /// A cache of a read that can fail: the read happens outside the lock and only the swap of the result is locked; a read that failed (<c>Complete</c> false: the list or an interface threw)
-    /// never replaces a good list, and with none the result serves that one call and is not kept (the next call reads again).
+    /// never replaces a good list, and with none that one call fails closed (the private ranges count as own, <see cref="Unread"/>) and nothing is kept (the next call reads again).
     /// </summary>
     internal sealed class OwnNetworkCache(Func<(List<IPNetwork> Found, bool Complete)> read, TimeSpan age)
     {
         private readonly object _lock = new();
         private IReadOnlyList<IPNetwork>? _good;
+
+        /// <summary>What stands for the own networks while none could be read: the private ranges 10/8, 172.16/12, 192.168/16, 100.64/10 and fc00::/7.</summary>
+        internal static readonly IPNetwork[] Unread =
+        [
+            new(new IPAddress(new byte[] { 10, 0, 0, 0 }), 8), new(new IPAddress(new byte[] { 172, 16, 0, 0 }), 12), new(new IPAddress(new byte[] { 192, 168, 0, 0 }), 16),
+            new(new IPAddress(new byte[] { 100, 64, 0, 0 }), 10), new(new IPAddress(new byte[] { 0xfc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }), 7),
+        ];
         private long _at;
 
         public IReadOnlyList<IPNetwork> Get()
@@ -139,7 +146,7 @@ public static class Outbound
             lock (_lock)
             {
                 if (complete) { _good = found; _at = Stopwatch.GetTimestamp(); return found; }
-                return _good ?? found;
+                return _good ?? [.. found, .. Unread];       // nothing good yet: fail closed, every private range counts as own for this call (an exception still lifts a part of it)
             }
         }
     }

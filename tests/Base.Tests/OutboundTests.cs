@@ -478,7 +478,9 @@ public sealed class OutboundTests
         var good = new List<IPNetwork> { Net("192.0.2.0/24") };
         var partial = new List<IPNetwork> { Net("198.51.100.0/24") };
         var cache = new Outbound.OwnNetworkCache(() => { calls++; return step switch { 0 => (partial, false), 1 => (good, true), 2 => (partial, false), _ => ([], true) }; }, TimeSpan.FromHours(1));
-        Assert.Same(partial, cache.Get());       // nothing good yet: served once
+        var first = cache.Get();                 // nothing good yet: served once, failing closed (every private range counts as own)
+        Assert.Contains(partial[0], first);
+        Assert.All(Outbound.OwnNetworkCache.Unread, n => Assert.Contains(n, first));
         step = 1;
         Assert.Same(good, cache.Get());          // read again (the failed one was not kept), now kept
         Assert.Equal(2, calls);
