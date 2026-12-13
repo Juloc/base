@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
 
+- **A phone's small dialog page no longer moves up while it loads (decision 722).** The card on the bottom edge shows once the browser has read all of it (`DialogCard` writes a hidden `i.sheet-end` last). Found by JulOS's walkthrough on the access-token revoke page.
 - **The phone's launcher no longer jumps while the page loads (decision 721).** The dock and the search bar have their room held, the "+" row under the widgets its height and the favourites their rows, so nothing moves up when the end of a long page arrives (the walkthrough found shift 0.09 at 375 px, in 2.0.0 too). The look is unchanged; an empty dock keeps its row. `WALK_SHIFTINFO` names each moved part's top and height before and after.
 - **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
 - **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
