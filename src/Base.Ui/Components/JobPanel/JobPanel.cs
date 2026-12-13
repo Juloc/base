@@ -44,7 +44,8 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
 
     /// <summary>The live part of a job page: the panel inside a region named <paramref name="name"/> that asks <paramref name="partAddress"/> (the app's part, which answers a <see cref="JobPanel"/>) when the stream names it.</summary>
     public static LiveRegion Region(string name, string partAddress, string? stream, JobProgress? job, string then, string retry) =>
-        new(name, partAddress, stream, new JobPanel(job, then, retry));
+        string.IsNullOrEmpty(stream) ? throw new ArgumentException("A job region follows a stream; without one it would never update.", nameof(stream))
+            : new(name, partAddress, stream, new JobPanel(job, then, retry));
 
     public void Write(ref Html h)
     {
@@ -74,12 +75,12 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
 
     private void Running(ref Html h, JobProgress job)
     {
-        var step = job.Step ?? "starting";
+        var key = job.Step is null ? "job.step.starting" : StepPrefix + job.Step;     // no step yet: the base's own words, whatever the prefix
         var done = (int)Math.Clamp(job.Done, 0, int.MaxValue);
         var total = (int)Math.Clamp(job.Total, 0, int.MaxValue);
         h.Open(Tag.P); h.Class("job-step"u8);
-        if (total > 0) h.T(StepPrefix + step + ".n", ("done", done.ToString(CultureInfo.InvariantCulture)), ("total", total.ToString(CultureInfo.InvariantCulture)));
-        else h.T(StepPrefix + step);
+        if (total > 0 && job.Step is not null) h.T(key + ".n", ("done", done.ToString(CultureInfo.InvariantCulture)), ("total", total.ToString(CultureInfo.InvariantCulture)));
+        else h.T(key);
         h.Close(Tag.P);
         if (total > 0) new Meter(Math.Min(done, total), total) { LabelKey = "jobpanel.progress", TextKey = "jobpanel.meter" }.Write(ref h);
         h.Open(Tag.P); h.Class("muted"u8); h.T("jobpanel.leave"); h.Close(Tag.P);

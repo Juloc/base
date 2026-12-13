@@ -46,6 +46,13 @@ public class JobPanelTests
     }
 
     [Fact]
+    public void No_step_falls_back_to_the_base_starting_text_whatever_the_prefix()
+    {
+        var html = Render(new JobPanel(new JobProgress("running", null, 2, 5, null), "/result", "/start") { StepPrefix = "catalog.job.step." });
+        Assert.Contains("<p class=\"job-step\">Starting</p>", html);
+    }
+
+    [Fact]
     public void Failed_uses_err_code_else_err_failed()
     {
         var known = Render(Panel(new JobProgress("failed", null, 0, 0, "failed")));
@@ -82,6 +89,9 @@ public class JobPanelTests
             Assert.Throws<ArgumentException>(() => new JobPanel(null, "/result", bad));
         }
         Assert.Contains("data-region=\"job\"", Render(JobPanel.Region("job", "/jobs/panel?job=1", "/api/live/jobs", null, "/result", "/start")));
+        // a region without a stream would never update (no refresh on the element): refused
+        Assert.Throws<ArgumentException>(() => JobPanel.Region("job", "/jobs/panel?job=1", null, null, "/result", "/start"));
+        Assert.Throws<ArgumentException>(() => JobPanel.Region("job", "/jobs/panel?job=1", "", null, "/result", "/start"));
     }
 
     [Fact]
