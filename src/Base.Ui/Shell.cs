@@ -269,7 +269,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
-    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null)
+    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, bool inDesk = false)
     {
         var current = Current(info, scope, path);
         var home = FirstPath(info, scope);
@@ -277,14 +277,15 @@ internal static class ShellFrame
         var settings = InSettings(info, path);
         back ??= SettingsBack(info, path);
         var top = info.Frame == AppFrame.TopBar;
-        h.Open(Tag.Div); h.Class("shell"u8); if (top) h.Class("topbar"u8);
+        h.Open(Tag.Div); h.Class("shell"u8); if (top) h.Class("topbar"u8); if (inDesk) h.Class("in-desk"u8);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
         // the top bar (decision 438) stands above everything on every width
         if (top) TopBar(ref h, info, scope, caller, path, back, titleKey, titleText, home, settings, slot);
 
         // the menu on the left (wide), the same under the settings. An app with the top bar has no menu of places
-        if (!top) h.Open(Tag.Aside); if (!top) h.Class("side"u8);
-        if (!top)
+        // a page in a window of the desk (decision 507) has no places to go to: the taskbar and the start menu are the ways
+        if (!top && !inDesk) h.Open(Tag.Aside); if (!top && !inDesk) h.Class("side"u8);
+        if (!top && !inDesk)
         {
             Brand(ref h, info, home, "brand"u8);
             var anyFoot = false;
@@ -310,7 +311,7 @@ internal static class ShellFrame
             FootMenu(ref h, info, scope, caller, path, Fits(path, PersonHref(info, scope)));
             h.Close(Tag.Nav);
         }
-        if (!top) h.Close(Tag.Aside);
+        if (!top && !inDesk) h.Close(Tag.Aside);
 
         // the body: the head (phone), then the page
         h.Open(Tag.Div); h.Class("shell-body"u8);
@@ -418,7 +419,7 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything after the content: the end of <c>main</c>, the bar of the phone with every place, and the person menu.</summary>
-    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null)
+    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null, bool inDesk = false)
     {
         var current = Current(info, scope, path);
         h.Close(Tag.Main);
@@ -427,9 +428,9 @@ internal static class ShellFrame
         // the pill (phone): ONE floating box with every place, swiped sideways, and at its end the "+" and the "⋯" of the page. On a wide screen the box is only a frame: the places stand in the side list,
         // and what the page wants to do floats at the bottom as the bar of actions. The places are a plain list of links, the "⋯" a popover: nothing in it needs script (PAGE-01).
         var folded = bars?.Where(b => !b.Pill).ToList();
-        if (info.Frame == AppFrame.TopBar)
+        if (info.Frame == AppFrame.TopBar || inDesk)
         {
-            // the top bar (decision 438) has no places in a pill: only the page's actions float at the bottom, as in the menu frame on a wide screen
+            // the top bar (decision 438), or a window of the desk (decision 507), has no places in a pill: only the page's actions float at the bottom, as in the menu frame on a wide screen
             if (folded is { Count: > 0 }) { h.Open(Tag.Div); h.Class("pill"u8); Actions(ref h, folded); h.Close(Tag.Div); }
             if (bars is not null) foreach (var bar in bars) if (bar.Pill) bar.Write(ref h);
             NotifyHost.Write(ref h);
