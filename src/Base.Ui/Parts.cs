@@ -405,6 +405,7 @@ public sealed class DialogCard(string titleKey, string closeHref, IComponent[] b
         if (start.Length > 0) { h.Open(Tag.Div); h.Class("sheet-foot-start"u8); foreach (var s in start) s.Write(ref h); h.Close(Tag.Div); }
         h.Open(Tag.Div); h.Class("sheet-foot-end"u8); foreach (var e in end) e.Write(ref h); h.Close(Tag.Div);
         h.Close(Tag.Div);
+        h.Open(Tag.I); h.Class("sheet-end"u8); h.Flag(Attr.Hidden); h.Close(Tag.I);       // the mark that the browser has read the whole card: a phone's small dialog page shows only then (decision 722)
         h.Close(Tag.Dialog);
     }
 }
