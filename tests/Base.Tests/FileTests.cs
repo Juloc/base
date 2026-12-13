@@ -593,6 +593,62 @@ public partial class FileTests
         Assert.Equal([id], seen.Removed);
     }
 
+    // ---- a save of the server (FileSaver): the same road as an upload ----
+
+    private static FileSaver SaverOf(World w) => w.Kit.App.Services.GetRequiredService<FileSaver>();
+
+    [Fact]
+    public async Task A_save_of_the_server_stores_the_file_like_an_upload_with_the_sniffed_type_the_cleaned_name_and_tells_the_observers()
+    {
+        var seen = new Seen();
+        await using var w = await World.CreateAsync(configure: b => b.Services.AddSingleton<IFileObserver>(seen));
+        var saved = await SaverOf(w).SaveAsync(w.Ann.Who.Id, new MemoryStream("<!doctype html><script>alert(1)</script>"u8.ToArray()), "../../evil.html", "mail:42", Ct);
+        Assert.True(saved.Ok);
+        Assert.Equal("evil.html", saved.Value.Name);                         // never a path
+        Assert.Equal("text/plain", saved.Value.MediaType);                   // what the bytes say, not what the name says
+        Assert.Equal("mail:42", saved.Value.OwnerKey);
+        Assert.Equal(w.Ann.Who.Id, saved.Value.UserId);
+        var row = await w.Db.ScalarAsync<long>("select count(*) from files where id = $1 and user_id = $2 and size = $3", saved.Value.Id, w.Ann.Who.Id, saved.Value.Size);
+        Assert.Equal(1L, row);
+        Assert.Single(w.Kept());
+        Assert.Empty(w.Temps());
+        Assert.Equal([saved.Value.Id], seen.Saved);                          // told once, after the commit
+        // a picture is a picture whatever the name says, and bytes that say nothing are binary whatever the name says
+        var png = await SaverOf(w).SaveAsync(w.Ann.Who.Id, new MemoryStream(Png), "a.txt", ct: Ct);
+        Assert.Equal("image/png", png.Value.MediaType);
+        var random = new byte[2000];
+        Random.Shared.NextBytes(random);
+        random[0] = 0;
+        var bin = await SaverOf(w).SaveAsync(w.Ann.Who.Id, new MemoryStream(random), "picture.png", ct: Ct);
+        Assert.Equal("application/octet-stream", bin.Value.MediaType);
+    }
+
+    [Fact]
+    public async Task A_save_of_the_server_that_does_not_fit_the_space_the_largest_file_or_is_empty_is_refused_and_leaves_no_row_and_no_bytes()
+    {
+        var seen = new Seen();
+        await using var w = await World.CreateAsync(maxMb: 1, quotaMb: 1, configure: b => b.Services.AddSingleton<IFileObserver>(seen));
+        var part = new byte[600 << 10];
+        Random.Shared.NextBytes(part);
+        Assert.True((await SaverOf(w).SaveAsync(w.Ann.Who.Id, new MemoryStream(part), "one.bin", ct: Ct)).Ok);
+        var second = await SaverOf(w).SaveAsync(w.Ann.Who.Id, new MemoryStream(part), "two.bin", ct: Ct);      // 1.2 MB of a 1 MB space
+        Assert.False(second.Ok);
+        Assert.Equal("files.quota", second.Error!.Code);
+        // larger than the largest file (for a person with room), and nothing at all
+        var big = await SaverOf(w).SaveAsync(w.Ben.Who.Id, new MemoryStream(new byte[(1 << 20) + 1]), "big.bin", ct: Ct);
+        Assert.Equal("files.too_large", big.Error!.Code);
+        var none = await SaverOf(w).SaveAsync(w.Ben.Who.Id, new MemoryStream([]), "none.bin", ct: Ct);
+        Assert.Equal("files.empty", none.Error!.Code);
+        // another person has a space of their own
+        Assert.True((await SaverOf(w).SaveAsync(w.Ben.Who.Id, new MemoryStream(part), "ben.bin", ct: Ct)).Ok);
+        // a bad owner key is refused before a byte is read
+        Assert.False((await SaverOf(w).SaveAsync(w.Ben.Who.Id, new MemoryStream(part), "x.bin", "../../x", Ct)).Ok);
+        Assert.Equal(2L, await w.Db.ScalarAsync<long>("select count(*) from files"));
+        Assert.Equal(2, w.Kept().Length);
+        Assert.Empty(w.Temps());
+        Assert.Equal(2, seen.Saved.Count);
+    }
+
     private sealed class Seen : IFileObserver
     {
         public List<Guid> Saved { get; } = [];
