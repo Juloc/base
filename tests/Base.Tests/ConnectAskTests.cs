@@ -8,6 +8,7 @@ using Base.Accounts;
 using Base.Core;
 using Base.Data;
 using Base.Web;
+using Base.Web.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -1505,14 +1506,14 @@ public class ConnectAskTests
         Assert.False((await client.ExchangeAsync("http://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
         Assert.False((await client.ExchangeAsync(url + "/x", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
         Assert.False((await client.UnlinkAsync("http://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Ok);
-        // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the hub's guard, one copy
-        HubDirectory.TestResolve.Value = _ => [IPAddress.Parse(string.Join('.', 169, 254, 169, 254))];
+        // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the base's one outbound guard
+        Outbound.TestResolve.Value = _ => [IPAddress.Parse(string.Join('.', 169, 254, 169, 254))];
         try
         {
             var refused = await client.ExchangeAsync("https://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct);
             Assert.Equal("connect.unreachable", refused.Error!.Code);
             Assert.Equal("connect.unreachable", (await client.UnlinkAsync("https://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Error!.Code);
         }
-        finally { HubDirectory.TestResolve.Value = null; }
+        finally { Outbound.TestResolve.Value = null; }
     }
 }
