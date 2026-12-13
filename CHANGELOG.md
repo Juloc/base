@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **A red check names its failing tests on GitHub too (decision 620).** `check.sh` and `check-gh.sh` remove colour codes before they look for the failing lines.
 - **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
 
 - **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599). Breaking.** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). `new FeedItem("x", Sub: "y")` still compiles (a constructor for plain texts; a null `Sub` writes no line); `Words` has no conversion from a string, so words of the data are `Words.Data(text)`. **Breaking:** `FeedItem.Time` is now `At` (a moment), and `string t = item.Title` no longer compiles (`Title` is a `Words`).
