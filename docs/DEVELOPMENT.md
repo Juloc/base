@@ -32,6 +32,7 @@ The owner looks at the speed of `check.sh` about once a week (his wish of 13 Dec
 |---|---|---|---|---|---|---|
 | 2026-12-13 | To-Do (base 2.0.0-dev.74 tools) | 1.6 | 914 s | 840 | | before decision 536; the Windows PC said 897 s and 965 s for the whole check |
 | 2026-12-13 | start app (base 2.0.0) | 2 to 5 | 817 s | 684 | | before decision 536 |
+| 2026-12-13 | start app (walk-speed) | about 30 | 494 s | 513 | | after decision 536, on a busy machine; first to last picture (the run before: 801 s); measure again on a quiet machine |
 
 ## The README pictures
 
