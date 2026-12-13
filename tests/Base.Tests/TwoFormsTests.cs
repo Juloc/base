@@ -54,6 +54,42 @@ public class TwoFormsTests
         var state = FormState.Failed(new Dictionary<string, string> { ["a"] = "typed-a" }, new Dictionary<string, string>());
         Assert.Equal("", state.Value("b", "start-b"));
     }
+
+    [Fact]
+    public void Suggestions_are_a_datalist_of_encoded_options_tied_to_the_input()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Words, "tok", posted: FormState.Empty);
+        new FormControl("a", "a", FormState.Empty).Suggestions(["alpha", "<b>\"x\" & y</b>"]).Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("list=\"f-a-list\"", html);
+        Assert.Contains("<datalist id=\"f-a-list\">", html);
+        Assert.Contains("<option value=\"alpha\">", html);
+        Assert.DoesNotContain("<b>", html);
+        Assert.Contains("&lt;b&gt;", html);
+        Assert.Equal(2, html.Split("<option").Length - 1);
+    }
+
+    [Fact]
+    public void Empty_suggestions_write_nothing_and_two_ids_give_two_lists()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Words, "tok", posted: FormState.Empty);
+        new FormControl("a", "a", FormState.Empty).Suggestions([]).Write(ref h);
+        var none = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.DoesNotContain("datalist", none);
+        Assert.DoesNotContain("list=", none);
+
+        buffer.ResetWrittenCount();
+        h = new Html(buffer, Words, "tok", posted: FormState.Empty);
+        new FormControl("a", "a", FormState.Empty).Id("one-a").Suggestions(["x"]).Write(ref h);
+        new FormControl("a", "a", FormState.Empty).Id("two-a").Suggestions(["y"]).Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("<datalist id=\"one-a-list\">", html);
+        Assert.Contains("<datalist id=\"two-a-list\">", html);
+        Assert.Contains("list=\"one-a-list\"", html);
+        Assert.Contains("list=\"two-a-list\"", html);
+    }
 }
 
 /// <summary>The check list of a form and the error of the choice tiles.</summary>
