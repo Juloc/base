@@ -435,6 +435,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 await RedirectOutAsync(ctx, scope, caller, result, t0, t1);
                 return;
 
+            case PageResult.Kind.HandBack:
+                await HandBackAsync(ctx, scope, caller, result, t0, t1);
+                return;
+
             case PageResult.Kind.Redirect:
                 if (result.SessionToken is { } session)
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
@@ -696,6 +700,23 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         log.LogInformation("Page {Route} redirects out to {Target}", info.Route, OutRedirect.ForLog(to));
         SetCounts(ctx, scope, 0, t0, t1);
         await GoOn.WriteAsync(ctx, SetFor(ctx, caller), to!.AbsoluteUri);
+    }
+
+    /// <summary>
+    /// The answer of <see cref="PageResult.HandBack"/> (decision 587): only to a scheme on the app's list (<see cref="HandBackSchemes"/>), else a mistake of the code, logged with the scheme and the host and answered with a 500. The answer is 200 with
+    /// <c>Refresh: 0; url=...</c> and the page of <see cref="HandBackPage"/>; the address is never logged (it holds a code).
+    /// </summary>
+    private async Task HandBackAsync(HttpContext ctx, RequestScope scope, Caller? caller, PageResult result, long t0, long t1)
+    {
+        var address = result.To!;
+        if (ctx.RequestServices.GetService<HandBackSchemes>() is not { } schemes || !schemes.Allows(result.HandBackScheme!))
+        {
+            log.LogError("Page {Route} wanted to hand back to the scheme {Scheme}, which is not in HandBackSchemes: refused", info.Route, result.HandBackScheme);
+            await Plain(ctx, new Error(ErrorKind.Failed, "failed", "The hand-back was refused."), caller);
+            return;
+        }
+        ctx.Response.Headers["Refresh"] = "0; url=" + address;
+        await RenderAsync(ctx, scope, caller, new HandBackPage(shell?.Mark ?? new Glyph(""), address), StatusCodes.Status200OK, null, t0, t1, Stopwatch.GetTimestamp());
     }
 
     /// <summary>The request header of a fetch made by the dialog script; <c>X-Base-Probe</c> asks for a page without reading the hint.</summary>

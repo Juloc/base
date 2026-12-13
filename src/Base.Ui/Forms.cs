@@ -119,7 +119,7 @@ public sealed class FormState
 /// <summary>What a page answers to a post: go to another page, show the form again with its errors, or fail.</summary>
 public sealed class PageResult
 {
-    internal enum Kind { Redirect, ShowAgain, Show, Fail, Resume, RedirectOut }
+    internal enum Kind { Redirect, ShowAgain, Show, Fail, Resume, RedirectOut, HandBack }
 
     internal Kind Which { get; }
     internal string? To { get; }
@@ -242,6 +242,25 @@ public sealed class PageResult
     /// (decision 239). The session stays as it is.
     /// </summary>
     public static PageResult RedirectOut(Uri to, params string[] allowedHosts) => new(Kind.RedirectOut) { Out = to, OutHosts = allowedHosts ?? [] };
+
+    /// <summary>
+    /// Hands a sign-in back to a native app (decision 587): the answer is status 200 with <c>Refresh: 0; url=scheme://host?name=value</c> and a page with the same address as one button (a 303 from a form to a custom scheme is refused by the content policy's
+    /// <c>form-action 'self'</c>, and a page without script cannot move on otherwise). The scheme must be on the app's list (<c>BaseAppOptions.HandBackSchemes</c>); a scheme that is not is a mistake of the code, the request ends with a 500 and a line in the log
+    /// (the scheme and the host, never the query). Names and values are percent-encoded. A scheme or a host of the wrong shape (also <c>http</c>, <c>javascript</c>), a name that is empty or an address over 2000 characters throws here. The session stays as it is.
+    /// Only for what the person asked for in this request (the pairing code of a native app, with the state it sent).
+    /// </summary>
+    public static PageResult HandBack(string scheme, string host, IReadOnlyList<(string Name, string Value)> query)
+    {
+        if (!HandBackRules.IsCustomScheme(scheme)) throw new ArgumentException("A hand-back goes to the custom scheme of a native app (lower case letters, digits, '+', '-', '.'), never to a scheme of the web.", nameof(scheme));
+        if (!HandBackRules.IsHost(host)) throw new ArgumentException("The host of a hand-back address is a plain name (letters, digits, '-', '.', '_').", nameof(host));
+        if (query is null || query.Any(q => string.IsNullOrEmpty(q.Name))) throw new ArgumentException("Every value of a hand-back address has a name.", nameof(query));
+        var address = HandBackRules.Build(scheme, host, query);
+        if (address.Length > HandBackRules.MaxLength) throw new ArgumentException("The hand-back address is too long.", nameof(query));
+        return new(Kind.HandBack, address) { HandBackScheme = scheme };
+    }
+
+    /// <summary>For <see cref="Kind.HandBack"/>: the scheme, which the host of the page checks against the app's list.</summary>
+    internal string? HandBackScheme { get; private init; }
 
     /// <summary>The id of the kept post that <see cref="ResumePost"/> runs again.</summary>
     internal string? ResumeId { get; private init; }

@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## Unreleased (2.0.1)
 
 - **`FileAnswer`: a raw door answers a file behind the session (decision 586).** `FileAnswer.Bytes(data, contentType, downloadName?)` and `FileAnswer.Stream(stream, contentType, downloadName?, length?)` are results for an endpoint the app maps itself (declared in `BaseAppOptions.RawDoors` with `DoorProof.Session`); `FileAnswer.GuardedAsync(ctx, permission, (scope, caller) => ...)` checks the method, the session and the permission before the app's code runs. Always `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Content-Disposition` (inline, or attachment with an RFC 6266 name) and `Content-Security-Policy: sandbox; default-src 'none'` (an inline PDF: `default-src 'none'`); a stream is never held whole in memory. Nothing breaks: it is new.
+- **`PageResult.HandBack(scheme, host, query)`: a sign-in handed back to a native app (decision 587).** For `junotes://paired?code=..&state=..`: status 200, `Refresh: 0; url=...` and a card with one link button of the same address (texts `handback.title`, `handback.line`, `handback.go`, de and en), no script. The schemes are named once in `BaseAppOptions.HandBackSchemes` (default empty: nothing is handed back); a scheme of the web or of the wrong shape stops the start or throws at the call, a scheme that is not on the list is refused with a 500 and a log line without the query. Names and values are percent-encoded. Nothing breaks: it is new.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
