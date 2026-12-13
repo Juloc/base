@@ -421,6 +421,9 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--p
 a.chip:hover, button.chip:hover { color: var(--text); background: var(--glass-strong); }
 .chip[aria-pressed="true"], .chip.on { border-color: color-mix(in oklab, var(--accent-ink) 45%, transparent); background: var(--accent-soft); color: var(--on-accent-soft); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.speak.speaking { color: var(--accent-ink); }
+.speak-hint { font-size: var(--text-s); }
 
 /* ---------- form ---------- */
 .form { display: flex; flex-direction: column; gap: var(--s3); }
@@ -3322,6 +3325,15 @@ a.tg-block:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--cat, v
 .tg-week .tg-block > span { display: none; }
 /* on a phone a block of the week is its colour only: seven narrow columns cut a title to a letter (the owner, 2026-12-03, decision 364); the title stays for a screen reader, and the day's time rail shows it in full */
 @media (max-width: 599px) { .tg-week .tg-block { padding: 0; } .tg-week .tg-block > b { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* a block of 15 or 30 minutes is one or two rows high (12 or 24 px, the box 10 or 22 px): one line. A block of one row shows its title alone (a smaller size that fits the 10 px box); a block of two rows shows the title and, after it on the same line, the time:
+   when the time does not fit after the title it wraps to a second line that lies below the box and is cut (row-gap), so the time is hidden and never shrinks to a lone "…" */
+.tg-block.tg-s-1, .tg-block.tg-s-2 { flex-direction: row; align-items: center; column-gap: var(--s2); padding-top: 0; padding-bottom: 0; }
+.tg-block.tg-s-1 { font-size: 10px; line-height: 10px; }
+.tg-block.tg-s-1 > span { display: none; }
+.tg-block.tg-s-2 { flex-wrap: wrap; align-content: flex-start; row-gap: 24px; padding-top: 4px; }
+.tg-block.tg-s-1 > b, .tg-block.tg-s-2 > b { flex: 0 1 auto; min-width: 2ch; max-width: 100%; }
+.tg-block.tg-s-2 > span { flex: none; }
+.tg-week .tg-block.tg-s-1, .tg-week .tg-block.tg-s-2 { column-gap: 0; }
 .tg-now { z-index: 2; position: relative; align-self: start; height: 2px; margin-top: 5px; border-radius: 1px; background: var(--danger); pointer-events: none; }
 .tg-now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
 .tg-l2-0 { width: calc(50% - 2px); justify-self: start; } .tg-l2-1 { width: calc(50% - 2px); justify-self: end; }

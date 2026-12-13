@@ -25,6 +25,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Toggle chip", "One chip that is a choice on or off (\"show the family\"): a link to the page's own address with this one choice switched and every other value kept (a search, another chip), so each press flips only its own name. Make it with ToggleChip.For(page, name, labelKey) from the request; it needs no form and works without script. On is drawn with the class on and said to a screen reader in words, not with aria-pressed.", typeof(ToggleChip))]
+    private static IComponent ToggleChipExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new ToggleChip("/base/catalog?q=tea&family=1", "catalog.toggle_chip.family", on: false) { IconName = Ic.User },
+            new ToggleChip("/base/catalog?q=tea", "catalog.toggle_chip.family", on: true) { IconName = Ic.User }).Class("cluster");
+        // end
+    }
+
     [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer. An entry may have a title or a line under it that is several texts joined by a dot (TitleParts and MetaParts: a key with values, a count, or words of the data), a title that is a link, link buttons and a part that folds open (the browser's own details element, no script); the writer allocates nothing for them, the page allocates the component of an entry that has a fold.", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
     private static IComponent TimelineExample()
     {
