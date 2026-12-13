@@ -400,6 +400,19 @@ public ref struct Html
         return new string(b[..Format.DateTime(b, value, Context.Zone, Texts.Format)]);
     }
 
+    /// <summary>A typed value as the reader writes it (decision 692): a day as the full date (the year only when it is not this year), a moment in the person's zone, a number with the language's marks. Makes a string: for a text that holds it.</summary>
+    public readonly string Show(Shown value)
+    {
+        Span<char> b = stackalloc char[Format.BufferSize];
+        var spec = Texts.Format;
+        switch (value.Of)
+        {
+            case Shown.Kind.Day: return new string(b[..Format.FullDate(b, value.Day, DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Context.Now, Context.Zone).DateTime), spec)]);
+            case Shown.Kind.Moment: return When(value.At);
+            default: return new string(b[..Format.Number(b, (double)value.Amount, value.Decimals, spec)]);
+        }
+    }
+
     /// <summary>A moment in the family's one way (decision 522) as a string, for a text that holds one: <c>2 Dec 2026, 17:37</c>, <c>today 17:37</c>. The string is made (<see cref="When"/> is the numeric form).</summary>
     public readonly string StampText(DateTimeOffset value)
     {

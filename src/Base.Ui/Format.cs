@@ -269,6 +269,12 @@ public static class Format
         return n;
     }
 
+    /// <summary>
+    /// The full date in words, always (also for today, where <see cref="DayLabel.Write"/> says "Today"): weekday, day and month name (<c>Thu 3 Dec</c>, German <c>Do., 3. Dez.</c>), the year only when it is not the year of <paramref name="today"/>
+    /// (decision 691). The same texts as <see cref="ShortDate(Span{char}, DateOnly, DateOnly, FormatSpec)"/>, so a language that has them has this too.
+    /// </summary>
+    public static int FullDate(Span<char> dest, DateOnly day, DateOnly today, FormatSpec s) => ShortDate(dest, day, today, s);
+
     /// <summary>The short date of a moment in the zone; the year is left out when it is the year of <paramref name="now"/> in that zone.</summary>
     public static int ShortDate(Span<char> dest, DateTimeOffset at, DateTimeOffset now, TimeZoneInfo zone, FormatSpec s) =>
         ShortDate(dest, DateOnly.FromDateTime(In(at, zone).DateTime), DateOnly.FromDateTime(In(now, zone).DateTime), s);
@@ -368,4 +374,29 @@ public static class Format
         var days = DayDiff(at, now, zone);
         return days switch { -1 => new(RelativeKind.Yesterday, 1, false), 1 => new(RelativeKind.Tomorrow, 1, true), 0 => new(RelativeKind.Hours, Math.Max(1, (int)Math.Round(abs / 3600)), future), _ => new(RelativeKind.Days, Math.Abs(days), days > 0) };
     }
+}
+
+/// <summary>
+/// A value that a text of the page holds, formatted when it is written, in the reader's language and zone (decision 692): a day (<see cref="Format.FullDate"/>), a moment (the person's zone, the language's date and clock),
+/// a number with its decimals. A <see cref="DateOnly"/>, <see cref="DateTimeOffset"/>, <see cref="long"/> or <see cref="decimal"/> converts by itself (a decimal keeps its own decimals: <c>12.50m</c> is "12,50" in German);
+/// <see cref="Number"/> names the decimals. Base has no money format: an amount is a number and the text names the currency.
+/// </summary>
+public readonly record struct Shown
+{
+    internal enum Kind { Day, Moment, Number }
+
+    internal Kind Of { get; private init; }
+    internal DateOnly Day { get; private init; }
+    internal DateTimeOffset At { get; private init; }
+    internal decimal Amount { get; private init; }
+    internal int Decimals { get; private init; }
+
+    public static Shown Date(DateOnly day) => new() { Of = Kind.Day, Day = day };
+    public static Shown Moment(DateTimeOffset at) => new() { Of = Kind.Moment, At = at };
+    public static Shown Number(decimal value, int decimals) => new() { Of = Kind.Number, Amount = value, Decimals = Math.Clamp(decimals, 0, 6) };
+
+    public static implicit operator Shown(DateOnly day) => Date(day);
+    public static implicit operator Shown(DateTimeOffset at) => Moment(at);
+    public static implicit operator Shown(long value) => Number(value, 0);
+    public static implicit operator Shown(decimal value) => Number(value, (decimal.GetBits(value)[3] >> 16) & 0xFF);
 }

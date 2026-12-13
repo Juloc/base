@@ -1048,3 +1048,15 @@ Three helpers the apps wrote themselves because the base kept nothing of the kin
 - **Weeks of one to seven days.** Hand `WeekGrid` the days you show; with fewer than seven it sets the columns itself, and with three or fewer a block keeps its title and time on a phone too. Seven days stay as before (a block is its colour on a phone).
 - **A part for a phone, a part for a wide screen.** `new PhoneOnly(part)` and `new WideOnly(part)` (`Block = true` for a `div`; a grid inside them needs `Block = true`, a `span` cannot hold a grid) are both written and the style hides one at 600 px; no script.
 - **Switching a calendar-like app over:** a day writes `DayRail { AllDay = ... }`; a week writes two `WeekGrid` (three days in `PhoneOnly`, seven in `WideOnly`, each with `AllDay`) and its previous and next links in the same wrappers; then delete the app's own all-day chips, its three-day grid rules, its `v-phone`/`v-wide` rules and its To-Do chip rules where no other part still uses them.
+
+## Dates, amounts and a refusal in a Confirm (decisions 691 to 693)
+
+`Format.FullDate(span, day, today, spec)` and `DayLabel.WriteDate(ref h, day, today)` write the full date ("Sun 13 Dec", German "So., 13. Dez."), also for today, with the year only when it is not this year. `DayLabel.Write` still says Today, Yesterday, Tomorrow. A `Confirm` takes typed values for its question, `QuestionShown = [("day", date), ("when", moment), ("amount", 12.50m)]`, written in the reader's language and zone, and shows a refusal that has no field (`PageResult.Again(err)`) on top, with its hidden fields kept.
+
+**Home Utilities switches** (delete the composed copy of the confirm card):
+1. Remove its own `DialogCard` + `ProblemNotice` + `HiddenField` composition and its own date and number formatting for the question.
+2. Write `new Confirm(titleKey, questionKey, null, null, confirmKey, action, cancelHref) { Fields = [("id", id)], QuestionShown = [("day", dateOnly), ("amount", amountDecimal)] }`, with `{day}` and `{amount}` in the question text.
+3. In `Post`, answer a refusal with `PageResult.Again(err)` as before; do not read `Form.Problem` on that page (a page that reads it takes the notice into its own hands and Confirm then shows none).
+4. Where it wrote a date as a heading, use `DayLabel.WriteDate(ref h, day, today)`.
+
+**Kata switches** (delete its own full-date code): replace it with `DayLabel.WriteDate(ref h, day, today)` where the day label must be a date even for today; keep `DayLabel.Write` where "Today" is wanted. Its own text keys for weekday and month names are not needed (they are `fmt.weekday.*` and `fmt.month.*` of the language).

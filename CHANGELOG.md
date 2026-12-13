@@ -24,6 +24,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **All-day row and weeks of one to seven days (decisions 630 to 632).** `AllDayChip` with `DayRail.AllDay` and `WeekGrid.AllDay` (chips above the rail or the head, the weekday in front in a week); `WeekGrid` takes one to seven days (class `wk-nN`, titles kept with three or fewer; seven are unchanged, decision 364); `PhoneOnly` and `WideOnly` show a part on one side of 600 px. A block's fill reads `var(--cat-fill, 22%)`. Catalogue entry "All-day row, weeks of one to seven days, phone and wide parts".
 
+*Dates and Confirm (decisions 691 to 693).*
+
+- **`Format.FullDate` and `DayLabel.WriteDate`.** The full date (weekday, day, month; the year only when it is not this year), also for today. Nothing breaks.
+- **`Confirm.QuestionShown` and `Shown`.** The question can hold a `DateOnly`, `DateTimeOffset`, `long` or `decimal`, written in the reader's language and zone (`Html.Show`). The string overload is unchanged.
+- **A `Confirm` shows a problem without a field** after `PageResult.Again(err)`, as a notice on top, and keeps its hidden fields. An app that composed its own card for this removes it.
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
