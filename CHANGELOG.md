@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Server parts the apps built as stopgaps (decisions 536 and up).*
 - **`ServiceInfo.Transient` (decision 536).** A service whose answer is only for the moment (mail, the AI) says `Transient = true`; the tool door writes `"_meta": {"transient": true}` into the tool's list entry and into each of its results, so a client keeps only the name, the state and a short line.
+- **`FileSaver.SaveAsync(person, stream, name, ownerKey)` (decision 537).** A save of the server for bytes the app made (a mail attachment, a receipt): the same sniffing, largest file, space, hash and observers as an upload, one code path (`FileIntake`, `SaveFile.StoreAsync`). The upload door behaves as before.
 
 ## 2.0.0 (2026-12-13)
 
