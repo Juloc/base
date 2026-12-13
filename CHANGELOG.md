@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+*New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
+
+- **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
+- **Opt-in.** An app adds a project reference to `base/src/Base.Ocr/Base.Ocr.csproj` (and the line to its solution) and calls `services.AddBaseOcr()`; no other app builds, restores or ships it. `new-app.sh` leaves it out of the solution it writes. Nothing breaks for an app that does not opt in.
+- **New packages (CODE-02, the owner's yes of 13 December 2026, this module only):** RapidOcrNet 4.2.0 (with the PP-OCRv5 models), Microsoft.ML.OnnxRuntime 1.32.0, SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.4, PdfPig 0.1.16; `THIRD-PARTY.md` lists their licences. The app's image grows only when it references the module (the models alone are about 14 MB).
+
 ## 2.0.1-dev.2 (on dev; the release will be 2.0.1)
 
 *Fix: the desk faults reported after 2.0.0 (decisions 550 and up).*
