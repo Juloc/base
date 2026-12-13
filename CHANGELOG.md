@@ -6,6 +6,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+*Server parts the apps built as stopgaps (decisions 546 and up).*
+- **`ServiceInfo.Transient` (decision 546).** A service whose answer is only for the moment (mail, the AI) says `Transient = true`; the tool door writes `"_meta": {"transient": true}` into the tool's list entry and into each of its results, so a client keeps only the name, the state and a short line.
+- **`FileSaver.SaveAsync(person, stream, name, ownerKey)` (decision 547).** A save of the server for bytes the app made (a mail attachment, a receipt): the same sniffing, largest file, space, hash and observers as an upload, one code path (`FileIntake`, `SaveFile.StoreAsync`). The upload door behaves as before.
+- **`IPersonDeleting` (decision 548).** An app hangs a choice on the delete dialog of a person (what becomes of the mail or receipts): each hook's choices are tiles, the chosen key goes to `OnDeletedAsync` once after the delete committed, an unknown key is refused (400). New text `people.delete_choice`. **What changes:** `DeletePerson` takes a `DeletePersonInput` (a `Guid` converts to it), `ConfirmDialog.Fields` holds fields inside the question's form.
+- **Icons (decision 549).** `reply`, `reply-all`, `forward`, `send`, `paperclip`, `draft` in both packs (`image`, `video`, `music`, `archive`, `share`, `link` and `calendar` were already there); `Ic.Reply`, `Ic.ReplyAll`, `Ic.Forward`, `Ic.Send`, `Ic.Paperclip`, `Ic.Draft` and the others of the list.
+
 Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - Dialog: a 4xx page without a dialog card shows the page's alert or hint text in the dialog. (decision 538)
