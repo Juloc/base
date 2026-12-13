@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **`ServiceInfo.NoUndo` (TOOL-06, decision 556).** A write that cannot be undone by its nature (Mail's send) says `NoUndo = true`, allowed only with `Danger = Danger.Dangerous` (the start stops otherwise). It is recorded like any tool write, but its history line cannot be undone (`tool_no_undo`), /settings/ai-activity shows "Cannot be undone" instead of Undo, and tools/list marks it `_meta.noUndo: true`.
 - **The AI takes pictures** (AI-01, decision 555): `ai.AskAsync(person, purpose, system, text, images, ct)` with `AiImage(mediaType, bytes)`; four pictures at most, png, jpeg, webp or gif; a large picture (over 4 MB or 2048 px) is shrunk before it is sent and an unreadable one is refused with `ai_unsupported_input`; the hub's refusals are the new codes `ai_files_not_allowed` and `ai_unsupported_input` (texts in German and English; `files_not_allowed` was `ai_failed` before). The text-only call is unchanged.
 
 ## 2.0.1-dev.2 (on dev; the release will be 2.0.1)

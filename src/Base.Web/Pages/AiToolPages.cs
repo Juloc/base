@@ -160,6 +160,7 @@ internal sealed class AiActivityPage(ReadToolActivity read, ReadToolUndo readUnd
     private static void Result(ref Html h, ToolActivityRow r)
     {
         if (r.Undone) { Badge.Write(ref h, "aiact.undone", "wait"); return; }
+        if (r.NoUndo) { Badge.Write(ref h, "aiact.no_undo", "no"); return; }          // sent, not to be taken back: a note instead of the Undo button (decision 556)
         h.Open(Tag.Span); h.Class("badge"u8); h.Class(Badge.ClassOf(ResultKind(r.Result)));
         if (!h.TryT("aiact.result." + r.Result)) h.T("aiact.result.other");
         h.Close(Tag.Span);
