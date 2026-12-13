@@ -441,6 +441,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 else if (result.EndSession)
                 {
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
+                    // nothing of the signed-out person stays in this browser (decision 615): storage (local and session storage, IndexedDB, service workers, Cache Storage) and the HTTP cache of this origin; the cookies stay (the device and language cookies belong to the device)
+                    ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
                     // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of one of the app's languages, nothing else
                     if (Cookies.LanguageValue(SetFor(ctx, caller).Language, texts.Languages) is { } used) ctx.Response.Cookies.Append(Cookies.LanguageName(app, request.IsHttps), used, Cookies.LanguageOptions(request));
                 }
