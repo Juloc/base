@@ -108,7 +108,7 @@ public class OcrTests
     [Fact]
     public void The_pages_of_a_pdf_are_counted_from_the_bytes_whatever_the_page_tree_claims_and_whatever_the_table_looks_like()
     {
-        int? Count(byte[] pdf) => PdfPages.Count(new MemoryStream(pdf), CancellationToken.None);
+        int? Count(byte[] pdf) => PdfPages.CountObjects(new MemoryStream(pdf), CancellationToken.None);
         Assert.Equal(3, Count(PdfWithPages(3, 3)));
         Assert.Equal(1, Count(PdfWithPages(1, 1)));
         Assert.Equal(2, Count(PdfWithPages(2, 9_999_999_999)));                 // a page tree that claims billions of pages
@@ -124,15 +124,47 @@ public class OcrTests
     }
 
     [Fact]
+    public void The_public_count_gives_the_pages_PdfPig_reads_and_refuses_a_broken_a_too_long_or_a_missing_file_with_the_codes_of_the_reader()
+    {
+        static byte[] Pdf(int pages)
+        {
+            var b = new PdfDocumentBuilder();
+            for (var i = 0; i < pages; i++) b.AddPage(PageSize.A4).AddText("page " + (i + 1), 12, new PdfPoint(25, 700), b.AddStandard14Font(Standard14Font.Helvetica));
+            return b.Build();
+        }
+        var ct = CancellationToken.None;
+        Assert.Equal(1, PdfPages.Count(new MemoryStream(Pdf(1)), ct).Value);
+        Assert.Equal(3, PdfPages.Count(new MemoryStream(Pdf(3)), ct).Value);
+        var path = Temp("three.pdf", Pdf(3));
+        try
+        {
+            Assert.Equal(3, PdfPages.Count(path, ct).Value);
+            Assert.Equal(3, PdfPages.Count(path, ct, maxPages: 3).Value);
+            Assert.Equal("ocr_too_many_pages", PdfPages.Count(path, ct, maxPages: 2).Error!.Code);
+        }
+        finally { Gone(path); }
+        // broken: no pages at all, a file of nothing, a start of a PDF that PdfPig cannot follow, and a page tree that lies (the bytes show two pages, the library cannot open it)
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(Encoding.ASCII.GetBytes("this is no pdf")), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream([]), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(Pdf(2)[..200]), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(PdfWithPages(2, 9_999_999_999)), ct).Error!.Code);
+        Assert.Equal("ocr_too_many_pages", PdfPages.Count(new MemoryStream(PdfWithPages(12, 12)), ct, maxPages: 10).Error!.Code);           // found in the bytes, before the library opens it
+        Assert.Equal("ocr_unreadable", PdfPages.Count(Path.Combine(Path.GetTempPath(), "base-ocr-no-such-file.pdf"), ct).Error!.Code);
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.Count(new MemoryStream(Pdf(1)), cancelled.Token));
+    }
+
+    [Fact]
     public void A_compressed_stream_that_swells_is_not_inflated_beyond_its_cap_and_a_cancelled_count_stops()
     {
         // 40 MB of zeros deflate to a few kilobytes; the count stops at 16 MiB per stream instead of filling the memory
         var bomb = Deflate(new byte[40 * 1024 * 1024]);
         var pdf = Encoding.ASCII.GetBytes("%PDF-1.5\n1 0 obj\n<< /Length " + bomb.Length + " >>\nstream\n").Concat(bomb).Concat(Encoding.ASCII.GetBytes("\nendstream\nendobj\n%%EOF")).ToArray();
-        Assert.Null(PdfPages.Count(new MemoryStream(pdf), CancellationToken.None));
+        Assert.Null(PdfPages.CountObjects(new MemoryStream(pdf), CancellationToken.None));
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
-        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.Count(new MemoryStream(PdfWithPages(2, 2)), cancelled.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.CountObjects(new MemoryStream(PdfWithPages(2, 2)), cancelled.Token));
     }
 
     // ---- limits: refused before anything is decoded (no model is loaded for any of these) ----
@@ -196,6 +228,62 @@ public class OcrTests
         // the common phone photo: a turn of 90 degrees clockwise (RightTop) puts the top left corner of the sensor at the top right
         var turned = Base.Ocr.Picture.Turn(SKEncodedOrigin.RightTop, 300, 200).MapPoint(0, 0);
         Assert.Equal((200f, 0f), (turned.X, turned.Y));
+    }
+
+    // ---- the engine is released when it has been idle (decision 613); a blank picture is enough: the engine is made before it looks for text ----
+
+    private static byte[] BlankPicture()
+    {
+        using var bitmap = new SKBitmap(200, 100, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap)) canvas.Clear(SKColors.White);
+        using var image = SKImage.FromBitmap(bitmap);
+        return image.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+    }
+
+    [Fact]
+    public async Task The_engine_is_released_after_the_idle_time_by_the_clock_and_the_next_read_makes_it_again()
+    {
+        var clock = new ManualTime(DateTimeOffset.UtcNow);
+        var options = new OcrOptions { IdleRelease = TimeSpan.FromMinutes(2) };
+        using var reader = new OcrReader(options, clock);
+        Assert.False(reader.EngineLoaded);
+        Assert.False(reader.ReleaseIfIdle());                                            // nothing to release before the first read
+        Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(119));
+        Assert.False(reader.ReleaseIfIdle());                                            // not idle long enough
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.True(reader.ReleaseIfIdle());
+        Assert.False(reader.EngineLoaded);
+        Assert.False(reader.ReleaseIfIdle());
+        Assert.True((await Read(reader, "b.png", BlankPicture(), "image/png")).Ok);      // the next call loads it again
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(60));
+        Assert.True((await Read(reader, "c.png", BlankPicture(), "image/png")).Ok);      // a read renews the idle time
+        clock.Advance(TimeSpan.FromSeconds(100));
+        Assert.False(reader.ReleaseIfIdle());
+    }
+
+    [Fact]
+    public async Task The_timer_releases_an_idle_engine_by_itself_and_zero_keeps_it()
+    {
+        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromMilliseconds(200));
+        Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
+        Assert.True(reader.EngineLoaded);
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while (reader.EngineLoaded && DateTime.UtcNow < until) await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.False(reader.EngineLoaded);
+        Assert.True((await Read(reader, "b.png", BlankPicture(), "image/png")).Ok);      // and it works again
+        Assert.True(reader.EngineLoaded);
+
+        var clock = new ManualTime(DateTimeOffset.UtcNow);
+        using var keep = new OcrReader(new OcrOptions { IdleRelease = TimeSpan.Zero }, clock);
+        Assert.True((await Read(keep, "c.png", BlankPicture(), "image/png")).Ok);
+        clock.Advance(TimeSpan.FromDays(1));
+        Assert.False(keep.ReleaseIfIdle());
+        Assert.True(keep.EngineLoaded);
+        Assert.Equal(TimeSpan.FromMinutes(2), new OcrOptions().IdleRelease);              // the default
     }
 
     // ---- real reads (they need the models of the package, and a font of the system to draw the text: without one they are skipped) ----

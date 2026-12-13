@@ -57,6 +57,78 @@ public class BinTests
     }
 
     [Fact]
+    public async Task A_household_member_moves_a_household_row_to_the_bin_and_back_and_a_person_of_another_household_cannot()
+    {
+        await using var db = await TestDb.CreateAsync();
+        await db.ExecAsync("create table home_items (id uuid primary key, owner_key uuid not null, title text not null, deleted_at timestamptz)");
+        Guid ours = Guid.NewGuid(), theirs = Guid.NewGuid(), row = Guid.NewGuid(), other = Guid.NewGuid();
+        await db.ExecAsync("insert into home_items (id, owner_key, title) values ($1, $2, 'Ours'), ($3, $4, 'Theirs')", row, ours, other, theirs);
+        var now = DateTimeOffset.UtcNow;
+
+        async Task<bool> Run(Func<SqlTx, ValueTask<bool>> step)
+        {
+            await using var tx = await SqlTx.BeginAsync(db.Data, Ct);
+            var done = await step(tx);
+            await tx.CommitAsync(Ct);
+            return done;
+        }
+        async Task<bool> Gone(Guid id) => await db.ScalarAsync<bool>("select deleted_at is not null from home_items where id = $1", id);
+
+        // a person of the other household: nothing is moved, whether the row is live or in the bin
+        Assert.False(await Run(tx => Bin.DeleteAsync(tx, "home_items", row, "owner_key", [theirs], now, Ct)));
+        Assert.False(await Gone(row));
+        // an empty list of keys touches nothing
+        Assert.False(await Run(tx => Bin.DeleteAsync(tx, "home_items", row, "owner_key", [], now, Ct)));
+        Assert.False(await Gone(row));
+        // a member of the household (the app passes the households the caller belongs to, more than one is fine)
+        Assert.True(await Run(tx => Bin.DeleteAsync(tx, "home_items", row, "owner_key", [Guid.NewGuid(), ours], now, Ct)));
+        Assert.True(await Gone(row));
+        Assert.False(await Run(tx => Bin.DeleteAsync(tx, "home_items", row, "owner_key", [ours], now, Ct)));          // already in the bin
+        Assert.False(await Gone(other));
+
+        Assert.False(await Run(tx => Bin.RestoreAsync(tx, "home_items", row, "owner_key", [theirs], now, Ct)));       // the other household cannot take it back
+        Assert.True(await Gone(row));
+        Assert.False(await Run(tx => Bin.RestoreAsync(tx, "home_items", row, "owner_key", [], now, Ct)));
+        await db.ExecAsync("update home_items set deleted_at = $2 where id = $1", row, now - Bin.Keep - TimeSpan.FromMinutes(1));
+        Assert.False(await Run(tx => Bin.RestoreAsync(tx, "home_items", row, "owner_key", [ours], now, Ct)));        // too old
+        await db.ExecAsync("update home_items set deleted_at = $2 where id = $1", row, now - TimeSpan.FromDays(29));
+        Assert.True(await Run(tx => Bin.RestoreAsync(tx, "home_items", row, "owner_key", [ours], now, Ct)));
+        Assert.False(await Gone(row));
+        Assert.False(await Run(tx => Bin.RestoreAsync(tx, "home_items", row, "owner_key", [ours], now, Ct)));        // live already
+
+        // the purge needs no owner: it removes what is older than the keeping time, whoever it belonged to
+        await db.ExecAsync("update home_items set deleted_at = $2 where id in ($1, $3)", row, now - Bin.Keep - TimeSpan.FromDays(1), other);
+        Assert.Equal(2, await Bin.PurgeAsync(db.Data, "home_items", now, Ct));
+
+        // the names are checked: they stand in the text of the statement
+        await using var tx = await SqlTx.BeginAsync(db.Data, Ct);
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "home_items", row, "owner_key; drop table home_items", [ours], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "Home Items", row, "owner_key", [ours], now, Ct));
+        // also with no owners at all: a bad name is a fault of the app, never hidden by the empty list
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "Home Items", row, "owner_key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "home_items", row, "owner key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "home_items; --", row, "owner_key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "home_items", row, "", [], now, Ct));
+        await tx.RollbackAsync();
+    }
+
+    [Fact]
+    public async Task The_person_overloads_work_as_before_through_the_user_id_column()
+    {
+        await using var db = await TestDb.CreateAsync();
+        await db.ExecAsync("create table own_items (id uuid primary key, user_id uuid not null, deleted_at timestamptz)");
+        Guid ann = Guid.NewGuid(), ben = Guid.NewGuid(), row = Guid.NewGuid();
+        await db.ExecAsync("insert into own_items (id, user_id) values ($1, $2)", row, ann);
+        var now = DateTimeOffset.UtcNow;
+        await using var tx = await SqlTx.BeginAsync(db.Data, Ct);
+        Assert.False(await Bin.DeleteAsync(tx, "own_items", row, ben, now, Ct));
+        Assert.True(await Bin.DeleteAsync(tx, "own_items", row, ann, now, Ct));
+        Assert.False(await Bin.RestoreAsync(tx, "own_items", row, ben, now, Ct));
+        Assert.True(await Bin.RestoreAsync(tx, "own_items", row, ann, now, Ct));
+        await tx.RollbackAsync();
+    }
+
+    [Fact]
     public async Task The_toast_of_a_delete_names_the_entry_without_a_word_in_the_cookie_escaped_cut_and_only_for_who_may_read_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
