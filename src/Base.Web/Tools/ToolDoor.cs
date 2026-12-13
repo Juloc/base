@@ -203,7 +203,7 @@ internal static class ToolDoor
     private static ToolRun ToolsOff(IServiceProvider sp, Caller caller)
     {
         var set = sp.GetRequiredService<Base.Ui.TextCatalog>().For(caller.Language == "de" ? "de" : "en");
-        var message = System.Net.WebUtility.HtmlDecode(System.Text.Encoding.UTF8.GetString(set.Get("tools_off.message"))).Replace("{app}", sp.GetRequiredService<BaseAppOptions>().Name, StringComparison.Ordinal);
+        var message = System.Net.WebUtility.HtmlDecode(System.Text.Encoding.UTF8.GetString(set.Get("err.tools_off"))).Replace("{app}", sp.GetRequiredService<BaseAppOptions>().Name, StringComparison.Ordinal);
         return new ToolRun("tools_off", null, Base.Core.Error.Forbidden("tools_off", message), null, message);
     }
 
