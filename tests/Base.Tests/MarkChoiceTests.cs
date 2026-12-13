@@ -65,4 +65,50 @@ public class MarkChoiceTests
     {
         Assert.Throws<ArgumentException>(() => Render(new MarkChoice(FormState.Empty, ["bookmark", "no-such-icon"])));
     }
+
+    [Fact]
+    public void Symbols_only_writes_no_colour_row_and_posts_under_its_own_name_and_label()
+    {
+        var html = HtmlWriterTests.Render((ref Html h) => new MarkChoice(FormState.Empty, Symbols, icon: "key").SymbolsOnly("conn_icon", "own.label").Write(ref h),
+            HtmlWriterTests.Texts(("own.label", "Own icon"), ("markchoice.none", "None")));
+        Assert.DoesNotContain("name=\"color\"", html);
+        Assert.DoesNotContain("swatch-cat", html);
+        Assert.DoesNotContain("name=\"icon\"", html);
+        Assert.Contains("aria-label=\"Own icon\"", html);
+        Assert.Contains(">Own icon</span>", html);
+        Assert.Contains("name=\"conn_icon\" value=\"key\" aria-label=\"key\" checked", html);
+        Assert.Equal(1, html.Split(" checked").Length - 1);
+        Assert.True(html.IndexOf("name=\"conn_icon\" value=\"\"", StringComparison.Ordinal) < html.IndexOf("value=\"bookmark\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Symbols_only_reads_the_posted_value_and_refuses_a_wrong_name()
+    {
+        FormData Of(string v) => new(new FormCollection(new Dictionary<string, StringValues> { ["conn_icon"] = v }));
+        Assert.Equal(((string?)"user", true), MarkChoice.ReadSymbol(Of("user"), Symbols, "conn_icon"));
+        Assert.Equal(((string?)null, true), MarkChoice.ReadSymbol(Of(""), Symbols, "conn_icon"));
+        Assert.Equal(((string?)null, true), MarkChoice.ReadSymbol(FormData.Empty, Symbols, "conn_icon"));
+        Assert.False(MarkChoice.ReadSymbol(Of("trash"), Symbols, "conn_icon").Valid);
+        Assert.False(MarkChoice.ReadSymbol(Of("KEY"), Symbols, "conn_icon").Valid);
+    }
+
+    [Fact]
+    public void None_shows_its_symbol_but_still_posts_empty()
+    {
+        var html = Render(new MarkChoice(FormState.Empty, Symbols).SymbolsOnly().NoneShows("bookmark"));
+        var none = html[html.IndexOf("value=\"\"", StringComparison.Ordinal)..html.IndexOf("value=\"bookmark\"", StringComparison.Ordinal)];
+        Assert.Contains("aria-label=\"None\" checked", none);
+        Assert.Contains("<svg", none);
+        Assert.Contains("bookmark", none);
+        Assert.Contains("name=\"icon\"", html);
+    }
+
+    [Fact]
+    public void Without_the_option_the_form_is_the_old_one()
+    {
+        var html = Render(new MarkChoice(FormState.Empty, Symbols, "3", "key"));
+        Assert.Contains("name=\"color\"", html);
+        Assert.Contains("name=\"icon\" value=\"\" aria-label=\"None\"><span class=\"swatch-dot swatch-symbol\"></span>", html);
+        Assert.Contains(">Colour</span>", html);
+    }
 }
