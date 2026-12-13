@@ -829,7 +829,7 @@ var skippedBehaviours = new List<string>();
         await SetView(375, 812);
         await Behave("the pill of a phone has at most five slots and does not scroll, on every page", async expect =>
         {
-            await Open(address + "/");
+            await Open(address + startPath);
             // an app with the top bar (decision 438) has no places in a pill: nothing to check (decision 462)
             if (await Eval("String(!!document.querySelector('.shell.topbar'))") == "true") return;
             var hrefs = (await Q("[...document.querySelectorAll('.shell-tabs a.tab')].map(a => a.getAttribute('href'))")) as JsonArray;
