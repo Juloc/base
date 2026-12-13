@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## Unreleased (2.0.1)
 
 - **`PageBody.Place(path)` (decision 570).** A page names the place that holds it (a detail page opened from "Today" calls `Place("/today")` after checking its own `from`); the shell marks it only when this person may see that place, else the longest matching path holds the page as before.
+- **A hint names its thing, with no text in the cookie (decision 571).** `PageResult.Redirect(to, key, values, action, item: new HintItem("item", id))`; the app registers a scoped `IHintNames` (`NameOf(kind, id, caller, ct)`, the title only if the caller may read it); the hint's text shows it where it has `{name}` (cut to 40 characters, written as text), else the text `<key>.plain`. Whole numbers and the one reference are all the cookie carries. The start app's delete says "Entry “…” deleted" (`hint.deleted`, `hint.deleted.plain`).
 
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
 
