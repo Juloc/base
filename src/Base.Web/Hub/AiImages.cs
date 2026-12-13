@@ -8,7 +8,7 @@ public sealed record AiImage(string MediaType, byte[] Data);
 
 /// <summary>
 /// Makes the pictures of an AI call fit (AI-01, decision 555): every picture is opened in a limited way (the loaders of FILE-02's four types only, the header is read before a pixel is decoded, a picture above
-/// <see cref="FileThumbnails.MaxPixels"/> is refused), its real type is taken from the bytes, not from what the caller said, and one that is larger than <see cref="MaxBytes"/> or has a side over <see cref="MaxSide"/> pixels is
+/// its limit (<see cref="PictureLimits"/>) is refused), its real type is taken from the bytes, not from what the caller said, and one that is larger than <see cref="MaxBytes"/> or has a side over <see cref="MaxSide"/> pixels is
 /// shrunk while it loads (libvips shrink-on-load, so a phone photo is never held whole), turned upright by its EXIF and stripped of all metadata (no place of a photo goes to the AI). A picture that cannot be read is refused.
 /// </summary>
 internal static class AiImages
@@ -73,9 +73,10 @@ internal static class AiImages
             int width, height;
             using (var head = Image.NewFromFile(path, access: Enums.Access.Sequential, failOn: Enums.FailOn.Error))
             {
-                if ((long)head.Width * head.Height > FileThumbnails.MaxPixels) return null;
+                var loader = head.Get("vips-loader") as string;
+                if (!PictureLimits.Allows(head.Width, head.Height, loader)) return null;
                 (width, height) = (head.Width, head.Height);
-                type = TypeOf(head.Get("vips-loader") as string);
+                type = TypeOf(loader);
             }
             if (type is null) return null;
             var side = forceShrink || image.Data.Length > MaxBytes ? FallbackSide : MaxSide;      // a heavy picture goes down to 1600 px, a wide one to 2048
