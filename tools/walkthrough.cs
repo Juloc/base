@@ -911,6 +911,10 @@ var skippedBehaviours = new List<string>();
             var href = (string?)(await Q("document.querySelector('tbody tr.t-row td.c-title a')?.getAttribute('href') ?? null"));
             expect(href is not null, "the list has no row with a link");
             await Open(address + href);
+            // the page under the dialog has a form with the id of the dialog's form too (the card is put into the page, and form="x" finds the first #x): the host makes the card's id unique
+            var formId = await Eval($"fetch({JsonSerializer.Serialize(href + "/edit")}, {{ credentials: 'same-origin' }}).then((r) => r.text()).then((t) => new DOMParser().parseFromString(t, 'text/html').querySelector('dialog.sheet form[id]')?.id ?? '')");
+            expect(formId.Length > 0, "the edit dialog has no form with an id");
+            await Eval($"(() => {{ const d = document.createElement('form'); d.id = {JsonSerializer.Serialize(formId)}; d.action = '/nowhere'; d.method = 'post'; d.hidden = true; document.body.prepend(d); return 'ok'; }})()");
             await Click("a[href$='/edit'][data-dialog]", 0);
             expect(await Until("document.querySelector('dialog.sheet.blocking[open] form [name=title]') !== null", 4000), "the edit dialog did not open over the entry's page");
             var title = "Changed in the dialog " + Environment.TickCount64;
