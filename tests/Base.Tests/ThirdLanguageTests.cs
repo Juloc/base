@@ -1,3 +1,4 @@
+using Base.Core;
 using Base.Ui;
 
 namespace Base.Tests;
@@ -65,5 +66,58 @@ public class ThirdLanguageTests
         Assert.Throws<InvalidOperationException>(() => Texts.LoadModules(["en", "de"], [Module("App", "a = 1", "a = 1", null)]));
         Assert.Throws<InvalidOperationException>(() => Texts.LoadModules(["de", "en", "ID"], [Module("App", "a = 1", "a = 1", "a = 1")]));
         Assert.Throws<InvalidOperationException>(() => Texts.LoadModules(["de", "en", "id", "id"], [Module("App", "a = 1", "a = 1", "a = 1")]));
+    }
+
+    private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(Three, typeof(Page).Assembly);
+
+    [Fact]
+    public void A_page_in_indonesian_has_lang_id_and_dates_and_numbers_of_id_ID()
+    {
+        var id = Real["id"];
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        PageDocument.WriteHead(new Html(buffer, id), null, "Test", "App", id, null, new Assets([typeof(Page).Assembly], new Dictionary<string, byte[]>()), new PageUses());
+        Assert.Contains("<html lang=\"id\"", System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan));
+
+        var ctx = new FormatContext(TimeZoneInfo.Utc, new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero));
+        string Show(Wr w) { var b = new System.Buffers.ArrayBufferWriter<byte>(); var h = new Html(b, id, format: ctx); w(ref h); return System.Text.Encoding.UTF8.GetString(b.WrittenSpan); }
+        Assert.Contains(">13/12/2026 12:00<", Show((ref Html h) => h.At(new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero))));
+        Assert.Equal("1.234,5", Show((ref Html h) => h.Num(1234.5, 1)));
+        Assert.Equal("Min", id.Format.Weekdays[6]);                       // the 13th of December 2026 is a Sunday
+        Assert.Equal("Agu", id.Format.Months[7]);
+        Assert.Contains(">5 menit lalu<", Show((ref Html h) => h.Ago(new DateTimeOffset(2026, 12, 13, 11, 55, 0, TimeSpan.Zero))));
+        // a base text without an Indonesian line reads as English; German and English are untouched
+        Assert.Equal("Save", System.Text.Encoding.UTF8.GetString(id.Get("common.save")));
+        Assert.Equal("Speichern", System.Text.Encoding.UTF8.GetString(Real["de"].Get("common.save")));
+        Assert.Equal("Bahasa Indonesia", System.Text.Encoding.UTF8.GetString(Real["en"].Get("lang.id")));
+    }
+
+    private delegate void Wr(ref Html h);
+
+    [Fact]
+    public void The_language_choice_the_cookie_and_the_browser_allow_exactly_the_languages_of_the_app()
+    {
+        var two = new TextCatalog(Texts.Load(typeof(Page).Assembly));
+        var three = new TextCatalog(Real);
+        Assert.Equal(["de", "en"], two.Languages);
+        Assert.Equal(Three, three.Languages);
+        Assert.Equal("de", two.For(null, "id-ID,id;q=0.9").Language);                    // an app without id: the browser's Indonesian falls to German
+        Assert.Equal("id", three.For(null, "id-ID,id;q=0.9,en;q=0.5").Language);
+        Assert.Equal("en", three.For(null, "fr,en;q=0.5").Language);
+        Assert.Equal("id", three.For("id", null).Language);
+        Assert.Equal("de", two.For("id", null).Language);
+        Assert.Equal("id", Base.Service.Cookies.LanguageValue("id", three.Languages));
+        Assert.Null(Base.Service.Cookies.LanguageValue("id", two.Languages));
+        Assert.Null(Base.Service.Cookies.LanguageValue("fr", three.Languages));
+        Assert.Null(Base.Service.Cookies.LanguageValue(null, three.Languages));
+    }
+
+    [Fact]
+    public void The_preference_rule_refuses_a_language_the_app_does_not_offer()
+    {
+        string? Normalize(IReadOnlyList<string> offered, string json) { using var doc = System.Text.Json.JsonDocument.Parse(json); return Base.Web.Settings.SettingRules.OfTheBaseFor(offered).Single(r => r.Key == "lang").Normalize(doc.RootElement.Clone()); }
+        Assert.Null(Normalize(["de", "en"], "\"id\""));
+        Assert.Equal("\"id\"", Normalize(Three, "\"id\""));
+        Assert.Equal("\"system\"", Normalize(Three, "\"system\""));
+        Assert.Null(Normalize(Three, "\"fr\""));
     }
 }

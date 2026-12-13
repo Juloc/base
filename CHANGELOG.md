@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## Unreleased (2.0.1)
 
 - An app can offer a third interface language (decision 561): `BaseAppOptions.Languages` (default `["de","en"]`, an app adds `"id"`) and its own `texts/id.txt`; a key the file lacks reads as English, de and en stay complete, and a listed language without a file stops the start.
+- The language choice (menu, appearance card, `/preferences`), the sign-out language cookie and the `Accept-Language` pick allow exactly the app's languages; an `id` page says `lang="id"` and writes numbers, dates, weekdays and "5 menit lalu" as id-ID does (decision 562). Base texts without an Indonesian line read as English. A language other than de, en, id needs `lang.<code>` in de and en.
 
 ## 2.0.1-dev.2 (on dev; the release will be 2.0.1)
 
