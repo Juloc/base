@@ -12,8 +12,9 @@ base 2.0 is the family's new look and way of working: one dialog over the page f
 1. `scripts/check-app.sh ../app` shows how far the app is behind; `scripts/sync-base.sh ../app` renews its copy of the base from the release.
 2. Add `<PackageVersion Include="Microsoft.Bcl.Cryptography" ...>` to the app's own `Directory.Packages.props` (the sync does not touch that file; the version stands in the changelog).
 3. Build and run the app's `tools/check.sh`. Red tests that state an old wording or date format are updated to the new one; red tests that guard a rule are fixed in the code.
-4. Take out the app's stopgaps that base now covers (each is marked with a comment naming the base): the dialog `formaction` fix, the settings group order, own form ids for dialogs, the desk's pills.
-5. Look at the app at 375 px and 1440 px, light and dark: a dialog opens over the page and saves to its own form, a delete shows Undo, the settings show each group once.
+4. Look through `scripts/walkthrough-pages.txt` (made once by new-app.sh, never synced): a line for a page that only takes POST since 2.0 (`/<thing>/<id>/delete` and the like) must go. A GET answers 405, the tab lands on an error page and the walk stops at the next page ("Failed to fetch").
+5. Take out the app's stopgaps that base now covers (each is marked with a comment naming the base): the dialog `formaction` fix, the settings group order, own form ids for dialogs, the desk's pills.
+6. Look at the app at 375 px and 1440 px, light and dark: a dialog opens over the page and saves to its own form, a delete shows Undo, the settings show each group once.
 
 ## What the database gets
 
