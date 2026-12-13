@@ -6,6 +6,15 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+*Small options that apps built themselves first (decisions 590 to 596).*
+
+- **`Card.Id` and `LinkButton.Mini`.** A card can carry an id for an in-page link; a link button can take the small size of a row, like `PostButton.Mini`.
+- **`ToggleChip.For(page, name, labelKey)`.** One link chip for a choice of the page: it flips only its own name in the address and keeps every other value, so several chips and a search work together (no form, no script).
+- **Time rail.** A block of 15 minutes shows its title alone, a block of 30 minutes its title and, when it fits, the time after it on one line; the time is hidden rather than cut to "…".
+- **`ConfirmDialog.TitleValues`.** The title of a confirm dialog can name the thing, like `Sheet` and `Confirm`.
+- **Six icons.** `Ic.Keyboard`, `Terminal`, `Volume`, `Clipboard`, `ZoomIn` and `ZoomOut` are in the icon sprite (lines, both packs).
+- **`SpeakButton(text, lang)`.** A quiet speaker button, shown only where the browser can speak, that never speaks with a voice of another language and says so quietly (`<b-speak>`, `Speak.js`).
+
 *One guard for every connection to an address a person or a hub names (decisions 575 to 577, SEC-09).*
 
 - **`Base.Web.Net.Outbound`.** `CheckAddress(text, rules)` (a typed web address, `Result<Uri>`), `CheckHost(host, port, rules)` (a typed server), `CreateHandler(rules)` (a `SocketsHttpHandler` for an `HttpClient`: no redirect, no proxy, no cookie, the address the socket connects to is judged, plain http only to a private address) and `ConnectAsync(host, port, rules, ct)` (a bare connection for TLS servers such as IMAP and SMTP; the caller wraps `SslStream`). `OutboundRules(AllowPrivate = false, Ports = null, AllowLiterals = false, AllowLocalNames = false, SkipRefused = false)`: the default is public addresses only, names only. Never allowed whatever the rules say: "any", multicast, link-local, the cloud metadata addresses; IPv4 inside IPv6 (mapped, NAT64, compatible) is judged as IPv4. A name with one failing address is refused as a whole. `CheckAddress` refuses plain http at once without `AllowPrivate` (`outbound.plain_http`). A refusal at the connection is an `OutboundRefusedException` with a `Code` (`outbound.*`, texts `err.outbound.*`; inside the `HttpRequestException` of an `HttpClient`). Never raise the HTTP version of such a client (HTTP/3 does not use the connect check). Rule SEC-09, guide section "Connecting to an address a person names".
