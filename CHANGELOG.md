@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **`PageBody.Place(path)` (decision 570).** A page names the place that holds it (a detail page opened from "Today" calls `Place("/today")` after checking its own `from`); the shell marks it only when this person may see that place, else the longest matching path holds the page as before.
+
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
 
 *Fixes (Calendar):* in a dialog a link of the foot that leads elsewhere is followed, only the cross and Cancel close it (decision 568); on a PC the pill (and the Save of a settings bar) stays while a field has focus, it steps aside only below 900 px (decision 569).

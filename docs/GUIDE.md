@@ -804,7 +804,7 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 
 **Asking before what cannot be undone (decision 485).** `Confirm` and `ConfirmDialog` are the small dialog; `Confirm.TitleValues` names the thing in the title ("Delete {n} entries for good?"), the button names the action (`common.delete_for_good`). A bulk form marked `TableSelection { Dialog = true }` shows it over the list.
 
-**Details on their own page (decision 486, UI-22).** A table without `Panel` follows a row's link: the item's page shows the facts and, in one row (`.actions-row`), its actions with Delete at the right. `SidePanel` is for lists a person switches through often.
+**Details on their own page (decision 486, UI-22).** A table without `Panel` follows a row's link: the item's page shows the facts and, in one row (`.actions-row`), its actions with Delete at the right. `SidePanel` is for lists a person switches through often. A detail page that can be opened from more than one place names the one the person came from: `page.Place("/today")` after it checked `from` itself (decision 570). The shell marks that place in the pill, the side list and the desk window only when this person may see it; any other value is ignored, so the longest matching path holds the page as before.
 
 **The person menu (decision 487, UI-14).** The foot of the side menu holds the settings place and a person button that opens `#foot-menu` (a popover): Account, Look, Sign out.
 

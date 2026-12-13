@@ -1,3 +1,4 @@
+using Base.Service;
 using Base.Ui;
 
 namespace StartApp.Items;
@@ -12,12 +13,14 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
     private ItemRow _item = new(Guid.Empty, "", "", false, default);
     private bool _canWrite;
     private string _here = "/";
+    private string? _from;
     private IReadOnlyList<AttachmentEntry> _files = [];
 
     public override async ValueTask Load(PageContext c)
     {
         _canWrite = c.Allows("items.write");
         _here = c.Here;
+        _from = RequestChecks.LocalOrNull(c.QueryOnce("from"));      // the place the person came from (decision 570); the shell ignores one this person may not see
         var result = await c.Run(read, c.RouteGuid("id") ?? Guid.Empty);
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _item = result.Value;
@@ -45,7 +48,8 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
     public override void Define(PageBody page)
     {
         var id = _item.Id;
-        page.TitleOf(_item.Title).Back("/").KeepTitle().Layout("narrow stack");     // a deep page keeps its title on a phone (Caddy 7)
+        page.TitleOf(_item.Title).Back("/").KeepTitle().Layout("narrow stack");
+        if (_from is not null) page.Place(_from);       // "/items/{id}?from=/timeline" is held by the Timeline, not by the list (decision 570)     // a deep page keeps its title on a phone (Caddy 7)
         IComponent note = _item.Note.Length > 0 ? new El(Tag.P, new Text(_item.Note)).Class("pre") : new El(Tag.P, new T("items.no_note")).Class("muted");
         page.Add(new Card(null, note, new Facts(_item)));
         page.Add(new Card("items.files", new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite }));
