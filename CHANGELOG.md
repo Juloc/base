@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
+*Files an app reaches by place and path (decisions 685 to 687, FILE-07, FILE-08).*
+
+- **`IPathFiles` seam, path thumbnails and path share links.** `BaseAppOptions.PathFiles = new PathFilesOptions(Share, Thumbs)`; the app implements `IPathFiles` (`StatAsync`, `OpenAsync`, optional `LinkChangedAsync`). New: `GET /paths/thumb`, `POST/GET /api/path-links`, `DELETE /api/path-links/{id}`, the public page `/s/{token}` and door `/s/{token}/file`, table `path_links` (migration 027), `PathLinks.EndUnderAsync`, `PictureDecoder` (shared with `FileThumbnails`), kit.css block "Path share page". Nothing changes for an app that does not set `PathFiles`.
+
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 
 - **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
