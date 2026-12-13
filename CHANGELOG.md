@@ -12,6 +12,10 @@ what apps rely on; such changes are marked **Breaking**.
 - **Bottom sheet and add bar.** `BottomSheet(id, titleKey, content)` and `AddBar(sheetId, labelKey)`; the sheet opens by a link to `#id` (`:target`), on a phone from the bottom over the pill, from 600 px a centred card; `c/BottomSheet.js` adds Escape, focus and the scroll place. New classes in `kit.css`: `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar`, `.swap-part`. **An app that already has its own `.quick-sheet`, `.qa-card` or `.add-bar` rules (Todo) takes them out when it switches**, or the two sets meet.
 - Catalogue: "Post and swap", "Bottom sheet", "Add bar".
 
+*A page that fills the window and one part over all of it (decisions 622, 723).*
+
+- **`PageBody.Fill()`** (class `fill` on the shell) makes main exactly the room the shell leaves, in the plain shell and in a desk window; the last part scrolls inside itself. **`FullWindowButton(targetId)`** with the kit class `.full-window` and the token `--z-full` puts one part over the whole window on demand (hidden without script). Opt-in; nothing existing changes. Remote and Files can drop their own height arithmetic (GUIDE, "A page that fills the window").
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*

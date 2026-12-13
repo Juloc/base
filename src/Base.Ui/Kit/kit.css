@@ -4723,3 +4723,36 @@ b-job { display: contents; }     /* the element takes no room of its own (JobPan
 .job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
 .job .job-error .icon { flex: none; }
 .job .job-step { font-weight: 600; }
+/* ---- Page.Fill() (decision 622): the page does not scroll as a whole; main is exactly the height the shell leaves and its last part takes the rest and scrolls inside itself.
+   The shell is as high as the window (a desk window's frame is its own window: 100dvh is the frame); the head, the pill's room (the padding of .shell-main, safe area included) and the side list stay as they are.
+   No length custom property: main is a flex column, so a part takes its height with flex (container-type: size would make main the containing block of a fixed .full-window). ---- */
+.shell.fill { height: 100dvh; min-height: 0; overflow: hidden; }
+.shell.fill > .shell-body { min-height: 0; }
+.shell.fill .shell-main { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.shell.fill .page { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+:where(.shell.fill .page > :last-child:not(dialog)) { position: relative; flex: 1 1 0; min-height: 0; overflow-x: hidden; overflow-y: auto; }     /* :where: a part that is also .full-window wins with its own position */
+.shell.fill .page-head { flex: none; }
+@media (min-width: 900px) {
+  /* the top bar frame wraps its row; with a fixed height it is a grid instead: the bar on top, the side list (settings) and the body under it */
+  .shell.fill.topbar { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .shell.fill.topbar > .shell-head { grid-column: 1 / -1; }
+  .shell.fill.topbar > .side { grid-column: 1; grid-row: 2; height: auto; top: auto; min-height: 0; }
+  .shell.fill.topbar > .shell-body { grid-column: 2; grid-row: 2; min-height: 0; }
+}
+
+/* ---- One part over the whole window (decision 723): .full-window on any element, put there by b-fullwindow (FullWindowButton) or by the page itself.
+   Fixed to the window (in a desk window: to the frame, which is the window of that page), over the bars (20) and the pill (30), under the sheets, menus and toasts (--z-full). The safe area is its padding,
+   the corners are square, the part's own height, width and margins are gone (doubled class: it must win over a rule of the part's own stylesheet). ---- */
+.full-window.full-window {
+  position: fixed; inset: 0; z-index: var(--z-full); width: auto; height: auto; max-width: none; max-height: none; min-height: 0; margin: 0; border-radius: 0; box-shadow: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg); overflow: auto;
+}
+body:has(.full-window) { overflow: hidden; }
+b-fullwindow { display: inline-flex; }
+b-fullwindow > .fw-btn[hidden] { display: none; }
+@media (scripting: none) { b-fullwindow { display: none; } }
+/* the button stays reachable while the part covers the page: it floats in the top right corner, over the part */
+.fw-btn.fw-on { position: fixed; z-index: calc(var(--z-full) + 1); top: calc(env(safe-area-inset-top) + var(--s2)); right: calc(env(safe-area-inset-right) + var(--s2)); background: var(--surface); box-shadow: var(--sh); }
+.fw-demo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); min-height: 8rem; padding: var(--s4); border-radius: var(--r-l); background: var(--surface-1); }
+.fill-demo { position: relative; overflow-x: hidden; overflow-y: auto; border-radius: var(--r-l); background: var(--surface); }

@@ -294,6 +294,7 @@ public sealed class PageBody
     internal string LayoutClasses { get; private set; } = "stack";
     internal bool IsDialog { get; private set; }
     internal bool NoHead { get; private set; }
+    internal bool Fills { get; private set; }
 
     /// <summary>The place this page says it belongs to (<see cref="Place"/>); null when it says none.</summary>
     internal string? NamedPlace { get; private set; }
@@ -459,6 +460,17 @@ public sealed class PageBody
         NoHead = true;
         BackHref ??= confirm.CancelHref;
         Children.Add(confirm);
+        return this;
+    }
+
+    /// <summary>
+    /// The page does not scroll as a whole (decision 622): the main area is exactly as high as the shell leaves it (under the top bar, above the phone's pill with its safe area, inside the frame of a desk window) and is a column; the page's LAST
+    /// part takes the rest (<c>flex: 1; min-height: 0</c>) and scrolls inside itself. The class is written on the shell by the server, so it works without script (PAGE-01).
+    /// An app that fills the space (a terminal, a file explorer, an editor) no longer does its own height arithmetic.
+    /// </summary>
+    public PageBody Fill()
+    {
+        Fills = true;
         return this;
     }
 
