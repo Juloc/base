@@ -4566,6 +4566,7 @@ input[type="color"] { min-height: 40px; }
   .t-sort { min-height: var(--touch); margin-block: -16px; }
   .t-fold, .t-fold-gap { min-width: var(--touch); width: var(--touch); height: var(--touch); }
   .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: var(--touch); height: var(--touch); }
+  .t-explorer .t-more { min-height: var(--touch); }     /* the slot of the row's ⋯ keeps the height of the button the script puts into it, so a row does not grow when Table.js has run (SHELL-02) */
   .t-explorer .table-bar .chip, .t-explorer .table-bar .btn { height: var(--bar-h); min-height: var(--bar-h); }
 }
 .btn { min-height: 40px; }
