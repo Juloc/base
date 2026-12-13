@@ -136,6 +136,36 @@ public sealed class AppIconTests
     }
 
     [Fact]
+    public void A_defs_id_equal_to_another_symbols_id_is_refused()
+    {
+        var body = "<defs><clipPath id=\"apptest-clash-filled\"><path d=\"M1 1\"/></clipPath></defs><path d=\"M1 1\"/>";
+        var e = Assert.Throws<InvalidOperationException>(() => IconSprite.Merge(Kit(), File($"<symbol id=\"apptest-clash\" viewBox=\"0 0 24 24\">{body}</symbol><symbol id=\"apptest-clash-filled\" viewBox=\"0 0 24 24\"><path d=\"M1 1\"/></symbol>")));
+        Assert.Contains("apptest-clash", e.Message);
+    }
+
+    [Fact]
+    public void A_harmless_name_with_a_word_of_the_block_list_is_accepted()
+    {
+        IconSprite.Merge(Kit(), File(Pair("description")));
+        IconSprite.Merge(Kit(), File(Pair("style-a")));
+        Assert.True(IconSprite.Has("description"));
+    }
+
+    [Fact]
+    public void A_byte_order_mark_is_ignored()
+    {
+        var bytes = Encoding.UTF8.GetPreamble().Concat(File(Pair("apptest-bom"))).ToArray();
+        Assert.Contains("apptest-bom-filled", Encoding.UTF8.GetString(IconSprite.Merge(Kit(), bytes)));
+    }
+
+    [Fact]
+    public void A_dot_is_marked_whatever_the_attribute_order()
+    {
+        IconSprite.Merge(Kit(), File(Pair("apptest-dot", "<circle cx=\"12\" cy=\"12\" r=\"2\" stroke=\"none\" fill=\"currentColor\"/>")));
+        Assert.Equal("<circle cx=\"12\" cy=\"12\" r=\"2\" class=\"d\"/>", IconSprite.Glyph("apptest-dot"));
+    }
+
+    [Fact]
     public void Other_viewbox_is_refused()
     {
         var e = Assert.Throws<InvalidOperationException>(() => IconSprite.Merge(Kit(), File("<symbol id=\"apptest-vb\" viewBox=\"0 0 32 32\"><path d=\"M1 1\"/></symbol><symbol id=\"apptest-vb-filled\" viewBox=\"0 0 24 24\"><path d=\"M1 1\"/></symbol>")));

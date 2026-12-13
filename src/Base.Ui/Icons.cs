@@ -60,7 +60,16 @@ public static partial class IconSprite
     /// (<c>--icon-area</c>, which a sprite lets the page set) and a dot is marked <c>class="d"</c>. Null when the sprite has no such icon.
     /// </summary>
     public static string? Glyph(string name) =>
-        PartsOf(name) is { } parts ? parts.Replace(" fill=\"var(--icon-area,none)\"", "").Replace(" fill=\"currentColor\" stroke=\"none\"", " class=\"d\"") : null;
+        PartsOf(name) is { } parts ? Tag().Replace(parts.Replace(" fill=\"var(--icon-area,none)\"", ""), MarkDot) : null;
+
+    // A dot is a tag with fill="currentColor" and stroke="none" in any order: both go, one class="d" takes the place of the first.
+    private static string MarkDot(Match tag)
+    {
+        var text = tag.Value;
+        if (!text.Contains(" fill=\"currentColor\"", StringComparison.Ordinal) || !text.Contains(" stroke=\"none\"", StringComparison.Ordinal)) return text;
+        var first = true;
+        return DotAttr().Replace(text, _ => first && !(first = false) ? " class=\"d\"" : "");
+    }
 
     /// <summary>Whether the sprite has an icon of this name in the plain pack (every icon is also there as <c>-filled</c>), the base's or one the app added.</summary>
     public static bool Has(string name) => Names.Contains(name) && Names.Contains(name + "-filled");
@@ -93,7 +102,8 @@ public static partial class IconSprite
     [GeneratedRegex(@"^[a-z0-9 -]{0,40}$")] private static partial Regex GoodClass();
     [GeneratedRegex(@"^url\(#(?<id>[a-z][a-z0-9-]{0,40})\)$")] private static partial Regex UrlOfId();
     [GeneratedRegex(@"\bid=""(?<id>[^""]+)""")] private static partial Regex AnyId();
-    [GeneratedRegex(@"script|style|href|javascript|<!\[CDATA|<!ENTITY|<!DOCTYPE|&", RegexOptions.IgnoreCase)] private static partial Regex Forbidden();
+    [GeneratedRegex(@"<[A-Za-z][^<>]*>")] private static partial Regex Tag();
+    [GeneratedRegex(@" (?:fill=""currentColor""|stroke=""none"")")] private static partial Regex DotAttr();
 
     /// <summary>
     /// The sprite of the base with the symbols of an app added (<c>icons.app.svg</c>, KIT-01: one icon file). Refuses (InvalidOperationException naming the symbol): a name of the base's sprite;
@@ -103,9 +113,8 @@ public static partial class IconSprite
     /// </summary>
     public static byte[] Merge(byte[] kit, byte[] app)
     {
-        var kitText = Encoding.UTF8.GetString(kit);
-        var appText = Encoding.UTF8.GetString(app);
-        if (Forbidden().Match(appText) is { Success: true } bad) throw new InvalidOperationException($"The app's icon file has '{bad.Value}', which a symbol may not have.");
+        var kitText = Encoding.UTF8.GetString(kit).TrimStart('\uFEFF');
+        var appText = Encoding.UTF8.GetString(app).TrimStart('\uFEFF');   // a byte order mark is not content
         var closing = kitText.LastIndexOf("</svg>", StringComparison.Ordinal);
         if (closing < 0) throw new InvalidOperationException("The icon file of the base has no closing svg.");
 
@@ -125,6 +134,8 @@ public static partial class IconSprite
         var root = doc.DocumentElement!;
         if (root.LocalName != "svg" || root.NamespaceURI != Ns || root.Attributes.Cast<XmlAttribute>().Any(a => a.Name != "xmlns"))
             throw new InvalidOperationException("The app's icon file must be <svg xmlns=\"http://www.w3.org/2000/svg\"> and nothing else on the root.");
+        foreach (XmlNode n in root.ChildNodes)   // a defs id may never equal a symbol's id either (duplicate ids blank an icon)
+            if (n is XmlElement { LocalName: "symbol" } sy) taken.Add(sy.GetAttribute("id"));
         foreach (XmlNode node in root.ChildNodes)
         {
             if (node is XmlWhitespace or XmlSignificantWhitespace) continue;
