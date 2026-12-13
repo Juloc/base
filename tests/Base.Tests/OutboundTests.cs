@@ -32,6 +32,10 @@ public sealed class OutboundTests
     [InlineData("64|ff9b::a9fe:a9fe")]                                       // NAT64 around the metadata address
     [InlineData("64|ff9b:1::a9fe:a9fe")]                                     // the local-use NAT64 prefix
     [InlineData("::a9fe:a9fe")]                                              // the old IPv4-compatible form
+    [InlineData("64|ff9b:1:a9fe:a9:fe00::")]                                 // the metadata address in the local-use NAT64 range, built as RFC 6052 says for a /48
+    [InlineData("100_100_100_200")]                                          // the metadata address of Alibaba
+    [InlineData("192_0_0_192")]                                              // the metadata address of Oracle
+    [InlineData("::ffff:100_100_100_200")]
     public void Some_addresses_are_refused_by_every_set_of_rules(string address)
     {
         Assert.False(Outbound.IsAllowed(Ip(address), Public), address);
@@ -51,6 +55,7 @@ public sealed class OutboundTests
     [InlineData("::ffff:10_0_0_1")]                                          // mapped
     [InlineData("::ffff:127.0.0.1")]
     [InlineData("64|ff9b::a00:1")]                                           // NAT64 around 10.0.0.1
+    [InlineData("64|ff9b:1:a01:2:300::")]                                    // the local-use NAT64 range around an address of 10/8: the IPv4 address is in bytes 6, 7, 9, 10
     [InlineData("::7f00:1")]                                                 // compatible, the loopback
     public void Private_addresses_pass_only_when_private_is_allowed(string address)
     {
@@ -89,11 +94,23 @@ public sealed class OutboundTests
     }
 
     [Fact]
+    public void The_local_use_NAT64_range_is_refused_completely_without_private_and_judged_by_what_it_holds_with_it()
+    {
+        var around = IPAddress.Parse("64:ff9b:1:808:8:800::");                                                  // a public address in it
+        Assert.Equal(Ip("8_8_8_8"), Outbound.Unwrap(around));
+        Assert.False(Outbound.IsAllowed(around, Public));
+        Assert.True(Outbound.IsAllowed(around, Private));
+        Assert.False(Outbound.IsAllowed(IPAddress.Parse("64:ff9b:1::1"), Private));                            // not a translation: nothing is read out of it
+        Assert.False(Outbound.IsAllowed(IPAddress.Parse("64:ff9b:1:808:8:800::1"), Private));                  // the bits after the address must be zero
+    }
+
+    [Fact]
     public void Wrapped_IPv4_is_judged_as_the_IPv4_address()
     {
         Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse(WebPushTests.Dotted("::ffff:10_1_2_3"))));
         Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b::a01:203")));
-        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1::a01:203")));
+        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1:a01:2:300::")));              // RFC 6052 for a /48 prefix
+        Assert.Equal(IPAddress.Parse("64:ff9b:1::a01:203"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1::a01:203")));   // not built that way: stays as it is (and is refused)
         Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("::a01:203")));
         Assert.Equal(IPAddress.IPv6Loopback, Outbound.Unwrap(IPAddress.IPv6Loopback));
         Assert.Equal(IPAddress.IPv6Any, Outbound.Unwrap(IPAddress.IPv6Any));
@@ -139,7 +156,8 @@ public sealed class OutboundTests
 
     [Theory]
     [InlineData("https://paperless.example.com", true)]
-    [InlineData("http://paperless.example.com:8000/path?x=1#frag", true)]
+    [InlineData("https://paperless.example.com:8000/path?x=1#frag", true)]
+    [InlineData("http://paperless.example.com:8000/path", false)]            // plain http is refused at once without private (it would be refused at the connection)
     [InlineData("ftp://paperless.example.com", false)]
     [InlineData("file:///etc/passwd", false)]
     [InlineData("paperless.example.com", false)]                             // not an address
@@ -149,6 +167,15 @@ public sealed class OutboundTests
     [InlineData("https://[::ffff:127.0.0.1]", false)]
     [InlineData("", false)]
     public void A_typed_address_is_checked(string text, bool ok) => Assert.Equal(ok, Outbound.CheckAddress(WebPushTests.Dotted(text), Public).Ok);
+
+    [Fact]
+    public void Plain_http_is_refused_with_its_own_code_unless_private_is_allowed()
+    {
+        Assert.Equal("outbound.plain_http", Outbound.CheckAddress("http://paperless.example.com", Public).Error!.Code);
+        Assert.True(Outbound.CheckAddress("http://paperless.example.com:8000/x", Private).Ok);
+        Assert.Equal("outbound.local_name", Outbound.CheckAddress(WebPushTests.Dotted("https|//runner"), Private).Error!.Code);
+        Assert.True(Outbound.CheckAddress(WebPushTests.Dotted("http|//runner_lan:8000"), Everything).Ok);
+    }
 
     [Fact]
     public void A_checked_address_comes_back_parsed_and_the_port_rule_uses_the_default_port()
@@ -297,6 +324,15 @@ public sealed class OutboundTests
     }
 
     [Fact]
+    public void A_client_with_the_handler_asks_for_HTTP_1_1_and_never_for_a_higher_version()
+    {
+        // HTTP/3 does not use the connect check; the framework asks for it only when the version of the client or the request is raised (SEC-09)
+        using var http = new HttpClient(Outbound.CreateHandler(Public));
+        Assert.Equal(HttpVersion.Version11, http.DefaultRequestVersion);
+        Assert.Equal(HttpVersionPolicy.RequestVersionOrLower, http.DefaultVersionPolicy);
+    }
+
+    [Fact]
     public void The_handler_has_no_redirect_proxy_or_cookie()
     {
         using var handler = Outbound.CreateHandler(Public);
@@ -326,13 +362,16 @@ public sealed class OutboundTests
                 }
                 await accepted;
                 // the public-only rules, a port outside the set, a number and a local name are refused before any connection
-                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, new OutboundRules(Ports: new HashSet<int> { port }), default));
-                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port + 1, rules, default));
-                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("127.0.0.1", port, rules, default));
-                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.local", port, rules, default));
+                Assert.Equal("outbound.private", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, new OutboundRules(Ports: new HashSet<int> { port }), default))).Code);
+                Assert.Equal("outbound.port", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port + 1, rules, default))).Code);
+                Assert.Equal("outbound.literal", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("127.0.0.1", port, rules, default))).Code);
+                Assert.Equal("outbound.local_name", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.local", port, rules, default))).Code);
                 // a name with a public and a private address
                 Outbound.TestResolve.Value = _ => [ThePublic, IPAddress.Loopback];
                 await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, new OutboundRules(Ports: new HashSet<int> { port }), default));
+                // a name that resolves to nothing
+                Outbound.TestResolve.Value = _ => [];
+                Assert.Equal("outbound.unresolved", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, rules, default))).Code);
             }
             finally { Outbound.TestResolve.Value = null; }
         }
