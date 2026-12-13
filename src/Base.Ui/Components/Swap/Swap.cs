@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// Post in the background and swap named parts of the page (decision 627). A form that opts in (<see cref="Form.SwapParts"/>, <see cref="TickButton.SwapParts"/>) is wrapped in a <c>&lt;b-swap data-parts="a b"&gt;</c>; with script a submit posts the SAME body
+/// Post in the background and swap named parts of the page (decision 728). A form that opts in (<see cref="Form.SwapParts"/>, <see cref="TickButton.SwapParts"/>) is wrapped in a <c>&lt;b-swap data-parts="a b"&gt;</c>; with script a submit posts the SAME body
 /// (the session's token stays in it, SEC-04) in the background, follows the redirect, and puts each part the answer and the page both carry (<see cref="SwapPart"/>, <c>data-swap="name"</c>) in place of the old one, keeps the scroll place and the focus where it can, shows the
 /// toast the answer carries as a full load would, takes over the counts of the menu and says the toast in a polite live region. On any fault, or an answer that is no page of this one, it falls back to the plain way: before the post is sent the form is submitted as it is,
 /// after it the page the post led to is opened (never a second post). Without script the form posts normally and the page leads back (PAGE-01). This class holds the names and the markup; the script is <c>Swap.js</c>.

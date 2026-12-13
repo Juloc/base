@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// The add bar of a phone (Todo's <c>.add-bar</c> taken into the base, decision 628): one wide link with a round "+" (or another icon) and a label, fixed above the floating pill, that opens a <see cref="BottomSheet"/> by its address. On a wide window it
+/// The add bar of a phone (Todo's <c>.add-bar</c> taken into the base, decision 729): one wide link with a round "+" (or another icon) and a label, fixed above the floating pill, that opens a <see cref="BottomSheet"/> by its address. On a wide window it
 /// is a plain bar in the flow of the page, below its content. It writes only the link; write the <see cref="BottomSheet"/> of the same id beside it. Works without script: it is a link to <c>#id</c>.
 /// </summary>
 /// <param name="sheetId">The id of the <see cref="BottomSheet"/> it opens.</param>

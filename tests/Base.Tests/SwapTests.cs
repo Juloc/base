@@ -6,7 +6,7 @@ using Base.Web.Catalogue;
 
 namespace Base.Tests;
 
-/// <summary>Post and swap (decision 627) and the bottom sheet with its add bar (decision 628): what the server writes, and what the scripts must never do.</summary>
+/// <summary>Post and swap (decision 728) and the bottom sheet with its add bar (decision 729): what the server writes, and what the scripts must never do.</summary>
 public class SwapTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);

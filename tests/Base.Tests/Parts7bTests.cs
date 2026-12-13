@@ -14,10 +14,10 @@ public class Parts7bTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
 
-    private static string Render(IComponent c, string language = "en", string? token = "test-token", PageUses? uses = null)
+    private static string Render(IComponent c, string language = "en", string? token = "test-token", PageUses? uses = null, FormatContext? format = null)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, Real[language], token, null, uses);
+        var h = new Html(buffer, Real[language], token, null, uses, format);
         c.Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
@@ -238,9 +238,9 @@ public class Parts7bTests
 
     private static readonly FeedItem[] Items =
     [
-        new("Backup <done>", FeedTone.Ok, "12 files & more", "10:42", "192.0.2.1"),
+        new("Backup <done>", FeedTone.Ok, "12 files & more", new DateTimeOffset(2026, 12, 4, 10, 42, 9, TimeSpan.Zero), "192.0.2.1"),
         new("Disk almost full", FeedTone.Warn),
-        new("Failed", FeedTone.Danger, Time: "09:58"),
+        new("Failed", FeedTone.Danger, At: new DateTimeOffset(2026, 12, 4, 9, 58, 0, TimeSpan.Zero)),
     ];
 
     [Fact]
@@ -259,6 +259,7 @@ public class Parts7bTests
         Assert.Contains("<div class=\"feed-title-line\">Backup &lt;done&gt;</div>", html);
         Assert.Contains("<div class=\"feed-sub\">12 files &amp; more</div>", html);
         Assert.Contains("<span class=\"feed-meta\">192.0.2.1</span>", html);
+        Assert.Contains("<span class=\"feed-time\"><time datetime=\"2026-12-04T10:42:09Z\">10:42:09</time></span>", html);     // the moment is ISO, the text is the clock in the page's zone
         Assert.Contains("<p class=\"feed-empty\" hidden>", html);                                           // rows exist: the empty line is hidden
         NoInlineStyleOrHandler(html);
     }
@@ -267,7 +268,7 @@ public class Parts7bTests
     public void A_feed_row_may_link_its_title_and_carry_a_mark_and_a_series_may_have_a_tone()
     {
         var html = Render(new LiveFeed("feed.empty", [new FeedItem("Host <a>", Href: "/hosts/1?x=1&y=2", MarkKey: "feed.empty")]));
-        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a><span class=\"badge no\">Nothing yet</span></div>", html);
+        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a> <span class=\"badge no\">Nothing yet</span></div>", html);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", [new FeedItem("x", Href: "javascript:alert(1)")])));
         ChartPoint[] points = [new("a", [1, 2]), new("b", [2, 3])];
         var chart = Render(new Chart("c1", [new ChartSeries("Ok", Tone: "ok"), new ChartSeries("Bad", Tone: "danger")], points));
@@ -307,6 +308,38 @@ public class Parts7bTests
         // no rows: the empty line shows
         var empty = Render(new LiveFeed("feed.empty", []) { Stream = "/events" });
         Assert.Contains("<p class=\"feed-empty\">Nothing yet</p>", empty);
+    }
+
+    [Fact]
+    public void A_feed_with_a_stream_tells_the_script_the_zone_and_a_time_is_written_by_the_writer()
+    {
+        var html = Render(new LiveFeed("feed.empty", Items) { Stream = "/events" }, format: new FormatContext(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"), new DateTimeOffset(2026, 12, 4, 12, 0, 0, TimeSpan.Zero)));
+        Assert.Contains("data-zone=\"Europe/Berlin\"", html);
+        Assert.Contains("<time datetime=\"2026-12-04T10:42:09Z\">11:42:09</time>", html);
+        Assert.DoesNotContain("<script", html);
+    }
+
+    [Fact]
+    public void A_feed_row_takes_words_for_its_title_and_its_second_line_joined_with_a_separator_of_its_own()
+    {
+        var row = LiveFeed.Row(Real["en"], new FeedItem(Words.Join("; ", Words.Key("feed.empty"), Words.Data("<b>x</b>")), Sub: Words.Join(" / ", Words.Key("chart.total"), Words.Data("a\"b"), Words.Key("feed.tone.ok"))));
+        Assert.Contains("<div class=\"feed-title-line\">Nothing yet; &lt;b&gt;x&lt;/b&gt;</div>", row);
+        Assert.DoesNotContain("<b>", row);
+        Assert.Contains("Total / a&quot;b / OK</div>", row);
+        Assert.Contains("<div class=\"feed-sub\">", row);
+        // no separator given: the one of every list of words
+        Assert.Contains("<div class=\"feed-title-line\">Nothing yet · x</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Join(Words.Separator, Words.Key("feed.empty"), Words.Data("x")))));
+    }
+
+    [Fact]
+    public void A_null_text_for_the_second_line_writes_no_line_whatever_the_title_is()
+    {
+        string? none = null;
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: none)));
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem(Words.Key("feed.empty"))));
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x")));
+        Assert.Contains("<div class=\"feed-sub\">y</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: "y")));
+        Assert.Contains("<div class=\"feed-sub\">Nothing yet</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Data("x"), Sub: Words.Key("feed.empty"))));
     }
 
     [Fact]
@@ -392,6 +425,13 @@ public class Parts7bTests
         Assert.Contains("class=\"t-check\"", inBar);                                // the boxes and the plain form are the same
         var button = Render(new DaySelectButton("d1"));
         Assert.Equal("<button class=\"btn ghost\" type=\"button\" aria-pressed=\"false\" data-select-for=\"d1\">Select</button>", button);
+        // a row that cannot be chosen keeps the empty place of the box (so rows keep their line) and has no box and no value of its own
+        var firstId = rows[0].Id.ToString();
+        var plain = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection, Selectable = r => r.Id != rows[0].Id });
+        Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"></span>", plain);
+        Assert.Equal(Regex.Matches(inBar, "class=\"t-check\"").Count - 1, Regex.Matches(plain, "class=\"t-check\"").Count);
+        Assert.DoesNotContain("value=\"" + firstId + "\"", plain);
+        Assert.Contains(".day-check:not(:has(.t-check)) { min-width: 26px; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));     // the empty place is as wide as a box
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// What <b-swap> decides without touching the page (decision 627). Pure: run in node by SwapTests.
+// What <b-swap> decides without touching the page (decision 728). Pure: run in node by SwapTests.
 const NAME = /^[a-z0-9._-]{1,40}$/;
 const MAX = 20;
 
