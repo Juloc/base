@@ -23,6 +23,14 @@ internal sealed class TestAiHub : IAsyncDisposable
     public sealed record Call(Dictionary<string, string> Headers, string Body)
     {
         public JsonElement Json => JsonDocument.Parse(Body).RootElement.Clone();
+
+        /// <summary>The parts of the last user message when its content is a list (null when it is a plain text).</summary>
+        public JsonElement[]? UserParts => Json.GetProperty("messages").EnumerateArray().Last(m => m.GetProperty("role").GetString() == "user").GetProperty("content") is { ValueKind: JsonValueKind.Array } c
+            ? c.EnumerateArray().ToArray() : null;
+
+        /// <summary>The image parts, in order: the media type and the decoded bytes.</summary>
+        public (string MediaType, byte[] Data)[] Images => (UserParts ?? []).Where(p => p.GetProperty("type").GetString() == "image")
+            .Select(p => (p.GetProperty("mediaType").GetString()!, Convert.FromBase64String(p.GetProperty("data").GetString()!))).ToArray();
     }
 
     private WebApplication? _app;
@@ -36,6 +44,9 @@ internal sealed class TestAiHub : IAsyncDisposable
     /// <summary>Another answer of <c>GET /api/ai/v1/models</c> (0.5.1): a refusal, or another body.</summary>
     public Func<HttpContext, IResult>? ModelsAnswer { get; set; }
     public string Text { get; set; } = "An answer of the AI.";
+
+    /// <summary>Whether the entry of the app may send pictures (<c>allowFiles</c> at the gateway); off: a message with an image part is refused with <c>403 files_not_allowed</c>.</summary>
+    public bool AllowFiles { get; set; } = true;
 
     /// <summary>The key this gateway accepts (<see cref="Key"/> unless a test starts a second one, such as the AI app at its own address, with another).</summary>
     public string AppKey { get; private init; } = Key;
@@ -72,6 +83,7 @@ internal sealed class TestAiHub : IAsyncDisposable
             var body = await reader.ReadToEndAsync();
             lock (Chats) Chats.Add(new Call(ctx.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase), body));
             if (!KeyOk(ctx)) return Error(401, "invalid_key");
+            if (!AllowFiles && body.Contains("\"type\":\"image\"", StringComparison.Ordinal)) return Error(403, "files_not_allowed");
             if (Answer is { } answer) return await answer(ctx);
             return Results.Json(new { id = "c1", model = "example/fast", text = Text, usage = new { input = 10, output = 5 }, budget = new { left = 100 } });
         });
