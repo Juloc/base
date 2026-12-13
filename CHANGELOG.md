@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.8 (on dev; the release will be 2.0.1)
+
+- **The full test run on GitHub only before a merge into dev (decision 730).** `tests.yml` runs on a push to dev or main, a pull request to dev and by hand; a push to a work branch starts nothing. `tools/check-gh.sh` pushes the branch and starts the run itself (`gh workflow run --ref`). **For apps:** after the sync, change your `.github/workflows/build.yml` the same way (the new `templates/app/build.yml` shows it); `base/tools/check-gh.sh` then starts your run.
+
 ## 2.0.1-dev.7 (on dev; the release will be 2.0.1)
 
 - **The rulebook is a short guide (decision 728).** `RULES.md` (now about 55 KB, before 252 KB) keeps every rule number; only the 42 security rules are MUST, with their tests; every other rule is one GUIDE sentence and its reason. The long texts are in `docs/history/RULES-2.0.1-dev.6.md` (copied into apps as before only `RULES.md` and `RULES-INDEX.md`). `docs/DECISIONS.md` starts again at 728 with one line per decision; 1 to 727 are in `docs/history/DECISIONS-1-to-727.md`. **For apps:** `base/RULES.md` comes with the sync; an app's own `docs/DECISIONS.md` is untouched.
