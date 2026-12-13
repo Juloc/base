@@ -400,6 +400,12 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--p
 .swatch-pick:hover .swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 30%, transparent); }
 .swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 
+/* ---- Mark choice (decision 680): a category colour dot, a "none" dot and a symbol button in the swatch row ---- */
+.swatch-dot.swatch-cat { background: var(--cat); }
+.swatch-dot.none { background: var(--surface-2); }
+.swatch-dot.swatch-symbol { background: var(--surface-2); color: var(--text); }
+.swatch-dot.swatch-symbol .icon { width: 18px; height: 18px; }
+
 .capsule { position: relative; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .capsule::-webkit-scrollbar { display: none; }
 .capsule-item:hover { color: var(--text); }
