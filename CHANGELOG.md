@@ -16,6 +16,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`OutsideStore.RemoveClientAsync(provider, ct)` (decision 581).** Removes the installation's client of a provider with the flows and connections made with it; the tokens are queued for revoking first. True when a client was stored.
 
+- **`RowSecret` (decision 582).** `Seal(string table, Guid rowId, string plain)` and `Open(string table, Guid rowId, string? stored)` seal a secret of an app's own table so that it opens only in that table and row; `Open` gives null for another place, another key or a changed value. A public singleton over `SecretBox` (no cryptography of its own).
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
