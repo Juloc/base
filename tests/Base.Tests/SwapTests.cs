@@ -89,8 +89,8 @@ public class SwapTests
         Assert.Contains("new FormData(form, submitter", swap);                // the same body, the token field in it (SEC-04)
         Assert.DoesNotContain("X-Base", swap);                                  // no header takes the token's place
         Assert.DoesNotMatch(@"innerHTML|insertAdjacentHTML|outerHTML|document\.write|eval\(|XMLHttpRequest|sendBeacon", swap);
-        Assert.Contains("form.submit()", swap);                                 // nothing came back: the plain way
-        Assert.Contains("location.assign(answer.url)", swap);                   // the post is done: a get of where it led, not a second post
+        Assert.Contains("fallback({ sent: true }) === 'reload'", swap);         // a rejected fetch: the post may have arrived, so a get of the current page, never a second post
+        Assert.DoesNotContain("location.assign(answer.url)", swap);
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(swap, @"form\.submit\(\)"));
         var sheet = Repo.Read("src", "Base.Ui", "Components", "BottomSheet", "BottomSheet.js");
         Assert.DoesNotMatch(@"innerHTML|insertAdjacentHTML|fetch\(|eval\(", sheet);

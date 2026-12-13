@@ -2,7 +2,7 @@
 // inside the element (or of the undo button of a toast, which stands outside) posts the SAME body, with the session's token in it, to this origin; the browser follows the redirect; the answer must be a page of this one;
 // each part named in data-parts (data-swap="name") that the answer and the page both carry is put in place of the old one, the scroll place and the focus stay, the toast the answer carries is shown, the counts of the menu are
 // taken over and the toast is said in a polite live region. A fault before the post is sent: the form is sent as it is. After it (the post is done): the page the post led to is opened, never a second post.
-import { partNames, swappable, postable, pathTo, nodeAt } from './SwapPlan.js';
+import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.js';
 
 const TOAST = '.toasts:not(b-notify)';        // the toast of a redirect (b-notify.toasts is the live region of the notifications)
 const PART = (name) => `[data-swap="${name}"]`;
@@ -50,51 +50,63 @@ function showToast(next) {
 }
 
 function swapIn(next, names, form) {
+  const pairs = [];
+  for (const name of names) {
+    const fresh = next.querySelector(PART(name)), old = document.querySelector(PART(name));
+    if (fresh && old) pairs.push({ fresh, old });
+  }
+  if (!pairs.length) return false;
+  // a sheet around the form is closed before anything is replaced, so a new copy of it never opens again
+  form.closest('b-sheet')?.close?.();
   const active = document.activeElement;
   let place = null;                                     // the focus is put back at the same place of the same part
   const swapped = [];
-  for (const name of names) {
-    const fresh = next.querySelector(PART(name)), old = document.querySelector(PART(name));
-    if (!fresh || !old) continue;
+  for (const { fresh, old } of pairs) {
     const path = active && active !== document.body ? pathTo(old, active) : null;
     const copy = take(fresh);
     old.replaceWith(copy);
     if (path) place = { copy, path };
     swapped.push(copy);
   }
-  if (!swapped.length) return false;
   syncBadges(next);
   showToast(next);
   const was = place && nodeAt(place.copy, place.path);
   if (was && typeof was.focus === 'function' && was.tabIndex >= 0) was.focus({ preventScroll: true });
-  // told from the form that posted when it is still in the page (a sheet around it closes), else from the first new part
   (form.isConnected ? form : swapped[0]).dispatchEvent(new CustomEvent('base-swapped', { bubbles: true }));
   return true;
 }
 
 async function post(form, submitter, names) {
-  const action = new URL(form.getAttribute('action') || '', location.href);
   const button = submitter ?? form.querySelector('button[type=submit], button:not([type])');
+  let request;
+  try {
+    request = [new URL(form.getAttribute('action') || '', location.href), { method: 'POST', body: new URLSearchParams(new FormData(form, submitter ?? undefined)), credentials: 'same-origin', headers: { Accept: 'text/html' } }];
+  } catch {
+    form.submit();                                      // a fault before anything was sent (fallback({ sent: false }))
+    return;
+  }
   button?.setAttribute('disabled', '');
   let answer;
   try {
-    answer = await fetch(action, { method: 'POST', body: new URLSearchParams(new FormData(form, submitter ?? undefined)), credentials: 'same-origin', headers: { Accept: 'text/html' } });
+    answer = await fetch(...request);
   } catch {
-    button?.removeAttribute('disabled');
-    form.submit();                                      // nothing came back: send it the plain way
+    // the post may have reached the server: never send it again (fallback({ sent: true })), look at the page as it is now
+    if (fallback({ sent: true }) === 'reload') location.assign(location.href);
     return;
   }
   try {
-    const next = swappable({ ok: answer.ok, type: answer.headers.get('Content-Type') || '', answerUrl: answer.url, pageUrl: location.href })
+    const next = swappable({ type: answer.headers.get('Content-Type') || '', answerUrl: answer.url, pageUrl: location.href })
       ? new DOMParser().parseFromString(await answer.text(), 'text/html') : null;
     const x = scrollX, y = scrollY;
+    const target = replaceTarget(answer.url, location.href);
     if (!next || !swapIn(next, names, form)) throw new Error('not swapped');
     button?.removeAttribute('disabled');
+    if (target) history.replaceState(history.state, '', target);
     // the place stays: now, after the layout of the swapped parts, and on the next frames (the toast or an image may lay out later)
     scrollTo(x, y);
     requestAnimationFrame(() => { scrollTo(x, y); requestAnimationFrame(() => scrollTo(x, y)); });
   } catch {
-    location.assign(answer.url);                        // the post is done: open where it led, a get
+    location.assign(location.href);                     // none of the parts was in the answer: the page as it is now, a get
   }
 }
 

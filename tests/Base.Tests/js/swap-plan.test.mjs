@@ -1,7 +1,7 @@
 // What <b-swap> decides without the page (decision 627).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partNames, swappable, postable, pathTo, nodeAt } from './SwapPlan.mjs';
+import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.mjs';
 
 const PAGE = 'https://app.example/today?x=1';
 
@@ -14,12 +14,26 @@ test('part names: valid ones, once each, in order, at most twenty', () => {
   assert.deepEqual(partNames('a'.repeat(41)), []);
 });
 
-test('an answer is swapped only when it is a good html page of this origin and of this page', () => {
-  const ok = { ok: true, type: 'text/html; charset=utf-8', answerUrl: 'https://app.example/today?added=3', pageUrl: PAGE };
+test('an answer is read as a page when it is html of this origin, of any status (a 4xx page with field errors too)', () => {
+  const ok = { type: 'text/html; charset=utf-8', answerUrl: 'https://app.example/today?added=3', pageUrl: PAGE };
   assert.equal(swappable(ok), true);
-  for (const bad of [{ ok: false }, { type: 'application/json' }, { type: '' }, { type: null }, { answerUrl: 'https://app.example/signin' }, { answerUrl: 'https://evil.example/today' },
-    { answerUrl: 'http://app.example/today' }, { answerUrl: 'not a url' }, { pageUrl: 'nope' }])
+  assert.equal(swappable({ ...ok, answerUrl: 'https://app.example/today/add' }), true);
+  for (const bad of [{ type: 'application/json' }, { type: '' }, { type: null }, { answerUrl: 'https://evil.example/today' }, { answerUrl: 'http://app.example/today' }, { answerUrl: 'not a url' }, { pageUrl: 'nope' }])
     assert.equal(swappable({ ...ok, ...bad }), false, JSON.stringify(bad));
+});
+
+test('after a rejected fetch, never post again: only a fault before anything was sent submits the form', () => {
+  assert.equal(fallback({ sent: false }), 'submit');
+  assert.equal(fallback({ sent: true }), 'reload');
+  assert.equal(fallback({}), 'submit');
+});
+
+test('the history takes the answer address only when the path is the page and the query differs', () => {
+  assert.equal(replaceTarget('https://app.example/today?added=3', 'https://app.example/today?x=1#top'), '/today?added=3#top');
+  assert.equal(replaceTarget('https://app.example/today?x=1', PAGE), null);
+  assert.equal(replaceTarget('https://app.example/other?x=2', PAGE), null);
+  assert.equal(replaceTarget('https://evil.example/today?x=2', PAGE), null);
+  assert.equal(replaceTarget('nope', PAGE), null);
 });
 
 test('a form is posted in the background only when it is a post to this origin without a file', () => {

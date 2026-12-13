@@ -10,13 +10,25 @@ export function partNames(value) {
   return names;
 }
 
-/** Whether the answer of the post may be swapped into this page: a good status, a page of html, of this origin and of the page the person is on (a sign-in page or another page is not swapped in). */
-export function swappable({ ok, type, answerUrl, pageUrl }) {
-  if (!ok || typeof type !== 'string' || !type.includes('text/html')) return false;
+/** Whether the answer of the post may be read as a page of this server: html, of this origin, of ANY status (a 4xx page with the field errors is swapped like a good one). Whether it carries the parts is decided when they are looked for. */
+export function swappable({ type, answerUrl, pageUrl }) {
+  if (typeof type !== 'string' || !type.includes('text/html')) return false;
+  try { return new URL(answerUrl).origin === new URL(pageUrl).origin; } catch { return false; }
+}
+
+/**
+ * What to do when the swap cannot go on. Before the request is made (nothing was sent) the form may be sent the plain way. Once fetch was called the post may have reached the server (a redirect that
+ * was blocked, a connection that dropped after sending), so the form is NEVER sent again: the current page is opened with a get and the person sees whether the post went through.
+ */
+export function fallback({ sent }) { return sent ? 'reload' : 'submit'; }
+
+/** The address to put into the history after a good swap: the answer's path and query when it is the page's own path and only the query differs (a redirect to ?added=3), else null. The page's fragment stays. */
+export function replaceTarget(answerUrl, pageUrl) {
   try {
-    const answer = new URL(answerUrl), page = new URL(pageUrl);
-    return answer.origin === page.origin && answer.pathname === page.pathname;
-  } catch { return false; }
+    const a = new URL(answerUrl), p = new URL(pageUrl);
+    if (a.origin !== p.origin || a.pathname !== p.pathname || a.search === p.search) return null;
+    return a.pathname + a.search + p.hash;
+  } catch { return null; }
 }
 
 /** Whether the form may be posted in the background at all: a post to this origin that a script can send as it stands (no file inside). */
