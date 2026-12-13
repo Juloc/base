@@ -597,6 +597,7 @@ Four small things the move of JulOS needed; any app may use them.
 - **Return addresses on this machine.** `GoOn.Allowed(url)` and `GoOn.WriteAsync` take `http://calendar.localhost:5001/...` as well as `http://localhost` and https; a foreign http host, `a.localhost.example` and a user name in front are refused. Check the address you are sent to against your own registered list first: `GoOn` is the last gate, not the list.
 - **`Facts`.** `new Facts(("people.col.role", new Text("Member")), ("people.col.state", new Badge(...)))` writes the list of facts; replace your stopgap with it.
 - **A place for one person.** `new Place("/centre", "centre.title", Ic.Key, "base.people", Check: c => c.Name == owner)` shows the place only to the owner in the menu and the search; the page must still check, a hidden place is no guard.
+- **A person's hub `sub` (decision 579).** Inject `HubPeople`: `SubOfAsync(userId)` is the `sub` of an active person of the hub (null otherwise) and `ActiveAsync()` lists `HubPerson(UserId, Sub)` of all of them, by name; no copy of the SQL. It has no caller of its own: a page that shows it checks `base.people` first.
 
 ## An app that takes people in by itself: registration, approval and the hook (decision 401, AUTH-11)
 

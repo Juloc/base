@@ -10,6 +10,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`ToolArgs.Fingerprint(JsonElement)` is public (decision 578).** A hub that makes a statement computes the fingerprint of the approved arguments with the base's own code; a refused input (a name twice, a lone surrogate, a number that is no finite double) throws `FormatException` with the reason. Nothing else of `ToolArgs` is public.
 
+- **`HubPeople` (decision 579).** `HubPeople.SubOfAsync(Guid userId)` returns the hub `sub` of an active person (null for a person who signs in locally, is blocked, invited, or unknown); `ActiveAsync()` returns `HubPerson(UserId, Sub)` for every active person with a sub, ordered by name. It is a store read without a caller (the system's); show it to a person only behind `base.people`.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
