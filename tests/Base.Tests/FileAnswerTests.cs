@@ -15,9 +15,13 @@ public class FileAnswerTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly RawDoor[] Doors = [new("GET", "/answers/{what}", DoorProof.Session), new("POST", "/answers/post", DoorProof.Session)];
+    /// <summary>The policy of every file answer (the writer all of them share): nothing allowed, sandboxed, and nobody may frame it when the app has no hub.</summary>
+    private const string Sandboxed = "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'";
+
+    private static readonly RawDoor[] Doors = [new("GET", "/answers/{what}", DoorProof.Session), new("POST", "/answers/post", DoorProof.Session), new("GET", "/named", DoorProof.Session)];
 
     public static int PageLoads;
+    private static CountingStream? LastStream;
 
     /// <summary>A page that answers a GET with a file from its load, and a post with a file as its result (decision 586).</summary>
     [Page("/probe-file", "items.read")]
@@ -26,11 +30,29 @@ public class FileAnswerTests
         public override ValueTask Load(PageContext c)
         {
             Interlocked.Increment(ref PageLoads);
+            var mode = c.Query("mode");
+            if (mode is "fail" or "redirect")
+            {
+                // a page that made its answer and then changed its mind: the failure or the redirect wins and the stream of the answer must still be closed
+                LastStream = new CountingStream(10);
+                c.File(FileAnswer.Stream(LastStream, "application/zip", "x.zip"));
+                if (mode == "fail") c.Fail(Base.Core.Error.NotFound()); else c.Redirect("/");
+                return ValueTask.CompletedTask;
+            }
             c.File(FileAnswer.Bytes("a,b\n1,2\n"u8.ToArray(), "text/csv", "Übersicht.csv"));
             return ValueTask.CompletedTask;
         }
 
-        public override ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.File(FileAnswer.Stream(new MemoryStream("zip"u8.ToArray()), "application/zip", "export.zip")));
+        public override ValueTask<PageResult> Post(PageContext c, FormData form)
+        {
+            if (form.Get("mode") == "fail")
+            {
+                LastStream = new CountingStream(10);
+                c.Fail(Base.Core.Error.NotFound());                                           // the failure wins over the file the page returns
+                return ValueTask.FromResult(PageResult.File(FileAnswer.Stream(LastStream, "application/zip", "x.zip")));
+            }
+            return ValueTask.FromResult(PageResult.File(FileAnswer.Stream(new MemoryStream("zip"u8.ToArray()), "application/zip", "export.zip")));
+        }
 
         public override void Define(PageBody page) => page.Title("settings.title");
     }
@@ -61,12 +83,14 @@ public class FileAnswerTests
         protected override void Dispose(bool disposing) { Closed = true; base.Dispose(disposing); }
     }
 
-    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Guest, Probe Probe)> StartAsync(TestDb db)
+    private static async Task<(StartAppKit Kit, TestPerson Member, TestPerson Guest, Probe Probe)> StartAsync(TestDb db, bool embeddable = false)
     {
         var probe = new Probe();
-        var kit = await StartAppKit.StartAsync(db, options: o => o with { RawDoors = Doors }, map: app =>
+        var kit = await StartAppKit.StartAsync(db, options: o => o with { RawDoors = Doors, Embeddable = embeddable }, map: app =>
         {
             app.MapPages(t => t == typeof(ProbeFile), typeof(FileAnswerTests).Assembly);
+            app.MapGet("/named", (Func<HttpContext, Task<IResult>>)(ctx => FileAnswer.GuardedAsync(ctx, "items.read", (_, _) =>
+                Task.FromResult<Base.Core.Result<FileAnswer>>(FileAnswer.Bytes("x"u8.ToArray(), "text/plain", ctx.Request.Query["name"].ToString())))));
             app.MapGet("/answers/{what}", (HttpContext ctx, string what) => FileAnswer.GuardedAsync(ctx, "items.read", (scope, caller) =>
             {
                 probe.Made++;
@@ -103,9 +127,9 @@ public class FileAnswerTests
         var response = await kit.Client.SendAsync(kit.Get("/answers/bytes", member.Token), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("hello", await response.Content.ReadAsStringAsync(Ct));
-        Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
+        Assert.True(response.Headers.CacheControl is { Private: true, NoStore: true });
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Equal("sandbox; default-src 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal(Sandboxed, response.Headers.GetValues("Content-Security-Policy").Single());
         var disposition = response.Content.Headers.ContentDisposition!;
         Assert.Equal("attachment", disposition.DispositionType);
         Assert.Equal("Bericht Übersicht.txt", disposition.FileNameStar);                   // RFC 6266 filename*, the name is not ASCII
@@ -125,7 +149,7 @@ public class FileAnswerTests
         Assert.Equal("image/png", picture.Content.Headers.ContentType!.MediaType);
         Assert.Equal("nosniff", picture.Headers.GetValues("X-Content-Type-Options").Single());
         var pdf = await kit.Client.SendAsync(kit.Get("/answers/pdf", member.Token), Ct);
-        Assert.Equal("default-src 'none'", pdf.Headers.GetValues("Content-Security-Policy").Single());      // the viewer cannot draw in a sandbox
+        Assert.Equal("default-src 'none'; frame-ancestors 'none'", pdf.Headers.GetValues("Content-Security-Policy").Single());      // the viewer cannot draw in a sandbox
     }
 
     [Theory]
@@ -139,7 +163,7 @@ public class FileAnswerTests
         await using var _ = kit;
         var response = await kit.Client.SendAsync(kit.Get("/answers/" + what, member.Token), Ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("sandbox; default-src 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal(Sandboxed, response.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal(what == "svg-download" ? "attachment" : "inline", response.Content.Headers.ContentDisposition!.DispositionType);
     }
@@ -227,9 +251,9 @@ public class FileAnswerTests
         var get = await kit.Client.SendAsync(kit.Get("/probe-file", member.Token), Ct);
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
         Assert.Equal("a,b\n1,2\n", await get.Content.ReadAsStringAsync(Ct));
-        Assert.Equal("no-store", get.Headers.CacheControl!.ToString());
+        Assert.True(get.Headers.CacheControl is { Private: true, NoStore: true });
         Assert.Equal("nosniff", get.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Equal("sandbox; default-src 'none'", get.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal(Sandboxed, get.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("attachment", get.Content.Headers.ContentDisposition!.DispositionType);
         Assert.Equal("Übersicht.csv", get.Content.Headers.ContentDisposition.FileNameStar);
         Assert.Equal("text/csv; charset=utf-8", get.Content.Headers.ContentType!.ToString());
@@ -249,5 +273,123 @@ public class FileAnswerTests
         var nobody = await kit.Client.SendAsync(kit.Get("/probe-file"), Ct);
         Assert.Equal(HttpStatusCode.SeeOther, nobody.StatusCode);
         Assert.Equal(0, PageLoads);
+    }
+    // ---- the shared writer, names, leaks ----
+
+    [Fact]
+    public async Task In_an_embeddable_app_with_a_hub_an_inline_answer_is_framed_by_the_hub_alone_and_a_stored_file_agrees()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db, embeddable: true);
+        await using var _ = kit;
+        await kit.App.Services.GetRequiredService<HubSettingsStore>().SaveAsync("https://hub.example", "client-id", "a-made-up-secret", true, Ct);
+
+        foreach (var what in new[] { "inline", "svg", "html" })
+        {
+            var response = await kit.Client.SendAsync(kit.Get("/answers/" + what, member.Token), Ct);
+            var csp = response.Headers.GetValues("Content-Security-Policy").Single();
+            Assert.EndsWith("frame-ancestors https://hub.example", csp);
+            Assert.Contains("sandbox", csp);
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(csp, "frame-ancestors"));      // one list of ancestors: the hub's, and nobody else
+            Assert.False(response.Headers.Contains("X-Frame-Options"), what);
+        }
+        // the same app without a connected hub: nobody frames it
+        await kit.App.Services.GetRequiredService<HubSettingsStore>().ClearAsync(Ct);
+        var alone = await kit.Client.SendAsync(kit.Get("/answers/inline", member.Token), Ct);
+        Assert.Equal(Sandboxed, alone.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Theory]
+    [InlineData("a\"b.txt")]
+    [InlineData("a\r\nX-Evil: 1.txt")]
+    [InlineData("a;b.txt")]
+    [InlineData("../../etc/passwd")]
+    [InlineData("Übersicht ü.txt")]
+    public async Task A_download_name_cannot_break_the_header_or_name_a_path(string name)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        var response = await kit.Client.SendAsync(kit.Get("/named?name=" + Uri.EscapeDataString(name), member.Token), Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var raw = Assert.Single(response.Content.Headers.GetValues("Content-Disposition"));
+        Assert.DoesNotContain('\r', raw);
+        Assert.DoesNotContain('\n', raw);
+        Assert.False(response.Headers.Contains("X-Evil"));
+        Assert.DoesNotContain("../", raw);
+        var disposition = response.Content.Headers.ContentDisposition!;
+        Assert.Equal("attachment", disposition.DispositionType);
+        Assert.Equal(FileNames.Clean(name), disposition.FileNameStar ?? disposition.FileName!.Trim('"'));      // what the base keeps as a name, and nothing else
+        Assert.DoesNotContain("/", FileNames.Clean(name));
+    }
+
+    /// <summary>A stream that gives a few bytes and then waits for the person to go away.</summary>
+    private sealed class WaitingStream : Stream
+    {
+        private bool _first = true;
+        public bool Closed;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
+        {
+            if (_first) { _first = false; buffer.Span[..10].Clear(); return 10; }
+            await Task.Delay(Timeout.Infinite, ct);
+            return 0;
+        }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        protected override void Dispose(bool disposing) { Closed = true; base.Dispose(disposing); }
+    }
+
+    [Fact]
+    public async Task A_person_who_goes_away_in_the_middle_closes_the_stream_and_so_does_an_answer_that_was_never_written()
+    {
+        using var gone = new CancellationTokenSource();
+        var waiting = new WaitingStream();
+        var ctx = new DefaultHttpContext { RequestAborted = gone.Token };
+        ctx.Request.Method = "GET";
+        ctx.Response.Body = new MemoryStream();
+        var answering = FileAnswer.Stream(waiting, "application/zip", "x.zip").ExecuteAsync(ctx);
+        gone.CancelAfter(TimeSpan.FromMilliseconds(100));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => answering);
+        Assert.True(waiting.Closed);
+        Assert.Equal(10, ctx.Response.Body.Length);                                          // what was sent before the person left
+
+        var unused = new WaitingStream();
+        var never = FileAnswer.Stream(unused, "application/zip");
+        await never.DisposeAsync();
+        await never.DisposeAsync();                                                          // once is enough, twice does no harm
+        Assert.True(unused.Closed);
+
+        var refused = new WaitingStream();
+        Assert.Throws<ArgumentException>(() => FileAnswer.Stream(refused, "not a type"));      // a wrong type is a mistake of the code, and the stream is still closed
+        Assert.True(refused.Closed);
+    }
+
+    [Fact]
+    public async Task A_file_a_page_made_is_closed_when_a_failure_or_a_redirect_wins()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        var failed = await kit.Client.SendAsync(kit.Get("/probe-file?mode=fail", member.Token), Ct);
+        Assert.Equal(HttpStatusCode.NotFound, failed.StatusCode);
+        Assert.False(failed.Content.Headers.Contains("Content-Disposition"));
+        Assert.True(LastStream!.Closed);
+
+        var redirected = await kit.Client.SendAsync(kit.Get("/probe-file?mode=redirect", member.Token), Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, redirected.StatusCode);
+        Assert.True(LastStream!.Closed);
+
+        var post = await kit.SendFormAsync("/probe-file", member, ("mode", "fail"));
+        Assert.Equal(HttpStatusCode.NotFound, post.Response.StatusCode);
+        Assert.True(LastStream!.Closed);
     }
 }

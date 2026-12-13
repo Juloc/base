@@ -111,11 +111,23 @@ public class HandBackTests
     [InlineData("javascript")]
     [InlineData("data")]
     [InlineData("file")]
+    [InlineData("ms-msdt")]
+    [InlineData("search-ms")]
+    [InlineData("shell")]
+    [InlineData("jar")]
+    [InlineData("resource")]
+    [InlineData("chrome-extension")]
+    [InlineData("moz-extension")]
+    [InlineData("ssh")]
+    [InlineData("smb")]
+    [InlineData("ldap")]
+    [InlineData("market")]
+    [InlineData("itms-services")]
     [InlineData("JunoTes")]
     [InlineData("juno notes")]
     [InlineData("1juno")]
     [InlineData("")]
-    public void A_scheme_of_the_web_or_of_the_wrong_shape_throws_at_the_call_and_can_never_be_on_the_list(string scheme)
+    public void A_scheme_on_the_short_list_of_web_and_dangerous_ones_or_of_the_wrong_shape_throws_at_the_call_and_can_never_be_on_the_list(string scheme)
     {
         Assert.Throws<ArgumentException>(() => PageResult.HandBack(scheme, "paired", []));
         Assert.Throws<InvalidOperationException>(() => new HandBackSchemes([scheme]));
@@ -135,5 +147,26 @@ public class HandBackTests
         Assert.Throws<ArgumentException>(() => PageResult.HandBack("junotes", "paired", [("", "x")]));
         Assert.Throws<ArgumentException>(() => PageResult.HandBack("junotes", "paired", [("code", new string('x', 3000))]));
         PageResult.HandBack("junotes", "paired", []);                                          // no query is fine
+    }
+    [Fact]
+    public async Task A_value_with_a_line_break_cannot_split_the_header_or_the_page()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, "junotes");
+        var who = await kit.AddPersonAsync("Test Person", "member", "en");
+
+        var (response, html) = await SendAsync(kit, who, "junotes", "a\r\nSet-Cookie: x=1\r\n\r\n<b>x</b>", "s\nt");
+        var refresh = Assert.Single(response.Headers.GetValues("Refresh"));
+        Assert.Equal("0; url=junotes://paired?code=a%0D%0ASet-Cookie%3A%20x%3D1%0D%0A%0D%0A%3Cb%3Ex%3C%2Fb%3E&state=s%0At", refresh);
+        Assert.False(response.Headers.Contains("Set-Cookie") && response.Headers.GetValues("Set-Cookie").Any(c => c.StartsWith("x=")));
+        Assert.DoesNotContain("<b>x</b>", html);
+        Assert.Matches("href=\"junotes://paired\\?code=a%0D%0ASet-Cookie%3A%20x%3D1[^\"]*\"", html);
+    }
+
+    [Fact]
+    public void An_empty_query_gives_scheme_and_host_and_nothing_more()
+    {
+        var result = PageResult.HandBack("junotes", "paired", []);
+        Assert.Equal("junotes://paired", result.To);
     }
 }
