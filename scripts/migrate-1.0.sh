@@ -116,7 +116,7 @@ did "$(rel "$csproj"): references Base.Ui, Base.Accounts and Base.Web"
 for sln in "$app"/*.slnx; do
   [ -f "$sln" ] || continue
   sed -i '/Path="base\/src\//d' "$sln"
-  for m in "$app"/base/src/*/; do printf '    <Project Path="base/src/%s/%s.csproj" />\n' "$(basename "$m")" "$(basename "$m")"; done > "$BASE_TMP/projects"
+  for m in "$app"/base/src/*/; do [ "$(basename "$m")" = Base.Ocr ] && continue; printf '    <Project Path="base/src/%s/%s.csproj" />\n' "$(basename "$m")" "$(basename "$m")"; done > "$BASE_TMP/projects"
   sed -i -e "/<Folder Name=\"\\/base\\/\">/r $BASE_TMP/projects" "$sln"
   did "$(rel "$sln"): the modules of base/ listed again"
 done
