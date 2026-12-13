@@ -10,6 +10,10 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - Dialog: a 4xx page without a dialog card shows the page's alert or hint text in the dialog. (decision 536)
 
+- Row menus open in the top layer, so a card with overflow:hidden does not cut them; `.row-more` gets the same menu (and the phone sheet) outside the explorer table. (decision 537)
+
+- `.menu[popover]` rules lose their specificity (`:where`): an app class can place a popover. (decision 538)
+
 ## 2.0.0 (2026-12-13)
 
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
