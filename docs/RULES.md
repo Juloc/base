@@ -3,7 +3,7 @@
 Since 2.0.1-dev.6 (the owner, 13 Dec 2026, decisions 725 to 728) this is a **short guide**. Only the security rules are **MUST**: they have tests, and the check is red when one breaks. Every other rule is a **GUIDE** point: one sentence and its reason, the way the family builds, changed by a better idea without a vote. The long texts of 2.0.1-dev.6 are kept in `docs/history/RULES-2.0.1-dev.6.md` (read one rule there with `grep -n 'AUTH-03 '`); how to do things is in `docs/GUIDE.md`.
 
 - A rule keeps its **number** (`AUTH-03`); code comments cite it. A dropped rule stays as **withdrawn** so its number is never used again.
-- **MUST** (security, with its test), **GUIDE** (the normal way), **withdrawn**.
+The levels: **MUST** (security, with its test), **GUIDE** (the normal way), **withdrawn**.
 
 ## CODE: how an app is built
 
