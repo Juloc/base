@@ -1,0 +1,341 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Base.Web.Net;
+using Xunit;
+
+namespace Base.Tests;
+
+/// <summary>SEC-09: the one guard for connections to an address that a person or a hub names (<see cref="Outbound"/>). Pure logic, and real local sockets for the connection itself.</summary>
+public sealed class OutboundTests
+{
+    private static IPAddress Ip(string text) => IPAddress.Parse(WebPushTests.Dotted(text));
+    private static readonly OutboundRules Public = new(), Private = new(AllowPrivate: true), Everything = new(true, null, true, true);
+
+    [Theory]
+    [InlineData("0.0.0.0")]
+    [InlineData("::")]
+    [InlineData("0_1_2_3")]
+    [InlineData("224_0_0_1")]
+    [InlineData("239_255_255_250")]
+    [InlineData("255_255_255_255")]
+    [InlineData("ff02::1")]
+    [InlineData("169_254_169_254")]                                          // the metadata address
+    [InlineData("169_254_1_1")]
+    [InlineData("fe80::1")]
+    [InlineData("febf::1")]
+    [InlineData("fec0::1")]                                                  // the old site-local range
+    [InlineData("fd00:ec2::254")]                                            // the metadata address of AWS inside the private range
+    [InlineData("fd00:ec2::23")]
+    [InlineData("::ffff:169_254_169_254")]                                   // mapped
+    [InlineData("::ffff:0.0.0.0")]
+    [InlineData("64|ff9b::a9fe:a9fe")]                                       // NAT64 around the metadata address
+    [InlineData("64|ff9b:1::a9fe:a9fe")]                                     // the local-use NAT64 prefix
+    [InlineData("::a9fe:a9fe")]                                              // the old IPv4-compatible form
+    public void Some_addresses_are_refused_by_every_set_of_rules(string address)
+    {
+        Assert.False(Outbound.IsAllowed(Ip(address), Public), address);
+        Assert.False(Outbound.IsAllowed(Ip(address), Private), address);
+        Assert.False(Outbound.IsAllowed(Ip(address), Everything), address);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1")]
+    [InlineData("::1")]
+    [InlineData("10_0_0_5")]
+    [InlineData("172_16_0_1")]
+    [InlineData("172_31_255_255")]
+    [InlineData("192_168_1_1")]
+    [InlineData("fc00::1")]
+    [InlineData("fd12::1")]
+    [InlineData("::ffff:10_0_0_1")]                                          // mapped
+    [InlineData("::ffff:127.0.0.1")]
+    [InlineData("64|ff9b::a00:1")]                                           // NAT64 around 10.0.0.1
+    [InlineData("::7f00:1")]                                                 // compatible, the loopback
+    public void Private_addresses_pass_only_when_private_is_allowed(string address)
+    {
+        Assert.True(Outbound.IsPrivate(Ip(address)), address);
+        Assert.True(Outbound.IsAllowed(Ip(address), Private), address);
+        Assert.False(Outbound.IsAllowed(Ip(address), Public), address);
+    }
+
+    [Theory]
+    [InlineData("8_8_8_8")]
+    [InlineData("172_32_0_1")]                                               // just outside 172.16/12
+    [InlineData("172_15_255_255")]
+    [InlineData("2606:4700:4700::1111")]
+    [InlineData("::ffff:8_8_8_8")]
+    [InlineData("64|ff9b::808:808")]                                         // NAT64 around a public address is a public address
+    public void Public_addresses_pass_and_are_not_private(string address)
+    {
+        Assert.True(Outbound.IsAllowed(Ip(address), Public), address);
+        Assert.True(Outbound.IsAllowed(Ip(address), Private), address);
+        Assert.False(Outbound.IsPrivate(Ip(address)), address);
+    }
+
+    [Theory]
+    [InlineData("100_64_0_1")]                                               // CGNAT
+    [InlineData("192_0_2_1")]                                                // the ranges for documentation
+    [InlineData("198_51_100_1")]
+    [InlineData("203_0_113_1")]
+    [InlineData("198_18_0_1")]
+    [InlineData("2001:db8::1")]
+    [InlineData("2002:7f00:1::1")]                                           // 6to4
+    [InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2")]                     // Teredo
+    public void What_is_not_public_is_refused_unless_private_is_allowed(string address)
+    {
+        Assert.False(Outbound.IsAllowed(Ip(address), Public), address);
+        Assert.True(Outbound.IsAllowed(Ip(address), Private), address);
+    }
+
+    [Fact]
+    public void Wrapped_IPv4_is_judged_as_the_IPv4_address()
+    {
+        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("::ffff:10.1.2.3")));
+        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b::a01:203")));
+        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1::a01:203")));
+        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("::a01:203")));
+        Assert.Equal(IPAddress.IPv6Loopback, Outbound.Unwrap(IPAddress.IPv6Loopback));
+        Assert.Equal(IPAddress.IPv6Any, Outbound.Unwrap(IPAddress.IPv6Any));
+        Assert.Equal(IPAddress.Parse("2606:4700:4700::1111"), Outbound.Unwrap(IPAddress.Parse("2606:4700:4700::1111")));
+    }
+
+    [Theory]
+    [InlineData("mail.example.com", 993, true)]
+    [InlineData("MAIL.example.com.", 993, true)]                             // case and a trailing dot do not matter
+    [InlineData("mail.example.com", 25, false)]                              // not in the set
+    [InlineData("mail.example.com", 0, false)]
+    [InlineData("mail.example.com", 70000, false)]
+    [InlineData("192.0.2.7", 993, false)]                                    // a number instead of a name
+    [InlineData("[2001:db8::1]", 993, false)]
+    [InlineData("2130706433", 993, false)]                                   // a number in disguise
+    [InlineData("0x7f000001", 993, false)]
+    [InlineData("localhost", 993, false)]
+    [InlineData("localhost.", 993, false)]
+    [InlineData("sub.localhost", 993, false)]
+    [InlineData("nas.local", 993, false)]
+    [InlineData("box.internal", 993, false)]
+    [InlineData("printer.lan", 993, false)]
+    [InlineData("router.home.arpa", 993, false)]
+    [InlineData("intranet", 993, false)]                                     // a name without a dot
+    [InlineData("", 993, false)]
+    [InlineData("a b.example.com", 993, false)]
+    public void The_form_of_a_typed_server_is_checked_against_the_rules(string host, int port, bool ok)
+        => Assert.Equal(ok, Outbound.CheckHost(host, port, new OutboundRules(Ports: new HashSet<int> { 993, 465, 587 })).Ok);
+
+    [Fact]
+    public void Literals_and_local_names_are_allowed_only_when_the_rules_say_so()
+    {
+        Assert.False(Outbound.CheckHost(WebPushTests.Dotted("8_8_8_8"), 80, Public).Ok);
+        Assert.True(Outbound.CheckHost(WebPushTests.Dotted("8_8_8_8"), 80, new OutboundRules(AllowLiterals: true)).Ok);
+        Assert.False(Outbound.CheckHost("10.0.0.5", 80, new OutboundRules(AllowLiterals: true)).Ok);            // a literal is judged at once: not public
+        Assert.True(Outbound.CheckHost("10.0.0.5", 80, new OutboundRules(AllowPrivate: true, AllowLiterals: true)).Ok);
+        Assert.False(Outbound.CheckHost("169.254.169.254", 80, Everything).Ok);                                 // never
+        Assert.False(Outbound.CheckHost("[::ffff:169.254.169.254]", 80, Everything).Ok);
+        Assert.False(Outbound.CheckHost("nas.local", 80, Private).Ok);
+        Assert.True(Outbound.CheckHost("nas.local", 80, new OutboundRules(AllowLocalNames: true)).Ok);
+        Assert.True(Outbound.CheckHost("localhost", 80, Everything).Ok);
+    }
+
+    [Theory]
+    [InlineData("https://paperless.example.com", true)]
+    [InlineData("http://paperless.example.com:8000/path?x=1#frag", true)]
+    [InlineData("ftp://paperless.example.com", false)]
+    [InlineData("file:///etc/passwd", false)]
+    [InlineData("paperless.example.com", false)]                             // not an address
+    [InlineData("https://user:pw@paperless.example.com", false)]
+    [InlineData("https://192.0.2.7", false)]
+    [InlineData("https://localhost:8000", false)]
+    [InlineData("https://[::ffff:127.0.0.1]", false)]
+    [InlineData("", false)]
+    public void A_typed_address_is_checked(string text, bool ok) => Assert.Equal(ok, Outbound.CheckAddress(text, Public).Ok);
+
+    [Fact]
+    public void A_checked_address_comes_back_parsed_and_the_port_rule_uses_the_default_port()
+    {
+        var rules = new OutboundRules(Ports: new HashSet<int> { 443 });
+        Assert.Equal("https://push.example.com/x", Outbound.CheckAddress(" https://push.example.com/x ", rules).Value.ToString());
+        Assert.True(Outbound.CheckAddress("https://push.example.com:443/x", rules).Ok);
+        Assert.False(Outbound.CheckAddress("https://push.example.com:8443/x", rules).Ok);
+        Assert.False(Outbound.CheckAddress("http://push.example.com/x", rules).Ok);                             // http is port 80
+    }
+
+    // ---- real sockets ----
+
+    /// <summary>A server on this machine that answers each request with one fixed answer and counts the requests.</summary>
+    private sealed class Server : IDisposable
+    {
+        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly string _answer;
+        private int _requests;
+        public int Port { get; }
+        public int Requests => Volatile.Read(ref _requests);
+
+        public Server(string answer)
+        {
+            _answer = answer;
+            _listener.Start();
+            Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
+            _ = Task.Run(LoopAsync);
+        }
+
+        private async Task LoopAsync()
+        {
+            try
+            {
+                while (true)
+                {
+                    using var client = await _listener.AcceptTcpClientAsync();
+                    await using var stream = client.GetStream();
+                    if (await stream.ReadAsync(new byte[4096]) > 0) { Interlocked.Increment(ref _requests); await stream.WriteAsync(Encoding.ASCII.GetBytes(_answer)); }
+                }
+            }
+            catch (Exception) { /* stopped */ }
+        }
+
+        public void Dispose() => _listener.Stop();
+    }
+
+    private const string Ok = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok";
+    private static readonly IPAddress ThePublic = Ip("8_8_8_8");
+
+    private static async Task<(string? Body, Exception? Refused)> GetAsync(OutboundRules rules, string url, params IPAddress[] resolvesTo)
+    {
+        Outbound.TestResolve.Value = _ => resolvesTo;
+        try
+        {
+            using var handler = Outbound.CreateHandler(rules);
+            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+            return (await http.GetStringAsync(url), null);
+        }
+        catch (HttpRequestException e) { return (null, e); }
+        finally { Outbound.TestResolve.Value = null; }
+    }
+
+    [Fact]
+    public async Task The_handler_connects_to_the_address_the_name_resolves_to_when_the_rules_allow_it()
+    {
+        using var server = new Server(Ok);
+        var (body, refused) = await GetAsync(new OutboundRules(AllowPrivate: true), $"http://runner.example.com:{server.Port}/", IPAddress.Loopback);
+        Assert.Null(refused);
+        Assert.Equal("ok", body);
+        Assert.Equal(1, server.Requests);
+    }
+
+    [Fact]
+    public async Task The_handler_refuses_a_name_that_resolves_to_a_private_address_unless_private_is_allowed_and_never_connects()
+    {
+        using var server = new Server(Ok);
+        var (body, refused) = await GetAsync(Public, $"https://runner.example.com:{server.Port}/", IPAddress.Loopback);
+        Assert.Null(body);
+        Assert.IsType<OutboundRefusedException>(refused!.GetBaseException());
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public async Task A_name_with_a_public_and_a_private_address_is_refused_as_a_whole()
+    {
+        using var server = new Server(Ok);
+        var (body, refused) = await GetAsync(Public, $"https://runner.example.com:{server.Port}/", ThePublic, IPAddress.Loopback);
+        Assert.Null(body);
+        Assert.NotNull(refused);
+        (body, refused) = await GetAsync(Public, $"https://runner.example.com:{server.Port}/", IPAddress.Loopback, ThePublic);
+        Assert.Null(body);
+        Assert.NotNull(refused);
+        (body, refused) = await GetAsync(Private, $"https://runner.example.com:{server.Port}/", IPAddress.Loopback, IPAddress.Parse(WebPushTests.Dotted("169_254_169_254")));
+        Assert.Null(body);
+        Assert.NotNull(refused);
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public async Task With_skip_refused_the_addresses_that_pass_are_used()
+    {
+        using var server = new Server(Ok);
+        var (body, refused) = await GetAsync(new OutboundRules(AllowPrivate: true, SkipRefused: true), $"http://runner.example.com:{server.Port}/", ThePublic, IPAddress.Loopback);
+        Assert.Null(refused);
+        Assert.Equal("ok", body);
+    }
+
+    [Fact]
+    public async Task Plain_http_goes_only_to_a_private_address()
+    {
+        using var server = new Server(Ok);
+        // a public address (here the one of a name that resolves to it) is not reached in clear, whatever the rules
+        Assert.NotNull((await GetAsync(Private, $"http://runner.example.com:{server.Port}/", ThePublic)).Refused);
+        // and without private allowed there is no plain http at all
+        Assert.NotNull((await GetAsync(Public, $"http://runner.example.com:{server.Port}/", IPAddress.Loopback)).Refused);
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public async Task The_handler_checks_the_port_and_the_name_again_on_its_own()
+    {
+        using var server = new Server(Ok);
+        var rules = new OutboundRules(AllowPrivate: true, Ports: new HashSet<int> { 1 });
+        Assert.NotNull((await GetAsync(rules, $"http://runner.example.com:{server.Port}/", IPAddress.Loopback)).Refused);
+        Assert.NotNull((await GetAsync(new OutboundRules(AllowPrivate: true), $"http://localhost:{server.Port}/", IPAddress.Loopback)).Refused);   // a local name, not allowed
+        Assert.Equal(0, server.Requests);
+    }
+
+    [Fact]
+    public async Task A_redirect_is_not_followed()
+    {
+        using var other = new Server(Ok);
+        using var server = new Server($"HTTP/1.1 302 Found\r\nLocation: http://runner.example.com:{other.Port}/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        Outbound.TestResolve.Value = _ => [IPAddress.Loopback];
+        try
+        {
+            using var handler = Outbound.CreateHandler(Private);
+            using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+            using var response = await http.GetAsync($"http://runner.example.com:{server.Port}/");
+            Assert.Equal(HttpStatusCode.Found, response.StatusCode);
+        }
+        finally { Outbound.TestResolve.Value = null; }
+        Assert.Equal(1, server.Requests);
+        Assert.Equal(0, other.Requests);
+    }
+
+    [Fact]
+    public void The_handler_has_no_redirect_proxy_or_cookie()
+    {
+        using var handler = Outbound.CreateHandler(Public);
+        Assert.False(handler.AllowAutoRedirect);
+        Assert.False(handler.UseProxy);
+        Assert.False(handler.UseCookies);
+    }
+
+    [Fact]
+    public async Task ConnectAsync_gives_the_bare_connection_to_a_checked_address_and_refuses_the_others()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var accepted = Task.Run(async () => { using var c = await listener.AcceptTcpClientAsync(); await c.GetStream().WriteAsync("* OK ready\r\n"u8.ToArray()); await Task.Delay(300); });
+            Outbound.TestResolve.Value = _ => [IPAddress.Loopback];
+            try
+            {
+                var rules = new OutboundRules(AllowPrivate: true, Ports: new HashSet<int> { port });
+                await using (var stream = await Outbound.ConnectAsync("mail.example.com", port, rules, default))
+                {
+                    var buffer = new byte[64];
+                    var n = await stream.ReadAsync(buffer);
+                    Assert.Equal("* OK ready\r\n", Encoding.ASCII.GetString(buffer, 0, n));
+                }
+                await accepted;
+                // the public-only rules, a port outside the set, a number and a local name are refused before any connection
+                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, new OutboundRules(Ports: new HashSet<int> { port }), default));
+                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port + 1, rules, default));
+                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("127.0.0.1", port, rules, default));
+                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.local", port, rules, default));
+                // a name with a public and a private address
+                Outbound.TestResolve.Value = _ => [ThePublic, IPAddress.Loopback];
+                await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("mail.example.com", port, new OutboundRules(Ports: new HashSet<int> { port }), default));
+            }
+            finally { Outbound.TestResolve.Value = null; }
+        }
+        finally { listener.Stop(); }
+    }
+}
