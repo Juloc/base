@@ -58,8 +58,10 @@ class BSheet extends HTMLElement {
     if (now) {
       this.setAttribute('aria-modal', 'true');
       this.#hold();
-      // the field to type in first, else the card itself
-      (this.querySelector('[autofocus]') ?? [...this.querySelectorAll(FOCUSABLE)].find((el) => !el.closest('.sheet-head')) ?? this.querySelector('.qa-card'))?.focus({ preventScroll: true });
+      // the field to type in first, else the card itself; at popstate the browser has not shown :target yet (the card is still display: none and takes no focus), so it is asked again on the next frame
+      const into = () => (this.querySelector('[autofocus]') ?? [...this.querySelectorAll(FOCUSABLE)].find((el) => !el.closest('.sheet-head')) ?? this.querySelector('.qa-card'))?.focus({ preventScroll: true });
+      into();
+      if (!this.contains(document.activeElement)) requestAnimationFrame(() => { if (this.#open && !this.contains(document.activeElement)) into(); });
     } else {
       this.removeAttribute('aria-modal');
       this.#release();

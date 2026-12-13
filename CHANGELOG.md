@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Two parts that replace Todo's stopgaps (decisions 728, 729).*
 
+- **Focus kept, looked at in a browser (Todo chief, 13 Dec).** `Swap.js` takes the focused element before it disables the submit button (a disabled button loses the focus in Chrome) and gives the focus back to the button when it stays outside the swapped parts; `BottomSheet.js` asks for the focus again on the next frame when the sheet was not shown yet at `popstate` (`:target` applies later, so the first `focus()` met a hidden card and the focus fell to the body).
+
 - **Post and swap.** `Form.SwapParts` and `TickButton.SwapParts` (also the `swapParts` argument of the static `TickButton.Write`) name the parts of the page an in-the-background post swaps; `SwapPart(name, ...)` and `Swap.PartAttr` mark them; the script `c/Swap.js` (`<b-swap>`) posts the form's own body with its token, follows the redirect, swaps the parts, keeps scroll and focus, shows the answer's toast and the menu's counts, and falls back to the plain post. Without script nothing changes. Nothing breaks.
 - **Bottom sheet and add bar.** `BottomSheet(id, titleKey, content)` and `AddBar(sheetId, labelKey)`; the sheet opens by a link to `#id` (`:target`), on a phone from the bottom over the pill, from 600 px a centred card; `c/BottomSheet.js` adds Escape, focus and the scroll place. New classes in `kit.css`: `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar`, `.swap-part`. **An app that already has its own `.quick-sheet`, `.qa-card` or `.add-bar` rules (Todo) takes them out when it switches**, or the two sets meet.
 - Catalogue: "Post and swap", "Bottom sheet", "Add bar".
