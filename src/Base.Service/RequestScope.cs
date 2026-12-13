@@ -143,6 +143,8 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
         {
             if (Caller is not { } known) return ValueTask.FromResult<Result<TOut>>(Error.Unauthorized());
             if (!permissions.Has(known.Role, info.Permission)) return ValueTask.FromResult<Result<TOut>>(Error.Forbidden());
+            // a job (decision 624) never runs what needs a person's own hand, whatever way its caller came in: fail closed, before the input and before anything is read or written
+            if (known.Via == Via.Job && JobRule.RefusedBecause(service.GetType(), info) is not null) return ValueTask.FromResult<Result<TOut>>(JobRule.Refused);
             // the input is checked first (as in 0.x, and it is pure: no database, no side effect), so a wrong input is told as wrong and never asks for a proof
             if (service.Check(input) is { } wrong) return ValueTask.FromResult<Result<TOut>>(wrong);
             // a dangerous step asks for a proof of the last minutes before anything is read or written (AUTH-15): refused with its own code, so the page can lead to the confirm page and back
