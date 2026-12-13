@@ -2,7 +2,12 @@
 // (monotone cubic curve through the tops, straight to the end of the bottom, back along it), under the same scale (top) the server drew, so the layers that stay sit on 0 with no gap.
 // A pure function: no page, no DOM (tested in node).
 
-const num = (v) => { const r = Math.round(v * 100) / 100; return String(r === 0 ? 0 : r); };
+// two decimals at most, halves to the even digit as C# Math.Round does, so the script writes the very numbers the server wrote
+const num = (v) => {
+  const x = v * 100, f = Math.floor(x), d = x - f;
+  const r = (d < 0.5 ? f : d > 0.5 ? f + 1 : f % 2 === 0 ? f : f + 1) / 100;
+  return String(r === 0 ? 0 : r);
+};
 
 // the smooth curve through points (x ascending) as cubic segments [c1x, c1y, c2x, c2y, x, y]: monotone, Fritsch-Carlson (as Curve of ChartMath)
 export function curve(pts) {
