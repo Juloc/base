@@ -132,7 +132,16 @@ class BDesk extends HTMLElement {
 
   #state(win) { return STATES.find((s) => win.classList.contains('st-' + s)) ?? 'normal'; }
 
+  // a short fade-in for a window that opens or comes back from the taskbar; the class goes when the animation ends (and is not set on load)
+  #arrive(win) {
+    win.classList.remove('d-in');
+    void win.offsetWidth;
+    win.classList.add('d-in');
+    setTimeout(() => win.classList.remove('d-in'), 300);
+  }
+
   #setState(win, state) {
+    if (state !== 'min' && win.classList.contains('st-min')) this.#arrive(win);
     for (const s of STATES) win.classList.remove('st-' + s);
     if (state !== 'normal') win.classList.add('st-' + state);
     if (state !== 'min') this.#live(win);
@@ -597,6 +606,7 @@ class BDesk extends HTMLElement {
     this.#work.append(win);
     this.#adopt(win);
     this.#focus(win);
+    this.#arrive(win);
     return win;
   }
 
