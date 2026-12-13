@@ -171,33 +171,21 @@ public sealed class ToolStatementTests
     }
 
     [Fact]
-    public async Task A_dangerous_tool_needs_the_stp_claim_in_an_approved_statement_and_the_refusal_carries_the_preview_and_has_its_line()
+    public async Task A_dangerous_tool_runs_on_the_approved_press_alone_and_stp_is_no_longer_asked()
     {
         await using var w = await World.CreateAsync();
-        await w.Kit.SeedItemsAsync(w.Mia.Id, 1);
-        var item = await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", w.Mia.Id);
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 2);
+        Guid[] items = [await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1 order by id limit 1", w.Mia.Id), await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1 order by id offset 1 limit 1", w.Mia.Id)];
         static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
 
-        // approved without stp (or with stp false): refused before anything runs, with the preview so the asking app can propose it again as dangerous
-        foreach (var withFalse in new[] { false, true })
-        {
-            var (error, text) = World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", tamper: withFalse ? c => c["stp"] = false : null));
-            Assert.True(error);
-            Assert.Equal("step_up_needed", Code(text));
-            Assert.Contains("second factor", Parse(text)["message"]!.GetValue<string>());
-            Assert.Equal("delete this entry (a copy is kept so it can be restored)", Parse(text)["preview"]!["action"]!.GetValue<string>());
-            Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
-        }
-        // stp only counts with the mode approved: a freed or read statement that says stp is no approval
-        Assert.Equal("approval_needed", Code(World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "freed", stp: true)).Text));
+        // approved without stp: the person's press on the card is the confirmation (decision 575), the dangerous tool runs once
+        Assert.False(World.Result(await w.CallAsync("delete_item", new { id = items[0] }, mode: "approved")).IsError);
         Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
-        // the refusal has its line as any refusal, with the mode that was claimed
-        Assert.Equal(2, (await HistoryAsync(w.Db)).Count(l => l.Contains("tool=delete_item result=step_up_needed mode=approved")));
-        // a routine tool needs no stp
-        Assert.False(World.Result(await w.CallAsync("create_item", new { title = "Buy tea", note = "" }, mode: "approved")).IsError);
-        // with stp the dangerous tool runs, once
-        Assert.False(World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", stp: true)).IsError);
-        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));          // the entry is gone, the routine one made above is there
+        // a hub that still sends stp: false or true is read as before, and it changes nothing
+        Assert.False(World.Result(await w.CallAsync("delete_item", new { id = items[1] }, mode: "approved", tamper: c => c["stp"] = false)).IsError);
+        Assert.Equal(0, await w.ItemsAsync(w.Mia.Id));
+        // stp never frees a dangerous tool: a freed statement still asks
+        Assert.Equal("approval_needed", Code(World.Result(await w.CallAsync("delete_item", new { id = items[1] }, mode: "freed", stp: true)).Text));
         Assert.Contains("tool=delete_item result=ok mode=approved", string.Join('\n', await HistoryAsync(w.Db)));
     }
 
