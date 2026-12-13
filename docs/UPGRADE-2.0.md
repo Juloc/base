@@ -15,6 +15,7 @@ base 2.0 is the family's new look and way of working: one dialog over the page f
 4. Look through `scripts/walkthrough-pages.txt` (made once by new-app.sh, never synced): a line for a page that only takes POST since 2.0 (`/<thing>/<id>/delete` and the like) must go. A GET answers 405, the tab lands on an error page and the walk stops at the next page ("Failed to fetch").
 5. Take out the app's stopgaps that base now covers (each is marked with a comment naming the base): the dialog `formaction` fix, the settings group order, own form ids for dialogs, the desk's pills.
 6. Look at the app at 375 px and 1440 px, light and dark: a dialog opens over the page and saves to its own form, a delete shows Undo, the settings show each group once.
+7. Take the workflow and the tool: `scripts/sync-base.sh` renews `base/tools/check-gh.sh`; copy `templates/app/build.yml` over `.github/workflows/build.yml` (it now runs `base/tools/check.sh --quick` on a push to any branch and on pull requests). In a public app, `base/tools/check-gh.sh` is the quick check on GitHub.
 
 ## What the database gets
 
