@@ -32,6 +32,62 @@ public class DeskTests
 
     // ---- the settings ----
 
+    private const string Dev = "AAAAAAAAAAAAAAAAAAAAAA";
+
+    [Fact]
+    public void Icon_cells_are_kept_when_inside_the_grid_and_unique_else_the_value_is_refused()
+    {
+        string One(string icons) => "[{\"device\":\"" + Dev + "\",\"icons\":" + icons + "}]";
+        Assert.NotNull(Normalize("desk.icons", One("[]")));
+        Assert.NotNull(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":0,\"row\":0},{\"app\":\"notes\",\"col\":31,\"row\":23}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":32,\"row\":0}]")));          // outside the grid
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":0,\"row\":24}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":-1,\"row\":0}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":1.5,\"row\":0}]")));
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":1,\"row\":1},{\"app\":\"notes\",\"col\":1,\"row\":1}]")));       // two in one cell
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"todo\",\"col\":1,\"row\":1},{\"app\":\"todo\",\"col\":2,\"row\":1}]")));       // one app twice
+        Assert.Null(Normalize("desk.icons", One("[{\"app\":\"Not An Id\",\"col\":1,\"row\":1}]")));
+        Assert.Null(Normalize("desk.icons", "[{\"device\":\"short\",\"icons\":[]}]"));
+    }
+
+    [Fact]
+    public async Task The_cells_of_the_icons_are_saved_per_device_checked_by_the_server_and_read_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Desk = new DeskOptions { Apps = _ => [new("todo", "Todo", "/icon.svg", "/"), new("notes", "Notes", "/icon.svg", "/")] }, Connect = StartAppHost.ConnectDemo },
+            map: app => app.MapPages(t => t == typeof(DeskProbePage), typeof(DeskTests).Assembly));
+        var ann = await kit.AddPersonAsync("Test Ann", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        async Task<HttpStatusCode> Send(string json, string? device = Device) { var r = Change(kit, ann, json); if (device != Device) { r.Headers.Remove("Cookie"); if (device is not null) r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + ann.Token + "; startapp_dev=" + device); else r.Headers.Add("Cookie", StartAppKit.Cookie + "=" + ann.Token); } return (await kit.Client.SendAsync(r, ct)).StatusCode; }
+
+        Assert.Equal(0, (await StateOf(kit, ann)).GetProperty("icons").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":3,\"row\":2},{\"app\":\"notes\",\"col\":0,\"row\":5}]}"));
+        var icons = (await StateOf(kit, ann)).GetProperty("icons");
+        Assert.Equal(2, icons.GetArrayLength());
+        Assert.Equal(("todo", 3, 2), (icons[0].GetProperty("app").GetString(), icons[0].GetProperty("col").GetInt32(), icons[0].GetProperty("row").GetInt32()));
+
+        // another device keeps its own cells; this one is not changed by it
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":9,\"row\":9}]}", "BBBBBBBBBBBBBBBBBBBBBB"));
+        Assert.Equal(2, (await StateOf(kit, ann)).GetProperty("icons").GetArrayLength());
+
+        // refused, nothing changes: outside the grid, two in one cell, one app twice, an app the host does not know, junk, no device
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":32,\"row\":0}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":0,\"row\":24}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":1,\"row\":1},{\"app\":\"notes\",\"col\":1,\"row\":1}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"todo\",\"col\":1,\"row\":1},{\"app\":\"todo\",\"col\":2,\"row\":1}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"nosuch\",\"col\":1,\"row\":1}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\"}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[{\"app\":\"Not An Id\",\"col\":1,\"row\":1}]}"));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send("{\"kind\":\"icons\",\"icons\":[]}", null));
+        var after = (await StateOf(kit, ann)).GetProperty("icons");
+        Assert.Equal(2, after.GetArrayLength());
+        Assert.Equal(3, after[0].GetProperty("col").GetInt32());
+
+        // all icons back to flowing: an empty list
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"icons\",\"icons\":[]}"));
+        Assert.Equal(0, (await StateOf(kit, ann)).GetProperty("icons").GetArrayLength());
+    }
+
     private static string WinOf(string state) => "[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"" + state + "\"}]}]";
 
     [Theory]
@@ -47,7 +103,7 @@ public class DeskTests
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
-        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
         Assert.All(DeskRules.All, r => Assert.Equal(SettingScope.Person, r.Scope));
 
         // the dock: three sides

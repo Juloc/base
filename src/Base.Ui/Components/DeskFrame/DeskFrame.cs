@@ -234,7 +234,8 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (ids.Count == 0 && folders.Count == 0) return;
         h.Open(Tag.Nav); h.Class("d-icons"u8); h.AttrT(Attr.AriaLabel, "grid.apps");
         h.Use("c/DeskIcons.js");
-        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true);
+        var cells = (state.Icons ?? []).GroupBy(i => i.App).ToDictionary(g => g.Key, g => g.First());
+        foreach (var id in ids) DeskTiles.Write(ref h, byId[id], state, action, false, arrange: true, cell: cells.GetValueOrDefault(id));
         foreach (var folder in folders) folder.WriteButton(ref h);
         h.Close(Tag.Nav);
         foreach (var folder in folders) folder.WritePanel(ref h);
