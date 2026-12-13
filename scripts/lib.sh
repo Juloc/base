@@ -19,7 +19,9 @@ BASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # The modules of the two layouts: 0.x (a JSON door, one page with a script) and 1.0 (server pages from C# components). Which one a copy has is told by
 # its folder src/Base.Ui (layout_of_source, layout_of_app); the version number is not used for it, so a tree that is still on its way to 1.0 is told right too.
 BASE_MODULES_0X="Base.Core Base.Data Base.Accounts Base.Web"
-BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web"
+# Base.Ocr (OCR-01) is copied into every app's base/ but stays out of its solution: an app that reads text adds the project reference itself (GUIDE "Reading text
+# from pictures and PDFs"), so the copy must hold it; before this, sync-base.sh left it out and the guide's reference pointed at nothing.
+BASE_MODULES_10="Base.Core Base.Data Base.Service Base.Accounts Base.Ui Base.Web Base.Ocr"
 BASE_MODULES="$BASE_MODULES_10"
 
 # ---- the start app and the four calls: THE one place that names them (the chief changes these lines when the start app is renamed) ----
