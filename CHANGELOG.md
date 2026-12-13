@@ -13,6 +13,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Time rail.** A block of 15 or 30 minutes puts its title and its time on one line (title kept, time shrinks) instead of being cut.
 - **`ConfirmDialog.TitleValues`.** The title of a confirm dialog can name the thing, like `Sheet` and `Confirm`.
 - **Six icons.** `Ic.Keyboard`, `Terminal`, `Volume`, `Clipboard`, `ZoomIn` and `ZoomOut` are in the icon sprite (lines, both packs).
+- **`SpeakButton(text, lang)`.** A quiet speaker button, shown only where the browser can speak, that never speaks with a voice of another language and says so quietly (`<b-speak>`, `Speak.js`).
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 

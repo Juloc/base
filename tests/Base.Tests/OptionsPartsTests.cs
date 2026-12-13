@@ -62,4 +62,23 @@ public class OptionsPartsTests
         Assert.Contains("Name &lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;</h1>", html);
         Assert.DoesNotContain("<b>x", html);
     }
+
+    [Fact]
+    public void A_speak_button_is_written_hidden_with_its_text_and_language_escaped_and_carries_no_script()
+    {
+        var html = R(new SpeakButton("sa\"ya <b>", "id-ID"));
+        Assert.Contains("<b-speak>", html);
+        Assert.Contains("<button class=\"btn ghost icon-only sm speak\" type=\"button\" hidden data-speak=", html);
+        Assert.Contains("data-speak=\"sa&quot;ya &lt;b&gt;\"", html);
+        Assert.Contains("data-lang=\"id-ID\"", html);
+        Assert.Contains("data-rate=\"1\"", html);
+        Assert.Contains("data-rate=\"0.9\"", R(new SpeakButton("x", "id") { Rate = 0.9 }));
+        Assert.Contains("data-rate=\"1.5\"", R(new SpeakButton("x", "id") { Rate = 9 }));
+        Assert.Contains("data-rate=\"0.5\"", R(new SpeakButton("x", "id") { Rate = -1 }));
+        Assert.Contains("aria-label=\"Speak\"", html);
+        // the hint is there but hidden until the script finds no voice
+        Assert.Contains("<span class=\"speak-hint muted\" hidden role=\"status\">No voice</span>", html);
+        Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script", html);
+        Assert.Throws<ArgumentException>(() => R(new SpeakButton("x", "id\" onclick=\"x")));
+    }
 }

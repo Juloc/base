@@ -421,6 +421,9 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--p
 a.chip:hover, button.chip:hover { color: var(--text); background: var(--glass-strong); }
 .chip[aria-pressed="true"], .chip.on { border-color: color-mix(in oklab, var(--accent-ink) 45%, transparent); background: var(--accent-soft); color: var(--on-accent-soft); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.speak.speaking { color: var(--accent-ink); }
+.speak-hint { font-size: var(--text-s); }
 
 /* ---------- form ---------- */
 .form { display: flex; flex-direction: column; gap: var(--s3); }

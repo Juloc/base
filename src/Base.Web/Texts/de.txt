@@ -456,6 +456,7 @@ form.error.hub.key = Der Schlüssel hat 8 bis 300 Zeichen, ohne Leerzeichen.
 
 # step 7a: die Beispiele der Teile ohne Skript
 catalog.p7a.chips.label = Art des Eintrags
+catalog.speak.word = selamat pagi
 catalog.toggle_chip.family = Familie zeigen
 catalog.p7a.timeline.label = Letzte Ereignisse
 catalog.p7a.timeline.open = Lauf öffnen
