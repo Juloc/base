@@ -170,7 +170,7 @@ public partial class ScriptPartsTests
         }
         Assert.Equal(2 * (Deferred.Max / Deferred.Step), defined.Count);
         // and the page used one of them
-        Assert.Matches(@"class=""deferred-box dh-40""", page);
+        Assert.Matches(@"class=""deferred-box dh-80""", page);
     }
 
     // ---- the head ----
@@ -189,7 +189,7 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/ActionPill.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/ActionPill.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Swipe.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)

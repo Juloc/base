@@ -166,7 +166,7 @@ public class ZoneTests
         var url = $"/items/{item}";
 
         // nothing chosen, nothing told, no installation zone: UTC
-        Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">2026-11-30 13:05</time>", await Page(kit, url, member));
+        Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">30 Nov 2026, 13:05</time>", await Page(kit, url, member));
 
         // the appearance card shows "as this device" chosen and the zones of the list, in words a person reads
         var card = await Page(kit, "/settings/appearance", member);
@@ -176,12 +176,12 @@ public class ZoneTests
 
         // choose Tokyo: the time is nine hours on, in the first byte of the answer after the save; "as this device" is no stored row
         Assert.Equal(HttpStatusCode.SeeOther, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Asia/Tokyo")])).StatusCode);
-        Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">2026-11-30 22:05</time>", await Page(kit, url, member));
+        Assert.Contains("<time datetime=\"2026-11-30T13:05:00Z\">30 Nov 2026, 22:05</time>", await Page(kit, url, member));
         Assert.Contains("<option value=\"Asia/Tokyo\" selected>", await Page(kit, "/settings/appearance", member));
         Assert.Equal(["\"Asia/Tokyo\""], await ValuesAsync(db, member, "zone"));
         await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "device")]);
         Assert.Empty(await ValuesAsync(db, member, "zone"));
-        Assert.Contains(">2026-11-30 13:05</time>", await Page(kit, url, member));
+        Assert.Contains(">30 Nov 2026, 13:05</time>", await Page(kit, url, member));
 
         // a name that is not on the list is refused, like any value a form was forged with; an old card without the field leaves the zone alone
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "Mars/Olympus")])).StatusCode);
@@ -210,7 +210,7 @@ public class ZoneTests
         Assert.Contains("This is not a time zone of this system", await StartAppKit.Html(bad));
         Assert.Equal(HttpStatusCode.SeeOther, (await Post(kit, "/settings/installation", admin, ("proxies", ""), ("zone", "Europe/Berlin"))).StatusCode);
         Assert.Contains("name=\"zone\"", await Page(kit, "/settings/installation", admin));
-        Assert.Contains(">2026-11-30 14:05</time>", await Page(kit, url, member));                  // no script has told anything: the installation's zone
+        Assert.Contains(">30 Nov 2026, 14:05</time>", await Page(kit, url, member));                  // no script has told anything: the installation's zone
 
         // the page of a person on "as this device" carries the small script's element with the address and the token; the person who chose a zone does not
         var withDevice = await Page(kit, url, member);
@@ -224,20 +224,20 @@ public class ZoneTests
         Assert.Empty(await ValuesAsync(db, member, "zone_device"));
         Assert.Equal(HttpStatusCode.SeeOther, (await Post(kit, "/preferences", member, ("zone_device", "Asia/Tokyo"), ("next", "/"))).StatusCode);
         var told = await Page(kit, url, member);
-        Assert.Contains(">2026-11-30 22:05</time>", told);
+        Assert.Contains(">30 Nov 2026, 22:05</time>", told);
         Assert.Contains("<b-zone hidden data-known=\"Asia/Tokyo\" data-action=", told);
 
         // a person who chose a zone of their own sees that zone, and the page carries no element at all (nothing to tell)
         await Post(kit, "/settings/appearance", member, [.. Appearance, ("zone", "America/New_York")]);
         var chosen = await Page(kit, url, member);
-        Assert.Contains(">2026-11-30 08:05</time>", chosen);
+        Assert.Contains(">30 Nov 2026, 08:05</time>", chosen);
         Assert.DoesNotContain("<b-zone", chosen);
         Assert.DoesNotContain("Zone.js", chosen);
 
         // the person's zone does not leak to another person
         var other = await kit.AddPersonAsync("Test Other", "member", "en");
         var otherItem = await SeedItemAsync(db, other, new DateTimeOffset(2026, 11, 30, 13, 5, 0, TimeSpan.Zero));
-        Assert.Contains(">2026-11-30 14:05</time>", await Page(kit, $"/items/{otherItem}", other));
+        Assert.Contains(">30 Nov 2026, 14:05</time>", await Page(kit, $"/items/{otherItem}", other));
     }
 
     [Fact]

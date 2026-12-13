@@ -4,19 +4,32 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased
-
-*Fix: the walkthrough's chart step waits for the legend buttons.* It read them once right after the page loaded; on a busy machine the chart's script had not made them buttons yet, and an app's check was red without a fault (the AI app).
-
-## 2.0.0-dev.73 (on dev; the release will be 2.0.0)
-
-*Fix: from 600 px the desk is no longer an empty wallpaper (decision 506).* The person's grid (tiles and folders of the phone's home screen) stands as icons on the wall: a column from the top left that flows on, labels readable in light and dark; one click selects, a double-click or Enter opens, a folder opens its panel; without script an icon is a link. A new desk pins the first four apps in the taskbar (`Launcher.DockIds`, the phone's rule). New: `.d-icons` in the kit.
+## 2.0.0-dev.74 (on dev; the release will be 2.0.0)
 
 *Fix: a folder on the PC wall opens with a double-click or Enter (decision 506).* A single click selects it like an app icon; the two clicks of a double-click no longer toggle its panel open and shut.
 
 *Fix: a window opened from a pinned taskbar icon gives that icon its dot (decision 510)* instead of an extra icon: windows are matched to a pinned entry by app id or by its address (same origin, same path or one under it).
 
 *Desk polish (decisions 507 to 509).* A page in a window of its own app's desk has no side menu and no pill of places (the taskbar and the start menu are the ways); a window's title follows its page's title; the phone's deep link keeps `nodesk=1` before the `#hash` and the landed page takes it out of the address; the taskbar menu says "Unpin from taskbar"; a window title never wraps in a word, and neither does a tile label. Changed text: `desk.unpin`.
+
+*Fix: the walkthrough's chart step waits for the legend buttons.* It read them once right after the page loaded; on a busy machine the chart's script had not made them buttons yet, and an app's check was red without a fault (the AI app).
+
+*Round 2b of the user test of 12 December: rows, tables, forms and small parts (decisions 520 and up; night 12 Dec, decided for the owner).*
+- **Rows and ticks (decision 520).** One tick column at every width (phone 44 px, wide 28 px slot, open rows too), select mode apart from the done tick (`b-table.selecting`), titles wrap to two lines, `Table.KeepHeadWhenEmpty`, the group row of a plain rich table on a phone, `Table.ShowActionsOnPhone` (on by itself for a table with a `Column.NewTab` link and no row menu). `ColumnFrom` already measures the table's own width (container query); the group head's colspan sum was checked against the header.
+- **Tables, bars and tap targets (decision 521).** `.t-text.wrap` breaks anywhere (the files table fits at 768), one height and radius for the search, chips and buttons of a table bar, tap targets of 40 px (44 on touch) for buttons, chips, segmented items, stepper arrows, sort links, fold toggles and notice titles.
+- **One family of dates (decision 522).** `Format.Stamp`, `Format.Axis`, `h.Stamp`, `h.StampText`, `ChartPoint.Day`; the day list heading is the short date; texts `fmt.stamp`, `fmt.stamp_today`, `fmt.stamp_yesterday`, `fmt.axis`. **What changes:** a page that showed `h.Moment` through the base's own pages now shows the stamp (an app that wants it too switches `h.Moment` to `h.Stamp`).
+- **One ⋮ per phone screen (decision 523).** `PageBody.HeadMenu(MenuItem[])`, `Menu.Lines`; the files page's order and view are lines of the bar's ⋮ on a phone; no drag text on a phone; the files card says "Space" once.
+- **Room under the content, skeletons as high as their part (decision 524).** `.pill-act` counts for the room under `.shell-main` below 900 px; the start app's counts skeleton is 80 px on a phone.
+- **Dialogs and toasts (decision 525).** `EmptyState.Dialog`, a neutral dark scrim (`--scrim-block`), specific toast texts (`settings.saved`, `aitools.saved` and the start app's `hint.*`), the phone foot with start buttons, the row-menu sheet names its row (`Table.js`).
+- **Small parts (decision 526):** `PageBody.KeepTitle()`, Swipe.js (more-left/right, centred tab), hidden h1 on Widget pages, icon on "Connect to the centre", select chevron, `LiveOptions.PerPerson` 12, dark contrast of `--text-3` and the danger badge, one wording for inviting a person.
+- **Five faults of the first look (decision 527):** the phone "+" keeps its dialog mark, one "+" on a PC with `InHeadWide`, `ShowOnChangeOf` survives the move into the pill, a one-row dialog foot at 375, the "More" tab styled as current; `Swipe.js` is the custom element `b-swipe` (`Tag.BSwipe`).
+- **A form in a dialog posts to its own action** (as dev bfb3e31): `DialogHost.js` uses the submitter's `formaction` only when the attribute is there; the walkthrough has a step for it.
+- **A dialog's form ids are made unique (decision 529):** `DialogHost.js` renames a form id of the card that the page under it also has and rewrites the card's `form=` attributes; the walkthrough step plants a decoy form with the same id.
+- **Settings areas by group (decision 528):** Personal first, other groups next, Administration last, the app's own areas before the base's in a group, so each heading stands once.
+
+## 2.0.0-dev.73 (on dev; the release will be 2.0.0)
+
+*Fix: from 600 px the desk is no longer an empty wallpaper (decision 506).* The person's grid (tiles and folders of the phone's home screen) stands as icons on the wall: a column from the top left that flows on, labels readable in light and dark; one click selects, a double-click or Enter opens, a folder opens its panel; without script an icon is a link. A new desk pins the first four apps in the taskbar (`Launcher.DockIds`, the phone's rule). New: `.d-icons` in the kit.
 
 ## 2.0.0-dev.72 (on dev; the release will be 2.0.0)
 

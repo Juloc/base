@@ -40,10 +40,10 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     /// <summary>Done at the bottom, open above it: the layers are the two states of the entries made in a week. Whole numbers only, so the scale reads 0, 1, 2 and never 1.5.</summary>
     private IComponent Weeks()
     {
-        var points = _overview.Weeks.Select(w => new ChartPoint(w.Start.ToString("d.M.", CultureInfo.InvariantCulture), [w.Done, w.Open])
+        var points = _overview.Weeks.Select(w => new ChartPoint("", [w.Done, w.Open])
         {
             TitleKey = "overview.week_of",
-            TitleValues = [("date", w.Start.ToString("d.M.", CultureInfo.InvariantCulture))],
+            Day = w.Start,
         }).ToArray();
         return new Chart("overview-weeks", [ChartSeries.Keyed("items.state.done", 1, "ok"), ChartSeries.Keyed("items.state.open", 0)], points) { TitleKey = "overview.weeks", Height = 130 };
     }

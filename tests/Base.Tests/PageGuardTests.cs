@@ -189,7 +189,7 @@ public class PageGuardTests
         var next = await kit.Client.SendAsync(kit.Get("/", member.Token, extraCookie: "startapp_hint=" + key));
         var html = await StartAppKit.Html(next);
         Assert.Contains("role=\"status\"", html);
-        Assert.Contains("Gespeichert.", html);
+        Assert.Contains("Eintrag hinzugefügt.", html);
         Assert.Contains("Buy milk", html);
         var (cleared, clearHeader) = StartAppKit.SetCookie(next, "startapp_hint");
         Assert.Equal("", cleared);
@@ -198,7 +198,7 @@ public class PageGuardTests
         // without the cookie (the next visit) there is no hint
         var again = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
         Assert.DoesNotContain("role=\"status\"", again);
-        Assert.DoesNotContain("Gespeichert.", again);
+        Assert.DoesNotContain("Eintrag hinzugefügt.", again);
     }
 
     [Fact]
