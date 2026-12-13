@@ -264,13 +264,13 @@ var skippedBehaviours = new List<string>();
     }
 
     // waits for the load event of the navigation that was just started, then until nothing is fetched any more
-    async Task<int> Rest(long began)
+    async Task<int> Rest(long began, int quietMs = 200)
     {
         await loaded.Task.WaitAsync(TimeSpan.FromSeconds(30));
         // at rest: nothing is being fetched and nothing was for 200 ms (10 seconds at most); a page without script has nothing that comes later.
         // Deferred parts are waited for below by their state, so the quiet time only has to cover what a script fetches right after the load
         // (it was 500 ms, decision 536: about half the time of the whole walkthrough went to fixed waits while the machine was idle)
-        var quiet = TimeSpan.FromMilliseconds(scriptOn ? 200 : 100);
+        var quiet = TimeSpan.FromMilliseconds(scriptOn ? quietMs : 100);
         while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10) && !(inflight.IsEmpty && Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity)) > quiet))
             await Task.Delay(50);
         // a page with deferred parts is at rest only when they have arrived or have failed (the module sets data-state): their arrival is part of what is measured and shown
@@ -302,7 +302,8 @@ var skippedBehaviours = new List<string>();
         var began = Stopwatch.GetTimestamp();
         Touch();
         await Eval(expression);
-        await Rest(began);
+        // after a click the page's script may take a while before it fetches anything (a dialog, a form sent by script): the longer quiet time stays here
+        await Rest(began, 500);
     }
 
     async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark, int Scale) view, bool script = true, int expect = 200)
@@ -615,7 +616,7 @@ var skippedBehaviours = new List<string>();
         }
         foreach (var type in new[] { "mouseMoved", "mousePressed", "mouseReleased" })
             await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = type == "mouseMoved" ? "none" : button, ["clickCount"] = type == "mouseMoved" ? 0 : 1, ["modifiers"] = modifiers });
-        if (navigates) await Rest(began); else await Task.Delay(150);
+        if (navigates) await Rest(began, 500); else await Task.Delay(150);
     }
 
     async Task Press(string key)
