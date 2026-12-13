@@ -332,6 +332,7 @@ err.people.managed_by_hub = Die Rolle dieser Person kommt von der Zentrale.
 err.people.name_taken = Dieser Name ist vergeben.
 err.people.role = Diese Rolle gibt es nicht.
 err.people.self = Das kannst du nicht mit dir selbst tun.
+err.person.delete_vetoed = Die App erlaubt es nicht, diese Person zu löschen.
 err.people.unknown = Diese Person gibt es nicht (mehr).
 err.totp.expired = Der neue Schlüssel ist abgelaufen. Bitte noch einmal von vorn.
 err.input = Die Eingabe ist nicht gültig.

@@ -120,6 +120,9 @@ pwa.update_now = Aktualisieren
 # a page that moves on by itself (GoOn)
 goon.title = Einen Moment
 goon.go = Weiter
+handback.title = Zurück zur App
+handback.line = Die Anmeldung ist fertig. Du wirst zur App zurückgeschickt.
+handback.go = App öffnen
 
 # step 7a
 ring.of = {value} von {max}

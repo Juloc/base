@@ -255,7 +255,7 @@ public partial class DoorPageTests
         // deleted: the rows go with the person (on delete cascade)
         accounts.NextStep();
         await WithDeviceAsync();
-        Assert.True((await accounts.People.DeleteAsync(await accounts.WhoAsync(root.Who.Token), jul, TestAccounts.Ip)).Ok);
+        Assert.True((await accounts.People.DeleteAsync(await accounts.CallerAsync(root.Who.Token), jul, TestAccounts.Ip)).Ok);
         Assert.Equal(0L, await Remembered(db));
     }
 
