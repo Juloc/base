@@ -29,7 +29,7 @@ public class ChartStackTests
     {
         var html = Render(Sample(4));
         Assert.Matches(@"<svg [^>]*data-top=""\d+""", html);
-        Assert.Contains("data-v=\"10,4,2\"", html);        // the values of the series A, in order
+        Assert.Contains("data-v=\"10,13,16,19\"", html);        // the values of the series A, in order
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer [^>]*data-v=").Count);
         var bars = Render(new Chart("cb", [new("A")], [new ChartPoint("x", [3])]) { Kind = ChartKind.Bars });
         Assert.DoesNotContain("data-top", bars);
