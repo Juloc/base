@@ -274,43 +274,31 @@ Other tests:
 - **F5:** The worker stays under its CPU budget on 5 cores. A 100,000-file walk finishes overnight. An upload is searchable within a minute.
 - **F6:** Page budgets (PERF-01..04) hold for `/desk/search` with ten groups.
 
-## 7. Open questions for the owner
+## 7. The owner's choices (13 Dec 2026)
 
-The recommendation comes first in each list.
+Asked by the coordinator as forms; 3, 7 to 10 not picked by him, so the recommendation holds and he was told.
 
-1. **Where search runs:**
-   - (a) **fan-out to each app's own index (recommended)**
-   - (b) one central index in JulOS (a copy of everything in the hub)
-   - (c) central for small apps, fan-out for mail and files
-2. **May the AI search all apps?**
-   - (a) **yes, wherever the person's "AI may use my tools" switch is on (recommended)**
-   - (b) a separate search switch per app
-   - (c) off until the person turns on each app
-3. **App groups in the desk search:**
-   - (a) **off until the person switches them on, as decision 398 says (recommended)**
-   - (b) on for the person's own apps
-4. **History and versions:**
-   - (a) **not searchable, only the current state (recommended)**
-   - (b) searchable for the person only
-   - (c) searchable with "show older"
-5. **File contents (PDF and office text, OCR with Base.Ocr):**
-   - (a) **names everywhere, contents up to 20 MB per file and a text cap per machine, read at night (recommended)**
-   - (b) names only
-   - (c) all contents, no caps
-6. **Which machines are walked:**
-   - (a) **only a place whose owner ticks "include in search", with a remembered logon (recommended)**
-   - (b) every place with a remembered logon
-   - (c) only Files' own storage
-7. **How often machines are walked:**
-   - (a) **every night, plus "walk again" (recommended)**
-   - (b) every hour
-   - (c) only on demand
-8. **Mail:**
-   - (a) **ask the provider at search time, keep only headers and snippets locally (recommended)**
-   - (b) store and index full bodies locally (more disk, works offline)
-9. **Shared rows** (once the 13 Dec share rule lands):
-   - (a) **found by everyone they are shared with, marked as shared (recommended)**
-   - (b) only the owner finds them
-10. **What the AI keeps from a search:**
-    - (a) **transient for mail and files, normal for to-dos and calendar (recommended)**
-    - (b) transient everywhere
+1. **Each app keeps its own index; JulOS and the AI fan out. Nothing is copied** (his words: "Jede App selbst").
+2. **The AI searches wherever the person's "AI may use my tools" switch is on** ("Mit dem KI-Schalter").
+3. App groups in the desk search are off until the person switches them on (decision 398).
+4. **Only the current state is searchable** ("Nur der aktuelle Stand").
+5. **Names everywhere; contents up to 20 MB per file, read at night, with a cap per device** ("Namen und Inhalt bis 20 MB").
+6. Open, see section 8. Until he picks: only places whose owner ticks "include in search".
+7. Walks every night, plus a "walk again" button.
+8. Mail: ask the provider at search time, keep only headers and snippets locally.
+9. Shared entries are found by everyone they are shared with, marked as shared.
+10. The AI keeps mail and file hits only briefly (transient); to-dos and calendar normally.
+
+## 8. Wide reach: photos, Docker volumes, and which index
+
+His words on question 6: "in photos later search locations, tags and so on, or also Docker volumes, a lightweight index, maybe a special DB?" So the reach is wide, and the index must stay light.
+
+**Photos.** A photo is a file entry with more fields: taken at, place (from GPS, as a place name once looked up, plus the raw position), camera, tags, people later. The Files worker reads EXIF while it walks (NetVips, already a base package, reads EXIF), and the entry's `fields` (jsonb) carry them, so `query` can filter "photos in Rome, 2024, tag holiday". A place name from GPS needs a place lookup: offline from a small bundled list of cities (no service), or later through a map service (outside, needs his yes). A later photo app declares its own kind `photos.photo` the same way.
+
+**Docker volumes.** The volumes belong to the Docker app's host. Two parts: the Docker app feeds volume, container and stack names (kind `docker.volume`, `docker.container`) from its own data; the files inside a volume become a Files place (read only, on the host), walked like a machine, so its names and texts are found like any other file. Only an admin sees them (the place's rule).
+
+**Which index.** The numbers decide: 100,000 file names with paths and a few fields are about 30 to 60 MB in PostgreSQL with a GIN index, and a name search there takes a few milliseconds.
+- (a) **PostgreSQL full text in each app's own database (recommended).** No new package or service: tsvector + GIN for words, `pg_trgm` (ships with PostgreSQL) for parts of names and typos, jsonb fields for photo and file facts. It matches choice 1 and stays light; one database per app already runs.
+- (b) **A small search engine as one more container** (for example Meilisearch or Typesense): better typo tolerance and ranking, but a new service of 100 to 300 MB memory, one more thing to update and back up, and a central copy of the text, which choice 1 rules out unless every app gets its own engine. Needs his yes (C-13).
+- (c) **An embedded engine inside each app** (SQLite FTS5 or Lucene.NET): a new package per app (C-13), a second store beside PostgreSQL, no gain over (a) at this size.
+Move to (b) only if (a) is measured too slow or too poor at fuzzy matching on real data (test F5).
