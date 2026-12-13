@@ -283,7 +283,7 @@ Asked by the coordinator as forms; 3, 7 to 10 not picked by him, so the recommen
 3. App groups in the desk search are off until the person switches them on (decision 398).
 4. **Only the current state is searchable** ("Nur der aktuelle Stand").
 5. **Names everywhere; contents up to 20 MB per file, read at night, with a cap per device** ("Namen und Inhalt bis 20 MB").
-6. Open, see section 8. Until he picks: only places whose owner ticks "include in search".
+6. **Only places whose owner ticks "include in search"** ("Nur angekreuzte"); photos, a NAS and Docker volumes can all be ticked.
 7. Walks every night, plus a "walk again" button.
 8. Mail: ask the provider at search time, keep only headers and snippets locally.
 9. Shared entries are found by everyone they are shared with, marked as shared.
@@ -302,3 +302,5 @@ His words on question 6: "in photos later search locations, tags and so on, or a
 - (b) **A small search engine as one more container** (for example Meilisearch or Typesense): better typo tolerance and ranking, but a new service of 100 to 300 MB memory, one more thing to update and back up, and a central copy of the text, which choice 1 rules out unless every app gets its own engine. Needs his yes (C-13).
 - (c) **An embedded engine inside each app** (SQLite FTS5 or Lucene.NET): a new package per app (C-13), a second store beside PostgreSQL, no gain over (a) at this size.
 Move to (b) only if (a) is measured too slow or too poor at fuzzy matching on real data (test F5).
+
+**Decided (13 Dec 2026):** the index is **PostgreSQL full text in each app** ("PostgreSQL in jeder App"), choice (a). Place names of photos ("Beide oder Land und Städte und ggf. Internet KI"): by default an offline list of countries and cities bundled with the app, so no position leaves the server; an optional finer lookup over the internet (a map service or the AI) is a switch, off by default, marked "positions leave the server", and a new outside service needs his yes when it is chosen.
