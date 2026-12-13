@@ -58,6 +58,58 @@ public partial class FileTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.GetAsync($"/files/{id}/thumb")).StatusCode);       // no session: no thumbnail
     }
 
+    /// <summary>A JPEG of one pixel whose frame header (SOF0) says it is <paramref name="width"/> by <paramref name="height"/>.</summary>
+    private static byte[] ForgedJpeg(int width, int height)
+    {
+        var jpeg = NetVips.Image.Black(8, 8).WriteToBuffer(".jpg");
+        var sof = -1;
+        for (var i = 0; i + 8 < jpeg.Length && sof < 0; i++) if (jpeg[i] == 0xFF && jpeg[i + 1] is 0xC0 or 0xC2) sof = i;
+        Assert.True(sof >= 0);
+        jpeg[sof + 5] = (byte)(height >> 8); jpeg[sof + 6] = (byte)height; jpeg[sof + 7] = (byte)(width >> 8); jpeg[sof + 8] = (byte)width;
+        return jpeg;
+    }
+
+    [Fact]
+    public async Task A_jpeg_may_have_200_megapixels_and_a_png_only_40()
+    {
+        // the limit as pure logic (decision 558): one place, by the loader libvips used
+        Assert.True(PictureLimits.Allows(12000, 12500, "jpegload"));                // 150 MP
+        Assert.True(PictureLimits.Allows(10000, 20000, "jpegload"));                // exactly 200 MP
+        Assert.False(PictureLimits.Allows(10001, 20000, "jpegload"));
+        Assert.True(PictureLimits.Allows(8000, 5000, "pngload"));
+        Assert.False(PictureLimits.Allows(6400, 6400, "pngload"));                  // 40.96 MP
+        Assert.False(PictureLimits.Allows(6400, 6400, "webpload"));
+        Assert.False(PictureLimits.Allows(6400, 6400, "gifload"));
+        Assert.False(PictureLimits.Allows(6400, 6400, null));
+
+        // the header of a real file: a forged JPEG of 150 MP is read as that size and allowed, a forged PNG of 41 MP is refused
+        var dir = Directory.CreateTempSubdirectory("pictures-");
+        try
+        {
+            var jpg = Path.Combine(dir.FullName, "a.jpg");
+            var png = Path.Combine(dir.FullName, "a.png");
+            await File.WriteAllBytesAsync(jpg, ForgedJpeg(12000, 12500), Ct);
+            await File.WriteAllBytesAsync(png, ForgedPng(6400), Ct);
+            using (var head = NetVips.Image.NewFromFile(jpg, access: NetVips.Enums.Access.Sequential))
+            {
+                Assert.Equal((12000, 12500), (head.Width, head.Height));
+                Assert.True(PictureLimits.Allows(head.Width, head.Height, head.Get("vips-loader") as string));
+            }
+            using (var head = NetVips.Image.NewFromFile(png, access: NetVips.Enums.Access.Sequential))
+                Assert.False(PictureLimits.Allows(head.Width, head.Height, head.Get("vips-loader") as string));
+        }
+        finally { dir.Delete(true); }
+
+        // and a real JPEG of 48 MP, above the old cap, gets its thumbnail (shrink-on-load); the same size as a PNG would not be allowed
+        await using var w = await World.CreateAsync();
+        var thumbs = Thumbs(w);
+        var disk = new FileDisk(w.Data);
+        await w.UploadAsync(w.Ann, Picture(8000, 6000, ".jpg"), "big.jpg", "image/jpeg");
+        var id = await w.LastFileAsync();
+        await thumbs.DrainAsync(Ct);
+        Assert.True(File.Exists(disk.ThumbPathOf(id)));
+    }
+
     [Fact]
     public async Task A_picture_above_the_pixel_cap_garbage_with_a_picture_type_and_a_loader_that_is_not_ours_get_no_thumbnail_and_nothing_crashes()
     {
