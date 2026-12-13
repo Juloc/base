@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **CODE-07: no stopgaps in apps (decision 574).** An app no longer builds a missing base part itself; it tells the base chief and the base delivers it with priority as a dev tag. Existing stopgaps are replaced and removed.
+
 *check.sh runs the tests of an app still on xunit 2 (no Microsoft.Testing.Platform in global.json) as `dotnet test <project>` (decision 573).*
 
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
