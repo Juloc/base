@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - `?open=` refuses a door or the API behind dot segments (`/x/%2e%2e/sign-out`) on the server too, as the script did (decision 537).
 - The desk's clock no longer shows UTC on the first load of a device whose zone the server does not know yet (decision 538).
 - /sign-in after a sign-out shows the language the device used last: a plain cookie `<app>_lang` (`de` or `en`, SameSite=Lax) set when signing out (decision 539).
+- The icons on the wall have one right-click menu (Open, Pin or Unpin, Into a folder, New folder, Remove from desk; also Shift+F10 and long press), and dragging an icon onto another makes a folder (decision 540).
 
 ## 2.0.0 (2026-12-13)
 
