@@ -6,8 +6,8 @@ namespace Base.Ui;
 /// <summary>The colour of a row's dot (<c>feed-dot</c> of 0.x). The dot also says its tone in words for a screen reader, so colour is never the only signal.</summary>
 public enum FeedTone { Info, Ok, Warn, Danger, Muted }
 
-/// <summary>One row of a <see cref="LiveFeed"/>: its line, the tone of its dot, a second line, the moment it happened (<c>At</c>) and something at the right (all text of the app, encoded when written), a <c>Href</c> (a link of this server on the title: a path, checked where it is set) and a <c>MarkKey</c> (a text key: a small mark in words after the title, "new", "blocked").</summary>
-public readonly record struct FeedItem(string Title, FeedTone Tone = FeedTone.Info, string? Sub = null, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null);
+/// <summary>One row of a <see cref="LiveFeed"/>: its line and a second line (<see cref="Words"/>: a text key, a count or words of the data, or several joined with <see cref="Words.Join"/>; a plain string is words of the data), the tone of its dot, the moment it happened (<c>At</c>) and something at the right (encoded when written), a <c>Href</c> (a link of this server on the title: a path, checked where it is set) and a <c>MarkKey</c> (a text key: a small mark in words after the title, "new", "blocked").</summary>
+public readonly record struct FeedItem(Words Title, FeedTone Tone = FeedTone.Info, Words? Sub = null, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null);
 
 /// <summary>
 /// A live feed (<c>liveFeed()</c> of 0.x): rows with a colour dot, the newest first. The server writes the first rows, so without script it is a plain list. With <see cref="Stream"/> and script (<c>LiveFeed.js</c>) the
@@ -73,11 +73,11 @@ public sealed class LiveFeed(string labelKey, IReadOnlyList<FeedItem> rows) : IC
         h.Open(Tag.Span); h.Class("feed-dot"u8); h.Class(item.Tone switch { FeedTone.Ok => "ok"u8, FeedTone.Warn => "warn"u8, FeedTone.Danger => "danger"u8, FeedTone.Muted => "muted"u8, _ => "info"u8 });
         h.Open(Tag.Span); h.Class("sr-only"u8); h.T(item.Tone switch { FeedTone.Ok => "feed.tone.ok", FeedTone.Warn => "feed.tone.warn", FeedTone.Danger => "feed.tone.danger", FeedTone.Muted => "feed.tone.muted", _ => "feed.tone.info" }); h.Close(Tag.Span);
         h.Close(Tag.Span);
-        h.Open(Tag.Div); h.Class("feed-title-line"u8); if (item.Href is not null) { h.Open(Tag.A); h.Set(Attr.Href, item.Href); h.Text(item.Title); h.Close(Tag.A); } else h.Text(item.Title);
+        h.Open(Tag.Div); h.Class("feed-title-line"u8); if (item.Href is not null) { h.Open(Tag.A); h.Set(Attr.Href, item.Href); item.Title.Write(ref h); h.Close(Tag.A); } else item.Title.Write(ref h);
         if (item.MarkKey is not null) { h.Open(Tag.Span); h.Class("badge"u8); h.Class("no"u8); h.T(item.MarkKey); h.Close(Tag.Span); }
         h.Close(Tag.Div);
         if (item.At is { } at) { h.Open(Tag.Span); h.Class("feed-time"u8); h.ClockSeconds(at); h.Close(Tag.Span); }
-        if (item.Sub is not null) { h.Open(Tag.Div); h.Class("feed-sub"u8); h.Text(item.Sub); h.Close(Tag.Div); }
+        if (item.Sub is { } sub) { h.Open(Tag.Div); h.Class("feed-sub"u8); sub.Write(ref h); h.Close(Tag.Div); }
         if (item.Meta is not null) { h.Open(Tag.Span); h.Class("feed-meta"u8); h.Text(item.Meta); h.Close(Tag.Span); }
         h.Close(Tag.Li);
     }

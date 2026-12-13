@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
 
+- **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599).** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). A string still converts, so `new FeedItem("x", Sub: "y")` compiles as before.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
