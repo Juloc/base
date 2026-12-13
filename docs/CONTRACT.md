@@ -187,7 +187,7 @@ A capability is a name, a whole version and a small API under `/api/cap/{name}/v
 - show a row only when its `person` equals that sub, and drop every row with another person or none;
 - have a test that person B never sees a row of person A, even when the provider sends it.
 
-A provider MUST mark every row with its `person`, never return the data of a share (only the person's own rows), and return only the fields the capability file names. A person without a hub `sub` (a local account) sees no linked data.
+A provider MUST mark every row with its `person`, never return the data of a share (only the person's own rows), and return only the fields the capability file names, with one exception (decision 560, the owner, 13 Dec 2026): a row of something that is **shared with the asking person** (a shared list, a shared folder) may be answered, marked `shared: true`, with `person` set to the **asking person's `sub`** (the `person=` of the call), not to the sub of the one who owns it. So the consumer's rule stays one line (drop every row whose `person` is not the signed-in person), and a shared row reaches exactly the people it is shared with. A row that is shared with nobody else stays as before (`person` is its owner, no `shared` mark). The mark is information for the consumer (it may show "shared"); it never widens what the consumer does with the row, and the provider answers a shared row only for a call that names the person it is shared with. A person without a hub `sub` (a local account) sees no linked data.
 
 ## 5. Security
 

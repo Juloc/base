@@ -4,7 +4,27 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased (2.0.1)
+## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
+
+*New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
+
+- **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
+- **Opt-in.** An app adds a project reference to `base/src/Base.Ocr/Base.Ocr.csproj` (and the line to its solution) and calls `services.AddBaseOcr()`; no other app builds, restores or ships it. `new-app.sh` leaves it out of the solution it writes. Nothing breaks for an app that does not opt in.
+- **New packages (CODE-02, the owner's yes of 13 December 2026, this module only):** RapidOcrNet 4.2.0 (with the PP-OCRv5 models), Microsoft.ML.OnnxRuntime 1.32.0, SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.4, PdfPig 0.1.16; `THIRD-PARTY.md` lists their licences. The app's image grows only when it references the module (the models alone are about 14 MB).
+
+- **`PageBody.Place(path)` (decision 570).** A page names the place that holds it (a detail page opened from "Today" calls `Place("/today")` after checking its own `from`); the shell marks it only when this person may see that place, else the longest matching path holds the page as before.
+- **A hint names its thing, with no text in the cookie (decision 571).** `PageResult.Redirect(to, key, values, action, item: new HintItem("item", id))`; the app registers a scoped `IHintNames` (`NameOf(kind, id, caller, ct)`, the title only if the caller may read it); the hint's text shows it where it has `{name}` (cut to 40 characters, written as text), else the text `<key>.plain`. Whole numbers and the one reference are all the cookie carries. The start app's delete says "Entry “…” deleted" (`hint.deleted`, `hint.deleted.plain`).
+
+- An app can offer a third interface language (decision 561): `BaseAppOptions.Languages` (default `["de","en"]`, an app adds `"id"`) and its own `texts/id.txt`; a key the file lacks reads as English, de and en stay complete, and a listed language without a file stops the start.
+- The language choice (menu, appearance card, `/preferences`), the sign-out language cookie and the `Accept-Language` pick allow exactly the app's languages; an `id` page says `lang="id"` and writes numbers, dates, weekdays and "5 menit lalu" as id-ID does (decision 562). Base texts without an Indonesian line read as English. A language other than de, en, id needs `lang.<code>` in de and en.
+- The start app ships a few Indonesian texts (`Texts/id.txt`) that only apps listing `id` use; it stays at German and English itself (decision 563).
+
+- **Contract §4, capabilities between apps (decision 560, docs only):** a provider may answer a row of something shared with the asking person, marked `shared: true`, with `person` = the asking person's `sub`, so the consumer's drop rule stays one line.
+- **Table: Escape clears the chosen rows of an explorer table also outside select mode** (decision 559), also when the page's action pill shows the choice; an open menu, dropdown or dialog still takes the key first.
+- **A JPEG may have 200 megapixels (FILE-06, decision 558).** Thumbnails and the pictures of an AI call read their pixel limit from one place, `PictureLimits`: 200 MP for a JPEG (decoded with shrink-on-load), 40 MP for png, gif and webp. **Breaking (small):** the public constant `FileThumbnails.MaxPixels` is gone; the limits are internal now and stand in FILE-06.
+- **The person's switch "The AI may use my tools" (TOOL-02, decision 557).** Setting `ai.tools` (`on`/`off`) on /settings/ai-tools; `BaseAppOptions.AiToolsOffByDefault` (default false: nothing changes for an existing app) starts it off. A call through a token or the hub is refused `tools_off` while it is off (`tools/list` still lists, browser pages are never refused). `Caller.AiTools` carries the value (found with the session or the token, no trip of its own); `FormSwitch` takes `Words` for a label with `{app}`.
+- **`ServiceInfo.NoUndo` (TOOL-06, decision 556).** A write that cannot be undone by its nature (Mail's send) says `NoUndo = true`, allowed only with `Danger = Danger.Dangerous` (the start stops otherwise). It is recorded like any tool write, but its history line cannot be undone (`tool_no_undo`), /settings/ai-activity shows "Cannot be undone" instead of Undo, and tools/list marks it `_meta.noUndo: true`.
+- **The AI takes pictures** (AI-01, decision 555): `ai.AskAsync(person, purpose, system, text, images, ct)` with `AiImage(mediaType, bytes)`; four pictures at most, png, jpeg, webp or gif; a large picture (over 4 MB or 2048 px) is shrunk before it is sent and an unreadable one is refused with `ai_unsupported_input`; the hub's refusals are the new codes `ai_files_not_allowed` and `ai_unsupported_input` (texts in German and English; `files_not_allowed` was `ai_failed` before). The text-only call is unchanged.
 
 - **CODE-07: no stopgaps in apps (decision 574).** An app no longer builds a missing base part itself; it tells the base chief and the base delivers it with priority as a dev tag. Existing stopgaps are replaced and removed.
 

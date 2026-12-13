@@ -113,9 +113,10 @@ render "$BASE_SRC/templates/app/CHANGELOG.md" "$target/CHANGELOG.md"
 mkdir -p "$target/scripts"
 for f in walkthrough-seed.sql walkthrough-pages.txt; do [ ! -f "$start/$f" ] || { render "$start/$f" "$target/scripts/$f"; sed -i "s/$START_APP_ID/$name/g" "$target/scripts/$f"; }; done   # the seed names the app id too (its notifications, decision 399)
 render "$BASE_SRC/templates/app/Directory.Build.props" "$target/Directory.Build.props"
-# the solution: the app, its tests and every module the copy of the base has
+# the solution: the app, its tests and every module the copy of the base has (except the optional Base.Ocr)
 render "$BASE_SRC/templates/app/app.slnx" "$target/$ns.slnx"
-for m in "$target"/base/src/*/; do printf '    <Project Path="base/src/%s/%s.csproj" />\n' "$(basename "$m")" "$(basename "$m")"; done > "$BASE_TMP/projects"
+# Base.Ocr (OCR-01) is optional: an app that reads text from pictures adds its project and the reference itself, so no other app restores, builds or ships its packages
+for m in "$target"/base/src/*/; do [ "$(basename "$m")" = Base.Ocr ] || printf '    <Project Path="base/src/%s/%s.csproj" />\n' "$(basename "$m")" "$(basename "$m")"; done > "$BASE_TMP/projects"
 sed -i -e "/<!--BASE_PROJECTS-->/{r $BASE_TMP/projects" -e 'd}' "$target/$ns.slnx"
 mkdir -p "$target/.github/workflows"
 render "$BASE_SRC/templates/app/build.yml" "$target/.github/workflows/build.yml"
