@@ -10,6 +10,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **A window snaps like in Windows 11 (decision 723).** Drag a window to the left or right edge for a half, to a corner for a quarter, to the top to fill the work area; rest the pointer on the maximise button (400 ms) and a small picker shows halves, thirds and quarters, a click on a zone snaps the window there. `Alt+Shift+arrows` step through the same places (Left/Right a half, Up/Down from a half a quarter). New window states `tl`, `tr`, `bl`, `br`, `third1` to `third3` next to `left` and `right` (`DeskWindow.States`, checked by the rule of `desk.windows`); texts `desk.snap_layouts` and `desk.zone_*`. Without script the desk is as before. A state saved by an older version still reads.
 
+- **Windows move smoothly (decision 724).** A dragged window is shifted by `translate` (the compositor, no layout) in one write per frame (`requestAnimationFrame`) and written back as its place on drop; a resize is written once a frame. A snap, a maximise, a restore and a minimise are short transitions (0.22 s; fade and shrink to the taskbar); none under `prefers-reduced-motion`.
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*

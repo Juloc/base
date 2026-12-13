@@ -761,12 +761,26 @@ class BDesk extends HTMLElement {
     const minH = Math.min(200, rect.height * 0.9) / rect.height;
     let started = false;
     let snap = null;
+    let frame = 0;                // the requestAnimationFrame of the pending write: the pointer may move many times a frame, the window is written once
+    let want = null;              // what the next frame writes: a shift in px (move) or a place (resize)
+    let shift = { x: 0, y: 0 };
+
+    // move: the window is shifted by the compositor (translate), nothing is laid out again; resize changes the box, so it is written once a frame
+    const paint = () => {
+      frame = 0;
+      if (!want) return;
+      if (mode === 'move') win.style.translate = `${want.x}px ${want.y}px`;
+      else this.#place(win, want);
+      want = null;
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(paint); };
 
     const move = (m) => {
       if (!started) {
         if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < SLOP) return;
         started = true;
         this.classList.add('dragging');
+        win.classList.add('moving');
         // a snapped or filling window is taken out under the pointer, by the same share of its width where it was held
         if (mode === 'move' && was !== 'normal') {
           this.#setState(win, 'normal');
@@ -779,7 +793,10 @@ class BDesk extends HTMLElement {
       const dx = (m.clientX - from.x) / rect.width;
       const dy = (m.clientY - from.y) / rect.height;
       if (mode === 'move') {
-        this.#place(win, { ...base, x: clamp(base.x + dx, 0, 1 - base.w), y: clamp(base.y + dy, 0, 1 - base.h) });
+        const x = clamp(base.x + dx, 0, 1 - base.w), y = clamp(base.y + dy, 0, 1 - base.h);
+        shift = { x: (x - base.x) * rect.width, y: (y - base.y) * rect.height };
+        want = shift;
+        later();
         snap = this.#zoneAt(m.clientX - rect.left, m.clientY - rect.top, rect);
         this.#show(snap);
         return;
@@ -789,7 +806,8 @@ class BDesk extends HTMLElement {
       if (edge.includes('s')) h = clamp(base.h + dy, minH, 1 - base.y);
       if (edge.includes('w')) { x = clamp(base.x + dx, 0, base.x + base.w - minW); w = base.x + base.w - x; }
       if (edge.includes('n')) { y = clamp(base.y + dy, 0, base.y + base.h - minH); h = base.y + base.h - y; }
-      this.#place(win, { x, y, w, h });
+      want = { x, y, w, h };
+      later();
     };
 
     const end = (cancelled) => {
@@ -797,11 +815,21 @@ class BDesk extends HTMLElement {
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', cancel);
       removeEventListener('keydown', esc, true);
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
       this.classList.remove('dragging');
       this.#show(null);
       this.#drag = null;
-      if (!started) return;
-      if (cancelled) { this.#setState(win, was); this.#place(win, this.#geomOf(base)); } else if (mode === 'move' && snap) this.#setState(win, snap);
+      if (!started) { win.classList.remove('moving'); return; }
+      // written back: the shift becomes the place of the window (a cancelled move goes back to where it was); a snap is set one frame later, so it glides from where the window was dropped
+      if (cancelled) { win.style.translate = ''; this.#setState(win, was); this.#place(win, this.#geomOf(base)); win.classList.remove('moving'); }
+      else if (mode === 'move') {
+        const g = { ...base, x: clamp(base.x + shift.x / rect.width, 0, 1 - base.w), y: clamp(base.y + shift.y / rect.height, 0, 1 - base.h) };
+        win.style.translate = '';
+        this.#place(win, g);
+        const to = snap;
+        requestAnimationFrame(() => { win.classList.remove('moving'); if (to) { this.#setState(win, to); this.#sync(true); } });
+      } else { if (want) this.#place(win, want); win.classList.remove('moving'); }
       this.#sync(true);
     };
     const up = () => end(false);
