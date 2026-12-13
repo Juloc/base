@@ -122,10 +122,10 @@ public class ThirdLanguageTests
     }
 
     [Fact]
-    public async Task The_start_app_offers_id_and_a_person_in_id_gets_lang_id_and_the_english_fallback()
+    public async Task The_start_app_with_id_listed_offers_it_and_a_person_in_id_gets_lang_id_and_the_english_fallback()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Languages = ["de", "en", "id"] });
         var member = await kit.AddPersonAsync("Test Person", "member", "id");
         var page = await kit.Client.SendAsync(kit.Get("/items", member.Token));
         var html = await StartAppKit.Html(page);
@@ -143,10 +143,10 @@ public class ThirdLanguageTests
     }
 
     [Fact]
-    public async Task An_app_without_id_refuses_the_preference_id_and_a_listed_language_without_a_file_stops_the_start()
+    public async Task The_start_app_by_default_refuses_the_preference_id_and_a_listed_language_without_a_file_stops_the_start()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using (var kit = await StartAppKit.StartAsync(db, options: o => o with { Languages = ["de", "en"] }))
+        await using (var kit = await StartAppKit.StartAsync(db, options: o => o))
         {
             var member = await kit.AddPersonAsync("Test Person", "member");
             var refused = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "id"), new("next", "/")]));
