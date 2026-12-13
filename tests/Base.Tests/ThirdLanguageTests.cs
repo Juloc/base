@@ -127,14 +127,15 @@ public class ThirdLanguageTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Languages = ["de", "en", "id"] });
         var member = await kit.AddPersonAsync("Test Person", "member", "id");
-        var page = await kit.Client.SendAsync(kit.Get("/items", member.Token));
+        var page = await kit.Client.SendAsync(kit.Get("/", member.Token));
         var html = await StartAppKit.Html(page);
         Assert.True(page.IsSuccessStatusCode, $"status {(int)page.StatusCode}");
         Assert.Contains("<html lang=\"id\"", html);
         Assert.Contains("Daftar", html);                                  // the start app's own Indonesian line
         Assert.Contains("Things to remember", html);                      // a text without an Indonesian line reads as English
-        // the language menu offers id too
-        Assert.Contains("value=\"id\"", html);
+        // the appearance settings offer id too (the language choice lives there, decision 487)
+        var look = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));
+        Assert.Contains("value=\"id\"", look);
 
         var set = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "de"), new("next", "/")]));
         Assert.Equal(System.Net.HttpStatusCode.SeeOther, set.StatusCode);
@@ -151,7 +152,7 @@ public class ThirdLanguageTests
             var member = await kit.AddPersonAsync("Test Person", "member");
             var refused = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "id"), new("next", "/")]));
             Assert.Equal(System.Net.HttpStatusCode.BadRequest, refused.StatusCode);
-            var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/items", member.Token)));
+            var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
             Assert.DoesNotContain("value=\"id\"", html);
         }
         await using var db2 = await TestDb.CreateAsync(migrate: false);
