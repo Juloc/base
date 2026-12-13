@@ -4638,3 +4638,7 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
+
+/* ---- Path share page (decision 687) ---- */
+/* the picture on the public page of a link to a file an app reaches by path: as wide as the card, never wider */
+.share-pic img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: calc(14px * var(--r-k)); }
