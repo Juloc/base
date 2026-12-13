@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
+
+*Work outside a request: service calls for jobs, timed jobs and a leased queue (decisions 624 to 626, SVC-01).*
+
+- **`SystemCalls` (decision 624).** `RunAsync(service, input, ct)` runs an `Area.System` service; `RunAsAsync(personId, service, input, ct)` runs a User or Admin service as that person with their role read fresh, through the same pipeline as a request. New `Via.Job`: no session; the gate inside a write checks that the person still exists, is active and keeps the role. A job never runs a Dangerous or Critical service, a step-up, a service that spends a proof, a secret, `NoUndo`, `Restore`, a service of the accounts or one of the areas Public and Door (`job.refused`, `JobRule`). **Breaking (small):** the enum `Via` has a fifth value `Job`; an app that switches on `Via` without a default must look at it. The new `IJobCallerReader` is implemented by `SessionAccess`; an app with its own `ISessionGate` that is used with `AddServices<T>` gets `SystemCalls.RunAsAsync` only when its `T` implements it too.
+- **Timed jobs (decision 625).** `services.AddTimedJob(name, every, run)`; one hosted `JobRunner` (grain 1 minute, `JobOptions`), a tick lock per database and schema, the table `base_job_state` (migration `web/006_job_state.sql`), back-off `max(every, grain) * 2^(n-1)` up to 24 hours (`JobBackoff`), `JobWake.Wake()`, the health signal `runner.job_failed`, a code and never the exception's text in the table. `Result.OrThrow()` and `JobFailedException` turn a service's error into a failed job with its code.
+- **A leased queue (decision 626).** `JobQueue.EnqueueAsync(tx, kind, key, payload, runAt?, personId?)` in the caller's write (one live job per kind and key), `services.AddJobHandler<T>(kind, maxAttempts, parallel)`, `JobWorkers` (take with `for update skip locked`, a lease that is renewed, an expired lease counts as an attempt), `JobLease.FenceAsync(tx)`, back-off and `failed` at the last attempt, a sweep of done jobs after 7 days (timed job `base.jobs_sweep`); the table `base_jobs` (migration `web/007_jobs.sql`). Payloads, keys and error texts are never logged. The hosted runner and workers start with every app that calls `AddBase`; with no job and no handler they do nothing but sleep.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
