@@ -306,7 +306,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Item bar over the pages of one thing", "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page for another item, so it works without script), a line of facts (a wrapped line under the bar, hidden below 900 px), the Live mark (a dot and the word, never colour alone) and icon buttons that lead somewhere (aria-label and title from a text key, 44 px on a phone). The second bar has no switch: a bold name with an icon and one summary fact that stays on the phone. Empty parts are not written. The words are the app's own texts (here: bar.live of the base and the catalogue's own).", typeof(ItemBar), typeof(BarFact), typeof(BarButton))]
+    [Example("Lists", "Item bar over the pages of one thing", "The bar over the pages of one item (decision 652, from the machine bar of Rechner): a switch between the items (Chips whose chips are links to the same page for another item, so it works without script), a line of facts (a wrapped line under the bar, hidden below 900 px), the Live mark (a dot and the word, never colour alone) and icon buttons that lead somewhere (aria-label and title from a text key, 44 px on a phone). The second bar has no switch: a bold name with an icon and one summary fact that stays on the phone. Empty parts are not written. The words are the app's own texts (here: bar.live of the base and the catalogue's own).", typeof(ItemBar), typeof(Markup), typeof(BarFact), typeof(BarButton))]
     private static IComponent ItemBarExample()
     {
         // show
@@ -320,7 +320,8 @@ internal static partial class CatalogueExamples
             Buttons = [new BarButton("/base/catalog", "refresh", "catalog.bar_restart"), new BarButton("/base/catalog", "power", "catalog.bar_stop")],
         };
         var all = new ItemBar { NameIcon = "monitor", Name = new BarFact("catalog.bar_all", ("n", "3")), Summary = new BarFact("catalog.bar_fact", ("what", "2 on, 1 off")) };
-        return new El(Tag.Div, one, all).Class("stack");
+        var up = new Markup((ref Html h) => { h.Duration(TimeSpan.FromHours(50)); h.Gap(); h.Rate(1_250_000); });   // a few lines need no class: Markup (decision 651)
+        return new El(Tag.Div, one, all, up).Class("stack");
         // end
     }
 
