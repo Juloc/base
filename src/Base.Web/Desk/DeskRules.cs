@@ -20,7 +20,7 @@ public static partial class DeskRules
 
     public static readonly string[] DockSides = ["bottom", "left", "right"];
     public static readonly string[] WidgetSizes = WidgetSize.All;
-    public static readonly string[] WindowStates = ["normal", "min", "max", "left", "right"];
+    public static readonly string[] WindowStates = [.. DeskWindow.States];
 
     /// <summary>An id of an app, a widget or a source: lower case, digits, dot, dash and underscore, 1 to 64 characters.</summary>
     [GeneratedRegex(@"^[a-z0-9][a-z0-9._-]{0,63}$")]

@@ -32,6 +32,18 @@ public class DeskTests
 
     // ---- the settings ----
 
+    private static string WinOf(string state) => "[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"" + state + "\"}]}]";
+
+    [Theory]
+    [InlineData("normal"), InlineData("min"), InlineData("max"), InlineData("left"), InlineData("right")]
+    [InlineData("tl"), InlineData("tr"), InlineData("bl"), InlineData("br")]
+    [InlineData("third1"), InlineData("third2"), InlineData("third3")]
+    public void A_window_may_be_snapped_to_a_half_a_third_or_a_quarter(string state) => Assert.NotNull(Normalize("desk.windows", WinOf(state)));
+
+    [Theory]
+    [InlineData("third4"), InlineData("zone:thirds:1"), InlineData("TL"), InlineData("top"), InlineData(""), InlineData("tl tr")]
+    public void A_state_that_is_no_place_of_the_work_area_is_refused(string state) => Assert.Null(Normalize("desk.windows", WinOf(state)));
+
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
