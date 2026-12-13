@@ -340,6 +340,11 @@ df="$app/Dockerfile"
 if [ -f "$df" ]; then
   if ! grep -qE '^HEALTHCHECK ' "$df"; then bad OPS-04 "Dockerfile has no HEALTHCHECK (the container asks /api/health)"
   elif grep -qE '^HEALTHCHECK .*"dotnet"' "$df"; then note "hint: the Dockerfile starts dotnet for its health check; the start app's asks with bash (0.4.7, much less CPU when idle)"; fi
+  # OPS-01: the server runs as an ordinary user (USER in the image); root only when the Dockerfile names its decision ("# root: decision <n>") and narrows itself (no-new-privileges and a bounding set), decision 576
+  if ! grep -qE '^USER +[^0r ]' "$df" || grep -qE '^USER +(0|root)\b' "$df"; then
+    if ! grep -qE '^# root: decision [0-9]+' "$df"; then bad OPS-01 "the image runs as root: an ordinary USER, or a line '# root: decision <n>' naming why (decision 576)"
+    elif ! grep -qE 'no-new-privs|no-new-privileges' "$df" || ! grep -qE 'bounding-set|cap-drop|--inh-caps' "$df"; then bad OPS-01 "the image runs as root with a reason, but without no-new-privileges and a narrowed set of capabilities (decision 576)"; fi
+  fi
 fi
 if [ -f "$app/CLAUDE.md" ]; then
   grep -q "base version: \*\*$app_version\*\*" "$app/CLAUDE.md" || bad CODE-07 "CLAUDE.md does not name the base version $app_version of the copy"
