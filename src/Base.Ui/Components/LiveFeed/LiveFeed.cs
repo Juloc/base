@@ -11,10 +11,10 @@ public readonly record struct FeedItem(Words Title, FeedTone Tone = FeedTone.Inf
 {
     // a plain text for the second line has its own constructors: the conversion of a string to Words would make a null text an empty line, here null stays null and writes no line
     public FeedItem(string Title, FeedTone Tone = FeedTone.Info, string? Sub = null, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null)
-        : this(Words.Data(Title), Tone, Sub is null ? null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
+        : this(Words.Data(Title), Tone, Sub is null ? (Words?)null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
 
     public FeedItem(Words Title, FeedTone Tone, string? Sub, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null)
-        : this(Title, Tone, Sub is null ? null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
+        : this(Title, Tone, Sub is null ? (Words?)null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
 }
 
 /// <summary>
