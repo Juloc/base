@@ -8,7 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
 
-- **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599).** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). A string still converts, so `new FeedItem("x", Sub: "y")` compiles as before.
+- **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599). Breaking.** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). A string still converts, so `new FeedItem("x", Sub: "y")` compiles as before, and a null text for `Sub` writes no line. **Breaking:** `FeedItem.Time` is now `At` (a moment), and `string t = item.Title` no longer compiles (`Title` is a `Words`).
 
 - **`TableGroup.Head` (decision 600).** A group's title may be a component (a text key, a count, marks); the plain `Title` stays the name of the fold button. Nothing breaks.
 

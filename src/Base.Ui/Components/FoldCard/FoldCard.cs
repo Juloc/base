@@ -21,7 +21,7 @@ public sealed class FoldCard(string titleKey, params IComponent[] body) : ICompo
     {
         
         h.Open(Tag.Details); h.Class("panel"u8); h.Class("fold-card"u8); if (Open) h.Flag(Attr.Open);
-        h.Open(Tag.Summary); h.Class("fold-toggle"u8);
+        h.Open(Tag.Summary); h.Class("fold-toggle"u8); if (Values is not null) h.Class("has-values"u8);
         Icon.Write(ref h, Ic.Down, "fold-chevron");
         Lead?.Write(ref h);
         h.Open(Tag.Span); h.Class("fold-text"u8);
