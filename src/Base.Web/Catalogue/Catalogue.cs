@@ -40,7 +40,7 @@ internal static class Catalogue
 
     public const string Path = "/base/catalog";
 
-    // the part that is being written (the page is written in one go on one thread): its actions say "from=<part>" so the answer goes back to its anchor, not to the top of the long page (K03, decision 543)
+    // the part that is being written (the page is written in one go on one thread): its actions say "from=<part>" so the answer goes back to its anchor, not to the top of the long page (K03, decision 545)
     [ThreadStatic] private static string? _from;
     [ThreadStatic] private static bool _single;
 
@@ -194,7 +194,7 @@ internal sealed class CataloguePage : Page
     public override ValueTask Load(PageContext c)
     {
         _only = c.Query("only");
-        // a demo link of a part (a sort link) comes with from=<part>: it goes back to the part's anchor (decision 543)
+        // a demo link of a part (a sort link) comes with from=<part>: it goes back to the part's anchor (decision 545)
         if (c.Query("from") is { } from && Catalogue.Back(from, _only) is var back && back != Catalogue.Path) c.Redirect(back);
         return ValueTask.CompletedTask;
     }
