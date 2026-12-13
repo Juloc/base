@@ -120,4 +120,42 @@ public class ThirdLanguageTests
         Assert.Equal("\"system\"", Normalize(Three, "\"system\""));
         Assert.Null(Normalize(Three, "\"fr\""));
     }
+
+    [Fact]
+    public async Task The_start_app_offers_id_and_a_person_in_id_gets_lang_id_and_the_english_fallback()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var member = await kit.AddPersonAsync("Test Person", "member", "id");
+        var page = await kit.Client.SendAsync(kit.Get("/items", member.Token));
+        var html = await StartAppKit.Html(page);
+        Assert.True(page.IsSuccessStatusCode, $"status {(int)page.StatusCode}");
+        Assert.Contains("<html lang=\"id\"", html);
+        Assert.Contains("Daftar", html);                                  // the start app's own Indonesian line
+        Assert.Contains("Things to remember", html);                      // a text without an Indonesian line reads as English
+        // the language menu offers id too
+        Assert.Contains("value=\"id\"", html);
+
+        var set = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "de"), new("next", "/")]));
+        Assert.Equal(System.Net.HttpStatusCode.SeeOther, set.StatusCode);
+        var back = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "id"), new("next", "/")]));
+        Assert.Equal(System.Net.HttpStatusCode.SeeOther, back.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_app_without_id_refuses_the_preference_id_and_a_listed_language_without_a_file_stops_the_start()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using (var kit = await StartAppKit.StartAsync(db, options: o => o with { Languages = ["de", "en"] }))
+        {
+            var member = await kit.AddPersonAsync("Test Person", "member");
+            var refused = await kit.Client.SendAsync(kit.Post("/preferences", member, member.FormToken, [new("lang", "id"), new("next", "/")]));
+            Assert.Equal(System.Net.HttpStatusCode.BadRequest, refused.StatusCode);
+            var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/items", member.Token)));
+            Assert.DoesNotContain("value=\"id\"", html);
+        }
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var e = await Assert.ThrowsAnyAsync<InvalidOperationException>(async () => { await using var _ = await StartAppKit.StartAsync(db2, options: o => o with { Languages = ["de", "en", "fr"] }); });
+        Assert.Contains("texts/fr.txt", e.Message);
+    }
 }
