@@ -55,7 +55,7 @@ public class ChartStackTests
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "Chart", "ChartStack.js"), Path.Combine(dir.FullName, "ChartStack.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "chart-stack.test.mjs"), Path.Combine(dir.FullName, "chart-stack.test.mjs"));
             File.WriteAllText(Path.Combine(dir.FullName, "cases.json"), JsonSerializer.Serialize(cases));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", dir.FullName]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "chart-stack.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);

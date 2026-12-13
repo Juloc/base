@@ -17,7 +17,7 @@ public class DialogHostTests
         {
             File.Copy(Repo.Path_("src", "Base.Ui", "Components", "DialogHost", "DialogUrl.js"), Path.Combine(dir.FullName, "DialogUrl.mjs"));
             File.Copy(Repo.Path_("tests", "Base.Tests", "js", "dialog-url.test.mjs"), Path.Combine(dir.FullName, "dialog-url.test.mjs"));
-            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", dir.FullName]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
+            var start = new System.Diagnostics.ProcessStartInfo(node!, ["--test", "dialog-url.test.mjs"]) { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = dir.FullName };
             using var proc = System.Diagnostics.Process.Start(start)!;
             var output = await proc.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);
             var error = await proc.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
