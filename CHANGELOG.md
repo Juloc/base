@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.7 (on dev; the release will be 2.0.1)
 
-- **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 723, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). Nothing breaks.
+- **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 723, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). An exception never lifts the server's own addresses, the gateways, the loopback or a tunnel address; `ParseNetworks` is strict (four-part IPv4, prefix not below /8 or /16, no loopback range, no IPv4 inside IPv6). In a container the host's other bridges and LAN address are not found (see SEC-09). Nothing breaks.
 
 ## 2.0.1-dev.6 (on dev; the release will be 2.0.1)
 

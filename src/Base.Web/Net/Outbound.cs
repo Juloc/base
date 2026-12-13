@@ -91,50 +91,115 @@ public static class Outbound
     {
         var a = Unwrap(address);
         if (Never(a) || !(rules.AllowPrivate || (Public(a) && !LocalNat64(address)))) return "outbound.private";
-        return rules.BlockOwn && IsOwn(a) && !(rules.OwnExceptions is { } exceptions && exceptions.Any(n => n.Contains(a))) ? "outbound.own_network" : null;
+        if (!rules.BlockOwn) return null;
+        if (IPAddress.IsLoopback(a) || Tunnel(a)) return "outbound.own_network";             // no exception lifts the loopback or a tunnel address
+        var own = OwnNetworks();
+        if (own.Any(n => n.PrefixLength == (a.AddressFamily == AddressFamily.InterNetwork ? 32 : 128) && n.Contains(a))) return "outbound.own_network";    // an own address or a gateway: never lifted
+        return own.Any(n => n.Contains(a)) && !(rules.OwnExceptions is { } exceptions && exceptions.Any(n => n.Contains(a))) ? "outbound.own_network" : null;
     }
 
-    /// <summary>The own networks are read at most this often (Docker networks come and go).</summary>
-    private static readonly TimeSpan OwnNetworksAge = TimeSpan.FromSeconds(30);
-    private static readonly object OwnLock = new();
-    private static IReadOnlyList<IPNetwork> _ownNetworks = [];
-    private static long _ownRead;
+    /// <summary>6to4 (2002::/16), Teredo (2001::/32) and SIIT (<c>::ffff:0:a.b.c.d</c>): addresses that carry another address inside; BlockOwn refuses them outright.</summary>
+    private static bool Tunnel(IPAddress a)
+    {
+        if (a.AddressFamily != AddressFamily.InterNetworkV6) return false;
+        var b = a.GetAddressBytes();
+        return (b[0] == 0x20 && b[1] == 0x02) || (b[0] == 0x20 && b[1] == 0x01 && b[2] == 0 && b[3] == 0)
+            || (b[..8].All(x => x == 0) && b[8] == 0xff && b[9] == 0xff && b[10] == 0 && b[11] == 0);
+    }
 
-    /// <summary>Only for tests: the own networks given by the test instead of the interfaces (no cache), for the calls of this async flow.</summary>
+    private static readonly OwnNetworkCache OwnCache = new(ReadInterfaces, TimeSpan.FromSeconds(30));     // read at most every 30 s (Docker networks come and go)
+
+    /// <summary>
+    /// Only for tests: the own networks given by the test instead of the interfaces (no cache), for the calls of this async flow. A /32 or /128 entry stands for an own address
+    /// or a gateway: an exception never lifts it.
+    /// </summary>
     internal static readonly AsyncLocal<Func<IReadOnlyList<IPNetwork>>?> TestOwnNetworks = new();
 
-    /// <summary>Whether the unwrapped address is this machine's loopback or inside a network of one of its interfaces.</summary>
-    private static bool IsOwn(IPAddress a) => IPAddress.IsLoopback(a) || OwnNetworks().Any(n => n.Contains(a));
+    /// <summary>
+    /// The networks of this machine's interfaces: each unicast address with its prefix and as an address of its own (a /32 or /128), and each gateway as an address of its own
+    /// (<see cref="OwnNetworkCache"/> reads them at most every 30 s).
+    /// </summary>
+    private static IReadOnlyList<IPNetwork> OwnNetworks() => TestOwnNetworks.Value is { } test ? test() : OwnCache.Get();
 
-    private static IReadOnlyList<IPNetwork> OwnNetworks()
+    /// <summary>
+    /// A cache of a read that can fail: the read happens outside the lock and only the swap of the result is locked; a read that failed (<c>Complete</c> false: the list or an interface threw)
+    /// never replaces a good list, and with none the result serves that one call and is not kept (the next call reads again).
+    /// </summary>
+    internal sealed class OwnNetworkCache(Func<(List<IPNetwork> Found, bool Complete)> read, TimeSpan age)
     {
-        if (TestOwnNetworks.Value is { } test) return test();
-        lock (OwnLock)
+        private readonly object _lock = new();
+        private IReadOnlyList<IPNetwork>? _good;
+        private long _at;
+
+        public IReadOnlyList<IPNetwork> Get()
         {
-            if (_ownRead != 0 && Stopwatch.GetElapsedTime(_ownRead) < OwnNetworksAge) return _ownNetworks;
-            var found = new List<IPNetwork>();
+            lock (_lock)
+                if (_good is { } cached && Stopwatch.GetElapsedTime(_at) < age) return cached;
+            var (found, complete) = read();
+            lock (_lock)
+            {
+                if (complete) { _good = found; _at = Stopwatch.GetTimestamp(); return found; }
+                return _good ?? found;
+            }
+        }
+    }
+
+    private static (List<IPNetwork> Found, bool Complete) ReadInterfaces()
+    {
+        var found = new List<IPNetwork>();
+        var complete = true;
+        NetworkInterface[] nics;
+        try { nics = NetworkInterface.GetAllNetworkInterfaces(); }
+        catch (Exception) { return (found, false); }
+        foreach (var nic in nics)
+        {
             try
             {
-                foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+                var props = nic.GetIPProperties();
+                var mine = new List<IPNetwork>();
+                foreach (var unicast in props.UnicastAddresses)
                 {
-                    try
-                    {
-                        foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
-                        {
-                            var address = unicast.Address;
-                            var single = address.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
-                            found.Add(Network(address, unicast.PrefixLength is > 0 and var prefix && prefix <= single ? prefix : single));     // a prefix of 0 would be "everything": the address alone then
-                            found.Add(Network(address, single));
-                        }
-                    }
-                    catch (Exception) { /* an interface that throws is skipped */ }
+                    var address = Unwrap(unicast.Address);
+                    var v4 = address.AddressFamily == AddressFamily.InterNetwork;
+                    var single = v4 ? 32 : 128;
+                    mine.Add(Network(address, EffectivePrefix(address, unicast.PrefixLength, v4 ? MaskOf(unicast) : null)));
+                    mine.Add(Network(address, single));
                 }
+                foreach (var gateway in props.GatewayAddresses)
+                {
+                    var address = Unwrap(gateway.Address);
+                    mine.Add(Network(address, address.AddressFamily == AddressFamily.InterNetwork ? 32 : 128));
+                }
+                found.AddRange(mine);
             }
-            catch (Exception) { /* no list: only the loopback is blocked */ }
-            _ownNetworks = found;
-            _ownRead = Stopwatch.GetTimestamp();
-            return _ownNetworks;
+            catch (Exception) { complete = false; /* an interface that throws is skipped, and the read is not kept */ }
         }
+        return (found, complete);
+    }
+
+    private static IPAddress? MaskOf(UnicastIPAddressInformation unicast)
+    {
+        try { return unicast.IPv4Mask; }
+        catch (Exception) { return null; }
+    }
+
+    /// <summary>The prefix of an interface address: the reported one; when it is 0 or invalid, for IPv4 the length of its mask (the leading one bits); else the address alone.</summary>
+    internal static int EffectivePrefix(IPAddress address, int reported, IPAddress? ipv4Mask)
+    {
+        var single = address.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
+        if (reported > 0 && reported <= single) return reported;
+        if (single == 32 && ipv4Mask is { AddressFamily: AddressFamily.InterNetwork })
+        {
+            var count = 0;
+            foreach (var x in ipv4Mask.GetAddressBytes())
+            {
+                if (x == 0xff) { count += 8; continue; }
+                for (var bit = 0x80; bit > 0 && (x & bit) != 0; bit >>= 1) count++;
+                break;
+            }
+            if (count > 0) return count;
+        }
+        return single;
     }
 
     /// <summary>The network of an address and a prefix length: the host bits are cleared (the scope of an IPv6 address is dropped).</summary>
@@ -148,7 +213,7 @@ public static class Outbound
 
     /// <summary>
     /// A list of networks that an administrator typed (for <see cref="OutboundRules.OwnExceptions"/>): CIDRs (<c>192.0.2.0/24</c>) or single addresses (a /32 or /128), separated by commas, spaces or new lines; at most 50.
-    /// Host bits of a CIDR are cleared. Every entry that is not a network is named in one error <c>outbound.networks</c> (the entries are in its <c>Fields</c> and its message); an empty text is an empty list.
+    /// Host bits of a CIDR are cleared. An IPv4 address is four dotted decimal parts; a prefix is not wider than /8 (IPv4) or /16 (IPv6); a range that holds the loopback and an IPv4 address inside an IPv6 one (mapped, NAT64, compatible) are refused. Every entry that is not a network is named in one error <c>outbound.networks</c> (the entries are in its <c>Fields</c> and its message); an empty text is an empty list.
     /// </summary>
     public static Result<IReadOnlyList<IPNetwork>> ParseNetworks(string? text)
     {
@@ -160,11 +225,14 @@ public static class Outbound
         {
             var slash = entry.IndexOf('/');
             var host = slash < 0 ? entry : entry[..slash];
-            if (!IPAddress.TryParse(host, out var ip) || host.Contains('%') || host.Any(char.IsWhiteSpace)) { wrong.Add(entry); continue; }
-            var single = ip.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
+            if (!(host.Contains(':') ? IPAddress.TryParse(host, out var ip) && !host.Contains('%') : DottedQuad(host, out ip))) { wrong.Add(entry); continue; }
+            var v4 = ip!.AddressFamily == AddressFamily.InterNetwork;
+            var single = v4 ? 32 : 128;
             var prefix = single;
-            if (slash >= 0 && !(int.TryParse(entry[(slash + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out prefix) && prefix <= single)) { wrong.Add(entry); continue; }
-            networks.Add(Network(ip, prefix));
+            if (slash >= 0 && !(int.TryParse(entry[(slash + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out prefix) && prefix >= (v4 ? 8 : 16) && prefix <= single)) { wrong.Add(entry); continue; }     // not wider than /8 or /16
+            var network = Network(ip, prefix);
+            if (network.Contains(IPAddress.Loopback) || network.Contains(IPAddress.IPv6Loopback) || Unwrap(network.BaseAddress).AddressFamily != ip.AddressFamily) { wrong.Add(entry); continue; }     // no loopback range, no IPv4 inside IPv6
+            networks.Add(network);
         }
         if (wrong.Count > 0)
             return new Error(ErrorKind.Invalid, "outbound.networks", "Not a network: " + string.Join(", ", wrong), wrong.Take(MaxNetworks).Distinct().ToDictionary(w => w, _ => "invalid"));
@@ -172,6 +240,16 @@ public static class Outbound
     }
 
     private const int MaxNetworks = 50;
+
+    /// <summary>An IPv4 address as four dotted decimal parts (no <c>192.0.2</c>, no <c>10</c>, no <c>3232235777</c>, no leading zeros).</summary>
+    private static bool DottedQuad(string text, out IPAddress? ip)
+    {
+        ip = null;
+        var parts = text.Split('.');
+        if (parts.Length != 4 || parts.Any(p => p.Length is 0 or > 3 || !p.All(char.IsAsciiDigit) || (p.Length > 1 && p[0] == '0') || int.Parse(p, System.Globalization.CultureInfo.InvariantCulture) > 255)) return false;
+        ip = IPAddress.Parse(text);
+        return true;
+    }
 
     /// <summary>Whether the address is this machine or a private network (127/8, ::1, 10/8, 172.16/12, 192.168/16, fc00::/7); an IPv4 address inside an IPv6 one is judged as the IPv4 address.</summary>
     public static bool IsPrivate(IPAddress address)
@@ -213,13 +291,19 @@ public static class Outbound
     /// <summary>Only for tests: names resolved by the test instead of DNS, for the calls of this async flow.</summary>
     internal static readonly AsyncLocal<Func<string, IPAddress[]>?> TestResolve = new();
 
+    /// <summary>The resolved addresses the socket may connect to: all of them when every one passes, none when one fails, or (with <see cref="OutboundRules.SkipRefused"/>) the ones that pass.</summary>
+    internal static IPAddress[] Select(IPAddress[] resolved, OutboundRules rules, bool plain)
+    {
+        bool Fits(IPAddress a) => IsAllowed(a, rules) && (!plain || IsPrivate(a));
+        return rules.SkipRefused ? resolved.Where(Fits).ToArray() : resolved.All(Fits) ? resolved : [];
+    }
+
     private static async Task<Socket> OpenAsync(string host, int port, OutboundRules rules, bool plain, CancellationToken ct)
     {
         var form = CheckHost(host, port, rules);
         if (!form.Ok) throw new OutboundRefusedException(form.Error!.Code, form.Error.Message);
         var resolved = TestResolve.Value is { } resolve ? resolve(host) : await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
-        bool Fits(IPAddress a) => IsAllowed(a, rules) && (!plain || IsPrivate(a));
-        var addresses = rules.SkipRefused ? resolved.Where(Fits).ToArray() : resolved.All(Fits) ? resolved : [];
+        var addresses = Select(resolved, rules, plain);
         if (resolved.Length == 0) throw new OutboundRefusedException("outbound.unresolved", "The name does not lead anywhere.");
         if (addresses.Length == 0)
             throw resolved.Any(a => Refusal(a, rules) == "outbound.own_network") ? new OutboundRefusedException("outbound.own_network", "The address belongs to the server itself or to its own networks.")
