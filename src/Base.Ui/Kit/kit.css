@@ -4774,7 +4774,7 @@ a.tg-block:hover { background: color-mix(in oklab, var(--cat, var(--accent)) cal
 .wk-n5 .wk-head, .wk-n5 .tg-week { grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
 .wk-n6 .wk-head, .wk-n6 .tg-week { grid-template-columns: 34px repeat(6, minmax(0, 1fr)); }
 /* three days or fewer: the columns are wide enough for the title (cut with an ellipsis) and the time on every width; seven days keep decision 364 */
-.wk-n1 .tg-week .tg-block, .wk-n2 .tg-week .tg-block, .wk-n3 .tg-week .tg-block { padding: 0 4px 0 8px; }
+@media (max-width: 599px) { .wk-n1 .tg-week .tg-block, .wk-n2 .tg-week .tg-block, .wk-n3 .tg-week .tg-block { padding: 0 4px 0 8px; } }     /* the phone only: the wide screen keeps the block's own padding */
 .wk-n1 .tg-week .tg-block > b, .wk-n2 .tg-week .tg-block > b, .wk-n3 .tg-week .tg-block > b { position: static; width: auto; height: auto; margin: 0; overflow: hidden; clip-path: none; white-space: nowrap; text-overflow: ellipsis; }
 .wk-n1 .tg-week .tg-block > span, .wk-n2 .tg-week .tg-block > span, .wk-n3 .tg-week .tg-block > span { display: block; }
 /* a part for a phone only or a wide screen only (no script) */
