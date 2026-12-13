@@ -193,11 +193,11 @@ public class DemoDeskTests
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.Contains("data-frame", html);
 
-        // the usual budget: no service call, at most three trips, 100 kB
+        // the usual budget (the demo desk declares 105 kB for the snap picker and a desk of its own): no service call, at most three trips
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
-        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 100_000);
-        Assert.Equal("calls=3, trips=3, kb=100", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 105_000);
+        Assert.Equal("calls=3, trips=3, kb=105, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
     }
 }
