@@ -267,7 +267,12 @@ public sealed partial class HubAi : IDisposable
         var hub = await _keys.GetAiAsync(ct);
         if (!hub.Complete) return (AiCodes.OffError(), null);
         if (system.Length + text.Length > MaxRequestChars) return (AiCodes.FailedError(), null);       // a bug of the caller: nothing is sent, nothing counted
-        if (images is not null && !AiImages.Acceptable(images)) return (AiCodes.UnsupportedInputError(), null);   // nothing is sent, nothing counted
+        if (images is not null)
+        {
+            // nothing is sent and nothing counted for a picture that is not one of the four types, one too many, one that cannot be read; a large one is made to fit first
+            if (!AiImages.Acceptable(images) || await AiImages.PrepareAsync(images, ct) is not { } ready) return (AiCodes.UnsupportedInputError(), null);
+            images = ready;
+        }
         if (!await TakeCallAsync(userId, ct)) return (AiCodes.LimitError(), null);                    // nothing goes to the hub
 
         var instance = await _settings.GetInstanceAsync(ct);
