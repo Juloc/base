@@ -627,6 +627,10 @@ public partial class Parts7aTests
         Assert.StartsWith("<details class=\"panel fold-card\"><summary", closed);
         Assert.Contains("<strong>Own &lt;title&gt;</strong>", closed);
         Assert.DoesNotContain("fold-extra", closed);
+        Assert.DoesNotContain("fold-values", closed);
+        // values stand inside the summary (so they show when folded), after the text and before the actions, encoded
+        var valued = R(new FoldCard("t.a", new Text("x")) { Values = new Text("1 <EUR>"), Actions = [new LinkButton("/x", "t.b", ButtonKind.Quiet)] });
+        Assert.Matches("</span><span class=\"fold-values\">1 &lt;EUR&gt;</span><div class=\"fold-extra\">.*</summary>", valued);
     }
 
     [Fact]

@@ -752,6 +752,7 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .fold-toggle > .fold-chevron { flex: none; width: 20px; height: 20px; color: var(--text-2); transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
 .fold-toggle[aria-expanded="true"] > .fold-chevron { transform: none; }
 .fold-toggle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: calc(22px * var(--r-k)); }
+.fold-values { flex: 0 1 auto; max-width: 50%; margin-left: auto; text-align: right; font-size: var(--text-s); font-variant-numeric: tabular-nums; color: var(--text-2); overflow-wrap: anywhere; }
 .fold-extra { display: flex; align-items: center; gap: var(--s2); flex: none; }
 .fold-body { padding: var(--s3) var(--s4) var(--s4); background: var(--surface-1); border-top: 1px solid var(--hair); }
 
