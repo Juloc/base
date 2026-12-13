@@ -31,7 +31,7 @@ public partial class ShellTests
         {
             var state = DeskState.Empty with
             {
-                Dock = _dock, Pinned = ["todo", "files"], Favourites = ["todo", "calendar"], Folders = [new DeskFolder("System", ["docker"])],
+                Dock = _dock, Pinned = ["todo", "files"], Favourites = ["todo", "calendar"], Folders = [new DeskFolder("System", ["docker", "files"])],
                 Windows = [new DeskWindow("todo", "/base/catalog", 0.1, 0.1, 0.4, 0.5, "normal")],
             };
             page.Title("settings.title").Desktop(new DeskFrame(state, DeskApps, "/probe-desk")
@@ -59,6 +59,9 @@ public partial class ShellTests
             Assert.Contains(part, html);
         Assert.Contains("popovertarget=\"d-start\"", html);       // the start button opens the browser's own popover: no script
         Assert.Contains("<time", html);                            // date and time
+        Assert.Contains("class=\"d-icons\"", html);                 // the wall has the person's grid as icons (decision 506)
+        Assert.True(html.IndexOf("class=\"d-icons\"", StringComparison.Ordinal) < html.IndexOf("class=\"d-win focus", StringComparison.Ordinal));     // under the windows
+        Assert.Contains("id=\"fo-dw-0\"", html);                    // the folder's panel, not the phone's id
         // the SHELL-01 frame is not there
         foreach (var gone in new[] { "class=\"shell\"", "class=\"side\"", "class=\"pill\"", "shell-tabs", "class=\"shell-head\"" })
             Assert.DoesNotContain(gone, html);

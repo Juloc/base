@@ -71,7 +71,7 @@ The owner (12 December): no side panel for details; each item has its own page.
 
 ![Desk at 1440](patterns/p-desk-1440.jpg)
 
-- **D1 Taskbar (PC).** One bar at the bottom: the start button, pinned apps, and the open windows grouped per app. Hovering shows a preview, and an app with several windows shows the list of its windows. The clock and the tray sit at the right. Everything that is open is in this one place.
+- **D1 Taskbar (PC).** One bar at the bottom: the start button, pinned apps, and the open windows grouped per app. Hovering shows a preview, and an app with several windows shows the list of its windows. The clock and the tray sit at the right. Everything that is open is in this one place. The wall carries the person's icons (a column from the top left); a click selects, a double-click or Enter opens.
 - **D2 Only windows.** After the sign-in there is no page that replaces the desk. Every place of an app, including the desk's own settings, store and approvals and base's account and people pages, opens as a window. A window may have a list of sections on its left, like the settings of Windows 11.
 - **D3 Windows on request.** An app inside a window can ask the desk to open another window with an address (a checked message), so it needs no tab row of its own. A link typed into the address bar opens the desk with that window.
 - **D4 Phone.** The home screen has several pages with dots, a wallpaper, and widgets placed in the grid. A swipe down from the top shows the notifications and quick settings. An open app fills the screen, and Back returns to the home screen. The recents list is the phone's "everything that is open".
