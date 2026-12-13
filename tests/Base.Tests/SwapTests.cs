@@ -51,6 +51,14 @@ public class SwapTests
     }
 
     [Fact]
+    public void A_tick_button_writes_the_optional_focus_key_on_its_button_only_when_given()
+    {
+        var html = Render(new TickButton("/t/1/tick", done: false, "common.save") { SwapParts = ["today"], SwapFocus = "item-7" });
+        Assert.Contains("<button class=\"tick-button\" type=\"submit\" data-swap-focus=\"item-7\"", html);
+        Assert.DoesNotContain("data-swap-focus", Render(new TickButton("/t/1/tick", done: false, "common.save") { SwapParts = ["today"] }));
+    }
+
+    [Fact]
     public void A_part_carries_its_name_written_by_the_server_and_a_bad_name_is_a_mistake_of_the_code()
     {
         Assert.Equal("<div class=\"swap-part\" data-swap=\"today-groups\"><p>x</p></div>", Render(new SwapPart("today-groups", new El(Tag.P, new Text("x")))));
