@@ -19,6 +19,8 @@ The hand-over page for the next chat. One base chief merges; app chats build mis
 - `pdf-render` (paper chat): PdfRender in Base.Ocr with the NEW package PDFtoImage 5.2.1 (native PDFium). Held: a new package needs the owner's own yes in the base chat (C-04) and a change to CODE-02. With his yes: merge, add the package to CODE-02, next free decision number (740).
 - `c2-files-paths` (2 of 4 review fixes) and `c2-bundle2` stay stopped with bundle 2.
 - Not looked at in a browser: Remote's MarkChoice symbols in the catalogue, NAS's WakeAsk (375/wide, the poll). The walkthrough last ran for dev.7.
+- Template: new-app.sh puts a folder `dev/` (screenshots.sh) at the app root, the same name as the branch `dev`, so `git diff dev` is ambiguous in every app (found by Kita): rename it (for example into `tools/`).
+- Kita builds A1 (audio file kinds, AudioPlayer) and A2 (print sheet in kit.css, show a printed page first: it changes how every app prints) on its own branches.
 - Decision numbers: the next free one is 740. App branches that still say 728 to 734 are renumbered at the merge.
 
 ## Next, in this order
