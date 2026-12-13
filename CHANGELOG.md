@@ -22,6 +22,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`ISqlRead` (decision 584).** `SqlScope` and `SqlTx` implement the new public `ISqlRead` (`Batch()` and `QueryAsync<T>`, the signatures they had): a function `Task<X> Read(ISqlRead sql, ...)` works on a page's read connection and inside a write's transaction; it cannot write.
 
+- **`Bin` for an owner key (decision 585).** `Bin.DeleteAsync/RestoreAsync(tx, table, id, ownerColumn, IReadOnlyCollection<Guid> owners, now, ct)` move a row to the bin and back when its owner column (say `owner_key`) is one of the keys the app passes (the households of the caller); empty keys touch nothing. The overloads for one person (`user_id`) are unchanged; the purge needs no owner.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
