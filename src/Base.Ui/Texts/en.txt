@@ -462,3 +462,4 @@ months.label = Done in {n} of the last 12 months
 shell.tag_admin = Admin
 shell.head_more = Menu
 shell.tabs_more = More
+bar.live = Live
