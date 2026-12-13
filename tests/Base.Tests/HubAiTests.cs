@@ -4,6 +4,7 @@ using Base.Core;
 using Base.Data;
 using Base.Service;
 using Base.Web;
+using Base.Web.Net;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -391,9 +392,9 @@ public class HubAiTests
         async Task<string?> Through(string inner, Func<string, IPAddress[]> resolve)
         {
             Assert.True((await w.ConnectAsync("https://hub.example", inner, TestAiHub.Key)).Ok);
-            HubDirectory.TestResolve.Value = resolve;
+            Outbound.TestResolve.Value = resolve;
             try { var r = await w.AskAsync(); return r.Ok ? null : r.Error!.Code; }
-            finally { HubDirectory.TestResolve.Value = null; }
+            finally { Outbound.TestResolve.Value = null; }
         }
         // allowed: plain http to a service of the stack that resolves to this machine; the hub gets the call
         Assert.Null(await Through(Http($"{Name()}:{port}"), _ => [IPAddress.Loopback]));
@@ -412,11 +413,11 @@ public class HubAiTests
 
         // the rules themselves
         foreach (var inside in new[] { "127.0.0.1", "::1", "10.0.0.1", "172.16.0.0", "192.168.0.0", "fd12::1", "::ffff:10.0.0.1", "64:ff9b::a00:1" })
-            Assert.True(HubDirectory.Inside(IPAddress.Parse(inside)) && HubDirectory.Allowed(IPAddress.Parse(inside)), inside);
+            Assert.True(Outbound.IsPrivate(IPAddress.Parse(inside)) && Outbound.IsAllowed(IPAddress.Parse(inside), HubDirectory.Rules), inside);
         foreach (var outside in new[] { IPAddress.Parse("203.0.113.7"), IPAddress.Parse("198.51.100.1"), new IPAddress(new byte[] { 172, 32, 0, 1 }), IPAddress.Parse("2001:db8::1"), IPAddress.Parse("64:ff9b::cb00:7107") })
-            Assert.False(HubDirectory.Inside(outside), outside.ToString());
+            Assert.False(Outbound.IsPrivate(outside), outside.ToString());
         foreach (var never in new[] { metadataV4, IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("fd00:ec2::23"), IPAddress.Parse("64:ff9b::a9fe:a9fe"), IPAddress.Parse("::a9fe:a9fe"), IPAddress.Parse("fe80::1"), IPAddress.Any, IPAddress.IPv6Any, new IPAddress(new byte[] { 224, 0, 0, 1 }), IPAddress.Parse("ff02::1") })
-            Assert.False(HubDirectory.Allowed(never), never.ToString());
+            Assert.False(Outbound.IsAllowed(never, HubDirectory.Rules), never.ToString());
         Assert.Null(HubKeyStore.NormalizeInnerUrl(Http("[fd00:ec2::254]:8080")));                     // and it cannot even be typed as the inner address
     }
 
@@ -701,9 +702,9 @@ public class HubAiTests
         async Task<string?> Through(string url, string? inner, Func<string, IPAddress[]> resolve)
         {
             Assert.True((await ConnectOwnAsync(w, url, inner, OwnKey)).Ok);
-            HubDirectory.TestResolve.Value = resolve;
+            Outbound.TestResolve.Value = resolve;
             try { var r = await w.AskAsync(); return r.Ok ? null : r.Error!.Code; }
-            finally { HubDirectory.TestResolve.Value = null; }
+            finally { Outbound.TestResolve.Value = null; }
         }
         Assert.Null(await Through("https://ai.example", Http($"{Name()}:{port}"), _ => [IPAddress.Loopback]));
         Assert.Single(ai.Chats);
