@@ -37,7 +37,7 @@ internal readonly record struct GateOutcome(bool Run, string Mode, string Code =
 /// a critical tool                             never runs through the door (critical_tool)
 /// mode Read on a write                        approval_needed
 /// mode Approved, Routine                      runs when the caller is the hub's and approved and the fingerprints are equal, else approval_mismatch (approval_needed without a hub caller)
-/// mode Approved, Dangerous                    as Routine: the person's press on the card is the confirmation, no second factor is asked (the owner, 13 Dec 2026, decision 575)
+/// mode Approved, Dangerous                    as Routine: the person's press on the card is the confirmation, no second factor is asked (the owner, 13 Dec 2026, decision 610)
 /// mode Chat, Routine                          runs when the caller is the hub's (the chat's yes is the right; the person's list is not asked), else approval_needed
 /// mode Chat, Dangerous                        approval_needed (with the preview): a chat's yes never covers a dangerous tool, whatever stp says
 /// mode Freed, Routine, list says free         runs

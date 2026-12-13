@@ -187,7 +187,7 @@ public sealed class HubTokens(HubDirectory directory, TimeProvider clock)
             if (p.Text("sub") is not { } sub || p.Text("azp") is not { } azp || cliId is null || cliName is null || mode is null
                 || p.Text("tool") is not { Length: <= 64 } tool || p.Text("args") is not { } args || !ArgsShape(args) || p.Text("jti") is not { Length: >= 22 } jti || !jti.All(JtiChar))
                 return No("claims");
-            // stp (optional, from hubs that still send it): present, it must be a JSON boolean; the app no longer asks for it, the person's press is the confirmation (decision 575)
+            // stp (optional, from hubs that still send it): present, it must be a JSON boolean; the app no longer asks for it, the person's press is the confirmation (decision 610)
             if (p.Raw("stp") is { } stp && stp.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return No("claims");
             // the mode chat (decision 394, TOOL-03): the chat, this app and the end of the yes are checked here, before anything runs; the claims of a chat mean nothing in another mode
             string? chat = null;

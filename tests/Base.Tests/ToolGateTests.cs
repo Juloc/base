@@ -49,7 +49,7 @@ public sealed class ToolGateTests
             Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, null, Right, null).Code);
             Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, tool, ToolMode.Approved, Right, null, null).Code);
         }
-        // no second factor (decision 575): an approved dangerous tool runs on the person's press like a routine one, with the right fingerprint only
+        // no second factor (decision 610): an approved dangerous tool runs on the person's press like a routine one, with the right fingerprint only
         Assert.True(ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, Right, null).Run);
         Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, Wrong, null).Code);
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(token, dangerous, ToolMode.Approved, Right, Right, null).Code);        // a token is never approved

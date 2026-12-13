@@ -178,7 +178,7 @@ public sealed class ToolStatementTests
         Guid[] items = [await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1 order by id limit 1", w.Mia.Id), await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1 order by id offset 1 limit 1", w.Mia.Id)];
         static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
 
-        // approved without stp: the person's press on the card is the confirmation (decision 575), the dangerous tool runs once
+        // approved without stp: the person's press on the card is the confirmation (decision 610), the dangerous tool runs once
         Assert.False(World.Result(await w.CallAsync("delete_item", new { id = items[0] }, mode: "approved")).IsError);
         Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
         // a hub that still sends stp: false or true is read as before, and it changes nothing
