@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **Contract §4, capabilities between apps (decision 560, docs only):** a provider may answer a row of something shared with the asking person, marked `shared: true`, with `person` = the asking person's `sub`, so the consumer's drop rule stays one line.
 - **Table: Escape clears the chosen rows of an explorer table also outside select mode** (decision 559), also when the page's action pill shows the choice; an open menu, dropdown or dialog still takes the key first.
 - **A JPEG may have 200 megapixels (FILE-06, decision 558).** Thumbnails and the pictures of an AI call read their pixel limit from one place, `PictureLimits`: 200 MP for a JPEG (decoded with shrink-on-load), 40 MP for png, gif and webp. **Breaking (small):** the public constant `FileThumbnails.MaxPixels` is gone; the limits are internal now and stand in FILE-06.
 - **The person's switch "The AI may use my tools" (TOOL-02, decision 557).** Setting `ai.tools` (`on`/`off`) on /settings/ai-tools; `BaseAppOptions.AiToolsOffByDefault` (default false: nothing changes for an existing app) starts it off. A call through a token or the hub is refused `tools_off` while it is off (`tools/list` still lists, browser pages are never refused). `Caller.AiTools` carries the value; `FormSwitch` takes `Words` for a label with `{app}`.
