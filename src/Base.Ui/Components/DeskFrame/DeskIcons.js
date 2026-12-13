@@ -8,6 +8,8 @@ const LONG_PRESS = 500;
 const SLOP = 8;
 const TILE = '.d-icons .tl';
 
+// <b-icons></b-icons> stands after the wall's icons and their menu; it carries the script (no shadow DOM) and is the only mark of it in the page
+function start() {
 const icons = document.querySelector('.d-icons');
 const box = document.querySelector('.d-icon-menu');
 const desk = icons?.closest('b-desk');
@@ -192,3 +194,9 @@ if (icons && box && desk) {
   });
   icons.addEventListener('dragend', () => { dragged = null; icons.querySelector('.drop-on')?.classList.remove('drop-on'); });
 }
+}
+
+customElements.define('b-icons', class extends HTMLElement {
+  #done = false;
+  connectedCallback() { if (!this.#done) { this.#done = true; start(); } }
+});
