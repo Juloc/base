@@ -193,6 +193,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public ToolDoorOptions Tools { get; init; } = new();
 
     /// <summary>
+    /// The person's switch "The AI may use my tools" (setting <c>ai.tools</c>, decision 557) is OFF until the person turns it on: a call through the tool door (a token or the hub) is refused <c>tools_off</c> until then. False (the default) leaves every existing app as it is:
+    /// the switch is on until the person turns it off. Browser pages are never refused.
+    /// </summary>
+    public bool AiToolsOffByDefault { get; init; }
+
+    /// <summary>
     /// The outside providers the app connects people to (OAuth 2 with PKCE S256, decision 367): Google first (<see cref="OutsideProviders.Google"/>). Null or no provider (the default): the doors <c>/outside/&lt;provider&gt;/connect</c> and <c>/callback</c> and the
     /// worker that revokes tokens are not there at all. The services and the tables are in every app.
     /// </summary>
