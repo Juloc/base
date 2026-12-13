@@ -5,6 +5,8 @@
 #   scripts/rules-index.sh           write both
 #   scripts/rules-index.sh --check   exit 1 when one of them is stale (the base's own check runs it)
 set -euo pipefail
+# one fixed locale (decision 618): awk counts bytes and sort orders the same on every machine (mawk here, gawk on the GitHub runner counted characters and cut a line one word earlier)
+export LC_ALL=C
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
