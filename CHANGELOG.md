@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+*check.sh runs the tests of an app still on xunit 2 (no Microsoft.Testing.Platform in global.json) as `dotnet test <project>` (decision 573).*
+
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
 
 *The walkthrough names a page it cannot fetch as a fault and walks on, instead of ending with a bare "Failed to fetch" (decision 572).*
