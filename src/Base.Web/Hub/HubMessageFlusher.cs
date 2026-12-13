@@ -233,7 +233,7 @@ public sealed class HubMessageFlusher : BackgroundService
                     await FlushAsync(stoppingToken);
                     if (_clock.GetUtcNow() - purged > TimeSpan.FromHours(1)) { await PurgeAsync(stoppingToken); purged = _clock.GetUtcNow(); }
                 }
-                catch (Exception e) when (e is not OperationCanceledException) { _log.LogWarning("The outbox of hub messages could not be worked ({Type}); it is tried again.", e.GetType().Name); }
+                catch (Exception e) when (!stoppingToken.IsCancellationRequested) { _log.LogWarning("The outbox of hub messages could not be worked ({Type}); it is tried again.", e.GetType().Name); }
             }
         }
         catch (OperationCanceledException) { /* the server stops */ }

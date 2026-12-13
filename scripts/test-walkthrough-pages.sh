@@ -25,6 +25,8 @@ out="$(parse "$tmp/status.txt")"
 check "a line '403 /path' names a page that answers that status on purpose; a line without the mark expects 200" bash -c 'grep -qx "/refused expects 403" <<< "$1" && grep -qx "/gone?x=1 expects 404" <<< "$1" && grep -qx "/about" <<< "$1" && grep -qx "200 /plain" <<< "$1"' _ "$out"
 out="$(parse "$src/samples/StartApp/walkthrough-pages.txt" in-base)"
 check "the start app's own file (in the base) reads as it did" bash -c 'grep -qx "/items/new" <<< "$1" && grep -qx "/settings/ai" <<< "$1" && grep -qx "start=/" <<< "$1"' _ "$out"
+out="$(DOTNET_NOLOGO=1 nice -n 10 dotnet run "$src/tools/walkthrough.cs" -- --pill-page 2>/dev/null)"
+check "the phone-pill check takes the first page that has a pill (a start page without one is a desk home), and finds none when no page has one" bash -c 'sed -n 1p <<< "$1" | grep -qx "pill /second" && sed -n 2p <<< "$1" | grep -qx "none -"' _ "$out"
 
 if [ "${#failed[@]}" -eq 0 ]; then echo "walkthrough pages: green"; exit 0; fi
 echo "walkthrough pages: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1
