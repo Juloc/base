@@ -49,7 +49,7 @@ function showToast(next) {
   announce((toast.querySelector('.toast-text')?.textContent ?? '').trim());
 }
 
-function swapIn(next, names, form) {
+function swapIn(next, names, form, had) {
   const pairs = [];
   for (const name of names) {
     const fresh = next.querySelector(PART(name)), old = document.querySelector(PART(name));
@@ -58,7 +58,7 @@ function swapIn(next, names, form) {
   if (!pairs.length) return false;
   // a sheet around the form is closed before anything is replaced, so a new copy of it never opens again
   form.closest('b-sheet')?.close?.();
-  const active = document.activeElement;
+  const active = had ?? document.activeElement;           // taken before the button was disabled: a disabled button loses the focus
   let place = null;                                     // the focus is put back at the same place of the same part
   const swapped = [];
   for (const { fresh, old } of pairs) {
@@ -85,6 +85,7 @@ async function post(form, submitter, names) {
     form.submit();                                      // a fault before anything was sent (fallback({ sent: false }))
     return;
   }
+  const had = document.activeElement;
   button?.setAttribute('disabled', '');
   let answer;
   try {
@@ -99,8 +100,10 @@ async function post(form, submitter, names) {
       ? new DOMParser().parseFromString(await answer.text(), 'text/html') : null;
     const x = scrollX, y = scrollY;
     const target = replaceTarget(answer.url, location.href);
-    if (!next || !swapIn(next, names, form)) throw new Error('not swapped');
+    if (!next || !swapIn(next, names, form, had)) throw new Error('not swapped');
     button?.removeAttribute('disabled');
+    // the button kept its place outside the parts: it gets the focus back that disabling took from it
+    if (had === button && button?.isConnected && (document.activeElement === document.body || !document.activeElement)) button.focus({ preventScroll: true });
     if (target) history.replaceState(history.state, '', target);
     // the place stays: now, after the layout of the swapped parts, and on the next frames (the toast or an image may lay out later)
     scrollTo(x, y);
