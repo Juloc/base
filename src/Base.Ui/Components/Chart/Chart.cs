@@ -406,12 +406,12 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         }
     }
 
-    // the address a tap chooses a day by: a path of this site, never another address (a "//" or "/\\" is another site's), with the place for the day, and a day on every place
+    // the address a tap chooses a day by: a path of this site, never another address (a "//" is another site's, and a backslash is read as "/" by a browser), with the place for the day, and a day on every place
     private void CheckAddress()
     {
         if (ChooseAddress is null) return;
         var a = ChooseAddress;
-        if (a.Length == 0 || a[0] != '/' || (a.Length > 1 && a[1] is '/' or '\\') || a.Any(char.IsControl) || a.Contains(' ') || !a.Contains("{day}", StringComparison.Ordinal))
+        if (a.Length == 0 || a[0] != '/' || a.Contains('\\') || (a.Length > 1 && a[1] == '/') || a.Any(char.IsControl) || a.Contains(' ') || !a.Contains("{day}", StringComparison.Ordinal))
             throw new ArgumentException("ChooseAddress is a local path (\"/\" but not \"//\") with {day} in it.", nameof(ChooseAddress));
         if (Days is null)
             for (var i = 0; i < points.Count; i++)

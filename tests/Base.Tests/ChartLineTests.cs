@@ -141,7 +141,7 @@ public class ChartLineTests
     public void ChooseAddress_must_be_a_local_path_with_day()
     {
         Chart Make(string? address, bool days = true) => new("cd", [new("A")], Enumerable.Range(0, 3).Select(i => new ChartPoint("P" + i, [i + 1.0]) { Day = days ? new DateOnly(2026, 12, 10 + i) : null }).ToArray()) { Kind = ChartKind.Line, ChooseAddress = address };
-        foreach (var bad in new[] { "https://example.com/{day}", "//example.com/{day}", "/\\example.com/{day}", "/forecast", "forecast/{day}", "", "/a b/{day}", "javascript:{day}" })
+        foreach (var bad in new[] { "https://example.com/{day}", "//example.com/{day}", "/\\example.com/{day}", "/a\\b/{day}", "/forecast", "forecast/{day}", "", "/a b/{day}", "javascript:{day}" })
             Assert.Throws<ArgumentException>(() => Render(Make(bad)));
         Assert.Throws<ArgumentException>(() => Render(Make("/forecast?day={day}", days: false)));       // a place without a day has none to go to
         var html = Render(Make("/forecast?day={day}"));
