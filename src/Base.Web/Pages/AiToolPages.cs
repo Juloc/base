@@ -13,7 +13,7 @@ namespace Base.Web.Pages;
 /// texts of the app, <c>aitool.&lt;tool&gt;.title</c> and <c>.text</c>, in German and English (the start checks that they are there).
 /// </summary>
 [Page(AiToolsPage.Address, Permissions.Session, MaxBody = 4096)]
-internal sealed class AiToolsPage(ReadFreedTools read, ReadAiToolsSwitch readSwitch, SaveSettings save, BaseAppOptions options) : Page
+internal sealed class AiToolsPage(ReadFreedTools read, SaveSettings save, BaseAppOptions options) : Page
 {
     public const string Address = "/settings/ai-tools";
 
@@ -41,9 +41,7 @@ internal sealed class AiToolsPage(ReadFreedTools read, ReadAiToolsSwitch readSwi
         var result = await c.Run(read, default);
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _tools = result.Value;
-        var on = await c.Run(readSwitch, default);
-        if (!on.Ok) { c.Fail(on.Error!); return; }
-        _on = on.Value;
+        _on = AiToolsSwitch.IsOn(c.Caller!.AiTools, options.AiToolsOffByDefault);          // came with the person's session: no trip of its own
     }
 
     /// <summary>The person's switch "The AI may use my tools in {app}" (decision 557): saved through the settings service like every setting of the person.</summary>
