@@ -132,4 +132,16 @@ public sealed class ToolArgsTests
             Assert.Equal(fits, ToolArgs.NumberFits(d.RootElement));
         }
     }
+
+    [Fact]
+    public void The_public_fingerprint_refuses_what_the_RFC_forbids_with_a_FormatException_that_says_why()
+    {
+        static string Why(string json) { using var d = JsonDocument.Parse(json); return Assert.Throws<FormatException>(() => ToolArgs.Fingerprint(d.RootElement)).Message; }
+        Assert.Contains("twice", Why("""{"a":1,"a":2}"""));
+        Assert.Contains("not valid Unicode", Why("{\"a\":\"\\ud800\"}"));
+        Assert.Contains("finite", Why("""{"n":[1e999]}"""));
+        // a good call gives the same fingerprint as the text form, also with the arguments of a nested list
+        using var ok = JsonDocument.Parse("""{"b":[1,{"y":2,"x":1}],"a":"é"}""");
+        Assert.Equal(ToolArgs.Fingerprint("""{"a":"é","b":[1,{"x":1,"y":2}]}"""), ToolArgs.Fingerprint(ok.RootElement));
+    }
 }

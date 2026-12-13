@@ -54,6 +54,7 @@ if [ "$code" -eq 0 ]; then
   exit 0
 fi
 gh run view "$id" --log-failed >>"$log" 2>&1
+sed -i -E 's/\x1b\[[0-9;?]*[A-Za-z]//g' "$log"          # colour codes off, so the grep below finds the failing lines (decision 620)
 # the lines that name a failure (a failed test, a compiler error, a failed step), else the end of the log
 if grep -qE 'failed |: error |^error|FAIL' "$log"; then grep -E 'failed |: error |^error|FAIL' "$log" | head -n 40 | sed 's/^/       /'
 else tail -n 40 "$log" | sed 's/^/       /'; fi

@@ -196,7 +196,7 @@ public partial class ComponentTests
         Assert.StartsWith("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open><div class=\"sheet-head\"><h1 class=\"sheet-title\" id=\"sheet-title\">Alpha &lt;&amp;&gt;</h1>"
             + "<a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Close\" title=\"Close\">", html);
         Assert.Contains("<div class=\"sheet-body\"><p>body</p></div><div class=\"sheet-foot\"><div class=\"sheet-foot-start\"><a class=\"btn ghost dgo\" href=\"/del\">Beta</a></div>"
-            + "<div class=\"sheet-foot-end\"><a class=\"btn ghost\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div></dialog>", html);
+            + "<div class=\"sheet-foot-end\"><a class=\"btn ghost\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div><i class=\"sheet-end\" hidden></i></dialog>", html);       // the mark that the whole card was read comes last (decision 722)
         Assert.DoesNotContain("sheet-foot-start", Render(new DialogCard("t.a", "/back", [], [], [])));
         Assert.Contains("sheet as-page size-s", Render(new DialogCard("t.a", "/back", [], [], [], 's')));
     }

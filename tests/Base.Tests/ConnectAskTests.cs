@@ -8,6 +8,7 @@ using Base.Accounts;
 using Base.Core;
 using Base.Data;
 using Base.Web;
+using Base.Web.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -394,6 +395,10 @@ public class ConnectAskTests
         var row = await w.ADb.Data.QueryAsync("select kind, key_sealed, signin_issuer, ai_base, base_url from app_connections", r => (r.GetString(0), r.IsDBNull(1), r.GetString(2), r.GetString(3), r.GetString(4)), World.Ct);
         Assert.Equal(("hub", true, Granter, AiAddress, Granter), Assert.Single(row));              // the hub's key lives with the hub's settings; the row remembers what the connect made
         Assert.Equal(hub.Key, (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key);  // the hub's origin hands out the hub's one key (decision 416)
+        var byHub = (await w.Get<AppConnections>().GetHubAsync(World.Ct))!;                              // the same connection without the origin (decision 580)
+        var byOrigin = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!;
+        Assert.Equal((byOrigin.Origin, byOrigin.Base, byOrigin.Key), (byHub.Origin, byHub.Base, byHub.Key));
+        Assert.Equal(byOrigin.Scopes, byHub.Scopes);
 
         // nothing is stored in clear: settings, rows, history, log
         var everything = string.Join(' ', await w.ADb.Data.QueryAsync("select value::text from instance_settings", r => r.GetString(0), World.Ct))
@@ -1172,6 +1177,7 @@ public class ConnectAskTests
         var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
         Assert.Contains("name=\"want_hub_vault\"", page.Html);
         Assert.Contains(">vault<", page.Html);
+        Assert.Null(await w.Get<AppConnections>().GetHubAsync(World.Ct));                              // not connected to a hub yet (decision 580)
         var consent = await w.StartAsync("hub", want: ["signin", "vault"]);
         Assert.Equal("signin,vault", World.Q(consent, "want"));
         var back = await w.AllowAsync(consent, "signin", "vault");
@@ -1181,12 +1187,16 @@ public class ConnectAskTests
         Assert.Equal(hub.Key, connection.Key);
         Assert.Equal(Granter, connection.Base);
         Assert.Equal(["signin", "vault"], connection.Scopes);
+        var hubLink = (await w.Get<AppConnections>().GetHubAsync(World.Ct))!;                            // the address of the connected hub without knowing it (decision 580)
+        Assert.Equal((connection.Origin, connection.Base, connection.Key), (hubLink.Origin, hubLink.Base, hubLink.Key));
+        Assert.Equal(connection.Scopes, hubLink.Scopes);
         Assert.Equal(await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"), ConnectRules.Hash(connection.Key));
         Assert.NotNull(await w.G.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(connection.Key, "vault", World.Ct));
         Assert.Equal(1, await w.ConnectionsAsync());
         // a key set by hand since is not the connection's: nothing is handed out
         await w.ADb.ExecAsync("delete from instance_settings where key = 'hub.app_key'");
         Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
+        Assert.Null(await w.Get<AppConnections>().GetHubAsync(World.Ct));
     }
 
     [Fact]
@@ -1505,14 +1515,14 @@ public class ConnectAskTests
         Assert.False((await client.ExchangeAsync("http://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
         Assert.False((await client.ExchangeAsync(url + "/x", "c", "v", "http://localhost:5002/connect/back", World.Ct)).Ok);
         Assert.False((await client.UnlinkAsync("http://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Ok);
-        // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the hub's guard, one copy
-        HubDirectory.TestResolve.Value = _ => [IPAddress.Parse(string.Join('.', 169, 254, 169, 254))];
+        // a name that resolves to the metadata address (or to a link-local one) is refused by the connection itself, the base's one outbound guard
+        Outbound.TestResolve.Value = _ => [IPAddress.Parse(string.Join('.', 169, 254, 169, 254))];
         try
         {
             var refused = await client.ExchangeAsync("https://granter.example", "c", "v", "http://localhost:5002/connect/back", World.Ct);
             Assert.Equal("connect.unreachable", refused.Error!.Code);
             Assert.Equal("connect.unreachable", (await client.UnlinkAsync("https://granter.example", "cak_0123456789abcdefghijklmnopqr", World.Ct)).Error!.Code);
         }
-        finally { HubDirectory.TestResolve.Value = null; }
+        finally { Outbound.TestResolve.Value = null; }
     }
 }
