@@ -14,7 +14,7 @@ public sealed record HubIdToken(string Sub, string Sid, string? Name, string? Ro
 /// (<c>cli</c>, for the history only), <see cref="Tool"/> and <see cref="Args"/> what the call is for (the unprefixed tool name, and <c>base64url(SHA-256(JCS(arguments)))</c>, see <see cref="ToolArgs"/>), <see cref="Mode"/> how the call claims its right, <see cref="Jti"/> its
 /// one use; for the mode <c>chat</c> (decision 394) <see cref="Chat"/> the chat's id and <see cref="ChatEnds"/> the end of the chat's yes (<c>cex</c>). For a request that is not a tool call the door reads the method name as <see cref="Tool"/> and <c>params</c> as the arguments.
 /// </summary>
-internal sealed record HubStatement(string Sub, string Azp, string ClientId, string ClientName, string Tool, string Args, ToolMode Mode, string Jti, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, string? Chat = null, DateTimeOffset? ChatEnds = null);
+internal sealed record HubStatement(string Sub, string Azp, string ClientId, string ClientName, string Tool, string Args, ToolMode Mode, string Jti, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, bool Card = false, string? Chat = null, DateTimeOffset? ChatEnds = null);
 
 /// <summary>The checked statements of a logout token.</summary>
 public sealed record HubLogoutToken(string? Sub, string? Sid, string Jti, DateTimeOffset ExpiresAt);
@@ -189,6 +189,13 @@ public sealed class HubTokens(HubDirectory directory, TimeProvider clock)
                 return No("claims");
             // stp (optional, from hubs that still send it): present, it must be a JSON boolean; the app no longer asks for it, the person's press is the confirmation (decision 610)
             if (p.Raw("stp") is { } stp && stp.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return No("claims");
+            // via (optional, decision 612): where the person's yes came from; "card" is a press on a suggestion card in another app, absent or "sheet" the hub's own sheet. Any other value is refused
+            var card = false;
+            if (p.Raw("via") is { } via)
+            {
+                if (via.ValueKind != JsonValueKind.String || via.GetString() is not ("card" or "sheet")) return No("claims");
+                card = via.GetString() == "card";
+            }
             // the mode chat (decision 394, TOOL-03): the chat, this app and the end of the yes are checked here, before anything runs; the claims of a chat mean nothing in another mode
             string? chat = null;
             DateTimeOffset? chatEnds = null;
@@ -201,7 +208,7 @@ public sealed class HubTokens(HubDirectory directory, TimeProvider clock)
                 chat = chatId;
                 chatEnds = DateTimeOffset.FromUnixTimeSeconds(cex);
             }
-            return new StatementRead(new HubStatement(sub, azp, cliId, cliName, tool, args, mode.Value, jti, issued, expires, chat, chatEnds), null);
+            return new StatementRead(new HubStatement(sub, azp, cliId, cliName, tool, args, mode.Value, jti, issued, expires, card, chat, chatEnds), null);
         }
     }
 
