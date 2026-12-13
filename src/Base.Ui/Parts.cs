@@ -164,9 +164,12 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
     /// <summary>On a page of the layout <c>columns</c>: the card stands as high as two rows, so a column of two cards beside it ends level (decision 425).</summary>
     public bool Tall { get; init; }
 
+    /// <summary>The id of the card, so a link inside the page (<c>#new-link</c>) can lead to it. Written escaped like every value.</summary>
+    public string? Id { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
+        h.Open(Tag.Section); if (Id is { } id) h.Set(Attr.Id, id); h.Class("card"u8); if (!Flush) h.Class("pad"u8); h.Class(Flush ? "flush"u8 : "stack"u8);
         if (Wide) h.Class("wide"u8);
         if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
@@ -304,6 +307,9 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
     public bool IconOnly { get; init; }
     public bool Wide { get; init; }
 
+    /// <summary>The small size of a row (<c>sm</c>), like <see cref="PostButton.Mini"/>: a row with a small icon link beside a small post button stays on one line on a phone. False (the default) is the full size.</summary>
+    public bool Mini { get; init; }
+
     /// <summary>The link opens in a new tab (<c>target="_blank"</c> with <c>rel="noopener noreferrer"</c>): for a page of another place the person comes back from (a help page, a document). The address is checked as every address is.</summary>
     public bool NewTab { get; init; }
 
@@ -312,7 +318,7 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); if (Mini) h.Class("sm"u8); h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly);
