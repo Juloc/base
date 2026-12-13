@@ -9,8 +9,8 @@ what apps rely on; such changes are marked **Breaking**.
 *Small options that apps built themselves first (decisions 590 to 596).*
 
 - **`Card.Id` and `LinkButton.Mini`.** A card can carry an id for an in-page link; a link button can take the small size of a row, like `PostButton.Mini`.
-- **`ToggleChip`.** One pressed chip for a GET form (a submit button with `aria-pressed`), instead of a switch with a button beside it.
-- **Time rail.** A block of 15 or 30 minutes puts its title and its time on one line (title kept, time shrinks) instead of being cut.
+- **`ToggleChip.For(page, name, labelKey)`.** One link chip for a choice of the page: it flips only its own name in the address and keeps every other value, so several chips and a search work together (no form, no script).
+- **Time rail.** A block of 15 minutes shows its title alone, a block of 30 minutes its title and, when it fits, the time after it on one line; the time is hidden rather than cut to "…".
 - **`ConfirmDialog.TitleValues`.** The title of a confirm dialog can name the thing, like `Sheet` and `Confirm`.
 - **Six icons.** `Ic.Keyboard`, `Terminal`, `Volume`, `Clipboard`, `ZoomIn` and `ZoomOut` are in the icon sprite (lines, both packs).
 - **`SpeakButton(text, lang)`.** A quiet speaker button, shown only where the browser can speak, that never speaks with a voice of another language and says so quietly (`<b-speak>`, `Speak.js`).
