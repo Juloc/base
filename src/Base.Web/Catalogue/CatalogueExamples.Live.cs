@@ -59,7 +59,7 @@ internal static partial class CatalogueExamples
         var day = new DateTimeOffset(2026, 12, 4, 0, 0, 0, TimeSpan.Zero);
         FeedItem[] items =
         [
-            new("Backup finished", FeedTone.Ok, Sub: Base.Ui.Words.Join(" · ", Base.Ui.Words.Data("12 files"), Base.Ui.Words.Data("3.4 MB")), At: day.AddHours(10).AddMinutes(42), Href: "/base/catalog", MarkKey: "catalog.live.feed.new"),
+            new(Base.Ui.Words.Data("Backup finished"), FeedTone.Ok, Sub: Base.Ui.Words.Join(" · ", Base.Ui.Words.Data("12 files"), Base.Ui.Words.Data("3.4 MB")), At: day.AddHours(10).AddMinutes(42), Href: "/base/catalog", MarkKey: "catalog.live.feed.new"),
             new("Disk almost full", FeedTone.Warn, Sub: "91 % of 40 GB used", At: day.AddHours(10).AddMinutes(31)),
             new("Sign-in from a new device", FeedTone.Info, At: day.AddHours(10).AddMinutes(12), Meta: "192.0.2.17"),
             new("Update failed", FeedTone.Danger, Sub: "The package source did not answer", At: day.AddHours(9).AddMinutes(58)),
