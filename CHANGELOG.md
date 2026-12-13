@@ -20,6 +20,8 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - /settings/connect: choosing "Another app" hides the centre's ticks (sign-in, AI), so none shows ticked there. (decision 541)
 
+- People page: the heading and "Add person" no longer crowd one row on a phone (icon-only plus); the passkey hint on /account does not name "Installation" in an app without that page. (decision 542)
+
 ## 2.0.0 (2026-12-13)
 
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
