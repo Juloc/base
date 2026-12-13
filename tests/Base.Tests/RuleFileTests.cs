@@ -41,13 +41,31 @@ public partial class RuleFileTests
 
     // ---- CODE ----
 
+    // OCR-01, decision 564: the packages of the optional reading module, named by Base.Ocr alone
+    private static readonly string[] OcrPackages = ["RapidOcrNet", "Microsoft.ML.OnnxRuntime", "SkiaSharp", "SkiaSharp.NativeAssets.Linux.NoDependencies", "PdfPig"];
+
+    [Fact]
+    public void The_ocr_module_is_referenced_only_by_the_tests_and_an_app_that_opts_in()
+    {
+        // OCR-01: no project of the base or the start app references Base.Ocr, so an app without OCR neither builds nor ships its packages; the packages stand in Base.Ocr alone
+        var projects = Files(["src", "samples"], "*.csproj").Where(f => Path.GetFileName(f) != "Base.Ocr.csproj").ToArray();
+        Assert.NotEmpty(projects);
+        Assert.DoesNotContain(projects, f => File.ReadAllText(f).Contains("Base.Ocr", StringComparison.Ordinal));
+        Assert.DoesNotContain(projects, f => OcrPackages.Any(p => File.ReadAllText(f).Contains($"Include=\"{p}\"", StringComparison.Ordinal)));
+        var own = File.ReadAllText(Repo.Path_("src/Base.Ocr/Base.Ocr.csproj"));
+        Assert.All(OcrPackages, p => Assert.Contains($"<PackageReference Include=\"{p}\"", own));
+        // the app's solution is written without it, and the script says why
+        Assert.Matches(@"\[ ""\$\(basename ""\$m""\)"" = Base\.Ocr \] \|\|", File.ReadAllText(Repo.Path_("scripts/new-app.sh")));
+        Assert.DoesNotContain("Base.Ocr", File.ReadAllText(Repo.Path_("templates/app/app.slnx")));
+    }
+
     [Fact]
     public void Only_the_allowed_packages_are_referenced()
     {
         // CODE-02: what an app may reference; the base itself uses the first four and the two of the thumbnails (NetVips, FILE-06) (DuckDB is for apps that keep logs and statistics). Fido2 is the WebAuthn library of the passkeys (AUTH-17, CODE-03); its own dependencies (NSec and
         // libsodium for the signatures, pinned in Directory.Packages.props) come with it and are not references of ours
-        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "DuckDB.NET.Data", "DuckDB.NET.Data.Full", "NetVips", "NetVips.Native"];
-        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "NetVips", "NetVips.Native"];
+        string[] allowed = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "DuckDB.NET.Data", "DuckDB.NET.Data.Full", "NetVips", "NetVips.Native", .. OcrPackages];
+        string[] baseUses = ["Npgsql", "Konscious.Security.Cryptography.Argon2", "Microsoft.IdentityModel.JsonWebTokens", "Fido2", "NetVips", "NetVips.Native", .. OcrPackages];
         var used = Files(["src", "samples"], "*.csproj").SelectMany(f => Regex.Matches(File.ReadAllText(f), "<PackageReference Include=\"([^\"]+)\"").Select(m => m.Groups[1].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
         Assert.Equal(baseUses.Order(), used.Order());
