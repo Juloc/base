@@ -320,8 +320,7 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); if (Mini) h.Class("sm"u8); h.Set(Attr.Href, href); if (NewTab) h.NewTab();
-        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
+        h.Open(Tag.A); ButtonLook.Classes(ref h, kind, IconOnly, Wide); if (Mini) h.Class("sm"u8); if (NativeApp) h.SetHandBack(Attr.Href, href); else h.Set(Attr.Href, href); if (NewTab) h.NewTab();
         if (Dialog) { h.Use("c/DialogHost.js"); h.Flag(Attr.DataDialog); }
         ButtonLook.Content(ref h, labelKey, IconName, IconOnly);
         ButtonLook.Inside(ref h, labelKey, IconName, IconOnly);
