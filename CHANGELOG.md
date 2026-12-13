@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.4 (jobs, branch c2-jobs; the number is set when it is merged)
 
 *Work outside a request: service calls for jobs, timed jobs and a leased queue (decisions 624 to 626, SVC-01).*
 

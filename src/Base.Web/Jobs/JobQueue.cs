@@ -76,9 +76,9 @@ public sealed class JobRun
     /// <summary>The payload as the caller put it in.</summary>
     public T? Payload<T>() => JsonSerializer.Deserialize<T>(_payload);
 
-    /// <summary>Runs a service as the job's person, or as the system when the job has none. An error result is returned, not thrown (use <see cref="JobExtensions.OrThrow{T}"/> to fail the try on it).</summary>
+    /// <summary>Runs a service as the job's person, or as the system when the job has none. A write service is fenced by the lease: its own transaction checks <see cref="JobLease.FenceAsync"/> first, so a stale worker's write through a service is refused with <see cref="JobLeaseLostException"/> and rolled back. An error result is returned, not thrown (use <see cref="JobExtensions.OrThrow{T}"/> to fail the try on it).</summary>
     public ValueTask<Result<TOut>> CallAsync<TIn, TOut>(Service<TIn, TOut> service, TIn input, CancellationToken ct) =>
-        PersonId is { } person ? _calls.RunAsAsync(person, service, input, ct) : _calls.RunAsync(service, input, ct);
+        PersonId is { } person ? _calls.RunAsAsync(person, service, input, ct, Lease.FenceAsync) : _calls.RunAsync(service, input, ct, Lease.FenceAsync);
 }
 
 /// <summary>A job a worker took (inside the queue and the workers).</summary>
@@ -148,7 +148,7 @@ public sealed class JobQueue
             var lease = Guid.NewGuid();
             var taken = await tx.QueryAsync("""
                 update base_jobs j set state = 'running', lease = $3, lease_until = $4, attempts = j.attempts + 1, updated_at = $2
-                where j.id = (select id from base_jobs where kind = $1 and ((state = 'queued' and run_at <= $2) or (state = 'running' and lease_until < $2)) order by run_at, created_at limit 1 for update skip locked)
+                where j.id = (select id from base_jobs where kind = $1 and ((state = 'queued' and run_at <= $2) or (state = 'running' and lease_until < $2 and attempts < max_attempts)) order by run_at, created_at limit 1 for update skip locked)
                 returning j.id, j.key, j.person_id, j.payload::text, j.attempts, j.max_attempts
                 """, r => new TakenJob(r.GetGuid(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetGuid(2), r.GetString(3), r.GetInt32(4), r.GetInt32(5), lease), ct, kind, now, lease, now + _options.Lease);
             await tx.CommitAsync(ct);

@@ -5,9 +5,9 @@ namespace Base.Service;
 
 /// <summary>
 /// Work done inside the transaction of ONE write service of a request, set through <see cref="RequestScope.NextWrite"/> (decision 352). <see cref="Before"/> runs after the check that the session or token still holds (AUTH-12) and before the service: an <see cref="Error"/> it returns
-/// is the result of the call, the service does not run and the transaction is rolled back. <see cref="Journal"/> is what the service records through <see cref="Call{TIn}.Changed"/> and <see cref="Call{TIn}.Archive"/> (TOOL-06); <see cref="After"/> runs when the service succeeded and before the commit, with the caller and the service's output; when it throws, the whole write is rolled back.
+/// is the result of the call, the service does not run and the transaction is rolled back. <see cref="Journal"/> is what the service records through <see cref="Call{TIn}.Changed"/> and <see cref="Call{TIn}.Archive"/> (TOOL-06); <see cref="Fence"/> runs first of all inside the write (also for a service with no caller, a System service run by a job): the lease of a job's worker checks itself there and throws when it is no longer current, so the transaction is rolled back and nothing is written (decision 626); <see cref="After"/> runs when the service succeeded and before the commit, with the caller and the service's output; when it throws, the whole write is rolled back.
 /// </summary>
-public sealed record WriteHooks(Func<SqlTx, Caller, object?, CancellationToken, ValueTask>? After = null, Func<SqlTx, Caller, CancellationToken, ValueTask<Error?>>? Before = null, AiChangeJournal? Journal = null);
+public sealed record WriteHooks(Func<SqlTx, Caller, object?, CancellationToken, ValueTask>? After = null, Func<SqlTx, Caller, CancellationToken, ValueTask<Error?>>? Before = null, AiChangeJournal? Journal = null, Func<SqlTx, CancellationToken, ValueTask>? Fence = null);
 
 /// <summary>
 /// One per request, made by the framework (scoped in DI). It resolves the caller once, owns the request's read scope and counts what the request
@@ -216,6 +216,8 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
             if (caller is not null && !await gate.HoldsAsync(tx, caller, ct)) result = Error.Unauthorized();
             else
             {
+                // the fence of a job's lease (decision 626): before anything else of the call, inside its transaction; it throws when the lease is lost
+                if (hooks?.Fence is { } fence) await fence(tx, ct);
                 // a press (decision 465) is the confirmation of this call: its history line commits or rolls back with the step, and nothing stands in the database to spend (the gate knows)
                 if (caller is { PressedFor: not null }) await gate.RecordPressAsync(tx, caller, Client.Address, ct);
                 // the proof of a step that spends it is used up here, in this transaction and before the service runs: an error of the service rolls it back, and a second call with the same proof finds none
