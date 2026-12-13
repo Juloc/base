@@ -4638,3 +4638,17 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
+
+/* ---- Item bar (decision 652) ---- */
+.item-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-bottom: var(--s3); font-size: var(--text-s); color: var(--text-2); }
+.item-bar .chips { flex: 0 1 auto; }
+.item-bar .ib-facts { order: 5; flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.item-bar .ib-i { white-space: nowrap; }
+.item-bar .ib-name { display: inline-flex; align-items: center; gap: var(--s1); color: var(--text); font-weight: 600; }
+.item-bar .ib-name .icon { width: 16px; height: 16px; }
+.item-bar .ib-live { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ok); font-weight: 600; }
+.item-bar .ib-live i { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--ok); }
+.item-bar .ib-ic { display: inline-flex; gap: 2px; }
+.item-bar .ib-grow { flex: 1 1 0; }
+@media (max-width: 899px) { .item-bar .ib-i { display: none; } .item-bar .ib-name + .ib-i, .item-bar .chips + .ib-i { display: inline; } .item-bar .ib-facts { display: none; } }
+@media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); min-height: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
