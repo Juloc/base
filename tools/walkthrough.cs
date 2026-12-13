@@ -1128,6 +1128,43 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         });
 
         await SetView(1440, 900);
+        // the windows of the desktop snap like Windows 11 (drag to a corner, hover the maximise button for the picker of layouts)
+        async Task Mouse(string type, double x, double y)
+            => await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = x, ["y"] = y, ["button"] = type == "mouseMoved" ? "none" : "left", ["buttons"] = type == "mouseReleased" ? 0 : 1, ["clickCount"] = type == "mouseMoved" ? 0 : 1 });
+        await BehaveOwn("the desk snaps a window to a quarter when it is dragged to a corner, and into a zone of the picker under the maximise button", async expect =>
+        {
+            await Open(address + "/base/catalog/desk");
+            const string win = ".d-work > .d-win[data-app='todo']";
+            expect(await Until($"document.querySelector('{win}') !== null && customElements.get('b-desk') !== undefined"), "the desk has no window of the todo app");
+            var work = await Q("(() => { const r = document.querySelector('.d-work').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()");
+            double wl = (double)work![0]!, wt = (double)work[1]!, ww = (double)work[2]!, wh = (double)work[3]!;
+            var (bx, by) = await Center($"{win} .d-wbar b");
+            await Mouse("mouseMoved", bx, by);
+            await Mouse("mousePressed", bx, by);
+            for (var i = 1; i <= 8; i++) { await Mouse("mouseMoved", bx + (wl + 4 - bx) * i / 8, by + (wt + 4 - by) * i / 8); await Task.Delay(30); }
+            expect(await Eval("document.querySelector('.d-snap')?.classList.contains('tl') ?? false") == "true", "the preview of a quarter does not show in the corner");
+            await Mouse("mouseReleased", wl + 4, wt + 4);
+            expect(await Until($"document.querySelector('{win}').classList.contains('st-tl')"), "the window did not snap to the top left quarter");
+            await Task.Delay(400);
+            var q = await Q($"(() => {{ const r = document.querySelector('{win}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()");
+            expect(Math.Abs((double)q![2]! - ww / 2) < 3 && Math.Abs((double)q[3]! - wh / 2) < 3, $"the quarter is not half the width and height of the work area ({q})");
+            await Shot("desk-snap-quarter");
+            // the picker: the pointer rests on the maximise button, the layouts show, a click on the right third snaps the window there
+            var (mx, my) = await Center($"{win} .d-wc[data-act='max']");
+            await Mouse("mouseMoved", mx, my);
+            expect(await Until("document.querySelector('.d-snaps') && !document.querySelector('.d-snaps').hidden", 2500), "the picker of layouts did not show under the maximise button");
+            await Shot("desk-snap-picker");
+            var (zx, zy) = await Center(".d-snaps button[data-zone='third3']");
+            await Mouse("mouseMoved", zx, zy);
+            await Mouse("mousePressed", zx, zy);
+            await Mouse("mouseReleased", zx, zy);
+            expect(await Until($"document.querySelector('{win}').classList.contains('st-third3')"), "a click on the right third of the picker did not snap the window there");
+            expect(await Until("document.querySelector('.d-snaps').hidden"), "the picker stayed open after a zone was chosen");
+            await Task.Delay(400);
+            var t = await Q($"(() => {{ const r = document.querySelector('{win}').getBoundingClientRect(); return [r.left, r.width]; }})()");
+            expect(Math.Abs((double)t![1]! - ww / 3) < 3 && Math.Abs((double)t[0]! - (wl + ww * 2 / 3)) < 3, $"the third is not the right third of the work area ({t})");
+        });
+
         await Behave("dropdown with search: same room, filter as you type, arrows, Enter, Escape, nothing found (wide)", async expect =>
         {
             await Open(address + "/base/catalog");

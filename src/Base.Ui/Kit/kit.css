@@ -3830,6 +3830,13 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .d-work > .d-win.st-max { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
 .d-work > .d-win.st-left { left: 0; top: 0; width: 50%; height: 100%; }
 .d-work > .d-win.st-right { left: 50%; top: 0; width: 50%; height: 100%; }
+.d-work > .d-win.st-tl { left: 0; top: 0; width: 50%; height: 50%; }
+.d-work > .d-win.st-tr { left: 50%; top: 0; width: 50%; height: 50%; }
+.d-work > .d-win.st-bl { left: 0; top: 50%; width: 50%; height: 50%; }
+.d-work > .d-win.st-br { left: 50%; top: 50%; width: 50%; height: 50%; }
+.d-work > .d-win.st-third1 { left: 0; top: 0; width: 33.334%; height: 100%; }
+.d-work > .d-win.st-third2 { left: 33.333%; top: 0; width: 33.334%; height: 100%; }
+.d-work > .d-win.st-third3 { left: 66.666%; top: 0; width: 33.334%; height: 100%; }
 .d-win.st-min { display: none; }
 .d-wbar { display: flex; align-items: center; gap: 10px; height: 40px; padding-left: 14px; border-radius: 14px 14px 0 0; background: var(--surface-2); color: var(--text-2); flex: none; }
 .d-win.focus > .d-wbar { background: var(--surface-1); color: var(--text); }
@@ -3859,15 +3866,28 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-rs[data-edge="sw"] { bottom: -4px; left: -4px; width: 16px; height: 16px; cursor: nesw-resize; }
 .d-rs[data-edge="nw"] { top: -4px; left: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
 .d-rs[data-edge="se"] { bottom: -4px; right: -4px; width: 16px; height: 16px; cursor: nwse-resize; }
-.d-win.st-max > .d-rs, .d-win.st-left > .d-rs, .d-win.st-right > .d-rs { display: none; }
+.d-win:is(.st-max, .st-left, .st-right, .st-tl, .st-tr, .st-bl, .st-br, .st-third1, .st-third2, .st-third3) > .d-rs { display: none; }
 .d-win.live > .d-wbody { position: relative; padding: 0; }
 .d-win.live > .d-wbody > iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 0 0 14px 14px; background: var(--surface); }
 .d-win.live:not(.focus) > .d-wbody::after { content: ""; position: absolute; inset: 0; }     /* the first press on a window behind brings it to the front, not into the program */
 .d-snap { display: none; position: absolute; z-index: 15; pointer-events: none; border-radius: 14px; background: color-mix(in oklab, var(--accent-fill) 22%, transparent); box-shadow: var(--g-edge); }
-.d-snap.left, .d-snap.right, .d-snap.max { display: block; top: 6px; height: calc(100% - 12px); }
+.d-snap.left, .d-snap.right, .d-snap.max, .d-snap.tl, .d-snap.tr, .d-snap.bl, .d-snap.br { display: block; top: 6px; height: calc(100% - 12px); }
+.d-snap.tl, .d-snap.tr { height: calc(50% - 9px); }
+.d-snap.bl, .d-snap.br { top: calc(50% + 3px); height: calc(50% - 9px); }
+.d-snap.tl, .d-snap.bl { left: 6px; width: calc(50% - 9px); }
+.d-snap.tr, .d-snap.br { right: 6px; width: calc(50% - 9px); }
 .d-snap.left { left: 6px; width: calc(50% - 9px); }
 .d-snap.right { right: 6px; width: calc(50% - 9px); }
 .d-snap.max { left: 6px; width: calc(100% - 12px); }
+/* the picker of snap layouts under the maximise button (Desk.js): halves, thirds and quarters as small diagrams, each zone a button */
+.d-snaps { position: absolute; z-index: 21; display: flex; gap: var(--s2); padding: var(--s2); border-radius: 14px; background: var(--g, var(--surface-1)); box-shadow: var(--lift-3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.d-snaps[hidden] { display: none; }
+.d-sl { display: grid; gap: 2px; width: 64px; height: 44px; }
+.d-sl.halves { grid-template-columns: repeat(2, 1fr); }
+.d-sl.thirds { grid-template-columns: repeat(3, 1fr); }
+.d-sl.quarters { grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+.d-sl > button { padding: 0; border: 0; border-radius: 4px; background: var(--surface-3); cursor: pointer; }
+.d-sl > button:hover, .d-sl > button:focus-visible { background: var(--accent-fill); outline: none; }
 .d-dk[data-running]::after { content: ""; position: absolute; bottom: 2px; width: 6px; height: 3px; border-radius: 2px; background: var(--text-2); transition: width 0.15s ease; }
 .d-dk[data-focused]::after { width: 16px; background: var(--accent-ink); }
 /* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
@@ -4011,7 +4031,7 @@ b-switch:defined ~ .d-dock .d-sw-btn { display: inline-flex; }
 
 /* a window as a thumbnail or a card: the whole work area (or screen) at the scale --k, in a row that wraps (the overview) or runs sideways (the cards) */
 .d-desk.sw-over .d-work { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 30px; padding: 28px 32px 100px; pointer-events: auto; overflow: hidden; background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.d-desk.sw-over .d-widgets, .d-desk.sw-over .d-snap, .d-desk.sw-cards .d-widgets, .d-desk.sw-cards .d-snap { display: none; }
+.d-desk.sw-over .d-widgets, .d-desk.sw-over .d-snap, .d-desk.sw-over .d-snaps, .d-desk.sw-cards .d-widgets, .d-desk.sw-cards .d-snap, .d-desk.sw-cards .d-snaps { display: none; }
 .d-desk.sw-over .d-work > .d-win, .d-desk.sw-cards .d-work > .d-win {
   position: relative; left: auto; top: auto; display: flex; flex: none; width: var(--cw); height: var(--ch); min-height: 0; margin: 0 calc((var(--k) - 1) * var(--cw)) calc((var(--k) - 1) * var(--ch)) 0;
   border-radius: 0; background: none; box-shadow: none; transform-origin: 0 0; transform: scale(var(--k)); scroll-snap-align: center; touch-action: pan-x;
