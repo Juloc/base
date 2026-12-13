@@ -22,6 +22,8 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - People page: the heading and "Add person" no longer crowd one row on a phone (icon-only plus); the passkey hint on /account does not name "Installation" in an app without that page. (decision 542)
 
+- Catalogue: a demo's sort links and POST actions return to the part's anchor (`#c-<part>`) instead of the page top. (decision 543)
+
 ## 2.0.0 (2026-12-13)
 
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
