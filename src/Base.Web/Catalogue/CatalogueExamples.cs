@@ -526,13 +526,13 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Dialogs", "Confirm dialog", "The question before a step that cannot be undone, when the question is made of components (a device name is a text of the page, a person's name is data): the title, the question, an optional Problem that the logic refused (shown on top in words), a cancel link and the button that posts to the action. Muted is the quiet line of help text it uses.", typeof(ConfirmDialog), typeof(Muted))]
+    [Example("Dialogs", "Confirm dialog", "The question before a step that cannot be undone, when the question is made of components (a device name is a text of the page, a person's name is data): the title, the question, an optional Problem that the logic refused (shown on top in words), a cancel link and the button that posts to the action. TitleValues fill places of the title (\"Stop {name}?\"), so the title names the thing. Muted is the quiet line of help text it uses.", typeof(ConfirmDialog), typeof(Muted))]
     private static IComponent ConfirmDialogExample()
     {
         // show
-        return new ConfirmDialog("catalog.confirm.off_title",
+        return new ConfirmDialog("catalog.confirm.named_title",
             [new Muted(new El(Tag.Strong, new Text("Groceries (weekly)"))), new Muted("catalog.confirm.off_question2")],
-            "catalog.confirm.off", "/base/catalog", "/base/catalog", danger: true, icon: Ic.XCircle) { Id = "confirm-dialog-form" };
+            "catalog.confirm.off", "/base/catalog", "/base/catalog", danger: true, icon: Ic.XCircle) { Id = "confirm-dialog-form", TitleValues = [("name", "Groceries")] };
         // end
     }
 
