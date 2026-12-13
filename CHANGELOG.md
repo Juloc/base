@@ -6,6 +6,14 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+*Fix: the desk faults reported after 2.0.0 (decisions 550 and up).*
+
+- An unpinned window of an own place (Settings) shows its place's symbol in the title bar and the taskbar, not the house (decision 550).
+- `?open=` refuses a door or the API behind dot segments (`/x/%2e%2e/sign-out`) on the server too, as the script did (decision 551).
+- The desk's clock no longer shows UTC on the first load of a device whose zone the server does not know yet (decision 552).
+- /sign-in after a sign-out shows the language the device used last: a plain cookie `<app>_lang` (`de` or `en`, SameSite=Lax) set when signing out (decision 553).
+- The icons on the wall have one right-click menu (Open, Pin or Unpin, Into a folder, New folder, Remove from desk; also Shift+F10 and long press), and dragging an icon onto another makes a folder (decision 554).
+
 *Server parts the apps built as stopgaps (decisions 546 and up).*
 - **`ServiceInfo.Transient` (decision 546).** A service whose answer is only for the moment (mail, the AI) says `Transient = true`; the tool door writes `"_meta": {"transient": true}` into the tool's list entry and into each of its results, so a client keeps only the name, the state and a short line.
 - **`FileSaver.SaveAsync(person, stream, name, ownerKey)` (decision 547).** A save of the server for bytes the app made (a mail attachment, a receipt): the same sniffing, largest file, space, hash and observers as an upload, one code path (`FileIntake`, `SaveFile.StoreAsync`). The upload door behaves as before.

@@ -530,6 +530,42 @@ public partial class DoorPageTests
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'logout' and user_name = 'jul'"));
     }
 
+    [Fact]
+    public async Task The_sign_in_speaks_the_language_cookie_of_the_device_and_the_sign_out_sets_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _) = await StartAsync(db);
+        await using var _ = kit;
+        var (secret, _) = await AccountAsync(kit);
+
+        // the browser asks for English; the cookie of the device says German: German wins, and only de or en are taken
+        var (_, german) = await Send(kit, Get(kit, "/sign-in", "startapp_lang=de"));
+        Assert.Contains("lang=\"de\"", german);
+        var (_, english) = await Send(kit, Get(kit, "/sign-in", "startapp_lang=xx"));
+        Assert.Contains("lang=\"en\"", english);
+        var (_, plain) = await Send(kit, Get(kit, "/sign-in"));
+        Assert.Contains("lang=\"en\"", plain);
+
+        // the sign-out sets it, plain and SameSite=Lax (a return from the hub's sign-out comes from another site)
+        var signIn = await SignInFull(kit, SignInFields("jul", Password, kit.Accounts.Code(secret)));
+        var cookie = StartAppKit.Cookie + "=" + CookieValue(signIn);
+        var token = await db.ScalarAsync<string>("select form_token from sessions");
+        var out_ = await Send(kit, Post(kit, "/sign-out", Fields(("_token", token)), cookie: cookie));
+        var (value, header) = StartAppKit.SetCookie(out_.Response, "startapp_lang");
+        Assert.Equal("en", value);
+        Assert.Contains("samesite=lax", header!.ToLowerInvariant());
+    }
+
+    [Theory]
+    [InlineData("de", "de")]
+    [InlineData("en", "en")]
+    [InlineData("DE", null)]
+    [InlineData("de-DE", null)]
+    [InlineData("<script>", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void The_language_cookie_holds_only_de_or_en(string? raw, string? expected) => Assert.Equal(expected, Cookies.LanguageValue(raw));
+
     // ---- limits and guards ----
 
     [Theory]
