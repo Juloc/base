@@ -2,7 +2,6 @@ using System.Threading.Channels;
 using Base.Accounts;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using NetVips;
 
 namespace Base.Web.Files;
 
@@ -15,17 +14,11 @@ namespace Base.Web.Files;
 /// </summary>
 public sealed class FileThumbnails(FileDisk disk, ILogger<FileThumbnails> log) : BackgroundService, IFileObserver
 {
-    public const int Side = 256, Quality = 80;
+    public const int Side = PictureDecoder.Side, Quality = PictureDecoder.Quality;
 
-    public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
+    public static readonly TimeSpan Timeout = PictureDecoder.Timeout;
 
     private static readonly string[] Types = ["image/png", "image/jpeg", "image/gif", "image/webp"];
-
-    /// <summary>The loaders that may run, by the file (the thumbnail is made from the path): FILE-02's four types. Everything else of <c>VipsForeignLoad</c> is blocked, also these four from a buffer or a stream (the names are the concrete classes: unblocking a parent does not reach them).</summary>
-    private static readonly string[] Loaders = ["VipsForeignLoadPngFile", "VipsForeignLoadJpegFile", "VipsForeignLoadNsgifFile", "VipsForeignLoadWebpFile"];
-
-    private static readonly object InitLock = new();
-    private static bool _ready, _broken;
 
     private readonly Channel<(Guid Id, string Path)> _queue = Channel.CreateBounded<(Guid, string)>(new BoundedChannelOptions(64) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
     private int _pending;
@@ -73,8 +66,8 @@ public sealed class FileThumbnails(FileDisk disk, ILogger<FileThumbnails> log) :
         string? temp = null;
         try
         {
-            if (!Ready()) return false;
-            var bytes = await Task.Run(() => Render(path, timeout.Token), timeout.Token);
+            if (!PictureDecoder.Ready(log)) return false;
+            var bytes = await Task.Run(() => PictureDecoder.Render(path, timeout.Token), timeout.Token);
             if (bytes is null) { log.LogInformation("A picture is too large for a thumbnail (file {Id}).", id); return false; }
             await using (var output = disk.NewTemp(out temp)) await output.WriteAsync(bytes, ct);
             if (!File.Exists(path)) return false;       // the file was removed while the thumbnail was made: none is kept
@@ -89,42 +82,5 @@ public sealed class FileThumbnails(FileDisk disk, ILogger<FileThumbnails> log) :
             return false;
         }
         finally { if (temp is not null) FileDisk.DeleteTemp(temp); }
-    }
-
-    /// <summary>The WebP bytes, or null above the pixel cap. The header is read first (lazy open: no pixel is decoded), then libvips shrinks while it loads, so a large picture is never held whole.</summary>
-    private static byte[]? Render(string path, CancellationToken ct)
-    {
-        using (var head = Image.NewFromFile(path, access: Enums.Access.Sequential, failOn: Enums.FailOn.Error))
-            if (!PictureLimits.Allows(head.Width, head.Height, head.Get("vips-loader") as string)) return null;
-        using var thumb = Image.Thumbnail(path, Side, Side, Enums.Size.Down, failOn: Enums.FailOn.Error);
-        thumb.SetProgress(new Progress<int>(), ct);       // a cancelled token stops the evaluation
-        return thumb.WebpsaveBuffer(q: Quality, keep: Enums.ForeignKeep.None);
-    }
-
-    /// <summary>Sets the limits of libvips once for the process (they are global): the loaders, one thread, a small cache. False when the native library does not load; the part then makes no thumbnails and says so once.</summary>
-    private bool Ready()
-    {
-        lock (InitLock)
-        {
-            if (_ready) return true;
-            if (_broken) return false;
-            try
-            {
-                NetVips.NetVips.BlockUntrusted = true;
-                Operation.Block("VipsForeignLoad", true);
-                foreach (var loader in Loaders) Operation.Block(loader, false);
-                NetVips.NetVips.Concurrency = 1;
-                Cache.Max = 10;
-                Cache.MaxMem = 64 * 1024 * 1024;
-                Cache.MaxFiles = 4;
-                _ready = true;
-            }
-            catch (Exception e)
-            {
-                _broken = true;
-                log.LogWarning(e, "libvips did not load: pictures get no thumbnails.");
-            }
-            return _ready;
-        }
     }
 }

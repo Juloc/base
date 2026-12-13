@@ -92,6 +92,16 @@ public static class RawDoors
         .. (options.Share ? [new RawDoor("GET", FilePaths.PublicPattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
     ];
 
+    /// <summary>
+    /// The doors of the files an app reaches by place and path (decisions 686 and 687, FILE-07, FILE-08), mapped only while the app sets <c>BaseAppOptions.PathFiles</c>: the thumbnail of a picture with <c>Thumbs</c> (the session), the bytes of a link with <c>Share</c> (the token of the link).
+    /// The page <c>/s/{token}</c> is a page and the JSON doors of the links (<c>/api/path-links</c>) are services with <c>[ServiceEndpoint]</c>: neither is on this list.
+    /// </summary>
+    public static IReadOnlyList<RawDoor> PathFiles(PathFilesOptions options) =>
+    [
+        .. (options.Thumbs ? [new RawDoor("GET", PathFilePaths.ThumbRoute, DoorProof.Session)] : Array.Empty<RawDoor>()),
+        .. (options.Share ? [new RawDoor("GET", PathFilePaths.ShareFilePattern, DoorProof.Link)] : Array.Empty<RawDoor>()),
+    ];
+
     /// <summary>The icon door of the desk (decision 414), mapped only while the host sets <c>DeskOptions.AppIcons</c>. An image for the person's own page: the session, nothing else.</summary>
     public static IReadOnlyList<RawDoor> Desk(Base.Web.Desk.DeskOptions options) =>
         options.AppIcons is null ? [] : [new("GET", Base.Web.Desk.DeskPaths.IconPattern, DoorProof.Session)];
@@ -101,7 +111,7 @@ public static class RawDoors
     /// (<c>BaseAppOptions.RawDoors</c>, decision 400): the one list a test of the host compares with the endpoints it really maps.
     /// </summary>
     public static IReadOnlyList<RawDoor> Of(BaseAppOptions options) =>
-        [.. All, .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
+        [.. All, .. (options.Connect is { Enabled: true } ? Connect : []), .. (options.Outside is { Enabled: true } ? Outside : []), .. (options.Files is { } files ? Files(files) : []), .. (options.PathFiles is { } pathFiles ? PathFiles(pathFiles) : []), .. (options.Desk is { } desk ? Desk(desk) : []), .. options.RawDoors];
 
     /// <summary>Every path the base may serve below /api: what no own door and no declared endpoint may lie on, whether the app offers connect or not.</summary>
     public static IEnumerable<string> Reserved => All.Concat(Connect).Select(d => d.Path);
@@ -117,7 +127,7 @@ public static class RawDoors
     /// </summary>
     public static void Check(BaseAppOptions options)
     {
-        var taken = All.Concat(Connect).Concat(Outside).Concat(Files(new FilesOptions())).Concat(Desk(new Base.Web.Desk.DeskOptions { AppIcons = _ => null })).Select(d => d.Method + " " + RouteBinding.Shape(d.Path).ToLowerInvariant()).ToHashSet();
+        var taken = All.Concat(Connect).Concat(Outside).Concat(Files(new FilesOptions())).Concat(PathFiles(new PathFilesOptions())).Concat(Desk(new Base.Web.Desk.DeskOptions { AppIcons = _ => null })).Select(d => d.Method + " " + RouteBinding.Shape(d.Path).ToLowerInvariant()).ToHashSet();
         foreach (var d in options.RawDoors)
         {
             if (!Methods.Contains(d.Method, StringComparer.Ordinal)) throw new InvalidOperationException($"The raw door '{d.Method} {d.Path}': the method is one of {string.Join(", ", Methods)}, in capitals.");
