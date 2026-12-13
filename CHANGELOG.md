@@ -14,6 +14,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`AppConnections.GetHubAsync` (decision 580).** `connections.GetHubAsync(ct)` gives the connection to the hub (`Origin`, `Base` = the address to call, `Key`, `Scopes`) without knowing the hub's origin: the same answer as `GetAsync(origin)` for the hub, null when this app is connected to no hub or its key was changed by hand since.
 
+- **`OutsideStore.RemoveClientAsync(provider, ct)` (decision 581).** Removes the installation's client of a provider with the flows and connections made with it; the tokens are queued for revoking first. True when a client was stored.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
