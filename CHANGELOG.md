@@ -12,6 +12,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Windows move smoothly (decision 724).** A dragged window is shifted by `translate` (the compositor, no layout) in one write per frame (`requestAnimationFrame`) and written back as its place on drop; a resize is written once a frame. A snap, a maximise, a restore and a minimise are short transitions (0.22 s; fade and shrink to the taskbar); none under `prefers-reduced-motion`.
 
+- **Icons on the desktop wall can be put in any cell (decision 725).** Drag an icon to a free cell of the wall's grid (96 px cells, 32 by 24 at most; a drop on another icon still makes a folder) or move it a cell with `Alt+Shift+arrow`. The cells are kept per device: new setting `desk.icons` (`[{device, icons: [{app, col, row}]}]`, checked by its rule), new `ChangeDesk` kind `icons` (all placed icons at once; each cell inside the grid, no two icons in one cell, no app twice, and an app the host's `DeskOptions.Apps` does not list is refused), `DeskState.Icons` (this device's cells, default none), `DeskIcon`, `DeskChange.Icons`, `DeskRules.IconCols/IconRows`. A cell is written as the classes `ic-c<n>` and `ic-r<n>` on the icon, so the page shows it without script; icons without a cell flow as before. **Breaking for a host that constructs `ChangeDesk` itself:** it now takes `BaseAppOptions` (the container does that). The catalogue's desk page keeps cells with `?save=1` when the app has a desk (for the walkthrough).
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*

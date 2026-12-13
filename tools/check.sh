@@ -137,7 +137,8 @@ if [ ${#failed[@]} -eq 0 ]; then
       fi
     }
     # in the base repository the walkthrough walks the start app named in scripts/lib.sh (START_APP_DIR)
-    walk "walkthrough"
+    # the start app runs with its desk (--desk-demo) so the behaviours of the desktop wall can keep what they change (decision 725)
+    WALK_APP_ARGS="${WALK_APP_ARGS:---desk-demo}" walk "walkthrough"
   fi
 fi
 

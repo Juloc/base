@@ -1165,6 +1165,24 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             expect(Math.Abs((double)t![1]! - ww / 3) < 3 && Math.Abs((double)t[0]! - (wl + ww * 2 / 3)) < 3, $"the third is not the right third of the work area ({t})");
         });
 
+        await BehaveOwn("an icon on the desktop wall is dragged to a free cell and keeps it after a reload", async expect =>
+        {
+            await Open(address + "/base/catalog/desk?save=1");
+            const string icon = ".d-icons a.tl[data-app='notes']";
+            expect(await Until($"document.querySelector('{icon}') !== null && document.querySelector('b-icons') !== null"), "the wall has no icon of notes");
+            // a drag as the browser makes it (dragstart on the icon, dragover and drop on the wall), over the cell in column 1, row 7
+            const string drag = "(() => { const tile = document.querySelector(\"" + "ICON" + "\"); const g = document.querySelector('.d-icons').getBoundingClientRect(); const x = g.left + 96 + 46, y = g.top + 7 * 96 + 46; const at = document.elementFromPoint(x, y); if (!at || at.closest('.d-win, .d-icons .tl')) return 'covered'; const t = new DataTransfer(); const fire = (el, type) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: t })); fire(tile, 'dragstart'); fire(at, 'dragover'); const marker = document.querySelector('.d-cell') !== null; fire(at, 'drop'); fire(tile, 'dragend'); return marker ? 'ok' : 'nomarker'; })()";
+            var dropped = await Eval(drag.Replace("ICON", icon));
+            expect(dropped == "ok", $"the drag of the icon did not work ({dropped})");
+            expect(await Until($"document.querySelector('{icon}').classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon did not take the cell it was dropped on");
+            await Task.Delay(800);
+            var at1 = await Q($"(() => {{ const g = document.querySelector('.d-icons').getBoundingClientRect(), r = document.querySelector('{icon}').getBoundingClientRect(); return [Math.round((r.left - g.left) / 96), Math.round((r.top - g.top) / 96)]; }})()");
+            expect((int)at1![0]! == 1 && (int)at1[1]! == 7, $"the icon is not in the cell the classes name ({at1})");
+            await Shot("desk-icon-cell");
+            await Open(address + "/base/catalog/desk?save=1");
+            expect(await Until($"document.querySelector('{icon}')?.classList.contains('ic-c1') && document.querySelector('{icon}').classList.contains('ic-r7')"), "the icon is not in its cell after a reload");
+        });
+
         await Behave("dropdown with search: same room, filter as you type, arrows, Enter, Escape, nothing found (wide)", async expect =>
         {
             await Open(address + "/base/catalog");
