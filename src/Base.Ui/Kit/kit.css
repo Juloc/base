@@ -2679,7 +2679,7 @@ a.row, button.row, .row.link { cursor: pointer; user-select: none; text-decorati
 a.row:hover .dot, button.row:hover .dot, .row.link:hover .dot { transform: scale(1.05); }
 a.row:active, button.row:active, .row.link:active { background: var(--accent-soft); transform: scale(0.985); }
 a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: calc(12px * var(--r-k)); background: var(--tile); color: var(--accent-ink); box-shadow: none; }     /* the lead dot of a list row takes the app's accent, not a category blue (Rechner) */
+.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: calc(12px * var(--r-k)); background: var(--tile); color: var(--cat-0); box-shadow: none; }
 .dot:not(.nav-badge) .icon { width: 16px; height: 16px; }
 .dot.f { color: var(--cat-6); background: color-mix(in oklab, var(--cat-6) 14%, var(--surface)); }
 .dot.c { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, var(--surface)); }
