@@ -12,6 +12,12 @@ what apps rely on; such changes are marked **Breaking**.
 - **Bottom sheet and add bar.** `BottomSheet(id, titleKey, content)` and `AddBar(sheetId, labelKey)`; the sheet opens by a link to `#id` (`:target`), on a phone from the bottom over the pill, from 600 px a centred card; `c/BottomSheet.js` adds Escape, focus and the scroll place. New classes in `kit.css`: `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar`, `.swap-part`. **An app that already has its own `.quick-sheet`, `.qa-card` or `.add-bar` rules (Todo) takes them out when it switches**, or the two sets meet.
 - Catalogue: "Post and swap", "Bottom sheet", "Add bar".
 
+## 2.0.1-dev.6 (on dev; the release will be 2.0.1)
+
+- **The check blocks only on the build, the tests and security (decision 725).** `check.sh` is red for the build, the tests, the migration and the base's guards; the walkthrough's faults (layout shifts, page times, budgets, a page wider than its window, console errors) and a stale rules index are warnings under their step, counted in the last line. **For apps:** `base/tools/check.sh` comes with the sync; to make your page budgets a warning too, take the new `templates/app/tests/PageBudgetTests.cs` (it writes a page over its budget to `BASE_BUDGET_REPORT` instead of failing).
+- **PAGE-01: script is allowed for Remote, the desktop and where it makes a lot of sense (decision 726)**, named with one sentence of reason in the app's `docs/DECISIONS.md`.
+- **CODE-07: an app chat builds a missing shared part directly in the base on its own branch; the base chief merges it the same day; nothing is built twice (decision 727, replacing 574).**
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
