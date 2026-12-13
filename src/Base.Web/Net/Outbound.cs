@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using Base.Core;
 
@@ -13,11 +15,14 @@ namespace Base.Web.Net;
 /// <param name="AllowLiterals">An address typed as numbers (<c>192.0.2.7</c>, <c>[2001:db8::1]</c>) instead of a name.</param>
 /// <param name="AllowLocalNames">A name without a dot, <c>localhost</c> and the names of a local network (the suffixes <c>.localhost</c>, <c>.local</c>, <c>.internal</c>, <c>.lan</c>, <c>.home.arpa</c>).</param>
 /// <param name="SkipRefused">When a name resolves to several addresses, connect to the ones that pass and skip the others; by default the whole name is refused when one address fails.</param>
-public sealed record OutboundRules(bool AllowPrivate = false, IReadOnlySet<int>? Ports = null, bool AllowLiterals = false, bool AllowLocalNames = false, bool SkipRefused = false);
+/// <param name="BlockOwn">Also refuse this server itself (127/8, ::1) and every address inside a network of its own interfaces (the database, the Docker and proxy networks), while other private networks (a LAN) stay allowed with <paramref name="AllowPrivate"/> (code <c>outbound.own_network</c>).</param>
+/// <param name="OwnExceptions">Networks that an administrator allows although they are in an own network (the LAN the server itself sits in); it lifts only the <paramref name="BlockOwn"/> refusal, never <c>Never</c> and never the refusal of <paramref name="AllowPrivate"/> being false. See <see cref="Outbound.ParseNetworks"/>.</param>
+public sealed record OutboundRules(bool AllowPrivate = false, IReadOnlySet<int>? Ports = null, bool AllowLiterals = false, bool AllowLocalNames = false, bool SkipRefused = false,
+    bool BlockOwn = false, IReadOnlyList<System.Net.IPNetwork>? OwnExceptions = null);
 
 /// <summary>
 /// The connection was refused by the rules (SEC-09): the address, the name or what it resolves to is not allowed. <see cref="Code"/> is one of the codes of <see cref="Outbound"/>
-/// (<c>outbound.address</c>, <c>.host</c>, <c>.port</c>, <c>.literal</c>, <c>.local_name</c>, <c>.plain_http</c>, <c>.private</c> and, at the connection, <c>.unresolved</c> for a name that resolves to nothing),
+/// (<c>outbound.address</c>, <c>.host</c>, <c>.port</c>, <c>.literal</c>, <c>.local_name</c>, <c>.plain_http</c>, <c>.private</c>, <c>.own_network</c> and, at the connection, <c>.unresolved</c> for a name that resolves to nothing),
 /// each with a text <c>err.&lt;code&gt;</c> in the base, so an app can show the reason in the person's language.
 /// </summary>
 public sealed class OutboundRefusedException(string code, string message) : IOException(message)
@@ -57,8 +62,15 @@ public static class Outbound
         if (host.Length == 0 || host.Length > 253 || host.Any(char.IsWhiteSpace)) return Error.Invalid("outbound.host", "The host is not valid.");
         if (port is < 1 or > 65535 || (rules.Ports is { } ports && !ports.Contains(port))) return Error.Invalid("outbound.port", "This port is not allowed.");
         if (IPAddress.TryParse(host, out var ip))
-            return !rules.AllowLiterals ? Error.Invalid("outbound.literal", "Use a name, not a number.")
-                : IsAllowed(ip, rules) ? Result.Success : Error.Invalid("outbound.private", "This address is not allowed.");
+        {
+            if (!rules.AllowLiterals) return Error.Invalid("outbound.literal", "Use a name, not a number.");
+            return Refusal(ip, rules) switch
+            {
+                null => Result.Success,
+                "outbound.own_network" => Error.Invalid("outbound.own_network", "This address belongs to the server itself or to its own networks."),
+                _ => Error.Invalid("outbound.private", "This address is not allowed."),
+            };
+        }
         if (!rules.AllowLocalNames && (!host.Contains('.') || host == "localhost" || LocalSuffixes.Any(suffix => host.EndsWith(suffix, StringComparison.Ordinal))))
             return Error.Invalid("outbound.local_name", "The name of a local network is not allowed.");
         return Result.Success;
@@ -69,13 +81,97 @@ public static class Outbound
     /// ff00::/8, link-local (169.254/16, fe80::/10, where cloud metadata lives), the old site-local range fec0::/10, the metadata addresses <c>fd00:ec2::/32</c> (AWS), the single metadata address of Alibaba
     /// and the single one of Oracle (both are /32 in the code), and an address of the local-use NAT64 range <c>64:ff9b:1::/48</c> that does not carry an IPv4 address as RFC 6052 says. Without <see cref="OutboundRules.AllowPrivate"/>
     /// also everything that is not public (loopback, private, CGNAT, documentation, 6to4, Teredo, the whole of <c>64:ff9b:1::/48</c>). An IPv4 address inside an IPv6 one (mapped, NAT64, compatible)
-    /// is judged as the IPv4 address.
+    /// is judged as the IPv4 address. With <see cref="OutboundRules.BlockOwn"/> also refused: this machine (127/8, ::1) and every address in a network of its own interfaces, unless it lies in
+    /// <see cref="OutboundRules.OwnExceptions"/>; an exception lifts nothing else.
     /// </summary>
-    public static bool IsAllowed(IPAddress address, OutboundRules rules)
+    public static bool IsAllowed(IPAddress address, OutboundRules rules) => Refusal(address, rules) is null;
+
+    /// <summary>Why the rules refuse the address: <c>outbound.private</c> (not allowed at all), <c>outbound.own_network</c> (only BlockOwn refuses it), or null when it is allowed.</summary>
+    private static string? Refusal(IPAddress address, OutboundRules rules)
     {
         var a = Unwrap(address);
-        return !Never(a) && (rules.AllowPrivate || (Public(a) && !LocalNat64(address)));
+        if (Never(a) || !(rules.AllowPrivate || (Public(a) && !LocalNat64(address)))) return "outbound.private";
+        return rules.BlockOwn && IsOwn(a) && !(rules.OwnExceptions is { } exceptions && exceptions.Any(n => n.Contains(a))) ? "outbound.own_network" : null;
     }
+
+    /// <summary>The own networks are read at most this often (Docker networks come and go).</summary>
+    private static readonly TimeSpan OwnNetworksAge = TimeSpan.FromSeconds(30);
+    private static readonly object OwnLock = new();
+    private static IReadOnlyList<IPNetwork> _ownNetworks = [];
+    private static long _ownRead;
+
+    /// <summary>Only for tests: the own networks given by the test instead of the interfaces (no cache), for the calls of this async flow.</summary>
+    internal static readonly AsyncLocal<Func<IReadOnlyList<IPNetwork>>?> TestOwnNetworks = new();
+
+    /// <summary>Whether the unwrapped address is this machine's loopback or inside a network of one of its interfaces.</summary>
+    private static bool IsOwn(IPAddress a) => IPAddress.IsLoopback(a) || OwnNetworks().Any(n => n.Contains(a));
+
+    private static IReadOnlyList<IPNetwork> OwnNetworks()
+    {
+        if (TestOwnNetworks.Value is { } test) return test();
+        lock (OwnLock)
+        {
+            if (_ownRead != 0 && Stopwatch.GetElapsedTime(_ownRead) < OwnNetworksAge) return _ownNetworks;
+            var found = new List<IPNetwork>();
+            try
+            {
+                foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    try
+                    {
+                        foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
+                        {
+                            var address = unicast.Address;
+                            var single = address.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
+                            found.Add(Network(address, unicast.PrefixLength is > 0 and var prefix && prefix <= single ? prefix : single));     // a prefix of 0 would be "everything": the address alone then
+                            found.Add(Network(address, single));
+                        }
+                    }
+                    catch (Exception) { /* an interface that throws is skipped */ }
+                }
+            }
+            catch (Exception) { /* no list: only the loopback is blocked */ }
+            _ownNetworks = found;
+            _ownRead = Stopwatch.GetTimestamp();
+            return _ownNetworks;
+        }
+    }
+
+    /// <summary>The network of an address and a prefix length: the host bits are cleared (the scope of an IPv6 address is dropped).</summary>
+    private static IPNetwork Network(IPAddress address, int prefix)
+    {
+        var bytes = address.GetAddressBytes();
+        for (var i = 0; i < bytes.Length; i++)
+            bytes[i] &= (byte)(prefix >= (i + 1) * 8 ? 0xff : prefix <= i * 8 ? 0x00 : 0xff << ((i + 1) * 8 - prefix));
+        return new IPNetwork(new IPAddress(bytes), prefix);
+    }
+
+    /// <summary>
+    /// A list of networks that an administrator typed (for <see cref="OutboundRules.OwnExceptions"/>): CIDRs (<c>192.0.2.0/24</c>) or single addresses (a /32 or /128), separated by commas, spaces or new lines; at most 50.
+    /// Host bits of a CIDR are cleared. Every entry that is not a network is named in one error <c>outbound.networks</c> (the entries are in its <c>Fields</c> and its message); an empty text is an empty list.
+    /// </summary>
+    public static Result<IReadOnlyList<IPNetwork>> ParseNetworks(string? text)
+    {
+        var entries = (text ?? "").Split([',', ' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (entries.Length > MaxNetworks) return Error.Invalid("outbound.networks", $"At most {MaxNetworks} networks.");
+        var networks = new List<IPNetwork>();
+        var wrong = new List<string>();
+        foreach (var entry in entries)
+        {
+            var slash = entry.IndexOf('/');
+            var host = slash < 0 ? entry : entry[..slash];
+            if (!IPAddress.TryParse(host, out var ip) || host.Contains('%') || host.Any(char.IsWhiteSpace)) { wrong.Add(entry); continue; }
+            var single = ip.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
+            var prefix = single;
+            if (slash >= 0 && !(int.TryParse(entry[(slash + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out prefix) && prefix <= single)) { wrong.Add(entry); continue; }
+            networks.Add(Network(ip, prefix));
+        }
+        if (wrong.Count > 0)
+            return new Error(ErrorKind.Invalid, "outbound.networks", "Not a network: " + string.Join(", ", wrong), wrong.Take(MaxNetworks).Distinct().ToDictionary(w => w, _ => "invalid"));
+        return networks;
+    }
+
+    private const int MaxNetworks = 50;
 
     /// <summary>Whether the address is this machine or a private network (127/8, ::1, 10/8, 172.16/12, 192.168/16, fc00::/7); an IPv4 address inside an IPv6 one is judged as the IPv4 address.</summary>
     public static bool IsPrivate(IPAddress address)
@@ -126,7 +222,8 @@ public static class Outbound
         var addresses = rules.SkipRefused ? resolved.Where(Fits).ToArray() : resolved.All(Fits) ? resolved : [];
         if (resolved.Length == 0) throw new OutboundRefusedException("outbound.unresolved", "The name does not lead anywhere.");
         if (addresses.Length == 0)
-            throw plain && resolved.Any(a => IsAllowed(a, rules)) ? new OutboundRefusedException("outbound.plain_http", "Plain http is allowed only inside the own network.")
+            throw resolved.Any(a => Refusal(a, rules) == "outbound.own_network") ? new OutboundRefusedException("outbound.own_network", "The address belongs to the server itself or to its own networks.")
+                : plain && resolved.Any(a => IsAllowed(a, rules)) ? new OutboundRefusedException("outbound.plain_http", "Plain http is allowed only inside the own network.")
                 : new OutboundRefusedException("outbound.private", "The address is not allowed.");
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
         try { await socket.ConnectAsync(addresses, port, ct).ConfigureAwait(false); return socket; }

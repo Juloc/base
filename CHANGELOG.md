@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
 
+- **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 723, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). Nothing breaks.
+
 - **`ItemBar` (decision 652).** The bar over the pages of one item: a `Chips` switch or a bold name, a `Summary` fact for the phone, `Facts` (hidden below 900 px), the Live mark (`bar.live`) and icon `BarButton` links; `BarFact(key, words)` keeps the app's own texts. Rechner's `MachineBar` becomes a mapper to it. Nothing breaks.
 
 - **`JobPanel` (decision 679).** A long job on its page: `JobPanel(JobProgress? job, then, retry) { StepPrefix }` shows the step in words, "n of m" with a bar, the way on, the reason and "try again"; `JobPanel.Region(name, partAddress, stream, job, then, retry)` makes it live (`JobPanel.js` reloads at `done`, asks again every 3 s), `NoScriptRefresh(seconds)` refreshes without script. New texts `jobpanel.*` and `job.step.starting` (de, en); an app that has `job.step.starting` itself drops it. The registry of jobs stays the app's.
