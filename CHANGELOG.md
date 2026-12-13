@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.10 (on dev; the release will be 2.0.1)
+
+- **`WakeAsk` (decision 734).** The question before a step that needs a sleeping machine: `new WakeAsk(title, what, facts, mainAction, action, cancelHref) { WaitText, WaitAction, Fields }`, then `WakeAsk.Waking(title, steps, elapsed, estimate, statusUrl, thenUrl, closeHref, refreshHref, errorCodes)` with steps, a meter and a poll of the status address every 3 s while the dialog is open (`b-wake`). Texts `wakeask.*` (de, en). Nothing breaks.
+
 ## 2.0.1-dev.9 (on dev; the release will be 2.0.1)
 
 - **`sync-base.sh` and `new-app.sh` copy `Base.Ocr` into the app's `base/` (OCR-01).** It stays out of the solution; an app that reads text adds the reference as the guide says. Before, the sync left the module out and the reference pointed at nothing (found by Belege). `migrate-1.0.sh` leaves it out of the solution too.
@@ -21,6 +25,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`MarkChoice.SymbolsOnly` and `FormControl.Suggestions` (decision 733, CODE-07).** `new MarkChoice(state, symbols, icon: x).SymbolsOnly(name, labelKey).NoneShows(symbol)` shows the symbols without the colour row, posts under `name` and lets "none" show a symbol; `MarkChoice.ReadSymbol(form, symbols, name)` reads it. `new FormControl(...).Suggestions(values)` writes a `datalist` (`<id>-list`) for a text field. New `Tag.Datalist`, `Attr.List` and the catalogue text `catalog.mark.symbol`. Both are in the catalogue. Nothing breaks; an app drops its own symbol choice and select stand-in.
 
 ## 2.0.1-dev.7 (on dev; the release will be 2.0.1)
+
 
 - **The rulebook is a short guide (decision 728).** `RULES.md` (now about 55 KB, before 252 KB) keeps every rule number; only the 42 security rules are MUST, with their tests; every other rule is one GUIDE sentence and its reason. The long texts are in `docs/history/RULES-2.0.1-dev.6.md` (copied into apps as before only `RULES.md` and `RULES-INDEX.md`). `docs/DECISIONS.md` starts again at 728 with one line per decision; 1 to 727 are in `docs/history/DECISIONS-1-to-727.md`. **For apps:** `base/RULES.md` comes with the sync; an app's own `docs/DECISIONS.md` is untouched.
 - **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 729, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). An exception never lifts the server's own addresses, the gateways, the loopback or a tunnel address; `ParseNetworks` is strict (four-part IPv4, prefix not below /8 or /16, no loopback range, no IPv4 inside IPv6). In a container the host's other bridges and LAN address are not found (see SEC-09). Nothing breaks.
