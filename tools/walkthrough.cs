@@ -1161,7 +1161,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         await Behave("chart: the legend keys are buttons that hide and show a layer, the scale and the table stay (wide)", async expect =>
         {
             await Open(address + "/base/catalog");
-            expect(await Eval("document.querySelectorAll('#c-chart .ch-legend button.ch-key[aria-pressed=true]').length") == "4", "the four legend keys are not buttons that are pressed");
+            // the script makes the keys buttons after the page loaded: wait for it, a busy machine is slow (the AI app's check, 13 Dec)
+            expect(await Until("document.querySelectorAll('#c-chart .ch-legend button.ch-key[aria-pressed=true]').length === 4", 8000), "the four legend keys are not buttons that are pressed");
             var scale = await Eval("[...document.querySelectorAll('#c-chart .ch-y span')].map((s) => s.textContent).join('|')");
             var cells = await Eval("document.querySelectorAll('#c-chart table.ch-data td').length.toString()");
             var plot = await Eval("Math.round(document.querySelector('#c-chart .ch-plot').getBoundingClientRect().height).toString()");
