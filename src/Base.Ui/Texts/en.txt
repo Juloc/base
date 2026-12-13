@@ -256,6 +256,7 @@ shell.badge_attention = Needs attention
 # step 7b: the chart, the live feed, the day list, the category picker, the side panel and the file drop
 chart.summary = {n} values from {from} to {to}.
 chart.series = {name}: {total} in total, at most {peak}.
+chart.line = {name}: from {start} to {end}, lowest {low}, highest {high}.
 chart.total = Total
 chart.empty = No data yet.
 spark.empty = No data yet

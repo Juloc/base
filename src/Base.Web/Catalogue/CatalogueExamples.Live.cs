@@ -52,6 +52,25 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Parts with script", "Chart lines", "Lines (Kind = ChartKind.Line): values may be negative, the scale holds them (four round steps, FromZero puts 0 in) and a dotted zero line stands where it crosses 0. NaN in the values is a gap: the line ends, it is never drawn as 0, and a lone figure is a dot. The forecast: a series with BandTo is the band between it and another line, DashedFrom dashes the lines from a place on, a Faint place lightens the stretch into it, Chosen is a dashed line that stays, and ChooseAddress (a local path with {day}, Day on every point) lets a tap or Enter go to the place's day when script runs; without script the page offers its own way (an app: a date field) and only the chosen line shows. The second chart is a history with a gap, a lone figure and a negative stretch.", typeof(Chart), typeof(ChartKind), typeof(ChartSeries), typeof(ChartPoint), typeof(ChartMath))]
+    private static IComponent ChartLinesExample()
+    {
+        // show
+        // a forecast: the plan, the upper edge as a band, dashed from day 8, the last days calculated only (faint), the 11th chosen
+        var start = new DateOnly(2026, 12, 1);
+        var forecast = new ChartPoint[14];
+        for (var i = 0; i < forecast.Length; i++)
+            forecast[i] = new ChartPoint("", [1200 + i * 35 - (i % 4) * 60, 1260 + i * 55]) { Day = start.AddDays(i), Faint = i >= 11 };
+        var plan = new Chart("catalog-chart-plan", [new ChartSeries("Plan"), new ChartSeries("Upper edge") { BandTo = 0 }], forecast) { Kind = ChartKind.Line, DashedFrom = 7, Chosen = 10, ChooseAddress = "/base/catalog?day={day}#c-chart-lines" };
+        // a history: a gap (NaN), a lone figure between two gaps (a dot) and a stretch below zero (the dotted zero line)
+        double[] net = [320, 180, 90, double.NaN, double.NaN, -140, -260, -90, double.NaN, 60, double.NaN, 210, 330];
+        var history = new ChartPoint[net.Length];
+        for (var i = 0; i < net.Length; i++) history[i] = new ChartPoint("W" + (i + 1), [net[i]]);
+        var past = new Chart("catalog-chart-history", [new ChartSeries("Net worth")], history) { Kind = ChartKind.Line, Height = 160 };
+        return new El(Tag.Div, plan, past);
+        // end
+    }
+
     [Example("Parts with script", "Live feed", "Rows with a colour dot, the newest first. The server writes the first rows, so without script it is a plain list. With a Stream (the address of a server-sent event stream of the app, whose events are one row each, written with LiveFeed.Row) and script the element follows it, a button pauses it and counts the rows that wait. This example has no stream, so it shows the plain state.", typeof(LiveFeed), typeof(FeedItem), typeof(FeedTone))]
     private static IComponent LiveFeedExample()
     {

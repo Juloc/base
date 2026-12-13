@@ -30,6 +30,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **`Confirm.QuestionShown` and `Shown`.** The question can hold a `DateOnly`, `DateTimeOffset`, `long` or `decimal`, written in the reader's language and zone (`Html.Show`). The string overload is unchanged.
 - **A `Confirm` shows a problem without a field** after `PageResult.Again(err)`, as a notice on top, and keeps its hidden fields. An app that composed its own card for this removes it.
 
+- **`ChartKind.Line`, with gaps, a band, dashes and a chosen day (decisions 675, 676).** One smooth line per series that may go below zero (`ChartMath.Range`, `Chart.FromZero`, a zero line); `double.NaN` is a gap and a lone figure a dot; `ChartSeries.BandTo` (a band between two lines), `Chart.DashedFrom`, `ChartPoint.Faint`, `Chart.Chosen`, and `Chart.ChooseAddress` (a local path with `{day}`; with script a tap or Enter goes there). New text `chart.line` (de, en). Area and bars refuse NaN. Nothing breaks; Finanzen's `PlanChart` can go.
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
