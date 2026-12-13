@@ -82,11 +82,16 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
             return Result.Success;
         }, ct);
 
-    public Task<Result> DeleteAsync(SessionIdentity actor, Guid id, string ip, CancellationToken ct = default) =>
+    /// <summary>
+    /// Deletes a person. <paramref name="veto"/> is asked last of all, when the delete would otherwise go ahead and inside the lock that serialises changes of people (decision 588): an error it returns refuses the delete and nothing is changed. Only the service
+    /// of the accounts that carries the app's hooks passes it.
+    /// </summary>
+    public Task<Result> DeleteAsync(SessionIdentity actor, Guid id, string ip, CancellationToken ct = default, Func<Task<Result>>? veto = null) =>
         ChangeAsync(id, async person =>
         {
             if (person.Id == actor.UserId) return Self;
             if (person.State == PersonState.Active && person.Role == Base.Accounts.Roles.Admin && await users.CountActiveAdminsAsync(ct) <= 1) return LastAdmin;
+            if (veto is not null && await veto() is { Ok: false } vetoed) return vetoed;
             await users.DeleteAsync(person.Id, ct);                   // sessions, settings, invitations and recovery codes go with the row
             await AuditAsync(person.Name, "person.deleted", ip, $"by {actor.UserName}");
             log.LogWarning("People: {Admin} deleted {User}", actor.UserName, person.Name);
