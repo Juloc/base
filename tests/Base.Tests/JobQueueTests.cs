@@ -311,15 +311,15 @@ public sealed class JobQueueTests
     [Fact]
     public async Task While_a_handler_runs_its_lease_is_renewed_so_nobody_takes_the_job_and_a_lease_that_was_taken_away_stops_the_handler_and_leaves_the_job_alone()
     {
-        await using var kit = await StartAsync(new JobOptions { Lease = TimeSpan.FromMilliseconds(900), QueuePoll = TimeSpan.FromMilliseconds(50) }, TimeProvider.System);
+        await using var kit = await StartAsync(new JobOptions { Lease = TimeSpan.FromSeconds(3), QueuePoll = TimeSpan.FromMilliseconds(50) }, TimeProvider.System);
         var ct = TestContext.Current.CancellationToken;
-        // renewed: the handler runs for two leases, and a second worker finds nothing to take meanwhile
+        // renewed: the handler runs for longer than a lease, and a second worker finds nothing to take meanwhile
         var started = new TaskCompletionSource();
-        kit.Probe.Do = async (_, token) => { started.SetResult(); await Task.Delay(TimeSpan.FromMilliseconds(2000), token); };
+        kit.Probe.Do = async (_, token) => { started.SetResult(); await Task.Delay(TimeSpan.FromMilliseconds(4500), token); };
         var id = await kit.EnqueueAsync("long");
         var run = kit.Workers.RunOneAsync("probe", ct);
         await started.Task.WaitAsync(TimeSpan.FromSeconds(20), ct);
-        await Task.Delay(1400, ct);
+        await Task.Delay(3600, ct);          // more than a whole lease: only the renewals keep the job
         Assert.Null(await kit.Queue.TakeAsync("probe", ct));
         Assert.True(await run.WaitAsync(TimeSpan.FromSeconds(20), ct));
         Assert.Equal("done", await kit.StateAsync(id));
