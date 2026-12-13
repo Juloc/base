@@ -6,6 +6,18 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
+
+- **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599). Breaking.** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). `new FeedItem("x", Sub: "y")` still compiles (a constructor for plain texts; a null `Sub` writes no line); `Words` has no conversion from a string, so words of the data are `Words.Data(text)`. **Breaking:** `FeedItem.Time` is now `At` (a moment), and `string t = item.Title` no longer compiles (`Title` is a `Words`).
+
+- **`TableGroup.Head` (decision 600).** A group's title may be a component (a text key, a count, marks); the plain `Title` stays the name of the fold button. Nothing breaks.
+
+- **`DayList.Selectable` (decision 601).** Rows that cannot be chosen (an expected booking) have no check box; while choosing, a click on them follows their link. Nothing breaks.
+
+- **`FoldCard.Values` (decision 602).** Figures of the whole card in the head, shown folded and open. Nothing breaks.
+
+- **Pages B-01, B-06 (decision 603).** A switch row's title wraps on a phone. The note "a new version is ready" is a note in the flow at the top of `main` with a close button (`data-close` on the `pwa.js` tag, text `common.close`) instead of a toast.
+
 *Small options that apps built themselves first (decisions 590 to 596).*
 
 - **`Card.Id` and `LinkButton.Mini`.** A card can carry an id for an in-page link; a link button can take the small size of a row, like `PostButton.Mini`.

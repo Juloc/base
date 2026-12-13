@@ -32,6 +32,17 @@ public class TableFormsTests
     private static readonly R A = new(G(1), "alpha", true), B = new(G(2), "beta", false), C = new(G(3), "gamma <&>", true);
 
     [Fact]
+    public void A_group_head_may_be_a_component_and_the_plain_title_stays_the_name_of_the_fold_button_encoded()
+    {
+        TableGroup<R>[] groups = [new("a <b>", [A]) { Head = new El(Tag.Span, new T("c.name"), new Text("<i>")), Count = 1 }, new("plain & <x>", [B])];
+        var html = Render(new Table<R>(new TableGroups<R>(groups), Columns, "t.empty"));
+        Assert.Contains("<span class=\"t-gname\"><span>Name&lt;i&gt;</span></span><span class=\"t-gcount\">1</span>", html);
+        Assert.Contains("aria-label=\"a &lt;b&gt;\"", html);                                  // the name for a screen reader is the plain title
+        Assert.Contains("<span class=\"t-gname\">plain &amp; &lt;x&gt;</span>", html);         // a group without a head is as before
+        Assert.DoesNotContain("<i>", html);
+    }
+
+    [Fact]
     public void An_explorer_writes_one_bar_with_the_head_the_select_toggle_and_the_status_and_the_groups_end_columns_exist_when_only_a_group_has_them()
     {
         // decision 424: the table writes the bar; the status stands at its right end with its one action; a group with a switch makes the switch column even when no row has one
