@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *`check-app.sh` looks for a package.json (CODE-06) only under the app's src/ (decision 567).*
 
+*Fixes (Calendar):* in a dialog a link of the foot that leads elsewhere is followed, only the cross and Cancel close it (decision 568); on a PC the pill (and the Save of a settings bar) stays while a field has focus, it steps aside only below 900 px (decision 569).
+
 ## 2.0.1-dev.2 (on dev; the release will be 2.0.1)
 
 *Fix: the desk faults reported after 2.0.0 (decisions 550 and up).*
