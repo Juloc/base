@@ -29,7 +29,7 @@ Built on the shared base of the app family. base version: **{{BASE_VERSION}}** (
 | `src/{{NS}}/Logic/` | Writes and rules of more than one statement; a method takes a transaction (made when the app needs it). |
 | `src/{{NS}}/Service/Items/` | One class per operation (area, operation, permission). The example feature's services; replace them by what the app is for and keep the pattern. |
 | `src/{{NS}}/Pages/Items/` | One class per page (`ItemsPage.cs`, with `ItemsPage.css` or `.js` beside it when it needs them). |
-| `src/{{NS}}/Components/` | The app's own parts: stopgaps until the base has them (CODE-07), each with its `.css` and `.js` beside it. |
+| `src/{{NS}}/Components/` | Parts of the app's own subject only, each told to the base chief; never a stopgap or a copy of a base part (CODE-07), each with its `.css` and `.js` beside it. |
 | `src/{{NS}}/Integrations/`, `Workers/` | Only when needed: code that talks to another system; background and timed jobs. |
 | `src/{{NS}}/Texts/` | `de.txt` and `en.txt`: every text a person reads. |
 | `src/{{NS}}/Migrations/` | The app's numbered SQL scripts (`NNN_name.sql`). |
