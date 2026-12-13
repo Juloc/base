@@ -20,7 +20,7 @@ public static class Cookies
     public static string SessionName(AppId app, bool https) => Name(app, "sid", https);
     public static string HintName(AppId app, bool https) => Name(app, "hint", https);
 
-    /// <summary>The cookie of the language the device used last (decision 539): set when signing out, read by the sign-in page that follows, so it speaks the language the person had. It holds only <c>de</c> or <c>en</c>, no secret.</summary>
+    /// <summary>The cookie of the language the device used last (decision 553): set when signing out, read by the sign-in page that follows, so it speaks the language the person had. It holds only <c>de</c> or <c>en</c>, no secret.</summary>
     public static string LanguageName(AppId app, bool https) => Name(app, "lang", https);
 
     /// <summary>The value of the language cookie, checked: exactly <c>de</c> or <c>en</c>, else null (a cookie is the browser's, never trusted).</summary>
