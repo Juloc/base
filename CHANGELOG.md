@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+*Fixes (JulOS on dev.74):* the title of a `Card { Flush = true }` has the card's inner room, so its first letter is no longer cut by the round edge; a page reached with `?nodesk=1` loads `kit.js`, which takes the mark out of the address (decision 509), also on a plain list page; a table row's joined line on a phone puts a dot only after a cell that wrote something, so an empty first cell leaves no leading "·" (the AI app).
+
 ## 2.0.0-dev.74 (on dev; the release will be 2.0.0)
 
 *Fix: a folder on the PC wall opens with a double-click or Enter (decision 506).* A single click selects it like an app icon; the two clicks of a double-click no longer toggle its panel open and shut.
