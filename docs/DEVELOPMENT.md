@@ -24,6 +24,15 @@ To look at the start app, `tools/check.sh` walks it (pictures included), or make
 - Decisions with their reasons: [DECISIONS.md](DECISIONS.md). Third-party code: [THIRD-PARTY.md](../THIRD-PARTY.md).
 - The contract between an app and the hub (draft; stage 1 is built): [CONTRACT.md](CONTRACT.md). The first trial against a real hub: [HUB-TRIAL.md](HUB-TRIAL.md). The agreed design is `docs/BASE.md` in the JulOS repository.
 
+## The speed of the check
+
+The owner looks at the speed of `check.sh` about once a week (his wish of 13 December 2026): the base chief runs the check of the start app and of one real app (To-Do) on a quiet machine, writes the times of the steps and of the walkthrough with its number of views into the table below, and looks for the step that grew. The walkthrough prints its views; the step times are the lines of `check.sh`.
+
+| date | app | machine load | walkthrough | views | whole check | note |
+|---|---|---|---|---|---|---|
+| 2026-12-13 | To-Do (base 2.0.0-dev.74 tools) | 1.6 | 914 s | 840 | | before decision 536; the Windows PC said 897 s and 965 s for the whole check |
+| 2026-12-13 | start app (base 2.0.0) | 2 to 5 | 817 s | 684 | | before decision 536 |
+
 ## The README pictures
 
 `templates/app/screenshots.sh` (in an app `dev/screenshots.sh`) makes the pictures of the README from nothing with the walkthrough's pictures mode
