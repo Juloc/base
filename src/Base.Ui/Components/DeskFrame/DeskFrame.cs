@@ -238,6 +238,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Nav);
         foreach (var folder in folders) folder.WritePanel(ref h);
         WriteIconMenu(ref h, ids, byId);
+        h.Open(Tag.BIcons); h.Close(Tag.BIcons);      // the script of the icons (DeskIcons.js)
     }
 
     /// <summary>
