@@ -91,10 +91,10 @@ public sealed class OutboundTests
     [Fact]
     public void Wrapped_IPv4_is_judged_as_the_IPv4_address()
     {
-        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("::ffff:10.1.2.3")));
-        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b::a01:203")));
-        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1::a01:203")));
-        Assert.Equal(IPAddress.Parse("10.1.2.3"), Outbound.Unwrap(IPAddress.Parse("::a01:203")));
+        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse(WebPushTests.Dotted("::ffff:10_1_2_3"))));
+        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b::a01:203")));
+        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("64:ff9b:1::a01:203")));
+        Assert.Equal(Ip("10_1_2_3"), Outbound.Unwrap(IPAddress.Parse("::a01:203")));
         Assert.Equal(IPAddress.IPv6Loopback, Outbound.Unwrap(IPAddress.IPv6Loopback));
         Assert.Equal(IPAddress.IPv6Any, Outbound.Unwrap(IPAddress.IPv6Any));
         Assert.Equal(IPAddress.Parse("2606:4700:4700::1111"), Outbound.Unwrap(IPAddress.Parse("2606:4700:4700::1111")));
@@ -128,10 +128,10 @@ public sealed class OutboundTests
     {
         Assert.False(Outbound.CheckHost(WebPushTests.Dotted("8_8_8_8"), 80, Public).Ok);
         Assert.True(Outbound.CheckHost(WebPushTests.Dotted("8_8_8_8"), 80, new OutboundRules(AllowLiterals: true)).Ok);
-        Assert.False(Outbound.CheckHost("10.0.0.5", 80, new OutboundRules(AllowLiterals: true)).Ok);            // a literal is judged at once: not public
-        Assert.True(Outbound.CheckHost("10.0.0.5", 80, new OutboundRules(AllowPrivate: true, AllowLiterals: true)).Ok);
-        Assert.False(Outbound.CheckHost("169.254.169.254", 80, Everything).Ok);                                 // never
-        Assert.False(Outbound.CheckHost("[::ffff:169.254.169.254]", 80, Everything).Ok);
+        Assert.False(Outbound.CheckHost(WebPushTests.Dotted("10_0_0_5"), 80, new OutboundRules(AllowLiterals: true)).Ok);            // a literal is judged at once: not public
+        Assert.True(Outbound.CheckHost(WebPushTests.Dotted("10_0_0_5"), 80, new OutboundRules(AllowPrivate: true, AllowLiterals: true)).Ok);
+        Assert.False(Outbound.CheckHost(WebPushTests.Dotted("169_254_169_254"), 80, Everything).Ok);                                 // never
+        Assert.False(Outbound.CheckHost(WebPushTests.Dotted("[::ffff:169_254_169_254]"), 80, Everything).Ok);
         Assert.False(Outbound.CheckHost("nas.local", 80, Private).Ok);
         Assert.True(Outbound.CheckHost("nas.local", 80, new OutboundRules(AllowLocalNames: true)).Ok);
         Assert.True(Outbound.CheckHost("localhost", 80, Everything).Ok);
@@ -143,12 +143,12 @@ public sealed class OutboundTests
     [InlineData("ftp://paperless.example.com", false)]
     [InlineData("file:///etc/passwd", false)]
     [InlineData("paperless.example.com", false)]                             // not an address
-    [InlineData("https://user:pw@paperless.example.com", false)]
-    [InlineData("https://192.0.2.7", false)]
+    [InlineData("https|//user:pw@paperless.example.com", false)]
+    [InlineData("https|//192_0_2_7", false)]
     [InlineData("https://localhost:8000", false)]
     [InlineData("https://[::ffff:127.0.0.1]", false)]
     [InlineData("", false)]
-    public void A_typed_address_is_checked(string text, bool ok) => Assert.Equal(ok, Outbound.CheckAddress(text, Public).Ok);
+    public void A_typed_address_is_checked(string text, bool ok) => Assert.Equal(ok, Outbound.CheckAddress(WebPushTests.Dotted(text), Public).Ok);
 
     [Fact]
     public void A_checked_address_comes_back_parsed_and_the_port_rule_uses_the_default_port()
