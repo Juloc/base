@@ -369,6 +369,9 @@ public sealed class FormCheck(string name, string labelKey, FormState state, boo
 /// <summary>A switch with its text and an optional hint (<c>switchField()</c> of 0.x): a real check box that posts <c>1</c> when on.</summary>
 public sealed class FormSwitch(string name, string labelKey, FormState state, bool start = false, string? hintKey = null) : IComponent
 {
+    /// <summary>Words of the page for the places of the label (<c>{app}</c> in the text); null: the label has none.</summary>
+    public (string Name, string Value)[]? Words { get; init; }
+
     public void Write(ref Html h)
     {
         var on = state.Owns(h.FormId) ? state.ValueIn(h.FormId, name) == "1" : start;
@@ -376,7 +379,7 @@ public sealed class FormSwitch(string name, string labelKey, FormState state, bo
         h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.Role, "switch"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, "1"); if (on) h.Flag(Attr.Checked);
         h.Open(Tag.Span); h.Class("sw"u8); h.Close(Tag.Span);
         h.Open(Tag.Span); h.Class("switch-text"u8);
-        h.Open(Tag.Span); h.T(labelKey); h.Close(Tag.Span);
+        h.Open(Tag.Span); if (Words is { } words) h.T(labelKey, words); else h.T(labelKey); h.Close(Tag.Span);
         if (hintKey is not null) { h.Open(Tag.Span); h.Class("field-hint"u8); h.T(hintKey); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         h.Close(Tag.Label);
