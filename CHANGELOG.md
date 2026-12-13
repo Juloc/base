@@ -18,8 +18,6 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **Pages B-01, B-03, B-06 (decision 603).** A switch row's title wraps on a phone. On a wide screen the page's "+" and actions stand in the flow at the end of the content, no longer over tables and cards (the phone pill is as before). The note "a new version is ready" is a note in the flow at the top of `main` with a close button (`data-close` on the `pwa.js` tag, text `common.close`) instead of a toast. A look to check in every app: the end of a long page on a wide screen.
 
-- **Chart: two series and stacked series are graphite (decision 604).** A series with no `Colour` and no `Tone` gets the graphite classes `ch-sg0` to `ch-sg3` in a chart of two series or fewer and in a stacked one; bars of three series or more keep the category colours. An app whose test names `ch-s0` or `ch-s1` for such a series reads `ch-sg0`, `ch-sg1` now.
-
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*

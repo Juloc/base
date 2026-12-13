@@ -4,7 +4,7 @@ using System.Text;
 namespace Base.Ui;
 
 /// <summary>
-/// One layer of a <see cref="Chart"/>: the name that stands in the legend, the tip and the chart's sentence, and the category colour 0 to 9 (<c>--cat-n</c>); without one (and without a tone) the series is graphite (UI-01) in a chart of two series or fewer and in a stacked one, else it takes the category colour of its own index. The name is words of the data (a plain text, encoded
+/// One layer of a <see cref="Chart"/>: the name that stands in the legend, the tip and the chart's sentence, and the category colour 0 to 9 (<c>--cat-n</c>); without one the series takes its own index. The name is words of the data (a plain text, encoded
 /// when written) or, made with <see cref="Keyed"/>, a text key of the person's language (the page's <c>Define</c> has no text set; the sentence of the chart takes the key's words as a value).
 /// </summary>
 public readonly record struct ChartSeries(string Label, int Colour = -1, string Tone = "")
@@ -307,13 +307,9 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
 
     private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total"), DataKey = Attr.Data("k"), DataValues = Attr.Data("v"), DataTop = Attr.Data("top");
 
-    /// <summary>A series that has neither a colour nor a tone is graphite (UI-01: colour only for states) when the chart has two series or fewer or is stacked; the bars of three series or more still tell them apart by the category colours.</summary>
-    private bool Graphite => series.Count <= 2 || Kind == ChartKind.Area;
-
     private string SeriesClass(int s) => series[s].Tone switch
     {
-        "" when series[s].Colour is >= 0 and <= 9 => "ch-s" + series[s].Colour,
-        "" => Graphite ? "ch-sg" + s % 4 : "ch-s" + s % 10,
+        "" => "ch-s" + (series[s].Colour is >= 0 and <= 9 ? series[s].Colour : s % 10),
         "ok" => "ch-sok",
         "warn" => "ch-swarn",
         "danger" => "ch-sdanger",
