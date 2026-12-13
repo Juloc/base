@@ -523,6 +523,18 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Dialogs", "Confirm with a date and an amount", "A question that holds typed values: a day, a moment and an amount are written in the reader's language and zone when the page is written (QuestionShown), never formatted by the page. After PageResult.Again(error) without a field the question comes back with the words of the error on top and its hidden fields (Fields) intact; the page does not place the notice.", typeof(Confirm))]
+    private static IComponent ConfirmShownExample()
+    {
+        // show
+        return new Confirm("catalog.confirm.dates_title", "catalog.confirm.dates_question", null, null, "catalog.confirm.dates", "/base/catalog", "/base/catalog")
+        {
+            QuestionShown = [("day", new DateOnly(2026, 12, 2)), ("when", new DateTimeOffset(2026, 12, 2, 9, 30, 0, TimeSpan.Zero)), ("amount", 1234.5m)],
+            Fields = [("booking", "7")],
+        };
+        // end
+    }
+
     [Example("Dialogs", "Confirm dialog", "The question before a step that cannot be undone, when the question is made of components (a device name is a text of the page, a person's name is data): the title, the question, an optional Problem that the logic refused (shown on top in words), a cancel link and the button that posts to the action. Muted is the quiet line of help text it uses.", typeof(ConfirmDialog), typeof(Muted))]
     private static IComponent ConfirmDialogExample()
     {
