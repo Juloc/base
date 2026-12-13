@@ -833,3 +833,17 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 **Page actions in the head on a computer (decision 489).** `new ActionBar(...) { Pill = true, InHeadWide = true }`: on a computer its own actions are written in the page head at the right of the title and the bar floats only while rows are chosen; on a phone the pill and its round button stay.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.
+
+## A round mark in a form: colour and symbol (decision 680, KIT-01)
+
+For a thing that carries a small round mark (a category, a collection): `new MarkChoice(state, symbols, color, icon)` in the form writes two radio rows, the ten category colours and the app's symbols, "none" first in each, with no script. `symbols` is the app's list (sorted by the app; every name must be in the icon sprite, else the page's write throws); `color` is `"0"` to `"9"` or empty and `icon` a symbol or empty. After a failed post the part shows what was entered. The post names are `MarkChoice.ColorName` (`color`) and `MarkChoice.IconName` (`icon`).
+
+```csharp
+new MarkChoice(state, CategoryDefaults.Symbols.Order(StringComparer.Ordinal).ToList(), c?.Color?.ToString(CultureInfo.InvariantCulture) ?? "", c?.Icon ?? "")
+// when the form is posted:
+var (colour, icon, valid) = MarkChoice.Read(form, symbols);   // colour null = none, icon null = none
+if (!valid) return /* the page's own error, FORM-02 */;
+```
+
+*An app that has its own copy (Finanzen) switches over:* use the line above on its three pages (categories, collections, merchants), call `MarkChoice.Read` where each page reads the post, then delete `Components/MarkChoice.cs`, the four `.swatch-dot.swatch-cat / .none / .swatch-symbol` lines of `app.css` and its `mark.color`, `mark.symbol`, `mark.none` texts.
+
