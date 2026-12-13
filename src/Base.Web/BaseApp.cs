@@ -117,12 +117,20 @@ public static class BaseApp
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder
         services.AddSingleton<Base.Web.Files.FileUploads>();
+        services.AddSingleton<Base.Web.Files.PathLinks>();      // the share links of the files an app reaches by path (FILE-07): in every app, like the tables; the doors and the page only with PathFiles.Share
+        services.AddSingleton<Base.Web.Files.PathShareStreams>();
+        services.AddSingleton<Base.Web.Files.PathApp>();      // the one way the base asks the app's IPathFiles (decision 685): the place and the path are checked first
         services.AddSingleton<Base.Web.Files.FileSaver>();      // a save of the server: the app's own bytes become a person's file by the road of an upload (decision 547)
         if (options.Files is not null)
         {
             services.AddSingleton<Base.Web.Files.FileThumbnails>();      // the thumbnails of pictures (FILE-06): an observer with its own background worker
             services.AddSingleton<Base.Web.Files.IFileObserver>(sp => sp.GetRequiredService<Base.Web.Files.FileThumbnails>());
             services.AddHostedService(sp => sp.GetRequiredService<Base.Web.Files.FileThumbnails>());
+        }
+        if (options.PathFiles is { Thumbs: true })
+        {
+            services.AddSingleton(sp => new Base.Web.Files.PathThumbs(cfg["BASE_DATA"] ?? "data", sp.GetRequiredService<Base.Web.Files.PathApp>(), sp.GetRequiredService<RateLimit>(), sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<Base.Web.Files.PathThumbs>>()));      // the thumbnails of pictures an app reaches by path (FILE-08)
+            services.AddHostedService<Base.Web.Files.PathThumbSweeper>();
         }
         if (options.Files is not null) services.AddHostedService<Base.Web.Files.FilePurgeWorker>();      // the purge, the sweep of the disk and the temporary files; only for an app that has the file part
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
@@ -211,6 +219,7 @@ public static class BaseApp
         if (route == "/desk/search" || route.StartsWith("/desk/search/", StringComparison.Ordinal)) return options.Desk is not null;       // the search of the desk exists only for an app that has a desk (decision 398)
         if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == FilePaths.List || route.StartsWith("/files/", StringComparison.Ordinal)) return options.Files is not null && (options.Files.Share || !route.Contains("/share") && !route.Contains("/links/"));       // the pages of the file part exist only for an app that sets Files; the pages of the links only with Share (decision 407)
+        if (route == PathFilePaths.SharePattern) return options.PathFiles is { Share: true };       // the public page of a link to a file an app reaches by path exists only for an app that sets PathFiles with Share (decision 687)
         if (route == "/register") return options.Registration is not null;           // a stranger's registration, only for an app that takes people in by itself (decision 401)
         if (options.Registration is null && (route == "/people/invite" || IsApprovalRoute(route))) return false;      // the member's invitation and the approval are part of it (decision 401)
         if (route == "/connect/back") return shown.HasFlag(BasePageSet.Settings);           // the way back of a connect this app asked for (the asking half) belongs to the settings pages
@@ -347,6 +356,7 @@ public static class BaseApp
     {
         var options = app.Services.GetRequiredService<BaseAppOptions>();
         var info = app.Services.GetRequiredService<AppInfo>();
+        if (options.PathFiles is not null && !app.Services.GetRequiredService<Base.Web.Files.PathApp>().Has) throw new InvalidOperationException("BaseAppOptions.PathFiles is set but no IPathFiles is registered: the app implements the seam (decision 685) and registers it with AddSingleton<IPathFiles, ...>.");
         app.MapPages(t => Shown(t, options), typeof(BaseApp).Assembly, options.Assembly);
         CheckToolTexts(app);
         CheckLanguageNames(app);
@@ -368,6 +378,7 @@ public static class BaseApp
             if (app.Services.GetRequiredService<OutsideStandInGuard>().On) app.MapOutsideStandIn();       // /standin/outside/..., 404 under any host but this machine
         }
         if (options.Files is { } files) app.MapFileDoors(files);       // POST /files/upload, GET /files/{id} and, with Share, GET /f/{token}; only for an app that sets Files (RawDoors.Files)
+        if (options.PathFiles is { } pathFiles) app.MapPathDoors(pathFiles);       // GET /paths/thumb with Thumbs and GET /s/{token}/file with Share; only for an app that sets PathFiles (RawDoors.PathFiles)
         if (options.Desk?.AppIcons is not null) Base.Web.Desk.DeskIconDoor.MapDeskIconDoor(app);       // GET /desk/icons/{id}.png, only for a host that sets DeskOptions.AppIcons (RawDoors.Desk)
         app.MapLiveStream(Base.Ui.NotifyHost.Stream, Permissions.Session, caller => Base.Web.Notifications.Notifier.Topic(caller.UserId));      // the bell and the toast (decision 399): the person's own topic
         app.MapServiceEndpoints();      // the JSON door of a service that something other than a page calls ([ServiceEndpoint]); every address is on the list a test compares (RawDoors, ServiceEndpoints.Declared)
