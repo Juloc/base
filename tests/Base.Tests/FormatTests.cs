@@ -182,6 +182,25 @@ public class FormatTests
         Assert.Equal("0 Sek.", Dur(TimeSpan.FromDays(-1), De));
     }
 
+    [Fact]
+    public void Fmt_strings_equal_the_writers()
+    {
+        foreach (var lang in new[] { "de", "en" })
+        {
+            var buffer = new ArrayBufferWriter<byte>();
+            var h = new Html(buffer, All[lang]);
+            var strings = new[]
+            {
+                Fmt.Number(ref h, 1234.5, 1), Fmt.Percent(ref h, 0.125, 1), Fmt.Bytes(ref h, 12_345_678), Fmt.Rate(ref h, 12_000_000),
+                Fmt.Duration(ref h, TimeSpan.FromHours(5)), Fmt.Compact(ref h, 12_345),
+            };
+            Assert.Equal(string.Concat(strings), Show(lang, (ref Html w) =>
+            {
+                w.Num(1234.5, 1); w.Percent(0.125, 1); w.Bytes(12_345_678); w.Rate(12_000_000); w.Duration(TimeSpan.FromHours(5)); w.Compact(12_345);
+            }));
+        }
+    }
+
     private static string Show(string language, Wr w, FormatContext? ctx = null)
     {
         var buffer = new ArrayBufferWriter<byte>();
