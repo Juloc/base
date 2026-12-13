@@ -8,6 +8,10 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 | Konscious.Security.Cryptography.Argon2 | the password hash (Argon2id) | MIT |
 | Microsoft.IdentityModel.JsonWebTokens (with Microsoft.IdentityModel.Tokens, Logging, Abstractions) | checks the signed tokens of the hub (sign-in through the hub) | MIT |
 | NetVips (the .NET binding) and NetVips.Native (libvips with its codecs) | the thumbnails of pictures (FILE-06), only png, jpeg, gif and webp | NetVips MIT, libvips LGPL-2.1 (shared library, used unchanged) |
+| RapidOcrNet (with its PP-OCRv5 models: text detection, text direction and Latin text recognition, about 14 MB, inside the package) and Clipper2 | reading text from pictures and scanned PDFs (OCR-01), only in an app that references `Base.Ocr` | RapidOcrNet Apache-2.0 (models Apache-2.0, from PaddleOCR through RapidOCR), Clipper2 BSL-1.0 |
+| Microsoft.ML.OnnxRuntime | runs the models of RapidOcrNet (OCR-01), only with `Base.Ocr` | MIT |
+| SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies | decodes, turns and scales the pictures to read (OCR-01), only with `Base.Ocr` | MIT |
+| PdfPig | reads the text and the pictures of PDF files (OCR-01), only with `Base.Ocr` | Apache-2.0 |
 
 In the browser there is no third-party code at all: no framework, no library, nothing from another server. The only third-party file is the font below; the app serves it itself.
 

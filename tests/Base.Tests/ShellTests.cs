@@ -107,6 +107,39 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task A_page_may_name_the_place_that_holds_it_but_only_one_the_person_may_see()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, viewer) = await StartAsync(db, WithWritePlace);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 1);
+        await kit.SeedItemsAsync(viewer.Id, 1);
+        string[] Marked(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
+        string[] MarkedTabs(string html) => Tabs().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
+        var own = "/items/" + await db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", member.Id);
+        var viewers = "/items/" + await db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", viewer.Id);
+
+        // no Place: the longest match as before
+        Assert.Equal(["/"], Marked(await Page(kit, own, member)));
+        // a named place that is visible holds the page: in the side list and in the pill alike
+        var named = await Page(kit, own + "?from=/timeline", member);
+        Assert.Equal(["/timeline"], Marked(named));
+        Assert.Equal(["/timeline"], MarkedTabs(named));
+        // a place this person may not see (the viewer has no "New entry"), an unknown path and a foreign address fall back to the longest match, and never fail
+        Assert.Equal(["/items/new"], Marked(await Page(kit, own + "?from=/items/new", member)));
+        foreach (var from in new[] { "/items/new", "/nope", "/settings/installation", "https://example.com/timeline", "//example.com", "/timeline&from=/ask" })
+        {
+            var response = await kit.Client.SendAsync(kit.Get(viewers + "?from=" + Uri.EscapeDataString(from), viewer.Token));
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var html = await StartAppKit.Html(response);
+            Assert.Equal(["/"], Marked(html));
+            Assert.Equal(["/"], MarkedTabs(html));
+        }
+        // given twice, the value is not used
+        Assert.Equal(["/"], Marked(await Page(kit, own + "?from=/timeline&from=/ask", member)));
+    }
+
+    [Fact]
     public async Task Under_the_settings_the_app_menu_stays_and_the_areas_are_sections_of_one_page_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

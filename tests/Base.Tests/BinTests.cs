@@ -35,7 +35,7 @@ public class BinTests
         // deleting is the bin, with the toast's Undo and no question
         var gone = await PostAsync(kit, $"/items/{mine}/trash", ann);
         Assert.Equal(HttpStatusCode.SeeOther, gone.StatusCode);
-        Assert.Contains("hint.item_trashed", string.Join(';', gone.Headers.GetValues("Set-Cookie")).Replace("%7C", "|"));
+        Assert.Contains("hint.deleted|@item:" + mine, string.Join(';', gone.Headers.GetValues("Set-Cookie")).Replace("%7C", "|").Replace("%3A", ":").Replace("%40", "@"));
         Assert.Contains($"/items/{mine}/undo", Uri.UnescapeDataString(string.Join(';', gone.Headers.GetValues("Set-Cookie"))));
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sk_items where id = $1 and deleted_at is not null", mine));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(kit.Get($"/items/{mine}", ann.Token), Ct)).StatusCode);   // a deleted entry is not read
@@ -54,6 +54,49 @@ public class BinTests
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sk_items where id = $1 and deleted_at is null", mine));
         // a live entry has nothing to restore
         Assert.Equal(HttpStatusCode.NotFound, (await PostAsync(kit, $"/items/{mine}/undo", ann)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_toast_of_a_delete_names_the_entry_without_a_word_in_the_cookie_escaped_cut_and_only_for_who_may_read_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);
+        var ann = await kit.AddPersonAsync("Test Ann", "member", "en");
+        var ben = await kit.AddPersonAsync("Test Ben", "member", "en");
+        async Task<(string Cookie, string Html)> DeleteAsync(string title, TestPerson reader)
+        {
+            var id = await ItemAsync(db, ann.Id, title);
+            var gone = await PostAsync(kit, $"/items/{id}/trash", ann);
+            var cookie = StartAppKit.SetCookie(gone, "startapp_hint").Value!;
+            var decoded = Uri.UnescapeDataString(cookie);
+            Assert.StartsWith("hint.deleted|@item:" + id, decoded);
+            Assert.DoesNotContain(title.Split(' ')[0], decoded);          // not a word of the entry travels
+            var page = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", reader.Token, extraCookie: "startapp_hint=" + cookie), Ct));
+            return (cookie, page);
+        }
+
+        // the owner sees the title in the toast
+        var named = await DeleteAsync("Buy milk", ann);
+        Assert.Contains("Entry “Buy milk” deleted.", named.Html);
+        // a title is written as text: escaped, never markup
+        var hostile = await DeleteAsync("<script>alert(1)</script>", ann);
+        Assert.Contains("Entry “&lt;script&gt;alert(1)&lt;/script&gt;” deleted.", hostile.Html);
+        Assert.DoesNotContain("<script>alert(1)", hostile.Html);
+        // a long title is cut at 40 characters with an ellipsis
+        var longTitle = string.Concat(Enumerable.Range(0, 60).Select(i => (char)('a' + i % 26)));
+        var cut = await DeleteAsync(longTitle, ann);
+        Assert.Contains("“" + longTitle[..39] + "…”", cut.Html);
+        Assert.DoesNotContain(longTitle[..40], cut.Html);
+        // a person who may not read the entry (a cookie of another person's delete, or a made-up id) gets the plain text, never the title
+        var theirs = await DeleteAsync("Secret plan", ben);
+        Assert.Contains("Entry deleted.", theirs.Html);
+        Assert.DoesNotContain("Secret plan", theirs.Html);
+        var forged = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", ben.Token, extraCookie: "startapp_hint=" + Uri.EscapeDataString($"hint.deleted|@item:{Guid.NewGuid()}")), Ct));
+        Assert.Contains("Entry deleted.", forged);
+        Assert.DoesNotContain("“", forged);
+        // a wrong reference is dropped and the hint stays
+        var bad = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", ann.Token, extraCookie: "startapp_hint=" + Uri.EscapeDataString("hint.deleted|@item:not-a-guid")), Ct));
+        Assert.Contains("Entry deleted.", bad);
     }
 
     [Fact]
