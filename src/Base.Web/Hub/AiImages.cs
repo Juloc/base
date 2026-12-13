@@ -83,7 +83,8 @@ internal static class AiImages
 
             using var small = Image.Thumbnail(path, side, side, Enums.Size.Down, failOn: Enums.FailOn.Error);
             small.SetProgress(new Progress<int>(), ct);
-            using var flat = small.HasAlpha() ? small.Flatten(background: [255.0, 255.0, 255.0]) : small.Copy();
+            using var kept = small.CopyMemory();                      // the pipeline reads the file once, in order: held (at most 2048 px) so that a second way to save can still be tried
+            using var flat = kept.HasAlpha() ? kept.Flatten(background: [255.0, 255.0, 255.0]) : kept.Copy();
             if (type == "image/png" && !forceShrink)
             {
                 var png = flat.PngsaveBuffer(keep: Enums.ForeignKeep.None);
