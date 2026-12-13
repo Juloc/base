@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
+- **`ItemBar` (decision 652).** The bar over the pages of one item: a `Chips` switch or a bold name, a `Summary` fact for the phone, `Facts` (hidden below 900 px), the Live mark (`bar.live`) and icon `BarButton` links; `BarFact(key, words)` keeps the app's own texts. Rechner's `MachineBar` becomes a mapper to it. Nothing breaks.
+
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 
 - **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.

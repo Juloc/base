@@ -470,3 +470,4 @@ months.label = In {n} der letzten 12 Monate erledigt
 shell.tag_admin = Admin
 shell.head_more = Menü
 shell.tabs_more = Mehr
+bar.live = Live

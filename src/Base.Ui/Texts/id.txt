@@ -53,3 +53,4 @@ fmt.in.hour.one = dalam {n} jam
 fmt.in.hour.other = dalam {n} jam
 fmt.in.day.one = dalam {n} hari
 fmt.in.day.other = dalam {n} hari
+bar.live = Live
