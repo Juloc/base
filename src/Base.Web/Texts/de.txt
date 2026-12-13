@@ -92,6 +92,7 @@ catalog.btn.new_tab = Hilfe in neuem Tab
 catalog.btn.wide = Wide button
 catalog.field.title = Title
 catalog.field.title_ph = What is it about?
+catalog.mark.symbol = Icon (symbols only)
 catalog.field.amount = Amount
 catalog.field.date = Date
 catalog.field.note = Note
