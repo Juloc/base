@@ -91,4 +91,24 @@ public class LauncherHomeTests
     {
         Assert.DoesNotContain("l-edge", Render(DeskState.Empty, Apps, inline: true));
     }
+
+    [Fact]
+    public void The_dock_rule_is_one_place_the_pinned_apps_else_the_first_four_for_a_desk_nobody_arranged()
+    {
+        var byId = Apps.ToDictionary(a => a.Id);
+        Assert.Equal(["a", "b", "c", "d"], Launcher.DockIds(DeskState.Empty, Apps, byId));
+        Assert.Equal(["c", "a"], Launcher.DockIds(DeskState.Empty with { Pinned = ["c", "gone", "a"] }, Apps, byId));
+        Assert.Empty(Launcher.DockIds(DeskState.Empty with { Arranged = true }, Apps, byId));
+    }
+
+    [Fact]
+    public void The_desktop_icons_are_the_phones_grid_and_folders_with_their_own_panel_ids()
+    {
+        var byId = Apps.ToDictionary(a => a.Id);
+        var state = DeskState.Empty with { Favourites = ["a", "b", "c"], Folders = [new DeskFolder("Work", ["a", "b"])] };
+        var (shown, folders) = Launcher.HomeSet(state, Apps, byId, "/", "dw-");
+        Assert.Equal(["c"], shown);
+        Assert.Single(folders);
+        Assert.Equal(["a", "b", "c", "d", "e", "f"], Launcher.HomeSet(DeskState.Empty, Apps, byId, "/").Shown.Order().ToArray());
+    }
 }

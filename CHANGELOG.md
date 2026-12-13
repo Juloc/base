@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (desk-fix)
+
+*Fix: from 600 px the desk is no longer an empty wallpaper (decision 506).* The person's grid (tiles and folders of the phone's home screen) stands as icons on the wall: a column from the top left that flows on, labels readable in light and dark; one click selects, a double-click or Enter opens, a folder opens its panel; without script an icon is a link. A new desk pins the first four apps in the taskbar (`Launcher.DockIds`, the phone's rule). New: `.d-icons` in the kit.
+
 ## 2.0.0-dev.72 (on dev; the release will be 2.0.0)
 
 *Fix: a form inside a dialog posts to its own action.* `DialogHost.js` took the pressed button's `formAction`, which is the page's own address when the button has no `formaction`; a delete or done button of its own form inside a dialog page posted to the page instead (Calendar).
