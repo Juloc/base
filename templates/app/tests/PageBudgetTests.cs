@@ -38,7 +38,8 @@ public partial class PageBudgetTests
         foreach (var route in routes)
         {
             var response = await kit.Client.SendAsync(kit.Get(route, admin.Token));
-            if (response.StatusCode != HttpStatusCode.OK) continue;       // an address that only takes a form (a post) or leads on: the walkthrough sees it
+            if ((int)response.StatusCode is >= 300 and < 400 || response.StatusCode == HttpStatusCode.MethodNotAllowed) continue;       // an address that leads on, or only takes a form (a post): the walkthrough sees it
+            Assert.True(response.StatusCode == HttpStatusCode.OK, $"{route} answered {(int)response.StatusCode}, not 200");       // a page that fails (5xx), or refuses an administrator, is red here
             asked++;
             var counts = Counts().Match(response.Headers.GetValues("X-Base-Counts").Single());
             var budget = Budget().Match(response.Headers.GetValues("X-Base-Budget").Single());

@@ -490,6 +490,22 @@ public class OutsideFlowTests
         Assert.Contains(Refresh(w), w.Stand.Revoked);
     }
 
+    [Fact]
+    public async Task A_client_removed_during_the_exchange_leaves_nothing_saved_and_the_grant_is_revoked()
+    {
+        await using var w = await World.CreateAsync();
+        Stand(w, "acc-one");
+        var (state, code, cookie, _) = await w.BeginAsync(w.Anna);
+        await w.CallbackAsync(state, code, cookie);
+        w.Hook.Run = async () => Assert.True(await w.Store.RemoveClientAsync("google", Ct));          // the administrator removes the client between the flow and the save (decision 581)
+        var result = await w.FinishAsync(w.Anna.Token);
+        Assert.Equal("outside.no_client", result.Error!.Code);
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Equal(0, await w.Count("select count(*) from account_audit where event = 'outside.connect'"));
+        Assert.Contains(Refresh(w), w.Stand.Revoked);                                            // the new grant was queued by the save itself and revoked at once
+        Assert.Equal(0, await w.Count("select count(*) from outside_revoke_queue"));
+    }
+
     private static void Stand(World w, string account) => w.Stand.Account = account;
 
     // ---- the client of the installation ----
@@ -515,6 +531,29 @@ public class OutsideFlowTests
         await w.Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", w.Anna.Id);
         Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, save, good with { ClientId = "standin-third" })).Error!.Code);
         Assert.Equal("standin-other", (await w.Store.GetClientAsync("google", Ct))!.ClientId);
+    }
+
+    [Fact]
+    public async Task Removing_the_client_asks_for_the_same_permission_and_proof_ends_the_connections_and_writes_a_history_line()
+    {
+        await using var w = await World.CreateAsync();
+        Stand(w, "acc-one");
+        Assert.True((await w.ConnectAsync(w.Ben, "acc-one")).Ok);
+        var remove = w.Svc<RemoveOutsideClient>();
+        var input = new OutsideProviderInput("google");
+        Assert.Equal(403, (await w.RunAsync(w.Ben.Token, remove, input)).Error!.Status);                                        // a member lacks base.settings
+        Assert.Equal("outside.unknown_provider", (await w.RunAsync(w.Anna.Token, remove, new OutsideProviderInput("other"))).Error!.Code);
+        await w.Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", w.Anna.Id);
+        Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, remove, input)).Error!.Code);                              // an old proof is refused before anything is written
+        Assert.NotNull(await w.Store.GetClientAsync("google", Ct));
+        await w.Db.ExecAsync("update sessions set confirmed_at = $1", w.Clock.GetUtcNow());
+        Assert.True((await w.RunAsync(w.Anna.Token, remove, input)).Ok);
+        Assert.Null(await w.Store.GetClientAsync("google", Ct));
+        Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));
+        Assert.Equal(1, await w.Count("select count(*) from outside_revoke_queue"));                                              // Ben's grant waits for the worker
+        Assert.Equal(1, await w.Count("select count(*) from account_audit where event = 'outside.client_removed' and detail = 'provider=google'"));
+        Assert.True((await w.RunAsync(w.Anna.Token, remove, input)).Ok);                                                         // nothing left: no second line
+        Assert.Equal(1, await w.Count("select count(*) from account_audit where event = 'outside.client_removed'"));
     }
 
     // ---- the guards of the stand-in ----
