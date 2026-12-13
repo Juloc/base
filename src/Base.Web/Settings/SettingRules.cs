@@ -90,9 +90,12 @@ public sealed class SettingRules
     ];
 
     /// <summary>The settings every app has: language, light or dark, the own colour (0.5.1) and the time zone (1.0) per person, the trusted proxies and the address of the app (for passkeys) for the installation, and those of the AI (<see cref="HubAi.Rules"/>).</summary>
-    public static IReadOnlyList<SettingRule> OfTheBase =>
+    public static IReadOnlyList<SettingRule> OfTheBase => OfTheBaseFor(Base.Ui.Texts.Languages);
+
+    /// <summary>The same for an app that offers these languages (decision 561): the person's <c>lang</c> is one of them or <c>system</c>.</summary>
+    public static IReadOnlyList<SettingRule> OfTheBaseFor(IReadOnlyList<string> languages) =>
     [
-        SettingRule.OneOf("lang", SettingScope.Person, "de", "en", "system"),
+        SettingRule.OneOf("lang", SettingScope.Person, [.. languages, "system"]),
         SettingRule.OneOf("scheme", SettingScope.Person, "auto", "light", "dark"),
         SettingRule.Colour("accent", SettingScope.Person),
         SettingRule.OneOf("density", SettingScope.Person, "app", "compact", "normal", "airy"),     // the person's density wins over the app's; "app" gives it back (COLOR-01)
