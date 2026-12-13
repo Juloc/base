@@ -1,4 +1,5 @@
 using Base.Data;
+using Npgsql;
 
 namespace Base.Tests;
 
@@ -125,5 +126,110 @@ public class MigratorTests
     public void A_plain_table_name_is_accepted()
     {
         _ = new Migrator(null!, [], "My_table_2");
+    }
+
+    // Restoring a dump of an older version (decision 606): migrate up to the dump, copy the rows, then run the rest, in one transaction.
+    private static readonly (string, string)[] Old = [("001_first", "create table t (a int)")];
+
+    private static MigrationSet WithDataStep(params (string File, string Sql)[] more) =>
+        Set("demo", [.. Old, ("002_double", "alter table t add column b int; update t set b = a * 10"), .. more]);
+
+    // the dump's migrations table as the restore reads it: id to checksum, here taken from the set itself
+    private static Dictionary<string, string> Dump(MigrationSet set, params string[] ids) =>
+        set.Scripts.Where(m => ids.Contains(m.Id)).ToDictionary(m => m.Id, m => m.Checksum);
+
+    [Fact]
+    public async Task A_restore_runs_the_data_steps_of_the_newer_scripts_on_the_restored_rows()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = new Migrator(db.Data, [WithDataStep()]);
+        await using var conn = await db.Data.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
+        Assert.Equal(["demo/001_first"], await migrator.RunUpToAsync(conn, tx, Dump(WithDataStep(), "demo/001_first"), ct));
+        await conn.ExecAsync(tx, "insert into t (a) values (1), (2)", ct);
+        Assert.Equal(["demo/002_double"], await migrator.RunRemainingAsync(conn, tx, ct));
+        await tx.CommitAsync(ct);
+
+        Assert.Equal(30L, await db.ScalarAsync<long>("select sum(b) from t"));
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from schema_migrations"));
+        Assert.Empty(await migrator.RunAsync(ct)); // nothing is left for the normal start
+    }
+
+    [Fact]
+    public async Task A_dump_made_under_an_edited_script_and_a_target_that_already_holds_later_scripts_are_refused()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = new Migrator(db.Data, [WithDataStep()]);
+
+        // another checksum for a known id: the dump was made under another text of that script
+        await using (var conn = await db.Data.OpenConnectionAsync(ct))
+        await using (var tx = await conn.BeginTransactionAsync(ct))
+        {
+            var e = await Assert.ThrowsAsync<InvalidOperationException>(() => migrator.RunUpToAsync(conn, tx, new Dictionary<string, string> { ["demo/001_first"] = "0000" }, ct));
+            Assert.Contains("demo/001_first", e.Message);
+        }
+        // a target that was migrated to the newest schema (the app ran) is refused: the rows would skip the data step of 002
+        await migrator.RunAsync(ct);
+        await using (var conn = await db.Data.OpenConnectionAsync(ct))
+        await using (var tx = await conn.BeginTransactionAsync(ct))
+        {
+            var e = await Assert.ThrowsAsync<InvalidOperationException>(() => migrator.RunUpToAsync(conn, tx, Dump(WithDataStep(), "demo/001_first"), ct));
+            Assert.Contains("demo/002_double", e.Message);
+        }
+    }
+
+    [Fact]
+    public async Task A_dump_that_names_a_migration_this_version_does_not_know_is_refused_before_anything_runs()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = new Migrator(db.Data, [WithDataStep()]);
+        await using var conn = await db.Data.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => migrator.RunUpToAsync(conn, tx, new Dictionary<string, string> { ["demo/001_first"] = WithDataStep().Scripts[0].Checksum, ["demo/009_from_the_future"] = "x" }, ct));
+        Assert.Contains("demo/009_from_the_future", e.Message);
+        await tx.RollbackAsync(ct);
+        Assert.False(await db.ScalarAsync<bool>("select exists (select 1 from information_schema.tables where table_schema = current_schema() and table_name = 't')"));
+    }
+
+    [Fact]
+    public async Task A_failure_in_the_remaining_scripts_rolls_the_whole_restore_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = new Migrator(db.Data, [WithDataStep(("003_broken", "select no_such_function()"))]);
+        await using (var conn = await db.Data.OpenConnectionAsync(ct))
+        await using (var tx = await conn.BeginTransactionAsync(ct))
+        {
+            await migrator.RunUpToAsync(conn, tx, Dump(WithDataStep(), "demo/001_first"), ct);
+            await conn.ExecAsync(tx, "insert into t (a) values (1)", ct);
+            await Assert.ThrowsAnyAsync<PostgresException>(() => migrator.RunRemainingAsync(conn, tx, ct));
+            await tx.RollbackAsync(ct);
+        }
+        Assert.False(await db.ScalarAsync<bool>("select exists (select 1 from information_schema.tables where table_schema = current_schema() and table_name in ('t', 'schema_migrations'))"));
+    }
+
+    [Fact]
+    public async Task A_restore_waits_for_a_normal_start_that_holds_the_lock()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        var migrator = new Migrator(db.Data, [WithDataStep()]);
+        // a second session holds the session lock RunAsync takes
+        await using var holder = await db.Data.OpenConnectionAsync(ct);
+        await holder.ExecAsync(null, "select pg_advisory_lock($1)", ct, 0x42415345_4D494752L);
+        await using var conn = await db.Data.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+
+        var waiting = migrator.RunUpToAsync(conn, tx, Dump(WithDataStep(), "demo/001_first"), ct);
+        await Task.Delay(300, ct);
+        Assert.False(waiting.IsCompleted);
+        await holder.ExecAsync(null, "select pg_advisory_unlock($1)", ct, 0x42415345_4D494752L);
+        Assert.Equal(["demo/001_first"], await waiting);
+        await tx.RollbackAsync(ct);
     }
 }

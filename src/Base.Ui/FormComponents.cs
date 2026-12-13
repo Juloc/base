@@ -23,7 +23,7 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     /// <summary>A form that only asks (a search, a filter): method get, no token, and what is typed lands in the address.</summary>
     public bool Get { get; init; }
 
-    /// <summary>The names of the parts of the page this form swaps in place after it posts in the background (decision 627, <see cref="Swap"/>). Null: a plain form. Not for a form that only asks (<see cref="Get"/>).</summary>
+    /// <summary>The names of the parts of the page this form swaps in place after it posts in the background (decision 728, <see cref="Swap"/>). Null: a plain form. Not for a form that only asks (<see cref="Get"/>).</summary>
     public IReadOnlyList<string>? SwapParts { get; init; }
 
     public void Write(ref Html h)

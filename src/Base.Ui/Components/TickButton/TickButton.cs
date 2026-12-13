@@ -22,7 +22,7 @@ public sealed class TickButton(string action, bool done, string labelKey) : ICom
     /// <summary>The address a done row posts to instead (a remove, an undo): the button is then the filled box and posts no <c>done</c> field. Null: it posts <c>done=false</c> to <c>action</c>.</summary>
     public string? DoneAction { get; init; }
 
-    /// <summary>The names of the parts of the page to swap in place after the tick posts in the background (decision 627, <see cref="Swap"/>); null: the form posts and the page loads again.</summary>
+    /// <summary>The names of the parts of the page to swap in place after the tick posts in the background (decision 728, <see cref="Swap"/>); null: the form posts and the page loads again.</summary>
     public IReadOnlyList<string>? SwapParts { get; init; }
 
     public void Write(ref Html h) => Write(ref h, action, done, labelKey, DoneAction, LabelValues, Fields, SwapParts);

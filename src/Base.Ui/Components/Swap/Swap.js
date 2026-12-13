@@ -1,4 +1,4 @@
-// <b-swap data-parts="a b">: a form that posts in the background and swaps named parts of the page (decision 627, PAGE-01, SEC-04). The server wrote the form so it works without script. With script, a submit of a form
+// <b-swap data-parts="a b">: a form that posts in the background and swaps named parts of the page (decision 728, PAGE-01, SEC-04). The server wrote the form so it works without script. With script, a submit of a form
 // inside the element (or of the undo button of a toast, which stands outside) posts the SAME body, with the session's token in it, to this origin; the browser follows the redirect; the answer must be a page of this one;
 // each part named in data-parts (data-swap="name") that the answer and the page both carry is put in place of the old one, the scroll place and the focus stay, the toast the answer carries is shown, the counts of the menu are
 // taken over and the toast is said in a polite live region. A fault before the post is sent: the form is sent as it is. After it (the post is done): the page the post led to is opened, never a second post.

@@ -17,13 +17,13 @@ public class StateTagTests
     [InlineData("hidden", "no", "eye-off", "Hidden")]
     [InlineData("waiting", "wait", "clock", "Waiting")]
     public void Each_state_is_a_badge_of_its_kind_with_its_icon_and_its_words(string state, string kind, string icon, string words) =>
-        Assert.Equal("<span class=\"badge " + kind + "\">" + Icon(icon) + words + "</span>", Render(new StateTag(state)));
+        Assert.Equal(" <span class=\"badge " + kind + "\">" + Icon(icon) + words + "</span> ", Render(new StateTag(state)));
 
     [Fact]
     public void The_icon_and_the_words_can_be_replaced_and_a_text_is_encoded()
     {
-        Assert.Equal("<span class=\"badge ok\">" + Icon("key") + "Own &lt;&amp;&gt;</span>", Render(new StateTag("ok") { Icon = Ic.Key, TextKey = "t.own" }));
-        Assert.Equal("<span class=\"badge danger\">" + Icon("lock") + "a &amp; b</span>", Render(new StateTag("blocked") { Text = "a & b" }));
+        Assert.Equal(" <span class=\"badge ok\">" + Icon("key") + "Own &lt;&amp;&gt;</span> ", Render(new StateTag("ok") { Icon = Ic.Key, TextKey = "t.own" }));
+        Assert.Equal(" <span class=\"badge danger\">" + Icon("lock") + "a &amp; b</span> ", Render(new StateTag("blocked") { Text = "a & b" }));
     }
 
     [Fact]

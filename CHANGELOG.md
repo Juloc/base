@@ -4,21 +4,107 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Next, on top of 2.0.1-dev.3 (the chief sets the version)
+## Unreleased (next dev tag)
 
-*Two parts that replace Todo's stopgaps (decisions 627, 628).*
+*Two parts that replace Todo's stopgaps (decisions 728, 729).*
 
 - **Post and swap.** `Form.SwapParts` and `TickButton.SwapParts` (also the `swapParts` argument of the static `TickButton.Write`) name the parts of the page an in-the-background post swaps; `SwapPart(name, ...)` and `Swap.PartAttr` mark them; the script `c/Swap.js` (`<b-swap>`) posts the form's own body with its token, follows the redirect, swaps the parts, keeps scroll and focus, shows the answer's toast and the menu's counts, and falls back to the plain post. Without script nothing changes. Nothing breaks.
 - **Bottom sheet and add bar.** `BottomSheet(id, titleKey, content)` and `AddBar(sheetId, labelKey)`; the sheet opens by a link to `#id` (`:target`), on a phone from the bottom over the pill, from 600 px a centred card; `c/BottomSheet.js` adds Escape, focus and the scroll place. New classes in `kit.css`: `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar`, `.swap-part`. **An app that already has its own `.quick-sheet`, `.qa-card` or `.add-bar` rules (Todo) takes them out when it switches**, or the two sets meet.
 - Catalogue: "Post and swap", "Bottom sheet", "Add bar".
 
+## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
+
+*The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
+
+- **`ItemBar` (decision 652).** The bar over the pages of one item: a `Chips` switch or a bold name, a `Summary` fact for the phone, `Facts` (hidden below 900 px), the Live mark (`bar.live`) and icon `BarButton` links; `BarFact(key, words)` keeps the app's own texts. Rechner's `MachineBar` becomes a mapper to it. Nothing breaks.
+
+- **`JobPanel` (decision 679).** A long job on its page: `JobPanel(JobProgress? job, then, retry) { StepPrefix }` shows the step in words, "n of m" with a bar, the way on, the reason and "try again"; `JobPanel.Region(name, partAddress, stream, job, then, retry)` makes it live (`JobPanel.js` reloads at `done`, asks again every 3 s), `NoScriptRefresh(seconds)` refreshes without script. New texts `jobpanel.*` and `job.step.starting` (de, en); an app that has `job.step.starting` itself drops it. The registry of jobs stays the app's.
+
+- **An app's own icons (decision 677).** `Assets/icons.app.svg` (symbols in both packs) is merged into the one served `icons.svg` at start (`IconSprite.Merge`, strict checks, SEC-02); `Icon`, `AppInfo.Icon`, the menu and the desk glyph take them. Nothing breaks for an app without the file.
+
+- **`MarkChoice` (decision 680).** A round mark for a form without script: `new MarkChoice(state, symbols, color, icon)` writes the ten category colours and the app's symbols as radio rows, "none" first; `MarkChoice.Read(form, symbols)` returns `(Colour, Icon, Valid)`. New texts `markchoice.color`, `markchoice.symbol`, `markchoice.none`; kit.css gains the four `.swatch-dot` rules for it. An app with its own copy removes it (see the guide).
+
+- **Rates, durations and formats as strings (decisions 650, 651).** `h.Rate(bytesPerSecond)` (`12 MB/s`), `h.Duration(span)` (`41 d`, `2 h`), the texts `fmt.rate` and `fmt.dur.*` in de, en and id, `Fmt.Number/Percent/Bytes/Rate/Duration/Compact(ref h, ...)` as strings, and the public part `Markup(WriteTo)`; an app drops its own `Fmt.cs` and `Markup.cs` (switch table in the guide).
+
+- **A tag, badge or chip is never glued to its neighbour (KIT-06, decisions 623 and 624).** `Html.Gap()` writes one collapsible space; every kit part that writes a badge, state tag, chip, count or nav tag starts with it, and the walkthrough reports one with under 4 px to the text next to it. Output of those parts now holds a space around the tag; an app that compares exact HTML of them updates its test.
+
+## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
+
+- **A phone's small dialog page no longer moves up while it loads (decision 722).** The card on the bottom edge shows once the browser has read all of it (`DialogCard` writes a hidden `i.sheet-end` last). Found by JulOS's walkthrough on the access-token revoke page.
+- **The phone's launcher no longer jumps while the page loads (decision 721).** The dock and the search bar have their room held, the "+" row under the widgets its height and the favourites their rows, so nothing moves up when the end of a long page arrives (the walkthrough found shift 0.09 at 375 px, in 2.0.0 too). The look is unchanged; an empty dock keeps its row. `WALK_SHIFTINFO` names each moved part's top and height before and after.
+- **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
+- **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
+- **The app template's `PageBudgetTests` fails on a page that answers an error (decision 608).** It skips only redirects (3xx) and 405; a 500, 404 or 403 for the administrator fails with the page's address. **Breaking for an app after `sync-base`:** a page that answered an error was green before and is red now; fix the page.
+- **The walkthrough checks the phone pill on the first page that has one (decision 609).** It looks at `@start` of the pages file, then at the listed pages, instead of "/": an app whose "/" is no shell page, or whose start is a desk home without a pill, is no longer a fault; it fails only when no page has a pill and the app has no top bar. Nothing breaks.
+- **`ClientInfo.Host` (decision 614).** `c.Client.Host` is the host the request was made to (lower case, the port only when it is not the default of the scheme, the forwarded host already applied); `null` for a job or a call without HTTP. New optional last parameter of the record; nothing breaks.
+
+*Parts that apps had copied because the base kept them internal or lacked them (decisions 578 to 585).*
+
+- **`ToolArgs.Fingerprint(JsonElement)` is public (decision 578).** A hub that makes a statement computes the fingerprint of the approved arguments with the base's own code; a refused input (a name twice, a lone surrogate, a number that is no finite double) throws `FormatException` with the reason. Nothing else of `ToolArgs` is public.
+
+- **`HubPeople` (decision 579).** `HubPeople.SubOfAsync(Guid userId)` returns the hub `sub` of an active person (null for a person who signs in locally, is blocked, invited, or unknown); `ActiveAsync()` returns `HubPerson(UserId, Sub)` for every active person with a sub, ordered by name. It is a store read without a caller (the system's); show it to a person only behind `base.people`.
+
+- **`AppConnections.GetHubAsync` (decision 580).** `connections.GetHubAsync(ct)` gives the connection to the hub (`Origin`, `Base` = the address to call, `Key`, `Scopes`) without knowing the hub's origin: the same answer as `GetAsync(origin)` for the hub, null when this app is connected to no hub or its key was changed by hand since.
+
+- **`OutsideStore.RemoveClientAsync(provider, ct)` (decision 581).** Removes the installation's client of a provider with the flows and connections made with it; the tokens are queued for revoking first. True when a client was stored. The service `RemoveOutsideClient` (permission and step-up of `SaveOutsideClient`) writes the history line `outside.client_removed`. **`OutsideStore.SaveAsync` now returns `bool`** and, like `SaveAccessAsync`, keeps something only while the provider's client exists (checked in the same statement); otherwise the new token goes into the revoke queue and a connect ends with `outside.no_client`. An app that saves a connection by hand must have set the client first.
+
+- **`RowSecret` (decision 582).** `Seal(string table, Guid rowId, string plain)` and `Open(string table, Guid rowId, string? stored)` seal a secret of an app's own table so that it opens only in that table and row; `Open` gives null for another place, another key or a changed value. A public singleton over `SecretBox` (no cryptography of its own). New on `SecretBox`: `SealText(plain, owner)` and `OpenText(stored, owner)`, the Base64 round trip (null for a value that is missing, not Base64 or does not open).
+
+- **`TextFold.Fold(string)` (decision 583).** Folds full-width ASCII, the ligatures `ﬀ ﬁ ﬂ ﬃ ﬄ` (and `ﬅ ﬆ`) and letter + combining mark to the plain or precomposed letter, case kept, `ß` untouched, linear time, no ICU needed: `TextFold.Fold("tu\u0308r") == "tür"`. Compare folded texts (add `OrdinalIgnoreCase` for case).
+
+- **`ISqlRead` (decision 584).** `SqlScope` and `SqlTx` implement the new public `ISqlRead` (`Batch()` and `QueryAsync<T>`, the signatures they had): a function `Task<X> Read(ISqlRead sql, ...)` works on a page's read connection and inside a write's transaction. A convention for read functions, not a guard: `QueryAsync` can still run a `delete ... returning`.
+
+- **`Bin` for an owner key (decision 585).** `Bin.DeleteAsync/RestoreAsync(tx, table, id, ownerColumn, IReadOnlyCollection<Guid> owners, now, ct)` move a row to the bin and back when its owner column (say `owner_key`) is one of the keys the app passes (the households of the caller); empty keys touch nothing. The overloads for one person (`user_id`) are unchanged; the purge needs no owner.
+
+- **`OcrOptions.IdleRelease` (decision 613).** The OCR engine (about 300 MB) is disposed after 2 minutes without a read (`TimeSpan.Zero` keeps it) and made again by the next read; never under a read in flight.
+
+- **`PdfPages.Count(path or stream, ct, maxPages)` (decision 616).** The page count of a PDF as `Result<int>` (`ocr_unreadable`, `ocr_too_many_pages`, the codes of `IOcr`): from the bytes first, then PdfPig's, the larger. `OcrReader` uses it; the count exists once.
+
+- **`FileAnswer`: a raw door or a page answers a file behind the session (decision 586).** `FileAnswer.Bytes(data, contentType, downloadName?)` and `FileAnswer.Stream(stream, contentType, downloadName?, length?)` are results for an endpoint the app maps itself (declared in `BaseAppOptions.RawDoors` with `DoorProof.Session`); `FileAnswer.GuardedAsync(ctx, permission, (scope, caller) => ...)` checks the method, the session and the permission before the app's code runs. A page answers a file with `PageContext.File(answer)` from `Load` (a GET) and `PageResult.File(answer)` from `Post`, behind its own guard (`IFileAnswer` in Base.Ui). One writer (`FileHeaders`) writes the headers of every file answer, stored files included: inline or attachment with an RFC 6266 name, `nosniff`, `Cache-Control: private, no-store` and `default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors <the hub, or 'none'>` (an inline PDF without `sandbox`). **Changes for stored files:** an embeddable app with a connected hub now lets that hub frame an inline file or thumbnail (it was `'none'` always). A stream is never held whole in memory and is closed on every road. Nothing else breaks: it is new.
+- **`PageResult.HandBack(scheme, host, query)`: a sign-in handed back to a native app (decision 587).** For `junotes://paired?code=..&state=..`: status 200, `Refresh: 0; url=...` and a card with one link button of the same address (texts `handback.title`, `handback.line`, `handback.go`, de and en), no script. The schemes are named once in `BaseAppOptions.HandBackSchemes` (default empty: nothing is handed back); a scheme on the short list of web, browser and dangerous schemes (`http`, `javascript`, `data`, `ssh`, `smb`, `ldap`, `ms-msdt`, ...) or of the wrong shape stops the start or throws at the call, a scheme that is not on the app's list is refused with a 500 and a log line without the query. Names and values are percent-encoded. Nothing breaks: it is new.
+- **`IPersonDeleting.VetoAsync(personId, admin, ct)`: an app vetoes the deletion of a person (decision 588).** A default interface method (null: no veto), asked for every registered hook by `PeopleService.DeleteAsync` after the cheap refusals and before the lock and the delete; a non-null text key refuses with a conflict (409, code `person.delete_vetoed`, `Error.TextKey` = the key, shown by `ProblemText`), an exception in a hook refuses too (fail closed). A veto is the app's answer at that moment, not a lock on its data. **Breaking for code that calls the service of the accounts directly:** `PeopleService.DeleteAsync` takes the `Caller` of the administrator (not a `SessionIdentity`), the hooks come from the container (the constructor takes `IEnumerable<IPersonDeleting>`), and `UserStore.DeleteAsync` is internal. `Error` gets an optional last member `TextKey` (null for every other error). Text `err.person.delete_vetoed` (de, en) for a hook that throws. A hook that does not override the method is not asked to veto.
+
+- **A red check names its failing tests on GitHub too (decision 620).** `check.sh` and `check-gh.sh` remove colour codes before they look for the failing lines.
+- **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
+
+- **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599). Breaking.** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). `new FeedItem("x", Sub: "y")` still compiles (a constructor for plain texts; a null `Sub` writes no line); `Words` has no conversion from a string, so words of the data are `Words.Data(text)`. **Breaking:** `FeedItem.Time` is now `At` (a moment), and `string t = item.Title` no longer compiles (`Title` is a `Words`).
+
+- **`TableGroup.Head` (decision 600).** A group's title may be a component (a text key, a count, marks); the plain `Title` stays the name of the fold button. Nothing breaks.
+
+- **`DayList.Selectable` (decision 601).** Rows that cannot be chosen (an expected booking) have no check box; while choosing, a click on them follows their link. Nothing breaks.
+
+- **`FoldCard.Values` (decision 602).** Figures of the whole card in the head, shown folded and open. Nothing breaks.
+
+- **Pages B-01, B-06 (decision 603).** A switch row's title wraps on a phone. The note "a new version is ready" is a note in the flow at the top of `main` with a close button (`data-close` on the `pwa.js` tag, text `common.close`) instead of a toast.
+
+*Small options that apps built themselves first (decisions 590 to 596).*
+
+- **`Card.Id` and `LinkButton.Mini`.** A card can carry an id for an in-page link; a link button can take the small size of a row, like `PostButton.Mini`.
+- **`ToggleChip.For(page, name, labelKey)`.** One link chip for a choice of the page: it flips only its own name in the address and keeps every other value, so several chips and a search work together (no form, no script).
+- **Time rail.** A block of 15 minutes shows its title alone, a block of 30 minutes its title and, when it fits, the time after it on one line; the time is hidden rather than cut to "…".
+- **`ConfirmDialog.TitleValues`.** The title of a confirm dialog can name the thing, like `Sheet` and `Confirm`.
+- **Six icons.** `Ic.Keyboard`, `Terminal`, `Volume`, `Clipboard`, `ZoomIn` and `ZoomOut` are in the icon sprite (lines, both packs).
+- **`SpeakButton(text, lang)`.** A quiet speaker button, shown only where the browser can speak, that never speaks with a voice of another language and says so quietly (`<b-speak>`, `Speak.js`).
+
+*One guard for every connection to an address a person or a hub names (decisions 575 to 577, SEC-09).*
+
+- **`Base.Web.Net.Outbound`.** `CheckAddress(text, rules)` (a typed web address, `Result<Uri>`), `CheckHost(host, port, rules)` (a typed server), `CreateHandler(rules)` (a `SocketsHttpHandler` for an `HttpClient`: no redirect, no proxy, no cookie, the address the socket connects to is judged, plain http only to a private address) and `ConnectAsync(host, port, rules, ct)` (a bare connection for TLS servers such as IMAP and SMTP; the caller wraps `SslStream`). `OutboundRules(AllowPrivate = false, Ports = null, AllowLiterals = false, AllowLocalNames = false, SkipRefused = false)`: the default is public addresses only, names only. Never allowed whatever the rules say: "any", multicast, link-local, the cloud metadata addresses; IPv4 inside IPv6 (mapped, NAT64, compatible) is judged as IPv4. A name with one failing address is refused as a whole. `CheckAddress` refuses plain http at once without `AllowPrivate` (`outbound.plain_http`). A refusal at the connection is an `OutboundRefusedException` with a `Code` (`outbound.*`, texts `err.outbound.*`; inside the `HttpRequestException` of an `HttpClient`). Never raise the HTTP version of such a client (HTTP/3 does not use the connect check). Rule SEC-09, guide section "Connecting to an address a person names".
+- **The hub's and the push's checks are this guard now.** Nothing changes for the hub (private networks, numbers and local names stay allowed, a name keeps the addresses that pass). Push: a name with a non-public address beside a public one is refused (it used the public ones), NAT64 and `::a.b.c.d` around a public address are a public address. **Breaking (small):** `PushEndpoint` moved from namespace `Base.Accounts` to `Base.Web.Push`, `PushEndpoint.IsPublic` is gone (use `Outbound.IsAllowed(ip, PushEndpoint.Rules)`); `HubDirectory.Allowed`, `Inside`, `Unwrap`, `GuardedConnectAsync` and `TestResolve` were internal and are gone.
+
+- **Sign-out clears the browser's storage of the app (decision 615).** `Clear-Site-Data: "cache", "storage"` on every sign-out: local and session storage, IndexedDB, service workers and caches go; cookies stay. An app that keeps data in the browser needs no cleanup of its own.
+- **An approved dangerous tool needs no fresh second factor (decision 610, the owner).** The person's press on the card is the confirmation; `step_up_needed` is gone, `stp` is read for its shape only. Hubs need not ask for a passkey per call any more. A statement may say `via: "card"` (decision 612): then a dangerous tool is refused as `approval_needed` and must be approved on the hub's own sheet.
+- **OPS-01: root with a declared reason (decision 611, the owner).** An image may run its server as root when the Dockerfile says `# root: decision <n>` and starts with no-new-privileges and only the named capabilities; `check-app.sh` checks it.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
+
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 
 - **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
 - **Opt-in.** An app adds a project reference to `base/src/Base.Ocr/Base.Ocr.csproj` (and the line to its solution) and calls `services.AddBaseOcr()`; no other app builds, restores or ships it. `new-app.sh` leaves it out of the solution it writes. Nothing breaks for an app that does not opt in.
 - **New packages (CODE-02, the owner's yes of 13 December 2026, this module only):** RapidOcrNet 4.2.0 (with the PP-OCRv5 models), Microsoft.ML.OnnxRuntime 1.32.0, SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.4, PdfPig 0.1.16; `THIRD-PARTY.md` lists their licences. The app's image grows only when it references the module (the models alone are about 14 MB).
+
+
 
 - **`PageBody.Place(path)` (decision 570).** A page names the place that holds it (a detail page opened from "Today" calls `Place("/today")` after checking its own `from`); the shell marks it only when this person may see that place, else the longest matching path holds the page as before.
 - **A hint names its thing, with no text in the cookie (decision 571).** `PageResult.Redirect(to, key, values, action, item: new HintItem("item", id))`; the app registers a scoped `IHintNames` (`NameOf(kind, id, caller, ct)`, the title only if the caller may read it); the hint's text shows it where it has `{name}` (cut to 40 characters, written as text), else the text `<key>.plain`. Whole numbers and the one reference are all the cookie carries. The start app's delete says "Entry “…” deleted" (`hint.deleted`, `hint.deleted.plain`).
@@ -1412,7 +1498,6 @@ Not in this version: a test against the real JulOS (the tests use their own smal
 ## 0.1.0
 
 The foundation: a person or an agent makes a new, running app with PostgreSQL, a setup assistant and a safe sign-in in minutes.
-
 - **Core:** results and errors with stable codes, a validator that reports every wrong field, ids (UUID version 7), keyset paging, a manual clock.
 - **Data:** plain SQL helpers, transactions, numbered migrations applied at start with checksums and an advisory lock.
 - **Accounts** (taken from JulOS and stripped down): people with roles as a plain list, Argon2id, TOTP with the secret encrypted, recovery codes,
@@ -1423,5 +1508,4 @@ The foundation: a person or an agent makes a new, running app with PostgreSQL, a
   the sign-in and account pages, the living catalogue.
 - **Start app** with Dockerfile and a Compose file without variables (one volume), `scripts/new-app.sh`, `scripts/sync-base.sh`, `scripts/check-app.sh`.
 - **Rulebook** v0 (`docs/RULES.md`, 50 rules) with the tests that check it.
-
 Not in this version: passkeys, managing further people, sign-in through a hub (OpenID Connect), mail, push, background jobs, backup and restore.

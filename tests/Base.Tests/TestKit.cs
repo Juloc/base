@@ -87,7 +87,7 @@ internal sealed class TestAccounts
         Limiter = new LoginLimiter(Clock);
         Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, NullLogger<PeopleService>.Instance);
+        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
 
@@ -96,6 +96,11 @@ internal sealed class TestAccounts
 
     /// <summary>The person behind a session token, as the guard sees them.</summary>
     public async Task<SessionIdentity> WhoAsync(string token) => (await Sessions.ResolveAsync(token, rotate: false))!;
+
+    /// <summary>The same person as a caller of a service (the hooks of a person's deletion are asked with one): who they are and the session, nothing of their settings.</summary>
+    public static Base.Service.Caller AsCaller(SessionIdentity who) => new(who.UserId, who.Roles[0], who.UserName, "system", "auto", null, who.Id, "", who.ViaHub);
+
+    public async Task<Base.Service.Caller> CallerAsync(string token) => AsCaller(await WhoAsync(token));
 
     public string Code(string secret, int stepOffset = 0) => Totp.Hotp(Base32.Decode(secret), Clock.GetUtcNow().ToUnixTimeSeconds() / Totp.StepSeconds + stepOffset);
 

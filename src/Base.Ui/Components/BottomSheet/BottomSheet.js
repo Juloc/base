@@ -1,4 +1,4 @@
-// <b-sheet id>: the sheet over its page (decision 628). The server wrote it, and kit.css shows it by :target, so without script a link to #id opens it and the scrim (a link to #) closes it. This script adds what a
+// <b-sheet id>: the sheet over its page (decision 729). The server wrote it, and kit.css shows it by :target, so without script a link to #id opens it and the scrim (a link to #) closes it. This script adds what a
 // link cannot: Escape closes it; the focus goes into the sheet when it opens and back to the link that opened it (else the link with the same address, else the main part) when it closes; the rest of the page is inert
 // while it is open; the page keeps its scroll place (a link to # would jump to the top); closing by the scrim or the close link goes one step back in the history when the sheet was opened from this page (so Back never
 // reopens it); and a form of <b-swap> inside it closes it before its parts are swapped (close()). A sheet stands outside the swapped parts.

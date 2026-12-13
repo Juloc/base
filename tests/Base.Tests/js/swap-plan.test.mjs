@@ -1,4 +1,4 @@
-// What <b-swap> decides without the page (decision 627).
+// What <b-swap> decides without the page (decision 728).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { partNames, swappable, postable, fallback, replaceTarget, pathTo, nodeAt } from './SwapPlan.mjs';

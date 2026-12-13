@@ -521,6 +521,7 @@ public partial class DoorPageTests
         Assert.Equal("", cleared);                                                // the cookie is cleared ...
         Assert.Contains("max-age=0", header!.ToLowerInvariant());
         Assert.Contains("httponly", header.ToLowerInvariant());
+        Assert.Equal("\"cache\", \"storage\"", string.Join(", ", out_.Response.Headers.GetValues("Clear-Site-Data")));    // nothing of the person stays in the browser (decision 615)
         // ... and the old value is worth nothing even if somebody kept it
         var after = await kit.Client.SendAsync(Get(kit, "/", cookie));
         Assert.Equal(HttpStatusCode.SeeOther, after.StatusCode);
