@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Fix: a hidden layer of a stacked area chart no longer leaves a gap (decision 534, overrules part of 321).* The layers that stay are stacked again from 0 under the same scale, so the chart never shows a wrong value. The server adds `data-top` (svg) and `data-v` (each layer) for it; the page without script is unchanged.
 
+*Fixes (JulOS on dev.74):* the title of a `Card { Flush = true }` has the card's inner room, so its first letter is no longer cut by the round edge; a page reached with `?nodesk=1` loads `kit.js`, which takes the mark out of the address (decision 509), also on a plain list page; a table row's joined line on a phone puts a dot only after a cell that wrote something, so an empty first cell leaves no leading "·" (the AI app).
+
 ## 2.0.0-dev.74 (on dev; the release will be 2.0.0)
 
 *Fix: a folder on the PC wall opens with a double-click or Enter (decision 506).* A single click selects it like an app icon; the two clicks of a double-click no longer toggle its panel open and shut.
