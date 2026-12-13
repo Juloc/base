@@ -10,7 +10,7 @@ namespace Base.Accounts;
 public readonly record struct PersonDeleteChoice(string Key, string TextKey, bool IsDefault = false);
 
 /// <summary>
-/// What an app does when a person is deleted (decision 538, Files decision 66): an app that holds a person's data in tables of its own (mail, receipts) asks the administrator in the delete dialog what becomes of it, and acts after the delete committed.
+/// What an app does when a person is deleted (decision 548, Files decision 66): an app that holds a person's data in tables of its own (mail, receipts) asks the administrator in the delete dialog what becomes of it, and acts after the delete committed.
 /// Register it with <c>services.AddSingleton&lt;IPersonDeleting, MyHook&gt;()</c>. <see cref="Choices"/> are two to four options for this person (a hook with none for a person is neither asked nor called); the dialog shows each hook's choices as a group of tiles, in
 /// the order the hooks were registered. A key the hook did not offer is refused before anything is deleted.
 /// </summary>

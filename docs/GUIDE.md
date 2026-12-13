@@ -612,7 +612,7 @@ For an app whose accounts are local and that lets people come in without the adm
    It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
 4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
 
-## What an app does when a person is deleted (decision 538, IPersonDeleting)
+## What an app does when a person is deleted (decision 548, IPersonDeleting)
 
 An app that keeps a person's data in tables of its own (mail, receipts) asks the administrator what becomes of it, in the delete dialog of `/people/<id>/delete`: `services.AddSingleton<IPersonDeleting, MyHook>()` with `Choices(personId)` (two to four `PersonDeleteChoice(key, textKey, isDefault)`, or none when there is nothing to ask for this person) and `OnDeletedAsync(personId, chosenKey, ct)`. Each hook's choices are a group of tiles in the dialog (in the order the hooks were registered; the default is set); a key the hook did not offer is refused (400) before anything is deleted; `OnDeletedAsync` is called once, after the delete committed and never when it failed or was refused. It cannot undo the delete: a fault in it is logged. No hook, no change to the dialog. `DeletePerson` takes a `DeletePersonInput(person, chosen)`; a `Guid` converts to it.
 
