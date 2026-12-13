@@ -4638,3 +4638,8 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
+
+/* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
+.job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
+.job .job-error .icon { flex: none; }
+.job .job-step { font-weight: 600; }
