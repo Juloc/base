@@ -24,6 +24,7 @@ public static class AccountsModule
         services.AddSingleton(new SetupCode(fixedSetupCode));
         services.AddSingleton<EmergencyAccess>();           // closed until a file in the data folder opens it at the start (decision 384)
         services.AddSingleton<UserStore>();
+        services.AddSingleton<RowSecret>();                 // a secret of an app's own row, bound to its table and row (decision 582)
         services.AddSingleton<HubPeople>();                 // person to hub sub, the public read of the link (decision 579)
         services.AddSingleton<SessionStore>();
         services.AddSingleton<SignInStepStore>();       // the pending second step of a sign-in (AUTH-06, decision 417)

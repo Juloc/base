@@ -829,3 +829,9 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 **Page actions in the head on a computer (decision 489).** `new ActionBar(...) { Pill = true, InHeadWide = true }`: on a computer its own actions are written in the page head at the right of the title and the bar floats only while rows are chosen; on a phone the pill and its round button stay.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.
+
+## Small parts that apps had copied (decisions 582 to 584)
+
+Three helpers the apps wrote themselves because the base kept nothing of the kind.
+
+- **A secret of your own row (decision 582).** Inject `RowSecret` (registered by the base): `Seal("mail_accounts", rowId, plain)` gives the text for the column, `Open("mail_accounts", rowId, stored)` gives the secret back, or null when it was sealed for another table or row, with another key, or has been changed. It is `SecretBox` with the owner id derived from the table and the row, nothing else; name the table (and the column, `"mail_accounts.token"`) exactly the same way at both ends, and never change a row's id.
