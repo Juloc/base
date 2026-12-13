@@ -14,17 +14,19 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`AppConnections.GetHubAsync` (decision 580).** `connections.GetHubAsync(ct)` gives the connection to the hub (`Origin`, `Base` = the address to call, `Key`, `Scopes`) without knowing the hub's origin: the same answer as `GetAsync(origin)` for the hub, null when this app is connected to no hub or its key was changed by hand since.
 
-- **`OutsideStore.RemoveClientAsync(provider, ct)` (decision 581).** Removes the installation's client of a provider with the flows and connections made with it; the tokens are queued for revoking first. True when a client was stored.
+- **`OutsideStore.RemoveClientAsync(provider, ct)` (decision 581).** Removes the installation's client of a provider with the flows and connections made with it; the tokens are queued for revoking first. True when a client was stored. The service `RemoveOutsideClient` (permission and step-up of `SaveOutsideClient`) writes the history line `outside.client_removed`. **`OutsideStore.SaveAsync` now returns `bool`** and, like `SaveAccessAsync`, keeps something only while the provider's client exists (checked in the same statement); otherwise the new token goes into the revoke queue and a connect ends with `outside.no_client`. An app that saves a connection by hand must have set the client first.
 
-- **`RowSecret` (decision 582).** `Seal(string table, Guid rowId, string plain)` and `Open(string table, Guid rowId, string? stored)` seal a secret of an app's own table so that it opens only in that table and row; `Open` gives null for another place, another key or a changed value. A public singleton over `SecretBox` (no cryptography of its own).
+- **`RowSecret` (decision 582).** `Seal(string table, Guid rowId, string plain)` and `Open(string table, Guid rowId, string? stored)` seal a secret of an app's own table so that it opens only in that table and row; `Open` gives null for another place, another key or a changed value. A public singleton over `SecretBox` (no cryptography of its own). New on `SecretBox`: `SealText(plain, owner)` and `OpenText(stored, owner)`, the Base64 round trip (null for a value that is missing, not Base64 or does not open).
 
 - **`TextFold.Fold(string)` (decision 583).** Folds full-width ASCII, the ligatures `ﬀ ﬁ ﬂ ﬃ ﬄ` (and `ﬅ ﬆ`) and letter + combining mark to the plain or precomposed letter, case kept, `ß` untouched, linear time, no ICU needed: `TextFold.Fold("tu\u0308r") == "tür"`. Compare folded texts (add `OrdinalIgnoreCase` for case).
 
-- **`ISqlRead` (decision 584).** `SqlScope` and `SqlTx` implement the new public `ISqlRead` (`Batch()` and `QueryAsync<T>`, the signatures they had): a function `Task<X> Read(ISqlRead sql, ...)` works on a page's read connection and inside a write's transaction; it cannot write.
+- **`ISqlRead` (decision 584).** `SqlScope` and `SqlTx` implement the new public `ISqlRead` (`Batch()` and `QueryAsync<T>`, the signatures they had): a function `Task<X> Read(ISqlRead sql, ...)` works on a page's read connection and inside a write's transaction. A convention for read functions, not a guard: `QueryAsync` can still run a `delete ... returning`.
 
 - **`Bin` for an owner key (decision 585).** `Bin.DeleteAsync/RestoreAsync(tx, table, id, ownerColumn, IReadOnlyCollection<Guid> owners, now, ct)` move a row to the bin and back when its owner column (say `owner_key`) is one of the keys the app passes (the households of the caller); empty keys touch nothing. The overloads for one person (`user_id`) are unchanged; the purge needs no owner.
 
 - **`OcrOptions.IdleRelease` (decision 613).** The OCR engine (about 300 MB) is disposed after 2 minutes without a read (`TimeSpan.Zero` keeps it) and made again by the next read; never under a read in flight.
+
+- **`PdfPages.Count(path or stream, ct, maxPages)` (decision 616).** The page count of a PDF as `Result<int>` (`ocr_unreadable`, `ocr_too_many_pages`, the codes of `IOcr`): from the bytes first, then PdfPig's, the larger. `OcrReader` uses it; the count exists once.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 

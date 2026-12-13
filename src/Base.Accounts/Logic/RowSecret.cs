@@ -18,16 +18,14 @@ public sealed class RowSecret(SecretBox box)
     public string Seal(string table, Guid rowId, string plain)
     {
         ArgumentNullException.ThrowIfNull(plain);
-        return Convert.ToBase64String(box.Encrypt(plain, OwnerOf(table, rowId)));
+        return box.SealText(plain, OwnerOf(table, rowId));
     }
 
     /// <summary>The secret, or null when it cannot be opened here: sealed for another table or row, another key, damaged, cut, or not a sealed value at all.</summary>
     public string? Open(string table, Guid rowId, string? sealedText)
     {
         var owner = OwnerOf(table, rowId);                      // a table that is not named is a fault of the caller, also for a value that is not there
-        if (string.IsNullOrEmpty(sealedText)) return null;
-        try { return box.Decrypt(Convert.FromBase64String(sealedText), owner); }
-        catch (FormatException) { return null; }
+        return box.OpenText(sealedText, owner);
     }
 
     /// <summary>The id the box binds the value to. The row id comes last and has a fixed length, so no table name can make two different pairs one text.</summary>

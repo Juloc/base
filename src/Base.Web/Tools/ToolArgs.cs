@@ -25,7 +25,7 @@ public static class ToolArgs
     /// </summary>
     public static string Fingerprint(JsonElement arguments) => Hash(Canonical(arguments));
 
-    /// <summary>The fingerprint of arguments written as JSON text (the hub's side, and the tests).</summary>
+    /// <summary>The fingerprint of arguments written as JSON text (internal: the tests; a hub has the public overload of the parsed arguments).</summary>
     internal static string Fingerprint(string json)
     {
         using var doc = JsonDocument.Parse(json);

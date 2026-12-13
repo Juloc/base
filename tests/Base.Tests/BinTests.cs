@@ -104,6 +104,11 @@ public class BinTests
         await using var tx = await SqlTx.BeginAsync(db.Data, Ct);
         await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "home_items", row, "owner_key; drop table home_items", [ours], now, Ct));
         await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "Home Items", row, "owner_key", [ours], now, Ct));
+        // also with no owners at all: a bad name is a fault of the app, never hidden by the empty list
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "Home Items", row, "owner_key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.DeleteAsync(tx, "home_items", row, "owner key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "home_items; --", row, "owner_key", [], now, Ct));
+        await Assert.ThrowsAsync<ArgumentException>(async () => await Bin.RestoreAsync(tx, "home_items", row, "", [], now, Ct));
         await tx.RollbackAsync();
     }
 
