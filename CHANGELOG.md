@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 *Server parts the apps built as stopgaps (decisions 536 and up).*
 - **`ServiceInfo.Transient` (decision 536).** A service whose answer is only for the moment (mail, the AI) says `Transient = true`; the tool door writes `"_meta": {"transient": true}` into the tool's list entry and into each of its results, so a client keeps only the name, the state and a short line.
 - **`FileSaver.SaveAsync(person, stream, name, ownerKey)` (decision 537).** A save of the server for bytes the app made (a mail attachment, a receipt): the same sniffing, largest file, space, hash and observers as an upload, one code path (`FileIntake`, `SaveFile.StoreAsync`). The upload door behaves as before.
+- **`IPersonDeleting` (decision 538).** An app hangs a choice on the delete dialog of a person (what becomes of the mail or receipts): each hook's choices are tiles, the chosen key goes to `OnDeletedAsync` once after the delete committed, an unknown key is refused (400). New text `people.delete_choice`. **What changes:** `DeletePerson` takes a `DeletePersonInput` (a `Guid` converts to it), `ConfirmDialog.Fields` holds fields inside the question's form.
 
 ## 2.0.0 (2026-12-13)
 
