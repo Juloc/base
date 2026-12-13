@@ -16,7 +16,7 @@ public readonly record struct WakeWord(string Value, bool IsKey = false)
 public readonly record struct WakeStep(string Id, WakeWord Label, ApplyState State = ApplyState.Waiting);
 
 /// <summary>
-/// "Wake a sleeping resource?" before a step that needs a machine that is asleep (decision 730): a blocking question as the kit's own dialog (<see cref="DialogCard"/>), then, after the post, the same dialog with live progress, then the way on
+/// "Wake a sleeping resource?" before a step that needs a machine that is asleep (decision 734): a blocking question as the kit's own dialog (<see cref="DialogCard"/>), then, after the post, the same dialog with live progress, then the way on
 /// or the error in words. The app puts it in front of its step and brings its own words (as texts of the person's language, never markup) and its own addresses; the part names no resource.
 /// <para>The question: the title, the sentence of what lies there, the facts (label and value), "cancel" (quiet) and the main action at the bottom right; a choice "wait" (<see cref="WaitText"/>, <see cref="WaitAction"/>) is a second button that posts
 /// to another address. The main button is a normal form post with the form's token (SEC-04): it works without script.</para>
@@ -56,10 +56,10 @@ public sealed class WakeAsk : IComponent
 
     /// <summary>
     /// The dialog after the post: <paramref name="steps"/> with their states, <paramref name="elapsedSeconds"/> that went by and the <paramref name="estimateSeconds"/> the app expects in all; <paramref name="statusUrl"/> is asked with GET,
-    /// <paramref name="thenUrl"/> is where the person goes when it is ready, <paramref name="closeHref"/> is where "close" leads (the wake goes on), <paramref name="refreshHref"/> is the page's own address for the refresh link without script.
+    /// <paramref name="thenUrl"/> is where the person goes when it is ready, <paramref name="closeHref"/> is where "close" leads (the wake goes on), <paramref name="refreshHref"/> is the page's own address for the refresh link without script, <paramref name="errorCodes"/> the codes of the errors the status address may answer.
     /// </summary>
-    public static WakeAsk Waking(WakeWord title, WakeStep[] steps, int elapsedSeconds, int estimateSeconds, string statusUrl, string thenUrl, string closeHref, string refreshHref) =>
-        new(title, steps, elapsedSeconds, estimateSeconds, statusUrl, thenUrl, closeHref, refreshHref);
+    public static WakeAsk Waking(WakeWord title, WakeStep[] steps, int elapsedSeconds, int estimateSeconds, string statusUrl, string thenUrl, string closeHref, string refreshHref, IReadOnlyList<string>? errorCodes = null) =>
+        new(title, steps, elapsedSeconds, estimateSeconds, statusUrl, thenUrl, closeHref, refreshHref) { ErrorCodes = errorCodes ?? [] };
 
     private static string Local(string path, string name) => RequestChecks.LocalOrNull(path) ?? throw new ArgumentException("A wake dialog leads only to a path of this server.", name);
 

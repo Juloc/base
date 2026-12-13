@@ -110,7 +110,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Wake a sleeping resource", "The question before a step that needs a machine that is asleep, and its progress (WakeAsk, decision 730): a blocking dialog with the sentence of what lies there, the facts, \"cancel\" (quiet), an optional \"wait\" choice and the main action, which is a normal form post with the form's token. After the post the app writes WakeAsk.Waking: the steps (done, now, open), the seconds against the estimate, and \"close\". With script the part asks the status address (GET, JSON {state, step, readyInSeconds, error?}) every 3 seconds while the dialog is open, goes on when it is ready and shows the error text of the code (err.<code> of the app's texts) when it failed; without script a refresh link does it. The words are the app's (texts or keys); these examples use made-up data.", typeof(WakeAsk), typeof(WakeStep), typeof(WakeWord))]
+    [Example("Parts with script", "Wake a sleeping resource", "The question before a step that needs a machine that is asleep, and its progress (WakeAsk, decision 734): a blocking dialog with the sentence of what lies there, the facts, \"cancel\" (quiet), an optional \"wait\" choice and the main action, which is a normal form post with the form's token. After the post the app writes WakeAsk.Waking: the steps (done, now, open), the seconds against the estimate, and \"close\". With script the part asks the status address (GET, JSON {state, step, readyInSeconds, error?}) every 3 seconds while the dialog is open, goes on when it is ready and shows the error text of the code (err.<code> of the app's texts) when it failed; without script a refresh link does it. The words are the app's (texts or keys); these examples use made-up data.", typeof(WakeAsk), typeof(WakeStep), typeof(WakeWord))]
     private static IComponent WakeAskExample()
     {
         // show
@@ -120,7 +120,7 @@ internal static partial class CatalogueExamples
                 WakeWord.Key("catalog.wake.main"), "/base/catalog", "/base/catalog") { WaitText = WakeWord.Key("catalog.wake.wait"), WaitAction = "/base/catalog", Id = "wake-ask-form" },
             WakeAsk.Waking(WakeWord.Key("catalog.wake.title"),
                 [new WakeStep("signal", WakeWord.Key("catalog.wake.s_signal"), ApplyState.Done), new WakeStep("answers", WakeWord.Key("catalog.wake.s_answers"), ApplyState.Running), new WakeStep("share", WakeWord.Key("catalog.wake.s_share"))],
-                42, 120, "/base/catalog/wake-status", "/base/catalog", "/base/catalog", "/base/catalog") { ErrorCodes = ["wake_unreachable"] }).Class("stack");
+                42, 120, "/base/catalog/wake-status", "/base/catalog", "/base/catalog", "/base/catalog", ["wake_unreachable"])).Class("stack");
         // the app's status address answers {"state":"waking","step":"answers","readyInSeconds":70}, then {"state":"ready"} or {"state":"error","error":"wake_unreachable"}
         // end
     }
