@@ -17,20 +17,20 @@ public class BadgeTests
     [InlineData("accent", "wait", "clock")]
     [InlineData("no", "no", "pause")]
     public void A_state_kind_has_the_icon_of_its_kind(string kind, string css, string icon) =>
-        Assert.Equal("<span class=\"badge " + css + "\">" + Icon(icon) + "Active</span>", Render(new Badge("t.a", kind)));
+        Assert.Equal(" <span class=\"badge " + css + "\">" + Icon(icon) + "Active</span> ", Render(new Badge("t.a", kind)));
 
     [Fact]
     public void A_neutral_badge_is_a_label_and_has_no_icon_unless_the_caller_names_one()
     {
-        Assert.Equal("<span class=\"badge no\">Active</span>", Render(new Badge("t.a")));
-        Assert.Equal("<span class=\"badge no\">Active</span>", Render(new Badge("t.a", "tertiary")));
-        Assert.Equal("<span class=\"badge no\">" + Icon("key") + "Active</span>", Render(new Badge("t.a") { IconName = Ic.Key }));
-        Assert.Equal("<span class=\"badge ok\">Active</span>", Render(new Badge("t.a", "ok") { IconName = "" }));      // the empty name takes the icon away
+        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(new Badge("t.a")));
+        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(new Badge("t.a", "tertiary")));
+        Assert.Equal(" <span class=\"badge no\">" + Icon("key") + "Active</span> ", Render(new Badge("t.a") { IconName = Ic.Key }));
+        Assert.Equal(" <span class=\"badge ok\">Active</span> ", Render(new Badge("t.a", "ok") { IconName = "" }));      // the empty name takes the icon away
     }
 
     [Fact]
     public void Fixed_adds_one_class_so_the_badges_of_a_column_are_even() =>
-        Assert.Equal("<span class=\"badge ok fixed\">" + Icon("check-circle") + "Active</span>", Render(new Badge("t.a", "ok") { Fixed = true }));
+        Assert.Equal(" <span class=\"badge ok fixed\">" + Icon("check-circle") + "Active</span> ", Render(new Badge("t.a", "ok") { Fixed = true }));
 
     [Fact]
     public void Every_icon_a_badge_uses_is_in_the_sprite() =>
