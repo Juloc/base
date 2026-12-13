@@ -162,6 +162,25 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Page fill", "PageBody.Fill() (decision 622): the page does not scroll as a whole, the main area is exactly the height the shell leaves (under the top bar, above the phone's pill and its safe area, inside the frame of a desk window) and its last part takes the rest and scrolls inside itself, without height arithmetic in the app. The class is written on the shell by the server, so it works without script; the height is also --fill-h for a part that wants a number. The link opens the demo page; look at it at 375 px and wide.", typeof(PageBody))]
+    private static IComponent PageFillExample()
+    {
+        // show
+        // in the page:  page.Title("files.title").Fill().Add(toolbar).Add(theLongPartThatTakesTheRest);
+        return new LinkButton("/base/catalog/fill", "catalog.fill.open", ButtonKind.Quiet);
+        // end
+    }
+
+    [Example("Frame", "Full window", "One part over the whole window on demand (decision 623): the button toggles the class full-window of the kit on the part with that id (over the bars and the pill, under dialogs and toasts, the safe area as padding, square corners). Escape and the browser's way back leave it and the focus stays in the part. In a window of the desk it fills that window's frame. Without script the button is hidden. The sprite has no maximize icon, so the button is a word.", typeof(FullWindowButton))]
+    private static IComponent FullWindowExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new El(Tag.P, new T("catalog.fill.part")),
+            new FullWindowButton("fw-demo")).Class("fw-demo").Set(Attr.Id, "fw-demo");
+        // end
+    }
+
     [Example("Forms", "Start by script", "A form that is pressed for the person once the page is there (decision 463): the sign-in page of an app linked to the hub, where the hub's button is the only way in. Without script the button waits for a press. A page that must not start again writes the form without the part. Paused here, so this page does not leave.", typeof(AutoStart))]
     private static IComponent AutoStartExample()
     {

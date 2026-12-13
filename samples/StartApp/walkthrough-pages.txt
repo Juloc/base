@@ -12,6 +12,7 @@
 /base/catalog
 # the catalogue's demo desk: a whole desktop shell (SHELL-03), the launcher on a phone
 /base/catalog/desk
+/base/catalog/fill
 # the notifications of the person (SHELL-05): the page and the two parts the centre and the toast fetch
 /notifications
 /notifications/panel
