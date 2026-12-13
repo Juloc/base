@@ -23,8 +23,12 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
     /// <summary>A form that only asks (a search, a filter): method get, no token, and what is typed lands in the address.</summary>
     public bool Get { get; init; }
 
+    /// <summary>The names of the parts of the page this form swaps in place after it posts in the background (decision 731, <see cref="Swap"/>). Null: a plain form. Not for a form that only asks (<see cref="Get"/>).</summary>
+    public IReadOnlyList<string>? SwapParts { get; init; }
+
     public void Write(ref Html h)
     {
+        var swap = !Get && Swap.Open(ref h, SwapParts);
         Begin(ref h, action, Layout, Id, Get);
         if (!Get && Confirms is { } purpose) WriteConfirms(ref h, purpose);
         // a form with an id says which form it is in its post, so a page of several forms knows which one was sent and the others keep their own values (FormState)
@@ -36,6 +40,7 @@ public sealed class Form(string action, params IComponent[] children) : ICompone
         foreach (var child in children) child.Write(ref h);
         h.FormId = outer;
         h.Close(Tag.Form);
+        if (swap) h.Close(Tag.BSwap);
     }
 
     /// <summary>The hidden field that names the purpose of the step the form posts to, so its button is the step's confirmation (decision 465). For a small form written straight into the writer (a row's button).</summary>

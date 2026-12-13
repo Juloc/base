@@ -119,7 +119,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "ChartStack.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "ChartStack.js" or "SwapPlan.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -148,8 +148,9 @@ public partial class RuleFileTests
         // and, from 2.0 (decision 398), the live search of the desk (Search.js): a get of the part /desk/search/results with the header X-Base-Part and the typed words, put in by the one fragment()
         // and, from 2.0, the passkey ceremony (Passkey.js, AUTH-17): it posts to the six doors of the passkeys of this origin with the header X-Base, because the browser's WebAuthn API is script
         // and, from 2.0 (decision 421), the side panel of a table (Table.js): a get of the row's own panel part (data-panel, this origin only) with the header X-Base-Part, put in by the one fragment()
+        // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
         Assert.Contains("this.dataset", pushScript);                                                    // the doors and the words are what the server wrote into the element
@@ -376,7 +377,7 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"\.sheet\s*\{[^}]*(backdrop-filter|--glass)", styles);
         Assert.Matches(@"\.sheet-foot\s*\{", styles);                                          // the buttons stand outside the scrolling body
         // a dialog is a page of its own now, so it closes when the page changes: no script holds one open (the router of 0.x is gone)
-        None(Scripts(), @"hashchange|closeDialogs", "a dialog held open by script");
+        None(Scripts(), @"hashchange|closeDialogs", "a dialog held open by script", except: f => f.EndsWith("BottomSheet.js", StringComparison.Ordinal));       // the bottom sheet (decision 732) is shown by :target, never by script; its script only moves the focus when the address changes
     }
 
     [Fact]
