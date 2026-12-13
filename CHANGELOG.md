@@ -9,6 +9,7 @@ what apps rely on; such changes are marked **Breaking**.
 *Fix: the desk faults reported after 2.0.0 (decisions 536 and up).*
 
 - An unpinned window of an own place (Settings) shows its place's symbol in the title bar and the taskbar, not the house (decision 536).
+- `?open=` refuses a door or the API behind dot segments (`/x/%2e%2e/sign-out`) on the server too, as the script did (decision 537).
 
 ## 2.0.0 (2026-12-13)
 
