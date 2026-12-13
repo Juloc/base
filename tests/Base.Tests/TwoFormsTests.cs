@@ -36,6 +36,19 @@ public class TwoFormsTests
     }
 
     [Fact]
+    public void A_control_with_its_own_id_keeps_two_fields_of_one_name_apart()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, Words, "tok", posted: FormState.Empty);
+        new FormControl("a", "a", FormState.Empty).Write(ref h);
+        new FormControl("a", "b", FormState.Empty).Id("f-a-second").Write(ref h);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("id=\"f-a\"", html);
+        Assert.Contains("id=\"f-a-second\"", html);
+        Assert.Contains("for=\"f-a-second\"", html);
+    }
+
+    [Fact]
     public void Without_ids_the_page_behaves_as_before()
     {
         var state = FormState.Failed(new Dictionary<string, string> { ["a"] = "typed-a" }, new Dictionary<string, string>());
