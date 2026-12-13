@@ -3933,7 +3933,7 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible
 @media (max-width: 599px) { .menu.d-menu[popover] { bottom: auto; top: calc(env(safe-area-inset-top) + 60px); right: var(--s3); } }
 
 /* the launcher of a phone (a Pixel-like home: at a glance, widgets, the favourites, the pinned apps, the search pill) */
-.launcher { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: env(safe-area-inset-top); }
+.launcher { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: env(safe-area-inset-top); --l-dock: 72px; --l-bar: calc(80px + env(safe-area-inset-bottom)); padding-bottom: calc(var(--l-dock) + var(--l-bar)); }       /* the room of the dock and the search bar is held before the browser has read them: the home screen stands on them, so a page drawn while it is still loading does not move up when they arrive (decision 721, SHELL-02) */
 .launcher.inline { position: relative; inset: auto; height: 640px; max-width: 420px; margin: 0 auto; border-radius: 28px; }
 .l-top { display: flex; align-items: flex-start; padding: 12px 20px 0 24px; }
 .l-glance { flex: 1; min-width: 0; }
@@ -3944,10 +3944,12 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible
 .l-widgets { align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
 .l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
 .l-top, .l-wmore, .l-fav, .l-dock, .l-bar { flex-shrink: 0; }
-.l-wmore { padding: 6px 20px 0; display: flex; justify-content: center; }
+.l-wmore { height: calc(6px + var(--touch)); padding: 6px 20px 0; display: flex; justify-content: center; }
 .l-widgets .wg { border-radius: 28px; background: var(--g-strong); box-shadow: var(--g-edge), var(--lift-1); }
 .l-fav { grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: 20px 12px 0; }
 .l-fav { align-content: start; margin-top: auto; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the apps stand fully visible above the dock at their own height; beyond five rows they scroll */
+.l-fav { --rows: 0; min-height: calc(32px + var(--rows) * (62px + 1.3 * var(--text-xs)) + max(var(--rows) - 1, 0) * 12px); }       /* the server names the rows (r1 to r5): their height is held while the tiles are still being read (decision 721) */
+.l-fav.r1 { --rows: 1; } .l-fav.r2 { --rows: 2; } .l-fav.r3 { --rows: 3; } .l-fav.r4 { --rows: 4; } .l-fav.r5 { --rows: 5; }
 .l-edge { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(22px + env(safe-area-inset-bottom)); touch-action: none; }       /* a swipe up from the bottom edge opens the open apps (Switch.js) */
 .launcher .tl { padding: 0; gap: 6px; border-radius: var(--r-m); }
 .launcher .tl .ico { --i: 56px; }
@@ -3965,10 +3967,10 @@ b-home .tl.drop-after { box-shadow: 4px 0 0 var(--accent); }
 .l-remove .icon { width: 18px; height: 18px; }
 b-home.dragging .l-remove { display: flex; }
 b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--accent)) 30%, var(--g-strong)); }
-.l-dock { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px 16px; justify-items: center; }
+.l-dock { position: absolute; left: 0; right: 0; bottom: var(--l-bar); height: var(--l-dock); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px 16px; justify-items: center; }
 .l-dock .tl { position: relative; }
 .l-dock .tl > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.l-bar { display: flex; gap: 10px; margin: 0 16px 26px; padding-bottom: env(safe-area-inset-bottom); }
+.l-bar { position: absolute; left: 16px; right: 16px; bottom: calc(26px + env(safe-area-inset-bottom)); height: 54px; display: flex; gap: 10px; }
 .l-pill, .l-round { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text-2); font: 400 var(--text-m)/1 var(--font); cursor: pointer; }
 .l-pill { flex: 1; padding: 0 18px; }
 .l-round { flex: none; width: 54px; justify-content: center; color: var(--text); }
