@@ -68,6 +68,7 @@ public static class StartAppHost
         if (args.Contains(DeskDemoFlag))
             definition = definition with { Desk = new Base.Web.Desk.DeskOptions { OwnPlaces = true, Apps = _ => [new("todo", "Todo", "/icon.svg", "/", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"), new("notes", "Notes", "/icon.svg", "https://notes.example.com/", Symbol: "school")] } };
         builder.Services.AddBinPurge("sk_items");        // the housekeeping of the bin (decision 484): what went into it more than 30 days ago is removed
+        builder.Services.AddScoped<IHintNames, Items.ItemHintNames>();        // the name in the toast of a delete (decision 571): the title, only if the person may read the entry
         builder.AddBase(definition);
         var app = builder.Build();
         app.UseBase();
