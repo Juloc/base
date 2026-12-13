@@ -123,9 +123,9 @@ public class Parts7bTests
         Assert.StartsWith("<figure class=\"panel chart\">", html);
         Assert.Equal(["c/Chart.js"], uses.Files);
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
-        Assert.Contains("class=\"ch-layer ch-s0\"", html);
+        Assert.Contains("class=\"ch-layer ch-sg0\"", html);                  // no colour and no tone: graphite (UI-01)
         Assert.Contains("class=\"ch-layer ch-s7\"", html);                   // a colour given to the series is kept
-        Assert.Contains("class=\"ch-layer ch-s2\"", html);                   // else the index
+        Assert.Contains("class=\"ch-layer ch-sg2\"", html);                  // else the index
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-guide\"").Count);
         Assert.Contains("viewbox=\"0 0 100 100\" preserveaspectratio=\"none\"", html);
         // the numbers at the guides: four round steps of the highest sum (15 + 4 + 4 -> 25 is not a step of 6.25; the scale is 4 x 7 = 28? whole data: steps 1..): they are whole numbers
@@ -136,7 +136,7 @@ public class Parts7bTests
         Assert.Contains("data-title=\"First &lt;month&gt;\"", html);
         Assert.Contains("<th scope=\"col\" data-total>", html);
         // the legend is plain text without script (the script makes buttons of the keys)
-        Assert.Contains("<span class=\"ch-key\" data-k=\"0\"><i class=\"ch-swatch ch-s0\"></i>Rent &lt;&amp;&gt;</span>", html);
+        Assert.Contains("<span class=\"ch-key\" data-k=\"0\"><i class=\"ch-swatch ch-sg0\"></i>Rent &lt;&amp;&gt;</span>", html);
         Assert.DoesNotContain("<button", html);
         Assert.DoesNotContain("<b>", html);
         NoInlineStyleOrHandler(html);
@@ -276,6 +276,24 @@ public class Parts7bTests
         Assert.Contains("ch-layer ch-sdanger", chart);
         Assert.Contains("data-s=\"danger\"", chart);
         Assert.Throws<ArgumentException>(() => Render(new Chart("c2", [new ChartSeries("x", Tone: "x\" onclick=\"y")], points)));
+    }
+
+    [Fact]
+    public void Series_without_colour_or_tone_are_graphite_in_a_chart_of_two_or_a_stacked_one_and_bars_of_three_keep_the_category_colours()
+    {
+        ChartPoint[] two2 = [new("a", [1, 2]), new("b", [2, 3])], three = [new("a", [1, 2, 3]), new("b", [2, 3, 4])];
+        var two = Render(new Chart("g1", [new("A"), new("B")], two2) { Kind = ChartKind.Bars });
+        Assert.Contains("ch-layer ch-bar ch-sg0", two);
+        Assert.Contains("ch-layer ch-bar ch-sg1", two);
+        Assert.DoesNotMatch("ch-s[0-9]\\b", two);
+        var bars = Render(new Chart("g2", [new("A"), new("B"), new("C")], three) { Kind = ChartKind.Bars });
+        Assert.Contains("ch-bar ch-s0", bars);
+        Assert.Contains("ch-bar ch-s2", bars);
+        var stacked = Render(new Chart("g3", [new("A"), new("B"), new("C")], three));
+        Assert.Contains("ch-layer ch-sg2", stacked);
+        var own = Render(new Chart("g4", [new("A", 3), new("B", Tone: "ok")], two2));
+        Assert.Contains("ch-layer ch-s3", own);                                   // a colour or a tone given is kept
+        Assert.Contains("ch-layer ch-sok", own);
     }
 
     [Fact]
