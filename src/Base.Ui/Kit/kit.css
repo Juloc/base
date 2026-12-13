@@ -4686,6 +4686,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 @media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); min-height: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
 b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
+b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
 .job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
 .job .job-error .icon { flex: none; }
 .job .job-step { font-weight: 600; }
