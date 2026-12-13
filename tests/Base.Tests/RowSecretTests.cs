@@ -59,4 +59,19 @@ public class RowSecretTests
         Assert.Throws<ArgumentException>(() => secret.Open(" ", RowA, "x"));
         Assert.Throws<ArgumentNullException>(() => secret.Seal("t", RowA, null!));
     }
+
+    [Fact]
+    public void The_text_round_trip_of_the_box_opens_its_own_value_and_gives_null_for_anything_else()
+    {
+        var box = new SecretBox(TestKeys.Key);
+        var text = box.SealText("value", RowA);
+        Assert.Equal("value", box.OpenText(text, RowA));
+        Assert.Equal("", box.OpenText(box.SealText("", RowA), RowA));
+        Assert.Null(box.OpenText(text, RowB));                          // another owner
+        Assert.Null(box.OpenText("not base64 !!", RowA));
+        Assert.Null(box.OpenText("", RowA));
+        Assert.Null(box.OpenText(null, RowA));
+        Assert.Null(box.OpenText(Convert.ToBase64String(new byte[5]), RowA));        // too short to be a sealed value
+        Assert.Null(new SecretBox(Convert.ToBase64String(new byte[32])).OpenText(text, RowA));
+    }
 }

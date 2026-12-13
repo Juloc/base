@@ -33,16 +33,22 @@ public static partial class Bin
     /// Moves a live row to the bin when its owner key, the column <paramref name="ownerColumn"/> (say <c>household_id</c> or <c>owner_key</c>), is one of <paramref name="owners"/> (decision 585): a table whose rows belong to a household, a team or
     /// another key, not to the one person. The app passes the keys the caller may act for (the households they belong to); the statement names them itself, so a row of another owner is never touched, and an empty list touches nothing. False: no such live row.
     /// </summary>
-    public static async ValueTask<bool> DeleteAsync(SqlTx tx, string table, Guid id, string ownerColumn, IReadOnlyCollection<Guid> owners, DateTimeOffset now, CancellationToken ct) =>
-        owners.Count > 0 && await tx.ExecAsync($"update {Table(table)} set deleted_at = $3 where id = $1 and {Column(ownerColumn)} = any($2) and deleted_at is null", ct, id, owners.ToArray(), now) == 1;
+    public static async ValueTask<bool> DeleteAsync(SqlTx tx, string table, Guid id, string ownerColumn, IReadOnlyCollection<Guid> owners, DateTimeOffset now, CancellationToken ct)
+    {
+        var sql = $"update {Table(table)} set deleted_at = $3 where id = $1 and {Column(ownerColumn)} = any($2) and deleted_at is null";       // the names are checked first, also when there are no owners
+        return owners.Count > 0 && await tx.ExecAsync(sql, ct, id, owners.ToArray(), now) == 1;
+    }
 
     /// <summary>Takes a row of the person out of the bin, when it went in less than <see cref="Keep"/> ago. False: no such row of theirs, it is live already, or it is too old.</summary>
     public static ValueTask<bool> RestoreAsync(SqlTx tx, string table, Guid id, Guid person, DateTimeOffset now, CancellationToken ct) =>
         RestoreAsync(tx, table, id, PersonColumn, [person], now, ct);
 
     /// <summary>The same for a row of an owner key (see <see cref="DeleteAsync(SqlTx, string, Guid, string, IReadOnlyCollection{Guid}, DateTimeOffset, CancellationToken)"/>): only a row of one of <paramref name="owners"/>, only within <see cref="Keep"/>.</summary>
-    public static async ValueTask<bool> RestoreAsync(SqlTx tx, string table, Guid id, string ownerColumn, IReadOnlyCollection<Guid> owners, DateTimeOffset now, CancellationToken ct) =>
-        owners.Count > 0 && await tx.ExecAsync($"update {Table(table)} set deleted_at = null where id = $1 and {Column(ownerColumn)} = any($2) and deleted_at is not null and deleted_at > $3", ct, id, owners.ToArray(), now - Keep) == 1;
+    public static async ValueTask<bool> RestoreAsync(SqlTx tx, string table, Guid id, string ownerColumn, IReadOnlyCollection<Guid> owners, DateTimeOffset now, CancellationToken ct)
+    {
+        var sql = $"update {Table(table)} set deleted_at = null where id = $1 and {Column(ownerColumn)} = any($2) and deleted_at is not null and deleted_at > $3";       // the names are checked first, also when there are no owners
+        return owners.Count > 0 && await tx.ExecAsync(sql, ct, id, owners.ToArray(), now - Keep) == 1;
+    }
 
     /// <summary>Removes the rows that went into the bin more than <see cref="Keep"/> ago. Returns how many.</summary>
     public static Task<int> PurgeAsync(NpgsqlDataSource db, string table, DateTimeOffset now, CancellationToken ct) =>
