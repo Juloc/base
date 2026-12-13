@@ -18,6 +18,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`RowSecret` (decision 582).** `Seal(string table, Guid rowId, string plain)` and `Open(string table, Guid rowId, string? stored)` seal a secret of an app's own table so that it opens only in that table and row; `Open` gives null for another place, another key or a changed value. A public singleton over `SecretBox` (no cryptography of its own).
 
+- **`TextFold.Fold(string)` (decision 583).** Folds full-width ASCII, the ligatures `ﬀ ﬁ ﬂ ﬃ ﬄ` (and `ﬅ ﬆ`) and letter + combining mark to the plain or precomposed letter, case kept, `ß` untouched, linear time, no ICU needed: `TextFold.Fold("tu\u0308r") == "tür"`. Compare folded texts (add `OrdinalIgnoreCase` for case).
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
