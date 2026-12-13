@@ -4,7 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
+
+*A page that fills the window and one part over all of it (decisions 622, 623).*
+
+- **`PageBody.Fill()`** (class `fill` on the shell, `--fill-h`) makes main exactly the room the shell leaves, in the plain shell and in a desk window; the last part scrolls inside itself. **`FullWindowButton(targetId)`** with the kit class `.full-window` and the token `--z-full` puts one part over the whole window on demand (hidden without script). Opt-in; nothing existing changes. Remote and Files can drop their own height arithmetic (GUIDE, "A page that fills the window").
+
+## 2.0.1-dev.3
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 

@@ -103,6 +103,23 @@ A page works without script (PAGE-01): links lead somewhere and forms can be sen
 
 Look at `/base/catalog` for the parts: `PageHead`, `Card`, `Table`, `Form`, `EmptyState`, `Pager`, `Badge`, `StateTag`, `Capsule`, `Tabs`, `ActionBar`, `DialogCard`, `Confirm` and more. A permission a page names must exist in the table of roles; a role the table does not know has none.
 
+## A page that fills the window, and one part over all of it (decisions 622, 623)
+
+A terminal, a remote screen, a file explorer or an editor wants the height the shell leaves, not a page that scrolls. Do not compute it (`calc(100dvh - var(--head-h) - 7rem)`, a phone's pill and safe area typed by hand): ask for it.
+
+```csharp
+page.Title("sessions.title").Fill()
+    .Add(toolbar)                                 // keeps its own height
+    .Add(new El(Tag.Div, terminal).Set(Attr.Id, "session"))   // the LAST part takes the rest and scrolls inside itself
+    .Add(new FullWindowButton("session"));        // optional: put it in the toolbar instead, anywhere on the page
+```
+
+- `Fill()` writes the class `fill` on the shell on the server (it works without script). The shell is as high as the window; main is a column of exactly the room that is left (the phone's pill keeps its room, UI-28; a desk window's frame is its window, so it fills the frame). The page's last child has `flex: 1; min-height: 0; overflow: auto`. Inside main `--fill-h` is the height of that room as a length (`height: var(--fill-h)`) for a script page that needs a number.
+- `FullWindowButton(targetId)` is a button that stays hidden without script. With script it toggles the class `full-window` on the element with that id: fixed over the whole window (over the bars and the pill, under dialogs and toasts, `--z-full`), the safe area as padding, square corners. `aria-pressed` follows; Escape and the browser's way back leave it (Escape that the part itself has used, `defaultPrevented`, does not); the focus stays in the part or the button. In a desk window it fills that window. The sprite has no maximize icon, so the button is a word ("Full window").
+- A page that wants the class without the button (its own control, a key) puts `full-window` on the part itself.
+
+**Remote** and **Files** replace their own arithmetic with these: delete `.rs-session { height: calc(...) }` and `.rs-session.rs-full { position: fixed; ... }` (Remote `app.css`) and `--fx-h` with its `calc(100dvh - 84px - var(--s4))` (Files `FilesPage.css`); call `.Fill()` on the page and give the part `flex: 1`/the class `full-window` through `FullWindowButton`. Remote's `SessionPage.js:92` and `TerminalPage.js:33` stop setting `rs-full` and let the button (or `classList.toggle('full-window')`) do it.
+
 ## Page templates (decision 412)
 
 An app made by `scripts/new-app.sh` starts from the start app, and its pages are the templates: each one is a real, working page built only from catalogue components, with its service, texts (German and English), budget and walkthrough line. To make a page of a kind, copy the file, the service it calls and its texts, rename, and replace the entries by what your app keeps. Every template follows the same rules: a page calls services (PAGE-02), stays within 3 calls and 100 kB (PERF-01), works without script (PAGE-01), does not jump (SHELL-02), uses colours of the tokens only and parts rows by tint and space, not by lines (decision 387). On a wide screen a page uses the room (`columns`, a table, side-by-side cards); on a phone (375 px) it is one column.
