@@ -166,8 +166,8 @@ public partial class Parts7aTests
         // decision 439
         var html = R(new Chips("t.label", new Chip("/x", "t.b", true, Count: 14), new Chip("/x?a=1", null, Text: "Home", Count: 3), new Chip("/x?a=2", "t.a")) { ShowLabel = true });
         Assert.StartsWith("<div class=\"chips swipe\" role=\"group\" aria-label=\"Label\"><span class=\"chips-label\" aria-hidden=\"true\">Label</span>", html);
-        Assert.Contains("Beta<span class=\"chip-count\">14</span></a>", html);
-        Assert.Contains("Home<span class=\"chip-count\">3</span></a>", html);
+        Assert.Contains("Beta <span class=\"chip-count\">14</span></a>", html);
+        Assert.Contains("Home <span class=\"chip-count\">3</span></a>", html);
         Assert.Single(Regex.Matches(html, "chip-count\">14"));
         Assert.Equal(2, Regex.Matches(html, "chip-count").Count);
         Assert.DoesNotContain("chips-label", R(new Chips("t.label", new Chip("/x", "t.b"))));
