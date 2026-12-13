@@ -815,6 +815,8 @@ page.Add(new ActionBar(null, null,
 
 A bar without `Pill` is as before: on a phone folded into the pill of the places ("+" and "..."). For a list with check boxes: `SelectionForm = "bulk-items"` (the id of the form the boxes belong to) and `SelectionActions = [new Button("common.delete", ButtonKind.QuietDanger) { FormId = "bulk-items", Name = "action", Value = "delete" }]`; with script the pill turns into "N selected, actions, clear" while a box is ticked, without script the pill stays and the form keeps its own bulk buttons.
 
+**A gap around every tag (KIT-06).** A tag, badge, chip or pill never sits glued to a word: the kit parts write `h.Gap()` (one collapsible space) before themselves, and after when text may follow. A part of your own that writes such an element by hand starts with `h.Gap()` too; the walkthrough reports one that touches its neighbour.
+
 **Tags.** `new Badge("state.open", "wait")` has its icon by itself (`ok` check-circle, `warn` alert, `danger` x-circle, `wait` clock, `no` pause, `info` info); a badge without a kind is a label and has none. `IconName` names another, `IconName = ""` takes it away. A column of tags is even with `Fixed = true` (or `Badge.Write(ref h, key, kind, fixedWidth: true)` in a cell); `StateTag` has `Fixed` too. **Tabs** (`Tabs`) are links in a pill track, the active tab raised; no script.
 
 ## The patterns of the family sheet: dialog over the page, undo, confirm, details (decisions 483 to 490)
