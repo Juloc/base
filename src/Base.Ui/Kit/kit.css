@@ -4656,7 +4656,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .item-bar .ib-live i { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--ok); }
 .item-bar .ib-ic { display: inline-flex; gap: var(--s1); }
 .item-bar .ib-grow { flex: 1 1 0; }
-@media (max-width: 899px) { .item-bar .ib-i { display: none; } .item-bar .ib-name + .ib-i, .item-bar .chips + .ib-i { display: inline; } .item-bar .ib-facts { display: none; } }
+@media (max-width: 899px) { .item-bar .ib-i { display: none; } .item-bar .ib-name + .ib-i, .item-bar .chips + .ib-i { display: inline; white-space: normal; min-width: 0; } .item-bar .ib-facts { display: none; } }
 @media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); min-height: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
 b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
