@@ -2377,9 +2377,9 @@ b-table { display: block; }
 /* ---------- the person menu (a popover: it opens, closes and takes the Escape key without script) ----------
  * base.css positions .menu by script, beside its button. A popover sits in the top layer with the browser's own box, so its place is set here: under the person
  * button of the head on a phone, above the person button at the foot of the side list on a wide screen (where the head is hidden). */
-.menu[popover] { inset: auto; margin: 0; overflow: visible; color: var(--text); top: calc(var(--head-h) + env(safe-area-inset-top)); right: var(--s2); }
-.menu[popover] form { display: block; }
-@media (min-width: 900px) { .menu[popover] { top: auto; right: auto; left: var(--s3); bottom: calc(var(--s4) + var(--touch) + var(--s2)); } }
+:where(.menu[popover]) { inset: auto; margin: 0; overflow: visible; color: var(--text); top: calc(var(--head-h) + env(safe-area-inset-top)); right: var(--s2); }
+:where(.menu[popover]) form { display: block; }
+@media (min-width: 900px) { :where(.menu[popover]) { top: auto; right: auto; left: var(--s3); bottom: calc(var(--s4) + var(--touch) + var(--s2)); } }
 
 /* A browser that does not know the popover attribute cannot open the menu, and a page does not carry a script for it (PAGE-01, CODE-06: script improves, it never completes). There the menu is not
  * a popover but the last block of the page, always open, and the two buttons that would open it are not drawn. */
@@ -4493,8 +4493,9 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
 
 /* ---- decision 489 (Docker C12): a row's "⋯" menu stands under its own button on every width; on a phone it is a sheet from the bottom, never at the list's top left ---- */
 @media (max-width: 599px) {
-  .t-explorer .t-more .menu-wrap[open] > .menu { position: fixed; inset: auto 0 0 0 !important; width: auto; max-width: none; margin: 0; z-index: 60; translate: none !important; padding: var(--s3) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; animation: sheet-in var(--dur-m) var(--ease-out); }
-  .t-explorer:has(.t-more .menu-wrap[open]) { position: relative; z-index: 70; }     /* above the pill: the table is a stacking context of its own */
+  :is(.t-explorer .t-more, .row-more) .menu-wrap[open] > .menu { position: fixed; inset: auto 0 0 0 !important; width: auto; max-width: none; margin: 0; z-index: 60; translate: none !important; padding: var(--s3) var(--s3) calc(var(--s4) + env(safe-area-inset-bottom)); border-radius: var(--r-xl) var(--r-xl) 0 0; animation: sheet-in var(--dur-m) var(--ease-out); }
+  .t-explorer:has(.t-more .menu-wrap[open]) { position: relative; z-index: 70; }
+  .row-more .menu-wrap[open]::after { content: ""; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }     /* above the pill: the table is a stacking context of its own */
   .t-explorer .t-more .menu-wrap[open]::after { content: ""; position: fixed; inset: 0; z-index: 59; background: var(--scrim); }
 }
 
@@ -4596,7 +4597,7 @@ input[type="color"] { min-height: 40px; }
 }
 /* 7. the row-menu sheet at 375 names its row (Table.js writes the title as its first line) */
 .menu-row-name { display: none; }
-@media (max-width: 599px) { .t-explorer .t-more .menu-wrap[open] > .menu > .menu-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; padding: var(--s1) var(--s3) var(--s2); color: var(--text); font-weight: 650; font-size: var(--text-m); text-transform: none; letter-spacing: 0; } }
+@media (max-width: 599px) { :is(.t-explorer .t-more, .row-more) .menu-wrap[open] > .menu > .menu-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; padding: var(--s1) var(--s3) var(--s2); color: var(--text); font-weight: 650; font-size: var(--text-m); text-transform: none; letter-spacing: 0; } }
 
 /* 8. Caddy 7: a page that keeps its title on a phone (PageBody.KeepTitle): the title and the sub stay in the page, the bar's own title steps aside */
 @media (max-width: 899px) {
