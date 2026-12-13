@@ -71,18 +71,19 @@ public static class ImageDerivatives
         if (!ImageSetup.Ready(options)) throw new ImageRefusedException(ImageRefusal.Unavailable, "libvips did not load.", ImageSetup.Failure);
         await Gate.WaitAsync(ct);
         CancellationTokenSource limit;
+        CancellationToken token;
         Task<byte[]> work;
         try
         {
             limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
             limit.CancelAfter(Timeout);
-            var token = limit.Token;
+            token = limit.Token;
             work = Task.Run(() => Render(path, side, edit?.IsNone == true ? null : edit, options, token), CancellationToken.None);
         }
         catch { Gate.Release(); throw; }
         // the slot is freed when the work is really over, also after a timeout (libvips stops at its next step)
         _ = work.ContinueWith(t => { _ = t.Exception; limit.Dispose(); Gate.Release(); }, TaskScheduler.Default);
-        try { return await work.WaitAsync(limit.Token); }
+        try { return await work.WaitAsync(token); }       // the token, not the source: the work may have ended and disposed it already
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new ImageRefusedException(ImageRefusal.TooSlow, "The picture took too long."); }
     }
 
