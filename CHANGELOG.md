@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.4 (on dev; the release will be 2.0.1)
 
+- **The phone's launcher no longer jumps while the page loads (decision 721).** The dock and the search bar have their room held, the "+" row under the widgets its height and the favourites their rows, so nothing moves up when the end of a long page arrives (the walkthrough found shift 0.09 at 375 px, in 2.0.0 too). The look is unchanged; an empty dock keeps its row. `WALK_SHIFTINFO` names each moved part's top and height before and after.
 - **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
 - **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
 - **The app template's `PageBudgetTests` fails on a page that answers an error (decision 608).** It skips only redirects (3xx) and 405; a 500, 404 or 403 for the administrator fails with the page's address. **Breaking for an app after `sync-base`:** a page that answered an error was green before and is red now; fix the page.
