@@ -305,6 +305,16 @@ An app is a PWA without writing a file: the base serves `/manifest.webmanifest`,
 - **An app's own file wins:** a `manifest.webmanifest`, `icon.svg`, PNG or `sw.js` in its `wwwroot` is served instead of the base's (the base maps no endpoint for it), so an app with its own artwork keeps it; for the installed app it brings the PNGs too, since the base cannot draw them from an SVG. An old `sw.js` that calls `skipWaiting()` keeps working, but gets no "new version" offer.
 - Not checked by a browser in the base's tests: installing itself (it needs a real device or Chrome's tools); `PwaTests` check what is served, the icons' pixels and the worker's text.
 
+## Your own icons in the one icon file (2.0.1)
+
+An app that needs a symbol the base lacks (its own mark, a thing of its trade) adds it to the one icon file; it never draws one with CSS or ships a second sprite (KIT-01, decision 677).
+
+- **Where:** `Assets/icons.app.svg` beside `app.css` (embedded as `assets/icons.app.svg` like the app's other assets): `<svg xmlns="http://www.w3.org/2000/svg">` with `<symbol id="name" viewBox="0 0 24 24">` and `<symbol id="name-filled" viewBox="0 0 24 24">`, both packs for every name. At start the base merges the file into the served `icons.svg` (the build id changes with it) and never serves it alone.
+- **How to draw:** a 24 grid, lines with the stroke the pack gives (2, round caps and joins; the page's CSS sets them, so draw no stroke width), `fill="none"` or `var(--icon-area,none)` for an area, `currentColor` for a dot; no colour of your own. The filled pack fills the areas (copy the `defs`, `clipPath`, `mask` pattern of the base's `-filled` symbols if a line must cut a gap).
+- **What is allowed:** path, circle, ellipse, rect, line, polyline, polygon, g, defs, clipPath, mask, with the attributes `d cx cy r rx ry x y x1 y1 x2 y2 width height points class`, `id` (only in `defs`), `maskUnits`, `fill`, `stroke`, `mask` and `clip-path` (only the `url(#id)` of the same symbol's defs). A name of the base, a missing `-filled`, another viewBox, script, style, href, `on*`, entities or another `url(` stops the start with the symbol's name in the message (the file is served as same-origin SVG, SEC-02).
+- **Use:** `new Icon("name")`, `AppInfo.Icon = "name"`, a menu place's icon and the desk glyph take it like a base name; `IconSprite.Require` checks it.
+- **Finanzen's switch:** draw its logo from `Assets/fullworth-logo.svg` as `fullworth` and `fullworth-filled` in `Assets/icons.app.svg` (lines, no fill colour); set `Icon = "fullworth"` in `FinanzenHost`; delete lines 9 to 12 of its `app.css` (the mask over `.btile`) and `fullworth-logo.svg`; replace its decision 110.
+
 ## A token interface next to the session
 
 An app that serves a device or another app (a bearer key, no cookie, no `Origin`, paths with ids such as `/api/v1/assets/{id}`) declares a door in `BaseAppOptions.Doors`: `new ApiDoor("/api/v1", ctx => CheckKey(ctx), maxBodyBytes: 1 << 20)`. The check is required. Under a door the base asks for no `X-Base` header, never reads the session cookie and sets no identity; it only limits the body and answers 401 when the check says no. Everything else of `UseBase` stays. The base's own paths cannot be a door (SEC-07).
