@@ -335,3 +335,9 @@ The owner chose to plan it now ("Jetzt einplanen", 13 Dec 2026): "Urlaub" should
 **Ranking.** The meaning hits are mixed with the word hits (reciprocal rank fusion): a hit found both ways comes first, an exact word match never drops below a merely similar meaning.
 
 **Tests.** F7: memory and time per 10,000 entries measured and written down; "Urlaub" finds "Ferien am Meer" in German, "holiday" finds "vacation"; with the model stopped, search still answers within its time. P-tests unchanged: vectors sit in the same rows with the same access scope, so meaning search never shows what words would not.
+
+**Decided (13 Dec 2026, the owner; the package confirmed in the base chief chat):**
+- **Both models, behind a setting** ("Beides muss ich probieren, vielleicht einstellbar oder parallel"): the local multilingual-e5-small (with `Microsoft.ML.Tokenizers` 3.0.0) and an online provider through the AI gateway. The admin chooses per instance: local, online, or both side by side to compare. Online is off by default and marked "texts (mails, files) leave the server".
+- The vectors of the two models never mix: each row keeps one column per model (`embedding_local vector(384)`, `embedding_online vector(n)`), each with its own index; search uses the chosen one, or shows both lists when comparing.
+- **The model runs once, in the AI gateway** ("Einmal im KI-Gateway"), as an `embed` service; nothing is stored there.
+- Measure first on this machine (F7), then build.
