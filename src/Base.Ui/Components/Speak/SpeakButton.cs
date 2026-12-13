@@ -9,15 +9,15 @@ namespace Base.Ui;
 /// speaks nothing: never with a wrong voice. The text and the language travel as <c>data-speak</c> and <c>data-lang</c> of the button, encoded; no inline script.
 /// </summary>
 /// <param name="text">What is spoken.</param>
-/// <param name="lang">The language of the text as a language tag (<c>id-ID</c>, <c>de</c>); letters, digits and dashes only, else it throws.</param>
+/// <param name="lang">The language of the text as a language tag (<c>id-ID</c>, <c>de</c>); subtags of 1 to 8 letters and digits (the first of 2 to 8 letters; one-letter extensions such as <c>en-u-ca-gregory</c> are valid), else it throws.</param>
 public sealed partial class SpeakButton(string text, string lang) : IComponent
 {
     private static readonly Attr DataSpeak = Attr.Data("speak"), DataLang = Attr.Data("lang"), DataRate = Attr.Data("rate");
 
-    /// <summary>How fast it is spoken: 1 is the voice's own speed, 0.5 half and 1.5 one and a half times; a value outside is cut to the nearest end. Written as <c>data-rate</c>; the script sets the rate of the utterance from it.</summary>
+    /// <summary>How fast it is spoken: 1 is the voice's own speed, 0.5 half and 1.5 one and a half times; a value outside is cut to the nearest end, here on the server and nowhere else. Written as <c>data-rate</c>; the script only reads it.</summary>
     public double Rate { get; init; } = 1;
 
-    [GeneratedRegex("^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")]
+    [GeneratedRegex(@"\A[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*\z")]
     private static partial Regex LanguageTag();
 
     public void Write(ref Html h)
