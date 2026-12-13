@@ -108,7 +108,7 @@ public class OcrTests
     [Fact]
     public void The_pages_of_a_pdf_are_counted_from_the_bytes_whatever_the_page_tree_claims_and_whatever_the_table_looks_like()
     {
-        int? Count(byte[] pdf) => PdfPages.Count(new MemoryStream(pdf), CancellationToken.None);
+        int? Count(byte[] pdf) => PdfPages.CountObjects(new MemoryStream(pdf), CancellationToken.None);
         Assert.Equal(3, Count(PdfWithPages(3, 3)));
         Assert.Equal(1, Count(PdfWithPages(1, 1)));
         Assert.Equal(2, Count(PdfWithPages(2, 9_999_999_999)));                 // a page tree that claims billions of pages
@@ -124,15 +124,47 @@ public class OcrTests
     }
 
     [Fact]
+    public void The_public_count_gives_the_pages_PdfPig_reads_and_refuses_a_broken_a_too_long_or_a_missing_file_with_the_codes_of_the_reader()
+    {
+        static byte[] Pdf(int pages)
+        {
+            var b = new PdfDocumentBuilder();
+            for (var i = 0; i < pages; i++) b.AddPage(PageSize.A4).AddText("page " + (i + 1), 12, new PdfPoint(25, 700), b.AddStandard14Font(Standard14Font.Helvetica));
+            return b.Build();
+        }
+        var ct = CancellationToken.None;
+        Assert.Equal(1, PdfPages.Count(new MemoryStream(Pdf(1)), ct).Value);
+        Assert.Equal(3, PdfPages.Count(new MemoryStream(Pdf(3)), ct).Value);
+        var path = Temp("three.pdf", Pdf(3));
+        try
+        {
+            Assert.Equal(3, PdfPages.Count(path, ct).Value);
+            Assert.Equal(3, PdfPages.Count(path, ct, maxPages: 3).Value);
+            Assert.Equal("ocr_too_many_pages", PdfPages.Count(path, ct, maxPages: 2).Error!.Code);
+        }
+        finally { Gone(path); }
+        // broken: no pages at all, a file of nothing, a start of a PDF that PdfPig cannot follow, and a page tree that lies (the bytes show two pages, the library cannot open it)
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(Encoding.ASCII.GetBytes("this is no pdf")), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream([]), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(Pdf(2)[..200]), ct).Error!.Code);
+        Assert.Equal("ocr_unreadable", PdfPages.Count(new MemoryStream(PdfWithPages(2, 9_999_999_999)), ct).Error!.Code);
+        Assert.Equal("ocr_too_many_pages", PdfPages.Count(new MemoryStream(PdfWithPages(12, 12)), ct, maxPages: 10).Error!.Code);           // found in the bytes, before the library opens it
+        Assert.Equal("ocr_unreadable", PdfPages.Count(Path.Combine(Path.GetTempPath(), "base-ocr-no-such-file.pdf"), ct).Error!.Code);
+        using var cancelled = new CancellationTokenSource();
+        cancelled.Cancel();
+        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.Count(new MemoryStream(Pdf(1)), cancelled.Token));
+    }
+
+    [Fact]
     public void A_compressed_stream_that_swells_is_not_inflated_beyond_its_cap_and_a_cancelled_count_stops()
     {
         // 40 MB of zeros deflate to a few kilobytes; the count stops at 16 MiB per stream instead of filling the memory
         var bomb = Deflate(new byte[40 * 1024 * 1024]);
         var pdf = Encoding.ASCII.GetBytes("%PDF-1.5\n1 0 obj\n<< /Length " + bomb.Length + " >>\nstream\n").Concat(bomb).Concat(Encoding.ASCII.GetBytes("\nendstream\nendobj\n%%EOF")).ToArray();
-        Assert.Null(PdfPages.Count(new MemoryStream(pdf), CancellationToken.None));
+        Assert.Null(PdfPages.CountObjects(new MemoryStream(pdf), CancellationToken.None));
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
-        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.Count(new MemoryStream(PdfWithPages(2, 2)), cancelled.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() => PdfPages.CountObjects(new MemoryStream(PdfWithPages(2, 2)), cancelled.Token));
     }
 
     // ---- limits: refused before anything is decoded (no model is loaded for any of these) ----
