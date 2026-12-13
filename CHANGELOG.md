@@ -16,7 +16,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`FoldCard.Values` (decision 602).** Figures of the whole card in the head, shown folded and open. Nothing breaks.
 
-- **Pages B-01, B-03, B-06 (decision 603).** A switch row's title wraps on a phone. On a wide screen the page's "+" and actions stand in the flow at the end of the content, no longer over tables and cards (the phone pill is as before). The note "a new version is ready" is a note in the flow at the top of `main` with a close button (`data-close` on the `pwa.js` tag, text `common.close`) instead of a toast. A look to check in every app: the end of a long page on a wide screen.
+- **Pages B-01, B-06 (decision 603).** A switch row's title wraps on a phone. The note "a new version is ready" is a note in the flow at the top of `main` with a close button (`data-close` on the `pwa.js` tag, text `common.close`) instead of a toast.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
