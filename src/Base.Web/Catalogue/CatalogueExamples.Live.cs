@@ -61,7 +61,7 @@ internal static partial class CatalogueExamples
         var forecast = new ChartPoint[14];
         for (var i = 0; i < forecast.Length; i++)
             forecast[i] = new ChartPoint("", [1200 + i * 35 - (i % 4) * 60, 1260 + i * 55]) { Day = start.AddDays(i), Faint = i >= 11 };
-        var plan = new Chart("catalog-chart-plan", [new ChartSeries("Plan"), new ChartSeries("Upper edge") { BandTo = 0 }], forecast) { Kind = ChartKind.Line, DashedFrom = 7, Chosen = 10, ChooseAddress = "/?day={day}" };
+        var plan = new Chart("catalog-chart-plan", [new ChartSeries("Plan"), new ChartSeries("Upper edge") { BandTo = 0 }], forecast) { Kind = ChartKind.Line, DashedFrom = 7, Chosen = 10, ChooseAddress = "/base/catalog?day={day}#c-chart-lines" };
         // a history: a gap (NaN), a lone figure between two gaps (a dot) and a stretch below zero (the dotted zero line)
         double[] net = [320, 180, 90, double.NaN, double.NaN, -140, -260, -90, double.NaN, 60, double.NaN, 210, 330];
         var history = new ChartPoint[net.Length];
