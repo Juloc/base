@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.7 (on dev; the release will be 2.0.1)
+
+- **The rulebook is a short guide (decision 728).** `RULES.md` (now about 55 KB, before 252 KB) keeps every rule number; only the 42 security rules are MUST, with their tests; every other rule is one GUIDE sentence and its reason. The long texts are in `docs/history/RULES-2.0.1-dev.6.md` (copied into apps as before only `RULES.md` and `RULES-INDEX.md`). `docs/DECISIONS.md` starts again at 728 with one line per decision; 1 to 727 are in `docs/history/DECISIONS-1-to-727.md`. **For apps:** `base/RULES.md` comes with the sync; an app's own `docs/DECISIONS.md` is untouched.
+
 ## 2.0.1-dev.6 (on dev; the release will be 2.0.1)
 
 - **The check blocks only on the build, the tests and security (decision 725).** `check.sh` is red for the build, the tests, the migration and the base's guards; the walkthrough's faults (layout shifts, page times, budgets, a page wider than its window, console errors) and a stale rules index are warnings under their step, counted in the last line. **For apps:** `base/tools/check.sh` comes with the sync; to make your page budgets a warning too, take the new `templates/app/tests/PageBudgetTests.cs` (it writes a page over its budget to `BASE_BUDGET_REPORT` instead of failing).
