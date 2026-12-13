@@ -171,11 +171,11 @@ public class DeskPlacesTests
         framed.Headers.Add("Sec-Fetch-Site", "same-origin");
         var html = await (await kit.Client.SendAsync(framed, ct)).Content.ReadAsStringAsync(ct);
         Assert.Contains("class=\"shell in-desk", html);
-        foreach (var gone in new[] { "class=\"side\"", "shell-tabs", "class=\"nav\"" }) Assert.DoesNotContain(gone, html);
+        foreach (var gone in new[] { "class=\"side\"", "class=\"pill\"><nav class=\"shell-tabs\"", "class=\"nav\"" }) Assert.DoesNotContain(gone, html);
         // another origin's frame, and a tab: the navigation stays
         var other = Get(kit, "/base/catalog", person.Token, "iframe");
         other.Headers.Add("Sec-Fetch-Site", "cross-site");
-        Assert.Contains("shell-tabs", await (await kit.Client.SendAsync(other, ct)).Content.ReadAsStringAsync(ct));
+        Assert.Contains("class=\"pill\"><nav class=\"shell-tabs\"", await (await kit.Client.SendAsync(other, ct)).Content.ReadAsStringAsync(ct));
         Assert.Contains("class=\"side\"", await (await kit.Client.SendAsync(Get(kit, "/base/catalog", person.Token, null), ct)).Content.ReadAsStringAsync(ct));
     }
 }
