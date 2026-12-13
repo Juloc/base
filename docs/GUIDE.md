@@ -466,7 +466,7 @@ public sealed class DeleteItem : Service<Guid, None>
 Whenever the server connects to an address a person types or a hub names (a Paperless address, a runner on the LAN, a mail server), use `Base.Web.Net.Outbound`; do not check addresses yourself. Check the typed text when it is saved, and let the connection judge what the name resolves to when it is used:
 
 ```csharp
-var rules = new OutboundRules(AllowPrivate: true);                                   // a runner on the LAN; the default is public addresses only, any port, names only
+var rules = new OutboundRules(AllowPrivate: true, AllowLiterals: true, AllowLocalNames: true);   // a runner on the LAN (192.168.x.x, runner, runner.lan); the default is public addresses only, any port, names only
 var ok = Outbound.CheckAddress(input.Url, rules);                                     // Result<Uri>: in the form, v.Fail("url", ...) when !ok.Ok
 var http = new HttpClient(Outbound.CreateHandler(rules)) { Timeout = TimeSpan.FromSeconds(10) };   // no redirect, no proxy, no cookie, checks the address the socket connects to
 ```
@@ -477,7 +477,7 @@ await using var raw = await Outbound.ConnectAsync(host, port, mail, ct);        
 await using var tls = new SslStream(raw); await tls.AuthenticateAsClientAsync(host);  // TLS is yours; a refusal is an OutboundRefusedException
 ```
 
-`OutboundRules`: `AllowPrivate` (this machine and private networks), `Ports` (null: any), `AllowLiterals` (a number instead of a name), `AllowLocalNames` (`localhost`, a name without a dot, `.local`, `.lan`), `SkipRefused` (use the addresses of a name that pass, skip the others). Never allowed whatever the rules say: "any", multicast, link-local and the cloud metadata addresses. Plain http goes only to a private address. In a test of your own app, give the class that connects an `HttpMessageHandler` of its own (a fake server in memory) so no network is touched.
+`OutboundRules`: `AllowPrivate` (this machine and private networks), `Ports` (null: any), `AllowLiterals` (a number instead of a name), `AllowLocalNames` (`localhost`, a name without a dot, and the suffixes `.localhost`, `.local`, `.internal`, `.lan`, `.home.arpa`), `SkipRefused` (use the addresses of a name that pass, skip the others). Never allowed whatever the rules say: 0.0.0.0 and ::, 0/8, multicast and the reserved range above it (224/4 and 240/4), link-local (169.254/16, fe80::/10), fec0::/10, the metadata addresses `fd00:ec2::/32`, the single metadata addresses of Alibaba and Oracle, and an address of `64:ff9b:1::/48` that does not carry an IPv4 address as RFC 6052 says. Plain http goes only to a private address, and `CheckAddress` refuses it at once without `AllowPrivate` (`outbound.plain_http`). **Never raise the HTTP version on this client** (`DefaultRequestVersion`, `DefaultVersionPolicy`, or the version of a request): HTTP/3 does not use the connect check. A refusal at the connection is an `OutboundRefusedException` with a `Code` (`outbound.address`, `.host`, `.port`, `.literal`, `.local_name`, `.plain_http`, `.private`, `.unresolved`); each has its text `err.<code>` in the base. In a test of your own app, give the class that connects an `HttpMessageHandler` of its own (a fake server in memory) so no network is touched.
 
 ## The AI through the hub
 
