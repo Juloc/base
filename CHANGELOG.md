@@ -12,6 +12,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **`ToggleChip`.** One pressed chip for a GET form (a submit button with `aria-pressed`), instead of a switch with a button beside it.
 - **Time rail.** A block of 15 or 30 minutes puts its title and its time on one line (title kept, time shrinks) instead of being cut.
 - **`ConfirmDialog.TitleValues`.** The title of a confirm dialog can name the thing, like `Sheet` and `Confirm`.
+- **Six icons.** `Ic.Keyboard`, `Terminal`, `Volume`, `Clipboard`, `ZoomIn` and `ZoomOut` are in the icon sprite (lines, both packs).
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
