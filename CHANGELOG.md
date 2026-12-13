@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **`ChartKind.Line`, with gaps, a band, dashes and a chosen day (decisions 675, 676).** One smooth line per series that may go below zero (`ChartMath.Range`, `Chart.FromZero`, a zero line); `double.NaN` is a gap and a lone figure a dot; `ChartSeries.BandTo` (a band between two lines), `Chart.DashedFrom`, `ChartPoint.Faint`, `Chart.Chosen`, and `Chart.ChooseAddress` (a local path with `{day}`; with script a tap or Enter goes there). New text `chart.line` (de, en). Area and bars refuse NaN. Nothing breaks; Finanzen's `PlanChart` can go.
+
 - **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
 
 - **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599).** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). A string still converts, so `new FeedItem("x", Sub: "y")` compiles as before.
