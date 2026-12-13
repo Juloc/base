@@ -10,6 +10,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`FeedItem.Title` is a `Words`, `Sub` a `Words?` (decision 599).** Text keys, counts or words of the data, several joined with the new `Words.Join(separator, parts)` (`Words.Separator` is the default " · "). A string still converts, so `new FeedItem("x", Sub: "y")` compiles as before.
 
+- **`TableGroup.Head` (decision 600).** A group's title may be a component (a text key, a count, marks); the plain `Title` stays the name of the fold button. Nothing breaks.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
