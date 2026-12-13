@@ -31,6 +31,12 @@ internal sealed record ShownPages(BasePageSet Set);
 /// <param name="Assembly">The app's own library: its version is the version of the app.</param>
 public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 {
+    /// <summary>
+    /// The languages of the app (decision 561): German and English, which stay complete in every texts file. An app adds one (<c>"id"</c>) here and ships <c>texts/id.txt</c> with the keys it has a translation for: a key that file lacks reads as English, and
+    /// the app stops at start when it lists a language without that file. The person's choice, the language cookie and the browser's <c>Accept-Language</c> pick only among these. Each language needs the text <c>lang.&lt;code&gt;</c> (its own name) in de and en.
+    /// </summary>
+    public IReadOnlyList<string> Languages { get; init; } = ["de", "en"];
+
     /// <summary>The app's own numbered SQL scripts; they run after those of the base.</summary>
     public IReadOnlyList<MigrationSet> Migrations { get; init; } = [];
 
