@@ -8,7 +8,7 @@ public partial class RulebookTests
 {
     private static readonly string[] Areas = ["CODE", "DATA", "SVC", "TOOL", "AUTH", "SEC", "PAGE", "PERF", "OPS", "CONTRACT", "AI", "SHELL", "FILE", "OCR", "FORM", "LIST", "DIALOG", "COLOR", "MOBILE", "A11Y", "I18N", "KIT", "UI", "TEST", "DOC"];
 
-    [GeneratedRegex(@"^- \*\*([A-Z0-9]+-\d\d) \((MUST|SHOULD|MAY|withdrawn)\)\*\* (.+)$", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^- \*\*([A-Z0-9]+-\d\d) \((MUST|GUIDE|withdrawn)\)\*\* (.+)$", RegexOptions.Multiline)]
     private static partial Regex RuleLine();
 
     [GeneratedRegex(@"`([A-Za-z]+Tests\.[A-Za-z0-9_]+)`")]
