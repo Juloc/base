@@ -72,6 +72,9 @@ common.search = Search
 common.edit = Edit
 color.app = The app's colour
 color.custom = Choose your own colour
+markchoice.color = Colour
+markchoice.symbol = Symbol
+markchoice.none = None
 
 # the pages that say something went wrong (403, 404, ...)
 error.home = Back to the start
