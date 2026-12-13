@@ -36,7 +36,7 @@ public partial class StartAppPageTests
         // the list is empty and says what belongs here, with the first step as a link
         var empty = await Page(kit, "/", member);
         Assert.Contains("Nothing on the list yet.", empty);
-        Assert.Contains("<a class=\"btn go\" href=\"/items/new\">", empty);
+        Assert.Contains("<a class=\"btn go\" href=\"/items/new\" data-dialog>", empty);
         Assert.DoesNotContain("<table", empty);
 
         // create: the page of the form is a dialog page; the post saves and leads to the list with a hint

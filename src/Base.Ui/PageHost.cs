@@ -515,7 +515,9 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var here = RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/";
         if (body.IsBare)
         {
-            // a widget: the tile's content and nothing around it (SHELL-04); the stylesheet makes the page transparent
+            // a widget: the tile's content and nothing around it (SHELL-04); the stylesheet makes the page transparent. Opened at its own address a part is still a page (PAGE-01): a heading nobody sees
+            // (the widget's title, else the app's name) and the title of the document, so a screen reader and a tab say what it is
+            b.Open(Tag.H1); b.Class("sr-only"u8); if (body.TitleKey is not null) b.T(body.TitleKey); else if (body.TitleText is not null) b.Text(body.TitleText); else b.Text(shell?.AppName ?? ""); b.Close(Tag.H1);
             foreach (var c in body.Children) c.Write(ref b);
         }
         else if (body.IsDoor)
@@ -540,10 +542,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             // the frame of every page of a signed-in person (SHELL-01): it reads nothing, everything it shows came with the caller
             var path = ctx.Request.Path.ToString();
             var inDesk = InDeskWindow(ctx);
-            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText, body.Badges, body.TopSlot, inDesk: inDesk);
+            ShellFrame.Begin(ref b, shell, scope, caller, path, body.BackHref, body.TitleKey, body.TitleText, body.Badges, body.TopSlot, body.HeadMenuItems, inDesk: inDesk);
             Hint.Of(hint).Write(ref b);
             // the way back is ONE, top left (UI-13): the page's own, or under the settings the settings (decision 488)
-            if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref ?? ShellFrame.SettingsBack(shell, path), body.ActionList, HeadWide(body)).Write(ref b);
+            if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref ?? ShellFrame.SettingsBack(shell, path), body.ActionList, HeadWide(body), body.KeepsTitle).Write(ref b);
             b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
             // the action bars of the page do not stay in the page: the pill of the frame carries them (a phone: "+" and "⋯"; wide: the floating bar)
             List<ActionBar>? bars = null;

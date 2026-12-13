@@ -36,7 +36,7 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
             h.Open(Tag.Dt); h.T("items.col.state"); h.Close(Tag.Dt);
             h.Open(Tag.Dd); Badge.Write(ref h, ItemWords.State(item.Done), ItemWords.BadgeKind(item.Done)); h.Close(Tag.Dd);
             h.Open(Tag.Dt); h.T("items.created"); h.Close(Tag.Dt);
-            h.Open(Tag.Dd); h.Moment(item.CreatedAt); h.Close(Tag.Dd);
+            h.Open(Tag.Dd); h.Stamp(item.CreatedAt); h.Close(Tag.Dd);
             if (item.Due is { } due) { h.Open(Tag.Dt); h.T("items.col.due"); h.Close(Tag.Dt); h.Open(Tag.Dd); h.ShortDate(due); h.Close(Tag.Dd); }
             h.Close(Tag.Dl);
         }
@@ -45,7 +45,7 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
     public override void Define(PageBody page)
     {
         var id = _item.Id;
-        page.TitleOf(_item.Title).Back("/").Layout("narrow stack");
+        page.TitleOf(_item.Title).Back("/").KeepTitle().Layout("narrow stack");     // a deep page keeps its title on a phone (Caddy 7)
         IComponent note = _item.Note.Length > 0 ? new El(Tag.P, new Text(_item.Note)).Class("pre") : new El(Tag.P, new T("items.no_note")).Class("muted");
         page.Add(new Card(null, note, new Facts(_item)));
         page.Add(new Card("items.files", new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite }));

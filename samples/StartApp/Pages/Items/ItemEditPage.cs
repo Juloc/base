@@ -23,7 +23,7 @@ public sealed class ItemEditPage(ReadItem read, UpdateItem update) : Page
     {
         var id = c.RouteGuid("id") ?? Guid.Empty;
         var result = await c.Run(update, new ItemChange(id, form.Get("title"), form.Get("note"), form.Get("done") == "1", form.Get("due")));
-        return result.Ok ? PageResult.Redirect("/items/" + id, "hint.saved") : PageResult.From(result.Error!);
+        return result.Ok ? PageResult.Redirect("/items/" + id, "hint.item_changed") : PageResult.From(result.Error!);
     }
 
     public override void Define(PageBody page)

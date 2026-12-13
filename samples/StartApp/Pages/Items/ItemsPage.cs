@@ -25,7 +25,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
         // the state is a tag with an icon and a word in a column of its own, all of the same width (C2, A8); on a phone it stands in the second line under the title
         new("items.col.state", static (ref Html h, ItemRow r) => StateTag.Write(ref h, ItemWords.Tag(r.Done), ItemWords.State(r.Done))) { SortKey = "state", State = true },
         new("items.col.due", static (ref Html h, ItemRow r) => { if (r.Due is { } d) h.ShortDate(d); }) { From = ColumnFrom.M },
-        new("items.col.created", static (ref Html h, ItemRow r) => h.Moment(r.CreatedAt)) { From = ColumnFrom.L, PhoneHide = true, SortKey = "created" },     // only where the table itself is 1000 px wide; the phone's second line has the state and the day it is due
+        new("items.col.created", static (ref Html h, ItemRow r) => h.Stamp(r.CreatedAt)) { From = ColumnFrom.L, PhoneHide = true, SortKey = "created" },     // only where the table itself is 1000 px wide; the phone's second line has the state and the day it is due
     ];
 
     public override async ValueTask Load(PageContext c)
@@ -67,12 +67,12 @@ public sealed class ItemsPage(ReadItems readList) : Page
         // an empty list says what belongs here and offers the first step as a link (LIST-02); a person who may not write is told there is nothing yet, with no step to take
         IComponent empty = filtered
             ? new EmptyState(Ic.Search, "items.none.title", "items.none.text")
-            : new EmptyState(Ic.Bookmark, "items.empty", EmptyText(), _canWrite ? "/items/new" : null, "items.new");
+            : new EmptyState(Ic.Bookmark, "items.empty", EmptyText(), _canWrite ? "/items/new" : null, "items.new") { Dialog = true };
         var firstStepShown = !filtered && _list.Items.Items.Count == 0;
         var here = _here;
-        // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The numbers are one row of 40 px on a wide screen and on a phone (B2: text, no boxes).
+        // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The numbers are one row of 80 px at every width, the label under the number (B2: text, no boxes, ItemsPage.css); the skeleton has the same height, so the list does not move when they arrive (SHELL-02, round 2b).
         // the numbers follow the live stream: a write says "counts" and the region asks the part again (LiveRegion), so another tab or device shows the new numbers without a reload
-        page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 40, 40)));
+        page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 80)));
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
         if (_openParam is { } p) keep.Add(("open", p ? "1" : "0"));
@@ -89,6 +89,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             Explorer = true,
             Key = "items",
             Head = bar,
+            KeepHeadWhenEmpty = filtered,
             Foot = shown,
             Sort = new TableSort(_sort.Key, _sort.Descending, Address(_openParam, null, withSort: false)),
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)
