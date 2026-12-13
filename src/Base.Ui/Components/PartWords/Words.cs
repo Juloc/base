@@ -18,9 +18,6 @@ public readonly record struct Words
     private Words(string? key, (string Name, string Value)[]? values, int count, bool plural, string? text, Words[]? parts = null, string? separator = null)
     { _key = key; _values = values; _count = count; _plural = plural; _text = text; _parts = parts; _separator = separator; }
 
-    /// <summary>A plain text is words of the data, so a part that takes <see cref="Words"/> takes a string too.</summary>
-    public static implicit operator Words(string text) => Data(text);
-
     /// <summary>A text key of the person's language; with <paramref name="values"/> the <c>{name}</c> places of the text are filled in, each value encoded.</summary>
     public static Words Key(string key, params (string Name, string Value)[] values) => new(key, values.Length == 0 ? null : values, 0, false, null);
 

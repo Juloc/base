@@ -336,10 +336,10 @@ public class Parts7bTests
     {
         string? none = null;
         Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: none)));
-        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem(Words.Key("feed.empty"), Sub: none)));
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem(Words.Key("feed.empty"))));
         Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x")));
         Assert.Contains("<div class=\"feed-sub\">y</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: "y")));
-        Assert.Contains("<div class=\"feed-sub\">Nothing yet</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: Words.Key("feed.empty"))));
+        Assert.Contains("<div class=\"feed-sub\">Nothing yet</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Data("x"), Sub: Words.Key("feed.empty"))));
     }
 
     [Fact]

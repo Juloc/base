@@ -6,15 +6,13 @@ namespace Base.Ui;
 /// <summary>The colour of a row's dot (<c>feed-dot</c> of 0.x). The dot also says its tone in words for a screen reader, so colour is never the only signal.</summary>
 public enum FeedTone { Info, Ok, Warn, Danger, Muted }
 
-/// <summary>One row of a <see cref="LiveFeed"/>: its line and a second line (<see cref="Words"/>: a text key, a count or words of the data, or several joined with <see cref="Words.Join"/>; a plain string is words of the data), the tone of its dot, the moment it happened (<c>At</c>) and something at the right (encoded when written), a <c>Href</c> (a link of this server on the title: a path, checked where it is set) and a <c>MarkKey</c> (a text key: a small mark in words after the title, "new", "blocked").</summary>
+/// <summary>One row of a <see cref="LiveFeed"/>: its line and a second line (<see cref="Words"/>: a text key, a count or words of the data, or several joined with <see cref="Words.Join"/>), the tone of its dot, the moment it happened (<c>At</c>) and something at the right (encoded when written), a <c>Href</c> (a link of this server on the title: a path, checked where it is set) and a <c>MarkKey</c> (a text key: a small mark in words after the title, "new", "blocked").</summary>
 public readonly record struct FeedItem(Words Title, FeedTone Tone = FeedTone.Info, Words? Sub = null, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null)
 {
-    // a plain text for the second line has its own constructors: the conversion of a string to Words would make a null text an empty line, here null stays null and writes no line
+    // plain texts have a constructor of their own (there is no conversion of a string to Words: it would turn a null text into an empty line); null stays null and writes no line
     public FeedItem(string Title, FeedTone Tone = FeedTone.Info, string? Sub = null, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null)
         : this(Words.Data(Title), Tone, Sub is null ? (Words?)null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
 
-    public FeedItem(Words Title, FeedTone Tone, string? Sub, DateTimeOffset? At = null, string? Meta = null, string? Href = null, string? MarkKey = null)
-        : this(Title, Tone, Sub is null ? (Words?)null : Words.Data(Sub), At, Meta, Href, MarkKey) { }
 }
 
 /// <summary>
