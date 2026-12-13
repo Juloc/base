@@ -438,6 +438,7 @@ err.ai_unavailable = Die KI ist gerade nicht verfügbar. Bitte später erneut ve
 err.ai_limit = Die Grenze der KI-Aufrufe für heute ist erreicht. Morgen geht es wieder.
 err.ai_used_up = Die KI ist vorerst aufgebraucht. Sie geht wieder, wenn das Budget der Zentrale neu beginnt.
 err.ai_failed = Die KI hat keine brauchbare Antwort gegeben. Es wurde nichts geändert.
+err.ai_unsupported_input = Die KI kann dieses Bild nicht annehmen. Nimm ein Bild als PNG, JPEG, WebP oder GIF (bis zu vier), das sich öffnen lässt.
 hub.secret_mask = ••••••••
 conn.cap_placeholder = 60
 conn.removed = Verbindung entfernt.
