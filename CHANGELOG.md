@@ -4,6 +4,26 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+Fixes of the small kit and page faults the app chats reported after 2.0.0.
+
+- Dialog: a 4xx page without a dialog card shows the page's alert or hint text in the dialog. (decision 538)
+
+- Row menus open in the top layer, so a card with overflow:hidden does not cut them; `.row-more` gets the same menu (and the phone sheet) outside the explorer table. (decision 539)
+
+- `.menu[popover]` rules lose their specificity (`:where`): an app class can place a popover. (decision 540)
+
+- Pill count badge does not wrap at two digits; `.mini` does not break a word at 375 px; `.table-wrap` shows no vertical scroll box during the rows' rise. (decision 541)
+
+- `FormControl.Id(...)` gives a field its own id (two forms with a same-named field clashed on `f-<name>`); `Page.Form` and `FormState.PostedId` can be read by the app. (decision 542)
+
+- /settings/connect: choosing "Another app" hides the centre's ticks (sign-in, AI), so none shows ticked there. (decision 543)
+
+- People page: the heading and "Add person" no longer crowd one row on a phone (icon-only plus); the passkey hint on /account does not name "Installation" in an app without that page. (decision 544)
+
+- Catalogue: a demo's sort links and POST actions return to the part's anchor (`#c-<part>`) instead of the page top. (decision 545)
+
 ## 2.0.1-dev.1 (on dev; the release will be 2.0.1)
 
 *The walkthrough is faster (decisions 536, 537).* It waits for what a page does instead of fixed times, walks a page without script only in light, and keeps its pictures per checkout, so two copies of one app never delete each other's running pictures. An app gets it with its next sync.
