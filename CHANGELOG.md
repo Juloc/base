@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+*Fix: a hidden layer of a stacked area chart no longer leaves a gap (decision 534, overrules part of 321).* The layers that stay are stacked again from 0 under the same scale, so the chart never shows a wrong value. The server adds `data-top` (svg) and `data-v` (each layer) for it; the page without script is unchanged.
+
 ## 2.0.0-dev.74 (on dev; the release will be 2.0.0)
 
 *Fix: a folder on the PC wall opens with a double-click or Enter (decision 506).* A single click selects it like an app icon; the two clicks of a double-click no longer toggle its panel open and shut.
