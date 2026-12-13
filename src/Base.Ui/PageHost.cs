@@ -17,6 +17,12 @@ namespace Base.Ui;
 /// <summary>The texts of every language, read once at start.</summary>
 public sealed class TextCatalog(IReadOnlyDictionary<string, TextSet> sets)
 {
+    /// <summary>The languages the app offers, de and en first (decision 561).</summary>
+    public IReadOnlyList<string> Languages => sets.TryGetValue(Texts.Default, out var d) ? d.Offered : Texts.Languages;
+
+    /// <summary>Whether the app offers this language.</summary>
+    public bool Offers(string? language) => language is not null && sets.ContainsKey(language);
+
     public TextSet For(string? language) => language is not null && sets.TryGetValue(language, out var s) ? s : sets[Texts.Default];
 
     /// <summary>
@@ -47,10 +53,13 @@ public static class PageHost
     /// Registers what pages need: the texts and the files of the base and of the app (read and compressed once, now), and the compression of
     /// pages (Brotli at the fastest level, else gzip). Services come from <c>AddServices</c> of Base.Service.
     /// </summary>
-    public static IServiceCollection AddUi(this IServiceCollection services, params Assembly[] appAssemblies)
+    public static IServiceCollection AddUi(this IServiceCollection services, params Assembly[] appAssemblies) => services.AddUi(Texts.Languages, appAssemblies);
+
+    /// <summary>The same for an app that offers more languages than German and English (decision 561).</summary>
+    public static IServiceCollection AddUi(this IServiceCollection services, IReadOnlyList<string> languages, params Assembly[] appAssemblies)
     {
         Assembly[] all = [typeof(Page).Assembly, .. appAssemblies];
-        services.AddSingleton(new TextCatalog(Texts.Load(all)));
+        services.AddSingleton(new TextCatalog(Texts.Load(languages, all)));
         services.AddSingleton(new Assets(all, new Dictionary<string, byte[]> { [AccentPresets.SwatchFile] = AccentPresets.SwatchCss() }));
         // one memory of the posts that wait for a proof (AUTH-15) for every page of the app: the page that is refused and the confirm page are mapped by different calls
         services.AddSingleton(sp => new ResumeMemory(sp.GetService<TimeProvider>()));
