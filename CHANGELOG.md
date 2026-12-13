@@ -6,6 +6,9 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **`PageBody.Place(path)` (decision 570).** A page names the place that holds it (a detail page opened from "Today" calls `Place("/today")` after checking its own `from`); the shell marks it only when this person may see that place, else the longest matching path holds the page as before.
+- **A hint names its thing, with no text in the cookie (decision 571).** `PageResult.Redirect(to, key, values, action, item: new HintItem("item", id))`; the app registers a scoped `IHintNames` (`NameOf(kind, id, caller, ct)`, the title only if the caller may read it); the hint's text shows it where it has `{name}` (cut to 40 characters, written as text), else the text `<key>.plain`. Whole numbers and the one reference are all the cookie carries. The start app's delete says "Entry “…” deleted" (`hint.deleted`, `hint.deleted.plain`).
+
 - An app can offer a third interface language (decision 561): `BaseAppOptions.Languages` (default `["de","en"]`, an app adds `"id"`) and its own `texts/id.txt`; a key the file lacks reads as English, de and en stay complete, and a listed language without a file stops the start.
 - The language choice (menu, appearance card, `/preferences`), the sign-out language cookie and the `Accept-Language` pick allow exactly the app's languages; an `id` page says `lang="id"` and writes numbers, dates, weekdays and "5 menit lalu" as id-ID does (decision 562). Base texts without an Indonesian line read as English. A language other than de, en, id needs `lang.<code>` in de and en.
 - The start app ships a few Indonesian texts (`Texts/id.txt`) that only apps listing `id` use; it stays at German and English itself (decision 563).

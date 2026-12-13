@@ -183,6 +183,51 @@ public class Parts102aTests
     // ---- the hint with numbers and one link ----
 
     [Fact]
+    public void A_hint_cookie_may_carry_one_item_reference_which_is_checked_again_when_read_and_the_name_is_cut_at_forty()
+    {
+        var id = Guid.Parse("01930000-0000-7000-8000-0000000000a1");
+        var raw = HintCookie.Encode("k", [("n", 2)], null, new HintItem("item", id));
+        Assert.Equal("k|n=2,@item:01930000-0000-7000-8000-0000000000a1", raw);
+        var data = HintCookie.Decode(raw)!;
+        Assert.Equal([("n", 2)], data.Values);
+        Assert.Equal(new HintItem("item", id), data.Item);
+        Assert.Null(data.Name);                                             // the name is never in the cookie
+        Assert.Equal("k|@item:01930000-0000-7000-8000-0000000000a1", HintCookie.Encode("k", [], null, new HintItem("item", id)));
+        Assert.Equal(new HintItem("item", id), HintCookie.Decode(HintCookie.Encode("k", [], new HintAction("/a", "l", true), new HintItem("item", id)))!.Item);
+        Assert.Equal(new HintAction("/a", "l", true), HintCookie.Decode(HintCookie.Encode("k", [], new HintAction("/a", "l", true), new HintItem("item", id)))!.Action);
+
+        // hostile or wrong references are dropped, the hint (and its numbers) stays
+        foreach (var bad in new[] { "@item:not-a-guid", "@item:01930000-0000-7000-8000-0000000000A1", "@item:{01930000-0000-7000-8000-0000000000a1}", "@item:01930000000070008000-0000000000a1", "@item:00000000-0000-0000-0000-000000000000",
+            "@Item:01930000-0000-7000-8000-0000000000a1", "@:01930000-0000-7000-8000-0000000000a1", "@item", "@averyveryverylongkind:01930000-0000-7000-8000-0000000000a1", "@it em:01930000-0000-7000-8000-0000000000a1", "@<b>:01930000-0000-7000-8000-0000000000a1",
+            "@item:01930000-0000-7000-8000-0000000000a1x", "@1item:01930000-0000-7000-8000-0000000000a1" })
+        {
+            var read = HintCookie.Decode("k|n=2," + bad)!;
+            Assert.Null(read.Item);
+            Assert.Equal([("n", 2)], read.Values);
+            Assert.Equal("k", read.Key);
+        }
+        Assert.Null(HintCookie.Decode("k|@ite|m:01930000-0000-7000-8000-0000000000a1")!.Item);
+        Assert.Equal("k", HintCookie.Decode("k|@ite|m:01930000-0000-7000-8000-0000000000a1")!.Key);
+        // only the first good one counts; the numbers after it are still read
+        Assert.Equal(new HintItem("item", id), HintCookie.Decode("k|@bad:x,@item:01930000-0000-7000-8000-0000000000a1,@item:01930000-0000-7000-8000-0000000000a2,n=1")!.Item);
+        Assert.Equal([("n", 1)], HintCookie.Decode("k|@item:01930000-0000-7000-8000-0000000000a1,n=1")!.Values);
+
+        // the code that redirects cannot send a word as a kind
+        Assert.Throws<ArgumentException>(() => HintCookie.Encode("k", [], null, new HintItem("It|em", id)));
+        Assert.Throws<ArgumentException>(() => HintCookie.Encode("k", [], null, new HintItem("a_very_long_kind_name", id)));
+        Assert.Throws<ArgumentException>(() => HintCookie.Encode("k", [], null, new HintItem("item", Guid.Empty)));
+
+        // the name: cut at 40 characters, the last one an ellipsis; no control characters; nothing for nothing
+        Assert.Equal("Buy milk", HintNames.Cut("  Buy milk\n"));
+        Assert.Equal(new string('a', 40), HintNames.Cut(new string('a', 40)));
+        Assert.Equal(new string('a', 39) + "…", HintNames.Cut(new string('a', 41)));
+        Assert.Equal(40, HintNames.Cut(new string('b', 500))!.Length);
+        Assert.Equal(new string('a', 38) + "…", HintNames.Cut(new string('a', 38) + "😀😀😀"));          // a surrogate pair is not cut in two
+        Assert.Null(HintNames.Cut("   "));
+        Assert.Null(HintNames.Cut(null));
+    }
+
+    [Fact]
     public void A_hint_cookie_carries_whole_numbers_and_one_local_link_and_what_is_read_back_is_checked_again()
     {
         var raw = HintCookie.Encode("catalog.hint.counts", [("changed", 12), ("kept", 0)], new HintAction("/l/undo?id=5", "catalog.hint.undo"));

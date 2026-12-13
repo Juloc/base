@@ -117,9 +117,18 @@ internal static class ShellFrame
         return path == place || path.StartsWith(place.TrimEnd('/') + "/", StringComparison.Ordinal) || place == path + "/";
     }
 
-    /// <summary>The place that holds this page: the longest matching path wins (<c>/</c> holds every page that no other place claims). -1 when none.</summary>
-    internal static int Current(ShellInfo info, RequestScope scope, string path)
+    /// <summary>
+    /// The place that holds this page: the longest matching path wins (<c>/</c> holds every page that no other place claims). -1 when none. A page may name its place (<see cref="PageBody.Place"/>, decision 570): when that equals the path of a place
+    /// this person may see, that place holds the page; anything else (a hidden place, an unknown path) is ignored and never throws.
+    /// </summary>
+    internal static int Current(ShellInfo info, RequestScope scope, string path, string? named = null)
     {
+        if (!string.IsNullOrEmpty(named))
+        {
+            var wanted = WithoutFragment(named);
+            for (var i = 0; i < info.Places.Count; i++)
+                if (WithoutFragment(info.Places[i].Path) == wanted && Visible(scope, info.Places[i])) return i;
+        }
         var best = -1;
         var bestLength = -1;
         // a page under the settings is held by the settings place (decision 488): the app's menu stays and marks where the person is
@@ -269,9 +278,9 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything before the content of the page: the skip link, the side menu, the head, and the opening of <c>main</c>.</summary>
-    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, MenuItem[]? headMenu = null, bool inDesk = false)
+    public static void Begin(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string? back, string? titleKey, string? titleText, List<(string Path, MenuBadge Badge)>? badges = null, IComponent? slot = null, MenuItem[]? headMenu = null, bool inDesk = false, string? place = null)
     {
-        var current = Current(info, scope, path);
+        var current = Current(info, scope, path, place);
         var home = FirstPath(info, scope);
         // the settings are a page of the app's own menu (decision 488, UI-12): the menu stays, and every page under them leads back to the settings
         var settings = InSettings(info, path);
@@ -421,9 +430,9 @@ internal static class ShellFrame
     }
 
     /// <summary>Everything after the content: the end of <c>main</c>, the bar of the phone with every place, and the person menu.</summary>
-    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null, bool inDesk = false)
+    public static void End(ref Html h, ShellInfo info, RequestScope scope, Caller caller, string path, string next, List<(string Path, MenuBadge Badge)>? badges = null, IReadOnlyList<ActionBar>? bars = null, bool inDesk = false, string? place = null)
     {
-        var current = Current(info, scope, path);
+        var current = Current(info, scope, path, place);
         h.Close(Tag.Main);
         h.Close(Tag.Div);
 
