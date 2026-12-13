@@ -14,6 +14,8 @@ Fixes of the small kit and page faults the app chats reported after 2.0.0.
 
 - `.menu[popover]` rules lose their specificity (`:where`): an app class can place a popover. (decision 538)
 
+- Pill count badge does not wrap at two digits; `.mini` does not break a word at 375 px; `.table-wrap` shows no vertical scroll box during the rows' rise. (decision 539)
+
 ## 2.0.0 (2026-12-13)
 
 The release of everything under the 2.0.0-dev headings below: the family's new look and way of working. The move from 1.4 is [docs/UPGRADE-2.0.md](docs/UPGRADE-2.0.md); back up the app's volumes first.
