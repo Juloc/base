@@ -4,6 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+*One guard for every connection to an address a person or a hub names (decisions 575 to 577, SEC-09).*
+
+- **`Base.Web.Net.Outbound`.** `CheckAddress(text, rules)` (a typed web address, `Result<Uri>`), `CheckHost(host, port, rules)` (a typed server), `CreateHandler(rules)` (a `SocketsHttpHandler` for an `HttpClient`: no redirect, no proxy, no cookie, the address the socket connects to is judged, plain http only to a private address) and `ConnectAsync(host, port, rules, ct)` (a bare connection for TLS servers such as IMAP and SMTP; the caller wraps `SslStream`). `OutboundRules(AllowPrivate = false, Ports = null, AllowLiterals = false, AllowLocalNames = false, SkipRefused = false)`: the default is public addresses only, names only. Never allowed whatever the rules say: "any", multicast, link-local, the cloud metadata addresses; IPv4 inside IPv6 (mapped, NAT64, compatible) is judged as IPv4. A name with one failing address is refused as a whole. A refusal is an `OutboundRefusedException` (inside the `HttpRequestException` of an `HttpClient`). Rule SEC-09, guide section "Connecting to an address a person names".
+- **The hub's and the push's checks are this guard now.** Nothing changes for the hub (private networks, numbers and local names stay allowed, a name keeps the addresses that pass). Push: a name with a non-public address beside a public one is refused (it used the public ones), NAT64 around a public address is a public address. **Breaking (small):** `PushEndpoint` moved from namespace `Base.Accounts` to `Base.Web.Push`, `PushEndpoint.IsPublic` is gone (use `Outbound.IsAllowed(ip, PushEndpoint.Rules)`); `HubDirectory.Allowed`, `Inside`, `Unwrap`, `GuardedConnectAsync` and `TestResolve` were internal and are gone.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
