@@ -74,4 +74,13 @@ public class DeskDockTests
         Assert.Contains("searchParams.delete('nodesk')", kit);
         Assert.Contains("history.replaceState", kit);
     }
+
+    [Fact]
+    public void A_window_of_an_own_place_is_matched_to_its_pinned_taskbar_entry_by_address_so_no_extra_icon_is_made()
+    {
+        var desk = Desk;
+        Assert.Contains("#shows(item, win)", desk);
+        Assert.Contains("covered.has(win)", desk);                                             // an extra icon only for a window no pinned entry shows
+        Assert.Contains("list.includes(front)", desk);                                        // the front bar goes to the entry that shows the front window
+    }
 }
