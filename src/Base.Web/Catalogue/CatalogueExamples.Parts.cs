@@ -25,6 +25,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Toggle chip", "One chip that is a choice on or off, for a GET form (a filter, \"show the family\"): a submit button in the look of a chip, pressed (aria-pressed) when the choice is on. Off, it sends name=1; on, it sends nothing. One control, no switch with a button beside it, and it works without script.", typeof(ToggleChip))]
+    private static IComponent ToggleChipExample()
+    {
+        // show
+        return new El(Tag.Div,
+            new Form("/base/catalog", new HiddenField("day", "2026-12-13"), new ToggleChip("family", "catalog.toggle_chip.family", on: false) { IconName = Ic.User }) { Get = true, Layout = "" },
+            new Form("/base/catalog", new HiddenField("day", "2026-12-13"), new ToggleChip("family", "catalog.toggle_chip.family", on: true) { IconName = Ic.User }) { Get = true, Layout = "" }).Class("cluster");
+        // end
+    }
+
     [Example("Lists", "Timeline", "Day headings and cards on a line, each with a round node that tells the state (also in words for a screen reader). The entries are one array of structs, written straight into the buffer. An entry may have a title or a line under it that is several texts joined by a dot (TitleParts and MetaParts: a key with values, a count, or words of the data), a title that is a link, link buttons and a part that folds open (the browser's own details element, no script); the writer allocates nothing for them, the page allocates the component of an entry that has a fold.", typeof(Timeline), typeof(TimelineEntry), typeof(TimelineAction))]
     private static IComponent TimelineExample()
     {

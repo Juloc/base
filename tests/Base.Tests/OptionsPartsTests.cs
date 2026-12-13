@@ -38,4 +38,20 @@ public class OptionsPartsTests
         Assert.DoesNotContain(" sm", R(new LinkButton("/x", "t.b", ButtonKind.Quiet)));
         Assert.Contains("class=\"btn ghost sm\"", R(new PostButton("/x", "t.b"), "tok"));
     }
+
+    [Fact]
+    public void A_toggle_chip_is_one_submit_button_that_says_its_state_and_sends_its_choice_without_script()
+    {
+        var off = R(new Form("/day", new HiddenField("d", "<1>"), new ToggleChip("family", "t.b", on: false)) { Get = true, Layout = "" }, "tok");
+        Assert.StartsWith("<form method=\"get\" action=\"/day\">", off);
+        Assert.DoesNotContain("_token", off);
+        Assert.Contains("<button class=\"chip\" type=\"submit\" aria-pressed=\"false\" name=\"family\" value=\"1\">Beta</button>", off);
+        // on: pressed, and it sends nothing, so the form comes back without the choice
+        var on = R(new ToggleChip("family", "t.b", on: true) { FormId = "f\"1" });
+        Assert.Contains("class=\"chip on\"", on);
+        Assert.Contains("aria-pressed=\"true\"", on);
+        Assert.Contains("form=\"f&quot;1\"", on);
+        Assert.DoesNotContain("name=", on);
+        Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script", off + on);
+    }
 }
