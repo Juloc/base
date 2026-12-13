@@ -6,6 +6,10 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- An app can offer a third interface language (decision 561): `BaseAppOptions.Languages` (default `["de","en"]`, an app adds `"id"`) and its own `texts/id.txt`; a key the file lacks reads as English, de and en stay complete, and a listed language without a file stops the start.
+- The language choice (menu, appearance card, `/preferences`), the sign-out language cookie and the `Accept-Language` pick allow exactly the app's languages; an `id` page says `lang="id"` and writes numbers, dates, weekdays and "5 menit lalu" as id-ID does (decision 562). Base texts without an Indonesian line read as English. A language other than de, en, id needs `lang.<code>` in de and en.
+- The start app ships a few Indonesian texts (`Texts/id.txt`) that only apps listing `id` use; it stays at German and English itself (decision 563).
+
 - **Contract §4, capabilities between apps (decision 560, docs only):** a provider may answer a row of something shared with the asking person, marked `shared: true`, with `person` = the asking person's `sub`, so the consumer's drop rule stays one line.
 - **Table: Escape clears the chosen rows of an explorer table also outside select mode** (decision 559), also when the page's action pill shows the choice; an open menu, dropdown or dialog still takes the key first.
 - **A JPEG may have 200 megapixels (FILE-06, decision 558).** Thumbnails and the pictures of an AI call read their pixel limit from one place, `PictureLimits`: 200 MP for a JPEG (decoded with shrink-on-load), 40 MP for png, gif and webp. **Breaking (small):** the public constant `FileThumbnails.MaxPixels` is gone; the limits are internal now and stand in FILE-06.

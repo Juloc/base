@@ -17,10 +17,16 @@ namespace Base.Ui;
 /// <summary>The texts of every language, read once at start.</summary>
 public sealed class TextCatalog(IReadOnlyDictionary<string, TextSet> sets)
 {
+    /// <summary>The languages the app offers, de and en first (decision 561).</summary>
+    public IReadOnlyList<string> Languages => sets.TryGetValue(Texts.Default, out var d) ? d.Offered : Texts.Languages;
+
+    /// <summary>Whether the app offers this language.</summary>
+    public bool Offers(string? language) => language is not null && sets.ContainsKey(language);
+
     public TextSet For(string? language) => language is not null && sets.TryGetValue(language, out var s) ? s : sets[Texts.Default];
 
     /// <summary>
-    /// The language of a request: the person's own choice when they have one (<c>de</c> or <c>en</c>), else what the browser asks for (<c>Accept-Language</c>, the highest
+    /// The language of a request: the person's own choice when they have one (one of the app's languages), else what the browser asks for (<c>Accept-Language</c>, the highest
     /// weight first), else German, the default of the family. A person who is not signed in (the door) so reads the page in the language of their browser.
     /// </summary>
     public TextSet For(string? language, string? acceptLanguage)
@@ -47,10 +53,13 @@ public static class PageHost
     /// Registers what pages need: the texts and the files of the base and of the app (read and compressed once, now), and the compression of
     /// pages (Brotli at the fastest level, else gzip). Services come from <c>AddServices</c> of Base.Service.
     /// </summary>
-    public static IServiceCollection AddUi(this IServiceCollection services, params Assembly[] appAssemblies)
+    public static IServiceCollection AddUi(this IServiceCollection services, params Assembly[] appAssemblies) => services.AddUi(Texts.Languages, appAssemblies);
+
+    /// <summary>The same for an app that offers more languages than German and English (decision 561).</summary>
+    public static IServiceCollection AddUi(this IServiceCollection services, IReadOnlyList<string> languages, params Assembly[] appAssemblies)
     {
         Assembly[] all = [typeof(Page).Assembly, .. appAssemblies];
-        services.AddSingleton(new TextCatalog(Texts.Load(all)));
+        services.AddSingleton(new TextCatalog(Texts.Load(languages, all)));
         services.AddSingleton(new Assets(all, new Dictionary<string, byte[]> { [AccentPresets.SwatchFile] = AccentPresets.SwatchCss() }));
         // one memory of the posts that wait for a proof (AUTH-15) for every page of the app: the page that is refused and the confirm page are mapped by different calls
         services.AddSingleton(sp => new ResumeMemory(sp.GetService<TimeProvider>()));
@@ -160,7 +169,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     /// <summary>The texts of this request: the person's language, else the browser's.</summary>
     private TextSet SetFor(HttpContext ctx, Caller? caller) =>
-        texts.For(caller?.Language ?? (caller is null ? Cookies.LanguageValue(ctx.Request.Cookies[Cookies.LanguageName(app, ctx.Request.IsHttps)]) : null), ctx.Request.Headers.AcceptLanguage);
+        texts.For(caller?.Language ?? (caller is null ? Cookies.LanguageValue(ctx.Request.Cookies[Cookies.LanguageName(app, ctx.Request.IsHttps)], texts.Languages) : null), ctx.Request.Headers.AcceptLanguage);
 
     /// <summary>
     /// The zone and the moment "now" of this request, for the server's formats (<c>h.At</c>, <c>h.Ago</c>, ...). The clock is the app's (CODE-05). The zone is the person's (<see cref="Zones"/>: their choice, else the zone their device told, else the
@@ -432,8 +441,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 else if (result.EndSession)
                 {
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
-                    // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of de or en, nothing else
-                    if (Cookies.LanguageValue(SetFor(ctx, caller).Language) is { } used) ctx.Response.Cookies.Append(Cookies.LanguageName(app, request.IsHttps), used, Cookies.LanguageOptions(request));
+                    // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of one of the app's languages, nothing else
+                    if (Cookies.LanguageValue(SetFor(ctx, caller).Language, texts.Languages) is { } used) ctx.Response.Cookies.Append(Cookies.LanguageName(app, request.IsHttps), used, Cookies.LanguageOptions(request));
                 }
                 if (result.DeviceToken is { } device)
                     ctx.Response.Cookies.Append(Cookies.DeviceName(app, request.IsHttps), device, Cookies.DeviceOptions(request, TimeSpan.FromDays(Cookies.DeviceDays)));
