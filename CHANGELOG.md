@@ -9,7 +9,8 @@ what apps rely on; such changes are marked **Breaking**.
 - **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
 - **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
 - **The app template's `PageBudgetTests` fails on a page that answers an error (decision 608).** It skips only redirects (3xx) and 405; a 500, 404 or 403 for the administrator fails with the page's address. **Breaking for an app after `sync-base`:** a page that answered an error was green before and is red now; fix the page.
-- **The walkthrough checks the phone pill at the app's start page (decision 609).** It opens `@start` of the pages file instead of "/", so an app whose "/" is no shell page is checked where it really starts. Nothing breaks.
+- **The walkthrough checks the phone pill on the first page that has one (decision 609).** It looks at `@start` of the pages file, then at the listed pages, instead of "/": an app whose "/" is no shell page, or whose start is a desk home without a pill, is no longer a fault; it fails only when no page has a pill and the app has no top bar. Nothing breaks.
+- **`ClientInfo.Host` (decision 614).** `c.Client.Host` is the host the request was made to (lower case, the port only when it is not the default of the scheme, the forwarded host already applied); `null` for a job or a call without HTTP. New optional last parameter of the record; nothing breaks.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
