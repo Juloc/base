@@ -15,7 +15,7 @@ public partial class FileTests
     private static FileThumbnails Thumbs(World w) => w.Kit.App.Services.GetServices<IHostedService>().OfType<FileThumbnails>().Single();
 
     /// <summary>A PNG that is one pixel and whose header says it is <paramref name="side"/> by <paramref name="side"/> (the checksum is made again, so the decoder accepts the header and believes the size).</summary>
-    private static byte[] ForgedPng(uint side)
+    internal static byte[] ForgedPng(uint side)
     {
         var png = NetVips.Image.Black(1, 1).WriteToBuffer(".png");
         foreach (var (at, value) in new[] { (16, side), (20, side) })
@@ -59,7 +59,7 @@ public partial class FileTests
     }
 
     /// <summary>A JPEG of one pixel whose frame header (SOF0) says it is <paramref name="width"/> by <paramref name="height"/>.</summary>
-    private static byte[] ForgedJpeg(int width, int height)
+    internal static byte[] ForgedJpeg(int width, int height)
     {
         var jpeg = NetVips.Image.Black(8, 8).WriteToBuffer(".jpg");
         var sof = -1;
