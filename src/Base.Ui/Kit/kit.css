@@ -4647,15 +4647,3 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
-
-/* Pages B-03: on a wide screen the "+" and the actions of a page stand in the flow, at the end of the content on its right side, and no longer float over tables and cards while the page scrolls (the phone keeps its pill).
- * The shell is a row that wraps: a full-width empty line before the bar makes it a line of its own under the content, and the content needs no more room for it than any end of a page. */
-@media (min-width: 900px) {
-  .shell:has(.pill-act) { flex-wrap: wrap; align-content: flex-start; }
-  .shell:has(.pill-act)::after { content: ""; order: 98; flex: 0 0 100%; height: 0; }
-  .shell .pill-act, body .shell.topbar:not(.settings-mode) .pill-act {
-    position: static; order: 99; flex: none; width: fit-content; max-width: min(560px, calc(100% - var(--s5))); left: auto; right: auto; bottom: auto; margin: 0 var(--s6) var(--s5) auto; z-index: auto;
-  }
-  body.has-side-panel .shell .pill-act { margin-right: calc(var(--panel-w) + var(--panel-gap) + var(--s6)); }
-  body:has(.pill-act):not(:has(.action-bar, .selection-bar)) .shell-main, body:has(.shell.topbar .pill-act):not(:has(.action-bar, .selection-bar)) .shell.topbar .shell-main { padding-bottom: var(--s5); }
-}
