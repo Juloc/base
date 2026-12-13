@@ -292,6 +292,7 @@ people.unblocked = Entsperrt.
 people.delete = Löschen
 people.delete_title = Diese Person löschen?
 people.delete_text = Die Person, ihre Geräte und ihre Einstellungen werden entfernt. Das lässt sich nicht rückgängig machen.
+people.delete_choice = Was passiert mit ihren Daten?
 people.deleted = Gelöscht.
 people.reinvite = Neuer Einladungslink
 people.reinvite_text = Ein neuer Link für {name} macht den alten wertlos.
