@@ -147,6 +147,7 @@ catalog.dialog.save_more = Speichern und weiteres
 catalog.confirm.title = Delete this entry?
 catalog.confirm.question = {name} is deleted for good.
 catalog.confirm.off_title = Teilen beenden
+catalog.confirm.named_title = Teilen von {name} beenden
 catalog.confirm.off_question = {name} nicht mehr teilen? Wer den Link hat, verliert den Zugriff.
 catalog.confirm.off_question2 = Niemand kann es mehr öffnen.
 catalog.confirm.off = Abschalten

@@ -147,6 +147,7 @@ catalog.dialog.save_more = Save and add another
 catalog.confirm.title = Delete this entry?
 catalog.confirm.question = {name} is deleted for good.
 catalog.confirm.off_title = Switch off sharing
+catalog.confirm.named_title = Switch off sharing of {name}
 catalog.confirm.off_question = Stop sharing {name}? People who have the link lose access.
 catalog.confirm.off_question2 = Nobody can open it any more.
 catalog.confirm.off = Switch off

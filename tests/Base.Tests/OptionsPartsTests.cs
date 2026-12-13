@@ -9,7 +9,7 @@ public class OptionsPartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.title", "Title <&>"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("t.name", "Name {name}"), ("common.cancel", "Cancel"), ("common.delete", "Delete"),
+        ("t.title", "Title <&>"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("t.name", "Name {name}"), ("common.cancel", "Cancel"), ("common.delete", "Delete"), ("common.close", "Close"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"),
     ];
 
     private static string R(IComponent c, string? token = null)
@@ -53,5 +53,13 @@ public class OptionsPartsTests
         Assert.Contains("form=\"f&quot;1\"", on);
         Assert.DoesNotContain("name=", on);
         Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script", off + on);
+    }
+
+    [Fact]
+    public void A_confirm_dialog_can_name_the_thing_in_its_title_and_the_name_is_escaped()
+    {
+        var html = R(new ConfirmDialog("t.name", [new Muted("t.b")], "t.b", "/stop", "/back") { TitleValues = [("name", "<b>x</b> & \"y\"")] });
+        Assert.Contains("Name &lt;b&gt;x&lt;/b&gt; &amp; &quot;y&quot;</h1>", html);
+        Assert.DoesNotContain("<b>x", html);
     }
 }
