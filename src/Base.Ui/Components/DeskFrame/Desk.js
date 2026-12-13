@@ -417,7 +417,7 @@ class BDesk extends HTMLElement {
     return win;
   }
 
-  // the symbol of the link a place was opened from (its own .ico, or the icon of a menu item in an .ico shell): the window and its taskbar item show it, not the app's; null when the link has none (decision 536)
+  // the symbol of the link a place was opened from (its own .ico, or the icon of a menu item in an .ico shell): the window and its taskbar item show it, not the app's; null when the link has none (decision 550)
   #symbolOf(a) {
     const own = a.querySelector('.ico');
     if (own) return own;

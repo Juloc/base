@@ -432,7 +432,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 else if (result.EndSession)
                 {
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
-                    // the sign-in that follows speaks the language this device used (decision 539): a plain cookie of de or en, nothing else
+                    // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of de or en, nothing else
                     if (Cookies.LanguageValue(SetFor(ctx, caller).Language) is { } used) ctx.Response.Cookies.Append(Cookies.LanguageName(app, request.IsHttps), used, Cookies.LanguageOptions(request));
                 }
                 if (result.DeviceToken is { } device)

@@ -3736,7 +3736,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-rel { position: relative; display: inline-flex; }
 .d-cnt { position: absolute; top: -5px; right: -6px; min-width: 15px; height: 15px; padding: 0 4px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); box-shadow: 0 0 0 2px var(--surface); }
 .d-clock { font-variant-numeric: tabular-nums; cursor: default; white-space: nowrap; padding: 0 10px; }
-.d-clock:not(:defined):not([data-zone]) { color: transparent; }      /* the zone of this device is not known to the server yet (first visit): the server's text is in UTC, so it stays unseen until the script sets the clock (decision 538) */
+.d-clock:not(:defined):not([data-zone]) { color: transparent; }      /* the zone of this device is not known to the server yet (first visit): the server's text is in UTC, so it stays unseen until the script sets the clock (decision 552) */
 .d-person { padding: 0; width: 36px; }
 .d-person .avatar { width: 26px; height: 26px; font-size: 12px; }
 
@@ -3754,7 +3754,7 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-icons .tl:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .d-icons .tl:focus-visible, .d-icons .tl.sel { background: color-mix(in oklab, var(--accent) 22%, transparent); }
 .d-icons .tl.pick, .d-icons .tl.drop-on { background: color-mix(in oklab, var(--accent) 32%, transparent); }
-/* the one menu of all wall icons (decision 540): no size and no place of its own, the list opens at the pointer (DeskIcons.js); without script it stays hidden */
+/* the one menu of all wall icons (decision 554): no size and no place of its own, the list opens at the pointer (DeskIcons.js); without script it stays hidden */
 .d-icon-menu { position: absolute; top: 0; left: 0; width: 0; height: 0; }
 .d-icon-menu:not(:defined) { display: none; }
 .d-icon-menu [hidden] { display: none; }

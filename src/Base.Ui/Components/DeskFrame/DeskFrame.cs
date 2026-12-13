@@ -189,7 +189,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (places) { h.Set(Attr.Data("places"), Places!.Id); h.Set(Attr.Data("places-name"), Places.Name); h.Set(Attr.Data("desk-path"), action); if (DeskPlaces.OpenPath(Open, action) is { } open) h.Set(Attr.Data("open"), open); }
         h.Use("c/Desk.js");
         h.Use("c/Switch.js");
-        h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 540)
+        h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 554)
         WriteSwitch(ref h);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
         if (WidgetCatalog.Count > 0) new ContextMenu("desk", DeskMenus.Desk(action), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
@@ -242,7 +242,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>
-    /// The ONE menu of all icons on the wall (decision 540): the page carries it once, not once for every icon (PERF-01). <c>DeskIcons.js</c> opens it at the pointer (right click, Shift+F10, long press) and puts the id of the icon into its forms first;
+    /// The ONE menu of all icons on the wall (decision 554): the page carries it once, not once for every icon (PERF-01). <c>DeskIcons.js</c> opens it at the pointer (right click, Shift+F10, long press) and puts the id of the icon into its forms first;
     /// every line is an ordinary post to the desk page (<c>ChangeDesk</c>), so it needs no script of its own. Without script nothing opens it and it stays hidden.
     /// </summary>
     private void WriteIconMenu(ref Html h, List<string> ids, Dictionary<string, AppEntry> byId)
