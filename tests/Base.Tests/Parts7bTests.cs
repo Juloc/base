@@ -14,10 +14,10 @@ public class Parts7bTests
 {
     private static readonly IReadOnlyDictionary<string, TextSet> Real = Texts.Load(typeof(Page).Assembly, typeof(Catalogue).Assembly);
 
-    private static string Render(IComponent c, string language = "en", string? token = "test-token", PageUses? uses = null)
+    private static string Render(IComponent c, string language = "en", string? token = "test-token", PageUses? uses = null, FormatContext? format = null)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, Real[language], token, null, uses);
+        var h = new Html(buffer, Real[language], token, null, uses, format);
         c.Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
@@ -238,9 +238,9 @@ public class Parts7bTests
 
     private static readonly FeedItem[] Items =
     [
-        new("Backup <done>", FeedTone.Ok, "12 files & more", "10:42", "192.0.2.1"),
+        new("Backup <done>", FeedTone.Ok, "12 files & more", new DateTimeOffset(2026, 12, 4, 10, 42, 9, TimeSpan.Zero), "192.0.2.1"),
         new("Disk almost full", FeedTone.Warn),
-        new("Failed", FeedTone.Danger, Time: "09:58"),
+        new("Failed", FeedTone.Danger, At: new DateTimeOffset(2026, 12, 4, 9, 58, 0, TimeSpan.Zero)),
     ];
 
     [Fact]
@@ -259,6 +259,7 @@ public class Parts7bTests
         Assert.Contains("<div class=\"feed-title-line\">Backup &lt;done&gt;</div>", html);
         Assert.Contains("<div class=\"feed-sub\">12 files &amp; more</div>", html);
         Assert.Contains("<span class=\"feed-meta\">192.0.2.1</span>", html);
+        Assert.Contains("<span class=\"feed-time\"><time datetime=\"2026-12-04T10:42:09Z\">10:42:09</time></span>", html);     // the moment is ISO, the text is the clock in the page's zone
         Assert.Contains("<p class=\"feed-empty\" hidden>", html);                                           // rows exist: the empty line is hidden
         NoInlineStyleOrHandler(html);
     }
@@ -307,6 +308,15 @@ public class Parts7bTests
         // no rows: the empty line shows
         var empty = Render(new LiveFeed("feed.empty", []) { Stream = "/events" });
         Assert.Contains("<p class=\"feed-empty\">Nothing yet</p>", empty);
+    }
+
+    [Fact]
+    public void A_feed_with_a_stream_tells_the_script_the_zone_and_a_time_is_written_by_the_writer()
+    {
+        var html = Render(new LiveFeed("feed.empty", Items) { Stream = "/events" }, format: new FormatContext(TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"), new DateTimeOffset(2026, 12, 4, 12, 0, 0, TimeSpan.Zero)));
+        Assert.Contains("data-zone=\"Europe/Berlin\"", html);
+        Assert.Contains("<time datetime=\"2026-12-04T10:42:09Z\">11:42:09</time>", html);
+        Assert.DoesNotContain("<script", html);
     }
 
     [Fact]

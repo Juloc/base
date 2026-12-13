@@ -51,7 +51,22 @@ class BFeed extends HTMLElement {
     this.#paint();
   }
 
+  // a row's moment (<time datetime>, ISO, UTC) as hours, minutes and seconds in the person's zone (data-zone, the zone the page was written in)
+  #format = null;
+  #zone(row) {
+    const t = row.querySelector('.feed-time time[datetime]');
+    if (!t) return;
+    const when = new Date(t.getAttribute('datetime'));
+    if (Number.isNaN(when.getTime())) return;
+    if (!this.#format) {
+      const opts = { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+      try { this.#format = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { ...opts, timeZone: this.dataset.zone || undefined }); } catch { this.#format = new Intl.DateTimeFormat(undefined, opts); }
+    }
+    t.textContent = this.#format.format(when);
+  }
+
   #insert(row) {
+    this.#zone(row);
     if (this.#empty) this.#empty.hidden = true;
     this.#list.prepend(row);
     row.classList.add('flash');
