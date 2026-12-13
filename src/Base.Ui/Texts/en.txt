@@ -120,6 +120,9 @@ pwa.update_now = Update
 # a page that moves on by itself (GoOn)
 goon.title = One moment
 goon.go = Continue
+handback.title = Back to the app
+handback.line = You are signed in. You are being sent back to the app.
+handback.go = Open the app
 
 # step 7a
 ring.of = {value} of {max}

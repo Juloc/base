@@ -245,15 +245,20 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var page = (Page)_make(ctx.RequestServices, null);
         page.Begin(_keep);
         var pc = new PageContext(scope, caller, ctx.Request, ct, memory: resume, app: app);
-        await page.Load(pc);
-        if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent(), confirm, null), t0, t1); return; }
-        if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
-        if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
-        var t2 = Stopwatch.GetTimestamp();
-        // back from the confirm page: the form shows what was typed before the step-up asked for a proof (once)
-        if (caller is not null && typed.Take(caller.SessionId, ctx.Request.Path.Value ?? "/") is { } back) page.SetForm(new FormState(back, null));
+        try
+        {
+            await page.Load(pc);
+            if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent(), confirm, null), t0, t1); return; }
+            if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
+            if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
+            if (pc.Answered is { } file) { await AnswerFileAsync(ctx, scope, file, t0, t1); return; }
+            var t2 = Stopwatch.GetTimestamp();
+            // back from the confirm page: the form shows what was typed before the step-up asked for a proof (once)
+            if (caller is not null && typed.Take(caller.SessionId, ctx.Request.Path.Value ?? "/") is { } back) page.SetForm(new FormState(back, null));
 
-        await RenderAsync(ctx, scope, caller, page, pc.StatusCode ?? StatusCodes.Status200OK, await ReadHintAsync(ctx, caller, ct), t0, t1, t2);
+            await RenderAsync(ctx, scope, caller, page, pc.StatusCode ?? StatusCodes.Status200OK, await ReadHintAsync(ctx, caller, ct), t0, t1, t2);
+        }
+        finally { await pc.DisposeFilesAsync(); }       // a file answer that lost to a failure, a redirect or a step-up, or that never ran, does not keep its stream open
     }
 
     // ---- a part asked for by the loader ----
@@ -402,6 +407,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var result = await page.Post(pc, form);
         if (pc.StepUp is { } confirm)
         {
+            if (result.Answer is { } lostToStepUp) await lostToStepUp.DisposeAsync();
             // the person is sent to confirm and back to this page: what they typed (but nothing secret) waits for them in the memory of this server, for this session and this page,
             // and the whole post waits for the proof (a post that is run again after a proof does not wait a second time: the person confirms again and presses again)
             var path = resumed?.Path ?? request.Path.Value ?? "/";
@@ -410,7 +416,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             SeeOther(ctx, scope, ConfirmAddress(resumed?.PathAndQuery ?? request.Path.ToUriComponent() + request.QueryString.ToUriComponent(), confirm, kept), t0, t1);
             return;
         }
-        if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
+        if (pc.Error is { } failed) { if (result.Answer is { } lostToFailure) await lostToFailure.DisposeAsync(); await Plain(ctx, failed, caller); return; }
 
         if (result.Which == PageResult.Kind.Resume)
         {
@@ -433,6 +439,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         {
             case PageResult.Kind.RedirectOut:
                 await RedirectOutAsync(ctx, scope, caller, result, t0, t1);
+                return;
+
+            case PageResult.Kind.HandBack:
+                await HandBackAsync(ctx, scope, caller, result, t0, t1);
+                return;
+
+            case PageResult.Kind.File:
+                await AnswerFileAsync(ctx, scope, result.Answer!, t0, t1);
                 return;
 
             case PageResult.Kind.Redirect:
@@ -698,6 +712,35 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         log.LogInformation("Page {Route} redirects out to {Target}", info.Route, OutRedirect.ForLog(to));
         SetCounts(ctx, scope, 0, t0, t1);
         await GoOn.WriteAsync(ctx, SetFor(ctx, caller), to!.AbsoluteUri);
+    }
+
+    /// <summary>The answer of a page that gives a file (<see cref="PageContext.File"/>, <see cref="PageResult.File"/>, decision 586): the page's guard has run; the connection of the request is given back before the first byte, so a long download holds none.</summary>
+    private static async Task AnswerFileAsync(HttpContext ctx, RequestScope scope, IFileAnswer file, long t0, long t1)
+    {
+        SetCounts(ctx, scope, 0, t0, t1);
+        try
+        {
+            await scope.Sql.ReleaseAsync();
+            await file.ExecuteAsync(ctx);
+        }
+        finally { await file.DisposeAsync(); }           // the answer closes its stream itself; this is for the road where the connection could not be given back
+    }
+
+    /// <summary>
+    /// The answer of <see cref="PageResult.HandBack"/> (decision 587): only to a scheme on the app's list (<see cref="HandBackSchemes"/>), else a mistake of the code, logged with the scheme and the host and answered with a 500. The answer is 200 with
+    /// <c>Refresh: 0; url=...</c> and the page of <see cref="HandBackPage"/>; the address is never logged (it holds a code).
+    /// </summary>
+    private async Task HandBackAsync(HttpContext ctx, RequestScope scope, Caller? caller, PageResult result, long t0, long t1)
+    {
+        var address = result.To!;
+        if (ctx.RequestServices.GetService<HandBackSchemes>() is not { } schemes || !schemes.Allows(result.HandBackScheme!))
+        {
+            log.LogError("Page {Route} wanted to hand back to the scheme {Scheme}, which is not in HandBackSchemes: refused", info.Route, result.HandBackScheme);
+            await Plain(ctx, new Error(ErrorKind.Failed, "failed", "The hand-back was refused."), caller);
+            return;
+        }
+        ctx.Response.Headers["Refresh"] = "0; url=" + address;
+        await RenderAsync(ctx, scope, caller, new HandBackPage(shell?.Mark ?? new Glyph(""), address), StatusCodes.Status200OK, null, t0, t1, Stopwatch.GetTimestamp());
     }
 
     /// <summary>The request header of a fetch made by the dialog script; <c>X-Base-Probe</c> asks for a page without reading the hint.</summary>

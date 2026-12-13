@@ -632,9 +632,43 @@ For an app whose accounts are local and that lets people come in without the adm
    It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
 4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
 
+## Answering a file behind the session (decision 586, `FileAnswer`)
+
+A picture, a cover drawing or an export that your app makes itself (not a stored file of the file part) is answered by a raw door you map yourself. Declare it on the one list (`RawDoors = [new RawDoor("GET", "/covers/{id}", DoorProof.Session)]`, see "Own raw doors") and map it with the guard:
+
+```csharp
+app.MapGet("/covers/{id:guid}", (HttpContext ctx, Guid id) => FileAnswer.GuardedAsync(ctx, "notes.read", async (scope, caller) =>
+{
+    var found = await scope.Run(readCover, id, ctx.RequestAborted);        // your own service: the owner's rule is yours
+    return found.Ok ? FileAnswer.Stream(File.OpenRead(found.Value.Path), "image/png") : found.Error!;
+}));
+```
+
+- **The guard comes first.** `GuardedAsync` answers 405 for anything but GET and HEAD, 401 without a session and 403 without the permission, all before your lambda runs; an error your lambda returns is the app's error page, never a byte of the file. **Answer `Error.NotFound()` both for a file that is not there and for one the person may not read**: the same answer, so the address tells nobody which files exist (`Forbidden` only where the person knows the thing is there). A door that changes something is a page or a service, which check the form token.
+- **`FileAnswer.Bytes(data, type, name?)`** and **`FileAnswer.Stream(stream, type, name?, length?)`**: a name makes it a download (`attachment`, the name cleaned and encoded, `filename*` for umlauts), no name makes it `inline`. The type is `type/subtype` without parameters (a wrong one throws at once). A stream is copied in 64 KiB pieces, closed at the end and sent with its length when it is seekable or you give it; the database connection is released before the first byte.
+- **Always the same headers**, written by the one writer a stored file of the file part uses too: `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors <the connected hub when your app is embeddable, else 'none'>` (an inline PDF has no `sandbox`: the browser's viewer cannot draw in one). An SVG or HTML file therefore never runs script in your origin; as a picture in an `<img>` an SVG still draws. Show a cover as `<img src="/covers/...">`, offer a ZIP with a name.
+- **A page can answer a file too.** A page such as `[Page("/sites/{id:guid}/download", "sites.read")]` calls `c.File(FileAnswer.Stream(stream, "application/zip", "site.zip"))` in its `Load` (the session and the permission of the page were checked before `Load`; check yourself that the person may have THIS file, as for any page, and answer `c.Fail(Error.NotFound())` for a file that is missing as for one they may not read), and a page's `Post` answers `PageResult.File(FileAnswer.Bytes(csv, "text/csv", "export.csv"))` (the origin and the form token were checked). Same headers, same streaming; the page's connection is released before the first byte, and a stream is closed on every road, also when your page then fails or redirects. No `GuardedAsync` there: the page is the guard.
+- Map a handler that takes only the `HttpContext` as a `Func<HttpContext, Task<IResult>>` (a cast), or the compiler takes it for a plain request delegate and drops the answer.
+
+## Handing a sign-in back to a native app (decision 587, `PageResult.HandBack`)
+
+A phone or desktop app that signs a person in through your app's pages (a pairing code, a state it sent) is called back through its own address scheme. Name the scheme once and answer with it:
+
+```csharp
+// Program.cs: BaseAppOptions { HandBackSchemes = ["junotes"] }
+return PageResult.HandBack("junotes", "paired", [("code", code), ("state", state)]);      // junotes://paired?code=...&state=...
+```
+
+- **One list.** `HandBackSchemes` is the only place a scheme is named; without it nothing is handed back. A scheme of the wrong shape (lower case letters, digits, `+ - .`, a letter first) or one on the short list of web, browser and dangerous schemes (`http`, `javascript`, `data`, `file`, `ssh`, `smb`, `ldap`, `ms-msdt`, `search-ms`, `shell`, `jar`, `resource`, `chrome-extension`, `moz-extension`, `market`, `itms-services`, ...) stops the start. The short list only catches a slip; your own list is the guard. A scheme that is not on the list is a mistake of your code: the page answers 500 and the log names the scheme, never the query.
+- **What is written.** Status 200 with `Refresh: 0; url=<address>` and the door card with one button that has the same address (`handback.title`, `handback.line`, `handback.go` in de and en), `no-store`, no script. A browser moves on by itself; a browser that does not shows the button.
+- **Encoded.** Every name and value is percent-encoded (`&`, `=`, `#`, spaces, umlauts stay inside their value). The host is a plain name (`paired`), without port or path; no query gives `scheme://host`; an address over 2000 characters or a pair with no name throws at the call.
+- Only a `Post` of a page can answer it, after you have checked what the native app asked for (its registered scheme and the state it sent). The code must be short-lived and single-use: it is in an address the operating system hands to the app.
+
 ## What an app does when a person is deleted (decision 548, IPersonDeleting)
 
 An app that keeps a person's data in tables of its own (mail, receipts) asks the administrator what becomes of it, in the delete dialog of `/people/<id>/delete`: `services.AddSingleton<IPersonDeleting, MyHook>()` with `Choices(personId)` (two to four `PersonDeleteChoice(key, textKey, isDefault)`, or none when there is nothing to ask for this person) and `OnDeletedAsync(personId, chosenKey, ct)`. Each hook's choices are a group of tiles in the dialog (in the order the hooks were registered; the default is set); a key the hook did not offer is refused (400) before anything is deleted; `OnDeletedAsync` is called once, after the delete committed and never when it failed or was refused. It cannot undo the delete: a fault in it is logged. No hook, no change to the dialog. `DeletePerson` takes a `DeletePersonInput(person, chosen)`; a `Guid` converts to it.
+
+**A veto (decision 588).** A hook may also forbid the delete: `ValueTask<string?> VetoAsync(Guid personId, Caller admin, CancellationToken ct)` (a default method that returns null, so an existing hook changes nothing). `PeopleService.DeleteAsync`, the one place that deletes a person (the people page and any other caller use it through the `DeletePerson` service), asks every registered hook (also one with no choices) after the cheap refusals (not yourself, the person exists) and before the lock that serialises changes of people, so a hook may call a change of a person itself; under the lock the base checks again what it protects (the person is still there, the last active administrator stays). Return null to allow it, or the key of a text of your app that says why not (`"teacher.has_pupils"`): the delete is refused with a conflict (409, code `person.delete_vetoed`, `Error.TextKey` is your key) and the dialog shows your words; nothing is deleted and no `OnDeletedAsync` is called. The first veto wins. An exception in the hook refuses too (fail closed, logged; the dialog shows the base's own words). **A veto is advice at that moment, not a lock on your data:** between the answer and the delete your own rows can change (a pupil is added to the teacher a moment after the hook said there were none), so a rule that must hold for ever is also protected where you keep the data (a foreign key, a check when you write). Refusing a person who still waits for approval is not a deletion of a person with data and asks no hook.
 
 ## Files of a person and links to them (decision 407 to 409, FILE-01 to FILE-06)
 
