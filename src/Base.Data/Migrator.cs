@@ -97,18 +97,34 @@ public sealed partial class Migrator
     /// First half of a restore from a dump of an older version: applies only the scripts the dump had applied (<paramref name="dumpIds"/>,
     /// the ids of its migrations table), so its rows can be copied into the schema they were written under. Runs inside the caller's
     /// connection and transaction, which holds the same advisory lock as <see cref="RunAsync"/> until it ends. Nothing is committed here.
-    /// An id this base does not know (a dump of a newer version) is refused before anything runs.
+    /// <paramref name="dump"/> is the dump's migrations table: id to checksum. An id this base does not know (a dump of a newer version), or a
+    /// checksum that differs from this base's script (a dump made under an edited script), is refused before anything runs. The target must be
+    /// empty or hold only scripts of the dump: a target that already holds a later script (the caller did not drop the schema in this
+    /// transaction first) is refused, because the old rows would land in the newest schema and the data steps would never run on them.
     /// The caller does not copy the dump's migrations table; this migrator records the scripts itself.
     /// </summary>
-    public async Task<IReadOnlyList<string>> RunUpToAsync(NpgsqlConnection conn, NpgsqlTransaction tx, IReadOnlyCollection<string> dumpIds, CancellationToken ct = default)
+    public async Task<IReadOnlyList<string>> RunUpToAsync(NpgsqlConnection conn, NpgsqlTransaction tx, IReadOnlyDictionary<string, string> dump, CancellationToken ct = default)
     {
-        var all = sets.SelectMany(s => s.Scripts).Select(m => m.Id).ToHashSet(StringComparer.Ordinal);
-        var unknown = dumpIds.Where(id => !all.Contains(id)).Order(StringComparer.Ordinal).ToList();
+        var scripts = sets.SelectMany(s => s.Scripts).ToDictionary(m => m.Id, m => m.Checksum, StringComparer.Ordinal);
+        var unknown = dump.Keys.Where(id => !scripts.ContainsKey(id)).Order(StringComparer.Ordinal).ToList();
         if (unknown.Count > 0)
             throw new InvalidOperationException($"The dump was made by a newer version: it names migrations this version does not know ({string.Join(", ", unknown)}).");
+        var changed = dump.Where(d => !string.Equals(scripts[d.Key], d.Value, StringComparison.Ordinal)).Select(d => d.Key).Order(StringComparer.Ordinal).ToList();
+        if (changed.Count > 0)
+            throw new InvalidOperationException($"The dump was made under migrations whose text differs from this version's ({string.Join(", ", changed)}).");
         await LockAsync(conn, tx, ct);
-        var wanted = dumpIds.ToHashSet(StringComparer.Ordinal);
-        return await ApplyAsync(conn, tx, m => wanted.Contains(m.Id), ct);
+        bool present;
+        await using (var probe = conn.Cmd(tx, "select to_regclass($1) is not null", table)) present = (bool)(await probe.ExecuteScalarAsync(ct))!;
+        if (present)
+        {
+            var later = new List<string>();
+            await using (var cmd = conn.Cmd(tx, $"select id from {table}"))
+            await using (var r = await cmd.ExecuteReaderAsync(ct))
+                while (await r.ReadAsync(ct)) if (!dump.ContainsKey(r.GetString(0))) later.Add(r.GetString(0));
+            if (later.Count > 0)
+                throw new InvalidOperationException($"The target already holds migrations the dump does not ({string.Join(", ", later.Order(StringComparer.Ordinal))}): drop the schema in this transaction before the restore.");
+        }
+        return await ApplyAsync(conn, tx, m => dump.ContainsKey(m.Id), ct);
     }
 
     /// <summary>
