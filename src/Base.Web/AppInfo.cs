@@ -215,11 +215,22 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <c>/f/&lt;token&gt;</c>, the pages <c>/files...</c>, the two settings and the worker that purges are not there at all; the services and the tables are in every app. <see cref="FilesOptions.Share"/> switches the link and its public door off for an app that wants files only inside.
     /// </summary>
     public FilesOptions? Files { get; init; }
+
+    /// <summary>
+    /// The files an app reaches by place and path instead of an id of the base's own store (decisions 685 to 687, FILE-07, FILE-08): thumbnails of its pictures (<c>GET /paths/thumb</c>) and share links (<c>POST /api/path-links</c> and the public page <c>/s/&lt;token&gt;</c>).
+    /// Needs an <see cref="Base.Web.Files.IPathFiles"/> the app registers (the start stops without one). Null (the default): none of the doors, the page and the worker is there; the services and the table are in every app.
+    /// </summary>
+    public PathFilesOptions? PathFiles { get; init; }
 }
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>
 /// <param name="Share">Whether a person may share a file by link (the public door <c>/f/&lt;token&gt;</c>). Default true; false leaves that door and its pages out, the app's files are only for signed-in owners.</param>
 public sealed record FilesOptions(bool Share = true);
+
+/// <summary>What an app that reaches files by path says about it (<see cref="BaseAppOptions.PathFiles"/>).</summary>
+/// <param name="Share">Whether a person may share such a file by link (the JSON doors of the links, the public page <c>/s/&lt;token&gt;</c> and its door). Default true.</param>
+/// <param name="Thumbs">Whether the thumbnail door <c>/paths/thumb</c> and the worker that sweeps its cache are there. Default true.</param>
+public sealed record PathFilesOptions(bool Share = true, bool Thumbs = true);
 
 /// <summary>
 /// A path prefix under /api with its own protection (SEC-07). For a request under it the guard asks for no <c>X-Base</c> header and no Origin, never reads the
