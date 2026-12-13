@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+- **The AI takes pictures** (AI-01, decision 555): `ai.AskAsync(person, purpose, system, text, images, ct)` with `AiImage(mediaType, bytes)`; four pictures at most, png, jpeg, webp or gif; a large picture (over 4 MB or 2048 px) is shrunk before it is sent and an unreadable one is refused with `ai_unsupported_input`; the hub's refusals are the new codes `ai_files_not_allowed` and `ai_unsupported_input` (texts in German and English; `files_not_allowed` was `ai_failed` before). The text-only call is unchanged.
+
 ## 2.0.1-dev.2 (on dev; the release will be 2.0.1)
 
 *Fix: the desk faults reported after 2.0.0 (decisions 550 and up).*
