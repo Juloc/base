@@ -51,6 +51,7 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
     {
         h.Use("c/JobPanel.js");
         var state = job?.State is "running" or "done" or "failed" ? job.Value.State : "gone";
+        h.Open(Tag.BJob);
         h.Open(Tag.Section); h.Class("card"u8); h.Class("stack"u8); h.Class("job"u8); h.Set(DataJob, state); h.Set(Attr.Role, state == "failed" ? "alert" : "status");
         switch (state)
         {
@@ -71,6 +72,7 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
                 break;
         }
         h.Close(Tag.Section);
+        h.Close(Tag.BJob);
     }
 
     private void Running(ref Html h, JobProgress job)
