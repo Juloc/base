@@ -24,6 +24,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Bin` for an owner key (decision 585).** `Bin.DeleteAsync/RestoreAsync(tx, table, id, ownerColumn, IReadOnlyCollection<Guid> owners, now, ct)` move a row to the bin and back when its owner column (say `owner_key`) is one of the keys the app passes (the households of the caller); empty keys touch nothing. The overloads for one person (`user_id`) are unchanged; the purge needs no owner.
 
+- **`OcrOptions.IdleRelease` (decision 613).** The OCR engine (about 300 MB) is disposed after 2 minutes without a read (`TimeSpan.Zero` keeps it) and made again by the next read; never under a read in flight.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*

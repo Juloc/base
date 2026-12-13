@@ -198,6 +198,62 @@ public class OcrTests
         Assert.Equal((200f, 0f), (turned.X, turned.Y));
     }
 
+    // ---- the engine is released when it has been idle (decision 613); a blank picture is enough: the engine is made before it looks for text ----
+
+    private static byte[] BlankPicture()
+    {
+        using var bitmap = new SKBitmap(200, 100, SKColorType.Rgba8888, SKAlphaType.Opaque);
+        using (var canvas = new SKCanvas(bitmap)) canvas.Clear(SKColors.White);
+        using var image = SKImage.FromBitmap(bitmap);
+        return image.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+    }
+
+    [Fact]
+    public async Task The_engine_is_released_after_the_idle_time_by_the_clock_and_the_next_read_makes_it_again()
+    {
+        var clock = new ManualTime(DateTimeOffset.UtcNow);
+        var options = new OcrOptions { IdleRelease = TimeSpan.FromMinutes(2) };
+        using var reader = new OcrReader(options, clock);
+        Assert.False(reader.EngineLoaded);
+        Assert.False(reader.ReleaseIfIdle());                                            // nothing to release before the first read
+        Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(119));
+        Assert.False(reader.ReleaseIfIdle());                                            // not idle long enough
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.True(reader.ReleaseIfIdle());
+        Assert.False(reader.EngineLoaded);
+        Assert.False(reader.ReleaseIfIdle());
+        Assert.True((await Read(reader, "b.png", BlankPicture(), "image/png")).Ok);      // the next call loads it again
+        Assert.True(reader.EngineLoaded);
+        clock.Advance(TimeSpan.FromSeconds(60));
+        Assert.True((await Read(reader, "c.png", BlankPicture(), "image/png")).Ok);      // a read renews the idle time
+        clock.Advance(TimeSpan.FromSeconds(100));
+        Assert.False(reader.ReleaseIfIdle());
+    }
+
+    [Fact]
+    public async Task The_timer_releases_an_idle_engine_by_itself_and_zero_keeps_it()
+    {
+        using var reader = Reader(o => o.IdleRelease = TimeSpan.FromMilliseconds(200));
+        Assert.True((await Read(reader, "a.png", BlankPicture(), "image/png")).Ok);
+        Assert.True(reader.EngineLoaded);
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while (reader.EngineLoaded && DateTime.UtcNow < until) await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.False(reader.EngineLoaded);
+        Assert.True((await Read(reader, "b.png", BlankPicture(), "image/png")).Ok);      // and it works again
+        Assert.True(reader.EngineLoaded);
+
+        var clock = new ManualTime(DateTimeOffset.UtcNow);
+        using var keep = new OcrReader(new OcrOptions { IdleRelease = TimeSpan.Zero }, clock);
+        Assert.True((await Read(keep, "c.png", BlankPicture(), "image/png")).Ok);
+        clock.Advance(TimeSpan.FromDays(1));
+        Assert.False(keep.ReleaseIfIdle());
+        Assert.True(keep.EngineLoaded);
+        Assert.Equal(TimeSpan.FromMinutes(2), new OcrOptions().IdleRelease);              // the default
+    }
+
     // ---- real reads (they need the models of the package, and a font of the system to draw the text: without one they are skipped) ----
 
     /// <summary>A white picture of 1200 x <paramref name="height"/> pixels with each text in black (about 60 px high) at its y.</summary>

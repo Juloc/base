@@ -25,6 +25,8 @@ public sealed class OcrOptions
     public int MaxPdfPages { get; set; } = 10;
     /// <summary>Every read is cancelled after this.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(60);
+    /// <summary>The engine (ONNX sessions and models, some 300 MB) is disposed when no read has run for this long, and made again by the next read. <see cref="TimeSpan.Zero"/> keeps it.</summary>
+    public TimeSpan IdleRelease { get; set; } = TimeSpan.FromMinutes(2);
     /// <summary>Pictures are scaled to this width (pixels) before they are recognised.</summary>
     public int Width { get; set; } = 1200;
     /// <summary>Height of one strip handed to the engine.</summary>
