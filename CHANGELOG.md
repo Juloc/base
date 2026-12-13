@@ -10,6 +10,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Card.Id` and `LinkButton.Mini`.** A card can carry an id for an in-page link; a link button can take the small size of a row, like `PostButton.Mini`.
 - **`ToggleChip`.** One pressed chip for a GET form (a submit button with `aria-pressed`), instead of a switch with a button beside it.
+- **Time rail.** A block of 15 or 30 minutes puts its title and its time on one line (title kept, time shrinks) instead of being cut.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
