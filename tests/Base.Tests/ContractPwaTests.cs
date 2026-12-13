@@ -206,12 +206,12 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\">", html);
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
-        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\" data-update=\"A new version is ready\\.\" data-update-now=\"Update\"></script>", html);
+        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\" data-update=\"A new version is ready\\.\" data-update-now=\"Update\" data-close=\"Close\"></script>", html);
         Assert.Equal(6, Regex.Matches(html, "<script").Count);                          // the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/c/Zone\\.js\"", html);
         // the same words in German for a person who reads German
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
-        Assert.Contains("data-update=\"Eine neue Version ist bereit.\" data-update-now=\"Aktualisieren\"", german);
+        Assert.Contains("data-update=\"Eine neue Version ist bereit.\" data-update-now=\"Aktualisieren\" data-close=\"Schließen\"", german);
         // nobody signed in: the door has none of it
         var door = (await kit.VisitAsync("/sign-in", null)).Html;
         Assert.DoesNotContain("manifest", door);
