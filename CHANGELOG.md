@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.9 (on dev; the release will be 2.0.1)
+
+- **`sync-base.sh` and `new-app.sh` copy `Base.Ocr` into the app's `base/` (OCR-01).** It stays out of the solution; an app that reads text adds the reference as the guide says. Before, the sync left the module out and the reference pointed at nothing (found by Belege). `migrate-1.0.sh` leaves it out of the solution too.
+
 ## 2.0.1-dev.8 (on dev; the release will be 2.0.1)
 
 - **The full test run on GitHub only before a merge into dev (decision 730).** `tests.yml` runs on a push to dev or main, a pull request to dev and by hand; a push to a work branch starts nothing. `tools/check-gh.sh` pushes the branch and starts the run itself (`gh workflow run --ref`). **For apps:** after the sync, change your `.github/workflows/build.yml` the same way (the new `templates/app/build.yml` shows it); `base/tools/check-gh.sh` then starts your run.
