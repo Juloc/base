@@ -94,3 +94,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | taskbar at the bottom (decision 500; the dock sides are gone) | built | `DeskDock`, `b-clock` (`Clock.js`) |
 | launcher of a phone: glance, widgets, favourites, search pill, app drawer, recent apps | built (slice 4) | `Launcher` |
 | context menu on app, dock item, window, desktop (right click, long press, Menu key) | built (slice 5) | `ContextMenu`, `b-context` (`ContextMenu.js`) |
+
+## Wake a sleeping resource (decision 734)
+
+| Part | State | Component |
+|---|---|---|
+| question before a step that needs a sleeping machine, then live progress and the error in words; works without script | built | `WakeAsk`, `WakeAsk.Waking`, `WakeStep`, `WakeWord`, `b-wake` (`WakeAsk.js`) |
