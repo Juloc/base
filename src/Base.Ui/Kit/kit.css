@@ -1308,6 +1308,7 @@ b-chart { display: block; }
 .ch-swatch { background: var(--ch-c); }
 .ch-sok { --ch-c: var(--ok); } .ch-swarn { --ch-c: var(--warn); } .ch-sdanger { --ch-c: var(--danger); }
 .ch-sneutral { --ch-c: light-dark(var(--line-strong), var(--text-2)); }      /* neither good nor bad: a quiet grey that reads on both screens */     /* a series with a tone (a layer of errors is danger, whatever its place) */
+.ch-sg0 { --ch-c: var(--text); } .ch-sg1 { --ch-c: color-mix(in oklab, var(--text) 42%, var(--surface)); } .ch-sg2 { --ch-c: color-mix(in oklab, var(--text) 68%, var(--surface)); } .ch-sg3 { --ch-c: color-mix(in oklab, var(--text) 24%, var(--surface)); }     /* the graphite of a series with no colour and no tone (UI-01): the pair first */
 .ch-s0 { --ch-c: var(--cat-0); }
 .ch-s1 { --ch-c: var(--cat-1); }
 .ch-s2 { --ch-c: var(--cat-2); }
