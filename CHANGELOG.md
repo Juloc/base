@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased (2.0.1)
+## 2.0.1-dev.1 (on dev; the release will be 2.0.1)
 
 *The walkthrough is faster (decisions 536, 537).* It waits for what a page does instead of fixed times, walks a page without script only in light, and keeps its pictures per checkout, so two copies of one app never delete each other's running pictures. An app gets it with its next sync.
 
