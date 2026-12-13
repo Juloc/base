@@ -28,6 +28,14 @@ public class DialogHostTests
     }
 
     [Fact]
+    public void A_4xx_page_without_a_card_shows_its_alert_words_in_the_dialog_as_text()
+    {
+        var host = Host;
+        Assert.Contains("querySelector('[role=alert]')", host);
+        Assert.Contains("n.textContent = say", host);   // plain text, never markup (SEC-05)
+    }
+
+    [Fact]
     public void The_script_asks_the_address_check_before_every_fetch_and_inserts_no_markup_from_a_string()
     {
         var host = Host;
