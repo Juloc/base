@@ -130,13 +130,15 @@ public sealed class PersonDeletingTests
     {
         public List<(Guid Person, Guid Admin)> Asked { get; } = [];
         public List<Guid> Deleted { get; } = [];
+        public Func<Task>? Inside { get; set; }                                                 // what the hook does while it is asked (a change of a person of its own)
         public IReadOnlyList<PersonDeleteChoice> Choices(Guid personId) => [];                 // no choices: a hook may veto without asking anything
         public Task OnDeletedAsync(Guid personId, string chosenKey, CancellationToken ct) { Deleted.Add(personId); return Task.CompletedTask; }
-        public ValueTask<string?> VetoAsync(Guid personId, Caller admin, CancellationToken ct)
+        public async ValueTask<string?> VetoAsync(Guid personId, Caller admin, CancellationToken ct)
         {
             Asked.Add((personId, admin.UserId));
+            if (Inside is not null) await Inside();
             if (throws) throw new InvalidOperationException("the hook broke");
-            return ValueTask.FromResult(reason);
+            return reason;
         }
     }
 
@@ -243,5 +245,43 @@ public sealed class PersonDeletingTests
         var own = await RunDeleteAsync(kit, admin, admin.Id);
         Assert.Equal("people.self", own.Error!.Code);
         Assert.Empty(hook.Asked);
+    }
+
+    [Fact]
+    public async Task A_hook_may_change_a_person_while_it_is_asked_without_a_deadlock()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var hook = new VetoHook(null);
+        var (kit, admin) = await StartAsync(db, hook);
+        await using var _ = kit;
+        var mia = await kit.AddPersonAsync("mia", "member");
+        var ann = await kit.AddPersonAsync("ann", "member");
+        var people = kit.App.Services.GetRequiredService<PeopleService>();
+        var who = await kit.Accounts.WhoAsync(admin.Token);
+        // the hook asks the same service for a change that takes the lock the delete takes later: the hooks run before it
+        hook.Inside = async () => Assert.True((await people.SetBlockedAsync(who, ann.Id, true, TestAccounts.Ip)).Ok);
+
+        var done = await RunDeleteAsync(kit, admin, mia.Id).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        Assert.True(done.Ok);
+        Assert.Equal(0L, await RowsAsync(db, mia.Id));
+        Assert.Equal("blocked", await db.ScalarAsync<string>("select state from users where id = $1", ann.Id));
+    }
+
+    [Fact]
+    public void One_path_deletes_a_person_and_it_asks_the_hooks_before_the_row_goes()
+    {
+        var files = Directory.GetFiles(Repo.Path_("src"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")).ToArray();
+        string[] Names(string needle) => [.. files.Where(f => File.ReadAllText(f).Contains(needle, StringComparison.Ordinal)).Select(Path.GetFileName).Order()!];
+
+        // the statement that removes a person: the store's own, and the refusal of a pending registration (a person who never had a session and so no data of an app)
+        Assert.Equal(["RegistrationService.cs", "UserStore.cs"], Names("delete from users"));
+        // the store's method is called from the people service and from nowhere else
+        Assert.Equal(["PeopleService.cs"], Names("users.DeleteAsync("));
+        Assert.Equal(["PeopleService.cs"], Names("PersonDeleteHooks.VetoAsync("));
+        var people = File.ReadAllText(files.Single(f => Path.GetFileName(f) == "PeopleService.cs"));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(people, @"users\.DeleteAsync\("));
+        Assert.True(people.IndexOf("PersonDeleteHooks.VetoAsync(", StringComparison.Ordinal) is > 0 and var asked && asked < people.IndexOf("users.DeleteAsync(", StringComparison.Ordinal), "the hooks are asked before the row goes");
+        // the store's method is not public: an app cannot reach it around the veto
+        Assert.False(typeof(Base.Accounts.UserStore).GetMethod("DeleteAsync")?.IsPublic ?? false);
     }
 }

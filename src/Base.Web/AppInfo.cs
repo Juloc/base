@@ -61,7 +61,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 
     /// <summary>
     /// The custom schemes of the native apps a sign-in may be handed back to (decision 587), named ONCE here: <c>["junotes"]</c> lets a page answer <see cref="PageResult.HandBack"/> with <c>junotes://paired?code=...&amp;state=...</c>. Any other scheme is a mistake of the
-    /// code (the answer is a 500 and a line in the log); a scheme of the web (<c>http</c>, <c>javascript</c>, <c>data</c> ...) or one of the wrong shape stops the start. Empty for most apps.
+    /// code (the answer is a 500 and a line in the log); a scheme on the short list of web, browser and dangerous ones (<c>http</c>, <c>javascript</c>, <c>data</c>, <c>ssh</c>, <c>smb</c> ...) or one of the wrong shape stops the start. Empty for most apps.
     /// </summary>
     public IReadOnlyList<string> HandBackSchemes { get; init; } = [];
 

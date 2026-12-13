@@ -118,7 +118,7 @@ public class PeopleTests
         var (_, a, jul) = await AdminAsync(db);
         Assert.Equal("people.last_admin", (await a.People.SetRoleAsync(jul, jul.UserId, "member", TestAccounts.Ip)).Error!.Code);
         Assert.Equal("people.self", (await a.People.SetBlockedAsync(jul, jul.UserId, true, TestAccounts.Ip)).Error!.Code);
-        Assert.Equal("people.self", (await a.People.DeleteAsync(jul, jul.UserId, TestAccounts.Ip)).Error!.Code);
+        Assert.Equal("people.self", (await a.People.DeleteAsync(TestAccounts.AsCaller(jul), jul.UserId, TestAccounts.Ip)).Error!.Code);
 
         var (made, token) = await JoinAsync(a, jul, "anna", "admin");
         var anna = await a.WhoAsync(token);
@@ -126,7 +126,7 @@ public class PeopleTests
         // anna is the last one now, whoever asks
         Assert.Equal("people.last_admin", (await a.People.SetRoleAsync(jul, made.Person.Id, "viewer", TestAccounts.Ip)).Error!.Code);
         Assert.Equal("people.last_admin", (await a.People.SetBlockedAsync(jul, made.Person.Id, true, TestAccounts.Ip)).Error!.Code);
-        Assert.Equal("people.last_admin", (await a.People.DeleteAsync(jul, made.Person.Id, TestAccounts.Ip)).Error!.Code);
+        Assert.Equal("people.last_admin", (await a.People.DeleteAsync(TestAccounts.AsCaller(jul), made.Person.Id, TestAccounts.Ip)).Error!.Code);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where 'admin' = any(roles)"));
     }
 
@@ -178,7 +178,7 @@ public class PeopleTests
         Assert.True((await a.People.SetRoleAsync(jul, made.Person.Id, "viewer", TestAccounts.Ip)).Ok);
         Assert.Equal(["viewer"], (await a.Sessions.ResolveAsync(token, false))!.Roles);
         Assert.Equal("people.role", (await a.People.SetRoleAsync(jul, made.Person.Id, "root", TestAccounts.Ip)).Error!.Field());
-        Assert.True((await a.People.DeleteAsync(jul, made.Person.Id, TestAccounts.Ip)).Ok);
+        Assert.True((await a.People.DeleteAsync(TestAccounts.AsCaller(jul), made.Person.Id, TestAccounts.Ip)).Ok);
         Assert.Null(await a.Sessions.ResolveAsync(token, false));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where name = 'anna'"));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", made.Person.Id));
@@ -218,7 +218,7 @@ public class PeopleTests
         var oldLines = await db.ScalarAsync<long>("select count(*) from account_audit where user_name = 'anna'");
         Assert.True(oldLines >= 4);                                                         // created, invited, used, signed in, the call
 
-        Assert.True((await a.People.DeleteAsync(jul, old.Person.Id, TestAccounts.Ip)).Ok);
+        Assert.True((await a.People.DeleteAsync(TestAccounts.AsCaller(jul), old.Person.Id, TestAccounts.Ip)).Ok);
         var (fresh, token) = await JoinAsync(a, jul, "anna", "member");
         var who = await a.WhoAsync(token);
 

@@ -21,9 +21,13 @@ public interface IPersonDeleting
     IReadOnlyList<PersonDeleteChoice> Choices(Guid personId);
 
     /// <summary>
-    /// A veto (decision 588): called BEFORE the person is deleted, for every hook that is registered (also one with no choices), once the delete would otherwise go ahead (the person exists, is not the administrator themself and not the last active
-    /// administrator), with the administrator who deletes. Returns null to let it go on, or the KEY OF A TEXT of the app that tells the administrator why not (for example a teacher who still has pupils): the delete is then refused with a conflict (409,
+    /// A veto (decision 588): called BEFORE the person is deleted, for every hook that is registered (also one with no choices), with the administrator who deletes, once the cheap refusals are past (not yourself, the person exists) and outside the lock that serialises
+    /// changes of people, so a hook may call a change of a person itself. Returns null to let it go on, or the KEY OF A TEXT of the app that tells the administrator why not (for example a teacher who still has pupils): the delete is then refused with a conflict (409,
     /// code <c>person.delete_vetoed</c>) and nothing is deleted or changed. An exception refuses too (fail closed: the hook could not say yes), with the same code and no reason of the app. The default is no veto.
+    /// <para>
+    /// A veto is the app's answer at that moment, NOT a lock on its data: between the answer and the delete the app's own rows may change (a pupil is added to the teacher a moment after the hook said "no pupils"). An app whose rule must hold for ever also protects it
+    /// where it keeps the data (a foreign key, a check when it writes).
+    /// </para>
     /// </summary>
     ValueTask<string?> VetoAsync(Guid personId, Caller admin, CancellationToken ct) => ValueTask.FromResult<string?>(null);
 
