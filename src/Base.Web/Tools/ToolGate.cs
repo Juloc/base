@@ -16,7 +16,7 @@ internal enum ToolMode { Read, Approved, Freed, Chat }
 /// What the way in says about a call besides who the person is: the <see cref="ToolMode"/> and, for <see cref="ToolMode.Approved"/>, the fingerprint of the values that were approved (null otherwise), and the id of the client the hub names
 /// (<see cref="ClientId"/>, <c>cli.id</c>, for the history only), and, for <see cref="ToolMode.Chat"/>, the chat (<see cref="Chat"/>, for the history) and the end of the chat's yes (<see cref="ChatEnds"/>; both checked by the reader), and the <c>jti</c> with the time the statement can no longer pass, which a write stores in its own transaction (<see cref="UsedStatementStore"/>). The hub's statement fills it (<see cref="HubStatement"/>); a token has none.
 /// </summary>
-internal readonly record struct ToolStatement(ToolMode Mode, string? Fingerprint = null, string? ClientId = null, string? Jti = null, DateTimeOffset? UsableUntil = null, string? Chat = null, DateTimeOffset? ChatEnds = null);
+internal readonly record struct ToolStatement(ToolMode Mode, string? Fingerprint = null, string? ClientId = null, string? Jti = null, DateTimeOffset? UsableUntil = null, bool Card = false, string? Chat = null, DateTimeOffset? ChatEnds = null);
 
 /// <summary>The gate's answer: the call runs (and under which mode the history says so), or it is refused with a stable code and an English text.</summary>
 internal readonly record struct GateOutcome(bool Run, string Mode, string Code = "", string Message = "")
@@ -37,7 +37,7 @@ internal readonly record struct GateOutcome(bool Run, string Mode, string Code =
 /// a critical tool                             never runs through the door (critical_tool)
 /// mode Read on a write                        approval_needed
 /// mode Approved, Routine                      runs when the caller is the hub's and approved and the fingerprints are equal, else approval_mismatch (approval_needed without a hub caller)
-/// mode Approved, Dangerous                    as Routine: the person's press on the card is the confirmation, no second factor is asked (the owner, 13 Dec 2026, decision 610)
+/// mode Approved, Dangerous                    approval_needed when the yes came from a card (via card, decision 612); else as Routine: the person's press on the card is the confirmation, no second factor is asked (the owner, 13 Dec 2026, decision 610)
 /// mode Chat, Routine                          runs when the caller is the hub's (the chat's yes is the right; the person's list is not asked), else approval_needed
 /// mode Chat, Dangerous                        approval_needed (with the preview): a chat's yes never covers a dangerous tool, whatever stp says
 /// mode Freed, Routine, list says free         runs
@@ -52,7 +52,7 @@ internal static class ToolGate
     public const string NeedsApproval = "This tool changes data. A change through the tool door needs the approval of the person for these exact values, or the person must have freed this tool in the app (Settings, AI tools), so nothing was done.";
 
 
-    public static GateOutcome Decide(Caller caller, ToolEntry tool, ToolMode mode, string? approvedFingerprint, string? actualFingerprint, FreedMode? freed)
+    public static GateOutcome Decide(Caller caller, ToolEntry tool, ToolMode mode, string? approvedFingerprint, string? actualFingerprint, FreedMode? freed, bool card = false)
     {
         if (tool.Op == Op.Read) return GateOutcome.Allow("read");
         if (caller.ReadOnly) return GateOutcome.Refuse(ReadOnly, "This access token only reads: it cannot call a tool that changes anything.");
@@ -61,6 +61,7 @@ internal static class ToolGate
         {
             case ToolMode.Approved:
                 if (caller.Via != Via.Hub || !caller.Approved || tool.Danger is not (Danger.Routine or Danger.Dangerous)) break;
+                if (tool.Danger == Danger.Dangerous && card) break;          // decision 612: a press on a card in another app never approves a dangerous tool; the hub's own sheet must show it (the danger mark the card's app sends is not trusted)
                 return approvedFingerprint is not null && actualFingerprint is not null && Same(approvedFingerprint, actualFingerprint)
                     ? GateOutcome.Allow("approved")
                     : GateOutcome.Refuse(ApprovalMismatch, "The person approved other values than these. Nothing was done; ask again with the values that are to be approved.");

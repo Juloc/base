@@ -52,6 +52,11 @@ public sealed class ToolGateTests
         // no second factor (decision 610): an approved dangerous tool runs on the person's press like a routine one, with the right fingerprint only
         Assert.True(ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, Right, null).Run);
         Assert.Equal(ToolGate.ApprovalMismatch, ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, Wrong, null).Code);
+        // a yes from a card in another app (decision 612): routine runs, dangerous asks with its preview
+        Assert.True(ToolGate.Decide(hub, routine, ToolMode.Approved, Right, Right, null, card: true).Run);
+        var fromCard = ToolGate.Decide(hub, dangerous, ToolMode.Approved, Right, Right, null, card: true);
+        Assert.Equal(ToolGate.ApprovalNeeded, fromCard.Code);
+        Assert.True(fromCard.WantsPreview);
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(token, dangerous, ToolMode.Approved, Right, Right, null).Code);        // a token is never approved
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(Who(Via.Hub), dangerous, ToolMode.Approved, Right, Right, null).Code);  // nor a hub caller that was not approved
         Assert.Equal(ToolGate.ApprovalNeeded, ToolGate.Decide(hub, dangerous, ToolMode.Freed, null, null, FreedMode.Free).Code);       // a dangerous tool is never freed

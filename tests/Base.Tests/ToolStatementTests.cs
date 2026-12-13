@@ -190,6 +190,26 @@ public sealed class ToolStatementTests
     }
 
     [Fact]
+    public async Task A_yes_from_a_card_in_another_app_runs_a_routine_tool_but_never_a_dangerous_one()
+    {
+        await using var w = await World.CreateAsync();
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 1);
+        var item = await w.Db.ScalarAsync<Guid>("select id from sk_items where user_id = $1", w.Mia.Id);
+        static string Code(string text) => Parse(text)["error"]!.GetValue<string>();
+
+        // decision 612: the danger mark the card's app sends is not trusted, so a press on a card never approves a dangerous tool; it asks, with the preview, and nothing is done
+        var (error, text) = World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", tamper: c => c["via"] = "card"));
+        Assert.True(error);
+        Assert.Equal("approval_needed", Code(text));
+        Assert.NotNull(Parse(text)["preview"]);
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+        // a routine tool runs on the card's yes; the hub's own sheet ("sheet", or no via) approves the dangerous one
+        Assert.False(World.Result(await w.CallAsync("create_item", new { title = "Buy tea", note = "" }, mode: "approved", tamper: c => c["via"] = "card")).IsError);
+        Assert.False(World.Result(await w.CallAsync("delete_item", new { id = item }, mode: "approved", tamper: c => c["via"] = "sheet")).IsError);
+        Assert.Equal(1, await w.ItemsAsync(w.Mia.Id));
+    }
+
+    [Fact]
     public async Task The_mode_of_the_statement_decides_what_may_run_a_read_mode_never_writes_and_freed_only_when_the_apps_own_list_says_so()
     {
         await using var w = await World.CreateAsync();
@@ -261,6 +281,8 @@ public sealed class ToolStatementTests
         ("stp is a string", "claims", c => c["stp"] = "true", null, false),
         ("stp is a number", "claims", c => c["stp"] = 1, null, false),
         ("stp is null", "claims", c => c["stp"] = null!, null, false),
+        ("via is another word", "claims", c => c["via"] = "button", null, false),
+        ("via is not a text", "claims", c => c["via"] = 1, null, false),
     ];
 
     [Fact]
