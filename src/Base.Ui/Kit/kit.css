@@ -655,6 +655,12 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 .status-line .icon { width: 16px; height: 16px; flex: none; }
 .status-line .quiet-link { min-height: var(--touch); margin-block: -10px; margin-inline: 0 -8px; color: var(--accent-ink); font-weight: 700; }
 
+/* the note that a new version waits (pwa.js): in the flow, first in the main part, so it covers nothing; the text wraps, the buttons keep their size */
+.update-note { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s4); border-radius: var(--r-m); background: var(--accent-soft); color: var(--on-accent-soft); font-size: var(--text-s); }
+.update-note-text { flex: 1 1 auto; min-width: 0; }
+.update-note .btn { flex: none; }
+.update-note-close { font-size: var(--text-l); line-height: 1; }
+
 /* ---------- bars above the content (0.4): the action bar is a white card (radius 14), centred above the menu on a phone and at the bottom of the content on a wide screen;
  * the selection bar is dark and takes its place while rows are selected. floatBar() is the same bar. ---------- */
 .action-bar, .float-bar {
@@ -2949,7 +2955,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .switch.reverse { flex-direction: row; }
 .switch .sw { order: 2; }
 .switch { transition: background 0.25s, transform 0.3s var(--spring); }
-.switch-text > span:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switch-text > span:first-child { display: block; overflow-wrap: anywhere; }     /* the title of a switch wraps on a phone, it is never cut with dots (Pages B-01) */
 .field > label, .field-label { margin-inline: 4px; padding-inline: 0; }
 .field > .mini, .field > .step { align-self: flex-start; }
 .rng { transition: box-shadow 0.25s, background 0.25s, transform 0.25s var(--spring); }
@@ -4639,3 +4645,15 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
+
+/* Pages B-03: on a wide screen the "+" and the actions of a page stand in the flow, at the end of the content on its right side, and no longer float over tables and cards while the page scrolls (the phone keeps its pill).
+ * The shell is a row that wraps: a full-width empty line before the bar makes it a line of its own under the content, and the content needs no more room for it than any end of a page. */
+@media (min-width: 900px) {
+  .shell:has(.pill-act) { flex-wrap: wrap; align-content: flex-start; }
+  .shell:has(.pill-act)::after { content: ""; order: 98; flex: 0 0 100%; height: 0; }
+  .shell .pill-act, body .shell.topbar:not(.settings-mode) .pill-act {
+    position: static; order: 99; flex: none; width: fit-content; max-width: min(560px, calc(100% - var(--s5))); left: auto; right: auto; bottom: auto; margin: 0 var(--s6) var(--s5) auto; z-index: auto;
+  }
+  body.has-side-panel .shell .pill-act { margin-right: calc(var(--panel-w) + var(--panel-gap) + var(--s6)); }
+  body:has(.pill-act):not(:has(.action-bar, .selection-bar)) .shell-main, body:has(.shell.topbar .pill-act):not(:has(.action-bar, .selection-bar)) .shell.topbar .shell-main { padding-bottom: var(--s5); }
+}
