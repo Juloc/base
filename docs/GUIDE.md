@@ -39,7 +39,7 @@ my-app/
     Logic/                 writes and rules that are more than one statement; takes a Tx
     Service/Items/         one class per operation: the only door into the data
     Pages/Items/           one class per page, with its .css and .js beside it when it needs them
-    Components/            the app's own parts (a stopgap until the base has them, CODE-07)
+    Components/            parts of the app's own subject only (no stopgaps, CODE-07)
     Integrations/          only when needed: code that talks to another system (the hub, another app, an outside service)
     Workers/               only when needed: work without a request (background and timed jobs)
     Texts/de.txt en.txt    every text a person reads, in both languages
@@ -157,7 +157,7 @@ SQL stands in the service or in a `Logic/` method it calls (DATA-01); every stat
 
 ## A component of your own
 
-A part the base lacks is built in `Components/` as a stopgap, and the base chief is told at once (CODE-07). A component writes into the answer's buffer, so a row of a list is never an object:
+A part the base lacks or has broken is never built in the app: the base chief is told at once and the base builds it with priority (CODE-07); `Components/` holds only parts of the app's own subject. A component writes into the answer's buffer, so a row of a list is never an object:
 
 ```csharp
 public sealed class Rating(string labelKey, string stars) : IComponent
