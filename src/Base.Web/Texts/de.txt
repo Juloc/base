@@ -1125,6 +1125,7 @@ history.file.link.revoked = Link zu einer Datei zurückgenommen
 err.files.quota = Dein Speicherplatz ist voll.
 err.files.too_large = Die Datei ist größer als erlaubt.
 err.files.too_many = Du hast zu viele Dateien.
+err.files.busy = Es werden zu viele Dateien gleichzeitig gespeichert.
 err.files.link_refused = Es gibt diese Datei nicht, oder sie hat zu viele Links.
 install.files_max = Größte Datei (MB)
 install.files_max_hint = Von 1 bis 1024. Leer: 50.
