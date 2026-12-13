@@ -498,7 +498,7 @@ internal static partial class CatalogueExamples
 
     // ---- Dialogs ----
 
-    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId, and a secondary one may send the form to an address of its own (FormAction; the form's token travels with it). On a phone the foot is fixed (held here). A link to a dialog page marked Dialog = true (LinkButton, MenuItem.Link(dialog: true), TableSelection.Dialog) opens this card as a modal dialog over the page with script, and the form posts by fetch; without script it is a page (decision 483). Delete is a danger button set apart at the left of the one-row foot (decision 490).", typeof(DialogCard))]
+    [Example("Dialogs", "Dialog page", "A dialog is a page of its own address: head, body and foot. Delete stands bottom left, cancel and the main action bottom right; a button outside the form names it with FormId, and a secondary one may send the form to an address of its own (FormAction; the form's token travels with it). On a phone the foot is fixed (held here). A link to a dialog page marked Dialog = true (LinkButton, MenuItem.Link(dialog: true), TableSelection.Dialog) opens this card as a modal dialog over the page with script, and the form posts by fetch; without script it is a page (decision 483). Delete is a danger button set apart at the left of the one-row foot (decision 490). A dialog's form id is made unique by the host; prefer ids of your own.", typeof(DialogCard))]
     private static IComponent DialogExample()
     {
         // show

@@ -16,6 +16,7 @@ what apps rely on; such changes are marked **Breaking**.
 - **Small parts (decision 526):** `PageBody.KeepTitle()`, Swipe.js (more-left/right, centred tab), hidden h1 on Widget pages, icon on "Connect to the centre", select chevron, `LiveOptions.PerPerson` 12, dark contrast of `--text-3` and the danger badge, one wording for inviting a person.
 - **Five faults of the first look (decision 527):** the phone "+" keeps its dialog mark, one "+" on a PC with `InHeadWide`, `ShowOnChangeOf` survives the move into the pill, a one-row dialog foot at 375, the "More" tab styled as current; `Swipe.js` is the custom element `b-swipe` (`Tag.BSwipe`).
 - **A form in a dialog posts to its own action** (as dev bfb3e31): `DialogHost.js` uses the submitter's `formaction` only when the attribute is there; the walkthrough has a step for it.
+- **A dialog's form ids are made unique (decision 529):** `DialogHost.js` renames a form id of the card that the page under it also has and rewrites the card's `form=` attributes; the walkthrough step plants a decoy form with the same id.
 - **Settings areas by group (decision 528):** Personal first, other groups next, Administration last, the app's own areas before the base's in a group, so each heading stands once.
 
 ## 2.0.0-dev.71 (on dev; the release will be 2.0.0)
