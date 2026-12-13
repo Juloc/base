@@ -34,5 +34,5 @@ and 1440 px, light and dark, in English (DOC-04, DOC-05). The base's own four pi
 SHOTS_OUT=/tmp/base-pictures SHOTS_PAGES="start=/ settings=/settings catalog=/base/catalog" templates/app/screenshots.sh
 ```
 
-Then copy the four the README names (`start-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`) into `docs/screenshots/`
+Then copy the four the README names (`start-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`, and `desk-wide-light` from `/base/catalog/desk`) into `docs/screenshots/`
 and look at them: made-up data only (SEC-06).
