@@ -22,7 +22,7 @@ public sealed class IconSet(string file, bool filled)
 }
 
 /// <summary>
-/// The icon file of the server pages: one sprite with a <c>symbol</c> per icon and pack (<c>name</c> and <c>name-filled</c>), made once from the 0.x icon file (<c>icons.js</c>, in the history of the repository; the sprite is the source now) and served under the build id. This class only knows which names it holds, so a name that is not there stops the start and not the page.
+/// The icon file of the server pages: one sprite with a <c>symbol</c> per icon and pack (<c>name</c> and <c>name-filled</c>), made once from the 0.x icon file (<c>icons.js</c>, in the history of the repository; the sprite is the source now) and served under the build id. This class only knows which names it holds, so a name that is not there stops the start and not the page. The app's symbols are registered per process (one app per process; tests use unique names).
 /// </summary>
 public static partial class IconSprite
 {
