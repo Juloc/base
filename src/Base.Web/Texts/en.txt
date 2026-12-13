@@ -1171,3 +1171,7 @@ catalog.bar_stop = Shut down
 catalog.job.step.copy = The files are being copied
 catalog.job.step.copy.n = Copying file {done} of {total}
 catalog.job.step.check = The result is being checked
+licences.title = Licences
+licences.none = No library of someone else is shipped in the browser. The base itself brings only its fonts.
+licences.version = Version {version}
+licences.text = Licence text

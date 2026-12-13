@@ -13,7 +13,7 @@ What runs in an app besides our own code and Microsoft's .NET and ASP.NET Core (
 | SkiaSharp and SkiaSharp.NativeAssets.Linux.NoDependencies | decodes, turns and scales the pictures to read (OCR-01), only with `Base.Ocr` | MIT |
 | PdfPig | reads the text and the pictures of PDF files (OCR-01), only with `Base.Ocr` | Apache-2.0 |
 
-In the browser there is no third-party code at all: no framework, no library, nothing from another server. The only third-party file is the font below; the app serves it itself.
+The base itself ships no third-party code in the browser besides the fonts below, which the app serves itself. An app may vendor a browser library (decisions 420, 435, 450, 702); it must name it in its own `docs/THIRD-PARTY.md`, and the library carries its LICENSE and VERSION, checked at start. The page `/settings/licences` lists what an installation ships.
 
 ## Font
 

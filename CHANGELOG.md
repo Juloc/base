@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
+- **Licence and version of a vendored library (decisions 702 to 704).** `vendor/<library>/LICENSE` and `VERSION` are embedded beside `assets/v/<library>/` and checked at start (`VendorLicences.Read`; **Breaking** for an app that vendors a library: add both files, GUIDE "A browser library of someone else"); `Assets.Libraries`; the page `/settings/licences` (any signed-in person). `THIRD-PARTY.md` corrected.
 - **`ItemBar` (decision 652).** The bar over the pages of one item: a `Chips` switch or a bold name, a `Summary` fact for the phone, `Facts` (hidden below 900 px), the Live mark (`bar.live`) and icon `BarButton` links; `BarFact(key, words)` keeps the app's own texts. Rechner's `MachineBar` becomes a mapper to it. Nothing breaks.
 - **`JobPanel` (decision 679).** A long job on its page: `JobPanel(JobProgress? job, then, retry) { StepPrefix }` shows the step in words, "n of m" with a bar, the way on, the reason and "try again"; `JobPanel.Region(name, partAddress, stream, job, then, retry)` makes it live (`JobPanel.js` reloads at `done`, asks again every 3 s), `NoScriptRefresh(seconds)` refreshes without script. New texts `jobpanel.*` and `job.step.starting` (de, en); an app that has `job.step.starting` itself drops it. The registry of jobs stays the app's.
 
