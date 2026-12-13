@@ -975,6 +975,7 @@ passkey.none = Noch kein Passkey. Mit einem meldest du dich an und bestätigst m
 passkey.hint = Bis zu 20 Passkeys. Hinzufügen und Entfernen verlangt eine Bestätigung.
 passkey.full = Du hast 20 Passkeys, mehr gibt es nicht. Entferne einen, um einen anderen hinzuzufügen.
 passkey.no_address = Passkeys brauchen die Adresse dieser App. Eine Administration trägt sie unter Installation ein.
+passkey.no_address_plain = Passkeys brauchen die Adresse dieser App. Eine Administration trägt sie in den Einstellungen dieser App ein.
 passkey.created = Angelegt {date}
 passkey.used = zuletzt benutzt {when}
 passkey.never = noch nicht benutzt
