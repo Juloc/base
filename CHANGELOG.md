@@ -8,6 +8,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
 - **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
+- **The app template's `PageBudgetTests` fails on a page that answers an error (decision 608).** It skips only redirects (3xx) and 405; a 500, 404 or 403 for the administrator fails with the page's address. **Breaking for an app after `sync-base`:** a page that answered an error was green before and is red now; fix the page.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
