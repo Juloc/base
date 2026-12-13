@@ -96,7 +96,7 @@ internal sealed class PathThumbs(string dataFolder, PathApp app, RateLimit limit
         try
         {
             await using var opened = await app.OpenAsync(person, place, path, PathUse.Thumb, ct);
-            if (opened is null || opened.Length != entry.Size || opened.Length > MaxSource) return false;       // not the file that was looked at: no thumbnail of it
+            if (opened is null || opened.Length != entry.Size || PathLinks.Stamp(opened.Modified) != PathLinks.Stamp(entry.Modified) || opened.Length > MaxSource) return false;       // not the file that was looked at: no thumbnail of it
             var head = new byte[16];
             var n = await opened.Stream.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, ct);
             if (!FileKinds.IsImage(FileKinds.Sniff(head.AsSpan(0, n)))) return false;

@@ -37,6 +37,9 @@ public partial class PathFileTests
         /// <summary>What the app adds to the length of a stream it opens (an app that says one size and opens another): a test sets it.</summary>
         public long LieAboutLength { get; set; }
 
+        /// <summary>What the app adds to the modified time of a stream it opens (a file that changed between the look and the open): a test sets it.</summary>
+        public TimeSpan LieAboutModified { get; set; }
+
         /// <summary>While set, <see cref="OpenAsync"/> waits for it after it was noted: a test holds the renders of the thumbnails (their turns and places) as long as it wants.</summary>
         public TaskCompletionSource? Hold { get; set; }
 
@@ -78,7 +81,7 @@ public partial class PathFileTests
             if (Hold is { } hold) await hold.Task.WaitAsync(ct);
             if (Resolve(person, place, path, use) is not { } full) return null;
             var stream = new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true);
-            return new PathStream(stream, stream.Length + LieAboutLength);
+            return new PathStream(stream, stream.Length + LieAboutLength, File.GetLastWriteTimeUtc(stream.SafeFileHandle) + LieAboutModified);
         }
 
         public Task LinkChangedAsync(Guid person, string place, string path, bool made, int days, CancellationToken ct)

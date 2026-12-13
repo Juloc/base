@@ -152,7 +152,7 @@ internal static class PathShares
 
     /// <summary>
     /// The link's file opened AS ITS MAKER, or nothing for anything that is not that file now: the app must still show it as a file the maker may share, with the size and the time stored when the link was made (a link shares THAT content, not whatever is there later), and the stream it opens
-    /// must have that length (the length comes from the stream that is handed out, never from the earlier look). At most <see cref="PathShareStreams.Max"/> are open per maker: <c>Busy</c> says the maker has no place left. The caller disposes the stream and the place.
+    /// must have that length and that time (both come from the stream that is handed out, read from the opened handle, never from the earlier look: the file may change between the look and the open). At most <see cref="PathShareStreams.Max"/> are open per maker: <c>Busy</c> says the maker has no place left. The caller disposes the stream and the place.
     /// </summary>
     public static async Task<(PathStream? Stream, IDisposable? Place, bool Busy)> OpenAsync(PathApp app, PathShareStreams streams, PathLinkRow link, CancellationToken ct)
     {
@@ -164,7 +164,7 @@ internal static class PathShares
         try
         {
             opened = await app.OpenAsync(link.UserId, link.PlaceId, link.Path, PathUse.Share, ct);
-            if (opened is null || opened.Length != link.Size) return (null, null, false);
+            if (opened is null || opened.Length != link.Size || PathLinks.Stamp(opened.Modified) != PathLinks.Stamp(link.Modified)) return (null, null, false);
             var handed = opened;
             opened = null;
             var kept = place;

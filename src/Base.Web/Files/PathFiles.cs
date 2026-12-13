@@ -11,15 +11,17 @@ public enum PathUse { Thumb, Share }
 public sealed record PathEntry(long Size, DateTimeOffset Modified);
 
 /// <summary>
-/// A file opened by the app for reading: the stream, its length (the number the base trusts for the answer, never the earlier look) and what must be given back when it is done (<paramref name="owner"/>: a session, a connection). Disposing closes the stream first, then the owner.
+/// A file opened by the app for reading: the stream, its length and its modified time (both read from the OPENED handle, the numbers the base trusts for the answer, never the earlier look; the base refuses a file whose size or time differs from what <see cref="IPathFiles.StatAsync"/> said) and what must be given back when it is done (<paramref name="owner"/>: a session, a connection). Disposing closes the stream first, then the owner.
 /// </summary>
-public sealed class PathStream(Stream stream, long length, IAsyncDisposable? owner = null) : IAsyncDisposable
+public sealed class PathStream(Stream stream, long length, DateTimeOffset modified, IAsyncDisposable? owner = null) : IAsyncDisposable
 {
     private int _disposed;
 
     public Stream Stream => stream;
 
     public long Length => length;
+
+    public DateTimeOffset Modified => modified;
 
     public async ValueTask DisposeAsync()
     {
