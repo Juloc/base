@@ -304,3 +304,18 @@ His words on question 6: "in photos later search locations, tags and so on, or a
 Move to (b) only if (a) is measured too slow or too poor at fuzzy matching on real data (test F5).
 
 **Decided (13 Dec 2026):** the index is **PostgreSQL full text in each app** ("PostgreSQL in jeder App"), choice (a). Place names of photos ("Beide oder Land und Städte und ggf. Internet KI"): by default an offline list of countries and cities bundled with the app, so no position leaves the server; an optional finer lookup over the internet (a map service or the AI) is a switch, off by default, marked "positions leave the server", and a new outside service needs his yes when it is chosen.
+
+## 9. Forgiving typos, plain words and plain sentences
+
+His words: "search should forgive typos, somehow just good; simple words and simple sentences should give good results."
+
+**Without the AI (always works), all inside PostgreSQL 18, which every app already runs:**
+- **Words with stemming.** `german`, `english` and `indonesian` text search, so "Rechnungen" finds "Rechnung" and "invoices" finds "invoice". The person's language is tried first, then `simple`.
+- **Typos.** `pg_trgm` (ships with the official image and is a trusted extension, so each app's own database user may create it in a migration; no new image) gives a trigram index on titles, names and paths. When full text finds few hits, the word is also matched by similarity: "Zanarzt" finds "Zahnarzt", "Rehcnung" finds "Rechnung".
+- **Accents and umlauts.** `unaccent` (also in the image, trusted) folds "Müller" and "Muller", "café" and "cafe".
+- **Ranking for one or two plain words.** A hit in the title counts most, then the line, then the text; an exact word over a stemmed one over a similar one; newer before older at equal rank; prefix matching while typing ("zahn" finds "Zahnarzt").
+- **Simple sentences without the AI.** Filler words fall away (stop words), and a few plain patterns become filters by fixed rules: a year or month ("2024", "letzten Sommer", "im November"), a sum ("über 100 €"), a kind word ("Fotos", "Rechnung", "Aufgabe"). "Rechnung vom Zahnarzt" therefore already works as words.
+
+**With the AI (when the person's AI switch is on):** in JulOS's search box a sentence like "Fotos aus Rom letzten Sommer" goes to the AI once. The AI reads `search_kinds` and turns the sentence into one `query` per app (kind `files.photo`, place = Rome, taken between June and August of last year). The person sees the result and the filters the AI chose, and can remove them. With the switch off, or the AI away, the plain word search above answers.
+
+**Not in this step:** meaning search with embeddings (pgvector). It needs another PostgreSQL image (pgvector is not in the official one) and a model that makes embeddings for every entry. Bring it in only if the plain search and the AI's translation prove not good enough on real data.
