@@ -4756,3 +4756,27 @@ b-fullwindow > .fw-btn[hidden] { display: none; }
 .fw-btn.fw-on { position: fixed; z-index: calc(var(--z-full) + 1); top: calc(env(safe-area-inset-top) + var(--s2)); right: calc(env(safe-area-inset-right) + var(--s2)); background: var(--surface); box-shadow: var(--sh); }
 .fw-demo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); min-height: 8rem; padding: var(--s4); border-radius: var(--r-l); background: var(--surface-1); }
 .fill-demo { position: relative; overflow-x: hidden; overflow-y: auto; border-radius: var(--r-l); background: var(--surface); }
+/* ---- Calendar week parts (decisions 630-632) ---- */
+/* the all-day row above a day or a week: chips that wrap and keep a gap to the head or the rail; a long title is cut, its icon stays */
+.tg-allday { margin-bottom: 8px; }
+.tg-allday .chip { min-width: 0; max-width: 100%; }
+.tg-allday .chip-t { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-allday .chip > .icon, .tg-allday .chip > svg { flex: none; width: 1em; height: 1em; }
+.tg-allday .chip.neutral { gap: 4px; }
+/* the fill of a block is a share an app may set (--cat-fill); without it the kit's own 22 % */
+.tg-block { background: color-mix(in oklab, var(--cat, var(--accent)) var(--cat-fill, 22%), var(--surface)); }
+a.tg-block:hover { background: color-mix(in oklab, var(--cat, var(--accent)) calc(var(--cat-fill, 22%) + 12%), var(--surface)); }
+/* one to six days of a week: the columns of the head and the grid */
+.wk-n1 .wk-head, .wk-n1 .tg-week { grid-template-columns: 34px repeat(1, minmax(0, 1fr)); }
+.wk-n2 .wk-head, .wk-n2 .tg-week { grid-template-columns: 34px repeat(2, minmax(0, 1fr)); }
+.wk-n3 .wk-head, .wk-n3 .tg-week { grid-template-columns: 34px repeat(3, minmax(0, 1fr)); }
+.wk-n4 .wk-head, .wk-n4 .tg-week { grid-template-columns: 34px repeat(4, minmax(0, 1fr)); }
+.wk-n5 .wk-head, .wk-n5 .tg-week { grid-template-columns: 34px repeat(5, minmax(0, 1fr)); }
+.wk-n6 .wk-head, .wk-n6 .tg-week { grid-template-columns: 34px repeat(6, minmax(0, 1fr)); }
+/* three days or fewer: the columns are wide enough for the title (cut with an ellipsis) and the time on every width; seven days keep decision 364 */
+.wk-n1 .tg-week .tg-block, .wk-n2 .tg-week .tg-block, .wk-n3 .tg-week .tg-block { padding: 0 4px 0 8px; }
+.wk-n1 .tg-week .tg-block > b, .wk-n2 .tg-week .tg-block > b, .wk-n3 .tg-week .tg-block > b { position: static; width: auto; height: auto; margin: 0; overflow: hidden; clip-path: none; white-space: nowrap; text-overflow: ellipsis; }
+.wk-n1 .tg-week .tg-block > span, .wk-n2 .tg-week .tg-block > span, .wk-n3 .tg-week .tg-block > span { display: block; }
+/* a part for a phone only or a wide screen only (no script) */
+@media (min-width: 600px) { .only-phone { display: none; } }
+@media (max-width: 599px) { .only-wide { display: none; } }
