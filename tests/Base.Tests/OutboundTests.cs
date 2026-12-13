@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using Base.Core;
 using Base.Web.Net;
 using Xunit;
 
@@ -376,5 +377,272 @@ public sealed class OutboundTests
             finally { Outbound.TestResolve.Value = null; }
         }
         finally { listener.Stop(); }
+    }
+
+    // ---- BlockOwn: the server itself and the networks of its own interfaces (SEC-09, Remote decision 24); no real interface is read ----
+
+    private static IPNetwork Net(string cidr) => IPNetwork.Parse(cidr);
+    private static readonly IPNetwork[] OwnNets = [Net("192.0.2.0/24"), Net("2001:db8:1::/64")];       // "the database network" and an IPv6 one
+    private static readonly OutboundRules BlockOwnRules = new(AllowPrivate: true, BlockOwn: true);
+
+    private static T WithOwn<T>(IReadOnlyList<IPNetwork> own, Func<T> run)
+    {
+        Outbound.TestOwnNetworks.Value = () => own;
+        try { return run(); }
+        finally { Outbound.TestOwnNetworks.Value = null; }
+    }
+
+    [Fact]
+    public void BlockOwn_refuses_an_address_in_an_own_network_and_allows_another_private_network()
+    {
+        WithOwn(OwnNets, () =>
+        {
+            Assert.False(Outbound.IsAllowed(Ip("192_0_2_9"), BlockOwnRules));
+            Assert.False(Outbound.IsAllowed(Ip("2001:db8:1::5"), BlockOwnRules));
+            Assert.True(Outbound.IsAllowed(Ip("198_51_100_7"), BlockOwnRules));         // a LAN machine
+            Assert.True(Outbound.IsAllowed(Ip("10_20_30_40"), BlockOwnRules));
+            Assert.True(Outbound.IsAllowed(Ip("8_8_8_8"), BlockOwnRules));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void BlockOwn_refuses_the_loopback_even_with_private_allowed_and_even_without_own_networks()
+    {
+        WithOwn([], () =>
+        {
+            foreach (var a in new[] { "127_0_0_1", "127_8_8_8", "::1", "::ffff:127_0_0_1" })
+            {
+                Assert.False(Outbound.IsAllowed(Ip(a), BlockOwnRules), a);
+                Assert.True(Outbound.IsAllowed(Ip(a), Private), a);                      // without BlockOwn unchanged
+            }
+            Assert.True(Outbound.IsAllowed(Ip("198_51_100_7"), BlockOwnRules));         // an empty read blocks nothing else
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void An_exception_lifts_the_own_network_refusal_only()
+    {
+        var rules = BlockOwnRules with { OwnExceptions = [Net("192.0.2.0/25")] };
+        WithOwn(OwnNets, () =>
+        {
+            Assert.True(Outbound.IsAllowed(Ip("192_0_2_9"), rules));
+            Assert.False(Outbound.IsAllowed(Ip("192_0_2_200"), rules));                 // in the own network, outside the exception
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void An_exception_never_lifts_an_own_address_a_gateway_or_the_loopback()
+    {
+        // the LAN is excepted; the server's own address and its gateway (the /32 entries) and the loopback stay refused, the rest of the subnet passes
+        var rules = BlockOwnRules with { OwnExceptions = [Net("192.0.2.0/24"), Net("127.0.0.0/8"), Net("2001:db8:1::/64")] };
+        var own = new[] { Net("192.0.2.0/24"), Net("192.0.2.5/32"), Net("192.0.2.1/32"), Net("2001:db8:1::/64"), Net("2001:db8:1::5/128") };
+        WithOwn(own, () =>
+        {
+            Assert.False(Outbound.IsAllowed(Ip("192_0_2_5"), rules));                   // the server
+            Assert.False(Outbound.IsAllowed(Ip("192_0_2_1"), rules));                   // its gateway
+            Assert.False(Outbound.IsAllowed(Ip("::ffff:192_0_2_5"), rules));
+            Assert.False(Outbound.IsAllowed(Ip("2001:db8:1::5"), rules));
+            Assert.False(Outbound.IsAllowed(Ip("127_0_0_1"), rules));
+            Assert.False(Outbound.IsAllowed(Ip("::1"), rules));
+            Assert.True(Outbound.IsAllowed(Ip("192_0_2_9"), rules));                    // another machine of the LAN
+            Assert.True(Outbound.IsAllowed(Ip("2001:db8:1::9"), rules));
+            Assert.Equal("outbound.own_network", Outbound.CheckHost("192.0.2.5", 443, rules with { AllowLiterals = true }).Error!.Code);
+            return 0;
+        });
+    }
+
+    [Theory]
+    [InlineData("2002:c000:205::1")]                  // 6to4
+    [InlineData("2001:0:4136:e378:8000:63bf:3fff:fdd2")]   // Teredo
+    [InlineData("::ffff:0:c000:205")]                 // SIIT
+    public void BlockOwn_refuses_tunnel_addresses_outright_even_with_an_exception(string address)
+    {
+        var rules = BlockOwnRules with { OwnExceptions = [Net("2002::/16"), Net("2001::/32"), Net("::ffff:0:0:0/96")] };
+        WithOwn([], () =>
+        {
+            Assert.False(Outbound.IsAllowed(Ip(address), rules), address);
+            Assert.True(Outbound.IsAllowed(Ip(address), Private), address);             // not BlockOwn: as before
+            Assert.Equal("outbound.own_network", Outbound.CheckHost("[" + address + "]", 443, rules with { AllowLiterals = true }).Error!.Code);
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void A_failed_or_partial_read_of_the_interfaces_never_replaces_a_good_list_and_is_not_kept_without_one()
+    {
+        var calls = 0;
+        var step = 0;
+        var good = new List<IPNetwork> { Net("192.0.2.0/24") };
+        var partial = new List<IPNetwork> { Net("198.51.100.0/24") };
+        var cache = new Outbound.OwnNetworkCache(() => { calls++; return step switch { 0 => (partial, false), 1 => (good, true), 2 => (partial, false), _ => ([], true) }; }, TimeSpan.FromHours(1));
+        var first = cache.Get();                 // nothing good yet: served once, failing closed (every private range counts as own)
+        Assert.Contains(partial[0], first);
+        Assert.All(Outbound.OwnNetworkCache.Unread, n => Assert.Contains(n, first));
+        step = 1;
+        Assert.Same(good, cache.Get());          // read again (the failed one was not kept), now kept
+        Assert.Equal(2, calls);
+        Assert.Same(good, cache.Get());          // from the cache: no read
+        Assert.Equal(2, calls);
+        var again = new Outbound.OwnNetworkCache(() => { calls++; return step == 2 ? (partial, false) : (good, true); }, TimeSpan.Zero);
+        step = 1; Assert.Same(good, again.Get());
+        step = 2; Assert.Same(good, again.Get());    // the read is due, fails, and the last good list stays
+    }
+
+    [Fact]
+    public void A_prefix_of_0_or_an_invalid_one_falls_back_to_the_ipv4_mask_and_then_to_the_address()
+    {
+        var a = Ip("192_0_2_5");
+        Assert.Equal(24, Outbound.EffectivePrefix(a, 24, null));
+        Assert.Equal(24, Outbound.EffectivePrefix(a, 0, IPAddress.Parse(WebPushTests.Dotted("255_255_255_0"))));
+        Assert.Equal(20, Outbound.EffectivePrefix(a, 99, IPAddress.Parse(WebPushTests.Dotted("255_255_240_0"))));
+        Assert.Equal(32, Outbound.EffectivePrefix(a, 0, null));
+        Assert.Equal(32, Outbound.EffectivePrefix(a, 0, IPAddress.Any));
+        Assert.Equal(128, Outbound.EffectivePrefix(Ip("2001:db8:1::5"), 0, null));
+    }
+
+    [Fact]
+    public void An_exception_never_lifts_link_local_metadata_multicast_any_or_the_refusal_of_a_private_address()
+    {
+        var everything = new[] { Net("0.0.0.0/0"), Net("::/0") };
+        var own = new[] { Net("0.0.0.0/0"), Net("::/0") };
+        var rules = new OutboundRules(AllowPrivate: true, BlockOwn: true, OwnExceptions: everything);
+        var publicOnly = new OutboundRules(AllowPrivate: false, BlockOwn: true, OwnExceptions: everything);
+        WithOwn(own, () =>
+        {
+            foreach (var a in new[] { "169_254_1_1", "169_254_169_254", "fe80::1", "fd00:ec2::254", "224_0_0_1", "ff02::1", "0.0.0.0", "::", "100_100_100_200", "192_0_0_192", "::ffff:169_254_169_254" })
+                Assert.False(Outbound.IsAllowed(Ip(a), rules), a);
+            foreach (var a in new[] { "192_0_2_9", "10_0_0_5", "127_0_0_1", "::1", "198_51_100_7" })
+                Assert.False(Outbound.IsAllowed(Ip(a), publicOnly), a);                 // AllowPrivate=false stays refused
+            Assert.True(Outbound.IsAllowed(Ip("8_8_8_8"), publicOnly));                  // a public address that is excepted passes
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void An_IPv4_address_inside_an_IPv6_one_is_judged_unwrapped_against_the_own_networks()
+    {
+        WithOwn(OwnNets, () =>
+        {
+            Assert.False(Outbound.IsAllowed(Ip("::ffff:192_0_2_9"), BlockOwnRules));
+            Assert.False(Outbound.IsAllowed(Ip("64|ff9b::c000:209"), BlockOwnRules));    // NAT64 around 192.0.2.9
+            Assert.True(Outbound.IsAllowed(Ip("::ffff:198_51_100_7"), BlockOwnRules));
+            Assert.True(Outbound.IsAllowed(Ip("::ffff:192_0_2_9"), BlockOwnRules with { OwnExceptions = [Net("192.0.2.9/32")] }));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void A_typed_number_in_an_own_network_has_its_own_code()
+    {
+        var rules = BlockOwnRules with { AllowLiterals = true };
+        WithOwn(OwnNets, () =>
+        {
+            Assert.Equal("outbound.own_network", Outbound.CheckHost("192.0.2.9", 443, rules).Error!.Code);
+            Assert.Equal("outbound.own_network", Outbound.CheckHost("[2001:db8:1::5]", 443, rules).Error!.Code);
+            Assert.Equal("outbound.own_network", Outbound.CheckHost("127.0.0.1", 443, rules).Error!.Code);
+            Assert.True(Outbound.CheckHost("198.51.100.7", 443, rules).Ok);
+            Assert.Equal("outbound.private", Outbound.CheckHost(WebPushTests.Dotted("169_254_169_254"), 443, rules).Error!.Code);
+            Assert.Equal("outbound.private", Outbound.CheckHost("127.0.0.1", 443, rules with { AllowPrivate = false }).Error!.Code);
+            Assert.True(Outbound.CheckHost("192.0.2.9", 443, rules with { OwnExceptions = [Net("192.0.2.0/24")] }).Ok);
+            return 0;
+        });
+    }
+
+    [Fact]
+    public async Task A_name_with_an_own_and_a_LAN_address_is_refused_as_a_whole_with_the_own_network_code()
+    {
+        var lan = IPAddress.Parse("198.51.100.7");
+        Outbound.TestOwnNetworks.Value = () => OwnNets;
+        Outbound.TestResolve.Value = _ => [lan, Ip("192_0_2_9")];
+        try
+        {
+            foreach (var rules in new[] { BlockOwnRules, BlockOwnRules with { OwnExceptions = [Net("203.0.113.0/24")] } })
+            {
+                Assert.Equal("outbound.own_network", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("db.example.com", 5432, rules, default))).Code);
+                var (body, refused) = await GetAsync(rules, "https://db.example.com/", lan, Ip("192_0_2_9"));
+                Assert.Null(body);
+                Assert.Equal("outbound.own_network", ((OutboundRefusedException)refused!.GetBaseException()).Code);
+            }
+            // only own addresses, with SkipRefused: still refused with the same code
+            Outbound.TestResolve.Value = _ => [Ip("192_0_2_9")];
+            Assert.Equal("outbound.own_network", (await Assert.ThrowsAsync<OutboundRefusedException>(() => Outbound.ConnectAsync("db.example.com", 5432, BlockOwnRules with { SkipRefused = true }, default))).Code);
+        }
+        finally { Outbound.TestResolve.Value = null; Outbound.TestOwnNetworks.Value = null; }
+    }
+
+    [Fact]
+    public void With_skip_refused_and_BlockOwn_only_the_addresses_that_pass_are_used()
+    {
+        var lan = IPAddress.Parse("198.51.100.7");
+        var mixed = new[] { Ip("192_0_2_9"), lan, IPAddress.Loopback };
+        WithOwn(OwnNets, () =>
+        {
+            Assert.Equal([lan], Outbound.Select(mixed, BlockOwnRules with { SkipRefused = true }, plain: false));
+            Assert.Empty(Outbound.Select(mixed, BlockOwnRules, plain: false));                              // as a whole refused
+            Assert.Empty(Outbound.Select([Ip("192_0_2_9"), IPAddress.Loopback], BlockOwnRules with { SkipRefused = true }, plain: false));
+            Assert.Equal(mixed, Outbound.Select(mixed, Private with { SkipRefused = true }, plain: false)); // without BlockOwn all pass
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void Without_BlockOwn_nothing_changes_whatever_the_own_networks_and_exceptions_are()
+    {
+        WithOwn(OwnNets, () =>
+        {
+            foreach (var a in new[] { "192_0_2_9", "127_0_0_1", "::1", "198_51_100_7", "8_8_8_8", "169_254_1_1" })
+            {
+                Assert.Equal(Outbound.IsAllowed(Ip(a), Private), Outbound.IsAllowed(Ip(a), new OutboundRules(AllowPrivate: true, OwnExceptions: [Net("192.0.2.0/24")])));
+                Assert.Equal(Outbound.IsAllowed(Ip(a), Public), Outbound.IsAllowed(Ip(a), new OutboundRules(BlockOwn: false)));
+            }
+            Assert.True(Outbound.IsAllowed(Ip("192_0_2_9"), Private));
+            Assert.True(Outbound.IsAllowed(Ip("127_0_0_1"), Private));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void ParseNetworks_reads_networks_and_single_addresses_and_names_every_wrong_entry()
+    {
+        var good = Outbound.ParseNetworks("192.0.2.0/24, 198.51.100.7  2001:db8::/32\n2001:db8::1\r\n 10.0.0.0/8,");
+        Assert.True(good.Ok);
+        Assert.Equal(["192.0.2.0/24", "198.51.100.7/32", "2001:db8::/32", "2001:db8::1/128", "10.0.0.0/8"], good.Value.Select(n => n.ToString()));
+        Assert.Equal("192.0.2.0/24", Outbound.ParseNetworks("192.0.2.77/24").Value[0].ToString());       // host bits are cleared
+        Assert.Empty(Outbound.ParseNetworks("").Value);
+        Assert.Empty(Outbound.ParseNetworks("  , \n").Value);
+
+        var nonsense = WebPushTests.Dotted("999_1_1_1");
+        var bad = Outbound.ParseNetworks($"192.0.2.0/24 example.com 10.0.0.0/33 {nonsense} 192.0.2.0/ ::1/129 fe80::1%eth0 198.51.100.0/-1");
+        Assert.False(bad.Ok);
+        Assert.Equal("outbound.networks", bad.Error!.Code);
+        Assert.Equal(ErrorKind.Invalid, bad.Error.Kind);
+        Assert.Equal(["10.0.0.0/33", "192.0.2.0/", "198.51.100.0/-1", nonsense, "::1/129", "example.com", "fe80::1%eth0"], bad.Error.Fields!.Keys.Order(StringComparer.Ordinal));
+        Assert.All(["example.com", "10.0.0.0/33", nonsense], w => Assert.Contains(w, bad.Error.Message));
+        Assert.DoesNotContain("192.0.2.0/24", bad.Error.Message);
+    }
+
+    [Fact]
+    public void ParseNetworks_refuses_loose_forms_wide_prefixes_loopback_and_IPv4_inside_IPv6()
+    {
+        foreach (var entry in new[] { "192.0.2", "10", WebPushTests.Dotted("3232235777"), WebPushTests.Dotted("0x7f_0_0_1"), WebPushTests.Dotted("010_0_0_1"), "10.0.0.0/7", "0.0.0.0/0", "::/0", "2001:db8::/15",
+                     "127.0.0.0/8", "127.0.0.1", "::1", "::/16", "::ffff:192.0.2.1", "::ffff:c000:201", "64:ff9b::c000:201", "::c000:201", "192.0.2.1/24/1" })
+        {
+            var result = Outbound.ParseNetworks("198.51.100.0/24 " + entry);
+            Assert.False(result.Ok, entry);
+            Assert.Equal("outbound.networks", result.Error!.Code);
+            Assert.Equal([entry], result.Error.Fields!.Keys);
+        }
+        Assert.True(Outbound.ParseNetworks("10.0.0.0/8 2001:db8::/16 192.0.2.1 2001:db8::5").Ok);
+    }
+
+    [Fact]
+    public void ParseNetworks_takes_at_most_50_entries()
+    {
+        string List(int n) => string.Join(',', Enumerable.Range(1, n).Select(i => $"192.0.2.{i}"));
+        Assert.Equal(50, Outbound.ParseNetworks(List(50)).Value.Count);
+        Assert.Equal("outbound.networks", Outbound.ParseNetworks(List(51)).Error!.Code);
     }
 }
