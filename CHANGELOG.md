@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
+- **`JobPanel` (decision 679).** A long job on its page: `JobPanel(JobProgress? job, then, retry) { StepPrefix }` shows the step in words, "n of m" with a bar, the way on, the reason and "try again"; `JobPanel.Region(name, partAddress, stream, job, then, retry)` makes it live (`JobPanel.js` reloads at `done`, asks again every 3 s), `NoScriptRefresh(seconds)` refreshes without script. New texts `jobpanel.*` and `job.step.starting` (de, en); an app that has `job.step.starting` itself drops it. The registry of jobs stays the app's.
+
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 
 - **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
