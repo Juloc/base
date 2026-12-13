@@ -1176,3 +1176,12 @@ catalog.bar_stop = Shut down
 catalog.job.step.copy = The files are being copied
 catalog.job.step.copy.n = Copying file {done} of {total}
 catalog.job.step.check = The result is being checked
+
+# post and swap, bottom sheet and add bar (decisions 627, 628)
+catalog.swap.refresh = Write it again
+catalog.swap.tick = Tick (swaps too)
+catalog.swap.written = Written {count} times since the app started
+catalog.sheet.open = Open the sheet
+catalog.sheet.title = A sheet over its page
+catalog.sheet.send = Send
+catalog.addbar.label = Add something

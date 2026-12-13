@@ -245,6 +245,22 @@ page.Add(new Deferred("/items/counts", 40, 40));      // 40 px for one row of nu
 
 The part is asked after the page, counted as its own request, and has 100 ms. Without script its place is a plain link to the part's address (PAGE-01). The page never jumps when it arrives (SHELL-02).
 
+## Post and swap, the bottom sheet and the add bar (decisions 627, 628)
+
+**A form that posts in the background (decision 627).** Name the parts of the page the answer changes, mark them, and say it on the form; without script it is the plain post that leads back (PAGE-01):
+
+```csharp
+new SwapPart("today-groups", groups)                                   // data-swap="today-groups", written by the server, the same on every load
+new Form("/today/add", field, button) { SwapParts = ["today-groups", "today-side"] }
+new TickButton(action, done, "tick.label") { SwapParts = ["today-groups", "today-side"] }   // or TickButton.Write(ref h, ..., swapParts: names) in a list
+```
+
+With script the form posts the same body (the token field stays, SEC-04), the redirect is followed, each named part the answer and the page both carry is replaced, the scroll place and the focus stay, the answer's toast is shown (its Undo swaps too) and said in a polite live region, and the menu's counts (`.nav-badge`) are taken over. A fault before the post is sent: the form is sent as it is; after it (the request was made, a rejected fetch or an answer without the parts): the current page is opened with a get, never a second post. A page answer of any status is swapped (field errors of a 4xx page show in their part). An element you write yourself takes the name with `Swap.PartAttr`. Names are `a-z 0-9 . _ -`, at most 40 characters, at most 20 per form.
+
+**A sheet over its page (decision 628).** `new BottomSheet("quick-add", "up.add", content)` writes a hidden sheet; any link to `#quick-add` opens it (`BottomSheet.Opener(id)`), by `:target`, so it works without script; the scrim and the close button are links to `#`. A phone gets a card rising from the bottom over the pill, from 600 px a centred card. `new AddBar("quick-add", "up.add")` is the add bar of a phone: a wide link with the round plus, fixed above the pill (a plain bar on a wide window); write it and the sheet side by side. A BottomSheet stands outside the swapped parts (a sheet inside one would be replaced while open); a swap form inside the sheet closes it before its parts are swapped.
+
+**How Todo switches.** `TickInPlace` (component and `TickInPlace.js`) goes: the lists carry `SwapPart` names (the old selectors `.today-groups`, `.today-side`, `.day-line`, `.table-bar-head`, `.explorer-main`, `b-table` become names) and the tick forms, the toast's Undo and the add forms say `SwapParts`; nothing else posts by script. `AddBar` and the `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar` rules of `app.css` go: Todo writes `new AddBar("quick-add", "up.add")` and `new BottomSheet("quick-add", "up.add", quickForm)`; the base uses the same class names, so only Todo's own `.qa-input`, `.qa-mirror`, `.qa-chips` stay in `app.css`, and `QuickAdd.js` stays Todo's own domain logic (it marks the words of the line). The base's sheet has a head with a title and a close button, and a body of the kit's padding.
+
 ## Budgets
 
 Every page has four: service calls, trips to the database, HTML size, and server time.

@@ -4,6 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.6 (on dev; the release will be 2.0.1)
+
+*Two parts that replace Todo's stopgaps (decisions 627, 628).*
+
+- **Post and swap.** `Form.SwapParts` and `TickButton.SwapParts` (also the `swapParts` argument of the static `TickButton.Write`) name the parts of the page an in-the-background post swaps; `SwapPart(name, ...)` and `Swap.PartAttr` mark them; the script `c/Swap.js` (`<b-swap>`) posts the form's own body with its token, follows the redirect, swaps the parts, keeps scroll and focus, shows the answer's toast and the menu's counts, and falls back to the plain post. Without script nothing changes. Nothing breaks.
+- **Bottom sheet and add bar.** `BottomSheet(id, titleKey, content)` and `AddBar(sheetId, labelKey)`; the sheet opens by a link to `#id` (`:target`), on a phone from the bottom over the pill, from 600 px a centred card; `c/BottomSheet.js` adds Escape, focus and the scroll place. New classes in `kit.css`: `.quick-sheet`, `.qa-scrim`, `.qa-card`, `.add-bar`, `.swap-part`. **An app that already has its own `.quick-sheet`, `.qa-card` or `.add-bar` rules (Todo) takes them out when it switches**, or the two sets meet.
+- Catalogue: "Post and swap", "Bottom sheet", "Add bar".
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
