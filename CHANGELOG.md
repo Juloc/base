@@ -4,11 +4,19 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.7 (on dev; the release will be 2.0.1)
+
+- **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 723, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). Nothing breaks.
+
+## 2.0.1-dev.6 (on dev; the release will be 2.0.1)
+
+- **The check blocks only on the build, the tests and security (decision 725).** `check.sh` is red for the build, the tests, the migration and the base's guards; the walkthrough's faults (layout shifts, page times, budgets, a page wider than its window, console errors) and a stale rules index are warnings under their step, counted in the last line. **For apps:** `base/tools/check.sh` comes with the sync; to make your page budgets a warning too, take the new `templates/app/tests/PageBudgetTests.cs` (it writes a page over its budget to `BASE_BUDGET_REPORT` instead of failing).
+- **PAGE-01: script is allowed for Remote, the desktop and where it makes a lot of sense (decision 726)**, named with one sentence of reason in the app's `docs/DECISIONS.md`.
+- **CODE-07: an app chat builds a missing shared part directly in the base on its own branch; the base chief merges it the same day; nothing is built twice (decision 727, replacing 574).**
+
 ## 2.0.1-dev.5 (on dev; the release will be 2.0.1)
 
 *The parts Finanzen and Rechner wait for, and the gap of a tag (the second chief's bundle 1).*
-
-- **Outbound guard: `BlockOwn` and `OwnExceptions` (decision 723, SEC-09).** `OutboundRules` gets two optional last parameters: with `BlockOwn` the server itself (127/8, ::1) and every network of its own interfaces (read at most every 30 s) are refused with the new code `outbound.own_network` (text `err.outbound.own_network`, de and en), other private networks stay allowed with `AllowPrivate`; `OwnExceptions` (a list of `IPNetwork`) lifts only that refusal. `Outbound.ParseNetworks(text)` reads an administrator's list (CIDRs or single addresses, at most 50, error `outbound.networks` with text `err.outbound.networks`). Nothing breaks.
 
 - **`ItemBar` (decision 652).** The bar over the pages of one item: a `Chips` switch or a bold name, a `Summary` fact for the phone, `Facts` (hidden below 900 px), the Live mark (`bar.live`) and icon `BarButton` links; `BarFact(key, words)` keeps the app's own texts. Rechner's `MachineBar` becomes a mapper to it. Nothing breaks.
 
