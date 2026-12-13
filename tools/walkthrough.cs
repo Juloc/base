@@ -40,6 +40,16 @@ if (args.Length >= 2 && args[0] == "--parse-pages")
     foreach (var path in parsed.Paths) { var (status, rest) = SplitStatus(path); Console.WriteLine(status == 200 ? path : $"{rest} expects {status}"); }
     return 0;
 }
+// the choice of the page for the phone-pill check alone, for a test: a start page without a pill and a second page with one
+if (args.Length >= 1 && args[0] == "--pill-page")
+{
+    var withPill = new Dictionary<string, string> { ["/"] = "none", ["/second"] = "pill", ["/third"] = "pill" };
+    var (frame, path) = await FirstShellPage(["/", "/second", "/third"], p => Task.FromResult(withPill[p]));
+    Console.WriteLine($"{frame} {path}");
+    var (none, nowhere) = await FirstShellPage(["/", "/x"], _ => Task.FromResult("none"));
+    Console.WriteLine($"{none} {nowhere ?? "-"}");
+    return 0;
+}
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
 var address = args[0].TrimEnd('/');
 var output = args[1];
@@ -829,9 +839,18 @@ var skippedBehaviours = new List<string>();
         await SetView(375, 812);
         await Behave("the pill of a phone has at most five slots and does not scroll, on every page", async expect =>
         {
-            await Open(address + "/");
-            // an app with the top bar (decision 438) has no places in a pill: nothing to check (decision 462)
-            if (await Eval("String(!!document.querySelector('.shell.topbar'))") == "true") return;
+            // the start page may be a desk home without a pill (a launcher and a dock): the first page of the list that has one is looked at (decision 609)
+            var candidates = new[] { startPath }.Concat(pageList.Paths.Select(l => SplitStatus(l)).Where(l => l.Status == 200 && l.Path.StartsWith('/') && !l.Path.Contains("{{", StringComparison.Ordinal)).Select(l => l.Path));
+            var (frame, _) = await FirstShellPage(candidates, async path =>
+            {
+                await Open(address + path);
+                // an app with the top bar (decision 438) has no places in a pill: nothing to check (decision 462)
+                if (await Eval("String(!!document.querySelector('.shell.topbar'))") == "true") return "topbar";
+                return await Eval("String(!!document.querySelector('.shell-tabs a.tab'))") == "true" ? "pill" : "none";
+            });
+            if (frame == "topbar") return;
+            expect(frame == "pill", "no page of the start page and the pages list shows the pill of the phone, and the app has no top bar");
+            if (frame != "pill") return;
             var hrefs = (await Q("[...document.querySelectorAll('.shell-tabs a.tab')].map(a => a.getAttribute('href'))")) as JsonArray;
             expect(hrefs is { Count: > 0 }, "the pill of the phone has no place");
             // at most five slots (decision 477): the fifth is "More" when there are more places; the row never scrolls
@@ -1399,6 +1418,14 @@ static PageList ReadPageList(IEnumerable<string> lines, bool inBase)
         paths.Add(line);
     }
     return new PageList(start, own, paths);
+}
+
+// the first page that shows a shell: "topbar" (an app with the top bar, no pill) or "pill" (the pill of a phone); "none" when no page shows one. The pages are looked at in order and the walk stops at the first.
+static async Task<(string Frame, string? Path)> FirstShellPage(IEnumerable<string> paths, Func<string, Task<string>> look)
+{
+    foreach (var path in paths.Distinct())
+        if (await look(path) is var frame && frame != "none") return (frame, path);
+    return ("none", null);
 }
 
 // "403 /path" is a page that answers that status on purpose (a 4xx or 5xx from 400 to 599); anything else is the path alone, expected to answer 200

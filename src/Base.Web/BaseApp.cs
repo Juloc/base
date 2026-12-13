@@ -19,7 +19,7 @@ namespace Base.Web;
 internal sealed class WebClientReader : IClientReader
 {
     public ClientInfo Read(HttpContext ctx) =>
-        new(ClientAddress.Key(ctx.Connection.RemoteIpAddress), ctx.Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null, ClientInfo.Plain(ctx.Connection.RemoteIpAddress));
+        new(ClientAddress.Key(ctx.Connection.RemoteIpAddress), ctx.Request.Headers.UserAgent.ToString() is { Length: > 0 } agent ? agent : null, ClientInfo.Plain(ctx.Connection.RemoteIpAddress), Host: ClientInfo.HostOf(ctx.Request));
 }
 
 /// <summary>

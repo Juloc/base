@@ -3,6 +3,8 @@ using Base.Data;
 using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 
 namespace Base.Tests;
 
@@ -197,5 +199,31 @@ public class BinTests
     public async Task A_table_name_with_anything_but_lower_case_letters_digits_and_underscores_is_refused(string table)
     {
         await Assert.ThrowsAsync<ArgumentException>(() => Bin.PurgeAsync(null!, table, DateTimeOffset.UtcNow, Ct));
+    }
+
+    /// <summary>A clock that throws a timeout's exception on its first reading, then goes on; it counts the readings (one per round and table).</summary>
+    private sealed class TimeoutOnceClock : TimeProvider
+    {
+        private int _reads;
+        public TaskCompletionSource Second { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public override DateTimeOffset GetUtcNow()
+        {
+            var n = Interlocked.Increment(ref _reads);
+            if (n == 1) throw new TaskCanceledException("a timeout, not the end of the server");
+            Second.TrySetResult();
+            return DateTimeOffset.UtcNow;
+        }
+    }
+
+    [Fact]
+    public async Task A_timeout_in_one_round_does_not_end_the_worker_the_next_round_runs()
+    {
+        var clock = new TimeoutOnceClock();
+        // nothing listens on port 1: the second round fails at once with a connection fault, which is logged too
+        await using var unreachable = NpgsqlDataSource.Create("Host=127.0.0.1;Port=1;Timeout=1;Username=x;Password=x;Database=x");
+        using var worker = new BinPurgeWorker(unreachable, clock, new BinTables(["sk_items"]), NullLogger<BinPurgeWorker>.Instance, TimeSpan.FromMilliseconds(20));
+        await worker.StartAsync(Ct);
+        try { await clock.Second.Task.WaitAsync(TimeSpan.FromSeconds(10), Ct); }
+        finally { await worker.StopAsync(CancellationToken.None); }
     }
 }
