@@ -9,7 +9,7 @@ public class OptionsPartsTests
 {
     private static readonly (string, string)[] Words =
     [
-        ("t.title", "Title <&>"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("t.name", "Name {name}"), ("common.cancel", "Cancel"), ("common.delete", "Delete"), ("common.close", "Close"), ("speak.label", "Speak"), ("speak.no_voice", "No voice"),
+        ("t.title", "Title <&>"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("t.name", "Name {name}"), ("common.cancel", "Cancel"), ("common.delete", "Delete"), ("common.close", "Close"), ("speak.label", "Speak"), ("toggle.on", "is on"), ("toggle.off", "is off"), ("speak.no_voice", "No voice"),
     ];
 
     private static string R(IComponent c, string? token = null)
@@ -40,19 +40,25 @@ public class OptionsPartsTests
     }
 
     [Fact]
-    public void A_toggle_chip_is_one_submit_button_that_says_its_state_and_sends_its_choice_without_script()
+    public void Toggle_chips_flip_only_their_own_name_and_keep_every_other_value_and_say_their_state_without_aria_pressed()
     {
-        var off = R(new Form("/day", new HiddenField("d", "<1>"), new ToggleChip("family", "t.b", on: false)) { Get = true, Layout = "" }, "tok");
-        Assert.StartsWith("<form method=\"get\" action=\"/day\">", off);
-        Assert.DoesNotContain("_token", off);
-        Assert.Contains("<button class=\"chip\" type=\"submit\" aria-pressed=\"false\" name=\"family\" value=\"1\">Beta</button>", off);
-        // on: pressed, and it sends nothing, so the form comes back without the choice
-        var on = R(new ToggleChip("family", "t.b", on: true) { FormId = "f\"1" });
-        Assert.Contains("class=\"chip on\"", on);
-        Assert.Contains("aria-pressed=\"true\"", on);
-        Assert.Contains("form=\"f&quot;1\"", on);
-        Assert.DoesNotContain("name=", on);
-        Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script", off + on);
+        var q = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?q=a%26b&tag=x&tag=y&family=1");
+        var family = ToggleChip.Flip("/day", q, "family");
+        Assert.True(family.On);
+        Assert.Equal("/day?q=a%26b&tag=x&tag=y", family.Href);                    // off again: its name goes, the search and both tags stay
+        var done = ToggleChip.Flip("/day", q, "done");
+        Assert.False(done.On);
+        Assert.Equal("/day?q=a%26b&tag=x&tag=y&family=1&done=1", done.Href);      // on: its name is added, family stays
+        Assert.Equal(("/day?done=1", false), ToggleChip.Flip("/day", Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(""), "done"));
+        Assert.Equal(("/day", true), ToggleChip.Flip("/day", Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery("?done=1"), "done"));
+        Assert.StartsWith("/evil.example", ToggleChip.Flip("//evil.example", q, "family").Href);
+        Assert.DoesNotContain("//evil", ToggleChip.Flip("//evil.example", q, "family").Href);
+        var on = R(new ToggleChip("/day?q=1", "t.b", on: true) { IconName = Ic.User });
+        Assert.StartsWith("<a class=\"chip on\" href=\"/day?q=1\">", on);
+        Assert.DoesNotContain("aria-pressed", on);
+        Assert.Contains("<span class=\"sr-only\">is on</span>", on);
+        Assert.Contains("<span class=\"sr-only\">is off</span>", R(new ToggleChip("/day", "t.b", on: false)));
+        Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script|<form", on);
     }
 
     [Fact]
@@ -80,5 +86,9 @@ public class OptionsPartsTests
         Assert.Contains("<span class=\"speak-hint muted\" hidden role=\"status\">No voice</span>", html);
         Assert.DoesNotMatch(@"\son[a-z]+=|\sstyle=|<script", html);
         Assert.Throws<ArgumentException>(() => R(new SpeakButton("x", "id\" onclick=\"x")));
+        Assert.Throws<ArgumentException>(() => R(new SpeakButton("x", "id\n")));         // \z, not $: a newline at the end is no language
+        Assert.Throws<ArgumentException>(() => R(new SpeakButton("x", "i")));
+        Assert.Contains("data-lang=\"en-u-ca-gregory\"", R(new SpeakButton("x", "en-u-ca-gregory")));
+        Assert.Contains("data-lang=\"zh-Hant-TW\"", R(new SpeakButton("x", "zh-Hant-TW")));
     }
 }
