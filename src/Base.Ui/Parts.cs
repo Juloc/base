@@ -419,16 +419,33 @@ public sealed class Confirm(string titleKey, string questionKey, string? questio
     public (string Name, string Value)[]? QuestionValues { get; init; }
 
     /// <summary>
+    /// Typed values of the question (decision 692): a date, a moment, a number are written in the reader's language and zone when the page is written ("Delete the booking of {day}?", "{amount} is paid back"); each is encoded.
+    /// Used instead of <c>QuestionValues</c> or with it (a name in both takes the typed value).
+    /// </summary>
+    public (string Name, Shown Value)[]? QuestionShown { get; init; }
+
+    /// <summary>
     /// The icon of the button, named by the caller (<see cref="Ic.Trash"/> for a delete). Null: a danger button has none (it may be "Switch off" or "Block", where a bin is wrong), another button has the tick.
     /// </summary>
     public string? IconName { get; init; }
 
-    private sealed class Question(string key, string? name, string? value, (string Name, string Value)[]? values) : IComponent
+    private sealed class Question(string key, string? name, string? value, (string Name, string Value)[]? values, (string Name, Shown Value)[]? shown) : IComponent
     {
         public void Write(ref Html h)
         {
             h.Open(Tag.P); h.Class("muted"u8);
-            if (values is not null) h.T(key, values); else if (name is not null && value is not null) h.T(key, name, value); else h.T(key);
+            if (shown is not null)
+            {
+                // the typed values are written now, in the reader's language and zone; a typed value wins over a word of the same name
+                var all = new List<(string Name, string Value)>();
+                foreach (var (n, v) in shown) all.Add((n, h.Show(v)));
+                if (values is not null) foreach (var w in values) if (!all.Exists(a => a.Name == w.Name)) all.Add(w);
+                if (name is not null && value is not null && !all.Exists(a => a.Name == name)) all.Add((name, value));
+                h.T(key, all.ToArray());
+            }
+            else if (values is not null) h.T(key, values);
+            else if (name is not null && value is not null) h.T(key, name, value);
+            else h.T(key);
             h.Close(Tag.P);
         }
     }
@@ -438,8 +455,10 @@ public sealed class Confirm(string titleKey, string questionKey, string? questio
         const string id = "confirm-form";
         var hidden = new IComponent[Fields.Count];
         for (var i = 0; i < hidden.Length; i++) hidden[i] = new HiddenField(Fields[i].Name, Fields[i].Value);
+        // a refusal that belongs to no field (PageResult.Again(err)) stands on top of the question, in words (decision 693), as a ConfirmDialog does; the form then writes none of its own
+        var problem = h.Posted?.ClaimNotice(id);
         new DialogCard(titleKey, cancelHref,
-            [new Question(questionKey, questionName, questionValue, QuestionValues), new Form(action, hidden) { Id = id, Layout = "" }],
+            [new ProblemNotice(problem), new Question(questionKey, questionName, questionValue, QuestionValues, QuestionShown), new Form(action, hidden) { Id = id, Layout = "" }],
             [],
             [new LinkButton(cancelHref, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button(confirmKey, danger ? ButtonKind.Danger : ButtonKind.Primary) { FormId = id, IconName = IconName ?? (danger ? null : Ic.Check) }],
             size: 's') { TitleValues = TitleValues }.Write(ref h);

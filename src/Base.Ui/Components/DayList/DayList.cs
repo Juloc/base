@@ -29,6 +29,13 @@ public static class DayLabel
         Span<char> b = stackalloc char[Format.BufferSize];
         h.Text(b[..Format.ShortDate(b, day, today, h.Texts.Format)]);
     }
+
+    /// <summary>Writes the full date of <paramref name="day"/> even for today, yesterday and tomorrow ("Thu 3 Dec", the year only when it is not this year; decision 691): for a heading that names the day itself.</summary>
+    public static void WriteDate(ref Html h, DateOnly day, DateOnly today)
+    {
+        Span<char> b = stackalloc char[Format.BufferSize];
+        h.Text(b[..Format.FullDate(b, day, today, h.Texts.Format)]);
+    }
 }
 
 /// <summary>
