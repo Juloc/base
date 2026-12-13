@@ -243,7 +243,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     /// <summary><c>?empty=1</c>: a desk with no favourites, pins or widgets (the phone's home then shows every app). <c>?live=1</c>: the two example windows show their programs in frames (the example addresses, so a walkthrough or a test routes them); by default they show their text, because the example hosts do not exist.</summary>
     public override async ValueTask Load(PageContext c)
     {
-        _save = c.Query("save") == "1" && read is not null;       // ?save=1 (an app with a desk): the wall's icons keep their cells at the person's desk, for the walkthrough of decision 725
+        _save = c.Query("save") == "1" && read is not null;       // ?save=1 (an app with a desk): the wall's icons keep their cells at the person's desk, for the walkthrough of decision 731
         if (_save && await c.Run(read!, new None()) is { Ok: true } r) _icons = r.Value.Icons ?? [];
         Query(c);
     }

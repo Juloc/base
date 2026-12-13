@@ -1,7 +1,7 @@
 // The icons on the wall of the desktop (decision 506) get ONE shared menu (decision 554): the page carries a single <b-context class="d-icon-menu"> (Open, Pin or Unpin, Into a folder, New folder, Remove from desk) and this script opens it for the
 // icon under the pointer: a right click, Shift+F10 or the menu key on a focused icon, a long press (touch). Before it opens, the id of the icon goes into the hidden fields of the menu's forms; every line is a post to the desk page like the
 // menus of the grids (ChangeDesk), so the server decides what is kept. The script also makes a folder when an icon is dragged onto another icon or onto a folder, and "New folder" picks the icon up for the next click.
-// An icon can also be dragged to any free cell of the wall's grid (decision 725, cells of 96 px from the top left of the icons; a drop on another icon is still a folder) and moved a cell with Alt+Shift+an arrow; the cells are kept per device
+// An icon can also be dragged to any free cell of the wall's grid (decision 731, cells of 96 px from the top left of the icons; a drop on another icon is still a folder) and moved a cell with Alt+Shift+an arrow; the cells are kept per device
 // (ChangeDesk kind icons) and written as classes (ic-c and ic-r), so the page shows them without script too. No markup is made from text (SEC-05): the names come from the page and are set with textContent only. Without this script the icons stay plain links and the menu stays hidden.
 import { openMenuAt } from './menu-at.js';
 

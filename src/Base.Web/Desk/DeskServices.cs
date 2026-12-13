@@ -89,7 +89,7 @@ internal static class DeskServices
             catch (JsonException) { return []; }
         }
 
-        // the cells of the wall's icons are the device's own too (decision 725)
+        // the cells of the wall's icons are the device's own too (decision 731)
         IReadOnlyList<DeskIcon> Icons()
         {
             if (device is null || !stored.TryGetValue(DeskRules.Icons, out var json) || rules.Find(SettingScope.Person, DeskRules.Icons) is not { } rule) return [];
@@ -137,7 +137,7 @@ public sealed class ReadDesk(SettingRules rules) : Service<None, DeskState>
 /// <see cref="Name"/> holds exactly <see cref="Apps"/>, <see cref="Was"/> is the name it had before when it is renamed; none: the folder is gone), <c>widget</c> (<see cref="Value"/> is the app, <see cref="Widget"/> and <see cref="Size"/> the widget; <see cref="On"/> adds or takes away),
 /// <c>folders</c> (all folders at once, <see cref="Folders"/>: the script's drag and drop), <c>order</c> (the favourites in the order of <see cref="Apps"/>; no app is added by it),
 /// <c>home</c> (the phone's home screen, decision 469: <see cref="Value"/> is the app, <see cref="Name"/> where it goes, see <see cref="HomeArrange"/>, at <see cref="At"/> of the list the person saw, <see cref="Apps"/> the favourites and <see cref="Pins"/> the dock as shown),
-/// <c>icons</c> (the cells of the wall's icons on THIS device, <see cref="Icons"/>: all at once, each inside the grid, none twice, only apps the host knows, decision 725),
+/// <c>icons</c> (the cells of the wall's icons on THIS device, <see cref="Icons"/>: all at once, each inside the grid, none twice, only apps the host knows, decision 731),
 /// <c>windows</c> (the whole layout of THIS device, <see cref="Windows"/>; the device is the one whose mark the request's cookie carries, never a field of the input) and <c>sources</c> (the switched-on sources, <see cref="Apps"/>). There is no person in it: it is always the caller's own desk.
 /// </summary>
 public sealed record DeskChange(string Kind, string? Value = null, bool On = true, string? Name = null, IReadOnlyList<string>? Apps = null, IReadOnlyList<DeskWindow>? Windows = null, string? Widget = null, string? Size = null, string? Was = null, IReadOnlyList<DeskFolder>? Folders = null, int? At = null, IReadOnlyList<string>? Pins = null, IReadOnlyList<DeskIcon>? Icons = null)

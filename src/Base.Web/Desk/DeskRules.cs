@@ -201,7 +201,7 @@ public static partial class DeskRules
 public static partial class DeskRules
 {
     /// <summary>
-    /// The cells of the wall's icons (decision 725): a list of <c>{device, icons}</c> like the windows (each device keeps its own), each icon <c>{app, col, row}</c> with the app an id, the column inside <see cref="IconCols"/> and the row inside <see cref="IconRows"/>;
+    /// The cells of the wall's icons (decision 731): a list of <c>{device, icons}</c> like the windows (each device keeps its own), each icon <c>{app, col, row}</c> with the app an id, the column inside <see cref="IconCols"/> and the row inside <see cref="IconRows"/>;
     /// no two icons in one cell, no app twice. At most <see cref="MaxFavourites"/> icons and <see cref="MaxDevices"/> devices.
     /// </summary>
     private static List<DeskIcon>? IconList(JsonElement v)
