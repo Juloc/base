@@ -319,3 +319,19 @@ His words: "search should forgive typos, somehow just good; simple words and sim
 **With the AI (when the person's AI switch is on):** in JulOS's search box a sentence like "Fotos aus Rom letzten Sommer" goes to the AI once. The AI reads `search_kinds` and turns the sentence into one `query` per app (kind `files.photo`, place = Rome, taken between June and August of last year). The person sees the result and the filters the AI chose, and can remove them. With the switch off, or the AI away, the plain word search above answers.
 
 **Not in this step:** meaning search with embeddings (pgvector). It needs another PostgreSQL image (pgvector is not in the official one) and a model that makes embeddings for every entry. Bring it in only if the plain search and the AI's translation prove not good enough on real data.
+
+## 10. Search by meaning (decided: plan it now)
+
+The owner chose to plan it now ("Jetzt einplanen", 13 Dec 2026): "Urlaub" should also find "Ferien am Meer". The normal search (section 9) never waits for it and works without it.
+
+**Database.** Every app's database image changes from `postgres:18` to **`pgvector/pgvector:1.0.0-pg18-trixie`** (PostgreSQL 18 with pgvector 1.0.0, newest on 13 Dec 2026; the official image plus one extension, so data folders stay compatible). His yes covers this switch. The base's compose template and `check-stack.sh` change with it; each app moves at its next release. The fed and live tables get `embedding vector(384)` with an HNSW index; a row without a vector is simply not in the meaning part.
+
+**Model.** A small multilingual model that runs offline: **multilingual-e5-small** (MIT licence, 384 numbers per text, German, English and Indonesian among ~100 languages, about 120 MB as an 8-bit ONNX file). It runs with ONNX Runtime (already approved for the OCR module) and needs a tokenizer (`Microsoft.ML.Tokenizers` 3.0.0, MIT, from Microsoft: a new package, needs his yes). Estimate before measuring: ~300 to 400 MB memory while it runs, 20 to 40 ms per entry on one core, so 10,000 entries in 3 to 7 minutes. A spike measures it on this machine before anything is built (section 6, F7).
+
+**Where it runs.** Recommended: once, in the ai app (the AI gateway), as an internal `embed` service: text in, numbers out, nothing stored there; the apps' index workers ask it at night. Ten apps each loading the model would need ten times the memory.
+
+**When.** Only in the background: the index worker (B4) computes vectors at night or when the machine is idle, at most one core, a cap per app per night (default 20,000 entries), new and changed entries first. A query's own words are turned into numbers at search time (one call, ~30 ms); if the model is away, search answers without the meaning part.
+
+**Ranking.** The meaning hits are mixed with the word hits (reciprocal rank fusion): a hit found both ways comes first, an exact word match never drops below a merely similar meaning.
+
+**Tests.** F7: memory and time per 10,000 entries measured and written down; "Urlaub" finds "Ferien am Meer" in German, "holiday" finds "vacation"; with the model stopped, search still answers within its time. P-tests unchanged: vectors sit in the same rows with the same access scope, so meaning search never shows what words would not.
