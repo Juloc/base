@@ -203,7 +203,8 @@ public class HubAiTests
             (_ => Task.FromResult(TestAiHub.Error(400, "bad_person")), AiCodes.Failed, 502),                                          // our pseudonym was refused
             (_ => Task.FromResult(TestAiHub.Error(413, "request_too_large")), AiCodes.Failed, 502),
             (_ => Task.FromResult(TestAiHub.Error(400, "bad_request")), AiCodes.Failed, 502),
-            (_ => Task.FromResult(TestAiHub.Error(403, "files_not_allowed")), AiCodes.Failed, 502),                                    // the code wins over the status
+            (_ => Task.FromResult(TestAiHub.Error(403, "files_not_allowed")), AiCodes.FilesNotAllowed, 503),                          // the code wins over the status
+            (_ => Task.FromResult(TestAiHub.Error(400, "unsupported_input")), AiCodes.UnsupportedInput, 400),                          // the model reads no pictures
             (_ => Task.FromResult(TestAiHub.Error(403, "something_new")), AiCodes.Unavailable, 503),                                   // an unknown code: the status decides
             (_ => Task.FromResult(TestAiHub.Error(422, "something_new")), AiCodes.Failed, 502),
             (_ => Task.FromResult(Results.Json(new { id = "c1", model = "m" })), AiCodes.Failed, 502),                   // no text
@@ -711,5 +712,138 @@ public class HubAiTests
         foreach (var meta in new[] { IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("64:ff9b::a9fe:a9fe"), IPAddress.Parse("::ffff:a9fe:a9fe"), metadataV4, IPAddress.Parse("fe80::1") })
             Assert.Equal(AiCodes.Unavailable, await Through($"https://{Name()}:{port}", null, _ => [meta]));
         Assert.Single(ai.Chats);                                                                        // nothing else reached the AI
+    }
+
+    private static byte[] Noise(int width, int height, int bands = 1, string ending = ".png")
+    {
+        var layers = Enumerable.Range(0, bands).Select(_ => NetVips.Image.Gaussnoise(width, height, sigma: 50, mean: 128).Cast(NetVips.Enums.BandFormat.Uchar)).ToArray();
+        using var image = bands == 1 ? layers[0] : layers[0].Bandjoin(layers[1..]);
+        return image.WriteToBuffer(ending);
+    }
+
+    private static byte[] Flat(int width, int height, string ending) => (NetVips.Image.Black(width, height) + 120).WriteToBuffer(ending);
+
+    /// <summary>The size of picture bytes, read with the file loaders (the buffer loaders are blocked in the process like for the thumbnails).</summary>
+    private static (int Width, int Height) SizeOf(byte[] data)
+    {
+        var path = Path.Combine(Path.GetTempPath(), "hubai-test-" + Guid.NewGuid().ToString("N"));
+        try { File.WriteAllBytes(path, data); using var image = NetVips.Image.NewFromFile(path); return (image.Width, image.Height); }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public async Task Pictures_go_as_image_parts_after_the_text_in_their_order_with_their_media_type_and_base64()
+    {
+        await using var w = await World.CreateAsync();
+        var png = Flat(40, 30, ".png");
+        var jpeg = Flat(40, 30, ".jpg");
+        var webp = Flat(40, 30, ".webp");
+        var r = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [new AiImage("image/png", png), new AiImage("image/jpeg", jpeg), new AiImage("image/webp", webp)], TestContext.Current.CancellationToken);
+        Assert.True(r.Ok, r.Error?.Code);
+        var call = Assert.Single(w.Hub.Chats);
+        var parts = call.UserParts!;
+        Assert.Equal(["text", "image", "image", "image"], parts.Select(p => p.GetProperty("type").GetString()));
+        Assert.Equal(Text, parts[0].GetProperty("text").GetString());
+        Assert.Equal(["image/png", "image/jpeg", "image/webp"], call.Images.Select(i => i.MediaType));
+        Assert.Equal(Convert.ToBase64String(png), parts[1].GetProperty("data").GetString());                       // a small picture goes as it came
+        Assert.Equal(Convert.ToBase64String(jpeg), parts[2].GetProperty("data").GetString());
+        Assert.Equal(Convert.ToBase64String(webp), parts[3].GetProperty("data").GetString());
+        Assert.Equal("system", call.Json.GetProperty("messages")[0].GetProperty("role").GetString());
+        Assert.Equal(1L, await w.CountedAsync());
+        Assert.DoesNotContain(Convert.ToBase64String(png), w.Logs.All);                                    // a picture is never in the log
+        // no pictures: the old text-only shape
+        Assert.True((await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [], TestContext.Current.CancellationToken)).Ok);
+        Assert.Equal(JsonValueKind.String, w.Hub.Chats[1].Json.GetProperty("messages")[1].GetProperty("content").ValueKind);
+    }
+
+    [Fact]
+    public async Task A_picture_of_another_type_too_many_or_one_that_cannot_be_read_is_refused_before_any_request_and_before_the_count()
+    {
+        await using var w = await World.CreateAsync();
+        var ok = new AiImage("image/png", Flat(8, 8, ".png"));
+        AiImage[][] refused =
+        [
+            [new AiImage("image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg'/>"u8.ToArray())],
+            [new AiImage("image/tiff", Flat(8, 8, ".tif"))],
+            [new AiImage("application/pdf", [1, 2, 3])],
+            [ok, new AiImage("", ok.Data)],
+            [new AiImage("image/png", [])],
+            [ok, ok, ok, ok, ok],                                            // five: at most four
+            [new AiImage("image/png", "this is not a picture"u8.ToArray())], // the type is right, the bytes are not
+            [new AiImage("image/png", Flat(8, 8, ".tif"))],                  // a tiff said to be a png: the loader is not one of the four
+        ];
+        foreach (var images in refused)
+        {
+            var r = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, images, TestContext.Current.CancellationToken);
+            Assert.False(r.Ok);
+            Assert.Equal(AiCodes.UnsupportedInput, r.Error!.Code);
+        }
+        Assert.Empty(w.Hub.Chats);
+        Assert.Equal(0L, await w.CountedAsync());
+        Assert.True((await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [ok, ok, ok, ok], TestContext.Current.CancellationToken)).Ok);       // four are fine
+        Assert.Equal(4, Assert.Single(w.Hub.Chats).Images.Length);
+    }
+
+    [Fact]
+    public async Task The_refusal_of_pictures_by_the_hub_becomes_a_fixed_code_for_the_owner_and_for_the_model()
+    {
+        await using var w = await World.CreateAsync();
+        AiImage[] one = [new AiImage("image/png", Flat(8, 8, ".png"))];
+        w.Hub.AllowFiles = false;
+        var notAllowed = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, one, TestContext.Current.CancellationToken);
+        Assert.Equal(AiCodes.FilesNotAllowed, notAllowed.Error!.Code);
+        Assert.DoesNotContain(TestAiHub.HubMessage, notAllowed.Error.Message);
+        Assert.True((await w.AskAsync()).Ok);                                                                       // text only still works
+        w.Hub.AllowFiles = true;
+        w.Hub.Answer = _ => Task.FromResult(TestAiHub.Error(400, "unsupported_input"));
+        Assert.Equal(AiCodes.UnsupportedInput, (await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, one, TestContext.Current.CancellationToken)).Error!.Code);
+        Assert.Contains("AI test.ask: ai_unsupported_input (hub: unsupported_input)", w.Logs.All);
+        // both have their words in German and English
+        foreach (var lang in new[] { "de", "en" })
+            foreach (var code in new[] { AiCodes.FilesNotAllowed, AiCodes.UnsupportedInput })
+                Assert.Matches("(?m)^err\\." + code + " = .+$", Repo.Read("src", "Base.Web", "Texts", lang + ".txt"));
+    }
+
+    [Fact]
+    public async Task A_large_or_wide_picture_arrives_at_most_2048_px_and_small_enough_and_all_together_fit_the_request()
+    {
+        await using var w = await World.CreateAsync();
+        var wide = Noise(3000, 2000);                                   // a side over 2048
+        var heavy = Noise(1900, 1900, bands: 3);                        // within 2048 but over 4 MB (noise does not compress)
+        Assert.True(heavy.Length > AiImages.MaxBytes);
+        var upright = Flat(2600, 400, ".png");                          // wide and flat: stays a png
+        var r = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [new AiImage("image/png", wide), new AiImage("image/png", heavy), new AiImage("image/png", upright)], TestContext.Current.CancellationToken);
+        Assert.True(r.Ok, r.Error?.Code);
+        var sent = Assert.Single(w.Hub.Chats).Images;
+        Assert.Equal(3, sent.Length);
+        foreach (var (type, data) in sent)
+        {
+            var (width, height) = SizeOf(data);
+            Assert.True(Math.Max(width, height) <= 2048, $"{width}x{height}");
+            Assert.Contains(type, AiImages.Types);
+        }
+        Assert.Equal(3000.0 / 2000, (double)SizeOf(sent[0].Data).Width / SizeOf(sent[0].Data).Height, 2);          // the shape stays
+        Assert.True(Math.Max(SizeOf(sent[1].Data).Width, SizeOf(sent[1].Data).Height) <= AiImages.FallbackSide);      // a heavy one goes down further
+        Assert.Equal("image/png", sent[2].MediaType);
+        Assert.Equal(2048, SizeOf(sent[2].Data).Width);
+    }
+
+    [Fact]
+    public async Task Pictures_that_are_too_much_together_are_shrunk_more_and_a_picture_of_a_forged_size_is_refused()
+    {
+        await using var w = await World.CreateAsync();
+        // three of about 3.5 MB each (under the limit of one, over the limit of all)
+        var each = Noise(1800, 1800);
+        Assert.InRange(each.Length, 2_500_000, AiImages.MaxBytes);
+        var r = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [new AiImage("image/png", each), new AiImage("image/png", each), new AiImage("image/png", each)], TestContext.Current.CancellationToken);
+        Assert.True(r.Ok, r.Error?.Code);
+        var sent = Assert.Single(w.Hub.Chats).Images;
+        Assert.True(sent.Sum(i => (long)i.Data.Length) <= AiImages.MaxTotalBytes);
+        Assert.All(sent, i => Assert.Equal("image/jpeg", i.MediaType));
+        // a picture above the pixel cap is refused before one pixel is decoded
+        var huge = Flat(7000, 6000, ".png");                            // 42 megapixels
+        var refused = await w.Ai.AskAsync(w.AdminId, "test.ask", System, Text, [new AiImage("image/png", huge)], TestContext.Current.CancellationToken);
+        Assert.Equal(AiCodes.UnsupportedInput, refused.Error!.Code);
+        Assert.Single(w.Hub.Chats);
     }
 }
