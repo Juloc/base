@@ -25,13 +25,13 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Toggle chip", "One chip that is a choice on or off, for a GET form (a filter, \"show the family\"): a submit button in the look of a chip, pressed (aria-pressed) when the choice is on. Off, it sends name=1; on, it sends nothing. One control, no switch with a button beside it, and it works without script.", typeof(ToggleChip))]
+    [Example("Lists", "Toggle chip", "One chip that is a choice on or off (\"show the family\"): a link to the page's own address with this one choice switched and every other value kept (a search, another chip), so each press flips only its own name. Make it with ToggleChip.For(page, name, labelKey) from the request; it needs no form and works without script. On is drawn with the class on and said to a screen reader in words, not with aria-pressed.", typeof(ToggleChip))]
     private static IComponent ToggleChipExample()
     {
         // show
         return new El(Tag.Div,
-            new Form("/base/catalog", new HiddenField("day", "2026-12-13"), new ToggleChip("family", "catalog.toggle_chip.family", on: false) { IconName = Ic.User }) { Get = true, Layout = "" },
-            new Form("/base/catalog", new HiddenField("day", "2026-12-13"), new ToggleChip("family", "catalog.toggle_chip.family", on: true) { IconName = Ic.User }) { Get = true, Layout = "" }).Class("cluster");
+            new ToggleChip("/base/catalog?q=tea&family=1", "catalog.toggle_chip.family", on: false) { IconName = Ic.User },
+            new ToggleChip("/base/catalog?q=tea", "catalog.toggle_chip.family", on: true) { IconName = Ic.User }).Class("cluster");
         // end
     }
 
