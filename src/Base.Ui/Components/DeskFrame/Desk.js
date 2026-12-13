@@ -216,12 +216,26 @@ class BDesk extends HTMLElement {
 
   // ---- the taskbar (decision 500, D1) ----
 
-  #windowsOf(id) { return this.#all.filter((w) => w.dataset.app === id); }
+  // the windows of a taskbar entry: those of its app id, and those that show the entry's own address (a window of an own place has the id of the desk's app, not of the pinned entry; same origin, and for this server the same path or one under it)
+  #windowsOf(id) {
+    const item = [...this.querySelectorAll('.d-dock a.d-dk[data-app]')].find((a) => a.dataset.app === id && !a.hasAttribute('data-extra'));
+    return this.#all.filter((w) => w.dataset.app === id || (item && this.#shows(item, w)));
+  }
+
+  #shows(item, win) {
+    try {
+      const u = new URL(item.getAttribute('href') ?? '', location.href), v = new URL(win.dataset.href ?? '', location.href);
+      if (v.origin !== u.origin) return false;
+      if (u.origin !== location.origin) return true;
+      const base = u.pathname.replace(/\/$/, '');
+      return v.pathname === u.pathname || (base !== '' && v.pathname.startsWith(base + '/'));
+    } catch { return false; }
+  }
 
   // one icon per app: a dot when it has a window, the short bar when its window is in front, a count when it has several
   #mark(item, list, front) {
     if (list.length) item.setAttribute('data-running', ''); else item.removeAttribute('data-running');
-    if (front && front.dataset.app === item.dataset.app) item.setAttribute('data-focused', ''); else item.removeAttribute('data-focused');
+    if (front && list.includes(front)) item.setAttribute('data-focused', ''); else item.removeAttribute('data-focused');
     if (list.length > 1) item.dataset.count = String(list.length); else delete item.dataset.count;
     const name = item.getAttribute('aria-label') ?? '';
     item.title = list.length === 1 ? this.#titleOf(list[0]) || name : name;
@@ -231,17 +245,19 @@ class BDesk extends HTMLElement {
     const wins = this.#all;
     const front = wins.find((w) => w.classList.contains('focus') && this.#state(w) !== 'min');
     const room = this.querySelector('.d-dock .d-open');
-    const seen = new Set();
+    const seen = new Set(), covered = new Set();
     for (const item of this.querySelectorAll('.d-dock a.d-dk[data-app]')) {
-      const list = this.#windowsOf(item.dataset.app);
-      if (item.hasAttribute('data-extra') && !list.length) { item.remove(); continue; }
+      const extra = item.hasAttribute('data-extra');
+      const list = this.#windowsOf(item.dataset.app).filter((w) => !extra || !covered.has(w));      // a window that a pinned entry shows gives no extra icon
+      if (extra && !list.length) { item.remove(); continue; }
       this.#mark(item, list, front);
       seen.add(item.dataset.app);
+      if (!item.hasAttribute('data-extra')) for (const w of list) covered.add(w);
     }
     if (room) {
       for (const win of wins) {
         const id = win.dataset.app;
-        if (!id || seen.has(id)) continue;
+        if (!id || seen.has(id) || covered.has(win)) continue;
         seen.add(id);
         // an app that is open and not pinned: its item stands at the end of the pinned ones while a window is open (the icon is a copy of the window's own, K01: an empty item is never made)
         const a = document.createElement('a');
