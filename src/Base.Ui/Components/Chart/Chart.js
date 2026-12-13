@@ -1,5 +1,5 @@
 // <b-chart>: what a chart does with script (CODE-06). The picture is already drawn by the server; this adds the dashed cursor and the dark tip with every value of a place, that follow the pointer
-// (a mouse), a tap and the arrow keys (Home, End, Escape). The keys of the legend, plain text without script, become buttons that hide or show the layer of their series: the scale is not drawn again, but the layers that stay are stacked again from 0 (ChartStack.js, decision 534) and the table keeps every value; the tip leaves out what is hidden. The values are read from the hidden table the server wrote (already formatted, in the language of the page), so no number is computed here.
+// (a mouse), a tap and the arrow keys (Home, End, Escape). The keys of the legend, plain text without script, become buttons that hide or show the layer of their series: the scale is not drawn again, but the layers that stay are stacked again from 0 (ChartStack.js, decision 534) and the table keeps every value; the tip leaves out what is hidden. With data-choose (Chart.ChooseAddress, decision 676) a click or tap on the plot, or Enter on the keyboard cursor, goes to that address with {day} the place's ISO day (data-day of the table row). The values are read from the hidden table the server wrote (already formatted, in the language of the page), so no number is computed here.
 import { h } from './dom.js';
 import { stackPaths } from './ChartStack.js';
 
@@ -21,7 +21,7 @@ class BChart extends HTMLElement {
     this.#legend();
     if (!this.#plot || !table) return;
     this.#head = [...table.tHead.rows[0].cells].slice(1).map((c) => ({ label: c.textContent, s: c.dataset.s ?? null, total: c.hasAttribute('data-total') }));
-    this.#rows = [...table.tBodies[0].rows].map((r) => ({ title: r.cells[0].dataset.title || r.cells[0].textContent, values: [...r.cells].slice(1).map((c) => c.textContent) }));
+    this.#rows = [...table.tBodies[0].rows].map((r) => ({ day: r.cells[0].dataset.day ?? '', title: r.cells[0].dataset.title || r.cells[0].textContent, values: [...r.cells].slice(1).map((c) => c.textContent) }));
     if (!this.#rows.length) return;
     this.#cursor = h('div', { class: 'ch-cursor', hidden: true });
     this.#tip = h('div', { class: 'ch-tip', hidden: true, role: 'status' });
@@ -31,6 +31,7 @@ class BChart extends HTMLElement {
     this.#plot.addEventListener('pointerdown', (e) => this.#show(this.#indexAt(e)));
     this.#plot.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') this.#hide(); });
     this.#plot.addEventListener('keydown', (e) => this.#key(e));
+    if (this.#address()) this.#plot.addEventListener('click', (e) => this.#go(this.#indexAt(e)));
     this.#plot.addEventListener('blur', () => this.#hide());
     document.addEventListener('pointerdown', this.#outside);                    // a tap elsewhere closes the box
   }
@@ -75,8 +76,20 @@ class BChart extends HTMLElement {
     return Math.round(((e.clientX - r.left) / r.width) * (this.#rows.length - 1));
   }
 
+  // data-choose (ChooseAddress): a local path with {day}; a tap, a click or Enter on a place goes to it with the ISO day of that place (null: nothing to choose, or an address that is not a local path)
+  #address() {
+    const a = this.dataset.choose;
+    return a && a.startsWith('/') && !a.startsWith('//') && !a.includes('\\') && a.includes('{day}') ? a : null;
+  }
+
+  #go(i) {
+    const a = this.#address(), row = this.#rows[Math.max(0, Math.min(this.#rows.length - 1, i))];
+    if (a && row?.day) location.assign(a.replaceAll('{day}', encodeURIComponent(row.day)));
+  }
+
   #key(e) {
     const last = this.#rows.length - 1;
+    if (e.key === 'Enter' && this.#at >= 0 && this.#address()) { e.preventDefault(); this.#go(this.#at); return; }
     if (e.key === 'Escape') { this.#hide(); return; }
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
