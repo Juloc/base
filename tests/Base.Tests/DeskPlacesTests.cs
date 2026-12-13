@@ -159,4 +159,23 @@ public class DeskPlacesTests
         Assert.Equal(HttpStatusCode.OK, alone.StatusCode);
         Assert.False(DeskPlaces.IsTopLevelVisit(new Microsoft.AspNetCore.Http.DefaultHttpContext { Request = { Method = "GET", QueryString = new("?x=1&nodesk=1") } }.Request));
     }
+
+    [Fact]
+    public async Task A_page_in_a_window_of_its_own_desk_has_no_navigation_of_places_and_in_a_tab_it_has_them()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var ct = TestContext.Current.CancellationToken;
+        await using var kit = await Start(db, ownPlaces: true);
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var framed = Get(kit, "/base/catalog", person.Token, "iframe");
+        framed.Headers.Add("Sec-Fetch-Site", "same-origin");
+        var html = await (await kit.Client.SendAsync(framed, ct)).Content.ReadAsStringAsync(ct);
+        Assert.Contains("class=\"shell in-desk", html);
+        foreach (var gone in new[] { "class=\"side\"", "shell-tabs", "class=\"nav\"" }) Assert.DoesNotContain(gone, html);
+        // another origin's frame, and a tab: the navigation stays
+        var other = Get(kit, "/base/catalog", person.Token, "iframe");
+        other.Headers.Add("Sec-Fetch-Site", "cross-site");
+        Assert.Contains("shell-tabs", await (await kit.Client.SendAsync(other, ct)).Content.ReadAsStringAsync(ct));
+        Assert.Contains("class=\"side\"", await (await kit.Client.SendAsync(Get(kit, "/base/catalog", person.Token, null), ct)).Content.ReadAsStringAsync(ct));
+    }
 }

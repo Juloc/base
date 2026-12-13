@@ -8,6 +8,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 *Fix: from 600 px the desk is no longer an empty wallpaper (decision 506).* The person's grid (tiles and folders of the phone's home screen) stands as icons on the wall: a column from the top left that flows on, labels readable in light and dark; one click selects, a double-click or Enter opens, a folder opens its panel; without script an icon is a link. A new desk pins the first four apps in the taskbar (`Launcher.DockIds`, the phone's rule). New: `.d-icons` in the kit.
 
+*Desk polish (decisions 507 to 509).* A page in a window of its own app's desk has no side menu and no pill of places (the taskbar and the start menu are the ways); a window's title follows its page's title; the phone's deep link keeps `nodesk=1` before the `#hash` and the landed page takes it out of the address; the taskbar menu says "Unpin from taskbar"; a window title never wraps in a word, and neither does a tile label. Changed text: `desk.unpin`.
+
 ## 2.0.0-dev.72 (on dev; the release will be 2.0.0)
 
 *Fix: a form inside a dialog posts to its own action.* `DialogHost.js` took the pressed button's `formAction`, which is the page's own address when the button has no `formaction`; a delete or done button of its own form inside a dialog page posted to the page instead (Calendar).

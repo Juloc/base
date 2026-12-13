@@ -62,4 +62,16 @@ public class DeskDockTests
         Assert.Contains("window.baseDock = baseDock", helper);                                 // kept, harmless
         Assert.DoesNotContain("addEventListener", helper);                                     // the helper hears nobody
     }
+
+    [Fact]
+    public void A_window_follows_the_title_of_its_page_and_nodesk_is_taken_out_of_the_address_before_the_hash()
+    {
+        var desk = Desk;
+        Assert.Contains("#follow(win, frame)", desk);
+        Assert.Contains("MutationObserver", desk);
+        Assert.DoesNotContain("'nodesk=1'", desk.Replace("searchParams.set('nodesk', '1')", ""));      // the mark goes through the one function that keeps the #hash last (decision 509)
+        var kit = Repo.Read("src", "Base.Ui", "Kit", "kit.js");
+        Assert.Contains("searchParams.delete('nodesk')", kit);
+        Assert.Contains("history.replaceState", kit);
+    }
 }

@@ -170,6 +170,18 @@ class BDesk extends HTMLElement {
     frame.referrerPolicy = 'no-referrer';
     body.replaceChildren(frame);
     win.classList.add('live');
+    frame.addEventListener('load', () => this.#follow(win, frame));
+  }
+
+  // the title of a window follows the title of the page it shows (decision 508): read on every load and when the page's <title> changes; a frame of another origin cannot be read and keeps what baseDesk.title says
+  #follow(win, frame) {
+    let doc = null;
+    try { doc = frame.contentDocument; } catch { return; }
+    if (!doc) return;
+    const read = () => { const t = (doc.title ?? '').trim(); if (t && t !== win.dataset.title) this.#retitle(win, t); };
+    read();
+    const node = doc.querySelector('title');
+    if (node) new MutationObserver(read).observe(node, { childList: true, characterData: true, subtree: true });
   }
 
   // ---- order and focus ----
@@ -393,7 +405,7 @@ class BDesk extends HTMLElement {
   #deepLink(open) {
     if (matchMedia(PHONE).matches) {
       const path = this.#placeAt(open);
-      if (path) location.replace(path + (path.includes('?') ? '&' : '?') + 'nodesk=1');
+      if (path) location.replace(apart(path));      // nodesk=1 goes in the query, before a #hash (decision 509)
       return;
     }
     this.#openPlace(open, '');
