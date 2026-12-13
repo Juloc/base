@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+- **`FeedItem.At` replaces `FeedItem.Time` (decision 598). Breaking:** a row carries its moment as a `DateTimeOffset?`, written as `<time datetime="ISO">14:05:09</time>` in the page's zone; the `<b-feed>` element has `data-zone` and writes the time of each row of the stream in the viewer's zone, as `LiveLog`. An app that wrote `Time: "10:42"` passes `At:` the moment; Caddy's own script for this goes. New `h.ClockSeconds(at)`.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
