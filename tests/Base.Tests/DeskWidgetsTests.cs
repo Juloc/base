@@ -249,8 +249,8 @@ public class DeskWidgetsTests
         Assert.DoesNotContain("eval(", js);
         Assert.Contains("customElements.define('b-widgets'", js);
         var rules = File.ReadAllText(Path.Combine(Repo(), "docs/RULES.md"));
-        Assert.Contains("**SHELL-04 (MUST)**", rules);
-        Assert.Contains("\n402. ", File.ReadAllText(Path.Combine(Repo(), "docs/DECISIONS.md")));
+        Assert.Contains("**SHELL-04 (GUIDE)**", rules);
+        Assert.Contains("\n402. ", File.ReadAllText(Path.Combine(Repo(), "docs/history/DECISIONS-1-to-727.md")));
     }
 
     private static string Repo()
