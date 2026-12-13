@@ -67,7 +67,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Folding card", "A card whose head opens its body. It is the browser's own details element: it opens by mouse, touch and keyboard with no script, and a screen reader hears it as expanded or collapsed. Actions in the head work without opening it.", typeof(FoldCard))]
+    [Example("Lists", "Folding card", "A card whose head opens its body. It is the browser's own details element: it opens by mouse, touch and keyboard with no script, and a screen reader hears it as expanded or collapsed. Actions in the head work without opening it, and Values (figures of the whole card, such as a sum per currency) stay in the head when it is folded.", typeof(FoldCard))]
     private static IComponent FoldCardExample()
     {
         // show
@@ -76,6 +76,7 @@ internal static partial class CatalogueExamples
             {
                 SubKey = "catalog.p7a.fold.sub",
                 Lead = new Ring(3, 4),
+                Values = new Text("1,240.50 EUR · 80.00 USD"),
                 Actions = [new LinkButton("/base/catalog", "catalog.p7a.fold.action", ButtonKind.Quiet) { IconName = Ic.Right }],
             },
             new FoldCard("catalog.p7a.fold.title", new El(Tag.P, new T("catalog.p7a.fold.text")).Class("muted")) { Open = true }).Class("stack");
