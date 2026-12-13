@@ -3753,6 +3753,11 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .d-icons .tl > span:last-child { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: normal; color: var(--text); text-shadow: 0 0 2px var(--surface), 0 0 6px var(--surface), 0 1px 12px var(--surface); font-weight: 500; }     /* names on the wallpaper, readable in light and dark */
 .d-icons .tl:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .d-icons .tl:focus-visible, .d-icons .tl.sel { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+.d-icons .tl.pick, .d-icons .tl.drop-on { background: color-mix(in oklab, var(--accent) 32%, transparent); }
+/* the one menu of all wall icons (decision 540): no size and no place of its own, the list opens at the pointer (DeskIcons.js); without script it stays hidden */
+.d-icon-menu { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.d-icon-menu:not(:defined) { display: none; }
+.d-icon-menu [hidden] { display: none; }
 .d-big { display: flex; flex-direction: column; gap: 4px; }
 .d-big > b { font: 300 44px/1 var(--font-head); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .d-big > span { color: var(--text-2); font-size: var(--text-s); }
