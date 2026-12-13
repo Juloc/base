@@ -823,3 +823,23 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 **Page actions in the head on a computer (decision 489).** `new ActionBar(...) { Pill = true, InHeadWide = true }`: on a computer its own actions are written in the page head at the right of the title and the bar floats only while rows are chosen; on a phone the pill and its round button stay.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.
+
+## An item bar over the pages of one thing (decision 652)
+
+**`ItemBar`** is the bar over the pages that belong to one item (a machine, a site, a drive): the switch between the items, a line of what the item is, the Live mark and a few icon buttons. All parts are optional and an empty part is not written.
+
+```csharp
+new ItemBar
+{
+    Switch = new Chips("machine.switch", items.Select(m => new Chip(path + "?host=" + m.Id, null, m.Id == current.Id, m.Name, "monitor")).ToArray()),
+    Facts = [new BarFact("mb.cores", ("n", "8")), new BarFact("mb.memory", ("gb", "16"))],   // a wrapped line, hidden below 900 px
+    Live = true,                                                                              // a dot and the word bar.live
+    Buttons = [new BarButton("/soon/restart", "refresh", "mb.restart")],                      // links; label and tip from the key
+}
+```
+
+- **Without a switch** (the page of all items): `NameIcon = "monitor"`, `Name = new BarFact("mb.all", ("n", "3"))` and `Summary = new BarFact("mb.count", ...)`; the summary is the one fact that stays on a phone, right after the name.
+- **The words are the app's** (`BarFact(key, (name, value)...)`: every value is encoded). The base brings only `bar.live`.
+- **The switch is links** (`Chips`), so it works without script; the bar adds no script.
+- **Look:** the Live dot is a static mark in `--ok`, never colour alone (the word stands next to it); the buttons are 44 px on a phone (MOBILE-01).
+- **Rechner's change:** `MachineBar` builds an `ItemBar` (`Switch` = the chips it built, `Facts` = the `mb.*` items as `BarFact`, `Summary` = `mb.count`, `Name` = `mb.all` with the icon `monitor`, `Live` as before, `Buttons` = restart and shut down); `Components/MachineBar.cs` stays only as the app's mapper from `Machines` to an `ItemBar`, its stopgap comment and markup go, and `.mbar` and `.mb-*` leave its `app.css` (the base has `.item-bar` and `.ib-*`).
