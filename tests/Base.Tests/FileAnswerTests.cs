@@ -1,4 +1,5 @@
 using System.Net;
+using Base.Ui;
 using Base.Web;
 using Base.Web.Files;
 using Microsoft.AspNetCore.Builder;
@@ -15,6 +16,24 @@ public class FileAnswerTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static readonly RawDoor[] Doors = [new("GET", "/answers/{what}", DoorProof.Session), new("POST", "/answers/post", DoorProof.Session)];
+
+    public static int PageLoads;
+
+    /// <summary>A page that answers a GET with a file from its load, and a post with a file as its result (decision 586).</summary>
+    [Page("/probe-file", "items.read")]
+    public sealed class ProbeFile : Page
+    {
+        public override ValueTask Load(PageContext c)
+        {
+            Interlocked.Increment(ref PageLoads);
+            c.File(FileAnswer.Bytes("a,b\n1,2\n"u8.ToArray(), "text/csv", "Übersicht.csv"));
+            return ValueTask.CompletedTask;
+        }
+
+        public override ValueTask<PageResult> Post(PageContext c, FormData form) => ValueTask.FromResult(PageResult.File(FileAnswer.Stream(new MemoryStream("zip"u8.ToArray()), "application/zip", "export.zip")));
+
+        public override void Define(PageBody page) => page.Title("settings.title");
+    }
 
     /// <summary>A stream that makes zero bytes and counts: the largest piece anybody asked for, how many bytes were read and whether it was closed.</summary>
     private sealed class CountingStream(long length) : Stream
@@ -47,6 +66,7 @@ public class FileAnswerTests
         var probe = new Probe();
         var kit = await StartAppKit.StartAsync(db, options: o => o with { RawDoors = Doors }, map: app =>
         {
+            app.MapPages(t => t == typeof(ProbeFile), typeof(FileAnswerTests).Assembly);
             app.MapGet("/answers/{what}", (HttpContext ctx, string what) => FileAnswer.GuardedAsync(ctx, "items.read", (scope, caller) =>
             {
                 probe.Made++;
@@ -194,5 +214,40 @@ public class FileAnswerTests
         Assert.Throws<ArgumentException>(() => FileAnswer.Bytes([1], "text/html; charset=utf-8"));
         Assert.Throws<ArgumentException>(() => FileAnswer.Bytes([1], "html"));
         Assert.Throws<ArgumentException>(() => FileAnswer.Bytes([1], "a/b\r\nSet-Cookie: x=1"));
+    }
+
+    [Fact]
+    public async Task A_page_answers_a_file_from_its_load_and_from_a_post_behind_its_own_guard_with_the_same_headers()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, guest, _) = await StartAsync(db);
+        await using var _ = kit;
+        PageLoads = 0;
+
+        var get = await kit.Client.SendAsync(kit.Get("/probe-file", member.Token), Ct);
+        Assert.Equal(HttpStatusCode.OK, get.StatusCode);
+        Assert.Equal("a,b\n1,2\n", await get.Content.ReadAsStringAsync(Ct));
+        Assert.Equal("no-store", get.Headers.CacheControl!.ToString());
+        Assert.Equal("nosniff", get.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("sandbox; default-src 'none'", get.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("attachment", get.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.Equal("Übersicht.csv", get.Content.Headers.ContentDisposition.FileNameStar);
+        Assert.Equal("text/csv; charset=utf-8", get.Content.Headers.ContentType!.ToString());
+        Assert.Equal(1, PageLoads);
+
+        var post = await kit.SendFormAsync("/probe-file", member);
+        Assert.Equal(HttpStatusCode.OK, post.Response.StatusCode);
+        Assert.Equal("zip", post.Html);
+        Assert.Equal("attachment", post.Response.Content.Headers.ContentDisposition!.DispositionType);
+        Assert.Equal("application/zip", post.Response.Content.Headers.ContentType!.MediaType);
+
+        // the page's own guard comes first: no permission is a 403, nobody is sent to sign in, and the load never ran
+        PageLoads = 0;
+        var refused = await kit.Client.SendAsync(kit.Get("/probe-file", guest.Token), Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
+        Assert.False(refused.Content.Headers.Contains("Content-Disposition"));
+        var nobody = await kit.Client.SendAsync(kit.Get("/probe-file"), Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, nobody.StatusCode);
+        Assert.Equal(0, PageLoads);
     }
 }

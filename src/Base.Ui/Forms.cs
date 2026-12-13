@@ -116,10 +116,15 @@ public sealed class FormState
     public string? Error(string name) => _errors is not null && _errors.TryGetValue(name, out var code) ? code : null;
 }
 
+/// <summary>
+/// A file answer that a page may give (decision 586): the one implementation is <c>FileAnswer</c> of the web module, which writes the strict headers; the interface lets the page pipeline run it without knowing the module.
+/// </summary>
+public interface IFileAnswer : Microsoft.AspNetCore.Http.IResult;
+
 /// <summary>What a page answers to a post: go to another page, show the form again with its errors, or fail.</summary>
 public sealed class PageResult
 {
-    internal enum Kind { Redirect, ShowAgain, Show, Fail, Resume, RedirectOut, HandBack }
+    internal enum Kind { Redirect, ShowAgain, Show, Fail, Resume, RedirectOut, HandBack, File }
 
     internal Kind Which { get; }
     internal string? To { get; }
@@ -258,6 +263,16 @@ public sealed class PageResult
         if (address.Length > HandBackRules.MaxLength) throw new ArgumentException("The hand-back address is too long.", nameof(query));
         return new(Kind.HandBack, address) { HandBackScheme = scheme };
     }
+
+    /// <summary>
+    /// A file as the answer to a post (decision 586): a download or a picture that the page's own form asks for. The page's guard has already run (the session, the permission, the origin and the form token), and the answer is the strict one of
+    /// <c>FileAnswer</c> of the web module (<c>PageResult.File(FileAnswer.Bytes(data, "text/csv", "export.csv"))</c>): <c>no-store</c>, <c>nosniff</c>, a sandboxing content policy, an attachment when it has a name. A page that answers a GET with a
+    /// file does it from its load, with <see cref="PageContext.File"/>.
+    /// </summary>
+    public static PageResult File(IFileAnswer answer) => new(Kind.File) { Answer = answer ?? throw new ArgumentNullException(nameof(answer)) };
+
+    /// <summary>For <see cref="Kind.File"/>: the file to answer.</summary>
+    internal IFileAnswer? Answer { get; private init; }
 
     /// <summary>For <see cref="Kind.HandBack"/>: the scheme, which the host of the page checks against the app's list.</summary>
     internal string? HandBackScheme { get; private init; }

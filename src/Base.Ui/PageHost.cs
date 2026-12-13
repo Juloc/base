@@ -249,6 +249,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent(), confirm, null), t0, t1); return; }
         if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
         if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
+        if (pc.Answered is { } file) { await AnswerFileAsync(ctx, scope, file, t0, t1); return; }
         var t2 = Stopwatch.GetTimestamp();
         // back from the confirm page: the form shows what was typed before the step-up asked for a proof (once)
         if (caller is not null && typed.Take(caller.SessionId, ctx.Request.Path.Value ?? "/") is { } back) page.SetForm(new FormState(back, null));
@@ -437,6 +438,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
             case PageResult.Kind.HandBack:
                 await HandBackAsync(ctx, scope, caller, result, t0, t1);
+                return;
+
+            case PageResult.Kind.File:
+                await AnswerFileAsync(ctx, scope, result.Answer!, t0, t1);
                 return;
 
             case PageResult.Kind.Redirect:
@@ -700,6 +705,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         log.LogInformation("Page {Route} redirects out to {Target}", info.Route, OutRedirect.ForLog(to));
         SetCounts(ctx, scope, 0, t0, t1);
         await GoOn.WriteAsync(ctx, SetFor(ctx, caller), to!.AbsoluteUri);
+    }
+
+    /// <summary>The answer of a page that gives a file (<see cref="PageContext.File"/>, <see cref="PageResult.File"/>, decision 586): the page's guard has run; the connection of the request is given back before the first byte, so a long download holds none.</summary>
+    private static async Task AnswerFileAsync(HttpContext ctx, RequestScope scope, IFileAnswer file, long t0, long t1)
+    {
+        SetCounts(ctx, scope, 0, t0, t1);
+        await scope.Sql.ReleaseAsync();
+        await file.ExecuteAsync(ctx);
     }
 
     /// <summary>
