@@ -172,6 +172,63 @@ public sealed class DeleteItem : Service<Guid, None>
 
 SQL stands in the service or in a `Logic/` method it calls (DATA-01); every statement names the owner (DATA-03). A list is one bounded page by cursor (LIST-01: the server clamps the size, the next page is a link with the key of the last row). LIST-01 says nothing about counts; what it avoids is a count over all rows of a list that grows, asked on every request (its cost grows with the list). A count the page needs for a few groups (`TableGroup.Count`, a number beside a group's title) may come from one grouped count in the page's own read (`select group_id, count(*) ... group by group_id` in the same batch as the rows), not from a service call per group. Expected failures are a `Result`, not an exception (CODE-04). A page that needs several facts reads them in one service, whose statements travel as one batch.
 
+## Work outside a request: jobs (decisions 724, 625, 626, SVC-01)
+
+Three parts, each on the one before: a way to call a service without a request, timed jobs, and a leased queue. An app that runs something by itself (a sync, a clean-up, a long read) uses these and writes no runner of its own; the code of a job lives in `Workers/` (SVC-01). Nothing here has a page.
+
+**1. A service outside a request: `SystemCalls`.** Inject it (a singleton). `RunAsync(service, input, ct)` runs a service of `Area.System`; `RunAsAsync(personId, service, input, ct)` runs a User or Admin service as that person, with the role they have at that moment. It is the same pipeline as a request (input, permission, read connection or a write in its own transaction that checks the person again, counts, live news); the caller is `Via.Job`, with no session. It answers `job.person_gone` when the person is gone, blocked or not set up, and `job.refused` for a service a job never runs: Dangerous or Critical, a step-up, one that spends a proof, a secret, `NoUndo`, `Restore`, a service of the accounts, or one of the areas Public and Door. A System service is never mapped to an address.
+
+```csharp
+public sealed class ExpirePlans : Service<None, int>
+{
+    public override ServiceInfo Info => ServiceInfo.System(Op.Write);     // no person, no permission
+    protected override async ValueTask<Result<int>> Run(Call<None> c) =>
+        await c.Tx.ExecAsync("delete from plans where ends_on < current_date", c.Ct);
+}
+
+var removed = (await calls.RunAsync(expire, default, ct)).OrThrow();     // OrThrow: an error result fails the job with its code
+```
+
+**2. Timed jobs: `AddTimedJob(name, every, run)`.** One runner for the whole app wakes every minute (`JobOptions.Grain`, register your own `JobOptions` before `AddBase` to change it) and runs what is due, in the order the jobs were registered, each in its own try. What is due is decided by the table `base_job_state`, so a restart loses nothing; two instances (or two apps in one database and schema) never tick together. `every` zero is every tick. A failing job waits `max(every, grain) * 2^(n-1)`, at most 24 hours, and the health signal `runner.job_failed` says `degraded` until the job succeeds; the table keeps a code, never the exception's text, and the log gets the exception's type only (a message or a stack may hold what a person entered). `JobWake.Wake()` ends the sleep early (after a commit that made something due). Time is the app's `TimeProvider`.
+
+```csharp
+services.AddTimedJob("expire_plans", TimeSpan.FromHours(1), async (sp, ct) =>
+    (await sp.GetRequiredService<SystemCalls>().RunAsync(sp.GetRequiredService<ExpirePlans>(), default, ct)).OrThrow());
+```
+
+In a test: remove the hosted `JobRunner` from the services (`services.RemoveAll<IHostedService>()` is too much: remove the descriptor whose `ImplementationType` is `JobRunner`) or build `new JobRunner(...)` yourself, move the clock and call `await runner.TickAsync(ct)`; it returns false when another runner holds the lock.
+
+**3. A queue: `AddJobHandler<T>(kind, maxAttempts, parallel)` and `JobQueue.EnqueueAsync`.** For work that must happen once, survive a restart and never run twice at once. The job is put into the caller's own write, so it exists exactly when that write does; only one job is live for a `(kind, key)` (a second `EnqueueAsync` returns the live id). A worker takes it with a lease (5 minutes, renewed while it runs); a worker that dies loses it, the next one takes it and that counts as an attempt. In its own writes the handler calls `lease.FenceAsync(tx)` first: it throws when the lease is no longer this worker's. A fault is another attempt after the back-off; the last attempt makes it `failed` with a code. A job with a `personId` calls its services as that person, through `job.CallAsync`. Never log the payload or the key. Done jobs are removed after 7 days.
+
+```csharp
+services.AddJobHandler<ReadReceiptHandler>("read.ocr", maxAttempts: 3, parallel: 1);   // one lane = one kind with its own workers
+
+// in the service that took the upload: the job belongs to the same write
+await queue.EnqueueAsync(c.Tx, "read.ocr", receiptId.ToString(), new ReadPayload(receiptId), personId: c.UserId, ct: c.Ct);
+// after the commit, so a worker does not wait for its poll: wake.Wake();
+
+public sealed class ReadReceiptHandler(ReceiptReader reader) : IJobHandler
+{
+    public async Task HandleAsync(JobRun job, CancellationToken ct)
+    {
+        var p = job.Payload<ReadPayload>()!;
+        var result = await reader.ReadAsync(p.ReceiptId, ct);                // the slow part, no transaction
+        await using var tx = await SqlTx.BeginAsync(db, ct);
+        await job.Lease.FenceAsync(tx, ct);                                  // no write after the lease was lost
+        await Save(tx, result);
+        await tx.CommitAsync(ct);
+    }
+}
+```
+
+In a test: `new JobWorkers(...)` and `await workers.RunOneAsync(kind, ct)` take and run one job with a clock you move (the hosted `JobWorkers` is removed the same way as the runner).
+
+**What to rely on, and what not (decision 626).** The queue is at-least-once: a job may run more than once (a worker that died, a lease that ran out while the handler still worked), so a handler's writes are idempotent AND fenced: call `job.Lease.FenceAsync(tx)` first in every write of your own, and let `job.CallAsync` do it for a write service (it passes the fence to the service's own transaction; a stale worker's write is refused and rolled back). A read or execute service has no transaction of the framework and is not fenced. `EnqueueAsync` keeps the FIRST job of a `(kind, key)` while it is live: a later call with another person or payload makes no row and its payload is dropped, so put into the key whatever must not be mixed up. `person_id` goes with the person (`on delete cascade`): a clean-up job that runs after a person was deleted never carries the deleted person's id, it runs as the system. A job also never runs a System service that is flagged `Restore` or `NoUndo` (`job.refused`), as it never runs one that is Dangerous or Critical.
+
+**How Finance's runner maps onto it.** `RunnerJob(name, every, run)` is `AddTimedJob`; `job_state` is `base_job_state` (same columns); the tick lock `finance.runner` is the base's (per database and schema); `RunnerWake` is `JobWake`; `BankRunner.Backoff` is `JobBackoff.Delay`; `runner.job_failed` is set by the base, `bank.failing` stays the app's own signal (a job `bank_health` sets it through `HealthState`). A sync "as its owner" is `RunAsAsync(userId, ...)` of a service that is not dangerous; a service that hands out rights stays out of a job. The connection's own `next_run_at` and `rest_until` stay in the app's table: they are the app's schedule, one row per connection, not a job.
+
+**How Receipts' `read_jobs` maps onto it.** One lane (`text`, `ocr`, `paperless_text`, `ai_text`) is one kind with its own `AddJobHandler` (its own workers, `parallel`), the key is the receipt id, the payload what the rung needs, `person_id` the owner (the AI runs on the owner's budget). The lease, `lease_until`, `attempts`, the expired lease as an attempt and `skip locked` are the base's; "every write fenced by the lease" is `job.Lease.FenceAsync(tx)` at the head of the result write, next to the app's own check of the receipt's version. `step`, `read_runs` and the receipt's state stay in the app's tables, written by the handler. The unique index "one live job per receipt" is one per kind and key: the ladder moves on by enqueueing the next rung's job when the first rung's result is written. Nothing of a receipt goes to a log: the base logs the job id, the kind, the try and the code only. The waits between tries are `JobOptions.RetryBase` doubled (1, 2, 4 minutes), not 1 and 5.
+
 ## A component of your own
 
 A part the base lacks or has broken is never built in the app: the base chief is told at once and the base builds it with priority (CODE-07); `Components/` holds only parts of the app's own subject. A component writes into the answer's buffer, so a row of a list is never an object:

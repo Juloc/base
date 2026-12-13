@@ -114,6 +114,12 @@ public static class BaseApp
         services.AddHostedService<Base.Web.Push.PushWorker>();
         services.AddSingleton<Notifications.INotificationSink, Base.Web.Push.PushSink>();     // the push is a sink of the notifications: the call returns at once, the sending is in the background
         services.AddSingleton<HealthState>();
+        services.TryAddSingleton(new JobOptions());               // the pace of the timed jobs and the queue (decision 625, 626); an app that wants another registers its own before this call
+        services.AddSingleton<JobWake>();
+        services.AddSingleton<JobQueue>();
+        services.AddHostedService<JobWorkers>();                   // the workers of the queue: one per handler slot; a test removes it by its type and calls RunOneAsync itself
+        services.AddTimedJob("base.jobs_sweep", TimeSpan.FromHours(1), (sp, ct) => sp.GetRequiredService<JobQueue>().SweepAsync(ct));          // done jobs are removed after a week
+        services.AddHostedService<JobRunner>();                    // the one runner of the timed jobs; a test removes it by its type and calls TickAsync itself
         services.AddSingleton(sp => ToolCatalog.Build(sp.GetServices<IService>()));      // the tools of the app, made once; a tool without a description stops the start (MapBase asks for it)
         services.AddSingleton<RateLimit>();
         services.AddSingleton(new Base.Web.Files.FileDisk(cfg["BASE_DATA"] ?? "data"));      // where the bytes of the files are (FILE-01): the data folder's own subfolder

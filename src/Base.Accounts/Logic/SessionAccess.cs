@@ -14,7 +14,7 @@ namespace Base.Accounts;
 /// The settings of a person (<c>lang</c>, <c>scheme</c>, <c>accent</c>, <c>zone</c>, <c>zone_device</c>) lie in <c>user_settings</c>, a table of the web module's migrations; an app on 1.0
 /// always has both sets. They come as scalar subqueries on that table's primary key, so the statement stays one statement and one trip.
 /// </remarks>
-public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICallerReader, ISessionGate
+public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICallerReader, ISessionGate, IJobCallerReader
 {
     private const string Root = "{}";   // the path of a jsonb scalar itself: #>> '{}' gives a stored string as plain text
 
@@ -61,6 +61,9 @@ public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICa
         return renewed is null ? default : new CallerRead(caller, renewed.NewToken);
     }
 
+    /// <summary>The person a job runs as, read fresh (decision 724): see <see cref="JobPerson"/>.</summary>
+    public ValueTask<Caller?> ReadAsync(SqlScope sql, Guid personId, CancellationToken ct) => JobPerson.ReadAsync(sql, personId, ct);
+
     /// <summary>One statement: clears the proof of the session if there is one. The row lock makes the first of two simultaneous calls the one that gets it.</summary>
     public async ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) =>
         caller.Via == Via.Browser &&         // a token never confirms who a person is: it has no proof to spend
@@ -74,9 +77,10 @@ public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICa
         else await audit.AddAsync(tx, caller.Name, "stepup.confirmed", ip, purpose, ct);
     }
 
-    /// <remarks>A caller that came with a token (1.3) is checked in the token's own table, a caller of the hub's statement in the table of the connected app's key (and the person), never in the sessions; a way in that is not built yet (<c>Rule</c>) holds for nothing.</remarks>
+    /// <remarks>A caller that came with a token (1.3) is checked in the token's own table, a caller of the hub's statement in the table of the connected app's key (and the person), never in the sessions; a job (<see cref="Via.Job"/>, decision 724) is checked in the person's own row, with no session; a way in that is not built yet (<c>Rule</c>) holds for nothing.</remarks>
     public async ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) =>
         caller.Via == Via.Token ? await TokenCallerReader.HoldsAsync(tx, caller, ct)
         : caller.Via == Via.Hub ? await HubCallerReader.HoldsAsync(tx, caller, ct)
+        : caller.Via == Via.Job ? await JobPerson.HoldsAsync(tx, caller, ct)
         : caller.Via == Via.Browser && (await tx.QueryAsync(HoldsSql, static r => r.GetInt32(0), ct, caller.SessionId, caller.Role)).Count == 1;
 }

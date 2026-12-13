@@ -19,6 +19,8 @@ public static class ServiceRegistration
         services.AddSingleton<TSessions>();
         services.AddSingleton<ICallerReader>(sp => sp.GetRequiredService<TSessions>());
         services.AddSingleton<ISessionGate>(sp => sp.GetRequiredService<TSessions>());
+        if (typeof(IJobCallerReader).IsAssignableFrom(typeof(TSessions))) services.AddSingleton<IJobCallerReader>(sp => (IJobCallerReader)sp.GetRequiredService<TSessions>());
+        services.AddSingleton<SystemCalls>();
         services.AddSingleton<WriteNotifier>();
         services.AddSingleton<PersonRequestNotifier>();
         services.AddHostedService<PersonRequestPump>();

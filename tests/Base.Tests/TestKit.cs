@@ -46,6 +46,9 @@ internal sealed class TestDb : IAsyncDisposable
 
     public async Task<T> ScalarAsync<T>(string sql, params object?[] args) => (await Data.ScalarAsync<T>(sql, TestContext.Current.CancellationToken, args))!;
 
+    /// <summary>A <c>timestamptz</c> scalar as a point in time (Npgsql gives a UTC <see cref="DateTime"/>).</summary>
+    public async Task<DateTimeOffset> TimeAsync(string sql, params object?[] args) => new(DateTime.SpecifyKind(await ScalarAsync<DateTime>(sql, args), DateTimeKind.Utc));
+
     public async ValueTask DisposeAsync()
     {
         await Data.DisposeAsync();
