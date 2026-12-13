@@ -1,5 +1,5 @@
 name: dbg
-on: workflow_dispatch
+on: push
 jobs:
   d:
     runs-on: ubuntu-latest
