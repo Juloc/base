@@ -23,6 +23,9 @@ public sealed class Assets
 
     public string BuildId { get; }
 
+    /// <summary>The vendored libraries with their version and licence (decision 702), read at start; <c>/settings/licences</c> lists them.</summary>
+    public IReadOnlyList<VendoredLibrary> Libraries { get; internal set; }
+
     /// <summary>The address of a file under the build id.</summary>
     public string Url(string path) => $"/a/{BuildId}/{path}";
 
@@ -79,6 +82,7 @@ public sealed class Assets
                 ? new Entry(bytes, Compress(bytes, brotli: true), Compress(bytes, brotli: false), ContentTypeOf(path)!, true)
                 : new Entry(bytes, bytes, bytes, ContentTypeOf(path)!, false);
         }
+        Libraries = VendorLicences.Read(assemblies);
     }
 
     /// <summary>A file of a vendored library (<c>v/&lt;library&gt;/...</c>, decision 420) is at most this large: a browser library is not a data store.</summary>

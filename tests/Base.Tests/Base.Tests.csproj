@@ -10,6 +10,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- a made-up vendored library (VendorTests): its file as an app embeds it (assets/v/...), its LICENSE and VERSION outside assets/ (decision 702) -->
+    <EmbeddedResource Include="Vendor\**\*.js" LogicalName="assets/v/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Vendor\**\LICENSE;Vendor\**\VERSION" LogicalName="vendor/%(RecursiveDir)%(Filename)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <ProjectReference Include="..\..\src\Base.Web\Base.Web.csproj" />

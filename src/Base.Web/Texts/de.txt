@@ -1171,3 +1171,7 @@ catalog.bar_stop = Herunterfahren
 catalog.job.step.copy = Die Dateien werden kopiert
 catalog.job.step.copy.n = Datei {done} von {total} wird kopiert
 catalog.job.step.check = Das Ergebnis wird geprüft
+licences.title = Lizenzen
+licences.none = Im Browser wird keine Bibliothek von anderen mitgeliefert. Die Basis bringt nur ihre Schriften mit.
+licences.version = Version {version}
+licences.text = Lizenztext
