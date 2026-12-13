@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (next dev tag)
+
+- **`Swap.js` keeps the focus when the post moves the ticked row (Todo chief).** When the node at the old place is not the same control, the script looks in the swapped parts for the element with the same `id`, then the same `data-swap-focus`, then a submit button whose form has the same `action`; if none is found the swapped part itself takes the focus (`tabindex="-1"`), never scrolling. New optional `TickButton.SwapFocus` (also the `swapFocus` argument of `TickButton.Write`) writes `data-swap-focus` on the button (`Swap.FocusAttr`). Nothing breaks.
+
 ## 2.0.1-dev.9 (on dev; the release will be 2.0.1)
 
 - **`sync-base.sh` and `new-app.sh` copy `Base.Ocr` into the app's `base/` (OCR-01).** It stays out of the solution; an app that reads text adds the reference as the guide says. Before, the sync left the module out and the reference pointed at nothing (found by Belege). `migrate-1.0.sh` leaves it out of the solution too.
