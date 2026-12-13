@@ -580,7 +580,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .add-bar .plus .icon { width: 16px; height: 16px; stroke-width: 2.5; }
 @media (max-width: 899px) {
   .add-bar { position: fixed; z-index: 15; left: var(--s3); right: var(--s3); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); }
-  body:has(.add-bar) .shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + var(--control-h) + var(--s3) + env(safe-area-inset-bottom)); }
+  body:has(.add-bar) .shell-main.shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + var(--control-h) + var(--s3) + env(safe-area-inset-bottom)); }
   body:has(.add-bar) .toasts { bottom: calc(var(--pill-h) + var(--s3) * 3 + var(--control-h) + env(safe-area-inset-bottom)); }
 }
 
