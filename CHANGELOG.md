@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## Unreleased (2.0.1)
 
+- **Sign-out clears the browser's storage of the app (decision 615).** `Clear-Site-Data: "cache", "storage"` on every sign-out: local and session storage, IndexedDB, service workers and caches go; cookies stay. An app that keeps data in the browser needs no cleanup of its own.
 - **An approved dangerous tool needs no fresh second factor (decision 610, the owner).** The person's press on the card is the confirmation; `step_up_needed` is gone, `stp` is read for its shape only. Hubs need not ask for a passkey per call any more. A statement may say `via: "card"` (decision 612): then a dangerous tool is refused as `approval_needed` and must be approved on the hub's own sheet.
 - **OPS-01: root with a declared reason (decision 611, the owner).** An image may run its server as root when the Dockerfile says `# root: decision <n>` and starts with no-new-privileges and only the named capabilities; `check-app.sh` checks it.
 
