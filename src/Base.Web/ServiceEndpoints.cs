@@ -42,9 +42,11 @@ public static class ServiceEndpoints
     /// </summary>
     public static IReadOnlyList<DeclaredEndpoint> Declared(IServiceProvider services, IReadOnlyList<ApiDoor> doors)
     {
-        // a service of the desk has an address only in an app that has a desk (decision 389)
-        var desk = services.GetService<BaseAppOptions>()?.Desk is not null;
-        return Declared(services.GetServices<IService>().Where(s => desk || s.GetType().GetCustomAttribute<Desk.OnlyWithDeskAttribute>() is null), doors);
+        // a service of the desk has an address only in an app that has a desk (decision 389), one of the links of the files reached by path only in an app that shares them (decision 687)
+        var options = services.GetService<BaseAppOptions>();
+        var desk = options?.Desk is not null;
+        var pathShare = options?.PathFiles is { Share: true };
+        return Declared(services.GetServices<IService>().Where(s => (desk || s.GetType().GetCustomAttribute<Desk.OnlyWithDeskAttribute>() is null) && (pathShare || s.GetType().GetCustomAttribute<Files.OnlyWithPathShareAttribute>() is null)), doors);
     }
 
     public static IReadOnlyList<DeclaredEndpoint> Declared(IEnumerable<IService> services, IReadOnlyList<ApiDoor> doors)
