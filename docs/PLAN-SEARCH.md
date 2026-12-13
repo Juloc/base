@@ -202,7 +202,7 @@ The cursor is opaque: rank or sort value, then the id. The app checks it, and a 
 - A query is `websearch_to_tsquery('simple', q) || websearch_to_tsquery(<person's language>, q)`, ranked by `ts_rank_cd`, with the line from `ts_headline`.
 - Path pieces are split into words, so "steuer 2025" finds `/Docs/Steuer/2025/…`.
 
-**B3: fan-out part (1 day).**
+**B3: fan-out part (1 day).** Cost: one signed statement per app per query, so a search runs once per settled query: at least 2 characters, about 300 ms after the last key, and a new query cancels the one before (the page does the waiting, B3 honours the cancel).
 - `SearchFanOut`: parallel calls, 2 s per app and 2.5 s in total. It groups the answers and drops hits with a wrong address or a wrong `person`.
 - Used by both JulOS and the ai app.
 
@@ -214,14 +214,15 @@ The cursor is opaque: rank or sort value, then the id. The app checks it, and a 
 
 ### JulOS
 
-**J1: app sources (1 day).** One source per connected app, calling `search` through B3. All are off by default.
+**J1: app sources (1 to 2 days).** One source per connected app, calling `search` through B3. All are off by default.
+- JulOS holds no key for any app today: the apps connect to JulOS. So J1 first connects JulOS to each app as an asker: client_id `desk-search`, scope `tools`, one consent per app ("JulOS may search <app> for you, read only"), the key kept sealed in JulOS (CONTRACT §3). The ai app's keys are never reused.
 
 **J2: parallel desk search and the page (1 to 2 days).**
 - Groups per app, "more in <app>".
 - The date and `asOf` on each hit.
 - "Not reachable" per app.
 
-**J3: client "desk search" (1 day).** Read only, listed among the person's agents so it can be seen and blocked.
+**J3: client "desk search" (1 day).** Stored in JulOS's own records as a tool client with a fixed `read` mode that cannot be raised; JulOS takes the mode from its records, never from the request (julos docs/TOOL-STATEMENTS.md). Listed among the person's agents so it can be seen and blocked. Its calls go into `tool_audit` like the ai app's.
 
 ### The ai app
 
