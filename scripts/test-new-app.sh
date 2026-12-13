@@ -42,6 +42,8 @@ check "the colour of the app is the one asked for" grep -q -e '--accent-hue: 152
 check "the Dockerfile copies base/ui exactly when base/ui exists" bash -c 'if [ -d "$1/base/ui" ]; then grep -q "^COPY .*/ui " "$1/Dockerfile"; else ! grep -q "^COPY .*/ui " "$1/Dockerfile"; fi' _ "$app"
 check "the solution lists the app, its tests and every module" bash -c 'for p in "src/TestApp/TestApp.csproj" "tests/TestApp.Tests/TestApp.Tests.csproj" "base/src/Base.Service/Base.Service.csproj" "base/src/Base.Ui/Base.Ui.csproj" "base/src/Base.Web/Base.Web.csproj"; do grep -q "$p" "$1/TestApp.slnx" || exit 1; done' _ "$app"
 
+check "the optional OCR module is in base/ but not in the solution (OCR-01): an app that does not read text builds none of it" bash -c '[ ! -d "$1/base/src/Base.Ocr" ] || ! grep -q "Base.Ocr" "$1/TestApp.slnx"' _ "$app"
+
 echo "it builds and is clean"
 check "builds (app, tests, modules)" nice -n 10 dotnet build "$app/TestApp.slnx" -clp:ErrorsOnly
 check "check-app.sh finds nothing" "$src/scripts/check-app.sh" "$app" --head
