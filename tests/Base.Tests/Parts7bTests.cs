@@ -332,6 +332,17 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_null_text_for_the_second_line_writes_no_line_whatever_the_title_is()
+    {
+        string? none = null;
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: none)));
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem(Words.Key("feed.empty"), Sub: none)));
+        Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x")));
+        Assert.Contains("<div class=\"feed-sub\">y</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: "y")));
+        Assert.Contains("<div class=\"feed-sub\">Nothing yet</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: Words.Key("feed.empty"))));
+    }
+
+    [Fact]
     public void One_row_for_a_stream_is_one_line_of_the_same_markup_with_everything_encoded()
     {
         var row = LiveFeed.Row(Real["en"], new FeedItem("<img src=x onerror=alert(1)>", FeedTone.Muted, Sub: "a\"b"));
@@ -420,6 +431,7 @@ public class Parts7bTests
         Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"></span>", plain);
         Assert.Equal(Regex.Matches(inBar, "class=\"t-check\"").Count - 1, Regex.Matches(plain, "class=\"t-check\"").Count);
         Assert.DoesNotContain("value=\"" + firstId + "\"", plain);
+        Assert.Contains(".day-check:not(:has(.t-check)) { min-width: 26px; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css")));     // the empty place is as wide as a box
     }
 
     [Fact]

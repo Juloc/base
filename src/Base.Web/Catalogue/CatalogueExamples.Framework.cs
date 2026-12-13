@@ -39,7 +39,7 @@ internal static partial class CatalogueExamples
                 },
                 Active = new TableSwitch("/base/catalog", true, "table.active", "/base/catalog"),
             },
-            new("old.example.net", [Plain[2]]) { Head = new El(Tag.Span, new Text("old.example.net "), new El(Tag.Span, new T("catalog.p7d.table.mark")).Class("badge").Class("no")), Count = 1, Active = new TableSwitch("/base/catalog", false, "table.active", "/base/catalog") },
+            new("old.example.net", [Plain[2]]) { Head = new El(Tag.Span, new Text("old.example.net"), new El(Tag.Span, new T("catalog.p7d.table.mark")).Class("badge").Class("no")), Count = 1, Active = new TableSwitch("/base/catalog", false, "table.active", "/base/catalog") },
             new("a-very-long-name-of-a-domain.internal.subdomain.example.org", [Plain[1]])
             {
                 Count = 1,
