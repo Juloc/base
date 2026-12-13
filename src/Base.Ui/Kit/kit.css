@@ -760,7 +760,7 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .fold-toggle:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: calc(22px * var(--r-k)); }
 .fold-values { flex: 0 1 auto; max-width: 50%; margin-left: auto; text-align: right; font-size: var(--text-s); font-variant-numeric: tabular-nums; color: var(--text-2); overflow-wrap: anywhere; }
 .fold-card > summary.fold-toggle { flex-wrap: wrap; }
-@media (max-width: 599px) { .fold-values { flex: 1 0 100%; max-width: none; margin-left: 0; padding-left: calc(20px + var(--s3)); text-align: left; } }     /* on a phone the figures take a line under the name instead of squeezing it */
+@media (max-width: 599px) { .fold-values { flex: 1 0 100%; max-width: none; margin-left: 0; padding-left: var(--s6); text-align: left; } }     /* on a phone the figures take a line under the name instead of squeezing it */
 .fold-extra { display: flex; align-items: center; gap: var(--s2); flex: none; }
 .fold-body { padding: var(--s3) var(--s4) var(--s4); background: var(--surface-1); border-top: 1px solid var(--hair); }
 
