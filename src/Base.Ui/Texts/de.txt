@@ -471,3 +471,12 @@ shell.tag_admin = Admin
 shell.head_more = Menü
 shell.tabs_more = Mehr
 bar.live = Live
+# the job panel (decision 679): the words of a long job on its page; the steps (job.step.*) are the app's
+jobpanel.done = Fertig.
+jobpanel.go_on = Weiter
+jobpanel.retry = Erneut versuchen
+jobpanel.gone = Dieser Vorgang ist nicht mehr da. Er ist beendet oder abgelaufen.
+jobpanel.progress = Fortschritt
+jobpanel.meter = {value} von {max}
+jobpanel.leave = Du kannst die Seite offen lassen oder später wiederkommen: der Vorgang läuft weiter.
+job.step.starting = Wird gestartet
