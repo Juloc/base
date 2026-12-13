@@ -279,6 +279,6 @@ internal sealed class TickRowsDemo : IComponent
     public void Write(ref Html h)
     {
         foreach (var title in (string[])["Write the report", "Call back"])
-            TickButton.Write(ref h, Here, done: false, "catalog.p7a.tick.named", labelValues: [("title", title)]);
+            TickButton.Write(ref h, Catalogue.Here(), done: false, "catalog.p7a.tick.named", labelValues: [("title", title)]);
     }
 }

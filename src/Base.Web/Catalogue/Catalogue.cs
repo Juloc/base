@@ -113,7 +113,7 @@ internal static class Catalogue
         if (from < 0 || to < 0) throw new InvalidOperationException($"The example {method} has no // show ... // end.");
         var code = lines[(from + 1)..to];
         var indent = code.Where(l => l.Trim().Length > 0).Min(l => l.Length - l.TrimStart().Length);
-        return System.Text.RegularExpressions.Regex.Replace(string.Join('\n', code.Select(l => l.Length >= indent ? l[indent..] : l)), @"\bHere\b|Catalogue\.Here\(""(hint=counts)""\)", m => m.Groups[1].Success ? "\"/base/catalog?" + m.Groups[1].Value + "\"" : "\"/base/catalog\"");
+        return System.Text.RegularExpressions.Regex.Replace(string.Join('\n', code.Select(l => l.Length >= indent ? l[indent..] : l)), @"\bHere\b|Catalogue\.Here\(""(hint=counts)""\)|Catalogue\.Here\(\)", m => m.Groups[1].Success ? "\"/base/catalog?" + m.Groups[1].Value + "\"" : "\"/base/catalog\"");
     }
 }
 
