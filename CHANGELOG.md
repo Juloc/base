@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## Unreleased (2.0.1)
 
 - **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
+- **A timeout no longer ends a housekeeping worker (decision 607).** The bin, session, file, hub outbox, AI-change and outside-token workers log a timed-out round (`TaskCanceledException`) and run the next one; before, the worker stopped silently until the next restart.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
