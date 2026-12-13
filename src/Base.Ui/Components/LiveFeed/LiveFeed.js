@@ -1,7 +1,7 @@
 // <b-feed>: a feed that follows a server-sent event stream (CODE-06). The server wrote the first rows, so without script it is a plain list. The stream's address is data-stream (this origin only; one connection per address for the whole page, stream.js); each event's data
 // is ONE row of markup the server's writer made (encoded there), and it is put on top through the one fragment function. A button pauses: rows wait (and are counted) until it resumes. Rows beyond data-max drop off at the
 // bottom. The words come from data- attributes written by the server. add(markup) is the same as an event, for a page that gets rows another way.
-import { fragment, h, icon, word } from './dom.js';
+import { clockFormat, fragment, h, icon, word } from './dom.js';
 import { subscribe } from './stream.js';
 
 class BFeed extends HTMLElement {
@@ -58,10 +58,7 @@ class BFeed extends HTMLElement {
     if (!t) return;
     const when = new Date(t.getAttribute('datetime'));
     if (Number.isNaN(when.getTime())) return;
-    if (!this.#format) {
-      const opts = { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
-      try { this.#format = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { ...opts, timeZone: this.dataset.zone || undefined }); } catch { this.#format = new Intl.DateTimeFormat(undefined, opts); }
-    }
+    this.#format ??= clockFormat(this);
     t.textContent = this.#format.format(when);
   }
 
