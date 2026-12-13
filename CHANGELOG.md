@@ -12,6 +12,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 - **`TableGroup.Head` (decision 600).** A group's title may be a component (a text key, a count, marks); the plain `Title` stays the name of the fold button. Nothing breaks.
 
+- **`DayList.Selectable` (decision 601).** Rows that cannot be chosen (an expected booking) have no check box; while choosing, a click on them follows their link. Nothing breaks.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*

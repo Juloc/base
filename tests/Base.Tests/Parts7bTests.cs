@@ -414,6 +414,12 @@ public class Parts7bTests
         Assert.Contains("class=\"t-check\"", inBar);                                // the boxes and the plain form are the same
         var button = Render(new DaySelectButton("d1"));
         Assert.Equal("<button class=\"btn ghost\" type=\"button\" aria-pressed=\"false\" data-select-for=\"d1\">Select</button>", button);
+        // a row that cannot be chosen keeps the empty place of the box (so rows keep their line) and has no box and no value of its own
+        var firstId = rows[0].Id.ToString();
+        var plain = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Selection = selection, Selectable = r => r.Id != rows[0].Id });
+        Assert.Contains("<li class=\"day-item sel\"><span class=\"day-check\"></span>", plain);
+        Assert.Equal(Regex.Matches(inBar, "class=\"t-check\"").Count - 1, Regex.Matches(plain, "class=\"t-check\"").Count);
+        Assert.DoesNotContain("value=\"" + firstId + "\"", plain);
     }
 
     [Fact]
