@@ -251,6 +251,19 @@ public partial class PathFileTests
         Assert.Equal(HttpStatusCode.OK, (await w.GetAsync(Thumb("mine", "/p19.png"), w.Ann)).StatusCode);
     }
 
+    [Fact]
+    public async Task A_file_opened_with_another_modified_time_than_the_look_gives_no_thumbnail()
+    {
+        await using var w = await PWorld.CreateAsync();
+        w.Files.Put(w.Ann.Id, "mine", "/a.png", Picture(64, 64));
+        w.Files.LieAboutModified = TimeSpan.FromSeconds(5);                                        // the file changed between the look and the open
+        var changed = await w.GetAsync(Thumb("mine", "/a.png"), w.Ann);
+        Assert.Equal(HttpStatusCode.NotFound, changed.StatusCode);
+        Assert.Empty(w.CacheFiles());
+        w.Files.LieAboutModified = TimeSpan.Zero;
+        Assert.Equal(HttpStatusCode.OK, (await w.GetAsync(Thumb("mine", "/a.png"), w.Ann)).StatusCode);
+    }
+
     private static async Task Until(Func<bool> condition)
     {
         for (var i = 0; i < 500 && !condition(); i++) await Task.Delay(20, Ct);

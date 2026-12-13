@@ -163,6 +163,9 @@ public partial class PathFileTests
         w.Files.LieAboutLength = 1;
         await Same(live.Token, "the app opens another length than it said");
         w.Files.LieAboutLength = 0;
+        w.Files.LieAboutModified = TimeSpan.FromSeconds(5);
+        await Same(live.Token, "the app opens a file with another time than it said");
+        w.Files.LieAboutModified = TimeSpan.Zero;
         // its maker is blocked
         var other = await w.LinkAsync(w.Ann, "mine", "/a.txt", 30);
         await w.Db.ExecAsync("update users set state = 'blocked' where id = $1", ann);
