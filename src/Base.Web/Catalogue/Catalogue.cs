@@ -214,6 +214,24 @@ internal sealed class CataloguePage : Page
 }
 
 /// <summary>
+/// The demo page of <see cref="PageBody.Fill"/> at <c>/base/catalog/fill</c> (decision 622): the page is as high as the window leaves it, a short text on top and one long list that takes the rest and scrolls inside itself. English only, like the catalogue.
+/// </summary>
+[Page("/base/catalog/fill", Permissions.Session)]
+internal sealed class CatalogueFillPage : Page
+{
+    public override ValueTask Load(PageContext c) => ValueTask.CompletedTask;
+
+    public override void Define(PageBody page)
+    {
+        var rows = Enumerable.Range(1, 60).Select(i => (IComponent)new ListRow(null, new Text($"Line {i}"), new Text(i % 7 == 0 ? "a longer second line to see how a row wraps" : "")));
+        page.Title("catalog.title").Back(Catalogue.Path).Fill()
+            .Add(new El(Tag.P, new Text("This page fills the window: it does not scroll as a whole, the list below takes the rest and scrolls inside itself.")).Class("muted"))
+            .Add(new FullWindowButton("fill-demo"))
+            .Add(new El(Tag.Div, new RowList(rows)).Class("fill-demo").Set(Attr.Id, "fill-demo"));
+    }
+}
+
+/// <summary>
 /// The demo desk of the catalogue at <c>/base/catalog/desk</c> (SHELL-03, decision 389): a whole desktop shell with two example apps (their addresses are under <c>example.com</c>; the host of the demo lists four of them as programs a window may show, the fifth opens in a tab), the widgets, two windows and the launcher of a phone.
 /// It keeps no desk: the side of the dock is a form that comes back with the side in the address, and the other changes (a pin, a favourite) come back unchanged; a real desktop page hands the posted fields to
 /// <c>ChangeDesk</c>. English only, like the catalogue.

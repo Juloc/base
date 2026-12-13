@@ -191,6 +191,7 @@
   --control-h: var(--touch);     /* height of buttons and fields; smaller only with a mouse on a wide screen (below) */
   --side-w: 256px;
   --head-h: 56px;
+  --z-full: 35;                  /* one part over the whole window (.full-window): above the bars (20) and the pill (30), below the sheets (40), menus (50) and toasts (60) */
   --pill-h: 64px;                /* the pill of a phone: one floating box, the page leaves room for it */
   --input-h: 44px;               /* fields and dropdowns: as high as a finger needs (B2: was 46) */
   --row-h: 58px;                 /* the least height of a list row: the density of the look sets it (data-density, at the end of this file) */
