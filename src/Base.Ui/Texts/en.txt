@@ -462,3 +462,12 @@ months.label = Done in {n} of the last 12 months
 shell.tag_admin = Admin
 shell.head_more = Menu
 shell.tabs_more = More
+# the job panel (decision 679): the words of a long job on its page; the steps (job.step.*) are the app's
+jobpanel.done = Done.
+jobpanel.go_on = Continue
+jobpanel.retry = Try again
+jobpanel.gone = This job is no longer here. It has ended or timed out.
+jobpanel.progress = Progress
+jobpanel.meter = {value} of {max}
+jobpanel.leave = You can leave this page open or come back later: the job keeps running.
+job.step.starting = Starting
