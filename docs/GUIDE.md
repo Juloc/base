@@ -614,6 +614,23 @@ For an app whose accounts are local and that lets people come in without the adm
    It is called when an invited person finishes (`InviteFinished`, `InvitedBy` is the name of who invited), when a registration finishes (`Registered`; `Pending` true in mode `approval`) and when an administrator approves (`Approved`). Keep it short: it runs inside the transaction.
 4. **The history** says `register.asked`, `register.done`, `register.approved`, `register.refused`; the limiter key per address is `register:<ip>` (AUTH-05).
 
+## Answering a file behind the session (decision 586, `FileAnswer`)
+
+A picture, a cover drawing or an export that your app makes itself (not a stored file of the file part) is answered by a raw door you map yourself. Declare it on the one list (`RawDoors = [new RawDoor("GET", "/covers/{id}", DoorProof.Session)]`, see "Own raw doors") and map it with the guard:
+
+```csharp
+app.MapGet("/covers/{id:guid}", (HttpContext ctx, Guid id) => FileAnswer.GuardedAsync(ctx, "notes.read", async (scope, caller) =>
+{
+    var found = await scope.Run(readCover, id, ctx.RequestAborted);        // your own service: the owner's rule is yours
+    return found.Ok ? FileAnswer.Stream(File.OpenRead(found.Value.Path), "image/png") : found.Error!;
+}));
+```
+
+- **The guard comes first.** `GuardedAsync` answers 405 for anything but GET and HEAD, 401 without a session and 403 without the permission, all before your lambda runs; an error your lambda returns (`Error.NotFound()`, `Error.Forbidden()`) is the app's error page, never a byte of the file. A door that changes something is a page or a service, which check the form token.
+- **`FileAnswer.Bytes(data, type, name?)`** and **`FileAnswer.Stream(stream, type, name?, length?)`**: a name makes it a download (`attachment`, the name cleaned and encoded, `filename*` for umlauts), no name makes it `inline`. The type is `type/subtype` without parameters (a wrong one throws at once). A stream is copied in 64 KiB pieces, closed at the end and sent with its length when it is seekable or you give it; the database connection is released before the first byte.
+- **Always the same headers:** `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: sandbox; default-src 'none'`. An SVG or HTML file therefore never runs script in your origin; as a picture in an `<img>` an SVG still draws. Show a cover as `<img src="/covers/...">`, offer a ZIP with a name.
+- Map a handler that takes only the `HttpContext` as a `Func<HttpContext, Task<IResult>>` (a cast), or the compiler takes it for a plain request delegate and drops the answer.
+
 ## What an app does when a person is deleted (decision 548, IPersonDeleting)
 
 An app that keeps a person's data in tables of its own (mail, receipts) asks the administrator what becomes of it, in the delete dialog of `/people/<id>/delete`: `services.AddSingleton<IPersonDeleting, MyHook>()` with `Choices(personId)` (two to four `PersonDeleteChoice(key, textKey, isDefault)`, or none when there is nothing to ask for this person) and `OnDeletedAsync(personId, chosenKey, ct)`. Each hook's choices are a group of tiles in the dialog (in the order the hooks were registered; the default is set); a key the hook did not offer is refused (400) before anything is deleted; `OnDeletedAsync` is called once, after the delete committed and never when it failed or was refused. It cannot undo the delete: a fault in it is logged. No hook, no change to the dialog. `DeletePerson` takes a `DeletePersonInput(person, chosen)`; a `Guid` converts to it.
