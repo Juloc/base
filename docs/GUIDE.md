@@ -631,6 +631,20 @@ app.MapGet("/covers/{id:guid}", (HttpContext ctx, Guid id) => FileAnswer.Guarded
 - **Always the same headers:** `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: sandbox; default-src 'none'`. An SVG or HTML file therefore never runs script in your origin; as a picture in an `<img>` an SVG still draws. Show a cover as `<img src="/covers/...">`, offer a ZIP with a name.
 - Map a handler that takes only the `HttpContext` as a `Func<HttpContext, Task<IResult>>` (a cast), or the compiler takes it for a plain request delegate and drops the answer.
 
+## Handing a sign-in back to a native app (decision 587, `PageResult.HandBack`)
+
+A phone or desktop app that signs a person in through your app's pages (a pairing code, a state it sent) is called back through its own address scheme. Name the scheme once and answer with it:
+
+```csharp
+// Program.cs: BaseAppOptions { HandBackSchemes = ["junotes"] }
+return PageResult.HandBack("junotes", "paired", [("code", code), ("state", state)]);      // junotes://paired?code=...&state=...
+```
+
+- **One list.** `HandBackSchemes` is the only place a scheme is named; without it nothing is handed back. A scheme of the web (`http`, `javascript`, `data`, ...) or of the wrong shape (lower case letters, digits, `+ - .`, a letter first) stops the start. A scheme that is not on the list is a mistake of your code: the page answers 500 and the log names the scheme, never the query.
+- **What is written.** Status 200 with `Refresh: 0; url=<address>` and the door card with one button that has the same address (`handback.title`, `handback.line`, `handback.go` in de and en), `no-store`, no script. A browser moves on by itself; a browser that does not shows the button.
+- **Encoded.** Every name and value is percent-encoded (`&`, `=`, `#`, spaces, umlauts stay inside their value). The host is a plain name (`paired`), without port or path; an address over 2000 characters throws at the call.
+- Only a `Post` of a page can answer it, after you have checked what the native app asked for (its registered scheme and the state it sent). The code must be short-lived and single-use: it is in an address the operating system hands to the app.
+
 ## What an app does when a person is deleted (decision 548, IPersonDeleting)
 
 An app that keeps a person's data in tables of its own (mail, receipts) asks the administrator what becomes of it, in the delete dialog of `/people/<id>/delete`: `services.AddSingleton<IPersonDeleting, MyHook>()` with `Choices(personId)` (two to four `PersonDeleteChoice(key, textKey, isDefault)`, or none when there is nothing to ask for this person) and `OnDeletedAsync(personId, chosenKey, ct)`. Each hook's choices are a group of tiles in the dialog (in the order the hooks were registered; the default is set); a key the hook did not offer is refused (400) before anything is deleted; `OnDeletedAsync` is called once, after the delete committed and never when it failed or was refused. It cannot undo the delete: a fault in it is logged. No hook, no change to the dialog. `DeletePerson` takes a `DeletePersonInput(person, chosen)`; a `Guid` converts to it.
