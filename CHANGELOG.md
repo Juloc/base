@@ -6,6 +6,12 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
+*Dates and Confirm (decisions 691 to 693).*
+
+- **`Format.FullDate` and `DayLabel.WriteDate`.** The full date (weekday, day, month; the year only when it is not this year), also for today. Nothing breaks.
+- **`Confirm.QuestionShown` and `Shown`.** The question can hold a `DateOnly`, `DateTimeOffset`, `long` or `decimal`, written in the reader's language and zone (`Html.Show`). The string overload is unchanged.
+- **A `Confirm` shows a problem without a field** after `PageResult.Again(err)`, as a notice on top, and keeps its hidden fields. An app that composed its own card for this removes it.
+
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
 
 - **`src/Base.Ocr`.** `IOcr.ReadAsync(path, mediaType, ct)` returns the lines of a picture (png, jpeg, gif, webp) or a PDF with their boxes, confidence and page, and says whether the text was digital (`pdf_text`) or recognised (`ocr`). One read at a time, 60 s timeout, 25 MiB, 10 PDF pages, megapixel limits checked on the header, off the request (the app's own worker). Errors: `ocr_too_large`, `ocr_too_many_pages`, `ocr_unreadable`, `ocr_timeout`.
