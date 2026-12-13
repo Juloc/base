@@ -342,6 +342,8 @@ A page that takes a large body (a form with a file) declares it on the class: `[
 
 An app that already owns a table called `schema_migrations` sets `MigrationTable` to another name (DATA-04).
 
+**Restoring a dump of an older version (2.0.1).** An app that restores a dump must not migrate the empty target to the newest schema and then copy the old rows in: the data steps (`update ...`) of the newer scripts would never see those rows. Take one connection and one transaction and call, on the app's `Migrator`: `RunUpToAsync(conn, tx, dumpIds)` with the ids of the dump's own migrations table (it applies only those scripts; an id this version does not know is a dump of a newer version and refuses with `InvalidOperationException` before anything runs); copy the rows (not the migrations table: the migrator writes it); then `RunRemainingAsync(conn, tx)`, which applies the newer scripts on the restored rows; then commit. A failure anywhere rolls the whole restore back. Both calls hold the migrator's advisory lock until the transaction ends, so a normal start waits for the restore and the other way round. `RunAsync()` stays the normal start.
+
 ## Access tokens for the tool door (1.3)
 
 A person's key to the tool door (see the next section) is an access token. Nothing to wire: every app that shows the settings pages (`BasePageSet.Settings`) has `/settings/access-tokens` in the person menu of every signed-in person, who sees their own tokens there and can take them back (also without `base.settings`); making a token needs `base.settings`, and an administrator may make one for another person, anyone else only for themself. The token is shown once and only its SHA-256 is stored.

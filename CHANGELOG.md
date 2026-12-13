@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased (2.0.1)
+
+- **`Migrator` can restore a dump of an older version (decision 606).** `RunUpToAsync(conn, tx, dumpIds)` and `RunRemainingAsync(conn, tx)` run inside the caller's open connection and transaction under the migrator's advisory lock: migrate to the dump's own scripts, copy the rows, run the rest, commit. An id base does not know refuses. `RunAsync()` is unchanged; nothing breaks.
+
 ## 2.0.1-dev.3 (on dev; the release will be 2.0.1)
 
 *New optional module: reading text from pictures and PDFs (decisions 564 to 566, OCR-01).*
