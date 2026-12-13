@@ -71,6 +71,21 @@ public sealed class OutsideStore(NpgsqlDataSource db, SecretBox box, TimeProvide
             on conflict (provider) do update set client_id = $2, secret_sealed = $3, updated_at = now()
             """, ct, provider, clientId, Seal(clientSecret, Owner("client", provider, null)));
 
+    /// <summary>
+    /// Takes the installation's client of this provider away (decision 581), the counterpart of <see cref="SetClientAsync"/>: the client row goes, and so does everything that was made with it, in ONE statement: the open flows of the provider and
+    /// every person's connection to it. A connection's token goes into the revoke queue FIRST (as in <see cref="ForgetAsync(Guid, string, CancellationToken)"/>), so the provider is still told to end the grant; the queue needs no client. True when a client was stored.
+    /// Nothing is audited here: <see cref="SetClientAsync"/> writes no history line either (the service that calls it decides).
+    /// </summary>
+    public async Task<bool> RemoveClientAsync(string provider, CancellationToken ct = default) =>
+        await db.ExecAsync("""
+            with q as (insert into outside_revoke_queue (user_id, provider, token_sealed, purpose, account_label, next_at, created_at)
+                       select user_id, provider, coalesce(refresh_sealed, access_sealed), case when refresh_sealed is not null then 'refresh' else 'access' end, account_label, $2, $2
+                         from outside_accounts where provider = $1 and coalesce(refresh_sealed, access_sealed) is not null),
+                 f as (delete from outside_flows where provider = $1),
+                 a as (delete from outside_accounts where provider = $1)
+            delete from outside_clients where provider = $1
+            """, ct, provider, clock.GetUtcNow()) > 0;
+
     /// <summary>Whether a client that is not a stand-in's (its id does not start with <c>standin-</c>) is stored: the stand-in refuses to start then.</summary>
     public async Task<bool> HasRealClientAsync(CancellationToken ct = default) =>
         await db.ScalarAsync<bool>("select exists (select 1 from outside_clients where client_id not like 'standin-%')", ct);

@@ -1,4 +1,5 @@
 using Base.Accounts;
+using Base.Data;
 using Base.Core;
 using Npgsql;
 
@@ -190,6 +191,37 @@ public class OutsideStoreTests
         Assert.DoesNotContain("refresh-one", await r.Scalar<string>("select token_sealed from outside_revoke_queue"));      // sealed in the queue too
         Assert.False(await r.Store.ForgetAsync(r.Anna, "google", Ct));                                                 // nothing left, nothing queued twice
         Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
+    }
+
+    [Fact]
+    public async Task Removing_a_client_deletes_it_with_the_flows_and_connections_of_that_provider_and_queues_their_tokens()
+    {
+        await using var r = await Rig.CreateAsync();
+        var until = r.Clock.GetUtcNow().AddHours(1);
+        await r.Store.SetClientAsync("google", "client-id.example", "client-secret-value", Ct);
+        await r.Store.SetClientAsync("other", "other-id.example", "other-secret-value", Ct);
+        await r.Store.SaveAsync(r.Anna, "google", "a@example.com", "refresh-anna", "access-anna", until, "s", Ct);
+        await r.Store.SaveAsync(r.Ben, "google", "b@example.com", null, "access-ben", until, "s", Ct);
+        await r.Store.SaveAsync(r.Anna, "other", "a@other.example", "refresh-other", "access-other", until, "s", Ct);
+        await r.Store.SaveFlowAsync("google", OutsideRules.StateHash("g"), r.Ben, "h", "v", "http://localhost/cb", Ct);
+        await r.Store.SaveFlowAsync("other", OutsideRules.StateHash("o"), r.Ben, "h", "v", "http://localhost/cb", Ct);
+
+        Assert.True(await r.Store.RemoveClientAsync("google", Ct));
+
+        Assert.Null(await r.Store.GetClientAsync("google", Ct));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_accounts where provider = 'google'"));
+        Assert.Equal(0, await r.Scalar<long>("select count(*) from outside_flows where provider = 'google'"));
+        // the tokens are queued sealed (a refresh token, else the access token), so the provider is still told to end the grants
+        r.Clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(["access-ben", "refresh-anna"], (await r.Store.DueRevokesAsync(10, Ct)).Select(d => d.Token).Order());
+        Assert.DoesNotContain("refresh-anna", string.Concat(await r.Db.Data.QueryAsync("select token_sealed from outside_revoke_queue", rd => rd.GetString(0), Ct)));
+        // another provider is untouched
+        Assert.Equal("other-secret-value", (await r.Store.GetClientAsync("other", Ct))!.ClientSecret);
+        Assert.Equal("refresh-other", (await r.Store.GetAsync(r.Anna, "other", Ct))!.RefreshToken);
+        Assert.Equal(1, await r.Scalar<long>("select count(*) from outside_flows"));
+        // nothing left: false, and nothing queued twice
+        Assert.False(await r.Store.RemoveClientAsync("google", Ct));
+        Assert.Equal(2, await r.Scalar<long>("select count(*) from outside_revoke_queue"));
     }
 
     [Fact]
