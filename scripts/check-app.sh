@@ -152,7 +152,8 @@ if [ -f "$compose" ]; then
   ! sed -n '/^  db:/,/^[a-z]/p' "$compose" | grep -qE '^\s+ports:' || bad OPS-01 "the database publishes a port: never, not for a test either"
   ! grep -qE '^\s+(BASE_DB|TZ):' "$compose" || note "hint OPS-02: since base 0.4.12 a NEW stack needs no BASE_DB and no TZ (the app finds the service db with the image defaults). An existing database keeps the user it was made with: keep BASE_DB there, TZ can go."
 else bad OPS-01 "docker-compose.yml is missing"; fi
-[ -z "$(find "$app" -name package.json -not -path '*/node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' | head -1)" ] || bad CODE-06 "there is a package.json: the browser side has no build step"
+# CODE-06 looks at the app's own code (src/), where its pages and their scripts live: a server-side program of the app outside src/ (Dev's runner) may have its package.json (decision 567)
+[ -z "$(find "$app/src" -name package.json -not -path '*/node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' 2>/dev/null | head -1)" ] || bad CODE-06 "there is a package.json under src/: the browser side has no build step"
 # (the helpers of the rules; rules_0x and rules_10 below choose by the layout of the app's copy of the base)
 app_code() { find "$app/src" -name '*.cs' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*Tests*' -print0 2>/dev/null; }
 rules_0x() {
