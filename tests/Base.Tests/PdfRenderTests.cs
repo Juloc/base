@@ -86,4 +86,16 @@ public class PdfRenderTests
         }
         finally { dir.Delete(true); }
     }
+
+    [Fact]
+    public async Task A_very_tall_page_is_drawn_narrower_inside_the_box_never_as_a_huge_picture()
+    {
+        var b = new PdfDocumentBuilder();
+        b.AddPage(100, 4000).AddText("tall", 12, new PdfPoint(10, 3900), b.AddStandard14Font(Standard14Font.Helvetica));
+        var r = await Render(b.Build(), 0, 300);
+        Assert.True(r.Ok);
+        var info = Info(r.Value!);
+        Assert.True(info.Height <= 1200, $"height {info.Height}");
+        Assert.True(info.Width <= 300, $"width {info.Width}");
+    }
 }

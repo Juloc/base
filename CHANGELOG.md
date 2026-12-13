@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.9 (on dev; the release will be 2.0.1)
 
+- **`Base.Ocr` draws a page of a PDF as a small picture: `PdfRender.RenderPageAsync` (OCR-01, decision 734).** New package `PDFtoImage` 5.2.1 (MIT, PDFium inside), referenced only by `Base.Ocr`. The page is drawn into a box of width by four times the width (a very tall page comes out narrower), one render at a time, the gate held until PDFium has stopped even after the 20 s timeout. For previews in paper, later Belege and Gehalt.
 - **`sync-base.sh` and `new-app.sh` copy `Base.Ocr` into the app's `base/` (OCR-01).** It stays out of the solution; an app that reads text adds the reference as the guide says. Before, the sync left the module out and the reference pointed at nothing (found by Belege). `migrate-1.0.sh` leaves it out of the solution too.
 
 ## 2.0.1-dev.8 (on dev; the release will be 2.0.1)
