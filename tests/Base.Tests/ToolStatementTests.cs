@@ -411,10 +411,12 @@ public sealed class ToolStatementTests
         Assert.False(World.Result(made).IsError);
         Assert.Equal(3, await w.ItemsAsync(w.Mia.Id));
         var gate = w.Kit.App.Services.GetRequiredService<ISessionGate>();
-        var caller = new Caller(w.Mia.Id, "member", "mia", "system", "auto", null, HubCallerReader.HubAiApp, "", false, Via: Via.Hub, Client: "c", Approved: true);
+        var caller = new Caller(w.Mia.Id, "member", "mia", "system", "auto", null, HubCallerReader.HubAiApp, "", false, Via: Via.Hub, Client: "c", Approved: true) { HubIssuer = w.Hub.Url };
         async Task<bool> Holds(Caller c) { await using var tx = await SqlTx.BeginAsync(w.Db.Data, TestContext.Current.CancellationToken); try { return await gate.HoldsAsync(tx, c, TestContext.Current.CancellationToken); } finally { await tx.RollbackAsync(); } }
         Assert.True(await Holds(caller));
         Assert.False(await Holds(caller with { Role = "admin" }));
+        Assert.False(await Holds(caller with { HubIssuer = "https://other.example" }));          // the hub of the statement is not the one this app is linked to
+        Assert.False(await Holds(caller with { HubIssuer = null }));
         await w.Db.ExecAsync("update users set state = 'blocked' where id = $1", w.Mia.Id);
         Assert.False(await Holds(caller));
         await w.Db.ExecAsync("update users set state = 'active' where id = $1", w.Mia.Id);
@@ -457,6 +459,33 @@ public sealed class ToolStatementTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args)).Status);
         // a key only call without a statement is what it was; a key with a statement runs as before
         Assert.Equal("statement_required", (await w.SendAsync(Rpc("ping"), statement: null)).ErrorCode);
+    }
+
+    [Fact]
+    public async Task A_statement_alone_must_be_for_the_hubs_ai_app_and_junk_costs_no_discovery_and_a_flood_is_told_to_wait()
+    {
+        await using var w = await World.CreateAsync();
+        OwnAddress(w);
+        var args = new { };
+        // another azp than the one the hub publishes
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args, w.Hub.Statement("sub-mia", "read_items", azp: "other-app"))).Status);
+        Assert.Equal(HttpStatusCode.OK, (await Alone(w, "read_items", args)).Status);
+        // a hub that publishes no id for its AI app: no statement alone (and the key path is not affected)
+        w.Hub.AiAzp = null;
+        w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await w.CallAsync("read_items", args)).Status);
+        w.Hub.AiAzp = "ai";
+        // junk: refused at the shape, without one request to the hub; after ten failures the address waits (429)
+        w.Kit.App.Services.GetRequiredService<HubDirectory>().Forget();
+        var before = w.Hub.DiscoveryRequests;
+        HttpStatusCode last = default;
+        for (var i = 0; i < 14; i++) last = (await w.SendAsync(Rpc("ping"), "not.a.statement" + i, noBearer: true)).Status;
+        Assert.Equal(HttpStatusCode.TooManyRequests, last);
+        Assert.Equal(before, w.Hub.DiscoveryRequests);
+        // the address that waits is refused even with a right statement, still without a request to the hub
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Alone(w, "read_items", args)).Status);
+        Assert.Equal(before, w.Hub.DiscoveryRequests);
     }
 
     // ---- the key and the header ----

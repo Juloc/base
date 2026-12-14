@@ -18,6 +18,10 @@ public sealed class ConnectOwnKeyTests
         var kit = await StartAppKit.StartAsync(db, options: o => o with { Connect = new ConnectOptions { Scopes = [ConnectScope.Tools, Manage] } });
         if (linked)
             await db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values ($1, 'https://hub.example', 'hub', 'The hub', 'https://hub.example', $2, now())", Guid.NewGuid(), new[] { "signin" });
+        if (linked)
+        {
+            await db.ExecAsync("insert into instance_settings (key, value) values ('hub.url', '\"https://hub.example\"'::jsonb), ('hub.enabled', 'true'::jsonb)");
+        }
         if (address) kit.App.Services.GetRequiredService<PasskeySite>().Apply("\"https://app.example\"");
         return (db, kit, kit.App.Services.GetRequiredService<HubGrantKeys>());
     }
@@ -33,7 +37,7 @@ public sealed class ConnectOwnKeyTests
         Assert.Equal("https://hub.example", made.Value.HubOrigin);
         var app = await kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(made.Value.Key, "apps.manage", ct, "192.0.2.1");
         Assert.NotNull(app);
-        Assert.Equal("https://hub.example", app!.Origin);
+        Assert.Equal("https://hub.example#own-key", app!.Origin);          // a row of its own
         Assert.Equal("https://app.example", app.BaseUrl);
         Assert.Null(await kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(made.Value.Key, "tools", ct, "192.0.2.1"));          // only the right it was made with
         var line = await db.ScalarAsync<string>("select detail from account_audit where event = 'connect.own_key'");
@@ -41,6 +45,39 @@ public sealed class ConnectOwnKeyTests
         Assert.Contains("apps.manage", line);
         Assert.DoesNotContain(made.Value.Key, await db.ScalarAsync<string>("select string_agg(coalesce(detail, ''), ' ') from account_audit"));
         Assert.DoesNotContain(made.Value.Key, await db.ScalarAsync<string>("select string_agg(key_hash, ' ') from connected_apps"));      // only the hash is stored
+    }
+
+    [Fact]
+    public async Task The_hubs_own_grant_is_untouched_and_a_second_call_replaces_only_the_own_key()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (db, kit, keys) = await StartAsync(linked: true);
+        await using var _ = kit; await using var __ = db;
+        var apps = kit.App.Services.GetRequiredService<ConnectedApps>();
+        var toolsKey = ConnectRules.NewKey();
+        await db.ExecAsync("insert into connected_apps (id, origin, name, return_uri, scopes, key_hash, linked_at, client_id, base_url) values ($1, 'https://hub.example', 'The hub', 'https://hub.example/back', $2, $3, now(), 'ai', 'https://app.example')", Guid.NewGuid(), new[] { "tools" }, ConnectRules.Hash(toolsKey));
+        var first = (await keys.MakeAsync(["apps.manage"], ct)).Value.Key;
+        Assert.NotNull(await apps.CheckAsync(toolsKey, "tools", ct, "192.0.2.1"));          // the earlier grant still works
+        Assert.Equal("ai", await db.ScalarAsync<string>("select client_id from connected_apps where origin = 'https://hub.example'"));
+        var second = (await keys.MakeAsync(["apps.manage"], ct)).Value.Key;
+        Assert.Null(await apps.CheckAsync(first, "apps.manage", ct, "192.0.2.1"));
+        Assert.NotNull(await apps.CheckAsync(second, "apps.manage", ct, "192.0.2.1"));
+        Assert.NotNull(await apps.CheckAsync(toolsKey, "tools", ct, "192.0.2.1"));
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from connected_apps"));
+    }
+
+    [Fact]
+    public async Task A_hub_that_is_switched_off_or_has_another_address_is_not_the_linked_one()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var (db, kit, keys) = await StartAsync(linked: true);
+        await using var _ = kit; await using var __ = db;
+        await db.ExecAsync("update instance_settings set value = 'false'::jsonb where key = 'hub.enabled'");
+        Assert.Equal("connect.no_hub", (await keys.MakeAsync(["apps.manage"], ct)).Error!.Code);
+        await db.ExecAsync("update instance_settings set value = 'true'::jsonb where key = 'hub.enabled'");
+        await db.ExecAsync("update instance_settings set value = '\"https://other.example\"'::jsonb where key = 'hub.url'");
+        Assert.Equal("connect.no_hub", (await keys.MakeAsync(["apps.manage"], ct)).Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from connected_apps"));
     }
 
     [Fact]
@@ -91,7 +128,7 @@ public sealed class ConnectOwnKeyTests
         Assert.Null(await apps.CheckAsync(first, "apps.manage", ct, "192.0.2.1"));
         Assert.NotNull(await apps.CheckAsync(second, "apps.manage", ct, "192.0.2.1"));
         Assert.NotNull(await apps.CheckAsync(second, "tools", ct, "192.0.2.1"));
-        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from connected_apps"));            // one row per origin
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from connected_apps"));            // one own row per hub
         Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'connect.own_key'"));
     }
 }

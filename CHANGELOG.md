@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.21 (on dev; the release will be 2.0.1)
+
+- **Review fixes of the one-click slice.** The statement alone: cheap checks and a per-address failure limit (429) before the hub is asked, a failed description read is remembered 15 seconds, refusals logged once a minute per address, and `azp` must equal the hub's `julos_ai_azp` (new optional field of `HubMetadata`; a hub that does not publish it gives no statement alone). The check inside a write also compares `hub.url` with the hub of the statement (`Caller.HubIssuer`, new). `HubGrantKeys`: the own key has a row of its own (`<hub origin>#own-key`) and no longer replaces the hub's connect grant; the hub must be the active one in the settings.
+
 ## 2.0.1-dev.20 (on dev; the release will be 2.0.1)
 
 - **An app can make a key for the hub it is linked to from its own code: `HubGrantKeys.MakeAsync(scopes)` (decision 749).** For the AI app's one-click install: it hands the hub a key with `apps.manage` without a page or a person. Written through the one write connect uses (`ConnectStore.MakeOwnKeyAsync`: one transaction, the hooks `OnChanged` and `OnGranted` run with `ConnectGrant.Via = "own"`), history line `connect.own_key` (origin and rights, never the key). Only scopes in `ConnectOptions.Scopes`; refused when the app has no hub link or no `site.address`; a second call replaces the key. New, nothing breaks.
