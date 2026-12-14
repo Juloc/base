@@ -47,6 +47,14 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string MigrationTable { get; init; } = Migrator.DefaultTable;
 
     /// <summary>
+    /// A step of the app that runs right before the base applies pending migrations, for example a backup. It gets the ids of the scripts that are pending (the base's own and the app's, in the order they run).
+    /// Called once per start, under the advisory lock of the migrator (so no second copy of the app migrates meanwhile), and only when at least one script is pending: a start with an up-to-date database does not call it.
+    /// An exception stops the start and nothing is applied. If the database was not reachable yet, the start waits and tries again, and the step is called again then. Not called by a restore (the restore runs in its own transaction).
+    /// Null (the default): no step.
+    /// </summary>
+    public Func<IReadOnlyList<string>, CancellationToken, Task>? BeforeMigrations { get; init; }
+
+    /// <summary>
     /// An own schema for everything the base and the app's migrations create: the history table, the accounts, the settings and the app's own scripts. Null (the default) leaves things as they were: the schema of the connection (<c>public</c>).
     /// Only an app whose database already holds tables of its own sets this, so the base's tables stay out of their way. A plain lower-case identifier (not <c>public</c>, not <c>pg_*</c>), checked at the start.
     /// It becomes the Search Path of every connection the base opens, and the base creates it before the migrations when it is missing; a connection string that names another Search Path stops the start.
