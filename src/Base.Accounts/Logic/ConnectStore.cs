@@ -243,7 +243,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
         var declared = options.Scopes.Select(s => s.Key).ToArray();
         var wanted = scopes.Distinct(StringComparer.Ordinal).ToArray();
         if (wanted.Length == 0 || wanted.Any(s => !declared.Contains(s, StringComparer.Ordinal))) return Error.Invalid("connect.scope", "A key can only hold rights this app declares.");
-        if (ConnectRules.OriginOf(origin) != origin || ConnectRules.NameProblem(name) is not null) return Error.Invalid("connect.origin", "The origin or the name of the key is not valid.");
+        if (ConnectRules.OriginOf(origin) != origin || ConnectRules.NameProblem(name) is not null) return Error.Invalid("connect.own_origin", "The origin or the name of the key is not valid.");
         if (ConnectRules.IssProblem(baseUrl) is not null) return Error.Conflict("connect.address", "This app has no address a key could name.");
         var now = clock.GetUtcNow();
         await using var conn = await db.OpenConnectionAsync(ct);
