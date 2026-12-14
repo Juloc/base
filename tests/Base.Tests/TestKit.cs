@@ -72,6 +72,8 @@ internal sealed class TestAccounts
     public RememberedDeviceStore Devices { get; }
     public PeopleService People { get; }
     public HubAccounts Hub { get; }
+    /// <summary>The hooks of a person's change the services are given (a test adds its own).</summary>
+    public List<IPersonChanged> ChangeHooks { get; } = [];
     public AppRoles Roles { get; } = new([new(Base.Accounts.Roles.Admin, new Localized("Administrator")), new("member", new Localized("Member")), new("viewer", new Localized("Viewer"))]);
 
     // one hasher for all tests: its warm-up (the dummy hash) is paid once
@@ -85,9 +87,9 @@ internal sealed class TestAccounts
         SignInSteps = new SignInStepStore(db.Data);
         Devices = new RememberedDeviceStore(db.Data);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance, changed: ChangeHooks);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance);
+        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
 

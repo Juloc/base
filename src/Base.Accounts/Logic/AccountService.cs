@@ -10,7 +10,7 @@ namespace Base.Accounts;
 /// Every failure counts against the address and the account (AUTH-05); every change of an account is written to the history (AUTH-10).
 /// </summary>
 public sealed class AccountService(UserStore users, SessionStore sessions, PasswordHasher hasher, LoginLimiter limiter, SetupCode setupCode, EmergencyAccess emergency, AuditStore audit,
-    SignInStepStore steps, RememberedDeviceStore devices, AccountOptions options, TimeProvider clock, ILogger<AccountService> log, HubSignInOffer? hubOffer = null)
+    SignInStepStore steps, RememberedDeviceStore devices, AccountOptions options, TimeProvider clock, ILogger<AccountService> log, HubSignInOffer? hubOffer = null, IEnumerable<IPersonChanged>? changed = null)
 {
     private static readonly Error LoginFailed = new(ErrorKind.Unauthorized, "auth.failed", "Sign-in failed. Check your entries.");
     /// <summary>The pending second step is missing, ran out, was used, had its tries used or belongs to another address: the person begins again (the page leads to the first step).</summary>
@@ -298,6 +298,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         limiter.Succeed("acct:" + user.Id);
         log.LogWarning("Account: password changed for {User} from {Ip}, other devices signed out", user.Name, ip);
         await AuditAsync(user.Name, "password.changed", ip);
+        await PersonChangedHooks.NotifyAsync(changed, new PersonChange(user.Id, PersonChangeKind.PasswordChanged), log, ct);       // after the commit (IPersonChanged)
         return Result.Success;
     }
 
@@ -420,6 +421,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         var forgotten = await devices.ForgetAllAsync(who.UserId, ct);
         if (ended > 0) await AuditAsync(who.UserName, "sessions.ended", ip, ended.ToString());
         if (forgotten > 0) await AuditAsync(who.UserName, "devices.forgotten", ip, forgotten.ToString());
+        await PersonChangedHooks.NotifyAsync(changed, new PersonChange(who.UserId, PersonChangeKind.SignedOutEverywhere), log, ct);       // after the commit (IPersonChanged)
         return ended;
     }
 
