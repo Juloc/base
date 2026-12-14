@@ -4,6 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.15 (on dev; the release will be 2.0.1)
+
+- **The page's actions stand in the top bar, on every app, without a change in the app's code** (decision 744, the owner: "Ja, base für alle"). Every `ActionBar` of a page (with or without `Pill`, `InHeadWide`) is written by the frame: the first primary action is the one main action (an icon beside the title on a phone, a button with its text in the page head on a computer; in the top-bar frame in the bar), every other action stands behind "⋮" (a popover, it works without script; on a phone it is the head's "⋮", above the bell, the settings and the account). While rows are chosen the phone's top bar becomes the selection bar (clear, "n selected", the actions as icons, the rest behind "⋮"); a computer keeps the floating selection bar. The buttons of a bar with `ShowOnChangeOf` (Save, Cancel) stand beside the main action and appear when the form changed. **Breaking for a stylesheet or test that names** `.pill-act`, `.pill-add`, `.pill-more`, `.pill-more-btn`, `.pill-label` (gone) or expects a floating bar of the page's actions; a window of the desk (`inDesk`) writes its bars in place as before. New parts: `PageActions` (internal), `.top-acts`, `.page-acts`, `.top-act`, `.top-main`, `.act-menu`, `.top-sel`.
+- On a phone the top bar also carries the page's search as an icon (drawn where the page has a `Toolbar` search; it opens the field with the link's `:target`, no script; the field stays open while it holds words), and the top bar frame shows the way back as the first item on a computer too (the owner's wish of 14 Dec). The search field of a `Toolbar` has the id `list-bar-search`.
+- **The sticky search bar `.list-bar` is calm:** no float shadow above a list card; a hairline only once the page has scrolled (where the browser supports scroll-driven animations).
+- The catalogue page has its own `ActionBar` as the live example; the walkthrough's pictures can tick rows (`...select`) and open the "⋮" (`...morehead`, `...morepage`).
+
 ## 2.0.1-dev.14 (on dev; the release will be 2.0.1)
 
 - **The kit class `.full-window`: a part fills the whole window above the shell** (decision 743), for Remote's session and terminal, which had their own stand-in.

@@ -893,7 +893,7 @@ Places =
 
 The base adds its own areas (Appearance, Account, AI, Installation, Connections, ...) in the groups "Personal" and "Installation". On a phone put `new SettingsAreas()` first on your `/settings` page: it is the tappable list of the areas, hidden from 900 px where the menu has them. Your area is a normal page: `page.Title(...)`, `SettingsBack.Apply` is for the base's own; use `page.Back("/settings")`.
 
-**Action pill.** `new ActionBar(null, null, discard, save) { Pill = true }` is a round, soft pill at the bottom centre of the content with every action in it (also on a phone). The save button of a form that stands elsewhere names it:
+**Top bar actions (decision 744, replaces the action pill).** `new ActionBar(null, null, discard, save) { Pill = true }`, with or without `Pill`, is written by the frame in the top bar: the first primary action is the one main action (an icon on a phone, a button with its text in the page head on a computer), every other action stands behind the three dots (a popover, works without script); nothing floats over the content. The save button of a form that stands elsewhere names it:
 
 ```csharp
 page.Add(new Card("settings.list", new Form("/settings", fields) { Id = "list-settings" }));
@@ -924,7 +924,7 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 
 **Settings inside the app's menu (decision 488, UI-12).** An app's `/settings` page writes `new SettingsAreas()` (the areas as sections, personal first, then Administration); a place can stand under another one (`Place.Parent`); a page under the settings gets the way back to `/settings` from the frame; `new ActionBar(...) { Pill = true, ShowOnChangeOf = "form-id" }` shows Save and Cancel only after a change.
 
-**Page actions in the head on a computer (decision 489).** `new ActionBar(...) { Pill = true, InHeadWide = true }`: on a computer its own actions are written in the page head at the right of the title and the bar floats only while rows are chosen; on a phone the pill and its round button stay.
+**Page actions in the head on a computer (decision 489, widened by decision 744).** Every `ActionBar` of a page stands in the page head at the right of the title on a computer (`InHeadWide` is no longer needed) and in the top bar on a phone; the bar floats at the bottom only while rows are chosen (`SelectionForm`), on a computer. On a phone the selection turns the top bar into the selection bar: clear, "n selected", the actions as icons, the rest behind the three dots.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.
 

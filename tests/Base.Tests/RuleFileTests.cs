@@ -392,7 +392,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_phone_menu_is_one_floating_pill_of_all_places()
     {
-        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and the "+" and "⋯" of the page at its end
+        // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
         Assert.Matches(@"\.pill \.tab, \.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles);                       // a place is a round button of a fixed width, every place is in the row
@@ -403,8 +403,8 @@ public partial class RuleFileTests
         Assert.DoesNotMatch(@"\.shell-tabs\s*\{[^}]*(border-top|position:\s*fixed)", styles);              // the flat bar of 1.0 is gone
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.DoesNotContain("Take(5)", shell);                                                           // every place, not the first five
-        Assert.Contains("pill-add", shell);                                                                // the page's primary action is the "+"
-        Assert.Contains("PopoverTarget", shell);                                                           // the "⋯" is a popover: it opens without script
+        Assert.DoesNotContain("pill-act", shell);                                                          // nothing of the page floats above the pill any more (decision of 2026-12-14): its actions stand in the top bar
+        Assert.Contains("PopoverTarget", shell);                                                           // the "⋮" of the head is a popover: it opens without script
         var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
         Assert.True(script.Length < 1024, "the pill's script stays under 1 kB");
         Assert.DoesNotContain("addEventListener", script);                                                 // it runs once at load and listens to nothing
