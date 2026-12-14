@@ -9,7 +9,7 @@ namespace Base.Accounts;
 /// <list type="bullet">
 /// <item>it never rotates: no new cookie value is made, so the web process stays the only one that renews cookies (a second process that rotated would give the browser a value the web process then
 /// takes for the previous one, and a race of two rotations would sign a person out);</item>
-/// <item>it never writes: the read runs in a transaction the server made read-only (<c>set transaction read only</c>), also <c>last_seen</c> stays as the web process left it, so the idle time keeps counting for the web process only;</item>
+/// <item>it writes one thing: <c>last_seen</c>, the way <see cref="SessionStore.ResolveAsync"/> does (at most once every <see cref="SessionStore.TouchMinutes"/> minutes), so a person who only uses this process is not signed out as idle; the read itself runs in a read-only transaction and nothing else of the row is ever changed (no hash, no previous hash, no rotation time);</item>
 /// <item>it accepts what the web process accepts: the current cookie value, and the previous one within the grace time after a rotation (<see cref="SessionStore.GraceMinutes"/>), and it refuses a session that ran out
 /// (idle <see cref="SessionStore.IdleDays"/>, at most <see cref="SessionStore.MaxDays"/>), of a person who is blocked, or whose sign-in is not finished: the same condition as <see cref="SessionStore.ResolveAsync"/>.</item>
 /// </list>
@@ -25,13 +25,19 @@ public sealed class SessionReader(NpgsqlDataSource db)
     {
         if (string.IsNullOrEmpty(token) || token.Length > 100) return null;
         var hash = SessionTokens.Hash(token);
-        await using var conn = await db.OpenConnectionAsync(ct);
-        await using var tx = await conn.BeginTransactionAsync(ct);
+        SessionIdentity who;
+        await using (var conn = await db.OpenConnectionAsync(ct))
+        await using (var tx = await conn.BeginTransactionAsync(ct))
+        {
         await conn.ExecAsync(tx, "set transaction read only", ct);
         await using var cmd = conn.Cmd(tx,
             $"select s.hash, s.user_id, u.name, u.roles, s.id, s.hub_sid from sessions s join users u on u.id = s.user_id where (s.hash = $1 or (s.prev_hash = $1 and s.prev_until > now())) and {SessionStore.Valid} limit 1", hash);
         await using var r = await cmd.ExecuteReaderAsync(ct);
         if (!await r.ReadAsync(ct)) return null;
-        return new SessionIdentity(r.GetGuid(1), r.GetString(2), r.GetFieldValue<string[]>(3), r.GetString(0), null, r.GetGuid(4), r.IsDBNull(5) ? null : r.GetString(5));
+        who = new SessionIdentity(r.GetGuid(1), r.GetString(2), r.GetFieldValue<string[]>(3), r.GetString(0), null, r.GetGuid(4), r.IsDBNull(5) ? null : r.GetString(5));
+        }
+        // the one write: keep last_seen fresh, as the store does and with its throttle, so a person who only uses pages of this process is not idle-expired
+        await db.ExecAsync($"update sessions set last_seen = now() where id = $1 and last_seen < now() - interval '{SessionStore.TouchMinutes} minutes'", ct, who.Id);
+        return who;
     }
 }
