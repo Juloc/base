@@ -167,6 +167,9 @@ public class ContractPwaTests
         var pageBranch = worker[worker.IndexOf("if (req.mode === 'navigate')", StringComparison.Ordinal)..];
         Assert.DoesNotContain(".put(", pageBranch);
         Assert.Contains("caches.match(OFFLINE)", pageBranch);
+        // navigation preload (decision 744): turned on when the worker takes over, and a page takes the preloaded answer first, then the network
+        Assert.Contains("self.registration.navigationPreload.enable()", worker[worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('fetch'", StringComparison.Ordinal)]);
+        Assert.Contains("Promise.resolve(e.preloadResponse).then((pre) => pre || fetch(req))", pageBranch);
         Assert.DoesNotContain("caches.match('/')", worker);                      // no kept start page
         Assert.DoesNotMatch(@"isShell|SHELL", worker);                           // none of the 0.x list of kept paths
         Assert.DoesNotContain("/api", worker);
