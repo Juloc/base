@@ -37,6 +37,10 @@ internal sealed class TestHub : IAsyncDisposable
 
     /// <summary>The name JulOS publishes in its sign-in metadata (<c>julos_display_name</c>); null: the field is absent, as at a hub that does not publish it.</summary>
     public string? DisplayName { get; set; }
+    /// <summary>The id of the hub's AI app as the description publishes it (<c>julos_ai_azp</c>); null: the field is absent.</summary>
+    public string? AiAzp { get; set; } = "ai";
+    /// <summary>How many times the description was fetched.</summary>
+    public int DiscoveryRequests;
     /// <summary>What the description claims as issuer, when it is not the address it is served from.</summary>
     public string? ReportedIssuer { get; set; }
 
@@ -92,11 +96,11 @@ internal sealed class TestHub : IAsyncDisposable
 
     private void Map(IEndpointRouteBuilder app)
     {
-        app.MapGet("/.well-known/openid-configuration", () => Results.Json(new Dictionary<string, object>
+        app.MapGet("/.well-known/openid-configuration", () => { Interlocked.Increment(ref DiscoveryRequests); return Results.Json(new Dictionary<string, object>
         {
             ["issuer"] = ReportedIssuer ?? Url, ["authorization_endpoint"] = Url + "/oidc/authorize", ["token_endpoint"] = Url + "/oidc/token", ["jwks_uri"] = Url + "/oidc/jwks",
             ["end_session_endpoint"] = Url + "/oidc/end-session", ["code_challenge_methods_supported"] = new[] { "S256" },
-        }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).ToDictionary()));
+        }.Concat(DisplayName is null ? [] : [new KeyValuePair<string, object>("julos_display_name", DisplayName)]).Concat(AiAzp is null ? [] : [new KeyValuePair<string, object>("julos_ai_azp", AiAzp)]).ToDictionary()); });
         app.MapGet("/oidc/jwks", () =>
         {
             JwksRequests++;

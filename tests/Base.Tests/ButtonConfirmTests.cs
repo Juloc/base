@@ -85,7 +85,7 @@ public class ButtonConfirmTests
         var mia = await kit.AddPersonAsync("mia", "member");
         var ct = TestContext.Current.CancellationToken;
         var delete = kit.App.Services.GetRequiredService<DeletePerson>();
-        var session = (await kit.App.Services.GetRequiredService<ICallerReader>().ReadAsync(new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read), admin.Token, ct)).Caller!;
+        var session = (await kit.App.Services.GetRequiredService<ICallerReader>().ReadAsync(new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read), admin.Token, false, ct)).Caller!;
         var reader = kit.App.Services.GetRequiredService<ICallerReader>();
 
         foreach (var via in new[] { Via.Token, Via.Hub, Via.Rule })
@@ -216,7 +216,7 @@ public class ButtonConfirmTests
 
     private sealed class ThrowingHistory(Caller who) : ICallerReader, ISessionGate
     {
-        public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
+        public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, bool renew, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
         public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask RecordPressAsync(SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => throw new InvalidOperationException("the history is down");

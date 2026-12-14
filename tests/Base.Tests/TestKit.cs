@@ -71,7 +71,10 @@ internal sealed class TestAccounts
     public SignInStepStore SignInSteps { get; }
     public RememberedDeviceStore Devices { get; }
     public PeopleService People { get; }
+    public PeopleImport Import { get; }
     public HubAccounts Hub { get; }
+    /// <summary>The hooks of a person's change the services are given (a test adds its own).</summary>
+    public List<IPersonChanged> ChangeHooks { get; } = [];
     public AppRoles Roles { get; } = new([new(Base.Accounts.Roles.Admin, new Localized("Administrator")), new("member", new Localized("Member")), new("viewer", new Localized("Viewer"))]);
 
     // one hasher for all tests: its warm-up (the dummy hash) is paid once
@@ -85,11 +88,15 @@ internal sealed class TestAccounts
         SignInSteps = new SignInStepStore(db.Data);
         Devices = new RememberedDeviceStore(db.Data);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance, changed: ChangeHooks);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance);
+        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
+        Import = new PeopleImport(Users, Roles, Audit, Clock, NullLogger<PeopleImport>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
+
+    /// <summary>The hash of a password as an ASP.NET Core Identity table holds it (made by the framework's own hasher, version 3), for the import of a person with an old password.</summary>
+    public static string LegacyHash(string password) => new Microsoft.AspNetCore.Identity.PasswordHasher<object>().HashPassword(new object(), password);
 
     /// <summary>A real hash of a password (one hasher for all tests: its warm-up is paid once), for a person a test signs in or confirms with their password.</summary>
     public Task<string> HashAsync(string password) => Hasher.HashAsync(password);

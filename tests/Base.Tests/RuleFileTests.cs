@@ -489,7 +489,7 @@ public partial class RuleFileTests
     [Fact]
     public void The_look_polish_holds_icons_stroke_states_and_the_one_band_on_a_phone()
     {
-        // the owner's look direction of 14 Dec (decision number at merge): a stroke of 2 or more with round ends, no size change by state, one band under the top bar on a phone
+        // the owner's look direction of 14 Dec (decision 761): a stroke of 2 or more with round ends, no size change by state, one band under the top bar on a phone
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\n\.icon \{[^}]*stroke-width:\s*2;[^}]*stroke-linecap:\s*round;[^}]*stroke-linejoin:\s*round", styles);
         Assert.DoesNotMatch(@"(^|\n)\.(icon|tab \.icon|btile \.icon)[^{]*\{[^}]*stroke-width:\s*1\.\d", styles);

@@ -178,13 +178,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     private static FormatContext FormatFor(HttpContext ctx, Caller? caller) =>
         new(ctx.RequestServices.GetService<Zones>()?.For(caller) ?? TimeZoneInfo.Utc, (ctx.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System).GetUtcNow());
 
-    /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed. Also where the request's client (address, user agent) is read, once.</summary>
-    private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope)
+    /// <summary>The caller of the cookie (one statement), and the renewed cookie when the session was renewed (only when <paramref name="renew"/>: a top-level page load). Also where the request's client (address, user agent) is read, once.</summary>
+    private async ValueTask<Caller?> ResolveAsync(HttpContext ctx, RequestScope scope, bool renew = false)
     {
         var request = ctx.Request;
         var client = ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress), Host: ClientInfo.HostOf(request));
         scope.SetClient(client with { Device = DeviceMark.Read(request, app) });
-        var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted);
+        var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted, renew);
         if (scope.NewSessionToken is { } fresh)
             ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
         return caller;
@@ -221,8 +221,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var scope = ctx.RequestServices.GetRequiredService<RequestScope>();
         scope.Enter();
 
-        // the shell: the caller, one trip; then the permission, in memory
-        var caller = await ResolveAsync(ctx, scope);
+        // the shell: the caller, one trip; then the permission, in memory. Only a top-level page load renews the session's cookie (decision 750)
+        var caller = await ResolveAsync(ctx, scope, renew: RequestChecks.IsTopLevelNavigation(ctx.Request));
         if (caller is null && !info.IsPublic)
         {
             if (info.BounceCrossSite && await BounceAsync(ctx, scope, t0)) return;
@@ -463,7 +463,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 if (result.DeviceToken is { } device)
                     ctx.Response.Cookies.Append(Cookies.DeviceName(app, request.IsHttps), device, Cookies.DeviceOptions(request, TimeSpan.FromDays(Cookies.DeviceDays)));
                 if (result.StepToken is { } step)
-                    ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), step, Cookies.StepOptions(request, TimeSpan.FromMinutes(5)));
+                    ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), step, Cookies.StepOptions(request, result.StepLife));
                 else if (result.ClearStep)
                     ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), "", Cookies.StepOptions(request, TimeSpan.Zero));
                 if (result.Hint is { } key && SetFor(ctx, caller).Has(key))
@@ -473,7 +473,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
                 return;
 
             case PageResult.Kind.Show:
-                // the answer is the page as the post left it: nothing is loaded again, nothing is kept
+                // the answer is the page as the post left it: nothing is loaded again, nothing is kept (only a step of a sign-in puts its token into its cookie)
+                if (result.StepToken is { } shown) ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), shown, Cookies.StepOptions(request, result.StepLife));
                 await RenderAsync(ctx, scope, caller, page, result.ShowStatus, null, t0, t1, Stopwatch.GetTimestamp());
                 return;
 
