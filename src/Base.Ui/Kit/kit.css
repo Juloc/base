@@ -4769,13 +4769,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .item-bar .ib-grow { flex: 1 1 0; }
 @media (max-width: 899px) { .item-bar .ib-i { display: none; } .item-bar .ib-name + .ib-i, .item-bar .chips + .ib-i { display: inline; white-space: normal; min-width: 0; } .item-bar .ib-facts { display: none; } }
 @media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); min-height: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
-/* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
-b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
-b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
-.job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
-.job .job-error .icon { flex: none; }
-.job .job-step { font-weight: 600; }
-
 /* =====================================================================================================================
  * LOOK POLISH (the owner's look direction of 14 Dec, decision in docs/DECISIONS.md): brighter, a little airier, icons that sit in the middle, and nothing that sticks out or moves.
  * The rules here come last on purpose: they only correct what the layers above left uneven.
@@ -4837,3 +4830,10 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
 .btn.sm.icon-only { width: 34px; }
 @media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search, .top-filter { width: var(--touch); height: var(--touch); } }
+
+/* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
+b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
+b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
+.job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
+.job .job-error .icon { flex: none; }
+.job .job-step { font-weight: 600; }
