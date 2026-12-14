@@ -381,6 +381,84 @@ public sealed class ToolStatementTests
         Assert.Equal("invalid_token", (await w.CallAsync("read_items", new { })).ErrorCode);
     }
 
+    // ---- the statement alone (no connect key, the owner's one-click order) ----
+
+    /// <summary>The address this app holds for itself (<c>site.address</c>), which the hub's statement must name as its audience when no key brings it.</summary>
+    private static void OwnAddress(World w, string origin = "http://localhost") => w.Kit.App.Services.GetRequiredService<PasskeySite>().Apply(JsonSerializer.Serialize(origin));
+
+    private Task<Reply> Alone(World w, string tool, object args, string? statement = null, string sub = "sub-mia", string mode = "read") =>
+        w.SendAsync(Rpc("tools/call", new { name = tool, arguments = args }), statement ?? w.Hub.Statement(sub, tool, JsonSerializer.Serialize(args), mode), noBearer: true);
+
+    [Fact]
+    public async Task A_statement_alone_runs_as_its_person_through_every_gate_and_the_hub_stand_in_counts_it()
+    {
+        await using var w = await World.CreateAsync();
+        OwnAddress(w);
+        await w.Kit.SeedItemsAsync(w.Mia.Id, 2);
+        var (error, text) = World.Result(await Alone(w, "read_items", new { }));
+        Assert.False(error);
+        Assert.Equal(2, Parse(text)["items"]!["items"]!.AsArray().Count);
+        Assert.Equal("mia | via=hub client=Claude_Code cli=claude-code tool=read_items result=ok mode=read", (await HistoryAsync(w.Db)).Single());
+        // initialize and tools/list go through the same check
+        Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(Rpc("tools/list"), w.Hub.Statement("sub-mia", "tools/list"), noBearer: true)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await w.SendAsync(Rpc("initialize"), w.Hub.Statement("sub-mia", "initialize"), noBearer: true)).Status);
+        // the other gates stay: a read-mode statement never writes, an unknown person is not found
+        Assert.Equal("approval_needed", Parse(World.Result(await Alone(w, "create_item", new { title = "x", note = "" })).Text)["error"]!.GetValue<string>());
+        Assert.Equal(0, await w.ItemsAsync(w.Bea.Id));
+        Assert.Equal(HttpStatusCode.NotFound, (await Alone(w, "read_items", new { }, sub: "sub-nobody")).Status);
+        // an approved write runs, with its line inside the write's transaction, and the check of the write holds through the hub's link (no key's row)
+        var made = await Alone(w, "create_item", new { title = "Tea", note = "" }, mode: "approved");
+        Assert.False(World.Result(made).IsError);
+        Assert.Equal(3, await w.ItemsAsync(w.Mia.Id));
+        var gate = w.Kit.App.Services.GetRequiredService<ISessionGate>();
+        var caller = new Caller(w.Mia.Id, "member", "mia", "system", "auto", null, HubCallerReader.HubAiApp, "", false, Via: Via.Hub, Client: "c", Approved: true);
+        async Task<bool> Holds(Caller c) { await using var tx = await SqlTx.BeginAsync(w.Db.Data, TestContext.Current.CancellationToken); try { return await gate.HoldsAsync(tx, c, TestContext.Current.CancellationToken); } finally { await tx.RollbackAsync(); } }
+        Assert.True(await Holds(caller));
+        Assert.False(await Holds(caller with { Role = "admin" }));
+        await w.Db.ExecAsync("update users set state = 'blocked' where id = $1", w.Mia.Id);
+        Assert.False(await Holds(caller));
+        await w.Db.ExecAsync("update users set state = 'active' where id = $1", w.Mia.Id);
+        await w.Db.ExecAsync("update instance_settings set value = 'false'::jsonb where key = 'hub.enabled'");
+        Assert.False(await Holds(caller));                                                       // the hub's link was switched off
+    }
+
+    [Fact]
+    public async Task A_statement_alone_is_refused_when_replayed_for_another_audience_changed_arguments_expired_or_of_another_hub_or_with_no_hub_and_a_key_only_call_is_unchanged()
+    {
+        await using var w = await World.CreateAsync();
+        OwnAddress(w);
+        var args = new { };
+        // replayed: the same statement twice
+        var s = w.Hub.Statement("sub-mia", "read_items");
+        Assert.Equal(HttpStatusCode.OK, (await Alone(w, "read_items", args, s)).Status);
+        var again = await Alone(w, "read_items", args, s);
+        Assert.Equal(HttpStatusCode.Unauthorized, again.Status);
+        Assert.Equal("replay", Reason(again));
+        // another audience
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args, w.Hub.Statement("sub-mia", "read_items", audience: "https://other.example"))).Status);
+        // changed arguments
+        var changed = await w.SendAsync(Rpc("tools/call", new { name = "read_item", arguments = new { id = Guid.NewGuid() } }), w.Hub.Statement("sub-mia", "read_item", JsonSerializer.Serialize(new { id = Guid.NewGuid() })), noBearer: true);
+        Assert.Equal("args", Reason(changed));
+        // expired (past the life and the skew)
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args, w.Hub.Statement("sub-mia", "read_items", tamper: c => { c["iat"] = (long)c["iat"] - 600; c["exp"] = (long)c["exp"] - 600; }))).Status);
+        // a statement of a hub that is not this app's (another signing key under the same address)
+        using var stranger = System.Security.Cryptography.ECDsa.Create(System.Security.Cryptography.ECCurve.NamedCurves.nistP256);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args, w.Hub.Statement("sub-mia", "read_items", signWith: stranger))).Status);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args, w.Hub.Statement("sub-mia", "read_items", tamper: c => c["iss"] = "https://hub.example"))).Status);
+        // none of them wrote a line or ran
+        Assert.Single(await HistoryAsync(w.Db));
+        // an app with no address of its own has no audience to match; an app with no hub linked trusts no statement
+        OwnAddress(w, "https://elsewhere.example");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args)).Status);
+        OwnAddress(w);
+        Assert.Equal(HttpStatusCode.OK, (await Alone(w, "read_items", args)).Status);
+        await w.Db.ExecAsync("update instance_settings set value = 'false'::jsonb where key = 'hub.enabled'");
+        await w.Kit.App.Services.GetRequiredService<HubSettingsStore>().RefreshAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Alone(w, "read_items", args)).Status);
+        // a key only call without a statement is what it was; a key with a statement runs as before
+        Assert.Equal("statement_required", (await w.SendAsync(Rpc("ping"), statement: null)).ErrorCode);
+    }
+
     // ---- the key and the header ----
 
     [Fact]
@@ -400,7 +478,7 @@ public sealed class ToolStatementTests
         var (token, _) = await TokenAsync(w.Db, w.Mia.Id);
         Assert.Equal(HttpStatusCode.OK, (await AsAsync(w.Kit, token, "ping")).Status);
         // a statement without a key
-        Assert.Equal("missing_token", (await w.SendAsync(Rpc("ping"), w.Hub.Statement("sub-mia", "ping"), noBearer: true)).ErrorCode);
+        Assert.Equal("missing_token", (await w.SendAsync(Rpc("ping"), w.Hub.Statement("sub-mia", "ping"), noBearer: true)).ErrorCode);        // this app holds no address of its own here: a statement alone has no audience to match (see the tests of the statement alone)
         // two statements in two headers are not one statement
         var s1 = w.Hub.Statement("sub-mia", "ping");
         var s2 = w.Hub.Statement("sub-mia", "ping");
