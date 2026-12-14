@@ -285,7 +285,7 @@ public class ServiceEndpointTests
 
     private sealed class NoSessions : ICallerReader, ISessionGate
     {
-        public ValueTask<CallerRead> ReadAsync(Base.Data.SqlScope sql, string sessionToken, CancellationToken ct) => ValueTask.FromResult(new CallerRead(null, null));
+        public ValueTask<CallerRead> ReadAsync(Base.Data.SqlScope sql, string sessionToken, bool renew, CancellationToken ct) => ValueTask.FromResult(new CallerRead(null, null));
         public ValueTask<bool> HoldsAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask<bool> SpendProofAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask RecordPressAsync(Base.Data.SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => ValueTask.CompletedTask;

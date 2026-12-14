@@ -442,6 +442,106 @@ public class PageGuardTests
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.Client.SendAsync(kit.Get("/", member.Token))).StatusCode);
     }
 
+    private static HttpRequestMessage WithFetch(HttpRequestMessage req, string? mode, string? dest)
+    {
+        if (mode is not null) req.Headers.Add("Sec-Fetch-Mode", mode);
+        if (dest is not null) req.Headers.Add("Sec-Fetch-Dest", dest);
+        return req;
+    }
+
+    [Theory]
+    [InlineData("navigate", "document", true)]       // a top-level page load renews
+    [InlineData(null, null, true)]                   // a browser that sends no Sec-Fetch headers, as before
+    [InlineData("navigate", "iframe", false)]        // a frame
+    [InlineData("cors", "empty", false)]             // a fetch
+    [InlineData("same-origin", "empty", false)]      // a fetch of the own origin
+    [InlineData("no-cors", "image", false)]
+    public async Task Only_a_top_level_page_load_renews_the_session_cookie(string? mode, string? dest, bool renews)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        await db.ExecAsync("update sessions set rotated_at = now() - interval '13 hours'");
+        var hash = SessionTokens.Hash(member.Token);
+
+        var page = await kit.Client.SendAsync(WithFetch(kit.Get("/", member.Token), mode, dest), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        var (fresh, _) = StartAppKit.SetCookie(page, "startapp_sid");
+        if (renews)
+        {
+            Assert.False(string.IsNullOrEmpty(fresh));
+            Assert.Equal(SessionTokens.Hash(fresh), await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));
+            // the old cookie still works inside the grace time
+            Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/", member.Token), TestContext.Current.CancellationToken)).StatusCode);
+        }
+        else
+        {
+            Assert.Null(fresh);
+            Assert.Equal(hash, await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));      // the lost answer cannot cost the session
+        }
+    }
+
+    [Fact]
+    public async Task A_request_that_may_not_renew_keeps_the_hash_gives_no_new_token_and_still_moves_last_seen()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        var ct = TestContext.Current.CancellationToken;
+        var hash = SessionTokens.Hash(member.Token);
+        var access = kit.App.Services.GetRequiredService<SessionAccess>();
+        var data = kit.App.Services.GetRequiredService<DataSources>();
+
+        // due for renewal and stale: the way of a stream (renew false) touches last_seen only
+        await db.ExecAsync("update sessions set rotated_at = now() - interval '13 hours', last_seen = now() - interval '2 days'");
+        await using (var sql = new SqlScope(data.Read))
+        {
+            var read = await access.ReadAsync(sql, member.Token, renew: false, ct);
+            Assert.NotNull(read.Caller);
+            Assert.Null(read.NewToken);
+        }
+        Assert.Equal(hash, await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));
+        Assert.True(await db.ScalarAsync<bool>("select last_seen > now() - interval '1 minute' from sessions where user_id = $1", member.Id));
+
+        // the same through the request scope, which does not renew unless it is told to
+        await using (var scope = kit.App.Services.CreateAsyncScope())
+        {
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            request.Enter();
+            Assert.NotNull(await request.ResolveCallerAsync(member.Token, ct));
+            Assert.Null(request.NewSessionToken);
+        }
+        Assert.Equal(hash, await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));
+
+        // told to renew, it renews
+        await using (var scope = kit.App.Services.CreateAsyncScope())
+        {
+            var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
+            request.Enter();
+            Assert.NotNull(await request.ResolveCallerAsync(member.Token, ct, renew: true));
+            Assert.NotNull(request.NewSessionToken);
+        }
+    }
+
+    [Fact]
+    public async Task The_live_notification_stream_never_renews_a_session_that_is_due()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        await db.ExecAsync("update sessions set rotated_at = now() - interval '13 hours'");
+        var hash = SessionTokens.Hash(member.Token);
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        cts.CancelAfter(TimeSpan.FromSeconds(5));
+        using (var stream = await kit.Client.SendAsync(WithFetch(kit.Get("/api/live/notifications", member.Token), "same-origin", "empty"), HttpCompletionOption.ResponseHeadersRead, cts.Token))
+        {
+            Assert.Equal(HttpStatusCode.OK, stream.StatusCode);
+            Assert.Null(StartAppKit.SetCookie(stream, "startapp_sid").Value);
+        }
+        Assert.Equal(hash, await db.ScalarAsync<string>("select hash from sessions where user_id = $1", member.Id));
+    }
+
     [Fact]
     public async Task A_stale_last_seen_is_renewed_and_the_page_is_not_slower_in_trips()
     {
@@ -491,7 +591,7 @@ public class PageGuardTests
 
         await using (var sql = new SqlScope(data.Read))
         {
-            var read = await access.ReadAsync(sql, member.Token, ct);
+            var read = await access.ReadAsync(sql, member.Token, false, ct);
             Assert.Equal(1, sql.Trips);
             Assert.Equal(1, sql.Statements);
             Assert.Null(read.NewToken);
@@ -511,7 +611,7 @@ public class PageGuardTests
         async Task<(bool Page, bool Store)> Both()
         {
             await using var sql = new SqlScope(data.Read);
-            var viaPage = (await access.ReadAsync(sql, member.Token, ct)).Caller is not null;
+            var viaPage = (await access.ReadAsync(sql, member.Token, false, ct)).Caller is not null;
             return (viaPage, await kit.Accounts.Sessions.ResolveAsync(member.Token, rotate: false, ct) is not null);
         }
         Assert.Equal((true, true), await Both());

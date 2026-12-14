@@ -48,7 +48,8 @@ public readonly record struct CallerRead(Caller? Caller, string? NewToken);
 /// </summary>
 public interface ICallerReader
 {
-    ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, CancellationToken ct);
+    /// <param name="renew">True only on a request whose answer surely carries a new session cookie to the browser (a top-level page load, decision 750); every other request leaves the cookie as it is.</param>
+    ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, bool renew, CancellationToken ct);
 }
 
 /// <summary>
