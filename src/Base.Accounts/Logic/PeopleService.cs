@@ -49,6 +49,7 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
     /// <summary>A new link for a person who has not finished the setup (the old link stops working).</summary>
     public async Task<Result<Invitation>> ReinviteAsync(SessionIdentity actor, Guid id, string ip, CancellationToken ct = default)
     {
+        await users.ExpireImportsAsync(clock.GetUtcNow() - options.ImportWindow, ct);          // an import that ran out is an invited person now (decision 748)
         if (await users.FindByIdAsync(id, ct) is not { State: PersonState.Invited } person) return NoPerson;
         var (token, until) = await invites.CreateAsync(person.Id, actor.UserName, ct);
         await AuditAsync(person.Name, "invite.created", ip, $"by {actor.UserName}");

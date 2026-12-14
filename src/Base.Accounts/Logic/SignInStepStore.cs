@@ -66,6 +66,10 @@ public sealed class SignInStepStore(NpgsqlDataSource db)
         return rows.Count == 1 && rows[0] >= now;
     }
 
+    /// <summary>Whether the person has a step of this purpose that can still be used (not run out, tries left), from any address.</summary>
+    public async Task<bool> HasOpenAsync(Guid userId, string purpose, DateTimeOffset now, CancellationToken ct = default) =>
+        await db.ScalarAsync<bool>("select exists (select 1 from sign_in_steps where user_id = $1 and purpose = $2 and expires_at >= $3 and tries < $4)", ct, userId, purpose, now, MaxTries);
+
     /// <summary>Ends the step (its tries are used, or the person went another way).</summary>
     public Task DropAsync(byte[] hash, CancellationToken ct = default) => db.ExecAsync("delete from sign_in_steps where hash = $1", ct, hash);
 

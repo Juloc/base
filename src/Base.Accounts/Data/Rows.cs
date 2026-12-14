@@ -28,7 +28,7 @@ public static class PersonState
     public const string Pending = "pending";
 }
 
-public sealed record UserRow(Guid Id, string Name, string PasswordHash, string TotpSecret, bool TotpConfirmed, long TotpLastStep, string[] Roles, string State = PersonState.Active, string? HubSub = null, bool Imported = false)
+public sealed record UserRow(Guid Id, string Name, string PasswordHash, string TotpSecret, bool TotpConfirmed, long TotpLastStep, string[] Roles, string State = PersonState.Active, string? HubSub = null, bool Imported = false, DateTimeOffset? ImportedAt = null)
 {
     /// <summary>The one role of the person (SEC-03), or null.</summary>
     public string? Role => Roles.Length > 0 ? Roles[0] : null;
