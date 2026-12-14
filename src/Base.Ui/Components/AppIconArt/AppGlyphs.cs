@@ -1,0 +1,126 @@
+namespace Base.Ui;
+
+/// <summary>
+/// The glyphs of the layered app icon (<see cref="AppIconArt"/>), drawn here once, in one place: each on a 64 px grid (the drawing stays inside 6 to 58), few shapes, rounded corners, nothing thin. A glyph is three strings of SVG parts:
+/// <c>Back</c> (the light body: a page, a house, a box), <c>Mark</c> (what is drawn on the body: it is cut out of the body in the one-colour icon) and <c>Free</c> (parts of their own that stand beside or over the body: a badge, a pencil).
+/// Colours are written <c>@p</c> (the app's hue), <c>@d</c> (deeper), <c>@m</c> (middle tint), <c>@l</c> (light tint), <c>@w</c> (white) and at most two fixed accents: <c>@g</c> green, <c>@r</c> coral, <c>@y</c> amber, <c>@b</c> blue,
+/// so a glyph works for every hue. No text in any glyph.
+/// </summary>
+public static class AppGlyphs
+{
+    /// <summary>One glyph: its three parts of SVG (see the class).</summary>
+    public sealed record Glyph(string Back, string Mark, string Free = "");
+
+    private static readonly Dictionary<string, Glyph> All = new(StringComparer.Ordinal)
+    {
+        // the desk: a house holding four tiles
+        ["julos"] = new(
+            """<path d="M32 9 55 27V48a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7V27Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
+            """<rect x="17" y="30" width="14" height="10" rx="3.5" fill="@p"/><rect x="33" y="30" width="14" height="10" rx="3.5" fill="@b"/><rect x="17" y="43" width="14" height="10" rx="3.5" fill="@r"/><rect x="33" y="43" width="14" height="10" rx="3.5" fill="@g"/>"""
+            + """<rect x="21.5" y="33" width="5" height="4" rx="1.2" fill="@w"/><circle cx="40" cy="33.6" r="1.8" fill="@w"/><path d="M37 38.5a3 3 0 0 1 6 0Z" fill="@w"/><rect x="21.5" y="47" width="5" height="3.6" rx="1.2" fill="@w"/><circle cx="37" cy="48" r="1.6" fill="@w"/><circle cx="43.5" cy="46" r="1.6" fill="@w"/><circle cx="43.5" cy="50.5" r="1.6" fill="@w"/>"""),
+
+        // the assistant: a friendly robot head in a speech bubble, with a sparkle
+        ["ai"] = new(
+            """<rect x="12" y="23" width="40" height="29" rx="13" fill="@l" stroke="@l" stroke-width="3"/><path d="M19 49 14 58 28 52Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
+            """<rect x="6" y="33" width="6" height="11" rx="3" fill="@p"/><rect x="52" y="33" width="6" height="11" rx="3" fill="@p"/><circle cx="24" cy="36" r="3.8" fill="@p"/><circle cx="40" cy="36" r="3.8" fill="@p"/><path d="M26 43.5q6 5 12 0" fill="none" stroke="@p" stroke-width="3.4" stroke-linecap="round"/><circle cx="19" cy="43" r="2.6" fill="@r" fill-opacity=".55"/><circle cx="45" cy="43" r="2.6" fill="@r" fill-opacity=".55"/>""",
+            """<path d="M32 4q1.4 7.6 8 9-6.6 1.4-8 9-1.4-7.6-8-9 6.6-1.4 8-9Z" fill="@y" stroke="@y" stroke-width="2" stroke-linejoin="round"/>"""),
+
+        // to-do: a page with ticked and open rows
+        ["todo"] = new(
+            """<rect x="12" y="9" width="40" height="46" rx="10" fill="@l"/>""",
+            """<rect x="18" y="16" width="10" height="10" rx="3" fill="@g"/><path d="M20.4 21l2 2 3.4-4" fill="none" stroke="@w" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="18" width="14" height="5" rx="2.5" fill="@p"/>"""
+            + """<rect x="18" y="30" width="10" height="10" rx="3" fill="@g"/><path d="M20.4 35l2 2 3.4-4" fill="none" stroke="@w" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="32" width="14" height="5" rx="2.5" fill="@p"/>"""
+            + """<rect x="18" y="44" width="10" height="7" rx="3" fill="@m"/><rect x="32" y="45" width="10" height="5" rx="2.5" fill="@m"/>"""),
+
+        // notes: a ring notebook with a pencil
+        ["notes"] = new(
+            """<rect x="14" y="8" width="34" height="48" rx="9" fill="@l"/>""",
+            """<rect x="8" y="14" width="11" height="5.5" rx="2.75" fill="@b"/><rect x="8" y="26" width="11" height="5.5" rx="2.75" fill="@b"/><rect x="8" y="38" width="11" height="5.5" rx="2.75" fill="@b"/><rect x="24" y="17" width="17" height="5" rx="2.5" fill="@p"/><rect x="24" y="28" width="17" height="5" rx="2.5" fill="@p"/><rect x="24" y="39" width="10" height="5" rx="2.5" fill="@m"/>""",
+            """<g transform="rotate(35 47 40)"><rect x="42.5" y="21" width="9" height="25" rx="3" fill="@y"/><path d="M42.5 46h9L47 55Z" fill="@l" stroke="@l" stroke-width="1.4" stroke-linejoin="round"/><path d="M45 52h4l-2 3.6Z" fill="@r"/></g>"""),
+
+        // mail: an envelope with its flap
+        ["mail"] = new(
+            """<rect x="7" y="15" width="50" height="35" rx="10" fill="@l"/>""",
+            """<path d="M13 22 32 37.5 51 22" fill="none" stroke="@p" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>""",
+            """<circle cx="51" cy="17" r="6.2" fill="@r" stroke="@w" stroke-width="2.6"/>"""),
+
+        // calendar: a month page with two rings and day squares
+        ["calendar"] = new(
+            """<rect x="8" y="13" width="48" height="43" rx="10" fill="@l"/>""",
+            """<rect x="8" y="13" width="48" height="16" rx="8" fill="@p"/><rect x="19" y="6" width="6" height="12" rx="3" fill="@d"/><rect x="39" y="6" width="6" height="12" rx="3" fill="@d"/><rect x="16" y="35" width="8" height="7" rx="2.4" fill="@m"/><rect x="28" y="35" width="8" height="7" rx="2.4" fill="@m"/><rect x="40" y="35" width="8" height="7" rx="2.4" fill="@r"/><rect x="16" y="45" width="8" height="7" rx="2.4" fill="@m"/><rect x="28" y="45" width="8" height="7" rx="2.4" fill="@m"/>"""),
+
+        // caddy: a gate arch, a globe and a shield
+        ["caddy"] = new(
+            """<circle cx="32" cy="33" r="13" fill="@m"/>""",
+            """<path d="M13 55V31a19 19 0 0 1 38 0V55" fill="none" stroke="@p" stroke-width="7.5" stroke-linecap="round"/><path d="M19.5 33h25M32 20.5v25" fill="none" stroke="@w" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="32" cy="33" rx="5.5" ry="13" fill="none" stroke="@w" stroke-width="2.6"/>""",
+            """<path d="M42 38 53 42v8q0 6-11 10-11-4-11-10v-8Z" fill="@g" stroke="@w" stroke-width="2.6" stroke-linejoin="round"/><path d="M37.5 49.5l3.3 3.3 5.4-6" fill="none" stroke="@w" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>"""),
+
+        // docker: a server stack with an app box coming down
+        ["docker"] = new(
+            """<rect x="9" y="37" width="46" height="9.5" rx="4.75" fill="@l"/><rect x="9" y="48.5" width="46" height="9.5" rx="4.75" fill="@l"/>""",
+            """<circle cx="16" cy="41.75" r="2.2" fill="@g"/><circle cx="16" cy="53.25" r="2.2" fill="@g"/><rect x="36" y="40" width="13" height="3.5" rx="1.75" fill="@m"/><rect x="36" y="51.5" width="13" height="3.5" rx="1.75" fill="@m"/>""",
+            """<rect x="19" y="19" width="26" height="15" rx="5" fill="@p"/><rect x="24" y="22.5" width="6" height="3.6" rx="1.3" fill="@w"/><rect x="34" y="22.5" width="6" height="3.6" rx="1.3" fill="@w"/><rect x="24" y="27.7" width="6" height="3.6" rx="1.3" fill="@w"/><rect x="34" y="27.7" width="6" height="3.6" rx="1.3" fill="@w"/><path d="M32 4.5V14M27.5 10.5 32 15l4.5-4.5" fill="none" stroke="@b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>"""),
+
+        // pages: a browser window with a globe
+        ["pages"] = new(
+            """<rect x="7" y="11" width="44" height="37" rx="9" fill="@l"/>""",
+            """<rect x="7" y="11" width="44" height="12" rx="6" fill="@p"/><circle cx="14.5" cy="17" r="2" fill="@w"/><circle cx="21" cy="17" r="2" fill="@w"/><circle cx="27.5" cy="17" r="2" fill="@w"/><rect x="14" y="29" width="23" height="5" rx="2.5" fill="@p"/><rect x="14" y="38" width="14" height="5" rx="2.5" fill="@m"/>""",
+            """<circle cx="45" cy="44" r="12.5" fill="@b" stroke="@w" stroke-width="3"/><path d="M33 44h24M45 32v24" fill="none" stroke="@w" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="45" cy="44" rx="5.5" ry="12.5" fill="none" stroke="@w" stroke-width="2.4"/>"""),
+
+        // jularr: a house with a screen and a shelf of boxes
+        ["jularr"] = new(
+            """<path d="M32 6 54 23V35a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V23Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
+            """<rect x="18" y="22" width="28" height="15" rx="4.5" fill="@p"/><path d="M29.5 25.8 37.5 29.5 29.5 33.2Z" fill="@w" stroke="@w" stroke-width="2.2" stroke-linejoin="round"/><rect x="9" y="51" width="46" height="6" rx="3" fill="@p"/>""",
+            """<rect x="14" y="43" width="7" height="9" rx="2.2" fill="@r"/><rect x="23" y="43" width="7" height="9" rx="2.2" fill="@y"/><rect x="32" y="43" width="7" height="9" rx="2.2" fill="@r"/><rect x="41" y="43" width="7" height="9" rx="2.2" fill="@y"/>"""),
+
+        // remote: a monitor with a window on it
+        ["remote"] = new(
+            """<rect x="8" y="9" width="48" height="36" rx="9" fill="@l"/>""",
+            """<rect x="13.5" y="14.5" width="37" height="25" rx="4.5" fill="@p"/><circle cx="19.5" cy="20" r="2" fill="@r"/><circle cx="25.5" cy="20" r="2" fill="@y"/><rect x="18" y="26" width="22" height="3.8" rx="1.9" fill="@w"/><rect x="18" y="32" width="14" height="3.8" rx="1.9" fill="@w"/>""",
+            """<rect x="27.5" y="45" width="9" height="6" rx="1" fill="@p"/><rect x="19" y="50" width="26" height="6" rx="3" fill="@p"/>"""),
+
+        // nas: a storage box with three bays, a wifi sign and a light
+        ["nas"] = new(
+            """<rect x="8" y="30" width="48" height="26" rx="9" fill="@l"/>""",
+            """<rect x="15.5" y="35" width="9.5" height="13" rx="3" fill="@p"/><rect x="27.25" y="35" width="9.5" height="13" rx="3" fill="@p"/><rect x="39" y="35" width="9.5" height="13" rx="3" fill="@p"/><circle cx="20.25" cy="51.8" r="1.9" fill="@g"/><circle cx="32" cy="51.8" r="1.9" fill="@g"/><circle cx="43.75" cy="51.8" r="1.9" fill="@g"/>""",
+            """<path d="M20.5 14.5A15 15 0 0 1 43.5 14.5M26 20A8 8 0 0 1 38 20" fill="none" stroke="@b" stroke-width="4.2" stroke-linecap="round"/><circle cx="32" cy="25.5" r="3.2" fill="@b"/>"""),
+
+        // files: a folder
+        ["files"] = new(
+            """<path d="M8 20a6 6 0 0 1 6-6h10l6 6h20a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6Z" fill="@l"/>""",
+            """<rect x="8" y="27" width="48" height="29" rx="8" fill="@p"/><rect x="17" y="38" width="30" height="5" rx="2.5" fill="@w"/>""",
+            """<circle cx="49" cy="20" r="5" fill="@y" stroke="@w" stroke-width="2.4"/>"""),
+
+        // finance: rising bars with a coin
+        ["finance"] = new(
+            """<rect x="8" y="50" width="48" height="6" rx="3" fill="@l"/>""",
+            """<rect x="11" y="33" width="11" height="19" rx="3.5" fill="@m"/><rect x="26.5" y="23" width="11" height="29" rx="3.5" fill="@p"/><rect x="42" y="12" width="11" height="40" rx="3.5" fill="@g"/>""",
+            """<circle cx="17" cy="17" r="9" fill="@y" stroke="@w" stroke-width="2.6"/><circle cx="17" cy="17" r="3.2" fill="none" stroke="@w" stroke-width="2.4"/>"""),
+
+        // paper: a document with a folded corner
+        ["paper"] = new(
+            """<path d="M20 7h18l14 14v27a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9V16a9 9 0 0 1 9-9Z" fill="@l"/>""",
+            """<path d="M38 7v10a5 5 0 0 0 5 5h9Z" fill="@p"/><rect x="18" y="29" width="28" height="5" rx="2.5" fill="@p"/><rect x="18" y="38.5" width="28" height="5" rx="2.5" fill="@m"/><rect x="18" y="48" width="16" height="5" rx="2.5" fill="@m"/>"""),
+
+        // receipts: a till slip with a zigzag edge and a tick
+        ["receipts"] = new(
+            """<path d="M15 8h34v47l-5.7-4-5.6 4-5.7-4-5.6 4-5.7-4-5.7 4Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
+            """<rect x="21" y="15" width="22" height="5" rx="2.5" fill="@p"/><rect x="21" y="25" width="22" height="5" rx="2.5" fill="@m"/><rect x="21" y="35" width="12" height="5" rx="2.5" fill="@m"/>""",
+            """<circle cx="45" cy="44" r="10" fill="@g" stroke="@w" stroke-width="2.6"/><path d="M40.4 44.2l3.2 3.2 5.6-6.2" fill="none" stroke="@w" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>"""),
+
+        // salary: a banknote with a coin
+        ["salary"] = new(
+            """<rect x="6" y="14" width="52" height="32" rx="9" fill="@l"/>""",
+            """<circle cx="28" cy="30" r="9" fill="@p"/><circle cx="28" cy="30" r="3.4" fill="@w"/><circle cx="13.5" cy="30" r="2.6" fill="@m"/><circle cx="42.5" cy="22" r="2.6" fill="@m"/>""",
+            """<circle cx="46" cy="45" r="11" fill="@y" stroke="@w" stroke-width="3"/><circle cx="46" cy="45" r="4.2" fill="none" stroke="@w" stroke-width="2.6"/>"""),
+    };
+
+    /// <summary>The ids of the glyphs, in the order of the guide.</summary>
+    public static IReadOnlyCollection<string> Ids => All.Keys;
+
+    /// <summary>Whether <paramref name="id"/> names a glyph of this file.</summary>
+    public static bool Has(string? id) => id is not null && All.ContainsKey(id);
+
+    /// <summary>The glyph, or null for an unknown id (the app then draws its outline icon, <see cref="AppIconArt"/>).</summary>
+    public static Glyph? Get(string? id) => id is not null && All.TryGetValue(id, out var g) ? g : null;
+}

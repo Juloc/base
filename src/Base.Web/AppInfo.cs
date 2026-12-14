@@ -130,6 +130,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string Icon { get; init; } = "grid";
 
     /// <summary>
+    /// The id of the app's glyph in the layered app icon (decision 760): one of <see cref="Base.Ui.AppGlyphs.Ids"/> (<c>julos</c>, <c>ai</c>, <c>todo</c>, <c>notes</c>, <c>mail</c>, <c>calendar</c>, <c>caddy</c>, <c>docker</c>, <c>pages</c>, <c>jularr</c>,
+    /// <c>remote</c>, <c>nas</c>, <c>files</c>, <c>finance</c>, <c>paper</c>, <c>receipts</c>, <c>salary</c>). The icon is made from it and the app's colour (<see cref="AccentHue"/> or <see cref="AccentColor"/>) and served as SVG and PNG
+    /// (<c>/icon.svg</c> and the others) and named in the manifest (<c>base_hue</c>, <c>base_glyph</c>) for the desk. Null, or an id this file does not have, draws the outline <see cref="Icon"/> on the card instead.
+    /// </summary>
+    public string? AppGlyph { get; init; }
+
+    /// <summary>
     /// The places of the app's menu (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
     /// settings (in the person menu and at the bottom of the side list). Empty means a shell without places.
     /// </summary>

@@ -29,12 +29,15 @@ internal static class Pwa
         var files = new Dictionary<string, (string Type, Lazy<byte[]> Bytes)>(StringComparer.Ordinal)
         {
             ["/manifest.webmanifest"] = ("application/manifest+json; charset=utf-8", new(() => Encoding.UTF8.GetBytes(Manifest(info, options, page)))),
-            ["/icon.svg"] = ("image/svg+xml", new(() => Encoding.UTF8.GetBytes(Svg(glyph, bg, fg, maskable: false)))),
-            ["/icon-maskable.svg"] = ("image/svg+xml", new(() => Encoding.UTF8.GetBytes(Svg(glyph, bg, fg, maskable: true)))),
-            ["/icon-192.png"] = ("image/png", new(() => Raster.Png(192, glyph, bg, fg, Raster.Kind.Any))),
-            ["/icon-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Any))),
-            ["/icon-maskable-512.png"] = ("image/png", new(() => Raster.Png(512, glyph, bg, fg, Raster.Kind.Maskable))),
-            ["/apple-touch-icon.png"] = ("image/png", new(() => Raster.Png(180, glyph, bg, fg, Raster.Kind.Apple))),
+            ["/icon.svg"] = ("image/svg+xml", new(() => Encoding.UTF8.GetBytes(Art(options, Base.Ui.IconVariant.Any, withDark: true)))),
+            ["/icon-maskable.svg"] = ("image/svg+xml", new(() => Encoding.UTF8.GetBytes(Art(options, Base.Ui.IconVariant.Maskable)))),
+            ["/icon-monochrome.svg"] = ("image/svg+xml", new(() => Encoding.UTF8.GetBytes(Art(options, Base.Ui.IconVariant.Monochrome)))),
+            ["/icon-192.png"] = ("image/png", new(() => Png(options, Base.Ui.IconVariant.Any, 192, glyph, bg, fg, Raster.Kind.Any))),
+            ["/icon-512.png"] = ("image/png", new(() => Png(options, Base.Ui.IconVariant.Any, 512, glyph, bg, fg, Raster.Kind.Any))),
+            ["/icon-maskable-512.png"] = ("image/png", new(() => Png(options, Base.Ui.IconVariant.Maskable, 512, glyph, bg, fg, Raster.Kind.Maskable))),
+            ["/icon-monochrome-512.png"] = ("image/png", new(() => Png(options, Base.Ui.IconVariant.Monochrome, 512, glyph, bg, fg, Raster.Kind.Maskable))),
+            ["/apple-touch-icon.png"] = ("image/png", new(() => Png(options, Base.Ui.IconVariant.Maskable, 180, glyph, bg, fg, Raster.Kind.Apple))),       // a full square: the phone rounds it itself
+            ["/favicon.ico"] = ("image/x-icon", new(() => Favicon(options, glyph, bg, fg))),
             ["/sw.js"] = ("text/javascript; charset=utf-8", new(() => Encoding.UTF8.GetBytes(pages.Worker()))),
         };
         // an app always has its page without a network: the worker answers a page with it, never with a kept page
@@ -50,6 +53,29 @@ internal static class Pwa
                 if (ctx.Request.Headers.IfNoneMatch == etag) return Results.StatusCode(StatusCodes.Status304NotModified);
                 return Results.Bytes(data, type);
             }).ExcludeFromDescription();
+    }
+
+    // ---------- the layered icon (decision 760) ----------
+
+    /// <summary>The layered icon of the app as SVG: its colour (<see cref="BaseAppOptions.AccentColor"/> else <see cref="BaseAppOptions.AccentHue"/>), its <see cref="BaseAppOptions.AppGlyph"/> (an unknown one draws the outline <see cref="BaseAppOptions.Icon"/>).</summary>
+    public static string Art(BaseAppOptions o, Base.Ui.IconVariant variant, bool withDark = false) =>
+        o.AccentColor is { } hex ? Base.Ui.AppIconArt.Svg(hex, o.AppGlyph, variant, o.Icon, withDark) : Base.Ui.AppIconArt.Svg(o.AccentHue, o.AppGlyph, variant, o.Icon, 1, withDark);
+
+    /// <summary>The PNG of one form: the same SVG drawn by libvips; where libvips is not there, the plain drawing of <see cref="Raster"/> (flat colour and the outline glyph).</summary>
+    private static byte[] Png(BaseAppOptions o, Base.Ui.IconVariant variant, int size, string glyph, (double R, double G, double B) bg, (double R, double G, double B) fg, Raster.Kind kind) =>
+        Images.IconRender.Png(Art(o, variant), size) ?? Raster.Png(size, glyph, bg, fg, kind);
+
+    /// <summary>The favicon for a browser that asks for <c>/favicon.ico</c>: one 64 px PNG in the icon container.</summary>
+    private static byte[] Favicon(BaseAppOptions o, string glyph, (double R, double G, double B) bg, (double R, double G, double B) fg)
+    {
+        var png = Png(o, Base.Ui.IconVariant.Any, 64, glyph, bg, fg, Raster.Kind.Any);
+        var ico = new byte[22 + png.Length];
+        ico[2] = 1; ico[4] = 1;                                                          // type icon, one image
+        ico[6] = 64; ico[7] = 64; ico[10] = 1; ico[12] = 32;                             // 64 x 64, one plane, 32 bits
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(ico.AsSpan(14), png.Length);
+        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(ico.AsSpan(18), 22);
+        png.CopyTo(ico, 22);
+        return ico;
     }
 
     // ---------- colours ----------
@@ -83,46 +109,13 @@ internal static class Pwa
         return (fill, on, FromOklch(0.983, 0.008, hue));
     }
 
-    public static string Hex((double R, double G, double B) c) => $"#{Byte(c.R):x2}{Byte(c.G):x2}{Byte(c.B):x2}";
-    private static int Byte(double v) => (int)Math.Round(Math.Clamp(v, 0, 1) * 255);
-    private static (double, double, double) Parse(string hex) =>
-        (int.Parse(hex.AsSpan(1, 2), NumberStyles.HexNumber) / 255.0, int.Parse(hex.AsSpan(3, 2), NumberStyles.HexNumber) / 255.0, int.Parse(hex.AsSpan(5, 2), NumberStyles.HexNumber) / 255.0);
-    private static double Lin(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-    private static double Gamma(double c) => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.Pow(c, 1 / 2.4) - 0.055;
-
-    private static (double L, double C, double H) ToOklch((double R, double G, double B) c)
-    {
-        double r = Lin(c.R), g = Lin(c.G), b = Lin(c.B);
-        var l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-        var m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-        var s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-        double L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
-        double A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
-        double B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-        var h = Math.Atan2(B, A) * 180 / Math.PI;
-        return (L, Math.Sqrt(A * A + B * B), h < 0 ? h + 360 : h);
-    }
+    public static string Hex((double R, double G, double B) c) => Base.Ui.Oklch.Hex(c);
+    private static (double, double, double) Parse(string hex) => Base.Ui.Oklch.Parse(hex);
+    private static double Lin(double c) => Base.Ui.Oklch.Lin(c);
+    private static (double L, double C, double H) ToOklch((double R, double G, double B) c) => Base.Ui.Oklch.To(c);
 
     /// <summary>oklch to sRGB; a colour outside the screen gamut loses chroma until it fits.</summary>
-    public static (double R, double G, double B) FromOklch(double L, double C, double H)
-    {
-        for (var i = 0; i < 40; i++)
-        {
-            var a = C * Math.Cos(H * Math.PI / 180);
-            var b = C * Math.Sin(H * Math.PI / 180);
-            var l = Math.Pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
-            var m = Math.Pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
-            var s = Math.Pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
-            double r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
-            double g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
-            double bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
-            const double eps = 0.0005;
-            if (r is >= -eps and <= 1 + eps && g is >= -eps and <= 1 + eps && bl is >= -eps and <= 1 + eps || C < 1e-4)
-                return (Gamma(Math.Clamp(r, 0, 1)), Gamma(Math.Clamp(g, 0, 1)), Gamma(Math.Clamp(bl, 0, 1)));
-            C *= 0.92;
-        }
-        return (Gamma(L), Gamma(L), Gamma(L));
-    }
+    public static (double R, double G, double B) FromOklch(double L, double C, double H) => Base.Ui.Oklch.From(L, C, H);
 
     // ---------- manifest ----------
 
@@ -144,12 +137,15 @@ internal static class Pwa
             w.WriteString("background_color", Hex(page));                         // the splash: the page colour with the icon on it
             w.WriteString("theme_color", Hex(page));
             if (Base.Ui.IconSprite.Has(o.Icon)) w.WriteString("base_symbol", o.Icon);       // the app's own glyph name, for the themed icon of a desk that lists it (KIT-04, decision 468)
+            w.WriteNumber("base_hue", Base.Ui.AppIconArt.HueOf(o.AccentColor, o.AccentHue));  // the hue and the glyph of the layered icon, so a desk draws it inline (decision 760)
+            if (Base.Ui.AppGlyphs.Has(o.AppGlyph)) w.WriteString("base_glyph", o.AppGlyph!);
             if (o.Dock) w.WriteBoolean("base_dock", true);                                  // the app sends sub-items to the dock of a desk that lists it (decision 475); written only when declared
             w.WriteStartArray("icons");
             foreach (var (src, sizes, type, purpose) in new[]
             {
                 ("/icon-192.png", "192x192", "image/png", "any"), ("/icon-512.png", "512x512", "image/png", "any"),
                 ("/icon-maskable-512.png", "512x512", "image/png", "maskable"), ("/icon.svg", "any", "image/svg+xml", "any"),
+                ("/icon-maskable.svg", "any", "image/svg+xml", "maskable"), ("/icon-monochrome-512.png", "512x512", "image/png", "monochrome"), ("/icon-monochrome.svg", "any", "image/svg+xml", "monochrome"),
             })
             {
                 w.WriteStartObject();
@@ -290,17 +286,6 @@ internal static class Pwa
     /// <summary>The drawing of the app's icon: the parts of its glyph in the icon file of the base (a 24 px grid, strokes of 2); the icon "grid" when the name is not there.</summary>
     public static string Glyph(string name) =>
         Base.Ui.IconSprite.Glyph(name) ?? Base.Ui.IconSprite.Glyph("grid") ?? "<circle cx=\"12\" cy=\"12\" r=\"7\"/>";
-
-    public static string Svg(string glyph, (double R, double G, double B) bg, (double R, double G, double B) fg, bool maskable)
-    {
-        var fraction = maskable ? 0.40 : 0.52;                                  // a maskable icon keeps its mark inside the safe circle
-        var scale = 512 * fraction / 24;
-        var at = (512 - 24 * scale) / 2;
-        var f = (double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
-        return $"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><style>.d{{fill:{Hex(fg)};stroke:none}}</style>"
-             + (maskable ? $"<rect width=\"512\" height=\"512\" fill=\"{Hex(bg)}\"/>" : $"<rect width=\"512\" height=\"512\" rx=\"112\" fill=\"{Hex(bg)}\"/>")
-             + $"<g transform=\"translate({f(at)} {f(at)}) scale({f(scale)})\" fill=\"none\" stroke=\"{Hex(fg)}\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{glyph}</g></svg>";
-    }
 }
 
 /// <summary>Draws the glyph into a PNG without any library: shapes are flattened to line pieces, a pixel's coverage comes from its distance to them.</summary>
