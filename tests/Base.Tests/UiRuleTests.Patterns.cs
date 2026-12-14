@@ -22,9 +22,9 @@ public partial class UiRuleTests
 
         var settings = await BodyAsync(kit, "/settings", admin);
         Assert.Contains("<h1 class=\"page-title\">Settings</h1>", settings);
-        Assert.DoesNotContain("nav-settings", settings);                       // the menu of the app stays: no second menu of areas
-        Assert.DoesNotContain("settings-mode", settings);
-        Assert.Contains("href=\"/overview\"", settings);                       // the places of the app are still in the menu
+        Assert.Contains("<nav class=\"nav nav-settings\"", settings);         // a wide screen's side menu swaps to the areas (decision 745)
+        Assert.DoesNotContain("settings-mode", settings);                      // the phone's frame stays
+        Assert.Contains("<a class=\"nav-item nav-back\" href=\"/overview\">", settings);       // the way back to the app
         Assert.Contains("class=\"area-list\"", settings);
         var personal = settings.IndexOf("Personal", StringComparison.Ordinal);
         var administration = settings.IndexOf("Administration", StringComparison.Ordinal);
@@ -36,12 +36,12 @@ public partial class UiRuleTests
             var html = await BodyAsync(kit, sub, admin);
             var back = html.IndexOf("class=\"page-back\"", StringComparison.Ordinal);
             Assert.True(back > 0 && html.Substring(back, 200).Contains("href=\"/settings\"", StringComparison.Ordinal), sub + ": the way back leads to the settings");
-            Assert.DoesNotContain("nav-settings", html);
+            Assert.Contains("<nav class=\"nav nav-settings\"", html);
         }
         // Save and Cancel appear only once something has changed (script): the bar carries the element that hides it until then
         Assert.Contains("<b-changed", settings);
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
-        Assert.DoesNotContain("SettingsNav(", shell);
+        Assert.Contains("SettingsNav(", shell);
     }
 
     [Fact]

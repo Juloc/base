@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.16 (on dev; the release will be 2.0.1)
+
+- **Under the settings the side menu of a wide screen shows the areas (UI-12, decision 745, the owner's choice).** On every page under the settings (the settings page, an area or a page under one) the side menu is `nav.nav-settings`: "‹ app name" back to the first place of work, the app's settings page, then the areas the person may open by group with a small title, the current one marked (an area under another marks that one). Leaving the settings brings the app's menu back. A phone is unchanged: no side menu, the list of areas on the settings page. An app needs nothing new: its places with a `SettingsGroup` are the areas, as before. Replaces the "menu stays" half of decision 488.
+
 ## 2.0.1-dev.15 (on dev; the release will be 2.0.1)
 
 - **A page load no longer waits for the service worker: navigation preload (decision 744, the owner's choice).** The worker turns on `navigationPreload` when it takes over; for a page it takes the answer the browser already asked for while the worker started (`e.preloadResponse`), else the network, else `/offline.html`. Pages are still never kept (SEC-08). The server sees the header `Service-Worker-Navigation-Preload: true` on such a request and answers as always.
