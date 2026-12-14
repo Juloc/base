@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.20 (on dev; the release will be 2.0.1)
+
+- **An app can make a key for the hub it is linked to from its own code: `HubGrantKeys.MakeAsync(scopes)` (decision 749).** For the AI app's one-click install: it hands the hub a key with `apps.manage` without a page or a person. Written through the one write connect uses (`ConnectStore.MakeOwnKeyAsync`: one transaction, the hooks `OnChanged` and `OnGranted` run with `ConnectGrant.Via = "own"`), history line `connect.own_key` (origin and rights, never the key). Only scopes in `ConnectOptions.Scopes`; refused when the app has no hub link or no `site.address`; a second call replaces the key. New, nothing breaks.
+
 ## 2.0.1-dev.19 (on dev; the release will be 2.0.1)
 
 - **The tool door accepts the hub's statement alone, without a connect key (decision 748, the owner's one-click order).** A call to `/api/mcp/v1` with `X-Hub-Statement` and NO `Authorization` is now checked as a statement of the hub this app is linked to and switched on (type, signature, `iss`, `exp`/`iat`, the tool and the fingerprint of the arguments, one use of the `jti`, the person by `sub`), with `aud` = this app's own address (`site.address`, which the install link sets); no `azp` is compared. The mode, the per-tool permission, the `[Tool]` list, the person's switch and the rate limit stay. A call WITH a key behaves exactly as before. Any failure without a key is the same 401 `missing_token` (the word goes to the log). For such a call `Caller.SessionId` is `HubCallerReader.HubAiApp` and the check inside a write asks that the hub's link is still switched on instead of the key's row. Needs no change in an app; an app without `site.address` keeps needing the key.
