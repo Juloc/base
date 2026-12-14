@@ -111,7 +111,7 @@ public sealed class AppsSource(BaseAppOptions options, IAppSymbols? symbols = nu
     {
         var apps = options.Desk?.Apps?.Invoke(q.Caller) ?? [];
         if (symbols is not null) apps = symbols.Fill(apps);
-        IReadOnlyList<SearchHit> hits = [.. AppSearch.Filter(apps, q.Text).Select(a => new SearchHit(a.Name, a.Href) { Image = a.IconHref, Symbol = a.Symbol })];
+        IReadOnlyList<SearchHit> hits = [.. AppSearch.Filter(apps, q.Text).Select(a => new SearchHit(a.Name, a.Href) { Image = a.IconHref, Symbol = a.Symbol, Hue = a.Hue, Glyph = a.Glyph })];
         return ValueTask.FromResult(hits);
     }
 }

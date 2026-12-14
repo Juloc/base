@@ -4772,3 +4772,26 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
 .job .job-error .icon { flex: none; }
 .job .job-step { font-weight: 600; }
+
+/* ======================================================================================================================================================================================================================
+   APP ICON, LAYERED (decision 760, branch app-icons): the icon of an app that has a hue and a glyph is drawn inline by the server (AppIconArt, a span.ico.lay holding svg.ico-art) in three layers: .layer-glow (the outer tile),
+   .layer-plate (the raised plate), .layer-card (the white card) and .layer-glyph (the symbol). This section is the only CSS of it and stays at the END of the file: it changes no token and no other rule. The shadows are drop-shadows on the
+   layers (lengths are in the picture's own 128 unit grid, so they scale with the icon); dark dims the two tinted layers; hover, focus and press shift the layers 1 to 3 px against each other with the transform properties only (no script,
+   no layout shift, the picture clips at its own box); no movement under prefers-reduced-motion. ===================================================================================================================================================== */
+:root { --ia-glow: 1; --ia-plate: 1; --ia-card: 1; --ia-sh: 0.3; }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) { --ia-glow: 0.5; --ia-plate: 0.56; --ia-card: 0.93; --ia-sh: 0.5; } }
+:root[data-scheme="dark"] { --ia-glow: 0.5; --ia-plate: 0.56; --ia-card: 0.93; --ia-sh: 0.5; }
+.ico.lay { background: none; box-shadow: none; border-radius: 0; color: inherit; }
+.ico.lay > .ico-art { display: block; width: 100%; height: 100%; }
+.ico-art .layer-glow { filter: brightness(var(--ia-glow)) drop-shadow(0 4px 4px oklch(from var(--shc) l c h / var(--ia-sh))); }
+.ico-art .layer-plate { filter: brightness(var(--ia-plate)) drop-shadow(0 3px 3px oklch(from var(--shc) l c h / var(--ia-sh))); }
+.ico-art .layer-card { filter: brightness(var(--ia-card)) drop-shadow(0 2px 2px oklch(from var(--shc) l c h / var(--ia-sh))); }
+.ico-art .layer-plate, .ico-art .layer-card, .ico-art .layer-glyph { transition: translate 0.18s ease; }
+:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-plate { translate: 0 -2px; }
+:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-card { translate: 0 -4px; }
+:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-glyph { translate: 0 -6px; }
+:is(a, button):active .ico.lay .layer-plate { translate: 0 0.5px; }
+:is(a, button):active .ico.lay .layer-card { translate: 0 1px; }
+:is(a, button):active .ico.lay .layer-glyph { translate: 0 1.5px; }
+@media (prefers-reduced-motion: reduce) { .ico-art .layer-plate, .ico-art .layer-card, .ico-art .layer-glyph { transition: none; translate: none !important; } }
+/* ===== end of the layered app icon ===== */

@@ -7,7 +7,7 @@ namespace Base.Ui;
 /// An app as the desktop knows it (<paramref name="Symbol"/>: the name of a symbol of the kit's icon set that is the app's themed icon, KIT-04; none or an unknown name draws the first letter of the name): its id, name, the address of its icon (a path of THIS server, KIT-04), where it opens (a path of this server or the address of a connected app) and words that find it. <paramref name="Frame"/> is set by the
 /// desktop, never by an app (nor <paramref name="Dock"/>: the app's manifest says <c>base_dock</c>, the host reads it, decision 475): the host holds the origin of this address in its list of programs a window may show (<see cref="DeskFrames"/>, SEC-02), so the script may open it in a window of the desk; everything else is a link.
 /// </summary>
-public sealed record AppEntry(string Id, string Name, string IconHref, string Href, string Keywords = "", bool Frame = false, string? Symbol = null, bool Dock = false);
+public sealed record AppEntry(string Id, string Name, string IconHref, string Href, string Keywords = "", bool Frame = false, string? Symbol = null, bool Dock = false, int? Hue = null, string? Glyph = null);
 
 /// <summary>What the host's web layer gives the desk: the apps of a list with the symbol they lack (decision 468). It never waits for the network.</summary>
 public interface IAppSymbols
@@ -22,21 +22,32 @@ public interface IAppSymbols
 /// </summary>
 public sealed class AppIcon : IComponent
 {
-    private readonly string? _symbol;
+    private readonly string? _symbol, _glyph;
+    private readonly int? _hue;
     private readonly string _name;
 
     /// <param name="href">The app's address of an icon of this server (kept for the desk's lists and the search; the desk itself draws no picture from it). A path of this server, else an exception.</param>
-    public AppIcon(string href, string name, string? symbol = null)
+    /// <param name="hue">The app's hue and <paramref name="glyph"/> (an id of <see cref="AppGlyphs"/>): with either known, the icon is the layered drawing of <see cref="AppIconArt"/> drawn inline (decision 760), the outline <paramref name="symbol"/> standing in for an unknown glyph; with neither, the themed symbol or letter as before.</param>
+    public AppIcon(string href, string name, string? symbol = null, int? hue = null, string? glyph = null)
     {
         _name = name;
         _symbol = symbol is not null && IconSprite.Has(symbol) ? symbol : null;
+        _hue = hue is { } hv ? ((hv % 360) + 360) % 360 : null;
+        _glyph = AppGlyphs.Has(glyph) ? glyph : null;
         if (!Base.Service.RequestChecks.IsLocalPath(href)) throw new ArgumentException("An app's icon is a path of this server (KIT-04).", nameof(href));
     }
 
-    public AppIcon(AppEntry app) : this(app.IconHref, app.Name, app.Symbol) { }
+    public AppIcon(AppEntry app) : this(app.IconHref, app.Name, app.Symbol, app.Hue, app.Glyph) { }
 
     public void Write(ref Html h)
     {
+        if (_hue is not null || _glyph is not null)
+        {
+            h.Open(Tag.Span); h.Class("ico"u8); h.Class("lay"u8); h.Set(Attr.AriaHidden, "true");
+            h.Raw(AppIconArt.Inline(_hue ?? 250, _glyph, _symbol));
+            h.Close(Tag.Span);
+            return;
+        }
         h.Open(Tag.Span); h.Class("ico"u8); h.Class("themed"u8); h.Set(Attr.AriaHidden, "true");
         if (_symbol is not null) Icon.Write(ref h, _symbol);
         else h.Text(Letter(_name));

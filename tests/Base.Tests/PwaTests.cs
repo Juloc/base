@@ -82,32 +82,106 @@ public class PwaTests
         finally { root.Delete(recursive: true); }
     }
 
+    /// <summary>A PNG as 8-bit RGBA, decoded by libvips from a file (the loaders of a buffer are blocked in the process, FILE-06).</summary>
+    private static (int Width, int Height, byte[] Rgba) Decode(byte[] png)
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(path, png);
+            using var image = NetVips.Image.NewFromFile(path);
+            using var rgba = image.HasAlpha() ? image.Copy() : image.Bandjoin(255);
+            Assert.Equal(4, rgba.Bands);
+            return (image.Width, image.Height, rgba.WriteToMemory());
+        }
+        finally { File.Delete(path); }
+    }
+
     [Fact]
     public async Task The_png_icons_are_real_pictures_of_the_right_size_with_the_mark_drawn()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "mail" });
         var c = kit.Client;
-        foreach (var (path, size) in new[] { ("/icon-192.png", 192), ("/icon-512.png", 512), ("/icon-maskable-512.png", 512), ("/apple-touch-icon.png", 180) })
+        foreach (var (path, size) in new[] { ("/icon-192.png", 192), ("/icon-512.png", 512), ("/icon-maskable-512.png", 512), ("/icon-monochrome-512.png", 512), ("/apple-touch-icon.png", 180) })
         {
             var png = await c.GetByteArrayAsync(path);
             Assert.Equal([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], png[..8]);
-            Assert.Equal(size, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)));
-            Assert.Equal(size, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)));
-            // inflate the one data chunk: every row has its filter byte and size x 4 bytes, and the picture has more than one colour (background and mark)
-            var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(33));          // IHDR is 25 bytes after the signature; the next chunk is IDAT
-            Assert.Equal("IDAT", System.Text.Encoding.ASCII.GetString(png, 37, 4));
-            using var z = new ZLibStream(new MemoryStream(png, 41, length), CompressionMode.Decompress);
-            using var raw = new MemoryStream();
-            await z.CopyToAsync(raw);
-            var data = raw.ToArray();
-            Assert.Equal(size * (size * 4 + 1), data.Length);
+            var (w, h, rgba) = Decode(png);
+            Assert.Equal((size, size), (w, h));
             var colours = new HashSet<int>();
-            for (var y = 0; y < size; y += 3) for (var x = 0; x < size; x += 3) colours.Add(BitConverter.ToInt32(data, y * (size * 4 + 1) + 1 + x * 4));
+            for (var y = 0; y < size; y += 3) for (var x = 0; x < size; x += 3) colours.Add(BitConverter.ToInt32(rgba, (y * size + x) * 4));
             Assert.True(colours.Count > 3, $"{path} shows no mark");
+            if (path.Contains("monochrome")) Assert.All(colours, v => Assert.Equal(0, v & 0xFFFFFF));       // one colour (black) on transparent: only the alpha varies
         }
-        Assert.Contains("<svg", await c.GetStringAsync("/icon.svg"));
-        Assert.Contains("<path", await c.GetStringAsync("/icon-maskable.svg"));        // the glyph of the app's icon ("bookmark") is in it
+        Assert.Contains("prefers-color-scheme:dark", await c.GetStringAsync("/icon.svg"));
+        Assert.Contains("layer-glyph", await c.GetStringAsync("/icon-maskable.svg"));
+        Assert.DoesNotContain("<text", await c.GetStringAsync("/icon.svg"));
+        Assert.Equal(HttpStatusCode.OK, (await c.GetAsync("/favicon.ico")).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_manifest_lists_any_maskable_and_monochrome_icons_and_names_the_hue_and_the_glyph()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using (var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "todo", AccentHue = 150, AccentColor = null }))
+        {
+            var m = JsonDocument.Parse(await kit.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
+            var icons = m.GetProperty("icons").EnumerateArray().ToArray();
+            foreach (var purpose in new[] { "any", "maskable", "monochrome" }) Assert.Contains(icons, i => i.GetProperty("purpose").GetString() == purpose);
+            Assert.Equal(150, m.GetProperty("base_hue").GetInt32());
+            Assert.Equal("todo", m.GetProperty("base_glyph").GetString());
+        }
+        await using var unknown = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "no-such-glyph" });
+        var u = JsonDocument.Parse(await unknown.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
+        Assert.True(u.TryGetProperty("base_hue", out _));
+        Assert.False(u.TryGetProperty("base_glyph", out _));                               // an id the file does not have is not announced
+    }
+
+    [Fact]
+    public async Task The_maskable_icon_keeps_its_glyph_card_inside_the_safe_circle_on_a_full_bleed_background()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "calendar" });
+        var (size, _, rgba) = Decode(await kit.Client.GetByteArrayAsync("/icon-maskable-512.png"));
+        const int size512 = 512;
+        Assert.Equal(size512, size);
+        foreach (var (x, y) in new[] { (0, 0), (size - 1, 0), (0, size - 1), (size - 1, size - 1) })
+        {
+            var o = (y * size + x) * 4;
+            Assert.Equal(255, rgba[o + 3]);                                                // the corners are filled: the phone cuts its own shape
+            Assert.False(rgba[o] > 250 && rgba[o + 1] > 250 && rgba[o + 2] > 250);          // and are the tint, not the white card
+        }
+        var inside = 0;
+        for (var y = 0; y < size; y++)
+            for (var x = 0; x < size; x++)
+            {
+                var o = (y * size + x) * 4;
+                if (rgba[o] < 252 || rgba[o + 1] < 252 || rgba[o + 2] < 252) continue;       // white: the card (nothing else of the picture is white)
+                var d = Math.Sqrt((x + 0.5 - size / 2.0) * (x + 0.5 - size / 2.0) + (y + 0.5 - size / 2.0) * (y + 0.5 - size / 2.0));
+                Assert.True(d <= size * 0.4, $"white pixel at {x},{y} is outside the safe circle");
+                inside++;
+            }
+        Assert.True(inside > 1000, "the card is drawn");
+    }
+
+    [Fact]
+    public void An_unknown_glyph_draws_the_outline_icon_instead_and_every_glyph_has_its_own_drawing()
+    {
+        var outline = Base.Ui.AppIconArt.Svg(250, null, Base.Ui.IconVariant.Any, "cpu");
+        Assert.Equal(outline, Base.Ui.AppIconArt.Svg(250, "no-such-glyph", Base.Ui.IconVariant.Any, "cpu"));
+        Assert.Contains("stroke-width=\"2.4\"", outline);                                    // the outline icon of the kit on the card
+        Assert.Contains(Base.Ui.IconSprite.Glyph("cpu")![..20], outline);
+        Assert.Contains("layer-card", outline);
+        Assert.DoesNotContain("<text", outline);
+        var seen = new HashSet<string> { outline };
+        foreach (var id in Base.Ui.AppGlyphs.Ids)
+        {
+            var svg = Base.Ui.AppIconArt.Svg(250, id);
+            Assert.True(seen.Add(svg), id);
+            foreach (var variant in new[] { Base.Ui.IconVariant.Maskable, Base.Ui.IconVariant.Monochrome, Base.Ui.IconVariant.Dark }) Assert.StartsWith("<svg", Base.Ui.AppIconArt.Svg(250, id, variant));
+        }
+        Assert.Equal(17, Base.Ui.AppGlyphs.Ids.Count);
     }
 
     [Fact]

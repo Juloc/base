@@ -33,7 +33,7 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
 
     public const int MaxManifestBytes = 16 * 1024;
 
-    private sealed record Sym(string? Symbol, string Origin, DateTimeOffset Until, bool Dock = false);
+    private sealed record Sym(string? Symbol, string Origin, DateTimeOffset Until, bool Dock = false, int? Hue = null, string? Glyph = null);
 
     private sealed class Slot
     {
@@ -100,26 +100,31 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
     /// </summary>
     internal static string? ParseSymbol(ReadOnlySpan<byte> body) => ParseManifest(body).Symbol;
 
+    /// <summary>The hue and the glyph a manifest announces for the layered icon (<c>base_hue</c>, a whole number 0 to 359, and <c>base_glyph</c>, an id of <see cref="Base.Ui.AppGlyphs"/>), each only when strictly right; anything else is none (decision 760).</summary>
+    internal static (int? Hue, string? Glyph) ParseArt(ReadOnlySpan<byte> body) { var m = ParseManifest(body); return (m.Hue, m.Glyph); }
+
     /// <summary>
     /// Whether a manifest opts in to the dock (<c>base_dock</c>, decision 475): only when the body is small JSON, an object, and the value is the boolean <c>true</c>. The string "true", 1, an object, an array, false or a missing key are all no.
     /// </summary>
     internal static bool ParseDock(ReadOnlySpan<byte> body) => ParseManifest(body).Dock;
 
     /// <summary>What the desk reads of a manifest (a body of at most <see cref="MaxManifestBytes"/> that is a JSON object): the symbol and the dock opt-in, each strict; anything else is none.</summary>
-    internal static (string? Symbol, bool Dock) ParseManifest(ReadOnlySpan<byte> body)
+    internal static (string? Symbol, bool Dock, int? Hue, string? Glyph) ParseManifest(ReadOnlySpan<byte> body)
     {
-        if (body.Length is 0 or > MaxManifestBytes) return (null, false);
+        if (body.Length is 0 or > MaxManifestBytes) return (null, false, null, null);
         try
         {
             using var doc = System.Text.Json.JsonDocument.Parse(body.ToArray(), new System.Text.Json.JsonDocumentOptions { MaxDepth = 16 });
-            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return (null, false);
+            if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object) return (null, false, null, null);
             var root = doc.RootElement;
             var symbol = root.TryGetProperty("base_symbol", out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String
                 && v.GetString() is { Length: <= 64 } name && Base.Ui.IconSprite.Has(name) ? name : null;
             var dock = root.TryGetProperty("base_dock", out var d) && d.ValueKind == System.Text.Json.JsonValueKind.True;
-            return (symbol, dock);
+            int? hue = root.TryGetProperty("base_hue", out var hv) && hv.ValueKind == System.Text.Json.JsonValueKind.Number && hv.TryGetInt32(out var hn) && hn is >= 0 and <= 359 ? hn : null;
+            var glyph = root.TryGetProperty("base_glyph", out var gv) && gv.ValueKind == System.Text.Json.JsonValueKind.String && gv.GetString() is { Length: <= 32 } gn && Base.Ui.AppGlyphs.Has(gn) ? gn : null;
+            return (symbol, dock, hue, glyph);
         }
-        catch (System.Text.Json.JsonException) { return (null, false); }
+        catch (System.Text.Json.JsonException) { return (null, false, null, null); }
     }
 
     private Slot? SlotFor(string id) => _slots.Count >= MaxEntries && !_slots.ContainsKey(id) ? null : _slots.GetOrAdd(id, _ => new Slot());
@@ -132,14 +137,14 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
         try
         {
             var body = await FetchBodyAsync(app.Origin, "/manifest.webmanifest", MaxManifestBytes, ct);
-            var (symbol, dock) = ParseManifest(body ?? []);
+            var (symbol, dock, hue, glyph) = ParseManifest(body ?? []);
             var before = slot.Sym is { } s && s.Origin == app.Origin ? s : null;
             // a failed fetch keeps what was good (the symbol, the dock opt-in) for a shorter time; a manifest that has no symbol keeps the good symbol, but the dock opt-in always follows the manifest read last
             if (body is null && before is not null) slot.Sym = before with { Until = time.GetUtcNow() + FailedFor };
             else
             {
                 var kept = symbol ?? before?.Symbol;
-                slot.Sym = new Sym(kept, app.Origin, time.GetUtcNow() + (body is null ? FailedFor : GoodFor), dock);      // a manifest that was read is an answer (also "no symbol, no dock") for the full time; only a failed fetch is asked again soon
+                slot.Sym = new Sym(kept, app.Origin, time.GetUtcNow() + (body is null ? FailedFor : GoodFor), dock, hue, glyph);       // the hue and the glyph follow the manifest read last, like the dock      // a manifest that was read is an answer (also "no symbol, no dock") for the full time; only a failed fetch is asked again soon
             }
         }
         finally { slot.SymGate.Release(); }
@@ -187,7 +192,9 @@ public sealed class DeskIcons(Func<string, ForeignAppIcon?> apps, DeskIconHttp h
                 var manifest = Cached(a.Id);
                 var symbol = a.Symbol ?? (foreign.Icon is { } own && Base.Ui.IconSprite.Has(own) ? own : manifest?.Symbol);
                 var dock = a.Dock || (manifest?.Dock ?? false);
-                filled.Add(symbol == a.Symbol && dock == a.Dock ? a : a with { Symbol = symbol, Dock = dock });
+                var hue = a.Hue ?? manifest?.Hue;
+                var glyph = a.Glyph ?? manifest?.Glyph;
+                filled.Add(symbol == a.Symbol && dock == a.Dock && hue == a.Hue && glyph == a.Glyph ? a : a with { Symbol = symbol, Dock = dock, Hue = hue, Glyph = glyph });
             }
             else filled.Add(a);
         }

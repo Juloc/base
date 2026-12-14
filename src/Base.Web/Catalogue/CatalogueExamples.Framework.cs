@@ -351,11 +351,21 @@ internal static partial class CatalogueExamples
         // show
         AppEntry[] apps =
         [
-            new("todo", "Todo", "/icon.svg", "/base/catalog", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "/base/catalog", Symbol: "calendar"), new("files", "Files", "/icon.svg", "https://files.example/", Symbol: "folder"),
-            new("notes", "School notes", "/icon.svg", "/base/catalog", "school", Symbol: "school"), new("docker", "Docker", "/icon.svg", "/base/catalog", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "/base/catalog", Symbol: "shield"),
+            new("todo", "Todo", "/icon.svg", "/base/catalog", Symbol: "check", Hue: 150, Glyph: "todo"), new("calendar", "Calendar", "/icon.svg", "/base/catalog", Symbol: "calendar", Hue: 25, Glyph: "calendar"), new("files", "Files", "/icon.svg", "https://files.example/", Symbol: "folder"),
+            new("notes", "School notes", "/icon.svg", "/base/catalog", "school", Symbol: "school", Hue: 85, Glyph: "notes"), new("docker", "Docker", "/icon.svg", "/base/catalog", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "/base/catalog", Symbol: "shield"),
         ];
         var desk = DeskState.Empty with { Favourites = ["todo", "calendar"], Folders = [new DeskFolder("System", ["docker", "caddy"])] };
         return new AppGrid(apps, desk, null, "/base/catalog");
+        // end
+    }
+
+    [Example("Lists", "App icon, layered", "The icon of an app (decision 760, the owner's reference of 15 December 2026): one drawing made in code from the app's hue and a glyph id (BaseAppOptions.AppGlyph, AppEntry.Glyph, one of AppGlyphs.Ids): a squircle tile in a pastel gradient of the hue, three layers (the glow tile, the raised plate, the white card with the coloured symbol), matte, soft shadows, no text. The base serves it as /icon.svg, /icon-maskable.svg, /icon-monochrome.svg and as PNG, and names the hue and glyph in the manifest (base_hue, base_glyph) so a desk draws the icon inline (AppIcon, from AppEntry.Hue and Glyph). The layers are separate groups that the stylesheet moves a little on hover, focus and press (none under reduced motion). An unknown or no glyph draws the app's outline icon on the card. The same function gives the other forms: AppIconArt.Svg(hue, glyph, IconVariant.Maskable) and so on.", typeof(AppIconArt), typeof(AppGlyphs), typeof(IconVariant), typeof(Oklch))]
+    private static IComponent AppIconExample()
+    {
+        // show
+        var hue = 10;
+        var tiles = AppGlyphs.Ids.Select(id => (IComponent)new AppTile(new AppEntry(id, id, "/icon.svg", "/base/catalog", Hue: hue = (hue + 47) % 360, Glyph: id)));
+        return new El(Tag.Div, [.. tiles]).Class("tiles");
         // end
     }
 

@@ -225,9 +225,9 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     private const string Path = "/base/catalog/desk";
     private static readonly AppEntry[] Apps =
     [
-        new("todo", "Todo", "/icon.svg", Path, "tasks", Symbol: "check"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar"),
-        new("notes", "Notes", "/icon.svg", "https://notes.example.com/", "school", Symbol: "school"), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder"),
-        new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/", Symbol: "shield"), new("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder"),
+        new("todo", "Todo", "/icon.svg", Path, "tasks", Symbol: "check", Hue: 150, Glyph: "todo"), new("calendar", "Calendar", "/icon.svg", "https://calendar.example.com/", "dates", Symbol: "calendar", Hue: 25, Glyph: "calendar"),
+        new("notes", "Notes", "/icon.svg", "https://notes.example.com/", "school", Symbol: "school", Hue: 85, Glyph: "notes"), new("files", "Files", "/icon.svg", "https://files.example.com/", Symbol: "folder", Hue: 60, Glyph: "files"),
+        new("docker", "Docker", "/icon.svg", "https://docker.example.com/", Symbol: "cpu", Hue: 255, Glyph: "docker"), new("caddy", "Caddy", "/icon.svg", "https://caddy.example.com/", Symbol: "shield", Hue: 195, Glyph: "caddy"), new("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder"),
     ];
 
     /// <summary>What this host knows of the apps a window may show (a real desktop takes it from <c>DeskFrames</c>): four of the example apps; Caddy is not on it and opens in its own tab.</summary>
