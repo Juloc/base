@@ -46,6 +46,13 @@ public class PersonChangedTests
         Assert.Equal([new PersonChange(anna, PersonChangeKind.Blocked)], rec.Seen);
         Assert.True((await a.People.SetBlockedAsync(admin, anna, false, TestAccounts.Ip)).Ok);
         Assert.Equal([new PersonChange(anna, PersonChangeKind.Blocked), new PersonChange(anna, PersonChangeKind.Unblocked)], rec.Seen);
+
+        // the state it already has is no change
+        Assert.True((await a.People.SetBlockedAsync(admin, anna, false, TestAccounts.Ip)).Ok);
+        Assert.Equal(2, rec.Seen.Count);
+        Assert.True((await a.People.SetBlockedAsync(admin, anna, true, TestAccounts.Ip)).Ok);
+        Assert.True((await a.People.SetBlockedAsync(admin, anna, true, TestAccounts.Ip)).Ok);
+        Assert.Equal(3, rec.Seen.Count);
     }
 
     [Fact]
@@ -102,5 +109,25 @@ public class PersonChangedTests
         Assert.True(result.Ok);
         Assert.Equal("blocked", await db.ScalarAsync<string>("select state from users where id = $1", anna));
         Assert.Equal([new PersonChange(anna, PersonChangeKind.Blocked)], after.Seen);
+    }
+
+    private sealed class Probe(List<string> log, bool fail) : IPersonChanged
+    {
+        public Task ChangedAsync(PersonChange change, CancellationToken ct)
+        {
+            log.Add(ct.IsCancellationRequested ? "cancelled" : "ok");
+            if (fail) throw new OperationCanceledException();
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task A_dropped_client_neither_fails_the_hooks_nor_skips_later_ones()
+    {
+        var seen = new List<string>();
+        using var gone = new CancellationTokenSource();
+        await gone.CancelAsync();
+        await PersonChangedHooks.NotifyAsync([new Probe(seen, fail: true), new Probe(seen, fail: false)], new PersonChange(Guid.NewGuid(), PersonChangeKind.Blocked), NullLogger.Instance, gone.Token);
+        Assert.Equal(["ok", "ok"], seen);       // both ran, with a token that is not cancelled; a hook's own cancellation is only logged
     }
 }
