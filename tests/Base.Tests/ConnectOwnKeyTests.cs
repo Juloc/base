@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Base.Tests;
 
 /// <summary>
-/// The key an app makes for the hub it is install-linked to, from its own code (<see cref="HubGrantKeys"/>, decision 749): made through the one write of connect, only for the rights the app declares, refused without a hub link,
+/// The key an app makes for the hub it is install-linked to, from its own code (<see cref="HubGrantKeys"/>, decision 752): made through the one write of connect, only for the rights the app declares, refused without a hub link,
 /// and a second call replaces the first key. Through the start app, throwaway values only.
 /// </summary>
 public sealed class ConnectOwnKeyTests
