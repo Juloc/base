@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.11 (on dev; the release will be 2.0.1)
+
+- **`Base.Ocr` draws a page of a PDF as a small picture: `PdfRender.RenderPageAsync` (OCR-01, decision 740).** New package `PDFtoImage` 5.2.1 (MIT, PDFium inside; the owner's yes in the base chat, 14 Dec), referenced only by `Base.Ocr`. The page is drawn into a box of width by four times the width (a very tall page comes out narrower), one render at a time, the gate held until PDFium has stopped even after the 20 s timeout. For previews in paper, later Belege and Gehalt.
+
 ## 2.0.1-dev.10 (on dev; the release will be 2.0.1)
 
 - **`WakeAsk` (decision 734).** The question before a step that needs a sleeping machine: `new WakeAsk(title, what, facts, mainAction, action, cancelHref) { WaitText, WaitAction, Fields }`, then `WakeAsk.Waking(title, steps, elapsed, estimate, statusUrl, thenUrl, closeHref, refreshHref, errorCodes)` with steps, a meter and a poll of the status address every 3 s while the dialog is open (`b-wake`). Texts `wakeask.*` (de, en). Nothing breaks.
