@@ -153,6 +153,9 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         if (password is null || password.Length is 0 or > PasswordPolicy.MaxLength) return BadInput;
 
         var user = name is null ? null : await users.FindByNameAsync(name, ct);
+        var now = clock.GetUtcNow();
+        // an import that ran out (BaseAppOptions.ImportValidFor, decision 748) is refused like a wrong password; the person becomes an invited one
+        if (user is not null && ImportExpired(user, now)) { await users.ExpireImportsAsync(now - options.ImportWindow, ct); user = null; }
         // an imported person who is not blocked and has not set the authenticator up yet is the one exception: their right password leads into its setup (decision 748)
         if (user is { CanSignInLocally: false, SetupPending: false }) user = null;
         // an unknown name is checked against a dummy hash: the answer takes as long as for a known one
@@ -170,7 +173,6 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         }
 
         if (needsRehash) await users.SetPasswordAsync(user.Id, await hasher.HashAsync(password), endSessions: false, ct);
-        var now = clock.GetUtcNow();
         if (user.SetupPending) return await BeginImportSetupAsync(user, ip, now, ct);
         // a right password and a remembered device of THIS person (AUTH-18, decision 419): the code is not asked again; the session says so (its strength) and the history too. Only after the password is right, so nothing is told to a guesser.
         if (await devices.UseAsync(deviceToken, user.Id, now, ct))
@@ -191,14 +193,31 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     /// </summary>
     private async Task<Result<SignInBegun>> BeginImportSetupAsync(UserRow user, string ip, DateTimeOffset now, CancellationToken ct)
     {
-        var secret = Totp.NewSecret();
-        var (plain, hashes) = RecoveryCodes.Generate();
-        if (!await users.SetUpImportedAsync(user.Id, secret, hashes, ct)) return LoginFailed;
+        // every start with the right old password counts, as a failure does (AUTH-05): the setup cannot be restarted without limit
+        var key = "import:" + user.Id;
+        if (limiter.WaitSeconds(key) is > 0 and var wait) return Error.TooMany(wait);
+        limiter.Fail(key);
+        SetupStart start;
+        if (await steps.HasOpenAsync(user.Id, SignInStepStore.Setup, now, ct))
+        {
+            // a setup step of this person is still valid: whoever knows the old password gets the SAME key (no new key, no new codes, nothing overwritten), so the person who is in the middle of it is not locked out. The codes were shown once and are not shown again.
+            start = new SetupStart(user.TotpSecret, Totp.Uri(options.Issuer, user.Name, user.TotpSecret), []);
+        }
+        else
+        {
+            var secret = Totp.NewSecret();
+            var (plain, hashes) = RecoveryCodes.Generate();
+            if (!await users.SetUpImportedAsync(user.Id, secret, hashes, ct)) return LoginFailed;
+            start = new SetupStart(secret, Totp.Uri(options.Issuer, user.Name, secret), plain);
+        }
         var token = await steps.IssueAsync(user.Id, ip, now, ct, SignInStepStore.Setup);
         log.LogInformation("Import: {User} signed in with the old password from {Ip}, the second factor follows", user.Name, ip);
         await AuditAsync(user.Name, "import.password_ok", ip);
-        return new SignInBegun(token, null, new SetupStart(secret, Totp.Uri(options.Issuer, user.Name, secret), plain));
+        return new SignInBegun(token, null, start);
     }
+
+    /// <summary>An imported person whose time ran out: not finished within <see cref="AccountOptions.ImportWindow"/> of the import (decision 748).</summary>
+    private bool ImportExpired(UserRow user, DateTimeOffset now) => user is { Imported: true, TotpConfirmed: false, ImportedAt: { } at } && at + options.ImportWindow <= now;
 
     /// <summary>Whether the setup step of this cookie is still open for this address (nothing is counted): the page of the setup asks it before it shows the field.</summary>
     public Task<bool> SignInSetupOpenAsync(string? stepToken, string ip, CancellationToken ct = default) =>
@@ -216,7 +235,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         var tried = await steps.TryAsync(stepToken, ip, now, ct, SignInStepStore.Setup);
         if (tried is null) { limiter.Fail("ip:" + ip); return StepGone; }
         var user = await users.FindByIdAsync(tried.Value.User, ct);
-        if (user is not { SetupPending: true }) { await steps.DropAsync(stepToken, ct); return StepGone; }
+        if (user is not { SetupPending: true } || ImportExpired(user, now)) { await steps.DropAsync(stepToken, ct); return StepGone; }
         string[] keys = ["ip:" + ip, "user:" + user.Name];
         if (limiter.WaitSeconds(keys) is > 0 and var wait) return Error.TooMany(wait);
 
@@ -233,6 +252,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         }
 
         limiter.Succeed("user:" + user.Name);
+        limiter.Succeed("import:" + user.Id);
         var token = await sessions.CreateAsync(user.Id, ip, userAgent, ct, confirmedAt: now);
         log.LogInformation("Import: {User} finished the second factor and signed in from {Ip}", user.Name, ip);
         await AuditAsync(user.Name, "import.done", ip);

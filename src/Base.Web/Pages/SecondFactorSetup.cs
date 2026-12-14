@@ -21,7 +21,8 @@ internal static class SecondFactorSetup
                 new QrCode(s.Uri, "setup.qr_label"),
                 new El(Tag.P, new T("setup.secret_hint")).Class("field-hint").Class("center"),
                 new El(Tag.Div, new El(Tag.Code, new Text(Groups.OfFour(s.Secret))).Class("secret").Class("grow")).Class("line")).Class("stack").Class("s"));
-            parts.Add(new El(Tag.Div,
+            // the same key shown again in a setup that is still open has no codes to show: they were shown once (decision 748)
+            if (s.Recovery.Length > 0) parts.Add(new El(Tag.Div,
                 new El(Tag.H2, new T("setup.recovery_title")).Class("section-title"),
                 new El(Tag.P, new T("setup.recovery_intro")).Class("field-hint"),
                 new RecoveryCodesBox(brand.Name, RecoveryCodesBox.Today(clock), s.Recovery)).Class("stack").Class("s"));

@@ -5,7 +5,11 @@ namespace Base.Accounts;
 // What the account and people logic takes and gives (layer Data). Moved here from the services in 1.0 step 3.
 
 /// <summary>The name of the app as an authenticator app shows it next to the code.</summary>
-public sealed record AccountOptions(string Issuer);
+public sealed record AccountOptions(string Issuer, TimeSpan? ImportValidFor = null)
+{
+    /// <summary>So long after its import a person can still move over with the old password (decision 748); then an invitation is needed.</summary>
+    public TimeSpan ImportWindow => ImportValidFor ?? TimeSpan.FromDays(30);
+}
 
 /// <summary><c>DeviceToken</c>: the token of a device the person asked to remember (AUTH-18); it goes into its own cookie, nowhere else, and is never logged.</summary>
 public sealed record SignedIn(string User, string[] Roles, string Token, int RecoveryLeft, string? DeviceToken = null);

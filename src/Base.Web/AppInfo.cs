@@ -55,6 +55,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     public string? Schema { get; init; }
 
     /// <summary>
+    /// How long a person imported with an old password hash (<c>PeopleImport</c>, decision 748) can still move over by signing in with it: from the import, 30 days by default (between a moment and ten years). After that the old hash is refused as any wrong password is,
+    /// and the person becomes an invited one: an administrator sends an invitation. Only an app that imports people sets this.
+    /// </summary>
+    public TimeSpan? ImportValidFor { get; init; }
+
+    /// <summary>
     /// Own doors: path prefixes under /api that the app protects itself, for a device or another app with a key instead of a person with a session (SEC-07).
     /// Empty for most apps.
     /// </summary>
