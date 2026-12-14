@@ -105,6 +105,71 @@ public class MigratorTests
         Assert.Equal("foreign", await db.ScalarAsync<string>("select name from schema_migrations where version = 7"));
     }
 
+    [Fact]
+    public async Task BeforeMigrations_runs_once_with_the_pending_ids_and_not_when_nothing_is_pending()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var calls = new List<string[]>();
+        Task Before(IReadOnlyList<string> ids, CancellationToken _) { calls.Add([.. ids]); return Task.CompletedTask; }
+        var one = Set("demo", ("001_first", "create table t (a int)"));
+        await new Migrator(db.Data, [one], beforeMigrations: Before).RunAsync();
+        Assert.Equal([["demo/001_first"]], calls);
+
+        // up to date: not called
+        await new Migrator(db.Data, [one], beforeMigrations: Before).RunAsync();
+        Assert.Single(calls);
+
+        // two new scripts: once, with both ids in the order they run
+        var more = Set("demo", ("001_first", "create table t (a int)"), ("002_b", "alter table t add column b int"), ("003_c", "alter table t add column c int"));
+        await new Migrator(db.Data, [more], beforeMigrations: Before).RunAsync();
+        Assert.Equal(2, calls.Count);
+        Assert.Equal(["demo/002_b", "demo/003_c"], calls[1]);
+    }
+
+    [Fact]
+    public async Task BeforeMigrations_sees_the_database_before_the_first_script_and_an_exception_leaves_the_history_untouched()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await new Migrator(db.Data, [Set("demo", ("001_first", "create table t (a int)"))]).RunAsync();
+        var two = Set("demo", ("001_first", "create table t (a int)"), ("002_b", "alter table t add column b int"));
+        long seen = -1;
+        var stop = new InvalidOperationException("the backup failed");
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => new Migrator(db.Data, [two], beforeMigrations: async (_, ct) =>
+        {
+            seen = await db.ScalarAsync<long>("select count(*) from schema_migrations");
+            throw stop;
+        }).RunAsync());
+        Assert.Same(stop, e);
+        Assert.Equal(1, seen);      // nothing of the new scripts was applied when the step ran
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from schema_migrations"));
+        Assert.False(await db.ScalarAsync<bool>("select exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 't' and column_name = 'b')"));
+
+        // the advisory lock was let go: the next start works
+        Assert.Equal(["demo/002_b"], await new Migrator(db.Data, [two]).RunAsync());
+    }
+
+    [Fact]
+    public async Task BeforeMigrations_is_not_called_for_a_changed_script_and_not_by_the_restore_variants()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var calls = 0;
+        Task Before(IReadOnlyList<string> ids, CancellationToken _) { calls++; return Task.CompletedTask; }
+        await new Migrator(db.Data, [Set("demo", ("001_first", "create table t (a int)"))]).RunAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => new Migrator(db.Data, [Set("demo", ("001_first", "create table t (a bigint)"), ("002_b", "select 1"))], beforeMigrations: Before).RunAsync());
+        Assert.Equal(0, calls);
+
+        // the restore variants run in the caller's transaction and do not call it
+        await using var restore = await TestDb.CreateAsync(migrate: false);
+        var set = Set("demo", ("001_first", "create table t (a int)"), ("002_b", "alter table t add column b int"));
+        await using var conn = await restore.Data.OpenConnectionAsync(TestContext.Current.CancellationToken);
+        await using var tx = await conn.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        var migrator = new Migrator(restore.Data, [set], beforeMigrations: Before);
+        await migrator.RunUpToAsync(conn, tx, Dump(set, "demo/001_first"), TestContext.Current.CancellationToken);
+        await migrator.RunRemainingAsync(conn, tx, TestContext.Current.CancellationToken);
+        await tx.RollbackAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(0, calls);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
