@@ -413,7 +413,7 @@ var skippedBehaviours = new List<string>();
                       if (e.closest('svg, template, [hidden], .sr-only, [popover]:not(:popover-open)') && e.tagName.toLowerCase() !== 'svg') continue;
                       const q = e.getBoundingClientRect(); if (q.width === 0 || q.right <= best) continue;
                       let clip = false; for (let p = e; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (p !== e && (ps.overflowX !== 'visible')) { clip = true; break; } if (ps.position === 'fixed' || ps.display === 'none') { clip = true; break; } }
-                      if (!clip) { best = q.right; wideBy = nameOf(e) + ' ends at ' + Math.round(q.right); }
+                      if (!clip) { best = q.right; wideBy = nameOf(e) + (e.getAttribute('aria-label') ? ' "' + e.getAttribute('aria-label') + '"' : '') + ' in ' + nameOf(e.parentElement) + ' ends at ' + Math.round(q.right) + ' (width ' + Math.round(q.width) + ')'; }
                     }
                   }
                   // look check (owner's direction of 14 Dec): every button, chip, nav item and icon stays inside its nearest clipping parent (overflow hidden, clip, auto or scroll: on the clipped axis) and inside its nearest rounded parent;

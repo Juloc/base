@@ -98,11 +98,11 @@
   --danger-tint: light-dark(oklch(0.62 0.2 var(--danger-hue) / 0.11), oklch(0.74 0.15 var(--danger-hue) / 0.13));     /* the thin red of a tag */
   --amber: light-dark(oklch(0.62 0.17 68), oklch(0.84 0.17 82));     /* the tag of something gone (the reference's amber) */
   --amber-soft: light-dark(oklch(0.75 0.15 75 / 0.16), oklch(0.82 0.15 80 / 0.13));
-  --ok: light-dark(oklch(0.55 0.19 152), oklch(0.82 0.23 152));     /* success and "connected": a fresh, saturated green (look polish, 14 Dec; it was an olive 0.47 0.12) */
+  --ok: light-dark(oklch(0.52 0.18 152), oklch(0.82 0.23 152));     /* success and "connected": a fresh, saturated green (look polish, 14 Dec; it was an olive 0.47 0.12) */
   --ok-soft: light-dark(oklch(0.68 0.2 152 / 0.15), oklch(0.82 0.23 152 / 0.15));
   --on-ok-soft: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152));
   /* money that comes in (0.4.7, finance): a stronger green than --ok for a positive amount as text */
-  --income: light-dark(oklch(0.53 0.2 152), oklch(0.85 0.25 152));
+  --income: light-dark(oklch(0.51 0.19 152), oklch(0.85 0.25 152));
   --warn: light-dark(oklch(0.74 0.18 68), oklch(0.85 0.18 82));
   --warn-soft: color-mix(in oklab, var(--warn) 18%, var(--surface));
   --on-warn-soft: light-dark(oklch(0.42 0.13 65), oklch(0.92 0.12 85));

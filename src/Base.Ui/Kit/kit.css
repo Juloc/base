@@ -4314,6 +4314,9 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
   .shell:not(.topbar) b-pillsel.top-sel { display: none !important; }     /* the menu frame's wide head is only the bell: the floating bar carries the selection */
 }
 
+/* the focus ring of a control sits INSIDE its box, so a clipping parent cannot cut it and it never sticks out (look polish, 14 Dec); doubled class for the weight, as this stands before the variants */
+.btn.btn:focus-visible, .chip.chip:focus-visible, .tab.tab:focus-visible, .nav-item.nav-item:focus-visible, .capsule-item.capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.pill .tab.tab:focus-visible, .pill > a.on:focus-visible, .pill > a:focus-visible { outline-offset: -3px; }
 /* ---------- the variants of cards and lists (COLOR-01, decision 387) ----------
  * The app's default stands on <html> (data-cards, data-lists); a single card or list names its own as a class (v-flat, v-dense, ...), which wins over the default (the default selectors leave out what has a v- class).
  * NO lines: no border, no divider, no outline as a decoration. Rows are parted by a tint (--surface-1 on every second row) or by space. Only tokens, no colour value. Soft cards and Rows lists are the look above, so they have no rule here. */
@@ -4783,18 +4786,19 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip { display: inline-flex; align-items: center; gap: var(--s2); }
 .btn.top-act:not(.no-icon), .chip-x, .add-bar .plus { display: inline-grid; place-items: center; }
-.btn.icon-only:not(.page-more-btn, .top-search, .top-filter) { place-items: center; }
+
 .add-bar .plus { width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab, .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item, .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item, .capsule-item[aria-current="page"], .tabbar-item, .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
 .btn:hover, a.chip:hover, button.chip:hover, a.chip.on:hover, button.chip.on:hover, .chip.on:hover, .chip.add:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
-.btn:focus-visible, .chip:focus-visible, .tab:focus-visible, .nav-item:focus-visible, .capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }     /* inside the box: it cannot be cut by a clipping parent */
-.pill .tab:focus-visible, .pill > a:focus-visible { outline-offset: -3px; }
 /* the loading spinner sits over the label, which keeps its width (color: transparent), so a button never changes its size */
 .btn.busy { overflow: hidden; }
 .btn.busy::after { inset: 0; margin: auto; }
+
+/* an info mark (a badge or chip with .info): the clear blue of the state colours */
+.badge.info, .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
 
 /* the phone's pill: the current place is a capsule centred inside the pill (it sat higher) */
 .pill { align-items: center; padding: 7px; box-sizing: border-box; }
@@ -4808,24 +4812,28 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .top-filter { display: none; position: relative; flex: none; place-items: center; }
 @media (max-width: 899px) {
   .top-filter { display: inline-grid; }
-  .top-filter .head-dot.on-filter { top: 8px; right: 8px; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+  .top-filter .head-dot.on-filter { top: 8px; right: 8px; background: var(--accent); }
   .list-bar-row > :is(.btn, .list-bar-slot, b-menu, .menu-wrap) { display: none; }
   .list-bar:not(:has(.list-bar-chips, .list-bar-search:target, .list-bar-search:focus-within, .list-bar-search input[value]:not([value=""]))) { display: none; }
   .list-bar { position: static; margin: 0 0 var(--s3); padding: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
   .list-bar-row:not(:has(.list-bar-search:target, .list-bar-search:focus-within, input[value]:not([value=""]))) { display: none; }
-  .list-bar-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; margin-inline: calc(var(--s1) * -1); padding-inline: var(--s1); }
+  .list-bar-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; margin-inline: calc(var(--s1) * -1); padding-inline: var(--s1); }
   .list-bar-chips::-webkit-scrollbar { display: none; }
   .list-bar-chips > * { flex: none; }
   /* the section tabs (a capsule of places) and the chips of a page are a light row: plain tabs, the current one underlined, no card behind them */
-  .capsule { display: flex; width: 100%; gap: var(--s1); padding: 0; background: none; box-shadow: none; border-radius: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--s3); }
+  .capsule { position: relative; display: flex; width: 100%; gap: var(--s1); padding: 0; background: none; box-shadow: none; border-radius: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--s3); }
   .capsule::-webkit-scrollbar { display: none; }
   .capsule > .capsule-thumb, .capsule > .thumb { display: none; }
   .capsule .capsule-item { flex: none; position: relative; height: 40px; padding: 0 var(--s3); background: none; box-shadow: none; border-radius: 0; color: var(--text-2); }
   .capsule .capsule-item[aria-current="page"] { background: none; box-shadow: none; color: var(--accent-ink); }
   .capsule .capsule-item[aria-current="page"]::after { content: ""; position: absolute; left: var(--s3); right: var(--s3); bottom: 2px; height: 3px; border-radius: var(--r-full); background: var(--accent); }
-  .chips:not(.start-chips) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips:not(.start-chips) { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .chips:not(.start-chips)::-webkit-scrollbar { display: none; }
   .chips:not(.start-chips) > * { flex: none; }
   /* a list's own "Select" button no longer makes a band of its own: it sits small in the line of the first day */
   .day-tools { margin: 0; min-height: 0; }
 }
+/* an icon-only button is a square of its own size in every kind (a ghost's side padding made it wider than its row: the top bar ran 4 px out of a phone) */
+.btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
+.btn.sm.icon-only { width: 34px; }
+@media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search, .top-filter { width: var(--touch); height: var(--touch); } }
