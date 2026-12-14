@@ -102,17 +102,111 @@ public static class AppGlyphs
             """<path d="M20 7h18l14 14v27a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9V16a9 9 0 0 1 9-9Z" fill="@l"/>""",
             """<path d="M38 7v10a5 5 0 0 0 5 5h9Z" fill="@p"/><rect x="18" y="29" width="28" height="5" rx="2.5" fill="@p"/><rect x="18" y="38.5" width="28" height="5" rx="2.5" fill="@m"/><rect x="18" y="48" width="16" height="5" rx="2.5" fill="@m"/>"""),
 
-        // receipts: a till slip with a zigzag edge and a tick
+        // receipts: a till slip, a magnifier and a tick
         ["receipts"] = new(
-            """<path d="M15 8h34v47l-5.7-4-5.6 4-5.7-4-5.6 4-5.7-4-5.7 4Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
-            """<rect x="21" y="15" width="22" height="5" rx="2.5" fill="@p"/><rect x="21" y="25" width="22" height="5" rx="2.5" fill="@m"/><rect x="21" y="35" width="12" height="5" rx="2.5" fill="@m"/>""",
-            """<circle cx="45" cy="44" r="10" fill="@g" stroke="@w" stroke-width="2.6"/><path d="M40.4 44.2l3.2 3.2 5.6-6.2" fill="none" stroke="@w" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>"""),
+            """<path d="M12 8h30v44l-5-3.5-5 3.5-5-3.5-5 3.5-5-3.5Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
+            """<rect x="18" y="17" width="16" height="4.5" rx="2.25" fill="@p"/><rect x="18" y="26" width="12" height="4.5" rx="2.25" fill="@m"/><rect x="18" y="35" width="9" height="4.5" rx="2.25" fill="@m"/>""",
+            """<circle cx="40" cy="41" r="9.5" fill="@w" fill-opacity=".85" stroke="@p" stroke-width="4.5"/><path d="M47.5 48.5 55 56" fill="none" stroke="@p" stroke-width="5.5" stroke-linecap="round"/><circle cx="47" cy="15" r="8" fill="@r" stroke="@w" stroke-width="2.4"/><path d="M43.2 15.2l2.8 2.8 5-5.6" fill="none" stroke="@w" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>"""),
 
-        // salary: a banknote with a coin
+        // salary: a pay slip with a euro coin
         ["salary"] = new(
-            """<rect x="6" y="14" width="52" height="32" rx="9" fill="@l"/>""",
-            """<circle cx="28" cy="30" r="9" fill="@p"/><circle cx="28" cy="30" r="3.4" fill="@w"/><circle cx="13.5" cy="30" r="2.6" fill="@m"/><circle cx="42.5" cy="22" r="2.6" fill="@m"/>""",
-            """<circle cx="46" cy="45" r="11" fill="@y" stroke="@w" stroke-width="3"/><circle cx="46" cy="45" r="4.2" fill="none" stroke="@w" stroke-width="2.6"/>"""),
+            """<path d="M16 7h20l12 12v32a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7V14a7 7 0 0 1 7-7Z" fill="@l"/>""",
+            """<path d="M36 7v8a4 4 0 0 0 4 4h8Z" fill="@p"/><rect x="16" y="26" width="20" height="4.5" rx="2.25" fill="@p"/><rect x="16" y="35" width="13" height="4.5" rx="2.25" fill="@m"/>""",
+            """<circle cx="45" cy="45" r="13" fill="@g" stroke="@w" stroke-width="3"/><path d="M49.5 39.5a7.5 7.5 0 1 0 0 11M38.5 43.5h9M38.5 47.5h9" fill="none" stroke="@w" stroke-width="2.8" stroke-linecap="round"/>"""),
+
+        // purchases: a bag with a heart and a plus
+        ["purchases"] = new(
+            """<rect x="10" y="22" width="44" height="34" rx="10" fill="@l"/>""",
+            """<path d="M22 28v-7a10 10 0 0 1 20 0v7" fill="none" stroke="@p" stroke-width="4.6" stroke-linecap="round"/><path d="M32 51C23 45 20 40.5 20 37a5.5 5.5 0 0 1 12-1.5 5.5 5.5 0 0 1 12 1.5c0 3.5-3 8-12 14Z" fill="@r"/>""",
+            """<circle cx="48" cy="50" r="8.5" fill="@g" stroke="@w" stroke-width="2.6"/><path d="M48 45.5v9M43.5 50h9" fill="none" stroke="@w" stroke-width="3" stroke-linecap="round"/>"""),
+
+        // products: a plug, a light bulb and a device
+        ["products"] = new(
+            """<rect x="27" y="36" width="30" height="19" rx="7" fill="@l"/>""",
+            """<rect x="33" y="43" width="16" height="5" rx="2.5" fill="@p"/>""",
+            """<circle cx="42" cy="20" r="10" fill="@y"/><rect x="37" y="28.5" width="10" height="5.5" rx="2.7" fill="@p"/><rect x="7" y="29" width="18" height="14" rx="5" fill="@b"/><rect x="11" y="22" width="3.6" height="8" rx="1.8" fill="@b"/><rect x="18" y="22" width="3.6" height="8" rx="1.8" fill="@b"/><path d="M16 43v4a6 6 0 0 0 6 6h6" fill="none" stroke="@b" stroke-width="4" stroke-linecap="round"/>"""),
+
+        // photos: two stacked pictures with a sun and hills
+        ["photos"] = new(
+            """<rect x="19" y="7" width="38" height="34" rx="8" fill="@m"/><rect x="8" y="16" width="42" height="38" rx="9" fill="@l"/>""",
+            """<path d="M11 50l12-14 8 9 6-6 10 11v3H11Z" fill="@p"/>""",
+            """<circle cx="20" cy="27" r="4.5" fill="@y"/>"""),
+
+        // cookbook: a ring book with a fork and a spoon
+        ["cookbook"] = new(
+            """<rect x="12" y="7" width="42" height="50" rx="9" fill="@p"/>""",
+            """<path d="M25.5 16v8a3.5 3.5 0 0 0 7 0v-8M29 16v8.5M29 28v16" fill="none" stroke="@w" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="42" cy="21" rx="4.2" ry="5.5" fill="@w"/><path d="M42 26v18" fill="none" stroke="@w" stroke-width="3.2" stroke-linecap="round"/>""",
+            """<rect x="6" y="14" width="10" height="4.5" rx="2.25" fill="@l"/><rect x="6" y="26" width="10" height="4.5" rx="2.25" fill="@l"/><rect x="6" y="38" width="10" height="4.5" rx="2.25" fill="@l"/><rect x="18" y="51" width="32" height="4" rx="2" fill="@l"/>"""),
+
+        // health: a heart with a pulse inside a ring
+        ["health"] = new(
+            """<path d="M32 49C18 40 14 33 14 27a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 6-4 13-18 22Z" fill="@l" stroke="@l" stroke-width="2" stroke-linejoin="round"/>""",
+            """<path d="M18.5 33h8l3-6.5 5 12 3-5.5h7" fill="none" stroke="@p" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>""",
+            """<circle cx="32" cy="32" r="25" fill="none" stroke="@g" stroke-width="4.5"/>"""),
+
+        // life: a winding path to a flag
+        ["life"] = new(
+            "",
+            "",
+            """<path d="M14 50H36a8 8 0 0 0 0-16H26a8 8 0 0 1 0-16h8" fill="none" stroke="@p" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="50" r="5" fill="@y"/><rect x="35" y="6" width="4" height="17" rx="2" fill="@d"/><path d="M39 7.5l14 5-14 5Z" fill="@r" stroke="@r" stroke-width="2.5" stroke-linejoin="round"/>"""),
+
+        // meter: a dial with a number window, a drop, a bolt and a camera
+        ["meter"] = new(
+            """<circle cx="30" cy="30" r="23" fill="@l"/>""",
+            """<rect x="16" y="18" width="28" height="10" rx="3.5" fill="@p"/><rect x="19.5" y="21" width="4" height="4" rx="1" fill="@w"/><rect x="26" y="21" width="4" height="4" rx="1" fill="@w"/><rect x="32.5" y="21" width="4" height="4" rx="1" fill="@w"/><path d="M22 35c-3.5 4-4.5 6-4.5 8a4.5 4.5 0 0 0 9 0c0-2-1-4-4.5-8Z" fill="@b"/><path d="M36 34l-5.5 9h4.5l-2 7.5 8-10h-5l3-6.5Z" fill="@y" stroke="@y" stroke-width="1.5" stroke-linejoin="round"/>""",
+            """<rect x="38" y="38" width="20" height="16" rx="5" fill="@p" stroke="@w" stroke-width="2.6"/><circle cx="48" cy="46" r="4.5" fill="@w"/>"""),
+
+        // home: a house with a wifi sign
+        ["home"] = new(
+            """<path d="M32 8 55 27V50a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V27Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
+            """<circle cx="32" cy="47" r="3.6" fill="@p"/><path d="M24 40a11 11 0 0 1 16 0M19 34.5a18 18 0 0 1 26 0" fill="none" stroke="@p" stroke-width="4" stroke-linecap="round"/>"""),
+
+        // renovate: a paint roller over a house
+        ["renovate"] = new(
+            """<path d="M38 22 57 38V51a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5V38Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
+            """<rect x="33" y="41" width="11" height="11" rx="3" fill="@p"/>""",
+            """<rect x="6" y="7" width="34" height="13" rx="6.5" fill="@p"/><path d="M40 13.5h6a3 3 0 0 1 3 3V26H30v5" fill="none" stroke="@b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="26.5" y="30" width="7" height="16" rx="3.5" fill="@y"/>"""),
+
+        // piano: an upright piano
+        ["piano"] = new(
+            """<rect x="8" y="9" width="48" height="39" rx="8" fill="@l"/>""",
+            """<rect x="14" y="15" width="36" height="9" rx="3" fill="@p"/><rect x="13" y="30" width="38" height="14" rx="3" fill="@w"/>""",
+            """<rect x="18.5" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="26" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="41.5" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="14" y="48" width="6" height="9" rx="3" fill="@p"/><rect x="44" y="48" width="6" height="9" rx="3" fill="@p"/>"""),
+
+        // kata: a speech bubble with a palm and an open book
+        ["kata"] = new(
+            """<rect x="6" y="7" width="40" height="29" rx="11" fill="@l"/><path d="M14 33 10 43 24 35Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
+            """<path d="M16 31h22" fill="none" stroke="@y" stroke-width="4" stroke-linecap="round"/><path d="M27 30l1.5-11" fill="none" stroke="@p" stroke-width="3" stroke-linecap="round"/><ellipse cx="21" cy="17.5" rx="6.5" ry="2.8" transform="rotate(-25 21 17.5)" fill="@g"/><ellipse cx="34" cy="17.5" rx="6.5" ry="2.8" transform="rotate(25 34 17.5)" fill="@g"/><ellipse cx="27.5" cy="13.5" rx="3" ry="5.5" fill="@g"/>""",
+            """<path d="M28 44q8-3 14 1v14q-6-4-14-1Z" fill="@l" stroke="@p" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 45q6-4 14-1v14q-8-3-14 1Z" fill="@r" stroke="@r" stroke-width="2.6" stroke-linejoin="round"/>"""),
+
+        // drive: a cloud with an arrow up
+        ["drive"] = new(
+            """<path d="M18 48a11 11 0 0 1-1-22 15 15 0 0 1 29 2 10 10 0 0 1 1 20Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
+            """<path d="M32 44V28M25.5 34.5 32 28l6.5 6.5" fill="none" stroke="@b" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>"""),
+
+        // pantry: a jar with a label
+        ["pantry"] = new(
+            """<rect x="13" y="19" width="38" height="38" rx="12" fill="@l"/>""",
+            """<rect x="20" y="30" width="24" height="16" rx="5" fill="@m"/><circle cx="32" cy="38" r="3.5" fill="@r"/>""",
+            """<rect x="16" y="8" width="32" height="10" rx="5" fill="@p"/>"""),
+
+        // kita: three building blocks
+        ["kita"] = new(
+            "",
+            "",
+            """<rect x="8" y="35" width="22" height="22" rx="6" fill="@r"/><rect x="34" y="35" width="22" height="22" rx="6" fill="@b"/><rect x="21" y="9" width="22" height="22" rx="6" fill="@y"/><circle cx="19" cy="46" r="3.5" fill="@w"/><circle cx="45" cy="46" r="3.5" fill="@w"/><circle cx="32" cy="20" r="3.5" fill="@w"/>"""),
+
+        // drift: three flowing lines
+        ["drift"] = new(
+            "",
+            "",
+            """<path d="M8 20c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@p" stroke-width="6.5" stroke-linecap="round"/><path d="M8 33c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@b" stroke-width="6.5" stroke-linecap="round"/><path d="M8 46c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@m" stroke-width="6.5" stroke-linecap="round"/>"""),
+
+        // universe: a ringed planet and stars
+        ["universe"] = new(
+            """<circle cx="32" cy="32" r="16" fill="@m"/>""",
+            """<circle cx="26" cy="27" r="3" fill="@l"/><circle cx="37" cy="38" r="2.2" fill="@l"/>""",
+            """<ellipse cx="32" cy="32" rx="26" ry="8.5" transform="rotate(-20 32 32)" fill="none" stroke="@b" stroke-width="4.2"/><path d="M11 6q.8 4 5 5-4.2 1-5 5-.8-4-5-5 4.2-1 5-5Z" fill="@y"/><path d="M52 44q.8 4 5 5-4.2 1-5 5-.8-4-5-5 4.2-1 5-5Z" fill="@y"/>"""),
     };
 
     /// <summary>The ids of the glyphs, in the order of the guide.</summary>

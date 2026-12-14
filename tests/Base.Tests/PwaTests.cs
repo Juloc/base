@@ -181,7 +181,7 @@ public class PwaTests
             Assert.True(seen.Add(svg), id);
             foreach (var variant in new[] { Base.Ui.IconVariant.Maskable, Base.Ui.IconVariant.Monochrome, Base.Ui.IconVariant.Dark }) Assert.StartsWith("<svg", Base.Ui.AppIconArt.Svg(250, id, variant));
         }
-        Assert.Equal(17, Base.Ui.AppGlyphs.Ids.Count);
+        Assert.Equal(33, Base.Ui.AppGlyphs.Ids.Count);
     }
 
     [Fact]
