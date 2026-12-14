@@ -1034,7 +1034,7 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
   .table.rich td.c-act { grid-area: acts; width: auto; }
   .table.rich td.c-active { grid-area: act; width: auto; margin-left: 10px; }
   /* the main action is its icon on a phone (MOBILE-02): a text button took 90 px or more of the row and cut the first line of the row (a long address) short; the text stays for a screen reader, the title says it to a long press */
-  .t-acts .btn.sm:not(.quiet) { padding: 0; min-width: var(--control-h); justify-content: center; }
+  .t-acts .btn.sm:not(.quiet):is(.icon-only, :has(> .btn-text)) { padding: 0; min-width: var(--control-h); justify-content: center; }     /* only a button whose word is a .btn-text (hidden below) or an icon-only one becomes round; a button an app writes with a plain word keeps its padding, or the word was cut */
   .t-acts .btn.sm:not(.quiet) .btn-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .t-acts .btn.quiet, .t-acts .t-gap { display: none; }     /* on a phone only the main action of a row stays beside it (0.x: the rest in a menu; here they are reached on the row's own page, MOBILE-02) */
   .t-acts-m { display: inline-flex; }

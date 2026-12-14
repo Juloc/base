@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.12 (on dev; the release will be 2.0.1)
+
+- **A row button with a plain word keeps its padding on a phone.** The phone rule that turns a row's main action into a round icon (`.t-acts .btn.sm`, MOBILE-02) now applies only to an icon-only button or one whose word is a `.btn-text` (that word is hidden for the eye and kept for a screen reader). A button an app writes with a plain word ("Entfernen", "Meins", "Sperren" in Caddy) kept the word but lost its padding, so the word was cut.
+
 ## 2.0.1-dev.11 (on dev; the release will be 2.0.1)
 
 - **`Base.Ocr` draws a page of a PDF as a small picture: `PdfRender.RenderPageAsync` (OCR-01, decision 740).** New package `PDFtoImage` 5.2.1 (MIT, PDFium inside; the owner's yes in the base chat, 14 Dec), referenced only by `Base.Ocr`. The page is drawn into a box of width by four times the width (a very tall page comes out narrower), one render at a time, the gate held until PDFium has stopped even after the 20 s timeout. For previews in paper, later Belege and Gehalt.
