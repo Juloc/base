@@ -45,6 +45,7 @@ public static class AccountsModule
         services.AddSingleton<HubSignInOffer>();          // told by the hub settings; the setup is closed while it is on (AUTH-09)
         services.AddSingleton<AccountService>();
         services.AddSingleton<PeopleService>();
+        services.AddSingleton<PeopleImport>();            // an app's people that come over once with their old password hash (decision 748)
         services.AddSingleton(new RegistrationPolicy(registration));
         services.AddSingleton<RegistrationService>();
         services.AddSingleton<HubAccounts>();
