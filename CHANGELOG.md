@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## Unreleased
+## 2.0.1-dev.14 (on dev; the release will be 2.0.1)
 
 - **The kit class `.full-window`: a part fills the whole window above the shell** (decision 743), for Remote's session and terminal, which had their own stand-in.
 
