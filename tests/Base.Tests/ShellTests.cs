@@ -53,7 +53,7 @@ public partial class ShellTests
     }
 
     [Fact]
-    public async Task The_action_bar_of_a_page_is_folded_into_the_pill()
+    public async Task The_action_bar_of_a_page_stands_in_the_top_bar_with_one_main_action()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
@@ -62,11 +62,13 @@ public partial class ShellTests
 
         var html = await Page(kit, "/timeline", member);
         Assert.DoesNotContain("class=\"action-bar", html);                       // no bar of its own in the page
-        Assert.Matches("""<div class="pill"><nav class="shell-tabs[^"]*".*<div class="pill-act" role="region" aria-label="[^"]+"><a class="btn go pill-add" href="/items/new""", html);
+        Assert.DoesNotContain("pill-act", html);                                  // nothing floats above the pill
+        Assert.Matches("""<header class="shell-head[^"]*">.*<div class="top-acts" role="group"[^>]*><a class="btn go top-act top-main" href="/items/new[^"]*"[^>]*><svg[^>]*>.*?</svg><span class="act-label">[^<]+</span></a>""", html);
+        Assert.Contains("class=\"page-acts\"", html);                            // a computer: the same in the page's own head
     }
 
     [Fact]
-    public async Task A_bar_in_pill_mode_is_not_folded_but_stands_in_the_page_with_all_its_actions()
+    public async Task A_bar_in_pill_mode_is_written_in_the_top_bar_and_the_other_actions_are_behind_the_three_dots()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, member, _) = await StartAsync(db);
@@ -74,9 +76,10 @@ public partial class ShellTests
         await kit.SeedItemsAsync(member.Id, 2);
 
         var html = await Page(kit, "/", member);
-        Assert.Contains("class=\"action-bar float-bar action-pill in-head-wide\"", html);        // on a computer the same actions are also in the head (decision 489)
-        Assert.DoesNotContain("pill-act", html);                                  // nothing is folded into the pill of the places (no plus, no three dots)
-        Assert.Contains("href=\"/items/import\"", html);                          // every action stands in the pill itself
+        Assert.DoesNotContain("class=\"action-bar float-bar action-pill\"", html);        // no floating pill of the page: its actions are in the head
+        Assert.Contains("class=\"action-bar float-bar action-pill in-head-wide sel-only\"", html);   // only the selection floats, on a computer
+        Assert.Contains("page-more-btn", html);                                   // the other actions are behind the "⋮"
+        Assert.Matches(@"id=""head-more""[^>]*>[^\n]*?href=""/items/import""", html);   // on a phone they open above the bell, the settings and the account
         Assert.Contains("href=\"/items/new\"", html);
     }
 
