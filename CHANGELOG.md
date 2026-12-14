@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.21 (on dev; the release will be 2.0.1)
+
+- **A second process of the same app can read the sessions: `SessionReader` (decision 750).** `new SessionReader(Database.Create(connection, passwordFile, schema)).ResolveAsync(cookieValue, ct)` returns the `SessionIdentity` or null: current or previous (within the grace time) cookie value, the validity rule of the web process, in a read-only transaction, never rotating, never writing `last_seen`. GUIDE, "A second process of the same app". Nothing breaks.
+
 ## 2.0.1-dev.20 (on dev; the release will be 2.0.1)
 
 - **An app is told when a person changes: `IPersonChanged` (decision 749).** `services.AddSingleton<IPersonChanged, MyHook>()`; `ChangedAsync(PersonChange, ct)` gets the person id and the kind: `Blocked`, `Unblocked`, `RoleChanged` (old and new role), `PasswordChanged`, `SignedOutEverywhere`. Called after the change committed; a hook error is logged and changes nothing. `PeopleService` and `AccountService` take the hooks as a new optional last constructor parameter (`changed`). The silent rehash at sign-in and the first password of an invitation tell nothing. Nothing breaks.
