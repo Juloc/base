@@ -89,7 +89,7 @@ internal sealed class TestAccounts
         Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance);
         Invites = new InviteStore(db.Data, Clock);
         People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance);
-        Import = new PeopleImport(Users, Roles, Audit, NullLogger<PeopleImport>.Instance);
+        Import = new PeopleImport(Users, Roles, Audit, Clock, NullLogger<PeopleImport>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
 

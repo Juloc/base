@@ -128,7 +128,8 @@ public class LegacyImportTests
         var (a, id) = await ImportedAsync(db, role: "viewer");
         var setup = await BeginAsync(a);
 
-        var begun = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);                          // a second begin (the first try was abandoned): new key, the old one is dead
+        a.Clock.Advance(SignInStepStore.SetupLifetime + TimeSpan.FromMinutes(1));                           // the first try was abandoned and its step ran out
+        var begun = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);                          // a second begin: new key, the old one is dead
         var second = begun.Value.Setup!;
         Assert.NotEqual(setup.Secret, second.Secret);
         var token = begun.Value.StepToken!;
@@ -161,6 +162,121 @@ public class LegacyImportTests
         Assert.True(normal.Ok, normal.Error?.Code);
         Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from sessions"));
         Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users where imported"));
+    }
+
+    [Fact]
+    public async Task A_restart_with_the_right_old_password_shows_the_same_key_changes_nothing_and_is_counted()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db);
+        var first = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);
+        var secret = first.Value.Setup!.Secret;
+        var codes = await db.ScalarAsync<string>("select string_agg(code_hash, ',' order by code_hash) from recovery_codes");
+        var sealedKey = await db.ScalarAsync<string>("select totp_secret from users");
+
+        // somebody with the old password starts again from another address while the step is open: the same key, no codes, nothing overwritten
+        var again = await a.Service.BeginLoginAsync("ada", Old, "192.0.2.77");
+        Assert.True(again.Ok, again.Error?.Code);
+        Assert.Equal(secret, again.Value.Setup!.Secret);
+        Assert.Empty(again.Value.Setup.Recovery);
+        Assert.NotEqual(first.Value.StepToken, again.Value.StepToken);
+        Assert.Equal(codes, await db.ScalarAsync<string>("select string_agg(code_hash, ',' order by code_hash) from recovery_codes"));
+        Assert.Equal(sealedKey, await db.ScalarAsync<string>("select totp_secret from users"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select totp_last_step from users"));
+        // the person in the middle of the setup is not locked out: their step and their key still work
+        var done = await a.Service.FinishImportSetupAsync(first.Value.StepToken, a.Code(secret), TestAccounts.Ip, "agent");
+        Assert.True(done.Ok, done.Error?.Code);
+        Assert.False((await a.Users.FindByIdAsync(id))!.Imported);
+
+        // every start counts: after five, the sixth is refused with a wait, the key and the codes are still untouched
+        await using var db2 = await TestDb.CreateAsync();
+        var (b, _) = await ImportedAsync(db2, "bea");
+        for (var i = 0; i < 5; i++) Assert.True((await b.Service.BeginLoginAsync("bea", Old, "192.0.2.8" + i)).Ok);
+        var refused = await b.Service.BeginLoginAsync("bea", Old, "192.0.2.90");
+        Assert.Equal(429, refused.Error!.Status);
+        Assert.True(refused.Error.RetryAfter > 0);
+        Assert.Equal(5L, await db2.ScalarAsync<long>("select count(*) from sign_in_steps where purpose = 'setup'"));
+        // a wrong password is the usual failure and tells nothing of this
+        Assert.Equal("auth.failed", (await b.Service.BeginLoginAsync("bea", "wrong password 123", "192.0.2.91")).Error!.Code);
+    }
+
+    [Fact]
+    public async Task A_restart_after_the_step_ran_out_gives_a_new_key_and_new_codes()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, _) = await ImportedAsync(db);
+        var first = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);
+        a.Clock.Advance(SignInStepStore.SetupLifetime + TimeSpan.FromMinutes(1));
+        var again = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);
+        Assert.NotEqual(first.Value.Setup!.Secret, again.Value.Setup!.Secret);
+        Assert.Equal(RecoveryCodes.Count, again.Value.Setup.Recovery.Length);
+    }
+
+    // ---- an import that is not finished expires ----
+
+    [Fact]
+    public async Task An_import_works_inside_its_window_and_is_refused_like_a_wrong_password_after_it_and_the_person_is_listed_for_an_invitation()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db);
+        a.Clock.Advance(TimeSpan.FromDays(29));
+        Assert.NotNull((await BeginAsync(a)).Secret);                                                       // inside the window it works
+
+        a.Clock.Advance(TimeSpan.FromDays(2));
+        var wrong = await a.Service.BeginLoginAsync("ada", "wrong password 123", TestAccounts.Ip);
+        var late = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);
+        Assert.False(late.Ok);
+        Assert.Equal(wrong.Error!.Code, late.Error!.Code);
+        Assert.Equal(wrong.Error.Message, late.Error.Message);
+        Assert.Equal(wrong.Error.Status, late.Error.Status);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sign_in_steps"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes"));
+        // the person is still there, invited, with the old hash gone: an administrator sends an invitation
+        var person = (await a.People.ListAsync()).Single(p => p.Id == id);
+        Assert.Equal(PersonState.Invited, person.State);
+        Assert.Equal("", await db.ScalarAsync<string>("select password_hash from users"));
+        var admin = new SessionIdentity(Guid.NewGuid(), "root", [Roles.Admin], "", null, Guid.NewGuid());
+        var invitation = await a.People.ReinviteAsync(admin, id, TestAccounts.Ip);
+        Assert.True(invitation.Ok, invitation.Error?.Code);
+        Assert.True(await a.Service.SetupNeededAsync());                                                    // no account can sign in any more: the first setup (or the emergency access) is the way back
+    }
+
+    [Fact]
+    public async Task A_setup_that_is_open_when_the_window_ends_cannot_be_finished_and_the_sweep_makes_the_person_an_invited_one()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db);
+        var (b, bid) = (a, await a.Import.ImportAsync("bea", TestAccounts.LegacyHash(Old), "member", blocked: true));
+        var begun = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip);
+        a.Clock.Advance(TimeSpan.FromDays(31));
+        Assert.Equal("auth.step_gone", (await a.Service.FinishImportSetupAsync(begun.Value.StepToken, a.Code(begun.Value.Setup!.Secret), TestAccounts.Ip, "agent")).Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+
+        Assert.Equal(1, await a.Users.ExpireImportsAsync(a.Clock.GetUtcNow() - TimeSpan.FromDays(30)));    // the hourly sweep: the active one, not the blocked one
+        Assert.Equal(PersonState.Invited, (await a.Users.FindByIdAsync(id))!.State);
+        Assert.Equal(PersonState.Blocked, (await b.Users.FindByIdAsync(bid.Value))!.State);
+    }
+
+    [Fact]
+    public async Task Only_a_version_3_hash_with_a_known_PRF_and_a_sane_iteration_count_is_imported()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        string With(Action<byte[]> change) { var b = Convert.FromBase64String(TestAccounts.LegacyHash(Old)); change(b); return Convert.ToBase64String(b); }
+        static void Put(byte[] b, int at, uint v) { b[at] = (byte)(v >> 24); b[at + 1] = (byte)(v >> 16); b[at + 2] = (byte)(v >> 8); b[at + 3] = (byte)v; }
+
+        Assert.NotNull(LegacyHashes.Store(TestAccounts.LegacyHash(Old)));
+        Assert.NotNull(LegacyHashes.Store(With(b => { Put(b, 1, 1); Put(b, 5, 10000); })));                 // HMAC-SHA256, the older default
+        Assert.NotNull(LegacyHashes.Store(With(b => Put(b, 5, 1_000_000))));                                // the limit itself
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 5, 1_000_001))));
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 5, uint.MaxValue))));
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 5, 0))));
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 1, 0))));                                           // HMAC-SHA1
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 1, 3))));                                           // unknown PRF
+        Assert.Null(LegacyHashes.Store(With(b => Put(b, 9, 4))));                                           // a salt of 4 bytes
+        Assert.Equal("import.hash", (await a.Import.ImportAsync("dora", With(b => Put(b, 5, 5_000_000)), "member", false)).Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from users"));
     }
 
     [Fact]
