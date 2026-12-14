@@ -134,18 +134,30 @@ public class MigratorTests
         var two = Set("demo", ("001_first", "create table t (a int)"), ("002_b", "alter table t add column b int"));
         long seen = -1;
         var stop = new InvalidOperationException("the backup failed");
-        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => new Migrator(db.Data, [two], beforeMigrations: async (_, ct) =>
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => new Migrator(db.Data, [two], beforeMigrations: (_, ct) =>
         {
-            seen = await db.ScalarAsync<long>("select count(*) from schema_migrations");
+            seen = db.ScalarAsync<long>("select count(*) from schema_migrations").GetAwaiter().GetResult();
             throw stop;
         }).RunAsync());
-        Assert.Same(stop, e);
+        Assert.Same(stop, e.InnerException);
         Assert.Equal(1, seen);      // nothing of the new scripts was applied when the step ran
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from schema_migrations"));
         Assert.False(await db.ScalarAsync<bool>("select exists (select 1 from information_schema.columns where table_schema = current_schema() and table_name = 't' and column_name = 'b')"));
 
         // the advisory lock was let go: the next start works
         Assert.Equal(["demo/002_b"], await new Migrator(db.Data, [two]).RunAsync());
+    }
+
+    [Fact]
+    public async Task A_network_error_in_BeforeMigrations_runs_the_step_once_and_fails_the_start_without_the_retry()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var calls = 0;
+        var migrator = new Migrator(db.Data, [Set("demo", ("001_first", "create table t (a int)"))], beforeMigrations: (_, _) => { calls++; throw new NpgsqlException("the backup server is gone"); });
+        var e = await Assert.ThrowsAsync<InvalidOperationException>(() => Database.MigrateWithRetryAsync(migrator, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, TestContext.Current.CancellationToken));
+        Assert.IsType<NpgsqlException>(e.InnerException);
+        Assert.Equal(1, calls);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from schema_migrations"));
     }
 
     [Fact]

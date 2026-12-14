@@ -189,7 +189,12 @@ public sealed partial class Migrator
             }
             todo.Add(script);
         }
-        if (todo.Count > 0 && before is not null) await before([.. todo.Select(m => m.Id)], ct);       // the app's own step (a backup); a throw stops here with nothing applied
+        if (todo.Count > 0 && before is not null)
+        {
+            // the app's own step (a backup); a throw stops here with nothing applied. It is wrapped so the start's retry (which waits for an unreachable database) never runs the step again: a step that failed on the network fails the start
+            try { await before([.. todo.Select(m => m.Id)], ct); }
+            catch (Exception e) when (e is not OperationCanceledException) { throw new InvalidOperationException("BeforeMigrations failed: " + e.Message, e); }
+        }
 
         foreach (var script in todo)
         {
