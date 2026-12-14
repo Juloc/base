@@ -91,8 +91,15 @@ merge_packages() {   # merge_packages <base file> <app file>: writes the merge t
         for (i = 1; i <= NR; i++) { if (i == last) { while ((getline l < extrafile) > 0) print l } print lines[i] } }' "$b"
   else cat "$b"; fi
 }
-if [ -f "$BASE_SRC/Directory.Packages.props" ]; then
-  merge_packages "$BASE_SRC/Directory.Packages.props" "$app/Directory.Packages.props" > "$BASE_TMP/packages.merged"
+# a base with build/Packages.props (2.0.1) holds the versions there and its root file only imports it; the migrated app keeps a root file of its own, so it gets the items and, with them,
+# the two switches of central package management that build/App.props carries (taken from there, not written again here)
+packages_src="$BASE_SRC/Directory.Packages.props"
+if [ -f "$BASE_SRC/build/Packages.props" ]; then
+  packages_src="$BASE_TMP/base-packages.props"
+  { echo "<Project>"; echo "  <PropertyGroup>"; grep -E 'ManagePackageVersionsCentrally|CentralPackageTransitivePinningEnabled' "$BASE_SRC/build/App.props"; echo "  </PropertyGroup>"; sed '1d' "$BASE_SRC/build/Packages.props"; } > "$packages_src"
+fi
+if [ -f "$packages_src" ]; then
+  merge_packages "$packages_src" "$app/Directory.Packages.props" > "$BASE_TMP/packages.merged"
   if ! cmp -s "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"; then
     cp "$BASE_TMP/packages.merged" "$app/Directory.Packages.props"
     did "Directory.Packages.props merged: the base's versions for the base's packages$([ -s "$BASE_TMP/kept-packages" ] && echo "; the app's own stay: $(paste -sd, "$BASE_TMP/kept-packages" | sed 's/,/, /g')")"

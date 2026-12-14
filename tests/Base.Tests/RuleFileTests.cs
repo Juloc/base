@@ -214,7 +214,7 @@ public partial class RuleFileTests
             if (Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" or ".ico")
                 text = string.Join('\n', Regex.Matches(Encoding.Latin1.GetString(File.ReadAllBytes(file)), @"[\x20-\x7e]{12,}").Select(m => m.Value));
             // a version of four numbers (a package) is no address
-            if (rel == "Directory.Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
+            if (rel is "Directory.Packages.props" or "build/Packages.props") text = Regex.Replace(text, @"Version=""[\d.]+""", "");
             // addresses: only loopback, "any", the documentation ranges (RFC 5737) and the private networks as such
             foreach (Match m in Regex.Matches(text, @"(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])"))
             {
