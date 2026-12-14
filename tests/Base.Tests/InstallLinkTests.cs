@@ -353,6 +353,9 @@ public class InstallLinkTests
         Assert.Contains("<b-autostart>", html);
         Assert.Contains("c/AutoStart.js", html);
         Assert.Contains("name=\"next\" value=\"/about\"", html);                                                 // next travels on
+        // an installed app opens the flow in a window of its own (decision 749): the form stands inside <b-hubwindow>, whose script takes over only in an installed app
+        Assert.Matches("""<b-autostart><b-hubwindow><form [^>]*action="/api/auth/hub/begin""", html);
+        Assert.Contains("c/HubWindow.js", html);
 
         var failed = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Get, "/sign-in?hub_error=hub.failed"), TestContext.Current.CancellationToken);
         var again = await failed.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
