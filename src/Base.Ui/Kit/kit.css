@@ -4782,7 +4782,8 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 :is(.btn, .chip, .tab, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip { display: inline-flex; align-items: center; gap: var(--s2); }
-.btn.icon-only, .btn.top-act:not(.no-icon), .head-more, .top-search, .top-filter, .head-bell, .chip-x, .add-bar .plus, .person-button { display: inline-grid; place-items: center; }
+.btn.top-act:not(.no-icon), .head-more, .chip-x, .add-bar .plus, .person-button { display: inline-grid; place-items: center; }
+.btn.icon-only:not(.page-more-btn, .top-search, .top-filter) { place-items: center; }
 .add-bar .plus { width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
@@ -4804,7 +4805,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 /* the phone (below 900 px): at most ONE band between the top bar and the content (decision of 14 Dec).
  * The toolbar's filters are icons in the top bar and the lines of its "⋮" are in the top bar's "⋮" (the frame writes them, Shell.FilterLinks); the toolbar itself is drawn only while it has something to show
  * (the search field the top bar's icon opened, or active filters as a row of chips), and then as a light row, not a card. */
-.top-filter { display: none; position: relative; flex: none; }
+.top-filter { display: none; position: relative; flex: none; place-items: center; }
 @media (max-width: 899px) {
   .top-filter { display: inline-grid; }
   .top-filter .head-dot.on-filter { top: 8px; right: 8px; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
