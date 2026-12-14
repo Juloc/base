@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.17 (on dev; the release will be 2.0.1)
+
+- **An own schema for the base: `BaseAppOptions.Schema` (decision 746).** For an app that moves onto the base with a database that already holds tables of its own: `Schema = "app_base"` makes that schema the Search Path of every connection the base opens (`Database.Create` and `CreatePair` take a `schema`), and the `Migrator` (new parameter `schema`) creates it before the first script when it is missing, so the history table and all tables of the base and of the app's scripts live in it. The name is checked at start (`Database.CheckSchema`: lower-case plain identifier of at most 63 characters, not `public`, not `pg_*`); a connection string with another `Search Path` stops the start (`Database.Check`). Without `Schema` nothing changes. Nothing breaks.
+
 ## 2.0.1-dev.16 (on dev; the release will be 2.0.1)
 
 - **Under the settings the side menu of a wide screen shows the areas (UI-12, decision 745, the owner's choice).** On every page under the settings (the settings page, an area or a page under one) the side menu is `nav.nav-settings`: "‹ app name" back to the first place of work, the app's settings page, then the areas the person may open by group with a small title, the current one marked (an area under another marks that one). Leaving the settings brings the app's menu back. A phone is unchanged: no side menu, the list of areas on the settings page. An app needs nothing new: its places with a `SettingsGroup` are the areas, as before. Replaces the "menu stays" half of decision 488.
