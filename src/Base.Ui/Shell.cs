@@ -394,7 +394,7 @@ internal static class ShellFrame
         h.Close(Tag.Header);
     }
 
-    /// <summary>The page's search as an icon in the top bar (a phone, decision 746): written on every page, drawn only where the page has a search (<c>.list-bar-search</c>, the stylesheet asks with :has); it opens the field (:target, no script).</summary>
+    /// <summary>The page's search as an icon in the top bar (a phone, decision 748): written on every page, drawn only where the page has a search (<c>.list-bar-search</c>, the stylesheet asks with :has); it opens the field (:target, no script).</summary>
     private static void SearchLink(ref Html h)
     {
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("top-search"u8); h.Set(Attr.Href, "#list-bar-search"); h.AttrT(Attr.AriaLabel, "common.search"); h.AttrT(Attr.Title, "common.search");
