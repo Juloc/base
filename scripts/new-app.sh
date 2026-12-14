@@ -99,7 +99,9 @@ render() { sed -e "s|{{NAME}}|$name|g" -e "s|{{NS_UPPER}}|$(tr '[:lower:]-' '[:u
 render "$BASE_SRC/templates/app/Dockerfile" "$target/Dockerfile"
 [ -d "$target/base/ui" ] || sed -i '/^COPY .*\/ui /d' "$target/Dockerfile"       # a base of 1.0 whose modules carry their own look has no ui/ to copy
 render "$BASE_SRC/templates/app/docker-compose.yml" "$target/docker-compose.yml"
-cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$BASE_SRC/Directory.Packages.props" "$target/"
+cp "$BASE_SRC/global.json" "$BASE_SRC/.gitignore" "$BASE_SRC/.dockerignore" "$target/"
+# the package versions: a base with build/Packages.props (2.0.1) has them in one file that the copy carries, and the root file only imports it; an older base has them in its root file
+if [ -f "$BASE_SRC/build/Packages.props" ] && [ -f "$BASE_SRC/templates/app/Directory.Packages.props" ]; then cp "$BASE_SRC/templates/app/Directory.Packages.props" "$target/"; else cp "$BASE_SRC/Directory.Packages.props" "$target/"; fi
 # every text file LF (2.0); a release made before 2.0 has no .gitattributes of its own, so the line is written here
 if [ -f "$BASE_SRC/.gitattributes" ]; then cp "$BASE_SRC/.gitattributes" "$target/"; else echo '* text=auto eol=lf' > "$target/.gitattributes"; fi
 render "$BASE_SRC/templates/CLAUDE.app.md" "$target/CLAUDE.md"

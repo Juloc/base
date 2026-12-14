@@ -11,6 +11,7 @@ ARG BASE_DIR
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY ${BASE_DIR}/VERSION ${BASE_DIR}/VERSION
+COPY ${BASE_DIR}/build ${BASE_DIR}/build
 COPY ${BASE_DIR}/src ${BASE_DIR}/src
 COPY ${BASE_DIR}/ui ${BASE_DIR}/ui
 COPY ${APP_DIR} ${APP_DIR}

@@ -28,7 +28,7 @@ app="$tmp/test-app"
 check "is made (name test-app, title Test App, hue 152)" "$N" test-app "$app" --accent 152 --title "Test App" --head
 ns=TestApp
 files="Dockerfile docker-compose.yml TestApp.slnx CLAUDE.md README.md CHANGELOG.md global.json Directory.Build.props Directory.Packages.props .github/workflows/build.yml .github/dependabot.yml
-  docs/DEVELOPMENT.md scripts/walkthrough-seed.sql scripts/walkthrough-pages.txt dev/screenshots.sh base/MANIFEST base/GUIDE.md base/GUIDE-CONTENTS.md base/RULES-INDEX.md base/tools/check.sh
+  docs/DEVELOPMENT.md scripts/walkthrough-seed.sql scripts/walkthrough-pages.txt dev/screenshots.sh base/MANIFEST base/build/App.props base/build/Packages.props base/GUIDE.md base/GUIDE-CONTENTS.md base/RULES-INDEX.md base/tools/check.sh
   src/$ns/$ns.csproj src/$ns/${ns}Host.cs src/$ns/Texts/de.txt src/$ns/Texts/en.txt src/$ns/Assets/app.css
   tests/TestDbGuard.cs tests/$ns.Tests/$ns.Tests.csproj tests/$ns.Tests/AppKit.cs tests/$ns.Tests/PageBudgetTests.cs tests/$ns.Tests/budget-seed.sql"
 has_files() { local f; for f in $files; do [ -e "$app/$f" ] || { echo "missing: $f"; return 1; }; done; }
@@ -37,6 +37,7 @@ check "has the modules of 1.0 in base/ (Service and Ui)" test -d "$app/base/src/
 names_left() { ( source "$src/scripts/lib.sh"; cd "$app" && grep -rIl -e "$START_APP_NAME" -e "$START_APP_ID" src tests scripts dev Dockerfile docker-compose.yml ./*.slnx --exclude-dir=bin --exclude-dir=obj ); }
 check "carries no name of the start app in its code, tests, scripts and Docker files (the names are replaced everywhere)" test -z "$(names_left)"
 check "has no template placeholder left ({{NAME}}, {{NS}}, ...)" bash -c '! grep -rIlE "\{\{[A-Z_]+\}\}" --exclude-dir=base --exclude-dir=bin --exclude-dir=obj "$1"' _ "$app"
+check "the root files import the base's build files, nothing is held twice (2.0.1)" bash -c 'grep -q "base/build/App.props" "$1/Directory.Build.props" && grep -q "base/build/Packages.props" "$1/Directory.Packages.props" && ! grep -q "<TargetFramework>" "$1/Directory.Build.props" && ! grep -q "Include=\"Npgsql\"" "$1/Directory.Packages.props" && grep -q "base/build" "$1/base/MANIFEST"' _ "$app"
 check "the Compose project is named like the app" grep -q '^name: test-app$' "$app/docker-compose.yml"
 check "the colour of the app is the one asked for" grep -q -e '--accent-hue: 152;' "$app/src/$ns/Assets/app.css"
 check "the Dockerfile copies base/ui exactly when base/ui exists" bash -c 'if [ -d "$1/base/ui" ]; then grep -q "^COPY .*/ui " "$1/Dockerfile"; else ! grep -q "^COPY .*/ui " "$1/Dockerfile"; fi' _ "$app"
