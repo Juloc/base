@@ -49,7 +49,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <summary>
     /// A step of the app that runs right before the base applies pending migrations, for example a backup. It gets the ids of the scripts that are pending (the base's own and the app's, in the order they run).
     /// Called once per start, under the advisory lock of the migrator (so no second copy of the app migrates meanwhile), and only when at least one script is pending: a start with an up-to-date database does not call it.
-    /// An exception stops the start and nothing is applied. If the database was not reachable yet, the start waits and tries again, and the step is called again then. Not called by a restore (the restore runs in its own transaction).
+    /// An exception (of any kind, wrapped in an <see cref="InvalidOperationException"/>) stops the start at once and nothing is applied; the start's retry for an unreachable database never calls the step twice. On a first install the step runs on an empty database (every script is pending). Not called by a restore (the restore runs in its own transaction).
     /// Null (the default): no step.
     /// </summary>
     public Func<IReadOnlyList<string>, CancellationToken, Task>? BeforeMigrations { get; init; }
