@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## Unreleased
+
+- **The kit class `.full-window`: a part fills the whole window above the shell** (decision 743), for Remote's session and terminal, which had their own stand-in.
+
 ## 2.0.1-dev.13 (on dev; the release will be 2.0.1)
 
 - **No more "A new version is ready" note: a new version arrives by itself at the next page load (decision 742, the owner's word).** The worker of an installable app takes over as soon as it is installed (`skipWaiting` at the end of its install) and asks nobody; `pwa.js` only registers `/sw.js` and never reloads a page the person is on. Nothing else had to change for it: pages are `no-store` and never kept by the worker, and the files are under the build id (`/a/<build id>/…`, `immutable`), so the next page load names the new files. Gone: the `.update-note` styles in `kit.css`, the texts `pwa.update` and `pwa.update_now`, the `data-update*` attributes of the `pwa.js` tag. An app with its own `wwwroot/sw.js` keeps its own worker.
