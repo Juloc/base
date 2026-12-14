@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.22 (on dev; the release will be 2.0.1)
+
+- **Review fixes of dev.19 to dev.21.** An exception of `BeforeMigrations` (also a network error) is wrapped in `InvalidOperationException` and stops the start at once; the retry for an unreachable database no longer runs the step again. `IPersonChanged` hooks get a token that is never cancelled and a fault (also a cancellation) of one is only logged. Blocking a blocked person (or unblocking an active one) tells no hook. GUIDE: the hooks run in the web process only; on a first install `BeforeMigrations` runs on an empty database. Nothing breaks.
+
 ## 2.0.1-dev.21 (on dev; the release will be 2.0.1)
 
 - **A second process of the same app can read the sessions: `SessionReader` (decision 750).** `new SessionReader(Database.Create(connection, passwordFile, schema)).ResolveAsync(cookieValue, ct)` returns the `SessionIdentity` or null: current or previous (within the grace time) cookie value, the validity rule of the web process, in a read-only transaction, never rotating; it only keeps `last_seen` fresh (same throttle as the web process), so a person who only uses the second process is not idle-expired. GUIDE, "A second process of the same app". Nothing breaks.

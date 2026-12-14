@@ -37,14 +37,17 @@ public interface IPersonChanged
 /// <summary>The one place that tells the hooks (so the services cannot differ).</summary>
 public static class PersonChangedHooks
 {
-    /// <summary>Tells each hook once, in order. A fault of a hook is logged and does not stop the others; a cancelled request stays cancelled.</summary>
-    public static async Task NotifyAsync(IEnumerable<IPersonChanged>? hooks, PersonChange change, ILogger log, CancellationToken ct)
+    /// <summary>
+    /// Tells each hook once, in order. The change is done, so the request's token is NOT passed on (a client that left must neither fail the answer nor skip the later hooks): the hooks get <see cref="CancellationToken.None"/>.
+    /// Any fault of a hook is logged and does not stop the others.
+    /// </summary>
+    public static async Task NotifyAsync(IEnumerable<IPersonChanged>? hooks, PersonChange change, ILogger log, CancellationToken ct = default)
     {
         if (hooks is null) return;
         foreach (var hook in hooks)
         {
-            try { await hook.ChangedAsync(change, ct); }
-            catch (Exception e) when (e is not OperationCanceledException) { log.LogWarning(e, "A hook of a person's change failed ({Hook}, {Kind}); the change stays.", hook.GetType().Name, change.Kind); }
+            try { await hook.ChangedAsync(change, CancellationToken.None); }
+            catch (Exception e) { log.LogWarning(e, "A hook of a person's change failed ({Hook}, {Kind}); the change stays.", hook.GetType().Name, change.Kind); }
         }
     }
 }

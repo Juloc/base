@@ -77,12 +77,15 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
 
     public async Task<Result> SetBlockedAsync(SessionIdentity actor, Guid id, bool blocked, string ip, CancellationToken ct = default)
     {
+        var did = false;
         var result = await ChangeAsync(id, async person =>
         {
             if (person.Id == actor.UserId) return Self;
             if (person.State == PersonState.Invited) return Error.Conflict("people.invited", "This person has not finished the setup yet.");
             if (person.State == PersonState.Pending) return Error.Conflict("people.pending", "This person waits for approval: approve or refuse first.");
             if (blocked && person.State == PersonState.Active && person.Role == Base.Accounts.Roles.Admin && await users.CountActiveAdminsAsync(ct) <= 1) return LastAdmin;
+            var already = blocked ? person.State == PersonState.Blocked : person.State == PersonState.Active;       // nothing to change: no hook
+            did = !already;
             await users.SetStateAsync(person.Id, blocked ? PersonState.Blocked : PersonState.Active, ct);
             if (blocked) { await sessions.DeleteAllOfAsync(person.Id, ct); await devices.ForgetAllAsync(person.Id, ct); }       // a blocked person is out now, and no remembered device brings them back (AUTH-18)
             if (blocked) await AuditAsync(person.Name, "person.blocked", ip, $"by {actor.UserName}");
@@ -90,7 +93,7 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
             log.LogWarning("People: {Admin} changed the block of {User}, blocked now: {Blocked}", actor.UserName, person.Name, blocked);
             return Result.Success;
         }, ct);
-        if (result.Ok) await PersonChangedHooks.NotifyAsync(changed, new PersonChange(id, blocked ? PersonChangeKind.Blocked : PersonChangeKind.Unblocked), log, ct);       // after the commit and outside the lock (IPersonChanged)
+        if (result.Ok && did) await PersonChangedHooks.NotifyAsync(changed, new PersonChange(id, blocked ? PersonChangeKind.Blocked : PersonChangeKind.Unblocked), log, ct);       // after the commit and outside the lock (IPersonChanged)
         return result;
     }
 
