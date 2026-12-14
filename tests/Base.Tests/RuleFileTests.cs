@@ -41,8 +41,8 @@ public partial class RuleFileTests
 
     // ---- CODE ----
 
-    // OCR-01, decision 564: the packages of the optional reading module, named by Base.Ocr alone
-    private static readonly string[] OcrPackages = ["RapidOcrNet", "Microsoft.ML.OnnxRuntime", "SkiaSharp", "SkiaSharp.NativeAssets.Linux.NoDependencies", "PdfPig"];
+    // OCR-01, decisions 564 and 740: the packages of the optional reading module, named by Base.Ocr alone (PDFtoImage draws a page, the owner's yes of 14 Dec)
+    private static readonly string[] OcrPackages = ["RapidOcrNet", "Microsoft.ML.OnnxRuntime", "SkiaSharp", "SkiaSharp.NativeAssets.Linux.NoDependencies", "PdfPig", "PDFtoImage"];
 
     [Fact]
     public void The_ocr_module_is_referenced_only_by_the_tests_and_an_app_that_opts_in()
