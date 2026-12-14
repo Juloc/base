@@ -4782,7 +4782,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 :is(.btn, .chip, .tab, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip { display: inline-flex; align-items: center; gap: var(--s2); }
-.btn.top-act:not(.no-icon), .head-more, .chip-x, .add-bar .plus, .person-button { display: inline-grid; place-items: center; }
+.btn.top-act:not(.no-icon), .chip-x, .add-bar .plus { display: inline-grid; place-items: center; }
 .btn.icon-only:not(.page-more-btn, .top-search, .top-filter) { place-items: center; }
 .add-bar .plus { width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }

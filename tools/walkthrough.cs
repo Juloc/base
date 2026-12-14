@@ -187,7 +187,7 @@ var skippedBehaviours = new List<string>();
         var at = $"{r.Page} @{r.Name}{(r.Script ? "" : " without script")}";
         void Fault(string what) => faults.Add((r.Page, $"{at}: {what}"));
         if (r.Failed) Fault($"did not open ({r.Note})");
-        if (r.Wide) Fault($"the page is {r.ScrollWidth} px wide in a window of {r.Width} px (MOBILE-02)");
+        if (r.Wide) Fault($"the page is {r.ScrollWidth} px wide in a window of {r.Width} px (MOBILE-02){(r.WideBy.Length > 0 ? "; furthest part: " + r.WideBy : "")}");
         if (r.Tables > 0) Fault("a table is wider than the window and no wrapper of its own holds it (MOBILE-02)");
         if (r.Script && r.Shift > ShiftLimit) Fault($"the layout jumped while loading (shift {r.Shift:0.000}, limit {ShiftLimit:0.00}; SHELL-02)");
         if (!r.Script && !r.Failed && !r.HasContent) Fault("the page shows nothing without script (PAGE-01)");
@@ -405,6 +405,17 @@ var skippedBehaviours = new List<string>();
                     const x = reach(e);
                     if (x) { outside.push(x); if (outside.length >= 6) break; }
                   }
+                  // which part makes a page wider than its window: the visible part that reaches furthest to the right (not in a scroller, not fixed), named so the fault can be found
+                  let wideBy = '';
+                  if (Math.max(d.scrollWidth, document.body ? document.body.scrollWidth : 0) > w + 1) {
+                    let best = w + 1;
+                    for (const e of document.body.querySelectorAll('*')) {
+                      if (e.closest('svg, template, [hidden], .sr-only, [popover]:not(:popover-open)') && e.tagName.toLowerCase() !== 'svg') continue;
+                      const q = e.getBoundingClientRect(); if (q.width === 0 || q.right <= best) continue;
+                      let clip = false; for (let p = e; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (p !== e && (ps.overflowX !== 'visible')) { clip = true; break; } if (ps.position === 'fixed' || ps.display === 'none') { clip = true; break; } }
+                      if (!clip) { best = q.right; wideBy = nameOf(e) + ' ends at ' + Math.round(q.right); }
+                    }
+                  }
                   // look check (owner's direction of 14 Dec): every button, chip, nav item and icon stays inside its nearest clipping parent (overflow hidden, clip, auto or scroll: on the clipped axis) and inside its nearest rounded parent;
                   // a part that sticks out is cut or drawn over a corner. Reported, never blocking (C-10).
                   const clipped = [];
@@ -467,7 +478,7 @@ var skippedBehaviours = new List<string>();
                     pending: parts.filter((e) => e.dataset.state !== 'done' && e.dataset.state !== 'failed').length, failed: parts.filter((e) => e.dataset.state === 'failed').length,
                     noLink: parts.filter((e) => { const a = e.querySelector('a.deferred-link'); if (!a) return true; const b = a.getBoundingClientRect(); return b.width === 0 || b.height === 0; }).length };
                   return JSON.stringify({ width: Math.max(d.scrollWidth, document.body ? document.body.scrollWidth : 0), view: w, shift: window.__shift || 0, shiftInfo: (window.__shiftInfo || []).join(' | ') + ' || font: ' + performance.getEntriesByType('resource').filter((e) => e.name.includes('.woff2')).map((e) => Math.round(e.startTime) + '-' + Math.round(e.responseEnd)).join(',') + ' paint: ' + performance.getEntriesByType('paint').map((e) => e.name + '@' + Math.round(e.startTime)).join(','), tables: loose, height: Math.max(d.scrollHeight, window.innerHeight),
-                    fills, outside, clipped, touching, rowHeights: tall, content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent, bare, deferred });
+                    fills, outside, clipped, wideBy, touching, rowHeights: tall, content: main.innerText.trim().length, title: document.title.trim().length > 0 && !!heading && heading.innerText.trim().length > 0, unsent, bare, deferred });
                 })()
                 """))!;
             current = null;
@@ -478,6 +489,7 @@ var skippedBehaviours = new List<string>();
             if ((r.Shift > ShiftLimit && Environment.GetEnvironmentVariable("WALK_SHIFTINFO") == "1") || Environment.GetEnvironmentVariable("WALK_SHIFTINFO") == "all") Console.Error.WriteLine($"shift {page} {view.Name} {r.Shift:0.000}: {(string)m["shiftInfo"]!}");
             r.FillCards = (int)m["fills"]!;
             r.Sticking.AddRange(m["outside"]!.AsArray().Select(n => (string)n!));
+            r.WideBy = (string)m["wideBy"]!;
             r.Clipped.AddRange(m["clipped"]!.AsArray().Select(n => (string)n!));
             r.Touching.AddRange(m["touching"]!.AsArray().Select(n => (string)n!));
             r.BadRows.AddRange(m["rowHeights"]!.AsArray().Select(n => (int)n!));
@@ -1638,6 +1650,8 @@ sealed class View(string page, string name, int width)
     public List<string> Sticking { get; } = [];
     /// <summary>Buttons, chips, nav items and icons that reach outside their clipping or rounded parent (look check, report only).</summary>
     public List<string> Clipped { get; } = [];
+    /// <summary>The part that reaches furthest right when the page is wider than its window.</summary>
+    public string WideBy { get; set; } = "";
     /// <summary>A tag, chip or badge with under 3 px to the text or part next to it on its line (KIT-06).</summary>
     public List<string> Touching { get; } = [];
     public List<int> BadRows { get; } = [];
