@@ -487,6 +487,22 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void The_look_polish_holds_icons_stroke_states_and_the_one_band_on_a_phone()
+    {
+        // the owner's look direction of 14 Dec (decision 761): a stroke of 2 or more with round ends, no size change by state, one band under the top bar on a phone
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        Assert.Matches(@"\n\.icon \{[^}]*stroke-width:\s*2;[^}]*stroke-linecap:\s*round;[^}]*stroke-linejoin:\s*round", styles);
+        Assert.DoesNotMatch(@"(^|\n)\.(icon|tab \.icon|btile \.icon)[^{]*\{[^}]*stroke-width:\s*1\.\d", styles);
+        Assert.Contains(".btn:hover, a.chip:hover, button.chip:hover", styles);                // the closing layer takes the lift off (a transform sticks out of a clipped row)
+        Assert.Matches(@"\.nav-item\[aria-current=""page""\][^{]*\{[^}]*font-weight:\s*560", styles);     // the same weight in every state
+        Assert.Contains(".list-bar:not(:has(.list-bar-chips", styles);   // an empty toolbar is not drawn on a phone
+        Assert.Contains(".top-filter", styles);
+        var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
+        Assert.Matches(@"--ok:\s*light-dark\(oklch\(0\.5\d 0\.1[5-9]", tokens);                       // a saturated green, no olive
+        Assert.Matches(@"--bg:\s*light-dark\([^;]*oklch\(from var\(--accent-base\) 0\.1[0-3]", tokens);  // near-black page in dark
+    }
+
+    [Fact]
     public void Buttons_keep_their_shape_and_text_in_the_chrome_cannot_be_selected()
     {
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
