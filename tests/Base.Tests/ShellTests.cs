@@ -148,15 +148,25 @@ public partial class ShellTests
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
         await kit.SeedItemsAsync(member.Id, 1);
 
-        // the menu of the app stays on every page (decision 488): no swapped menu, no way back to the app in it
-        foreach (var url in new[] { "/settings", "/settings/appearance", "/account", "/settings/ai-tools", "/settings/access-tokens", "/overview" })
+        // under the settings the side menu of a wide screen swaps (decision 745): "‹ app name" back to the first place of work, the settings page, the areas by group, the current one marked;
+        // the phone keeps its frame (no settings-mode class) and the list of areas on the settings page
+        foreach (var url in new[] { "/settings", "/settings/appearance", "/account", "/settings/ai-tools", "/settings/access-tokens" })
         {
             var html = await Page(kit, url, member);
             Assert.DoesNotContain("settings-mode", html);
-            Assert.DoesNotContain("nav-settings", html);
-            Assert.DoesNotContain("nav-back", html);
-            Assert.Contains("href=\"/overview\"", html);
+            var nav = Regex.Match(html, """<nav class="nav nav-settings".*?</nav>""", RegexOptions.Singleline).Value;
+            Assert.True(nav.Length > 0, url + ": the swapped menu");
+            Assert.Matches("""^<nav class="nav nav-settings" aria-label="[^"]+"><a class="nav-item nav-back" href="/overview">""", nav);
+            Assert.Contains("href=\"/settings/appearance\"", nav);
+            Assert.Contains("class=\"nav-label\"", nav);
+            Assert.DoesNotContain("href=\"/items\"", nav);                    // no place of work in it
+            Assert.Single(Regex.Matches(nav, "aria-current=\"page\""));
         }
+        Assert.Matches("""<a class="nav-item" href="/settings/appearance" data-nav="/settings/appearance" aria-current="page">""", await Page(kit, "/settings/appearance", member));
+        Assert.Matches("""<a class="nav-item" href="/settings" data-nav="/settings" aria-current="page">""", await Page(kit, "/settings", member));
+        var work = await Page(kit, "/overview", member);
+        Assert.DoesNotContain("nav-settings", work);
+        Assert.DoesNotContain("nav-back", work);
         // a sub page goes back to the settings
         Assert.Contains("class=\"shell-head has-back\"", await Page(kit, "/settings/appearance", member));
         Assert.Matches("""<a class="[^"]*" href="/settings"[^>]*aria-label""", await Page(kit, "/settings/appearance", member));
