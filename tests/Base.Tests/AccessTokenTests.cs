@@ -61,7 +61,7 @@ public class AccessTokenTests
     {
         var data = kit.App.Services.GetRequiredService<DataSources>();
         await using var sql = new SqlScope(data.Read);
-        return (await (reader ?? kit.App.Services.GetRequiredService<TokenCallerReader>()).ReadAsync(sql, token, TestContext.Current.CancellationToken)).Caller;
+        return (await (reader ?? kit.App.Services.GetRequiredService<TokenCallerReader>()).ReadAsync(sql, token, false, TestContext.Current.CancellationToken)).Caller;
     }
 
     private static async Task<DateTimeOffset?> TimeOf(TestDb db, string sql, params object?[] args) =>
@@ -420,7 +420,7 @@ public class AccessTokenTests
         var sessions = kit.App.Services.GetRequiredService<ICallerReader>();
         Assert.IsType<SessionAccess>(sessions);                 // the reader of the tokens is not the reader of the app
         await using var sql = new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read);
-        var browser = (await sessions.ReadAsync(sql, mia.Token, TestContext.Current.CancellationToken)).Caller!;
+        var browser = (await sessions.ReadAsync(sql, mia.Token, false, TestContext.Current.CancellationToken)).Caller!;
         Assert.Equal(Via.Browser, browser.Via);
         Assert.Null(browser.Client);
         Assert.False(browser.Approved);
@@ -587,8 +587,8 @@ public class AccessTokenTests
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where hash = $1", SessionTokens.Hash(adminsToken)));
         var sessions = kit.App.Services.GetRequiredService<ICallerReader>();
         await using var sql = new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read);
-        Assert.Null((await sessions.ReadAsync(sql, miasToken, TestContext.Current.CancellationToken)).Caller);
-        Assert.Null((await sessions.ReadAsync(sql, adminsToken, TestContext.Current.CancellationToken)).Caller);
+        Assert.Null((await sessions.ReadAsync(sql, miasToken, false, TestContext.Current.CancellationToken)).Caller);
+        Assert.Null((await sessions.ReadAsync(sql, adminsToken, false, TestContext.Current.CancellationToken)).Caller);
     }
 
     [Fact]
@@ -610,7 +610,7 @@ public class AccessTokenTests
         Assert.False(await Holds(caller with { Via = Via.Browser }));                     // as a session it is no session
         Assert.False(await Holds(caller with { Via = Via.Hub }));                         // a way in that is not built holds for nothing
         // a session caller made out of a token's id (or the reverse) holds for nothing either
-        var session = (await kit.App.Services.GetRequiredService<ICallerReader>().ReadAsync(new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read), mia.Token, ct)).Caller!;
+        var session = (await kit.App.Services.GetRequiredService<ICallerReader>().ReadAsync(new SqlScope(kit.App.Services.GetRequiredService<DataSources>().Read), mia.Token, false, ct)).Caller!;
         Assert.True(await Holds(session));
         Assert.False(await Holds(session with { Via = Via.Token }));
         Assert.False(await Holds(session with { SessionId = id }));
