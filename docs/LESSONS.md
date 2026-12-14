@@ -24,6 +24,10 @@ A lesson that keeps coming back becomes a rule.
 - **Every page load went through the service worker (14 December).** The worker handled each navigation itself, only to show the offline page, and starting it made each load slower. Now the worker turns on navigation preload and takes the preloaded answer first (decision 744). Pages are still never kept.
 - **A country rule in front of every route blocked an outside webhook (14 December).** Caddy's Germany-only rule stood before every route, and the webhook calls of a release service come from abroad, so a deploy got 403 for weeks. Now a route can exempt exactly one webhook path (POST only, the block list still applies). A new outside webhook needs this exemption, and a 403 on a deploy means: look at the country rule first.
 
+- **An app ran out of database connections (14 December, Finanzen).** Npgsql's default pool is 100 connections, and the app's database role was limited to 6, so a bank read waited on its own second connection. *Prevents it:* the pool size in `DB_CONNECTION` (`Maximum Pool Size`) is set from the role's connection limit; the installer of the docker app does so now.
+- **Every page load went through the service worker (until 2.0.1-dev.15).** `sw.js` took each navigation only to show an offline page, so a page waited for the worker to start. *Prevents it:* navigation preload (decision 744): the browser asks the server while the worker starts, and the worker uses that answer.
+- **A country rule in front of every route blocked outside webhooks (14 December).** Caddy's Germany-only rule also refused GitHub's webhook calls, so a release deploy got 403 for weeks without anyone noticing. *Prevents it:* a route can exempt exactly one webhook path (POST only, the block list still applies); a new outside webhook needs this exemption.
+
 ## The look
 
 - **A control ran out of the phone screen** (0.4.5). Four buttons in a dialog foot were wider than 375 px, and the arrow of a split button was cut off. *Prevents it:* look at every new control at 375 px before calling it done.
