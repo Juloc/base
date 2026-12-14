@@ -43,7 +43,7 @@ public class ReleaseCandidatePartsTests
         // on a phone (the container's narrow rule) the text leaves the row and the button is as wide as a finger needs; on a wide table nothing changes
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         var phone = css[css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)..];
-        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\) \{[^}]*min-width: var\(--control-h\)", phone);
+        Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\):is\(\.icon-only, :has\(> \.btn-text\)\) \{[^}]*min-width: var\(--control-h\)", phone);   // only an icon-only button or one with a .btn-text turns round; a plain word keeps its padding
         Assert.Matches(@"\.t-acts \.btn\.sm:not\(\.quiet\) \.btn-text \{ position: absolute;", phone);
         Assert.DoesNotContain("btn-text", css[..css.IndexOf("@container t-table (max-width: 639px) {\n  .table-wrap", StringComparison.Ordinal)]);
         // a first column that is content may break instead of ending in dots (opt in; the default stays one line)
