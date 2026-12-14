@@ -125,11 +125,10 @@ public partial class RuleFileTests
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
             Assert.Contains("extends HTMLElement", text);
         }
-        // the one exception, named here (step 6a): the module that registers the worker of an installable app is no part of a page; it registers /sw.js and offers a new version, with its texts from the attributes of its own tag
+        // the one exception, named here (step 6a): the module that registers the worker of an installable app is no part of a page; it only registers /sw.js (decision 742: no "new version" offer, no reload)
         var pwa = File.ReadAllText(scripts.Single(f => Path.GetFileName(f) == "pwa.js"));
         Assert.Contains("register('/sw.js')", pwa);
-        Assert.Contains("skip-waiting", pwa);
-        Assert.Contains("dataset.update", pwa);
+        Assert.DoesNotMatch(@"skip-waiting|postMessage|location\.reload|createElement|dataset", pwa);
         None(scripts, @"attachShadow", "shadow DOM: a part wraps working markup (CODE-06)");
         None(scripts, @"\bimport\s*\(|import\s[^;]*from\s+['""](?!\./)|\brequire\(|\bimportScripts\(", "an import of anything but a file beside it (CODE-06: no package, no other server)");
         None(scripts, @"\b(alert|confirm|prompt)\s*\(|\.showModal\(", "a browser dialog (DIALOG-01)", except: f => f.EndsWith("DialogHost.js", StringComparison.Ordinal));

@@ -170,9 +170,10 @@ public class ContractPwaTests
         Assert.DoesNotContain("caches.match('/')", worker);                      // no kept start page
         Assert.DoesNotMatch(@"isShell|SHELL", worker);                           // none of the 0.x list of kept paths
         Assert.DoesNotContain("/api", worker);
-        // a new worker waits until the person agrees (decision 78): skipWaiting is called in one place, on the message of the page
+        // a new worker takes over by itself (decision 742): skipWaiting once, at the end of its install, and no message of a page can steer it
         Assert.Single(Regex.Matches(worker, @"skipWaiting\(\)"));
-        Assert.Contains("if (e.data === 'skip-waiting') self.skipWaiting();", worker);
+        Assert.Contains(".then(() => self.skipWaiting()));", worker[worker.IndexOf("addEventListener('install'", StringComparison.Ordinal)..worker.IndexOf("addEventListener('activate'", StringComparison.Ordinal)]);
+        Assert.DoesNotContain("'skip-waiting'", worker);
         // everything the worker names exists
         foreach (var path in new[] { "/offline.html", $"/a/{buildId}/tokens.css", $"/a/{buildId}/kit.css" })
             Assert.Equal(HttpStatusCode.OK, (await kit.Client.GetAsync(path, TestContext.Current.CancellationToken)).StatusCode);
@@ -206,12 +207,14 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.Contains("<link rel=\"manifest\" href=\"/manifest.webmanifest\">", html);
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
-        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\" data-update=\"A new version is ready\\.\" data-update-now=\"Update\" data-close=\"Close\"></script>", html);
+        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", html);     // no texts: no "new version" offer (decision 742)
+        Assert.DoesNotContain("data-update", html);
         Assert.Equal(6, Regex.Matches(html, "<script").Count);                          // the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/c/Zone\\.js\"", html);
-        // the same words in German for a person who reads German
+        // in German the same: the module carries no words, because it shows nothing
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
-        Assert.Contains("data-update=\"Eine neue Version ist bereit.\" data-update-now=\"Aktualisieren\" data-close=\"Schließen\"", german);
+        Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", german);
+        Assert.DoesNotContain("Eine neue Version", german);
         // nobody signed in: the door has none of it
         var door = (await kit.VisitAsync("/sign-in", null)).Html;
         Assert.DoesNotContain("manifest", door);
