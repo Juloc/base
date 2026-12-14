@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.13 (on dev; the release will be 2.0.1)
+
+- **No more "A new version is ready" note: a new version arrives by itself at the next page load (decision 742, the owner's word).** The worker of an installable app takes over as soon as it is installed (`skipWaiting` at the end of its install) and asks nobody; `pwa.js` only registers `/sw.js` and never reloads a page the person is on. Nothing else had to change for it: pages are `no-store` and never kept by the worker, and the files are under the build id (`/a/<build id>/…`, `immutable`), so the next page load names the new files. Gone: the `.update-note` styles in `kit.css`, the texts `pwa.update` and `pwa.update_now`, the `data-update*` attributes of the `pwa.js` tag. An app with its own `wwwroot/sw.js` keeps its own worker.
+
 ## 2.0.1-dev.12 (on dev; the release will be 2.0.1)
 
 - **A row button with a plain word keeps its padding on a phone.** The phone rule that turns a row's main action into a round icon (`.t-acts .btn.sm`, MOBILE-02) now applies only to an icon-only button or one whose word is a `.btn-text` (that word is hidden for the eye and kept for a screen reader). A button an app writes with a plain word ("Entfernen", "Meins", "Sperren" in Caddy) kept the word but lost its padding, so the word was cut.
