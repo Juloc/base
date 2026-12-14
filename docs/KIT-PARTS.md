@@ -30,6 +30,7 @@ Rules of a part: markup from server C#, written for a page that works without sc
 | big header with a tile | K1 | `BigHeader` |
 | two fields side by side | K1 | `FieldPair` |
 | full-width button | exists | `Button.Wide`, `LinkButton.Wide` (shown in the field example) |
+| full-window part (a session over the whole window) | exists | the class `.full-window` in `kit.css` (decision 743) |
 | meter with a threshold mark | K1 | `Meter.Mark` (`Meter.MarkPercent` is the clamped position) |
 | field error state | exists | `FormControl` with a failed `FormState` ("A field in error") |
 | password reveal | K1 | `FormControl.Reveal()`: a plain button, turned on by `kit.js`; without script the field is the plain password field |

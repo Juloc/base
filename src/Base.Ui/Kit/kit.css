@@ -336,6 +336,8 @@ body:has(.action-bar, .selection-bar) .shell-main { padding-bottom: calc(var(--p
 .dd-value.none { color: var(--text-2); font-weight: 400; }
 .dd-button .icon { width: 18px; height: 18px; color: var(--text-2); transition: transform var(--dur) var(--ease); }
 .dd.open .dd-button .icon { transform: rotate(180deg); }
+/* a part that fills the whole window above the shell (a remote session, a terminal; decision 743): no margin, no rounded corner; toasts (written later) still lie over it */
+.full-window { position: fixed; inset: 0; z-index: 60; height: auto; min-height: 0; margin: 0; border-radius: 0; }
 .dd-scrim { display: none; position: fixed; inset: 0; z-index: 79; background: var(--scrim); }
 .dd-list {
   position: fixed; z-index: 80; display: flex; flex-direction: column; padding: 6px; border-radius: calc(16px * var(--r-k)); background: var(--surface); color: var(--text);
