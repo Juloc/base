@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.20 (on dev; the release will be 2.0.1)
+
+- **An app is told when a person changes: `IPersonChanged` (decision 749).** `services.AddSingleton<IPersonChanged, MyHook>()`; `ChangedAsync(PersonChange, ct)` gets the person id and the kind: `Blocked`, `Unblocked`, `RoleChanged` (old and new role), `PasswordChanged`, `SignedOutEverywhere`. Called after the change committed; a hook error is logged and changes nothing. `PeopleService` and `AccountService` take the hooks as a new optional last constructor parameter (`changed`). The silent rehash at sign-in and the first password of an invitation tell nothing. Nothing breaks.
+
 ## 2.0.1-dev.19 (on dev; the release will be 2.0.1)
 
 - **An app's own step right before the migrations: `BaseAppOptions.BeforeMigrations` (decision 748).** `Func<IReadOnlyList<string> pending, CancellationToken, Task>`: called once per start under the migrator's advisory lock, with the ids of the pending scripts, only when at least one is pending; an exception stops the start and nothing is applied. For a backup. The `Migrator` has the same as its new last constructor parameter `beforeMigrations`; the restore variants do not call it. A changed applied script is now refused before the step is called (and before any pending script runs). Nothing breaks.
