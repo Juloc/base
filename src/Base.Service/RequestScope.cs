@@ -67,7 +67,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
 
     /// <summary>
     /// The caller of the session token; asked once, the answer is kept. No token means no caller and no trip. <paramref name="renew"/> says this request may give the session a new cookie (<see cref="NewSessionToken"/>):
-    /// only a top-level page load passes true (decision 748), because only its answer surely carries the cookie to the browser; a stream, a door, a frame or a post never renews (they still move <c>last_seen</c>).
+    /// only a top-level page load passes true (decision 750), because only its answer surely carries the cookie to the browser; a stream, a door, a frame or a post never renews (they still move <c>last_seen</c>).
     /// </summary>
     public async ValueTask<Caller?> ResolveCallerAsync(string? sessionToken, CancellationToken ct, bool renew = false)
     {

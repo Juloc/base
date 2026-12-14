@@ -57,7 +57,7 @@ public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICa
 
         // rare: the cookie is due for renewal, or last_seen is old. The existing code does that on the write source (and sends the new value back);
         // the statement above already said who it is, so only the side effect and the new cookie value are taken from it.
-        // The cookie is renewed only when this request may (renew: a top-level page load, decision 748): a request whose answer may not reach the browser (a stream, a frame, a fetch) leaves the cookie alone, so a lost answer signs nobody out
+        // The cookie is renewed only when this request may (renew: a top-level page load, decision 750): a request whose answer may not reach the browser (a stream, a frame, a fetch) leaves the cookie alone, so a lost answer signs nobody out
         if (!renew && !stale) return new CallerRead(caller, null);           // due, but not on this request, and nothing to touch
         var renewed = await sessions.ResolveAsync(sessionToken, rotate: renew, ct);
         return renewed is null ? default : new CallerRead(caller, renewed.NewToken);

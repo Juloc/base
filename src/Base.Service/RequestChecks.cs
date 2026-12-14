@@ -117,7 +117,7 @@ public static class RequestChecks
         !request.Headers.TryGetValue("Sec-Fetch-Site", out var site) || site.ToString() == "same-origin";
 
     /// <summary>
-    /// Whether the browser says this request is a top-level page load (<c>Sec-Fetch-Mode: navigate</c> and <c>Sec-Fetch-Dest: document</c>): the one request whose answer surely carries a new session cookie to the browser (decision 748).
+    /// Whether the browser says this request is a top-level page load (<c>Sec-Fetch-Mode: navigate</c> and <c>Sec-Fetch-Dest: document</c>): the one request whose answer surely carries a new session cookie to the browser (decision 750).
     /// A browser that sends neither header counts as yes, as before; a frame, a fetch, a stream or a prefetch does not.
     /// </summary>
     public static bool IsTopLevelNavigation(HttpRequest request)

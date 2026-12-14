@@ -77,17 +77,28 @@ public class KitPartsTests
         Assert.True(after.Success, "a wide rule that gives the pill display: contents stands after the airy rule of the phone pill");
     }
 
-    // With the frame restored the wide bar is placed by its own rule; the leftover `.pill-act { margin-left: 2px }` of the airy block beats its `margin-inline: auto`,
-    // so it stood at the left edge of the content over the first column. It stands in the bottom right corner of the content, where no text starts.
+    // The owner's decision of 2026-12-14 ("Ja, base für alle"): the page's actions stand in the top bar and nothing floats over the content on a phone. The floating "+" and "⋮" (.pill-act) are gone from the sheet.
     [Fact]
-    public void On_a_wide_screen_the_actions_of_a_page_sit_at_the_corner_and_not_over_the_text()
+    public void The_page_actions_stand_in_the_top_bar_and_no_rule_of_the_floating_plus_is_left()
     {
         var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        var wide = System.Text.RegularExpressions.Regex.Match(css, @"\n  \.pill-act \{(?<body>[^}]*)\}");
-        Assert.True(wide.Success, "the wide rule of .pill-act");
-        Assert.DoesNotContain("margin-inline: auto", wide.Groups["body"].Value);
-        Assert.Contains("left: auto", wide.Groups["body"].Value);
-        Assert.Matches(@"right: var\(--s\d\)", wide.Groups["body"].Value);
+        foreach (var gone in new[] { "pill-act", "pill-add", "pill-more" }) Assert.DoesNotContain(gone, css);
+        var phone = System.Text.RegularExpressions.Regex.Match(css, @"\.btn\.top-act:not\(\.no-icon\) \{(?<body>[^}]*)\}");
+        Assert.True(phone.Success, "the main action is an icon button in the top bar");
+        Assert.Contains("border-radius: 50%", phone.Groups["body"].Value);
+        Assert.Matches(@"\.page-acts \{ display: none; \}", css);                       // the page's own head carries them on a computer only
+        Assert.Matches(@"\.action-bar\.sel-only \{ display: none; \}", css);            // the floating selection bar is not drawn on a phone
+    }
+
+    // The sticky search bar above a list had the float shadow: heavy, and doubled above a card on a computer. At the top of the page it has none; a hairline comes with the scroll.
+    [Fact]
+    public void The_list_bar_has_no_float_shadow()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        var rule = System.Text.RegularExpressions.Regex.Match(css, @"\n\.list-bar \{(?<body>[^}]*)\}");
+        Assert.True(rule.Success);
+        Assert.DoesNotContain("shadow-float", rule.Groups["body"].Value);
+        Assert.Contains("box-shadow: none", rule.Groups["body"].Value);
     }
 
     [Fact]
