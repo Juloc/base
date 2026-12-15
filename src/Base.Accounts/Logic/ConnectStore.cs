@@ -62,7 +62,7 @@ public sealed class ConnectStore(NpgsqlDataSource db, TimeProvider clock, AuditS
     }
 
     /// <summary>
-    /// The granter adds rights to a live link (decision 775), inside the write's transaction and under the lock of the origin, with no reconnect and no new key: only a live row (key not taken back) of this origin, only rights this app offers
+    /// The granter adds rights to a live link (decision 776), inside the write's transaction and under the lock of the origin, with no reconnect and no new key: only a live row (key not taken back) of this origin, only rights this app offers
     /// (<see cref="ConnectOptions.Scopes"/>, the same set the grant and the install are cut to; the row does not record more), only rights it does not hold yet. The rights only grow, the key and its hash stay as they are. One line <c>connect.widen</c>
     /// with the rights before and after (never a key), then <see cref="NotifyChangedAsync"/> in this transaction: if the hook throws, the widen is undone. Returns the row as it is now, or null when nothing changed (no such origin, taken back, nothing new that is allowed).
     /// </summary>

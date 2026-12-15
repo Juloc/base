@@ -156,7 +156,7 @@ public sealed class RevokeConnectedApp(ConnectStore store, AuditStore audit) : S
 }
 
 /// <summary>
-/// The rights a connected app declares for itself, as the hub knows them (JulOS: from its catalog), by the app's origin. The hub app registers one; the base registers none, so without it <see cref="WidenConnect"/> refuses every request (decision 775).
+/// The rights a connected app declares for itself, as the hub knows them (JulOS: from its catalog), by the app's origin. The hub app registers one; the base registers none, so without it <see cref="WidenConnect"/> refuses every request (decision 776).
 /// An origin that is not known, or an app that declares nothing, answers an empty list.
 /// </summary>
 public interface IDeclaredScopes
@@ -165,7 +165,7 @@ public interface IDeclaredScopes
 }
 
 /// <summary>
-/// The granter adds rights the app itself declares to a live link (a tap on a tile of the store): no reconnect, no new key, no write to the tables by the app (decision 775). It is a critical step by its danger (it hands out rights, so it is never a tool,
+/// The granter adds rights the app itself declares to a live link (a tap on a tile of the store): no reconnect, no new key, no write to the tables by the app (decision 776). It is a critical step by its danger (it hands out rights, so it is never a tool,
 /// TOOL-04) but asks no "Really?": the owner of the family chose one tap on 15 December 2026 for a right the app declared, and it is the one exception of AUTH-15. Only rights in both lists are added: the ones the hub's <see cref="IDeclaredScopes"/> says the app
 /// declares AND the ones this app offers (<see cref="ConnectOptions.Scopes"/>, checked again in <see cref="ConnectStore.WidenAsync"/>), and only to a live link, never a removal. Without a registered <see cref="IDeclaredScopes"/> every request is refused. A refusal, an unknown or
 /// taken-back origin, or nothing new that is allowed is not found (<c>connect.widen_none</c>) and changes nothing. The history gets <c>connect.widen</c> with the rights before and after, in the same transaction as the change and the granter's hook.

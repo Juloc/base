@@ -2354,7 +2354,7 @@ public class ConnectTests
         Assert.Contains("hook.burnt", await x.HistoryAsync());
     }
 
-    // ---- the granter widens a live link (decision 775) ----
+    // ---- the granter widens a live link (decision 776) ----
 
     /// <summary>Runs the service WidenConnect as a person (a scope of its own, the way a page or the JSON door would).</summary>
     private static async Task<Result<ConnectedApp>> WidenAsync(World w, string token, string origin, params string[] scopes)
