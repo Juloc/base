@@ -69,7 +69,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
         else
         {
             rows.Add(new ListRow(new Lead(Ic.Lock), new T("account.password"), new T("account.password_sub"), new LinkButton("/account/password", "common.change", ButtonKind.Outline)));
-            // a person without an authenticator (an app that signs in with a password alone, decision 766) can add one; one who has it can replace it and, in such an app, take it away
+            // a person without an authenticator (an app that signs in with a password alone, decision 767) can add one; one who has it can replace it and, in such an app, take it away
             if (_noAuthenticator)
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new T("account.totp_none"), new LinkButton("/account/authenticator", "account.totp_add", ButtonKind.Outline)));
             else if (options.PasswordOnly)

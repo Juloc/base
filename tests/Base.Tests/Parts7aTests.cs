@@ -541,6 +541,20 @@ public partial class Parts7aTests
     // ---- post button ----
 
     [Fact]
+    public void A_post_button_with_NewTab_opens_its_answer_in_a_new_tab_form_and_link_alike()
+    {
+        var html = R(new PostButton("/items/1/preview", "t.a") { NewTab = true, Fields = [("id", "1")] }, token: "tok");
+        Assert.StartsWith("<form method=\"post\" action=\"/items/1/preview\" target=\"_blank\" rel=\"noopener noreferrer\"><input type=\"hidden\" name=\"_token\"", html);
+        Assert.DoesNotContain("target", R(new PostButton("/items/1/preview", "t.a"), token: "tok"));
+        var ask = R(new PostButton("/items/1/forget", "t.b") { NewTab = true, ConfirmHref = "/items/1/forget-ask" });
+        Assert.Contains("href=\"/items/1/forget-ask\" target=\"_blank\" rel=\"noopener noreferrer\"", ask);
+        var confirming = R(new PostButton("/items/1/forget", "t.b") { NewTab = true, Confirms = "forget" }, token: "tok");
+        Assert.Contains("target=\"_blank\"", confirming);
+        Assert.Contains("name=\"_confirms\"", confirming);
+        NoScriptHooks(html + ask + confirming);
+    }
+
+    [Fact]
     public void A_post_button_is_a_form_with_the_token_hidden_values_and_one_button_or_a_link_to_the_page_that_asks_first()
     {
         var html = R(new PostButton("/items/1/resume", "t.a") { Kind = ButtonKind.Tonal, IconName = Ic.Refresh, Fields = [("id", "<1>"), ("next", "/list?a=1&b=2")], Name = "do", Value = "x\"y" }, token: "tok");

@@ -42,7 +42,7 @@ public sealed class InviteStore(NpgsqlDataSource db, TimeProvider clock)
 
     /// <summary>
     /// The same, with the app's hook run inside the transaction after the person became active (decision 401): an error it returns undoes the redeeming and is the result's error; a throw undoes it and goes on as it is. The value is false when somebody was faster.
-    /// With <paramref name="passwordOnlyHash"/> (<c>BaseAppOptions.PasswordOnly</c>, decision 766) the person's password is set in the same step and no authenticator is made: the person is active without one (<c>no_totp</c>) and no recovery code is left over.
+    /// With <paramref name="passwordOnlyHash"/> (<c>BaseAppOptions.PasswordOnly</c>, decision 767) the person's password is set in the same step and no authenticator is made: the person is active without one (<c>no_totp</c>) and no recovery code is left over.
     /// </summary>
     public async Task<Result<bool>> RedeemAsync(InviteRow invite, long totpStep, Func<SqlTx, ValueTask<Error?>>? inside, CancellationToken ct = default, string? passwordOnlyHash = null)
     {

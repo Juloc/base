@@ -165,7 +165,7 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
     }
 
     /// <summary>
-    /// The whole invitation in one step for an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 766): the invited person chooses a password, the link is used up, the person is active WITHOUT an authenticator (it can be added in the account)
+    /// The whole invitation in one step for an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the invited person chooses a password, the link is used up, the person is active WITHOUT an authenticator (it can be added in the account)
     /// and signed in. The same link, the same limit per address and the same hook as <see cref="FinishInviteAsync"/>; an app that does not set the option refuses.
     /// </summary>
     public async Task<Result<SignedIn>> JoinInviteAsync(string? token, string? password, string ip, string? userAgent, CancellationToken ct = default)

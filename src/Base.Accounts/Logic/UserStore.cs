@@ -118,7 +118,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         }, ct);
 
     /// <summary>
-    /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 766): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
+    /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
     /// False when the person is not a local, active one (any more) or has none.
     /// </summary>
     public Task<bool> RemoveTotpAsync(Guid id, Guid? keepSession, CancellationToken ct = default) =>
@@ -229,7 +229,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public async Task<bool> ConfirmImportedAsync(Guid id, long totpStep, CancellationToken ct = default) =>
         await db.ExecAsync("update users set totp_confirmed = true, imported = false, imported_at = null, totp_last_step = $2 where id = $1 and imported and not totp_confirmed and state = 'active' and totp_last_step < $2", ct, id, totpStep) == 1;
 
-    /// <summary>The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 766): the person is a normal one without an authenticator (the flag goes, no codes). False when somebody was faster or the person is not an imported one in setup.</summary>
+    /// <summary>The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the person is a normal one without an authenticator (the flag goes, no codes). False when somebody was faster or the person is not an imported one in setup.</summary>
     public Task<bool> ConfirmImportedPasswordOnlyAsync(Guid id, CancellationToken ct = default) =>
         db.InTransactionAsync(async (conn, tx) =>
         {

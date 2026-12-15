@@ -92,11 +92,34 @@ public class Parts102aTests
         var ok = UploadPaths.Read(Files(("site", "site/a.css", 3), ("site", "site/b.css", 3), ("other", "../x", 99)), "site", limits);
         Assert.True(ok.Ok);
         Assert.Equal(["site/a.css", "site/b.css"], ok.Value.Select(f => f.Path));                                   // a file of another field is not read
+        Assert.Equal(["site/a.css"], UploadPaths.Read(Files(("site", "", 0), ("site", "site/a.css", 3)), "site", limits).Value.Select(f => f.Path));   // an empty chooser's part is no file
         Assert.Equal("upload.path", UploadPaths.Read(Files(("site", "site/../x", 1)), "site", limits).Error!.Code);
         Assert.Equal("upload.too_many", UploadPaths.Read(Files(("site", "a", 1), ("site", "b", 1), ("site", "c", 1)), "site", limits).Error!.Code);
         Assert.Equal("upload.too_large", UploadPaths.Read(Files(("site", "a", 6), ("site", "b", 6)), "site", limits).Error!.Code);
         Assert.Equal("upload.double", UploadPaths.Read(Files(("site", "a", 1), ("site", "a", 1)), "site", limits).Error!.Code);
         Assert.True(UploadPaths.Read(Files(), "site").Ok);
+    }
+
+    [Fact]
+    public void A_files_and_folder_drop_writes_two_choosers_under_one_name_and_the_send_on_choose_mark()
+    {
+        var html = Render(new FileDrop("/up", "files") { FilesAndFolder = true, SendOnChoose = true, Id = "d" });
+        Assert.Contains("<input class=\"drop-input\" id=\"d\" type=\"file\" name=\"files\" multiple>", html);
+        Assert.Contains("<input class=\"drop-input drop-input-folder\" id=\"d-folder\" type=\"file\" name=\"files\" multiple webkitdirectory>", html);
+        Assert.Contains("<label class=\"btn go drop-pick\" for=\"d\">", html);
+        Assert.Contains("<label class=\"btn go drop-pick drop-pick-folder\" for=\"d-folder\">", html);
+        Assert.Contains("<span>Choose files</span>", html);
+        Assert.Contains("<span>Choose a folder</span>", html);
+        Assert.Contains("aria-label=\"Drop files or folders here\"", html);
+        Assert.Contains("data-both", html);
+        Assert.Contains("data-auto", html);
+        Assert.DoesNotContain("data-folder", html);
+        Assert.Equal(1, html.Split("webkitdirectory").Length - 1);                                                  // only the second input is a folder chooser
+        Assert.Contains("class=\"btn go drop-send\" type=\"submit\"", html);                                       // the button is there for a page without script
+        var plain = Render(new FileDrop("/up", "files") { Multiple = true });
+        Assert.DoesNotContain("data-both", plain);
+        Assert.DoesNotContain("data-auto", plain);
+        Assert.DoesNotContain("drop-input-folder", plain);
     }
 
     [Fact]
