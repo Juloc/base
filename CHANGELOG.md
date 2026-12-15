@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.34 (on dev; the release will be 2.0.1)
+
+- A new app appears by itself on the wall and the phone's home screen, also for a person who arranged their grid before (decision 771): new setting `desk.known` (`DeskState.Known`, the app ids the person had at their last save; none in desks stored before, which show no extra app); `Launcher.HomeSet` appends every app that is not known, in no folder and not already shown to the end of an arranged grid; every `ChangeDesk` save first makes such an app a favourite and then stores all current apps as known, so an icon the person removed stays removed. Needs `DeskOptions.Apps`; nothing breaks, nothing to do in an app.
+
 ## 2.0.1-dev.33 (on dev; the release will be 2.0.1)
 
 - New part `AppLead(name, symbol)` (decision 770, KIT-04): an app's themed icon (the symbol of the kit's icon set, or the first letter of the name for a null or unknown symbol) as the lead of a `ListRow`, also in `ListVariant.Tiles`, where it stays at the start of the tile instead of the corner (own class `app-lead`, the tiles rule leaves it). It writes the existing `AppIcon`. Catalogue example "Tiles with app icons".

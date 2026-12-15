@@ -88,6 +88,36 @@ public class DeskTests
         Assert.Equal(0, (await StateOf(kit, ann)).GetProperty("icons").GetArrayLength());
     }
 
+    [Fact]
+    public async Task An_app_new_to_an_arranged_desk_is_kept_on_it_by_the_next_save_and_a_removed_one_stays_removed()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var apps = new List<AppEntry> { new("todo", "Todo", "/icon.svg", "/"), new("notes", "Notes", "/icon.svg", "/") };
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Desk = new DeskOptions { Apps = _ => [.. apps] }, Connect = StartAppHost.ConnectDemo },
+            map: app => app.MapPages(t => t == typeof(DeskProbePage), typeof(DeskTests).Assembly));
+        var ann = await kit.AddPersonAsync("Test Ann", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        async Task<HttpStatusCode> Send(string json) => (await kit.Client.SendAsync(Change(kit, ann, json), ct)).StatusCode;
+        static string[] Strings(JsonElement e, string name) => e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Array ? [.. p.EnumerateArray().Select(x => x.GetString()!)] : [];
+
+        // an old desk (no Known) has none: the first save fills it with the apps of that moment
+        Assert.Empty(Strings(await StateOf(kit, ann), "known"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"favourite\",\"value\":\"todo\",\"on\":true}"));
+        Assert.Equal(["notes", "todo"], Strings(await StateOf(kit, ann), "known").Order());
+
+        // an app that is installed later is new: the next save of anything keeps it as a favourite at the end
+        apps.Add(new("nas", "NAS", "/icon.svg", "/"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"dock\",\"value\":\"left\"}"));
+        var state = await StateOf(kit, ann);
+        Assert.Equal(["todo", "nas"], Strings(state, "favourites"));
+        Assert.Contains("nas", Strings(state, "known"));
+
+        // taken off the wall it stays off: it is known and no longer comes back
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"favourite\",\"value\":\"nas\",\"on\":false}"));
+        Assert.Equal(HttpStatusCode.NoContent, await Send("{\"kind\":\"dock\",\"value\":\"bottom\"}"));
+        Assert.Equal(["todo"], Strings(await StateOf(kit, ann), "favourites"));
+    }
+
     private static string WinOf(string state) => "[{\"device\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"windows\":[{\"app\":\"todo\",\"href\":\"/\",\"x\":0.1,\"y\":0.1,\"w\":0.5,\"h\":0.5,\"state\":\"" + state + "\"}]}]";
 
     [Theory]
@@ -103,7 +133,7 @@ public class DeskTests
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
-        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.known", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
         Assert.All(DeskRules.All, r => Assert.Equal(SettingScope.Person, r.Scope));
 
         // the dock: three sides
