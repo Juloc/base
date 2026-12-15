@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
+
+- **`PostButton.NewTab` (decision 766):** the answer of the post opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"` on the form, or on the link when `ConfirmHref` is set); works without script. Replaces the stopgap `PreviewButton` of Pages.
+- **`FileDrop.FilesAndFolder` and `FileDrop.SendOnChoose` (decision 766):** one box with two choosers ("Dateien wählen" / "Ordner wählen": two inputs under the one field name, the second with `webkitdirectory`) that with script also takes dropped files and dropped folders (walked; every file keeps its path inside the folder, read with `UploadPaths.Read` as for `Folder`). `SendOnChoose` posts the form as soon as files are chosen or dropped and hides the button; without script the button stays. New text `drop.title_both` (en, de), data words `data-both` and `data-auto`, class `auto-send`. `UploadPaths.Read` skips a part with no name and no bytes (the chooser left empty). Nothing breaks.
+
 ## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
 
 - `b-dropdown` on a phone: the sheet opens without focusing its search field, so the keyboard no longer covers the list; a tap on the field (or a key typed on the button) still searches (decision 765). Nothing breaks.
