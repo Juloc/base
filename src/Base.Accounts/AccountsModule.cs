@@ -29,6 +29,8 @@ public static class AccountsModule
         services.AddSingleton<RowSecret>();                 // a secret of an app's own row, bound to its table and row (decision 582)
         services.AddSingleton<HubPeople>();                 // person to hub sub, the public read of the link (decision 579)
         services.AddSingleton<SessionStore>();
+        services.AddSingleton<FrameHandoverStore>();    // the one-time codes of the hand-over to an app in a cross-site frame (decision 759)
+        services.AddSingleton<FrameHandovers>();
         services.AddSingleton<SignInStepStore>();       // the pending second step of a sign-in (AUTH-06, decision 417)
         services.AddSingleton<RememberedDeviceStore>();     // the devices a person asked the sign-in to remember for 30 days (AUTH-18, decision 419)
         services.AddSingleton<AccessTokenStore>();
@@ -64,7 +66,7 @@ public static class AccountsModule
 }
 
 /// <summary>Once an hour: removes sessions that have run out and tokens that ended long ago, and forgets old lockout counters.</summary>
-internal sealed class SessionPurgeWorker(SessionStore sessions, AccessTokenStore tokens, SignInStepStore signInSteps, RememberedDeviceStore devices, LoginLimiter limiter, UserStore users, AccountOptions accountOptions, TimeProvider clock, ILogger<SessionPurgeWorker> log) : BackgroundService
+internal sealed class SessionPurgeWorker(SessionStore sessions, FrameHandoverStore handovers, AccessTokenStore tokens, SignInStepStore signInSteps, RememberedDeviceStore devices, LoginLimiter limiter, UserStore users, AccountOptions accountOptions, TimeProvider clock, ILogger<SessionPurgeWorker> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -73,7 +75,7 @@ internal sealed class SessionPurgeWorker(SessionStore sessions, AccessTokenStore
         {
             do
             {
-                try { await sessions.PurgeAsync(stoppingToken); await tokens.PurgeAsync(stoppingToken); await signInSteps.PurgeAsync(stoppingToken); await devices.PurgeAsync(stoppingToken); await users.ExpireImportsAsync(clock.GetUtcNow() - accountOptions.ImportWindow, stoppingToken); limiter.Sweep(); }
+                try { await sessions.PurgeAsync(stoppingToken); await handovers.PurgeAsync(stoppingToken); await tokens.PurgeAsync(stoppingToken); await signInSteps.PurgeAsync(stoppingToken); await devices.PurgeAsync(stoppingToken); await users.ExpireImportsAsync(clock.GetUtcNow() - accountOptions.ImportWindow, stoppingToken); limiter.Sweep(); }
                 catch (Exception e) when (!stoppingToken.IsCancellationRequested) { log.LogWarning(e, "Removing old sessions failed; it is tried again in an hour"); }
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));

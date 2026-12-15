@@ -33,8 +33,13 @@ public class HubWindowTests
         Assert.Contains("window.top === window", js);                                   // never in a frame of a desk
         Assert.Contains("(display-mode: ${m})", js);
         Assert.Contains("if (!installed()) return;", js);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(js, @"window\.open\("));
-        Assert.True(js.IndexOf("window.open(", StringComparison.Ordinal) > js.IndexOf("addEventListener('submit'", StringComparison.Ordinal), "a window opens only from the person's press");
+        // two windows only: the installed app's (decision 749) and the one a frame of another site's desk opens (decision 759), each inside a submit handler (the person's press)
+        var opens = System.Text.RegularExpressions.Regex.Matches(js, @"window\.open\(");
+        Assert.Equal(2, opens.Count);
+        var submits = System.Text.RegularExpressions.Regex.Matches(js, @"addEventListener\('submit'");
+        Assert.Equal(2, submits.Count);
+        Assert.All(opens, o => Assert.True(o.Index > submits[0].Index, "a window opens only from the person's press"));
+        Assert.True(opens[1].Index > submits[1].Index, "the frame's window opens only from the person's press");
         Assert.Contains("!p.startsWith('//')", js);                                     // the next stop is a path of this server
         // where the hub is the only way, an installed app waits for the press: a window opened without one is blocked
         Assert.Contains("this.querySelector('b-hubwindow')", Repo.Read("src", "Base.Ui", "Components", "AutoStart", "AutoStart.js"));

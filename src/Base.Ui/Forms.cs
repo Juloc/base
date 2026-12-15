@@ -142,6 +142,9 @@ public sealed class PageResult
     /// <summary>The value of the session cookie to set with a redirect (a sign-in); never rendered and never logged.</summary>
     internal string? SessionToken { get; private init; }
 
+    /// <summary>The <see cref="SessionToken"/> is the value of the FRAMED session cookie (<c>SameSite=None</c>, <c>Partitioned</c>, AUTH-02, decision 759), not the normal one.</summary>
+    internal bool Framed { get; private init; }
+
     /// <summary>The token of the pending second step of a sign-in to put into its cookie with a redirect (<see cref="NextStep"/>); never rendered and never logged.</summary>
     internal string? StepToken { get; private init; }
 
@@ -172,6 +175,14 @@ public sealed class PageResult
     public static PageResult SignedIn(string to, string sessionToken, string? hintKey = null, string? deviceToken = null) =>
         RequestChecks.IsLocalPath(to) && !string.IsNullOrEmpty(sessionToken)
             ? new(Kind.Redirect, to, hintKey) { SessionToken = sessionToken, ClearStep = true, DeviceToken = string.IsNullOrEmpty(deviceToken) ? null : deviceToken }
+            : throw new ArgumentException("A sign-in goes to a path of this server and brings a session.", nameof(to));
+
+    /// <summary>
+    /// The hand-over of a session to an app in a cross-site frame succeeded (decision 759, AUTH-02): 303 to a page of this server and the FRAMED session cookie with it. The pipeline owns the cookie and its attributes; the page only hands over the value the service returned.
+    /// </summary>
+    public static PageResult SignedInFramed(string to, string sessionToken) =>
+        RequestChecks.IsLocalPath(to) && !string.IsNullOrEmpty(sessionToken)
+            ? new(Kind.Redirect, to) { SessionToken = sessionToken, Framed = true }
             : throw new ArgumentException("A sign-in goes to a path of this server and brings a session.", nameof(to));
 
     /// <summary>

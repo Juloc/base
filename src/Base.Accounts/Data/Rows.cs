@@ -13,7 +13,7 @@ public sealed record SessionIdentity(Guid UserId, string UserName, string[] Role
     public bool ViaHub => HubSid is not null;
 }
 
-public sealed record SessionListItem(Guid Id, bool Current, DateTimeOffset CreatedAt, DateTimeOffset LastSeen, string? UserAgent, string? Ip);
+public sealed record SessionListItem(Guid Id, bool Current, DateTimeOffset CreatedAt, DateTimeOffset LastSeen, string? UserAgent, string? Ip, bool Framed = false);
 
 public sealed record InviteRow(Guid Id, Guid UserId, DateTimeOffset ExpiresAt, string? CreatedBy = null);
 

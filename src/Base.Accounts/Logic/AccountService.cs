@@ -474,6 +474,9 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     /// <summary>What the hub needs to end its own session without asking (the ID token it gave this session), or null.</summary>
     public Task<string?> HubHintAsync(SessionIdentity who, CancellationToken ct = default) => who.ViaHub ? sessions.HubHintAsync(who.Id, ct) : Task.FromResult<string?>(null);
 
+    /// <summary>Whether this session was made by a hand-over for an app in a cross-site frame (decision 759): its sign-out does not go on to the hub (the desk that frames the app stays as it is).</summary>
+    public Task<bool> IsFramedSessionAsync(Guid sessionId, CancellationToken ct = default) => sessions.IsFramedAsync(sessionId, ct);
+
     public Task<SessionIdentity?> ResolveSessionAsync(string token, bool rotate, CancellationToken ct = default) => sessions.ResolveAsync(token, rotate, ct);
 
     public async Task LogoutAsync(SessionIdentity who, string ip, CancellationToken ct = default)

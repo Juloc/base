@@ -9,7 +9,10 @@ namespace Base.Service;
 /// </summary>
 public sealed record AppId(string Value);
 
-/// <summary>The cookies of the page pipeline: the rules of AUTH-02 (HttpOnly, SameSite=Strict, over https Secure with the prefix <c>__Host-</c>) in one place.</summary>
+/// <summary>
+/// The cookies of the page pipeline: the rules of AUTH-02 (HttpOnly, SameSite=Strict, over https Secure with the prefix <c>__Host-</c>) in one place. The one exception is the framed session cookie (decision 759): <c>SameSite=None</c> and
+/// <c>Partitioned</c>, made only after a hand-over in a window of a desk, read only as <see cref="ReadSession"/> says.
+/// </summary>
 public static class Cookies
 {
     public const int SessionDays = 30;
@@ -19,6 +22,65 @@ public static class Cookies
 
     public static string SessionName(AppId app, bool https) => Name(app, "sid", https);
     public static string HintName(AppId app, bool https) => Name(app, "hint", https);
+
+    /// <summary>The cookie of a session that was made by a hand-over for an app in a cross-site frame of a desk (decision 759, AUTH-02): the one session cookie that is not <c>SameSite=Strict</c>.</summary>
+    public static string FramedName(AppId app, bool https) => Name(app, "fsid", https);
+
+    /// <summary>The loop guard of the silent sign-in through the hub (decision 758): set when a silent try starts, so a second one does not start inside <see cref="SilentMinutes"/> minutes.</summary>
+    public static string SilentName(AppId app, bool https) => Name(app, "hubsilent", https);
+
+    public const int SilentMinutes = 2;
+
+    /// <summary>
+    /// The framed session cookie (AUTH-02, decision 759): HttpOnly, over https Secure and with the prefix <c>__Host-</c>, <c>SameSite=None</c> and <c>Partitioned</c>: the browser keeps it apart for each top-level site, so the desk of the hub gets its own and no
+    /// other site that frames the app can see it. It is made only by the hand-over (<c>/sign-in/frame</c>) and written again only on a frame navigation.
+    /// </summary>
+    public static CookieOptions FramedOptions(HttpRequest request, TimeSpan maxAge)
+    {
+        var options = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = request.IsHttps,
+            SameSite = SameSiteMode.None,
+            Path = "/",
+            MaxAge = maxAge,
+            IsEssential = true,
+        };
+        options.Extensions.Add("Partitioned");
+        return options;
+    }
+
+    /// <summary>HttpOnly, SameSite=Lax (the hub's answer is a top-level GET from another site), Secure over https, two minutes: the guard of <see cref="SilentName"/>.</summary>
+    public static CookieOptions SilentOptions(HttpRequest request) => new()
+    {
+        HttpOnly = true,
+        Secure = request.IsHttps,
+        SameSite = SameSiteMode.Lax,
+        Path = "/",
+        MaxAge = TimeSpan.FromMinutes(SilentMinutes),
+        IsEssential = true,
+    };
+
+    /// <summary>Which cookie a request's session came from: the value, and whether it is the framed one.</summary>
+    public readonly record struct SessionRead(string? Value, bool Framed);
+
+    /// <summary>
+    /// The session cookie of a request (AUTH-02): the normal one first. The framed one only when there is no normal one and the browser says the request is of this origin (<c>Sec-Fetch-Site</c> <c>same-origin</c> or <c>none</c>) or loads a frame
+    /// (<c>Sec-Fetch-Dest: iframe</c>); never on a cross-site request that is no frame navigation, and never when the browser says nothing (it could be anything).
+    /// </summary>
+    public static SessionRead ReadSession(AppId app, HttpRequest request)
+    {
+        if (request.Cookies.TryGetValue(SessionName(app, request.IsHttps), out var normal) && !string.IsNullOrEmpty(normal)) return new(normal, false);
+        if (FramedReadable(request) && request.Cookies.TryGetValue(FramedName(app, request.IsHttps), out var framed) && !string.IsNullOrEmpty(framed)) return new(framed, true);
+        return default;
+    }
+
+    private static bool FramedReadable(HttpRequest request)
+    {
+        var h = request.Headers;
+        return (h.TryGetValue("Sec-Fetch-Site", out var site) && site.ToString() is "same-origin" or "none")
+            || (h.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "iframe");
+    }
 
     /// <summary>The cookie of the language the device used last (decision 553): set when signing out, read by the sign-in page that follows, so it speaks the language the person had. It holds only a language of the app (<c>de</c>, <c>en</c>, further ones the app offers), no secret.</summary>
     public static string LanguageName(AppId app, bool https) => Name(app, "lang", https);
@@ -125,6 +187,32 @@ public static class RequestChecks
         var h = request.Headers;
         return (!h.TryGetValue("Sec-Fetch-Mode", out var mode) || mode.ToString() == "navigate")
             && (!h.TryGetValue("Sec-Fetch-Dest", out var dest) || dest.ToString() == "document");
+    }
+
+    /// <summary>The browser says this request loads a frame: <c>Sec-Fetch-Mode: navigate</c> and <c>Sec-Fetch-Dest: iframe</c> (decision 759: the one request, besides a top-level page load, that renews the framed cookie).</summary>
+    public static bool IsFrameNavigation(HttpRequest request) =>
+        request.Headers.TryGetValue("Sec-Fetch-Mode", out var mode) && mode.ToString() == "navigate" && request.Headers.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "iframe";
+
+    /// <summary>The browser says this request is a speculative load (a prefetch or a prerender), which never starts a sign-in (decision 758).</summary>
+    public static bool IsPrefetch(HttpRequest request) =>
+        (request.Headers.TryGetValue("Sec-Purpose", out var purpose) && purpose.ToString().Contains("prefetch", StringComparison.OrdinalIgnoreCase))
+        || (request.Headers.TryGetValue("Purpose", out var old) && old.ToString().Contains("prefetch", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>The browser says this GET loads a frame of ANOTHER site (<c>Sec-Fetch-Dest: iframe</c> and <c>Sec-Fetch-Site: cross-site</c>): the page cannot start a flow by itself there (decision 759).</summary>
+    public static bool IsCrossSiteFrame(HttpRequest request) =>
+        request.Headers.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "iframe" && request.Headers.TryGetValue("Sec-Fetch-Site", out var site) && site.ToString() == "cross-site";
+
+    /// <summary>
+    /// Whether the browser says this GET is one the sign-in may start silently for (decision 758): a top-level document, or a frame of the same site (never a frame of another site, never a fetch, a stream or a prefetch). A browser that says nothing is not asked:
+    /// a tool or a link checker must not be sent to the hub.
+    /// </summary>
+    public static bool IsSilentCandidate(HttpRequest request)
+    {
+        if (!HttpMethods.IsGet(request.Method) || IsPrefetch(request)) return false;
+        var h = request.Headers;
+        if (!h.TryGetValue("Sec-Fetch-Dest", out var dest)) return false;
+        if (h.TryGetValue("Sec-Fetch-Mode", out var mode) && mode.ToString() != "navigate") return false;
+        return dest.ToString() == "document" || (dest.ToString() == "iframe" && h.TryGetValue("Sec-Fetch-Site", out var site) && site.ToString() != "cross-site");
     }
 
     /// <summary>The form token equals the session's, compared in constant time.</summary>

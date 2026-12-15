@@ -184,9 +184,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var request = ctx.Request;
         var client = ctx.RequestServices.GetService<IClientReader>()?.Read(ctx) ?? new ClientInfo(ctx.Connection.RemoteIpAddress?.ToString() ?? "?", request.Headers.UserAgent.ToString(), ClientInfo.Plain(ctx.Connection.RemoteIpAddress), Host: ClientInfo.HostOf(request));
         scope.SetClient(client with { Device = DeviceMark.Read(request, app) });
-        var caller = await scope.ResolveCallerAsync(request.Cookies[Cookies.SessionName(app, request.IsHttps)], ctx.RequestAborted, renew);
+        var read = Cookies.ReadSession(app, request);
+        // the framed cookie (decision 759) is also renewed on a frame navigation: in a frame of a desk there is no top-level page load to do it
+        var caller = await scope.ResolveCallerAsync(read.Value, ctx.RequestAborted, renew || (read.Framed && HttpMethods.IsGet(request.Method) && RequestChecks.IsFrameNavigation(request)));
         if (scope.NewSessionToken is { } fresh)
-            ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+        {
+            if (read.Framed) ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), fresh, Cookies.FramedOptions(request, TimeSpan.FromDays(Cookies.SessionDays)));
+            else ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+        }
         return caller;
     }
 
@@ -251,6 +256,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             if (pc.StepUp is { } confirm) { SeeOther(ctx, scope, ConfirmAddress(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent(), confirm, null), t0, t1); return; }
             if (pc.Error is { } failed) { await Plain(ctx, failed, caller); return; }
             if (pc.RedirectTo is { } to) { SeeOther(ctx, scope, to, t0, t1); return; }
+            if (pc.AwayTo is { } away) { Found(ctx, scope, away, t0, t1); return; }
             if (pc.Answered is { } file) { await AnswerFileAsync(ctx, scope, file, t0, t1); return; }
             var t2 = Stopwatch.GetTimestamp();
             // back from the confirm page: the form shows what was typed before the step-up asked for a proof (once)
@@ -451,10 +457,14 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
             case PageResult.Kind.Redirect:
                 if (result.SessionToken is { } session)
-                    ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+                {
+                    if (result.Framed) ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), session, Cookies.FramedOptions(request, TimeSpan.FromDays(Cookies.SessionDays)));
+                    else ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+                }
                 else if (result.EndSession)
                 {
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
+                    ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), "", Cookies.FramedOptions(request, TimeSpan.Zero));         // both (decision 759)
                     // nothing of the signed-out person stays in this browser (decision 615): storage (local and session storage, IndexedDB, service workers, Cache Storage) and the HTTP cache of this origin; the cookies stay (the device and language cookies belong to the device)
                     ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
                     // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of one of the app's languages, nothing else
@@ -749,6 +759,15 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
 
     /// <summary>The request header of a fetch made by the dialog script; <c>X-Base-Probe</c> asks for a page without reading the hint.</summary>
     internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
+
+    /// <summary>A 302 to another server (<see cref="PageContext.Away"/>, a get): the silent sign-in through the hub (decision 758).</summary>
+    private static void Found(HttpContext ctx, RequestScope scope, string to, long t0, long t1)
+    {
+        ctx.Response.StatusCode = StatusCodes.Status302Found;
+        ctx.Response.Headers.Location = to;
+        ctx.Response.Headers.CacheControl = "no-store";
+        SetCounts(ctx, scope, 0, t0, t1);
+    }
 
     private static void SeeOther(HttpContext ctx, RequestScope scope, string to, long t0, long t1)
     {
