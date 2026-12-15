@@ -247,7 +247,7 @@ public static class BaseApp
         var info = app.Services.GetRequiredService<AppInfo>();
         log.LogInformation("{Name} {Version} (base {Base})", info.Name, info.Version, info.BaseVersion);
         await Database.MigrateWithRetryAsync(app.Services.GetRequiredService<Migrator>(), log);
-        // a person without an authenticator can sign in only while BaseAppOptions.PasswordOnly is on: the rows follow the option at every start (decision 767)
+        // a person without an authenticator can sign in only while BaseAppOptions.PasswordOnly is on: the rows follow the option at every start (decision 769)
         var passwordOnly = app.Services.GetRequiredService<AccountOptions>().PasswordOnly;
         var passwordOnlyChanged = await app.Services.GetRequiredService<UserStore>().ApplyPasswordOnlyAsync(passwordOnly);
         if (passwordOnlyChanged > 0) log.LogWarning("PasswordOnly is {State}: {Count} person(s) without an authenticator changed (they can sign in only while it is on).", passwordOnly, passwordOnlyChanged);

@@ -124,6 +124,17 @@ public partial class ComponentTests
         Assert.Contains("<span class=\"action-bar-text\">Alpha &lt;&amp;&gt;</span><a class=\"btn ghost\" href=\"/x\">Beta</a></div>", html);
     }
 
+    [Fact]
+    public void A_foot_bar_has_a_spacer_the_first_action_first_the_text_between_and_is_no_action_bar_for_the_frame()
+    {
+        var back = new LinkButton("/back", "t.a", ButtonKind.Quiet); var next = new LinkButton("/next", "t.b", ButtonKind.Primary);
+        Assert.Equal("<div class=\"foot-bar-space\" aria-hidden=\"true\"></div><div class=\"action-bar float-bar foot-bar\" role=\"region\" aria-label=\"Actions\"><a class=\"btn ghost\" href=\"/back\">Alpha &lt;&amp;&gt;</a><a class=\"btn go\" href=\"/next\">Beta</a></div>",
+            Render(new FootBar(null, back, next)));
+        Assert.Contains("href=\"/back\">Alpha &lt;&amp;&gt;</a><span class=\"action-bar-text\">Mitte</span><a class=\"btn go\" href=\"/next\">Beta</a></div>", Render(new FootBar(new Text("Mitte"), back, next)));
+        // the frame (PageHost) collects only ActionBar into the top bar, so a FootBar stays where the page wrote it
+        Assert.False((object)new FootBar(null, back) is ActionBar);
+    }
+
     // ---- buttons ----
 
     [Fact]

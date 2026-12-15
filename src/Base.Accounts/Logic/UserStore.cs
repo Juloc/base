@@ -118,7 +118,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         }, ct);
 
     /// <summary>
-    /// Makes the rows say what the app's option says, once at every start (<c>BaseAppOptions.PasswordOnly</c>, decision 767; the one place the option meets the data, so every query that asks <c>totp_confirmed</c> follows it): a person without an authenticator
+    /// Makes the rows say what the app's option says, once at every start (<c>BaseAppOptions.PasswordOnly</c>, decision 769; the one place the option meets the data, so every query that asks <c>totp_confirmed</c> follows it): a person without an authenticator
     /// (<c>no_totp</c>) is one who can sign in only while the option is on. With it OFF their <c>totp_confirmed</c> goes false: they no longer count as able to sign in (not for the first setup, not as an administrator, AUTH-09, AUTH-12), their sessions and tokens end, and
     /// the setup code or the emergency access (AUTH-16) opens when nobody else is left. With it ON again the rows come back as they were (their sessions and tokens do not). The passkey path is not touched, but it asks the same flag (<see cref="UserRow.CanSignInLocally"/>), so such a person has no passkey sign-in while the option is off. Returns how many rows changed.
     /// </summary>
@@ -133,7 +133,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         }, ct);
 
     /// <summary>
-    /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
+    /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 769): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
     /// False when the person is not a local, active one (any more) or has none.
     /// </summary>
     public Task<bool> RemoveTotpAsync(Guid id, Guid? keepSession, CancellationToken ct = default) =>
@@ -244,7 +244,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public async Task<bool> ConfirmImportedAsync(Guid id, long totpStep, CancellationToken ct = default) =>
         await db.ExecAsync("update users set totp_confirmed = true, imported = false, imported_at = null, totp_last_step = $2 where id = $1 and imported and not totp_confirmed and state = 'active' and totp_last_step < $2", ct, id, totpStep) == 1;
 
-    /// <summary>The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the person is a normal one without an authenticator (the flag goes, no codes). False when somebody was faster or the person is not an imported one in setup.</summary>
+    /// <summary>The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 769): the person is a normal one without an authenticator (the flag goes, no codes). False when somebody was faster or the person is not an imported one in setup.</summary>
     public Task<bool> ConfirmImportedPasswordOnlyAsync(Guid id, CancellationToken ct = default) =>
         db.InTransactionAsync(async (conn, tx) =>
         {

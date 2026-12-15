@@ -17,7 +17,7 @@ public static class AccountsModule
     /// <param name="fixedSetupCode">Only for tests: a known setup code instead of a random one.</param>
     /// <param name="roles">The roles of the app (default: admin and member).</param>
     /// <param name="importValidFor">How long an imported person can still move over with the old password (decision 757); null: 30 days.</param>
-    /// <param name="passwordOnly">A right password alone signs in a person without an authenticator (<c>BaseAppOptions.PasswordOnly</c>, AUTH-06, decision 767); default: a second factor is always required.</param>
+    /// <param name="passwordOnly">A right password alone signs in a person without an authenticator (<c>BaseAppOptions.PasswordOnly</c>, AUTH-06, decision 769); default: a second factor is always required.</param>
     /// <param name="registration">Set when the app takes people in by itself (decision 401): the setting, <c>/register</c>, invitations by members and the approval exist only then.</param>
     public static IServiceCollection AddBaseAccounts(this IServiceCollection services, string issuer, string secretKey, string? fixedSetupCode = null, IReadOnlyList<AppRole>? roles = null, RegistrationOptions? registration = null, TimeSpan? importValidFor = null, bool passwordOnly = false)
     {

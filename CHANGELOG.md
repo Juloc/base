@@ -4,9 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.32 (on dev; the release will be 2.0.1)
+
+- `BaseAppOptions.PasswordOnly` (default `false`, decision 769, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and neither the invitation (the password finishes it) nor the first sign-in of an imported person forces one; the account adds or removes it (with the current password). New texts `account.totp_add`, `account.totp_none`, `account.totp_remove*`, `invite.intro_password`, `history.totp.removed`, `err.totp.*`, `err.invite.order` (en and de). With the option off again, people without an authenticator no longer count as able to sign in (applied at every start). New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.
+
 ## 2.0.1-dev.31 (on dev; the release will be 2.0.1)
 
-- `BaseAppOptions.PasswordOnly` (default `false`, decision 767, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and neither the invitation (the password finishes it) nor the first sign-in of an imported person forces one; the account adds or removes it (with the current password). New texts `account.totp_add`, `account.totp_none`, `account.totp_remove*`, `invite.intro_password`, `history.totp.removed`, `err.totp.*`, `err.invite.order` (en and de). With the option off again, people without an authenticator no longer count as able to sign in (applied at every start). New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.
+- New part `FootBar(IComponent? text, params IComponent[] actions)` for the foot of a step flow (decision 768): first action left (Zurück), optional text in the middle, the main action right; fixed above the tab pill on a phone, at the foot of the content on a wide screen, never moved into the top bar by the frame, with a spacer so the last line scrolls clear (classes `foot-bar`, `foot-bar-space` in kit.css). Apps replace their own copies of this bar. Nothing breaks.
+- Look change, the owner's choice (decision 767): on a phone (up to 599 px) the step bar `.flow-steps` fits in one line without scrolling; done and coming steps show only their round mark (name stays for screen readers), the current step shows mark and name. Wide screens are unchanged. Nothing breaks.
 
 ## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
 

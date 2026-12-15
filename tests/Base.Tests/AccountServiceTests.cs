@@ -338,7 +338,7 @@ public class AccountServiceTests
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from users"));
     }
 
-    // ---- BaseAppOptions.PasswordOnly (AUTH-06, decision 767) ----
+    // ---- BaseAppOptions.PasswordOnly (AUTH-06, decision 769) ----
 
     [Fact]
     public async Task With_PasswordOnly_a_right_password_alone_signs_a_person_without_an_authenticator_in_and_a_person_with_one_is_still_asked()

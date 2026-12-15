@@ -730,7 +730,7 @@ For an app that moves onto the base with people of its own, whose passwords are 
 6. **If the people never sign in,** the import still closes the first setup (AUTH-09: an account that is not blocked can sign in), and an app whose imported people have all gone stale has no administrator who can sign in. The way back is the emergency access (see "If nobody can sign in", decision 384, AUTH-16): it makes a new local administrator, who then invites the others.
 7. **A person of the hub** (JulOS) is unchanged: the hub sign-in needs none of this.
 
-## An app that signs in with a password alone (`BaseAppOptions.PasswordOnly`, decision 767, AUTH-06)
+## An app that signs in with a password alone (`BaseAppOptions.PasswordOnly`, decision 769, AUTH-06)
 
 For an app that must work without a hub or another central sign-in and whose owner chose a right name and password alone. Default `false`: every app that does not set it asks for a second factor, as before.
 
@@ -991,6 +991,8 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 **The person menu (decision 487, UI-14).** The foot of the side menu holds the settings place and a person button that opens `#foot-menu` (a popover): Account, Look, Sign out.
 
 **Settings inside the app's menu (decision 488, UI-12).** An app's `/settings` page writes `new SettingsAreas()` (the areas as sections, personal first, then Administration); a place can stand under another one (`Place.Parent`); a page under the settings gets the way back to `/settings` from the frame; `new ActionBar(...) { Pill = true, ShowOnChangeOf = "form-id" }` shows Save and Cancel only after a change.
+
+**The foot of a step flow (decision 768).** `new FootBar(text, back, main)` (`text` may be null) at the end of a step's page: the first action left ("Back"), the text between, the step's main action right. It stands fixed above the tab pill on a phone and at the foot of the content on a wide screen, the frame leaves it in place (an `ActionBar` goes into the top bar), and its spacer lets the last line scroll clear. Only for a flow whose main button must always be visible.
 
 **Page actions in the head on a computer (decision 489, widened by decision 748).** Every `ActionBar` of a page stands in the page head at the right of the title on a computer (`InHeadWide` is no longer needed) and in the top bar on a phone; the bar floats at the bottom only while rows are chosen (`SelectionForm`), on a computer. On a phone the selection turns the top bar into the selection bar: clear, "n selected", the actions as icons, the rest behind the three dots.
 
