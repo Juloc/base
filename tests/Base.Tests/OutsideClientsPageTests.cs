@@ -23,13 +23,14 @@ public class OutsideClientsPageTests
             var db = await TestDb.CreateAsync(migrate: false);
             var kit = await StartAppKit.StartAsync(db, options: o => o with { Outside = new OutsideOptions([OutsideProviders.Google(["https://scope.example/a"], "/settings/google", (_, _) => Task.FromResult<OutsideIdentity?>(null), "items.write")]) });
             var w = new World { Db = db, Kit = kit, Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member") };
-            await w.FreshAsync();
             return w;
         }
 
-        public Task FreshAsync() => Db.ExecAsync("update sessions set confirmed_at = $1", Kit.Accounts.Clock.GetUtcNow());
-        public Task StaleAsync() => Db.ExecAsync("update sessions set confirmed_at = null");
+        /// <summary>What the form of the page posts: its Save button names the purpose and is the confirmation (decision 465).</summary>
         public Task<(HttpResponseMessage Response, string Html)> SaveAsync(string id, string secret) =>
+            Kit.SendFormAsync(Page, Anna, ("do", "save:google"), ("google_client_id", id), ("google_secret", secret), ("_confirms", "outside.client"));
+        /// <summary>The same post without the press (a form that does not name the purpose).</summary>
+        public Task<(HttpResponseMessage Response, string Html)> SaveUnpressedAsync(string id, string secret) =>
             Kit.SendFormAsync(Page, Anna, ("do", "save:google"), ("google_client_id", id), ("google_secret", secret));
         public Task<OutsideClientRow?> StoredAsync() => Kit.App.Services.GetRequiredService<OutsideStore>().GetClientAsync("google", Ct);
 
@@ -74,28 +75,34 @@ public class OutsideClientsPageTests
     }
 
     [Fact]
-    public async Task Saving_needs_a_fresh_proof()
+    public async Task Saving_without_the_press_asks_Really_on_the_same_page_and_the_press_stores_the_client_at_once()
     {
         await using var w = await World.CreateAsync();
-        await w.StaleAsync();
+        await w.Db.ExecAsync("update sessions set confirmed_at = null");                        // nothing decides on the sign-in time (AUTH-15)
         Assert.Contains("name=\"_confirms\" value=\"outside.client\"", (await w.Kit.VisitAsync(Page, w.Anna)).Html);        // the form names the purpose: Save is the confirmation (decision 465)
-        // a form that does not name it is led to /confirm
-        var (response, _) = await w.SaveAsync("c1.example", Secret);
-        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=outside.client", StartAppKit.Location(response));
+        // a form that does not name it: the same page asks "Really?", no detour, nothing is stored
+        var (response, html) = await w.SaveUnpressedAsync("c1.example", Secret);
+        Assert.True(StartAppKit.IsReally(response, html));
+        Assert.Null(response.Headers.Location);
         Assert.Null(await w.StoredAsync());
-        await w.FreshAsync();
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.SaveAsync("c1.example", Secret)).Response.StatusCode);
+        // the press of the question runs the step and goes where the form said
+        var pressed = await w.Kit.PressReallyAsync(w.Anna, html);
+        Assert.Equal(HttpStatusCode.SeeOther, pressed.Response.StatusCode);
+        Assert.Equal(Page, StartAppKit.Location(pressed.Response));
         Assert.NotNull(await w.StoredAsync());
     }
 
     [Fact]
-    public async Task The_save_button_is_the_confirmation_one_press_stores_the_client_without_a_proof()
+    public async Task The_save_button_is_the_confirmation_one_press_stores_the_client_without_any_question()
     {
         await using var w = await World.CreateAsync();
-        await w.StaleAsync();
-        var (response, _) = await w.Kit.SendFormAsync(Page, w.Anna, ("do", "save:google"), ("google_client_id", "c1.example"), ("google_secret", Secret), ("_confirms", "outside.client"));
+        var (response, html) = await w.SaveAsync("c1.example", Secret);
         Assert.Equal(Page, StartAppKit.Location(response));
+        Assert.False(StartAppKit.IsReally(response, html));
         Assert.NotNull(await w.StoredAsync());
+        // the press serves one save: a second post without it asks again
+        var (second, secondHtml) = await w.SaveUnpressedAsync("c2.example", "");
+        Assert.True(StartAppKit.IsReally(second, secondHtml));
+        Assert.Equal("c1.example", (await w.StoredAsync())!.ClientId);
     }
 }

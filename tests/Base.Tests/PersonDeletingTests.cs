@@ -30,6 +30,9 @@ public sealed class PersonDeletingTests
         return (kit, await kit.AddRealPersonAsync("root", "admin"));
     }
 
+    /// <summary>The button of the delete dialog: the form names the step it confirms (AUTH-15), so the step runs at once.</summary>
+    private static readonly (string, string) Press = (StepUpRule.ButtonField, "people.delete");
+
     private static Task<long> RowsAsync(TestDb db, Guid person) => db.ScalarAsync<long>("select count(*) from users where id = $1", person);
 
     [Fact]
@@ -53,7 +56,7 @@ public sealed class PersonDeletingTests
         var bare = (await plain.VisitAsync($"/people/{ann.Id}/delete", admin2.Who)).Html;
         Assert.DoesNotContain("name=\"choice0\"", bare);
         Assert.Contains("name=\"_confirms\" value=\"people.delete\"", bare);
-        Assert.Equal("/people", StartAppKit.Location((await plain.SendFormAsync($"/people/{ann.Id}/delete", admin2.Who)).Response));          // and deletes as before
+        Assert.Equal("/people", StartAppKit.Location((await plain.SendFormAsync($"/people/{ann.Id}/delete", admin2.Who, Press)).Response));          // and deletes as before
         Assert.Equal(0L, await RowsAsync(db2, ann.Id));
     }
 
@@ -66,7 +69,7 @@ public sealed class PersonDeletingTests
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
 
-        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, ("choice0", "burn"));
+        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, ("choice0", "burn"), Press);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, page.Response.StatusCode);          // a form that is not valid, as every other page answers it
         Assert.Equal(1L, await RowsAsync(db, mia.Id));
         Assert.Empty(hook.Called);
@@ -74,13 +77,15 @@ public sealed class PersonDeletingTests
         // the service itself says 400 (and a second field, which no hook asked, is refused too)
         var ct = TestContext.Current.CancellationToken;
         var delete = kit.App.Services.GetRequiredService<DeletePerson>();
-        var scope = new RequestScope(kit.App.Services.GetRequiredService<DataSources>(), kit.App.Services.GetRequiredService<ICallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>(), kit.Accounts.Clock);
+        var scope = new RequestScope(kit.App.Services.GetRequiredService<DataSources>(), kit.App.Services.GetRequiredService<ICallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>());
         await using (scope)
         {
             await scope.ResolveCallerAsync(admin.Token, ct);
+            scope.ConfirmByButton("people.delete");          // what the pipeline does for a press of a browser session; it serves one call
             var unknown = await scope.Run(delete, new DeletePersonInput(mia.Id, ["burn"]), ct);
             Assert.Equal(400, (int)unknown.Error!.Kind);
             Assert.Equal("choice0", Assert.Single(unknown.Error.Fields!).Key);
+            scope.ConfirmByButton("people.delete");
             var extra = await scope.Run(delete, new DeletePersonInput(mia.Id, ["keep", "keep"]), ct);
             Assert.Equal(400, (int)extra.Error!.Kind);
         }
@@ -99,10 +104,10 @@ public sealed class PersonDeletingTests
         var mia = await kit.AddPersonAsync("mia", "member");
         var ann = await kit.AddPersonAsync("ann", "member");
 
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, ("choice0", "keep"))).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, ("choice0", "keep"), Press)).Response.StatusCode);
         Assert.Equal([(mia.Id, "keep")], hook.Called);
         Assert.Equal([0L], gone);                                                    // the row was already gone: the hook ran after the commit
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{ann.Id}/delete", admin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{ann.Id}/delete", admin.Who, Press)).Response.StatusCode);
         Assert.Equal([(mia.Id, "keep"), (ann.Id, "delete")], hook.Called);          // nothing chosen: the default, once more for the other person only
     }
 
@@ -114,12 +119,12 @@ public sealed class PersonDeletingTests
         var (kit, admin) = await StartAsync(db, hook);
         await using var _ = kit;
         // nobody deletes themselves (and the last administrator stays): the delete is refused, so nobody is told it happened
-        var own = await kit.SendFormAsync($"/people/{admin.Id}/delete", admin.Who, ("choice0", "delete"));
+        var own = await kit.SendFormAsync($"/people/{admin.Id}/delete", admin.Who, ("choice0", "delete"), Press);
         Assert.Contains("You cannot do this to yourself.", StartAppKit.Plain(own.Html));
         Assert.Equal(1L, await RowsAsync(db, admin.Id));
         Assert.Empty(hook.Called);
         // a person who does not exist
-        var none = await kit.SendFormAsync($"/people/{Guid.NewGuid()}/delete", admin.Who, ("choice0", "delete"));
+        var none = await kit.SendFormAsync($"/people/{Guid.NewGuid()}/delete", admin.Who, ("choice0", "delete"), Press);
         Assert.NotEqual(HttpStatusCode.SeeOther, none.Response.StatusCode);
         Assert.Empty(hook.Called);
     }
@@ -146,10 +151,11 @@ public sealed class PersonDeletingTests
     {
         var ct = TestContext.Current.CancellationToken;
         var sp = kit.App.Services;
-        var scope = new RequestScope(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<ICallerReader>(), sp.GetRequiredService<ISessionGate>(), sp.GetRequiredService<Permissions>(), kit.Accounts.Clock);
+        var scope = new RequestScope(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<ICallerReader>(), sp.GetRequiredService<ISessionGate>(), sp.GetRequiredService<Permissions>());
         await using (scope)
         {
             await scope.ResolveCallerAsync(admin.Token, ct);
+            scope.ConfirmByButton("people.delete");
             return await scope.Run(sp.GetRequiredService<DeletePerson>(), new DeletePersonInput(person), ct);
         }
     }
@@ -163,7 +169,7 @@ public sealed class PersonDeletingTests
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
 
-        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
+        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, Press);
         Assert.NotEqual(HttpStatusCode.SeeOther, page.Response.StatusCode);
         Assert.Contains("A person who waits is let in or turned away, not blocked.", StartAppKit.Plain(page.Html));
         Assert.Equal(1L, await RowsAsync(db, mia.Id));
@@ -221,7 +227,7 @@ public sealed class PersonDeletingTests
         Assert.Equal(1L, await RowsAsync(db, mia.Id));
         Assert.Empty(broken.Deleted);
         Assert.Contains("the hook broke", kit.Logs.All);                                        // the fault is in the log
-        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
+        var page = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, Press);
         Assert.Contains("The app does not allow this person to be deleted.", StartAppKit.Plain(page.Html));
         Assert.Equal(1L, await RowsAsync(db, mia.Id));
 

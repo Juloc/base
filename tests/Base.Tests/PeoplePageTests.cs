@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Base.Accounts;
 using Base.Data;
 using Base.Core;
+using Base.Service;
 using StartApp;
 
 namespace Base.Tests;
@@ -207,18 +208,20 @@ public class PeoplePageTests
     }
 
     [Fact]
-    public async Task A_delete_with_a_fresh_proof_runs_at_once_and_one_without_never_deletes()
+    public async Task A_delete_with_the_press_runs_at_once_and_one_without_asks_Really_and_deletes_nothing()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
         var anna = await kit.AddPersonAsync("anna", "member");
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
-        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync($"/people/{anna.Id}/delete", admin.Who)).Response.StatusCode);
+        var asked = await kit.SendFormAsync($"/people/{anna.Id}/delete", admin.Who);
+        Assert.True(StartAppKit.IsReally(asked.Response, asked.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", anna.Id));
-        await kit.ConfirmedAsync(admin.Who);
-        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who)).Response));
+        var pressed = await kit.PressReallyAsync(admin.Who, asked.Html);
+        Assert.Equal("/people", StartAppKit.Location(pressed.Response));
+        Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", anna.Id));
+        Assert.Equal("/people", StartAppKit.Location((await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, (StepUpRule.ButtonField, "people.delete"))).Response));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
     }
 
@@ -234,7 +237,7 @@ public class PeoplePageTests
         Assert.Contains("The last administrator cannot lose the role, be blocked or be deleted.", StartAppKit.Plain(demote.Html));
         var block = await kit.SendFormAsync($"/people/{admin.Id}/block", admin.Who);
         Assert.Contains("You cannot do this to yourself.", StartAppKit.Plain(block.Html));
-        var delete = await kit.SendFormAsync($"/people/{admin.Id}/delete", admin.Who);
+        var delete = await kit.SendFormAsync($"/people/{admin.Id}/delete", admin.Who, (StepUpRule.ButtonField, "people.delete"));
         Assert.Contains("You cannot do this to yourself.", StartAppKit.Plain(delete.Html));
         Assert.Equal(["admin"], await db.Data.QueryAsync("select roles[1] from users where name = 'root'", r => r.GetString(0), TestContext.Current.CancellationToken));
 
@@ -275,15 +278,13 @@ public class PeoplePageTests
     }
 
     [Fact]
-    public async Task Deleting_a_person_names_them_asks_for_a_proof_and_removes_the_person_for_good_with_one_press()
+    public async Task Deleting_a_person_names_them_asks_Really_on_the_same_page_and_removes_the_person_for_good_with_one_press()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
         await kit.AddDeviceAsync(mia.Id);
-        // the session of the administrator was confirmed long ago: deleting asks to confirm who they are (AUTH-15, 1.2)
-        await db.ExecAsync("update sessions set confirmed_at = $2 where user_id = $1", admin.Id, kit.Accounts.Clock.GetUtcNow() - TimeSpan.FromMinutes(6));
 
         // the question names the person; a visit changes nothing
         var question = await kit.VisitAsync($"/people/{mia.Id}/delete", admin.Who);
@@ -292,18 +293,14 @@ public class PeoplePageTests
         Assert.Contains("This cannot be undone.", StartAppKit.Plain(question.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
 
-        // without a fresh proof the post is refused: nothing is deleted and the person is led to the confirm page, which says what it is for
+        // a post without the press of the button runs nothing: "Really?" stands over the same page (status 200, no redirect), with the words of the step
         var refused = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, refused.Response.StatusCode);
-        Assert.Equal($"/confirm?purpose=people.delete&next={Uri.EscapeDataString($"/people/{mia.Id}/delete")}", StartAppKit.Detour(refused.Response));
+        Assert.True(StartAppKit.IsReally(refused.Response, refused.Html));
+        Assert.Contains("Deleting a person cannot be undone.", StartAppKit.Plain(refused.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
-        var resume = StartAppKit.ResumeId(refused.Response);
-        Assert.NotNull(resume);
-        var confirm = await kit.VisitAsync(StartAppKit.Location(refused.Response), admin.Who);
-        Assert.Contains("Deleting a person cannot be undone.", StartAppKit.Plain(confirm.Html));
 
-        // one press: the proof is given on the confirm page and the delete runs by itself
-        var done = await kit.SendFormAsync("/confirm", admin.Who, ("purpose", "people.delete"), ("next", $"/people/{mia.Id}/delete"), ("resume", resume!));
+        // one press: the button of the question posts the same form again and the delete runs by itself; nobody signs in again
+        var done = await kit.PressReallyAsync(admin.Who, refused.Html);
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/people", StartAppKit.Location(done.Response));
         Assert.Equal("people.deleted", StartAppKit.SetCookie(done.Response, "startapp_hint").Value);

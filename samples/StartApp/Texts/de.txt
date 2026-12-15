@@ -62,7 +62,7 @@ ask.switch_on = Schalte die KI in den Einstellungen ein, um sie zu fragen.
 ask.switch_on_link = Einstellungen öffnen
 ask.comes_back = Sie kommt um {when} wieder.
 
-# step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
+# step 7d: the purpose of the step-up of the JSON door (a page that asks "Really?" for it names it)
 items.purge = Alle erledigten Einträge entfernen
 connect.scope.demo = Die Demo lesen (die Start-App hat nichts dahinter; das zeigt nur, wie eine App ein Recht formuliert)
 # the write tools of the app as the page "AI tools" shows them (TOOL-03): a title and a short text each

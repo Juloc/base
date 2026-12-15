@@ -75,18 +75,19 @@ public class OutsideFlowTests
                 OwnsDb = shared is null, Db = db, Kit = kit, Late = late, Hook = hook, Browser = new HttpClient(kit.App.GetTestServer().CreateHandler()) { BaseAddress = new Uri("http://localhost") },
                 Anna = await kit.AddPersonAsync("anna", "admin"), Ben = await kit.AddPersonAsync("ben", "member"), Cy = await kit.AddPersonAsync("cy", "member"),
             };
-            await db.ExecAsync("update sessions set confirmed_at = $1", kit.Accounts.Clock.GetUtcNow());       // a sign-in counts as a confirmation of the last five minutes (AUTH-15)
             if (w.Kit.App.Services.GetService<OutsideStandInState>() is not null) { state = w.Stand; await w.Store.SetClientAsync("google", "standin-client", OutsideStandInGuard.Secret, Ct); }
             return w;
         }
 
-        public async Task<Result<TOut>> RunAsync<TIn, TOut>(string token, Service<TIn, TOut> service, TIn input)
+        /// <summary>A service as a person's request calls it. A critical step runs as after the press of its button (AUTH-15), unless <paramref name="press"/> is false: then it is refused as the press was not there.</summary>
+        public async Task<Result<TOut>> RunAsync<TIn, TOut>(string token, Service<TIn, TOut> service, TIn input, bool press = true)
         {
             await using var scope = Kit.App.Services.CreateAsyncScope();
             var rs = scope.ServiceProvider.GetRequiredService<RequestScope>();
             rs.Enter();
             rs.SetClient(new ClientInfo(TestAccounts.Ip, "test agent"));
             await rs.ResolveCallerAsync(token, Ct);
+            if (press && service.Info.StepUp is { } purpose) rs.ConfirmByButton(purpose);
             return await rs.Run(service, input, Ct);
         }
 
@@ -527,14 +528,13 @@ public class OutsideFlowTests
         Assert.True((await w.RunAsync(w.Anna.Token, save, good)).Ok);
         Assert.DoesNotContain("standin-secret", await w.Db.ScalarAsync<string>("select secret_sealed from outside_clients"));
         Assert.Equal("standin-other", (await w.Store.GetClientAsync("google", Ct))!.ClientId);
-        // an old proof is refused before anything is written
-        await w.Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", w.Anna.Id);
-        Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, save, good with { ClientId = "standin-third" })).Error!.Code);
+        // without the press it is refused before anything is written
+        Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, save, good with { ClientId = "standin-third" }, press: false)).Error!.Code);
         Assert.Equal("standin-other", (await w.Store.GetClientAsync("google", Ct))!.ClientId);
     }
 
     [Fact]
-    public async Task Removing_the_client_asks_for_the_same_permission_and_proof_ends_the_connections_and_writes_a_history_line()
+    public async Task Removing_the_client_asks_for_the_same_permission_and_the_press_ends_the_connections_and_writes_a_history_line()
     {
         await using var w = await World.CreateAsync();
         Stand(w, "acc-one");
@@ -543,10 +543,8 @@ public class OutsideFlowTests
         var input = new OutsideProviderInput("google");
         Assert.Equal(403, (await w.RunAsync(w.Ben.Token, remove, input)).Error!.Status);                                        // a member lacks base.settings
         Assert.Equal("outside.unknown_provider", (await w.RunAsync(w.Anna.Token, remove, new OutsideProviderInput("other"))).Error!.Code);
-        await w.Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", w.Anna.Id);
-        Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, remove, input)).Error!.Code);                              // an old proof is refused before anything is written
+        Assert.Equal("stepup.needed", (await w.RunAsync(w.Anna.Token, remove, input, press: false)).Error!.Code);                // no press is refused before anything is written
         Assert.NotNull(await w.Store.GetClientAsync("google", Ct));
-        await w.Db.ExecAsync("update sessions set confirmed_at = $1", w.Clock.GetUtcNow());
         Assert.True((await w.RunAsync(w.Anna.Token, remove, input)).Ok);
         Assert.Null(await w.Store.GetClientAsync("google", Ct));
         Assert.Equal(0, await w.Count("select count(*) from outside_accounts"));

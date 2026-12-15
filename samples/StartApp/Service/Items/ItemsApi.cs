@@ -41,7 +41,7 @@ public sealed class ApiCreateItem : Service<NewItem, Guid>
     }
 }
 
-/// <summary>Removes every finished entry of the person: a dangerous step, so it declares a step-up (AUTH-15). Through the JSON door it answers <c>403 stepup.needed</c> with the purpose until the session was confirmed in the last five minutes, as 0.x did.</summary>
+/// <summary>Removes every finished entry of the person: a critical step, so it declares a step-up (AUTH-15). A page asks "Really?" and its button confirms it (decision 762); the JSON door has no button, so it always answers <c>403 stepup.needed</c> with the purpose and changes nothing.</summary>
 [ServiceEndpoint("POST", "/api/v1/items/purge")]
 [NoTool("has a step-up")]
 public sealed class ApiPurgeDone : Service<None, int>

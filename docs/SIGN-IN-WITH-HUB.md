@@ -64,17 +64,9 @@ The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a sm
 
 An app that may be shown inside a window of the hub sets `Embeddable = true` in its `BaseAppOptions`. While a hub is connected and switched on, the app then names that hub's origin as the one allowed frame ancestor and says `"embed": { "hub": true }` in `/api/about`; the hub offers its window only for such apps. It works when hub and app are the same site (https, subdomains of one domain): the session cookie stays `SameSite=Strict`.
 
-## Confirm it is you (0.4.7, AUTH-15)
+## Confirm it is you: gone (decision 762, AUTH-15)
 
-Before a dangerous step (finance: the bank key; caddy: the keys of a DNS provider) an app asks the person to confirm it is them; a confirmation holds on that device for five minutes. A person with an own account types the password, a person of the hub has no password here, so:
-
-1. The page asks `GET /api/auth/step-up` and gets `{ way: "hub", fresh: false, hub: "<name>" }`. `confirmIdentity()` of `account.js` shows a dialog with the button "Bei <name> anmelden".
-2. The button calls `POST /api/auth/hub/confirm` with `{ purpose, back }` (needs the session; `back` is a hash of the app's own page, anything else is dropped). The app starts a flow like a sign-in, notes whose session asked, and sends the browser to the hub with **`prompt=login` and `max_age=0`**: the hub must ask for its own sign-in again instead of passing its open session through.
-3. Back at the callback the app checks the ID token as always, and then: the token's **`auth_time`** is at most five minutes old (a hub that does not send it gives no proof: `hub.stale`), and the hub signed in **the same person** (`hub.other` otherwise; nothing changes and the person stays signed in as before). The person gets a new session that carries the proof and replaces the one that asked; the history says `stepup.hub` with the purpose.
-4. The browser lands on `/?stepup=ok#<back>`; the page says "Bestätigt" and the person presses the button of the step again, which now passes. A failure lands on `/?hub_error=<code>#<back>` and is said in words.
-
-Every sign-in through the hub stores its `auth_time` as the session's proof, so right after a sign-in at the hub a step passes without asking again. A person of the hub who has an authenticator here would confirm with its code (`way: "totp"`); the base gives none to people of the hub today. JulOS 0.26.0 knows `prompt=login`, `max_age` and sends `auth_time`; the confirmation against a real JulOS has not been tried yet (the tests use the small hub of the test project).
-
+The hub is never asked again for a step. Since 2.0.1-dev.27 there is no `POST /api/auth/hub/confirm`, no `prompt=login`, no `max_age=0` and no `auth_time` check: a critical step of a person of the hub asks "Really?" on the same page like that of any other person, and runs at once on the press (see the guide, "A critical step asks Really"). The sign-in at the hub (begin, callback, silent start) is unchanged.
 
 ## In the 1.0 host (step 6b)
 
@@ -82,6 +74,5 @@ An app on the pages of 1.0 (`AddBase`) uses the same flow and the same code; wha
 
 - **The button** on the sign-in page is a form that posts to `/api/auth/hub/begin` (with the next stop, `next`, a path of the app) and gets a small page that moves on to the hub by itself (not a 303: see decision 239), or a 303 back to `/sign-in?hub_error=<code>` with the words of what went wrong. It stands there only while a hub is switched on and nobody is signed in. The own form is always there.
 - **The callback** signs in, sets the session cookie and answers with a tiny page that moves on by itself (to `next`, else `/`), not with a redirect: the session cookie is `SameSite=Strict`, and a browser withholds such a cookie from a request that follows a visit from another site (a redirect does), but not from one that a page of the app starts. A failure of a sign-in is a plain redirect to `/sign-in?hub_error=<code>`.
-- **Confirm it is you** is the page `/confirm` (the `?purpose=` and `?next=` of its address): for a person of the hub without an authenticator here it shows the button "Sign in at <name>", a form that posts to `/api/auth/hub/confirm` with the session's form token (it too answers with the page that moves on). The rest is as above (`prompt=login`, `max_age=0`, the same person, a fresh `auth_time`, the old session replaced); the person lands on `next` with the hint "Confirmed", and a failure lands on `/confirm?...&hub_error=<code>`. `back` is now a path of the app, not a hash.
 - **Sign-out** of a person of the hub goes on to the hub's `end-session` with the hint, as before (through the same kind of page).
 - **Which of these endpoints exist** is one list, `RawDoors` in `Base.Web`, with the proof each one answers with (the own origin, the session and its form token, the state of the flow, a signed token); a test fails for an endpoint under `/api` that is not on it.

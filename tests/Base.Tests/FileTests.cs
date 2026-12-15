@@ -213,11 +213,10 @@ public partial class FileTests
             return SendAsync(req);
         }
 
-        /// <summary>Makes a link as the person does, through the page: confirmed, the form, the address of the answer.</summary>
+        /// <summary>Makes a link as the person does, through the page: the form with the press of its button, the address of the answer.</summary>
         public async Task<string> LinkAsync(RealPerson who, Guid file, int days = 7, int? max = null)
         {
-            await Kit.ConfirmedAsync(who.Who);
-            var fields = new List<(string, string)> { ("days", days.ToString()) };
+            var fields = new List<(string, string)> { ("days", days.ToString()), ("_confirms", "files.share") };
             if (max is { } m) fields.Add(("max", m.ToString()));
             var (response, html) = await Kit.SendFormAsync($"/files/{file}/share", who.Who, [.. fields]);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -546,7 +545,6 @@ public partial class FileTests
         Assert.Contains("ann.txt", annList); Assert.DoesNotContain("ben.txt", annList);
         Assert.Contains("ben.txt", benList); Assert.DoesNotContain("ann.txt", benList);
         // Ben's every step on Ann's file: the question, the share page, the post of each, a link
-        await w.Kit.ConfirmedAsync(w.Ben.Who);
         foreach (var path in new[] { $"/files/{annFile}/delete", $"/files/{annFile}/share" })        // the delete is a post only (decision 484): its get is 405
         {
             Assert.Equal(path.EndsWith("/delete") ? HttpStatusCode.MethodNotAllowed : HttpStatusCode.NotFound, (await w.Kit.VisitAsync(path, w.Ben.Who)).Response.StatusCode);
@@ -692,28 +690,33 @@ public partial class FileTests
     // ---- the link and the public door ----
 
     [Fact]
-    public async Task A_link_needs_a_fresh_proof_and_a_wrong_input_is_refused_before_the_proof_is_asked()
+    public async Task A_link_asks_Really_on_the_same_page_and_a_wrong_input_is_refused_before_it_is_asked()
     {
         await using var w = await World.CreateAsync();
         await w.UploadAsync(w.Ann, "hello"u8.ToArray(), "hello.txt");
         var id = await w.LastFileAsync();
-        await w.Db.ExecAsync("update sessions set confirmed_at = null");
-        // not confirmed: led to the confirm page with the purpose, nothing is made
+        await w.Db.ExecAsync("update sessions set confirmed_at = null");                        // nothing decides on the sign-in time (AUTH-15)
+        // not pressed: the same page asks "Really?" (no detour, no confirm page), nothing is made
         var asked = await w.Kit.SendFormAsync($"/files/{id}/share", w.Ann.Who, ("days", "7"));
-        Assert.Equal(HttpStatusCode.SeeOther, asked.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=files.share", StartAppKit.Detour(asked.Response));
+        Assert.True(StartAppKit.IsReally(asked.Response, asked.Html));
+        Assert.Null(asked.Response.Headers.Location);
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
-        // a wrong input is refused at its field first, without asking to confirm
+        // a wrong input is refused at its field first, without asking "Really?"
         foreach (var (days, max) in new[] { ("0", ""), ("91", ""), ("x", ""), ("7", "0"), ("7", "10001"), ("7", "x") })
         {
             var bad = await w.Kit.SendFormAsync($"/files/{id}/share", w.Ann.Who, ("days", days), ("max", max));
             Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.Response.StatusCode);
         }
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
-        // confirmed: the link is made and its address is in the answer
+        // the press of "Really?" runs the step at once: the link is made and its address is in the answer
+        var made = await w.Kit.PressReallyAsync(w.Ann.Who, asked.Html);
+        Assert.Equal(HttpStatusCode.OK, made.Response.StatusCode);
+        Assert.True(TokenPattern().Match(made.Html).Success, "the page shows the address once");
+        Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
+        // through the form of the page, with its own press, a second one is made without any question
         var token = await w.LinkAsync(w.Ann, id);
         Assert.Matches("^[A-Za-z0-9_-]{43}$", token);
-        Assert.Equal(1L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
+        Assert.Equal(2L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
     }
 
     [Fact]
@@ -889,8 +892,7 @@ public partial class FileTests
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.SendFormAsync($"/files/links/{link}/revoke", w.Ann.Who)).Response.StatusCode);
         // twenty live links; the twenty-first is refused at its field of the page
         for (var i = 0; i < FileRules.MaxLinksPerFile; i++) await w.LinkAsync(w.Ann, file);
-        await w.Kit.ConfirmedAsync(w.Ann.Who);
-        var more = await w.Kit.SendFormAsync($"/files/{file}/share", w.Ann.Who, ("days", "7"));
+        var more = await w.Kit.SendFormAsync($"/files/{file}/share", w.Ann.Who, ("days", "7"), ("_confirms", "files.share"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, more.Response.StatusCode);
         Assert.Equal(FileRules.MaxLinksPerFile + 1L, await w.Db.ScalarAsync<long>("select count(*) from file_links"));
     }

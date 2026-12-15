@@ -62,7 +62,7 @@ ask.switch_on = Switch on the AI in the settings to ask it.
 ask.switch_on_link = Open the settings
 ask.comes_back = It comes back at {when}.
 
-# step 7d: the purpose of the step-up of the JSON door (a page that leads to the confirm page names it)
+# step 7d: the purpose of the step-up of the JSON door (a page that asks "Really?" for it names it)
 items.purge = Remove all finished entries
 connect.scope.demo = Read the demo (the start app has nothing behind it; this only shows how an app words a right)
 # the write tools of the app as the page "AI tools" shows them (TOOL-03): a title and a short text each

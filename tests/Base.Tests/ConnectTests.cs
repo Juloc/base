@@ -289,7 +289,7 @@ public class ConnectRulesTests
 
 /// <summary>
 /// Connect, the granting half (CONTRACT-03), against the start app on a real database: the consent page, the one-time code, the exchange, the unlink and the key a door of the app checks. Every claim of the rule has a test here: the checks of the request
-/// (an unchecked return is never gone to), the bounce of a visit from another site, the form token and the proof that is used up, the page that moves on instead of a 303 (the policy stays strict), the code (single use, 60 seconds, bound to its challenge,
+/// (an unchecked return is never gone to), the bounce of a visit from another site, the form token and the "Really?" of the critical grant, the page that moves on instead of a 303 (the policy stays strict), the code (single use, 60 seconds, bound to its challenge,
 /// its return address and the person, a replay with proof takes back what it made), the new key at a reconnect, the lock per address, and no secret in the history or the tables.
 /// </summary>
 public class ConnectTests
@@ -340,8 +340,12 @@ public class ConnectTests
 
         public Task<(HttpResponseMessage Response, string Html)> OpenAsync(string url) => Kit.VisitAsync(url, Admin.Who);
 
-        /// <summary>Allow, as the consent page's own form sends it: to its own address, with the button and the ticked scopes.</summary>
+        /// <summary>Allow, as the consent page's own form sends it: to its own address, with the button (it names the purpose, so it is the press of the step, decision 465) and the ticked scopes.</summary>
         public Task<(HttpResponseMessage Response, string Html)> AllowAsync(string url, params (string Name, string Value)[] fields) =>
+            Kit.SendFormAsync(url, Admin.Who, [("do", "allow"), ("scope_demo.read", "1"), (StepUpRule.ButtonField, "connect.grant"), .. fields]);
+
+        /// <summary>Allow as a form posts it that does not name the purpose (a script, a changed page): no press, so the page answers "Really?" and nothing is done.</summary>
+        public Task<(HttpResponseMessage Response, string Html)> AllowUnpressedAsync(string url, params (string Name, string Value)[] fields) =>
             Kit.SendFormAsync(url, Admin.Who, [("do", "allow"), ("scope_demo.read", "1"), .. fields]);
 
         public Task<(HttpResponseMessage Response, string Html)> DenyAsync(string url) => Kit.SendFormAsync(url, Admin.Who, ("do", "deny"));
@@ -409,9 +413,8 @@ public class ConnectTests
             return (answer.TryGetProperty("key", out var key) ? key.GetString()! : null!, answer);
         }
 
-        public Task StaleAsync() => Db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", Admin.Id);
-        public Task FreshAsync() => Kit.ConfirmedAsync(Admin.Who);
-        public Task<bool> SpentAsync() => Db.ScalarAsync<bool>("select confirmed_at is null from sessions where user_id = $1", Admin.Id);
+        /// <summary>How many presses ran a step: the history line <c>stepup.confirmed</c> is written only when the pressed step was done (decision 465).</summary>
+        public Task<long> PressesAsync() => Db.ScalarAsync<long>("select count(*) from account_audit where event = 'stepup.confirmed'");
         public Task<long> CodesAsync() => Db.ScalarAsync<long>("select count(*) from connect_codes");
 
         public async Task<string> HistoryAsync() =>
@@ -669,7 +672,7 @@ public class ConnectTests
         Assert.DoesNotContain("code=", gone.Query);
         Assert.Equal(0, await w.CodesAsync());
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
-        Assert.True(await w.Db.ScalarAsync<bool>("select confirmed_at is not null from sessions where user_id = $1", w.Admin.Id));   // a refusal costs no proof
+        Assert.Equal(0, await w.PressesAsync());                                           // no step was pressed: a refusal is no critical step
         Assert.Contains("connect.deny | root | Calendar (https://cal.example)", await w.HistoryAsync());
     }
 
@@ -689,7 +692,7 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var url = w.Url(Pkce.New());
-        var fields = new KeyValuePair<string, string>[] { new("do", "allow"), new("scope_demo.read", "1") };
+        var fields = new KeyValuePair<string, string>[] { new("do", "allow"), new("scope_demo.read", "1"), new(StepUpRule.ButtonField, "connect.grant") };      // even with the press named
         // no token, another session's token, a foreign origin, a cross-site fetch, no session at all
         var other = await w.Kit.AddPersonAsync("otto", "admin");
         var cases = new (string Name, HttpRequestMessage Request)[]
@@ -708,92 +711,87 @@ public class ConnectTests
             Assert.True(response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized, $"{name}: {(int)response.StatusCode}");
         }
         Assert.Equal(0, await w.CodesAsync());
-        Assert.False(await w.SpentAsync());
+        Assert.Equal(0, await w.PressesAsync());
         // a post that says no known step does nothing either
         Assert.Equal(HttpStatusCode.BadRequest, (await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "approve"))).Response.StatusCode);
         Assert.Equal(0, await w.CodesAsync());
     }
 
-    // ---- the proof of the step-up ----
+    // ---- the "Really?" of the critical step (AUTH-15, decision 762) ----
 
     [Fact]
-    public async Task A_fresh_proof_is_asked_for_and_is_used_up_by_the_grant_so_every_grant_asks_again()
+    public async Task A_grant_without_the_press_gets_Really_on_the_same_page_changes_nothing_and_its_button_runs_the_grant_at_once()
     {
         await using var w = await World.CreateAsync(World.Two);
         var url = w.Url(Pkce.New());
-        // without a proof the page shows the same form: its button is the confirmation (decision 465), it names the purpose
-        await w.StaleAsync();
+        // the page shows the form: its button names the purpose, so it is the press itself (decision 465); nothing asks the person to sign in again
         var page = await w.OpenAsync(url);
         Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
         Assert.DoesNotContain("Confirm that it is you first.", StartAppKit.Plain(page.Html));
         Assert.Contains("name=\"do\" value=\"allow\"", page.Html);
         Assert.Contains("name=\"_confirms\" value=\"connect.grant\"", page.Html);
-        // a post without the proof (a form that does not name the purpose) is led to the confirm page and back to THIS request (the query and all), and costs nothing
-        var needed = await w.AllowAsync(url);
-        Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
-        var where = StartAppKit.Detour(needed.Response);
-        Assert.StartsWith("/confirm?purpose=connect.grant&next=", where);
-        Assert.Equal(url, Uri.UnescapeDataString(where["/confirm?purpose=connect.grant&next=".Length..]));
+        // a post that does not name the purpose (a script, a changed form) gets the question on the same page, no redirect, and costs nothing
+        var needed = await w.AllowUnpressedAsync(url);
+        Assert.True(StartAppKit.IsReally(needed.Response, needed.Html), needed.Html);
+        Assert.Null(needed.Response.Headers.Location);
+        Assert.DoesNotContain("/confirm", needed.Html);
+        Assert.DoesNotContain("http-equiv=\"refresh\"", needed.Html);
         Assert.Equal(0, await w.CodesAsync());
-        // the proof of the last minutes: the grant goes through and the proof is gone in the same breath
-        await w.FreshAsync();
-        Assert.False(await w.SpentAsync());
-        Assert.Equal(HttpStatusCode.OK, (await w.AllowAsync(url)).Response.StatusCode);
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(0, await w.PressesAsync());
+        // its button posts the same form with the purpose: the grant runs at once and answers like the page's own form
+        var done = await w.Kit.PressReallyAsync(w.Admin.Who, needed.Html);
+        Assert.Equal("cal.example", World.GoneOn(done.Response, done.Html).Host);
         Assert.Equal(1, await w.CodesAsync());
-        // the same session asks again for the next grant: nothing is issued, the page shows the way to confirm
-        var again = await w.AllowAsync(url);
-        Assert.Equal(HttpStatusCode.SeeOther, again.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=connect.grant", StartAppKit.Location(again.Response));
-        Assert.Equal(1, await w.CodesAsync());
+        Assert.Equal(1, await w.PressesAsync());
+        Assert.Contains("stepup.confirmed | root | connect.grant", await w.HistoryAsync());
     }
 
     [Fact]
-    public async Task The_allow_button_of_the_consent_page_is_the_confirmation_one_press_issues_the_code_and_leaves_no_proof()
+    public async Task The_allow_button_of_the_consent_page_is_the_confirmation_one_press_issues_the_code_and_serves_that_grant_only()
     {
         await using var w = await World.CreateAsync(World.Two);
         var url = w.Url(Pkce.New());
-        await w.StaleAsync();
         Assert.Equal(0, await w.CodesAsync());
-        // the form of the page names the purpose and carries the token: one press, no /confirm
-        var done = await w.AllowAsync(url, (StepUpRule.ButtonField, "connect.grant"));
+        // the form of the page names the purpose and carries the token: one press issues the code
+        var done = await w.AllowAsync(url);
         Assert.Equal(HttpStatusCode.OK, done.Response.StatusCode);
         Assert.Equal(1, await w.CodesAsync());
-        Assert.True(await w.SpentAsync());
-        // the press was for that one grant: the next post of the form is a new press, and a post without the field still asks
-        var again = await w.AllowAsync(url);
-        Assert.StartsWith("/confirm?purpose=connect.grant", StartAppKit.Location(again.Response));
+        Assert.Equal(1, await w.PressesAsync());
+        // the press was for that one grant: a post without the field asks "Really?" again and issues nothing
+        var again = await w.AllowUnpressedAsync(url);
+        Assert.True(StartAppKit.IsReally(again.Response, again.Html));
+        Assert.Equal(1, await w.CodesAsync());
+        Assert.Equal(1, await w.PressesAsync());
+        // a press of another purpose does not confirm this step either: the question again, nothing issued
+        var other = await w.AllowUnpressedAsync(url, (StepUpRule.ButtonField, "people.delete"));
+        Assert.True(StartAppKit.IsReally(other.Response, other.Html));
         Assert.Equal(1, await w.CodesAsync());
     }
 
     [Fact]
-    public async Task One_proof_is_one_grant_also_for_two_posts_at_the_same_moment_and_a_refused_grant_costs_no_proof()
+    public async Task A_refused_grant_costs_no_press_and_never_asks_Really()
     {
         await using var w = await World.CreateAsync(World.Two);
         var url = w.Url(Pkce.New());
-        await w.FreshAsync();
-        var both = await Task.WhenAll(w.AllowAsync(url), w.AllowAsync(url));
-        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.SeeOther], both.Select(b => b.Response.StatusCode).Order().ToArray());
-        Assert.Equal(1, await w.CodesAsync());
-
-        // a request that is refused after the proof was taken (no scope ticked) rolls it back: the person is not asked twice for the same thing
-        await w.FreshAsync();
-        var none = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"));
+        // a request refused after the press was taken (no scope ticked) gives it back: no history line, the person gets the words and not the question
+        var none = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"), (StepUpRule.ButtonField, "connect.grant"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, none.Response.StatusCode);
         Assert.Contains("Tick at least one right the app asked for.", StartAppKit.Plain(none.Html));
-        Assert.False(await w.SpentAsync());
-        Assert.Equal(1, await w.CodesAsync());
+        Assert.False(StartAppKit.IsReally(none.Response, none.Html));
+        Assert.Equal(0, await w.PressesAsync());
+        Assert.Equal(0, await w.CodesAsync());
 
-        // a changed return address without the tick is refused in words and costs no proof either
+        // a changed return address without the tick is refused in words and costs no press either
         var (key, _) = await w.ConnectAsync();
-        await w.FreshAsync();
+        var presses = await w.PressesAsync();
         var other = w.Url(Pkce.New(), ret: "https://cal.example/another/path");
         var refused = await w.AllowAsync(other);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.Response.StatusCode);
         Assert.Contains("This app was connected with another return address.", StartAppKit.Plain(refused.Html));
         Assert.Contains("name=\"replace\"", refused.Html);
         Assert.Contains("It was connected with another return address (/connect/return); now it asks for /another/path.", StartAppKit.Plain(refused.Html));
-        Assert.False(await w.SpentAsync());
+        Assert.False(StartAppKit.IsReally(refused.Response, refused.Html));
+        Assert.Equal(presses, await w.PressesAsync());
         Assert.NotNull(key);
     }
 
@@ -803,7 +801,7 @@ public class ConnectTests
         await using var w = await World.CreateAsync(World.Two);
         var pkce = Pkce.New();
         var url = w.Url(pkce, want: "demo.read,demo.write");
-        var (response, html) = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"));       // demo.read was unticked
+        var (response, html) = await w.Kit.SendFormAsync(url, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"), (StepUpRule.ButtonField, "connect.grant"));       // demo.read was unticked
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var code = World.Q(World.GoneOn(response, html), "code");
         var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier);
@@ -811,9 +809,8 @@ public class ConnectTests
         Assert.Equal(["demo.write"], JsonDocument.Parse(body).RootElement.GetProperty("scopes").EnumerateArray().Select(s => s.GetString()).ToArray());
         Assert.Equal(["demo.write"], await w.Db.ScalarAsync<string[]>("select scopes from connected_apps"));
         // a scope the asker did not want cannot be added by the form
-        await w.FreshAsync();
         var narrow = w.Url(Pkce.New(), want: "demo.read");
-        var forged = await w.Kit.SendFormAsync(narrow, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"));
+        var forged = await w.Kit.SendFormAsync(narrow, w.Admin.Who, ("do", "allow"), ("scope_demo.write", "1"), (StepUpRule.ButtonField, "connect.grant"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, forged.Response.StatusCode);
     }
 
@@ -860,7 +857,6 @@ public class ConnectTests
         Assert.Equal("The code is not valid (anymore).", JsonDocument.Parse(body).RootElement.GetProperty("error").GetProperty("message").GetString());
         // two exchanges at the same moment: one wins
         var pkce2 = Pkce.New();
-        await w.FreshAsync();
         var code2 = await w.CodeAsync(w.Url(pkce2, ret: "https://cal2.example/back"), ("replace", "1"));
         var race = await Task.WhenAll(w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example/back"), w.ExchangeAsync(code2, pkce2.Verifier, "https://cal2.example/back"));
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.BadRequest], race.Select(r => r.Status).Order().ToArray());
@@ -873,7 +869,6 @@ public class ConnectTests
         var pkce = Pkce.New();
         foreach (var (verifier, ret) in new[] { ("a-wrong-verifier-of-the-right-length-0123", Return), (pkce.Verifier, "https://cal.example/other"), (pkce.Verifier, "https://evil.example/connect/return"), ("", Return) })
         {
-            await w.FreshAsync();
             var code = await w.CodeAsync(w.Url(pkce));
             var bad = await w.ExchangeAsync(code, verifier, ret);
             Assert.Equal(HttpStatusCode.BadRequest, bad.Status);
@@ -884,11 +879,9 @@ public class ConnectTests
             Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
         }
         // a code only ever fits the challenge it was made for: the verifier of another request does not open it
-        await w.FreshAsync();
         var mine = await w.CodeAsync(w.Url(pkce));
         Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(mine, Pkce.New().Verifier)).Body));
         // a return address in another spelling that means the same is the same (one canonical form)
-        await w.FreshAsync();
         var spelled = await w.CodeAsync(w.Url(pkce));
         Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(spelled, pkce.Verifier, "HTTPS://CAL.example:443/connect/return")).Status);
     }
@@ -906,13 +899,11 @@ public class ConnectTests
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
         // one second before the end it still works
         var pkce2 = Pkce.New();
-        await w.FreshAsync();
         var inTime = await w.CodeAsync(w.Url(pkce2));
         w.Time.Advance(TimeSpan.FromSeconds(59));
         Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(inTime, pkce2.Verifier)).Status);
         // a code that ran out stays as a row for a while (a replay is still recognised), then it is swept by the next grant
         w.Time.Advance(TimeSpan.FromMinutes(11));
-        await w.FreshAsync();
         await w.CodeAsync(w.Url(Pkce.New(), ret: "https://other.example/back"));
         Assert.Equal(1, await w.CodesAsync());
     }
@@ -940,7 +931,6 @@ public class ConnectTests
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null and key_hash is null"));
         Assert.Contains("connect.reuse | (connect) | Calendar (https://cal.example) key revoked", await w.HistoryAsync());
         // a replay after a newer grant finds the old code gone: the new key is not touched
-        await w.FreshAsync();
         var (newKey, _) = await w.ConnectAsync();
         Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier)).Body));
         Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(newKey, "demo.read", World.Ct));
@@ -1007,7 +997,6 @@ public class ConnectTests
         await using var w = await World.CreateAsync(World.Two);
         var (first, a1) = await w.ConnectAsync();
         Assert.False(a1.TryGetProperty("keyKept", out _));
-        await w.FreshAsync();
         var (second, a2) = await w.ConnectAsync(want: "demo.write", hold: first, ticks: [("scope_demo.write", "1")]);
         // the key is NOT sent again and the answer says it was kept; the rights are what the key held and what was added
         Assert.Null(second);
@@ -1023,7 +1012,6 @@ public class ConnectTests
         Assert.Equal(ConnectRules.Hash(first), await w.Db.ScalarAsync<string>("select key_hash from connected_apps"));
         Assert.Contains("connect.exchange | (connect) | Calendar (https://cal.example) scopes=demo.read,demo.write key kept", await w.HistoryAsync());
         // asking for a right it already holds changes nothing; the one entry stays one entry
-        await w.FreshAsync();
         var (_, a3) = await w.ConnectAsync(hold: first);
         Assert.True(a3.GetProperty("keyKept").GetBoolean());
         Assert.Equal(["demo.read", "demo.write"], a3.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
@@ -1031,7 +1019,6 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(first)).StatusCode);
         Assert.Null(await apps.CheckAsync(first, "demo.write", World.Ct));
         // an origin that was unlinked can be connected again: the entry lives on with a NEW key, and only the rights of this grant stand (what was taken back stays taken back)
-        await w.FreshAsync();
         var (third, a4) = await w.ConnectAsync();
         Assert.NotNull(third);
         Assert.NotEqual(first, third);
@@ -1040,7 +1027,6 @@ public class ConnectTests
         Assert.Null(await apps.CheckAsync(third, "demo.write", World.Ct));
         Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is null"));
         // another origin is another entry
-        await w.FreshAsync();
         await w.ConnectAsync(ret: "https://other.example/back");
         Assert.Equal(2, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
     }
@@ -1050,7 +1036,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: [("scope_demo.write", "1")]);
-        await w.FreshAsync();
         // asks for demo.read only, the person ticks demo.read: demo.write stays
         var (_, again) = await w.ConnectAsync(hold: key);
         Assert.Equal(["demo.read", "demo.write"], again.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
@@ -1061,7 +1046,6 @@ public class ConnectTests
         await w.Db.ExecAsync("update connected_apps set scopes = array['demo.read', 'demo.write', 'gone.scope']");
         Assert.Null(await apps.CheckAsync(key, "gone.scope", World.Ct));
         Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
-        await w.FreshAsync();
         var (_, cut) = await w.ConnectAsync(hold: key);
         Assert.True(cut.GetProperty("keyKept").GetBoolean());
         Assert.Equal(["demo.read", "demo.write"], cut.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()).ToArray());
@@ -1073,7 +1057,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (key, _) = await w.ConnectAsync(want: "demo.read,demo.write", ticks: [("scope_demo.write", "1")]);
-        await w.FreshAsync();
         var p = Pkce.New();
         var page = await w.OpenAsync(w.Url(p, newKey: true));
         Assert.Contains("only the rights you tick below", StartAppKit.Plain(page.Html));                // the page says it in words
@@ -1092,7 +1075,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, a1) = await w.ConnectAsync();
-        await w.FreshAsync();
         var p = Pkce.New();
         var page = await w.OpenAsync(w.Url(p, newKey: true));
         Assert.Contains("asks for a new key", StartAppKit.Plain(page.Html));                          // the page says that the key will be renewed
@@ -1107,13 +1089,11 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(first)).StatusCode);
         Assert.Contains("connect.exchange | (connect) | Calendar (https://cal.example) scopes=demo.read new key", await w.HistoryAsync());
         // a plain page without newKey does not say it; the word is 1 or left out, anything else is an error page
-        await w.FreshAsync();
         Assert.DoesNotContain("asks for a new key", StartAppKit.Plain((await w.OpenAsync(w.Url(Pkce.New()))).Html));
         var bad = await w.OpenAsync(w.Url(Pkce.New()) + "&newKey=yes");
         Assert.Equal(HttpStatusCode.BadRequest, bad.Response.StatusCode);
         Assert.Contains("newKey", bad.Html);
         // the first connect of an origin is a new key whatever newKey says
-        await w.FreshAsync();
         var (other, _) = await w.ConnectAsync(ret: "https://other.example/back", newKey: false);
         Assert.NotNull(other);
     }
@@ -1127,7 +1107,6 @@ public class ConnectTests
         // the administrator takes the key back; a reconnect makes a fresh one (nothing live is kept), the old one stays dead
         await w.Db.ExecAsync("update connected_apps set key_hash = null, revoked_at = now()");
         Assert.Null(await apps.CheckAsync(first, "demo.read", World.Ct));
-        await w.FreshAsync();
         var (renewed, a2) = await w.ConnectAsync(hold: first);                                   // the app still holds the dead key and says so: a key that is not live is never kept
         Assert.NotNull(renewed);
         Assert.False(a2.TryGetProperty("keyKept", out _));
@@ -1140,7 +1119,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (key, _) = await w.ConnectAsync();
-        await w.FreshAsync();
         var pkce = Pkce.New();
         var code = await w.CodeAsync(w.Url(pkce, want: "demo.write"), ("scope_demo.write", "1"));
         var first = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: "1", bearer: key);
@@ -1174,7 +1152,6 @@ public class ConnectTests
         var (key, a1) = await w.ConnectAsync();
         Assert.Equal("cak_second_key", a1.GetProperty("ai").GetProperty("key").GetString());
         Assert.Equal(["appId", "scopes", "key", "base", "signin", "ai"], a1.EnumerateObject().Select(p => p.Name).ToArray());
-        await w.FreshAsync();
         var (kept, a2) = await w.ConnectAsync(hold: key);
         Assert.Null(kept);
         // the reserved names of the protocol cannot be set by the hook, `keyKept` included: it says true because the key was kept
@@ -1190,7 +1167,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, _) = await w.ConnectAsync();
-        await w.FreshAsync();
         var (second, a2) = await w.ConnectAsync(want: "demo.write", ticks: [("scope_demo.write", "1")]);             // no marker, no Bearer: an old asking app
         Assert.NotNull(second);
         Assert.NotEqual(first, second);
@@ -1208,12 +1184,10 @@ public class ConnectTests
         await using var w = await World.CreateAsync(World.Two);
         var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
         var (other, _) = await w.ConnectAsync(ret: "https://other.example/back");                  // the live key of ANOTHER origin
-        await w.FreshAsync();
         var (live, _) = await w.ConnectAsync();
         var dead = live;
         async Task<(string? Key, JsonElement Answer)> Reconnect(string? marker, string? bearer)
         {
-            await w.FreshAsync();
             var pkce = Pkce.New();
             var code = await w.CodeAsync(w.Url(pkce));
             var (status, body, _) = await w.ExchangeAsync(code, pkce.Verifier, keyKeep: marker, bearer: bearer);
@@ -1274,7 +1248,6 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.OK, okStatus);
         Assert.True(JsonDocument.Parse(okBody).RootElement.TryGetProperty("key", out _));
         // a null marker is no marker
-        await w.FreshAsync();
         var p2 = Pkce.New();
         var code2 = await w.CodeAsync(w.Url(p2));
         var raw = "{\"code\":\"" + code2 + "\",\"code_verifier\":\"" + p2.Verifier + "\",\"return\":\"" + Return + "\",\"keyKeep\":null}";
@@ -1287,7 +1260,6 @@ public class ConnectTests
     {
         await using var w = await World.CreateAsync(World.Two);
         var (first, _) = await w.ConnectAsync();
-        await w.FreshAsync();
         var pkce = Pkce.New();
         var url = w.Url(pkce, ret: "https://cal.example/new/path");
         var page = await w.OpenAsync(url);
@@ -1298,7 +1270,6 @@ public class ConnectTests
         var code = await w.CodeAsync(url, ("replace", "1"));
         // the code is bound to the NEW return address: the old one does not open it, the new one does
         Assert.Equal("invalid_grant", World.ErrorCode((await w.ExchangeAsync(code, pkce.Verifier, Return)).Body));
-        await w.FreshAsync();
         var code2 = await w.CodeAsync(url, ("replace", "1"));
         Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(code2, pkce.Verifier, "https://cal.example/new/path")).Status);
         Assert.Equal("https://cal.example/new/path", await w.Db.ScalarAsync<string>("select return_uri from connected_apps"));
@@ -1346,10 +1317,8 @@ public class ConnectTests
         var code = await w.CodeAsync(url);
         var wrong = await w.ExchangeAsync(code, "a-wrong-verifier-of-the-right-length-0123");          // a real code with a wrong verifier: a failed exchange
         Assert.Equal("invalid_grant", World.ErrorCode(wrong.Body));
-        await w.FreshAsync();
         var (key, _) = await w.ConnectAsync(pkce);
         await w.DenyAsync(w.Url(Pkce.New(), ret: "https://other.example/back"));
-        await w.FreshAsync();
         var code2 = await w.CodeAsync(w.Url(pkce, ret: Return));
         var ok = await w.ExchangeAsync(code2, pkce.Verifier);
         var key2 = JsonDocument.Parse(ok.Body).RootElement.GetProperty("key").GetString()!;
@@ -1434,7 +1403,6 @@ public class ConnectTests
         // the buckets are apart: the unlink's and the exchange's are not locked by wrong keys at this door, and the door is not locked by them
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync("cak_wrong-at-unlink")).StatusCode);          // a fresh bucket: refused, not 429
         var pkce = Pkce.New();
-        await w.FreshAsync();
         Assert.Equal(HttpStatusCode.OK, (await w.ExchangeAsync(await w.CodeAsync(w.Url(pkce)), pkce.Verifier)).Status);
         for (var i = 0; i < 12; i++) await w.UnlinkAsync("cak_wrong-unlink" + i);
         Assert.True(limiter.Wait("ip:connect-me:" + Base.Accounts.ClientAddress.Key(IPAddress.Parse(TestAccounts.Ip))) > TimeSpan.Zero);
@@ -1453,7 +1421,6 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);
 
         // CheckAsync by hand: without an address nothing is counted; with one the wrong keys are limited in the bucket of the scope, and the right key passes through the lock
-        await w.FreshAsync();
         var (key2, _) = await w.ConnectAsync();
         var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
         var limiter = w.Kit.App.Services.GetRequiredService<LoginLimiter>();
@@ -1489,12 +1456,14 @@ public class ConnectTests
         limiter.End(key);
     }
 
-    private static async Task<Result<TOut>> RunAsync<TIn, TOut>(World w, Service<TIn, TOut> service, TIn input)
+    /// <summary>A service called as a page post calls it: <paramref name="pressed"/> is the press of the form's button (decision 465), which a critical step needs for its one call; without it the step is refused with <c>stepup.needed</c>.</summary>
+    private static async Task<Result<TOut>> RunAsync<TIn, TOut>(World w, Service<TIn, TOut> service, TIn input, bool pressed = true)
     {
         await using var holder = w.Kit.App.Services.CreateAsyncScope();
         var scope = holder.ServiceProvider.GetRequiredService<RequestScope>();
         scope.SetClient(new ClientInfo(TestAccounts.Ip, null));
         await scope.ResolveCallerAsync(w.Admin.Token, World.Ct);
+        if (pressed && service.Info.StepUp is { } purpose) scope.ConfirmByButton(purpose);
         return await scope.Run(service, input, World.Ct);
     }
 
@@ -1504,7 +1473,7 @@ public class ConnectTests
     // ---- the review: what the services trust, and over which scheme ----
 
     [Fact]
-    public async Task A_request_that_is_not_exactly_what_check_makes_of_it_is_refused_by_the_services_before_the_proof_is_asked_for()
+    public async Task A_request_that_is_not_exactly_what_check_makes_of_it_is_refused_by_the_services_before_Really_is_asked()
     {
         await using var w = await World.CreateAsync(World.Two);
         var good = RequestOf();
@@ -1519,15 +1488,16 @@ public class ConnectTests
         };
         foreach (var request in tampered)
         {
-            await w.FreshAsync();
-            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"));
-            Assert.Equal("invalid", refused.Error!.Code);
-            Assert.False(await w.SpentAsync());                                // an input that is wrong never asks for the proof, let alone spends it
+            var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"), pressed: false);
+            Assert.Equal("invalid", refused.Error!.Code);                      // an input that is wrong never asks "Really?" (the code is not stepup.needed), pressed or not
+            Assert.Equal("invalid", (await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, "http://localhost"))).Error!.Code);
+            Assert.Equal(0, await w.PressesAsync());
             Assert.Equal("invalid", (await RunAsync(w, deny, request)).Error!.Code);
         }
         Assert.Equal(0, await w.CodesAsync());
         Assert.DoesNotContain("connect.", await w.HistoryAsync());
-        await w.FreshAsync();
+        // a good input without the press is the question, with it the grant runs
+        Assert.Equal(StepUpRule.NeededCode, (await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], false, "http://localhost"), pressed: false)).Error!.Code);
         Assert.True((await RunAsync(w, grant, new ConnectGrantInput(good, ["demo.read"], false, "http://localhost"))).Ok);
         Assert.True((await RunAsync(w, deny, good)).Ok);
     }
@@ -1541,21 +1511,18 @@ public class ConnectTests
         // the service: iss and base must be https, unless the host is this machine
         foreach (var iss in new[] { "http://public.example", "http://" + "192.0.2.5", "ftp://public.example", "https://public.example/path" })
         {
-            await w.FreshAsync();
             var refused = await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss));
             Assert.True(refused.Error!.Code is "connect.insecure" or "invalid", iss);
-            Assert.False(await w.SpentAsync());
+            Assert.Equal(0, await w.PressesAsync());                           // a refused call gives the press back: no history line
         }
         Assert.Equal(0, await w.CodesAsync());
         foreach (var iss in new[] { "https://public.example", "http://localhost:5000", "http://127.0.0.1:5000" })
         {
-            await w.FreshAsync();
             Assert.True((await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss))).Ok, iss);
         }
         Assert.Equal(1, await w.CodesAsync());                                   // a new grant of an origin replaces its older codes
         // the page: reached as a public host over plain http (a proxy that is not trusted), it says why and offers no form; a post is refused and makes nothing
         await w.Db.ExecAsync("delete from connect_codes");
-        await w.FreshAsync();
         var url = w.Url(Pkce.New());
         var get = w.Kit.Get(url, w.Admin.Token);
         get.Headers.Host = "public.example";
@@ -1570,7 +1537,7 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.BadRequest, refused2.StatusCode);
         Assert.DoesNotContain("http-equiv=\"refresh\"", await refused2.Content.ReadAsStringAsync(World.Ct));
         Assert.Equal(0, await w.CodesAsync());
-        Assert.False(await w.SpentAsync());
+        Assert.Equal(0, await w.PressesAsync());
     }
 
     [Fact]
@@ -1630,7 +1597,6 @@ public class ConnectTests
         Assert.Contains("connect.failed | (connect) | grantor", await w.HistoryAsync());
         await w.Db.ExecAsync("update users set roles = array['admin'] where id = $1", w.Admin.Id);
         // blocked
-        await w.FreshAsync();
         var p2 = Pkce.New();
         var c2 = await w.CodeAsync(w.Url(p2));
         await w.Db.ExecAsync("update users set state = 'blocked' where id = $1", w.Admin.Id);
@@ -1638,7 +1604,6 @@ public class ConnectTests
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
         // deleted: the code went with the person
         await w.Db.ExecAsync("update users set state = 'active' where id = $1", w.Admin.Id);
-        await w.FreshAsync();
         var p3 = Pkce.New();
         var c3 = await w.CodeAsync(w.Url(p3));
         await w.Db.ExecAsync("delete from users where id = $1", w.Admin.Id);
@@ -1649,21 +1614,21 @@ public class ConnectTests
     // ---- the review: the administrator sees and takes back what was connected ----
 
     [Fact]
-    public async Task The_take_back_button_is_the_confirmation_one_press_takes_the_key_back_without_a_proof()
+    public async Task The_take_back_button_is_the_confirmation_one_press_takes_the_key_back()
     {
         await using var w = await World.CreateAsync(World.Two);
         const string list = "/settings/connected-apps";
         var (key, _) = await w.ConnectAsync();
         var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
-        await w.StaleAsync();
+        var presses = await w.PressesAsync();
         var done = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"));
         Assert.Equal(list, StartAppKit.Location(done.Response));
         Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(presses + 1, await w.PressesAsync());
     }
 
     [Fact]
-    public async Task The_administrator_lists_connected_apps_and_takes_a_key_back_with_a_fresh_proof_that_is_used_up_and_a_member_can_do_neither()
+    public async Task The_administrator_lists_connected_apps_and_takes_a_key_back_after_Really_and_a_member_can_do_neither()
     {
         await using var w = await World.CreateAsync(World.Two);
         const string list = "/settings/connected-apps";
@@ -1698,20 +1663,20 @@ public class ConnectTests
         Assert.Contains("name=\"_confirms\" value=\"connect.revoke\"", question.Html);        // the button is the confirmation (decision 465)
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"{list}/{Guid.NewGuid()}/revoke", w.Admin.Who)).Response.StatusCode);
 
-        // without a fresh proof the post is led to the confirm page and back, and nothing is revoked
-        await w.StaleAsync();
+        // a post that does not name the purpose gets "Really?" on the same page, and nothing is revoked
+        var presses = await w.PressesAsync();
         var needed = await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, needed.Response.StatusCode);
-        Assert.Equal($"/confirm?purpose=connect.revoke&next={Uri.EscapeDataString($"{list}/{id}/revoke")}", StartAppKit.Detour(needed.Response));
+        Assert.True(StartAppKit.IsReally(needed.Response, needed.Html), needed.Html);
+        Assert.Null(needed.Response.Headers.Location);
+        Assert.DoesNotContain("/confirm", needed.Html);
         Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
+        Assert.Equal(presses, await w.PressesAsync());
 
-        // one press is enough (AUTH-15): the confirm page proves with the id of the kept post, the server runs the revoke itself, the key stops at once, the proof is used up (the service spends it), the history says who took which app back
-        var resume = StartAppKit.ResumeId(needed.Response);
-        Assert.NotNull(resume);
-        var done = await w.Kit.SendFormAsync("/confirm", w.Admin.Who, ("purpose", "connect.revoke"), ("next", $"{list}/{id}/revoke"), ("resume", resume!));
+        // one press is enough (AUTH-15): the button of the question posts the form with the purpose, the server runs the revoke at once, the key stops, the press is counted once, the history says who took which app back
+        var done = await w.Kit.PressReallyAsync(w.Admin.Who, needed.Html);
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal(list, StartAppKit.Location(done.Response));
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(presses + 1, await w.PressesAsync());
         Assert.Null(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(key, "demo.read", World.Ct));
         Assert.Equal(HttpStatusCode.Unauthorized, (await w.UnlinkAsync(key)).StatusCode);
         Assert.Contains("connect.revoke | root | Calendar (https://cal.example)", await w.HistoryAsync());
@@ -1721,10 +1686,9 @@ public class ConnectTests
         Assert.DoesNotContain("/revoke\"", after.Html);                                         // nothing left to take back
         Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync($"{list}/{id}/revoke", w.Admin.Who)).Response.StatusCode);
 
-        // a second post for the same app, with a proof, spends none (nothing to take back) and the app is connected again by connecting
-        await w.FreshAsync();
-        Assert.Equal(list, StartAppKit.Location((await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who)).Response));
-        Assert.False(await w.SpentAsync());
+        // a second post for the same app, pressed, takes nothing back (nothing to take back) and leaves no press line; the app is connected again by connecting
+        Assert.Equal(list, StartAppKit.Location((await w.Kit.SendFormAsync($"{list}/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"))).Response));
+        Assert.Equal(presses + 1, await w.PressesAsync());
         var (again, _) = await w.ConnectAsync();
         Assert.NotNull(await w.Kit.App.Services.GetRequiredService<ConnectedApps>().CheckAsync(again, "demo.read", World.Ct));
         Assert.Contains("Connected", StartAppKit.Plain((await w.Kit.VisitAsync(list, w.Admin.Who)).Html));
@@ -1758,7 +1722,6 @@ public class ConnectTests
 
         // connecting again without an id forgets it: the id belongs to the key, and a key without one cannot use the hub's statements (the key itself is kept)
         var key1 = JsonDocument.Parse(body).RootElement.GetProperty("key").GetString()!;
-        await w.FreshAsync();
         var (key2, again) = await w.ConnectAsync(hold: key1);
         Assert.Null(key2);
         Assert.True(again.GetProperty("keyKept").GetBoolean());
@@ -1807,22 +1770,6 @@ public class ConnectTests
         Assert.NotNull(key2);
     }
 
-    [Fact]
-    public async Task The_proof_that_is_used_up_belongs_to_a_write_service_with_a_step_up_and_nothing_else_may_ask_for_it()
-    {
-        var services = new ServiceCollection();
-        services.AddSingleton<IService, SpendsWithoutStepUp>();
-        var provider = services.BuildServiceProvider();
-        Assert.Throws<InvalidOperationException>(() => provider.VerifyServices());
-        var other = new ServiceCollection();
-        other.AddSingleton<IService, SpendsOnARead>();
-        Assert.Throws<InvalidOperationException>(() => other.BuildServiceProvider().VerifyServices());
-        var fine = new ServiceCollection();
-        fine.AddSingleton<IService, SpendsFine>();
-        fine.BuildServiceProvider().VerifyServices();
-        await Task.CompletedTask;
-    }
-
     // ---- the hooks of the granter: ExtraForAsync and OnChanged (decision 380) ----
 
     private sealed record Change(string Origin, string[] Before, string[] After);
@@ -1850,7 +1797,6 @@ public class ConnectTests
         Assert.Equal(["demo.read"], first.After);
 
         // a kept key and one right added: before and after differ
-        await w.FreshAsync();
         var (kept, _) = await w.ConnectAsync(want: "demo.read,demo.write", hold: key, ticks: [("scope_demo.write", "1")]);
         Assert.Null(kept);
         Assert.Equal(2, seen.Count);
@@ -1858,12 +1804,10 @@ public class ConnectTests
         Assert.Equal(["demo.read", "demo.write"], seen[1].After);
 
         // a kept key and nothing new: the rights stay, no call
-        await w.FreshAsync();
         await w.ConnectAsync(hold: key);
         Assert.Equal(2, seen.Count);
 
         // a new key that narrows the rights is a change
-        await w.FreshAsync();
         var (narrow, _) = await w.ConnectAsync(newKey: true);
         Assert.NotNull(narrow);
         Assert.Equal(3, seen.Count);
@@ -1871,7 +1815,6 @@ public class ConnectTests
         Assert.Equal(["demo.read"], seen[2].After);
 
         // a new key with the same rights is not
-        await w.FreshAsync();
         var (same, _) = await w.ConnectAsync(newKey: true);
         Assert.NotNull(same);
         Assert.Equal(3, seen.Count);
@@ -1885,14 +1828,12 @@ public class ConnectTests
         Assert.Equal(4, seen.Count);
 
         // a taken-back key held no rights, so connecting again adds them; then the administrator takes the key back
-        await w.FreshAsync();
         var (again, _) = await w.ConnectAsync();
         Assert.NotNull(again);
         Assert.Equal(5, seen.Count);
         Assert.Empty(seen[4].Before);
-        await w.FreshAsync();
         var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"))).Response.StatusCode);
         Assert.Equal(6, seen.Count);
         Assert.Equal(["demo.read"], seen[5].Before);
         Assert.Empty(seen[5].After);
@@ -1909,13 +1850,11 @@ public class ConnectTests
         var id = await w.Db.ScalarAsync<Guid>("select id from connected_apps");
         fail[0] = true;
 
-        // the administrator's revoke: the key and the rights stay, the history has no line, the proof is not spent
-        await w.FreshAsync();
-        var revoke = await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who);
+        // the administrator's revoke: the key and the rights stay, the history has no line, and the press is given back with the rest (no stepup.confirmed line)
+        var revoke = await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"));
         Assert.NotEqual(HttpStatusCode.SeeOther, revoke.Response.StatusCode);
         Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
         Assert.DoesNotContain("connect.revoke", await w.HistoryAsync());
-        Assert.False(await w.SpentAsync());
         Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is not null"));
 
         // the unlink: the same
@@ -1925,7 +1864,6 @@ public class ConnectTests
         Assert.DoesNotContain("connect.unlink", await w.HistoryAsync());
 
         // a widening exchange: the app keeps its old rights and its key, and no exchange line is written
-        await w.FreshAsync();
         var pkce = Pkce.New();
         var code = await w.CodeAsync(w.Url(pkce, want: "demo.read,demo.write"), ("scope_demo.write", "1"));
         var (status, _, _) = await w.ExchangeAsync(code, pkce.Verifier, Return, keyKeep: "1", bearer: key);
@@ -1935,8 +1873,7 @@ public class ConnectTests
 
         // and once the hook works again, the same revoke goes through
         fail[0] = false;
-        await w.FreshAsync();
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.Kit.SendFormAsync($"/settings/connected-apps/{id}/revoke", w.Admin.Who, (StepUpRule.ButtonField, "connect.revoke"))).Response.StatusCode);
         Assert.Null(await apps.CheckAsync(key, "demo.read", World.Ct));
     }
 
@@ -1961,7 +1898,6 @@ public class ConnectTests
         Assert.True(a1.GetProperty("ai").GetProperty("made").GetBoolean());
         Assert.Equal(["appId", "scopes", "key", "base", "signin", "ai"], a1.EnumerateObject().Select(p => p.Name).ToArray());       // the reserved name `key` of the hook is ignored
         Assert.StartsWith("cak_", a1.GetProperty("key").GetString());
-        await w.FreshAsync();
         var (kept, a2) = await w.ConnectAsync(hold: key);
         Assert.Null(kept);
         Assert.False(a2.GetProperty("ai").GetProperty("made").GetBoolean());
@@ -2416,7 +2352,4 @@ public class ConnectTests
         Assert.Contains("hook.burnt", await x.HistoryAsync());
     }
 
-    private sealed class SpendsWithoutStepUp : IService { public ServiceInfo Info => new(Op.Write, "x") { SpendsProof = true }; }
-    private sealed class SpendsOnARead : IService { public ServiceInfo Info => new(Op.Read, "x") { StepUp = "x.y", SpendsProof = true }; }
-    private sealed class SpendsFine : IService { public ServiceInfo Info => new(Op.Write, "x") { StepUp = "x.y", SpendsProof = true }; }
 }

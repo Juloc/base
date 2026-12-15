@@ -44,24 +44,24 @@ public class HubAiTests
             return w;
         }
 
-        /// <summary>A service of the base as a person's request calls it: the caller of their session, the permission, the proof of the last minutes when the person has one.</summary>
-        public async Task<Result<TOut>> RunAsync<TIn, TOut>(Service<TIn, TOut> service, TIn input, TestPerson? who = null)
+        /// <summary>A service of the base as a person's request calls it: the caller of their session, the permission. A critical step runs as after a press of its button (AUTH-15), unless <paramref name="press"/> is false: then it is refused as the press was not there.</summary>
+        public async Task<Result<TOut>> RunAsync<TIn, TOut>(Service<TIn, TOut> service, TIn input, TestPerson? who = null, bool press = true)
         {
             var ct = TestContext.Current.CancellationToken;
             await using var scope = Kit.App.Services.CreateAsyncScope();
             var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
             await request.ResolveCallerAsync((who ?? Admin).Token, ct);
+            if (press && service.Info.StepUp is { } purpose) request.ConfirmByButton(purpose);
             return await request.Run(service, input, ct);
         }
 
         public T Get<T>() where T : notnull => Kit.App.Services.GetRequiredService<T>();
 
-        /// <summary>Saves the addresses and, with a key, the key (which asks for a fresh proof: the administrator has just signed in).</summary>
+        /// <summary>Saves the addresses and, with a key, the key (a critical step: it runs pressed).</summary>
         public async Task<Result<None>> ConnectAsync(string url, string? inner, string? key)
         {
             var address = await RunAsync(Get<SaveAiAddress>(), new AiAddressInput(url, inner));
             if (!address.Ok || key is null) return address;
-            await Kit.ConfirmedAsync(Admin);
             return await RunAsync(Get<SetAiKey>(), key);
         }
 
@@ -287,7 +287,6 @@ public class HubAiTests
     public async Task The_key_is_stored_encrypted_never_comes_back_never_goes_to_another_address_and_needs_the_role_admin()
     {
         await using var w = await World.CreateAsync(connect: false, enable: false);
-        await w.Kit.ConfirmedAsync(w.Admin);
         // refused: an unsafe address, a key that is not one, no key at all
         async Task<string> Refused<TIn>(Service<TIn, None> service, TIn input)
         {
@@ -580,10 +579,9 @@ public class HubAiTests
 
     private const string OwnKey = "own-ai-app-key-0000-bbbb";
 
-    /// <summary>Saves the AI's own connection as the connections page does when a key is typed: one step with the fresh proof.</summary>
+    /// <summary>Saves the AI's own connection as the connections page does when a key is typed: one pressed step.</summary>
     private static async Task<Result<None>> ConnectOwnAsync(World w, string url, string? inner, string? key)
     {
-        await w.Kit.ConfirmedAsync(w.Admin);
         return await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput(url, inner, key));
     }
 
@@ -652,14 +650,13 @@ public class HubAiTests
     }
 
     [Fact]
-    public async Task The_address_of_the_AI_has_the_guards_of_the_hubs_and_saving_the_key_needs_the_fresh_proof()
+    public async Task The_address_of_the_AI_has_the_guards_of_the_hubs_and_saving_the_key_needs_the_press()
     {
         await using var w = await World.CreateAsync(connect: false);
-        // the proof first: without it nothing is stored, not even the address
-        var denied = await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput("https://ai.example", null, OwnKey));
+        // the press first: without it nothing is stored, not even the address
+        var denied = await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput("https://ai.example", null, OwnKey), press: false);
         Assert.Equal(StepUpRule.NeededCode, denied.Error!.Code);
         Assert.Equal(0L, await w.Db.ScalarAsync<long>("select count(*) from instance_settings"));
-        await w.Kit.ConfirmedAsync(w.Admin);
         async Task<string> Refused(string url, string? inner, string? key)
         {
             var r = await w.RunAsync(w.Get<SaveAiConnection>(), new AiConnectionInput(url, inner, key));

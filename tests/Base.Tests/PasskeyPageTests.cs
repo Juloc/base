@@ -6,7 +6,7 @@ using Base.Accounts;
 namespace Base.Tests;
 
 /// <summary>
-/// The pages around passkeys (AUTH-17, PAGE-01): the sign-in page, the account page with its list, the pages that rename and remove one, the confirm page and the setting of the address. Everything but the ceremony itself works
+/// The pages around passkeys (AUTH-17, PAGE-01): the sign-in page, the account page with its list, the pages that rename and remove one (a plain press) and the setting of the address. Everything but the ceremony itself works
 /// without script, so these read and post plain forms; what needs script (the buttons of the ceremony) is written hidden and shown by the script. Throwaway values only.
 /// </summary>
 public partial class PasskeyPageTests
@@ -131,7 +131,7 @@ public partial class PasskeyPageTests
     // ---- remove ----
 
     [Fact]
-    public async Task Removing_needs_a_fresh_proof_is_resumed_after_it_ends_the_other_passkey_sessions_and_writes_the_history()
+    public async Task Removing_is_a_plain_press_without_any_confirmation_it_ends_the_other_passkey_sessions_and_writes_the_history()
     {
         await using var r = await PasskeyTests.Rig.CreateAsync();
         var bert = await r.Kit.AddPersonAsync("bert", "member");
@@ -143,21 +143,15 @@ public partial class PasskeyPageTests
         var (ask, html) = await r.Kit.VisitAsync(url, r.Anna);
         Assert.Equal(HttpStatusCode.OK, ask.StatusCode);
         Assert.Contains("Phone", StartAppKit.Plain(html));                                    // the passkey is named, the button says what it does
+        Assert.DoesNotContain("name=\"_confirms\"", html);                                    // a plain press (AUTH-17): no purpose to confirm, no second question
+        Assert.DoesNotContain("really-form", html);
         Assert.Equal(HttpStatusCode.NotFound, (await r.Kit.VisitAsync(url, bert)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await r.Kit.SendFormAsync(url, bert, ("x", "1"))).Response.StatusCode);
 
-        await r.ClearProof();
-        var posted = await r.Kit.SendFormAsync(url, r.Anna);
-        Assert.Equal(HttpStatusCode.SeeOther, posted.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=passkey.remove&next=", StartAppKit.Location(posted.Response));
-        var resume = StartAppKit.ResumeId(posted.Response);
-        Assert.NotNull(resume);
-        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));        // nothing was removed without the proof
-
-        Assert.Contains("name=\"_confirms\" value=\"passkey.remove\"", (await r.Kit.VisitAsync(url, r.Anna)).Html);
-        var done = await r.Kit.SendFormAsync("/confirm", r.Anna, ("purpose", "passkey.remove"), ("next", url), ("resume", resume!));
+        await r.ClearProof();                                                                 // no sign-in time: nothing decides on it (AUTH-15)
+        var done = await r.Kit.SendFormAsync(url, r.Anna);
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
-        Assert.Equal("/account", StartAppKit.Location(done.Response));
+        Assert.Equal("/account", StartAppKit.Location(done.Response));                        // removed at once, no detour to a confirm page and no "Really?"
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
         Assert.Equal(1L, await r.AuditCount("passkey.deleted"));
         // a stolen device must not stay signed in: the other session that began with a passkey ends; the own one and the password ones stay
@@ -165,19 +159,6 @@ public partial class PasskeyPageTests
         Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", r.Anna.Token))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", device.Token))).StatusCode);
         Assert.Equal(HttpStatusCode.SeeOther, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", viaPasskey))).StatusCode);       // to the sign-in
-    }
-
-    [Fact]
-    public async Task The_remove_button_is_the_confirmation_one_press_removes_the_passkey_without_a_proof()
-    {
-        await using var r = await PasskeyTests.Rig.CreateAsync();
-        var id = await OnePasskey(r, "Phone");
-        var url = $"/account/passkeys/{id}/remove";
-        await r.ClearProof();
-        var done = await r.Kit.SendFormAsync(url, r.Anna, ("_confirms", "passkey.remove"));
-        Assert.Equal("/account", StartAppKit.Location(done.Response));
-        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
-        Assert.Equal(1L, await r.AuditCount("passkey.deleted"));
     }
 
     [Fact]
@@ -190,7 +171,6 @@ public partial class PasskeyPageTests
         Assert.Equal(HttpStatusCode.OK, (await r.RegisterAsync("Berts", who: bert, device: bertDevice)).StatusCode);
         var bertSession = PasskeyTests.Rig.CookieOf(await r.LoginAsync(device: bertDevice));
         var mine = PasskeyTests.Rig.CookieOf(await r.LoginAsync());                           // the session that removes began with the passkey
-        await r.Db.ExecAsync("update sessions set confirmed_at = $1 where hash = $2", r.Time.GetUtcNow(), SessionTokens.Hash(mine));
         var posted = await r.Kit.Client.SendAsync(r.Kit.Post($"/account/passkeys/{id}/remove", new TestPerson(r.Anna.Id, mine, await r.Db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(mine))), await r.Db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(mine)), []));
         Assert.Equal(HttpStatusCode.SeeOther, posted.StatusCode);
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys where id = $1", id));
@@ -198,24 +178,20 @@ public partial class PasskeyPageTests
         Assert.Equal(HttpStatusCode.OK, (await r.Kit.Client.SendAsync(r.Kit.Get("/account", bertSession))).StatusCode);   // another person's passkey sessions are not touched
     }
 
-    // ---- the confirm page ----
+    // ---- no confirm page ----
 
     [Fact]
-    public async Task The_confirm_page_never_offers_a_passkey_it_is_one_button_for_everybody()
+    public async Task There_is_no_confirm_page_and_the_passkey_part_of_the_account_page_leads_nowhere_for_a_confirmation()
     {
         await using var r = await PasskeyTests.Rig.CreateAsync();
         await r.ClearProof();
-        var (_, without) = await r.Kit.VisitAsync("/confirm?purpose=people.delete&next=/people", r.Anna);
-        Assert.DoesNotContain("<b-passkey", without);
-        Assert.Contains("action=\"/confirm\"", without);
+        Assert.Equal(HttpStatusCode.NotFound, (await r.Kit.VisitAsync("/confirm?purpose=people.delete&next=/people", r.Anna)).Response.StatusCode);
 
-        // also a person who has a passkey: decision 418, the page asks for no password, no code and no passkey
+        // also a person who has a passkey: the part has no address of a confirm page (AUTH-15, AUTH-17)
         await OnePasskey(r);
-        await r.ClearProof();
-        var (_, html) = await r.Kit.VisitAsync("/confirm?purpose=people.delete&next=/people", r.Anna);
-        Assert.DoesNotContain("<b-passkey", html);
-        Assert.DoesNotContain("passkey", StartAppKit.Plain(html), StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("action=\"/confirm\"", html);
+        var (_, html) = await r.Kit.VisitAsync("/account", r.Anna);
+        Assert.DoesNotContain("data-confirm", html);
+        Assert.DoesNotContain("/confirm?", html);
     }
 
     // ---- the address ----

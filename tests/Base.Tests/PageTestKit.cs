@@ -34,9 +34,6 @@ internal sealed partial class StartAppKit
         return new TestPerson(user, token, await Db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(token)));
     }
 
-    /// <summary>The proof of the last minutes, as a confirmation leaves it: the session of the person was confirmed now.</summary>
-    public Task ConfirmedAsync(TestPerson who) => Db.ExecAsync("update sessions set confirmed_at = $2 where user_id = $1", who.Id, Accounts.Clock.GetUtcNow());
-
     /// <summary>A visit as a browser makes it, in English; <paramref name="who"/> null is nobody signed in.</summary>
     public async Task<(HttpResponseMessage Response, string Html)> VisitAsync(string url, TestPerson? who, string? acceptLanguage = "en")
     {
@@ -91,9 +88,23 @@ internal sealed partial class StartAppKit
 
     public static string Location(HttpResponseMessage r) => r.Headers.Location!.OriginalString;
 
-    /// <summary>Where a step that needs a proof leads, without the id of the kept post (<c>&amp;resume=</c>, AUTH-15): the address of the confirm page as a person sees the way there.</summary>
-    public static string Detour(HttpResponseMessage r) => System.Text.RegularExpressions.Regex.Replace(Location(r), "&resume=[A-Za-z0-9_-]{22}$", "");
+    /// <summary>Whether an answer is the "Really?" of a critical step (AUTH-15, decision 762): the same page with status 200 and the form of the question, no redirect.</summary>
+    public static bool IsReally(HttpResponseMessage response, string html) => response.StatusCode == HttpStatusCode.OK && html.Contains("id=\"really-form\"", StringComparison.Ordinal);
 
-    /// <summary>The id of the kept post in the address of the confirm page; null when the post was not kept.</summary>
-    public static string? ResumeId(HttpResponseMessage r) => System.Text.RegularExpressions.Regex.Match(Location(r), "&resume=([A-Za-z0-9_-]{22})$") is { Success: true } m ? m.Groups[1].Value : null;
+    /// <summary>
+    /// The press of the button of "Really?": the form of the question is posted as the browser posts it (its own action, its hidden fields, the person's form token), so the step runs at once. Fails the test when the answer holds no question.
+    /// </summary>
+    public async Task<(HttpResponseMessage Response, string Html)> PressReallyAsync(TestPerson who, string html)
+    {
+        var form = Regex.Match(html, "<form[^>]*id=\"really-form\"[^>]*>(.*?)</form>", RegexOptions.Singleline);
+        Assert.True(form.Success, "the answer holds no question (no form with id really-form)");
+        var action = WebUtility.HtmlDecode(Regex.Match(form.Value, "action=\"([^\"]*)\"").Groups[1].Value);
+        var fields = Regex.Matches(form.Groups[1].Value, "<input[^>]*>")
+            .Select(m => (Name: AttributeOf(m.Value, "name"), Value: AttributeOf(m.Value, "value")))
+            .Where(f => f.Name != "_token")
+            .ToArray();
+        return await SendFormAsync(action, who, fields);
+    }
+
+    private static string AttributeOf(string tag, string name) => WebUtility.HtmlDecode(Regex.Match(tag, " " + name + "=\"([^\"]*)\"").Groups[1].Value);
 }

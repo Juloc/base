@@ -334,7 +334,6 @@ public sealed class ToolGateTests
         await using var _ = kit;
 
         // through the page: the dangerous tool has no choice (404), and the service refuses it when called straight
-        await kit.ConfirmedAsync(mia);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/settings/ai-tools/delete_item", mia)).Response.StatusCode);
         var posted = await kit.SendFormAsync("/settings/ai-tools/delete_item", mia, ("mode", "free"));
         Assert.Equal(HttpStatusCode.NotFound, posted.Response.StatusCode);
@@ -364,16 +363,16 @@ public sealed class ToolGateTests
         var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
         var found = await request.ResolveCallerAsync(who.Token, TestContext.Current.CancellationToken);
         Assert.NotNull(found);
+        if (service.Info.StepUp is { } purpose) request.ConfirmByButton(purpose);          // a critical step runs as after the press of its button (AUTH-15)
         return await request.Run(service, input, TestContext.Current.CancellationToken);
     }
 
     [Fact]
-    public async Task Freeing_a_tool_needs_a_proof_that_is_used_up_and_going_back_to_asking_does_not()
+    public async Task Freeing_a_tool_asks_Really_on_the_same_page_a_press_serves_one_step_and_going_back_to_asking_does_not()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin, mia, item, token) = await WorldAsync(db);
         await using var _ = kit;
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", mia.Id);
 
         // the page of the tool: every tool of the role, its state; nothing freed yet
         var list = StartAppKit.Plain((await kit.VisitAsync("/settings/ai-tools", mia)).Html);
@@ -386,14 +385,14 @@ public sealed class ToolGateTests
         Assert.DoesNotContain("Do and tell", StartAppKit.Plain(question.Html));      // create_item names no undo
         Assert.Contains("Do and tell", StartAppKit.Plain((await kit.VisitAsync("/settings/ai-tools/set_item_done", mia)).Html));
 
-        // without a fresh proof: led to the confirm page, nothing is freed, and the AI still asks
+        // without the press: the same page asks "Really?" (no detour), nothing is freed, and the AI still asks
         var refused = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "free"));
-        Assert.Equal(HttpStatusCode.SeeOther, refused.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=tool.free", StartAppKit.Location(refused.Response));
+        Assert.True(StartAppKit.IsReally(refused.Response, refused.Html));
+        Assert.Null(refused.Response.Headers.Location);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from freed_tools"));
         Assert.Equal("approval_needed", Parse((await CallAsync(kit, token, "create_item", new { title = "x", note = "" })).Texts[0])["error"]!.GetValue<string>());
 
-        // the form of the page names the purpose: its button is the confirmation, one press frees without a proof (decision 465)
+        // the form of the page names the purpose: its button is the confirmation, one press frees (decision 465)
         Assert.Contains("name=\"_confirms\" value=\"tool.free\"", (await kit.VisitAsync("/settings/ai-tools/create_item", mia)).Html);
 
         var pressed = await kit.SendFormAsync("/settings/ai-tools/set_item_done", mia, ("mode", "do_and_tell"), ("_confirms", "tool.free"));
@@ -402,26 +401,23 @@ public sealed class ToolGateTests
         await db.ExecAsync("delete from freed_tools where tool = 'set_item_done'");
         await db.ExecAsync("delete from account_audit where detail like 'set_item_done%'");       // the history of this test is read below
 
-        // with it: freed, the proof is gone, and the next freeing asks again
-        await kit.ConfirmedAsync(mia);
-        var done = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "free"));
+        // the press of "Really?" runs the step at once: freed, the press is used up, and the next freeing asks again
+        var done = await kit.PressReallyAsync(mia, refused.Html);
         Assert.Equal("/settings/ai-tools", StartAppKit.Location(done.Response));
         Assert.Equal("free", await db.ScalarAsync<string>("select mode from freed_tools where user_id = $1 and tool = 'create_item'", mia.Id));
-        Assert.Null(await db.ScalarAsync<DateTimeOffset?>("select confirmed_at from sessions where user_id = $1", mia.Id));
         var again = await kit.SendFormAsync("/settings/ai-tools/set_item_done", mia, ("mode", "do_and_tell"));
-        Assert.StartsWith("/confirm?purpose=tool.free", StartAppKit.Location(again.Response));
+        Assert.True(StartAppKit.IsReally(again.Response, again.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from freed_tools"));
         Assert.False((await CallAsync(kit, token, "create_item", new { title = "now it runs", note = "" })).IsError);
         Assert.Contains("Free", StartAppKit.Plain((await kit.VisitAsync("/settings/ai-tools", mia)).Html));
 
-        // taking it back asks for no proof: nothing to confirm to make an AI ask again
+        // taking it back needs no press: nothing to confirm to make an AI ask again
         var back = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "ask"));
         Assert.Equal("/settings/ai-tools", StartAppKit.Location(back.Response));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from freed_tools"));
         Assert.Equal("approval_needed", Parse((await CallAsync(kit, token, "create_item", new { title = "x", note = "" })).Texts[0])["error"]!.GetValue<string>());
 
         // a mode that does not exist is no mode; the history says what was freed and taken back, with no value
-        await kit.ConfirmedAsync(mia);
         var wrong = await kit.SendFormAsync("/settings/ai-tools/create_item", mia, ("mode", "anything"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         var events = await db.Data.QueryAsync("select event, detail from account_audit where event like 'tool.%' and event not in ('tool.call', 'tool.call.refused') order by id", r => $"{r.GetString(0)}: {r.GetString(1)}", TestContext.Current.CancellationToken);

@@ -6,7 +6,7 @@ using Npgsql;
 namespace Base.Tests;
 
 /// <summary>
-/// The order of a call (the input before the step-up proof), the news an execute service tells itself, and the hook after the request of a signed-in person. No database: the services here never get a connection.
+/// The order of a call (the input before the step-up press), the news an execute service tells itself, and the hook after the request of a signed-in person. No database: the services here never get a connection.
 /// </summary>
 public class RequestHooksTests
 {
@@ -16,7 +16,6 @@ public class RequestHooksTests
     {
         public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, bool renew, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
         public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
-        public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask RecordPressAsync(Base.Data.SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => ValueTask.CompletedTask;
     }
 
@@ -24,7 +23,7 @@ public class RequestHooksTests
     {
         var source = NpgsqlDataSource.Create("Host=192.0.2.1;Database=none;Username=none;Password=none;Timeout=1");
         var sessions = new Sessions(signedIn);
-        return new RequestScope(new DataSources(source, source), sessions, sessions, new Permissions(new Dictionary<string, string[]> { ["member"] = ["things.write"] }), null, writes, requests);
+        return new RequestScope(new DataSources(source, source), sessions, sessions, new Permissions(new Dictionary<string, string[]> { ["member"] = ["things.write"] }), writes, requests);
     }
 
     private sealed class Dangerous : Service<string, string>
@@ -36,10 +35,10 @@ public class RequestHooksTests
     }
 
     [Fact]
-    public async Task A_wrong_input_is_told_as_wrong_and_never_asks_for_a_proof_but_a_right_one_does()
+    public async Task A_wrong_input_is_told_as_wrong_and_never_asks_for_a_press_but_a_right_one_does()
     {
         var ct = TestContext.Current.CancellationToken;
-        await using var scope = Scope(Person);                      // signed in, never confirmed
+        await using var scope = Scope(Person);                      // signed in, no press
         await scope.ResolveCallerAsync("any", ct);
         var service = new Dangerous();
 

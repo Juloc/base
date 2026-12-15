@@ -131,14 +131,14 @@ public class PeopleTests
     }
 
     [Fact]
-    public async Task Deleting_a_person_is_a_step_with_a_step_up_and_so_critical()
+    public async Task Deleting_a_person_is_a_critical_step_that_asks_Really()
     {
         await using var db = await TestDb.CreateAsync();
         var (_, a, _) = await AdminAsync(db);
         var info = new DeletePerson(a.People).Info;
         Assert.Equal("people.delete", info.StepUp);
         Assert.Equal(Danger.Critical, info.Danger);
-        // the framework refuses a call without a fresh proof before the service runs, and the step-up needs no input of its own to be asked for
+        // the framework refuses a call without the press of its button before the service runs (the page then asks "Really?"), and the step needs no input of its own to be asked for
         Assert.Equal(StepUpRule.NeededCode, StepUpRule.Needed(info.StepUp!).Code);
     }
 

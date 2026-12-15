@@ -13,7 +13,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// The settings of the base (step 6a, OPS-03, SEC-03): the person's appearance card of every app, the installation's settings for the administrator, and the services under them: unknown keys are refused, a member cannot write the
-/// installation's. Saving the installation asks for no new proof, as in 0.x.
+/// installation's. Saving the installation asks no "Really?", as in 0.x.
 /// </summary>
 public class SettingsPageTests
 {
@@ -60,8 +60,7 @@ public class SettingsPageTests
         Assert.Contains("not an address", bad.Html);                                                         // what was typed stays
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
 
-        // a session that was confirmed long ago saves it all the same: no step-up on this page (as 0.x)
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
+        // no critical step on this page: it saves at once, without "Really?" (as 0.x)
         var saved = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\n192.0.2.0/24, 2001:db8::/32"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.Response.StatusCode);
         Assert.Equal("/settings/installation", StartAppKit.Location(saved.Response));

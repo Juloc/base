@@ -132,7 +132,7 @@ public partial class HubPageTests
         var home = await SendAsync(w, Browser(w, "/sign-in", cookie: StartAppKit.Cookie + "=" + person.Session));
         Assert.Equal(HttpStatusCode.SeeOther, home.StatusCode);
         Assert.Equal("/", home.Headers.Location!.OriginalString);
-        // the confirm of a step (AUTH-15) asks the hub by its own door with prompt=login, never silently
+        // the door of the button never begins a silent start (prompt=none); there is no other hub door for a step (AUTH-15)
         Assert.DoesNotContain("prompt=none", await World.TargetAsync(await w.BeginAsync()));
         Assert.Equal(0, await w.CountAsync("select count(*) from hub_flows where silent"));
     }

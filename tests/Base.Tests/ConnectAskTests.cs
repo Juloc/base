@@ -138,7 +138,7 @@ public class ConnectAskRulesTests
 /// Connect, the ASKING half (CONTRACT-03), between two hosts of the base in one process: one grants (it offers connect; with extras that make it a hub), one asks. The browser's part is played by the test with the cookies of the two administrators: it
 /// carries the address of the asking app to the granter, allows there, and carries the answer back. The server-to-server exchange runs through the real <see cref="ConnectClient"/> (its handler reaches the granter's test server in memory), so the test
 /// sees every byte it sends. Every claim of the rule has a test here: the state (used once, ten minutes, this session, a wrong one uses nothing up), the issuer of RFC 9207, the return origin, the denial, an invalid grant, the words for the granter's errors,
-/// only what was asked is stored, the key sealed, the hub's sign-in and AI, the unlink with its proof spent, and no secret in the history, the tables or the log.
+/// only what was asked is stored, the key sealed, the hub's sign-in and AI, the unlink that runs on its press, and no secret in the history, the tables or the log.
 /// </summary>
 public class ConnectAskTests
 {
@@ -211,30 +211,27 @@ public class ConnectAskTests
             return QueryHelpers.AddQueryString(back.AbsolutePath, fields!);
         }
 
-        /// <summary>The administrator of A types the address, chooses and presses Connect, with a fresh proof; the address of the granter's consent page the person goes on to.</summary>
+        /// <summary>The administrator of A types the address, chooses and presses Connect (the button names the purpose: the press, decision 465); the address of the granter's consent page the person goes on to.</summary>
         public async Task<Uri> StartAsync(string kind = "hub", string granter = Granter, string[]? want = null, string? scopes = null)
         {
-            await A.ConfirmedAsync(AAdmin.Who);
-            var fields = new List<(string, string)> { ("do", "start"), ("kind", kind), ("granter", granter) };
+            var fields = new List<(string, string)> { ("do", "start"), ("kind", kind), ("granter", granter), (Base.Service.StepUpRule.ButtonField, "connect.ask") };
             if (kind == "hub") fields.AddRange((want ?? ["ai", "signin"]).Select(w => (w is "ai" or "signin" or "notify" ? "want_" + w : "want_hub_" + w, "1")));
             else fields.Add(("scopes", scopes ?? "demo.read"));
             var (response, html) = await A.SendFormAsync("/settings/connect", AAdmin.Who, [.. fields]);
             return GoneOn(response, html);
         }
 
-        /// <summary>The administrator of G opens the consent page of that address and allows (with a fresh proof): where G sends the person back to.</summary>
+        /// <summary>The administrator of G opens the consent page of that address and allows (its button is the press of the grant): where G sends the person back to.</summary>
         public async Task<Uri> AllowAsync(Uri consent, params string[] scopes)
         {
-            await G.ConfirmedAsync(GAdmin.Who);
             var opened = await G.VisitAsync(consent.PathAndQuery, GAdmin.Who);
             Assert.Equal(HttpStatusCode.OK, opened.Response.StatusCode);
-            var (response, html) = await G.SendFormAsync(consent.PathAndQuery, GAdmin.Who, [("do", "allow"), .. scopes.Select(s => ("scope_" + s, "1"))]);
+            var (response, html) = await G.SendFormAsync(consent.PathAndQuery, GAdmin.Who, [("do", "allow"), (Base.Service.StepUpRule.ButtonField, "connect.grant"), .. scopes.Select(s => ("scope_" + s, "1"))]);
             return GoneOn(response, html);
         }
 
         public async Task<Uri> DenyAsync(Uri consent)
         {
-            await G.ConfirmedAsync(GAdmin.Who);
             var (response, html) = await G.SendFormAsync(consent.PathAndQuery, GAdmin.Who, ("do", "deny"));
             return GoneOn(response, html);
         }
@@ -259,9 +256,12 @@ public class ConnectAskTests
             return await OutcomeAsync(back.PathAndQuery);
         }
 
-        public Task StaleAsync() => ADb.ExecAsync("update sessions set confirmed_at = null where user_id = $1", AAdmin.Id);
-        public Task FreshAsync() => A.ConfirmedAsync(AAdmin.Who);
-        public Task<bool> SpentAsync() => ADb.ScalarAsync<bool>("select confirmed_at is null from sessions where user_id = $1", AAdmin.Id);
+        /// <summary>The form of a critical step as its button posts it: the fields and the purpose the button names (decision 465), from the administrator of A.</summary>
+        public Task<(HttpResponseMessage Response, string Html)> PressAsync(string path, string purpose, params (string Name, string Value)[] fields) =>
+            A.SendFormAsync(path, AAdmin.Who, [.. fields, (Base.Service.StepUpRule.ButtonField, purpose)]);
+
+        /// <summary>How many times a step of that purpose ran by a press at A: the history line <c>stepup.confirmed</c> is written only when the step was done (decision 465).</summary>
+        public Task<long> PressesAsync(string purpose) => ADb.ScalarAsync<long>("select count(*) from account_audit where event = 'stepup.confirmed' and detail = $1", purpose);
         public Task<long> ConnectionsAsync() => ADb.ScalarAsync<long>("select count(*) from app_connections");
         public Task<long> AsksAsync() => ADb.ScalarAsync<long>("select count(*) from connect_asks");
         public Task<string> StoredAsync(string key) => ADb.ScalarAsync<string>("select coalesce((select value::text from instance_settings where key = $1), '')", key);
@@ -301,8 +301,8 @@ public class ConnectAskTests
         Assert.Equal(43, World.Q(consent, "state").Length);
         Assert.Equal(43, World.Q(consent, "code_challenge").Length);
         Assert.False(string.IsNullOrWhiteSpace(World.Q(consent, "app")));
-        // the proof was used up, and the state is kept as a hash, the verifier sealed
-        Assert.True(await w.SpentAsync());
+        // the press ran the start once, and the state is kept as a hash, the verifier sealed
+        Assert.Equal(1, await w.PressesAsync("connect.ask"));
         Assert.Equal(1, await w.AsksAsync());
         var kept = await w.ADb.ScalarAsync<string>("select state_hash || ' ' || verifier_sealed from connect_asks");
         Assert.DoesNotContain(World.Q(consent, "state"), kept);
@@ -461,23 +461,27 @@ public class ConnectAskTests
     // ---- the start ----
 
     [Fact]
-    public async Task The_start_asks_for_a_fresh_proof_keeps_what_was_typed_and_a_refused_start_costs_none()
+    public async Task The_start_asks_Really_keeps_what_was_typed_and_a_refused_start_costs_no_press()
     {
         await using var w = await World.CreateAsync();
-        await w.StaleAsync();
         var page = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
         Assert.Equal(HttpStatusCode.OK, page.Response.StatusCode);
         Assert.DoesNotContain("Confirm that it is you first.", StartAppKit.Plain(page.Html));
         Assert.Contains("name=\"_confirms\" value=\"connect.ask\"", page.Html);          // the button of the form is the confirmation (decision 465)
-        // a form that does not name the purpose: the pipeline leads to the confirm page and back, nothing is made, and what was typed comes back
-        var (response, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
-        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=connect.ask&next=", StartAppKit.Location(response));
+        // a form that does not name the purpose: the same page answers "Really?" (no redirect, no confirm page), nothing is made, and what was typed is in the form of the question
+        var (response, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        Assert.True(StartAppKit.IsReally(response, html), html);
+        Assert.Null(response.Headers.Location);
+        Assert.DoesNotContain("/confirm", html);
+        Assert.Contains($"value=\"{Granter}\"", html);
         Assert.Equal(0, await w.AsksAsync());
-        var again = await w.A.VisitAsync("/settings/connect", w.AAdmin.Who);
-        Assert.Contains($"value=\"{Granter}\"", again.Html);
-        // a wrong input is told at its field and never asks for (or spends) the proof
-        await w.FreshAsync();
+        Assert.Equal(0, await w.PressesAsync("connect.ask"));
+        // its button runs the start at once: the page goes on to the granter
+        var (pressed, pressedHtml) = await w.A.PressReallyAsync(w.AAdmin.Who, html);
+        Assert.Equal(5001, World.GoneOn(pressed, pressedHtml).Port);
+        Assert.Equal(1, await w.AsksAsync());
+        Assert.Equal(1, await w.PressesAsync("connect.ask"));
+        // a wrong input is told at its field and never asks "Really?" (the press is given back: no history line)
         var bad = new (string, (string, string)[], string)[]
         {
             ("address", [("kind", "hub"), ("granter", "http://example.com"), ("want_ai", "1")], "must start with https://"),
@@ -494,23 +498,25 @@ public class ConnectAskTests
         };
         foreach (var (name, fields, words) in bad)
         {
-            var (r, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, [("do", "start"), .. fields]);
+            var (r, html) = await w.PressAsync("/settings/connect", "connect.ask", [("do", "start"), .. fields]);
             Assert.True(r.StatusCode == HttpStatusCode.UnprocessableEntity, $"{name}: {(int)r.StatusCode}");
+            Assert.False(StartAppKit.IsReally(r, html), name);
             Assert.Contains(words, StartAppKit.Plain(html));
-            Assert.Equal(0, await w.AsksAsync());
-            Assert.False(await w.SpentAsync(), name);
+            Assert.Equal(1, await w.AsksAsync());                                               // the one of the press above, nothing new
+            Assert.Equal(1, await w.PressesAsync("connect.ask"));
         }
         // this app reached over plain http from a host that is not this machine cannot ask: the granter would send its code to an address that is not secure
         w.A.UseOrigin("http://asker.example");
-        var (plain, plainHtml) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
+        var (plain, plainHtml) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, plain.StatusCode);
         Assert.Contains("reached over https", StartAppKit.Plain(plainHtml));
-        Assert.Equal(0, await w.AsksAsync());
+        Assert.Equal(1, await w.AsksAsync());
         w.A.UseOrigin(Asker);
-        // one start is one proof, and a start replaces the open ask of the same person (one open ask each)
+        // one start is one press, and a start replaces the open ask of the same person (one open ask each)
         await w.StartAsync("app");
         await w.StartAsync("app");
         Assert.Equal(1, await w.AsksAsync());
+        Assert.Equal(3, await w.PressesAsync("connect.ask"));
         // a person without the permission can neither open the page nor start
         var member = await w.A.AddPersonAsync("member", "member");
         Assert.Equal(HttpStatusCode.Forbidden, (await w.A.VisitAsync("/settings/connect", member)).Response.StatusCode);
@@ -729,14 +735,17 @@ public class ConnectAskTests
     }
 
     [Fact]
-    public async Task The_button_of_the_start_form_is_the_confirmation_one_press_starts_the_connect_without_a_proof()
+    public async Task The_button_of_the_start_form_is_the_confirmation_one_press_starts_the_connect()
     {
         await using var w = await World.CreateAsync();
-        await w.StaleAsync();
-        var (response, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"), ("_confirms", "connect.ask"));
-        Assert.NotEqual(HttpStatusCode.SeeOther, response.StatusCode);                  // not led to /confirm: the page goes on to the granter
+        var (response, html) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        Assert.False(StartAppKit.IsReally(response, html));                             // no question: the page goes on to the granter
         Assert.Equal(1, await w.AsksAsync());
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.PressesAsync("connect.ask"));
+        // a press of another purpose does not confirm this step: the question again, nothing started
+        var (other, otherHtml) = await w.PressAsync("/settings/connect", "people.delete", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        Assert.True(StartAppKit.IsReally(other, otherHtml));
+        Assert.Equal(1, await w.PressesAsync("connect.ask"));
     }
 
     [Fact]
@@ -745,27 +754,26 @@ public class ConnectAskTests
         await using var w = await World.CreateAsync();
         Assert.Equal("ok", await w.ConnectAsync("app"));
         var id = await w.ConnectionIdAsync();
-        await w.StaleAsync();
         var question = await w.A.VisitAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
         Assert.Contains("name=\"_confirms\" value=\"connect.unlink\"", question.Html);
-        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who, ("_confirms", "connect.unlink"));
+        var (done, _) = await w.PressAsync($"/settings/connect/{id}/unlink", "connect.unlink");
         Assert.Equal("/settings/connect", StartAppKit.Location(done));
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Contains("stepup.confirmed | boss | connect.unlink", await w.HistoryAsync(w.ADb));
 
         Assert.Equal("ok", await w.ConnectAsync("app"));
-        await w.StaleAsync();
         var forget = await w.A.VisitAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who);
         Assert.Contains("name=\"_confirms\" value=\"connect.unlink\"", forget.Html);
-        var (forgot, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who, ("_confirms", "connect.unlink"));
+        var (forgot, _) = await w.PressAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", "connect.unlink");
         Assert.Equal("/settings/connect", StartAppKit.Location(forgot));
         Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(2, await w.PressesAsync("connect.unlink"));
     }
 
     // ---- unlink ----
 
     [Fact]
-    public async Task Unlinking_tells_the_granter_with_the_key_forgets_it_here_and_uses_up_the_proof()
+    public async Task Unlinking_tells_the_granter_with_the_key_forgets_it_here_and_runs_on_the_press_alone()
     {
         await using var w = await World.CreateAsync();
         Assert.Equal("ok", await w.ConnectAsync("app"));
@@ -773,19 +781,18 @@ public class ConnectAskTests
         var key = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key;
         w.Net.Sent.Clear();
         var address = $"/settings/connect/{id}/unlink";
-        // the question names the connection; without a proof the post leads to the confirm page and nothing happens, here or there
-        await w.StaleAsync();
+        // the question names the connection; a post that does not name the purpose is answered with "Really?" and nothing happens, here or there
         var question = await w.A.VisitAsync(address, w.AAdmin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
         Assert.Contains("localhost:5001", question.Html);
-        var (stale, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, stale.StatusCode);
-        Assert.StartsWith("/confirm?purpose=connect.unlink&next=", StartAppKit.Location(stale));
+        var (unpressed, unpressedHtml) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.True(StartAppKit.IsReally(unpressed, unpressedHtml), unpressedHtml);
+        Assert.Null(unpressed.Headers.Location);
         Assert.Empty(w.Net.Sent);
         Assert.Equal(1, await w.ConnectionsAsync());
-        // with a proof: the granter is told with the key as Bearer (and nowhere else), the key is taken back there, forgotten here, the proof is spent
-        await w.FreshAsync();
-        var (done, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        Assert.Equal(0, await w.PressesAsync("connect.unlink"));
+        // the press: the granter is told with the key as Bearer (and nowhere else), the key is taken back there, forgotten here, the press is counted once
+        var (done, _) = await w.PressAsync(address, "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         Assert.Equal("/settings/connect", StartAppKit.Location(done));
         var sent = Assert.Single(w.Net.Sent);
@@ -795,14 +802,13 @@ public class ConnectAskTests
         Assert.Equal("", sent.Body);
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Null(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.PressesAsync("connect.unlink"));
         Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps where key_hash is null and revoked_at is not null"));
         Assert.Contains("connect.link.unlink | boss | app http://localhost:5001 remote=revoked", await w.HistoryAsync(w.ADb));
         Assert.Contains("connect.unlink", await w.HistoryAsync(w.GDb));
         Assert.DoesNotContain(key, await w.HistoryAsync(w.ADb));
         // it is gone: a second try finds nothing and does nothing
-        await w.FreshAsync();
-        var (again, _) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        var (again, _) = await w.PressAsync(address, "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, again.StatusCode);
         Assert.Single(w.Net.Sent);
         // a person without the permission cannot unlink
@@ -818,10 +824,9 @@ public class ConnectAskTests
         var id = await w.ConnectionIdAsync();
         // the sign-in client was pointed elsewhere by hand since: the connect did not make that one, so it stays
         await w.ADb.ExecAsync("update instance_settings set value = '\"https://other.example\"'::jsonb where key = 'hub.url'");
-        await w.FreshAsync();
         var question = await w.A.VisitAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
         Assert.Contains("sign-in client of the centre is removed", StartAppKit.Plain(question.Html));
-        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        var (done, _) = await w.PressAsync($"/settings/connect/{id}/unlink", "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         Assert.Equal("", await w.StoredAsync("hub.api_url"));
         Assert.Equal("", await w.StoredAsync("hub.app_key"));
@@ -834,8 +839,7 @@ public class ConnectAskTests
         // and the whole of it when nothing was touched: the sign-in client goes too
         await using var v = await World.CreateAsync();
         Assert.Equal("ok", await v.ConnectAsync("hub"));
-        await v.FreshAsync();
-        await v.A.SendFormAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", v.AAdmin.Who);
+        await v.PressAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", "connect.unlink");
         Assert.Equal("", await v.StoredAsync("hub.url"));
         Assert.Equal("", await v.StoredAsync("hub.client_id"));
         Assert.Equal("", await v.StoredAsync("hub.secret"));
@@ -850,8 +854,7 @@ public class ConnectAskTests
         var id = await w.ConnectionIdAsync();
         var address = $"/settings/connect/{id}/unlink";
         w.Net.Fake = _ => throw new HttpRequestException("refused", null, null);
-        await w.FreshAsync();
-        var (failed, html) = await w.A.SendFormAsync(address, w.AAdmin.Who);
+        var (failed, html) = await w.PressAsync(address, "connect.unlink");
         Assert.Equal(HttpStatusCode.UnprocessableEntity, failed.StatusCode);
         var words = StartAppKit.Plain(html);
         Assert.Contains("The other app could not be reached.", words);
@@ -859,32 +862,30 @@ public class ConnectAskTests
         Assert.Contains($"/settings/connect/{id}/forget", html);
         Assert.Equal(1, await w.ConnectionsAsync());
         Assert.NotNull(await w.Get<AppConnections>().GetAsync(Granter, World.Ct));
-        Assert.False(await w.SpentAsync());                                       // the proof is spent only by what was done
+        Assert.False(StartAppKit.IsReally(failed, html));                          // a failure is told in words, not asked again
+        Assert.Equal(0, await w.PressesAsync("connect.unlink"));                   // the press counts only for what was done
         // forget on purpose: the other side is not told and says so in the history
         var question = await w.A.VisitAsync($"/settings/connect/{id}/forget", w.AAdmin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
         Assert.Contains("not told", StartAppKit.Plain(question.Html));
-        var (forgot, _) = await w.A.SendFormAsync($"/settings/connect/{id}/forget", w.AAdmin.Who);
+        var (forgot, _) = await w.PressAsync($"/settings/connect/{id}/forget", "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, forgot.StatusCode);
         Assert.Equal(0, await w.ConnectionsAsync());
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.PressesAsync("connect.unlink"));
         Assert.Contains("remote=skipped", await w.HistoryAsync(w.ADb));
         Assert.Equal(1, await w.GDb.ScalarAsync<long>("select count(*) from connected_apps where key_hash is not null"));   // the granter was never told
         // a key the granter took back already (it answers invalid_key): done, forgotten here
         w.Net.Fake = null;
         Assert.Equal("ok", await w.ConnectAsync("app"));
         await w.GDb.ExecAsync("update connected_apps set key_hash = null, revoked_at = now()");
-        await w.FreshAsync();
-        var (gone, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who);
+        var (gone, _) = await w.PressAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, gone.StatusCode);
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Contains("remote=gone", await w.HistoryAsync(w.ADb));
-        // the unlink asks for a fresh proof too: the forget page without one leads to the confirm page
+        // forget asks "Really?" too: a post without the press changes nothing
         Assert.Equal("ok", await w.ConnectAsync("app"));
-        await w.StaleAsync();
-        var (stale, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, stale.StatusCode);
-        Assert.StartsWith("/confirm?purpose=connect.unlink", StartAppKit.Location(stale));
+        var (unpressed, unpressedHtml) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/forget", w.AAdmin.Who);
+        Assert.True(StartAppKit.IsReally(unpressed, unpressedHtml), unpressedHtml);
         Assert.Equal(1, await w.ConnectionsAsync());
     }
 
@@ -964,8 +965,7 @@ public class ConnectAskTests
         Assert.DoesNotContain("keyKeep", w.Net.Sent.Last().Body);
         Assert.NotEqual(orphan, await w.GDb.ScalarAsync<string>("select key_hash from connected_apps"));
         // unlinking cleans up: the granter takes the key back and everything here goes
-        await w.FreshAsync();
-        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who);
+        var (done, _) = await w.PressAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Equal("", await w.StoredAsync("hub.api_url"));
@@ -1043,12 +1043,12 @@ public class ConnectAskTests
     {
         await using var w = await World.CreateAsync();
         Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
-        // at the start: another hub is told at the field, and no proof is spent
-        await w.FreshAsync();
-        var (refused, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5009"), ("want_ai", "1"));
+        // at the start: another hub is told at the field, and no press is counted
+        var started = await w.PressesAsync("connect.ask");
+        var (refused, html) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5009"), ("want_ai", "1"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
         Assert.Contains("Unlink it first", StartAppKit.Plain(html));
-        Assert.False(await w.SpentAsync());
+        Assert.Equal(started, await w.PressesAsync("connect.ask"));
         Assert.Equal(0, await w.AsksAsync());
         // the same hub again is fine and KEEPS the key (decision 369); asked for the sign-in only, the AI connection the earlier connect made stays (a reconnect never takes a right away), and so does the sign-in client
         var oldKey = ConnectRules.Hash((await w.Get<HubKeyStore>().GetAsync(World.Ct)).Key!);
@@ -1074,8 +1074,7 @@ public class ConnectAskTests
         // a hub address left in the settings by hand counts too
         await w.ADb.ExecAsync("delete from app_connections");
         await w.ADb.ExecAsync("update instance_settings set value = '\"http://localhost:5009\"'::jsonb where key = 'hub.api_url'");
-        await w.FreshAsync();
-        var (hand, _) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
+        var (hand, _) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_ai", "1"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, hand.StatusCode);
         // another app is not a hub: it can be connected next to the hub
         await w.ADb.ExecAsync("delete from instance_settings where key like 'hub.%'");
@@ -1083,39 +1082,40 @@ public class ConnectAskTests
     }
 
     [Fact]
-    public async Task L6_unlinking_uses_up_the_proof_and_forgetting_is_one_transaction_so_a_failure_changes_nothing()
+    public async Task L6_unlinking_counts_its_press_only_when_it_was_done_and_forgetting_is_one_transaction_so_a_failure_changes_nothing()
     {
         await using var w = await World.CreateAsync();
         Assert.Equal("ok", await w.ConnectAsync("hub", ["ai", "signin"]));
         var id = await w.ConnectionIdAsync();
-        // the row cannot be deleted (a trigger refuses it): the settings that go with it are NOT taken, the proof is not spent, no entry says it happened
+        // the row cannot be deleted (a trigger refuses it): the settings that go with it are NOT taken, the press is given back, no entry says it happened
         await w.ADb.ExecAsync("create function refuse_delete() returns trigger language plpgsql as $$ begin raise exception 'refused'; return null; end $$");
         await w.ADb.ExecAsync("create trigger refuse_delete before delete on app_connections for each row execute function refuse_delete()");
-        await w.FreshAsync();
-        var (failed, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        var (failed, _) = await w.PressAsync($"/settings/connect/{id}/unlink", "connect.unlink");
         Assert.Equal(HttpStatusCode.InternalServerError, failed.StatusCode);
         Assert.Equal(1, await w.ConnectionsAsync());
         Assert.NotEqual("", await w.StoredAsync("hub.app_key"));
         Assert.NotEqual("", await w.StoredAsync("hub.client_id"));
         Assert.NotEqual("", await w.StoredAsync("ai.app_key"));
-        Assert.False(await w.SpentAsync());
+        Assert.Equal(0, await w.PressesAsync("connect.unlink"));
         Assert.DoesNotContain("connect.link.unlink", await w.HistoryAsync(w.ADb));
         await w.ADb.ExecAsync("drop trigger refuse_delete on app_connections");
-        // the same way without the failure: everything goes together and the proof is spent by the unlink itself (the granter already took the key back: gone)
-        var (done, _) = await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who);
+        // the same way without the failure: everything goes together and the press is counted by the unlink itself (the granter already took the key back: gone)
+        var (done, _) = await w.PressAsync($"/settings/connect/{id}/unlink", "connect.unlink");
         Assert.Equal(HttpStatusCode.SeeOther, done.StatusCode);
-        Assert.True(await w.SpentAsync());
+        Assert.Equal(1, await w.PressesAsync("connect.unlink"));
         Assert.Equal(0, await w.ConnectionsAsync());
         Assert.Equal("", await w.StoredAsync("hub.app_key"));
         Assert.Equal("", await w.StoredAsync("hub.client_id"));
         Assert.Equal("", await w.StoredAsync("ai.app_key"));
         Assert.Contains("forgot=key,signin,ai", await w.HistoryAsync(w.ADb));
-        // one unlink is one proof: a second one asks again
+        // one unlink is one press: a second one asks again
         Assert.Equal("ok", await w.ConnectAsync("app"));
-        await w.FreshAsync();
         var second = $"/settings/connect/{await w.ConnectionIdAsync()}/unlink";
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync(second, w.AAdmin.Who)).Response.StatusCode);
-        Assert.True(await w.SpentAsync());
+        var (askAgain, askHtml) = await w.A.SendFormAsync(second, w.AAdmin.Who);
+        Assert.True(StartAppKit.IsReally(askAgain, askHtml));
+        Assert.Equal(1, await w.PressesAsync("connect.unlink"));
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.PressAsync(second, "connect.unlink")).Response.StatusCode);
+        Assert.Equal(2, await w.PressesAsync("connect.unlink"));
     }
 
     [Fact]
@@ -1127,8 +1127,7 @@ public class ConnectAskTests
         // by hand since: another client id at the same address, another AI key at the same address
         await w.ADb.ExecAsync("update instance_settings set value = '\"client-by-hand\"'::jsonb where key = 'hub.client_id'");
         await w.Get<HubKeyStore>().SaveAiAsync(AiAddress, null, "cak_by_hand_0000000000000000", World.Ct);
-        await w.FreshAsync();
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync($"/settings/connect/{id}/unlink", w.AAdmin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.PressAsync($"/settings/connect/{id}/unlink", "connect.unlink")).Response.StatusCode);
         Assert.Equal("", await w.StoredAsync("hub.api_url"));                              // the hub's key was the connect's own
         Assert.Equal("\"client-by-hand\"", await w.StoredAsync("hub.client_id"));          // the client set by hand stays
         Assert.NotEqual("", await w.StoredAsync("ai.app_key"));                            // so does the AI key set by hand
@@ -1138,8 +1137,7 @@ public class ConnectAskTests
         Assert.Equal("ok", await v.ConnectAsync("hub", ["ai"]));
         await v.Get<HubKeyStore>().SaveKeyAsync("cak_pasted_by_hand_0000000000", World.Ct);
         v.Net.Sent.Clear();
-        await v.FreshAsync();
-        Assert.Equal(HttpStatusCode.SeeOther, (await v.A.SendFormAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", v.AAdmin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await v.PressAsync($"/settings/connect/{await v.ConnectionIdAsync()}/unlink", "connect.unlink")).Response.StatusCode);
         Assert.Empty(v.Net.Sent);
         Assert.NotEqual("", await v.StoredAsync("hub.app_key"));
         Assert.Contains("remote=none", await v.HistoryAsync(v.ADb));
@@ -1203,16 +1201,14 @@ public class ConnectAskTests
     public async Task H2_a_right_the_app_did_not_declare_is_never_asked_for_the_hub()
     {
         await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
-        await w.A.ConfirmedAsync(w.AAdmin.Who);
         // an undeclared name alone: nothing to ask for (the page reads only the declared ticks)
-        var (_, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_hub_demo.read", "1"));
+        var (_, html) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_hub_demo.read", "1"));
         Assert.DoesNotMatch(Refresh, html);
         Assert.Equal(0, await w.AsksAsync());
         // an app that declares none has no tick for it either
         await using var plain = await World.CreateAsync(HubWithVault());
         Assert.DoesNotContain("want_hub_", (await plain.A.VisitAsync("/settings/connect", plain.AAdmin.Who)).Html);
-        await plain.A.ConfirmedAsync(plain.AAdmin.Who);
-        var (r2, h2) = await plain.A.SendFormAsync("/settings/connect", plain.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"), ("want_hub_vault", "1"));
+        var (r2, h2) = await plain.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"), ("want_hub_vault", "1"));
         Assert.Matches(Refresh, h2);                                                                    // the signin is asked ...
         Assert.DoesNotContain("vault", World.Q(World.GoneOn(r2, h2), "want"));                              // ... and the undeclared vault is not
     }
@@ -1224,8 +1220,7 @@ public class ConnectAskTests
         await using var w = await World.CreateAsync(HubWithVault(), ["vault"]);
         Assert.Equal("ok", await w.ConnectAsync("app", scopes: "demo.read"));
         var key = (await w.Get<AppConnections>().GetAsync(Granter, World.Ct))!.Key;
-        await w.A.ConfirmedAsync(w.AAdmin.Who);
-        var (_, html) = await w.A.SendFormAsync("/settings/connect", w.AAdmin.Who, ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"));
+        var (_, html) = await w.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "hub"), ("granter", Granter), ("want_signin", "1"));
         Assert.DoesNotMatch(Refresh, html);
         Assert.Contains("connected as another app", StartAppKit.Plain(html));
         Assert.Equal(0, await w.AsksAsync());
@@ -1234,8 +1229,7 @@ public class ConnectAskTests
         // and the other way round: the hub's connection first, an app connect to its address is refused
         await using var v = await World.CreateAsync(HubWithVault(), ["vault"]);
         Assert.Equal("ok", await v.ConnectAsync("hub", ["signin", "vault"]));
-        await v.A.ConfirmedAsync(v.AAdmin.Who);
-        var (_, html2) = await v.A.SendFormAsync("/settings/connect", v.AAdmin.Who, ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
+        var (_, html2) = await v.PressAsync("/settings/connect", "connect.ask", ("do", "start"), ("kind", "app"), ("granter", Granter), ("scopes", "demo.read"));
         Assert.DoesNotMatch(Refresh, html2);
         Assert.Contains("connected as the hub", StartAppKit.Plain(html2));
         Assert.Equal(0, await v.AsksAsync());
@@ -1311,8 +1305,7 @@ public class ConnectAskTests
         // the key never went over the wire twice: the answer of the second exchange has keyKept and no key field
         Assert.DoesNotContain(first.Key, await w.HistoryAsync(w.ADb));
         // unlinking takes the one key (and so both rights) back
-        await w.FreshAsync();
-        Assert.Equal(HttpStatusCode.SeeOther, (await w.A.SendFormAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", w.AAdmin.Who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.SeeOther, (await w.PressAsync($"/settings/connect/{await w.ConnectionIdAsync()}/unlink", "connect.unlink")).Response.StatusCode);
         Assert.Null(await apps.CheckAsync(first.Key, "tools", World.Ct));
     }
 

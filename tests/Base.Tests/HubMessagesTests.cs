@@ -75,11 +75,13 @@ public class HubMessagesTests
 
         public Task<string> OneAsync(string column, string where = "true") => Db.ScalarAsync<string>($"select coalesce((select {column}::text from hub_messages where {where} order by id limit 1), '')");
 
+        /// <summary>A critical step runs as after the press of its button (AUTH-15).</summary>
         public async Task<Result<TOut>> RunAsync<TIn, TOut>(Service<TIn, TOut> service, TIn input, TestPerson? who = null)
         {
             await using var scope = Kit.App.Services.CreateAsyncScope();
             var request = scope.ServiceProvider.GetRequiredService<RequestScope>();
             await request.ResolveCallerAsync((who ?? Admin.Who).Token, Ct);
+            if (service.Info.StepUp is { } purpose) request.ConfirmByButton(purpose);
             return await request.Run(service, input, Ct);
         }
 
@@ -477,8 +479,7 @@ public class HubMessagesTests
 
     private static async Task<string> StartAsync(World w, params string[] want)
     {
-        await w.Kit.ConfirmedAsync(w.Admin.Who);
-        var (response, html) = await w.Kit.SendFormAsync("/settings/connect", w.Admin.Who, [("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5001"), .. want.Select(x => ("want_" + x, "1"))]);
+        var (response, html) = await w.Kit.SendFormAsync("/settings/connect", w.Admin.Who, [("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5001"), ("_confirms", "connect.ask"), .. want.Select(x => ("want_" + x, "1"))]);
         var m = Regex.Match(html, "<a[^>]*href=\"([^\"]+)\"");
         Assert.True(m.Success, html);
         return QueryHelpers.ParseQuery(new Uri(new Uri("http://localhost"), WebUtility.HtmlDecode(m.Groups[1].Value)).Query)["want"].ToString();
@@ -496,8 +497,7 @@ public class HubMessagesTests
         await using var off = await World.CreateAsync(sends: false);
         var (_, plain) = await off.Kit.VisitAsync("/settings/connect", off.Admin.Who);
         Assert.DoesNotContain("want_notify", plain);
-        await off.Kit.ConfirmedAsync(off.Admin.Who);
-        var (_, refused) = await off.Kit.SendFormAsync("/settings/connect", off.Admin.Who, ("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5001"), ("want_notify", "1"));
+        var (_, refused) = await off.Kit.SendFormAsync("/settings/connect", off.Admin.Who, ("do", "start"), ("kind", "hub"), ("granter", "http://localhost:5001"), ("_confirms", "connect.ask"), ("want_notify", "1"));
         Assert.DoesNotContain("connect?app=", refused);
     }
 
@@ -505,7 +505,6 @@ public class HubMessagesTests
     public async Task The_service_refuses_the_right_for_messages_without_the_sign_in_and_for_an_app_that_does_not_send()
     {
         await using var w = await World.CreateAsync();
-        await w.Kit.ConfirmedAsync(w.Admin.Who);
         var begin = w.Get<BeginConnectAsk>();
         var alone = await w.RunAsync(begin, new ConnectStartInput("http://localhost:5001", "hub", ["notify"], "http://localhost"));
         Assert.False(alone.Ok);
@@ -513,7 +512,6 @@ public class HubMessagesTests
         Assert.True(together.Ok, together.Error?.Message);
 
         await using var off = await World.CreateAsync(sends: false);
-        await off.Kit.ConfirmedAsync(off.Admin.Who);
         Assert.False((await off.RunAsync(off.Get<BeginConnectAsk>(), new ConnectStartInput("http://localhost:5001", "hub", ["signin", "notify"], "http://localhost"))).Ok);
     }
 
@@ -522,7 +520,6 @@ public class HubMessagesTests
     {
         await using var w = await World.CreateAsync(scopes: ["signin", "notify"]);
         await w.QueueAsync(Message());
-        await w.Kit.ConfirmedAsync(w.Admin.Who);
         var id = await w.Db.ScalarAsync<Guid>("select id from app_connections");
         Assert.True((await w.RunAsync(w.Get<ForgetConnection>(), id)).Ok);
         Assert.Equal(0, await w.CountAsync("waiting"));

@@ -208,7 +208,7 @@ public partial class PageBudgetTests
     }
 
     /// <summary>
-    /// The pages of the base itself (step 6a): the account, the people, the invitation, the confirm page and the settings, asked once with made-up rows in bulk (300 people), keep the budget each declares (the default of 3 calls, 3 trips and
+    /// The pages of the base itself (step 6a): the account, the people, the invitation and the settings, asked once with made-up rows in bulk (300 people), keep the budget each declares (the default of 3 calls, 3 trips and
     /// 100 kB, the account too, since its three reads travel as one batch) and these exact counts. The services that hash a password are Execute and cost a call and no trip; those that own their connections (the confirm page, the invitation link) are counted too since 1.0.2 and their pages declare a budget.
     /// </summary>
     [Fact]
@@ -218,7 +218,7 @@ public partial class PageBudgetTests
         var kit = await StartAppKit.StartAsync(db);
         await using var _ = kit;
         var admin = await kit.AddRealPersonAsync("root", "admin");
-        var member = await kit.AddPersonAsync("mia", "member");               // a session that was never confirmed: the confirm page asks
+        await kit.AddPersonAsync("mia", "member");
         await db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state) select gen_random_uuid(), 'person' || g, '', '', true, array['member'], 'active' from generate_series(1, 300) g");
         var someone = await db.ScalarAsync<Guid>("select id from users where name = 'person7'");
         var invited = (await kit.Accounts.People.CreateAsync(await kit.Accounts.WhoAsync(admin.Token), "ivy", "member", TestAccounts.Ip)).Value;
@@ -247,7 +247,6 @@ public partial class PageBudgetTests
             "/settings/access-tokens", "/settings/access-tokens/new", $"/settings/access-tokens/{tokenId}/revoke",
             "/settings/ai-tools", "/settings/ai-tools/set_item_done", "/settings/ai-activity",
         }) await Get(url, admin.Who);
-        await Get("/confirm?next=%2F", member);
         await Get($"/invite/{invited.Invite.Token}", null);
         await Get("/invite/a-link-that-leads-nowhere", null, HttpStatusCode.NotFound);               // the card of a dead link: a 404 that costs the same
 
@@ -282,7 +281,6 @@ public partial class PageBudgetTests
             "GET /settings/ai-tools => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                        // the person's freed tools: ONE statement (the tools themselves are in memory)
             "GET /settings/ai-tools/set_item_done => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /settings/ai-activity => calls=1, trips=2, statements=4, wtrips=0, wstatements=0 " + Default,                      // the person's own calls, the changes of the AI and the undo state of each call: three statements in ONE trip
-            "GET /confirm?next=%2F => calls=1, trips=3, statements=3, wtrips=0, wstatements=0 [calls=3, trips=7, kb=100]",                          // the caller, then the state of the proof: Execute services whose logic owns two connections of its own (counted since 1.0.2, found by the count of every connection); the page declares its budget for it
             "GET /invite/TOKEN => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",                              // public: no session, so no caller to read; the check of the link is an Execute service whose logic owns its connections (counted since 1.0.2)
             "GET /invite/a-link-that-leads-nowhere => calls=1, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=14, kb=100]",
         ];

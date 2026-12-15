@@ -134,7 +134,7 @@ public partial class DoorPageTests
         Assert.Contains("path=/sign-in", clearHeader!.ToLowerInvariant());
         Assert.Equal(1L, await Sessions(db));
         Assert.Equal(0L, await Steps(db));
-        // the session is as strong as the one-form sign-in made it: a fresh proof for the step-up window and the history says so
+        // the session is as strong as the one-form sign-in made it: the time of the sign-in is written (no step decides on it any more) and the history says so
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from sessions where confirmed_at is not null"));
         Assert.Equal("password", await db.ScalarAsync<string>("select strength from sessions"));
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'login.ok'"));

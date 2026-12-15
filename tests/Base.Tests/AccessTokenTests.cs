@@ -14,7 +14,7 @@ namespace Base.Tests;
 
 /// <summary>
 /// Access tokens (1.3, TOOL-02, SEC-07): the key of one person to the tool door, made by the person or, for another, by an administrator. The tool door itself comes in the next slice; what is proved here is the token (shown once, stored only as its hash),
-/// the page and the services (a proof used up, a history without the value), the reader that makes a caller of it (expired, revoked, blocked, read only, one person), the count of wrong tokens, and that a session and a token never mix. Throwaway values only.
+/// the page and the services (the press of a critical step, a history without the value), the reader that makes a caller of it (expired, revoked, blocked, read only, one person), the count of wrong tokens, and that a session and a token never mix. Throwaway values only.
 /// </summary>
 public class AccessTokenTests
 {
@@ -39,16 +39,21 @@ public class AccessTokenTests
     };
 
     /// <summary>The page's own form: makes a token through the page and returns what came back (a token only when it was made).</summary>
-    private static async Task<(HttpResponseMessage Response, string Html, string? Token)> MakeAsync(StartAppKit kit, TestPerson who, string name = "Laptop", string days = "30", bool readOnly = false, Guid? person = null)
+    private static async Task<(HttpResponseMessage Response, string Html, string? Token)> MakeAsync(StartAppKit kit, TestPerson who, string name = "Laptop", string days = "30", bool readOnly = false, Guid? person = null, bool press = true)
     {
         var fields = new List<(string, string)> { ("name", name), ("days", days) };
+        if (press) fields.Add((StepUpRule.ButtonField, CreateAccessToken.Purpose));          // the button of the form is the press; without it the step asks "Really?" (AUTH-15)
         if (readOnly) fields.Add(("read_only", "1"));
         if (person is { } p) fields.Add(("person", p.ToString()));
         var (response, html) = await kit.SendFormAsync("/settings/access-tokens/new", who, [.. fields]);
         return (response, html, TokenOf(html));
     }
 
-    /// <summary>A token made straight through the store (no page, no proof): for the tests of the reader.</summary>
+    /// <summary>The post of the question "Take back this token?": with the press of its button (as the page writes it) or without.</summary>
+    private static Task<(HttpResponseMessage Response, string Html)> RevokeAsync(StartAppKit kit, TestPerson who, Guid id, bool press = true)
+        => press ? kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", who, (StepUpRule.ButtonField, RevokeAccessToken.Purpose)) : kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", who);
+
+    /// <summary>A token made straight through the store (no page, no press): for the tests of the reader.</summary>
     private static async Task<(string Token, Guid Id)> MakeDirectAsync(TestDb db, Guid person, string name = "tool", int days = 30, bool readOnly = false, Guid? creator = null)
     {
         await using var tx = await SqlTx.BeginAsync(db.Data, TestContext.Current.CancellationToken);
@@ -112,8 +117,7 @@ public class AccessTokenTests
         var list = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", admin.Who)).Html);
         foreach (var part in new[] { "Claude on the laptop", "root", "Read and write", "Not used yet", "Take back" }) Assert.Contains(part, list);
 
-        // another one is another token (the proof of the first was used up, so a second needs a second proof)
-        await kit.ConfirmedAsync(admin.Who);
+        // another one is another token (a press serves one call, the form brings its own with every post)
         var second = await MakeAsync(kit, admin.Who, "Phone", "90", readOnly: true);
         Assert.NotNull(second.Token);
         Assert.NotEqual(token, second.Token);
@@ -123,16 +127,16 @@ public class AccessTokenTests
     }
 
     [Fact]
-    public async Task The_form_checks_its_input_before_it_asks_for_a_proof_and_a_token_lives_at_most_365_days()
+    public async Task The_form_checks_its_input_before_it_asks_really_and_a_token_lives_at_most_365_days()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);          // not confirmed: a wrong input must still be told as wrong, not lead to the confirm page
 
+        // no press: a wrong input must still be told as wrong, not lead to the question "Really?"
         foreach (var (name, days) in new[] { ("", "30"), ("   ", "30"), (new string('x', 61), "30"), ("ok", "0"), ("ok", "366"), ("ok", "-5"), ("ok", "many"), ("ok", "") })
         {
-            var (response, _, token) = await MakeAsync(kit, admin.Who, name, days);
+            var (response, _, token) = await MakeAsync(kit, admin.Who, name, days, press: false);
             Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
             Assert.Null(token);
         }
@@ -142,17 +146,15 @@ public class AccessTokenTests
         var tx = await SqlTx.BeginAsync(db.Data, TestContext.Current.CancellationToken);
         await Assert.ThrowsAnyAsync<Exception>(async () => await tx.ExecAsync("insert into access_tokens (id, user_id, name, hash, created_at, expires_at) values (gen_random_uuid(), $1, 'x', 'h', now(), now() + interval '366 days')", TestContext.Current.CancellationToken, admin.Id));
         await tx.RollbackAsync();
-        await kit.ConfirmedAsync(admin.Who);
         Assert.NotNull((await MakeAsync(kit, admin.Who, "year", "365")).Token);
     }
 
     [Fact]
-    public async Task The_buttons_of_the_forms_are_the_confirmation_one_press_makes_and_takes_back_a_token_without_a_proof()
+    public async Task The_buttons_of_the_forms_are_the_confirmation_one_press_makes_and_takes_back_a_token_and_nobody_signs_in_again()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
         Assert.Contains("name=\"_confirms\" value=\"token.create\"", (await kit.VisitAsync("/settings/access-tokens/new", admin.Who)).Html);
         var (response, html) = await kit.SendFormAsync("/settings/access-tokens/new", admin.Who, ("name", "Laptop"), ("days", "30"), ("_confirms", "token.create"));
         Assert.NotNull(TokenOf(html));                                                        // made, the token is shown once; no detour
@@ -162,48 +164,43 @@ public class AccessTokenTests
         var revoked = await kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", admin.Who, ("_confirms", "token.revoke"));
         Assert.Equal("/settings/access-tokens", StartAppKit.Location(revoked.Response));
         Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens"));
-        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", admin.Id));
     }
 
     [Fact]
-    public async Task Making_and_taking_back_need_a_proof_that_is_used_up_and_write_the_history_without_the_value()
+    public async Task Making_and_taking_back_ask_Really_without_a_press_and_write_the_history_without_the_value()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
 
-        // without a fresh proof: the post is led to the confirm page and nothing is made
-        await db.ExecAsync("update sessions set confirmed_at = null where user_id = $1", admin.Id);
-        var refused = await MakeAsync(kit, admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, refused.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=token.create", StartAppKit.Location(refused.Response));
-        Assert.Null(refused.Token);
+        // without a press: "Really?" stands over the same page (status 200, no redirect) and nothing is made
+        var asked = await MakeAsync(kit, admin.Who, "First", press: false);
+        Assert.True(StartAppKit.IsReally(asked.Response, asked.Html));
+        Assert.Null(asked.Token);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from access_tokens"));
 
-        // with it: made, and the proof is gone, so the next one asks again
-        await kit.ConfirmedAsync(admin.Who);
-        var made = await MakeAsync(kit, admin.Who, "First");
-        Assert.NotNull(made.Token);
-        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", admin.Id));
-        var again = await MakeAsync(kit, admin.Who, "Second");
-        Assert.Equal(HttpStatusCode.SeeOther, again.Response.StatusCode);
+        // the button of the question makes it
+        var pressed = await kit.PressReallyAsync(admin.Who, asked.Html);
+        var madeToken = TokenOf(pressed.Html);
+        Assert.NotNull(madeToken);
+        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
+        // a press serves one call: the next post without one asks again
+        var again = await MakeAsync(kit, admin.Who, "Second", press: false);
+        Assert.True(StartAppKit.IsReally(again.Response, again.Html));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
 
-        // taking back: the question is a page that changes nothing; the post asks for a proof, which is used up too
+        // taking back: the question is a page that changes nothing; the post without a press asks "Really?", its button takes the token back
         var id = await db.ScalarAsync<Guid>("select id from access_tokens");
         var question = await kit.VisitAsync($"/settings/access-tokens/{id}/revoke", admin.Who);
         Assert.Equal(HttpStatusCode.OK, question.Response.StatusCode);
         Assert.Contains("Take back this token?", StartAppKit.Plain(question.Html));
         Assert.Null(await TimeOf(db, "select revoked_at from access_tokens"));
-        var noProof = await kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", admin.Who);
-        Assert.Equal(HttpStatusCode.SeeOther, noProof.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=token.revoke", StartAppKit.Location(noProof.Response));
+        var noPress = await RevokeAsync(kit, admin.Who, id, press: false);
+        Assert.True(StartAppKit.IsReally(noPress.Response, noPress.Html));
         Assert.Null(await TimeOf(db, "select revoked_at from access_tokens"));
-        await kit.ConfirmedAsync(admin.Who);
-        var revoked = await kit.SendFormAsync($"/settings/access-tokens/{id}/revoke", admin.Who);
+        var revoked = await kit.PressReallyAsync(admin.Who, noPress.Html);
         Assert.Equal("/settings/access-tokens", StartAppKit.Location(revoked.Response));
         Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens"));
-        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", admin.Id));
         Assert.Contains("Taken back", StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", admin.Who)).Html));
         // a token that is taken back has no question any more
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{id}/revoke", admin.Who)).Response.StatusCode);
@@ -217,7 +214,7 @@ public class AccessTokenTests
         var shown = StartAppKit.Plain((await kit.VisitAsync($"/people/{admin.Id}/history", admin.Who)).Html);
         Assert.Contains("Access token made", shown);
         Assert.Contains("Access token taken back", shown);
-        Assert.DoesNotContain(made.Token!, Everything(db));
+        Assert.DoesNotContain(madeToken!, Everything(db));
     }
 
     [Fact]
@@ -230,21 +227,19 @@ public class AccessTokenTests
             Assert.NotNull(t.GetCustomAttributes(typeof(NoToolAttribute), false).SingleOrDefault());
         Assert.Equal(Danger.Critical, kit.App.Services.GetRequiredService<CreateAccessToken>().Info.Danger);
         Assert.Equal(Danger.Critical, kit.App.Services.GetRequiredService<RevokeAccessToken>().Info.Danger);
-        Assert.True(kit.App.Services.GetRequiredService<CreateAccessToken>().Info.SpendsProof);
-        Assert.True(kit.App.Services.GetRequiredService<RevokeAccessToken>().Info.SpendsProof);
+        Assert.Equal(CreateAccessToken.Purpose, kit.App.Services.GetRequiredService<CreateAccessToken>().Info.StepUp);
+        Assert.Equal(RevokeAccessToken.Purpose, kit.App.Services.GetRequiredService<RevokeAccessToken>().Info.StepUp);
 
-        // a token never confirms who a person is, so a caller of a token is always refused by a step-up, and a proof is never spent for it
+        // a token has no button to press, so a caller of a token is always refused by the step, even when a press is claimed for it
         var (token, _) = await MakeDirectAsync(db, admin.Id);
         var data = kit.App.Services.GetRequiredService<DataSources>();
-        await using var scope = new RequestScope(data, kit.App.Services.GetRequiredService<TokenCallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>(), kit.Accounts.Clock);
+        await using var scope = new RequestScope(data, kit.App.Services.GetRequiredService<TokenCallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>());
         await scope.ResolveCallerAsync(token, TestContext.Current.CancellationToken);
         Assert.Equal(Via.Token, scope.Caller!.Via);
+        scope.ConfirmByButton(CreateAccessToken.Purpose);
         var refused = await scope.Run(kit.App.Services.GetRequiredService<CreateAccessToken>(), new NewAccessToken("by token", 30, false), TestContext.Current.CancellationToken);
         Assert.Equal(StepUpRule.NeededCode, refused.Error!.Code);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
-        await using var tx = await SqlTx.BeginAsync(db.Data, TestContext.Current.CancellationToken);
-        Assert.False(await kit.App.Services.GetRequiredService<ISessionGate>().SpendProofAsync(tx, scope.Caller, TestContext.Current.CancellationToken));
-        await tx.RollbackAsync();
     }
 
     [Fact]
@@ -275,20 +270,17 @@ public class AccessTokenTests
         Assert.Contains("Access token made for you by an administrator", StartAppKit.Plain((await kit.VisitAsync($"/people/{mia.Id}/history", admin.Who)).Html));
 
         // mia (not an administrator) makes her own and sees only hers; the form offers no other person
-        await kit.ConfirmedAsync(mia);
         Assert.DoesNotContain("name=\"person\"", (await kit.VisitAsync("/settings/access-tokens/new", mia)).Html);
         var own = await MakeAsync(kit, mia, "mine");
         Assert.NotNull(own.Token);
         var miasList = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", mia)).Html);
         Assert.Contains("mine", miasList);
         Assert.Contains("for mia", miasList);                                                  // it is hers, whoever made it
-        // ... but not for another person: refused, nothing made, the proof not spent
-        await kit.ConfirmedAsync(mia);
+        // ... but not for another person: refused, nothing made
         var other = await MakeAsync(kit, mia, "for anna", person: anna.Id);
         Assert.NotEqual(HttpStatusCode.OK, other.Response.StatusCode);
         Assert.Null(other.Token);
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from access_tokens where name = 'for anna'"));
-        Assert.NotNull(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", mia.Id));
         // a person who cannot have a token (blocked, or no such person) gets none, from the administrator too
         await db.ExecAsync("update users set state = 'blocked' where id = $1", anna.Id);
         Assert.Null((await MakeAsync(kit, admin.Who, "for blocked", person: anna.Id)).Token);
@@ -296,7 +288,6 @@ public class AccessTokenTests
         await db.ExecAsync("update users set state = 'active' where id = $1", anna.Id);
 
         // the administrator sees everybody's, and may take back anybody's; mia cannot even ask about a token of somebody else
-        await kit.ConfirmedAsync(admin.Who);
         var adminsToken = (await MakeAsync(kit, admin.Who, "admins key")).Token;
         Assert.NotNull(adminsToken);
         var adminsList = StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", admin.Who)).Html);
@@ -304,12 +295,10 @@ public class AccessTokenTests
         var adminsId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'admins key'");
         Assert.DoesNotContain("admins key", StartAppKit.Plain((await kit.VisitAsync("/settings/access-tokens", mia)).Html));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{adminsId}/revoke", mia)).Response.StatusCode);
-        await kit.ConfirmedAsync(mia);
-        await kit.SendFormAsync($"/settings/access-tokens/{adminsId}/revoke", mia);
+        await RevokeAsync(kit, mia, adminsId);
         Assert.Null(await TimeOf(db, "select revoked_at from access_tokens where name = 'admins key'"));
         var miasId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'for mia'");
-        await kit.ConfirmedAsync(admin.Who);
-        Assert.Equal("/settings/access-tokens", StartAppKit.Location((await kit.SendFormAsync($"/settings/access-tokens/{miasId}/revoke", admin.Who)).Response));
+        Assert.Equal("/settings/access-tokens", StartAppKit.Location((await RevokeAsync(kit, admin.Who, miasId)).Response));
         Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens where name = 'for mia'"));
         Assert.Contains("of mia", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.revoke' and user_name = 'root'"));
         Assert.Contains("by root", await db.ScalarAsync<string>("select detail from account_audit where event = 'token.revoke.by' and user_name = 'mia'"));
@@ -325,10 +314,8 @@ public class AccessTokenTests
         var mia = await kit.AddPersonAsync("mia", "member");
 
         // a token of vic's, made for them by the administrator, and one of mia's
-        await kit.ConfirmedAsync(admin.Who);
         var forVic = await MakeAsync(kit, admin.Who, "vics key", "30", person: vic.Id);
         Assert.NotNull(forVic.Token);
-        await kit.ConfirmedAsync(mia);
         Assert.NotNull((await MakeAsync(kit, mia, "mias key")).Token);
         var vicsId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'vics key'");
         var miasId = await db.ScalarAsync<Guid>("select id from access_tokens where name = 'mias key'");
@@ -342,19 +329,17 @@ public class AccessTokenTests
         Assert.Contains($"/settings/access-tokens/{vicsId}/revoke", page.Html);
         Assert.DoesNotContain("/settings/access-tokens/new", page.Html);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/access-tokens/new", vic)).Response.StatusCode);
-        // somebody else's token is not found for them, by the question and by the post; the proof is not spent
+        // somebody else's token is not found for them, by the question and by the post, press or not
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{miasId}/revoke", vic)).Response.StatusCode);
-        await kit.ConfirmedAsync(vic);
-        await kit.SendFormAsync($"/settings/access-tokens/{miasId}/revoke", vic);
+        Assert.NotEqual(HttpStatusCode.SeeOther, (await RevokeAsync(kit, vic, miasId)).Response.StatusCode);
         Assert.Null(await TimeOf(db, "select revoked_at from access_tokens where id = $1", miasId));
 
-        // taking back their own still asks for a proof that is used up, then the token stops
+        // taking back their own is a press of the button, then the token stops
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync($"/settings/access-tokens/{vicsId}/revoke", vic)).Response.StatusCode);
-        var done = await kit.SendFormAsync($"/settings/access-tokens/{vicsId}/revoke", vic);
+        var done = await RevokeAsync(kit, vic, vicsId);
         Assert.Equal("/settings/access-tokens", StartAppKit.Location(done.Response));
         Assert.NotNull(await TimeOf(db, "select revoked_at from access_tokens where id = $1", vicsId));
-        Assert.Null(await TimeOf(db, "select confirmed_at from sessions where user_id = $1", vic.Id));
-        var again = await kit.SendFormAsync($"/settings/access-tokens/{vicsId}/revoke", vic);
+        var again = await RevokeAsync(kit, vic, vicsId);
         Assert.NotEqual(HttpStatusCode.OK, again.Response.StatusCode);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'token.revoke' and user_name = 'vic'"));
         // the services say the same: the person's own list for any signed-in person, the administrator's for the administrator only
@@ -643,7 +628,7 @@ public class AccessTokenTests
         var ct = TestContext.Current.CancellationToken;
         async Task<RequestScope> As(string token)
         {
-            var scope = new RequestScope(data, kit.App.Services.GetRequiredService<TokenCallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>(), kit.Accounts.Clock);
+            var scope = new RequestScope(data, kit.App.Services.GetRequiredService<TokenCallerReader>(), kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>());
             Assert.NotNull(await scope.ResolveCallerAsync(token, ct));
             return scope;
         }

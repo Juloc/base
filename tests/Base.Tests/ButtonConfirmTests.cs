@@ -18,20 +18,14 @@ public class ButtonConfirmTests
     {
         var kit = await StartAppKit.StartAsync(db);
         var admin = await kit.AddRealPersonAsync("root", "admin");
-        // the session was confirmed long ago: no proof stands
-        await db.ExecAsync("update sessions set confirmed_at = $2 where user_id = $1", admin.Id, kit.Accounts.Clock.GetUtcNow() - TimeSpan.FromMinutes(6));
         return (kit, admin);
     }
-
-    /// <summary>Whether a confirmation of the last five minutes stands in the database for the person's session.</summary>
-    private static Task<bool> StandsAsync(TestDb db, StartAppKit kit, RealPerson who) =>
-        db.ScalarAsync<bool>("select coalesce(confirmed_at >= $2, false) from sessions where user_id = $1", who.Id, kit.Accounts.Clock.GetUtcNow() - StepUpRule.Window);
 
     private static async Task<string> HistoryAsync(TestDb db) =>
         string.Join('|', await db.Data.QueryAsync("select event || ' ' || coalesce(detail, '') from account_audit where event = 'stepup.confirmed' order by at", r => r.GetString(0), TestContext.Current.CancellationToken));
 
     private static RequestScope ScopeOf(StartAppKit kit, ICallerReader reader) =>
-        new(kit.App.Services.GetRequiredService<DataSources>(), reader, kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>(), kit.Accounts.Clock);
+        new(kit.App.Services.GetRequiredService<DataSources>(), reader, kit.App.Services.GetRequiredService<ISessionGate>(), kit.App.Services.GetRequiredService<Permissions>());
 
     [Fact]
     public async Task A_form_post_with_the_token_and_the_own_origin_confirms_and_runs_the_step_in_one_press()
@@ -49,9 +43,8 @@ public class ButtonConfirmTests
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/people", StartAppKit.Location(done.Response));
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
-        // the press stands in the history with the purpose, and nothing stands in the session afterwards
+        // the press stands in the history with the purpose
         Assert.Equal("stepup.confirmed people.delete", await HistoryAsync(db));
-        Assert.False(await StandsAsync(db, kit, admin));
     }
 
     [Fact]
@@ -68,10 +61,10 @@ public class ButtonConfirmTests
         // no token, and a foreign origin: the post is refused as any post (SEC-04)
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post(url, admin.Who, null, press), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Post(url, admin.Who, admin.Who.FormToken, press, origin: "https://evil.example"), ct)).StatusCode);
-        // the header of a script passes the guard of the post but is no form token: the step is not confirmed, the person is led to the confirm page
+        // the header of a script passes the guard of the post but is no form token: the step is not confirmed, the same page asks "Really?" and nothing is deleted
         var scripted = await kit.Client.SendAsync(kit.Post(url, admin.Who, null, press, "default", null, (RequestChecks.Header, "1")), ct);
-        Assert.Equal(HttpStatusCode.SeeOther, scripted.StatusCode);
-        Assert.StartsWith("/confirm?purpose=people.delete", StartAppKit.Location(scripted));
+        Assert.Equal(HttpStatusCode.OK, scripted.StatusCode);
+        Assert.Contains("id=\"really-form\"", await scripted.Content.ReadAsStringAsync(ct));
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
         Assert.Equal("", await HistoryAsync(db));
     }
@@ -124,10 +117,11 @@ public class ButtonConfirmTests
         await using var _ = kit;
         var mia = await kit.AddPersonAsync("mia", "member");
 
-        // the form names another purpose: the delete is refused and leads to the confirm page, nothing is deleted or written
+        // the form names another purpose: the delete is refused and the same page asks "Really?" for the delete, nothing is deleted or written
         var refused = await kit.SendFormAsync($"/people/{mia.Id}/delete", admin.Who, (StepUpRule.ButtonField, "token.create"));
-        Assert.Equal(HttpStatusCode.SeeOther, refused.Response.StatusCode);
-        Assert.StartsWith("/confirm?purpose=people.delete", StartAppKit.Location(refused.Response));
+        Assert.Equal(HttpStatusCode.OK, refused.Response.StatusCode);
+        Assert.Contains("name=\"_confirms\" value=\"people.delete\"", refused.Html);
+        Assert.Contains("id=\"really-form\"", refused.Html);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from users where id = $1", mia.Id));
         Assert.Equal("", await HistoryAsync(db));
 
@@ -141,14 +135,13 @@ public class ButtonConfirmTests
     }
 
     [Fact]
-    public async Task A_step_that_spends_its_proof_uses_the_press_up_and_a_refused_call_gives_it_back()
+    public async Task A_press_is_used_up_by_the_step_and_a_refused_call_gives_it_back()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
         await using var _ = kit;
         var ct = TestContext.Current.CancellationToken;
         var create = kit.App.Services.GetRequiredService<CreateAccessToken>();
-        Assert.True(create.Info.SpendsProof);
         await using var scope = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>());
         await scope.ResolveCallerAsync(admin.Token, ct);
         scope.ConfirmByButton(CreateAccessToken.Purpose);
@@ -165,8 +158,6 @@ public class ButtonConfirmTests
         Assert.Equal(StepUpRule.NeededCode, (await scope.Run(create, new NewAccessToken("second", 30, false), ct)).Error!.Code);
         Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from access_tokens"));
         Assert.Equal("stepup.confirmed token.create", await HistoryAsync(db));
-        // nothing stands in the database for a later request
-        Assert.False(await StandsAsync(db, kit, admin));
     }
 
     [Fact]
@@ -179,7 +170,6 @@ public class ButtonConfirmTests
         var mia = await kit.AddPersonAsync("mia", "member");
         var vic = await kit.AddPersonAsync("vic", "viewer");
         var delete = kit.App.Services.GetRequiredService<DeletePerson>();
-        Assert.False(delete.Info.SpendsProof);                  // not a step that spends its proof: the press still serves one call only
         await using var scope = ScopeOf(kit, kit.App.Services.GetRequiredService<ICallerReader>());
         await scope.ResolveCallerAsync(admin.Token, ct);
         scope.ConfirmByButton("people.delete");
@@ -218,7 +208,6 @@ public class ButtonConfirmTests
     {
         public ValueTask<CallerRead> ReadAsync(SqlScope sql, string sessionToken, bool renew, CancellationToken ct) => ValueTask.FromResult(new CallerRead(who, null));
         public ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
-        public ValueTask<bool> SpendProofAsync(SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask RecordPressAsync(SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => throw new InvalidOperationException("the history is down");
     }
 
@@ -236,7 +225,7 @@ public class ButtonConfirmTests
         var source = Npgsql.NpgsqlDataSource.Create("Host=192.0.2.1;Database=none;Username=none;Password=none;Timeout=1");       // never connected to
         var who = new Caller(Guid.NewGuid(), "member", "Test Person", "en", "auto", null, Guid.NewGuid(), "token", false, null);
         var sessions = new ThrowingHistory(who);
-        await using var scope = new RequestScope(new DataSources(source, source), sessions, sessions, new Permissions(new Dictionary<string, string[]> { ["member"] = ["things.write"] }), TimeProvider.System);
+        await using var scope = new RequestScope(new DataSources(source, source), sessions, sessions, new Permissions(new Dictionary<string, string[]> { ["member"] = ["things.write"] }));
         await scope.ResolveCallerAsync("any", ct);
         var service = new Dangerous();
         scope.ConfirmByButton("things.delete");

@@ -169,7 +169,7 @@ public class ServiceEndpointTests
     }
 
     [Fact]
-    public async Task A_step_up_service_answers_the_code_of_0x_with_its_purpose_until_the_session_is_confirmed()
+    public async Task A_critical_step_answers_403_stepup_needed_with_its_purpose_at_the_JSON_door_which_has_no_button_to_press()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAsync(db);
@@ -186,11 +186,11 @@ public class ServiceEndpointTests
         }
         Assert.Equal(2, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", member.Id));      // nothing was written
 
-        await kit.ConfirmedAsync(member);
-        var done = await kit.Client.SendAsync(Api(HttpMethod.Post, "/api/v1/items/purge", member), ct);
-        Assert.Equal(HttpStatusCode.OK, done.StatusCode);
-        Assert.Equal("1", (await done.Content.ReadAsStringAsync(ct)).Trim());
-        Assert.Equal(1, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", member.Id));
+        // the JSON door has no button, so asking again changes nothing: the step is for the page's press only (AUTH-15), and nobody is asked to sign in again
+        var again = await kit.Client.SendAsync(Api(HttpMethod.Post, "/api/v1/items/purge", member), ct);
+        Assert.Equal(HttpStatusCode.Forbidden, again.StatusCode);
+        Assert.Contains("stepup.needed", await again.Content.ReadAsStringAsync(ct));
+        Assert.Equal(2, await db.ScalarAsync<long>("select count(*) from sk_items where user_id = $1", member.Id));
     }
 
     [Fact]
@@ -287,7 +287,6 @@ public class ServiceEndpointTests
     {
         public ValueTask<CallerRead> ReadAsync(Base.Data.SqlScope sql, string sessionToken, bool renew, CancellationToken ct) => ValueTask.FromResult(new CallerRead(null, null));
         public ValueTask<bool> HoldsAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
-        public ValueTask<bool> SpendProofAsync(Base.Data.SqlTx tx, Caller caller, CancellationToken ct) => ValueTask.FromResult(true);
         public ValueTask RecordPressAsync(Base.Data.SqlTx? tx, Caller caller, string? ip, CancellationToken ct) => ValueTask.CompletedTask;
     }
 }
