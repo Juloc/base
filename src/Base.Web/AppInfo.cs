@@ -123,6 +123,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public Func<Microsoft.AspNetCore.Http.HttpRequest, string?>? SignInHost { get; init; }
 
+    /// <summary>
+    /// For an app that is itself a hub (decision 759): the local paths whose pages a popup passes that an app in a cross-site frame of this hub's desktop opened, for example its authorize path (<c>"/oidc/authorize"</c>). The sign-in page whose <c>next</c> and the page that goes on to a target
+    /// (<c>GoOn</c>) begin with one of them send <c>Cross-Origin-Opener-Policy: unsafe-none</c>, so the popup keeps its opener; every other page keeps <c>same-origin</c>. Plain local paths without query; a wrong one stops the start. Default empty.
+    /// </summary>
+    public IReadOnlyList<string> OpenerPaths { get; init; } = [];
+
     /// <summary>What the app is, in a sentence people read (English required, German expected). The app's name when not given.</summary>
     public Localized? Description { get; init; }
 

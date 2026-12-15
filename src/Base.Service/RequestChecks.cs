@@ -276,3 +276,31 @@ public static class RequestChecks
     /// <summary>The path if it is local, else null (the caller then drops it).</summary>
     public static string? LocalOrNull(string? path) => IsLocalPath(path) ? path : null;
 }
+
+/// <summary>
+/// The local paths of a hub whose pages a popup of an app's cross-site frame passes (decision 759, <c>BaseAppOptions.OpenerPaths</c>, for example its authorize path): the sign-in page whose <c>next</c> and the page that goes on to a target begin with one of them
+/// send <c>Cross-Origin-Opener-Policy: unsafe-none</c> instead of <c>same-origin</c>. Empty for an app that is no hub.
+/// </summary>
+public sealed class OpenerPaths(IEnumerable<string>? paths)
+{
+    private readonly string[] _paths = Check(paths);
+
+    private static string[] Check(IEnumerable<string>? paths)
+    {
+        var list = (paths ?? []).ToArray();
+        foreach (var p in list)
+            if (!RequestChecks.IsLocalPath(p) || p.Length > 100 || p.Any(c => c is '?' or '#' or ' ' or ';' or ',')) throw new ArgumentException($"OpenerPaths takes plain local paths (\"/oidc/authorize\"), not \"{p}\".", nameof(paths));
+        return list;
+    }
+
+    public bool Any => _paths.Length > 0;
+
+    /// <summary>The target is a local path that begins with one of the paths (and ends there, or goes on with <c>/</c>, <c>?</c> or <c>#</c>): never an absolute address, never another path that only starts alike.</summary>
+    public bool Matches(string? target)
+    {
+        if (_paths.Length == 0 || !RequestChecks.IsLocalPath(target)) return false;
+        foreach (var p in _paths)
+            if (target!.StartsWith(p, StringComparison.Ordinal) && (target.Length == p.Length || target[p.Length] is '/' or '?' or '#')) return true;
+        return false;
+    }
+}

@@ -27,10 +27,10 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true, bool dock = false)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect ? o => { if (embeddable) o = o with { Embeddable = true, Dock = dock }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
+            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect || openerPaths is not null ? o => { if (embeddable) o = o with { Embeddable = true, Dock = dock }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);

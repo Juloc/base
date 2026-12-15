@@ -17,7 +17,7 @@ namespace Base.Web.Door;
 // Budget: the password hash and the session write are Execute services whose logic owns its connections (the person, the recovery code, the session, the audit line: 6 trips), PERF-02.
 [Budget(Calls = 3, Trips = 6)]
 [Page("/sign-in", PageAttribute.Public, MaxBody = DoorPage.MaxBody)]
-internal sealed class SignInPage(ReadDoorState doorState, SignIn signIn, ReadHubOffer hubOffer, ReadRegistration registration, DoorBrand brand, BaseAppOptions options, PasskeySite passkeys, TimeProvider clock, SilentHubStart silent) : Page
+internal sealed class SignInPage(OpenerPaths openerPaths, ReadDoorState doorState, SignIn signIn, ReadHubOffer hubOffer, ReadRegistration registration, DoorBrand brand, BaseAppOptions options, PasskeySite passkeys, TimeProvider clock, SilentHubStart silent) : Page
 {
     private string? _next;
     private string _hub = "";
@@ -37,6 +37,8 @@ internal sealed class SignInPage(ReadDoorState doorState, SignIn signIn, ReadHub
         _hubOnly = door.Value.HubOnly;
         _crossSiteFrame = RequestChecks.IsCrossSiteFrame(c.Request);
         _next = RequestChecks.LocalOrNull(c.Query("next"));
+        // a hub whose page a popup of an app's cross-site frame passes (decision 759): the sign-in on the way to its authorize path keeps the opener
+        if (openerPaths.Matches(_next)) SecurityHeaders.KeepOpener(c.Request.HttpContext);
         _goOn = HostName.OrNull(options.SignInHost?.Invoke(c.Request));
         _hubError = c.Query("hub_error") is { } code && HubSignIn.IsShown(code) ? code : null;
         // the name of the hub for the button; a hub that cannot be read is no button, and the own form is all there is

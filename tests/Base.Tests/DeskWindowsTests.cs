@@ -104,6 +104,19 @@ public class DeskWindowsTests
     }
 
     [Fact]
+    public async Task The_desk_page_lets_its_popups_keep_their_opener_and_every_other_page_keeps_same_origin()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var person = await kit.AddPersonAsync("Test Person", "member", "en");
+        var ct = TestContext.Current.CancellationToken;
+        string Coop(HttpResponseMessage r) => r.Headers.GetValues("Cross-Origin-Opener-Policy").Single();
+        Assert.Equal("same-origin-allow-popups", Coop(await kit.Client.SendAsync(kit.Get("/probe-frames", person.Token), ct)));
+        Assert.Equal("same-origin", Coop(await kit.Client.SendAsync(kit.Get("/", person.Token), ct)));
+        Assert.Equal("same-origin", Coop(await kit.Client.SendAsync(kit.Get("/sign-in"), ct)));
+    }
+
+    [Fact]
     public async Task A_desktop_of_a_sign_in_centre_also_frames_its_own_origin_and_one_that_is_not_never_does()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

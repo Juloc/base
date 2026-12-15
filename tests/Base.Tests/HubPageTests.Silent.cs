@@ -186,6 +186,29 @@ public partial class HubPageTests
         Assert.Null(StartAppKit.SetCookie(hubOut, "startapp_signedout").Value);
     }
 
+    [Fact]
+    public async Task A_hub_names_the_paths_whose_pages_keep_the_opener_and_only_a_local_target_on_them_does()
+    {
+        await using var w = await World.CreateAsync(openerPaths: ["/oidc/authorize"]);
+        string Coop(HttpResponseMessage r) => r.Headers.GetValues("Cross-Origin-Opener-Policy").Single();
+        // the sign-in page on the way to the authorize path
+        Assert.Equal("unsafe-none", Coop(await SendAsync(w, Browser(w, "/sign-in?next=%2Foidc%2Fauthorize%3Fclient_id%3Dx", cookie: Guard + "=1"))));
+        Assert.Equal("unsafe-none", Coop(await SendAsync(w, Browser(w, "/sign-in?next=%2Foidc%2Fauthorize", cookie: Guard + "=1"))));
+        Assert.Equal("same-origin", Coop(await SendAsync(w, Browser(w, "/sign-in?next=%2Foidc%2Fauthorize-evil", cookie: Guard + "=1"))));
+        Assert.Equal("same-origin", Coop(await SendAsync(w, Browser(w, "/sign-in?next=%2Fitems", cookie: Guard + "=1"))));
+        Assert.Equal("same-origin", Coop(await SendAsync(w, Browser(w, "/sign-in?next=%2F%2Fevil.example%2Foidc%2Fauthorize", cookie: Guard + "=1"))));
+        Assert.Equal("same-origin", Coop(await SendAsync(w, Browser(w, "/sign-in", cookie: Guard + "=1"))));
+        // the page that goes on (GoOn): a way back to the authorize path, and one to anywhere else
+        var toAuthorize = await w.SignInAsync("sub-anna", "member", "anna", "sid-a", "/oidc/authorize?client_id=x");
+        Assert.Equal("/oidc/authorize?client_id=x", toAuthorize.Where);
+        Assert.Equal("unsafe-none", Coop(toAuthorize.Response));
+        var elsewhere = await w.SignInAsync("sub-bob", "member", "bob", "sid-b", "/items");
+        Assert.Equal("same-origin", Coop(elsewhere.Response));
+        // an app that names no path has none
+        await using var plain = await World.CreateAsync();
+        Assert.Equal("same-origin", Coop(await SendAsync(plain, Browser(plain, "/sign-in?next=%2Foidc%2Fauthorize", cookie: Guard + "=1"))));
+    }
+
     // ---- an app in a frame of another site (decision 759) ----
 
     [Fact]
