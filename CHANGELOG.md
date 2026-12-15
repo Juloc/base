@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.33 (on dev; the release will be 2.0.1)
+
+- New part `AppLead(name, symbol)` (decision 770, KIT-04): an app's themed icon (the symbol of the kit's icon set, or the first letter of the name for a null or unknown symbol) as the lead of a `ListRow`, also in `ListVariant.Tiles`, where it stays at the start of the tile instead of the corner (own class `app-lead`, the tiles rule leaves it). It writes the existing `AppIcon`. Catalogue example "Tiles with app icons".
+
 ## 2.0.1-dev.32 (on dev; the release will be 2.0.1)
 
 - `BaseAppOptions.PasswordOnly` (default `false`, decision 769, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and neither the invitation (the password finishes it) nor the first sign-in of an imported person forces one; the account adds or removes it (with the current password). New texts `account.totp_add`, `account.totp_none`, `account.totp_remove*`, `invite.intro_password`, `history.totp.removed`, `err.totp.*`, `err.invite.order` (en and de). With the option off again, people without an authenticator no longer count as able to sign in (applied at every start). New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.

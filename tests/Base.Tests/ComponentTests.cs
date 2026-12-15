@@ -22,6 +22,25 @@ public partial class ComponentTests
 
     private static string Render(IComponent c, params (string, string)[] more) => Render((ref Html h) => c.Write(ref h), more);
 
+    // ---- app lead of a row ----
+
+    [Fact]
+    public void An_app_lead_is_the_themed_icon_with_its_own_class_the_symbol_or_the_first_letter()
+    {
+        var known = Render(new AppLead("Mail", Ic.Inbox));
+        Assert.Contains("<span class=\"app-lead\" aria-hidden=\"true\"><span class=\"ico themed\"", known);
+        Assert.Contains("icons.svg#inbox\"", known);
+        foreach (var symbol in new string?[] { "no-such-symbol", null })
+        {
+            var letter = Render(new AppLead("zeta", symbol));
+            Assert.Contains(">Z</span>", letter);
+            Assert.DoesNotContain("<use", letter);
+        }
+        // in a tile it is the lead of the row, not the loose .ico the Tiles rule puts in the corner
+        var row = Render(new ListRow(new AppLead("Mail", Ic.Inbox), new Text("Mail"), null));
+        Assert.StartsWith("<li><div class=\"row wrap\"><span class=\"app-lead\"", row);
+    }
+
     // ---- icons ----
 
     [Fact]
