@@ -67,7 +67,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Foot bar of a step flow", "The bar at the foot of a step flow (decision 767): the first action on the left (the way back), an optional text in the middle, the step's main action on the right. On a phone it is fixed above the tab pill, on a computer at the foot of the content, so the main button is never below long content; the frame leaves it where the page wrote it (it is no ActionBar, which the frame moves into the top bar), and a spacer lets the page's last line scroll clear of it. Here the bar is held in its box.", typeof(FootBar))]
+    [Example("Frame", "Foot bar of a step flow", "The bar at the foot of a step flow (decision 768): the first action on the left (the way back), an optional text in the middle, the step's main action on the right. On a phone it is fixed above the tab pill, on a computer at the foot of the content, so the main button is never below long content; the frame leaves it where the page wrote it (it is no ActionBar, which the frame moves into the top bar), and a spacer lets the page's last line scroll clear of it. Here the bar is held in its box.", typeof(FootBar))]
     private static IComponent FootBarExample()
     {
         // show

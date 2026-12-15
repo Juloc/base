@@ -4,10 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.31 (on dev; the release will be 2.0.1)
+
+- New part `FootBar(IComponent? text, params IComponent[] actions)` for the foot of a step flow (decision 768): first action left (Zurück), optional text in the middle, the main action right; fixed above the tab pill on a phone, at the foot of the content on a wide screen, never moved into the top bar by the frame, with a spacer so the last line scrolls clear (classes `foot-bar`, `foot-bar-space` in kit.css). Apps replace their own copies of this bar. Nothing breaks.
+- Look change, the owner's choice (decision 767): on a phone (up to 599 px) the step bar `.flow-steps` fits in one line without scrolling; done and coming steps show only their round mark (name stays for screen readers), the current step shows mark and name. Wide screens are unchanged. Nothing breaks.
+
 ## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
 
-- New part `FootBar(IComponent? text, params IComponent[] actions)` for the foot of a step flow (decision 767): first action left (Zurück), optional text in the middle, the main action right; fixed above the tab pill on a phone, at the foot of the content on a wide screen, never moved into the top bar by the frame, with a spacer so the last line scrolls clear (classes `foot-bar`, `foot-bar-space` in kit.css). Apps replace their own copies of this bar. Nothing breaks.
-- Look change, the owner's choice (decision 766): on a phone (up to 599 px) the step bar `.flow-steps` fits in one line without scrolling; done and coming steps show only their round mark (name stays for screen readers), the current step shows mark and name. Wide screens are unchanged. Nothing breaks.
+- **`PostButton.NewTab` (decision 766):** the answer of the post opens in a new tab (`target="_blank"`, `rel="noopener noreferrer"` on the form, or on the link when `ConfirmHref` is set); works without script. Replaces the stopgap `PreviewButton` of Pages.
+- **`FileDrop.FilesAndFolder` and `FileDrop.SendOnChoose` (decision 766):** one box with two choosers ("Dateien wählen" / "Ordner wählen": two inputs under the one field name, the second with `webkitdirectory`) that with script also takes dropped files and dropped folders (walked; every file keeps its path inside the folder, read with `UploadPaths.Read` as for `Folder`). `SendOnChoose` posts the form as soon as files are chosen or dropped and hides the button; without script the button stays. New text `drop.title_both` (en, de), data words `data-both` and `data-auto`, class `auto-send`. `UploadPaths.Read` skips a part with no name and no bytes (the chooser left empty). Nothing breaks.
 
 ## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
 
