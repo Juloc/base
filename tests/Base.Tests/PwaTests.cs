@@ -124,22 +124,24 @@ public class PwaTests
     public async Task The_manifest_lists_any_maskable_and_monochrome_icons_and_names_the_hue_and_the_glyph()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using (var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "todo", AccentHue = 150, AccentColor = null }))
+        await using (var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "todo", IconHue = 200, AccentHue = 10, AccentColor = null }))
         {
             var m = JsonDocument.Parse(await kit.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
             var icons = m.GetProperty("icons").EnumerateArray().ToArray();
             foreach (var purpose in new[] { "any", "maskable", "monochrome" }) Assert.Contains(icons, i => i.GetProperty("purpose").GetString() == purpose);
-            Assert.Equal(150, m.GetProperty("base_hue").GetInt32());
+            Assert.Equal(200, m.GetProperty("base_hue").GetInt32());                         // the icon's own hue wins, the accent does not colour an icon with a glyph
             Assert.Equal("todo", m.GetProperty("base_glyph").GetString());
         }
         await using var unknown = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "no-such-glyph" });
         var u = JsonDocument.Parse(await unknown.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
         Assert.True(u.TryGetProperty("base_hue", out _));
+        await using var plain = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "todo", IconHue = null, AccentHue = 10, AccentColor = null });
+        Assert.Equal(Base.Ui.AppGlyphs.DefaultHue("todo"), JsonDocument.Parse(await plain.Client.GetStringAsync("/manifest.webmanifest")).RootElement.GetProperty("base_hue").GetInt32());
         Assert.False(u.TryGetProperty("base_glyph", out _));                               // an id the file does not have is not announced
     }
 
     [Fact]
-    public async Task The_maskable_icon_keeps_its_glyph_card_inside_the_safe_circle_on_a_full_bleed_background()
+    public async Task The_maskable_icon_keeps_its_object_inside_the_safe_circle_on_a_full_bleed_background()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with { AppGlyph = "calendar" });
@@ -152,17 +154,18 @@ public class PwaTests
             Assert.Equal(255, rgba[o + 3]);                                                // the corners are filled: the phone cuts its own shape
             Assert.False(rgba[o] > 250 && rgba[o + 1] > 250 && rgba[o + 2] > 250);          // and are the tint, not the white card
         }
+        // outside the safe circle there is only the coloured surface: nothing as light as the object's body (the tile never gets lighter than this)
         var inside = 0;
         for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
             {
                 var o = (y * size + x) * 4;
-                if (rgba[o] < 252 || rgba[o + 1] < 252 || rgba[o + 2] < 252) continue;       // white: the card (nothing else of the picture is white)
+                if (Math.Min(rgba[o], Math.Min(rgba[o + 1], rgba[o + 2])) < 240) continue;
                 var d = Math.Sqrt((x + 0.5 - size / 2.0) * (x + 0.5 - size / 2.0) + (y + 0.5 - size / 2.0) * (y + 0.5 - size / 2.0));
-                Assert.True(d <= size * 0.4, $"white pixel at {x},{y} is outside the safe circle");
+                Assert.True(d <= size * 0.4, $"a light pixel at {x},{y} is outside the safe circle");
                 inside++;
             }
-        Assert.True(inside > 1000, "the card is drawn");
+        Assert.True(inside > 1000, "the object is drawn");
     }
 
     [Fact]
@@ -170,9 +173,9 @@ public class PwaTests
     {
         var outline = Base.Ui.AppIconArt.Svg(250, null, Base.Ui.IconVariant.Any, "cpu");
         Assert.Equal(outline, Base.Ui.AppIconArt.Svg(250, "no-such-glyph", Base.Ui.IconVariant.Any, "cpu"));
-        Assert.Contains("stroke-width=\"2.4\"", outline);                                    // the outline icon of the kit on the card
+        Assert.Contains("stroke-width=\"2.3\"", outline);                                    // the outline icon of the kit on the card
         Assert.Contains(Base.Ui.IconSprite.Glyph("cpu")![..20], outline);
-        Assert.Contains("layer-card", outline);
+        Assert.Contains("layer-glyph", outline);
         Assert.DoesNotContain("<text", outline);
         var seen = new HashSet<string> { outline };
         foreach (var id in Base.Ui.AppGlyphs.Ids)

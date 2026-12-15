@@ -136,6 +136,9 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public string? AppGlyph { get; init; }
 
+    /// <summary>The colour of the app icon as a hue (0 to 359), replacing the glyph's own (JulOS violet, AI blue, To-Do green and so on, <see cref="Base.Ui.AppGlyphs.DefaultHue"/>). <see cref="AccentHue"/> does not colour an icon that has a glyph; it still does for the outline fallback.</summary>
+    public int? IconHue { get; init; }
+
     /// <summary>
     /// The places of the app's menu (SHELL-01): path, text key, icon, permission. A place the signed-in person may not open is not shown; the place with <c>Foot</c> is the
     /// settings (in the person menu and at the bottom of the side list). Empty means a shell without places.

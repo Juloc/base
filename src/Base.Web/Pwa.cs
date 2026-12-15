@@ -57,9 +57,13 @@ internal static class Pwa
 
     // ---------- the layered icon (decision 760) ----------
 
-    /// <summary>The layered icon of the app as SVG: its colour (<see cref="BaseAppOptions.AccentColor"/> else <see cref="BaseAppOptions.AccentHue"/>), its <see cref="BaseAppOptions.AppGlyph"/> (an unknown one draws the outline <see cref="BaseAppOptions.Icon"/>).</summary>
+    /// <summary>The colour of the icon: with a known glyph its <see cref="BaseAppOptions.IconHue"/> or the glyph's own hue; without one the app's colour (<see cref="BaseAppOptions.AccentColor"/> else <see cref="BaseAppOptions.AccentHue"/>) for the outline icon.</summary>
+    public static int IconHueOf(BaseAppOptions o) =>
+        Base.Ui.AppGlyphs.DefaultHue(o.AppGlyph) is { } own ? ((o.IconHue ?? own) % 360 + 360) % 360 : Base.Ui.AppIconArt.HueOf(o.AccentColor, o.AccentHue);
+
+    /// <summary>The icon of the app as SVG (decision 760, <see cref="Base.Ui.AppIconArt"/>): its glyph on a tile of <see cref="IconHueOf"/>; an unknown glyph draws the outline <see cref="BaseAppOptions.Icon"/> on the app's colour.</summary>
     public static string Art(BaseAppOptions o, Base.Ui.IconVariant variant, bool withDark = false) =>
-        o.AccentColor is { } hex ? Base.Ui.AppIconArt.Svg(hex, o.AppGlyph, variant, o.Icon, withDark) : Base.Ui.AppIconArt.Svg(o.AccentHue, o.AppGlyph, variant, o.Icon, 1, withDark);
+        !Base.Ui.AppGlyphs.Has(o.AppGlyph) && o.AccentColor is { } hex ? Base.Ui.AppIconArt.Svg(hex, o.AppGlyph, variant, o.Icon, withDark) : Base.Ui.AppIconArt.Svg(IconHueOf(o), o.AppGlyph, variant, o.Icon, 1, withDark);
 
     /// <summary>The PNG of one form: the same SVG drawn by libvips; where libvips is not there, the plain drawing of <see cref="Raster"/> (flat colour and the outline glyph).</summary>
     private static byte[] Png(BaseAppOptions o, Base.Ui.IconVariant variant, int size, string glyph, (double R, double G, double B) bg, (double R, double G, double B) fg, Raster.Kind kind) =>
@@ -137,7 +141,7 @@ internal static class Pwa
             w.WriteString("background_color", Hex(page));                         // the splash: the page colour with the icon on it
             w.WriteString("theme_color", Hex(page));
             if (Base.Ui.IconSprite.Has(o.Icon)) w.WriteString("base_symbol", o.Icon);       // the app's own glyph name, for the themed icon of a desk that lists it (KIT-04, decision 468)
-            w.WriteNumber("base_hue", Base.Ui.AppIconArt.HueOf(o.AccentColor, o.AccentHue));  // the hue and the glyph of the layered icon, so a desk draws it inline (decision 760)
+            w.WriteNumber("base_hue", IconHueOf(o));  // the hue and the glyph of the layered icon, so a desk draws it inline (decision 760)
             if (Base.Ui.AppGlyphs.Has(o.AppGlyph)) w.WriteString("base_glyph", o.AppGlyph!);
             if (o.Dock) w.WriteBoolean("base_dock", true);                                  // the app sends sub-items to the dock of a desk that lists it (decision 475); written only when declared
             w.WriteStartArray("icons");

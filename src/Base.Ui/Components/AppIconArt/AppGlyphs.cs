@@ -148,7 +148,7 @@ public static class AppGlyphs
         ["life"] = new(
             "",
             "",
-            """<path d="M14 50H36a8 8 0 0 0 0-16H26a8 8 0 0 1 0-16h8" fill="none" stroke="@p" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="50" r="5" fill="@y"/><rect x="35" y="6" width="4" height="17" rx="2" fill="@d"/><path d="M39 7.5l14 5-14 5Z" fill="@r" stroke="@r" stroke-width="2.5" stroke-linejoin="round"/>"""),
+            """<path d="M14 50H36a8 8 0 0 0 0-16H26a8 8 0 0 1 0-16h8" fill="none" stroke="@w" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="50" r="5" fill="@y"/><rect x="35" y="6" width="4" height="17" rx="2" fill="@d"/><path d="M39 7.5l14 5-14 5Z" fill="@r" stroke="@r" stroke-width="2.5" stroke-linejoin="round"/>"""),
 
         // meter: a dial with a number window, a drop, a flame and a bolt, and a camera
         ["meter"] = new(
@@ -163,8 +163,8 @@ public static class AppGlyphs
 
         // renovate: a paint roller over a small house
         ["renovate"] = new(
-            """<path d="M32 33 55 49V51a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V49Z" fill="@m" stroke="@m" stroke-width="3.5" stroke-linejoin="round"/>""",
-            """<rect x="25" y="42" width="14" height="10" rx="3" fill="@w"/>""",
+            """<path d="M32 33 55 49V51a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V49Z" fill="@l" stroke="@l" stroke-width="3.5" stroke-linejoin="round"/>""",
+            """<rect x="25" y="42" width="14" height="10" rx="3" fill="@p"/>""",
             """<rect x="7" y="6" width="38" height="11" rx="5.5" fill="@p"/><path d="M45 11.5h6a3 3 0 0 1 3 3V24H32v4" fill="none" stroke="@b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="28.5" y="27" width="7" height="11" rx="3.5" fill="@y"/>"""),
 
         // piano: an upright piano front with white and black keys
@@ -200,7 +200,7 @@ public static class AppGlyphs
         ["drift"] = new(
             "",
             "",
-            """<path d="M8 20c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@p" stroke-width="6.5" stroke-linecap="round"/><path d="M8 33c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@b" stroke-width="6.5" stroke-linecap="round"/><path d="M8 46c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@m" stroke-width="6.5" stroke-linecap="round"/>"""),
+            """<path d="M8 20c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@w" stroke-width="6.5" stroke-linecap="round"/><path d="M8 33c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@l" stroke-width="6.5" stroke-linecap="round"/><path d="M8 46c8-9 14 9 24 0s16-9 24 0" fill="none" stroke="@m" stroke-width="6.5" stroke-linecap="round"/>"""),
 
         // universe: a ringed planet and stars
         ["universe"] = new(
@@ -208,6 +208,18 @@ public static class AppGlyphs
             """<circle cx="26" cy="27" r="3" fill="@l"/><circle cx="37" cy="38" r="2.2" fill="@l"/>""",
             """<ellipse cx="32" cy="32" rx="26" ry="8.5" transform="rotate(-20 32 32)" fill="none" stroke="@b" stroke-width="4.2"/><path d="M11 6q.8 4 5 5-4.2 1-5 5-.8-4-5-5 4.2-1 5-5Z" fill="@y"/><path d="M52 44q.8 4 5 5-4.2 1-5 5-.8-4-5-5 4.2-1 5-5Z" fill="@y"/>"""),
     };
+
+    // the colour each glyph has by default (an angle of the colour wheel): the hue of the owner's reference where it gives one (JulOS violet, AI blue, To-Do green, Notes amber, Mail coral, Calendar coral-red, Caddy cyan, Docker blue, Pages amber,
+    // Jularr violet, Remote violet, NAS green), a fitting one for the rest; BaseAppOptions.IconHue replaces it
+    private static readonly Dictionary<string, int> Hues = new(StringComparer.Ordinal)
+    {
+        ["julos"] = 295, ["ai"] = 255, ["todo"] = 150, ["notes"] = 85, ["mail"] = 35, ["calendar"] = 22, ["caddy"] = 205, ["docker"] = 262, ["pages"] = 85, ["jularr"] = 305, ["remote"] = 280, ["nas"] = 155,
+        ["files"] = 68, ["finance"] = 175, ["paper"] = 235, ["receipts"] = 15, ["salary"] = 160, ["purchases"] = 355, ["products"] = 270, ["photos"] = 92, ["cookbook"] = 45, ["health"] = 168, ["life"] = 290,
+        ["meter"] = 215, ["home"] = 38, ["renovate"] = 288, ["piano"] = 350, ["kata"] = 190, ["drive"] = 245, ["pantry"] = 130, ["kita"] = 105, ["drift"] = 228, ["universe"] = 302,
+    };
+
+    /// <summary>The colour (hue, 0 to 359) the glyph has unless the app names one; null for an unknown id.</summary>
+    public static int? DefaultHue(string? id) => id is not null && Hues.TryGetValue(id, out var h) ? h : null;
 
     /// <summary>The ids of the glyphs, in the order of the guide.</summary>
     public static IReadOnlyCollection<string> Ids => All.Keys;

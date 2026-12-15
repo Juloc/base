@@ -7,21 +7,22 @@ namespace Base.Ui;
 /// <summary>Which form of the app icon to draw (<see cref="AppIconArt.Svg(double, string?, IconVariant, string?, double, bool)"/>).</summary>
 public enum IconVariant
 {
-    /// <summary>The icon on its own: a squircle tile with three layers, soft shadows, transparent corners.</summary>
+    /// <summary>The icon on its own: one coloured squircle tile with a soft glow edge and the object on it, transparent corners.</summary>
     Any,
-    /// <summary>Full-bleed background, everything inside the safe circle (80 percent of the side): the phone cuts its own shape.</summary>
+    /// <summary>Full-bleed coloured surface, the object large in the middle inside the safe circle (80 percent of the side): the phone cuts its own shape.</summary>
     Maskable,
     /// <summary>The glyph as one colour (black) on transparent, for the themed icons of a phone.</summary>
     Monochrome,
-    /// <summary>A deeper, darker gradient of the same hue, for a dark surface.</summary>
+    /// <summary>A deeper, darker tile of the same hue, for a dark surface.</summary>
     Dark,
 }
 
 /// <summary>
-/// The icon of an app (decision 760, the owner's reference of 15 December 2026): ONE layered drawing made in code from a hue (or a colour <c>#rrggbb</c>) and a glyph id of <see cref="AppGlyphs"/>: soft 3D, a squircle tile with a pastel
-/// gradient of the hue and three layers (the outer glow tile, the inner raised plate, the white glyph card with a coloured symbol), matte, soft shadows, no text. The layers are separate groups with the classes <c>layer-glow</c>,
-/// <c>layer-plate</c>, <c>layer-card</c> and <c>layer-glyph</c> so the stylesheet can move them (a light depth movement on hover and focus, <c>kit.css</c>). The picture is 128 units square; a glyph sits on the card at 1:1 on its 64 unit grid.
-/// The base serves the forms as files and in the manifest (<c>Pwa</c>) and the desk draws the compact form inline (<see cref="Inline"/>). An unknown or no glyph draws the app's outline icon on the card instead.
+/// The icon of an app (decision 760, the owner's reference of 15 December 2026, changed after his feedback the same day): ONE drawing made in code from a hue (or a colour <c>#rrggbb</c>) and a glyph id of <see cref="AppGlyphs"/>: ONE coloured squircle
+/// tile whose gradient turns pale at the edge (the glow), and on it the glyph as a 3D object that fills about 70 percent of the tile, lit softly from above with a light shadow below; matte, no text. The layers are separate groups with the classes
+/// <c>layer-glow</c> (the tile), <c>layer-shadow</c> (the object's shadow), <c>layer-glyph</c> (the object) and <c>layer-light</c> (its light and shade) so the stylesheet can move them (a light depth movement on hover and focus, <c>kit.css</c>).
+/// The picture is 128 units square; a glyph is drawn on its 64 unit grid at 1.5 times. The base serves the forms as files and in the manifest (<c>Pwa</c>) and the desk draws the compact form inline (<see cref="Inline"/>).
+/// An unknown or no glyph draws the app's outline icon, white, as the object instead.
 /// </summary>
 public static class AppIconArt
 {
@@ -29,15 +30,18 @@ public static class AppIconArt
     public static int HueOf(string? color, int hue) =>
         color is { } c ? (int)Math.Round(Oklch.To(Oklch.Parse(c)).H) % 360 : ((hue % 360) + 360) % 360;
 
-    private sealed record Palette(string G0, string G1, string P0, string P1, string C0, string C1, string P, string D, string M, string L, string Shadow);
+    private sealed record Palette(string G0, string G1, string G2, string P, string D, string M, string L, string Shadow, string Shade);
 
     private static Palette Colours(double hue, double cs, bool dark)
     {
         string H(double l, double c) => Oklch.Hex(Oklch.From(l, c * cs, hue));
-        var (p, d, m, l) = (H(0.60, 0.15), H(0.47, 0.13), H(0.82, 0.09), H(0.925, 0.05));
+        // a yellow or olive tile turns muddy at the same lightness as the others: lighter and less chroma around hue 60 to 125
+        var yellow = Math.Max(0, 1 - Math.Abs(hue - 92) / 40);
+        string T(double l, double c) => Oklch.Hex(Oklch.From(l + 0.08 * yellow, c * cs * (1 - 0.3 * yellow), hue));
+        var (p, d, m, l) = (H(0.58, 0.15), H(0.45, 0.13), H(0.90, 0.06), H(0.975, 0.018));
         return dark
-            ? new Palette(H(0.50, 0.085), H(0.34, 0.10), H(0.56, 0.13), H(0.42, 0.13), H(0.97, 0.01), H(0.90, 0.02), p, d, m, l, "#000000")
-            : new Palette(H(0.975, 0.03), H(0.90, 0.075), H(0.87, 0.105), H(0.72, 0.15), "#ffffff", H(0.95, 0.012), p, d, m, l, H(0.40, 0.12));
+            ? new Palette(H(0.46, 0.13), H(0.38, 0.12), H(0.30, 0.08), p, d, m, l, "#000000", H(0.5, 0.12))
+            : new Palette(T(0.76, 0.14), T(0.80, 0.115), T(0.91, 0.05), p, d, m, l, H(0.40, 0.12), H(0.55, 0.12));
     }
 
     private static string Accent(char c) => c switch { 'w' => "#ffffff", 'g' => "#3dbb85", 'r' => "#f2706b", 'y' => "#f6b73c", 'b' => "#5c8df0", _ => "#000000" };
@@ -66,12 +70,12 @@ public static class AppIconArt
              + $"H{F(x + e)}C{F(x + e - k)} {F(b)} {F(x)} {F(b - e + k)} {F(x)} {F(b - e)}V{F(y + e)}C{F(x)} {F(y + e - k)} {F(x + e - k)} {F(y)} {F(x + e)} {F(y)}Z";
     }
 
-    /// <summary>What an app without a glyph of this file draws: its outline icon of the kit (a 24 unit grid) on the card, in the colour of the hue.</summary>
+    /// <summary>What an app without a glyph of this file draws: its outline icon of the kit (a 24 unit grid), white, as the object.</summary>
     private static AppGlyphs.Glyph Outline(string? icon)
     {
         var parts = IconSprite.Glyph(icon is not null && IconSprite.Has(icon) ? icon : "grid") ?? "<circle cx=\"12\" cy=\"12\" r=\"7\"/>";
-        parts = parts.Replace(" class=\"d\"", " fill=\"@p\" stroke=\"none\"", StringComparison.Ordinal);
-        return new AppGlyphs.Glyph("", "", $"<g transform=\"translate(14 14) scale(1.5)\" fill=\"none\" stroke=\"@p\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{parts}</g>");
+        parts = parts.Replace(" class=\"d\"", " fill=\"@w\" stroke=\"none\"", StringComparison.Ordinal);
+        return new AppGlyphs.Glyph("", "", $"<g transform=\"translate(9 9) scale(2.1)\" fill=\"none\" stroke=\"@w\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\">{parts}</g>");
     }
 
     private static string Key(string text)
@@ -89,8 +93,8 @@ public static class AppIconArt
     }
 
     /// <summary>
-    /// The layered icon as a standalone SVG document of the given form. <paramref name="chroma"/> scales the colourfulness (1 for a hue; <see cref="Svg(string, string?, IconVariant, string?, bool)"/> derives it from a colour).
-    /// <paramref name="withDarkScheme"/> adds a <c>prefers-color-scheme: dark</c> block that swaps in the deeper gradient (the served <c>/icon.svg</c>).
+    /// The icon as a standalone SVG document of the given form. <paramref name="chroma"/> scales the colourfulness (1 for a hue; <see cref="Svg(string, string?, IconVariant, string?, bool)"/> derives it from a colour).
+    /// <paramref name="withDarkScheme"/> adds a <c>prefers-color-scheme: dark</c> block that swaps in the deeper tile (the served <c>/icon.svg</c>).
     /// </summary>
     public static string Svg(double hue, string? glyph, IconVariant variant = IconVariant.Any, string? fallbackIcon = null, double chroma = 1, bool withDarkScheme = false) =>
         Build(hue, glyph, variant, fallbackIcon, chroma, withDarkScheme, compact: false);
@@ -103,7 +107,7 @@ public static class AppIconArt
         var dark = variant == IconVariant.Dark;
         var pal = Colours(hue, cs, dark);
         var k = groupId ?? Key($"{F(hue)}|{F(cs)}|{glyph}|{(glyph is null ? fallbackIcon : "")}|{variant}|{withDark}|{compact}");
-        var b = new StringBuilder(compact ? 1800 : 5200);
+        var b = new StringBuilder(compact ? 2600 : 6000);
         if (groupId is null)
         {
             b.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"");
@@ -111,11 +115,16 @@ public static class AppIconArt
             b.Append('>');
         }
 
+        // the object sits on the 64 grid at 1.5 times (1.4 in a mask, where it fills the safe circle, and in the one-colour icon)
+        var scale = variant is IconVariant.Maskable or IconVariant.Monochrome ? 1.4 : 1.5;
+        var at = 64 - 32 * scale;
+        var place = $"transform=\"translate({F(at)} {F(at)}) scale({F(scale)})\"";
+
         if (variant == IconVariant.Monochrome)
         {
             const string mono = "#000000";
             b.Append($"<defs><mask id=\"{k}m\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"64\" height=\"64\"><rect width=\"64\" height=\"64\" fill=\"#fff\"/>{Paint(g.Mark, pal, mono)}</mask></defs>");
-            b.Append("<g class=\"layer-glyph\" transform=\"translate(19.2 19.2) scale(1.4)\">");
+            b.Append($"<g class=\"layer-glyph\" {place}>");
             if (g.Back.Length > 0) b.Append($"<g mask=\"url(#{k}m)\">{Paint(g.Back, pal, mono)}</g>");
             b.Append(Paint(g.Free, pal, mono)).Append("</g></svg>");
             return b.ToString();
@@ -123,49 +132,40 @@ public static class AppIconArt
 
         b.Append("<defs>");
         if (withDark) b.Append("<style>@media (prefers-color-scheme:dark){").Append(DarkRules()).Append("}</style>");
-        Gradient(b, k + "g", "a", pal.G0, pal.G1, 0.2, 0, 0.8, 1);
-        Gradient(b, k + "p", "b", pal.P0, pal.P1, 0.3, 0, 0.7, 1);
-        if (!compact) Gradient(b, k + "c", "c", pal.C0, pal.C1, 0.5, 0, 0.5, 1);
+        b.Append($"<radialGradient id=\"{k}g\" cx=\".42\" cy=\".36\" r=\".78\"><stop class=\"a0\" offset=\"0\" stop-color=\"{pal.G0}\"/><stop class=\"a1\" offset=\".62\" stop-color=\"{pal.G1}\"/><stop class=\"a2\" offset=\"1\" stop-color=\"{pal.G2}\"/></radialGradient>");
+        // light from above and shade below, over the object only (userSpaceOnUse: one light across the whole glyph, not one per part)
+        b.Append($"<linearGradient id=\"{k}h\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"6\" x2=\"0\" y2=\"58\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\".42\"/><stop offset=\".4\" stop-color=\"#fff\" stop-opacity=\"0\"/><stop offset=\".6\" stop-color=\"{pal.Shade}\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"{pal.Shade}\" stop-opacity=\".26\"/></linearGradient>");
         if (!compact)
-            foreach (var (id, sd) in new[] { ("a", 4.0), ("b", 3.0), ("c", 2.2) })
+            foreach (var (id, sd) in new[] { ("a", 4.0), ("b", 2.2) })
                 b.Append($"<filter id=\"{k}{id}\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"150%\"><feGaussianBlur stdDeviation=\"{F(sd)}\"/></filter>");
         b.Append("</defs>");
         if (groupId is not null) b.Append($"<g id=\"{groupId}\">");
 
-        var maskable = variant == IconVariant.Maskable;
-        if (maskable) b.Append($"<rect class=\"layer-glow\" width=\"128\" height=\"128\" fill=\"url(#{k}g)\"/><g transform=\"translate(64 64) scale(.8) translate(-64 -64)\">");
+        // the tile: one squircle (a full-bleed square in a mask) whose gradient turns pale at the edge
+        if (variant == IconVariant.Maskable) b.Append($"<rect class=\"layer-glow\" width=\"128\" height=\"128\" fill=\"url(#{k}g)\"/>");
         else
         {
             b.Append("<g class=\"layer-glow\">");
-            if (!compact) b.Append($"<path d=\"{Squircle(6, 6, 116)}\" fill=\"{pal.Shadow}\" fill-opacity=\"{(dark ? ".5" : ".24")}\" transform=\"translate(0 4)\" filter=\"url(#{k}a)\"/>");
+            if (!compact) b.Append($"<path d=\"{Squircle(6, 6, 116)}\" fill=\"{pal.Shadow}\" fill-opacity=\"{(dark ? ".5" : ".22")}\" transform=\"translate(0 4)\" filter=\"url(#{k}a)\"/>");
             b.Append($"<path d=\"{Squircle(6, 6, 116)}\" fill=\"url(#{k}g)\"/>");
-            if (!compact) b.Append($"<path d=\"{Squircle(6.8, 6.8, 114.4)}\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\"{(dark ? ".18" : ".6")}\" stroke-width=\"1.6\"/>");
+            if (!compact) b.Append($"<path d=\"{Squircle(7, 7, 114)}\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\"{(dark ? ".16" : ".55")}\" stroke-width=\"2\"/>");
             b.Append("</g>");
         }
 
-        b.Append("<g class=\"layer-plate\">");
-        if (!compact) b.Append($"<path d=\"{Squircle(21, 21, 86)}\" fill=\"{pal.Shadow}\" fill-opacity=\"{(dark ? ".5" : ".3")}\" transform=\"translate(0 3.5)\" filter=\"url(#{k}b)\"/>");
-        b.Append($"<path d=\"{Squircle(21, 21, 86)}\" fill=\"url(#{k}p)\"/>");
-        if (!compact) b.Append($"<path d=\"{Squircle(21.8, 21.8, 84.4)}\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\"{(dark ? ".16" : ".4")}\" stroke-width=\"1.6\"/>");
-        b.Append("</g><g class=\"layer-card\">");
-        if (!compact) b.Append($"<path d=\"{Squircle(32, 32, 64)}\" fill=\"{pal.Shadow}\" fill-opacity=\"{(dark ? ".5" : ".26")}\" transform=\"translate(0 2.6)\" filter=\"url(#{k}c)\"/>");
-        b.Append($"<path d=\"{Squircle(32, 32, 64)}\" fill=\"{(compact ? "#fff" : $"url(#{k}c)")}\"/>");
-        b.Append("</g><g class=\"layer-glyph\" transform=\"translate(32 32)\">");
-        b.Append(Paint(g.Back, pal, null)).Append(Paint(g.Mark, pal, null)).Append(Paint(g.Free, pal, null));
-        b.Append("</g>");
-        if (maskable) b.Append("</g>");
+        // the object's shadow (the compact form leaves it to the stylesheet's drop-shadow), the object, its light
+        if (!compact)
+            b.Append($"<g class=\"layer-shadow\" {place}><g opacity=\"{(dark ? ".55" : ".32")}\" filter=\"url(#{k}b)\" transform=\"translate(0 3)\">{Paint(g.Back, pal, pal.Shadow)}{Paint(g.Free, pal, pal.Shadow)}</g></g>");
+        b.Append($"<g class=\"layer-glyph\" {place}>{Paint(g.Back, pal, null)}{Paint(g.Mark, pal, null)}{Paint(g.Free, pal, null)}</g>");
+        b.Append($"<g class=\"layer-light\" {place}>{Paint(g.Back, pal, $"url(#{k}h)")}{Paint(g.Free, pal, $"url(#{k}h)")}</g>");
         b.Append(groupId is null ? "</svg>" : "</g>");
         return b.ToString();
 
         string DarkRules()
         {
             var d = Colours(hue, cs, true);
-            return $".a0{{stop-color:{d.G0}}}.a1{{stop-color:{d.G1}}}.b0{{stop-color:{d.P0}}}.b1{{stop-color:{d.P1}}}.c0{{stop-color:{d.C0}}}.c1{{stop-color:{d.C1}}}";
+            return $".a0{{stop-color:{d.G0}}}.a1{{stop-color:{d.G1}}}.a2{{stop-color:{d.G2}}}";
         }
     }
-
-    private static void Gradient(StringBuilder b, string id, string cls, string c0, string c1, double x1, double y1, double x2, double y2) =>
-        b.Append($"<linearGradient id=\"{id}\" x1=\"{F(x1)}\" y1=\"{F(y1)}\" x2=\"{F(x2)}\" y2=\"{F(y2)}\"><stop class=\"{cls}0\" offset=\"0\" stop-color=\"{c0}\"/><stop class=\"{cls}1\" offset=\"1\" stop-color=\"{c1}\"/></linearGradient>");
 
     /// <summary>
     /// The definition of one icon for a page that draws it many times (decision 760): its gradients and ONE group with the id <paramref name="id"/>, to stand once in a hidden <c>svg</c> of the page; every tile then only says <c>use href="#id"</c>.
