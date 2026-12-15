@@ -91,15 +91,21 @@ layout_of_app() { if [ -d "$1/base/src/Base.Ui" ]; then echo 1; else echo 0; fi;
 
 # copy_base <app folder>: writes <app>/base fresh from BASE_SRC. The modules and the files follow the layout of the source: a 1.0 source brings
 # Base.Service and Base.Ui and no top-level ui/ (the look lives in Base.Ui/Theme); ui/ is copied only while a module of the source still embeds files from it.
+# Of the designed icon sets (src/Base.Web/AppIcons/<id>/, decision 773) only the ids named by <BaseAppIcon> in the app's Directory.Build.props are copied
+# (";" separates ids; the props file is read from <app folder>, or from the optional second argument); an app without the property gets no AppIcons folder.
 copy_base() {
-  local dest="$1/base" m modules="$BASE_MODULES_0X"
+  local dest="$1/base" m modules="$BASE_MODULES_0X" props="${2:-$1}/Directory.Build.props" id icons=""
+  [ ! -f "$props" ] || icons="$(sed -n 's#.*<BaseAppIcon>\([^<]*\)</BaseAppIcon>.*#\1#p' "$props" | head -1 | tr ';' ' ')"
   [ "$(layout_of_source)" -eq 0 ] || modules="$BASE_MODULES_10"
   rm -rf "$dest"
   mkdir -p "$dest/src"
   for m in $modules; do
     [ "$m" != Base.Ocr ] || [ -d "$BASE_SRC/src/$m" ] || continue   # optional: a base from before OCR-01 has no Base.Ocr
     mkdir -p "$dest/src/$m"
-    (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
+    (cd "$BASE_SRC/src/$m" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './AppIcons/*' -print0 | xargs -0 cp --parents -t "$dest/src/$m/")   # one cp for many files (one per file took minutes on Windows)
+  done
+  for id in $icons; do   # a set that the source lacks is no error here: the app's start names it
+    [ ! -d "$BASE_SRC/src/Base.Web/AppIcons/$id" ] || { mkdir -p "$dest/src/Base.Web/AppIcons"; cp -r "$BASE_SRC/src/Base.Web/AppIcons/$id" "$dest/src/Base.Web/AppIcons/$id"; }
   done
   if [ -d "$BASE_SRC/ui" ] && { [ "$(layout_of_source)" -eq 0 ] || grep -qsE '\.\.[\\/]\.\.[\\/]ui[\\/]' "$dest"/src/*/*.csproj; }; then cp -r "$BASE_SRC/ui" "$dest/ui"; fi
   [ ! -d "$BASE_SRC/tools" ] || cp -r "$BASE_SRC/tools" "$dest/tools"

@@ -74,7 +74,7 @@ if [ "$(layout_of_app "$app")" -ne "$(layout_of_source)" ]; then
   note "not compared: the copy is a base of $([ "$(layout_of_app "$app")" -eq 1 ] && echo 1.0 || echo 0.x) and $BASE_FROM is a base of $([ "$(layout_of_source)" -eq 1 ] && echo 1.0 || echo 0.x) (an app of 0.x moves with scripts/migrate-1.0.sh)"
 else
 tmp="$BASE_TMP/check"; mkdir -p "$tmp"
-copy_base "$tmp"
+copy_base "$tmp" "$app"
 behind="$(diff <(tr -d '\r' < "$app/base/MANIFEST" | sort -k2) <(tr -d '\r' < "$tmp/base/MANIFEST" | sort -k2) | grep '^[<>]' | awk '{print $3}' | grep -vx COMMIT | sort -u)"      # the commit alone is no difference of the files
 if [ -z "$behind" ]; then note "up to date"
 else

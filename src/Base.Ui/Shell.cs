@@ -57,6 +57,9 @@ public sealed class ShellInfo
     /// <summary>The app opted in to show sub-items in the dock of the hub's desk (<c>BaseAppOptions.Dock</c>, decision 475): its pages, when the hub may frame them, name the desk's origin in a meta element and load <c>dock.js</c>.</summary>
     public bool Dock { get; init; }
 
+    /// <summary>The app serves designed icons (<c>BaseAppOptions.AppIcon</c>): its pages also link <c>/favicon.svg</c>, <c>/favicon-32.png</c> and <c>/favicon.ico</c>.</summary>
+    public bool DesignedIcons { get; init; }
+
     /// <summary>The frame of the pages (decision 438): the menu of places, or the top bar without one.</summary>
     public AppFrame Frame { get; init; } = AppFrame.Menu;
 
