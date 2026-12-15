@@ -257,11 +257,12 @@ public sealed class ChangeDesk(SettingRules rules, BaseAppOptions options) : Ser
     private async ValueTask Settle(Call<DeskChange> c)
     {
         if (options.Desk?.Apps?.Invoke(c.Caller) is not { } apps) return;
-        var state = await Current(c, DeskRules.Known);
-        if (state.Known is not { } known) return;
         var favourites = (await Current(c, DeskRules.Favourites)).Favourites;
         if (favourites.Count == 0 && !(await Current(c, DeskRules.Arranged)).Arranged) return;
-        var inFolder = (await Current(c, DeskRules.Folders)).Folders.Where(f => f.Apps.Count >= 2).SelectMany(f => f.Apps).ToHashSet(StringComparer.Ordinal);
+        var folders = (await Current(c, DeskRules.Folders)).Folders;
+        var inFolder = folders.Where(f => f.Apps.Count >= 2).SelectMany(f => f.Apps).ToHashSet(StringComparer.Ordinal);
+        // no Known stored (a desk from before): the favourites, the apps of folders and the pinned ones count as known
+        var known = (await Current(c, DeskRules.Known)).Known ?? [.. favourites, .. folders.SelectMany(f => f.Apps), .. (await Current(c, DeskRules.Pinned)).Pinned];
         var added = apps.Select(a => a.Id).Distinct(StringComparer.Ordinal).Where(id => DeskRules.IsId(id) && !known.Contains(id) && !inFolder.Contains(id) && !favourites.Contains(id)).ToList();
         if (added.Count == 0) return;
         var after = favourites.Concat(added).Take(DeskRules.MaxFavourites).ToList();
