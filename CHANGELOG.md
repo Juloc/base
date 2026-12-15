@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.37 (on dev; the release will be 2.0.1)
 
-- **A hub can add rights to a live link (decision 775):** new `ConnectStore.WidenAsync(tx, origin, addScopes, ct)` and the service `WidenConnect` (permission of the settings, `[NoTool]`, no "Really?": the owner's choice of 15 Dec, one exception of AUTH-15). Only a live link of that origin, only rights this app offers (`ConnectOptions.Scopes`), only additions; the key is unchanged; one history line `connect.widen` with the rights before and after; `OnChanged` runs in the same transaction. No change for apps that do not call it.
+- **A hub can add rights to a live link (decision 775):** new `ConnectStore.WidenAsync(tx, origin, addScopes, ct)` and the service `WidenConnect` (permission of the settings, `[NoTool]`, no "Really?": the owner's choice of 15 Dec, one exception of AUTH-15). Only a live link of that origin, only rights this app offers (`ConnectOptions.Scopes`), only additions; the service adds only rights the hub's new `IDeclaredScopes` (`ForAsync(origin, ct)`, registered by the hub app, none by the base) says the app declares, and with none registered it refuses every request (`connect.widen_none`); the key is unchanged; one history line `connect.widen` with the rights before and after; `OnChanged` runs in the same transaction. No change for apps that do not call it.
 
 ## 2.0.1-dev.36 (on dev; the release will be 2.0.1)
 

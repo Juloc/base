@@ -315,10 +315,10 @@ public class ConnectTests
 
         public static ConnectOptions Two => new() { Scopes = [new("demo.read", "connect.scope.demo"), new("demo.write", "connect.scope.demo")] };
 
-        public static async Task<World> CreateAsync(ConnectOptions? connect = null, Func<BaseAppOptions, BaseAppOptions>? options = null, Action<WebApplication>? map = null)
+        public static async Task<World> CreateAsync(ConnectOptions? connect = null, Func<BaseAppOptions, BaseAppOptions>? options = null, Action<WebApplication>? map = null, IDeclaredScopes? declared = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: o => { var p = options is null ? o : options(o); return connect is null ? p : p with { Connect = connect }; }, map: map);
+            var kit = await StartAppKit.StartAsync(db, options: o => { var p = options is null ? o : options(o); return connect is null ? p : p with { Connect = connect }; }, map: map, configure: declared is null ? null : b => b.Services.AddSingleton(declared));
             return new World { Db = db, Kit = kit, Admin = await kit.AddRealPersonAsync("root", "admin") };
         }
 
@@ -2367,12 +2367,20 @@ public class ConnectTests
 
     private const string CalOrigin = "https://cal.example";
 
+    /// <summary>The hub's catalog of a test: what each origin declares (the origins not named declare nothing).</summary>
+    private sealed class Declares(string origin, params string[] scopes) : IDeclaredScopes
+    {
+        public ValueTask<IReadOnlyCollection<string>> ForAsync(string o, CancellationToken ct) => ValueTask.FromResult<IReadOnlyCollection<string>>(o == origin ? scopes : []);
+    }
+
+    private static Task<World> WidenWorldAsync(params string[] declared) => World.CreateAsync(World.Two, declared: new Declares(CalOrigin, declared));
+
     private static Task<string> ScopesOfAsync(World w) => w.Db.ScalarAsync<string>("select array_to_string(scopes, ',') from connected_apps where origin = $1", CalOrigin);
 
     [Fact]
     public async Task Widen_adds_only_the_rights_this_app_offers_never_removes_and_ignores_an_unknown_one()
     {
-        await using var w = await World.CreateAsync(World.Two);
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         await w.ConnectAsync();
         Assert.Equal("demo.read", await ScopesOfAsync(w));
 
@@ -2392,7 +2400,7 @@ public class ConnectTests
     [Fact]
     public async Task Widen_refuses_a_right_the_app_does_not_declare_and_a_request_that_is_not_valid()
     {
-        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] });
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] }, declared: new Declares(CalOrigin, "demo.read", "demo.write"));
         await w.ConnectAsync();
         Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Error!.Kind);          // a right of another app of the family is not this app's to give
         Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, CalOrigin, "DEMO.WRITE", "demo.*", " demo.write")).Error!.Kind);
@@ -2407,7 +2415,7 @@ public class ConnectTests
     [Fact]
     public async Task Widen_changes_nothing_and_answers_not_found_for_an_unknown_or_a_taken_back_origin()
     {
-        await using var w = await World.CreateAsync(World.Two);
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, "https://nobody.example", "demo.write")).Error!.Kind);
         var (key, _) = await w.ConnectAsync();
         Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);                                           // the app unlinks itself: the row stays, taken back
@@ -2428,7 +2436,7 @@ public class ConnectTests
     [Fact]
     public async Task Widen_keeps_the_key_and_a_call_with_it_now_passes_a_check_that_needs_the_new_right()
     {
-        await using var w = await World.CreateAsync(World.Two);
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         var (key, _) = await w.ConnectAsync();
         var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
         var hash = await w.Db.ScalarAsync<string>("select key_hash from connected_apps");
@@ -2445,7 +2453,7 @@ public class ConnectTests
     [Fact]
     public async Task Widen_writes_one_history_line_with_the_rights_before_and_after_and_never_a_key()
     {
-        await using var w = await World.CreateAsync(World.Two);
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         var (key, _) = await w.ConnectAsync();
         Assert.True((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);
         var lines = (await w.HistoryAsync()).Split('\n').Where(l => l.StartsWith("connect.widen", StringComparison.Ordinal)).ToArray();
@@ -2461,7 +2469,7 @@ public class ConnectTests
     {
         var seen = new List<Change>();
         var fail = new[] { false };
-        await using var w = await World.CreateAsync(Watching(seen, fail));
+        await using var w = await World.CreateAsync(Watching(seen, fail), declared: new Declares(CalOrigin, "demo.read", "demo.write"));
         var (key, _) = await w.ConnectAsync();
         var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
         seen.Clear();
@@ -2490,28 +2498,74 @@ public class ConnectTests
     [Fact]
     public async Task Widen_needs_the_permission_of_the_settings_and_a_session()
     {
-        await using var w = await World.CreateAsync(World.Two);
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         await w.ConnectAsync();
         var member = await w.Kit.AddPersonAsync("mia", "member");
         Assert.Equal(ErrorKind.Forbidden, (await WidenAsync(w, member.Token, CalOrigin, "demo.write")).Error!.Kind);
         Assert.Equal(ErrorKind.Unauthorized, (await WidenAsync(w, "no-such-session", CalOrigin, "demo.write")).Error!.Kind);
         Assert.Equal("demo.read", await ScopesOfAsync(w));
-        Assert.Equal(BasePermissions.Settings, new WidenConnect(null!).Info.Permission);
+        Assert.Equal(BasePermissions.Settings, new WidenConnect(null!, []).Info.Permission);
     }
 
     [Fact]
     public async Task Widen_is_never_an_AI_tool_and_asks_no_Really_by_the_choice_of_the_owner()
     {
-        var info = new WidenConnect(null!).Info;
+        var info = new WidenConnect(null!, []).Info;
         Assert.NotNull(typeof(WidenConnect).GetCustomAttribute<NoToolAttribute>(false));                                          // marked with its reason (TOOL-04)
         Assert.Null(typeof(WidenConnect).GetCustomAttribute<ToolAttribute>(false));
         Assert.False(ToolMarks.IsTool(typeof(WidenConnect)));
         Assert.Equal(Danger.Critical, info.Danger);                                                                               // so it is never a tool even if someone marks it
         Assert.NotNull(ToolMarks.NeverBecause(typeof(WidenConnect), info));
         Assert.Null(info.StepUp);                                                                                                 // one tap, 15 December 2026 (AUTH-15)
-        Assert.Empty(ToolMarks.Unmarked([new WidenConnect(null!)]));
-        await using var w = await World.CreateAsync(World.Two);
+        Assert.Empty(ToolMarks.Unmarked([new WidenConnect(null!, [])]));
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
         Assert.Single(w.Kit.App.Services.GetServices<IService>().OfType<WidenConnect>());                                         // it is registered
         ToolMarks.Verify(w.Kit.App.Services.GetServices<IService>());                                                              // the start's own check holds with it
+    }
+
+    [Fact]
+    public async Task Widen_refuses_a_right_that_is_offered_but_not_declared_by_the_app_and_changes_nothing()
+    {
+        await using var w = await WidenWorldAsync("demo.read");                                                                  // the catalog says the app declares demo.read only; the hub offers both
+        await w.ConnectAsync();
+        var refused = await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write");
+        Assert.Equal(ErrorKind.NotFound, refused.Error!.Kind);
+        Assert.Equal("connect.widen_none", refused.Error.Code);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+
+        // an app the catalog does not know declares nothing
+        await using var v = await World.CreateAsync(World.Two, declared: new Declares("https://other.example", "demo.write"));
+        await v.ConnectAsync();
+        Assert.Equal("connect.widen_none", (await WidenAsync(v, v.Admin.Token, CalOrigin, "demo.write")).Error!.Code);
+        Assert.Equal("demo.read", await ScopesOfAsync(v));
+
+        // a mix adds only what is in both lists
+        await using var x = await World.CreateAsync(new ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo"), new("demo.write", "connect.scope.demo")] }, declared: new Declares(CalOrigin, "demo.read", "demo.write", "demo.admin"));
+        await x.ConnectAsync();
+        Assert.Equal(["demo.read", "demo.write"], (await WidenAsync(x, x.Admin.Token, CalOrigin, "demo.admin", "demo.write")).Value!.Scopes);          // declared but not offered stays out
+    }
+
+    [Fact]
+    public async Task Widen_with_no_provider_registered_refuses_every_request()
+    {
+        await using var w = await World.CreateAsync(World.Two);                                                                   // the base registers no IDeclaredScopes
+        Assert.Empty(w.Kit.App.Services.GetServices<IDeclaredScopes>());
+        await w.ConnectAsync();
+        foreach (var asked in new[] { "demo.write", "demo.read" })
+            Assert.Equal("connect.widen_none", (await WidenAsync(w, w.Admin.Token, CalOrigin, asked)).Error!.Code);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task Widen_of_a_declared_right_is_one_post_with_no_confirm_field()
+    {
+        await using var w = await WidenWorldAsync("demo.read", "demo.write");
+        await w.ConnectAsync();
+        var before = await w.PressesAsync();
+        Assert.True((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);                                          // no press, no _confirms: the one call is all
+        Assert.Equal("demo.read,demo.write", await ScopesOfAsync(w));
+        Assert.Equal(before, await w.PressesAsync());
     }
 }
