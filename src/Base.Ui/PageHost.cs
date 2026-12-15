@@ -540,6 +540,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var uses = new PageUses();
         foreach (var file in ownFiles) uses.Add(file);
         uses.Workspace = info.Workspace;
+        uses.CollectIcons();                                                             // the layered app icons stand once each at the end of the body (decision 760)
         var icons = new IconSet(assets.Url("icons.svg"), shell?.FilledIcons ?? false);
         var b = new Html(content, set, caller?.FormToken, icons, uses, FormatFor(ctx, caller), page.PostedForm);
         b.Open(Tag.Body);
@@ -606,6 +607,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             foreach (var c in body.Children) c.Write(ref b);
             b.Close(Tag.Main);
         }
+        b.IconDefinitions();
         b.Close(Tag.Body);
         b.Close(Tag.Html);
         PageDocument.WriteHead(new Html(head, set), body.TitleKey, body.TitleText, shell?.AppName, set, caller, assets, uses, shell?.Installable ?? false, shell?.Look, ctx.Items[Base.Service.SecurityHeaders.StyleNonceKey] as string,

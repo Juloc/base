@@ -95,17 +95,21 @@ public static class AppIconArt
     public static string Svg(double hue, string? glyph, IconVariant variant = IconVariant.Any, string? fallbackIcon = null, double chroma = 1, bool withDarkScheme = false) =>
         Build(hue, glyph, variant, fallbackIcon, chroma, withDarkScheme, compact: false);
 
-    private static string Build(double hue, string? glyph, IconVariant variant, string? fallbackIcon, double cs, bool withDark, bool compact)
+    private static string Build(double hue, string? glyph, IconVariant variant, string? fallbackIcon, double cs, bool withDark, bool compact, string? groupId = null)
     {
         hue = ((hue % 360) + 360) % 360;
+        if (!AppGlyphs.Has(glyph)) glyph = null;                                   // an unknown id is no glyph: the outline icon
         var g = AppGlyphs.Get(glyph) ?? Outline(fallbackIcon);
         var dark = variant == IconVariant.Dark;
         var pal = Colours(hue, cs, dark);
-        var k = Key($"{F(hue)}|{F(cs)}|{glyph}|{(glyph is null || !AppGlyphs.Has(glyph) ? fallbackIcon : "")}|{variant}|{withDark}|{compact}");
+        var k = groupId ?? Key($"{F(hue)}|{F(cs)}|{glyph}|{(glyph is null ? fallbackIcon : "")}|{variant}|{withDark}|{compact}");
         var b = new StringBuilder(compact ? 1800 : 5200);
-        b.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"");
-        if (compact) b.Append(" class=\"ico-art\" aria-hidden=\"true\" focusable=\"false\"");
-        b.Append('>');
+        if (groupId is null)
+        {
+            b.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\"");
+            if (compact) b.Append(" class=\"ico-art\" aria-hidden=\"true\" focusable=\"false\"");
+            b.Append('>');
+        }
 
         if (variant == IconVariant.Monochrome)
         {
@@ -126,6 +130,7 @@ public static class AppIconArt
             foreach (var (id, sd) in new[] { ("a", 4.0), ("b", 3.0), ("c", 2.2) })
                 b.Append($"<filter id=\"{k}{id}\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"150%\"><feGaussianBlur stdDeviation=\"{F(sd)}\"/></filter>");
         b.Append("</defs>");
+        if (groupId is not null) b.Append($"<g id=\"{groupId}\">");
 
         var maskable = variant == IconVariant.Maskable;
         if (maskable) b.Append($"<rect class=\"layer-glow\" width=\"128\" height=\"128\" fill=\"url(#{k}g)\"/><g transform=\"translate(64 64) scale(.8) translate(-64 -64)\">");
@@ -149,7 +154,7 @@ public static class AppIconArt
         b.Append(Paint(g.Back, pal, null)).Append(Paint(g.Mark, pal, null)).Append(Paint(g.Free, pal, null));
         b.Append("</g>");
         if (maskable) b.Append("</g>");
-        b.Append("</svg>");
+        b.Append(groupId is null ? "</svg>" : "</g>");
         return b.ToString();
 
         string DarkRules()
@@ -161,6 +166,15 @@ public static class AppIconArt
 
     private static void Gradient(StringBuilder b, string id, string cls, string c0, string c1, double x1, double y1, double x2, double y2) =>
         b.Append($"<linearGradient id=\"{id}\" x1=\"{F(x1)}\" y1=\"{F(y1)}\" x2=\"{F(x2)}\" y2=\"{F(y2)}\"><stop class=\"{cls}0\" offset=\"0\" stop-color=\"{c0}\"/><stop class=\"{cls}1\" offset=\"1\" stop-color=\"{c1}\"/></linearGradient>");
+
+    /// <summary>
+    /// The definition of one icon for a page that draws it many times (decision 760): its gradients and ONE group with the id <paramref name="id"/>, to stand once in a hidden <c>svg</c> of the page; every tile then only says <c>use href="#id"</c>.
+    /// </summary>
+    public static string Definition(string id, int hue, string? glyph, string? fallbackIcon) => Build(hue, glyph, IconVariant.Any, fallbackIcon, 1, false, compact: true, groupId: id);
+
+    /// <summary>The id a page's definition of this icon has (the same icon, the same id), and the hue and glyph it names are checked by <see cref="Definition"/>.</summary>
+    public static string DefinitionId(int hue, string? glyph, string? fallbackIcon) =>
+        "ia-" + hue.ToString(CultureInfo.InvariantCulture) + "-" + (AppGlyphs.Has(glyph) ? glyph : "o-" + (fallbackIcon is not null && IconSprite.Has(fallbackIcon) ? fallbackIcon : "grid"));
 
     private static readonly ConcurrentDictionary<string, byte[]> Made = new(StringComparer.Ordinal);
     private const int MaxMade = 512;

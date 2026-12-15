@@ -13,6 +13,30 @@ public sealed class PageUses
 
     /// <summary>The workspace the page being written names in its attribute (zero for a page that names none). Set by the pipeline; a part of a test has no collector and checks nothing.</summary>
     internal Workspace Workspace { get; set; }
+
+    private Dictionary<string, (int Hue, string? Glyph, string? Fallback)>? _icons;
+
+    /// <summary>Set by the pipeline of a whole page: the layered app icons are then drawn once each in a hidden <c>svg</c> at the end of the body and every tile uses it (decision 760). A part (an answer that is put into a page) leaves it off, so its icons carry their own drawing.</summary>
+    internal void CollectIcons() => _icons = [];
+
+    /// <summary>The id of the icon's definition on this page (it is written at the end of the body), or null when this answer does not collect them.</summary>
+    internal string? Icon(int hue, string? glyph, string? fallback)
+    {
+        if (_icons is null) return null;
+        var id = AppIconArt.DefinitionId(hue, glyph, fallback);
+        _icons.TryAdd(id, (hue, glyph, fallback));
+        return id;
+    }
+
+    /// <summary>Writes the hidden <c>svg</c> with the definitions the page's tiles use; nothing when there are none.</summary>
+    internal void WriteIconDefs(ref Html h)
+    {
+        if (_icons is not { Count: > 0 }) return;
+        var b = new System.Text.StringBuilder("<svg class=\"ia-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">");
+        foreach (var (id, d) in _icons) b.Append(AppIconArt.Definition(id, d.Hue, d.Glyph, d.Fallback));
+        b.Append("</svg>");
+        h.Raw(System.Text.Encoding.UTF8.GetBytes(b.ToString()));
+    }
 }
 
 /// <summary>
@@ -59,6 +83,9 @@ public ref struct Html
 
     /// <summary>Says that this page needs a file of the look (<c>swatches.css</c>); the head links it. A page without a collector (a test of a part) ignores it.</summary>
     public readonly void Use(string file) => _uses?.Add(file);
+
+    internal readonly string? IconDefinition(int hue, string? glyph, string? fallback) => _uses?.Icon(hue, glyph, fallback);
+    internal void IconDefinitions() => _uses?.WriteIconDefs(ref this);
 
     /// <summary>
     /// Says that this page shows a workspace (PAGE-01): only a page that names this workspace in its <see cref="PageAttribute.Workspace"/> may. Anything else is a fault of the code and fails the request, so

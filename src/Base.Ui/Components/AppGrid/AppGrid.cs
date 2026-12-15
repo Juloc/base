@@ -44,7 +44,14 @@ public sealed class AppIcon : IComponent
         if (_hue is not null || _glyph is not null)
         {
             h.Open(Tag.Span); h.Class("ico"u8); h.Class("lay"u8); h.Set(Attr.AriaHidden, "true");
-            h.Raw(AppIconArt.Inline(_hue ?? 250, _glyph, _symbol));
+            var id = h.IconDefinition(_hue ?? 250, _glyph, _symbol);
+            if (id is null) h.Raw(AppIconArt.Inline(_hue ?? 250, _glyph, _symbol));          // a part or a test: the icon carries its own drawing
+            else
+            {
+                h.Open(Tag.Svg); h.Class("ico-art"u8); h.Set(Attr.Viewbox, "0 0 128 128"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false");
+                h.Open(Tag.Use); h.Set(Attr.Href, "#" + id); h.Close(Tag.Use);
+                h.Close(Tag.Svg);
+            }
             h.Close(Tag.Span);
             return;
         }

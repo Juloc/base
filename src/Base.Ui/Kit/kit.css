@@ -4848,17 +4848,15 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 :root { --ia-glow: 1; --ia-plate: 1; --ia-card: 1; --ia-sh: 0.3; }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) { --ia-glow: 0.5; --ia-plate: 0.56; --ia-card: 0.93; --ia-sh: 0.5; } }
 :root[data-scheme="dark"] { --ia-glow: 0.5; --ia-plate: 0.56; --ia-card: 0.93; --ia-sh: 0.5; }
-.ico.lay { background: none; box-shadow: none; border-radius: 0; color: inherit; }
+.ico.lay { background: none; box-shadow: none; border-radius: 0; color: inherit; --ia-lift: 0; }
 .ico.lay > .ico-art { display: block; width: 100%; height: 100%; }
-.ico-art .layer-glow { filter: brightness(var(--ia-glow)) drop-shadow(0 4px 4px oklch(from var(--shc) l c h / var(--ia-sh))); }
-.ico-art .layer-plate { filter: brightness(var(--ia-plate)) drop-shadow(0 3px 3px oklch(from var(--shc) l c h / var(--ia-sh))); }
-.ico-art .layer-card { filter: brightness(var(--ia-card)) drop-shadow(0 2px 2px oklch(from var(--shc) l c h / var(--ia-sh))); }
-.ico-art .layer-plate, .ico-art .layer-card, .ico-art .layer-glyph { transition: translate 0.18s ease; }
-:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-plate { translate: 0 -2px; }
-:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-card { translate: 0 -4px; }
-:is(a, button):is(:hover, :focus-visible) .ico.lay .layer-glyph { translate: 0 -6px; }
-:is(a, button):active .ico.lay .layer-plate { translate: 0 0.5px; }
-:is(a, button):active .ico.lay .layer-card { translate: 0 1px; }
-:is(a, button):active .ico.lay .layer-glyph { translate: 0 1.5px; }
-@media (prefers-reduced-motion: reduce) { .ico-art .layer-plate, .ico-art .layer-card, .ico-art .layer-glyph { transition: none; translate: none !important; } }
+.ia-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* the drawing of a tile may stand in the hidden svg of the page (a use), so the rules name the layers wherever they are and take the movement from the variable --ia-lift of the tile (a custom property passes into a use) */
+:is(.ico-art, .ia-defs) .layer-glow { filter: brightness(var(--ia-glow)) drop-shadow(0 4px 4px color-mix(in oklab, var(--shc) calc(var(--ia-sh) * 100%), transparent)); }
+:is(.ico-art, .ia-defs) .layer-plate { filter: brightness(var(--ia-plate)) drop-shadow(0 3px 3px color-mix(in oklab, var(--shc) calc(var(--ia-sh) * 100%), transparent)); translate: 0 calc(var(--ia-lift) * -2px); transition: translate 0.18s ease; }
+:is(.ico-art, .ia-defs) .layer-card { filter: brightness(var(--ia-card)) drop-shadow(0 2px 2px color-mix(in oklab, var(--shc) calc(var(--ia-sh) * 100%), transparent)); translate: 0 calc(var(--ia-lift) * -4px); transition: translate 0.18s ease; }
+:is(.ico-art, .ia-defs) .layer-glyph { translate: 0 calc(var(--ia-lift) * -6px); transition: translate 0.18s ease; }
+:is(a, button):is(:hover, :focus-visible) .ico.lay { --ia-lift: 1; }
+:is(a, button):active .ico.lay { --ia-lift: -0.25; }
+@media (prefers-reduced-motion: reduce) { .ico.lay { --ia-lift: 0 !important; } :is(.ico-art, .ia-defs) :is(.layer-plate, .layer-card, .layer-glyph) { transition: none; } }
 /* ===== end of the layered app icon ===== */
