@@ -62,7 +62,7 @@ The tests (`tests/Base.Tests/HubSignInTests.cs`) run the whole flow against a sm
 
 ## Inside a window of the hub (0.4.4)
 
-An app that may be shown inside a window of the hub sets `Embeddable = true` in its `BaseAppOptions`. While a hub is connected and switched on, the app then names that hub's origin as the one allowed frame ancestor and says `"embed": { "hub": true }` in `/api/about`; the hub offers its window only for such apps. It works when hub and app are the same site (https, subdomains of one domain): the session cookie stays `SameSite=Strict`.
+Every app may be shown inside a window of the hub: `Embeddable` in `BaseAppOptions` is on by default (since 2.0.1-dev.34; an app that must never be framed sets it to `false`). While a hub is connected and switched on, the app then names that hub's origin as the one allowed frame ancestor and says `"embed": { "hub": true }` in `/api/about`; the hub offers its window only for such apps. `about.connect` (`{ back, roles, scopes }`) tells the hub how the app wants to be connected: the return path, the sign-in roles and the rights it may ask, the same as its own connect page sends, so a store that connects the app asks exactly that. It works when hub and app are the same site (https, subdomains of one domain): the session cookie stays `SameSite=Strict`.
 
 ## Confirm it is you: gone (decision 762, AUTH-15)
 

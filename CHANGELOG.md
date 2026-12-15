@@ -4,9 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.35 (on dev; the release will be 2.0.1)
+
+- A new app appears by itself on the wall and the phone's home screen, also for a person who arranged their grid before (decision 773): new setting `desk.known` (`DeskState.Known`, the app ids the person had at their last save; none in desks stored before: there the favourites, folder apps and pinned apps count as known and every other app shows once at the end); `Launcher.HomeSet` appends every app that is not known, in no folder and not already shown to the end of an arranged grid; every `ChangeDesk` save first makes such an app a favourite and then stores all current apps as known, so an icon the person removed stays removed. Needs `DeskOptions.Apps`; nothing breaks, nothing to do in an app.
+
 ## 2.0.1-dev.34 (on dev; the release will be 2.0.1)
 
-- A new app appears by itself on the wall and the phone's home screen, also for a person who arranged their grid before (decision 771): new setting `desk.known` (`DeskState.Known`, the app ids the person had at their last save; none in desks stored before: there the favourites, folder apps and pinned apps count as known and every other app shows once at the end); `Launcher.HomeSet` appends every app that is not known, in no folder and not already shown to the end of an arranged grid; every `ChangeDesk` save first makes such an app a favourite and then stores all current apps as known, so an icon the person removed stays removed. Needs `DeskOptions.Apps`; nothing breaks, nothing to do in an app.
+- **Behaviour change for apps (decision 771):** `BaseAppOptions.Embeddable` is now **on by default**, so every app opens in the window of the connected JulOS hub without a code change. Framing is still allowed for the connected hub's active origin alone; with no hub linked or the hub switched off the app says `frame-ancestors 'none'` as before, and the pages that are never framed (sign-in, connect, the pages that hand out a key) stay `DENY`. **An app that relied on never being framed sets `Embeddable = false`.** SEC-01, the guide and the contract say so.
+- `GET /api/about` has a new field `connect` (decision 772): `{ "back": "/connect/back", "roles": ["admin", "member"], "scopes": ["ai", "signin", "notify"] }` (the return path of the app's connect, the roles it sends as `signin_roles`, and the rights it may ask the hub for, its declared `HubScopes` included). It is exactly what the app's own connect page sends and shows, so a hub's store that reads it connects the app with the same return address and role set and a reconnect asks nothing extra. Public and cached like the rest of about; readers ignore it if they do not know it.
 
 ## 2.0.1-dev.33 (on dev; the release will be 2.0.1)
 

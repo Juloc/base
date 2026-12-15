@@ -28,8 +28,8 @@ public class ContractPwaTests
         var text = await r.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var about = JsonDocument.Parse(text).RootElement;
 
-        // exactly the fields of 0.x, nothing else: a new field is a decision
-        Assert.Equal(["accentHue", "base", "contract", "description", "embed", "icon", "id", "name", "roles", "start", "version"], about.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
+        // exactly the fields of 0.x and connect (decision 772), nothing else: a new field is a decision
+        Assert.Equal(["accentHue", "base", "connect", "contract", "description", "embed", "icon", "id", "name", "roles", "start", "version"], about.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal(1, about.GetProperty("contract").GetInt32());
         Assert.Equal("startapp", about.GetProperty("id").GetString());
         Assert.Equal("Start App", about.GetProperty("name").GetString());

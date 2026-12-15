@@ -251,7 +251,7 @@ public sealed class ChangeDesk(SettingRules rules, BaseAppOptions options) : Ser
     }
 
     /// <summary>
-    /// Before a change: an app that is new to the person and shown at the end of their arranged grid becomes a favourite for good (decision 771), so saving anything else never makes it vanish and removing it afterwards works like for any icon.
+    /// Before a change: an app that is new to the person and shown at the end of their arranged grid becomes a favourite for good (decision 773), so saving anything else never makes it vanish and removing it afterwards works like for any icon.
     /// Nothing happens for a desk without Known (none counts as new) or one that shows every app anyway.
     /// </summary>
     private async ValueTask Settle(Call<DeskChange> c)
@@ -272,7 +272,7 @@ public sealed class ChangeDesk(SettingRules rules, BaseAppOptions options) : Ser
         return;
     }
 
-    /// <summary>Every save of the desk also keeps the apps the person has now as known, so an icon they removed stays removed and only an app that comes later is new to them (decision 771). The host knows no apps: nothing is added.</summary>
+    /// <summary>Every save of the desk also keeps the apps the person has now as known, so an icon they removed stays removed and only an app that comes later is new to them (decision 773). The host knows no apps: nothing is added.</summary>
     private (string[] Keys, string[] Values) WithKnown(Call<DeskChange> c, string[] keys, string[] values)
     {
         if (options.Desk?.Apps?.Invoke(c.Caller) is not { } apps) return (keys, values);
