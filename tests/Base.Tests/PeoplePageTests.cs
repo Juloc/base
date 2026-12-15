@@ -71,13 +71,14 @@ public class PeoplePageTests
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/people", viewer)).Response.StatusCode);
         // the permission of the people is not the permission of the installation
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/installation", member)).Response.StatusCode);
-        // "People" is a place of the menu for whoever holds the permission, and only for them
-        Assert.Contains("href=\"/people\"", (await kit.VisitAsync("/", member)).Html);
-        Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/", viewer)).Html);
+        // "People" is an area of the settings for whoever holds the permission, and only for them; never a place of the app's menu (decision 774)
+        Assert.Contains("href=\"/people\"", (await kit.VisitAsync("/settings", member)).Html);
+        Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/settings", viewer)).Html);
+        Assert.DoesNotContain("href=\"/people\"", (await kit.VisitAsync("/", member)).Html);
     }
 
     [Fact]
-    public async Task The_list_shows_the_people_with_role_state_and_where_they_come_from_and_the_menu_has_people_and_account()
+    public async Task The_list_shows_the_people_with_role_state_and_where_they_come_from_and_people_is_an_area_of_the_settings_not_a_place()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, admin) = await StartAsync(db);
@@ -94,12 +95,17 @@ public class PeoplePageTests
             Assert.Contains(part, text);
         Assert.Matches("href=\"/people/[0-9a-f-]{36}\"", html);
         Assert.Contains("href=\"/people/new\"", html);
-        // the menu: People is a place for the administrator, Account is in the person menu, Installation too; the pill of a phone has no menu-only place
+        // the menu: People is an area of the settings beside Installation (decision 774), shown in the settings' side menu on its own page; the app's menu has no People
         Assert.Contains("<a class=\"nav-item\" href=\"/people\" data-nav=\"/people\"", html);
-        Assert.Contains("<button class=\"person\" type=\"button\" popovertarget=\"foot-menu\"", html);
-        Assert.DoesNotContain("data-nav=\"/account\"", html);
-        var settingsMenu = (await kit.VisitAsync("/settings", await kit.AddPersonAsync("ad2", "admin"))).Html;
+        Assert.Contains("href=\"/settings/installation\"", html);
+        var ad2 = await kit.AddPersonAsync("ad2", "admin");
+        var settingsMenu = (await kit.VisitAsync("/settings", ad2)).Html;
         Assert.Contains("href=\"/settings/installation\"", settingsMenu);
+        Assert.Contains("href=\"/people\"", settingsMenu);
+        var home = (await kit.VisitAsync("/", ad2)).Html;
+        Assert.DoesNotContain("href=\"/people\"", home);
+        Assert.Contains("<button class=\"person\" type=\"button\" popovertarget=\"foot-menu\"", home);
+        Assert.DoesNotContain("data-nav=\"/account\"", home);
         var memberMenu = (await kit.VisitAsync("/", await kit.AddPersonAsync("mo", "member"))).Html;
         Assert.DoesNotContain("href=\"/people\"", memberMenu);
         Assert.DoesNotContain("href=\"/settings/installation\"", memberMenu);

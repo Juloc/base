@@ -7,6 +7,9 @@ what apps rely on; such changes are marked **Breaking**.
 ## Unreleased (on dev, after 2.0.1-dev.35)
 
 - **The person button shows what the app runs** (decision 775, the owner's order of 15 Dec 2026): new `ActivityList` (a singleton of every app, `Base.Service`): `using var run = activity.Begin(ActivityScope.Of(caller.UserId), "Update Calendar"); run.Report(0.4);`, `ActivityScope.Everyone` for all signed-in people, `Report(null)` when the progress is not known, `Dispose()` when it is over. While the person sees an activity, a ring in the accent colour stands around the avatar of the person button (the phone's top bar and the "⋮" button, the foot of the side menu): an arc with progress, a slow turn without, none at all when nothing runs, in which case the shell's markup is unchanged. The name and tooltip of the button name the running things ("Account: Update Calendar, 40 %") and the person menus list them on top. It follows the person's own live stream of the bell (the event `activity` of `b-notify`, no new connection, no polling) and is reported only when the whole percent changes. New part `ShellInfo.Activity`, `LiveHub.TopicsStartingWith`. `prefers-reduced-motion` shows a still quarter ring. In this process only, like the live channel.
+## 2.0.1-dev.36 (on dev; the release will be 2.0.1)
+
+- **"People" is an area of the admin settings, no place of the app's menu any more (decision 774, the owner: "Das ist doch der Admin-Einstellung").** Whoever may manage people (`BasePermissions.People`, the role admin always) finds it under the settings, group System, next to Installation and Connections, with or without a hub; nothing is hidden or removed, the address `/people` stays. Look change in every app at its next sync; an app that named `/people` in its own places keeps its own.
 
 ## 2.0.1-dev.35 (on dev; the release will be 2.0.1)
 
