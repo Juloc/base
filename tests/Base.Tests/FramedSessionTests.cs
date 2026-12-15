@@ -143,4 +143,30 @@ public class FramedSessionTests
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where hash = $1", SessionTokens.Hash(framed.Token)));
         Assert.NotNull(normalHeader);
     }
+
+    [Fact]
+    public async Task The_other_readers_of_the_session_cookie_follow_the_same_rule_as_the_pages()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, framed) = await StartAsync(db);
+        await using var _ = kit;
+        var reader = new SessionReader(db.Data);
+        var cookie = kit.App.Services.GetRequiredService<Base.Web.Auth.SessionCookie>();
+        var app = new Base.Service.AppId("startapp");
+        Microsoft.AspNetCore.Http.HttpRequest Request(string? normal, params (string, string)[] headers)
+        {
+            var ctx = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+            ctx.Request.Headers.Cookie = (normal is null ? "" : "startapp_sid=" + normal + "; ") + Framed + "=" + framed.Token;
+            foreach (var (n, v) in headers) ctx.Request.Headers[n] = v;
+            return ctx.Request;
+        }
+        // the own origin, and a frame navigation: the framed session is read
+        Assert.Equal(member.Id, (await reader.ResolveAsync(Request(null, ("Sec-Fetch-Site", "same-origin")), app))!.UserId);
+        Assert.Equal(framed.Token, cookie.Read(Request(null, ("Sec-Fetch-Dest", "iframe"), ("Sec-Fetch-Site", "cross-site"))));
+        // a cross-site request that is no frame, and a request that says nothing: nobody
+        Assert.Null(await reader.ResolveAsync(Request(null, ("Sec-Fetch-Dest", "document"), ("Sec-Fetch-Site", "cross-site")), app));
+        Assert.Null(cookie.Read(Request(null)));
+        // the normal cookie comes first
+        Assert.Equal("normal-value", cookie.Read(Request("normal-value", ("Sec-Fetch-Site", "same-origin"))));
+    }
 }
