@@ -88,12 +88,16 @@ public class InstallLinkTests
         /// <summary>The origin the call must go to: the hub's public one, or the inner address of the installer (decision 406).</summary>
         public string Expect = HubOrigin;
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        /// <summary>Runs once, before the next call goes out: what a person or another process does while the exchange is on its way.</summary>
+        public Func<Task>? Before;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
+            if (Before is { } before) { Before = null; await before(); }
             if (Unreachable) throw new HttpRequestException("no route to the hub");
             Assert.Equal(Expect, request.RequestUri!.GetLeftPart(UriPartial.Authority));                  // the call goes to the hub that install.json named
             request.RequestUri = new Uri(hub.Url + request.RequestUri.PathAndQuery);
-            return base.SendAsync(request, ct);
+            return await base.SendAsync(request, ct);
         }
     }
 
@@ -615,5 +619,227 @@ public class InstallLinkTests
         Assert.Empty(w.Hub.InstallRequests);
         Assert.DoesNotContain("InstallLink", w.Kit.Logs.All);
         await w.AssertFreshAsync();
+    }
+
+    // ---- a re-link of the same hub (decision 777) ----
+
+    private const string NewApp = "https://app-new.example", NewKey = "cak_relink_key_00000000000000000", NewAiKey = "cak_relink_ai_000000000000000000", OtherHub = "https://other-hub.example";
+
+    /// <summary>An app that was linked by an install link and has people (an administrator and a member, or a member only), and a hub that will make a NEW key for a new address of the app.</summary>
+    private static async Task<World> LinkedAsync(bool admin = true)
+    {
+        var w = await World.CreateAsync();
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        if (admin) await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, hub_sub) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'], 'sub-owner')");
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, hub_sub) values (gen_random_uuid(), 'helper', 'x', 'x', true, array['member'], 'sub-helper')");
+        w.Hub.InstallUsed = false;
+        w.Hub.InstallRequests.Clear();
+        w.Hub.InstallOrigin = NewApp;
+        w.Hub.NextKey = NewKey;
+        w.Hub.NextAiKey = NewAiKey;
+        w.Hub.InstallScopes = ["signin", "ai"];
+        return w;
+    }
+
+    private static Task<string> PeopleStateAsync(World w) =>
+        w.Db.ScalarAsync<string>("select coalesce(string_agg(id || ' ' || name || ' ' || roles::text || ' ' || coalesce(hub_sub, '') || ' ' || state, ';' order by name), '') from users");
+
+    private static Task<string> ConnStateAsync(World w) => w.Db.ScalarAsync<string>("select coalesce(string_agg(row_to_json(c)::text, ';'), '') from app_connections c");
+
+    private static Task<string> KeyRowAsync(World w) => w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'hub.app_key'");
+
+    [Fact]
+    public async Task A_file_of_the_same_hub_re_links_a_running_app_with_a_new_key_and_new_rights_and_keeps_its_people_and_its_passkey_address()
+    {
+        await using var w = await LinkedAsync();
+        var people = await PeopleStateAsync(w);
+        var oldRow = await KeyRowAsync(w);
+        Assert.Equal("\"" + AppOrigin + "\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp));
+
+        Assert.False(File.Exists(w.FilePath));                                                                    // used once, deleted as on the fresh path
+        var (body, authorization) = Assert.Single(w.Hub.InstallRequests);
+        Assert.Equal($$"""{"grant":"install","code":"{{w.Hub.InstallCode}}","origin":"{{NewApp}}"}""", body);      // the same exchange as always: no key, no Bearer
+        Assert.Null(authorization);
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(row);
+        Assert.Equal(1, await w.ConnectionsAsync());                                                              // replaced, not added
+        Assert.Equal(["signin", "ai"], row.Scopes);                                                               // the rights of the answer, nothing from the file or from before
+        Assert.Equal(ConnectRules.Hash(NewKey), row.KeyHash);
+        Assert.Equal(ConnectRules.Hash(NewAiKey), row.AiKeyHash);
+        var keys = w.Get<HubKeyStore>();
+        var hubKey = await keys.GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((HubOrigin, NewKey), (hubKey.Url, hubKey.Key));
+        Assert.NotEqual(oldRow, await KeyRowAsync(w));                                                            // the old key is no longer stored, in no form
+        Assert.Equal(NewAiKey, (await keys.GetAiAsync(TestContext.Current.CancellationToken)).Key);
+        Assert.Equal((HubOrigin, "installed-app", TestHub.InstallSecret, true), await Sign(w));
+        // the people, their roles and their sign-in mapping are as they were; the first-admin rule did not run
+        Assert.Equal(people, await PeopleStateAsync(w));
+        // the address for passkeys stays as it was (the new file's origin does not replace it)
+        Assert.Equal("\"" + AppOrigin + "\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));
+        // one line in the history with the hub and the rights, and none of a key or the code
+        var history = await w.Db.Data.QueryAsync("select user_name || ' | ' || event || ' | ' || coalesce(detail, '') from account_audit where event = 'install.relink'", r => r.GetString(0), TestContext.Current.CancellationToken);
+        Assert.Equal(["install | install.relink | https://hub.example scopes=signin,ai signin ai=ai.example"], history);
+        Assert.Contains("Linked to https://hub.example again by the install link", w.Kit.Logs.All);
+        Assert.DoesNotContain("first person", w.Kit.Logs.All.Split("again by the install link")[1]);
+        await w.AssertNoSecretAnywhereAsync(NewKey, NewAiKey, TestHub.InstallKey, TestHub.InstallAiKey);
+        // a restart does not try the file again
+        await w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        Assert.Single(w.Hub.InstallRequests);
+    }
+
+    private static async Task<(string?, string?, string?, bool)> Sign(World w)
+    {
+        var c = await w.Get<HubSettingsStore>().GetAsync(TestContext.Current.CancellationToken);
+        return (c.Url, c.ClientId, c.Secret, c.Enabled);
+    }
+
+    [Fact]
+    public async Task A_re_link_does_not_apply_the_first_admin_rule_an_app_without_an_administrator_stays_closed_to_other_roles()
+    {
+        await using var w = await LinkedAsync(admin: false);
+        Assert.Equal(0, await w.Get<UserStore>().CountActiveAdminsAsync(TestContext.Current.CancellationToken));
+        var people = await PeopleStateAsync(w);
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp));
+
+        Assert.Equal(1, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+        Assert.Equal(people, await PeopleStateAsync(w));                                                            // nobody was made an administrator
+        Assert.Equal(0, await w.Get<UserStore>().CountActiveAdminsAsync(TestContext.Current.CancellationToken));
+        var refused = await w.Get<HubAccounts>().SignInAsync(new HubIdentity("sub-newcomer", "sid-9", "newcomer", "member"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        Assert.False(refused.Ok);                                                                                   // AUTH-09 as ever: only the role admin comes in while nobody administers
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub = 'sub-newcomer'"));
+    }
+
+    [Fact]
+    public async Task A_file_of_another_hub_is_refused_while_the_app_is_connected_and_changes_nothing_and_asks_nobody()
+    {
+        await using var w = await LinkedAsync();
+        var (people, oldRow) = (await PeopleStateAsync(w), await KeyRowAsync(w));
+        var connection = await ConnStateAsync(w);
+
+        await w.RunAsync(World.FileText(w.Hub, hubOrigin: OtherHub, origin: NewApp));
+
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Empty(w.Hub.InstallRequests);                                                                        // nobody was asked
+        Assert.Contains("is not used: this app is connected to another hub", w.Kit.Logs.All);
+        Assert.Equal(connection, await ConnStateAsync(w));
+        Assert.Equal(oldRow, await KeyRowAsync(w));
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+    }
+
+    [Fact]
+    public async Task An_app_with_accounts_and_no_connection_to_a_hub_still_refuses_the_file_and_a_connection_without_a_key_is_not_live()
+    {
+        await using var w = await World.CreateAsync(db => Task.CompletedTask);
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Contains("this app has an account or a connection already, and none to this hub", w.Kit.Logs.All);
+        Assert.Equal(0, await w.ConnectionsAsync());
+
+        // a hub of the file's origin stored in another way: refused, with its own word
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://hub.example', 'app', 'hub', 'https://hub.example', array['demo.read'], now())");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Contains("connected in another way", w.Kit.Logs.All);
+        await w.Db.ExecAsync("delete from app_connections");
+
+        // a hub connection that holds no key (its row, or its setting) is no connection to re-link
+        await using var v = await LinkedAsync();
+        await v.Db.ExecAsync("update app_connections set key_hash = null");
+        await v.RunAsync(World.FileText(v.Hub, origin: NewApp));
+        Assert.Empty(v.Hub.InstallRequests);
+        Assert.Contains("holds no key any more", v.Kit.Logs.All);
+        await v.Db.ExecAsync("update app_connections set key_hash = 'abc'");
+        await v.Db.ExecAsync("delete from instance_settings where key = 'hub.app_key'");
+        await v.RunAsync(World.FileText(v.Hub, origin: NewApp));
+        Assert.Empty(v.Hub.InstallRequests);
+        Assert.Equal(0, await v.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+    }
+
+    [Fact]
+    public async Task A_file_with_the_right_hub_and_a_bad_code_changes_nothing_and_the_old_key_still_stands()
+    {
+        await using var w = await LinkedAsync();
+        var (people, oldRow) = (await PeopleStateAsync(w), await KeyRowAsync(w));
+        var connection = await ConnStateAsync(w);
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp, code: "jos_inst_" + new string('z', 43)));
+
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Single(w.Hub.InstallRequests);
+        Assert.Contains("was not accepted by https://hub.example", w.Kit.Logs.All);
+        Assert.Equal(connection, await ConnStateAsync(w));
+        Assert.Equal(oldRow, await KeyRowAsync(w));
+        Assert.Equal(TestHub.InstallKey, (await w.Get<HubKeyStore>().GetAsync(TestContext.Current.CancellationToken)).Key);          // the old key still works
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+    }
+
+    [Theory]
+    [InlineData(Wrong.BaseIsAnotherHub)]
+    [InlineData(Wrong.IssuerIsAnotherHub)]
+    [InlineData(Wrong.KeyKept)]
+    public async Task An_answer_that_is_not_the_hub_of_the_file_changes_nothing_in_a_re_link(Wrong wrong)
+    {
+        await using var w = await LinkedAsync();
+        var (people, oldRow) = (await PeopleStateAsync(w), await KeyRowAsync(w));
+        var connection = await ConnStateAsync(w);
+        switch (wrong)
+        {
+            case Wrong.BaseIsAnotherHub: w.Hub.InstallBase = "https://elsewhere.example"; break;
+            case Wrong.IssuerIsAnotherHub: w.Hub.InstallIssuer = "https://elsewhere.example"; break;
+            case Wrong.KeyKept: w.Hub.InstallKeyKept = true; break;
+        }
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp));
+
+        Assert.Single(w.Hub.InstallRequests);
+        Assert.Contains("this app keeps the connection it has", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app-new.example", w.Kit.Logs.All);
+        Assert.Equal(connection, await ConnStateAsync(w));
+        Assert.Equal(oldRow, await KeyRowAsync(w));
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+        await w.AssertNoSecretAnywhereAsync(NewKey, NewAiKey);
+    }
+
+    [Fact]
+    public async Task A_connection_that_moves_to_another_hub_while_the_exchange_runs_is_not_overwritten_by_the_re_link()
+    {
+        await using var w = await LinkedAsync();
+        // while the hub answers, the administrator of this app connects another hub (the row and the address change)
+        w.Route.Before = () => w.Db.ExecAsync("update app_connections set origin = 'https://other-hub.example', base_url = 'https://other-hub.example'");
+        var oldRow = await KeyRowAsync(w);
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp));
+
+        Assert.Single(w.Hub.InstallRequests);                                                                       // the hub was asked, its new key is not held here
+        Assert.Contains("the connection of this app changed meanwhile", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app-new.example", w.Kit.Logs.All);
+        Assert.Equal(OtherHub, (await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken))!.Origin);
+        Assert.Equal(oldRow, await KeyRowAsync(w));
+        Assert.Equal(TestHub.InstallKey, (await w.Get<HubKeyStore>().GetAsync(TestContext.Current.CancellationToken)).Key);
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
+    }
+
+    [Fact]
+    public void The_decision_lets_the_file_act_only_on_a_fresh_app_or_a_live_connection_to_exactly_its_hub()
+    {
+        ConnectionRow Row(string origin, string kind = ConnectionKind.Hub, string? hash = "h") => new(Guid.NewGuid(), origin, kind, "n", origin, ["signin"], null, null, DateTimeOffset.UtcNow, null, hash, null);
+        var live = new HubConnection(HubOrigin, "key");
+        Assert.Equal(InstallRules.Mode.Fresh, InstallRules.Decide(false, null, null, new HubConnection(null, null), HubOrigin));
+        Assert.Equal(InstallRules.Mode.Relink, InstallRules.Decide(true, Row(HubOrigin), Row(HubOrigin), live, HubOrigin));
+        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row(OtherHub), null, live, HubOrigin));
+        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row("https://hub.example:8443"), null, live, HubOrigin));      // another port is another hub
+        Assert.Equal(InstallRules.Mode.NoConnection, InstallRules.Decide(true, null, null, live, HubOrigin));                       // accounts or settings, no connection row
+        Assert.Equal(InstallRules.Mode.OtherKind, InstallRules.Decide(true, null, Row(HubOrigin, ConnectionKind.App), live, HubOrigin));
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin, hash: null), null, live, HubOrigin));       // the row holds no key
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(HubOrigin, null), HubOrigin));  // the settings hold no key
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(OtherHub, "key"), HubOrigin)); // the key is for another address
     }
 }

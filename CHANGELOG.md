@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.38 (on dev; the release will be 2.0.1)
+
+- **An install.json of the same hub re-links a running app (decision 777):** until now the file was used only by a fresh app, so a Connect of a running app at the hub's store could never finish (the log said "has an account or a connection already"). Now it is also used when the app holds a live connection (a key) to exactly the hub the file names: the code is exchanged and the answer checked as always, then one transaction replaces the stored connection, its key and its rights as a manual reconnect to the same hub does, with the history line `install.relink` (hub and rights, never a key or the code). People, roles, the hub sign-in and the passkey address stay; the first-admin rule does not run again. Another hub, accounts without a connection, a hub address connected another way and a keyless connection are still refused (each with its own log line, the hub is not asked). Nothing breaks.
+
 ## 2.0.1-dev.37 (on dev; the release will be 2.0.1)
 
 - **A hub can add rights to a live link (decision 776):** new `ConnectStore.WidenAsync(tx, origin, addScopes, ct)` and the service `WidenConnect` (permission of the settings, `[NoTool]`, no "Really?": the owner's choice of 15 Dec, one exception of AUTH-15). Only a live link of that origin, only rights this app offers (`ConnectOptions.Scopes`), only additions; the service adds only rights the hub's new `IDeclaredScopes` (`ForAsync(origin, ct)`, registered by the hub app, none by the base) says the app declares, and with none registered it refuses every request (`connect.widen_none`); the key is unchanged; one history line `connect.widen` with the rights before and after; `OnChanged` runs in the same transaction. No change for apps that do not call it.

@@ -64,7 +64,10 @@ internal sealed class TestHub : IAsyncDisposable
     public bool InstallWithAi { get; set; } = true;
     public string InstallAiBase { get; set; } = "https://ai.example";
     public string[] InstallScopes { get; set; } = ["signin", "ai", "tools"];
-    public bool InstallUsed { get; private set; }
+    public bool InstallUsed { get; set; }
+    /// <summary>The key and the AI key the next exchange makes (a re-link makes new ones): the constants unless a test sets them.</summary>
+    public string NextKey { get; set; } = InstallKey;
+    public string NextAiKey { get; set; } = InstallAiKey;
     public List<(string Body, string? Authorization)> InstallRequests { get; } = [];
 
     private TestHub() => _app = WebApplication.CreateSlimBuilder().Build();
@@ -124,8 +127,8 @@ internal sealed class TestHub : IAsyncDisposable
                 ["appId"] = "app-install-1", ["scopes"] = InstallScopes, ["base"] = InstallBase,
                 ["signin"] = new { issuer = InstallIssuer ?? InstallBase, clientId = "installed-app", clientSecret = InstallSecret },
             };
-            if (InstallKeyKept) answer["keyKept"] = true; else answer["key"] = InstallKey;
-            if (InstallWithAi) answer["ai"] = InstallAiKeyKept ? new { @base = InstallAiBase, keyKept = true } : (object)new { @base = InstallAiBase, key = InstallAiKey };
+            if (InstallKeyKept) answer["keyKept"] = true; else answer["key"] = NextKey;
+            if (InstallWithAi) answer["ai"] = InstallAiKeyKept ? new { @base = InstallAiBase, keyKept = true } : (object)new { @base = InstallAiBase, key = NextAiKey };
             return Results.Json(answer);
         });
         app.MapGet("/api/about", () => AboutName is null ? Results.Unauthorized() : Results.Json(new { name = AboutName }));
