@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.27 (on dev; the release will be 2.0.1)
+
+- **A dialog form posts once.** The form of a dialog over the page or of a dialog that is the page (`DialogHost.js`) takes a second submit (a second tap, Enter) while its post is on its way as nothing; the pressed button shows the kit's spinner (`.btn.busy`) and the form carries `aria-busy="true"` until the answer is in (decision 763). Before, one tap could reach the server twice (Finanzen: two bank logins, 15 Dec). No change for apps; a server-side guard for a step that must never run twice stays the app's.
+
 ## 2.0.1-dev.26 (on dev; the release will be 2.0.1)
 
 - **No step asks the person to sign in again; a critical step asks "Really?" on the same page (decision 762, AUTH-15, the owner: "Ganz weg").** `ServiceInfo.StepUp` stays the mark of a critical step (it implies `Danger.Critical`, TOOL-04 and SVC-02 are unchanged), but it no longer asks for a proof. A post of its form without the field `_confirms` is answered on the same page with a dialog "Really?" (`ReallyStep`, written by the server: it works without script, and Cancel goes back); the dialog's form posts the same fields with `_confirms` to the same address, the action runs at once and the answer is the page's own. A form that already asks its own question (`Confirms = "<purpose>"`) is the press at once. The press serves one call; the typed fields (a secret too) return as hidden fields in that one `no-store` answer; one purpose per post. A token, a hub statement and the JSON door never press: a step-up service answers `403 stepup.needed` there, as before (no way to confirm it any more at the JSON door).
