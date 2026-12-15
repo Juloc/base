@@ -238,6 +238,42 @@ public class PeopleTests
         // the old lines are not lost: the administrators' full history keeps them
         Assert.Contains(await a.Audit.ListAsync(200, ct), e => e.Ip == "198.51.100.23" && e.Event == "login.ok");
     }
+
+    [Fact]
+    public async Task With_PasswordOnly_an_invitation_finishes_with_the_password_alone_and_without_it_the_code_stays_required()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db, passwordOnly: true);
+        var (_, adminToken, _) = await a.SetUpAsync("jul");
+        var admin = await a.WhoAsync(adminToken);
+        var made = (await a.People.CreateAsync(admin, "Anna", "member", TestAccounts.Ip)).Value;
+        var token = made.Invite.Token;
+
+        Assert.Equal("password.short", (await a.People.JoinInviteAsync(token, "short", TestAccounts.Ip, "agent")).Error!.Fields!["password"]);
+        Assert.Equal("invited", await db.ScalarAsync<string>("select state from users where name = 'anna'"));
+
+        var done = await a.People.JoinInviteAsync(token, TestAccounts.Password, TestAccounts.Ip, "agent");           // no code anywhere
+        Assert.True(done.Ok, done.Error?.Code);
+        Assert.Equal(["member"], (await a.WhoAsync(done.Value.Token)).Roles);
+        var anna = (await a.Users.FindByNameAsync("anna"))!;
+        Assert.True(anna.NoTotp && anna.TotpConfirmed);
+        Assert.Equal("active", anna.State);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = $1", anna.Id));
+        Assert.NotNull((await a.Service.BeginLoginAsync("anna", TestAccounts.Password, TestAccounts.Ip)).Value.Done);   // and signs in by the password alone
+
+        // used: the link is dead
+        Assert.Equal("invite.invalid", (await a.People.JoinInviteAsync(token, TestAccounts.Password, TestAccounts.Ip, "agent")).Error!.Code);
+        Assert.Equal("invite.invalid", (await a.People.CheckInviteAsync(token, TestAccounts.Ip)).Error!.Code);
+
+        // the default app refuses the short way: the link stays open and the person stays invited
+        await using var db2 = await TestDb.CreateAsync();
+        var strict = new TestAccounts(db2);
+        var (_, strictToken, _) = await strict.SetUpAsync("jul");
+        var link = (await strict.People.CreateAsync(await strict.WhoAsync(strictToken), "Bob", "member", TestAccounts.Ip)).Value.Invite.Token;
+        Assert.Equal("invite.order", (await strict.People.JoinInviteAsync(link, TestAccounts.Password, TestAccounts.Ip, "agent")).Error!.Code);
+        Assert.Equal("invited", await db2.ScalarAsync<string>("select state from users where name = 'bob'"));
+        Assert.True((await strict.People.CheckInviteAsync(link, TestAccounts.Ip)).Ok);
+    }
 }
 
 internal static class ErrorExtensions

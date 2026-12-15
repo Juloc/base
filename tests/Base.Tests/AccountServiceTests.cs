@@ -403,4 +403,47 @@ public class AccountServiceTests
         a.Clock.Advance(TimeSpan.FromSeconds(31));
         Assert.True((await a.Service.BeginLoginAsync("ada", TestAccounts.Password, "192.0.2.50")).Value.Done is not null);
     }
+
+    [Fact]
+    public async Task With_PasswordOnly_the_authenticator_goes_with_the_current_password_and_comes_back_and_without_it_the_last_factor_stays()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db, passwordOnly: true);
+        var (secret, token, _) = await a.SetUpAsync();
+        var other = await a.Sessions.CreateAsync((await a.Users.FindByNameAsync("jul"))!.Id, TestAccounts.Ip, "other", confirmedAt: a.Clock.GetUtcNow());
+        var who = await a.WhoAsync(token);
+
+        // the current password is asked: a wrong one removes nothing
+        Assert.Equal("password.current", (await a.Service.RemoveTotpAsync(who, "not the password", TestAccounts.Ip)).Error!.Code);
+        Assert.False((await a.Users.FindByNameAsync("jul"))!.NoTotp);
+
+        Assert.True((await a.Service.RemoveTotpAsync(who, TestAccounts.Password, TestAccounts.Ip)).Ok);
+        var jul = (await a.Users.FindByNameAsync("jul"))!;
+        Assert.True(jul.NoTotp);
+        Assert.True(jul.TotpConfirmed);                                                                    // the person can still sign in
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes"));
+        Assert.Null(await a.Sessions.ResolveAsync(other, rotate: false));                                  // the other devices are signed out (AUTH-10)
+        Assert.NotNull(await a.Sessions.ResolveAsync(token, rotate: false));
+        Assert.Contains(await a.Audit.ListForUserAsync(jul.Id, 10), e => e.Event == "totp.removed");
+        Assert.Equal("conflict", (await a.Service.RemoveTotpAsync(who, TestAccounts.Password, TestAccounts.Ip)).Error!.Kind.ToString().ToLowerInvariant());     // nothing left to remove
+        Assert.NotNull((await a.Service.BeginLoginAsync("jul", TestAccounts.Password, TestAccounts.Ip)).Value.Done);          // password alone now
+
+        // adding one again: the person is asked for the code again
+        var begun = await a.Service.BeginTotpChangeAsync(who, TestAccounts.Password, TestAccounts.Ip);
+        a.NextStep();
+        Assert.True((await a.Service.FinishTotpChangeAsync(who, a.Code(begun.Value.Secret), TestAccounts.Ip)).Ok);
+        Assert.False((await a.Users.FindByNameAsync("jul"))!.NoTotp);
+        var again = await a.Service.BeginLoginAsync("jul", TestAccounts.Password, TestAccounts.Ip);
+        Assert.Null(again.Value.Done);
+        Assert.NotNull(again.Value.StepToken);
+
+        // an app without the option never lets the last factor go
+        await using var db2 = await TestDb.CreateAsync();
+        var strict = new TestAccounts(db2);
+        var (_, strictToken, _) = await strict.SetUpAsync();
+        var refused = await strict.Service.RemoveTotpAsync(await strict.WhoAsync(strictToken), TestAccounts.Password, TestAccounts.Ip);
+        Assert.Equal("totp.required", refused.Error!.Code);
+        Assert.False((await strict.Users.FindByNameAsync("jul"))!.NoTotp);
+        Assert.Equal((long)RecoveryCodes.Count, await db2.ScalarAsync<long>("select count(*) from recovery_codes"));
+    }
 }

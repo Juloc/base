@@ -225,4 +225,35 @@ public class InvitePageTests
         await boundary.InvokeAsync(ctx);
         Assert.DoesNotContain("SECRET-TOKEN", logs.All);
     }
+
+    [Fact]
+    public async Task With_PasswordOnly_the_password_finishes_the_invitation_page_and_signs_the_person_in_without_a_code()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { PasswordOnly = true });
+        var admin = await kit.AddRealPersonAsync("root", "admin");
+        var token = await InviteAsync(kit, admin, "anna", "viewer");
+
+        // one step: no key, no codes, no "Step 1 of 2"
+        var (_, html) = await kit.VisitAsync($"/invite/{token}", null);
+        Assert.Contains("anna was invited to Start App (role: Viewer). Choose a password.", StartAppKit.Plain(html));
+        Assert.DoesNotContain("Step 1 of 2", html);
+
+        var done = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
+        Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
+        Assert.Equal("/", StartAppKit.Location(done.Response));
+        var cookie = StartAppKit.SetCookie(done.Response, StartAppKit.Cookie).Value;
+        Assert.False(string.IsNullOrEmpty(cookie));
+        Assert.Equal("active viewer true", await db.ScalarAsync<string>("select state || ' ' || roles[1] || ' ' || no_totp::text from users where name = 'anna'"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = (select id from users where name = 'anna')"));
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/", cookie), TestContext.Current.CancellationToken)).StatusCode);
+
+        // used: the same one card, and the person signs in at the door with the password alone
+        Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/invite/{token}", null)).Response.StatusCode);
+        var signIn = await kit.SendFormAsync("/sign-in", null, ("user", "anna"), ("password", TestAccounts.Password));
+        Assert.Equal(HttpStatusCode.SeeOther, signIn.Response.StatusCode);
+        Assert.False(string.IsNullOrEmpty(StartAppKit.SetCookie(signIn.Response, StartAppKit.Cookie).Value));
+        // a wrong password is the same refusal as ever
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await kit.SendFormAsync("/sign-in", null, ("user", "anna"), ("password", "not the password at all"))).Response.StatusCode);
+    }
 }

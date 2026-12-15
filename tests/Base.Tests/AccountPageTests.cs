@@ -245,4 +245,52 @@ public class AccountPageTests
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", jul.Id));
         Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", jul.Who)).Response.StatusCode);
     }
+
+    [Fact]
+    public async Task With_PasswordOnly_the_account_page_removes_the_authenticator_with_the_password_and_adds_it_again_and_without_it_there_is_no_way_to_remove_it()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { PasswordOnly = true });
+        var jul = await kit.AddRealPersonAsync("jul", "member");
+        var other = await kit.AddDeviceAsync(jul.Id);
+        Assert.Contains("href=\"/account/authenticator?remove=1\"", (await kit.VisitAsync("/account", jul.Who)).Html);
+        Assert.Contains("name=\"remove\"", (await kit.VisitAsync("/account/authenticator?remove=1", jul.Who)).Html);
+
+        var wrong = await kit.SendFormAsync("/account/authenticator", jul.Who, ("remove", "1"), ("current", "not the password"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
+        Assert.False(await db.ScalarAsync<bool>("select no_totp from users where name = 'jul'"));
+
+        var removed = await kit.SendFormAsync("/account/authenticator", jul.Who, ("remove", "1"), ("current", Password));
+        Assert.Equal(HttpStatusCode.SeeOther, removed.Response.StatusCode);
+        Assert.True(await db.ScalarAsync<bool>("select no_totp from users where name = 'jul'"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes"));
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.VisitAsync("/account", other)).Response.StatusCode);           // the other device is signed out
+        var account = (await kit.VisitAsync("/account", jul.Who)).Html;
+        Assert.DoesNotContain("remove=1", account);
+        Assert.Contains("href=\"/account/authenticator\"", account);                                                       // the way to add one
+
+        // the password alone signs in now; adding one again asks for its code again
+        Assert.Equal(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/sign-in", null, ("user", "jul"), ("password", Password))).Response.StatusCode);
+        var started = await kit.SendFormAsync("/account/authenticator", jul.Who, ("current", Password));
+        var secret = StartAppKit.SecretOf(started.Html);
+        kit.Accounts.NextStep();
+        var done = await kit.SendFormAsync("/account/authenticator", jul.Who, ("step", "2"), ("code", kit.Accounts.Code(secret!)));
+        Assert.Equal(RecoveryCodes.Count, StartAppKit.CodesOf(done.Html).Length);
+        Assert.False(await db.ScalarAsync<bool>("select no_totp from users where name = 'jul'"));
+    }
+
+    [Fact]
+    public async Task Without_PasswordOnly_the_account_page_offers_no_removal_and_a_forged_one_changes_nothing()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, jul) = await StartAsync(db);
+        await using var _ = kit;
+        Assert.DoesNotContain("remove=1", (await kit.VisitAsync("/account", jul.Who)).Html);
+        Assert.DoesNotContain("name=\"remove\"", (await kit.VisitAsync("/account/authenticator?remove=1", jul.Who)).Html);
+
+        var forged = await kit.SendFormAsync("/account/authenticator", jul.Who, ("remove", "1"), ("current", Password));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, forged.Response.StatusCode);       // the page says no, as for any refused form
+        Assert.False(await db.ScalarAsync<bool>("select no_totp from users where name = 'jul'"));
+        Assert.Equal((long)RecoveryCodes.Count, await db.ScalarAsync<long>("select count(*) from recovery_codes"));
+    }
 }
