@@ -92,7 +92,7 @@ public class PwaTests
             using var image = NetVips.Image.NewFromFile(path);
             using var rgba = image.HasAlpha() ? image.Copy() : image.Bandjoin(255);
             Assert.Equal(4, rgba.Bands);
-            return (image.Width, image.Height, rgba.WriteToMemory());
+            return (image.Width, image.Height, rgba.WriteToMemory<byte>());
         }
         finally { File.Delete(path); }
     }
