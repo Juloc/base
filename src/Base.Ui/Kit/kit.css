@@ -65,7 +65,7 @@ img, svg { display: block; max-width: 100%; }
 .stack.l { gap: var(--s5); }
 .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .line { display: flex; align-items: center; gap: var(--s2); }
-.between { }
+.between { justify-content: space-between; }
 .end { justify-content: flex-end; }
 .center { align-items: center; text-align: center; }
 .grow { flex: 1 1 auto; min-width: 0; }
@@ -2970,7 +2970,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .els .el > .card, .els .el > .stack > .card { margin: 0; }
 .side.inline { display: flex; flex-direction: column; position: static; width: 230px; height: auto; border-radius: calc(24px * var(--r-k)); background: var(--glass); box-shadow: var(--sh); padding: 22px 14px; gap: 4px; }
 .side.inline .nav-foot { margin-top: auto; }
-.field > label:has(.rv) { display: flex; }
+.field > label:has(.rv) { display: flex; justify-content: space-between; }
 .row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }
 .row:hover .dot { transform: scale(1.05); }
 .pill.inline { display: flex; }
@@ -2983,7 +2983,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { display: block; }
 .rn { display: block; }
-.switch { }
+.switch { justify-content: space-between; }
 .switch.reverse { flex-direction: row; }
 .switch .sw { order: 2; }
 .switch { transition: background 0.25s, transform 0.3s var(--spring); }
