@@ -85,11 +85,11 @@ public static class AppGlyphs
             """<rect x="15.5" y="35" width="9.5" height="13" rx="3" fill="@p"/><rect x="27.25" y="35" width="9.5" height="13" rx="3" fill="@p"/><rect x="39" y="35" width="9.5" height="13" rx="3" fill="@p"/><circle cx="20.25" cy="51.8" r="1.9" fill="@g"/><circle cx="32" cy="51.8" r="1.9" fill="@g"/><circle cx="43.75" cy="51.8" r="1.9" fill="@g"/>""",
             """<path d="M20.5 14.5A15 15 0 0 1 43.5 14.5M26 20A8 8 0 0 1 38 20" fill="none" stroke="@b" stroke-width="4.2" stroke-linecap="round"/><circle cx="32" cy="25.5" r="3.2" fill="@b"/>"""),
 
-        // files: a folder
+        // files: a folder with a sheet sticking out
         ["files"] = new(
-            """<path d="M8 20a6 6 0 0 1 6-6h10l6 6h20a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6Z" fill="@l"/>""",
-            """<rect x="8" y="27" width="48" height="29" rx="8" fill="@p"/><rect x="17" y="38" width="30" height="5" rx="2.5" fill="@w"/>""",
-            """<circle cx="49" cy="20" r="5" fill="@y" stroke="@w" stroke-width="2.4"/>"""),
+            """<path d="M8 20a6 6 0 0 1 6-6h10l6 6h20a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6Z" fill="@l" stroke="@m" stroke-width="1.5"/>""",
+            """<rect x="15" y="17" width="32" height="24" rx="4.5" fill="@w" stroke="@m" stroke-width="2.5"/><rect x="21" y="23" width="18" height="3.6" rx="1.8" fill="@m"/><rect x="21" y="30" width="12" height="3.6" rx="1.8" fill="@m"/>""",
+            """<rect x="8" y="30" width="48" height="26" rx="8" fill="@m"/><rect x="16" y="42" width="22" height="4" rx="2" fill="@w" fill-opacity=".8"/>"""),
 
         // finance: rising bars with a coin
         ["finance"] = new(
@@ -150,28 +150,28 @@ public static class AppGlyphs
             "",
             """<path d="M14 50H36a8 8 0 0 0 0-16H26a8 8 0 0 1 0-16h8" fill="none" stroke="@p" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="50" r="5" fill="@y"/><rect x="35" y="6" width="4" height="17" rx="2" fill="@d"/><path d="M39 7.5l14 5-14 5Z" fill="@r" stroke="@r" stroke-width="2.5" stroke-linejoin="round"/>"""),
 
-        // meter: a dial with a number window, a drop, a bolt and a camera
+        // meter: a dial with a number window, a drop, a flame and a bolt, and a camera
         ["meter"] = new(
-            """<circle cx="30" cy="30" r="23" fill="@l"/>""",
-            """<rect x="16" y="18" width="28" height="10" rx="3.5" fill="@p"/><rect x="19.5" y="21" width="4" height="4" rx="1" fill="@w"/><rect x="26" y="21" width="4" height="4" rx="1" fill="@w"/><rect x="32.5" y="21" width="4" height="4" rx="1" fill="@w"/><path d="M22 35c-3.5 4-4.5 6-4.5 8a4.5 4.5 0 0 0 9 0c0-2-1-4-4.5-8Z" fill="@b"/><path d="M36 34l-5.5 9h4.5l-2 7.5 8-10h-5l3-6.5Z" fill="@y" stroke="@y" stroke-width="1.5" stroke-linejoin="round"/>""",
-            """<rect x="38" y="38" width="20" height="16" rx="5" fill="@p" stroke="@w" stroke-width="2.6"/><circle cx="48" cy="46" r="4.5" fill="@w"/>"""),
+            """<circle cx="29" cy="29" r="22" fill="@l" stroke="@m" stroke-width="2"/>""",
+            """<rect x="16" y="14" width="26" height="10" rx="3.5" fill="@p"/><rect x="19" y="17" width="4" height="4" rx="1" fill="@w"/><rect x="25" y="17" width="4" height="4" rx="1" fill="@w"/><rect x="31" y="17" width="4" height="4" rx="1" fill="@w"/>""",
+            """<path d="M19 30c-3 4-4 5.5-4 7.5a4 4 0 0 0 8 0c0-2-1-3.5-4-7.5Z" fill="@b"/><path d="M29 29.5c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-5 1-8Z" fill="@r"/><path d="M40 30l-5 8h4l-1 6 6-9h-4Z" fill="@y" stroke="@y" stroke-width="1" stroke-linejoin="round"/><rect x="42" y="42" width="17" height="14" rx="4.5" fill="@p" stroke="@w" stroke-width="2.6"/><circle cx="50.5" cy="49" r="4" fill="@w"/>"""),
 
         // home: a house with a wifi sign
         ["home"] = new(
             """<path d="M32 8 55 27V50a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6V27Z" fill="@l" stroke="@l" stroke-width="4" stroke-linejoin="round"/>""",
             """<circle cx="32" cy="47" r="3.6" fill="@p"/><path d="M24 40a11 11 0 0 1 16 0M19 34.5a18 18 0 0 1 26 0" fill="none" stroke="@p" stroke-width="4" stroke-linecap="round"/>"""),
 
-        // renovate: a paint roller over a house
+        // renovate: a paint roller over a small house
         ["renovate"] = new(
-            """<path d="M38 22 57 38V51a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5V38Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
-            """<rect x="33" y="41" width="11" height="11" rx="3" fill="@p"/>""",
-            """<rect x="6" y="7" width="34" height="13" rx="6.5" fill="@p"/><path d="M40 13.5h6a3 3 0 0 1 3 3V26H30v5" fill="none" stroke="@b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="26.5" y="30" width="7" height="16" rx="3.5" fill="@y"/>"""),
+            """<path d="M32 33 55 49V51a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V49Z" fill="@m" stroke="@m" stroke-width="3.5" stroke-linejoin="round"/>""",
+            """<rect x="25" y="42" width="14" height="10" rx="3" fill="@w"/>""",
+            """<rect x="7" y="6" width="38" height="11" rx="5.5" fill="@p"/><path d="M45 11.5h6a3 3 0 0 1 3 3V24H32v4" fill="none" stroke="@b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="28.5" y="27" width="7" height="11" rx="3.5" fill="@y"/>"""),
 
-        // piano: an upright piano
+        // piano: an upright piano front with white and black keys
         ["piano"] = new(
-            """<rect x="8" y="9" width="48" height="39" rx="8" fill="@l"/>""",
-            """<rect x="14" y="15" width="36" height="9" rx="3" fill="@p"/><rect x="13" y="30" width="38" height="14" rx="3" fill="@w"/>""",
-            """<rect x="18.5" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="26" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="41.5" y="30" width="4" height="8.5" rx="1.5" fill="@d"/><rect x="14" y="48" width="6" height="9" rx="3" fill="@p"/><rect x="44" y="48" width="6" height="9" rx="3" fill="@p"/>"""),
+            """<rect x="7" y="6" width="50" height="47" rx="9" fill="@l"/>""",
+            """<rect x="13" y="12" width="38" height="11" rx="3.5" fill="@p"/><rect x="12" y="27" width="40" height="20" rx="4" fill="@p"/>""",
+            """<g fill="@w"><rect x="14" y="29" width="5.2" height="16" rx="1.4"/><rect x="20.2" y="29" width="5.2" height="16" rx="1.4"/><rect x="26.4" y="29" width="5.2" height="16" rx="1.4"/><rect x="32.6" y="29" width="5.2" height="16" rx="1.4"/><rect x="38.8" y="29" width="5.2" height="16" rx="1.4"/><rect x="45" y="29" width="5" height="16" rx="1.4"/></g><g fill="@d"><rect x="17.4" y="29" width="3.6" height="9.5" rx="1.2"/><rect x="23.6" y="29" width="3.6" height="9.5" rx="1.2"/><rect x="35.8" y="29" width="3.6" height="9.5" rx="1.2"/><rect x="42" y="29" width="3.6" height="9.5" rx="1.2"/></g><rect x="12" y="53" width="8" height="6" rx="3" fill="@p"/><rect x="44" y="53" width="8" height="6" rx="3" fill="@p"/>"""),
 
         // kata: a speech bubble with a palm and an open book
         ["kata"] = new(
@@ -184,11 +184,11 @@ public static class AppGlyphs
             """<path d="M18 48a11 11 0 0 1-1-22 15 15 0 0 1 29 2 10 10 0 0 1 1 20Z" fill="@l" stroke="@l" stroke-width="3" stroke-linejoin="round"/>""",
             """<path d="M32 44V28M25.5 34.5 32 28l6.5 6.5" fill="none" stroke="@b" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>"""),
 
-        // pantry: a jar with a label
+        // pantry: two jars with lids and labels on a shelf
         ["pantry"] = new(
-            """<rect x="13" y="19" width="38" height="38" rx="12" fill="@l"/>""",
-            """<rect x="20" y="30" width="24" height="16" rx="5" fill="@m"/><circle cx="32" cy="38" r="3.5" fill="@r"/>""",
-            """<rect x="16" y="8" width="32" height="10" rx="5" fill="@p"/>"""),
+            """<rect x="10" y="22" width="22" height="29" rx="8" fill="@l" stroke="@m" stroke-width="2"/><rect x="35" y="29" width="19" height="22" rx="7" fill="@m"/>""",
+            """<rect x="14" y="31" width="14" height="11" rx="3.5" fill="@m"/><circle cx="21" cy="36.5" r="3" fill="@r"/><rect x="38.5" y="36" width="12" height="8" rx="3" fill="@l"/>""",
+            """<rect x="11" y="14" width="20" height="9" rx="4" fill="@p"/><rect x="36" y="23" width="17" height="7" rx="3.5" fill="@d"/><rect x="6" y="50" width="52" height="7" rx="3.5" fill="@p"/>"""),
 
         // kita: three building blocks
         ["kita"] = new(
