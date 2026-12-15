@@ -125,7 +125,12 @@ internal static class HubDoors
         var done = await hub.CompleteCoreAsync(ctx);
         var flow = done.Flow;
         var back = HubSignIn.SafePath(flow?.Back);
-        if (IsFrameWindow(back)) SecurityHeaders.KeepOpener(ctx);
+        if (IsFrameWindow(back))
+        {
+            SecurityHeaders.KeepOpener(ctx);
+            // the server's word that this flow began for a frame: the end page reads it (and spends it) before it makes a code
+            if (done.Code is null) ctx.Response.Cookies.Append(Cookies.FrameFlowName(ctx.RequestServices.GetRequiredService<AppId>(), ctx.Request.IsHttps), "1", Cookies.FrameFlowOptions(ctx.Request));
+        }
         // a silent try that found nobody signed in at the hub (decision 758) is no failure: the sign-in page, no error text, the hub's button first
         if (done.Code == HubSignIn.NoSession) return SeeOther(WithQuery("/sign-in", ("next", back)));
         if (done.Code is null)

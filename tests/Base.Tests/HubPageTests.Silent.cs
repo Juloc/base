@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Base.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
@@ -20,6 +21,11 @@ public partial class HubPageTests
         foreach (var (name, value) in extra) r.Headers.Add(name, value);
         return r;
     }
+
+    /// <summary>The cookie the hub's way back leaves for a flow that began for a frame (decision 759): the server's word, which the end page spends.</summary>
+    private const string FrameFlow = "startapp_frameflow=1";
+
+    private static string Both(string? session, string cookie = FrameFlow) => StartAppKit.Cookie + "=" + session + "; " + cookie;
 
     private static Task<HttpResponseMessage> SendAsync(World w, HttpRequestMessage r) => w.Http.SendAsync(r, TestContext.Current.CancellationToken);
 
@@ -214,10 +220,14 @@ public partial class HubPageTests
         var back = await w.CallbackAsync(callback, World.FlowOf(begin));
         Assert.Equal(frameNext, back.Where);
         Assert.Equal("unsafe-none", Coop(back.Response));
+        Assert.Equal("1", StartAppKit.SetCookie(back.Response, "startapp_frameflow").Value);                     // the server's word that the flow began for a frame
+        Assert.Contains("max-age=120", StartAppKit.SetCookie(back.Response, "startapp_frameflow").Header!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=lax", StartAppKit.SetCookie(back.Response, "startapp_frameflow").Header!, StringComparison.OrdinalIgnoreCase);
         var ordinary = await w.SignInAsync("sub-bob", "member", "bob", "sid-2", "/items");
         Assert.Equal("same-origin", Coop(ordinary.Response));
+        Assert.Null(StartAppKit.SetCookie(ordinary.Response, "startapp_frameflow").Value);                        // an ordinary flow leaves no such word
         // the end page
-        var end = await SendAsync(w, Browser(w, frameNext, cookie: StartAppKit.Cookie + "=" + back.Session));
+        var end = await SendAsync(w, Browser(w, frameNext, cookie: Both(back.Session)));
         Assert.Equal("unsafe-none", Coop(end));
         var plainEnd = await SendAsync(w, Browser(w, "/sign-in/window?next=%2Fitems", cookie: StartAppKit.Cookie + "=" + back.Session));
         Assert.Equal("same-origin", Coop(plainEnd));
@@ -230,7 +240,7 @@ public partial class HubPageTests
     {
         await using var w = await World.CreateAsync();
         var anna = await w.SignInAsync("sub-anna", "member", "anna", "sid-a");
-        var end = await SendAsync(w, Browser(w, "/sign-in/window?frame=1&next=%2Fitems", cookie: StartAppKit.Cookie + "=" + anna.Session));
+        var end = await SendAsync(w, Browser(w, "/sign-in/window?frame=1&next=%2Fitems", cookie: Both(anna.Session)));
         var html = await BodyAsync(end);
         var code = Regex.Match(html, "data-code=\"([^\"]+)\"").Groups[1].Value;
         Assert.True(code.Length >= 43, "256 random bits");
@@ -265,12 +275,63 @@ public partial class HubPageTests
     }
 
     [Fact]
+    public async Task The_end_page_acts_as_without_frame_1_unless_the_flow_cookie_says_the_flow_began_for_a_frame()
+    {
+        await using var w = await World.CreateAsync();
+        var anna = await w.SignInAsync("sub-anna", "member", "anna", "sid-a");
+        var cookie = StartAppKit.Cookie + "=" + anna.Session;
+        // frame=1 in the address alone (a link anybody can make): no code, COOP stays same-origin, no frame mode
+        var bare = await SendAsync(w, Browser(w, "/sign-in/window?frame=1&next=%2Fitems", cookie: cookie));
+        Assert.Equal("same-origin", bare.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
+        var html = await BodyAsync(bare);
+        Assert.DoesNotContain("data-code", html);
+        Assert.DoesNotContain("data-frame", html);
+        Assert.Equal(0, await w.CountAsync("select count(*) from frame_handovers"));
+        // with the cookie: a code, unsafe-none, and the cookie is spent (it works once)
+        var withCookie = await SendAsync(w, Browser(w, "/sign-in/window?frame=1&next=%2Fitems", cookie: Both(anna.Session)));
+        Assert.Equal("unsafe-none", withCookie.Headers.GetValues("Cross-Origin-Opener-Policy").Single());
+        Assert.Contains("data-code", await BodyAsync(withCookie));
+        Assert.Equal("", StartAppKit.SetCookie(withCookie, "startapp_frameflow").Value);
+        Assert.Equal(1, await w.CountAsync("select count(*) from frame_handovers"));
+    }
+
+    [Fact]
+    public async Task A_code_dies_with_the_session_that_made_it_and_a_person_has_at_most_ten_live_codes()
+    {
+        await using var w = await World.CreateAsync();
+        var anna = await w.SignInAsync("sub-anna", "member", "anna", "sid-a");
+        var handovers = w.Kit.App.Services.GetRequiredService<Base.Accounts.FrameHandovers>();
+        var session = await w.Db.ScalarAsync<Guid>("select s.id from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'");
+        var code = (await handovers.MakeAsync(session)).Value;
+        // the session ends (a sign-out, a device ended, the hub's logout): the code goes with it
+        Assert.Equal(HttpStatusCode.OK, (await w.BackChannelAsync(w.Hub.LogoutToken("sid-a"))).StatusCode);
+        Assert.Equal(0, await w.CountAsync("select count(*) from frame_handovers"));
+        var trade = await w.Http.SendAsync(w.Kit.Post("/sign-in/frame", null, null, [new("code", code)]), TestContext.Current.CancellationToken);
+        Assert.Null(StartAppKit.SetCookie(trade, "startapp_fsid").Value);
+        Assert.Equal(0, await w.CountAsync("select count(*) from sessions where framed"));
+        // a session that is not valid any more (the person was blocked, the session ran idle) makes a code worth nothing even if its row is there
+        var again = await w.SignInAsync("sub-anna", "member", "anna", "sid-b");
+        var second = await w.Db.ScalarAsync<Guid>("select s.id from sessions s join users u on u.id = s.user_id where u.hub_sub = 'sub-anna'");
+        var code2 = (await handovers.MakeAsync(second)).Value;
+        await w.Db.ExecAsync("update sessions set last_seen = now() - interval '31 days' where id = $1", second);
+        var trade2 = await w.Http.SendAsync(w.Kit.Post("/sign-in/frame", null, null, [new("code", code2)]), TestContext.Current.CancellationToken);
+        Assert.Null(StartAppKit.SetCookie(trade2, "startapp_fsid").Value);
+        // ten live codes, then none
+        await w.Db.ExecAsync("update sessions set last_seen = now() where id = $1", second);
+        for (var i = 0; i < 10; i++) Assert.True((await handovers.MakeAsync(second)).Ok);
+        Assert.False((await handovers.MakeAsync(second)).Ok);
+        w.Kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(61));
+        Assert.True((await handovers.MakeAsync(second)).Ok);                                   // a minute later the old ones are not live
+        Assert.Equal(1, await w.CountAsync("select count(*) from frame_handovers"));            // and were purged
+    }
+
+    [Fact]
     public async Task A_code_runs_out_after_sixty_seconds_belongs_to_its_person_and_a_wrong_or_missing_one_makes_nothing()
     {
         await using var w = await World.CreateAsync();
         var anna = await w.SignInAsync("sub-anna", "member", "anna", "sid-a");
         var bob = await w.SignInAsync("sub-bob", "member", "bob", "sid-b");
-        async Task<string> CodeOf(Outcome who) => Regex.Match(await BodyAsync(await SendAsync(w, Browser(w, "/sign-in/window?frame=1", cookie: StartAppKit.Cookie + "=" + who.Session))), "data-code=\"([^\"]+)\"").Groups[1].Value;
+        async Task<string> CodeOf(Outcome who) => Regex.Match(await BodyAsync(await SendAsync(w, Browser(w, "/sign-in/window?frame=1", cookie: Both(who.Session)))), "data-code=\"([^\"]+)\"").Groups[1].Value;
         Task<HttpResponseMessage> Trade(string code) => w.Http.SendAsync(w.Kit.Post("/sign-in/frame", null, null, [new("code", code)]), TestContext.Current.CancellationToken);
 
         // bound to its person: the new session is Bob's, whatever Anna's session does
@@ -300,7 +361,7 @@ public partial class HubPageTests
         await w.Db.ExecAsync("update users set state = 'blocked' where hub_sub = 'sub-anna'");
         Assert.Null(StartAppKit.SetCookie(await Trade(late), "startapp_fsid").Value);
         // no session at the window's page: no code at all, and the page says to go back and tap again
-        var none = await BodyAsync(await SendAsync(w, Browser(w, "/sign-in/window?frame=1", extra: ("Accept-Language", "en"))));
+        var none = await BodyAsync(await SendAsync(w, Browser(w, "/sign-in/window?frame=1", cookie: FrameFlow, extra: ("Accept-Language", "en"))));
         Assert.DoesNotContain("data-code", none);
         Assert.Contains("lost its link to the app", none);          // hidden until the script finds no opener
     }
