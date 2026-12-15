@@ -266,6 +266,20 @@ public partial class ComponentTests
     }
 
     [Fact]
+    public void A_select_writes_sub_badge_and_group_as_data_and_optgroup_encoded()
+    {
+        var html = Render(new FormSelect("p", "t.label", FormState.Empty,
+        [
+            new("a", "t.a", Sub: "x <b> \"q\"", Badge: "n&w", Group: "G <1>"),
+            new("b", "t.b", Group: "G <1>"),
+            new("c", "t.b", Group: "H"),
+            new("d", "t.b"),
+        ]));
+        Assert.Contains("<optgroup label=\"G &lt;1&gt;\"><option value=\"a\" data-sub=\"x &lt;b&gt; &quot;q&quot;\" data-badge=\"n&amp;w\">Alpha &lt;&amp;&gt;</option><option value=\"b\">Beta</option></optgroup><optgroup label=\"H\"><option value=\"c\">Beta</option></optgroup><option value=\"d\">Beta</option></select>", html);
+        Assert.DoesNotContain("<b>", html);
+    }
+
+    [Fact]
     public void A_select_a_check_box_a_switch_and_a_segmented_choice_are_real_controls_in_the_markup_of_0x()
     {
         var select = Render(new FormSelect("lang", "t.label", FormState.Empty, [new("de", "t.a"), new("en", "t.b")], "en"));
