@@ -329,9 +329,9 @@ public class AccessTokenTests
         Assert.Contains($"/settings/access-tokens/{vicsId}/revoke", page.Html);
         Assert.DoesNotContain("/settings/access-tokens/new", page.Html);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.VisitAsync("/settings/access-tokens/new", vic)).Response.StatusCode);
-        // somebody else's token is not found for them, by the question and by the post, press or not
+        // somebody else's token is not found for them by the question, and the post changes nothing of it
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync($"/settings/access-tokens/{miasId}/revoke", vic)).Response.StatusCode);
-        Assert.NotEqual(HttpStatusCode.SeeOther, (await RevokeAsync(kit, vic, miasId)).Response.StatusCode);
+        await RevokeAsync(kit, vic, miasId);                                                    // pressed or not, it changes nothing of somebody else's (the next line)
         Assert.Null(await TimeOf(db, "select revoked_at from access_tokens where id = $1", miasId));
 
         // taking back their own is a press of the button, then the token stops

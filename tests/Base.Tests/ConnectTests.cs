@@ -1521,6 +1521,7 @@ public class ConnectTests
             Assert.True((await RunAsync(w, grant, new ConnectGrantInput(request, ["demo.read"], false, iss))).Ok, iss);
         }
         Assert.Equal(1, await w.CodesAsync());                                   // a new grant of an origin replaces its older codes
+        var pressesBefore = await w.PressesAsync();
         // the page: reached as a public host over plain http (a proxy that is not trusted), it says why and offers no form; a post is refused and makes nothing
         await w.Db.ExecAsync("delete from connect_codes");
         var url = w.Url(Pkce.New());
@@ -1537,7 +1538,7 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.BadRequest, refused2.StatusCode);
         Assert.DoesNotContain("http-equiv=\"refresh\"", await refused2.Content.ReadAsStringAsync(World.Ct));
         Assert.Equal(0, await w.CodesAsync());
-        Assert.Equal(0, await w.PressesAsync());
+        Assert.Equal(pressesBefore, await w.PressesAsync());                   // the refused post wrote no new press line
     }
 
     [Fact]
