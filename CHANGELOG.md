@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
+
+- `BaseAppOptions.PasswordOnly` (default `false`, decision 766, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and the first sign-in of an imported person forces none. New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.
+
 ## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
 
 - `b-dropdown` on a phone: the sheet opens without focusing its search field, so the keyboard no longer covers the list; a tap on the field (or a key typed on the button) still searches (decision 765). Nothing breaks.

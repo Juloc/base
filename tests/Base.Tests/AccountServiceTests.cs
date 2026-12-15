@@ -337,4 +337,70 @@ public class AccountServiceTests
         Assert.Equal("setup.done", refused.Error!.Code);
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from users"));
     }
+
+    // ---- BaseAppOptions.PasswordOnly (AUTH-06, decision 766) ----
+
+    [Fact]
+    public async Task With_PasswordOnly_a_right_password_alone_signs_a_person_without_an_authenticator_in_and_a_person_with_one_is_still_asked()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db, passwordOnly: true);
+        var (secret, _, _) = await a.SetUpAsync();                                    // jul has an authenticator
+        await a.NoAuthenticatorPersonAsync("ada");
+        a.NextStep();
+
+        var ada = await a.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip, userAgent: "agent");
+        Assert.True(ada.Ok, ada.Error?.Code);
+        Assert.Null(ada.Value.StepToken);
+        Assert.NotNull(ada.Value.Done);                                               // a session at once
+        Assert.Equal("ada", (await a.WhoAsync(ada.Value.Done!.Token)).UserName);
+        Assert.Contains(await a.Audit.ListForUserAsync((await a.Users.FindByNameAsync("ada"))!.Id, 10), e => e.Event == "login.ok");
+
+        var sessions = await db.ScalarAsync<long>("select count(*) from sessions");
+        var jul = await a.Service.BeginLoginAsync("jul", TestAccounts.Password, TestAccounts.Ip);
+        Assert.True(jul.Ok, jul.Error?.Code);
+        Assert.Null(jul.Value.Done);                                                  // only the pending step, no session
+        Assert.NotNull(jul.Value.StepToken);
+        Assert.Equal(sessions, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.True((await a.Service.FinishLoginAsync(jul.Value.StepToken, a.Code(secret), TestAccounts.Ip, "agent")).Ok);
+    }
+
+    [Fact]
+    public async Task Without_PasswordOnly_a_person_without_an_authenticator_cannot_sign_in_at_all()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);                                                 // the default: a second factor is always required
+        await a.NoAuthenticatorPersonAsync("ada");
+
+        var ada = await a.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip);
+        Assert.Equal("auth.failed", ada.Error!.Code);
+        Assert.Equal(401, ada.Error.Status);
+        Assert.Equal("auth.failed", (await a.Service.LoginAsync("ada", TestAccounts.Password, "000000", TestAccounts.Ip, null)).Error!.Code);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sign_in_steps"));
+    }
+
+    [Fact]
+    public async Task With_PasswordOnly_a_wrong_password_answers_alike_and_counts_toward_the_lockout()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db, passwordOnly: true);
+        await a.NoAuthenticatorPersonAsync("ada");
+
+        var wrong = await a.Service.BeginLoginAsync("ada", "wrong password 123", TestAccounts.Ip);
+        var unknown = await a.Service.BeginLoginAsync("nobody", TestAccounts.Password, TestAccounts.Ip);
+        foreach (var r in new[] { wrong, unknown })
+        {
+            Assert.Equal("auth.failed", r.Error!.Code);
+            Assert.Equal(401, r.Error.Status);
+            Assert.Equal(wrong.Error!.Message, r.Error.Message);
+        }
+
+        for (var i = 0; i < 4; i++) Assert.Equal(401, (await a.Service.BeginLoginAsync("ada", "wrong password 123", "192.0.2." + (20 + i))).Error!.Status);     // from changing addresses
+        var locked = await a.Service.BeginLoginAsync("ada", TestAccounts.Password, "192.0.2.50");
+        Assert.Equal(429, locked.Error!.Status);                                      // even the right password waits
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions"));
+        a.Clock.Advance(TimeSpan.FromSeconds(31));
+        Assert.True((await a.Service.BeginLoginAsync("ada", TestAccounts.Password, "192.0.2.50")).Value.Done is not null);
+    }
 }

@@ -730,6 +730,14 @@ For an app that moves onto the base with people of its own, whose passwords are 
 6. **If the people never sign in,** the import still closes the first setup (AUTH-09: an account that is not blocked can sign in), and an app whose imported people have all gone stale has no administrator who can sign in. The way back is the emergency access (see "If nobody can sign in", decision 384, AUTH-16): it makes a new local administrator, who then invites the others.
 7. **A person of the hub** (JulOS) is unchanged: the hub sign-in needs none of this.
 
+## An app that signs in with a password alone (`BaseAppOptions.PasswordOnly`, decision 766, AUTH-06)
+
+For an app that must work without a hub or another central sign-in and whose owner chose a right name and password alone. Default `false`: every app that does not set it asks for a second factor, as before.
+
+1. **The switch:** `new BaseAppOptions(id, name, assembly) { PasswordOnly = true }`. A person who has set no authenticator up is signed in by the right password at once (a session, no pending step); the limits on wrong tries, the alike answers and the history line stay as they are (AUTH-05, AUTH-08). A person who has an authenticator is still asked for its code, and remembered devices (AUTH-18) work as before.
+2. **No authenticator is forced:** the first sign-in of an imported person (the section above) makes a person without one.
+3. **What stays:** the first setup, the emergency access and a registration still set an authenticator up, and a person of the hub is unchanged. Switching the option off again leaves a person without an authenticator unable to sign in (an administrator invites them again, or the emergency access opens).
+
 ## Handing a sign-in back to a native app (decision 587, `PageResult.HandBack`)
 
 A phone or desktop app that signs a person in through your app's pages (a pairing code, a state it sent) is called back through its own address scheme. Name the scheme once and answer with it:

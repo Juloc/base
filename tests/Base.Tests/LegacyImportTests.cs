@@ -10,9 +10,9 @@ public class LegacyImportTests
 {
     private const string Old = "old password from the other system";
 
-    private static async Task<(TestAccounts A, Guid Id)> ImportedAsync(TestDb db, string name = "ada", string role = "member", bool blocked = false)
+    private static async Task<(TestAccounts A, Guid Id)> ImportedAsync(TestDb db, string name = "ada", string role = "member", bool blocked = false, bool passwordOnly = false)
     {
-        var a = new TestAccounts(db);
+        var a = new TestAccounts(db, passwordOnly);
         var made = await a.Import.ImportAsync(name, TestAccounts.LegacyHash(Old), role, blocked);
         Assert.True(made.Ok, made.Error?.Code);
         return (a, made.Value);
@@ -406,5 +406,28 @@ public class LegacyImportTests
         await a.Users.CreateAsync("tmp", "x", "s", confirmed: false, [], [Roles.Admin], replacePending: true);
         Assert.True((await a.Users.FindByIdAsync(id))!.Imported);
         Assert.Equal(0L, await a.Users.CountActiveAdminsAsync());                                          // AUTH-12: not an administrator who can sign in until the second factor stands
+    }
+
+    [Fact]
+    public async Task With_PasswordOnly_the_first_right_old_password_makes_the_session_without_an_authenticator()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var (a, id) = await ImportedAsync(db, passwordOnly: true);
+
+        Assert.Equal("auth.failed", (await a.Service.BeginLoginAsync("ada", "wrong password 123", TestAccounts.Ip)).Error!.Code);     // a wrong one: alike, and nothing changes
+        Assert.True((await a.Users.FindByIdAsync(id))!.Imported);
+
+        var begun = await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip, userAgent: "agent");
+        Assert.True(begun.Ok, begun.Error?.Code);
+        Assert.Null(begun.Value.Setup);                                                                    // no authenticator is forced
+        Assert.Null(begun.Value.StepToken);
+        Assert.Equal("member", (await a.WhoAsync(begun.Value.Done!.Token)).Roles[0]);
+        var person = (await a.Users.FindByIdAsync(id))!;
+        Assert.False(person.Imported);                                                                     // a normal person now
+        Assert.True(person.TotpConfirmed);
+        Assert.True(person.NoTotp);
+        Assert.StartsWith("argon2id$", person.PasswordHash);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes"));
+        Assert.True((await a.Service.BeginLoginAsync("ada", Old, TestAccounts.Ip)).Value.Done is not null);   // and the next sign-in is the normal one
     }
 }

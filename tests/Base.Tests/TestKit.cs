@@ -80,17 +80,20 @@ internal sealed class TestAccounts
     // one hasher for all tests: its warm-up (the dummy hash) is paid once
     private static readonly PasswordHasher Hasher = new();
 
-    public TestAccounts(TestDb db)
+    /// <param name="passwordOnly">The app signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 766).</param>
+    public TestAccounts(TestDb db, bool passwordOnly = false)
     {
+        _db = db;
+        var accountOptions = new AccountOptions("Test App", PasswordOnly: passwordOnly);
         Users = new UserStore(db.Data, new SecretBox(TestKeys.Key));
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
         SignInSteps = new SignInStepStore(db.Data);
         Devices = new RememberedDeviceStore(db.Data);
         Limiter = new LoginLimiter(Clock);
-        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, new AccountOptions("Test App"), Clock, NullLogger<AccountService>.Instance, changed: ChangeHooks);
+        Service = new AccountService(Users, Sessions, Hasher, Limiter, SetupCode, new EmergencyAccess(Clock), Audit, SignInSteps, Devices, accountOptions, Clock, NullLogger<AccountService>.Instance, changed: ChangeHooks);
         Invites = new InviteStore(db.Data, Clock);
-        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, new AccountOptions("Test App"), Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
+        People = new PeopleService(Users, Sessions, Devices, Invites, Hasher, Limiter, Audit, Roles, accountOptions, Clock, [], NullLogger<PeopleService>.Instance, changed: ChangeHooks);
         Import = new PeopleImport(Users, Roles, Audit, Clock, NullLogger<PeopleImport>.Instance);
         Hub = new HubAccounts(Users, Sessions, Audit, Roles, NullLogger<HubAccounts>.Instance);
     }
@@ -119,6 +122,15 @@ internal sealed class TestAccounts
         var finish = await Service.FinishSetupAsync(SetupCode.Value, user, Code(begin.Value.Secret), Ip, "test agent");
         Assert.True(finish.Ok, finish.Error?.Code);
         return (begin.Value.Secret, finish.Value.Token, begin.Value.Recovery);
+    }
+
+    private readonly TestDb _db;
+
+    /// <summary>A person who set no authenticator up (an app with <c>PasswordOnly</c> made them so, decision 766), made directly: confirmed, a placeholder key nobody knows, no recovery codes.</summary>
+    public async Task NoAuthenticatorPersonAsync(string name, string role = "member")
+    {
+        var made = await Users.CreateAsync(name, await HashAsync(Password), Totp.NewSecret(), confirmed: true, [], [role], replacePending: false);
+        await _db.ExecAsync("update users set no_totp = true where id = $1", made.Id);
     }
 
     /// <summary>Moves the clock to a fresh time step, so the next code is not the one already used.</summary>

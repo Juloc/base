@@ -10,7 +10,7 @@ namespace Base.Accounts;
 /// </summary>
 public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 {
-    private const string Columns = "id, name, password_hash, totp_secret, totp_confirmed, totp_last_step, roles, state, hub_sub, imported, imported_at";
+    private const string Columns = "id, name, password_hash, totp_secret, totp_confirmed, totp_last_step, roles, state, hub_sub, imported, imported_at, no_totp";
 
     private string Seal(Guid id, string secret) => Convert.ToBase64String(box.Encrypt(secret, id));
 
@@ -22,7 +22,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     }
 
     private UserRow Read(NpgsqlDataReader r) =>
-        new(r.GetGuid(0), r.GetString(1), r.GetString(2), Open(r.GetGuid(0), r.GetString(3)), r.GetBoolean(4), r.GetInt64(5), r.GetFieldValue<string[]>(6), r.GetString(7), r.TextOrNull(8), r.GetBoolean(9), r.IsDBNull(10) ? null : r.Time(10));
+        new(r.GetGuid(0), r.GetString(1), r.GetString(2), Open(r.GetGuid(0), r.GetString(3)), r.GetBoolean(4), r.GetInt64(5), r.GetFieldValue<string[]>(6), r.GetString(7), r.TextOrNull(8), r.GetBoolean(9), r.IsDBNull(10) ? null : r.Time(10), r.GetBoolean(11));
 
     /// <summary>True when an account exists that can sign in at all: one whose own sign-in is confirmed, a person of the central sign-in, or an imported person who is not blocked (their first sign-in sets the second factor up, decision 757). The first setup is open only while there is none (AUTH-09).</summary>
     public async Task<bool> AnyCanSignInAsync(CancellationToken ct = default) =>
@@ -110,11 +110,26 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public Task ReplaceTotpAsync(Guid id, string secret, IEnumerable<string> recoveryHashes, CancellationToken ct = default, Guid? keepSession = null, long lastStep = 0) =>
         db.InTransactionAsync(async (conn, tx) =>
         {
-            await conn.ExecAsync(tx, "update users set totp_secret = $2, totp_last_step = $3, totp_confirmed = true where id = $1", ct, id, Seal(id, secret), lastStep);
+            await conn.ExecAsync(tx, "update users set totp_secret = $2, totp_last_step = $3, totp_confirmed = true, no_totp = false where id = $1", ct, id, Seal(id, secret), lastStep);
             await conn.ExecAsync(tx, "delete from recovery_codes where user_id = $1", ct, id);
             await InsertRecoveryAsync(conn, tx, id, recoveryHashes, ct);
             await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and ($2::uuid is null or id <> $2)", ct, id, keepSession);
             await conn.ExecAsync(tx, "delete from remembered_devices where user_id = $1", ct, id);            // a new authenticator forgets every remembered device (AUTH-18)
+        }, ct);
+
+    /// <summary>
+    /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 766): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
+    /// False when the person is not a local, active one (any more) or has none.
+    /// </summary>
+    public Task<bool> RemoveTotpAsync(Guid id, Guid? keepSession, CancellationToken ct = default) =>
+        db.InTransactionAsync(async (conn, tx) =>
+        {
+            if (await conn.ExecAsync(tx, "update users set totp_secret = $2, totp_last_step = 0, no_totp = true where id = $1 and totp_confirmed and not no_totp and hub_sub is null and state = 'active'", ct, id, Seal(id, Totp.NewSecret())) != 1) return false;
+            await conn.ExecAsync(tx, "delete from recovery_codes where user_id = $1", ct, id);
+            await conn.ExecAsync(tx, "delete from sessions where user_id = $1 and ($2::uuid is null or id <> $2)", ct, id, keepSession);
+            await conn.ExecAsync(tx, "delete from remembered_devices where user_id = $1", ct, id);
+            await conn.ExecAsync(tx, "delete from sign_in_steps where user_id = $1", ct, id);
+            return true;
         }, ct);
 
     // ---- Managing people (PeopleService decides; these are the statements) ----
@@ -213,6 +228,15 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     /// <summary>The first code of the authenticator was right: the person is a normal one now (the flag goes, the code's time step is spent). False when somebody was faster or the person is not an imported one in setup.</summary>
     public async Task<bool> ConfirmImportedAsync(Guid id, long totpStep, CancellationToken ct = default) =>
         await db.ExecAsync("update users set totp_confirmed = true, imported = false, imported_at = null, totp_last_step = $2 where id = $1 and imported and not totp_confirmed and state = 'active' and totp_last_step < $2", ct, id, totpStep) == 1;
+
+    /// <summary>The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 766): the person is a normal one without an authenticator (the flag goes, no codes). False when somebody was faster or the person is not an imported one in setup.</summary>
+    public Task<bool> ConfirmImportedPasswordOnlyAsync(Guid id, CancellationToken ct = default) =>
+        db.InTransactionAsync(async (conn, tx) =>
+        {
+            if (await conn.ExecAsync(tx, "update users set totp_confirmed = true, no_totp = true, imported = false, imported_at = null, totp_last_step = 0 where id = $1 and imported and not totp_confirmed and state = 'active'", ct, id) != 1) return false;
+            await conn.ExecAsync(tx, "delete from recovery_codes where user_id = $1", ct, id);
+            return true;
+        }, ct);
 
     /// <summary>
     /// A stranger's registration, step 1 (decision 401): a person in the state "registering" with a password, an authenticator key (not confirmed) and recovery codes, in one transaction. Null when the name is taken (the unique index decides, also for two at once).
