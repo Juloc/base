@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
+
+- Look change, the owner's choice (decision 766): on a phone (up to 599 px) the step bar `.flow-steps` fits in one line without scrolling; done and coming steps show only their round mark (name stays for screen readers), the current step shows mark and name. Wide screens are unchanged. Nothing breaks.
+
 ## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
 
 - `b-dropdown` on a phone: the sheet opens without focusing its search field, so the keyboard no longer covers the list; a tap on the field (or a key typed on the button) still searches (decision 765). Nothing breaks.
