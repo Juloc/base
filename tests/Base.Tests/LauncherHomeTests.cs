@@ -38,9 +38,22 @@ public class LauncherHomeTests
     [Fact]
     public void Chosen_favourites_and_pinned_apps_are_what_shows()
     {
-        var html = Render(DeskState.Empty with { Favourites = ["b", "gone"], Pinned = ["c", "a"] }, Apps);
+        var html = Render(DeskState.Empty with { Favourites = ["b", "gone"], Pinned = ["c", "a"], Known = ["a", "b", "c", "d", "e", "f"] }, Apps);
         Assert.Equal(1, Tiles(html, "fav", "dock"));
         Assert.Equal(2, Tiles(html, "dock", "edge"));
+    }
+
+    [Fact]
+    public void An_app_the_person_has_not_seen_comes_at_the_end_of_an_arranged_grid_and_without_a_known_list_none_does()
+    {
+        var arranged = DeskState.Empty with { Favourites = ["b", "a"], Arranged = true };
+        var byId = Apps.ToDictionary(a => a.Id);
+        Assert.Equal(["b", "a", "d", "e", "f"], Launcher.HomeSet(arranged with { Pinned = ["c"] }, Apps, byId, "/").Shown);               // old desk: no Known, favourites, folders and pinned count as known, the rest is new once
+        Assert.Equal(["b", "a", "e", "f"], Launcher.HomeSet(arranged with { Known = ["a", "b", "c", "d"] }, Apps, byId, "/").Shown);       // new apps after the favourites, in the order of the list
+        Assert.Equal(["b", "a"], Launcher.HomeSet(arranged with { Known = ["a", "b", "c", "d", "e", "f"] }, Apps, byId, "/").Shown);      // a removed app stays removed
+        var folder = arranged with { Known = ["a", "b"], Folders = [new DeskFolder("F", ["c", "e"])] };
+        Assert.Equal(["b", "a", "d", "f"], Launcher.HomeSet(folder, Apps, byId, "/").Shown);                                               // a new app that is in a folder is not a second icon
+        Assert.Equal(6, Launcher.HomeSet(DeskState.Empty with { Known = [] }, Apps, byId, "/").Shown.Count);                              // a desk that shows everything is unchanged
     }
 
     [Fact]
@@ -81,7 +94,7 @@ public class LauncherHomeTests
     [Fact]
     public void An_arranged_desk_with_no_favourites_shows_an_empty_home_screen_not_every_app()
     {
-        var html = Render(DeskState.Empty with { Arranged = true, Pinned = ["c"] }, Apps);
+        var html = Render(DeskState.Empty with { Arranged = true, Pinned = ["c"], Known = ["a", "b", "c", "d", "e", "f"] }, Apps);
         Assert.Equal(0, Tiles(html, "fav", "dock"));
         Assert.Equal(1, Tiles(html, "dock", "edge"));
     }
@@ -105,7 +118,7 @@ public class LauncherHomeTests
     public void The_desktop_icons_are_the_phones_grid_and_folders_with_their_own_panel_ids()
     {
         var byId = Apps.ToDictionary(a => a.Id);
-        var state = DeskState.Empty with { Favourites = ["a", "b", "c"], Folders = [new DeskFolder("Work", ["a", "b"])] };
+        var state = DeskState.Empty with { Favourites = ["a", "b", "c"], Folders = [new DeskFolder("Work", ["a", "b"])], Known = ["a", "b", "c", "d", "e", "f"] };
         var (shown, folders) = Launcher.HomeSet(state, Apps, byId, "/", "dw-");
         Assert.Equal(["c"], shown);
         Assert.Single(folders);
