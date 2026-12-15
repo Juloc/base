@@ -31,7 +31,7 @@ public sealed class HubSignIn(HubSettingsStore settings, HubDirectory directory,
 
     /// <param name="confirm">set when a signed-in person of the hub confirms it is them (AUTH-15): the hub is asked to sign them in again
     /// (<c>prompt=login</c>, <c>max_age=0</c>), and afterwards the page goes to <paramref name="back"/></param>
-    /// <param name="silent">the silent sign-in (decision 758): the hub is asked with <c>prompt=none</c>, so it answers at once, with a code or with an error that says the person has to be asked (OpenID Connect, 3.1.2.6). State, PKCE, nonce and the cookie of the flow are
+    /// <param name="silent">the silent sign-in (decision 758): the hub is asked with <c>prompt=none</c>, so it answers at once, with a code or with an error that says the person has to be asked (OpenID Connect Core, the authentication request). State, PKCE, nonce and the cookie of the flow are
     /// the same. Never together with <paramref name="confirm"/>.</param>
     public async Task<Result<string>> BeginAsync(HttpContext ctx, HubConfirm? confirm = null, string? back = null, bool silent = false)
     {
