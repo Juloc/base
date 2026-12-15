@@ -189,8 +189,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         var caller = await scope.ResolveCallerAsync(read.Value, ctx.RequestAborted, renew || (read.Framed && HttpMethods.IsGet(request.Method) && RequestChecks.IsFrameNavigation(request)));
         if (scope.NewSessionToken is { } fresh)
         {
-            if (read.Framed) ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), fresh, Cookies.FramedOptions(request, TimeSpan.FromDays(Cookies.SessionDays)));
-            else ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), fresh, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+            Cookies.WriteSession(ctx.Response, request, app, fresh, read.Framed);
         }
         return caller;
     }
@@ -458,13 +457,15 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             case PageResult.Kind.Redirect:
                 if (result.SessionToken is { } session)
                 {
-                    if (result.Framed) ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), session, Cookies.FramedOptions(request, TimeSpan.FromDays(Cookies.SessionDays)));
-                    else ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), session, Cookies.Options(request, TimeSpan.FromDays(Cookies.SessionDays)));
+                    Cookies.WriteSession(ctx.Response, request, app, session, result.Framed);
+                    Cookies.ClearSignedOut(ctx.Response, request, app);          // a sign-in on purpose: the silent start may work again (decision 758)
                 }
                 else if (result.EndSession)
                 {
                     ctx.Response.Cookies.Append(Cookies.SessionName(app, request.IsHttps), "", Cookies.Options(request, TimeSpan.Zero));
                     ctx.Response.Cookies.Append(Cookies.FramedName(app, request.IsHttps), "", Cookies.FramedOptions(request, TimeSpan.Zero));         // both (decision 759)
+                    // a sign-out here (not the hub's, which ends the hub's session too) holds: no silent start again until a sign-in on purpose (decision 758)
+                    if (RequestChecks.IsLocalPath(result.To!)) ctx.Response.Cookies.Append(Cookies.SignedOutName(app, request.IsHttps), "1", Cookies.SignedOutOptions(request));
                     // nothing of the signed-out person stays in this browser (decision 615): storage (local and session storage, IndexedDB, service workers, Cache Storage) and the HTTP cache of this origin; the cookies stay (the device and language cookies belong to the device)
                     ctx.Response.Headers["Clear-Site-Data"] = "\"cache\", \"storage\"";
                     // the sign-in that follows speaks the language this device used (decision 553): a plain cookie of one of the app's languages, nothing else

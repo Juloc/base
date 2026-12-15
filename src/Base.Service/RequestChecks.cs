@@ -32,6 +32,45 @@ public static class Cookies
     public const int SilentMinutes = 2;
 
     /// <summary>
+    /// The marker of a person who signed out here on purpose (decision 758): while it is there, the sign-in page does not start the hub silently, so a sign-out holds. A cookie of the browser's session (no <c>Max-Age</c>): gone when the browser closes.
+    /// An explicit press of the hub's button, a password or passkey sign-in and a hand-over clear it. It holds nothing but its own name.
+    /// </summary>
+    public static string SignedOutName(AppId app, bool https) => Name(app, "signedout", https);
+
+    /// <summary>HttpOnly, SameSite=Lax (the sign-in page is reached from other sites too), Secure over https, no <c>Max-Age</c>.</summary>
+    public static CookieOptions SignedOutOptions(HttpRequest request) => new()
+    {
+        HttpOnly = true,
+        Secure = request.IsHttps,
+        SameSite = SameSiteMode.Lax,
+        Path = "/",
+        IsEssential = true,
+    };
+
+    /// <summary>The cookie that says a person came to be on the way of a window a frame opened (decision 759): set by the hub's way back of a flow that began for a frame, read by <c>/sign-in/window?frame=1</c>, which spends it. Lax, 120 seconds.</summary>
+    public static string FrameFlowName(AppId app, bool https) => Name(app, "frameflow", https);
+
+    public static CookieOptions FrameFlowOptions(HttpRequest request) => new()
+    {
+        HttpOnly = true,
+        Secure = request.IsHttps,
+        SameSite = SameSiteMode.Lax,
+        Path = "/",
+        MaxAge = TimeSpan.FromSeconds(120),
+        IsEssential = true,
+    };
+
+    /// <summary>Writes the session cookie of a session: the framed one for a framed session, else the normal one (a renewed value goes back to the cookie it came from, decision 759).</summary>
+    public static void WriteSession(HttpResponse response, HttpRequest request, AppId app, string token, bool framed) =>
+        response.Cookies.Append(framed ? FramedName(app, request.IsHttps) : SessionName(app, request.IsHttps), token, framed ? FramedOptions(request, TimeSpan.FromDays(SessionDays)) : Options(request, TimeSpan.FromDays(SessionDays)));
+
+    /// <summary>Clears the marker of a sign-out (a person signs in on purpose).</summary>
+    public static void ClearSignedOut(HttpResponse response, HttpRequest request, AppId app)
+    {
+        if (request.Cookies.ContainsKey(SignedOutName(app, request.IsHttps))) response.Cookies.Delete(SignedOutName(app, request.IsHttps), SignedOutOptions(request));
+    }
+
+    /// <summary>
     /// The framed session cookie (AUTH-02, decision 759): HttpOnly, over https Secure and with the prefix <c>__Host-</c>, <c>SameSite=None</c> and <c>Partitioned</c>: the browser keeps it apart for each top-level site, so the desk of the hub gets its own and no
     /// other site that frames the app can see it. It is made only by the hand-over (<c>/sign-in/frame</c>) and written again only on a frame navigation.
     /// </summary>

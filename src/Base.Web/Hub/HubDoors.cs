@@ -86,6 +86,7 @@ internal static class HubDoors
         if (await OwnFormAsync(ctx) is not { } form) return Results.Empty;
         var next = HubSignIn.SafePath(OneOf(form, "next"));
         var begun = await hub.BeginAsync(ctx, null, next);
+        Cookies.ClearSignedOut(ctx.Response, ctx.Request, ctx.RequestServices.GetRequiredService<AppId>());          // a press of the button is a sign-in on purpose (decision 758)
         if (IsFrameWindow(next)) SecurityHeaders.KeepOpener(ctx);
         // a failure goes back to the sign-in page with the code of its text: the own form still works whatever the hub does
         return begun.Ok ? Landing(ctx, begun.Value) : SeeOther(WithQuery("/sign-in", ("hub_error", ShownCode(begun.Error!)), ("next", next)));

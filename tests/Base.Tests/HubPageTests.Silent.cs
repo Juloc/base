@@ -152,6 +152,34 @@ public partial class HubPageTests
         Assert.Null(StartAppKit.SetCookie(off, Guard).Value);
     }
 
+    [Fact]
+    public async Task A_sign_out_here_holds_no_silent_start_until_a_sign_in_on_purpose()
+    {
+        await using var w = await World.CreateAsync();
+        var local = await w.Kit.AddPersonAsync("local person", "member");
+        // a person of this app (a password) signs out: the page sets the marker
+        var out1 = await w.Http.SendAsync(w.Kit.Post("/sign-out", local, local.FormToken, []), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.SeeOther, out1.StatusCode);
+        var (marker, header) = StartAppKit.SetCookie(out1, "startapp_signedout");
+        Assert.False(string.IsNullOrEmpty(marker));
+        Assert.Contains("httponly", header!, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=lax", header, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("max-age", header, StringComparison.OrdinalIgnoreCase);              // the browser's session
+        Assert.DoesNotContain("expires", header, StringComparison.OrdinalIgnoreCase);
+        // with the marker the sign-in page shows itself, no 302 (without it the same visit is silent)
+        var held = await SendAsync(w, Browser(w, "/sign-in", cookie: "startapp_signedout=1"));
+        Assert.Equal(HttpStatusCode.OK, held.StatusCode);
+        Assert.Equal(HttpStatusCode.Found, (await SendAsync(w, Browser(w, "/sign-in"))).StatusCode);
+        // a press of the hub's button clears it
+        var press = await w.Http.SendAsync(w.Kit.Post(HubPaths.Begin, null, null, [], extra: ("Cookie", "startapp_signedout=1")), TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, press.StatusCode);
+        Assert.Equal("", StartAppKit.SetCookie(press, "startapp_signedout").Value);
+        // a sign-out of a person of the hub goes to the hub and sets no marker (the hub ends its own session, so the next silent try asks nobody)
+        var anna = await w.SignInAsync("sub-anna", "member", "anna", "sid-a");
+        var hubOut = await w.Http.SendAsync(w.Kit.Post("/sign-out", new TestPerson(Guid.Empty, anna.Session!, await w.FormTokenAsync("sid-a")), await w.FormTokenAsync("sid-a"), []), TestContext.Current.CancellationToken);
+        Assert.Null(StartAppKit.SetCookie(hubOut, "startapp_signedout").Value);
+    }
+
     // ---- an app in a frame of another site (decision 759) ----
 
     [Fact]
