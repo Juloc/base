@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
+
+- `b-dropdown` on a phone: the sheet opens without focusing its search field, so the keyboard no longer covers the list; a tap on the field (or a key typed on the button) still searches (decision 765). Nothing breaks.
+
 ## 2.0.1-dev.28 (on dev; the release will be 2.0.1)
 
 - **`b-dropdown` gets a second line, a quiet badge and group headers (decision 764).** `Choice` has three more optional words of the data, `Sub`, `Badge` and `Group`; `FormSelect` writes `data-sub` and `data-badge` on the `<option>` and equal `Group` values next to each other as one `<optgroup label>` (all encoded like the label; new `Tag.Optgroup`, `Attr.Label`). Without script it is the native select and the option text is the label alone. With script `Dropdown.js` shows the sub as a smaller second line (in the list and on the button), the badge as the kit's `.badge` at the right, and a group as `role="group"` with a header that is no entry: the keys skip it, search matches label and sub across groups and hides the header of a group with nothing left. Rows with a sub stay 42 px and grow to two lines. No change for apps that do not set the new words (`Choice` stays source compatible).
