@@ -446,4 +446,36 @@ public class AccountServiceTests
         Assert.False((await strict.Users.FindByNameAsync("jul"))!.NoTotp);
         Assert.Equal((long)RecoveryCodes.Count, await db2.ScalarAsync<long>("select count(*) from recovery_codes"));
     }
+
+    [Fact]
+    public async Task Turning_PasswordOnly_off_ends_the_sessions_of_people_without_an_authenticator_and_does_not_count_them_as_admins()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var on = new TestAccounts(db, passwordOnly: true);
+        var (_, token, _) = await on.SetUpAsync();                                    // the only administrator ...
+        Assert.True((await on.Service.RemoveTotpAsync(await on.WhoAsync(token), TestAccounts.Password, TestAccounts.Ip)).Ok);     // ... has no authenticator
+        await on.NoAuthenticatorPersonAsync("ada");
+        token = (await on.Service.BeginLoginAsync("jul", TestAccounts.Password, TestAccounts.Ip, userAgent: "agent")).Value.Done!.Token;
+        Assert.Equal(1L, await on.Users.CountActiveAdminsAsync());
+        Assert.False(await on.Service.SetupNeededAsync());
+
+        // the app starts again with the option OFF
+        Assert.Equal(2, await on.Users.ApplyPasswordOnlyAsync(false));
+        var off = new TestAccounts(db);
+        Assert.Null(await off.Sessions.ResolveAsync(token, rotate: false));            // the open session ended
+        Assert.Equal(0L, await off.Users.CountActiveAdminsAsync());                   // no administrator who can sign in (AUTH-12)
+        Assert.False(await off.Users.AnyCanSignInAsync());
+        Assert.True(await off.Service.SetupNeededAsync());                            // so the first setup (AUTH-09, and the emergency access, AUTH-16) opens
+        Assert.Equal("auth.failed", (await off.Service.BeginLoginAsync("jul", TestAccounts.Password, TestAccounts.Ip)).Error!.Code);
+
+        // a new administrator is made by the setup code and the people without an authenticator are NOT replaced as unfinished tries
+        var begin = await off.Service.BeginSetupAsync(off.SetupCode.Value, "root", TestAccounts.Password, TestAccounts.Ip);
+        Assert.True(begin.Ok, begin.Error?.Code);
+        Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from users where no_totp"));
+
+        // with the option ON again they come back (a new session is made by the password, the old one does not revive)
+        Assert.Equal(2, await off.Users.ApplyPasswordOnlyAsync(true));
+        Assert.Null(await on.Sessions.ResolveAsync(token, rotate: false));
+        Assert.NotNull((await on.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip)).Value.Done);
+    }
 }

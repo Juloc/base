@@ -43,7 +43,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         var id = Ids.New();                                    // the id is part of the encrypted value, it must exist before the insert
         await db.InTransactionAsync(async (conn, tx) =>
         {
-            if (replacePending) await conn.ExecAsync(tx, "delete from users where not totp_confirmed and state = 'active' and hub_sub is null and not imported", ct);
+            if (replacePending) await conn.ExecAsync(tx, "delete from users where not totp_confirmed and state = 'active' and hub_sub is null and not imported and not no_totp", ct);
             await conn.ExecAsync(tx, "insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values ($1, $2, $3, $4, $5, $6)", ct,
                 id, name, passwordHash, Seal(id, totpSecret), confirmed, roles);
             await InsertRecoveryAsync(conn, tx, id, recoveryHashes, ct);
@@ -118,6 +118,21 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         }, ct);
 
     /// <summary>
+    /// Makes the rows say what the app's option says, once at every start (<c>BaseAppOptions.PasswordOnly</c>, decision 767; the one place the option meets the data, so every query that asks <c>totp_confirmed</c> follows it): a person without an authenticator
+    /// (<c>no_totp</c>) is one who can sign in only while the option is on. With it OFF their <c>totp_confirmed</c> goes false: they no longer count as able to sign in (not for the first setup, not as an administrator, AUTH-09, AUTH-12), their sessions and tokens end, and
+    /// the setup code or the emergency access (AUTH-16) opens when nobody else is left. With it ON again the rows come back as they were (their sessions and tokens do not). The passkey path is not touched, but it asks the same flag (<see cref="UserRow.CanSignInLocally"/>), so such a person has no passkey sign-in while the option is off. Returns how many rows changed.
+    /// </summary>
+    public Task<int> ApplyPasswordOnlyAsync(bool on, CancellationToken ct = default) =>
+        db.InTransactionAsync(async (conn, tx) =>
+        {
+            if (on) return await conn.ExecAsync(tx, "update users set totp_confirmed = true where no_totp and not totp_confirmed and state in ('active', 'blocked')", ct);
+            const string Who = "select id from users where no_totp and totp_confirmed";
+            await conn.ExecAsync(tx, $"delete from sessions where user_id in ({Who})", ct);
+            await conn.ExecAsync(tx, $"update access_tokens set revoked_at = now() where revoked_at is null and user_id in ({Who})", ct);
+            return await conn.ExecAsync(tx, "update users set totp_confirmed = false where no_totp and totp_confirmed", ct);
+        }, ct);
+
+    /// <summary>
     /// Takes the authenticator away (<c>BaseAppOptions.PasswordOnly</c>, decision 767): the key becomes a new placeholder nobody knows, the recovery codes go, every session except <paramref name="keepSession"/> ends and every remembered device and open step is forgotten (AUTH-10, AUTH-18).
     /// False when the person is not a local, active one (any more) or has none.
     /// </summary>
@@ -140,7 +155,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     /// <summary>The statement of <see cref="ListAsync"/>, for the 1.0 service that reads the list on the request's read connection.</summary>
     internal const string ListSql = PersonSelect + PersonFrom + " where " + NotUnfinished + " order by lower(u.name)";
 
-    private const string NotUnfinished = "u.state <> 'registering' and not (u.state = 'active' and not u.totp_confirmed and u.hub_sub is null and not u.imported)";
+    private const string NotUnfinished = "u.state <> 'registering' and not (u.state = 'active' and not u.totp_confirmed and u.hub_sub is null and not u.imported and not u.no_totp)";
 
     /// <summary>
     /// A page of the same list for the 1.0 page of the people, with the end of each person's open invitation as the last column, in ONE statement: the rows after a name ($2, in lower case), at most $3 of them, by name. $1 is the time now.

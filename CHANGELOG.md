@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.31 (on dev; the release will be 2.0.1)
 
-- `BaseAppOptions.PasswordOnly` (default `false`, decision 767, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and neither the invitation (the password finishes it) nor the first sign-in of an imported person forces one; the account adds or removes it (with the current password). New texts `account.totp_add`, `account.totp_none`, `account.totp_remove*`, `invite.intro_password`, `history.totp.removed`, `err.totp.*`, `err.invite.order` (en and de). New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.
+- `BaseAppOptions.PasswordOnly` (default `false`, decision 767, AUTH-06): an app can let a right name and password alone sign a person in without a second factor (for an app that must work without a hub); a person who set an authenticator up is still asked for its code, and neither the invitation (the password finishes it) nor the first sign-in of an imported person forces one; the account adds or removes it (with the current password). New texts `account.totp_add`, `account.totp_none`, `account.totp_remove*`, `invite.intro_password`, `history.totp.removed`, `err.totp.*`, `err.invite.order` (en and de). With the option off again, people without an authenticator no longer count as able to sign in (applied at every start). New migration `031_password_only.sql` (`users.no_totp`). Every app that does not set the option behaves as before. Nothing breaks.
 
 ## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
 

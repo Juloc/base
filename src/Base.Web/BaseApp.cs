@@ -247,6 +247,10 @@ public static class BaseApp
         var info = app.Services.GetRequiredService<AppInfo>();
         log.LogInformation("{Name} {Version} (base {Base})", info.Name, info.Version, info.BaseVersion);
         await Database.MigrateWithRetryAsync(app.Services.GetRequiredService<Migrator>(), log);
+        // a person without an authenticator can sign in only while BaseAppOptions.PasswordOnly is on: the rows follow the option at every start (decision 767)
+        var passwordOnly = app.Services.GetRequiredService<AccountOptions>().PasswordOnly;
+        var passwordOnlyChanged = await app.Services.GetRequiredService<UserStore>().ApplyPasswordOnlyAsync(passwordOnly);
+        if (passwordOnlyChanged > 0) log.LogWarning("PasswordOnly is {State}: {Count} person(s) without an authenticator changed (they can sign in only while it is on).", passwordOnly, passwordOnlyChanged);
         await app.Services.GetRequiredService<InstallLink>().RunAsync();         // install.json of the data folder, once and deleted at once (decision 370); it never throws
         await app.Services.GetRequiredService<EmergencyOpener>().RunAsync();        // a file "emergency" of the data folder opens the emergency access for 30 minutes and is deleted at once (decision 384); it never throws
 
