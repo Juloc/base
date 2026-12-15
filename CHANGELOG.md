@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.34 (on dev; the release will be 2.0.1)
+
+- **Behaviour change for apps (decision 771):** `BaseAppOptions.Embeddable` is now **on by default**, so every app opens in the window of the connected JulOS hub without a code change. Framing is still allowed for the connected hub's active origin alone; with no hub linked or the hub switched off the app says `frame-ancestors 'none'` as before, and the pages that are never framed (sign-in, connect, the pages that hand out a key) stay `DENY`. **An app that relied on never being framed sets `Embeddable = false`.** SEC-01, the guide and the contract say so.
+- `GET /api/about` has a new field `connect` (decision 772): `{ "back": "/connect/back", "roles": ["admin", "member"], "scopes": ["ai", "signin", "notify"] }` (the return path of the app's connect, the roles it sends as `signin_roles`, and the rights it may ask the hub for, its declared `HubScopes` included). It is exactly what the app's own connect page sends and shows, so a hub's store that reads it connects the app with the same return address and role set and a reconnect asks nothing extra. Public and cached like the rest of about; readers ignore it if they do not know it.
+
 ## 2.0.1-dev.33 (on dev; the release will be 2.0.1)
 
 - New part `AppLead(name, symbol)` (decision 770, KIT-04): an app's themed icon (the symbol of the kit's icon set, or the first letter of the name for a null or unknown symbol) as the lead of a `ListRow`, also in `ListVariant.Tiles`, where it stays at the start of the tile instead of the corner (own class `app-lead`, the tiles rule leaves it). It writes the existing `AppIcon`. Catalogue example "Tiles with app icons".

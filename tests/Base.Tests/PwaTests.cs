@@ -20,7 +20,7 @@ public class PwaTests
         await using var docked = await StartAppKit.StartAsync(db, options: o => o with { Dock = true, Embeddable = true });
         var m = JsonDocument.Parse(await docked.Client.GetStringAsync("/manifest.webmanifest")).RootElement;
         Assert.Equal(JsonValueKind.True, m.GetProperty("base_dock").ValueKind);
-        Assert.Throws<InvalidOperationException>(() => Describe.Check(StartAppHost.Options with { Dock = true }));      // the pills go to the hub that frames the app
+        Assert.Throws<InvalidOperationException>(() => Describe.Check(StartAppHost.Options with { Dock = true, Embeddable = false }));      // the pills go to the hub that frames the app
     }
 
     [Fact]

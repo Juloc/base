@@ -651,7 +651,7 @@ public sealed class OpenWidget(ReadCounts counts) : Widget
 ```
 
 2. Declare it once in `BaseAppOptions.Widgets`: `new WidgetInfo("open", new Localized("Open tasks", "Offene Aufgaben"), [WidgetSize.Small, WidgetSize.Wide], "/widgets/open", Permissions.Session)`. `/api/about` tells id, name, sizes and path (never the permission).
-3. Set `Embeddable = true` so the connected hub may frame the page (the same site as the hub, as for a window).
+3. `Embeddable` is on by default, so the connected hub may frame the page (the same site as the hub, as for a window); an app that sets it to `false` is never framed.
 
 The widget page has no shell, a transparent background and one box of the exact tile size (`wg-page`): use the kit's parts (`RowList` with `ListVariant.Dense`, `Meter`, `Spark`, `d-big` for a big number), keep a part's height inside the box, and give it no scroll. The text is the person's language through `Texts` as on every page. Your own desk (an app with `Desk`) lists its widgets with `WidgetCatalog.Own(options, c)`; a hub reads another app's with `WidgetCatalog.FromAbout(appId, appName, origin, about.widgets, language)` and passes both lists as `DeskFrame.WidgetCatalog` (the origin of the other app must be in `Frames`, else the tile is a link). The desk page also passes `WidgetsOpen = c.Query("widgets") == "1"` for the picker, and posts go to `ChangeDesk` as for the other changes of the desk.
 
@@ -659,7 +659,7 @@ The widget page has no shell, a transparent background and one box of the exact 
 
 An app that runs in a window of the hub's desk can ask the desk for another window of its own (for Remote: one per session) and set the title of its window. The desk shows them grouped under the app's icon in the taskbar, with the list of their titles. Three steps:
 
-1. Declare it once: `Dock = true` in `BaseAppOptions` (it needs `Embeddable = true`; the start stops otherwise). The page then loads `dock.js` itself and names the desk's origin, taken from the hub the app is connected to, in `<meta name="base-desk">`; nothing is sent when the page is not framed.
+1. Declare it once: `Dock = true` in `BaseAppOptions` (it needs `Embeddable`, which is on by default; the start stops when it is set to `false`). The page then loads `dock.js` itself and names the desk's origin, taken from the hub the app is connected to, in `<meta name="base-desk">`; nothing is sent when the page is not framed.
 2. Ask from the page's script:
 
 ```js

@@ -27,10 +27,10 @@ public partial class HubPageTests
 
         public HttpClient Http => Kit.Client;
 
-        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = false, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null)
+        public static async Task<World> CreateAsync(bool configure = true, bool enabled = true, bool embeddable = true, bool connect = false, bool withAdmin = true, bool dock = false, string[]? openerPaths = null)
         {
             var db = await TestDb.CreateAsync(migrate: false);
-            var kit = await StartAppKit.StartAsync(db, options: embeddable || connect || openerPaths is not null ? o => { if (embeddable) o = o with { Embeddable = true, Dock = dock }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; } : null);
+            var kit = await StartAppKit.StartAsync(db, options: o => { o = o with { Embeddable = embeddable, Dock = dock }; if (openerPaths is not null) o = o with { OpenerPaths = openerPaths }; return connect ? o with { Connect = new Base.Accounts.ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] } } : o; });
             var hub = await TestHub.StartAsync();
             var w = new World { Db = db, Kit = kit, Hub = hub, Admin = withAdmin ? await kit.AddRealPersonAsync("root", "admin") : null! };
             if (configure) await w.ConfigureAsync(enabled);
@@ -677,9 +677,40 @@ public partial class HubPageTests
     }
 
     [Fact]
+    public async Task An_app_with_the_default_options_is_framed_by_the_connected_hub_alone_and_by_nobody_without_a_hub()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db);                    // not a line about Embeddable: on by default
+        Assert.True(kit.App.Services.GetRequiredService<BaseAppOptions>().Embeddable);
+        var admin = await kit.AddRealPersonAsync("root", "admin");
+        var none = await kit.Client.SendAsync(kit.Get("/", admin.Token), ct);       // no hub linked: nobody frames
+        Assert.Contains("frame-ancestors 'none'", none.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("DENY", none.Headers.GetValues("X-Frame-Options").Single());
+        await using var w = await World.CreateAsync();                             // a hub linked: it alone
+        var page = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), ct);
+        Assert.Contains("frame-ancestors " + w.Hub.Url + ";", page.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.False(page.Headers.Contains("X-Frame-Options"));
+    }
+
+    [Fact]
+    public async Task About_tells_the_hub_how_the_app_wants_to_be_connected_exactly_as_its_connect_page_asks()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { HubScopes = ["vault", "hosts"] });
+        var about = JsonDocument.Parse(await kit.Client.GetStringAsync("/api/about", TestContext.Current.CancellationToken)).RootElement.GetProperty("connect");
+        Assert.Equal("/connect/back", about.GetProperty("back").GetString());
+        Assert.Equal(BeginConnectAsk.ReturnPath, about.GetProperty("back").GetString());
+        var roles = kit.App.Services.GetRequiredService<Base.Accounts.AppRoles>().All.Select(r => r.Key);
+        Assert.Equal(roles, about.GetProperty("roles").EnumerateArray().Select(e => e.GetString()));          // the list the connect page sends as signin_roles
+        Assert.Equal(["ai", "signin", "notify", "vault", "hosts"], about.GetProperty("scopes").EnumerateArray().Select(e => e.GetString()));
+        Assert.Equal(3, about.EnumerateObject().Count());                                                       // nothing beyond back, roles and scopes
+    }
+
+    [Fact]
     public async Task An_app_that_does_not_allow_it_is_never_framed_even_with_a_hub()
     {
-        await using var w = await World.CreateAsync();
+        await using var w = await World.CreateAsync(embeddable: false);
         var page = await w.Http.SendAsync(w.Kit.Get("/", w.Admin.Token), TestContext.Current.CancellationToken);
         Assert.Contains("frame-ancestors 'none'", page.Headers.GetValues("Content-Security-Policy").Single());
         Assert.Equal("DENY", page.Headers.GetValues("X-Frame-Options").Single());
