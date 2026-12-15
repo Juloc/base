@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -2353,4 +2354,164 @@ public class ConnectTests
         Assert.Contains("hook.burnt", await x.HistoryAsync());
     }
 
+    // ---- the granter widens a live link (decision 775) ----
+
+    /// <summary>Runs the service WidenConnect as a person (a scope of its own, the way a page or the JSON door would).</summary>
+    private static async Task<Result<ConnectedApp>> WidenAsync(World w, string token, string origin, params string[] scopes)
+    {
+        var sp = w.Kit.App.Services;
+        await using var scope = new RequestScope(sp.GetRequiredService<DataSources>(), sp.GetRequiredService<ICallerReader>(), sp.GetRequiredService<ISessionGate>(), sp.GetRequiredService<Permissions>());
+        await scope.ResolveCallerAsync(token, World.Ct);
+        return await scope.Run(sp.GetRequiredService<WidenConnect>(), new ConnectWidenInput(origin, scopes), World.Ct);
+    }
+
+    private const string CalOrigin = "https://cal.example";
+
+    private static Task<string> ScopesOfAsync(World w) => w.Db.ScalarAsync<string>("select array_to_string(scopes, ',') from connected_apps where origin = $1", CalOrigin);
+
+    [Fact]
+    public async Task Widen_adds_only_the_rights_this_app_offers_never_removes_and_ignores_an_unknown_one()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        await w.ConnectAsync();
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+
+        // an unknown right and a right already held change nothing
+        var none = await WidenAsync(w, w.Admin.Token, CalOrigin, "other.thing", "demo.read");
+        Assert.Equal(ErrorKind.NotFound, none.Error!.Kind);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+
+        // an offered one is added next to the unknown one that is dropped; what was held stays
+        var done = await WidenAsync(w, w.Admin.Token, CalOrigin, "other.thing", "demo.write", "demo.write");
+        Assert.True(done.Ok);
+        Assert.Equal(["demo.read", "demo.write"], done.Value!.Scopes);
+        Assert.Equal("demo.read,demo.write", await ScopesOfAsync(w));
+    }
+
+    [Fact]
+    public async Task Widen_refuses_a_right_the_app_does_not_declare_and_a_request_that_is_not_valid()
+    {
+        await using var w = await World.CreateAsync(new ConnectOptions { Scopes = [new("demo.read", "connect.scope.demo")] });
+        await w.ConnectAsync();
+        Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Error!.Kind);          // a right of another app of the family is not this app's to give
+        Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, CalOrigin, "DEMO.WRITE", "demo.*", " demo.write")).Error!.Kind);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.Equal(400, (int)(await WidenAsync(w, w.Admin.Token, CalOrigin)).Error!.Kind);                                    // no right named
+        Assert.Equal(400, (int)(await WidenAsync(w, w.Admin.Token, "not an origin", "demo.read")).Error!.Kind);
+        Assert.Equal(400, (int)(await WidenAsync(w, w.Admin.Token, CalOrigin + "/path", "demo.read")).Error!.Kind);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task Widen_changes_nothing_and_answers_not_found_for_an_unknown_or_a_taken_back_origin()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, "https://nobody.example", "demo.write")).Error!.Kind);
+        var (key, _) = await w.ConnectAsync();
+        Assert.Equal(HttpStatusCode.NoContent, (await w.UnlinkAsync(key)).StatusCode);                                           // the app unlinks itself: the row stays, taken back
+        Assert.Equal(ErrorKind.NotFound, (await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Error!.Kind);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.Equal(1, await w.Db.ScalarAsync<long>("select count(*) from connected_apps"));
+        Assert.Equal(0, await w.Db.ScalarAsync<long>("select count(*) from connected_apps where revoked_at is null"));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+
+        // the store says null, not an error
+        var store = w.Kit.App.Services.GetRequiredService<ConnectStore>();
+        await using var conn = await w.Db.Data.OpenConnectionAsync(World.Ct);
+        await using var tx = await conn.BeginTransactionAsync(World.Ct);
+        Assert.Null(await store.WidenAsync(SqlTx.Over(conn, tx), CalOrigin, ["demo.write"], World.Ct));
+        Assert.Null(await store.WidenAsync(SqlTx.Over(conn, tx), "https://nobody.example", ["demo.write"], World.Ct));
+    }
+
+    [Fact]
+    public async Task Widen_keeps_the_key_and_a_call_with_it_now_passes_a_check_that_needs_the_new_right()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync();
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        var hash = await w.Db.ScalarAsync<string>("select key_hash from connected_apps");
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.Null(await apps.CheckAsync(key, "demo.write", World.Ct));
+
+        Assert.True((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);
+
+        Assert.Equal(hash, await w.Db.ScalarAsync<string>("select key_hash from connected_apps"));                                // the same key, not a new one
+        Assert.NotNull(await apps.CheckAsync(key, "demo.read", World.Ct));
+        Assert.NotNull(await apps.CheckAsync(key, "demo.write", World.Ct));
+    }
+
+    [Fact]
+    public async Task Widen_writes_one_history_line_with_the_rights_before_and_after_and_never_a_key()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        var (key, _) = await w.ConnectAsync();
+        Assert.True((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);
+        var lines = (await w.HistoryAsync()).Split('\n').Where(l => l.StartsWith("connect.widen", StringComparison.Ordinal)).ToArray();
+        var line = Assert.Single(lines);
+        Assert.Contains("root", line);                                                                                            // the person who did it
+        Assert.Contains("(https://cal.example)", line);
+        Assert.Contains("scopes demo.read -> demo.read,demo.write", line);
+        Assert.DoesNotContain(key, await w.HistoryAsync());
+    }
+
+    [Fact]
+    public async Task Widen_tells_OnChanged_the_rights_before_and_after_and_a_throwing_hook_undoes_the_widen()
+    {
+        var seen = new List<Change>();
+        var fail = new[] { false };
+        await using var w = await World.CreateAsync(Watching(seen, fail));
+        var (key, _) = await w.ConnectAsync();
+        var apps = w.Kit.App.Services.GetRequiredService<ConnectedApps>();
+        seen.Clear();
+
+        fail[0] = true;
+        var broke = await Record.ExceptionAsync(async () => { await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write"); });
+        Assert.NotNull(broke);                                                                                                    // the failure of the hook is the failure of the change
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.Null(await apps.CheckAsync(key, "demo.write", World.Ct));
+        Assert.DoesNotContain("connect.widen", await w.HistoryAsync());
+
+        fail[0] = false;
+        seen.Clear();
+        Assert.True((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);
+        var change = Assert.Single(seen);
+        Assert.Equal(CalOrigin, change.Origin);
+        Assert.Equal(["demo.read"], change.Before);
+        Assert.Equal(["demo.read", "demo.write"], change.After);
+
+        // nothing new: the hook is not called
+        seen.Clear();
+        Assert.False((await WidenAsync(w, w.Admin.Token, CalOrigin, "demo.write")).Ok);
+        Assert.Empty(seen);
+    }
+
+    [Fact]
+    public async Task Widen_needs_the_permission_of_the_settings_and_a_session()
+    {
+        await using var w = await World.CreateAsync(World.Two);
+        await w.ConnectAsync();
+        var member = await w.Kit.AddPersonAsync("mia", "member");
+        Assert.Equal(ErrorKind.Forbidden, (await WidenAsync(w, member.Token, CalOrigin, "demo.write")).Error!.Kind);
+        Assert.Equal(ErrorKind.Unauthorized, (await WidenAsync(w, "no-such-session", CalOrigin, "demo.write")).Error!.Kind);
+        Assert.Equal("demo.read", await ScopesOfAsync(w));
+        Assert.Equal(BasePermissions.Settings, new WidenConnect(null!).Info.Permission);
+    }
+
+    [Fact]
+    public async Task Widen_is_never_an_AI_tool_and_asks_no_Really_by_the_choice_of_the_owner()
+    {
+        var info = new WidenConnect(null!).Info;
+        Assert.NotNull(typeof(WidenConnect).GetCustomAttribute<NoToolAttribute>(false));                                          // marked with its reason (TOOL-04)
+        Assert.Null(typeof(WidenConnect).GetCustomAttribute<ToolAttribute>(false));
+        Assert.False(ToolMarks.IsTool(typeof(WidenConnect)));
+        Assert.Equal(Danger.Critical, info.Danger);                                                                               // so it is never a tool even if someone marks it
+        Assert.NotNull(ToolMarks.NeverBecause(typeof(WidenConnect), info));
+        Assert.Null(info.StepUp);                                                                                                 // one tap, 15 December 2026 (AUTH-15)
+        Assert.Empty(ToolMarks.Unmarked([new WidenConnect(null!)]));
+        await using var w = await World.CreateAsync(World.Two);
+        Assert.Single(w.Kit.App.Services.GetServices<IService>().OfType<WidenConnect>());                                         // it is registered
+        ToolMarks.Verify(w.Kit.App.Services.GetServices<IService>());                                                              // the start's own check holds with it
+    }
 }

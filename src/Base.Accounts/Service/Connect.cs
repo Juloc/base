@@ -154,3 +154,25 @@ public sealed class RevokeConnectedApp(ConnectStore store, AuditStore audit) : S
         return new None();
     }
 }
+
+/// <summary>
+/// The granter adds rights the app itself declares to a live link (a tap on a tile of the store): no reconnect, no new key, no write to the tables by the app (decision 775). It is a critical step by its danger (it hands out rights, so it is never a tool,
+/// TOOL-04) but asks no "Really?": the owner of the family chose one tap on 15 December 2026 for a right the app declared, and it is the one exception of AUTH-15. What may be added is decided in <see cref="ConnectStore.WidenAsync"/>: only a live link, only
+/// rights this app offers, never a removal. An unknown or taken-back origin, or nothing new that is allowed, is not found. The history gets <c>connect.widen</c> with the rights before and after, in the same transaction as the change and the granter's hook.
+/// </summary>
+[NoTool("it hands out rights, so it is never a tool (TOOL-04)")]
+public sealed class WidenConnect(ConnectStore store) : Service<ConnectWidenInput, ConnectedApp>
+{
+    public override ServiceInfo Info => new(Op.Write, BasePermissions.Settings) { Danger = Danger.Critical };
+
+    protected override Error? Validate(ConnectWidenInput input)
+    {
+        var v = new Validator();
+        if (input.Origin is not { Length: > 0 and <= 200 } || ConnectRules.UriProblem(input.Origin) is not null || ConnectRules.OriginOf(input.Origin) != input.Origin) v.Fail("origin", Validator.NotValid);
+        if (input.Scopes is not { Length: > 0 and <= 32 } || input.Scopes.Any(s => string.IsNullOrEmpty(s) || s.Length > 100)) v.Fail("scopes", Validator.NotValid);
+        return v.Error;
+    }
+
+    protected override async ValueTask<Result<ConnectedApp>> Run(Call<ConnectWidenInput> c) =>
+        await store.WidenAsync(c.Tx, c.In.Origin, c.In.Scopes, c.Ct, c.Caller.Name, c.Client.Address) is { } app ? app : Error.NotFound("connect.widen_none", "There is no live link of this app, or it holds these rights already.");
+}

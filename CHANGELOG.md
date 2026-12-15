@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.37 (on dev; the release will be 2.0.1)
+
+- **A hub can add rights to a live link (decision 775):** new `ConnectStore.WidenAsync(tx, origin, addScopes, ct)` and the service `WidenConnect` (permission of the settings, `[NoTool]`, no "Really?": the owner's choice of 15 Dec, one exception of AUTH-15). Only a live link of that origin, only rights this app offers (`ConnectOptions.Scopes`), only additions; the key is unchanged; one history line `connect.widen` with the rights before and after; `OnChanged` runs in the same transaction. No change for apps that do not call it.
+
 ## 2.0.1-dev.36 (on dev; the release will be 2.0.1)
 
 - **"People" is an area of the admin settings, no place of the app's menu any more (decision 774, the owner: "Das ist doch der Admin-Einstellung").** Whoever may manage people (`BasePermissions.People`, the role admin always) finds it under the settings, group System, next to Installation and Connections, with or without a hub; nothing is hidden or removed, the address `/people` stays. Look change in every app at its next sync; an app that named `/people` in its own places keeps its own.
