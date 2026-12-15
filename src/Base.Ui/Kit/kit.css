@@ -697,6 +697,10 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 .selection-bar .btn:focus-visible { outline-color: var(--bg); }
 body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { display: none; }
 @media (min-width: 900px) { .action-bar, .float-bar, .selection-bar { bottom: var(--s5); left: calc(var(--side-w) + var(--s3)); } }
+/* the foot bar of a step flow (FootBar): the first action left, the text between, the main action right; the spacer keeps the page's last line clear of it */
+.foot-bar { width: 100%; justify-content: space-between; }
+.foot-bar .action-bar-text { text-align: center; }
+.foot-bar-space { height: calc(var(--s7) + var(--s5)); }
 
 /* ---------- pieces of pages (0.4, steps 4 and 5; ui/parts.js) ---------- */
 /* a white panel: table, chart, feed, folding card */

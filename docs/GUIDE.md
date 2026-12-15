@@ -983,6 +983,8 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 
 **Settings inside the app's menu (decision 488, UI-12).** An app's `/settings` page writes `new SettingsAreas()` (the areas as sections, personal first, then Administration); a place can stand under another one (`Place.Parent`); a page under the settings gets the way back to `/settings` from the frame; `new ActionBar(...) { Pill = true, ShowOnChangeOf = "form-id" }` shows Save and Cancel only after a change.
 
+**The foot of a step flow (decision 767).** `new FootBar(text, back, main)` (`text` may be null) at the end of a step's page: the first action left ("Back"), the text between, the step's main action right. It stands fixed above the tab pill on a phone and at the foot of the content on a wide screen, the frame leaves it in place (an `ActionBar` goes into the top bar), and its spacer lets the last line scroll clear. Only for a flow whose main button must always be visible.
+
 **Page actions in the head on a computer (decision 489, widened by decision 748).** Every `ActionBar` of a page stands in the page head at the right of the title on a computer (`InHeadWide` is no longer needed) and in the top bar on a phone; the bar floats at the bottom only while rows are chosen (`SelectionForm`), on a computer. On a phone the selection turns the top bar into the selection bar: clear, "n selected", the actions as icons, the rest behind the three dots.
 
 **The foot of a dialog (decision 490).** Delete as a danger button in the first group of the foot, Cancel and the main button in the second: one row on every width.

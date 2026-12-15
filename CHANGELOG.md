@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.30 (on dev; the release will be 2.0.1)
 
+- New part `FootBar(IComponent? text, params IComponent[] actions)` for the foot of a step flow (decision 767): first action left (Zurück), optional text in the middle, the main action right; fixed above the tab pill on a phone, at the foot of the content on a wide screen, never moved into the top bar by the frame, with a spacer so the last line scrolls clear (classes `foot-bar`, `foot-bar-space` in kit.css). Apps replace their own copies of this bar. Nothing breaks.
 - Look change, the owner's choice (decision 766): on a phone (up to 599 px) the step bar `.flow-steps` fits in one line without scrolling; done and coming steps show only their round mark (name stays for screen readers), the current step shows mark and name. Wide screens are unchanged. Nothing breaks.
 
 ## 2.0.1-dev.29 (on dev; the release will be 2.0.1)
