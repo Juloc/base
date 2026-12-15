@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.36 (on dev; the release will be 2.0.1)
+
+- **"People" is an area of the admin settings, no place of the app's menu any more (decision 774, the owner: "Das ist doch der Admin-Einstellung").** Whoever may manage people (`BasePermissions.People`, the role admin always) finds it under the settings, group System, next to Installation and Connections, with or without a hub; nothing is hidden or removed, the address `/people` stays. Look change in every app at its next sync; an app that named `/people` in its own places keeps its own.
+
 ## 2.0.1-dev.35 (on dev; the release will be 2.0.1)
 
 - A new app appears by itself on the wall and the phone's home screen, also for a person who arranged their grid before (decision 773): new setting `desk.known` (`DeskState.Known`, the app ids the person had at their last save; none in desks stored before: there the favourites, folder apps and pinned apps count as known and every other app shows once at the end); `Launcher.HomeSet` appends every app that is not known, in no folder and not already shown to the end of an arranged grid; every `ChangeDesk` save first makes such an app a favourite and then stores all current apps as known, so an icon the person removed stays removed. Needs `DeskOptions.Apps`; nothing breaks, nothing to do in an app.
