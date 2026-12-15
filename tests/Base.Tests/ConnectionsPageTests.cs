@@ -339,8 +339,8 @@ public class ConnectionsPageTests
         Assert.DoesNotContain(TestAiHub.Key, (await w.VisitAsync()).Html);
         // a key without the press asks "Really?" on the same page and nothing of it is stored; the address alone needs none
         var keyBefore = await w.StoredAsync("ai.app_key");
-        var asked = await w.PostUnpressedAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key + "x"));
-        Assert.True(StartAppKit.IsReally(asked.Response, asked.Html));
+        var keyAsked = await w.PostUnpressedAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url), ("own_key", TestAiHub.Key + "x"));
+        Assert.True(StartAppKit.IsReally(keyAsked.Response, keyAsked.Html));
         Assert.Equal(keyBefore, await w.StoredAsync("ai.app_key"));
         Assert.Equal(Page, StartAppKit.Location((await w.PostAsync("own-save", ("ai_own", "1"), ("own_url", w.Ai.Url))).Response));
         // a bad address stands at its own field and stores nothing new

@@ -498,10 +498,10 @@ public class ConnectAskTests
         };
         foreach (var (name, fields, words) in bad)
         {
-            var (r, html) = await w.PressAsync("/settings/connect", "connect.ask", [("do", "start"), .. fields]);
+            var (r, badHtml) = await w.PressAsync("/settings/connect", "connect.ask", [("do", "start"), .. fields]);
             Assert.True(r.StatusCode == HttpStatusCode.UnprocessableEntity, $"{name}: {(int)r.StatusCode}");
-            Assert.False(StartAppKit.IsReally(r, html), name);
-            Assert.Contains(words, StartAppKit.Plain(html));
+            Assert.False(StartAppKit.IsReally(r, badHtml), name);
+            Assert.Contains(words, StartAppKit.Plain(badHtml));
             Assert.Equal(1, await w.AsksAsync());                                               // the one of the press above, nothing new
             Assert.Equal(1, await w.PressesAsync("connect.ask"));
         }
