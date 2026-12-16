@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
+
+- **A list row with a tag and a button no longer breaks on a phone or in a narrow column:** where its list is narrower than 560 px (a phone, or a narrow column on a wide screen) a `ListRow` whose end holds a `Badge` and a button (or a `row-end`) wraps: the text keeps the line beside the tile, the tag goes under the text, the button to its right. Before, the text column shrank to one letter a line and the button ran past the edge. The catalogue's "Rows with meters, links and tags" shows such a row. Nothing to change in apps.
+
 ## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
 - **An app can set its own backup retention and a folder target cleans its stale temporary files (decision 799):** new `RetentionPolicy(KeepDays, NewestKept, EveryInWindow)` and `BackupRetention.ToDelete(sets, now, policy)` (the call without a policy is unchanged); new `FolderTarget.CleanLeftoversAsync(olderThan, ct)` deletes only its own old `<name>.tmp` files, never follows a link, and returns the count.
