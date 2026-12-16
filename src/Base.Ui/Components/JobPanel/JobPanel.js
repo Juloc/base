@@ -56,6 +56,7 @@ class BJob extends HTMLElement {
       const began = Date.now();
       try {
         const u = new URL(poll, location.origin);
+        if (u.origin !== location.origin) { this.#done = true; return; }   // the poll part is of this origin only
         u.searchParams.set('since', String(this.#seq));
         u.searchParams.set('wait', String(WAIT_S));
         const r = await fetch(u, { method: 'GET', credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });

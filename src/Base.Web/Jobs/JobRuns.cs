@@ -204,13 +204,13 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
         if (Interlocked.Increment(ref _waiting) > 64) { Interlocked.Decrement(ref _waiting); return null; }
         try
         {
-            var until = DateTime.UtcNow + wait;
+            var until = clock.GetUtcNow() + wait;
             while (!ct.IsCancellationRequested)
             {
                 var signal = _signal.Task;                    // taken BEFORE looking, so an event between the look and the wait is not lost
                 var found = await news(ct);
                 if (found is not null) return found;
-                var left = until - DateTime.UtcNow;
+                var left = until - clock.GetUtcNow();
                 if (left <= TimeSpan.Zero) return null;
                 await Task.WhenAny(signal, Task.Delay(left < TimeSpan.FromSeconds(2) ? left : TimeSpan.FromSeconds(2), ct)).ConfigureAwait(false);
             }

@@ -120,7 +120,7 @@ internal static partial class CatalogueExamples
             foreach (var e in events) view.Apply(e);
             return view;
         }
-        var t = DateTimeOffset.UtcNow;
+        var t = new DateTimeOffset(2026, 1, 5, 9, 0, 0, TimeSpan.Zero);   // a made-up time: the panels are demo states
         JobEvent Pull(long seq) => new(seq, t, "step", "pull", "running");
         JobEvent Done(long seq, string step) => new(seq, t, "step", step, "done");
         // a step runs and says how far it is: the bar is the weighted share of all steps

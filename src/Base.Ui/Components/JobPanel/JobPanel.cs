@@ -39,6 +39,9 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
         DataWait = Attr.Data("t-wait"), DataFail = Attr.Data("t-fail"), DataSkip = Attr.Data("t-skip"), DataCheck = Attr.Data("check"), DataAlert = Attr.Data("alert");
     private readonly string _then = Local(then, nameof(then)), _retry = Local(retry, nameof(retry));
     /// <summary>False: the panel shows the view as it is and asks nothing (a picture of a state, as in the catalogue). Default true.</summary>
+    /// <summary>The time the page is written, from the app's TimeProvider (CODE-05): the gap line says what is left of the gap; null says the whole gap (the script counts down).</summary>
+    public DateTimeOffset? Now { get; init; }
+
     public bool Live { get; init; } = true;
 
     private readonly StepJobView? _view;
@@ -116,7 +119,7 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
         var running = view.State == "running";
         var pct = (int)Math.Round(view.Fraction * 100, MidpointRounding.AwayFromZero);
         h.Open(Tag.BJob);
-        var left = view.Gap is { } gap ? Math.Max(1, (int)Math.Ceiling(gap.Seconds - (DateTimeOffset.UtcNow - gap.Since).TotalSeconds)) : 0;     // what is left of the gap now: the page may be written long after the event
+        var left = view.Gap is { } gap ? Math.Max(1, (int)Math.Ceiling(gap.Seconds - ((Now ?? gap.Since) - gap.Since).TotalSeconds)) : 0;     // what is left of the gap now: the page may be written long after the event
         if (running)
         {
             if (Live) h.Set(DataPoll, _poll!);
