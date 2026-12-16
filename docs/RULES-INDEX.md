@@ -178,7 +178,7 @@ How to use: find the number here, then read only that rule: `grep -n 'AUTH-03 ' 
 
 - UI-01 (GUIDE) One look: graphite, black and white; colour only for states (green, yellow, red).
 - UI-02 (GUIDE) Dense like a desktop program on a computer, as today on a phone; both are checked.
-- UI-03 (GUIDE) Airy but never empty: air between groups, not inside; no half-empty card.
+- UI-03 (GUIDE) Airy but never empty: air between groups, not inside; no half-empty card; cards in one row have the same...
 - UI-04 (GUIDE) Spacing uses the steps 4, 8, 12, 16, 24 and 32 px only (or a token).
 - UI-05 (GUIDE) One edge: heading, label, field, hint and rows share the left and right edge.
 - UI-06 (GUIDE) Nothing sticks out of its box or the screen.
