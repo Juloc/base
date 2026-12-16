@@ -4,9 +4,12 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.43 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.44 (on dev; the release will be 2.0.1)
 
 - **Parts in other assemblies (decision 791):** new `BaseAppOptions.PartAssemblies` (default empty, no change for an app that does not set it): the base scans each listed assembly like the app's own for services, tools, pages, parts, texts and embedded files, in the order base, parts, app; a duplicate path, service, tool, file or text key stops the start naming both assemblies; migrations are not scanned.
+
+## 2.0.1-dev.43 (on dev; the release will be 2.0.1)
+
 - **A person of the central sign-in takes their plain name once it is free (decision 786):** at the next central sign-in of an active hub person the wanted name is worked out as at creation; when it differs (a local account of that name was deleted, so "x-2" can become "x", or the name changed at the hub) and is free, the person is renamed by one guarded update (`UserStore.TryRenameHubPersonAsync`) and the history gets `person.renamed` with the old and new name. A taken name keeps the current one, silently. A local account is never renamed. Nothing breaks.
 
 ## 2.0.1-dev.42 (on dev; the release will be 2.0.1)
