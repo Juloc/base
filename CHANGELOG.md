@@ -4,9 +4,13 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.55 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.56 (on dev; the release will be 2.0.1)
 
 - **An apply step whose name wraps keeps a normal line distance:** the name and the state have a 24 px line and 4 px above it instead of a 32 px line, so the first line still meets the middle of the mark and a second line no longer stands 32 px below the first.
+
+## 2.0.1-dev.55 (on dev; the release will be 2.0.1)
+
+- **The narrow list row of 2.0.1-dev.53 also wraps when its button is a `PostButton`:** the rule now sees a button inside the row's own `<form>` as well as a direct one and a `row-end`. An app that put the form into a `row-end` only for this may take it out again. The catalogue's row posts now.
 
 ## 2.0.1-dev.54 (on dev; the release will be 2.0.1)
 
