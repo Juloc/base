@@ -20,6 +20,7 @@
 # (rows for the test account, run with psql once the account exists; "select id from users limit 1" is its person).
 # The app is walked with script and without it (PAGE-01), with the time and the counts of every page read from its headers. In the base repository the files of the start app lie in its project
 # folder (walkthrough-pages.txt, walkthrough-seed.sql); a line of the pages file may hold "{{select ...}}" for an id from the seed.
+# WALK_ONLY=<text> walks only the pages whose name holds it (and the cases of --styles); WALK_BEHAVE=<text> runs only the behaviours whose name holds it (and runs them also with WALK_ONLY).
 # WALK_PROJECT names the app's project folder when the script cannot tell; WALK_CHROME the browser; WALK_BUILT=1 skips the build; WALK_DOCKER_ARGS more arguments for the docker run of the throwaway PostgreSQL (a label of the caller).
 # Exit code 0: nothing found. 1: faults (listed). 2: the walkthrough itself failed. 3: it cannot run here (no Chromium or no Docker).
 set -uo pipefail
