@@ -48,6 +48,8 @@ mkdir -p "$work"; res="$(mktemp -d)"; trap 'rm -rf "$res"' EXIT
 # the commits are the owner'"'"'s own, from his git identity (the noreply address, C-06); LIFT_AUTHOR_NAME and LIFT_AUTHOR_EMAIL override it
 aname="${LIFT_AUTHOR_NAME:-$(git config --global user.name)}"; aemail="${LIFT_AUTHOR_EMAIL:-$(git config --global user.email)}"
 [ -n "$aname" ] && [ -n "$aemail" ] || { echo "error: no git identity: set user.name and user.email (the noreply address) or LIFT_AUTHOR_NAME and LIFT_AUTHOR_EMAIL" >&2; exit 2; }
+# a commit in 29 public repositories must never carry a private address: only GitHub's noreply form (or example.com in the script's own test)
+case "$aemail" in *@users.noreply.github.com|*@example.com) ;; *) echo "error: the git identity is no noreply address; set user.email (or LIFT_AUTHOR_EMAIL) to the GitHub noreply address" >&2; exit 2 ;; esac
 ident=(-c "user.name=$aname" -c "user.email=$aemail" -c commit.gpgsign=false)
 
 visibility() { if [ -n "${LIFT_VISIBILITY_CMD:-}" ]; then "$LIFT_VISIBILITY_CMD" "$1"; else gh repo view "$1" --json visibility --jq .visibility; fi; }
