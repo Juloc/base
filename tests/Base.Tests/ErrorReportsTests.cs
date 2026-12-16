@@ -51,6 +51,7 @@ public class ErrorReportsTests
                     app.MapGet("/down/{n}", (string n) => Results.StatusCode(503));
                 });
             var w = new World { Db = db, Kit = kit, Hub = await TestNotifyHub.StartAsync() };
+            if (reports) await w.Sender.FirstLook;     // the look of the host at its start is over: it cannot flip the link under a test (it ran against the empty database and could land after ours)
             w.Sender.Paused = true;                    // the loop of the host stays out of the way: a test sends by hand, at the moment it chooses
             if (scopes is not null) await w.ConnectAsync(scopes);
             await w.Sender.RefreshAsync(Ct);          // what the loop does at its start and at every round
