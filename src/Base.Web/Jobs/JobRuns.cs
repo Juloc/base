@@ -233,7 +233,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     /// <summary>As <see cref="ListAsync"/>, but only the runs of the app itself (an update, an import): the runs whose actor is a person are left out. This is what the door of the hub gets.</summary>
     public Task<JobRunList> ListAppRunsAsync(long cursor = 0, CancellationToken ct = default) => ListCoreAsync(cursor, true, ct);
 
-    // The cursor is a number from a sequence that a trigger hands out under a lock held until the commit (migration 009): a change that is visible is never followed by a smaller one that is still to come, so the cursor loses nothing.
+    // The cursor is a number from a sequence that a trigger hands out under a lock held until the commit (migration 010): a change that is visible is never followed by a smaller one that is still to come, so the cursor loses nothing.
     private async Task<JobRunList> ListCoreAsync(long cursor, bool appOnly, CancellationToken ct)
     {
         await ExpireOnReadAsync(ct);
