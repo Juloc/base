@@ -10,7 +10,7 @@ public sealed record SetupState(bool Started, bool Dismissed, IReadOnlyList<stri
 }
 
 /// <summary>
-/// The logic of the guided setup, pure so it is tested without a page (decision 792): which step is next, how many are done, when the setup is finished and what the stored state may say. A step is open while it is neither done (the live check) nor skipped.
+/// The logic of the guided setup, pure so it is tested without a page (decision 796): which step is next, how many are done, when the setup is finished and what the stored state may say. A step is open while it is neither done (the live check) nor skipped.
 /// Keys in a stored state that no step has any more are ignored, so an app may rename or remove a step without breaking the state.
 /// </summary>
 public static partial class SetupPlan

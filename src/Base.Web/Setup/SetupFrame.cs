@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Base.Web;
 
 /// <summary>
-/// The guided setup of an app (decision 792): reads and writes the state (one installation setting, no table), asks the live checks of the steps and answers the page pipeline (<see cref="IShellSetup"/>). A singleton; it is there in every app, the steps are empty when the app declares none.
+/// The guided setup of an app (decision 796): reads and writes the state (one installation setting, no table), asks the live checks of the steps and answers the page pipeline (<see cref="IShellSetup"/>). A singleton; it is there in every app, the steps are empty when the app declares none.
 /// </summary>
 internal sealed class SetupFrame(BaseAppOptions options, SettingsStore store, IServiceProvider root, ILogger<SetupFrame> log) : IShellSetup
 {

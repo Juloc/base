@@ -3,7 +3,7 @@ using Base.Core;
 namespace Base.Web;
 
 /// <summary>
-/// One step of the guided setup an app declares (<see cref="BaseAppOptions.Setup"/>, decision 792): the first administrator is led through the steps at <c>/setup/steps</c>, may skip those that allow it and comes back to them later.
+/// One step of the guided setup an app declares (<see cref="BaseAppOptions.Setup"/>, decision 796): the first administrator is led through the steps at <c>/setup/steps</c>, may skip those that allow it and comes back to them later.
 /// </summary>
 /// <param name="Key">Lower-case letters, digits and dashes; unique among the steps. It is what the stored state and the address <c>?step=</c> name.</param>
 /// <param name="Title">The heading of the step.</param>

@@ -3,7 +3,7 @@ using Base.Service;
 namespace Base.Ui;
 
 /// <summary>
-/// What the page pipeline asks of an app's guided setup (decision 792); registered only by an app that declares steps. The pipeline stays free of the app's options: it asks, the setup answers.
+/// What the page pipeline asks of an app's guided setup (decision 796); registered only by an app that declares steps. The pipeline stays free of the app's options: it asks, the setup answers.
 /// </summary>
 public interface IShellSetup
 {

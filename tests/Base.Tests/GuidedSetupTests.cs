@@ -5,7 +5,7 @@ using Base.Web;
 namespace Base.Tests;
 
 /// <summary>
-/// The guided setup (decision 792): the pure logic (next step, count, finished, skip, unknown stored keys), the check of the declaration at the start, and the pages on the start app: administrators only, the form token, skip and the end page, the banner and its hiding. Throwaway values only.
+/// The guided setup (decision 796): the pure logic (next step, count, finished, skip, unknown stored keys), the check of the declaration at the start, and the pages on the start app: administrators only, the form token, skip and the end page, the banner and its hiding. Throwaway values only.
 /// </summary>
 public class GuidedSetupTests
 {

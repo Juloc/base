@@ -28,7 +28,7 @@ public static class StartAppHost
         Files = new FilesOptions(),
         // the one setting of the list: the person's own filter, which is also the default of the "open only" choice
         Settings = [SettingRule.Bool("items.hideDone", SettingScope.Person)],
-        // the guided setup (decision 792): two steps, the second may be put off; the first is done when a second person exists, the second when the address of the site is set
+        // the guided setup (decision 796): two steps, the second may be put off; the first is done when a second person exists, the second when the address of the site is set
         Setup =
         [
             new("people", new Localized("Invite a person", "Eine Person einladen"), new Localized("The list is better with company. Invite someone who may read and write entries.", "Die Liste ist zu zweit besser. Lade jemanden ein, der Einträge lesen und schreiben darf."), "/people/new", false,

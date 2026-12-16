@@ -7,7 +7,7 @@ using Base.Ui;
 namespace Base.Web.Pages;
 
 /// <summary>
-/// The guided setup of the app (decision 792, modelled on the first setup of the family's finance app): a step bar, the step at hand as one card (title, text, "Öffnen", "Erledigt, weiter", and "Überspringen" when the step allows it) and, when every step is done or put off,
+/// The guided setup of the app (decision 796, modelled on the first setup of the family's finance app): a step bar, the step at hand as one card (title, text, "Öffnen", "Erledigt, weiter", and "Überspringen" when the step allows it) and, when every step is done or put off,
 /// an end card that lists the steps that were put off. Only for whoever may change the settings of the installation (the role admin always); the page exists only for an app that declares <see cref="BaseAppOptions.Setup"/>. Every press is a form post with the token (SEC-04)
 /// that the server checks again as the administrator. The address is <c>/setup/steps</c>: <c>/setup</c> belongs to the first account.
 /// </summary>
