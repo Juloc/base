@@ -19,6 +19,9 @@ namespace Base.Web.Pages;
 [Page("/invite/{token}", PageAttribute.Public, MaxBody = 8192)]
 internal sealed class InvitePage(CheckInvite check, BeginInvite begin, FinishInvite finish, FinishInvitePasskey finishPasskey, BaseAppOptions options, DoorBrand brand, AppInfo app, AppRoles roles, PasskeySite passkeys, TimeProvider clock) : Page
 {
+    /// <summary>The value of <c>step</c> that the passkey button's form posts (the same word as its mode).</summary>
+    private const string PasskeyStep = "passkey";
+
     private InviteInfo? _info;
     private SetupStart? _started;
     private string[]? _codes;
@@ -40,7 +43,7 @@ internal sealed class InvitePage(CheckInvite check, BeginInvite begin, FinishInv
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
         var token = _token = TokenOf(c);
-        if (form.Get("step") == "passkey")
+        if (form.Get("step") == PasskeyStep)
         {
             // the passkey was made by the script of the page: the link finishes with it and the person is signed in; the recovery codes are the answer of this post, shown once
             var made = await c.Run(finishPasskey, new FinishInvitePasskeyInput(token, form.Get("credential")));
@@ -115,9 +118,10 @@ internal sealed class InvitePage(CheckInvite check, BeginInvite begin, FinishInv
             var body = new List<IComponent>();
             // the passkey is the first way where the app has an address for it (AUTH-17); its button is shown by script only, so without script the card is the password form (PAGE-01)
             if (withPasskey)
-                body.Add(new Form(Address, new HiddenField("step", "passkey"), new HiddenField("credential", ""), new Passkey(PasskeyMode.Invite) { Token = _token, DividerKey = "auth.or" }) { Layout = "auth-form" });
+                body.Add(new Form(Address, new HiddenField("step", PasskeyStep), new HiddenField("credential", ""), new Passkey(PasskeyMode.Invite) { Token = _token, DividerKey = "auth.or" }) { Layout = "auth-form" });
+            var goKey = withPasskey ? "invite.password_instead" : "common.next";
             body.Add(new Form(Address, new FormControl("password", "auth.password", Form, ControlKind.Password).LabelHidden("invite.password_placeholder").Hints("new-password").Reveal().Required().NoEcho().Autofocus(),
-                new Button(withPasskey ? "invite.password_instead" : "common.next", withPasskey ? ButtonKind.Outline : ButtonKind.Primary) { Wide = true }) { Layout = "auth-form" });
+                new Button(goKey, withPasskey ? ButtonKind.Outline : ButtonKind.Primary) { Wide = true }) { Layout = "auth-form" });
             page.Add(new AuthCard(brand.Mark, "invite.title", new Intro(_info?.User ?? "", app.Name, roles, _info?.Role, introKey), Form.Problem, withPasskey ? 0 : 1, withPasskey ? 0 : 2, [.. body]));
             return;
         }

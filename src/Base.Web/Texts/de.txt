@@ -252,6 +252,7 @@ history.login.ok = Angemeldet
 history.login.failed = Anmeldung fehlgeschlagen
 history.logout = Abgemeldet
 history.password.changed = Passwort geändert
+history.password.added = Passwort hinzugefügt
 history.totp.changed = Authenticator neu eingerichtet
 history.totp.removed = Authenticator entfernt
 history.session.ended = Gerät abgemeldet

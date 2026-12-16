@@ -252,6 +252,7 @@ history.login.ok = Signed in
 history.login.failed = Sign-in failed
 history.logout = Signed out
 history.password.changed = Password changed
+history.password.added = Password added
 history.totp.changed = Authenticator set up again
 history.totp.removed = Authenticator removed
 history.session.ended = Device signed out
