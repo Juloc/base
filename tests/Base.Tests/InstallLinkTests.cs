@@ -332,9 +332,10 @@ public class InstallLinkTests
         Assert.Equal(HttpStatusCode.SeeOther, page.StatusCode);
         Assert.Equal("/sign-in", page.Headers.Location!.OriginalString);                                         // the page is not offered
 
-        var post = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Post, "/setup", ("code", TestKeys.SetupCode), ("user", "intruder"), ("password", TestAccounts.Password)), TestContext.Current.CancellationToken);
+        var post = await w.Kit.Client.SendAsync(Page(w.Kit, HttpMethod.Post, "/setup", ("step", "account"), ("code", TestKeys.SetupCode), ("user", "intruder"), ("password", TestAccounts.Password)), TestContext.Current.CancellationToken);
         var html = await post.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.DoesNotContain("aria-label=\"Step 2 of 2\"", html);
+        Assert.DoesNotContain("name=\"password\"", html);
         Assert.Equal(0, await w.PeopleAsync());                                                                  // the right code made nobody
 
         // the same through the service of the logic, the way the 0.x door calls it

@@ -522,3 +522,6 @@ wakeask.progress = Waking up
 wakeask.steps = Steps of waking up
 wakeask.meter = {value} s of about {max} s
 wakeask.error = It did not wake up. Try again later.
+zonepick.label = Time zone
+zonepick.hint = Choose the time zone you live in.
+zonepick.found = {zone} detected. You can change it.

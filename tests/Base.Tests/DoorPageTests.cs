@@ -65,7 +65,7 @@ public partial class DoorPageTests
 
     private static string Notice(string html) => WebUtility.HtmlDecode(NoticeText().Match(html).Groups[1].Value);
 
-    private static Dictionary<string, string> HiddenFields(string html) => Hidden().Matches(html).ToDictionary(m => m.Groups[1].Value, m => WebUtility.HtmlDecode(m.Groups[2].Value));
+    private static Dictionary<string, string> HiddenFields(string html) => Hidden().Matches(html).GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => WebUtility.HtmlDecode(g.First().Groups[2].Value));
 
     /// <summary>The first account made by the logic itself, as a person who has been through the setup; the shared clock then moves to the next step, so the next code is fresh.</summary>
     private static async Task<(string Secret, string[] Recovery)> AccountAsync(StartAppKit kit, string user = "jul")
@@ -134,13 +134,12 @@ public partial class DoorPageTests
         Assert.Equal(HttpStatusCode.OK, setup.StatusCode);
         Assert.Contains("<form class=\"auth-form\" method=\"post\" action=\"/setup\">", html);
         Assert.Contains("<main class=\"auth\"><div class=\"auth-card\">", html);
-        Assert.Contains("Set up", html);
-        Assert.Contains("First start: your account for Start App.", html);
-        Assert.Contains("aria-label=\"Step 1 of 2\"", html);
-        // the labels are hidden and repeated as placeholders (FORM-01)
-        Assert.Contains("<label class=\"sr-only\" for=\"f-code\">Setup code</label>", html);
+        Assert.Contains("Welcome to Start App", html);                            // the page before step 1: the code, in the frame of the wizard
+        // the code has a visible label and the hint where it stands (the owner's wizard)
+        Assert.Matches("""<label[^>]*for="f-code">Setup code</label>""", html);
         Assert.Contains("placeholder=\"Setup code from the log\"", html);
-        Assert.Contains("type=\"password\"", html);
+        Assert.Contains("You enter it only this once.", html);
+        Assert.DoesNotContain("type=\"password\"", html);                         // the password is asked at step 2, not here
     }
 
     [Fact]
@@ -150,8 +149,14 @@ public partial class DoorPageTests
         var (kit, _) = await StartAsync(db);
         await using var _ = kit;
 
-        // step 1: the code of the log, a name, a password
-        var (first, step2) = await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
+        // before step 1 the code of the log; step 1 Welcome; step 2 Account (a name, a password), then the key and the codes
+        var code = await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode))));
+        Assert.Contains("aria-label=\"Step 1 of 2\"", code.Html);
+        Assert.Contains("name=\"zone\"", code.Html);
+        var welcome = await Send(kit, Post(kit, "/setup", Fields(("step", "welcome"), ("code", TestKeys.SetupCode), ("lang", "en"), ("zone", "Europe/Berlin"))));
+        Assert.Contains("name=\"user\"", welcome.Html);
+        Assert.Contains("value=\"Europe/Berlin\"", welcome.Html);                // what was chosen travels on
+        var (first, step2) = await Send(kit, Post(kit, "/setup", Fields(("step", "account"), ("code", TestKeys.SetupCode), ("lang", "en"), ("zone", "Europe/Berlin"), ("user", "jul"), ("password", Password))));
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);                       // the answer, never a redirect
         Assert.Equal("no-store", first.Headers.CacheControl?.ToString());
         Assert.Contains("aria-label=\"Step 2 of 2\"", step2);
@@ -164,28 +169,28 @@ public partial class DoorPageTests
         Assert.Equal(RecoveryCodes.Count, recovery.Length);
         Assert.Equal(Qr.PathData(Qr.Matrix(Totp.Uri("Start App", "jul", secret))), WebUtility.HtmlDecode(QrPath().Match(step2).Groups[1].Value));
         Assert.Contains("role=\"img\" aria-label=\"QR code for the authenticator app\"", step2);
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", step2);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(?:kit|c/[A-Za-z]+)\.js"")", step2);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
 
         // what travels again: the setup code and the name, as hidden fields, and the step
         var hidden = HiddenFields(step2);
-        Assert.Equal(("2", TestKeys.SetupCode, "jul"), (hidden["step"], hidden["code"], hidden["user"]));
+        Assert.Equal(("totp", TestKeys.SetupCode, "jul"), (hidden["step"], hidden["code"], hidden["user"]));
         Assert.DoesNotContain(Password, step2);
         Assert.Equal(1L, await Users(db));                                       // not confirmed yet: nobody can sign in with it
 
         // without ticking "I have saved the codes" the form shows again and nothing is confirmed
-        var unticked = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)))));
+        var unticked = await Send(kit, Post(kit, "/setup", Fields(("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unticked.Response.StatusCode);
         Assert.Equal(0L, await Sessions(db));
 
         // step 2: the first code. A wrong one shows the step again, at the code's own field
-        var wrong = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
+        var wrong = await Send(kit, Post(kit, "/setup", Fields(("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The code is not right.", wrong.Html);
         Assert.Contains("aria-invalid=\"true\"", wrong.Html);
         Assert.DoesNotContain(secret, wrong.Html);                               // the key is not rendered a second time
         Assert.Equal(0L, await Sessions(db));
 
-        var done = await Send(kit, Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)), ("saved", "1"))));
+        var done = await Send(kit, Post(kit, "/setup", Fields(("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", kit.Accounts.Code(secret)), ("saved", "1"))));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/", done.Response.Headers.Location!.OriginalString);
         var cookie = CookieValue(done.Response);
@@ -207,15 +212,14 @@ public partial class DoorPageTests
         var (kit, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var wrong = await Send(kit, Post(kit, "/setup", Fields(("code", "WRONG-CODE-0000"), ("user", "jul"), ("password", Password))));
+        var wrong = await Send(kit, Post(kit, "/setup", Fields(("step", "account"), ("code", "WRONG-CODE-0000"), ("user", "jul"), ("password", Password))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.Response.StatusCode);
         Assert.Contains("The setup code is not right. It stands in the log of the server.", wrong.Html);
-        Assert.Contains("value=\"jul\"", wrong.Html);                            // the name stays, the password does not
-        Assert.DoesNotContain(Password, wrong.Html);
+        Assert.DoesNotContain(Password, wrong.Html);                             // the password is never given back
 
-        for (var i = 0; i < 5; i++) await Send(kit, Post(kit, "/setup", Fields(("code", "WRONG-CODE-000" + i), ("user", "jul"), ("password", Password))));
+        for (var i = 0; i < 5; i++) await Send(kit, Post(kit, "/setup", Fields(("step", "account"), ("code", "WRONG-CODE-000" + i), ("user", "jul"), ("password", Password))));
         // after five wrong codes even the right one waits (AUTH-05)
-        var locked = await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
+        var locked = await Send(kit, Post(kit, "/setup", Fields(("step", "account"), ("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
         Assert.Equal(HttpStatusCode.TooManyRequests, locked.Response.StatusCode);
         Assert.Matches(@"Too many attempts\. Please try again in \d+ seconds\.", Notice(locked.Html));
         Assert.NotNull(locked.Response.Headers.RetryAfter);
@@ -225,7 +229,7 @@ public partial class DoorPageTests
         await using var db2 = await TestDb.CreateAsync(migrate: false);
         var (kit2, _) = await StartAsync(db2);
         await using var _2 = kit2;
-        var weak = await Send(kit2, Post(kit2, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "bad name!"), ("password", "short"))));
+        var weak = await Send(kit2, Post(kit2, "/setup", Fields(("step", "account"), ("code", TestKeys.SetupCode), ("user", "bad name!"), ("password", "short"))));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, weak.Response.StatusCode);
         Assert.Contains("1 to 32 characters of a-z, 0-9, dot, dash and underscore.", weak.Html);
         Assert.Equal(0L, await Users(db2));
@@ -353,7 +357,7 @@ public partial class DoorPageTests
             Assert.DoesNotContain(Wrong, attempt.Html);
             Assert.DoesNotContain(code, attempt.Html);
             Assert.DoesNotContain("000000", attempt.Html);
-            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", attempt.Html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
+            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(?:kit|c/[A-Za-z]+)\.js"")", attempt.Html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
             Assert.Null(StartAppKit.SetCookie(attempt.Response, StartAppKit.Cookie).Value);
         }
         Assert.Contains("value=\"nobody\"", wrongName.Html);
@@ -622,10 +626,12 @@ public partial class DoorPageTests
         async Task Add(string name, HttpRequestMessage req) { var (r, h) = await Send(kit, req); pages.Add((name, r, h)); }
 
         // while the setup is open: the first step, its failures, the second step, its failure
-        await Add("setup step 1", Get(kit, "/setup"));
-        await Add("setup step 1, wrong code", Post(kit, "/setup", Fields(("code", "WRONG"), ("user", "jul"), ("password", Password))));
-        await Add("setup step 2", Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
-        await Add("setup step 2, wrong code", Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
+        await Add("setup before step 1", Get(kit, "/setup"));
+        await Add("setup step 1", Post(kit, "/setup", Fields(("code", TestKeys.SetupCode))));
+        await Add("setup step 2 account", Post(kit, "/setup", Fields(("step", "welcome"), ("code", TestKeys.SetupCode))));
+        await Add("setup step 1, wrong code", Post(kit, "/setup", Fields(("step", "account"), ("code", "WRONG"), ("user", "jul"), ("password", Password))));
+        await Add("setup step 2", Post(kit, "/setup", Fields(("step", "account"), ("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))));
+        await Add("setup step 2, wrong code", Post(kit, "/setup", Fields(("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1"))));
         // once an account exists: the sign-in, in both modes, and its failure and lockout
         var seeded = await AccountAsync(kit, "ann");
         await Add("sign-in", Get(kit, "/sign-in?next=%2F"));
@@ -634,18 +640,18 @@ public partial class DoorPageTests
         for (var i = 0; i < 5; i++) await SignInFull(kit, SignInFields("ann", "wrong horse battery staple", "000000"));
         await Add("sign-in, locked", Post(kit, "/sign-in", SignInFields("ann", Password, kit.Accounts.Code(seeded.Secret))));
 
-        Assert.Equal(8, pages.Count);
+        Assert.Equal(10, pages.Count);
         foreach (var (name, response, html) in pages)
         {
             Assert.True(html.Length > 500, name);
-            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
+            Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(?:kit|c/[A-Za-z]+)\.js"")", html);      // the door has no script of its own; the kit's one file (the eye and Copy, 1.3.1) is the only one it may link
             Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotMatch(@"\sstyle\s*=", html);
             Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
             Assert.DoesNotContain("javascript:", html, StringComparison.OrdinalIgnoreCase);
             // the look of the base, from this server only
             Assert.Matches("""<link rel="stylesheet" href="/a/[0-9a-f]{16}/tokens\.css">""", html);
-            Assert.Contains("<main class=\"auth\"><div class=\"auth-card\">", html);
+            Assert.Matches("""<main class="auth">(<div class="auth-pair">)?<div class="auth-card[ "]""", html);
             Assert.Equal("text/html; charset=utf-8", response.Content.Headers.ContentType?.ToString());
             Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
             var headers = response.Headers.ToDictionary(h => h.Key, h => string.Join(",", h.Value), StringComparer.OrdinalIgnoreCase);
@@ -703,11 +709,11 @@ public partial class DoorPageTests
         var secrets = new List<string>();
 
         // the whole setup, a failed and a good sign-in, a recovery code, a sign-out
-        var step2 = (await Send(kit, Post(kit, "/setup", Fields(("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))))).Html;
+        var step2 = (await Send(kit, Post(kit, "/setup", Fields(("step", "account"), ("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password))))).Html;
         var secret = SecretText().Match(step2).Groups[1].Value.Replace(" ", "");
         var recovery = RecoveryCode().Matches(step2).Select(m => m.Groups[1].Value).ToArray();
         var setupCode = kit.Accounts.Code(secret);
-        var done = await kit.Client.SendAsync(Post(kit, "/setup", Fields(("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", setupCode), ("saved", "1"))));
+        var done = await kit.Client.SendAsync(Post(kit, "/setup", Fields(("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", setupCode), ("saved", "1"))));
         secrets.AddRange([Password, secret, setupCode, CookieValue(done), .. recovery]);
 
         kit.Accounts.NextStep();

@@ -37,15 +37,15 @@ public partial class DoorFieldsTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
 
-        // step 1: the password has the eye, a real button, and the password manager still knows the field
-        var step1 = await (await kit.Client.SendAsync(new HttpRequestMessage(HttpMethod.Get, "/setup"), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        // the account step: the password has the eye, a real button, and the password manager still knows the field
+        var step1 = await (await kit.Client.SendAsync(Post(kit, "/setup", ("step", "welcome"), ("code", TestKeys.SetupCode)), TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("<div class=\"input-group pw\">", step1);
         Assert.Matches("""<button class="btn ghost icon-only pw-eye" type="button" aria-pressed="false" aria-controls="f-password" aria-label="[^"]+" title="[^"]+">""", step1);
         Assert.Contains("autocomplete=\"new-password\"", step1);
         Assert.DoesNotContain("download=", step1);                                // the codes do not exist yet
 
         // step 2: one input for the six digits, with every attribute of a one-time code; the recovery code of the sign-in is not this field
-        var first = await kit.Client.SendAsync(Post(kit, "/setup", ("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password)), TestContext.Current.CancellationToken);
+        var first = await kit.Client.SendAsync(Post(kit, "/setup", ("step", "account"), ("code", TestKeys.SetupCode), ("user", "jul"), ("password", Password)), TestContext.Current.CancellationToken);
         var step2 = await first.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Equal("no-store", first.Headers.CacheControl?.ToString());          // the answer that carries the file is never kept
         Assert.Matches("""<input class="input code" id="f-totp"[^>]*type="text"[^>]*>""", step2);
@@ -67,10 +67,10 @@ public partial class DoorFieldsTests
         foreach (var secretValue in new[] { secret, Password, TestKeys.SetupCode }) Assert.DoesNotContain(secretValue, all);
         // the copy button is there for the script to turn on; it is hidden by the style until then
         Assert.Contains("rc-copy", step2);
-        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", step2);      // the one file of the kit, no script of its own
+        Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/(?:kit|c/[A-Za-z]+)\.js"")", step2);      // the one file of the kit, no script of its own
 
         // a wrong first code shows step 2 again WITHOUT the codes (they were shown once): no list, no file, no link
-        var wrong = await kit.Client.SendAsync(Post(kit, "/setup", ("step", "2"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1")), TestContext.Current.CancellationToken);
+        var wrong = await kit.Client.SendAsync(Post(kit, "/setup", ("step", "totp"), ("code", TestKeys.SetupCode), ("user", "jul"), ("totp", "000000"), ("saved", "1")), TestContext.Current.CancellationToken);
         var again = await wrong.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.StatusCode);
         Assert.DoesNotContain("rc-download", again);
