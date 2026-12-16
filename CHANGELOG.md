@@ -6,7 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.51 (on dev; the release will be 2.0.1)
 
-- **One button per setup step (decision 798):** `SetupStep.HasForm` (default false) says the step's page has a form of its own whose save leads on with `SetupFrame.AfterStep`; the frame then shows no "Done, next" of its own, neither in the banner of that page nor on the step's card ("Open" only, "Skip" when allowed). A step without a form keeps the press. Nothing changes for an app that does not set it.
+- **One button per setup step (decision 798):** `SetupStep.HasForm` (default false) says the step's page has a form of its own whose save leads on with `SetupFrame.AfterStep`; the frame then shows no "Done, next" of its own, neither in the banner of that page nor on the step's card ("Open" only, "Skip" when allowed). A step without a form keeps the press. Nothing changes for an app that does not set it. A step with `HasForm` needs a `Done` check; the start stops without one.
 
 ## 2.0.1-dev.50 (on dev; the release will be 2.0.1)
 
