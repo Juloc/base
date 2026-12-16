@@ -377,6 +377,25 @@ err.hub.state = Die Anmeldung war abgelaufen oder gehörte zu einem anderen Brow
 err.hub.denied = Die Zentrale hat die Anmeldung abgelehnt.
 err.hub.no_access = Kein Zugang: Die Zentrale hat dir keine Rolle in dieser App gegeben, oder du bist hier gesperrt.
 err.hub.no_admin_yet = Noch kein Administrator: Die Zentrale hat dir eine Rolle gegeben, aber nur ihr Eigentümer (Rolle admin) darf die erste Person einer neuen Installation sein. Die Seite zeigt ihren allgemeinen Text; dieser ist für den Verlauf.
+
+# Anmeldung über einen äußeren OpenID-Connect-Anbieter (AUTH-19)
+auth.oidc = Mit {name} anmelden
+err.oidc.failed = Die Anmeldung ist fehlgeschlagen. Bitte noch einmal versuchen.
+err.oidc.off = Diese Art der Anmeldung ist ausgeschaltet.
+err.oidc.state = Die Anmeldung war abgelaufen oder gehörte zu einem anderen Browser. Bitte noch einmal beginnen.
+err.oidc.denied = Die Anmeldung wurde abgelehnt.
+err.oidc.unreachable = Die Anmeldung ist nicht erreichbar. Das eigene Formular geht weiter.
+err.oidc.no_access = Kein Zugang: Du bist hier gesperrt.
+err.oidc.no_admin_yet = Noch kein Administrator: Nur eine Person mit der Rolle admin darf die erste Person einer neuen Installation sein. Nimm zuerst das eigene Formular der Einrichtung.
+err.oidc.metadata = Die Beschreibung der Anmeldung passt nicht (Aussteller, Adressen oder Schlüssel).
+err.oidc.exchange = Die Anmeldung wurde nicht bestätigt.
+err.oidc.token = Das Token der Anmeldung ist nicht gültig.
+account.via_oidc = Du bist über eine äußere Anmeldung angemeldet. Passwort und Authenticator gehören dort hin.
+people.via_oidc = Äußere Anmeldung
+history.oidc.created = Über die äußere Anmeldung angelegt
+history.oidc.login = Über die äußere Anmeldung angemeldet
+history.oidc.refused = Äußere Anmeldung abgelehnt
+history.oidc.logout = Von der äußeren Anmeldung abgemeldet
 err.frame.code = Der Code ist nicht gültig.
 err.frame.gone = Die Übergabe ist abgelaufen oder schon benutzt. Melde dich im Fenster noch einmal an.
 
