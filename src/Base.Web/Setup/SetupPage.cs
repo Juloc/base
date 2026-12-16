@@ -92,9 +92,11 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
         var isDone = _view.Done.Contains(step.Key);
         var skipped = !isDone && _view.Merged.Skipped.Contains(step.Key);
         List<IComponent> body = [new El(Tag.H2, Of(step.Title)).Class("ct")];
-        if (_view.HasBothScopes) body.Add(new Badge(step.Scope == SetupScope.App ? "guide.scope.app" : "guide.scope.person", "info"));
-        if (isDone) body.Add(new Badge("guide.state.done", "ok"));
-        else if (skipped) body.Add(new Badge("guide.state.skipped", "accent"));
+        List<IComponent> marks = [];
+        if (_view.HasBothScopes) marks.Add(new Badge(step.Scope == SetupScope.App ? "guide.scope.app" : "guide.scope.person", "info"));
+        if (isDone) marks.Add(new Badge("guide.state.done", "ok"));
+        else if (skipped) marks.Add(new Badge("guide.state.skipped", "accent"));
+        if (marks.Count > 0) body.Add(new El(Tag.Div, [.. marks]).Class("cluster"));
         if (step.Text is { } text) body.Add(new El(Tag.P, Of(text)));
         List<IComponent> actions = [new HiddenField("key", step.Key), new LinkButton(SetupFrame.OpenLink(step), "guide.open", ButtonKind.Primary) { IconName = Ic.Right }, new Button("guide.done_next", ButtonKind.Tonal) { Name = "do", Value = "done", IconName = Ic.Check }];
         if (step.MaySkip) actions.Add(new Button("guide.skip", ButtonKind.Quiet) { Name = "do", Value = "skip", IconName = Ic.Clock });
