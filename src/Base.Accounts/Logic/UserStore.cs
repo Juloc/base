@@ -30,6 +30,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
 
     /// <summary>The statement of <see cref="AnyCanSignInAsync"/>, one text for both ways to ask it (the 0.x code on its own connection, the 1.0 service on the request's read connection).</summary>
     public const string AnyCanSignInSql = "select exists (select 1 from users where totp_confirmed or outside or (imported and state = 'active'))";
+    private const string AnyCanSignInTest = "select 1 from users where totp_confirmed or outside or (imported and state = 'active')";
 
     public Task<UserRow?> FindByNameAsync(string name, CancellationToken ct = default) =>
         db.FirstAsync($"select {Columns} from users where lower(name) = lower($1)", Read, ct, name);
@@ -38,14 +39,14 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         db.FirstAsync($"select {Columns} from users where id = $1", Read, ct, id);
 
     /// <summary>Creates a person with recovery codes, in one transaction. At the first setup, unconfirmed leftovers of earlier tries are removed first.</summary>
-    public async Task<UserRow> CreateAsync(string name, string passwordHash, string totpSecret, bool confirmed, IEnumerable<string> recoveryHashes, string[] roles, bool replacePending, CancellationToken ct = default)
+    public async Task<UserRow> CreateAsync(string name, string passwordHash, string totpSecret, bool confirmed, IEnumerable<string> recoveryHashes, string[] roles, bool replacePending, CancellationToken ct = default, bool noTotp = false)
     {
         var id = Ids.New();                                    // the id is part of the encrypted value, it must exist before the insert
         await db.InTransactionAsync(async (conn, tx) =>
         {
             if (replacePending) await conn.ExecAsync(tx, "delete from users where not totp_confirmed and state = 'active' and not outside and not imported and not no_totp", ct);
-            await conn.ExecAsync(tx, "insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values ($1, $2, $3, $4, $5, $6)", ct,
-                id, name, passwordHash, Seal(id, totpSecret), confirmed, roles);
+            await conn.ExecAsync(tx, "insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, no_totp) values ($1, $2, $3, $4, $5, $6, $7)", ct,
+                id, name, passwordHash, Seal(id, totpSecret), confirmed, roles, noTotp);
             await InsertRecoveryAsync(conn, tx, id, recoveryHashes, ct);
         }, ct);
         return new UserRow(id, name, passwordHash, totpSecret, confirmed, 0, roles);
@@ -54,6 +55,30 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     internal static async Task InsertRecoveryAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Guid id, IEnumerable<string> hashes, CancellationToken ct)
     {
         foreach (var h in hashes) await conn.ExecAsync(tx, "insert into recovery_codes (user_id, code_hash) values ($1, $2)", ct, id, h);
+    }
+
+    /// <summary>
+    /// The first account made with a passkey (the first setup, decision 800): in ONE transaction the person who began the setup (unconfirmed, no password) becomes active without an authenticator (<c>no_totp</c>; the passkey is the way in), the passkey is stored and the recovery codes
+    /// (their hashes) are made. The update says "while no account can sign in yet" in its own condition, so two finishes at the same moment cannot both make an administrator. False when somebody was faster or the credential id was taken.
+    /// </summary>
+    internal async Task<bool> ConfirmFirstWithPasskeyAsync(Guid id, PasskeyNew key, string name, IEnumerable<string> recoveryHashes, DateTimeOffset now, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        if (await conn.ExecAsync(tx, $"update users set totp_confirmed = true, no_totp = true, totp_last_step = 0 where id = $1 and state = 'active' and not totp_confirmed and password_hash = '' and not exists ({AnyCanSignInTest})", ct, id) != 1)
+        {
+            await tx.RollbackAsync(CancellationToken.None);
+            return false;
+        }
+        await conn.ExecAsync(tx, "delete from recovery_codes where user_id = $1", ct, id);
+        await InsertRecoveryAsync(conn, tx, id, recoveryHashes, ct);
+        if (await PasskeyStore.InsertAsync(conn, tx, id, name, key, now, ct) is null)
+        {
+            await tx.RollbackAsync(CancellationToken.None);
+            return false;
+        }
+        await tx.CommitAsync(ct);
+        return true;
     }
 
     /// <summary>Spends a time step. Works only when it is newer than the last one used: the same code never works twice, also not in two requests at once.</summary>
