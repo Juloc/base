@@ -5,7 +5,7 @@ namespace Base.Accounts;
 
 /// <summary>
 /// The accounts side of "Sign in through an outside OpenID Connect provider" (AUTH-19): the person of the provider becomes a person here by (issuer, sub) only, NEVER by name or by e-mail; an unknown pair makes a new person the way a person of the hub is made.
-/// The role comes from the provider's <c>role</c> claim at every sign-in, when it is one of the app's role keys; a claim that is no role of this app gives the least powerful role, and no claim at all gives a new person that role and an existing one keeps theirs.
+/// The role comes from the provider's role claim (<c>OIDC_ROLE_CLAIM</c>: <c>role</c>, <c>roles</c> or <c>groups</c>) at every sign-in: the first value that is one of the app's role keys; values that are no role of this app give the least powerful role, and no claim at all gives a new person that role and an existing one keeps theirs.
 /// A blocked person stays out. Of the provider's token only the ID token stays, on the session row, as the hint for its end-session; what it says about entitlements and quotas is stored on the person for an app to read and has no other effect.
 /// </summary>
 public sealed class OidcAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, ILogger<OidcAccounts> log)
@@ -13,13 +13,16 @@ public sealed class OidcAccounts(UserStore users, SessionStore sessions, AuditSt
     private static readonly Error NoAccess = Error.Forbidden("oidc.no_access", "The outside sign-in gave no access here, or you are blocked.");
     private static readonly Error NoAdminYet = Error.Forbidden("oidc.no_admin_yet", "No administrator exists yet, and the outside sign-in did not give the role admin.");
 
-    /// <summary>The role this sign-in gives: the claim when it is a role of the app, else the least powerful one; null when the provider sent no claim.</summary>
-    public string? RoleFor(string? claim) => claim is null ? null : roles.Knows(claim) ? claim : roles.Least.Key;
+    /// <summary>The role this sign-in gives: the first value of the claim that is a role of the app (unknown ones are ignored), else the least powerful role (never admin by a guess); null when the provider sent no value.</summary>
+    public string? RoleFor(IReadOnlyList<string> claims) => RoleFor(roles, claims);
+
+    /// <summary>The same as a pure function of the app's roles and the values.</summary>
+    public static string? RoleFor(AppRoles roles, IReadOnlyList<string> claims) => claims.Count == 0 ? null : claims.FirstOrDefault(roles.Knows) ?? roles.Least.Key;
 
     public async Task<Result<SignedIn>> SignInAsync(OidcIdentity who, string ip, string? userAgent, CancellationToken ct = default)
     {
-        var given = RoleFor(who.RoleClaim);
-        if (who.RoleClaim is not null && given != who.RoleClaim) log.LogWarning("Outside sign-in: the role '{Role}' is not one of this app's, the least powerful role is given", Truncate(who.RoleClaim));
+        var given = RoleFor(who.RoleClaims);
+        if (who.RoleClaims.Count > 0 && !who.RoleClaims.Any(roles.Knows)) log.LogWarning("Outside sign-in: none of the role values ('{Role}') is a role of this app, the least powerful role is given", Truncate(who.RoleClaims[0]));
         var user = await users.FindByOidcAsync(who.Issuer, who.Sub, ct);
         // the same rule as AUTH-09: while nobody administers this app, only a person who comes with the role admin may come in (and the first one becomes the administrator); nobody else is made a person before that
         if (user is null || user.State == PersonState.Active)

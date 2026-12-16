@@ -94,7 +94,7 @@ public sealed class OidcSignIn(OidcConfig config, OidcDirectory directory, OidcT
         if (!id.Ok) return Fail("oidc.failed", id.Error!.Message, ip, flow);
 
         var t = id.Value;
-        var signedIn = await accounts.SignInAsync(new OidcIdentity(meta.Value.Issuer, t.Sub, t.Sid, t.Name, t.RoleClaim, exchanged.Value, t.Entitlements, t.Quotas, t.AuthTime), ip, ctx.Request.Headers.UserAgent, ctx.RequestAborted);
+        var signedIn = await accounts.SignInAsync(new OidcIdentity(meta.Value.Issuer, t.Sub, t.Sid, t.Name, t.RoleClaims, exchanged.Value, t.Entitlements, t.Quotas, t.AuthTime), ip, ctx.Request.Headers.UserAgent, ctx.RequestAborted);
         if (!signedIn.Ok) return Fail(signedIn.Error!.Code, signedIn.Error.Message, ip, flow);
         cookie.Write(ctx, signedIn.Value.Token);
         return new OidcResult(null, flow);

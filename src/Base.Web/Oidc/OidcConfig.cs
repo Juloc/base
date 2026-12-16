@@ -27,6 +27,12 @@ public sealed record OidcConfig(string? Authority, string? InternalUrl, string? 
 {
     public static readonly OidcConfig Off = new(null, null, null, null, null);
 
+    /// <summary>The claim the app role is read from: <c>role</c> (a text), <c>roles</c> or <c>groups</c> (a text or a list of texts); <c>OIDC_ROLE_CLAIM</c>, default <c>role</c>.</summary>
+    public string RoleClaimName { get; init; } = "role";
+
+    /// <summary>The names <c>OIDC_ROLE_CLAIM</c> may have.</summary>
+    public static readonly IReadOnlyList<string> RoleClaimNames = ["role", "roles", "groups"];
+
     /// <summary>Authority, client id and secret are all there: the sign-in is offered.</summary>
     public bool Active => Authority is not null && ClientId is not null && ClientSecret is not null;
 
@@ -50,7 +56,9 @@ public sealed record OidcConfig(string? Authority, string? InternalUrl, string? 
             log?.LogWarning("The outside sign-in is off: it needs the authority, the client id and the client secret together.");
             return Off;
         }
-        return chosen.Checked();
+        var claim = Value(cfg, "OIDC_ROLE_CLAIM") ?? "role";
+        if (!RoleClaimNames.Contains(claim)) throw new InvalidOperationException("The outside sign-in: OIDC_ROLE_CLAIM is 'role', 'roles' or 'groups'.");          // a typo must not silently change who gets which role
+        return (chosen with { RoleClaimName = claim }).Checked();
     }
 
     /// <summary>The same with the addresses in their one form (no trailing slash); an address that is not one stops the start (a typo must not look like "off").</summary>

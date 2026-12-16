@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Base.Accounts;
+using Base.Core;
 using Base.Data;
 using Base.Service;
 using Base.Web;
@@ -313,8 +314,8 @@ public partial class OidcSignInTests
         Assert.Equal("admin", await RoleAfter(w, "sub-a", "admin"));
         Assert.Equal("viewer", await RoleAfter(w, "sub-x", "superuser"));                     // a role this app does not know: the least powerful one
         Assert.Equal("viewer", await RoleAfter(w, "sub-y", "ADMIN"));                          // a key is a key: no guessing by case
-        // a list is read by its first text
-        Assert.Equal("member", await RoleAfter(w, "sub-l", null, c => c["role"] = new[] { "member", "admin" }));
+        // "role" is a text: a list under it is no role claim (a new person is then a viewer, as with no claim)
+        Assert.Equal("viewer", await RoleAfter(w, "sub-l", null, c => c["role"] = new[] { "member", "admin" }));
         // the role is refreshed at every sign-in
         Assert.Equal("viewer", await RoleAfter(w, "sub-r", "viewer"));
         Assert.Equal("member", await RoleAfter(w, "sub-r", "member"));
@@ -326,6 +327,55 @@ public partial class OidcSignInTests
         Assert.Equal("viewer", await RoleAfter(w, "sub-k", "unknown-role"));
         // a role is never taken from a claim that is not a text
         Assert.Equal("viewer", await RoleAfter(w, "sub-n", null, c => c["role"] = 7));
+    }
+
+    [Fact]
+    public void The_role_claim_name_is_role_roles_or_groups_a_text_or_a_list_and_the_first_role_the_app_knows_wins_and_none_known_is_the_least_powerful_never_admin()
+    {
+        var app = new AppRoles([AppRoles.Default[0], new("member", new Localized("Member"), ["items.read", "items.write"]), new("viewer", new Localized("Viewer"), ["items.read"])]);          // the viewer has the fewest permissions
+        static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement.Clone();
+        // role: a text; a list, a number or an object is nothing
+        Assert.Equal(["member"], OidcTokens.RoleValues("role", Json("\"member\"")));
+        Assert.Empty(OidcTokens.RoleValues("role", Json("[\"member\"]")));
+        Assert.Empty(OidcTokens.RoleValues("role", Json("7")));
+        Assert.Empty(OidcTokens.RoleValues("role", Json("{}")));
+        Assert.Empty(OidcTokens.RoleValues("role", null));
+        // roles and groups: a text, or a list of texts in the provider's order (what is no text is dropped)
+        foreach (var name in new[] { "roles", "groups" })
+        {
+            Assert.Equal(["viewer"], OidcTokens.RoleValues(name, Json("\"viewer\"")));
+            Assert.Equal(["x", "member", "admin"], OidcTokens.RoleValues(name, Json("[\"x\", 3, \"\", \"member\", \"admin\"]")));
+            Assert.Empty(OidcTokens.RoleValues(name, Json("7")));
+        }
+        // the first one the app knows wins, the unknown before it are ignored
+        Assert.Equal("member", OidcAccounts.RoleFor(app, ["member"]));                      // role as a text
+        Assert.Equal("member", OidcAccounts.RoleFor(app, ["staff", "member", "admin"]));    // roles as a list
+        Assert.Equal("viewer", OidcAccounts.RoleFor(app, ["viewer"]));                      // groups as a text
+        Assert.Equal("admin", OidcAccounts.RoleFor(app, ["x", "admin", "member"]));
+        // none known: the least powerful role, never admin; no value at all: no role given
+        Assert.Equal("viewer", OidcAccounts.RoleFor(app, ["superuser"]));
+        Assert.Equal("viewer", OidcAccounts.RoleFor(app, ["ADMIN", "root"]));
+        Assert.Null(OidcAccounts.RoleFor(app, []));
+    }
+
+    [Fact]
+    public async Task The_role_claim_the_environment_names_is_the_one_read_and_the_default_is_role_and_a_wrong_name_stops_the_start()
+    {
+        Assert.Equal("role", OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com"), ("OIDC_CLIENT_ID", "a"), ("OIDC_CLIENT_SECRET", "b"))).RoleClaimName);
+        foreach (var name in new[] { "roles", "groups" })
+            Assert.Equal(name, OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com"), ("OIDC_CLIENT_ID", "a"), ("OIDC_CLIENT_SECRET", "b"), ("OIDC_ROLE_CLAIM", name))).RoleClaimName);
+        Assert.Equal("groups", OidcConfig.From(Env(("MATIDENTITY_AUTHORITY", "https://id.example.com"), ("MATIDENTITY_CLIENT_ID", "a"), ("MATIDENTITY_CLIENT_SECRET", "b"), ("OIDC_ROLE_CLAIM", "groups"))).RoleClaimName);
+        Assert.Throws<InvalidOperationException>(() => OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com"), ("OIDC_CLIENT_ID", "a"), ("OIDC_CLIENT_SECRET", "b"), ("OIDC_ROLE_CLAIM", "admin"))));
+        // through a real sign-in: with "groups" the claim "role" is ignored, the list is read, the unknown first value is skipped, and a list of unknown ones gives the viewer
+        await using var w = await World.CreateAsync(configure: (b, provider) =>
+        {
+            b.Configuration["OIDC_AUTHORITY"] = provider.Issuer; b.Configuration["OIDC_CLIENT_ID"] = TestOidcProvider.ClientId; b.Configuration["OIDC_CLIENT_SECRET"] = TestOidcProvider.Secret;
+            b.Configuration["OIDC_ROLE_CLAIM"] = "groups";
+        });
+        Assert.Equal("member", await RoleAfter(w, "sub-g1", null, c => c["groups"] = new[] { "staff", "member" }));
+        Assert.Equal("viewer", await RoleAfter(w, "sub-g2", "admin", null));                 // "role" says admin, but it is not the claim read here
+        Assert.Equal("viewer", await RoleAfter(w, "sub-g3", null, c => c["groups"] = new[] { "staff", "root" }));
+        Assert.Equal("admin", await RoleAfter(w, "sub-g4", null, c => c["groups"] = "admin"));
     }
 
     private static async Task<string> RoleAfter(World w, string sub, string? role, Action<Dictionary<string, object>>? tamper = null)

@@ -58,7 +58,7 @@ public static class Roles
 public sealed record HubIdentity(string Sub, string Sid, string? Name, string? Role, string? Hint = null, DateTimeOffset? AuthTime = null);
 
 /// <summary>
-/// What an outside OpenID Connect provider vouched for (AUTH-19): who (<c>iss</c> and <c>sub</c>, stable), its session (<c>sid</c>, may be absent), the ID token (kept on the session only, for the end-session), a label, the role claim as the provider wrote it (null when it sent none),
+/// What an outside OpenID Connect provider vouched for (AUTH-19): who (<c>iss</c> and <c>sub</c>, stable), its session (<c>sid</c>, may be absent), the ID token (kept on the session only, for the end-session), a label, the values of its role claim as the provider wrote them (empty when it sent none),
 /// and what it says about the person's rights (<c>entitlements</c>, a list of words, and a map of quotas).
 /// </summary>
-public sealed record OidcIdentity(string Issuer, string Sub, string? Sid, string? Name, string? RoleClaim, string IdToken, IReadOnlyList<string> Entitlements, IReadOnlyDictionary<string, double> Quotas, DateTimeOffset? AuthTime = null);
+public sealed record OidcIdentity(string Issuer, string Sub, string? Sid, string? Name, IReadOnlyList<string> RoleClaims, string IdToken, IReadOnlyList<string> Entitlements, IReadOnlyDictionary<string, double> Quotas, DateTimeOffset? AuthTime = null);

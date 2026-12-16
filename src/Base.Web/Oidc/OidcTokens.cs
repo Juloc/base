@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 namespace Base.Web;
 
 /// <summary>The checked statements of an ID token of the outside provider.</summary>
-public sealed record OidcIdToken(string Sub, string? Sid, string? Name, string? RoleClaim, IReadOnlyList<string> Entitlements, IReadOnlyDictionary<string, double> Quotas, DateTimeOffset? AuthTime);
+public sealed record OidcIdToken(string Sub, string? Sid, string? Name, IReadOnlyList<string> RoleClaims, IReadOnlyList<string> Entitlements, IReadOnlyDictionary<string, double> Quotas, DateTimeOffset? AuthTime);
 
 /// <summary>The checked statements of a logout token of the outside provider. <see cref="ExpiresAt"/> is the later of its own end and five minutes after it was issued: how long it is remembered.</summary>
 public sealed record OidcLogoutToken(string? Sub, string? Sid, string Jti, DateTimeOffset ExpiresAt);
@@ -107,20 +107,21 @@ public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeP
             // several audiences: the token must say it was issued to this client (the ID token validation of OpenID Connect Core)
             if (p.Raw("aud") is { ValueKind: JsonValueKind.Array } aud && aud.GetArrayLength() > 1 && !FixedEquals(p.Text("azp") ?? "", config.ClientId!)) return Invalid;
             var authTime = p.Number("auth_time") is { } at && at > 0 && at < 253402300799 ? DateTimeOffset.FromUnixTimeSeconds(at) : (DateTimeOffset?)null;
-            return new OidcIdToken(sub, p.Text("sid"), p.Text("preferred_username") ?? p.Text("name"), Role(p), OidcClaims.List(p.Raw("entitlements")), OidcClaims.Map(p.Raw("mat_quotas")), authTime);
+            return new OidcIdToken(sub, p.Text("sid"), p.Text("preferred_username") ?? p.Text("name"), RoleValues(config.RoleClaimName, p.Raw(config.RoleClaimName)), OidcClaims.List(p.Raw("entitlements")), OidcClaims.Map(p.Raw("mat_quotas")), authTime);
         }
     }
 
-    /// <summary>The <c>role</c> claim as a text; a list of texts gives its first one (the provider orders them), anything else (a number, an object) is no role claim.</summary>
-    private static string? Role(Payload p)
+    /// <summary>
+    /// The values of the claim the roles come from (<see cref="OidcConfig.RoleClaimName"/>), in the provider's order: <c>role</c> is a text; <c>roles</c> and <c>groups</c> are a text or a list of texts.
+    /// Anything else (a number, an object, a list under <c>role</c>) and every value that is empty or longer than 64 characters is no value; at most 100 are read. Pure: the app picks the first it knows.
+    /// </summary>
+    public static IReadOnlyList<string> RoleValues(string claim, JsonElement? value)
     {
         static string? One(JsonElement e) => e.ValueKind == JsonValueKind.String && e.GetString() is { Length: > 0 and <= 64 } text ? text : null;
-        return p.Raw("role") switch
-        {
-            { ValueKind: JsonValueKind.String } s => One(s),
-            { ValueKind: JsonValueKind.Array } a => a.EnumerateArray().Select(One).FirstOrDefault(x => x is not null),
-            _ => null,
-        };
+        if (value is not { } v) return [];
+        if (v.ValueKind == JsonValueKind.String) return One(v) is { } one ? [one] : [];
+        if (v.ValueKind != JsonValueKind.Array || claim == "role") return [];
+        return v.EnumerateArray().Take(100).Select(One).OfType<string>().ToArray();
     }
 
     public async Task<Result<OidcLogoutToken>> ValidateLogoutTokenAsync(string jwt, OidcMetadata meta, CancellationToken ct = default)
