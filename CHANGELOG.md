@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.43 (on dev; the release will be 2.0.1)
 
+- **`scripts/lift-apps.sh <tag>` lifts every app of a private list to a base tag (decision 790):** a fresh clone per app, `sync-base.sh --tag` (new: exactly that tag, refuses a missing tag and another major), the app's own check on GitHub, a fast-forward into its `dev` when green, and a report. Scripts only, nothing under `src/` changes.
 - **A person of the central sign-in takes their plain name once it is free (decision 786):** at the next central sign-in of an active hub person the wanted name is worked out as at creation; when it differs (a local account of that name was deleted, so "x-2" can become "x", or the name changed at the hub) and is free, the person is renamed by one guarded update (`UserStore.TryRenameHubPersonAsync`) and the history gets `person.renamed` with the old and new name. A taken name keeps the current one, silently. A local account is never renamed. Nothing breaks.
 
 ## 2.0.1-dev.42 (on dev; the release will be 2.0.1)
