@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.55 (on dev; the release will be 2.0.1)
+
+- **An apply step whose name wraps keeps a normal line distance:** the name and the state have a 24 px line and 4 px above it instead of a 32 px line, so the first line still meets the middle of the mark and a second line no longer stands 32 px below the first.
+
 ## 2.0.1-dev.54 (on dev; the release will be 2.0.1)
 
 - **A step of an apply list stays one line high (decision 800):** `ApplyStep` has an optional `DetailKey`; the longer explanation stands folded under "Mehr dazu" below the short note, the mark and the state word stand at the first line instead of floating in the middle of a tall row. Not breaking: a step without a detail looks as before, only top-aligned.

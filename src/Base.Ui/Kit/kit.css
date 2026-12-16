@@ -3349,9 +3349,10 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end)) { container:
 .ap-mark .icon { width: 16px; height: 16px; stroke-width: 2.4; }
 .ap-mark > i { width: 16px; height: 16px; border: 2.5px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
 .ap-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.ap-name { font-weight: 600; font-size: 15px; line-height: 32px; }
-.ap-note { color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin-top: -4px; }
-.ap-state { flex: none; color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 32px; }
+/* the first line's middle meets the mark's middle (4px + 24px / 2 = 32px / 2), and a name that wraps keeps a normal line distance */
+.ap-name { font-weight: 600; font-size: 15px; line-height: 24px; padding-top: 4px; }
+.ap-note { color: var(--text-2); font-size: 12.5px; line-height: 1.4; }
+.ap-state { flex: none; color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 24px; padding-top: 4px; }
 .ap-more { margin-top: 4px; }
 .ap-more > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .ap-more > summary::-webkit-details-marker { display: none; }
