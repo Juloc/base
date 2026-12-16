@@ -60,6 +60,7 @@ public static class BaseApp
         ApiDoor.Validate(options.Doors, Base.Web.RawDoors.ReservedFor(options));      // an own door (SEC-07) may not lie on what the base serves or on a raw door of the app
         options.Connect?.Check();           // a scope that cannot be used stops the start (CONTRACT-03)
         AskRules.CheckHubScopes(options);   // the extra rights of the hub (decision 416): a wrong list stops the start
+        if (options.Setup is { } setup) SetupPlan.Check(setup);      // the steps of the guided setup (decision 792): a wrong declaration stops the start
         options.Tools.Check();              // the limits of the tool door (TOOL-05)
         options.Outside?.Check(Microsoft.Extensions.Hosting.HostEnvironmentEnvExtensions.IsDevelopment(builder.Environment));      // a provider that cannot be used stops the start (decision 367)
         var standIn = OutsideStandInGuard.From(cfg["BASE_OUTSIDE_STANDIN"], builder.Environment);       // Development only: a made-up provider inside the app, for tests and local runs (decision 367)
@@ -136,6 +137,8 @@ public static class BaseApp
         services.AddSingleton(platformEnv);
         services.AddSingleton<PlatformDocs>();
         services.AddSingleton<PlatformConfig>();
+        services.AddSingleton<SetupFrame>();
+        if (options.Setup is not null) services.AddSingleton<Base.Ui.IShellSetup>(sp => sp.GetRequiredService<SetupFrame>());      // the banner and the first visit (decision 792)
         if (platformEnv.NotifyOn) services.AddHostedService<PlatformNotifier>();       // every message of the hub's outbox is also posted to the platform, in the background
         services.AddBaseAi();                            // the AI through the hub (AI-01): the key store and the one client; no code of it is new in 1.0
         services.AddBaseOidc(cfg);                       // sign-in through an outside OpenID Connect provider named in the environment (AUTH-19); nothing happens while it is empty
@@ -248,6 +251,7 @@ public static class BaseApp
         if (route == "/desk/search" || route.StartsWith("/desk/search/", StringComparison.Ordinal)) return options.Desk is not null;       // the search of the desk exists only for an app that has a desk (decision 398)
         if (route.StartsWith(AiToolsPage.Address, StringComparison.Ordinal) || route == AiActivityPage.Address) return true;         // the tool door is in every app, and so are the pages of the person about it (TOOL-03)
         if (route == FilePaths.List || route.StartsWith("/files/", StringComparison.Ordinal)) return options.Files is not null && (options.Files.Share || !route.Contains("/share") && !route.Contains("/links/"));       // the pages of the file part exist only for an app that sets Files; the pages of the links only with Share (decision 407)
+        if (route == SetupFrame.Address) return options.Setup is not null;           // the guided setup of the app exists only for an app that declares steps (decision 792)
         if (route == "/register") return options.Registration is not null;           // a stranger's registration, only for an app that takes people in by itself (decision 401)
         if (options.Registration is null && (route == "/people/invite" || IsApprovalRoute(route))) return false;      // the member's invitation and the approval are part of it (decision 401)
         if (route == "/connect/back") return shown.HasFlag(BasePageSet.Settings);           // the way back of a connect this app asked for (the asking half) belongs to the settings pages

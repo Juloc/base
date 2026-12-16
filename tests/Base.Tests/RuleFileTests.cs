@@ -712,10 +712,16 @@ public partial class RuleFileTests
         // (AES-GCM of the SecretBox and the hash of a token are the primitives CODE-03 already allows, used by their own classes)
         var primitives = new Regex(@"\b(HKDF|ECDiffieHellman|ECDsa|DeriveRawSecretAgreement|RSA\.Create|DSA\.Create|Rfc2898DeriveBytes|ChaCha20Poly1305)\b");
         var users = Files(["src", "samples", "templates", "tools"], "*.cs").Where(f => primitives.IsMatch(File.ReadAllText(f))).Select(Rel).ToArray();
-        Assert.Equal(["src/Base.Accounts/Logic/WebPush.cs"], users);
-        // that file uses the platform and nothing else (no package, no other file of ours)
-        foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Accounts/Logic/WebPush.cs")), @"^using ([\w.]+);", RegexOptions.Multiline))
-            Assert.StartsWith("System", m.Groups[1].Value);
+        // decision 792 adds RFC 8188 itself (Rfc8188.cs, which Web Push and the encrypted backup file sit on) and the recovery key's AES-GCM wrap under HKDF (RecoveryKey.cs, JulOS's file format, the owner's decision)
+        Assert.Equal(["src/Base.Accounts/Logic/Rfc8188.cs", "src/Base.Accounts/Logic/WebPush.cs", "src/Base.Web/Backup/RecoveryKey.cs"], users.Order().ToArray());
+        // the two coding files use the platform and nothing else (no package, no other file of ours)
+        foreach (var file in new[] { "Rfc8188.cs", "WebPush.cs" })
+            foreach (Match m in Regex.Matches(File.ReadAllText(Path.Combine(Repo.Root, "src/Base.Accounts/Logic", file)), @"^using ([\w.]+);", RegexOptions.Multiline))
+                Assert.StartsWith("System", m.Groups[1].Value);
+        // and the vectors of RFC 8188 sections 3.1 and 3.2 are the test of the coding
+        var coding = Repo.Read("tests", "Base.Tests", "Rfc8188Tests.cs");
+        Assert.Contains("I1BsxtFttlv3u_Oo94xnmwAAEAAA-NAVub2qFgBEuQKRapoZu-IxkIva3MEB1PD-ly8Thjg", coding);
+        Assert.Contains("uNCkWiNYzKTnBN9ji3-qWAAAABkCYTHOG8chz_gnvgOqdGYovxyjuqRyJFjEDyoF1Fvkj6hQPdPHI51OEUKEpgz3SsLWIqS_uA", coding);
         // and the vector of RFC 8291 appendix A is the test of it: the whole body of the example, byte for byte
         var test = Repo.Read("tests", "Base.Tests", "WebPushTests.cs");
         Assert.Contains("DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN", test);
