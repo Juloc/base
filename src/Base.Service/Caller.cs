@@ -35,6 +35,17 @@ public sealed record Caller(
     /// <summary>The person's setting <c>ai.tools</c> (<c>on</c> or <c>off</c>, null when none is stored) for a caller that came with a token or the hub; the tool door reads it from the statement that found the caller, so the switch costs no trip of its own (decision 557).</summary>
     public string? AiTools { get; init; }
 
+    /// <summary>The person's session was made by signing in through an outside OpenID Connect provider (AUTH-19): no password and no authenticator here, and the sign-out goes on to the provider. Never true for a call that came with a token or a statement.</summary>
+    public bool ViaOidc { get; init; }
+
+    /// <summary>What the outside provider said the person has the right to (the claim <c>entitlements</c>, a list of words), as of the last sign-in; empty for everybody else. The base gives it no effect: an app reads it (AUTH-19).</summary>
+    public IReadOnlyList<string> Entitlements { get; init; } = [];
+
+    /// <summary>The quotas the outside provider gave the person (a map of names to numbers), as of the last sign-in; empty for everybody else. The base gives it no effect: an app reads it (AUTH-19).</summary>
+    public IReadOnlyDictionary<string, double> Quotas { get; init; } = EmptyQuotas;
+
+    private static readonly IReadOnlyDictionary<string, double> EmptyQuotas = new Dictionary<string, double>();
+
     /// <summary>For a call that came with the hub's statement alone (no key): the address of the hub whose statement it was, so the check inside a write can see that hub is still the one this app is linked to. Null otherwise.</summary>
     public string? HubIssuer { get; init; }
 }

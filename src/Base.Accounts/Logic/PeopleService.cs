@@ -64,7 +64,7 @@ public sealed class PeopleService(UserStore users, SessionStore sessions, Rememb
         var result = await ChangeAsync(id, async person =>
         {
             if (!roles.Knows(role)) return Field("role", "people.role", "This role does not exist.");
-            if (person.HubSub is not null) return ByHub;
+            if (person.Outside) return ByHub;
             if (!await users.TrySetRoleAsync(person.Id, role!, ct)) return LastAdmin;
             // what the role allows changes now: the person signs in again with the new role (the guard reads it from the database, so also open sessions see it at once)
             await AuditAsync(person.Name, "person.role", ip, $"by {actor.UserName}, {person.Role} to {role}");
