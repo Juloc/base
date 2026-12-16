@@ -111,8 +111,8 @@ public partial class RuleFileTests
     }
 
     private static IEnumerable<string> PartScripts() => Files(["src"], "*.js").Where(f => Rel(f) is not ("src/Base.Ui/Kit/kit.js" or "src/Base.Ui/Kit/dock.js"));     // kit.js and dock.js (decision 475) are the kit's own plain scripts: no custom element, no import (KitDemoTests)
-    // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/
-    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css"));
+    // the styles of the app and its pages; tokens.css and kit.css are the look itself (the colours and the classes of every component), moved here unchanged from ui/ (kit.css is generated from Base.Ui/Styles/)
+    private static IEnumerable<string> PartStyles() => Files(["src"], "*.css").Where(f => Path.GetFileName(f) is not ("tokens.css" or "kit.css") && !f.Replace('\\', '/').Contains("/Base.Ui/Styles/"));    // Styles/ holds the sources of kit.css (Styles/kit.parts)
 
     [Fact]
     public void The_scripts_of_the_server_pages_are_custom_elements_without_shadow_dom_that_import_only_files_beside_them()
