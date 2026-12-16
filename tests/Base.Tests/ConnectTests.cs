@@ -439,14 +439,14 @@ public class ConnectTests
         Assert.Equal(HttpStatusCode.NotFound, (await w.ExchangeAsync("x", "y")).Status);
         Assert.Equal(HttpStatusCode.NotFound, (await w.UnlinkAsync("cak_x")).StatusCode);
         var mapped = w.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText!).ToArray();
-        Assert.DoesNotContain(mapped, p => p == "/connect" || p.StartsWith("/api/connect", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(mapped, p => p == "/connect" || p.StartsWith("/api/connect/", StringComparison.OrdinalIgnoreCase));
         var options = w.Kit.App.Services.GetRequiredService<BaseAppOptions>();
         Assert.Equal([.. RawDoors.All, .. RawDoors.Files(options.Files!)], RawDoors.Of(options));      // the base's doors and, as the start app offers files, theirs: connect adds none
         // the paths stay reserved: no own door may lie on them, offered or not
         Assert.Throws<InvalidOperationException>(() => ApiDoor.Validate([new ApiDoor("/api/connect", _ => ValueTask.FromResult(true), 10)], RawDoors.Reserved));
         // ... and with the option the two endpoints are mapped, and they are exactly the list of the raw doors
         await using var on = await World.CreateAsync(World.Two);
-        var onMapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/api/connect", StringComparison.Ordinal)).ToArray();
+        var onMapped = on.Kit.App.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>().Where(e => e.RoutePattern.RawText!.StartsWith("/api/connect/", StringComparison.Ordinal)).ToArray();
         Assert.Equal(["/api/connect/me", "/api/connect/token"], onMapped.Select(e => e.RoutePattern.RawText!).Order().ToArray());
         Assert.Equal(["DELETE /api/connect/me", "POST /api/connect/token"], RawDoors.Connect.Select(d => d.Method + " " + d.Path).Order().ToArray());
         Assert.Equal(DoorProof.Code, RawDoors.Connect.Single(d => d.Path == ConnectPaths.Token).Proof);

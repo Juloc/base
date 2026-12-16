@@ -74,5 +74,6 @@ public sealed class SessionAccess(SessionStore sessions, AuditStore audit) : ICa
     public async ValueTask<bool> HoldsAsync(SqlTx tx, Caller caller, CancellationToken ct) =>
         caller.Via == Via.Token ? await TokenCallerReader.HoldsAsync(tx, caller, ct)
         : caller.Via == Via.Hub ? await HubCallerReader.HoldsAsync(tx, caller, ct)
+        : caller.Via == Via.Platform ? true          // the system caller of the platform door (decision 782): it has no session; the door checked its key, and only the base's door makes it
         : caller.Via == Via.Browser && (await tx.QueryAsync(HoldsSql, static r => r.GetInt32(0), ct, caller.SessionId, caller.Role)).Count == 1;
 }
