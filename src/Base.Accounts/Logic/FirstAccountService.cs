@@ -25,7 +25,7 @@ public sealed class FirstAccountService(AccountService accounts, UserStore users
     /// <summary>The gate and the code: the setup is open, the address is not locked, the code is right. A wrong code counts against the address. Nothing is changed and the code is not used up.</summary>
     internal async Task<Result<SetupCode>> OpenAsync(string? code, string ip, CancellationToken ct)
     {
-        if (!await accounts.SetupNeededAsync(ct)) return AccountService.SetupDone;
+        if (!await accounts.SetupNeededAsync(ct) || setupCode.IsUsed) return AccountService.SetupDone;      // used: an account is being made at this moment, or was
         var key = AccountService.LimitKey(false, ip);
         if (limiter.WaitSeconds(key) is > 0 and var wait) return Error.TooMany(wait);
         if (!setupCode.Matches(code))
@@ -69,8 +69,12 @@ public sealed class FirstAccountService(AccountService accounts, UserStore users
         var name = named.Value;
         if (PasswordPolicy.Problem(password, name) is { } problem) return Field("password", problem, "The password is not strong enough.");
 
-        var person = await users.CreateAsync(name, await hasher.HashAsync(password!), Totp.NewSecret(), confirmed: true, [], roles: [Roles.Admin], replacePending: true, ct, noTotp: true);
-        open.Value.MarkUsed();
+        var hash = await hasher.HashAsync(password!);          // before the lock: the lock of the first account is held only for the few statements
+        UserRow? person = null;
+        var taken = false;
+        try { person = await users.CreateFirstConfirmedAsync(name, hash, Totp.NewSecret(), [Roles.Admin], () => taken = setupCode.TryTake(), ct); }
+        finally { if (person is null && taken) setupCode.Release(); }
+        if (person is null) return AccountService.SetupDone;     // somebody was faster (a double click, a script): the normal refusal, not an error
         var token = await sessions.CreateAsync(person.Id, ip, userAgent, ct, confirmedAt: clock.GetUtcNow());
         await AuditAsync(name, "setup.done", ip, "password");
         log.LogInformation("First setup finished, account {User} created.", name);
@@ -104,8 +108,11 @@ public sealed class FirstAccountService(AccountService accounts, UserStore users
     {
         var (plain, hashes) = RecoveryCodes.Generate();
         var now = clock.GetUtcNow();
-        if (!await users.ConfirmFirstWithPasskeyAsync(pending.Id, key, passkeyName, hashes, now, ct)) return AccountService.SetupDone;
-        setupCode.MarkUsed();
+        var taken = false;
+        var made = false;
+        try { made = await users.ConfirmFirstWithPasskeyAsync(pending.Id, key, passkeyName, hashes, now, () => taken = setupCode.TryTake(), ct); }
+        finally { if (!made && taken) setupCode.Release(); }
+        if (!made) return AccountService.SetupDone;
         var token = await sessions.CreateAsync(pending.Id, ip, userAgent, ct, confirmedAt: now, strength: PasskeyRules.Passkey);
         await AuditAsync(pending.Name, "setup.done", ip, "passkey");
         await AuditAsync(pending.Name, "passkey.added", ip, passkeyName);

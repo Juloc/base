@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Base.Accounts;
 using Base.Web;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Base.Tests;
 
@@ -235,6 +236,58 @@ public class FirstSetupTests
         Assert.Equal(HttpStatusCode.SeeOther, visit.StatusCode);
         Assert.Equal(1L, await r.Count("users"));
         Assert.Equal(0L, await r.Count("passkeys"));
+    }
+
+    // ---- two at the same moment ----
+
+    [Fact]
+    public async Task Two_password_creates_at_the_same_moment_make_exactly_one_administrator_and_the_other_gets_the_normal_refusal()
+    {
+        await using var r = await Rig.CreateAsync(address: null, optional: true);
+        // the same name and different names, four posts that all hold the code
+        var posts = new[] { Name, Name, "eve", "eve2" }.Select(n => r.PostAsync(("step", "account"), ("code", TestKeys.SetupCode), ("user", n), ("password", TestAccounts.Password))).ToArray();
+        var done = await Task.WhenAll(posts);
+        Assert.Equal(1, done.Count(d => d.Response.StatusCode == HttpStatusCode.OK));
+        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.Equal(HttpStatusCode.Conflict, d.Response.StatusCode));      // "the setup is done", never a 500
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
+        Assert.Equal(1L, await r.Count("users"));
+        Assert.Equal(1L, await r.Count("sessions"));
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from account_audit where event = 'setup.done'"));
+    }
+
+    [Fact]
+    public async Task A_password_create_and_a_passkey_finish_at_the_same_moment_make_exactly_one_administrator()
+    {
+        await using var r = await Rig.CreateAsync(optional: true);
+        var options = await (await r.BeginAsync(TestKeys.SetupCode, Name)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var credential = r.Device.Register(options, Origin);
+
+        var passkey = r.FinishAsync(TestKeys.SetupCode, Name, credential);
+        var password = r.PostAsync(("step", "account"), ("way", "password"), ("code", TestKeys.SetupCode), ("user", "eve"), ("password", TestAccounts.Password));
+        var done = await Task.WhenAll(passkey, password);
+
+        Assert.Equal(1, done.Count(d => d.Response.StatusCode == HttpStatusCode.OK));
+        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.NotEqual(HttpStatusCode.InternalServerError, d.Response.StatusCode));
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
+        Assert.Equal(1L, await r.Count("sessions"));
+        // a passkey belongs to the administrator there is, and to nobody else
+        Assert.Equal(await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed and password_hash = ''"), await r.Count("passkeys"));
+    }
+
+    [Fact]
+    public async Task At_the_store_two_passkey_finishes_at_the_same_moment_make_one_administrator_even_without_the_code_check()
+    {
+        // the store alone (no page, no code): two finishes of two pending people at the same moment, the second sees the first's account because the lock holds it back
+        await using var r = await Rig.CreateAsync();
+        var users = r.Kit.App.Services.GetRequiredService<Base.Accounts.UserStore>();
+        var one = await users.CreateAsync("one", "", Totp.NewSecret(), confirmed: false, [], [Roles.Admin], replacePending: false);
+        var two = await users.CreateAsync("two", "", Totp.NewSecret(), confirmed: false, [], [Roles.Admin], replacePending: false);
+        var key = new PasskeyNew(new byte[] { 1, 2, 3 }, new byte[] { 4, 5, 6 }, 0, Guid.Empty, false, false);
+        var a = users.ConfirmFirstWithPasskeyAsync(one.Id, key, "a", [], DateTimeOffset.UtcNow, () => true);
+        var b = users.ConfirmFirstWithPasskeyAsync(two.Id, key with { CredentialId = new byte[] { 7, 8, 9 } }, "b", [], DateTimeOffset.UtcNow, () => true);
+        var made = await Task.WhenAll(a, b);
+        Assert.Equal(1, made.Count(x => x));
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
     }
 
     // ---- the choice without script ----
