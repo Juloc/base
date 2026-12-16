@@ -4,9 +4,18 @@ namespace Base.Accounts;
 
 // What the account and people logic takes and gives (layer Data). Moved here from the services in 1.0 step 3.
 
-/// <summary>The name of the app as an authenticator app shows it next to the code, and whether a right password alone signs a person without an authenticator in (<c>BaseAppOptions.PasswordOnly</c>, AUTH-06).</summary>
-public sealed record AccountOptions(string Issuer, TimeSpan? ImportValidFor = null, bool PasswordOnly = false)
+/// <summary>
+/// Whether the second factor is the person's choice or the app's rule (<c>BaseAppOptions.SecondFactor</c>, AUTH-06, decision 789). <see cref="Optional"/>: a right password alone signs a person without an authenticator in, every role, administrators too (a passkey is a way in of its own);
+/// <see cref="Required"/>: a password alone opens nothing, a code (or a passkey) is always part of the sign-in.
+/// </summary>
+public enum SecondFactorMode { Optional, Required }
+
+/// <summary>The name of the app as an authenticator app shows it next to the code, and whether a right password alone signs a person without an authenticator in (<c>BaseAppOptions.SecondFactor</c>, AUTH-06).</summary>
+public sealed record AccountOptions(string Issuer, TimeSpan? ImportValidFor = null, SecondFactorMode SecondFactor = SecondFactorMode.Optional)
 {
+    /// <summary>The second factor is the person's choice here (<see cref="SecondFactorMode.Optional"/>).</summary>
+    public bool SecondFactorOptional => SecondFactor == SecondFactorMode.Optional;
+
     /// <summary>So long after its import a person can still move over with the old password (decision 757); then an invitation is needed.</summary>
     public TimeSpan ImportWindow => ImportValidFor ?? TimeSpan.FromDays(30);
 }

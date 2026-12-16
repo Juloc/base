@@ -247,10 +247,10 @@ public class AccountPageTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_the_account_page_removes_the_authenticator_with_the_password_and_adds_it_again_and_without_it_there_is_no_way_to_remove_it()
+    public async Task With_an_optional_second_factor_the_account_page_removes_the_authenticator_with_the_password_and_adds_it_again_and_with_a_required_one_there_is_no_way_to_remove_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { PasswordOnly = true });
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { SecondFactor = SecondFactorMode.Optional });
         var jul = await kit.AddRealPersonAsync("jul", "member");
         var other = await kit.AddDeviceAsync(jul.Id);
         Assert.Contains("href=\"/account/authenticator?remove=1\"", (await kit.VisitAsync("/account", jul.Who)).Html);
@@ -280,7 +280,7 @@ public class AccountPageTests
     }
 
     [Fact]
-    public async Task Without_PasswordOnly_the_account_page_offers_no_removal_and_a_forged_one_changes_nothing()
+    public async Task With_a_required_second_factor_the_account_page_offers_no_removal_and_a_forged_one_changes_nothing()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, jul) = await StartAsync(db);

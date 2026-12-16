@@ -227,10 +227,10 @@ public class InvitePageTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_the_password_finishes_the_invitation_page_and_signs_the_person_in_without_a_code()
+    public async Task With_an_optional_second_factor_the_invitation_page_lets_the_person_leave_the_authenticator_for_later_and_signs_them_in()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { PasswordOnly = true });
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { SecondFactor = SecondFactorMode.Optional });
         var admin = await kit.AddRealPersonAsync("root", "admin");
         var token = await InviteAsync(kit, admin, "anna", "viewer");
 

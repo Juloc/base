@@ -338,21 +338,22 @@ public class AccountServiceTests
         Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from users"));
     }
 
-    // ---- BaseAppOptions.PasswordOnly (AUTH-06, decision 769) ----
+    // ---- BaseAppOptions.SecondFactor (AUTH-06, decisions 769 and 789) ----
 
     [Fact]
-    public async Task With_PasswordOnly_a_right_password_alone_signs_a_person_without_an_authenticator_in_and_a_person_with_one_is_still_asked()
+    public async Task With_an_optional_second_factor_a_right_password_alone_signs_any_person_without_an_authenticator_in_an_administrator_too_and_a_person_with_one_is_still_asked()
     {
         await using var db = await TestDb.CreateAsync();
-        var a = new TestAccounts(db, passwordOnly: true);
+        var a = new TestAccounts(db, secondFactorOptional: true);
         var (secret, _, _) = await a.SetUpAsync();                                    // jul has an authenticator
-        await a.NoAuthenticatorPersonAsync("ada");
+        await a.NoAuthenticatorPersonAsync("ada", Roles.Admin);                         // an administrator too (decision 789)
         a.NextStep();
 
         var ada = await a.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip, userAgent: "agent");
         Assert.True(ada.Ok, ada.Error?.Code);
         Assert.Null(ada.Value.StepToken);
         Assert.NotNull(ada.Value.Done);                                               // a session at once
+        Assert.Contains(Roles.Admin, ada.Value.Done!.Roles);
         Assert.Equal("ada", (await a.WhoAsync(ada.Value.Done!.Token)).UserName);
         Assert.Contains(await a.Audit.ListForUserAsync((await a.Users.FindByNameAsync("ada"))!.Id, 10), e => e.Event == "login.ok");
 
@@ -366,7 +367,7 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public async Task Without_PasswordOnly_a_person_without_an_authenticator_cannot_sign_in_at_all()
+    public async Task With_a_required_second_factor_a_person_without_an_authenticator_cannot_sign_in_at_all()
     {
         await using var db = await TestDb.CreateAsync();
         var a = new TestAccounts(db);                                                 // the default: a second factor is always required
@@ -381,10 +382,10 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_a_wrong_password_answers_alike_and_counts_toward_the_lockout()
+    public async Task With_an_optional_second_factor_a_wrong_password_answers_alike_and_counts_toward_the_lockout()
     {
         await using var db = await TestDb.CreateAsync();
-        var a = new TestAccounts(db, passwordOnly: true);
+        var a = new TestAccounts(db, secondFactorOptional: true);
         await a.NoAuthenticatorPersonAsync("ada");
 
         var wrong = await a.Service.BeginLoginAsync("ada", "wrong password 123", TestAccounts.Ip);
@@ -405,10 +406,10 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_the_authenticator_goes_with_the_current_password_and_comes_back_and_without_it_the_last_factor_stays()
+    public async Task With_an_optional_second_factor_the_authenticator_goes_with_the_current_password_and_comes_back_and_with_a_required_one_the_last_factor_stays()
     {
         await using var db = await TestDb.CreateAsync();
-        var a = new TestAccounts(db, passwordOnly: true);
+        var a = new TestAccounts(db, secondFactorOptional: true);
         var (secret, token, _) = await a.SetUpAsync();
         var other = await a.Sessions.CreateAsync((await a.Users.FindByNameAsync("jul"))!.Id, TestAccounts.Ip, "other", confirmedAt: a.Clock.GetUtcNow());
         var who = await a.WhoAsync(token);
@@ -448,10 +449,10 @@ public class AccountServiceTests
     }
 
     [Fact]
-    public async Task Turning_PasswordOnly_off_ends_the_sessions_of_people_without_an_authenticator_and_does_not_count_them_as_admins()
+    public async Task Making_the_second_factor_required_ends_the_sessions_of_people_without_an_authenticator_and_does_not_count_them_as_admins()
     {
         await using var db = await TestDb.CreateAsync();
-        var on = new TestAccounts(db, passwordOnly: true);
+        var on = new TestAccounts(db, secondFactorOptional: true);
         var (_, token, _) = await on.SetUpAsync();                                    // the only administrator ...
         Assert.True((await on.Service.RemoveTotpAsync(await on.WhoAsync(token), TestAccounts.Password, TestAccounts.Ip)).Ok);     // ... has no authenticator
         await on.NoAuthenticatorPersonAsync("ada");
@@ -460,7 +461,7 @@ public class AccountServiceTests
         Assert.False(await on.Service.SetupNeededAsync());
 
         // the app starts again with the option OFF
-        Assert.Equal(2, await on.Users.ApplyPasswordOnlyAsync(false));
+        Assert.Equal(2, await on.Users.ApplySecondFactorAsync(false));
         var off = new TestAccounts(db);
         Assert.Null(await off.Sessions.ResolveAsync(token, rotate: false));            // the open session ended
         Assert.Equal(0L, await off.Users.CountActiveAdminsAsync());                   // no administrator who can sign in (AUTH-12)
@@ -474,8 +475,26 @@ public class AccountServiceTests
         Assert.Equal(2L, await db.ScalarAsync<long>("select count(*) from users where no_totp"));
 
         // with the option ON again they come back (a new session is made by the password, the old one does not revive)
-        Assert.Equal(2, await off.Users.ApplyPasswordOnlyAsync(true));
+        Assert.Equal(2, await off.Users.ApplySecondFactorAsync(true));
         Assert.Null(await on.Sessions.ResolveAsync(token, rotate: false));
         Assert.NotNull((await on.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip)).Value.Done);
+    }
+
+    [Fact]
+    public async Task Making_the_second_factor_required_leaves_a_person_with_a_passkey_able_to_sign_in_and_the_password_alone_opens_nothing_for_them()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db, secondFactorOptional: true);
+        await a.NoAuthenticatorPersonAsync("ada");
+        await a.NoAuthenticatorPersonAsync("bob");
+        var ada = (await a.Users.FindByNameAsync("ada"))!;
+        await db.ExecAsync("insert into passkeys (id, user_id, credential_id, public_key, sign_count, name, backup_eligible, backed_up, created_at) values ($1, $2, $3, $4, 0, 'Phone', false, false, now())",
+            Guid.NewGuid(), ada.Id, new byte[16], new byte[] { 4, 5, 6 });
+
+        Assert.Equal(1, await a.Users.ApplySecondFactorAsync(false));                 // only bob: ada has a passkey
+        Assert.True((await a.Users.FindByNameAsync("ada"))!.CanSignInLocally);
+        Assert.False((await a.Users.FindByNameAsync("bob"))!.CanSignInLocally);
+        var required = new TestAccounts(db);
+        Assert.Equal("auth.failed", (await required.Service.BeginLoginAsync("ada", TestAccounts.Password, TestAccounts.Ip)).Error!.Code);       // a password alone opens nothing when it is Required
     }
 }

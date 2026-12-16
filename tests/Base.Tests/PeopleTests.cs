@@ -240,10 +240,10 @@ public class PeopleTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_an_invitation_finishes_with_the_password_alone_and_without_it_the_code_stays_required()
+    public async Task With_an_optional_second_factor_an_invitation_can_finish_without_a_code_and_with_a_required_one_the_code_stays_required()
     {
         await using var db = await TestDb.CreateAsync();
-        var a = new TestAccounts(db, passwordOnly: true);
+        var a = new TestAccounts(db, secondFactorOptional: true);
         var (_, adminToken, _) = await a.SetUpAsync("jul");
         var admin = await a.WhoAsync(adminToken);
         var made = (await a.People.CreateAsync(admin, "Anna", "member", TestAccounts.Ip)).Value;

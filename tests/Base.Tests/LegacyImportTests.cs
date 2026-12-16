@@ -10,9 +10,9 @@ public class LegacyImportTests
 {
     private const string Old = "old password from the other system";
 
-    private static async Task<(TestAccounts A, Guid Id)> ImportedAsync(TestDb db, string name = "ada", string role = "member", bool blocked = false, bool passwordOnly = false)
+    private static async Task<(TestAccounts A, Guid Id)> ImportedAsync(TestDb db, string name = "ada", string role = "member", bool blocked = false, bool secondFactorOptional = false)
     {
-        var a = new TestAccounts(db, passwordOnly);
+        var a = new TestAccounts(db, secondFactorOptional);
         var made = await a.Import.ImportAsync(name, TestAccounts.LegacyHash(Old), role, blocked);
         Assert.True(made.Ok, made.Error?.Code);
         return (a, made.Value);
@@ -409,10 +409,10 @@ public class LegacyImportTests
     }
 
     [Fact]
-    public async Task With_PasswordOnly_the_first_right_old_password_makes_the_session_without_an_authenticator()
+    public async Task With_an_optional_second_factor_the_first_right_old_password_makes_the_session_without_an_authenticator()
     {
         await using var db = await TestDb.CreateAsync();
-        var (a, id) = await ImportedAsync(db, passwordOnly: true);
+        var (a, id) = await ImportedAsync(db, secondFactorOptional: true);
 
         Assert.Equal("auth.failed", (await a.Service.BeginLoginAsync("ada", "wrong password 123", TestAccounts.Ip)).Error!.Code);     // a wrong one: alike, and nothing changes
         Assert.True((await a.Users.FindByIdAsync(id))!.Imported);

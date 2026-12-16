@@ -60,7 +60,7 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
             // the test server knows no client address: every request comes from the same made-up one, as it would from one browser
             b.Services.AddTransient<IStartupFilter, ClientFilter>();
             configure?.Invoke(b);
-        }, options);
+        }, o => (options ?? (x => x))(o with { SecondFactor = Base.Accounts.SecondFactorMode.Required }));          // the tests' default is the rule of before 2.0.1; a test of the optional second factor sets it back
         map?.Invoke(kit.App);                                  // the app's own routes of a test, mapped after the base's
         await StartAppHost.StartAsync(kit.App);
         kit.Client = kit.App.GetTestClient();

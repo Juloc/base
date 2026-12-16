@@ -159,15 +159,16 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         // an imported person who is not blocked and has not set the authenticator up yet is the one exception: their right password leads into its setup (decision 757)
         if (user is { CanSignInLocally: false, SetupPending: false }) user = null;
         // an unknown name is checked against a dummy hash: the answer takes as long as for a known one
-        var stored = user?.PasswordHash ?? await hasher.DummyHashAsync();
+        // a person who has no password (a passkey alone) is checked against the dummy too: the answer takes as long as for any other name (AUTH-08)
+        var stored = user is { PasswordHash.Length: > 0 } ? user.PasswordHash : await hasher.DummyHashAsync();
         // the old hash of an imported person is read only for that person, only with its prefix, and only by the framework's own check (decision 757); every other hash is read as before
         var (passwordOk, needsRehash) = user is { SetupPending: true } && LegacyHashes.Is(stored) ? await hasher.VerifyLegacyAsync(password, stored) : await hasher.VerifyAsync(password, stored);
 
-        // a person without a confirmed authenticator has no way in (AUTH-06): it is a failure like any other, never a different answer. The one exception is an app that signs in with a password alone (BaseAppOptions.PasswordOnly, decision 769):
+        // a person without a confirmed authenticator has no way in (AUTH-06): it is a failure like any other, never a different answer. The one exception is an app whose second factor is optional (BaseAppOptions.SecondFactor, decisions 769 and 789):
         // there a person who set no authenticator up is let in by the right password, and only there; a person who has one is still asked for its code.
         var codeWay = user is { TotpConfirmed: true, NoTotp: false } && user.TotpSecret.Length > 0;
-        var passwordAlone = options.PasswordOnly && user is { TotpConfirmed: true, NoTotp: true };
-        if (user is null || !passwordOk || !user.SetupPending && !codeWay && !passwordAlone)
+        var passwordAlone = options.SecondFactorOptional && user is { TotpConfirmed: true, NoTotp: true };
+        if (user is null || user.PasswordHash.Length == 0 || !passwordOk || !user.SetupPending && !codeWay && !passwordAlone)
         {
             foreach (var k in keys) limiter.Fail(k);
             log.LogWarning("Sign-in failed for {User} from {Ip}", name ?? "?", ip);
@@ -176,7 +177,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         }
 
         if (needsRehash) await users.SetPasswordAsync(user.Id, await hasher.HashAsync(password), endSessions: false, ct);
-        if (user.SetupPending) return options.PasswordOnly ? await ImportPasswordOnlyAsync(user, ip, userAgent, now, ct) : await BeginImportSetupAsync(user, ip, now, ct);
+        if (user.SetupPending) return options.SecondFactorOptional ? await ImportPasswordOnlyAsync(user, ip, userAgent, now, ct) : await BeginImportSetupAsync(user, ip, now, ct);
         if (passwordAlone)
         {
             limiter.Succeed("user:" + user.Name);
@@ -199,7 +200,7 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     }
 
     /// <summary>
-    /// The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 769): no second factor is forced. The person is a normal one without an authenticator (it can be added in the account) and the session is made at once.
+    /// The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.SecondFactor</c>, decision 769): no second factor is forced. The person is a normal one without an authenticator (it can be added in the account) and the session is made at once.
     /// The hash is Argon2id already (the caller re-hashed it). Somebody faster at the same moment makes this a failure like any other.
     /// </summary>
     private async Task<Result<SignInBegun>> ImportPasswordOnlyAsync(UserRow user, string ip, string? userAgent, DateTimeOffset now, CancellationToken ct)
@@ -448,12 +449,12 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     }
 
     /// <summary>
-    /// Takes the authenticator away, with the current password (<c>BaseAppOptions.PasswordOnly</c>, decision 769, AUTH-10). Only an app that signs in with a password alone allows it: elsewhere the last second factor cannot go (AUTH-06). The recovery codes go with it, the other devices are signed out,
+    /// Takes the authenticator away, with the current password (<c>BaseAppOptions.SecondFactor</c>, decision 769, AUTH-10). Only an app that signs in with a password alone allows it: elsewhere the last second factor cannot go (AUTH-06). The recovery codes go with it, the other devices are signed out,
     /// every remembered device is forgotten and the history says so. A person of the hub has none here, and a person who has none has nothing to remove.
     /// </summary>
     public async Task<Result> RemoveTotpAsync(SessionIdentity who, string? current, string ip, CancellationToken ct = default)
     {
-        if (!options.PasswordOnly || who.ViaHub) return Error.Forbidden("totp.required", "This app needs a second factor.");
+        if (!options.SecondFactorOptional || who.ViaHub) return Error.Forbidden("totp.required", "This app needs a second factor.");
         var verified = await VerifyCurrentAsync(who, current, ip, ct);
         if (!verified.Ok) return verified.Error!;
         var user = verified.Value;

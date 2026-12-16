@@ -80,11 +80,11 @@ internal sealed class TestAccounts
     // one hasher for all tests: its warm-up (the dummy hash) is paid once
     private static readonly PasswordHasher Hasher = new();
 
-    /// <param name="passwordOnly">The app signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 769).</param>
-    public TestAccounts(TestDb db, bool passwordOnly = false)
+    /// <param name="secondFactorOptional">The second factor is the person's choice (<c>BaseAppOptions.SecondFactor</c> is Optional, decision 789); the tests' default is Required, the rule of before 2.0.1.</param>
+    public TestAccounts(TestDb db, bool secondFactorOptional = false)
     {
         _db = db;
-        var accountOptions = new AccountOptions("Test App", PasswordOnly: passwordOnly);
+        var accountOptions = new AccountOptions("Test App", SecondFactor: secondFactorOptional ? SecondFactorMode.Optional : SecondFactorMode.Required);
         Users = new UserStore(db.Data, new SecretBox(TestKeys.Key));
         Sessions = new SessionStore(db.Data);
         Audit = new AuditStore(db.Data, Clock);
@@ -126,7 +126,7 @@ internal sealed class TestAccounts
 
     private readonly TestDb _db;
 
-    /// <summary>A person who set no authenticator up (an app with <c>PasswordOnly</c> made them so, decision 769), made directly: confirmed, a placeholder key nobody knows, no recovery codes.</summary>
+    /// <summary>A person who set no authenticator up (an app with an optional second factor made them so, decisions 769 and 789), made directly: confirmed, a placeholder key nobody knows, no recovery codes.</summary>
     public async Task NoAuthenticatorPersonAsync(string name, string role = "member")
     {
         var made = await Users.CreateAsync(name, await HashAsync(Password), Totp.NewSecret(), confirmed: true, [], [role], replacePending: false);

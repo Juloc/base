@@ -68,7 +68,7 @@ public sealed class FinishInvite(PeopleService people) : Service<FinishInviteInp
 }
 
 /// <summary>
-/// The whole invitation in one step for an app that signs in with a password alone (<c>BaseAppOptions.PasswordOnly</c>, decision 769): the invited person chooses a password and is signed in, with no authenticator forced (the account adds one later). The same link and limit as
+/// The whole invitation in one step for an app that signs in with a password alone (<c>BaseAppOptions.SecondFactor</c>, decision 769): the invited person chooses a password and is signed in, with no authenticator forced (the account adds one later). The same link and limit as
 /// <see cref="BeginInvite"/>; an app that does not set the option answers "invite.order". Execute: the password is hashed here (AUTH-01).
 /// </summary>
 public sealed class JoinInvite(PeopleService people) : Service<BeginInviteInput, SignedIn>

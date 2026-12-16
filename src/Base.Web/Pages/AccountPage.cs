@@ -73,7 +73,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
             // a person without an authenticator (an app that signs in with a password alone, decision 769) can add one; one who has it can replace it and, in such an app, take it away
             if (_noAuthenticator)
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new T("account.totp_none"), new LinkButton("/account/authenticator", "account.totp_add", ButtonKind.Outline)));
-            else if (options.PasswordOnly)
+            else if (options.SecondFactorOptional)
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new RecoveryLeft(_recoveryLeft), new LinkButton("/account/authenticator", "account.totp_replace", ButtonKind.Outline),
                     new LinkButton("/account/authenticator?remove=1", "account.totp_remove", ButtonKind.QuietDanger)));
             else
