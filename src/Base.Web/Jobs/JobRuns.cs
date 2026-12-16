@@ -34,7 +34,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     public const int MostEvents = 5000, MostSteps = 30, MaxWaitSeconds = 25, ReadPage = 500, ListPage = 100;
     /// <summary>The waits at a time: this many for the pages of the app, this many for the door of the hub, and at most <see cref="DoorKeyWaiters"/> of those for one key (one caller).</summary>
     public const int PageWaiters = 48, DoorWaiters = 16, DoorKeyWaiters = 8;
-    /// <summary>A run whose newest event is a gap and older than this is not waited for any more: it is ended as interrupted (at the start and when it is read).</summary>
+    /// <summary>A run whose newest event is a gap, and whose announced gap ended longer ago than this, is not waited for any more: it is ended as interrupted (at the start and when it is read).</summary>
     public static readonly TimeSpan GapStale = TimeSpan.FromMinutes(10);
     /// <summary>The cleanup removes ended runs older than <see cref="KeepDays"/> days, but always keeps the newest <see cref="KeepRuns"/> ended runs.</summary>
     public const int KeepDays = 30, KeepRuns = 200;
@@ -121,7 +121,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     {
         var ids = await db.QueryAsync("""
             select r.id from job_runs r where r.state = 'running'
-              and not ($1::boolean and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at > $2))
+              and not ($1::boolean and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at + make_interval(secs => coalesce(e.gap_seconds, 0)) > $2))
             order by r.id
             """, static r => r.GetInt64(0), ct, keepAnnouncedGaps, clock.GetUtcNow() - GapStale);
         var n = 0;
@@ -134,7 +134,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     {
         var ids = await db.QueryAsync("""
             select r.id from job_runs r where r.state = 'running'
-              and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at <= $1)
+              and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at + make_interval(secs => coalesce(e.gap_seconds, 0)) <= $1)
             order by r.id
             """, static r => r.GetInt64(0), ct, clock.GetUtcNow() - GapStale);
         var n = 0;
