@@ -407,6 +407,29 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
         return Result.Success;
     }
 
+    /// <summary>So long after a sign-in with a passkey a person who has no password may add one (the proof of that sign-in is fresh, AUTH-17, decision 788).</summary>
+    public static readonly TimeSpan PasswordAddWindow = TimeSpan.FromMinutes(10);
+
+    /// <summary>
+    /// A person who has no password (an invitation finished with a passkey, decision 788) adds one. There is no current password to ask for, so the proof is the sign-in itself: only within <see cref="PasswordAddWindow"/> of it (the session's confirmed time, which a passkey sign-in sets);
+    /// later the person signs in with the passkey again ("password.fresh"). Only a local person without a password; one who has one changes it with the current one (<see cref="ChangePasswordAsync"/>). Every other device is signed out, this one stays (AUTH-10).
+    /// </summary>
+    public async Task<Result> AddPasswordAsync(SessionIdentity who, DateTimeOffset? confirmedAt, string? next, string ip, CancellationToken ct = default)
+    {
+        if (who.ViaHub) return Error.Forbidden("password.none_here", "A person of the central sign-in has no password here.");
+        var user = await users.FindByIdAsync(who.UserId, ct);
+        if (user is null || user.Outside) return Error.Forbidden("password.none_here", "A person of the central sign-in has no password here.");
+        if (user.PasswordHash.Length > 0) return Error.Conflict("password.exists", "There is a password already: change it with the current one.");
+        if (confirmedAt is not { } proof || clock.GetUtcNow() - proof > PasswordAddWindow)
+            return new Error(ErrorKind.Forbidden, "password.fresh", "Sign in with the passkey again, then add the password.");
+        if (PasswordPolicy.Problem(next, user.Name) is { } problem) return Field("next", problem, "The password is not strong enough.");
+        await users.SetPasswordAsync(user.Id, await hasher.HashAsync(next!), endSessions: true, ct, keepSession: who.Id);
+        log.LogWarning("Account: a password was added for {User} from {Ip}, other devices signed out", user.Name, ip);
+        await AuditAsync(user.Name, "password.added", ip);
+        await PersonChangedHooks.NotifyAsync(changed, new PersonChange(user.Id, PersonChangeKind.PasswordChanged), log, ct);
+        return Result.Success;
+    }
+
     /// <summary>Step 1 of a new authenticator: ask for a new key with the current password. It only counts after <see cref="FinishTotpChangeAsync"/>.</summary>
     public async Task<Result<TotpStart>> BeginTotpChangeAsync(SessionIdentity who, string? current, string ip, CancellationToken ct = default)
     {

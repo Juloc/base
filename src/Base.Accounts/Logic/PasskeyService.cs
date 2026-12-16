@@ -10,7 +10,7 @@ namespace Base.Accounts;
 /// and the session that asked), the lock and the throttle, one answer for every failure of a sign-in, and the history. Local accounts only: a person of the hub signs in at the hub.
 /// </summary>
 public sealed class PasskeyService(IPasskeys keys, PasskeyStore store, UserStore users, SessionStore sessions, AuditStore audit, LoginLimiter limiter, PasskeyThrottle throttle, PasskeySite site,
-    PeopleService people, TimeProvider clock, ILogger<PasskeyService> log)
+    PeopleService people, AccountOptions options, TimeProvider clock, ILogger<PasskeyService> log)
 {
     // a failed sign-in says the same whatever was wrong: nothing tells whether the passkey or the person exists (AUTH-08)
     private static readonly Error Failed = new(ErrorKind.Unauthorized, "passkey.failed", "The passkey was not accepted.");
@@ -18,6 +18,7 @@ public sealed class PasskeyService(IPasskeys keys, PasskeyStore store, UserStore
     private static readonly Error Unavailable = new(ErrorKind.Unavailable, "passkey.unavailable", "Passkeys need the address of this app as a host name (Installation settings).");
     private static readonly Error LocalOnly = Error.Forbidden("passkey.local_only", "Passkeys belong to accounts of this app; sign in and confirm at the hub.");
     private static readonly Error LimitReached = Error.Conflict("passkey.limit", "At most 20 passkeys.");
+    private static readonly Error LastWay = Error.Conflict("passkey.last", "This passkey is the only way into the account: add a password first.");
     private static readonly Error NoneYet = Error.Invalid("passkey.none", "No passkey is set up yet.");
 
     private async Task AuditAsync(string user, string evt, string? ip, string? detail = null)
@@ -48,11 +49,13 @@ public sealed class PasskeyService(IPasskeys keys, PasskeyStore store, UserStore
         : await store.RenameAsync(who.UserId, id, clean, ct) ? Result.Success : Error.NotFound();
 
     /// <summary>
-    /// Removes a passkey of the person (the service asks for a fresh proof before: AUTH-15). The other sessions that began with a passkey end: a stolen device must not stay signed in. This session stays. The way with password and authenticator is always
-    /// there for a local account, so the last way in cannot go.
+    /// Removes a passkey of the person (the service asks for a fresh proof before: AUTH-15). The other sessions that began with a passkey end: a stolen device must not stay signed in. This session stays. The last way in cannot go: a person who has no password (an invitation finished with a passkey) keeps their last passkey.
     /// </summary>
     public async Task<Result> RemoveAsync(SessionIdentity who, Guid id, string ip, CancellationToken ct)
     {
+        // the last passkey of a person who could not sign in without it stays (no password; or a password that opens nothing alone while the second factor is required and they have no authenticator)
+        if ((await store.CredentialIdsAsync(who.UserId, ct)).Count <= 1 && await users.FindByIdAsync(who.UserId, ct) is { } person
+            && !(person.PasswordHash.Length > 0 && (!person.NoTotp || options.SecondFactorOptional))) return LastWay;
         var name = await store.DeleteAsync(who.UserId, id, ct);
         if (name is null) return Error.NotFound();
         var ended = await sessions.DeleteByStrengthAsync(who.UserId, PasskeyRules.Passkey, who.Id, ct);

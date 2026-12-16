@@ -140,4 +140,64 @@ public class InvitePasskeyTests
         Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from passkeys"));
         Assert.Equal("invited", await r.Db.ScalarAsync<string>("select state from users where name = 'carla'"));
     }
+
+    /// <summary>A person made by an invitation with a passkey, signed in again with it just now.</summary>
+    private static async Task<(TestPerson Who, Guid Id)> PasskeyOnlyAsync(PasskeyTests.Rig r, string name)
+    {
+        var admin = await r.Kit.AddRealPersonAsync("root", "admin");
+        var token = await InviteAsync(r, admin, name);
+        var options = await (await BeginAsync(r, token)).Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, (await FinishAsync(r, token, r.Device.Register(options, Origin))).Response.StatusCode);
+        var login = await r.LoginAsync();
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var cookie = PasskeyTests.Rig.CookieOf(login);
+        var id = await r.Db.ScalarAsync<Guid>("select id from users where name = $1", name);
+        return (new TestPerson(id, cookie, await r.Db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(cookie))), id);
+    }
+
+    [Fact]
+    public async Task A_person_with_a_passkey_only_adds_a_password_inside_the_fresh_window_and_outside_it_is_asked_to_sign_in_with_the_passkey_again()
+    {
+        await using var r = await PasskeyTests.Rig.CreateAsync();
+        var (who, id) = await PasskeyOnlyAsync(r, "carla");
+
+        // the page offers to add one (no current password to ask for)
+        var (_, page) = await r.Kit.VisitAsync("/account/password", who);
+        Assert.DoesNotContain("name=\"current\"", page);
+        Assert.Contains("name=\"next\"", page);
+
+        // outside the window of the passkey sign-in: refused, nothing changes
+        r.Time.Advance(AccountService.PasswordAddWindow + TimeSpan.FromSeconds(1));
+        var late = await r.Kit.SendFormAsync("/account/password", who, ("next", TestAccounts.Password));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, late.Response.StatusCode);
+        Assert.Contains("Sign in with the passkey again", StartAppKit.Plain(late.Html));
+        Assert.Equal("", await r.Db.ScalarAsync<string>("select password_hash from users where id = $1", id));
+
+        // a passkey sign-in opens the window again
+        var again = await r.LoginAsync();
+        var fresh = PasskeyTests.Rig.CookieOf(again);
+        var freshWho = new TestPerson(id, fresh, await r.Db.ScalarAsync<string>("select form_token from sessions where hash = $1", SessionTokens.Hash(fresh)));
+        var weak = await r.Kit.SendFormAsync("/account/password", freshWho, ("next", "short"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, weak.Response.StatusCode);
+        var added = await r.Kit.SendFormAsync("/account/password", freshWho, ("next", TestAccounts.Password));
+        Assert.Equal(HttpStatusCode.SeeOther, added.Response.StatusCode);
+        Assert.NotEqual("", await r.Db.ScalarAsync<string>("select password_hash from users where id = $1", id));
+        Assert.Equal(1L, await r.AuditCount("password.added"));
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from sessions where user_id = $1", id));          // the other device is signed out, this one stays
+
+        // a second try is a change, which needs the current password
+        var twice = await r.Kit.SendFormAsync("/account/password", freshWho, ("next", "another long password 456"));
+        Assert.NotEqual(HttpStatusCode.SeeOther, twice.Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_last_passkey_of_a_person_without_a_password_cannot_be_removed()
+    {
+        await using var r = await PasskeyTests.Rig.CreateAsync();
+        var (who, id) = await PasskeyOnlyAsync(r, "carla");
+        var key = await r.Db.ScalarAsync<Guid>("select id from passkeys where user_id = $1", id);
+        var removed = await r.Kit.SendFormAsync($"/account/passkeys/{key}/remove", who);
+        Assert.NotEqual(HttpStatusCode.SeeOther, removed.Response.StatusCode);
+        Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from passkeys where user_id = $1", id));
+    }
 }

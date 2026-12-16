@@ -22,7 +22,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
     private IReadOnlyList<RememberedDevice> _remembered = [];
     private FileUse? _files;
     private string _name = "", _role = "";
-    private bool _viaHub, _viaOidc, _local, _noAuthenticator;
+    private bool _viaHub, _viaOidc, _local, _noAuthenticator, _hasPassword = true;
 
     private static readonly Column<AuditEntry>[] HistoryColumns =
     [
@@ -53,6 +53,7 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
         _remembered = account.Value.Remembered;
         _local = account.Value.Local;
         _noAuthenticator = account.Value.NoAuthenticator;
+        _hasPassword = account.Value.HasPassword;
         // the space of the file part (decision 407): one more read, only for an app that has it
         if (options.Files is not null)
         {
@@ -69,9 +70,13 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
             rows.Add(new El(Tag.Li, new El(Tag.Div, new Notice("", new T(_viaOidc ? "account.via_oidc" : "account.via_hub"))).Class("row")));
         else
         {
-            rows.Add(new ListRow(new Lead(Ic.Lock), new T("account.password"), new T("account.password_sub"), new LinkButton("/account/password", "common.change", ButtonKind.Outline)));
-            // a person without an authenticator (an app that signs in with a password alone, decision 769) can add one; one who has it can replace it and, in such an app, take it away
-            if (_noAuthenticator)
+            // a person who made the account with a passkey has no password: they may add one (decision 788), and an authenticator needs the password to be asked for
+            if (_hasPassword) rows.Add(new ListRow(new Lead(Ic.Lock), new T("account.password"), new T("account.password_sub"), new LinkButton("/account/password", "common.change", ButtonKind.Outline)));
+            else rows.Add(new ListRow(new Lead(Ic.Lock), new T("account.password"), new T("account.password_none"), new LinkButton("/account/password", "account.password_add", ButtonKind.Outline)));
+            // a person without an authenticator (an optional second factor, decisions 769 and 789) can add one; one who has it can replace it and, while it is optional, take it away; a person without a password adds the password first
+            if (!_hasPassword)
+                rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new T("account.totp_needs_password")));
+            else if (_noAuthenticator)
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new T("account.totp_none"), new LinkButton("/account/authenticator", "account.totp_add", ButtonKind.Outline)));
             else if (options.SecondFactorOptional)
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new RecoveryLeft(_recoveryLeft), new LinkButton("/account/authenticator", "account.totp_replace", ButtonKind.Outline),
