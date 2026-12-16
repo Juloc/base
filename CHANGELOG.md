@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.40 (on dev; the release will be 2.0.1)
+
+- **A person of the central sign-in takes their plain name once it is free (decision 780):** at the next central sign-in of an active hub person the wanted name is worked out as at creation; when it differs (a local account of that name was deleted, so "x-2" can become "x", or the name changed at the hub) and is free, the person is renamed by one guarded update (`UserStore.TryRenameHubPersonAsync`) and the history gets `person.renamed` with the old and new name. A taken name keeps the current one, silently. A local account is never renamed. Nothing breaks.
+
 ## 2.0.1-dev.39 (on dev; the release will be 2.0.1)
 
 - **An install.json links a running app that has people and no hub connection for the first time (decision 779):** until now such an app (set up before the hub wrote the file) was refused with "has an account or a connection already, and none to this hub". Now, when the app has no hub connection, none of another kind at the hub's address and no hub or AI connection typed into its settings, the code is exchanged and the answer checked as on the fresh path, then one transaction (the same lock, a re-check) writes the connection with the history line `install.firstlink` (hub, rights, and how many local accounts stay as a number). No user, role, session, passkey or `site.address` is written, the first-admin rule does not run, and no local account is joined to a person of the hub (that person is their own account, by the hub id only). The log says `Linked to <hub> by the install link for the first time; N local accounts stay; ...`. `InstallRules.Decide` takes one more argument (`settings`), the mode `NoConnection` is now `FirstLink`, and `Settings` is new (refused). A connection to an unrelated app no longer stops the file. Nothing else breaks.
