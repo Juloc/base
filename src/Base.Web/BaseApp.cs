@@ -9,6 +9,7 @@ using Base.Web.Files;
 using Base.Web.Pages;
 using Base.Web.Settings;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -131,7 +132,13 @@ public static class BaseApp
         }
         if (options.Files is not null) services.AddHostedService<Base.Web.Files.FilePurgeWorker>();      // the purge, the sweep of the disk and the temporary files; only for an app that has the file part
         services.AddSingleton<SessionCookie>();          // the hub's flow writes the session cookie by the same rules as the pages (AUTH-02)
+        var platformEnv = PlatformEnv.From(cfg);         // what a hosting platform sets by environment variables (decision 782): none set, nothing changes
+        services.AddSingleton(platformEnv);
+        services.AddSingleton<PlatformDocs>();
+        services.AddSingleton<PlatformConfig>();
+        if (platformEnv.NotifyOn) services.AddHostedService<PlatformNotifier>();       // every message of the hub's outbox is also posted to the platform, in the background
         services.AddBaseAi();                            // the AI through the hub (AI-01): the key store and the one client; no code of it is new in 1.0
+        services.AddBaseOidc(cfg);                       // sign-in through an outside OpenID Connect provider named in the environment (AUTH-19); nothing happens while it is empty
         services.AddBaseHub();                           // sign-in through the hub: the flow, its tokens, its stores (AUTH-13, AUTH-14); no code of it is new in 1.0
         services.AddSingleton<HubMessages>();            // the outbox for the hub's message door (CONTRACT-04, decision 404): an app's code queues in its own write
         services.AddSingleton<HubMessageFlusher>();
@@ -250,6 +257,10 @@ public static class BaseApp
         var log = app.Logger;
         var info = app.Services.GetRequiredService<AppInfo>();
         log.LogInformation("{Name} {Version} (base {Base})", info.Name, info.Version, info.BaseVersion);
+        var platform = app.Services.GetRequiredService<PlatformEnv>();
+        if (platform.HasApiKey || platform.FrameAncestors.Count > 0 || platform.NotifyOn || platform.AiOn)       // which parts of the platform contract are on, never a value
+            log.LogInformation("Platform: key {Key}, frame ancestors {Frames}, messages {Notify}, AI {Ai}.", OnOff(platform.HasApiKey), platform.FrameAncestors.Count, OnOff(platform.NotifyOn), OnOff(platform.AiOn));
+        foreach (var problem in platform.Problems) log.LogWarning("{Name} is not usable (an http or https address, or an origin) and is left out.", problem);
         await Database.MigrateWithRetryAsync(app.Services.GetRequiredService<Migrator>(), log);
         // a person without an authenticator can sign in only while BaseAppOptions.PasswordOnly is on: the rows follow the option at every start (decision 769)
         var passwordOnly = app.Services.GetRequiredService<AccountOptions>().PasswordOnly;
@@ -279,6 +290,8 @@ public static class BaseApp
             log.LogWarning("FIRST SETUP: there is no account yet. Open the page in a browser and enter this setup code: {Code}", app.Services.GetRequiredService<SetupCode>().Value);
     }
 
+    private static string OnOff(bool on) => on ? "on" : "off";
+
     /// <summary>The middleware, in the order that matters: proxy headers, the error boundary, the security headers on every answer, compression. The pages guard themselves (SEC-03).</summary>
     public static void UseBase(this WebApplication app)
     {
@@ -290,11 +303,14 @@ public static class BaseApp
         var appOptions = app.Services.GetRequiredService<BaseAppOptions>();
         var embeddable = appOptions.Embeddable;
         var hub = app.Services.GetRequiredService<HubSettingsStore>();
+        // the origins the hosting platform lets frame the pages (MAT_FRAME_ANCESTORS, decision 782): the same switch as the hub's, so an app that must never be framed (Embeddable false) is not, whatever the platform says
+        var platformFrames = app.Services.GetRequiredService<PlatformEnv>() is { FrameAncestors.Count: > 0 } env && embeddable ? string.Join(' ', env.FrameAncestors) : null;
         // the app's own opt-ins to the content policy (SEC-02, decision 450) travel in ctx.Items like the frame ancestor, so every later Apply of the same request keeps them; they come from the app's options only, never from a request
         var connectLog = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Base.ContentPolicy");
         var connectFailed = 0;
         app.Use((ctx, next) =>
         {
+            if (platformFrames is not null) ctx.Items[Base.Service.SecurityHeaders.PlatformFrameKey] = platformFrames;
             if (appOptions.AllowWasm) ctx.Items[Base.Service.SecurityHeaders.WasmKey] = true;
             if (appOptions.ConnectSources is { } sources)
             {
@@ -372,7 +388,10 @@ public static class BaseApp
         app.MapToolDoor();               // POST /api/mcp/v1 in every app: the tools as one person, by an access token (RawDoors.All)
         app.MapHealth(info);
         app.MapAbout(info, options);
+        PlatformChecks.Check(options, app.Services, app.Services.GetRequiredService<SettingRules>(), app.Services.GetRequiredService<IConfiguration>());      // a wrong declaration for the platform stops the start
+        app.MapPlatform(options.Platform);      // GET /api and, with the platform's key, /api/state, /api/connections, /api/actions/{id} and /api/configure (decision 782)
         app.MapHubDoors();
+        app.MapOidcDoors();              // the four doors of the outside sign-in (AUTH-19, RawDoors.All)
         app.MapPasskeyDoors();           // the six doors of the passkey ceremony (AUTH-17, RawDoors.All)
         app.MapPushDoors();              // the three doors of the phone push the script of the account page reaches (decision 403, RawDoors.All)
         if (options.Connect is { Enabled: true } connect)
