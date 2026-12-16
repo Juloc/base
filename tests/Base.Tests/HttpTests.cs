@@ -45,6 +45,7 @@ public class HttpTests
         Assert.True(trust.IsTrusted(IPAddress.Parse("2001:db8::1")));
         Assert.False(trust.IsTrusted(IPAddress.Parse("10.0.0.1")));
         Assert.False(trust.IsTrusted(IPAddress.Parse("192.0.2.11")));
+        Assert.True(trust.IsTrusted(IPAddress.Loopback));                           // this machine is trusted with any list
 
         trust.Apply("[]");
         Assert.True(trust.Unset);

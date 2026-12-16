@@ -303,6 +303,8 @@ public static class BaseApp
         var proxies = app.Services.GetRequiredService<ProxyTrust>();
         (await app.Services.GetRequiredService<SettingsStore>().GetInstanceAsync()).TryGetValue(ProxyTrust.SettingKey, out var trusted);
         proxies.Apply(trusted);
+        try { await proxies.Settled.WaitAsync(TimeSpan.FromSeconds(3)); }       // the names of the list are looked up in the background; the start gives them a moment so the first requests are judged right
+        catch (TimeoutException) { /* the lookups go on and are tried again every few seconds */ }
         var instance = await app.Services.GetRequiredService<SettingsStore>().GetInstanceAsync();
         app.Services.GetRequiredService<Zones>().Apply(instance.GetValueOrDefault(Zones.Key));       // the installation's time zone, the one people on "as this device" see until their device has told
         app.Services.GetRequiredService<TextCatalog>().ApplyDefault(instance.GetValueOrDefault(SettingRules.DefaultLanguageKey));       // the installation's default language (decision 802)

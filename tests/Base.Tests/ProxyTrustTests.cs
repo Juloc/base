@@ -52,9 +52,8 @@ public class ProxyTrustTests
         Assert.False(trust.IsTrusted(Ip("192.0.2.11")));
         Assert.False(trust.IsTrusted(Ip("203.0.113.1")));
         Assert.False(trust.IsTrusted(Ip("10.0.0.1")));
-        Assert.False(trust.IsTrusted(Ip("127.0.0.1")));                 // a list replaces the default: name the loopback too if a proxy comes from there
-        trust.Apply("""["127.0.0.1"]""");
-        Assert.True(trust.IsTrusted(Ip("127.0.0.1")));
+        Assert.True(trust.IsTrusted(Ip("127.0.0.1")));                  // this machine is trusted with any list, and without
+        Assert.True(trust.IsTrusted(IPAddress.IPv6Loopback));
         trust.Apply(null);
         Assert.True(trust.Unset);
         Assert.False(trust.IsTrusted(Ip("192.0.2.10")));
@@ -68,7 +67,7 @@ public class ProxyTrustTests
         Assert.True(trust.IsTrusted(Ip("192.0.2.10")));
         Assert.True(trust.IsTrusted(Ip("198.51.100.5")));
         Assert.False(trust.IsTrusted(Ip("10.0.0.1")));
-        Assert.False(trust.IsTrusted(Ip("127.0.0.1")));
+        Assert.True(trust.IsTrusted(Ip("127.0.0.1")));
 
         trust.Apply("""["203.0.113.0/24"]""");                                // the setting adds to it
         Assert.True(trust.IsTrusted(Ip("203.0.113.8")));
@@ -80,39 +79,104 @@ public class ProxyTrustTests
     }
 
     [Fact]
-    public void A_host_name_is_resolved_by_the_system_for_the_variable_and_for_the_setting()
+    public async Task A_host_name_is_resolved_by_the_system_for_the_variable_and_for_the_setting()
     {
-        // "localhost" resolves to this machine; a list replaces the default, so only a working lookup makes the loopback trusted here
+        // "localhost" resolves to this machine, which is trusted anyway: what shows the lookup worked is that the name counts as resolved
         var viaSetting = new ProxyTrust();
         viaSetting.Apply("""["localhost"]""");
+        await viaSetting.Settled.WaitAsync(TestContext.Current.CancellationToken);
         Assert.False(viaSetting.Unset);
-        Assert.True(viaSetting.IsTrusted(Ip("127.0.0.1")) || viaSetting.IsTrusted(Ip("::1")));
-        Assert.False(viaSetting.IsTrusted(Ip("10.0.0.1")));
+        Assert.False(viaSetting.Unresolved);
+        Assert.False(viaSetting.IsTrusted(Ip("10_0_0_1")));
         var viaEnv = new ProxyTrust("localhost");
-        Assert.True(viaEnv.IsTrusted(Ip("127.0.0.1")) || viaEnv.IsTrusted(Ip("::1")));
+        await viaEnv.Settled.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.False(viaEnv.Unresolved);
         Assert.False(viaEnv.IsTrusted(Ip("192.0.2.7")));
+        viaSetting.Dispose(); viaEnv.Dispose();
     }
 
     [Fact]
-    public void A_name_that_does_not_resolve_trusts_nobody_and_says_so_once()
+    public async Task A_name_that_does_not_resolve_trusts_only_this_machine_and_says_so_once()
     {
         var logs = new TestLogs();
-        var trust = new ProxyTrust("caddy", logs.CreateLogger("proxy"), _ => throw new InvalidOperationException("no such host"));
+        var trust = new ProxyTrust("caddy", logs.CreateLogger("proxy"), _ => throw new InvalidOperationException("no such host"), refresh: TimeSpan.FromHours(1), retry: TimeSpan.FromHours(1));
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
         Assert.False(trust.Unset);
-        Assert.False(trust.IsTrusted(Ip("127.0.0.1")));                          // fail closed: not even this machine
+        Assert.True(trust.Unresolved);
+        Assert.True(trust.IsTrusted(Ip("127.0.0.1")));
         Assert.False(trust.IsTrusted(Ip("10_0_0_2")));
         trust.Refresh(); trust.Refresh();
         Assert.Single(logs.Lines, l => l.Contains("could not be resolved"));
+        trust.Dispose();
     }
 
     [Fact]
-    public void A_failing_lookup_keeps_the_last_good_addresses_and_a_later_one_replaces_them()
+    public async Task Apply_returns_at_once_while_a_name_does_not_answer_and_the_names_are_looked_up_together_within_a_limit()
+    {
+        using var release = new ManualResetEventSlim();
+        var trust = new ProxyTrust(null, null, name => { if (name == "slow") release.Wait(TimeSpan.FromSeconds(30)); return name == "slow" ? throw new InvalidOperationException("gave up") : [Ip("192.0.2.70")]; },
+            refresh: TimeSpan.FromHours(1), retry: TimeSpan.FromHours(1), limit: TimeSpan.FromMilliseconds(400));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        trust.Apply("""["slow", "fast", "192.0.2.5"]""");
+        Assert.True(clock.Elapsed < TimeSpan.FromMilliseconds(300), "Apply waited for DNS");
+        Assert.True(trust.IsTrusted(Ip("192.0.2.5")));                         // the literal entries count at once
+        Assert.False(trust.IsTrusted(Ip("192.0.2.70")));                       // the name not yet
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);              // the round ends at the limit although "slow" is still waiting
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
+        Assert.True(trust.IsTrusted(Ip("192.0.2.70")));                        // "fast" was not held up by "slow"
+        Assert.True(trust.Unresolved);
+        release.Set();
+        trust.Dispose();
+    }
+
+    [Fact]
+    public async Task A_name_that_never_resolved_is_tried_again_every_few_seconds_then_only_at_the_slow_pace()
+    {
+        var calls = 0;
+        var up = false;
+        var trust = new ProxyTrust("caddy", null, _ => { Interlocked.Increment(ref calls); return up ? [Ip("192.0.2.80")] : throw new InvalidOperationException("not yet"); },
+            refresh: TimeSpan.FromHours(1), retry: TimeSpan.FromMilliseconds(40));
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.False(trust.IsTrusted(Ip("192.0.2.80")));
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        Assert.True(Volatile.Read(ref calls) >= 4, "no retry");                // the proxy's container starts after the app
+        up = true;
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (!trust.IsTrusted(Ip("192.0.2.80")) && DateTime.UtcNow < until) await Task.Delay(20, TestContext.Current.CancellationToken);
+        Assert.True(trust.IsTrusted(Ip("192.0.2.80")));
+        Assert.False(trust.Unresolved);
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        var settledCalls = Volatile.Read(ref calls);
+        await Task.Delay(400, TestContext.Current.CancellationToken);
+        Assert.Equal(settledCalls, Volatile.Read(ref calls));                  // resolved: the pace is the slow one (an hour here)
+        trust.Dispose();
+    }
+
+    [Fact]
+    public async Task After_Dispose_nothing_is_looked_up_and_no_timer_comes_back()
+    {
+        var calls = 0;
+        var trust = new ProxyTrust("caddy", null, _ => { Interlocked.Increment(ref calls); throw new InvalidOperationException("no"); }, refresh: TimeSpan.FromMilliseconds(30), retry: TimeSpan.FromMilliseconds(30));
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
+        trust.Dispose();
+        await Task.Delay(100, TestContext.Current.CancellationToken);           // a round that was already running ends
+        var before = Volatile.Read(ref calls);
+        trust.Apply("""["other"]""");
+        trust.Refresh();
+        await Task.Delay(300, TestContext.Current.CancellationToken);
+        Assert.Equal(before, Volatile.Read(ref calls));
+    }
+
+    [Fact]
+    public async Task A_failing_lookup_keeps_the_last_good_addresses_and_a_later_one_replaces_them()
     {
         var logs = new TestLogs();
         var answer = new[] { Ip("192.0.2.50") };
         var fail = false;
         var calls = 0;
-        var trust = new ProxyTrust("caddy", logs.CreateLogger("proxy"), name => { calls++; return fail ? throw new InvalidOperationException("down") : name == "caddy" ? answer : throw new InvalidOperationException(); });
+        var trust = new ProxyTrust("caddy", logs.CreateLogger("proxy"), name => { calls++; return fail ? throw new InvalidOperationException("down") : name == "caddy" ? answer : throw new InvalidOperationException(); },
+            refresh: TimeSpan.FromHours(1), retry: TimeSpan.FromHours(1));
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
         Assert.True(trust.IsTrusted(Ip("192.0.2.50")));
         Assert.False(trust.IsTrusted(Ip("192.0.2.51")));
 
@@ -138,15 +202,17 @@ public class ProxyTrustTests
     }
 
     [Fact]
-    public void A_name_taken_out_of_the_setting_is_forgotten_and_a_name_and_an_address_mix()
+    public async Task A_name_taken_out_of_the_setting_is_forgotten_and_a_name_and_an_address_mix()
     {
-        var trust = new ProxyTrust("192.0.2.1", null, name => [Ip("192.0.2.60")]);
+        var trust = new ProxyTrust("192.0.2.1", null, name => [Ip("192.0.2.60")], refresh: TimeSpan.FromHours(1));
         trust.Apply("""["caddy"]""");
+        await trust.Settled.WaitAsync(TestContext.Current.CancellationToken);
         Assert.True(trust.IsTrusted(Ip("192.0.2.1")));
         Assert.True(trust.IsTrusted(Ip("192.0.2.60")));
         trust.Apply("""["198.51.100.1"]""");
         Assert.False(trust.IsTrusted(Ip("192.0.2.60")));
         Assert.True(trust.IsTrusted(Ip("198.51.100.1")));
+        trust.Dispose();
     }
 
     [Theory]
@@ -286,6 +352,25 @@ public class ProxyTrustTests
         var again = kit.Get("/settings/installation", admin.Token);
         again.Headers.Add("Accept-Language", "en");
         Assert.DoesNotContain("A proxy in your network sent forwarded headers", await BodyAsync(kit, again));
+    }
+
+    [Fact]
+    public async Task The_installation_page_tells_the_administrator_when_a_name_does_not_resolve()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, "127.0.0.1");
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+        var proxies = kit.App.Services.GetRequiredService<ProxyTrust>();
+        proxies.Apply("""["no-such-proxy.invalid"]""");
+        await proxies.Settled.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.True(proxies.Unresolved);
+        var visit = kit.Get("/settings/installation", admin.Token);
+        visit.Headers.Add("Accept-Language", "en");
+        Assert.Contains("does not resolve (yet)", await BodyAsync(kit, visit));
+        proxies.Apply(null);
+        var again = kit.Get("/settings/installation", admin.Token);
+        again.Headers.Add("Accept-Language", "en");
+        Assert.DoesNotContain("does not resolve (yet)", await BodyAsync(kit, again));
     }
 
     [Fact]
