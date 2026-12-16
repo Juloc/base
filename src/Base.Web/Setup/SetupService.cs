@@ -237,18 +237,18 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
 
     private static El Banner(SetupView view, string here) =>
         new El(Tag.Div, new Notice("",
-            new Say("guide.banner", ("n", Num(SetupPlan.DoneCount(view.Steps, view.Done))), ("m", Num(view.Steps.Count))),
+            new Say("guided.banner", ("n", Num(SetupPlan.DoneCount(view.Steps, view.Done))), ("m", Num(view.Steps.Count))),
             new El(Tag.Div,
-                new LinkButton(SetupFrame.Address, "guide.banner_go", ButtonKind.Tonal) { IconName = Ic.Right, Mini = true },
-                new Form(SetupFrame.Address, new HiddenField("do", SetupFrame.DismissDo), new HiddenField("back", here), new Button("guide.banner_hide", ButtonKind.Quiet) { })
+                new LinkButton(SetupFrame.Address, "guided.banner_go", ButtonKind.Tonal) { IconName = Ic.Right, Mini = true },
+                new Form(SetupFrame.Address, new HiddenField("do", SetupFrame.DismissDo), new HiddenField("back", here), new Button("guided.banner_hide", ButtonKind.Quiet) { })
                 { Layout = "" }).Class("cluster"))).Class("setup-banner");
 
     private static El StepBanner(SetupStep step, int n, int m) =>
         new El(Tag.Div, new Notice("",
-            new El(Tag.Div, new Say("guide.frame", ("n", Num(n)), ("m", Num(m))), new SetupWords(step.Title, " ")),
+            new El(Tag.Div, new Say("guided.frame", ("n", Num(n)), ("m", Num(m))), new SetupWords(step.Title, " ")),
             new El(Tag.Div,
-                new LinkButton($"{SetupFrame.Address}?step={Uri.EscapeDataString(step.Key)}", "guide.frame_back", ButtonKind.Quiet) { IconName = Ic.Left, Mini = true },
-                new Form(SetupFrame.Address, new HiddenField("do", "done"), new HiddenField("key", step.Key), new Button("guide.done_next", ButtonKind.Tonal) { IconName = Ic.Check })
+                new LinkButton($"{SetupFrame.Address}?step={Uri.EscapeDataString(step.Key)}", "guided.frame_back", ButtonKind.Quiet) { IconName = Ic.Left, Mini = true },
+                new Form(SetupFrame.Address, new HiddenField("do", "done"), new HiddenField("key", step.Key), new Button("guided.done_next", ButtonKind.Tonal) { IconName = Ic.Check })
                 { Layout = "" }).Class("cluster"))).Class("setup-banner");
 }
 

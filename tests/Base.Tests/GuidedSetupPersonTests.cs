@@ -229,7 +229,7 @@ public class GuidedSetupPersonTests
         var back = await kit.Client.SendAsync(kit.Get("/setup/steps?step=pick", mia.Token, extraCookie: "startapp_hint=" + hint), TestContext.Current.CancellationToken);
         var text = StartAppKit.Plain(await back.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.True(text.Contains("This step is not done yet.") || text.Contains("Dieser Schritt ist noch nicht erledigt."), text[..Math.Min(300, text.Length)]);
-        Assert.DoesNotContain("guide.not_done", text);
+        Assert.DoesNotContain("guided.not_done", text);
 
         // steps exist but none applies: as for a person with no step
         await using var db2 = await TestDb.CreateAsync(migrate: false);

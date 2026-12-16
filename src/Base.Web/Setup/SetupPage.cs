@@ -46,7 +46,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
             var all = await frame.ViewAsync(c.Allows, caller, c.Ct);
             if (all.Steps.Count == 0) return PageResult.Fail(Error.Forbidden());
             await frame.HideAsync(all, caller, c.Ct);
-            return PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("back")) ?? "/", "guide.hidden");
+            return PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("back")) ?? "/", "guided.hidden");
         }
         var view = await frame.ViewAsync(c.Allows, caller, c.Ct, only: key ?? "");
         if (view.Steps.Count == 0) return PageResult.Fail(Error.Forbidden());
@@ -60,7 +60,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
                 else
                 {
                     // the check is asked again here: a press that came before the work was done (a stale page) moves nothing
-                    if (!view.Done.Contains(key!)) return PageResult.Redirect($"{SetupFrame.Address}?step={Uri.EscapeDataString(key!)}", "guide.not_done");
+                    if (!view.Done.Contains(key!)) return PageResult.Redirect($"{SetupFrame.Address}?step={Uri.EscapeDataString(key!)}", "guided.not_done");
                     await frame.UpdateAsync(step.Scope, caller, st => st with { Started = true }, c.Ct);
                 }
                 return PageResult.Redirect(SetupFrame.Address);
@@ -68,7 +68,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
             case "skip":
             {
                 var next = await frame.SkipAsync(view, caller, key, c.Ct);
-                if (next is null) return PageResult.Fail(view.Steps.All(s => s.Key != key) ? Error.NotFound() : Error.Invalid("guide.no_skip", "This step cannot be skipped."));
+                if (next is null) return PageResult.Fail(view.Steps.All(s => s.Key != key) ? Error.NotFound() : Error.Invalid("guided.no_skip", "This step cannot be skipped."));
                 return PageResult.Redirect(SetupFrame.Address);
             }
             default:
@@ -80,10 +80,10 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
 
     public override void Define(PageBody page)
     {
-        page.Title("guide.title").Layout("narrow stack");
+        page.Title("guided.title").Layout("narrow stack");
         var total = Steps.Count;
         var at = _end ? total : Math.Max(1, Steps.ToList().IndexOf(_current!) + 1);
-        page.Add(new El(Tag.P, new Say("guide.step_of", ("n", at.ToString(CultureInfo.InvariantCulture)), ("m", total.ToString(CultureInfo.InvariantCulture)))).Class("rn"));
+        page.Add(new El(Tag.P, new Say("guided.step_of", ("n", at.ToString(CultureInfo.InvariantCulture)), ("m", total.ToString(CultureInfo.InvariantCulture)))).Class("rn"));
         page.Add(new Steps(at, total));
         page.Add(_end ? EndCard() : StepCard(_current!));
     }
@@ -94,13 +94,13 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
         var skipped = !isDone && _view.Merged.Skipped.Contains(step.Key);
         List<IComponent> body = [new El(Tag.H2, Of(step.Title)).Class("ct")];
         List<IComponent> marks = [];
-        if (_view.HasBothScopes) marks.Add(new Badge(step.Scope == SetupScope.App ? "guide.scope.app" : "guide.scope.person", "info"));
-        if (isDone) marks.Add(new Badge("guide.state.done", "ok"));
-        else if (skipped) marks.Add(new Badge("guide.state.skipped", "accent"));
+        if (_view.HasBothScopes) marks.Add(new Badge(step.Scope == SetupScope.App ? "guided.scope.app" : "guided.scope.person", "info"));
+        if (isDone) marks.Add(new Badge("guided.state.done", "ok"));
+        else if (skipped) marks.Add(new Badge("guided.state.skipped", "accent"));
         if (marks.Count > 0) body.Add(new El(Tag.Div, [.. marks]).Class("cluster"));
         if (step.Text is { } text) body.Add(new El(Tag.P, Of(text)));
-        List<IComponent> actions = [new HiddenField("key", step.Key), new LinkButton(SetupFrame.OpenLink(step), "guide.open", ButtonKind.Primary) { IconName = Ic.Right }, new Button("guide.done_next", ButtonKind.Tonal) { Name = "do", Value = "done", IconName = Ic.Check }];
-        if (step.MaySkip) actions.Add(new Button("guide.skip", ButtonKind.Quiet) { Name = "do", Value = "skip", IconName = Ic.Clock });
+        List<IComponent> actions = [new HiddenField("key", step.Key), new LinkButton(SetupFrame.OpenLink(step), "guided.open", ButtonKind.Primary) { IconName = Ic.Right }, new Button("guided.done_next", ButtonKind.Tonal) { Name = "do", Value = "done", IconName = Ic.Check }];
+        if (step.MaySkip) actions.Add(new Button("guided.skip", ButtonKind.Quiet) { Name = "do", Value = "skip", IconName = Ic.Clock });
         body.Add(new Form(SetupFrame.Address, [.. actions]) { Layout = "cluster" });
         return new Card(null, new El(Tag.Div, [.. body]).Class("stack"));
     }
@@ -108,13 +108,13 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
     private IComponent EndCard()
     {
         var open = SetupPlan.SkippedOpen(Steps, _view.Done, _view.Merged);
-        List<IComponent> body = [new El(Tag.H2, new T("guide.end.title")).Class("ct")];
-        if (open.Count == 0) { body.Add(new El(Tag.P, new T("guide.end.all"))); body.Add(new LinkButton("/", "guide.end.home", ButtonKind.Primary) { IconName = Ic.Right }); return new Card(null, new El(Tag.Div, [.. body]).Class("stack")); }
-        body.Add(new El(Tag.P, new T("guide.end.skipped")));
+        List<IComponent> body = [new El(Tag.H2, new T("guided.end.title")).Class("ct")];
+        if (open.Count == 0) { body.Add(new El(Tag.P, new T("guided.end.all"))); body.Add(new LinkButton("/", "guided.end.home", ButtonKind.Primary) { IconName = Ic.Right }); return new Card(null, new El(Tag.Div, [.. body]).Class("stack")); }
+        body.Add(new El(Tag.P, new T("guided.end.skipped")));
         var rows = open.Select(s => (IComponent)new ListRow(new Lead(Ic.Clock), Of(s.Title), s.Text is { } t ? Of(t) : null,
-            new QuietLink($"{SetupFrame.Address}?step={s.Key}", "guide.review"), new QuietLink(SetupFrame.OpenLink(s), "guide.open")));
+            new QuietLink($"{SetupFrame.Address}?step={s.Key}", "guided.review"), new QuietLink(SetupFrame.OpenLink(s), "guided.open")));
         body.Add(new RowList(rows));
-        body.Add(new LinkButton("/", "guide.end.home", ButtonKind.Quiet) { IconName = Ic.Right });
+        body.Add(new LinkButton("/", "guided.end.home", ButtonKind.Quiet) { IconName = Ic.Right });
         return new Card(null, new El(Tag.Div, [.. body]).Class("stack"));
     }
 }
