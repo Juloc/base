@@ -3367,14 +3367,21 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end)) { container:
 .input[type="date"]::-webkit-calendar-picker-indicator:hover, .input[type="month"]::-webkit-calendar-picker-indicator:hover, .input[type="time"]::-webkit-calendar-picker-indicator:hover { opacity: 1; background: var(--accent-soft); }
 /* the steps of an apply: waiting, running, done, failed; a mark, the words, the state in words */
 .apply { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ap-step { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 16px 8px 12px; border-radius: calc(16px * var(--r-k)); background: var(--surface-1); }
+.ap-step { display: flex; align-items: flex-start; gap: 14px; min-height: 56px; padding: 12px 16px 12px 12px; border-radius: calc(16px * var(--r-k)); background: var(--surface-1); }
 .ap-mark { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-3); color: var(--text-2); }
 .ap-mark .icon { width: 16px; height: 16px; stroke-width: 2.4; }
 .ap-mark > i { width: 16px; height: 16px; border: 2.5px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
 .ap-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.ap-name { font-weight: 600; font-size: 15px; }
-.ap-note { color: var(--text-2); font-size: 12.5px; }
-.ap-state { flex: none; color: var(--text-2); font-size: 12.5px; font-weight: 600; }
+.ap-name { font-weight: 600; font-size: 15px; line-height: 32px; }
+.ap-note { color: var(--text-2); font-size: 12.5px; line-height: 1.4; margin-top: -4px; }
+.ap-state { flex: none; color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 32px; }
+.ap-more { margin-top: 4px; }
+.ap-more > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; list-style: none; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.ap-more > summary::-webkit-details-marker { display: none; }
+.ap-more > summary::marker { content: ""; }
+.ap-more > summary .fold-chevron { flex: none; width: 16px; height: 16px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+.ap-more[open] > summary .fold-chevron { transform: none; }
+.ap-more > p { margin: 0 0 4px; color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
 .ap-step.wait { opacity: 0.8; }
 .ap-step.wait .ap-mark { background: transparent; box-shadow: inset 0 0 0 2px var(--surface-4); }
 .ap-step.run { background: var(--accent-soft); }

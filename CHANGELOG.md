@@ -4,9 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.54 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.55 (on dev; the release will be 2.0.1)
 
 - **The first start is the owner's wizard, steps 1 and 2 of the guided setup (decision 802):** `/setup` asks the setup code first ("Welcome to {app}"), then step 1 Welcome (language and time zone; the browser's zone is found by script and shown as "Europe/Berlin detected. You can change it.") and step 2 Account (a name, then a choice of two cards: Passkey (recommended, where `site.address` is set) or Password with one field). The counter is one line, "Step n of m", in the same header as the guided frame (`StepHeader`), and the app's guided steps go on as "Step 3 of N" (`SetupPlan.Numbering`, `SetupPlan.DoorTotal`). A passkey first account is made by script after the code and the name (`POST /api/passkey/setup/begin`, bound to the setup code and to the person who began, works once, no session before the account exists) and shows the recovery codes once; without script the choice posts and the server shows the fields of the chosen way. A password account is signed in at once while the second factor is optional and then offers "Second protection, optional" ("Later" or "Set up now", which is the authenticator page and comes back by `?next=`), never forced; an app that requires the second factor keeps the key-and-codes step. The language and the zone are kept as the installation's defaults (new instance setting `default_lang`, with a field on the installation settings page; `zone` as before) and the language as the first person's own; the door pages speak a language chosen there at once. Every end row of these pages stays on one line at 375 px. New: `StepHeader`, `StepCard`, `StepEnd`, `ZonePick`, `PasskeyMode.Setup`, `AuthCard.Title`, `FirstAccountService`. Every app takes it with the next sync; the texts have `first.*` keys in German and English.
+
+## 2.0.1-dev.54 (on dev; the release will be 2.0.1)
+
+- **A step of an apply list stays one line high (decision 800):** `ApplyStep` has an optional `DetailKey`; the longer explanation stands folded under "Mehr dazu" below the short note, the mark and the state word stand at the first line instead of floating in the middle of a tall row. Not breaking: a step without a detail looks as before, only top-aligned.
+- **The `finance` icon set is the FullWorth icon (decision 801):** the light tile with the three bars and the W, dark in dark mode, in every file of `AppIcons/finance/` (the owner chose it over the designed wallet). Only an app with `AppIcon = "finance"` serves it.
 
 ## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
 
