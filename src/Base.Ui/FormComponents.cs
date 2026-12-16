@@ -167,6 +167,16 @@ public sealed class FormControl : IComponent
         return this;
     }
 
+    /// <summary>
+    /// A time of day in 24 hours, written <c>HH:MM</c> (a plain text field, never the browser's time control, which shows AM or PM by the device): the numeric keyboard of a phone, five characters and the pattern <c>[0-2][0-9]:[0-5][0-9]</c>
+    /// for the browser; the server checks the value again (the pattern is only a hint, FORM-02).
+    /// </summary>
+    public FormControl Clock()
+    {
+        _inputmode = "numeric"; _pattern = "[0-2][0-9]:[0-5][0-9]"; _maxLength = 5; _raw = true; _capitalize = "none"; _autocomplete = "off";
+        return this;
+    }
+
     public FormControl Required() { _required = true; return this; }
 
     /// <summary>
