@@ -4,9 +4,15 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.50 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
 - **An app can set its own backup retention and a folder target cleans its stale temporary files (decision 799):** new `RetentionPolicy(KeepDays, NewestKept, EveryInWindow)` and `BackupRetention.ToDelete(sets, now, policy)` (the call without a policy is unchanged); new `FolderTarget.CleanLeftoversAsync(olderThan, ct)` deletes only its own old `<name>.tmp` files, never follows a link, and returns the count.
+
+## 2.0.1-dev.51 (on dev; the release will be 2.0.1)
+
+- **One button per setup step (decision 798):** `SetupStep.HasForm` (default false) says the step's page has a form of its own whose save leads on with `SetupFrame.AfterStep`; the frame then shows no "Done, next" of its own, neither in the banner of that page nor on the step's card ("Open" only, "Skip" when allowed). A step without a form keeps the press. Nothing changes for an app that does not set it. A step with `HasForm` needs a `Done` check; the start stops without one.
+
+## 2.0.1-dev.50 (on dev; the release will be 2.0.1)
 
 - **The guided setup also carries steps per person (decision 797):** `SetupStep` gains `Scope` (`SetupScope.App`, the default, as before; `SetupScope.Person`: each person who holds the step's `Permission`, any signed-in person when null, with their state in their own setting `base.setup`), `Applies` (an optional live question: false hides and uncounts the step for that person now) and `Done` becomes optional (null: the person confirms by pressing "Erledigt, weiter"; the state gains `confirmed`). **Breaking** for an app that already declares `Setup` (none yet): the check gets a `SetupCall` (services, `Service<T>()`, `Run`, `PersonId` null for an App step, `Ct`) instead of `PlatformCall`. `/setup/steps`, the banner and the first visit work per viewer (a person sees their own steps, an administrator the App steps first and then their own), a page opened with `?setup=<key>` carries "Einrichtung · Schritt n von m" with "Zurück zur Einrichtung" and "Erledigt, weiter", and `SetupFrame.From(c)` / `SetupFrame.AfterStep(key)` are the two helpers of a page a step links to (GUIDE, "The guided setup"). The sample start app gets two Person steps. The setup texts are renamed from `guide.*` to `guided.*` (and `err.guide.no_skip` to `err.guided.no_skip`), because apps already use `guide.*` for their own texts.
 
