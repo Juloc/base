@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.63 (on dev; the release will be 2.0.1)
+
+- **Two generated lists for chats (step 2 of docs/PLAN-UI-LAYER.md):** `docs/PARTS-INDEX.md` has one line per catalogue example (id, title, the C# types, what it is) and `docs/TOKENS.md` every token of `tokens.css` by group with its light and dark value and the look steps. `PartsIndexTests` writes both with `PARTS_INDEX_WRITE=1` and fails when one is stale. `docs/KIT-PARTS.md` stays for now. Nothing changes for an app.
+
 ## 2.0.1-dev.62 (on dev; the release will be 2.0.1)
 
 - **`Kit/kit.css` is generated (decision 804, step 1 of docs/PLAN-UI-LAYER.md):** its rules now live in `src/Base.Ui/Styles/legacy.css`, listed in the new `Styles/kit.parts`; `KitCssTests` writes `Kit/kit.css` from that list with `KIT_CSS_WRITE=1` and fails when the file differs, when a listed file is missing or listed twice, or when a `.css` under `Components/` or `Styles/` is not listed. The served CSS has the same rules (two comment lines added at the top). Edit the parts, never `Kit/kit.css`. Nothing changes for an app.
