@@ -253,6 +253,7 @@ history.person.imported = Person imported
 history.import.password_ok = Old password accepted, second factor next
 history.import.done = Second factor set up, signed in
 history.person.role = Role changed
+history.person.renamed = Name changed
 history.person.blocked = Blocked
 history.person.unblocked = Unblocked
 history.person.deleted = Deleted
