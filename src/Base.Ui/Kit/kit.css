@@ -2561,6 +2561,10 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
   .cat-pv.wide .cat-pv-box { width: 384px; height: 288px; }
   .cat-pv.wide .cat-frame { transform: scale(0.3); }
 }
+@media (max-width: 420px) {
+  .cat-pv.narrow .cat-pv-box { width: 300px; height: 384px; }
+  .cat-pv.narrow .cat-frame { transform: scale(0.8); transform-origin: 0 0; }
+}
 .cat-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3); }
 .swatch { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-s); }
 .swatch i { height: 56px; border-radius: var(--r-m); box-shadow: var(--sh); }
