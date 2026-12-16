@@ -290,8 +290,8 @@ public class GuidedSetupPersonTests
         await using var kit = await StartAppKit.StartAsync(db, options: o => o with
         {
             Setup = [
-                new("form", new Localized("Fill the form"), null, "/overview", false, _ => ValueTask.FromResult(false)) { Scope = SetupScope.Person, HasForm = true },
-                new("look", new Localized("Look around"), null, "/overview", false, null) { Scope = SetupScope.Person },
+                new("form", new Localized("Fill the form"), null, "/overview", true, _ => ValueTask.FromResult(false)) { Scope = SetupScope.Person, HasForm = true },
+                new("look", new Localized("Look around"), null, "/overview", true, null) { Scope = SetupScope.Person },
             ],
         });
         var mia = await kit.AddPersonAsync("mia", "member");
@@ -301,9 +301,12 @@ public class GuidedSetupPersonTests
         var page = StartAppKit.Plain((await kit.VisitAsync("/overview?setup=form", mia)).Html);
         Assert.Contains("Step 1 of 2", page);
         Assert.DoesNotContain("Done, next", page);
+        Assert.DoesNotContain("value=\"skip\"", (await kit.VisitAsync("/overview?setup=form", mia)).Html);                                       // its own form has "Später": no second skip row (decision 803)
         // a step without a form keeps the press on both
         Assert.Contains("value=\"done\"", (await kit.VisitAsync("/setup/steps?step=look", mia)).Html);
-        Assert.Contains("Done, next", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=look", mia)).Html));
+        var look = await kit.VisitAsync("/overview?setup=look", mia);
+        Assert.Contains("Done, next", StartAppKit.Plain(look.Html));
+        Assert.Contains("value=\"skip\"", look.Html);
     }
 
     [Fact]

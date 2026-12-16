@@ -1,6 +1,11 @@
+using System.Text.RegularExpressions;
 using System.Net;
 using Base.Core;
+using Base.Service;
+using Base.Ui;
 using Base.Web;
+using Base.Web.Desk;
+using StartApp;
 
 namespace Base.Tests;
 
@@ -169,15 +174,79 @@ public class GuidedSetupTests
 
         var end = await kit.VisitAsync("/setup/steps?overview=1", admin);
         var endText = StartAppKit.Plain(end.Html);
-        Assert.Contains("All set", endText);
         Assert.Contains("Beta job", endText);
-        Assert.DoesNotContain("Alpha job", endText);
-        Assert.Contains("href=\"/setup/steps?step=beta\"", end.Html);
-        Assert.Contains("href=\"/people?setup=beta\"", end.Html);
+        Assert.Contains("Alpha job", endText);                                                // done: in the list of the done steps
+        Assert.Contains("href=\"/people?setup=beta\"", end.Html);                             // one button for the step put off, no second link
+        Assert.DoesNotContain("href=\"/setup/steps?step=beta\"", end.Html);
         // finished (done or skipped): no banner; ?step= opens the step again
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
         Assert.Contains("Beta job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?step=beta", admin)).Html));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/setup/steps?step=nope", admin)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_end_page_lists_done_and_skipped_steps_with_one_button_each_and_a_full_bar()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Setup =
+            [
+                new("one", new Localized("Done job", "Erledigt-Aufgabe"), new Localized("It is finished."), "/settings", true, _ => ValueTask.FromResult(true)),
+                new("two", new Localized("Skipped two"), new Localized("Text of two."), "/people", true, _ => ValueTask.FromResult(false)),
+                new("three", new Localized("Skipped three"), null, "/items", true, _ => ValueTask.FromResult(false)),
+            ],
+        });
+        var admin = await kit.AddPersonAsync("root", "admin");
+        await kit.VisitAsync("/setup/steps?overview=1", admin);
+        foreach (var key in new[] { "two", "three" }) await kit.SendFormAsync("/setup/steps", admin, ("do", "skip"), ("key", key));
+
+        var end = await kit.VisitAsync("/setup/steps", admin);                      // no ?overview: the end page is the page itself
+        Assert.Equal(HttpStatusCode.OK, end.Response.StatusCode);
+        var text = StartAppKit.Plain(end.Html);
+        Assert.Contains("Step 6 of 6", text);
+        Assert.Contains("meter-w-100", end.Html);                                    // the bar is full
+        Assert.Contains("is set up", text);
+        Assert.Contains("Done job", text);
+        Assert.Contains("It is finished.", text);
+        Assert.Contains("All good", text);
+        Assert.Contains("Skipped: Skipped two, Skipped three", text);
+        Assert.Contains("Text of two.", text);
+        Assert.Contains("Any time under Settings", text);                            // a step without a text
+        Assert.Equal(2, Regex.Matches(end.Html, "Set up now").Count);                // one button per skipped step
+        Assert.Contains("href=\"/people?setup=two\"", end.Html);
+        Assert.Contains("href=\"/items?setup=three\"", end.Html);
+        Assert.DoesNotContain("href=\"/setup/steps?step=", end.Html);
+        Assert.DoesNotContain("Review", text);
+        Assert.Contains("To the start page", text);
+        Assert.DoesNotContain("meter-w-100", (await kit.VisitAsync("/setup/steps?step=two", admin)).Html);   // a step's own page is not at the end
+    }
+
+    [Fact]
+    public async Task A_page_opened_with_setup_shows_the_step_header_in_a_desk_window_and_the_general_banner_never()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Desk = new DeskOptions { OwnPlaces = true }, Connect = StartAppHost.ConnectDemo,
+            Setup =
+            [
+                new("alpha", new Localized("Alpha job"), null, "/settings", false, _ => ValueTask.FromResult(true)),
+                new("beta", new Localized("Beta job"), null, "/people", true, _ => ValueTask.FromResult(false)),
+            ],
+        });
+        var admin = await kit.AddPersonAsync("root", "admin");
+        await kit.VisitAsync("/setup/steps?overview=1", admin);                      // begins the setup
+        async Task<string> Window(string path)
+        {
+            var r = kit.Get(path, admin.Token);
+            r.Headers.Add("Sec-Fetch-Dest", "iframe"); r.Headers.Add("Sec-Fetch-Mode", "navigate"); r.Headers.Add("Sec-Fetch-Site", "same-origin");
+            return StartAppKit.Plain(await (await kit.Client.SendAsync(r, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
+        Assert.Contains("Schritt 4 von 5", await Window("/people?setup=beta"));
+        Assert.DoesNotContain("Schritt ", await Window("/people"));
+        Assert.DoesNotContain("Einrichtung: ", await Window("/people"));
+        Assert.DoesNotContain("Schritt ", await Window("/people?setup=nope"));
     }
 
     [Fact]

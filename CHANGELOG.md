@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.61 (on dev; the release will be 2.0.1)
+
+- **The end page of the guided setup is the owner's step 7 (decision 803):** "{app} is set up", the done steps with "All good", a warning "Skipped: ...", one row per skipped step with ONE small button "Set up now" (the old "Review" and "Open" pair is gone, texts `guided.review` and `guided.end.all` removed, new `guided.end.ready/fine/skipped/later/setup`) and a wide button to the app's `Start`. The quiet "Skip" row under a step header shows only for a step without `HasForm`. A page opened with `?setup=` shows its step header in a window of the desk too (`IShellSetup.BannerAsync` has the optional `stepOnly`). The door steps are not listed on the end page.
+
 ## 2.0.1-dev.60 (on dev; the release will be 2.0.1)
 
 - **The guided steps of an app flow like the door steps (decision 803):** one tap per step. `/setup/steps` without `?step=` and `SetupFrame.AfterStep` lead straight to the page of the open step (303 to `Link?setup=key`); the frame's own card and list stay at `?overview=1` and `?step=`, the end page is unchanged. A page opened with `?setup=` starts with the door's `StepHeader` ("Step n of m" on one line, the title, the bar; the same numbering as the door) instead of the grey notice "Setup · Step n of m", with "Done, next" and "Skip" as a quiet row only where they apply. The banner of any other page says "Setup: Step n of m" (the open step, same numbering) instead of "n of m done", so there are not two counters. Texts `guided.frame` and `guided.frame_back` are gone, `guided.banner` changed. **Changes what apps show**, no code change in an app; a test that read the card at `/setup/steps` opens `/setup/steps?overview=1`. Tests: `GuidedSetupTests`, `GuidedSetupPersonTests`.
