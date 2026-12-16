@@ -13,6 +13,8 @@
 # Refuses when files in base/ were edited in the app (they would be lost); look at them with check-app.sh, move the change
 # into the base repository, then run this again. --force overwrites them. Afterwards: read CHANGELOG.md of the base, build, test,
 # and update the base version named in the app's CLAUDE.md.
+# An app that has no scripts/ui-allow.txt yet gets it written from today's hits (base/tools/ui-guard.sh --write, KIT-07), so a lift never turns an app red at its
+# next check; commit that file. It only shrinks from then on.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -42,4 +44,5 @@ copy_base "$app"
 new="$(tr -d '[:space:]' < "$app/base/VERSION")"
 [ ! -f "$app/CLAUDE.md" ] || sed -i "s/\(base version: \*\*\)[0-9][0-9A-Za-z.+-]*\(\*\*\)/\1$new\2/" "$app/CLAUDE.md"
 warn_text_clashes "$app"
+if [ ! -f "$app/scripts/ui-allow.txt" ] && [ -x "$app/base/tools/ui-guard.sh" ] && [ -d "$app/src" ]; then "$app/base/tools/ui-guard.sh" --root "$app" --write || true; fi
 echo "base $old -> $new ($BASE_FROM) in $app. Read the CHANGELOG of the base, then build and test the app."
