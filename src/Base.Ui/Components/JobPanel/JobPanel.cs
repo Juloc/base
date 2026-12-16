@@ -48,7 +48,7 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
     private readonly string? _poll;
 
     /// <summary>
-    /// A job with steps (decision 780): the steps with their state, one bar from the real progress of the steps (<see cref="StepJobView.Fraction"/>), and, while the app is away for a moment, the line "{what} – back in about N s" with a running clock
+    /// A job with steps (decision 785): the steps with their state, one bar from the real progress of the steps (<see cref="StepJobView.Fraction"/>), and, while the app is away for a moment, the line "{what} – back in about N s" with a running clock
     /// (the bar stands still). With script the panel asks <paramref name="pollAddress"/> by itself: <c>?since=&lt;seq&gt;&amp;wait=25</c>, which the app's part answers with the events after that seq (<c>JobRuns.AnswerAsync</c>); it asks again at once, and every 2 seconds
     /// during a gap or after a lost connection, so it picks the job up exactly where it is; when the job ended the page reads itself again and shows the end: green when it is ok, the reason (<c>err.&lt;outcome&gt;</c>) when it failed. The way back
     /// (a button) is the app's own, written below the panel when it ended. The step names are the texts <see cref="StepPrefix"/> + key. Without script the panel refreshes the page every 3 seconds while the job runs.

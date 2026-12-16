@@ -16,7 +16,7 @@ public sealed record JobRunInfo(long Id, string Kind, string Title, string? Subj
 public sealed record JobRunList(IReadOnlyList<JobRunInfo> Runs, long Cursor);
 
 /// <summary>
-/// A job with steps that survives a restart (decision 780): an update, an import, anything an app wants to show as steps with a real bar, announce a gap for ("restarts, about 20 s") and let another app follow. Everything is in the database
+/// A job with steps that survives a restart (decision 785): an update, an import, anything an app wants to show as steps with a real bar, announce a gap for ("restarts, about 20 s") and let another app follow. Everything is in the database
 /// (tables <c>job_runs</c> and <c>job_run_events</c>), so a page that comes back after a restart, and the hub that follows, read where the run is. This is the REPORT of work, not its queue (that is <see cref="Jobs"/>); a run can be the report of a queued job.
 /// <code>
 /// var id = await runs.StartAsync("update", "Update Calendar", [new("pull", 3), new("restart", 1)], actor: caller.UserId.ToString());

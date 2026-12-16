@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Base.Web;
 
-/// <summary>The housekeeping of <see cref="JobRuns"/> (decision 780): at the start and then every day it removes ended runs older than 30 days, keeping the newest 200, and ends the runs whose gap nobody came back to. A fault is logged and tried again at the next round.</summary>
+/// <summary>The housekeeping of <see cref="JobRuns"/> (decision 785): at the start and then every day it removes ended runs older than 30 days, keeping the newest 200, and ends the runs whose gap nobody came back to. A fault is logged and tried again at the next round.</summary>
 /// <param name="every">The time between two rounds (a day; a test shortens it).</param>
 public sealed class JobRunsWorker(JobRuns runs, ILogger<JobRunsWorker> log, TimeSpan? every = null) : BackgroundService
 {

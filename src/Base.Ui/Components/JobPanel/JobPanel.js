@@ -2,7 +2,7 @@
 // again (the page then shows the next step or the result); one that says "running" asks its region again every 3 seconds, so a stream that is late or lost costs a few seconds and nothing else. A panel that is already "done" when
 // the page loads does nothing (no reload loop). Without script the panel's own refresh does the same, slower (JobPanel.cs).
 //
-// A job with steps (decision 780, data-poll on the element): the panel asks the app's part for the events after its last seq (long poll: the part waits up to 25 seconds for a new one), folds them like StepJob.cs does (a step's state, its
+// A job with steps (decision 785, data-poll on the element): the panel asks the app's part for the events after its last seq (long poll: the part waits up to 25 seconds for a new one), folds them like StepJob.cs does (a step's state, its
 // part-progress, the bar from the weighted share of the steps), and writes only text (textContent) and class names (SEC-05, SEC-02). A gap event shows "<what> – back in about N s" with a running clock and the bar stands still; while the
 // app is away or the connection is lost the part is asked again every 2 seconds, and the first answer continues exactly where the job is. When the job ended the page reads itself again: the server then writes the end (green or the reason).
 const STEP_MS = 3000;

@@ -21,7 +21,7 @@ public sealed record ConnectScope(string Key, string TextKey)
     public static ConnectScope Notify { get; } = new(NotifyKey, "connect.scope.notify");
 
     /// <summary>
-    /// The scope <c>jobs</c> (decision 780): a hub that holds it may follow the jobs with steps this app reports (<c>GET /api/jobs/v1</c>, the events of a run and the list of runs), to show an update of this app in its own page. It reads, it never starts or stops a job.
+    /// The scope <c>jobs</c> (decision 785): a hub that holds it may follow the jobs with steps this app reports (<c>GET /api/jobs/v1</c>, the events of a run and the list of runs), to show an update of this app in its own page. It reads, it never starts or stops a job.
     /// An app that wants to be followed lists it in <see cref="ConnectOptions.Scopes"/>; without it the door answers 401 to everybody.
     /// </summary>
     public const string JobsKey = "jobs";

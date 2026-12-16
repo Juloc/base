@@ -12,7 +12,7 @@ using Npgsql;
 namespace Base.Tests;
 
 /// <summary>
-/// The jobs with steps (decision 780), security side only: the door <c>GET /api/jobs/v1</c> needs a key that holds the scope <c>jobs</c> (no key, a wrong one, a key of another scope and a session cookie are all 401), a <c>since</c> and a <c>job</c> never
+/// The jobs with steps (decision 785), security side only: the door <c>GET /api/jobs/v1</c> needs a key that holds the scope <c>jobs</c> (no key, a wrong one, a key of another scope and a session cookie are all 401), a <c>since</c> and a <c>job</c> never
 /// bring the events of another run, and everything a run reported is still there for a new store on the same database (a restart). Throwaway values only, a throwaway database.
 /// </summary>
 public sealed class JobRunTests

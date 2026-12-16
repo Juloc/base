@@ -10,7 +10,7 @@ public static class JobPaths
 }
 
 /// <summary>
-/// The door of the jobs with steps (decision 780): <c>GET /api/jobs/v1?job=&lt;id&gt;&amp;since=&lt;seq&gt;&amp;wait=&lt;seconds&gt;</c> answers the events of ONE run after <c>since</c>; without <c>job</c> it answers the list of runs that changed after the global cursor <c>since</c>.
+/// The door of the jobs with steps (decision 785): <c>GET /api/jobs/v1?job=&lt;id&gt;&amp;since=&lt;seq&gt;&amp;wait=&lt;seconds&gt;</c> answers the events of ONE run after <c>since</c>; without <c>job</c> it answers the list of runs that changed after the global cursor <c>since</c>.
 /// <c>wait</c> (0 to 25, default 0) makes it a long poll: it holds the answer until there is something new. Its proof is the key of a connected app that holds the scope <c>jobs</c> (<see cref="ConnectScope.Jobs"/>, which the app lists in its
 /// <c>ConnectOptions.Scopes</c>) as a Bearer token, like an own door of SEC-07: the session cookie is never read, no Origin or form token is asked, wrong keys are counted per address, a right key is never locked out, and anything but a passing key is 401.
 /// It reads only (GET), only the runs and events of THIS app that the app itself runs (a run whose actor is a person is not listed, answers 404 and no answer names an actor), with at most 16 waits at a time of all callers and 8 of one, and a run's events only for the run that was asked for. It is no tool of the AI door and has no <c>[Tool]</c> service.

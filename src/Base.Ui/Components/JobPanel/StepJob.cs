@@ -6,7 +6,7 @@ namespace Base.Ui;
 public readonly record struct JobStepDef(string Key, double Weight = 1);
 
 /// <summary>
-/// One event of a job with steps (decision 780), as the store keeps it and the poll answers it. <paramref name="Kind"/> is <c>step</c> (the step <paramref name="Step"/> is now <paramref name="StepState"/>: running, done, failed or skipped),
+/// One event of a job with steps (decision 785), as the store keeps it and the poll answers it. <paramref name="Kind"/> is <c>step</c> (the step <paramref name="Step"/> is now <paramref name="StepState"/>: running, done, failed or skipped),
 /// <c>progress</c> (<paramref name="Done"/> of <paramref name="Total"/> <paramref name="Unit"/> of the step), <c>gap</c> (the app is away for about <paramref name="GapSeconds"/> seconds: <paramref name="GapWhat"/> restarts) or <c>end</c>
 /// (<paramref name="Outcome"/> is <c>ok</c>, <c>cancelled</c> or the code of the reason it failed). <paramref name="Seq"/> counts from 1 within the job.
 /// </summary>

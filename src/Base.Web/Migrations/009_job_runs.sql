@@ -1,4 +1,4 @@
--- A job with steps that survives a restart (decision 780): what an app shows as an update with a bar, a gap ("restarts, about 20 s") and a result, and what another app (the hub) can follow. Not the queue of 006_jobs.sql (that one runs
+-- A job with steps that survives a restart (decision 785): what an app shows as an update with a bar, a gap ("restarts, about 20 s") and a result, and what another app (the hub) can follow. Not the queue of 006_jobs.sql (that one runs
 -- work later; this one REPORTS work that is running): the app's code starts a run (JobRuns.StartAsync), reports steps, part-progress and gaps, and ends it; everything is in these two tables, so a page that comes back after a restart reads where the run is.
 --   steps         the steps the run was started with, [{"key":"pull","weight":3}, ...]; the bar is the weighted share of the steps (a running step counts by its part-progress)
 --   state         running, ok, failed or cancelled; outcome is the code of the end (ok, or a short code of the reason, which the panel shows as the text err.<code>)
@@ -26,7 +26,7 @@ create index job_runs_change on job_runs (change);
 
 create function job_runs_change() returns trigger language plpgsql as $$
 begin
-  perform pg_advisory_xact_lock(780);            -- released at the commit: the next writer gets its number only after this one is visible
+  perform pg_advisory_xact_lock(785);            -- released at the commit: the next writer gets its number only after this one is visible
   new.change := nextval('job_run_change');
   return new;
 end $$;
