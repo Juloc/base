@@ -248,7 +248,7 @@ public class FirstSetupTests
         var (_, start) = await r.PostAsync(("step", "welcome"), ("code", TestKeys.SetupCode));
         Assert.Matches("""<div class="way-fields" data-way="password" hidden>""", start);
         Assert.DoesNotMatch("""<div class="way-fields" data-way="passkey" hidden>""", start);
-        Assert.Contains("name=\"do\" value=\"way\"", start);                                   // the button of a browser without script
+        Assert.Matches("""<button[^>]*name="do" value="way" formnovalidate""", start);                                   // the button of a browser without script
 
         // the choice: "Password" shows its field and hides the passkey's
         var chosen = await r.PostAsync(("step", "account"), ("do", "way"), ("way", "password"), ("code", TestKeys.SetupCode), ("user", Name));

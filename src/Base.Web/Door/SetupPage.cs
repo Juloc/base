@@ -59,8 +59,13 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
         switch (form.Get("step"))
         {
             case "welcome":
+            {
+                // the code is asked at every step that leaves the first page, so a later step cannot be shown to somebody who has not got it
+                var known = await c.Run(check, new SetupCodeInput(form.Get("code")));
+                if (!known.Ok) return PageResult.Again(known.Error!);
                 _stage = Stage.Account;
                 return PageResult.Render();
+            }
             case "account":
                 return await AccountAsync(c, form);
             case "totp":
@@ -185,7 +190,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
         {
             parts.Add(new ChoiceTiles("way", "first.way", Form, [new("passkey", "first.way.passkey", "first.way.passkey_line"), new("password", "first.way.password", "first.way.password_line")], way));
             // the choice of a browser without script posts the form with this button; with script the fields change at once and the button is not there
-            parts.Add(new El(Tag.Div, new Button("first.choose", ButtonKind.Quiet) { Name = "do", Value = "way" }).Class("way-apply"));
+            parts.Add(new El(Tag.Div, new Button("first.choose", ButtonKind.Quiet) { Name = "do", Value = "way", NoValidate = true }).Class("way-apply"));
             parts.Add(Group("passkey", way != "passkey", new Passkey(PasskeyMode.Setup) { HintKey = "first.passkey_hint" }));
         }
         parts.Add(Group("password", withPasskey && way != "password", new FormControl("password", "first.password", Form, ControlKind.Password).Placeholder("first.password_placeholder").Hints("new-password").Reveal().NoEcho()));
