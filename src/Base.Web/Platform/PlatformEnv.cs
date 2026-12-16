@@ -5,7 +5,7 @@ namespace Base.Web;
 /// <summary>
 /// What a hosting platform sets by environment variables (decision 782, CONTRACT-05): the key of its management contract (<c>MAT_API_KEY</c>), the origins that may frame the pages (<c>MAT_FRAME_ANCESTORS</c>, space separated), the door for messages
 /// (<c>MATOS_NOTIFY_URL</c> and <c>MATOS_NOTIFY_TOKEN</c>) and an OpenAI-style AI (<c>MATAI_URL</c>, <c>MATAI_KEY</c>, <c>MATAI_MODEL</c>). They are read once at the start, never stored, never shown (the values are secrets or addresses of the platform), and every one of them
-/// is optional: with none set an app behaves exactly as it did before. A value that is not usable (an address that is no http or https address, an origin of the wrong shape) is dropped and said once in the log.
+/// is optional: with none set an app behaves exactly as it did before. A value that is not usable (an address that is no http or https address, an origin of the wrong shape) is dropped and said once in the log; the key of the platform needs 32 characters at least.
 /// </summary>
 public sealed record PlatformEnv(string? ApiKey, IReadOnlyList<string> FrameAncestors, Uri? NotifyUrl, string? NotifyToken, Uri? AiUrl, string? AiKey, string? AiModel)
 {
@@ -14,6 +14,9 @@ public sealed record PlatformEnv(string? ApiKey, IReadOnlyList<string> FrameAnce
 
     public const string ApiKeyVar = "MAT_API_KEY", FrameAncestorsVar = "MAT_FRAME_ANCESTORS", NotifyUrlVar = "MATOS_NOTIFY_URL", NotifyTokenVar = "MATOS_NOTIFY_TOKEN",
         AiUrlVar = "MATAI_URL", AiKeyVar = "MATAI_KEY", AiModelVar = "MATAI_MODEL";
+
+    /// <summary>The shortest key that counts (a guessable one would be a door): a shorter <c>MAT_API_KEY</c> is as good as none.</summary>
+    public const int MinKeyLength = 32;
 
     /// <summary>Nothing set: the app as it always was.</summary>
     public static readonly PlatformEnv None = new(null, [], null, null, null, null, null);
@@ -45,7 +48,9 @@ public sealed record PlatformEnv(string? ApiKey, IReadOnlyList<string> FrameAnce
             problems.Add(name);
             return null;
         }
-        return new PlatformEnv(Get(cfg, ApiKeyVar), frames, Address(NotifyUrlVar), Get(cfg, NotifyTokenVar), Address(AiUrlVar), Get(cfg, AiKeyVar), Get(cfg, AiModelVar)) { Problems = problems };
+        var apiKey = Get(cfg, ApiKeyVar);
+        if (apiKey is { Length: < MinKeyLength }) { problems.Add(ApiKeyVar); apiKey = null; }       // too short: as good as not set, so every private endpoint answers 401 (the name is said in the log, never the value)
+        return new PlatformEnv(apiKey, frames, Address(NotifyUrlVar), Get(cfg, NotifyTokenVar), Address(AiUrlVar), Get(cfg, AiKeyVar), Get(cfg, AiModelVar)) { Problems = problems };
     }
 
     /// <summary>The address as text without a trailing slash, for joining a path.</summary>

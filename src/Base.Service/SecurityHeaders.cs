@@ -73,14 +73,16 @@ public static class SecurityHeaders
     public static string? ConnectOrigin(string? given) => OriginOf(given, httpToo: false);
 
     /// <summary>
-    /// The same shape for an origin that may FRAME the app (<c>MAT_FRAME_ANCESTORS</c>, decision 782): <c>http</c> or <c>https</c>, an absolute address, no user, no path but a single <c>/</c>, no query, no fragment, no wildcard, none of the characters that could end or widen a source.
+    /// The same shape for an origin that may FRAME the app (<c>MAT_FRAME_ANCESTORS</c>, decision 782): <c>https</c> (<c>http</c> only for <c>localhost</c> and <c>127.0.0.1</c>), an absolute address, no user, no path but a single <c>/</c>, no query, no fragment, no wildcard, none of the characters that could end or widen a source.
     /// </summary>
     public static string? FrameOrigin(string? given) => OriginOf(given, httpToo: true);
+
+    private static bool IsThisMachine(string host) => host is "localhost" or "127.0.0.1";
 
     private static string? OriginOf(string? given, bool httpToo)
     {
         if (string.IsNullOrEmpty(given) || given.Length > 255 || given.Any(c => c <= ' ' || c >= 127 && c <= 159 || c == ';' || c == ',' || c == '\'' || c == '"' || c == '\\' || c == '*' || c == '?' || c == '#' || c == '@' || c == '%')) return null;
-        if (!Uri.TryCreate(given, UriKind.Absolute, out var uri) || uri.Scheme != "https" && !(httpToo && uri.Scheme == "http") || uri.UserInfo.Length > 0 || uri.Host.Length == 0) return null;
+        if (!Uri.TryCreate(given, UriKind.Absolute, out var uri) || uri.Scheme != "https" && !(httpToo && uri.Scheme == "http" && IsThisMachine(uri.IdnHost)) || uri.UserInfo.Length > 0 || uri.Host.Length == 0) return null;
         var rest = given[(uri.Scheme.Length + 3)..];       // a Uri turns "https://a.example" into the path "/", so the text decides
         if (rest.Contains('/') && (rest.IndexOf('/') != rest.Length - 1)) return null;
         var host = uri.IdnHost.ToLowerInvariant();

@@ -57,14 +57,30 @@ internal static partial class PlatformChecks
             if (string.IsNullOrWhiteSpace(f.Label.En)) throw new InvalidOperationException($"Platform setting '{f.Key}' needs a label.");
             if (f.Type == "select" && (f.Options.Count == 0 || f.Options.Select(o => o.Value).Distinct().Count() != f.Options.Count)) throw new InvalidOperationException($"Platform setting '{f.Key}': a select needs options, none twice.");
             if (f.Min > f.Max) throw new InvalidOperationException($"Platform setting '{f.Key}': Min is larger than Max.");
+            if (f.Env is { } own && ForbiddenEnv.Any(prefix => own.StartsWith(prefix, StringComparison.Ordinal))) throw new InvalidOperationException($"Platform setting '{f.Key}': Env names a variable of the platform or the base ({string.Join(", ", ForbiddenEnv)}), which must never be shown as a setting.");
             if (f.Env is { } env && !EnvPattern().IsMatch(env)) throw new InvalidOperationException($"Platform setting '{f.Key}': Env is the name of an environment variable (capitals, digits, underscore).");
             if (f.Pattern is { } pattern) { try { _ = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)); } catch (ArgumentException) { throw new InvalidOperationException($"Platform setting '{f.Key}': Pattern is not a regular expression."); } }
             if (f.Type == "secret")
             {
                 if (rules.Find(SettingScope.Instance, f.Key) is not null || rules.Find(SettingScope.Person, f.Key) is not null) throw new InvalidOperationException($"Platform setting '{f.Key}': a secret is kept sealed and must not be a setting of the app (the plain settings could show it).");
             }
-            else if (rules.Find(SettingScope.Instance, f.Key) is null) throw new InvalidOperationException($"Platform setting '{f.Key}' is not an installation setting of the app (BaseAppOptions.Settings): the platform changes only settings the app knows (OPS-03).");
+            else if (BaseOwned(options, f.Key)) throw new InvalidOperationException($"Platform setting '{f.Key}' belongs to the base (registration, address, trusted proxies, the AI, files, the desk): only a setting of the app's own (BaseAppOptions.Settings) can be changed by the platform.");
+            else if (rules.Find(SettingScope.Instance, f.Key) is null || !options.Settings.Any(r => r.Scope == SettingScope.Instance && r.Key == f.Key)) throw new InvalidOperationException($"Platform setting '{f.Key}' is not an installation setting of the app (BaseAppOptions.Settings): the platform changes only settings the app knows (OPS-03).");
         }
+    }
+
+    /// <summary>Variables an app may never show as a setting: the platform's own and the base's (the key of the base is among them).</summary>
+    private static readonly string[] ForbiddenEnv = ["MAT_", "MATOS_", "MATAI_", "BASE_"];
+
+    /// <summary>The key prefixes of the base's own settings: a setting of the app by such a name is refused as well, so no app can put one of the base in the platform's hands by a look-alike.</summary>
+    private static readonly string[] BasePrefixes = ["people.", "site.address", "proxy.", "hub.", "ai.", "connect.", "outside.", "files.", "desk.", "platform."];
+
+    /// <summary>Whether the key is one of the base's: a rule the base itself adds (the language, the address, the proxies, the registration, the AI, the files, the desk) or a name in its namespaces.</summary>
+    private static bool BaseOwned(BaseAppOptions options, string key)
+    {
+        if (BasePrefixes.Any(p => key.StartsWith(p, StringComparison.Ordinal))) return true;
+        IEnumerable<SettingRule> theirs = [.. SettingRules.OfTheBaseFor(options.Languages), .. SettingRules.OfFiles, .. SettingRules.OfRegistration, .. Base.Web.Desk.DeskRules.All];
+        return theirs.Any(r => r.Scope == SettingScope.Instance && r.Key == key);
     }
 
     private static void Unique(IEnumerable<string> keys, string what)

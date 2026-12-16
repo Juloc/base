@@ -6,7 +6,7 @@ namespace Base.Web;
 
 /// <summary>
 /// <c>GET /api/health</c> (OPS-04, CONTRACT-01): whether the app and its database work. Anonymous: the fields are fixed and say nothing private. The
-/// database is asked for under a second; when it does not answer the status is 503 and <c>status</c> is <c>down</c>. <c>checks</c> lists what was looked at (the database, the app's own signals) with a fixed sentence each: no outside call, no address, no reason (decision 782).
+/// database is asked for two seconds at most; when it does not answer the status is 503 and <c>status</c> is <c>down</c>. <c>checks</c> lists what was looked at (the database, the app's own signals) with a fixed sentence each: no outside call, no address, no reason (decision 782).
 /// </summary>
 internal static class HealthEndpoint
 {
@@ -17,7 +17,7 @@ internal static class HealthEndpoint
             try
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timeout.CancelAfter(TimeSpan.FromMilliseconds(800));
+                timeout.CancelAfter(TimeSpan.FromSeconds(2));
                 dbOk = await data.ScalarAsync<int>("select 1", timeout.Token) == 1;
             }
             catch (Exception) { /* database not reachable: ok = false */ }

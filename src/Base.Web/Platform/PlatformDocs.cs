@@ -11,7 +11,7 @@ namespace Base.Web;
 
 /// <summary>
 /// The anonymous description of the app for a hosting platform: <c>GET /api</c> (decision 782, CONTRACT-05). It is written once per language from what the app already declares (<see cref="BaseAppOptions"/>, <see cref="PlatformOptions"/>) and from the environment as it was at the start;
-/// it holds names, labels and limits and NEVER a value, a key or an address, and it is the same for every caller (apart from the language of its texts, which follows <c>Accept-Language</c>). The ETag is a hash of the bytes, so a platform that asks again gets a 304.
+/// it holds names, labels and limits and NEVER a value, a key or an address, and it is the same for every caller who has no key (apart from the language of its texts, which follows <c>Accept-Language</c>); with the key of the platform the answer also names the pages only the administrator reaches, the patterns of the settings and which of them the environment fixes. The ETag is a hash of the bytes, so a platform that asks again gets a 304.
 /// </summary>
 internal sealed class PlatformDocs(BaseAppOptions options, AppInfo info, PlatformEnv env, TextCatalog texts, Microsoft.Extensions.Configuration.IConfiguration cfg, IServiceProvider services)
 {
@@ -27,14 +27,18 @@ internal sealed class PlatformDocs(BaseAppOptions options, AppInfo info, Platfor
     /// <summary>The texts for this request's language (the browser's <c>Accept-Language</c>, else the family's default).</summary>
     public TextSet TextsOf(HttpContext ctx) => texts.For(null, ctx.Request.Headers.AcceptLanguage);
 
-    public Doc For(TextSet set) => _docs.GetOrAdd(set.Language, _ => Build(set));
+    /// <summary>The description in this language: <paramref name="full"/> for a caller with the key of the platform, else the public one (no page only the administrator reaches, no pattern of a setting, no word on which setting the environment fixes).</summary>
+    public Doc For(TextSet set, bool full = false) => _docs.GetOrAdd(set.Language + (full ? "+" : "-"), _ => Build(set, full));
+
+    /// <summary>A page that only the administrator reaches: its right is none of the session and none that another role holds.</summary>
+    private bool AdminOnly(Place p) => p.Permission != Permissions.Session && !options.Roles.Any(r => r.Key != Permissions.AdminRole && r.Permissions?.Contains(p.Permission) == true);
 
     /// <summary>The roles, the most powerful first: the administrator, then the others in the order the app declared them.</summary>
     public IEnumerable<AppRole> RolesOrdered() => options.Roles.OrderBy(r => r.Key == Permissions.AdminRole ? 0 : 1);
 
     public bool IsFixed(PlatformField field) => PlatformEnv.Read(cfg, field.Env) is not null;
 
-    private Doc Build(TextSet set)
+    private Doc Build(TextSet set, bool full)
     {
         var lang = set.Language;
         using var ms = new MemoryStream();
@@ -57,7 +61,7 @@ internal sealed class PlatformDocs(BaseAppOptions options, AppInfo info, Platfor
             w.WriteEndObject();
 
             w.WriteStartArray("pages");
-            foreach (var p in options.Places.Where(p => !p.IsArea))
+            foreach (var p in options.Places.Where(p => !p.IsArea && (full || !AdminOnly(p))))
             {
                 w.WriteStartObject();
                 w.WriteString("path", p.Path);
@@ -100,11 +104,11 @@ internal sealed class PlatformDocs(BaseAppOptions options, AppInfo info, Platfor
                 }
                 if (f.Min is { } min) w.WriteNumber("min", min);
                 if (f.Max is { } fmax) w.WriteNumber("max", fmax);
-                if (f.Pattern is not null) w.WriteString("pattern", f.Pattern);
+                if (full && f.Pattern is not null) w.WriteString("pattern", f.Pattern);
                 if (f.Placeholder is not null) w.WriteString("placeholder", f.Placeholder.For(lang));
                 if (f.Hint is not null) w.WriteString("hint", f.Hint.For(lang));
                 w.WriteBoolean("restart", f.Restart);
-                w.WriteBoolean("fixed", IsFixed(f));      // whether the platform's environment fixes it: a fact about the installation, never the value
+                if (full) w.WriteBoolean("fixed", IsFixed(f));      // whether the platform's environment fixes it: a fact about the installation, never the value; only for the one who holds the key
                 w.WriteEndObject();
             }
             w.WriteEndArray();

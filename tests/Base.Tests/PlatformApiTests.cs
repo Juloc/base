@@ -49,11 +49,11 @@ public class PlatformApiTests
         ],
         Configure =
         [
-            new("site.title", new Localized("Title", "Titel")) { Required = true, Placeholder = new Localized("A title", "Ein Titel") },
+            new("site.title", new Localized("Title", "Titel")) { Required = true, Pattern = "^[^\\n]{1,60}$", Placeholder = new Localized("A title", "Ein Titel") },
             new("site.limit", new Localized("Limit", "Grenze"), "number") { Min = 1, Max = 50 },
             new("site.mode", new Localized("Mode", "Modus"), "select") { Options = [new("calm", new Localized("Calm", "Ruhig")), new("busy", new Localized("Busy", "Geschäftig"))], Restart = true },
             new("mail.password", new Localized("Mail password", "Mail-Passwort"), "secret"),
-            new("site.fixed", new Localized("Fixed", "Fest")) { Env = "MAT_TEST_FIXED_SITE" },
+            new("site.fixed", new Localized("Fixed", "Fest")) { Env = "TEST_FIXED_SITE" },
         ],
         Provides = ["items"],
         Contributes = new Dictionary<string, IReadOnlyList<string>> { ["search"] = ["items"] },
@@ -127,14 +127,80 @@ public class PlatformApiTests
         Assert.False(about.GetProperty("auth").GetProperty("apiKey").GetBoolean());
     }
 
+    [Fact]
+    public async Task A_key_of_less_than_32_characters_counts_as_not_set_and_the_log_names_the_variable_never_the_value()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var shortKey = Key[..31];
+        await using (var kit = await StartAsync(db, key: shortKey))
+        {
+            foreach (var url in Private.Append("/api/configure"))
+                Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client.SendAsync(Req(HttpMethod.Get, url, shortKey), ct)).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/forget", shortKey), ct)).StatusCode);
+            Assert.False((await JsonOf(await kit.Client.GetAsync("/api", ct))).GetProperty("auth").GetProperty("apiKey").GetBoolean());
+            Assert.Contains(PlatformEnv.ApiKeyVar, kit.Logs.All);
+            Assert.DoesNotContain(shortKey, kit.Logs.All);
+        }
+        await using var enough = await StartAsync(db, key: Key);            // 32 characters: the least that counts
+        Assert.Equal(PlatformEnv.MinKeyLength, Key.Length);
+        Assert.Equal(HttpStatusCode.OK, (await enough.Client.SendAsync(Req(HttpMethod.Get, "/api/state", Key), ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Junk_requests_from_one_address_never_block_the_platform_with_the_right_key()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var codes = new List<HttpStatusCode>();
+        for (var i = 0; i < 40; i++) codes.Add((await kit.Client.SendAsync(Req(HttpMethod.Get, "/api/state", "junk-" + i), ct)).StatusCode);
+        Assert.Equal(30, codes.Count(c => c == HttpStatusCode.Unauthorized));          // thirty wrong keys a minute are answered, the rest are told to wait
+        Assert.Equal(10, codes.Count(c => c == HttpStatusCode.TooManyRequests));
+        var wait = await kit.Client.SendAsync(Req(HttpMethod.Get, "/api/state", "junk-more"), ct);
+        Assert.True(wait.Headers.Contains("Retry-After"));
+        // the right key has a bucket of its own: from the same address, at once
+        for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Req(HttpMethod.Get, "/api/state", Key), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/forget", Key), ct)).StatusCode);
+        // and the description with a wrong key is answered as with none (it counts as a wrong key, but never as a 401)
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Req(HttpMethod.Get, "/api", "junk"), ct)).StatusCode);
+    }
+
     // ---- GET /api ----
+
+    [Fact]
+    public async Task The_description_with_the_key_names_the_admin_pages_the_patterns_and_what_the_environment_fixes_and_without_it_none_of_them()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, configure: b => b.Configuration["TEST_FIXED_SITE"] = "VALUE-OF-THE-ENVIRONMENT", more: o => o with { Places = [.. o.Places, new Base.Ui.Place("/audit", "settings.title", "shield", "audit.read")] });
+        var open = await kit.Client.GetAsync("/api", ct);
+        var openText = await open.Content.ReadAsStringAsync(ct);
+        Assert.DoesNotContain("/audit", openText);                      // a page only the administrator reaches
+        Assert.DoesNotContain("\"pattern\"", openText);
+        Assert.DoesNotContain("\"fixed\"", openText);
+        Assert.Contains("\"/settings\"", openText);                    // the pages everybody reaches stay
+        var full = await kit.Client.SendAsync(Req(HttpMethod.Get, "/api", Key), ct);
+        Assert.Equal(HttpStatusCode.OK, full.StatusCode);
+        Assert.Equal("no-cache, private", full.Headers.CacheControl!.ToString());
+        Assert.NotEqual(open.Headers.ETag!.ToString(), full.Headers.ETag!.ToString());
+        var doc = await JsonOf(full);
+        Assert.Contains("/audit", doc.GetProperty("pages").EnumerateArray().Select(p => p.GetProperty("path").GetString()));
+        var configure = doc.GetProperty("configure").EnumerateArray().ToArray();
+        Assert.Equal("^[^\\n]{1,60}$", configure[0].GetProperty("pattern").GetString());
+        Assert.False(configure[0].GetProperty("fixed").GetBoolean());
+        Assert.True(configure[4].GetProperty("fixed").GetBoolean());                      // a fact (the environment fixes it), not the value
+        Assert.DoesNotContain("VALUE-OF-THE-ENVIRONMENT", await full.Content.ReadAsStringAsync(ct));
+        // a wrong key gets the public one
+        Assert.Equal(openText, await (await kit.Client.SendAsync(Req(HttpMethod.Get, "/api", "wrong-key"), ct)).Content.ReadAsStringAsync(ct));
+    }
 
     [Fact]
     public async Task The_description_holds_names_and_limits_and_no_value_and_is_the_same_for_everybody()
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, configure: b => b.Configuration["MAT_TEST_FIXED_SITE"] = "VALUE-OF-THE-ENVIRONMENT");
+        await using var kit = await StartAsync(db, configure: b => b.Configuration["TEST_FIXED_SITE"] = "VALUE-OF-THE-ENVIRONMENT");
         await db.ExecAsync("insert into instance_settings (key, value) values ('site.title', '\"A-STORED-TITLE\"'::jsonb)");
         var r = await kit.Client.GetAsync("/api", ct);                                      // no key: anonymous
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
@@ -166,8 +232,8 @@ public class PlatformApiTests
         Assert.True(configure[0].GetProperty("required").GetBoolean());
         Assert.Equal(["calm", "busy"], configure[2].GetProperty("options").EnumerateArray().Select(x => x.GetProperty("value").GetString()));
         Assert.True(configure[2].GetProperty("restart").GetBoolean());
-        Assert.False(configure[0].GetProperty("fixed").GetBoolean());
-        Assert.True(configure[4].GetProperty("fixed").GetBoolean());                      // a fact (the environment fixes it), not the value
+        // without the key no pattern and no word on what the environment fixes
+        Assert.All(configure, c => { Assert.False(c.TryGetProperty("fixed", out _)); Assert.False(c.TryGetProperty("pattern", out _)); });
         Assert.Equal(["items"], doc.GetProperty("provides").EnumerateArray().Select(x => x.GetString()));
         Assert.Equal(["items"], doc.GetProperty("contributes").GetProperty("search").EnumerateArray().Select(x => x.GetString()));
 
@@ -187,7 +253,7 @@ public class PlatformApiTests
         Assert.NotEqual(en.Headers.ETag!.ToString(), de.Headers.ETag!.ToString());
         Assert.Equal("Open entries", (await JsonOf(en)).GetProperty("state")[0].GetProperty("label").GetString());
         Assert.Equal("Offene Einträge", (await JsonOf(de)).GetProperty("state")[0].GetProperty("label").GetString());
-        Assert.Equal("Accept-Language", en.Headers.Vary.Single());
+        Assert.Contains("Accept-Language", en.Headers.Vary);
     }
 
     [Fact]
@@ -304,11 +370,36 @@ public class PlatformApiTests
         var body = await JsonOf(r);
         Assert.True(body.GetProperty("ok").GetBoolean());
         Assert.False(string.IsNullOrEmpty(body.GetProperty("message").GetString()));
-        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'platform.action' and detail = 'forget'"));
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'platform.action' and detail = 'forget ok'"));
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/sign-out-others"), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/people"), ct)).StatusCode);       // a link is no post
         Assert.Equal(HttpStatusCode.NotFound, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/nothing"), ct)).StatusCode);
         Assert.Equal(HttpStatusCode.MethodNotAllowed, (await kit.Client.SendAsync(Req(HttpMethod.Get, "/api/actions/forget"), ct)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_history_line_of_an_action_names_its_outcome_and_a_line_that_cannot_be_written_never_turns_a_done_action_into_a_409()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db, platform: new PlatformOptions { Actions = [PlatformAction.Post<ForgetRememberedDevices>("forget", new Localized("Forget"), "trash"), PlatformAction.Post<AlwaysRefuses>("refuse", new Localized("Refuse"), "x")] }, configure: b => b.Services.AddSingleton<AlwaysRefuses>());
+        Assert.Equal(HttpStatusCode.Conflict, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/refuse"), ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/forget"), ct)).StatusCode);
+        var lines = await db.Data.QueryAsync("select detail from account_audit where event = 'platform.action' order by id", r => r.GetString(0), ct);
+        Assert.Equal(["refuse failed", "forget ok"], lines);
+        // the history cannot be written any more: the action that ran is still done and answered
+        await db.ExecAsync("alter table account_audit rename to account_audit_gone");
+        var done = await kit.Client.SendAsync(Req(HttpMethod.Post, "/api/actions/forget"), ct);
+        Assert.Equal(HttpStatusCode.OK, done.StatusCode);
+        Assert.True((await JsonOf(done)).GetProperty("ok").GetBoolean());
+        Assert.Contains("could not be written", kit.Logs.All);
+    }
+
+    /// <summary>A service of the test that says no: the outcome of such an action is "failed".</summary>
+    public sealed class AlwaysRefuses : Service<None, None>
+    {
+        public override ServiceInfo Info => new(Op.Execute, Permissions.Session);
+        protected override ValueTask<Result<None>> Run(Call<None> c) => ValueTask.FromResult<Result<None>>(Error.Conflict("refused", "The test says no."));
     }
 
     [Fact]
@@ -342,7 +433,7 @@ public class PlatformApiTests
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, configure: b => b.Configuration["MAT_TEST_FIXED_SITE"] = "from-the-environment");
+        await using var kit = await StartAsync(db, configure: b => b.Configuration["TEST_FIXED_SITE"] = "from-the-environment");
         var first = await JsonOf(await kit.Client.SendAsync(Req(HttpMethod.Get, "/api/configure"), ct));
         var values = first.GetProperty("values");
         Assert.Equal(["site.title", "site.limit", "site.mode", "mail.password", "site.fixed"], values.EnumerateObject().Select(p => p.Name));
@@ -383,7 +474,7 @@ public class PlatformApiTests
     {
         var ct = TestContext.Current.CancellationToken;
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAsync(db, configure: b => b.Configuration["MAT_TEST_FIXED_SITE"] = "from-the-environment");
+        await using var kit = await StartAsync(db, configure: b => b.Configuration["TEST_FIXED_SITE"] = "from-the-environment");
         await db.ExecAsync("insert into instance_settings (key, value) values ('site.title', '\"before\"'::jsonb)");
         async Task<HttpResponseMessage> Put(string json) => await kit.Client.SendAsync(Req(HttpMethod.Put, "/api/configure", body: json, language: "en"), ct);
         async Task<JsonElement> Errors(HttpResponseMessage r) { Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode); return (await JsonOf(r)).GetProperty("errors"); }
@@ -424,6 +515,28 @@ public class PlatformApiTests
         await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("site.title", new Localized("X"), "secret")] }); });
         await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("a", new Localized("X"), "select")] }); });
         await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("a", new Localized("X"), "colour")] }); });
+    }
+
+    [Fact]
+    public async Task A_setting_of_the_base_can_never_be_declared_for_the_platform_and_nor_can_a_variable_of_the_platform_or_the_base_be_shown_as_one()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        // registration, the address of the app, the trusted proxies, the zone, the AI and the files belong to the base: the start stops, with the rule there or not
+        foreach (var key in new[] { "people.registration", "site.address", "proxy.trusted", "zone", "ai.keepDays", "files.maxMb", "hub.url", "platform.secret.x", "lang" })
+        {
+            var e = await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new(key, new Localized("X"))] }, more: o => o with { Registration = new RegistrationOptions() }); });
+            Assert.Contains(key, e.Message);
+        }
+        // the same for a secret that only looks like one of them: a secret may not be a setting of the base either way
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("people.registration", new Localized("X"), "secret")] }, more: o => o with { Registration = new RegistrationOptions() }); });
+        // an own setting by the name of one of the base's is no way round it
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("people.registration", new Localized("X"))] }, more: o => o with { Settings = [.. o.Settings, SettingRule.Text("people.registration", SettingScope.Instance, 20)] }); });
+        // a variable of the platform or of the base is never a setting's environment (its value would be shown)
+        foreach (var env in new[] { "MAT_API_KEY", "MATOS_NOTIFY_TOKEN", "MATAI_KEY", "MAT_FRAME_ANCESTORS", "BASE_SECRET_KEY" })
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAsync(db, platform: new PlatformOptions { Configure = [new("site.title", new Localized("X")) { Env = env }] }); });
+        // the app's own settings still start
+        await using var fine = await StartAsync(db);
+        Assert.Equal(HttpStatusCode.OK, (await fine.Client.SendAsync(Req(HttpMethod.Get, "/api/configure"), TestContext.Current.CancellationToken)).StatusCode);
     }
 
     // ---- the doors on the one list ----

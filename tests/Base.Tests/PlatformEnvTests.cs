@@ -71,13 +71,13 @@ public class PlatformEnvTests
     public async Task Frame_ancestors_follow_MAT_FRAME_ANCESTORS_on_every_page_and_drop_what_is_no_origin()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db, configure: Env((PlatformEnv.FrameAncestorsVar, "https://platform.example  https://other.example:8443\thttps://platform.example javascript:alert(1) https://*.evil.example https://a.example/path http://b.example;script-src https" + "://user@c.example *")));
+        await using var kit = await StartAppKit.StartAsync(db, configure: Env((PlatformEnv.FrameAncestorsVar, "https://platform.example  https://other.example:8443\thttps://platform.example javascript:alert(1) https://*.evil.example https://a.example/path http://b.example;script-src https" + "://user@c.example * http://localhost:3000 http://127.0.0.1:8080 http://localhost.example http://127.0.0.1.example https://localhost:3000")));
         var admin = await kit.AddPersonAsync("root", "admin");
         foreach (var url in Pages)
         {
             var r = await kit.Client.SendAsync(kit.Get(url, admin.Token), Ct);
             var csp = r.Headers.GetValues("Content-Security-Policy").Single();
-            Assert.Contains("frame-ancestors 'self' https://platform.example https://other.example:8443;", csp);       // the good ones, once each, in order; the rest is gone
+            Assert.Contains("frame-ancestors 'self' https://platform.example https://other.example:8443 http://localhost:3000 http://127.0.0.1:8080 https://localhost:3000;", csp);       // the good ones, once each, in order; the rest is gone
             Assert.DoesNotContain("evil", csp);
             Assert.DoesNotContain("javascript", csp);
             Assert.DoesNotContain("script-src https", csp);
@@ -85,7 +85,7 @@ public class PlatformEnvTests
         }
         // the rest of the policy is untouched
         var page = (await kit.Client.SendAsync(kit.Get("/", admin.Token), Ct)).Headers.GetValues("Content-Security-Policy").Single();
-        Assert.Equal(SecurityHeaders.CspFramedBy("'self' https://platform.example https://other.example:8443"), page);
+        Assert.Equal(SecurityHeaders.CspFramedBy("'self' https://platform.example https://other.example:8443 http://localhost:3000 http://127.0.0.1:8080 https://localhost:3000"), page);
     }
 
     [Fact]
@@ -150,8 +150,11 @@ public class PlatformEnvTests
         Assert.Contains("frame-ancestors 'self' https://platform.example;", widget.Response.Headers.ContentSecurityPolicy.ToString());
         Assert.DoesNotContain("'self' 'self'", widget.Response.Headers.ContentSecurityPolicy.ToString());
         Assert.Equal("https://platform.example", SecurityHeaders.FrameOrigin("http" + "s://PLATFORM.example/"));
-        Assert.Equal("http://b.example:8080", SecurityHeaders.FrameOrigin("http://b.example:8080"));
-        Assert.Null(SecurityHeaders.ConnectOrigin("http://b.example:8080"));                  // the connect list stays https only
+        Assert.Equal("http://localhost:8080", SecurityHeaders.FrameOrigin("http://localhost:8080"));               // http only for this machine
+        Assert.Equal("http://127.0.0.1", SecurityHeaders.FrameOrigin("http://127.0.0.1"));
+        Assert.Null(SecurityHeaders.FrameOrigin("http://b.example:8080"));
+        Assert.Null(SecurityHeaders.FrameOrigin("http://localhost.example"));
+        Assert.Null(SecurityHeaders.ConnectOrigin("http://localhost:8080"));                  // the connect list stays https only
     }
 
     // ---- MATOS_NOTIFY_URL and MATOS_NOTIFY_TOKEN ----

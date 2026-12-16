@@ -85,31 +85,50 @@ internal static class PlatformApi
     private static readonly Localized TooBig = new("The body is too large.", "Der Inhalt ist zu groß.");
     private static readonly Localized NotJson = new("The body is not JSON.", "Der Inhalt ist kein JSON.");
 
-    /// <summary>The key of the platform: the header, compared in constant time (both sides are hashed first, so the length of the key is no clue either). Null when it is right; else the answer. Every try counts per address.</summary>
-    private static IResult? Refused(HttpContext ctx, TextSet text)
+    /// <summary>How many wrong keys one address may send in a minute before it is told to wait (only a wrong key counts), and how many calls with the right key it may make (a platform that polls many things).</summary>
+    private const int WrongKeysPerMinute = 30, RightKeyPerMinute = 1200;
+
+    /// <summary>Whether the header holds the key of the platform: both sides are hashed first and compared in constant time, so neither the key nor its length is a clue. False while no key is set.</summary>
+    private static bool KeyIsRight(HttpContext ctx, PlatformEnv env)
     {
-        var env = ctx.RequestServices.GetRequiredService<PlatformEnv>();
-        if (!ctx.RequestServices.GetRequiredService<RateLimit>().Allow("platform", ctx.ClientIp(), 600, out var wait))
-        {
-            ctx.Response.Headers.RetryAfter = wait.ToString(CultureInfo.InvariantCulture);
-            return Refusal(StatusCodes.Status429TooManyRequests, "too_many", "Too many requests.");
-        }
         var given = SHA256.HashData(Encoding.UTF8.GetBytes(ctx.Request.Headers[KeyHeader].ToString()));
         var expected = SHA256.HashData(Encoding.UTF8.GetBytes(env.ApiKey ?? ""));
         var same = CryptographicOperations.FixedTimeEquals(given, expected);
-        return env.HasApiKey && same ? null : Refusal(StatusCodes.Status401Unauthorized, "unauthorized", NotAllowed.For(text.Language));
+        return env.HasApiKey && same;
+    }
+
+    private static IResult TooMany(HttpContext ctx, int wait)
+    {
+        ctx.Response.Headers.RetryAfter = wait.ToString(CultureInfo.InvariantCulture);
+        return Refusal(StatusCodes.Status429TooManyRequests, "too_many", "Too many requests.");
+    }
+
+    /// <summary>The key of the platform. Null when it is right; else the answer. Only a WRONG key is counted per address (at most 30 a minute, then 429): a stranger's junk never uses up what the platform may do, which has a bucket of its own.</summary>
+    private static IResult? Refused(HttpContext ctx, TextSet text)
+    {
+        var env = ctx.RequestServices.GetRequiredService<PlatformEnv>();
+        var limit = ctx.RequestServices.GetRequiredService<RateLimit>();
+        var ip = ctx.ClientIp();
+        if (KeyIsRight(ctx, env)) return limit.Allow("platform-key", ip, RightKeyPerMinute, out var wait) ? null : TooMany(ctx, wait);
+        if (limit.IsOver("platform-wrong", ip, WrongKeysPerMinute, out var over)) return TooMany(ctx, over);
+        limit.Allow("platform-wrong", ip, WrongKeysPerMinute, out _);
+        return Refusal(StatusCodes.Status401Unauthorized, "unauthorized", NotAllowed.For(text.Language));
     }
 
     // ---- GET /api ----
 
-    private static IResult DescribeAsync(HttpContext ctx, RateLimit limit, PlatformDocs docs)
+    private static IResult DescribeAsync(HttpContext ctx, RateLimit limit, PlatformDocs docs, PlatformEnv env)
     {
-        if (!limit.Allow("platform-doc", ctx.ClientIp(), 120, out var wait)) return Base.Core.Error.TooMany(wait).ToHttp();
-        var doc = docs.For(docs.TextsOf(ctx));
+        // without the key the public description; with it the full one (the administrator's pages, the patterns, what the environment fixes). A wrong key is a wrong key (it counts) but is answered as no key.
+        var keyed = ctx.Request.Headers.ContainsKey(KeyHeader);
+        var full = keyed && KeyIsRight(ctx, env);
+        if (keyed && !full && !limit.IsOver("platform-wrong", ctx.ClientIp(), WrongKeysPerMinute, out _)) limit.Allow("platform-wrong", ctx.ClientIp(), WrongKeysPerMinute, out _);
+        if (!limit.Allow(full ? "platform-key" : "platform-doc", ctx.ClientIp(), full ? RightKeyPerMinute : 120, out var wait)) return Base.Core.Error.TooMany(wait).ToHttp();
+        var doc = docs.For(docs.TextsOf(ctx), full);
         var h = ctx.Response.Headers;
-        h.CacheControl = "no-cache";         // the platform may keep it, but asks every time (the ETag makes that cheap)
+        h.CacheControl = full ? "private, no-cache" : "no-cache";         // the platform may keep it, but asks every time (the ETag makes that cheap)
         h.ETag = doc.ETag;
-        h.Vary = "Accept-Language";
+        h.Vary = "Accept-Language, X-Api-Key";
         if (ctx.Request.Headers.IfNoneMatch.Any(v => v is not null && v.Split(',').Select(x => x.Trim()).Contains(doc.ETag, StringComparer.Ordinal))) return Results.StatusCode(StatusCodes.Status304NotModified);
         return Json(doc.Bytes);
     }
@@ -300,7 +319,8 @@ internal static class PlatformApi
         var lang = text.Language;
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted);
         budget.CancelAfter(TimeSpan.FromSeconds(30));
-        string? message;
+        var outcome = "failed";
+        IResult answer;
         try
         {
             await using var call = new PlatformCall(sp, budget.Token, ctx.ClientIp());
@@ -308,16 +328,22 @@ internal static class PlatformApi
             PlatformChecks.OutputOf(action.Service!, out var output);
             var run = (Task<(bool Ok, string? Message)>)RunTypedMethod.MakeGenericMethod(output).Invoke(null, [call, service])!;
             var (ok, said) = await run;
-            await sp.GetRequiredService<AuditStore>().AddAsync(PlatformCall.CallerName, "platform.action", ctx.ClientIp(), action.Id + (ok ? "" : " (refused)"), ctx.RequestAborted);
-            message = said;
-            if (!ok) return ActionAnswer(StatusCodes.Status409Conflict, false, message ?? Failed.For(lang));
+            outcome = ok ? "ok" : "failed";
+            answer = ok ? ActionAnswer(StatusCodes.Status200OK, true, said ?? Done.For(lang)) : ActionAnswer(StatusCodes.Status409Conflict, false, said ?? Failed.For(lang));
         }
         catch (Exception e) when (e is not OperationCanceledException || !ctx.RequestAborted.IsCancellationRequested)
         {
-            log.LogWarning("Platform action '{Id}' failed ({Type}).", action.Id, e.GetType().Name);
-            return ActionAnswer(StatusCodes.Status409Conflict, false, Failed.For(lang));
+            outcome = e is OperationCanceledException ? "timeout" : "failed";
+            log.LogWarning("Platform action '{Id}' ended as {Outcome} ({Type}).", action.Id, outcome, e.GetType().Name);
+            answer = ActionAnswer(StatusCodes.Status409Conflict, false, Failed.For(lang));
         }
-        return ActionAnswer(StatusCodes.Status200OK, true, message ?? Done.For(lang));
+        finally
+        {
+            // the line of the history is written whatever came of it, and a failure to write it never turns an action that was done into a 409 (the call may be over: no token of the request)
+            try { await sp.GetRequiredService<AuditStore>().AddAsync(PlatformCall.CallerName, "platform.action", ctx.ClientIp(), action.Id + " " + outcome, CancellationToken.None); }
+            catch (Exception e) { log.LogWarning("The history line of the platform action '{Id}' could not be written ({Type}).", action.Id, e.GetType().Name); }
+        }
+        return answer;
     }
 
     private static async Task<(bool Ok, string? Message)> RunTyped<TOut>(PlatformCall call, Service<None, TOut> service)

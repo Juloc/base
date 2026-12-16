@@ -109,15 +109,15 @@ public sealed class PlatformConfig(BaseAppOptions options, SettingsStore store, 
         }
         if (errors.Count > 0) return errors;
         if (changes.Count == 0) return errors;
-        await db.InTransactionAsync(async (conn, tx) =>
+        // the writes of the settings store itself (the statements the installation page's service uses), all in one transaction; only settings of the app's own get here (PlatformChecks), none of the base's that need a live hook
+        await using var tx = await SqlTx.BeginAsync(db, ct);
+        foreach (var c in changes)
         {
-            foreach (var c in changes)
-            {
-                if (c.Json is null) await conn.ExecAsync(tx, "delete from instance_settings where key = $1", ct, c.Row);
-                else await conn.ExecAsync(tx, "insert into instance_settings (key, value) values ($1, $2::text::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now()", ct, c.Row, c.Json);
-            }
-            await audit.AddAsync(conn, tx, PlatformCall.CallerName, "platform.configure", ip, string.Join(",", changes.Select(c => c.Row)), ct);
-        }, ct);
+            if (c.Json is null) await SettingsStore.DeleteInstanceAsync(tx, c.Row, ct);
+            else await SettingsStore.SetInstanceAsync(tx, c.Row, c.Json, ct);
+        }
+        await audit.AddAsync(tx, PlatformCall.CallerName, "platform.configure", ip, string.Join(",", changes.Select(c => c.Row)), ct);
+        await tx.CommitAsync(ct);
         return errors;
     }
 
