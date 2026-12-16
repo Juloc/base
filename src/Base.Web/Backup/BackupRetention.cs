@@ -7,7 +7,7 @@ public sealed record BackupSet(string Name, DateTimeOffset Time, BackupKind Kind
 
 /// <summary>
 /// Which backup sets to delete. A pure function. Kept: the newest <see cref="NewestKept"/> sets always; every set made within the last <see cref="KeepDays"/> days (up to <c>now</c>) that is the newest of its day (UTC);
-/// every <see cref="BackupKind.Update"/> set within those days (an update set is kept as long as a daily one). Everything else goes: older sets, and the extra daily sets of a day beyond its newest.
+/// every <see cref="BackupKind.Update"/> set within those days (an update set is kept as long as a daily one). A set dated after <c>now</c> is kept and counts for nothing else. Everything else goes: older sets, and the extra daily sets of a day beyond its newest.
 /// </summary>
 public static class BackupRetention
 {
@@ -16,7 +16,8 @@ public static class BackupRetention
 
     public static IReadOnlyList<string> ToDelete(IEnumerable<BackupSet> sets, DateTimeOffset now)
     {
-        var all = sets.OrderByDescending(s => s.Time).ThenByDescending(s => s.Name, StringComparer.Ordinal).ToList();
+        var future = sets.Where(s => s.Time > now).Select(s => s.Name).ToHashSet();     // a time after now is not trusted: never newest, never wins a day, never deleted, takes no slot
+        var all = sets.Where(s => s.Time <= now).OrderByDescending(s => s.Time).ThenByDescending(s => s.Name, StringComparer.Ordinal).ToList();
         var keep = new HashSet<string>(all.Take(NewestKept).Select(s => s.Name));
         var cutoff = now - TimeSpan.FromDays(KeepDays);
         var days = new HashSet<DateOnly>();
@@ -26,6 +27,6 @@ public static class BackupRetention
             // newest first: the first set seen of a day is its newest
             if (days.Add(DateOnly.FromDateTime(s.Time.UtcDateTime)) || s.Kind == BackupKind.Update) keep.Add(s.Name);
         }
-        return [.. all.Where(s => !keep.Contains(s.Name)).Select(s => s.Name).OrderBy(n => n, StringComparer.Ordinal)];
+        return [.. all.Where(s => !keep.Contains(s.Name) && !future.Contains(s.Name)).Select(s => s.Name).OrderBy(n => n, StringComparer.Ordinal)];
     }
 }

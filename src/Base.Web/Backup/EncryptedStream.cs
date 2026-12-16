@@ -22,6 +22,10 @@ public static class EncryptedStream
         return Rfc8188.EncryptAsync(plain, output, masterKey, salt, RecordSize, ReadOnlyMemory<byte>.Empty, ct, 0, firstRecord);
     }
 
+    /// <summary>
+    /// Writes the plain text to <paramref name="plain"/> record by record, each only after its tag checked, so an earlier part may already be written when a later record fails. THE RULE: on any <see cref="BackupException"/> (or any failure)
+    /// the output is discarded, never used; for a file use <see cref="DecryptToFileAsync"/>, which does that.
+    /// </summary>
     public static async Task DecryptAsync(Stream encrypted, Stream plain, ReadOnlyMemory<byte> masterKey, CancellationToken ct)
     {
         CheckKey(masterKey);
@@ -35,5 +39,30 @@ public static class EncryptedStream
     private static void CheckKey(ReadOnlyMemory<byte> masterKey)
     {
         if (masterKey.Length != 32) throw new ArgumentException("The master key is 32 bytes.", nameof(masterKey));
+    }
+
+    /// <summary>
+    /// Decrypts into <c>destPath.tmp-&lt;random&gt;</c> (created new, 0600), flushes it to disk and renames it to <paramref name="destPath"/> only after success; on any failure the temporary file is deleted and the exception goes on. A half-restored file never has the final name.
+    /// </summary>
+    public static async Task DecryptToFileAsync(Stream encrypted, string destPath, ReadOnlyMemory<byte> masterKey, CancellationToken ct)
+    {
+        var tmp = destPath + ".tmp-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(8));
+        try
+        {
+            var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, BufferSize = 81920, Options = FileOptions.Asynchronous };
+            if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            await using (var file = new FileStream(tmp, options))
+            {
+                await DecryptAsync(encrypted, file, masterKey, ct);
+                await file.FlushAsync(ct);
+                file.Flush(true);
+            }
+            File.Move(tmp, destPath, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            throw;
+        }
     }
 }

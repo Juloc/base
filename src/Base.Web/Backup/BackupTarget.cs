@@ -39,7 +39,7 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
 
     public string Description => root;
 
-    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")]
+    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}\z")]
     private static partial Regex SafeName();
 
     /// <summary>The default rule on its own, for an app that adds a prefix check.</summary>
@@ -47,41 +47,56 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
 
     private string PathOf(string name)
     {
-        if (!IsSafeName(name) || !_owns(name)) throw new BackupTargetException("name", "The name is not one of this backup's: " + name);
+        if (!IsSafeName(name) || !_owns(name)) throw new BackupTargetException("name", "The name is not one of this backup's.");
         return Path.Combine(root, name);
     }
 
+    /// <summary>A file system fault becomes a <see cref="BackupTargetException"/> whose message names no path.</summary>
+    private static BackupTargetException Fault(Exception e) => e switch
+    {
+        DirectoryNotFoundException => new("folder_missing", "The backup folder is missing."),
+        UnauthorizedAccessException => new("folder_not_writable", "The backup folder may not be used."),
+        _ => new("io", "The backup folder could not be read or written."),
+    };
+
+    private static bool IsFault(Exception e) => e is IOException or UnauthorizedAccessException;   // DirectoryNotFoundException is an IOException
+
     public async Task OpenAsync(CancellationToken ct)
     {
-        if (!Directory.Exists(root)) throw new BackupTargetException("folder_missing", root);
+        if (!Directory.Exists(root)) throw new BackupTargetException("folder_missing", "The backup folder is missing.");
         var probe = Path.Combine(root, ".probe-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
             await using (CreatePrivate(probe)) { }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new BackupTargetException("folder_not_writable", root); }
+        catch (Exception e) when (IsFault(e)) { throw new BackupTargetException("folder_not_writable", "The backup folder may not be written."); }
         finally { try { File.Delete(probe); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     public Task<IReadOnlyList<BackupTargetFile>> ListAsync(CancellationToken ct)
     {
-        if (!Directory.Exists(root)) throw new BackupTargetException("folder_missing", root);
-        var list = Directory.EnumerateFiles(root).Select(p => new FileInfo(p))
-            .Where(f => IsSafeName(f.Name) && _owns(f.Name))
-            .Select(f => new BackupTargetFile(f.Name, f.Length, new DateTimeOffset(f.LastWriteTimeUtc, TimeSpan.Zero))).ToList();
-        return Task.FromResult<IReadOnlyList<BackupTargetFile>>(list);
+        try
+        {
+            var list = Directory.EnumerateFiles(root).Select(p => new FileInfo(p))
+                .Where(f => IsSafeName(f.Name) && _owns(f.Name))
+                .Select(f => new BackupTargetFile(f.Name, f.Length, new DateTimeOffset(f.LastWriteTimeUtc, TimeSpan.Zero))).ToList();
+            return Task.FromResult<IReadOnlyList<BackupTargetFile>>(list);
+        }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
     }
 
     public async Task<byte[]?> ReadAsync(string name, CancellationToken ct)
     {
         var path = PathOf(name);
-        return File.Exists(path) ? await File.ReadAllBytesAsync(path, ct) : null;
+        try { return File.Exists(path) ? await File.ReadAllBytesAsync(path, ct) : null; }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
     }
 
     public Task<Stream?> OpenReadAsync(string name, CancellationToken ct)
     {
         var path = PathOf(name);
-        return Task.FromResult(File.Exists(path) ? (Stream?)new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true) : null);
+        try { return Task.FromResult(File.Exists(path) ? (Stream?)new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true) : null); }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
     }
 
     public async Task PutAsync(string name, Stream content, CancellationToken ct)
@@ -90,19 +105,24 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
         var tmp = final + ".tmp";
         try
         {
+            if (File.Exists(tmp)) File.Delete(tmp);          // a stale one (or a planted link): CreatePrivate then creates a new file, never follows one
             await using (var fs = CreatePrivate(tmp))
             {
                 await content.CopyToAsync(fs, ct);
                 await fs.FlushAsync(ct);
+                fs.Flush(true);
             }
             File.Move(tmp, final, overwrite: true);
         }
-        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
+        finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     }
 
     public Task DeleteAsync(string name, CancellationToken ct)
     {
-        File.Delete(PathOf(name));
+        var path = PathOf(name);
+        try { File.Delete(path); }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
         return Task.CompletedTask;
     }
 
@@ -110,7 +130,7 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
 
     private static FileStream CreatePrivate(string path)
     {
-        var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None, BufferSize = 81920, Options = FileOptions.Asynchronous };
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write, Share = FileShare.None, BufferSize = 81920, Options = FileOptions.Asynchronous };
         if (!OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
         return new FileStream(path, options);
     }

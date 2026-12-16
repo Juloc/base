@@ -197,7 +197,8 @@ public class BackupKitTests
         var missing = Path.Combine(Path.GetTempPath(), "base-backup-missing-" + Guid.NewGuid().ToString("N"));
         await using var target = new FolderTarget(missing);
         Assert.Equal("folder_missing", (await Assert.ThrowsAsync<BackupTargetException>(() => target.OpenAsync(CancellationToken.None))).Code);
-        await Assert.ThrowsAnyAsync<Exception>(() => target.PutAsync("a.enc", new MemoryStream([1]), CancellationToken.None));
+        Assert.DoesNotContain(missing, (await Assert.ThrowsAsync<BackupTargetException>(() => target.PutAsync("a.enc", new MemoryStream([1]), CancellationToken.None))).Message);
+        Assert.DoesNotContain(missing, (await Assert.ThrowsAsync<BackupTargetException>(() => target.ListAsync(CancellationToken.None))).Message);
         Assert.False(Directory.Exists(missing));
     }
 
@@ -205,7 +206,7 @@ public class BackupKitTests
 
     private static readonly DateTimeOffset Now = new(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
     private static BackupSet Set(string name, int daysAgo, int hour = 3, BackupKind kind = BackupKind.Daily) =>
-        new(name, Now.Date.AddDays(-daysAgo).AddHours(hour), kind);
+        new(name, new DateTimeOffset(Now.UtcDateTime.Date, TimeSpan.Zero).AddDays(-daysAgo).AddHours(hour), kind);
 
     [Fact]
     public void Retention_keeps_the_newest_of_each_of_30_days_the_update_sets_and_the_newest_three()
@@ -227,5 +228,82 @@ public class BackupKitTests
         var old = new[] { Set("a", 100), Set("b", 101), Set("c", 102), Set("d", 103), Set("e", 104) };
         Assert.Equal(["d", "e"], BackupRetention.ToDelete(old, Now));
         Assert.Empty(BackupRetention.ToDelete([Set("only", 400)], Now));
+    }
+
+    [Fact]
+    public void Retention_days_are_UTC_days_a_future_set_is_kept_without_a_slot_and_equal_times_keep_one()
+    {
+        // 23:59 and 00:01 are two days; the newest of each stays, the older one of the same day goes
+        var a = new BackupSet("late", new DateTimeOffset(2026, 12, 1, 23, 59, 0, TimeSpan.Zero));
+        var b = new BackupSet("early", new DateTimeOffset(2026, 12, 2, 0, 1, 0, TimeSpan.Zero));
+        var c = new BackupSet("early-older", new DateTimeOffset(2026, 12, 2, 0, 0, 30, TimeSpan.Zero));
+        var fill = Enumerable.Range(1, 3).Select(i => Set("new" + i, i - 1, 11)).ToList();       // the newest three are other sets
+        Assert.Equal(["early-older"], BackupRetention.ToDelete([a, b, c, .. fill], Now));
+        // a time zone of the set does not move its day: 01:00 at +02:00 is 23:00 the day before in UTC
+        var zoned = new BackupSet("zoned", new DateTimeOffset(2026, 12, 3, 1, 0, 0, TimeSpan.FromHours(2)));
+        var other = new BackupSet("utc-day", new DateTimeOffset(2026, 12, 2, 22, 0, 0, TimeSpan.Zero));
+        Assert.Equal(["utc-day"], BackupRetention.ToDelete([zoned, other, .. fill], Now));
+
+        // a future set is kept, wins no day and takes no slot of the newest three
+        var future = new BackupSet("future", Now.AddDays(2));
+        var day = new[] { Set("x1", 10, 9), Set("x2", 10, 4) };
+        Assert.Equal(["x2"], BackupRetention.ToDelete([future, .. day, .. fill], Now));
+        Assert.Equal(["old4"], BackupRetention.ToDelete([future, Set("old1", 100), Set("old2", 101), Set("old3", 102), Set("old4", 103)], Now));
+
+        // equal times: one stays (the later name), the other goes
+        var t = Now.AddDays(-5);
+        Assert.Equal(["same-a"], BackupRetention.ToDelete([new("same-a", t), new("same-b", t), .. fill], Now));
+    }
+
+    // ---- the last record: data after it, and a short record that is not last ----
+
+    private static readonly byte[] Salt16 = Enumerable.Range(0x40, 16).Select(i => (byte)i).ToArray();
+    private static byte[] Plain(int dataLength, byte delimiter) => [.. new byte[dataLength], delimiter];
+    private static readonly int Full = EncryptedStream.RecordSize - 16;     // plain bytes of a full record, with its delimiter
+
+    private static Task<byte[]> Out(byte[] stream) => DecryptAsync(stream);
+
+    [Fact]
+    public async Task A_full_last_record_followed_by_a_byte_or_a_record_is_refused_and_a_short_record_with_delimiter_1_is_truncated()
+    {
+        var rs = (uint)EncryptedStream.RecordSize;
+        // a full last record (delimiter 2) is valid on its own
+        var good = Base.Accounts.Rfc8188.Build(Master, Salt16, rs, Plain(Full - 1, 2));
+        Assert.Equal(Full - 1, (await Out(good)).Length);
+        // plus one byte, and plus a whole extra record
+        Assert.Equal(BackupException.Corrupt, await CodeOf([.. good, 7]));
+        var extra = Base.Accounts.Rfc8188.Build(Master, Salt16, rs, Plain(Full - 1, 1), Plain(5, 2));      // a second record is a proper one...
+        Assert.Equal(Full - 1 + 5, (await Out(extra)).Length);
+        var twoLast = Base.Accounts.Rfc8188.Build(Master, Salt16, rs, Plain(Full - 1, 2), Plain(5, 2));    // ...but not after a last record
+        Assert.Equal(BackupException.Corrupt, await CodeOf(twoLast));
+        // a final record with delimiter 1 shorter than rs: the real last record is missing
+        var short1 = Base.Accounts.Rfc8188.Build(Master, Salt16, rs, Plain(Full - 1, 1), Plain(5, 1));
+        Assert.Equal(BackupException.Truncated, await CodeOf(short1));
+    }
+
+    // ---- decrypt to a file ----
+
+    [Fact]
+    public async Task Decrypting_to_a_file_renames_only_after_success_and_leaves_nothing_after_a_fault()
+    {
+        var dir = TempDir();
+        try
+        {
+            var data = RandomNumberGenerator.GetBytes(3 * Data + 5);
+            var e = await EncryptAsync(data);
+            var dest = Path.Combine(dir, "out.bin");
+            await EncryptedStream.DecryptToFileAsync(new MemoryStream(e), dest, Master, CancellationToken.None);
+            Assert.Equal(data, await File.ReadAllBytesAsync(dest));
+            Assert.Equal([dest], Directory.GetFiles(dir));
+            if (!OperatingSystem.IsWindows()) Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(dest));
+
+            var bad = (byte[])e.Clone();
+            bad[^3] ^= 1;
+            var dest2 = Path.Combine(dir, "bad.bin");
+            await Assert.ThrowsAsync<BackupException>(() => EncryptedStream.DecryptToFileAsync(new MemoryStream(bad), dest2, Master, CancellationToken.None));
+            Assert.False(File.Exists(dest2));
+            Assert.Equal([dest], Directory.GetFiles(dir));
+        }
+        finally { Directory.Delete(dir, true); }
     }
 }

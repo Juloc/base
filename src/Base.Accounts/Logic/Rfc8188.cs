@@ -83,6 +83,24 @@ public static class Rfc8188
         return plainLength + TagSize;
     }
 
+    /// <summary>For tests: a stream whose records are exactly the given plain texts (data, delimiter, padding as the test wants them), properly sealed, record i with number i.</summary>
+    internal static byte[] Build(ReadOnlySpan<byte> ikm, ReadOnlySpan<byte> salt, uint rs, params byte[][] plainRecords)
+    {
+        var header = Header(salt, rs, []);
+        using var k = new Keys(ikm, salt);
+        var output = new List<byte>(header);
+        for (var i = 0; i < plainRecords.Length; i++)
+        {
+            var plain = plainRecords[i];
+            var cipher = new byte[plain.Length + TagSize];
+            var nonce = new byte[12];
+            k.RecordNonce(nonce, (uint)i);
+            k.Aes.Encrypt(nonce, plain, cipher.AsSpan(0, plain.Length), cipher.AsSpan(plain.Length, TagSize));
+            output.AddRange(cipher);
+        }
+        return [.. output];
+    }
+
     /// <summary>The whole stream in memory (Web Push: one small record). <paramref name="padding"/> is for tests (the vector of RFC 8188 section 3.2).</summary>
     public static byte[] Encrypt(ReadOnlySpan<byte> ikm, ReadOnlySpan<byte> salt, uint rs, ReadOnlySpan<byte> keyId, ReadOnlySpan<byte> payload, int padding = 0)
     {

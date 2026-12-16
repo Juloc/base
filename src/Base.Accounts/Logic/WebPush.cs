@@ -88,7 +88,6 @@ public static class WebPush
         using var peer = ECDiffieHellman.Create(Params(browserPublic));
         var shared = server.DeriveRawSecretAgreement(peer.PublicKey);
 
-        // RFC 8291, sections 3.3 and 3.4
         // RFC 8291, sections 3.3 and 3.4: the input keying material; the record itself is RFC 8188 (the key id of the header is the server's public key)
         var prkKey = HKDF.Extract(HashAlgorithmName.SHA256, shared, authSecret);
         var keyInfo = Concat("WebPush: info\0"u8.ToArray(), browserPublic, serverPub);
