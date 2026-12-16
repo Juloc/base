@@ -13,6 +13,9 @@ what apps rely on; such changes are marked **Breaking**.
 - **A person with a passkey only may add a password (decision 788, AUTH-17):** the account page shows "Add a password" instead of "Change"; the new service `AddPassword` (and `AccountService.AddPasswordAsync`) works only within ten minutes of the passkey sign-in (`AccountService.PasswordAddWindow`, the session's confirmed time), otherwise `password.fresh` and the page asks for the passkey again; other devices are signed out. Until a password exists no authenticator can be set up. The last passkey of a person who could not sign in without it (no password, or no authenticator while the second factor is `Required`) cannot be removed (`passkey.last`).
 - **A notice to an administrator whose password is all there is (decision 789):** a person who holds the admin role, has a password and has neither a passkey nor an authenticator sees a notice with the button "Add a passkey" on the account page, and the first page after a password sign-in says it once (`SignedIn.AdminNotice`, hint `account.admin_hint`). `AdminHint.Applies` is the one rule. A notice, never a block.
 - A person who has no password (a passkey alone) is checked against the dummy hash at the password sign-in, so the answer takes as long and says the same as for any other wrong name (AUTH-08).
+- **Parts in other assemblies (decision 791):** new `BaseAppOptions.PartAssemblies` (default empty, no change for an app that does not set it): the base scans each listed assembly like the app's own for services, tools, pages, parts, texts and embedded files, in the order base, parts, app; a duplicate path, service, tool, file or text key stops the start naming both assemblies; migrations are not scanned.
+
+- The tag 2.0.1-dev.44 holds only the lift script (its VERSION file still says 2.0.1-dev.43); the parts in other assemblies come with this version.
 
 ## 2.0.1-dev.43 (on dev; the release will be 2.0.1)
 
