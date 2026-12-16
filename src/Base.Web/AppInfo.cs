@@ -131,6 +131,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public IReadOnlyList<string> HubScopes { get; init; } = [];
 
+    /// <summary>
+    /// The app tells the hub about its own crashes and server errors (decision 784), with nothing personal in them: an exception in a request, an answer with a status of 500 or more and an exception in a hosted worker become a report
+    /// (<see cref="ErrorReport"/>: type, own frames, route template, no message), grouped by fingerprint in memory and sent every 60 seconds to <c>POST {hub}/api/apps/errors</c> while the app is connected to a hub whose key carries the right
+    /// <c>report</c> (asked for with the connect, no tick). On by default; off, or without a link, nothing is caught, kept or sent.
+    /// </summary>
+    public bool ErrorReports { get; init; } = true;
+
     /// <summary>The app's own settings (the base brings language, light or dark and the trusted proxies).</summary>
     public IReadOnlyList<SettingRule> Settings { get; init; } = [];
 
