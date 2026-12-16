@@ -40,7 +40,7 @@ public class SettingsPageTests
         Assert.Equal("calls=1, trips=2, statements=2", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         var text = StartAppKit.Plain(html);
         Assert.Contains("Trusted proxies", text);
-        Assert.Contains("Addresses or networks of the reverse proxy in front of this app", text);          // the 0.x explanation
+        Assert.Contains("Addresses, networks or host names of the reverse proxy in front of this app", text);          // the 0.x explanation
         Assert.Contains("<textarea", html);
     }
 
@@ -53,11 +53,11 @@ public class SettingsPageTests
         var proxies = kit.App.Services.GetRequiredService<ProxyTrust>();
         Assert.True(proxies.Unset);
 
-        // a line that is no address or network stands at the field in words, and nothing is stored
-        var bad = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\nnot an address"));
+        // a line that is no address, network or host name stands at the field in words, and nothing is stored
+        var bad = await kit.SendFormAsync("/settings/installation", admin.Who, ("proxies", "192.0.2.10\nnot@address"));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.Response.StatusCode);
-        Assert.Contains("Every line must be an address or a network.", bad.Html);
-        Assert.Contains("not an address", bad.Html);                                                         // what was typed stays
+        Assert.Contains("Every line must be an address, a network or a host name.", bad.Html);
+        Assert.Contains("not@address", bad.Html);                                                         // what was typed stays
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from instance_settings"));
 
         // no critical step on this page: it saves at once, without "Really?" (as 0.x)
@@ -153,7 +153,7 @@ public class SettingsPageTests
 
         // the installation's: only the keys of the installation, only values the rule takes; a person's key is no key of the installation
         var scope = await ScopeOf(admin.Token);
-        foreach (var change in new[] { new SettingChange("nonsense", "\"x\""), new SettingChange("lang", "\"de\""), new SettingChange(ProxyTrust.SettingKey, "\"not a list\""), new SettingChange(ProxyTrust.SettingKey, "[\"nope\"]"), new SettingChange(ProxyTrust.SettingKey, "{") })
+        foreach (var change in new[] { new SettingChange("nonsense", "\"x\""), new SettingChange("lang", "\"de\""), new SettingChange(ProxyTrust.SettingKey, "\"not a list\""), new SettingChange(ProxyTrust.SettingKey, "[\"no pe\"]"), new SettingChange(ProxyTrust.SettingKey, "{") })
         {
             var refused = await scope.Run(saveInstallation, new SaveSettingsInput([change]), ct);
             Assert.Equal(ErrorKind.Invalid, refused.Error!.Kind);

@@ -87,10 +87,10 @@ internal sealed class AppearancePage(SaveSettings save, ShellInfo? shell = null)
 
 /// <summary>
 /// The settings of the installation, for whoever holds <see cref="BasePermissions.Settings"/> (the role admin always): the reverse proxies the server believes (0.x: <c>installationCard()</c>), the installation's time zone (1.0; UTC until set) and the address of this app, the one thing passkeys are bound to (AUTH-17; empty: no passkeys). One address or network per line; an empty
-/// list takes the setting back to its default (every private network counts as a proxy). A wrong line stands at the field.
+/// list takes the setting back to its default (only this machine counts as a proxy; <c>BASE_PROXY_TRUSTED</c> stays). A wrong line stands at the field.
 /// </summary>
 [Page("/settings/installation", BasePermissions.Settings, MaxBody = 8192)]
-internal sealed class InstallationSettingsPage(ReadInstallationSettings read, SaveInstallationSettings save, RegistrationPolicy registration, BaseAppOptions options, TextCatalog texts, ShellInfo? shell = null) : Page
+internal sealed class InstallationSettingsPage(ReadInstallationSettings read, SaveInstallationSettings save, ProxyTrust proxies, RegistrationPolicy registration, BaseAppOptions options, TextCatalog texts, ShellInfo? shell = null) : Page
 {
     private string _proxies = "", _zone = "", _lang = "", _site = "", _registration = RegistrationWords.Of(RegistrationMode.Invite), _filesMax = "", _filesQuota = "";
 
@@ -175,13 +175,15 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
     {
         page.Title("install.title").Layout("narrow stack");
         SettingsBack.Apply(page, shell);
-        var fields = new List<IComponent>
+        var fields = new List<IComponent>();
+        if (proxies.IgnoredForwardedSeen) fields.Add(new Notice("warn", new T("install.proxies_ignored")));       // a proxy sent forwarded headers while nothing is set: they were ignored
+        fields.AddRange(new IComponent[]
         {
             new FormControl("proxies", "install.proxies", Form, ControlKind.Multiline, start: _proxies).Hint("install.proxies_hint").Raw(),
             new FormControl("site", "install.site", Form, ControlKind.Text, 200, _site).Hint("install.site_hint").Raw(),
             new FormControl(Zones.Key, "install.zone", Form, ControlKind.Text, 40, _zone).Hint("install.zone_hint"),
             new FormSelect("lang", "install.lang", Form, [new Choice("", "install.lang_none"), .. texts.Languages.Select(l => new Choice(l, "lang." + l))], _lang).Hint("install.lang_hint"),
-        };
+        });
         // how people come into the app (decision 401): only for an app that takes people in by itself
         if (registration.Enabled)
             fields.Add(new ChoiceTiles(RegistrationPolicy.SettingKey, "install.registration", Form,

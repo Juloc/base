@@ -32,8 +32,9 @@ public class HttpTests
     {
         var trust = new ProxyTrust();
         Assert.True(trust.Unset);
-        Assert.True(trust.IsTrusted(IPAddress.Parse("10.0.0.1")));               // not set: every private network
-        Assert.True(trust.IsTrusted(IPAddress.Loopback));
+        Assert.True(trust.IsTrusted(IPAddress.Loopback));                          // not set: this machine only
+        Assert.True(trust.IsTrusted(IPAddress.IPv6Loopback));
+        Assert.False(trust.IsTrusted(IPAddress.Parse("10.0.0.1")));                  // no private network by default
         Assert.False(trust.IsTrusted(IPAddress.Parse("203.0.113.9")));              // never the open internet
         Assert.False(trust.IsTrusted(null));
 
@@ -47,5 +48,6 @@ public class HttpTests
 
         trust.Apply("[]");
         Assert.True(trust.Unset);
+        Assert.False(trust.IsTrusted(IPAddress.Parse("192.0.2.10")));
     }
 }

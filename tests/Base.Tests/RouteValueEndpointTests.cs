@@ -235,8 +235,16 @@ public class RouteValueEndpointTests
             request.Headers.Add("X-Forwarded-For", "203.0.113.50");
             Assert.Equal((HttpStatusCode.OK, $"\"{TestAccounts.Ip}|{TestAccounts.Ip}\""), await SendAsync(kit, request));
         }
-        // a trusted proxy (a private address) forwards a client: its address is the client's, and the key follows it (an IPv6 as its /64)
+        // a private address nobody named is no proxy: the header is not believed there either
         await using (var kit = await StartAsync(db, b => b.Services.AddTransient<IStartupFilter, PrivatePeer>()))
+        {
+            var member = await kit.AddPersonAsync("Test Person Three", "member");
+            var request = Api(HttpMethod.Get, "/api/probe-ip", member);
+            request.Headers.Add("X-Forwarded-For", "203.0.113.50");
+            Assert.Equal((HttpStatusCode.OK, "\"10.0.0.1|10.0.0.1\""), await SendAsync(kit, request));
+        }
+        // a proxy that is named (BASE_PROXY_TRUSTED) forwards a client: its address is the client's, and the key follows it (an IPv6 as its /64)
+        await using (var kit = await StartAsync(db, b => { b.Configuration[ProxyTrust.EnvName] = "10.0.0.1"; b.Services.AddTransient<IStartupFilter, PrivatePeer>(); }))       // the proxy is named: nothing is trusted by default
         {
             var member = await kit.AddPersonAsync("Test Person Two", "member");
             var v4 = Api(HttpMethod.Get, "/api/probe-ip", member);
