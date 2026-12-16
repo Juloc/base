@@ -28,13 +28,18 @@ public static class StartAppHost
         Files = new FilesOptions(),
         // the one setting of the list: the person's own filter, which is also the default of the "open only" choice
         Settings = [SettingRule.Bool("items.hideDone", SettingScope.Person)],
-        // the guided setup (decision 796): two steps, the second may be put off; the first is done when a second person exists, the second when the address of the site is set
+        // the guided setup (decisions 796 and 797): two steps for the administrator (the second may be put off; the first is done when a second person exists, the second when the address of the site is set)
+        // and two steps each person gets for themselves: one they confirm by pressing, one that shows only once the address of the site is set
         Setup =
         [
             new("people", new Localized("Invite a person", "Eine Person einladen"), new Localized("The list is better with company. Invite someone who may read and write entries.", "Die Liste ist zu zweit besser. Lade jemanden ein, der Einträge lesen und schreiben darf."), "/people/new", false,
                 async call => (await call.Run(call.Service<ListPeople>(), new PeopleQuery(null, 2))) is { Ok: true } people && people.Value.Items.Count > 1),
             new("address", new Localized("Set the address of the site", "Die Adresse der Seite eintragen"), new Localized("Links in messages need the address people use to reach this app.", "Links in Nachrichten brauchen die Adresse, unter der diese App erreichbar ist."), "/settings", true,
                 async call => (await call.Service<Base.Web.Settings.SettingsStore>().GetInstanceAsync(call.Ct)).ContainsKey("site.address")),
+            new("welcome", new Localized("Look around", "Schau dich um"), new Localized("The overview shows what is on your list. Press \"Done, next\" when you have had a look.", "Die Übersicht zeigt, was auf deiner Liste steht. Drücke \"Erledigt, weiter\", wenn du dich umgesehen hast."), "/overview", false)
+            { Scope = SetupScope.Person, Permission = "items.read" },
+            new("phone", new Localized("Open the list on your phone", "Die Liste auf dem Handy öffnen"), new Localized("Open the address of this app on your phone and add it to the home screen.", "Öffne die Adresse dieser App auf dem Handy und lege sie auf den Startbildschirm."), "/settings", true)
+            { Scope = SetupScope.Person, Permission = "items.read", Applies = async call => (await call.Service<Base.Web.Settings.SettingsStore>().GetInstanceAsync(call.Ct)).ContainsKey("site.address") },
         ],
         // the menu: the list, and the settings at the foot (and in the person menu)
         Places =

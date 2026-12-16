@@ -82,7 +82,7 @@ public class GuidedSetupTests
     }
 
     /// <summary>A visit as a browser makes it when a person opens the page: it says so (a document), unlike a tool or a prefetch.</summary>
-    private static async Task<(HttpResponseMessage Response, string Html)> OpenAsync(StartAppKit kit, string url, TestPerson who, params (string Name, string Value)[] headers)
+    internal static async Task<(HttpResponseMessage Response, string Html)> OpenAsync(StartAppKit kit, string url, TestPerson who, params (string Name, string Value)[] headers)
     {
         var req = kit.Get(url, who.Token);
         req.Headers.Add("Sec-Fetch-Dest", "document");
@@ -149,7 +149,7 @@ public class GuidedSetupTests
         Assert.Contains("Alpha job", text);
         Assert.Contains("Step 1 of 2", text);
         Assert.DoesNotContain("value=\"skip\"", first.Html);                        // the first step must be done
-        Assert.Contains("href=\"/settings\"", first.Html);
+        Assert.Contains("href=\"/settings?setup=alpha\"", first.Html);
 
         // a skip of a step that may not be skipped is refused
         Assert.NotEqual(HttpStatusCode.SeeOther, (await kit.SendFormAsync("/setup/steps", admin, ("do", "skip"), ("key", "alpha"))).Response.StatusCode);
@@ -172,7 +172,7 @@ public class GuidedSetupTests
         Assert.Contains("Beta job", endText);
         Assert.DoesNotContain("Alpha job", endText);
         Assert.Contains("href=\"/setup/steps?step=beta\"", end.Html);
-        Assert.Contains("href=\"/people\"", end.Html);
+        Assert.Contains("href=\"/people?setup=beta\"", end.Html);
         // finished (done or skipped): no banner; ?step= opens the step again
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
         Assert.Contains("Beta job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?step=beta", admin)).Html));
