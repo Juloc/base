@@ -30,8 +30,11 @@ public sealed class QuietSummary(DataSources data, QuietHoursReader reader, Push
             if (count <= 0) continue;                                    // everything that waited was read in the bell meanwhile
             try
             {
-                var who = await reader.ForAsync(person, ct);
-                if (site.Available) dispatcher.Enqueue(new PushJob(person, PushPayload.Build(Title(texts.For(who.Language), count), "", Bell.Address, Tag), "normal"));
+                string? language = null;
+                try { language = (await reader.ForAsync(person, ct)).Language; }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception e) { log.LogWarning(e, "The language of a person could not be read; the summary is told in the app's default language"); }       // the rows are claimed already: the push must still go
+                if (site.Available) dispatcher.Enqueue(new PushJob(person, PushPayload.Build(Title(texts.For(language), count), "", Bell.Address, Tag), "normal"));
                 told.Add(new QuietSummarySent(person, count));
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

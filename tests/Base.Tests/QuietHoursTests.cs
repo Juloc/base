@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Base.Accounts;
+using Base.Service;
 using Base.Ui;
 using Base.Web;
 using Base.Web.Notifications;
@@ -159,9 +160,15 @@ public class QuietHoursTests
         /// <summary>Moves the clock of the app to this moment (UTC).</summary>
         public void At(string iso) => Clock.Advance(Utc(iso) - Clock.GetUtcNow());
 
-        public Task QuietAsync(TestPerson who, string from = "22:00", string to = "07:00", string days = "[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]") =>
-            Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'quiet_on', 'true'::jsonb), ($1, 'quiet_from', $2::jsonb), ($1, 'quiet_to', $3::jsonb), ($1, 'quiet_days', $4::jsonb)",
+        public Task ZoneAsync(TestPerson who, string zone = "UTC") =>
+            Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'zone', $2::jsonb) on conflict (user_id, key) do update set value = excluded.value", who.Id, "\"" + zone + "\"");
+
+        public async Task QuietAsync(TestPerson who, string from = "22:00", string to = "07:00", string days = "[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]", string? zone = "UTC")
+        {
+            if (zone is not null) await ZoneAsync(who, zone);
+            await Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'quiet_on', 'true'::jsonb), ($1, 'quiet_from', $2::jsonb), ($1, 'quiet_to', $3::jsonb), ($1, 'quiet_days', $4::jsonb)",
                 who.Id, "\"" + from + "\"", "\"" + to + "\"", days);
+        }
 
         public Task TellAsync(TestPerson who, string kind, string title = "Something happened") =>
             Notifier.SendAsync(who.Id, new NotificationDraft(kind, title, "", "/"), TestContext.Current.CancellationToken);
@@ -295,6 +302,7 @@ public class QuietHoursTests
     {
         await using var r = await Rig.CreateAsync();
         r.At("2026-12-16T23:00:00");
+        await r.ZoneAsync(r.Ann);
         var saved = await Send(r, r.Ann, F("quiet_on", "1"), F("quiet_from", "21:30"), F("quiet_to", "06:45"), F("quiet_days", "1"), F("quiet_days", "3"), F("quiet_days", "5"));
         Assert.Equal(HttpStatusCode.SeeOther, saved.StatusCode);
         Assert.Equal("true", await r.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'quiet_on'", r.Ann.Id));
@@ -354,5 +362,73 @@ public class QuietHoursTests
         Assert.DoesNotMatch("wartet? bis", await Page(r, r.Bob));                                                                   // Bob has nothing waiting (his page is in German)
         Assert.Equal(HttpStatusCode.SeeOther, (await Send(r, r.Bob, F("quiet_from", "20:00"), F("quiet_to", "06:00"))).StatusCode);
         Assert.Equal("\"22:00\"", await r.Db.ScalarAsync<string>("select value::text from user_settings where user_id = $1 and key = 'quiet_from'", r.Ann.Id));
+    }
+
+    private sealed class FailingReader(Base.Data.DataSources data, Zones zones) : QuietHoursReader(data, zones)
+    {
+        public override Task<QuietPerson> ForAsync(Guid person, CancellationToken ct) => throw new InvalidOperationException("the read failed");
+    }
+
+    [Fact]
+    public async Task A_person_whose_zone_nobody_knows_is_not_held_and_the_card_says_which_zone_the_window_uses()
+    {
+        await using var r = await Rig.CreateAsync();
+        r.At("2026-12-16T23:00:00");
+        await r.QuietAsync(r.Ann, zone: null);                                                      // on, 22:00 to 07:00, but no zone of the person, the device or the installation
+        Assert.Null(QuietHours.WindowEnd(QuietSettings.Default with { On = true }, Utc("2026-12-16T23:00:00"), null));
+        await r.TellAsync(r.Ann, "item.done");
+        await r.IdleAsync();
+        Assert.Equal(1, r.Fake.Calls);                                                              // told at once
+        Assert.Equal(0, await Held(r, r.Ann));
+        Assert.Contains("Your time zone is not known", await Page(r, r.Ann));
+
+        await r.ZoneAsync(r.Ann, "Europe/Berlin");                                                  // 23:00 UTC is 00:00 in Berlin: inside, the end is 06:00 UTC
+        var html = await Page(r, r.Ann);
+        Assert.Contains("Time zone: Europe/Berlin", html);
+        await r.TellAsync(r.Ann, "item.done");
+        Assert.Equal(Utc("2026-12-17T06:00:00").UtcDateTime, await r.Db.ScalarAsync<DateTime>("select held_until from notifications where user_id = $1 and held_until is not null", r.Ann.Id));
+
+        // a zone the device told counts too, and the installation's once it is set
+        await using var r2 = await Rig.CreateAsync();
+        await r2.Db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'zone_device', '\"Asia/Tokyo\"'::jsonb)", r2.Ann.Id);
+        await r2.QuietAsync(r2.Ann, zone: null);
+        r2.At("2026-12-16T14:00:00");                                                               // 23:00 in Tokyo
+        await r2.TellAsync(r2.Ann, "item.done");
+        Assert.Equal(1, await Held(r2, r2.Ann));
+    }
+
+    [Fact]
+    public async Task The_summary_is_still_told_when_the_language_of_the_person_cannot_be_read()
+    {
+        await using var r = await Rig.CreateAsync();
+        r.At("2026-12-16T23:00:00");
+        await r.QuietAsync(r.Ann);
+        await r.TellAsync(r.Ann, "item.done");
+        r.At("2026-12-17T07:00:00");
+        var failing = ActivatorUtilities.CreateInstance<QuietSummary>(r.Kit.App.Services, new FailingReader(r.Kit.App.Services.GetRequiredService<Base.Data.DataSources>(), r.Kit.App.Services.GetRequiredService<Zones>()));
+        Assert.Equal([new QuietSummarySent(r.Ann.Id, 1)], await failing.RunOnceAsync(TestContext.Current.CancellationToken));
+        await r.IdleAsync();
+        Assert.Equal(1, r.Fake.Calls);
+    }
+
+    [Fact]
+    public async Task Saving_a_changed_window_moves_what_waits_to_the_new_window_or_lets_it_come_at_once()
+    {
+        await using var r = await Rig.CreateAsync();
+        r.At("2026-12-16T23:00:00");
+        await r.QuietAsync(r.Ann);                                                                  // 22:00 to 07:00: the notice waits until 07:00
+        await r.TellAsync(r.Ann, "item.done");
+        await r.TellAsync(r.Bob, "item.done");                                                      // Bob is not held and is not touched
+        Task<DateTime?> Until() => r.Db.ScalarAsync<DateTime?>("select held_until from notifications where user_id = $1", r.Ann.Id);
+
+        // the new window still holds now and ends later: the wait follows it
+        Assert.Equal(HttpStatusCode.SeeOther, (await Send(r, r.Ann, F("quiet_on", "1"), F("quiet_from", "20:00"), F("quiet_to", "09:30"), F("quiet_days", "1"), F("quiet_days", "2"), F("quiet_days", "3"), F("quiet_days", "4"), F("quiet_days", "5"), F("quiet_days", "6"), F("quiet_days", "7"))).StatusCode);
+        Assert.Equal(Utc("2026-12-17T09:30:00").UtcDateTime, await Until());
+
+        // the new window does not hold now: it comes at once (the next pass of the worker)
+        Assert.Equal(HttpStatusCode.SeeOther, (await Send(r, r.Ann, F("quiet_on", "1"), F("quiet_from", "08:00"), F("quiet_to", "09:00"), F("quiet_days", "3"))).StatusCode);
+        Assert.Equal(Utc("2026-12-16T23:00:00").UtcDateTime, await Until());
+        Assert.Equal([new QuietSummarySent(r.Ann.Id, 1)], await r.Summary.RunOnceAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, await Held(r, r.Bob));
     }
 }

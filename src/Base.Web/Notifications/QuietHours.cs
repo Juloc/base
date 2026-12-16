@@ -100,8 +100,9 @@ public static class QuietHours
     /// When the window that holds <paramref name="now"/> ends, or null when the moment is outside every window (or the quiet hours are off, have no day, or start and end at the same time, which is no window). The window of the day before is looked at too,
     /// because one that crossed midnight is still going: it counts for the weekday it STARTED on.
     /// </summary>
-    public static DateTimeOffset? WindowEnd(QuietSettings s, DateTimeOffset now, TimeZoneInfo zone)
+    public static DateTimeOffset? WindowEnd(QuietSettings s, DateTimeOffset now, TimeZoneInfo? zone)
     {
+        if (zone is null) return null;          // a zone nobody knows would put the window off by hours: nothing is held
         if (!s.On || s.From == s.To || (s.Days & QuietSettings.AllDays) == 0) return null;
         var local = TimeZoneInfo.ConvertTime(now, zone).DateTime;
         for (var back = 0; back <= 1; back++)
@@ -116,7 +117,7 @@ public static class QuietHours
     }
 
     /// <summary>The end of the window a notice of this kind must wait for, or null when it is told at once (urgent, or outside the quiet hours).</summary>
-    public static DateTimeOffset? HoldUntil(QuietSettings s, string kind, DateTimeOffset now, TimeZoneInfo zone) => Urgent(kind) ? null : WindowEnd(s, now, zone);
+    public static DateTimeOffset? HoldUntil(QuietSettings s, string kind, DateTimeOffset now, TimeZoneInfo? zone) => Urgent(kind) ? null : WindowEnd(s, now, zone);
 
     private static DateTimeOffset ToUtc(DateTime wall, TimeZoneInfo zone)
     {

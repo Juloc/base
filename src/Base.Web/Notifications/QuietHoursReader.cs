@@ -4,19 +4,19 @@ using Base.Service;
 
 namespace Base.Web.Notifications;
 
-/// <summary>A person's quiet hours with the time zone they count in and the language they read (null: the app's default), read from their own settings.</summary>
-public sealed record QuietPerson(QuietSettings Settings, TimeZoneInfo Zone, string? Language);
+/// <summary>A person's quiet hours with the time zone they count in (null when it is not known: then nothing is held back) and the language they read (null: the app's default), read from their own settings.</summary>
+public sealed record QuietPerson(QuietSettings Settings, TimeZoneInfo? Zone, string? Language);
 
 /// <summary>
 /// Reads the quiet hours of one person for the code that has no request (the notifier that stores a notice, the worker that tells the summary): the person's own settings in one statement that names them (DATA-03), and the zone by the rule of
-/// <see cref="Zones.Of"/> (their choice, else their device's, else the installation's). A value that cannot be read is the default of that part.
+/// <see cref="Zones.Known"/> (their choice, else their device's, else the installation's). A value that cannot be read is the default of that part.
 /// </summary>
-public sealed class QuietHoursReader(DataSources data, Zones zones)
+public class QuietHoursReader(DataSources data, Zones zones)
 {
     internal const string Sql = "select key, value::text from user_settings where user_id = $1 and key = any($2)";
     internal static readonly string[] Keys = [QuietHours.OnKey, QuietHours.FromKey, QuietHours.ToKey, QuietHours.DaysKey, Zones.Key, Zones.DeviceKey, "lang"];
 
-    public async Task<QuietPerson> ForAsync(Guid person, CancellationToken ct)
+    public virtual async Task<QuietPerson> ForAsync(Guid person, CancellationToken ct)
     {
         var rows = await data.Read.QueryAsync(Sql, static r => (r.GetString(0), r.GetString(1)), ct, person, Keys);
         return Of(rows);
@@ -29,7 +29,7 @@ public sealed class QuietHoursReader(DataSources data, Zones zones)
     private QuietPerson Of(IEnumerable<(string, string)> rows)
     {
         var stored = rows.ToDictionary(x => x.Item1, x => x.Item2);
-        return new QuietPerson(QuietSettings.Of(stored), zones.Of(Text(stored, Zones.Key), Text(stored, Zones.DeviceKey)), Text(stored, "lang"));
+        return new QuietPerson(QuietSettings.Of(stored), zones.Known(Text(stored, Zones.Key), Text(stored, Zones.DeviceKey)), Text(stored, "lang"));
     }
 
     private static string? Text(Dictionary<string, string> stored, string key)
