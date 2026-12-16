@@ -53,6 +53,7 @@ public static class RawDoors
         new("GET", HubPaths.Callback, DoorProof.State),
         new("POST", HubPaths.BackChannelLogout, DoorProof.Signature),
         new("POST", ToolPaths.Mcp, DoorProof.Bearer),
+        new("GET", JobPaths.Events, DoorProof.Key),
         new("POST", PasskeyPaths.LoginBegin, DoorProof.Origin),
         new("POST", PasskeyPaths.LoginFinish, DoorProof.Origin),
         new("POST", PasskeyPaths.RegisterBegin, DoorProof.Session),
