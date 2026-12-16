@@ -289,6 +289,12 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// <c>MAT_API_KEY</c>, <c>/api/state</c>, <c>/api/connections</c> and <c>/api/actions/{id}</c> from what it already declares; this adds the rest. Null (the default): empty lists. <c>/api/configure</c> is there only while <see cref="PlatformOptions.Configure"/> has entries.
     /// </summary>
     public PlatformOptions? Platform { get; init; }
+
+    /// <summary>
+    /// The guided setup (decision 796): the steps the first administrator is led through at <c>/setup/steps</c>, with a step bar, skip and resume, a banner "N of M done" over the pages of an administrator and an end page that lists the steps put off. Null (the default): no setup, nothing
+    /// changes. A wrong declaration (no step, a key twice, a link that is no path of the app) stops the start. The state is one installation setting (<c>base.setup</c>), no table.
+    /// </summary>
+    public IReadOnlyList<SetupStep>? Setup { get; init; }
 }
 
 /// <summary>What an app that uses the file part says about it (<see cref="BaseAppOptions.Files"/>).</summary>

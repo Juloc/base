@@ -62,3 +62,5 @@
 /files?view=grid
 /files?sort=name
 /files?view=grid&sort=size
+/setup/steps
+/setup/steps?step=address

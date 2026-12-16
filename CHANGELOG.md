@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.47 (on dev; the release will be 2.0.1)
+
+- **A guided setup for every app (decision 796):** `BaseAppOptions.Setup` (a list of `SetupStep`: key, title, text, link, `MaySkip`, a live `Done` check) gives the app the page `/setup/steps` (administrators only: step bar, skip and resume, "Done, next" asks the check again, an end card that lists the skipped steps), a first visit from the home that leads an administrator there once, and the banner "N of M done" with "Hide" over the pages of an administrator. The state is the installation setting `base.setup`, no table. Null (the default) changes nothing. A wrong declaration stops the start. New `Base.Ui.IShellSetup` seam in the page pipeline; texts `guide.*`. The checks run together with a 2 s limit each, the banner and the first visit never break a page, the first visit needs a real document load, hiding the banner remembers the declared steps and a step added later shows it again.
+
 ## 2.0.1-dev.46 (on dev; the release will be 2.0.1)
 - **The rulebook is rewritten short:** `docs/RULES.md` is one result-shaped line per rule (about 28 KB, was 78 KB), every number and every MUST test kept (one test name and the count of the rest); `*Why:*` is now required for MUST rules only (`RulebookTests`); the long text is in `docs/history/RULES-2.0.1-dev.46.md`.
 
