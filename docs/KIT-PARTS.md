@@ -1,5 +1,7 @@
 # Kit parts: what exists, what is built, what is next
 
+> The generated list of the parts that exist is [PARTS-INDEX.md](PARTS-INDEX.md) (the tokens: [TOKENS.md](TOKENS.md)); this file is the hand-made history and stays for now.
+
 The inventory of the parts apps asked for (CODE-07: an app builds a missing part as a stopgap and the base takes it over). Three sources: the stopgaps of docker-app (`KitParts.cs`), the list of the UI designer (`MISSING-PARTS.md` of the ui-designer repository) and the list of the owner's chief chat. Each part is marked **exists** (with its component), **K1** (slice kit-parts-1, built in 1.4, in the catalogue) or **K2** (slice kit-parts-2, the big interactive parts, built in 1.4).
 
 Rules of a part: markup from server C#, written for a page that works without script (PAGE-01); the look is in `Kit/kit.css`, no style attribute (SEC-02); every public component has a living example in the catalogue (KIT-02) and `Kit/demo.html` follows it.
