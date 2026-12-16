@@ -126,6 +126,34 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
         return Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Deletes this target's own leftovers: <c>name.tmp</c> files (name by the same rule as <see cref="PutAsync"/>) whose last write is older than <paramref name="olderThan"/>, so a Put still running is not hit.
+    /// A link is never followed or deleted; any other file stays. Returns how many were deleted.
+    /// </summary>
+    public Task<int> CleanLeftoversAsync(TimeSpan olderThan, CancellationToken ct)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(olderThan, TimeSpan.Zero);
+        var deleted = 0;
+        try
+        {
+            var limit = DateTime.UtcNow - olderThan;
+            foreach (var path in Directory.EnumerateFiles(root, "*.tmp"))
+            {
+                ct.ThrowIfCancellationRequested();
+                var f = new FileInfo(path);
+                if (!f.Name.EndsWith(".tmp", StringComparison.Ordinal)) continue;
+                var name = f.Name[..^4];
+                if (!IsSafeName(name) || !_owns(name)) continue;
+                if (f.Attributes.HasFlag(FileAttributes.ReparsePoint) || f.LinkTarget is not null) continue;
+                if (f.LastWriteTimeUtc >= limit) continue;
+                f.Delete();
+                deleted++;
+            }
+        }
+        catch (Exception e) when (IsFault(e)) { throw Fault(e); }
+        return Task.FromResult(deleted);
+    }
+
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private static FileStream CreatePrivate(string path)

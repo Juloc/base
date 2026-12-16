@@ -255,6 +255,91 @@ public class BackupKitTests
         Assert.Equal(["same-a"], BackupRetention.ToDelete([new("same-a", t), new("same-b", t), .. fill], Now));
     }
 
+    [Fact]
+    public void Retention_policy_every_in_window_keeps_all_sets_of_the_window_and_the_edge_is_exactly_keep_days()
+    {
+        var fill = Enumerable.Range(1, 3).Select(i => Set("new" + i, 0, 10 + i)).ToList();
+        var policy = new RetentionPolicy(KeepDays: 10, NewestKept: 3, EveryInWindow: true);
+        var twoADay = new[] { Set("a1", 5, 9), Set("a2", 5, 4) };
+        Assert.Empty(BackupRetention.ToDelete([.. twoADay, .. fill], Now, policy));
+        Assert.Equal(["a2"], BackupRetention.ToDelete([.. twoADay, .. fill], Now, policy with { EveryInWindow = false }));
+        var edge = new BackupSet("edge", Now.AddDays(-10));
+        var past = new BackupSet("past", Now.AddDays(-10).AddSeconds(-1));
+        Assert.Equal(["past"], BackupRetention.ToDelete([edge, past, .. fill], Now, policy));
+    }
+
+    [Fact]
+    public void Retention_policy_newest_kept_keeps_sets_beyond_the_window()
+    {
+        var old = new[] { Set("a", 100), Set("b", 101), Set("c", 102), Set("d", 103), Set("e", 104) };
+        Assert.Equal(["e"], BackupRetention.ToDelete(old, Now, new RetentionPolicy(NewestKept: 4)));
+        Assert.Equal(["b", "c", "d", "e"], BackupRetention.ToDelete(old, Now, new RetentionPolicy(NewestKept: 1)));
+        Assert.Empty(BackupRetention.ToDelete([Set("only", 400)], Now, new RetentionPolicy(KeepDays: 1, NewestKept: 1)));
+        var future = new BackupSet("future", Now.AddDays(2));
+        Assert.Equal(["b"], BackupRetention.ToDelete([future, old[0], old[1]], Now, new RetentionPolicy(NewestKept: 1)));
+    }
+
+    [Theory]
+    [InlineData(0, 3)]
+    [InlineData(-1, 3)]
+    [InlineData(30, 0)]
+    [InlineData(30, -5)]
+    public void Retention_policy_with_a_bad_argument_throws(int days, int newest) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => BackupRetention.ToDelete([Set("a", 1)], Now, new RetentionPolicy(days, newest)));
+
+    [Fact]
+    public void Retention_old_call_and_the_default_policy_give_the_same_result()
+    {
+        var sets = new List<BackupSet>();
+        for (var d = 0; d < 45; d++) { sets.Add(Set($"d{d:00}", d)); if (d % 4 == 0) sets.Add(Set($"x{d:00}", d, 1)); if (d % 7 == 0) sets.Add(Set($"u{d:00}", d, 2, BackupKind.Update)); }
+        sets.Add(new BackupSet("future", Now.AddDays(3)));
+        foreach (var n in new[] { 0, 1, 3, 20, 60 })
+        {
+            var sub = sets.Take(n);
+            Assert.Equal(BackupRetention.ToDelete(sub, Now), BackupRetention.ToDelete(sub, Now, new RetentionPolicy()));
+        }
+        Assert.Equal(BackupRetention.ToDelete(sets, Now), BackupRetention.ToDelete(sets, Now, new RetentionPolicy(BackupRetention.KeepDays, BackupRetention.NewestKept)));
+    }
+
+    // ---- leftovers of a folder target ----
+
+    [Fact]
+    public async Task A_folder_target_cleans_only_its_own_old_tmp_files_and_never_follows_a_link()
+    {
+        var dir = TempDir();
+        var outside = TempDir();
+        try
+        {
+            await using var target = new FolderTarget(dir, n => n.StartsWith("app-", StringComparison.Ordinal));
+            var old = DateTime.UtcNow.AddHours(-3);
+            string P(string n) => Path.Combine(dir, n);
+            foreach (var n in new[] { "app-old.enc.tmp", "app-fresh.enc.tmp", "other-old.enc.tmp", "app-old.txt", ".hidden.tmp", "app-keep.enc" }) File.WriteAllText(P(n), "x");
+            foreach (var n in new[] { "app-old.enc.tmp", "other-old.enc.tmp", "app-old.txt", "app-keep.enc", ".hidden.tmp" }) File.SetLastWriteTimeUtc(P(n), old);
+            var victim = Path.Combine(outside, "victim.txt");
+            File.WriteAllText(victim, "keep me");
+            File.SetLastWriteTimeUtc(victim, old);
+            var linked = false;
+            try { File.CreateSymbolicLink(P("app-link.enc.tmp"), victim); linked = true; } catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { }
+
+            Assert.Equal(1, await target.CleanLeftoversAsync(TimeSpan.FromHours(1), CancellationToken.None));
+            Assert.False(File.Exists(P("app-old.enc.tmp")));
+            foreach (var n in new[] { "app-fresh.enc.tmp", "other-old.enc.tmp", "app-old.txt", "app-keep.enc", ".hidden.tmp" }) Assert.True(File.Exists(P(n)), n);
+            Assert.Equal("keep me", File.ReadAllText(victim));
+            if (linked) Assert.NotNull(new FileInfo(P("app-link.enc.tmp")).LinkTarget);
+            // with no age at all every tmp of its own goes (the fresh one), the link still stays and its target is untouched
+            Assert.Equal(1, await target.CleanLeftoversAsync(TimeSpan.Zero, CancellationToken.None));
+            Assert.False(File.Exists(P("app-fresh.enc.tmp")));
+            if (linked) Assert.NotNull(new FileInfo(P("app-link.enc.tmp")).LinkTarget);
+            Assert.Equal("keep me", File.ReadAllText(victim));
+            Assert.Equal(["app-keep.enc", "app-old.txt"], (await target.ListAsync(CancellationToken.None)).Select(f => f.Name).Order().ToArray());   // List stays without .tmp
+            await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => target.CleanLeftoversAsync(TimeSpan.FromSeconds(-1), CancellationToken.None));
+
+            await using var missing = new FolderTarget(Path.Combine(dir, "nope"));
+            Assert.Equal("folder_missing", (await Assert.ThrowsAsync<BackupTargetException>(() => missing.CleanLeftoversAsync(TimeSpan.Zero, CancellationToken.None))).Code);
+        }
+        finally { Directory.Delete(dir, true); Directory.Delete(outside, true); }
+    }
+
     // ---- the last record: data after it, and a short record that is not last ----
 
     private static readonly byte[] Salt16 = Enumerable.Range(0x40, 16).Select(i => (byte)i).ToArray();
