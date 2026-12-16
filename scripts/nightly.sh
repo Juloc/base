@@ -87,7 +87,7 @@ case "$cmd" in
       [ "$verdict" = ok ] || red+=("$label")
     done
     if [ "${#red[@]}" -eq 0 ]; then status="nightly: green ($# parts)"; else status="nightly: red ($(IFS=';'; echo "${red[*]}" | sed 's/;/, /g'))"; fi
-    { echo "$status"; for part in "$report"/*.part; do echo; echo "## $(head -n 1 "$part")"; echo; echo '```'; tail -n +2 "$part"; echo '```'; done; } >"$report/summary.md"
+    { echo "$status"; for part in "$report"/*.part; do echo; echo "## $(head -n 1 "$part")"; [ "$(wc -l <"$part")" -le 1 ] || { echo; echo '```'; tail -n +2 "$part"; echo '```'; }; done; } >"$report/summary.md"
     echo "$status"
     [ "${#red[@]}" -eq 0 ] ;;
   *) echo "usage: nightly.sh step|walk|grade|summary <report> ..." >&2; exit 2 ;;
