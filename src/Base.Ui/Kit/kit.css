@@ -3122,7 +3122,7 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end)) { container:
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end)) { flex-wrap: wrap; row-gap: 8px; }
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end)) > .g { flex: 1 1 calc(100% - 60px); min-width: 0; }
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end)) > .badge { margin-left: 0; }
-  .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end)) > .badge { margin-left: 48px; }     /* the tile (36 px) and the gap (12 px) */
+  .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end)) > .badge { margin-left: calc(32px + 16px); }     /* 48 px: the tile (36 px) and the gap of the row (12 px), written in the steps of UI-04 */
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end)) > :is(.btn, .row-end) { margin-left: auto; }
 }
 .phone div.sheet { translate: none; scale: none; }
