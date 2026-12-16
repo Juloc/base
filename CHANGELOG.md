@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.64 (on dev; the release will be 2.0.1)
+
+- **The throwaway PostgreSQL comes from a mirror when Docker Hub refuses:** Docker Hub throttles the GitHub runners (429, then "authentication required"), and every check that starts a test database failed before its first test with an empty log. `tools/probe-db.sh` (`probe_pull`, used by `check.sh`, `scripts/test.sh`, the walkthrough and `test-new-app.sh`) now takes an official image from Docker Hub, else from `public.ecr.aws/docker/library`, else from `mirror.gcr.io/library`, and tags it with its Docker Hub name; when all fail, the log says so. An app gets this with its next sync of `base/`. **An app whose own workflow starts PostgreSQL itself** (`services:` with `image: postgres:18`, or `docker run postgres:18` in a workflow file) changes that line to `public.ecr.aws/docker/library/postgres:18`. The workflow step of 2.0.1-dev.62 is folded into the script.
+
 ## 2.0.1-dev.63 (on dev; the release will be 2.0.1)
 
 - **Two generated lists for chats (step 2 of docs/PLAN-UI-LAYER.md):** `docs/PARTS-INDEX.md` has one line per catalogue example (id, title, the C# types, what it is) and `docs/TOKENS.md` every token of `tokens.css` by group with its light and dark value and the look steps. `PartsIndexTests` writes both with `PARTS_INDEX_WRITE=1` and fails when one is stale. `docs/KIT-PARTS.md` stays for now. Nothing changes for an app.
