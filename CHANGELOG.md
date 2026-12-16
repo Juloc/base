@@ -4,10 +4,14 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.54 (on dev; the release will be 2.0.1)
 
 - **A step of an apply list stays one line high (decision 800):** `ApplyStep` has an optional `DetailKey`; the longer explanation stands folded under "Mehr dazu" below the short note, the mark and the state word stand at the first line instead of floating in the middle of a tall row. Not breaking: a step without a detail looks as before, only top-aligned.
 - **The `finance` icon set is the FullWorth icon (decision 801):** the light tile with the three bars and the W, dark in dark mode, in every file of `AppIcons/finance/` (the owner chose it over the designed wallet). Only an app with `AppIcon = "finance"` serves it.
+
+## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
+
+- **A list row with a tag and a button no longer breaks on a phone or in a narrow column:** where its list is narrower than 560 px (a phone, or a narrow column on a wide screen) a `ListRow` whose end holds a `Badge` and a button (or a `row-end`) wraps: the text keeps the line beside the tile, the tag goes under the text, the button to its right. Before, the text column shrank to one letter a line and the button ran past the edge. The catalogue's "Rows with meters, links and tags" shows such a row. Nothing to change in apps.
 
 ## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
