@@ -50,3 +50,10 @@ SHOTS_OUT=/tmp/base-pictures SHOTS_PAGES="start=/ settings=/settings catalog=/ba
 
 Then copy the four the README names (`start-wide-light`, `start-phone-light`, `settings-phone-dark`, `catalog-wide-dark`, and `desk-wide-light` from `/base/catalog/desk`) into `docs/screenshots/`
 and look at them: made-up data only (SEC-06).
+
+## The night's check
+
+`.github/workflows/nightly.yml` runs about 01:00 UTC against `dev`: build, guards and tests, the walkthrough, the flow tests, and finance, JulOS and
+todo built and walked with base's `dev` head. `scripts/nightly.sh` grades it; hard faults that wait for their fix stand in `scripts/nightly-known.txt`,
+which only shrinks. The result: the job summary and the artifact `nightly-summary`, first line `nightly: green` or `nightly: red (which parts)`.
+

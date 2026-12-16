@@ -1,0 +1,3 @@
+# Hard faults the night knows and does not turn red for (scripts/nightly.sh), until their fix lands. This list only shrinks.
+# One per line: <app>|<a piece of the fault's line in the walkthrough>, for example
+# base|behaviour 'closing the active window gives the focus to the window below (wide)'
