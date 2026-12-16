@@ -5,7 +5,7 @@ public enum BackupKind { Daily, Update }
 /// <summary>One backup set (all the files of one run): its name, when it was made, and whether it is a daily one or one made before an update.</summary>
 public sealed record BackupSet(string Name, DateTimeOffset Time, BackupKind Kind = BackupKind.Daily);
 
-/// <summary>An app's own retention (decision 798): days kept, how many of the newest are always kept, and whether every set inside the window stays (true) or only the newest of each day (false).</summary>
+/// <summary>An app's own retention (decision 799): days kept, how many of the newest are always kept, and whether every set inside the window stays (true) or only the newest of each day (false).</summary>
 public sealed record RetentionPolicy(int KeepDays = 30, int NewestKept = 3, bool EveryInWindow = false);
 
 /// <summary>
