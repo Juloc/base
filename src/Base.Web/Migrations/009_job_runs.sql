@@ -3,7 +3,8 @@
 --   steps         the steps the run was started with, [{"key":"pull","weight":3}, ...]; the bar is the weighted share of the steps (a running step counts by its part-progress)
 --   state         running, ok, failed or cancelled; outcome is the code of the end (ok, or a short code of the reason, which the panel shows as the text err.<code>)
 --   last_seq      the seq of the newest event of this run (events are numbered 1, 2, 3 ... per run)
---   change        a global counter that moves with every event of any run: the cursor of the list of runs
+--   change        a global counter that moves with every event of any run: the cursor of the list of runs. A trigger gives it, after a lock that lasts until the commit, so the numbers are
+--                 handed out in the order the writes COMMIT: a reader that has seen change N never misses a smaller one that is still in flight (no gap in the cursor, nothing to dedupe).
 -- The events are append only; the kinds are step (a step starts or ends), progress (done of total of a step), gap (the app says it is away for a moment, with the seconds) and end.
 create sequence job_run_change;
 
@@ -17,11 +18,19 @@ create table job_runs (
   state        text not null default 'running' check (state in ('running', 'ok', 'failed', 'cancelled')),
   outcome      text check (char_length(outcome) <= 60),
   last_seq     int not null default 0,
-  change       bigint not null default nextval('job_run_change'),
+  change       bigint not null default 0,
   created_at   timestamptz not null,
   finished_at  timestamptz
 );
 create index job_runs_change on job_runs (change);
+
+create function job_runs_change() returns trigger language plpgsql as $$
+begin
+  perform pg_advisory_xact_lock(780);            -- released at the commit: the next writer gets its number only after this one is visible
+  new.change := nextval('job_run_change');
+  return new;
+end $$;
+create trigger job_runs_change before insert or update on job_runs for each row execute function job_runs_change();
 create index job_runs_running on job_runs (id) where state = 'running';
 
 create table job_run_events (

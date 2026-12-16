@@ -1,11 +1,13 @@
 using System.Net;
 using System.Text.Json;
 using Base.Accounts;
+using Base.Core;
 using Base.Data;
 using Base.Service;
 using Base.Ui;
 using Base.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Base.Tests;
 
@@ -196,5 +198,140 @@ public sealed class JobRunTests
         Assert.Single((await wait.WaitAsync(TimeSpan.FromSeconds(5), Ct))!);
         await runs.EndAsync(id, "ok", Ct);
         Assert.Empty(activity.For(person));
+    }
+
+    [Fact]
+    public async Task The_cursor_never_skips_a_change_that_is_still_in_flight()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var runs = new JobRuns(db.Data, TimeProvider.System);
+        var one = await runs.StartAsync("update", "One", [new("a")], ct: Ct);
+        var two = await runs.StartAsync("update", "Two", [new("b")], ct: Ct);
+        var before = await runs.ListAsync(0, Ct);
+        Assert.Equal(2, before.Runs.Count);
+
+        // transaction A writes run one (its change number is taken) and does not commit yet
+        await using var a = await db.Data.OpenConnectionAsync(Ct);
+        await using var tx = await a.BeginTransactionAsync(Ct);
+        await using (var cmd = new NpgsqlCommand("update job_runs set last_seq = last_seq + 1 where id = $1", a, tx) { Parameters = { new() { Value = one } } })
+            await cmd.ExecuteNonQueryAsync(Ct);
+        // B (another connection) wants to write run two and would get the next number: it has to wait for A, so no later change is visible before A's
+        var b = runs.StepAsync(two, "b", "running", Ct);
+        await Task.Delay(500, Ct);
+        Assert.False(b.IsCompleted);
+        Assert.Empty((await runs.ListAsync(before.Cursor, Ct)).Runs);
+
+        await tx.CommitAsync(Ct);
+        Assert.True(await b.WaitAsync(TimeSpan.FromSeconds(10), Ct));
+        var after = await runs.ListAsync(before.Cursor, Ct);
+        Assert.Equal([one, two], after.Runs.Select(r => r.Id));                              // A's change first, B's after it, none lost
+        Assert.True(after.Runs[0].Change < after.Runs[1].Change);
+    }
+
+    [Fact]
+    public async Task A_gap_nobody_came_back_to_ends_as_interrupted_at_the_start_and_on_read()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var t = new ManualTime(new DateTimeOffset(2026, 12, 16, 8, 0, 0, TimeSpan.Zero));
+        var runs = new JobRuns(db.Data, t);
+        var old = await runs.StartAsync("update", "Old gap", [new("a")], ct: Ct);
+        await runs.GapAsync(old, "Calendar restarts", 20, Ct);
+        var old2 = await runs.StartAsync("update", "Old gap too", [new("a")], ct: Ct);
+        await runs.GapAsync(old2, "Calendar restarts", 20, Ct);
+        t.Advance(TimeSpan.FromMinutes(9));
+        var fresh = await runs.StartAsync("update", "Fresh gap", [new("a")], ct: Ct);
+        await runs.GapAsync(fresh, "Notes restarts", 20, Ct);
+        t.Advance(TimeSpan.FromMinutes(2));                                                   // old: 11 minutes, fresh: 2
+
+        // on read: a second store (a new process) that reads the old run sees it ended; the fresh one is kept
+        var reader = new JobRuns(db.Data, t);
+        Assert.Equal("interrupted", (await reader.FindAsync(old, Ct))!.Outcome);
+        Assert.Equal("failed", (await reader.FindAsync(old, Ct))!.State);
+        Assert.Equal("running", (await reader.FindAsync(fresh, Ct))!.State);
+        // at the start: the other old gap is not continued either, the fresh one is
+        var started = new JobRuns(db.Data, t);
+        Assert.Equal(0, await started.MarkInterruptedAsync(ct: Ct));                         // old2 was already ended by the read of reader (same database)
+        Assert.Equal("interrupted", (await started.FindAsync(old2, Ct))!.Outcome);
+        Assert.Equal("running", (await started.FindAsync(fresh, Ct))!.State);
+        // the start itself, without a read before it
+        var start2 = await runs.StartAsync("update", "Gap at start", [new("a")], ct: Ct);
+        await runs.GapAsync(start2, "Calendar restarts", 20, Ct);
+        t.Advance(TimeSpan.FromMinutes(11));
+        Assert.Equal(2, await new JobRuns(db.Data, t).MarkInterruptedAsync(ct: Ct));         // this one and the fresh one of before, now 13 minutes old; none is continued
+        Assert.Equal("interrupted", (await new JobRuns(db.Data, t).FindAsync(start2, Ct))!.Outcome);
+    }
+
+    [Fact]
+    public async Task The_cleanup_removes_old_ended_runs_but_keeps_the_newest_200_and_every_running_one()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var t = new ManualTime(new DateTimeOffset(2026, 12, 16, 8, 0, 0, TimeSpan.Zero));
+        var runs = new JobRuns(db.Data, t);
+        var running = await runs.StartAsync("update", "Still running", [], ct: Ct);
+        await db.ExecAsync("insert into job_runs (kind, title, state, outcome, created_at, finished_at) select 'import', 'Old ' || g, 'ok', 'ok', $1, $1 from generate_series(1, 250) g", t.GetUtcNow());
+        t.Advance(TimeSpan.FromDays(10));
+        Assert.Equal(0, await runs.CleanupAsync(Ct));                                          // nothing is older than 30 days
+        t.Advance(TimeSpan.FromDays(25));
+        Assert.Equal(50, await runs.CleanupAsync(Ct));                                         // 250 ended, 200 are kept
+        Assert.Equal(200, await db.Data.ScalarAsync<long>("select count(*) from job_runs where state = 'ok'", Ct));
+        Assert.Equal("Old 250", (await db.Data.ScalarAsync<string>("select title from job_runs where state = 'ok' order by id desc limit 1", Ct)));
+        Assert.Equal("Old 51", (await db.Data.ScalarAsync<string>("select title from job_runs where state = 'ok' order by id limit 1", Ct)));
+        Assert.Equal("running", (await runs.FindAsync(running, Ct))!.State);
+        Assert.Equal(0, await runs.CleanupAsync(Ct));
+    }
+
+    [Fact]
+    public async Task The_door_waits_at_most_8_at_a_time_for_one_key_and_16_in_all_and_the_pages_have_their_own_48()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var runs = new JobRuns(db.Data, TimeProvider.System);
+        Task<string?> Wait(string? key, int seconds = 20) => runs.WaitAsync<string>(_ => Task.FromResult<string?>(null), TimeSpan.FromSeconds(seconds), Ct, key);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        Task<string?> Held(string? key) => runs.WaitAsync<string>(_ => Task.FromResult<string?>(null), TimeSpan.FromSeconds(20), stop.Token, key);
+        var mine = Enumerable.Range(0, JobRuns.DoorKeyWaiters).Select(_ => Held("caller-1")).ToList();
+        await Task.Delay(300, Ct);
+        Assert.All(mine, w => Assert.False(w.IsCompleted));
+        var ninth = Held("caller-1");
+        Assert.True(await Task.WhenAny(ninth, Task.Delay(3000, Ct)) == ninth);                // refused at once, empty
+        Assert.Null(await ninth);
+        var other = Enumerable.Range(0, JobRuns.DoorWaiters - JobRuns.DoorKeyWaiters).Select(_ => Held("caller-2")).ToList();
+        await Task.Delay(300, Ct);
+        Assert.All(other, w => Assert.False(w.IsCompleted));
+        var seventeenth = Held("caller-3");                                                    // 16 door waits are in use by all callers
+        Assert.True(await Task.WhenAny(seventeenth, Task.Delay(3000, Ct)) == seventeenth);
+        // the pages are not touched by the door's waiters
+        var page = Wait(null, 20);
+        await Task.Delay(300, Ct);
+        Assert.False(page.IsCompleted);
+        await stop.CancelAsync();
+        await Task.WhenAll(mine.Concat(other).Append(page));
+    }
+
+    [Fact]
+    public async Task The_door_lists_only_the_runs_of_the_app_itself_and_never_names_an_actor()
+    {
+        var (db, kit, key) = await StartAsync();
+        await using var kitScope = kit; await using var dbScope = db;
+        var runs = kit.App.Services.GetRequiredService<JobRuns>();
+        var person = Guid.NewGuid();
+        var mine = await runs.StartAsync("update", "Update by a person", [new("a")], actor: person.ToString("N"), ct: Ct);
+        var app = await runs.StartAsync("update", "Update of the app", [new("a")], actor: "docker-app", ct: Ct);
+        var none = await runs.StartAsync("import", "Import", [new("a")], ct: Ct);
+        await runs.StepAsync(mine, "a", "running", Ct);
+
+        var (status, list) = await AskAsync(kit, JobPaths.Events + "?since=0", "Bearer " + key);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal([app, none], list.GetProperty("jobs").EnumerateArray().Select(j => j.GetProperty("id").GetInt64()));
+        Assert.All(list.GetProperty("jobs").EnumerateArray(), j => Assert.False(j.TryGetProperty("actor", out _)));
+        Assert.DoesNotContain(person.ToString(), list.ToString());
+        // a run of a person is no job for the door, also when it is asked for by its number
+        Assert.Equal(HttpStatusCode.NotFound, (await AskAsync(kit, JobPaths.Events + "?job=" + mine, "Bearer " + key)).Status);
+        var (st, one) = await AskAsync(kit, JobPaths.Events + "?job=" + app, "Bearer " + key);
+        Assert.Equal(HttpStatusCode.OK, st);
+        Assert.False(one.GetProperty("job").TryGetProperty("actor", out _));
+        // the app's own page still sees the actor
+        Assert.Equal(person.ToString(), (await runs.FindAsync(mine, Ct))!.Actor);
+        Assert.Equal(3, (await runs.ListAsync(0, Ct)).Runs.Count);
+        Assert.Equal(2, (await runs.ListAppRunsAsync(0, Ct)).Runs.Count);
     }
 }

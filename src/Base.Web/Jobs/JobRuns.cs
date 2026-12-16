@@ -26,11 +26,19 @@ public sealed record JobRunList(IReadOnlyList<JobRunInfo> Runs, long Cursor);
 /// </code>
 /// Every call is one statement of its own and returns false when the run does not exist, has ended, or does not have that step (nothing is written then). Events are numbered 1, 2, 3 ... per run; a run keeps at most <see cref="MostEvents"/> events
 /// (report in meaningful pieces, not every byte), only the end is always kept. A run that is being reported in this process also feeds the <see cref="ActivityList"/> (its title and the bar's share) for the ring at the person button; <c>actor</c> that is the
-/// id of a person shows it to that person, anything else to everyone. After a restart call <see cref="MarkInterruptedAsync"/> once at the start.
+/// id of a person shows it to that person, anything else to everyone. After a restart call <see cref="MarkInterruptedAsync"/> once at the start. The hub's door shows only runs whose actor is not a person, and never the actor.
+/// Known limits: a run is ended only by <see cref="EndAsync"/>, so job code that throws without it leaves the run <c>running</c> (and its live handle in the ring) until the process stops or, for a gap, until <see cref="GapStale"/> has passed; after <see cref="MostEvents"/> events further events are dropped silently (<c>false</c>), only the end is kept.
 /// </summary>
 public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, ActivityList? activity = null)
 {
     public const int MostEvents = 5000, MostSteps = 30, MaxWaitSeconds = 25, ReadPage = 500, ListPage = 100;
+    /// <summary>The waits at a time: this many for the pages of the app, this many for the door of the hub, and at most <see cref="DoorKeyWaiters"/> of those for one key (one caller).</summary>
+    public const int PageWaiters = 48, DoorWaiters = 16, DoorKeyWaiters = 8;
+    /// <summary>A run whose newest event is a gap and older than this is not waited for any more: it is ended as interrupted (at the start and when it is read).</summary>
+    public static readonly TimeSpan GapStale = TimeSpan.FromMinutes(10);
+    /// <summary>The cleanup removes ended runs older than <see cref="KeepDays"/> days, but always keeps the newest <see cref="KeepRuns"/> ended runs.</summary>
+    public const int KeepDays = 30, KeepRuns = 200;
+    private const string PersonSql = "actor ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'";
 
     private const string Columns = "id, kind, title, subject, actor, state, outcome, steps::text, last_seq, change, created_at, finished_at";
 
@@ -42,7 +50,9 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
 
     private readonly ConcurrentDictionary<long, Live> _live = new();
     private TaskCompletionSource _signal = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private int _waiting;
+    private int _pageWaiting, _doorWaiting;
+    private readonly Dictionary<string, int> _doorKeys = [];
+    private long _expiredTicks;
 
     private sealed record Live(ActivityHandle Handle, StepJobView View);
 
@@ -59,6 +69,7 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
         foreach (var s in list)
             if (!Word().IsMatch(s.Key ?? "") || !(s.Weight > 0) || !double.IsFinite(s.Weight)) throw new ArgumentException($"The step '{s.Key}' is not a plain key with a weight above 0.", nameof(steps));
         if (list.Select(s => s.Key).Distinct().Count() != list.Count) throw new ArgumentException("A step key is used twice.", nameof(steps));
+        if (actor is not null && Guid.TryParse(actor, out var who)) actor = who.ToString();        // one spelling for a person's id, so "is it a person" is one question everywhere
         var json = JsonSerializer.Serialize(list.Select(s => new StepJson(s.Key, s.Weight)), Json);
         var id = (await db.QueryAsync("insert into job_runs (kind, title, subject, actor, steps, created_at) values ($1, $2, $3, $4, $5::jsonb, $6) returning id", static r => r.GetInt64(0), ct,
             kind, title.Trim(), subject, actor, json, clock.GetUtcNow())).Single();
@@ -104,26 +115,58 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
 
     /// <summary>
     /// For the start of the app, once, after the migrations: every run that is still <c>running</c> belongs to a process that is gone, so it is ended with the outcome <paramref name="outcome"/> (default <c>interrupted</c>), except, with
-    /// <paramref name="keepAnnouncedGaps"/>, a run whose newest event is a gap: the app announced its own restart, so the new process continues that run (and ends it). Returns how many were ended.
+    /// <paramref name="keepAnnouncedGaps"/>, a run whose newest event is a gap that is not older than <see cref="GapStale"/>: the app announced its own restart, so the new process continues that run (and ends it). An older gap is a restart that never came back. Returns how many were ended.
     /// </summary>
     public async Task<int> MarkInterruptedAsync(string outcome = "interrupted", bool keepAnnouncedGaps = true, CancellationToken ct = default)
     {
         var ids = await db.QueryAsync("""
             select r.id from job_runs r where r.state = 'running'
-              and not ($1::boolean and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap'))
+              and not ($1::boolean and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at > $2))
             order by r.id
-            """, static r => r.GetInt64(0), ct, keepAnnouncedGaps);
+            """, static r => r.GetInt64(0), ct, keepAnnouncedGaps, clock.GetUtcNow() - GapStale);
         var n = 0;
         foreach (var id in ids) if (await EndAsync(id, outcome, ct)) n++;
         return n;
     }
+
+    /// <summary>Ends (as <c>interrupted</c>) the runs whose newest event is a gap older than <see cref="GapStale"/>: nobody came back to them. Returns how many. Reads do this by themselves, at most every 30 seconds.</summary>
+    public async Task<int> ExpireStaleGapsAsync(CancellationToken ct = default)
+    {
+        var ids = await db.QueryAsync("""
+            select r.id from job_runs r where r.state = 'running'
+              and exists (select 1 from job_run_events e where e.job_id = r.id and e.seq = r.last_seq and e.kind = 'gap' and e.at <= $1)
+            order by r.id
+            """, static r => r.GetInt64(0), ct, clock.GetUtcNow() - GapStale);
+        var n = 0;
+        foreach (var id in ids) if (await EndAsync(id, "interrupted", ct)) n++;
+        return n;
+    }
+
+    private async Task ExpireOnReadAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow().UtcTicks;
+        var last = Interlocked.Read(ref _expiredTicks);
+        if (last != 0 && now - last < TimeSpan.FromSeconds(30).Ticks) return;
+        if (Interlocked.CompareExchange(ref _expiredTicks, now, last) != last) return;
+        await ExpireStaleGapsAsync(ct);
+    }
+
+    /// <summary>
+    /// The housekeeping: removes the ended runs (and their events) that finished more than <see cref="KeepDays"/> days ago, except the newest <see cref="KeepRuns"/> ended runs, so the tables do not grow for ever. A run that is still running is never removed.
+    /// <see cref="JobRunsWorker"/> calls it at the start and every day. Returns how many runs were removed.
+    /// </summary>
+    public Task<int> CleanupAsync(CancellationToken ct = default) =>
+        db.ExecAsync("""
+            delete from job_runs where state <> 'running' and finished_at < $1
+              and id not in (select id from job_runs where state <> 'running' order by id desc limit $2)
+            """, ct, clock.GetUtcNow().AddDays(-KeepDays), KeepRuns);
 
     private sealed record Ev(string Kind, string? Step = null, string? StepState = null, long? Done = null, long? Total = null, string? Unit = null, string? GapWhat = null, int? GapSeconds = null, string? Outcome = null);
 
     // one statement: the run's counter moves, and the event is written with the new number; nothing happens (no row) when the run is not running, lacks the step, or is full
     private const string AppendSql = """
         with j as (
-          update job_runs set last_seq = last_seq + 1, change = nextval('job_run_change'),
+          update job_runs set last_seq = last_seq + 1,
                  state = coalesce($12::text, state), outcome = coalesce($11::text, outcome), finished_at = case when $12::text is not null then $2 else finished_at end
           where id = $1 and state = 'running'
             and ($4::text is null or steps @> jsonb_build_array(jsonb_build_object('key', $4::text)))
@@ -155,8 +198,11 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     private static IReadOnlyList<JobStepDef> ParseSteps(string json) => [.. (JsonSerializer.Deserialize<List<StepJson>>(json, Json) ?? []).Select(s => new JobStepDef(s.Key, s.Weight))];
 
     /// <summary>The run's header, or null when there is none.</summary>
-    public async Task<JobRunInfo?> FindAsync(long id, CancellationToken ct = default) =>
-        await db.FirstAsync($"select {Columns} from job_runs where id = $1", ReadInfo, ct, id);
+    public async Task<JobRunInfo?> FindAsync(long id, CancellationToken ct = default)
+    {
+        await ExpireOnReadAsync(ct);
+        return await db.FirstAsync($"select {Columns} from job_runs where id = $1", ReadInfo, ct, id);
+    }
 
     /// <summary>The events of run <paramref name="id"/> after <paramref name="since"/> (a seq; 0 for all), oldest first, at most <see cref="ReadPage"/>. Never an event of another run.</summary>
     public Task<List<JobEvent>> ReadAsync(long id, long since = 0, CancellationToken ct = default) =>
@@ -182,9 +228,16 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     }
 
     /// <summary>The runs that changed after the global <paramref name="cursor"/> (0 for all), oldest change first, at most <see cref="ListPage"/>; the cursor to ask with next.</summary>
-    public async Task<JobRunList> ListAsync(long cursor = 0, CancellationToken ct = default)
+    public Task<JobRunList> ListAsync(long cursor = 0, CancellationToken ct = default) => ListCoreAsync(cursor, false, ct);
+
+    /// <summary>As <see cref="ListAsync"/>, but only the runs of the app itself (an update, an import): the runs whose actor is a person are left out. This is what the door of the hub gets.</summary>
+    public Task<JobRunList> ListAppRunsAsync(long cursor = 0, CancellationToken ct = default) => ListCoreAsync(cursor, true, ct);
+
+    // The cursor is a number from a sequence that a trigger hands out under a lock held until the commit (migration 009): a change that is visible is never followed by a smaller one that is still to come, so the cursor loses nothing.
+    private async Task<JobRunList> ListCoreAsync(long cursor, bool appOnly, CancellationToken ct)
     {
-        var runs = await db.QueryAsync($"select {Columns} from job_runs where change > $1 order by change limit " + ListPage.ToString(CultureInfo.InvariantCulture), ReadInfo, ct, cursor);
+        await ExpireOnReadAsync(ct);
+        var runs = await db.QueryAsync($"select {Columns} from job_runs where change > $1 {(appOnly ? "and (actor is null or not " + PersonSql + ")" : "")} order by change limit " + ListPage.ToString(CultureInfo.InvariantCulture), ReadInfo, ct, cursor);
         return new JobRunList(runs, runs.Count == 0 ? cursor : runs[^1].Change);
     }
 
@@ -194,14 +247,15 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
 
     /// <summary>
     /// Waits up to <paramref name="wait"/> (at most <see cref="MaxWaitSeconds"/> seconds) until <paramref name="news"/> finds something, then returns it; null on the time out. It looks at once, again when this process reports an event, and every 2 seconds
-    /// (another process may write). At most 64 waits at a time: beyond that the answer is given at once, empty.
+    /// (another process may write). At most <see cref="PageWaiters"/> waits for pages at a time; with a <paramref name="doorKey"/> (the caller of the door) it counts against <see cref="DoorWaiters"/> and at most <see cref="DoorKeyWaiters"/> of one key:
+    /// beyond that the answer is given at once, empty.
     /// </summary>
-    public async Task<T?> WaitAsync<T>(Func<CancellationToken, Task<T?>> news, TimeSpan wait, CancellationToken ct) where T : class
+    public async Task<T?> WaitAsync<T>(Func<CancellationToken, Task<T?>> news, TimeSpan wait, CancellationToken ct, string? doorKey = null) where T : class
     {
         wait = wait > TimeSpan.FromSeconds(MaxWaitSeconds) ? TimeSpan.FromSeconds(MaxWaitSeconds) : wait;
         var first = await news(ct);
         if (first is not null || wait <= TimeSpan.Zero) return first;
-        if (Interlocked.Increment(ref _waiting) > 64) { Interlocked.Decrement(ref _waiting); return null; }
+        if (!Enter(doorKey)) return null;
         try
         {
             var until = clock.GetUtcNow() + wait;
@@ -217,7 +271,34 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
             return null;
         }
         catch (OperationCanceledException) { return null; }
-        finally { Interlocked.Decrement(ref _waiting); }
+        finally { Leave(doorKey); }
+    }
+
+    private bool Enter(string? doorKey)
+    {
+        if (doorKey is null)
+        {
+            if (Interlocked.Increment(ref _pageWaiting) <= PageWaiters) return true;
+            Interlocked.Decrement(ref _pageWaiting);
+            return false;
+        }
+        lock (_doorKeys)
+        {
+            _doorKeys.TryGetValue(doorKey, out var mine);
+            if (_doorWaiting >= DoorWaiters || mine >= DoorKeyWaiters) return false;
+            _doorKeys[doorKey] = mine + 1; _doorWaiting++;
+            return true;
+        }
+    }
+
+    private void Leave(string? doorKey)
+    {
+        if (doorKey is null) { Interlocked.Decrement(ref _pageWaiting); return; }
+        lock (_doorKeys)
+        {
+            _doorWaiting--;
+            if (_doorKeys[doorKey] <= 1) _doorKeys.Remove(doorKey); else _doorKeys[doorKey]--;
+        }
     }
 
     // ---- the answer (the door of the hub and the part of a page) ----
@@ -226,17 +307,21 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     /// Writes the answer a poll gets for ONE run: <c>{"job":{...},"events":[...],"seq":n,"now":"..."}</c>, the events after <c>since</c> of the query (a seq), waiting up to <c>wait</c> seconds (0 to 25, default 0) for the first new one. 404 when the run
     /// does not exist, 400 for a query that is no number. It checks NOTHING about who asks: the door of the hub (<c>GET /api/jobs/v1</c>) checks the scope, and an app's own part for its page checks that the person may see this run before it calls this.
     /// </summary>
-    public async Task WriteAnswerAsync(HttpContext ctx, long id)
+    public Task WriteAnswerAsync(HttpContext ctx, long id) => AnswerAsync(ctx, id, null);
+
+    // doorKey set: the door of the hub, which sees only the app's own runs (a run of a person is "no such job") and never the actor
+    internal Task WriteDoorAnswerAsync(HttpContext ctx, long id, string doorKey) => AnswerAsync(ctx, id, doorKey);
+
+    private async Task AnswerAsync(HttpContext ctx, long id, string? doorKey)
     {
         if (!JobJson.Number(ctx, "since", out var since) || !JobJson.Seconds(ctx, out var wait)) { await JobJson.Bad(ctx); return; }
         var ct = ctx.RequestAborted;
-        var found = await WaitAsync(async c => { var run = await FindAsync(id, c); if (run is null) return new Answer(null, []); var ev = await ReadAsync(id, since, c); return ev.Count > 0 || run.State != "running" ? new Answer(run, ev) : null; }, wait, ct)       // an ended run has nothing more to wait for, so the lambda answers at once for it
-           
-            ?? new Answer(await FindAsync(id, ct), []);
+        var found = await WaitAsync(async c => { var run = await FindAsync(id, c); if (run is null || (doorKey is not null && IsPerson(run.Actor))) return new Answer(null, []); var ev = await ReadAsync(id, since, c); return ev.Count > 0 || run.State != "running" ? new Answer(run, ev) : null; }, wait, ct, doorKey)       // an ended run has nothing more to wait for, so the lambda answers at once for it
+            ?? new Answer(await FindAsync(id, ct) is { } again && !(doorKey is not null && IsPerson(again.Actor)) ? again : null, []);
         if (found.Run is null) { await JobJson.NotFound(ctx); return; }
         await JobJson.Json(ctx, w =>
         {
-            w.WritePropertyName("job"); JobJson.WriteRun(w, found.Run);
+            w.WritePropertyName("job"); JobJson.WriteRun(w, found.Run, doorKey is null);
             w.WriteStartArray("events");
             foreach (var e in found.Events) JobJson.WriteEvent(w, e);
             w.WriteEndArray();
@@ -246,14 +331,21 @@ public sealed partial class JobRuns(NpgsqlDataSource db, TimeProvider clock, Act
     }
 
     /// <summary>Writes the answer for the list of runs: <c>{"jobs":[...],"cursor":n,"now":"..."}</c>, the runs that changed after <c>since</c> (the global cursor), waiting as <see cref="WriteAnswerAsync"/> does. Checks nothing about who asks.</summary>
-    public async Task WriteListAsync(HttpContext ctx)
+    public Task WriteListAsync(HttpContext ctx) => ListAnswerAsync(ctx, null);
+
+    // the door of the hub: only the app's own runs, without the actor
+    internal Task WriteDoorListAsync(HttpContext ctx, string doorKey) => ListAnswerAsync(ctx, doorKey);
+
+    private static bool IsPerson(string? actor) => actor is not null && Guid.TryParse(actor, out _);
+
+    private async Task ListAnswerAsync(HttpContext ctx, string? doorKey)
     {
         if (!JobJson.Number(ctx, "since", out var since) || !JobJson.Seconds(ctx, out var wait)) { await JobJson.Bad(ctx); return; }
-        var list = await WaitAsync(async c => { var l = await ListAsync(since, c); return l.Runs.Count > 0 ? l : null; }, wait, ctx.RequestAborted) ?? new JobRunList([], since);
+        var list = await WaitAsync(async c => { var l = await ListCoreAsync(since, doorKey is not null, c); return l.Runs.Count > 0 ? l : null; }, wait, ctx.RequestAborted, doorKey) ?? new JobRunList([], since);
         await JobJson.Json(ctx, w =>
         {
             w.WriteStartArray("jobs");
-            foreach (var r in list.Runs) JobJson.WriteRun(w, r);
+            foreach (var r in list.Runs) JobJson.WriteRun(w, r, doorKey is null);
             w.WriteEndArray();
             w.WriteNumber("cursor", list.Cursor);
             w.WriteString("now", clock.GetUtcNow());
@@ -306,12 +398,12 @@ internal static class JobJson
         await ctx.Response.Body.WriteAsync(ms.ToArray(), ctx.RequestAborted);
     }
 
-    public static void WriteRun(Utf8JsonWriter w, JobRunInfo r)
+    public static void WriteRun(Utf8JsonWriter w, JobRunInfo r, bool withActor)
     {
         w.WriteStartObject();
         w.WriteNumber("id", r.Id); w.WriteString("kind", r.Kind); w.WriteString("title", r.Title);
         if (r.Subject is not null) w.WriteString("subject", r.Subject);
-        if (r.Actor is not null) w.WriteString("actor", r.Actor);
+        if (withActor && r.Actor is not null) w.WriteString("actor", r.Actor);
         w.WriteString("state", r.State);
         if (r.Outcome is not null) w.WriteString("outcome", r.Outcome);
         w.WriteStartArray("steps");
