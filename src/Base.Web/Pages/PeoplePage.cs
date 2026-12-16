@@ -104,6 +104,6 @@ internal sealed class PersonPage(ReadPerson read, AppRoles roles) : Page
         if (!_self && p.State == PersonState.Blocked) actions.Add(new LinkButton($"/people/{id}/unblock", "people.unblock", ButtonKind.Outline) { IconName = Ic.Check });
         actions.Add(new LinkButton($"/people/{id}/history", "people.history", ButtonKind.Outline) { IconName = Ic.Clock });
         page.Add(new Card(null, new Facts(_person, roles), new El(Tag.Div, [.. actions]).Class("cluster")));
-        if (!_self) page.Add(new El(Tag.Div, new LinkButton($"/people/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }).Class("cluster"));
+        if (!_self && !p.ViaOidc) page.Add(new El(Tag.Div, new LinkButton($"/people/{id}/delete", "common.delete", ButtonKind.QuietDanger) { IconName = Ic.Trash }).Class("cluster"));
     }
 }

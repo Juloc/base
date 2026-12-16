@@ -1,5 +1,7 @@
 using Base.Core;
+using Base.Data;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace Base.Accounts;
 
@@ -8,7 +10,7 @@ namespace Base.Accounts;
 /// The role comes from the provider's role claim (<c>OIDC_ROLE_CLAIM</c>: <c>role</c>, <c>roles</c> or <c>groups</c>) at every sign-in: the first value that is one of the app's role keys; values that are no role of this app give the least powerful role, and no claim at all gives a new person that role and an existing one keeps theirs.
 /// A blocked person stays out. Of the provider's token only the ID token stays, on the session row, as the hint for its end-session; what it says about entitlements and quotas is stored on the person for an app to read and has no other effect.
 /// </summary>
-public sealed class OidcAccounts(UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, ILogger<OidcAccounts> log)
+public sealed class OidcAccounts(NpgsqlDataSource db, UserStore users, SessionStore sessions, AuditStore audit, AppRoles roles, ILogger<OidcAccounts> log)
 {
     private static readonly Error NoAccess = Error.Forbidden("oidc.no_access", "The outside sign-in gave no access here, or you are blocked.");
     private static readonly Error NoAdminYet = Error.Forbidden("oidc.no_admin_yet", "No administrator exists yet, and the outside sign-in did not give the role admin.");
@@ -73,10 +75,14 @@ public sealed class OidcAccounts(UserStore users, SessionStore sessions, AuditSt
         throw new InvalidOperationException("No free name for a person of the outside sign-in.");
     }
 
-    /// <summary>Back-channel logout: ends the sessions made for that provider session and/or person. Returns how many.</summary>
-    public async Task<int> EndSessionsAsync(string issuer, string? sid, string? sub, CancellationToken ct = default)
+    /// <summary>
+    /// Back-channel logout: ends the sessions made for that provider session and/or person. <paramref name="remember"/> notes the logout token's <c>jti</c> as seen (false: it was seen before) and runs in the SAME transaction
+    /// as the ending, so a failure of either leaves the <c>jti</c> unused for the provider's retry (AUTH-19). Returns how many sessions ended, or null when the token was seen before (nothing is ended then).
+    /// </summary>
+    public async Task<int?> EndSessionsAsync(string issuer, string? sid, string? sub, Func<NpgsqlConnection, NpgsqlTransaction, Task<bool>> remember, CancellationToken ct = default)
     {
-        var ended = await sessions.DeleteByOidcAsync(issuer, sid, sub, ct);
+        var done = await db.InTransactionAsync<int?>(async (conn, tx) => await remember(conn, tx) ? await sessions.DeleteByOidcAsync(conn, tx, issuer, sid, sub, ct) : null, ct);
+        if (done is not { } ended) return null;
         if (ended > 0 && sub is not null && await users.FindByOidcAsync(issuer, sub, ct) is { } user) await AuditAsync(user.Name, "oidc.logout", null, ended.ToString());
         log.LogInformation("Back-channel logout of the outside sign-in: {Count} session(s) ended", ended);
         return ended;

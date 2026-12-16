@@ -337,6 +337,7 @@ err.people.invited = This person has not finished the setup yet.
 err.people.last_admin = The last administrator cannot lose the role, be blocked or be deleted.
 err.people.managed_by_hub = The role of this person comes from the central sign-in.
 err.people.name_taken = This name is taken.
+err.people.outside_delete = A person of the outside sign-in cannot be deleted here, the provider owns them: block them instead.
 err.people.role = This role does not exist.
 err.import.hash = The hash is not an ASP.NET Core Identity version 3 hash.
 err.people.self = You cannot do this to yourself.

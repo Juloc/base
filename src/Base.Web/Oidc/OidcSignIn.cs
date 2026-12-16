@@ -128,12 +128,13 @@ public sealed class OidcSignIn(OidcConfig config, OidcDirectory directory, OidcT
         if (!meta.Ok) return meta.Error!;
         var token = await tokens.ValidateLogoutTokenAsync(jwt, meta.Value, ctx.RequestAborted);
         if (!token.Ok) { log.LogWarning("A logout token of the outside sign-in was refused: {Why}", token.Error!.Message); return Error.Invalid("oidc.token", "The logout token is not valid."); }
-        if (!await flows.RememberLogoutAsync(token.Value.Jti, token.Value.ExpiresAt, ctx.RequestAborted))
+        // the token is noted and the sessions end in ONE transaction: when either fails the jti stays unused and the provider's retry works
+        var ended = await accounts.EndSessionsAsync(meta.Value.Issuer, token.Value.Sid, token.Value.Sub, (conn, tx) => flows.RememberLogoutAsync(conn, tx, token.Value.Jti, token.Value.ExpiresAt, ctx.RequestAborted), ctx.RequestAborted);
+        if (ended is null)
         {
             log.LogWarning("A logout token of the outside sign-in was presented twice and ignored");
             return Error.Invalid("oidc.token", "The logout token was used before.");
         }
-        await accounts.EndSessionsAsync(meta.Value.Issuer, token.Value.Sid, token.Value.Sub, ctx.RequestAborted);
         return Result.Success;
     }
 

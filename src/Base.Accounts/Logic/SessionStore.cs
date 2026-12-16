@@ -127,7 +127,11 @@ public sealed class SessionStore(NpgsqlDataSource db)
     /// The back-channel logout of the outside provider (AUTH-19): ends the sessions made for that provider's session (<paramref name="sid"/>) and/or person (<paramref name="sub"/>) of this <paramref name="issuer"/>. With only one of the two, that one decides.
     /// </summary>
     public Task<int> DeleteByOidcAsync(string issuer, string? sid, string? sub, CancellationToken ct = default) =>
-        db.ExecAsync("delete from sessions s using users u where u.id = s.user_id and u.oidc_issuer = $3 and ($1::text is null or s.oidc_sid = $1) and ($2::text is null or u.oidc_sub = $2) and ($1::text is not null or $2::text is not null)", ct, sid, sub, issuer);
+        db.InTransactionAsync((conn, tx) => DeleteByOidcAsync(conn, tx, issuer, sid, sub, ct), ct);
+
+    /// <summary>The same inside a transaction of the caller (the back-channel logout notes its token in the same one).</summary>
+    public Task<int> DeleteByOidcAsync(NpgsqlConnection conn, NpgsqlTransaction tx, string issuer, string? sid, string? sub, CancellationToken ct = default) =>
+        conn.ExecAsync(tx, "delete from sessions s using users u where u.id = s.user_id and u.oidc_issuer = $3 and ($1::text is null or s.oidc_sid = $1) and ($2::text is null or u.oidc_sub = $2) and ($1::text is not null or $2::text is not null)", ct, sid, sub, issuer);
 
     /// <summary>Removes sessions that have run out and old grace entries.</summary>
     public async Task<int> PurgeAsync(CancellationToken ct = default)

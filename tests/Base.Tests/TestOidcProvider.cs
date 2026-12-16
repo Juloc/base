@@ -45,6 +45,9 @@ internal sealed class TestOidcProvider : IAsyncDisposable
     /// <summary>The provider has no end-session address.</summary>
     public bool NoEndSession { get; set; }
 
+    /// <summary>An address the description gives instead of the provider's own (a hostile or a wrong one).</summary>
+    public Dictionary<string, string> Override { get; } = [];
+
     /// <summary>The keys it publishes now are <see cref="OtherKey"/> as <see cref="NewKid"/> (the old ones are gone).</summary>
     public bool Rotated { get; set; }
 
@@ -80,6 +83,7 @@ internal sealed class TestOidcProvider : IAsyncDisposable
                 ["token_endpoint_auth_methods_supported"] = PostOnly ? new[] { "client_secret_post" } : new[] { "client_secret_basic", "client_secret_post" },
             };
             if (!NoEndSession) doc["end_session_endpoint"] = Url + "/realm/logout";
+            foreach (var (name, address) in Override) doc[name] = address;
             return Results.Json(doc);
         });
         app.MapGet("/realm/jwks", () =>

@@ -232,6 +232,49 @@ public partial class OidcSignInTests
     }
 
     [Fact]
+    public async Task An_address_of_the_description_that_is_not_the_provider_s_own_is_refused_before_a_code_or_a_secret_goes_there()
+    {
+        await using var evil = await TestOidcProvider.StartAsync();
+        foreach (var name in new[] { "token_endpoint", "authorization_endpoint", "jwks_uri" })
+        {
+            await using var w = await World.CreateAsync(tuneProvider: p => p.Override[name] = evil.Url + "/realm/x");
+            Assert.Equal("/sign-in?oidc_error=oidc.failed", await World.TargetAsync(await w.BeginAsync()));      // no flow starts
+            Assert.Empty(evil.TokenRequests);                                                                     // the secret went nowhere
+            Assert.Equal(0, evil.JwksRequests);
+        }
+        // a token endpoint of the same host on another port is another origin too, and so is one with a user in it
+        await using (var w = await World.CreateAsync(tuneProvider: p => p.Override["token_endpoint"] = p.Url.Replace("127.0.0.1:", "127.0.0.1:1") + "/realm/token"))
+            Assert.Equal("/sign-in?oidc_error=oidc.failed", await World.TargetAsync(await w.BeginAsync()));
+        // an end-session address elsewhere is left out: the person is signed out here only and the browser is never sent there
+        await using var other = await World.CreateAsync(tuneProvider: p => p.Override["end_session_endpoint"] = evil.Url + "/realm/logout");
+        var outcome = await other.SignInAsync("sub-o", "member", sid: "sid-out");
+        Assert.NotNull(outcome.Session);
+        var form = await other.Db.ScalarAsync<string>("select form_token from sessions where oidc_sid = 'sid-out'");
+        var signOut = await other.Http.SendAsync(other.Kit.Post("/sign-out", new TestPerson(Guid.Empty, outcome.Session!, form), form, []), TestContext.Current.CancellationToken);
+        Assert.Equal("/sign-in", await World.TargetAsync(signOut));
+    }
+
+    [Fact]
+    public void An_address_must_have_the_origin_of_the_authority_or_the_internal_address_and_may_not_be_plain_http_when_the_authority_is_https()
+    {
+        static string? Ask(string address, string authority = "https://id.example.com/realm", string inner = "http://idp.internal.example.com:8080/realm")
+        {
+            using var doc = JsonDocument.Parse(JsonSerializer.Serialize(new Dictionary<string, string> { ["e"] = address }));
+            return OidcDirectory.Endpoint(doc.RootElement, "e", authority, inner);
+        }
+        Assert.NotNull(Ask("https://id.example.com/realm/token"));
+        Assert.NotNull(Ask("http://idp.internal.example.com:8080/realm/token"));                 // the internal address the administrator named
+        Assert.Null(Ask("https://evil.example.com/realm/token"));
+        Assert.Null(Ask("https://id.example.com.evil.example/realm/token"));
+        Assert.Null(Ask("https://id.example.com:8443/realm/token"));
+        Assert.Null(Ask("http://id.example.com/realm/token"));                                   // plain http for the public host
+        Assert.Null(Ask("http://idp.internal.example.com:9/realm/token"));                       // another port of the internal host
+        Assert.Null(Ask("https://" + "user:secret@id.example.com/realm/token"));
+        Assert.Null(Ask("https://id.example.com/realm/token#frag"));
+        Assert.NotNull(Ask("http://id.example.com/realm/token", "http://id.example.com/realm", "http://id.example.com/realm"));    // an http authority (this machine) may use http
+    }
+
+    [Fact]
     public async Task An_unknown_key_id_reads_the_keys_once_more_and_not_again_inside_a_minute()
     {
         await using var w = await World.CreateAsync();
@@ -554,6 +597,57 @@ public partial class OidcSignInTests
         // an ID token of the same provider is no logout token (it has a nonce and no event)
         Assert.Equal(HttpStatusCode.BadRequest, (await BackChannelAsync(w, w.Provider.LastIdToken)).Status);
         Assert.True(await w.AliveAsync(anna.Session!));
+    }
+
+    [Fact]
+    public async Task A_failure_after_the_token_was_noted_leaves_its_jti_unused_so_the_providers_retry_ends_the_sessions()
+    {
+        await using var w = await World.CreateAsync();
+        var anna = await w.SignInAsync("sub-anna", "member", sid: "sid-a");
+        var accounts = w.Kit.App.Services.GetRequiredService<OidcAccounts>();
+        var flows = w.Kit.App.Services.GetRequiredService<OidcFlowStore>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => accounts.EndSessionsAsync(w.Provider.Issuer, "sid-a", null, async (conn, tx) =>
+        {
+            Assert.True(await flows.RememberLogoutAsync(conn, tx, "j-retry", DateTimeOffset.UtcNow.AddMinutes(2), TestContext.Current.CancellationToken));
+            throw new InvalidOperationException("the database fell over after the jti was noted");
+        }, TestContext.Current.CancellationToken));
+        Assert.Equal(0, await w.CountAsync("select count(*) from oidc_logout_tokens"));          // rolled back with the rest
+        Assert.True(await w.AliveAsync(anna.Session!));
+        var retry = await BackChannelAsync(w, w.Provider.LogoutToken("sid-a", jti: "j-retry"));
+        Assert.Equal(HttpStatusCode.OK, retry.Status);
+        Assert.False(await w.AliveAsync(anna.Session!));
+        Assert.Equal(1, await w.CountAsync("select count(*) from oidc_logout_tokens"));
+    }
+
+    [Fact]
+    public async Task A_person_of_the_outside_sign_in_cannot_be_deleted_because_the_provider_owns_them_and_can_be_blocked_instead()
+    {
+        await using var w = await World.CreateAsync();
+        var anna = await w.SignInAsync("sub-anna", "member");
+        Assert.NotNull(anna.Session);
+        var users = w.Kit.App.Services.GetRequiredService<UserStore>();
+        var id = (await users.FindByOidcAsync(w.Provider.Issuer, "sub-anna", TestContext.Current.CancellationToken))!.Id;
+        var people = w.Kit.App.Services.GetRequiredService<PeopleService>();
+        var data = w.Kit.App.Services.GetRequiredService<DataSources>();
+        var access = w.Kit.App.Services.GetRequiredService<SessionAccess>();
+        Caller admin;
+        await using (var sql = new SqlScope(data.Read)) admin = (await access.ReadAsync(sql, w.Admin.Token, renew: false, TestContext.Current.CancellationToken)).Caller!;
+        var refused = await people.DeleteAsync(admin, id, "192.0.2.1", TestContext.Current.CancellationToken);
+        Assert.Equal("people.outside_delete", refused.Error!.Code);
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where oidc_sub = 'sub-anna'"));
+        // the page offers Block and no Delete for them, and still Delete for a local person
+        var (_, page) = await w.Kit.VisitAsync($"/people/{id}", w.Admin.Who);
+        Assert.Contains($"/people/{id}/block", page);
+        Assert.DoesNotContain($"/people/{id}/delete", page);
+        var (_, own) = await w.Kit.VisitAsync($"/people/{admin.UserId}", w.Admin.Who);
+        Assert.DoesNotContain("/delete", own);                                                     // yourself: never
+        // blocking works, ends their sessions, and can be undone
+        var actor = new SessionIdentity(admin.UserId, admin.Name, [Roles.Admin], "", null, Guid.Empty);
+        Assert.True((await people.SetBlockedAsync(actor, id, true, "192.0.2.1", TestContext.Current.CancellationToken)).Ok);
+        Assert.False(await w.AliveAsync(anna.Session!));
+        Assert.Null((await w.SignInAsync("sub-anna", "member")).Session);
+        Assert.True((await people.SetBlockedAsync(actor, id, false, "192.0.2.1", TestContext.Current.CancellationToken)).Ok);
+        Assert.NotNull((await w.SignInAsync("sub-anna", "member")).Session);
     }
 
     [Fact]

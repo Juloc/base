@@ -340,6 +340,7 @@ err.people.name_taken = Dieser Name ist vergeben.
 err.people.role = Diese Rolle gibt es nicht.
 err.import.hash = Der Hash ist kein ASP.NET-Core-Identity-Hash der Version 3.
 err.people.self = Das kannst du nicht mit dir selbst tun.
+err.people.outside_delete = Eine Person der Fremdanmeldung kann hier nicht gelöscht werden, der Anbieter besitzt sie: sperre sie stattdessen.
 err.person.delete_vetoed = Die App erlaubt es nicht, diese Person zu löschen.
 err.people.unknown = Diese Person gibt es nicht (mehr).
 err.totp.expired = Der neue Schlüssel ist abgelaufen. Bitte noch einmal von vorn.

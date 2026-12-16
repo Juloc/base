@@ -54,8 +54,20 @@ public sealed class OidcDirectory : IDisposable
     private static bool Plain(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme is "http" or "https" && u.UserInfo.Length == 0 && u.Fragment.Length == 0 && url.All(c => c >= 0x20 && c != 0x7f && c != '\\');
 
-    private static string? Endpoint(JsonElement root, string name) =>
-        root.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.String && e.GetString() is { Length: <= 2000 } text && Plain(text) ? text : null;
+    private static string Origin(string url) => new Uri(url).GetLeftPart(UriPartial.Authority);
+
+    /// <summary>
+    /// An address of the description, only when it is the provider's own (AUTH-19): its origin is the authority's or the internal address's (checked before the swap, so a description cannot send the code, the secret
+    /// or the key reading to another host), and it is not plain http while the authority is https (the internal address, which the administrator named, may be http).
+    /// </summary>
+    internal static string? Endpoint(JsonElement root, string name, string authority, string inner)
+    {
+        if (!root.TryGetProperty(name, out var e) || e.ValueKind != JsonValueKind.String || e.GetString() is not { Length: <= 2000 } text || !Plain(text)) return null;
+        var origin = Origin(text);
+        var own = origin == Origin(authority) || origin == Origin(inner);
+        var https = Uri.UriSchemeHttps;
+        return own && (new Uri(text).Scheme == https || !authority.StartsWith(https + "://", StringComparison.Ordinal) || origin == Origin(inner)) ? text : null;
+    }
 
     public async Task<Result<OidcMetadata>> DiscoverAsync(CancellationToken ct = default, TimeSpan? maxAge = null)
     {
@@ -71,15 +83,16 @@ public sealed class OidcDirectory : IDisposable
             var authority = _config.Authority!;
             // the issuer in the description must be the authority we are configured with (with or without a trailing slash): otherwise a description could vouch for another provider
             if (!root.TryGetProperty("issuer", out var i) || i.ValueKind != JsonValueKind.String || i.GetString()?.TrimEnd('/') != authority) return Metadata;
-            var auth = Endpoint(root, "authorization_endpoint"); var token = Endpoint(root, "token_endpoint"); var jwks = Endpoint(root, "jwks_uri");
+            var inner = _config.Internal;
+            var auth = Endpoint(root, "authorization_endpoint", authority, inner); var token = Endpoint(root, "token_endpoint", authority, inner); var jwks = Endpoint(root, "jwks_uri", authority, inner);
             if (auth is null || token is null || jwks is null) return Metadata;
             if (Has(root, "code_challenge_methods_supported") == false) return Error.Conflict("oidc.metadata", "The provider does not support PKCE S256.");
             if (Has(root, "id_token_signing_alg_values_supported") == false) return Error.Conflict("oidc.metadata", "The provider signs ID tokens with neither RS256 nor ES256.");
-            var inner = _config.Internal;
             var methods = root.TryGetProperty("token_endpoint_auth_methods_supported", out var tm) && tm.ValueKind == JsonValueKind.Array ? tm.EnumerateArray().Select(x => x.GetString()).ToHashSet() : null;
             // client_secret_basic unless the provider says it takes only client_secret_post
             var post = methods is { Count: > 0 } && !methods.Contains("client_secret_basic") && methods.Contains("client_secret_post");
-            var end = Endpoint(root, "end_session_endpoint");
+            // an end-session address that is not the provider's is left out (the person is signed out here only), the others make the description invalid
+            var end = Endpoint(root, "end_session_endpoint", authority, inner);
             var meta = new OidcMetadata(authority, Swap(auth, inner, authority), Swap(token, authority, inner), Swap(jwks, authority, inner), end is null ? null : Swap(end, inner, authority), post);
             _meta = (meta, _clock.GetUtcNow());
             return meta;

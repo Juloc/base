@@ -41,9 +41,13 @@ public sealed class OidcFlowStore(NpgsqlDataSource db, SecretBox box, TimeProvid
     }
 
     /// <summary>Notes a logout token's <c>jti</c> until <paramref name="until"/> plus five minutes. False when it was seen before (a repeated token ends nothing).</summary>
-    public async Task<bool> RememberLogoutAsync(string jti, DateTimeOffset until, CancellationToken ct = default)
+    public Task<bool> RememberLogoutAsync(string jti, DateTimeOffset until, CancellationToken ct = default) =>
+        db.InTransactionAsync((conn, tx) => RememberLogoutAsync(conn, tx, jti, until, ct), ct);
+
+    /// <summary>The same inside a transaction of the caller: the back-channel logout notes the token and ends the sessions in one, so a failure leaves the <c>jti</c> unused for the provider's retry.</summary>
+    public async Task<bool> RememberLogoutAsync(Npgsql.NpgsqlConnection conn, Npgsql.NpgsqlTransaction tx, string jti, DateTimeOffset until, CancellationToken ct = default)
     {
-        await db.ExecAsync("delete from oidc_logout_tokens where expires_at < $1", ct, clock.GetUtcNow());
-        return await db.ExecAsync("insert into oidc_logout_tokens (jti_hash, expires_at) values ($1, $2) on conflict do nothing", ct, Hash(jti), until + TimeSpan.FromMinutes(5)) == 1;
+        await conn.ExecAsync(tx, "delete from oidc_logout_tokens where expires_at < $1", ct, clock.GetUtcNow());
+        return await conn.ExecAsync(tx, "insert into oidc_logout_tokens (jti_hash, expires_at) values ($1, $2) on conflict do nothing", ct, Hash(jti), until + TimeSpan.FromMinutes(5)) == 1;
     }
 }
