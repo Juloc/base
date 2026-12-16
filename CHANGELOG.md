@@ -4,6 +4,11 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.60 (on dev; the release will be 2.0.1)
+
+- **The guided steps of an app flow like the door steps (decision 803):** one tap per step. `/setup/steps` without `?step=` and `SetupFrame.AfterStep` lead straight to the page of the open step (303 to `Link?setup=key`); the frame's own card and list stay at `?overview=1` and `?step=`, the end page is unchanged. A page opened with `?setup=` starts with the door's `StepHeader` ("Step n of m" on one line, the title, the bar; the same numbering as the door) instead of the grey notice "Setup · Step n of m", with "Done, next" and "Skip" as a quiet row only where they apply. The banner of any other page says "Setup: Step n of m" (the open step, same numbering) instead of "n of m done", so there are not two counters. Texts `guided.frame` and `guided.frame_back` are gone, `guided.banner` changed. **Changes what apps show**, no code change in an app; a test that read the card at `/setup/steps` opens `/setup/steps?overview=1`. Tests: `GuidedSetupTests`, `GuidedSetupPersonTests`.
+- **Quiet hours look right:** the weekday chips show which days are chosen (filled with the accent colour and its contrast colour; off days quiet but visible), and follow their own check box with `:has(input:checked)`, so a toggle looks right without a reload and without script; the time zone line under the times is a field hint, not body text.
+
 ## 2.0.1-dev.59 (on dev; the release will be 2.0.1)
 
 - **The eye of a password field shows one icon again:** since 2.0.1-dev.24 a rule of the look polish showed every icon in a button, so the eye showed the open and the crossed eye side by side, on the sign-in and the setup of every app. The hidden one stays hidden now, pressed or not.
