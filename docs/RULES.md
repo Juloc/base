@@ -106,11 +106,11 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## SHELL: the frame of an app
 
-- **SHELL-01 (GUIDE)** Every app uses the shell of the base (the `Shell` component, which the page pipeline writes round every page of a signed-in person): on a phone a head and ONE floating pill at the bottom (a fixed, round, frosted box, never wider than the screen) that holds every place (more in the history). *Why:* whoever knows one app of the family finds their way in all of them.
-- **SHELL-02 (GUIDE)** A page shows at once and does not jump: the frame and the title come first, and a part whose content is still on its way holds its final room (`Deferred`, a skeleton of fixed height, or a box of the size the content will have). *Why:* a page that jumps makes a finger press the wrong thing, and a value that changes under the eye is believed neither before nor after.
-- **SHELL-03 (GUIDE)** *The owner's mockups of 7 December 2026 (decision 389).* A page with `Workspace.Desktop` is framed by the base's desktop shell (`DeskFrame`, written by the page host through `PageBody.Desktop`) instead of the SHELL-01 frame. *Why:* the owner wants a real desktop for the family's apps, one that a phone shows as a launcher, and that stays an ordinary server page where script is not available.
-- **SHELL-04 (GUIDE)** *Widget tiles (decision 402).* A widget is a tile of one of THREE sizes with FIXED heights, in cells of the desk: 1x1 (one cell), 2x1 (two cells wide) and 2x2 (a block of four); the stylesheet gives every size its height (172 px a cell on a desk, 160 on a phone (more in the history). *Why:* a tile that jumps while its numbers arrive is the thing SHELL-02 forbids; free design per app needs an own page, and a frame is the one way to show it without trusting its markup.
-- **SHELL-05 (GUIDE)** *Notifications (decision 399).* What an app has to tell a person goes through `Notifier.SendAsync(person, NotificationDraft)`, never through a table or a toast of the app's own: it checks the draft, stores it in the person's own rows (`notifications`, the owner in every statement (more in the history). *Why:* a toast or a list of an app's own is one more place that forgets the owner, the cap and the language of the person, and a person wants one place where every app's words arrive.
+- **SHELL-01 (GUIDE)** Every app uses the shell of the base (`Shell`): on a phone a head and ONE floating pill at the bottom (fixed, round, frosted, never wider than the screen) that holds every place.
+- **SHELL-02 (GUIDE)** A page shows at once and does not jump: frame and title first, a late part holds its final room (`Deferred`, a skeleton of fixed height, or a box of the content's size). *Why:* a jumping page makes a finger press the wrong thing.
+- **SHELL-03 (GUIDE)** A page with `Workspace.Desktop` is framed by the desktop shell (`DeskFrame`, written through `PageBody.Desktop`) instead of the SHELL-01 frame; a phone shows it as a launcher, and without script it stays a server page.
+- **SHELL-04 (GUIDE)** A widget is a tile of one of three sizes with fixed heights: 1x1, 2x1 (two cells wide) and 2x2 (four cells); 172 px a cell on a desk, 160 on a phone. *Why:* a tile that jumps while its numbers arrive is what SHELL-02 forbids.
+- **SHELL-05 (GUIDE)** An app tells a person something only through `Notifier.SendAsync(person, NotificationDraft)`, never a table or toast of its own: it checks the draft and stores it in the person's own rows (`notifications`, the owner in every statement). *Why:* one place for the owner, the cap and the language.
 
 ## FILE: files
 
@@ -127,44 +127,44 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## FORM: forms
 
-- **FORM-01 (GUIDE)** Every control has a label (`FormControl`), drawn above it; a placeholder is never the label. *Why:* a form must be readable while and after it is filled in, by eyes and by a screen reader.
-- **FORM-02 (GUIDE)** The server checks every input (`Validator`) and answers with all wrong fields at once; the page is shown again by the `Form` component with the entered values kept and each error in words at its field (more in the history). *Why:* nobody should have to send a form three times to learn three things.
+- **FORM-01 (GUIDE)** Every control has a label (`FormControl`) above it; a placeholder is never the label.
+- **FORM-02 (GUIDE)** The server checks every input (`Validator`) and answers with all wrong fields at once; the `Form` component shows the page again with the values kept and each error in words at its field.
 
 ## LIST: lists
 
-- **LIST-01 (GUIDE)** A list comes in pages: the server clamps the size and continues after a cursor (the key of the last row), never by offset; the next page is a plain link (`?after=`, the `Pager`) that keeps the search and the filter. *Why:* a list stays fast and correct when it grows and while rows are added.
-- **LIST-02 (GUIDE)** An empty list says what belongs here and offers the first step (the `EmptyState` component); loading and failure have their own look. *Why:* an empty white page reads as "broken".
+- **LIST-01 (GUIDE)** More rows load by a next link after the last row (`?after=`, the `Pager`), never by page number or offset; the server clamps the size, and search and filter stay.
+- **LIST-02 (GUIDE)** An empty list says what belongs here and offers the first step (`EmptyState`); loading and failure look different.
 
 ## DIALOG: dialogs
 
-- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`): big and centred on a wide screen (up to about 940 px), a sheet from below on a phone with its buttons in a foot that sticks to the bottom of the window and never covers the end of the form; with script Escape follows the cross (more in the history). *Why:* most dialogs must never trap a person or hide what they need to look up, a few steps must be finished before anything else happens, and a dialog that is a page has an address, works without script and cannot outlive its page.
+- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`): centred up to about 940 px on a wide screen, a sheet from below on a phone with its buttons in a foot that sticks to the window bottom and never covers the form's end; with script Escape follows the cross. *Why:* a dialog that is a page has an address, works without script and cannot outlive its page.
 
 ## COLOR: colours
 
-- **COLOR-01 (GUIDE)** Colours come from the tokens of the base only. *Why:* the family looks like one family, and a person may still make an app their own.
+- **COLOR-01 (GUIDE)** Colours come from the tokens of the base only.
 
 ## MOBILE: phones
 
-- **MOBILE-01 (GUIDE)** Everything a finger presses is at least 44 px high and wide. *Why:* smaller targets are missed.
-- **MOBILE-02 (GUIDE)** A page is designed for the phone first and gains on wide screens; nothing scrolls sideways and the page is never wider than the screen (a table turns into two-line rows when its own room is narrow, a container query; a table that has to stay wide scrolls inside its own wrapper (more in the history). *Why:* the phone is where the apps are used most, and it is the harder case.
+- **MOBILE-01 (GUIDE)** Everything a finger presses is at least 44 px high and wide.
+- **MOBILE-02 (GUIDE)** A page is designed for the phone first; nothing scrolls sideways and the page is never wider than the screen. A table turns into two-line rows when its room is narrow (container query); one that must stay wide scrolls inside its own wrapper.
 
 ## A11Y: accessibility
 
-- **A11Y-02 (withdrawn)** Withdrawn in 0.5.1 by the owner's decision of 2026-11-30: the family has no rule of its own for accessibility. *Why:* the apps are made for a known small circle of people, and a rule that is not wanted is not kept as a rule; its number is never used again.
+- **A11Y-02 (withdrawn)** The family has no rule of its own for accessibility. *Why:* the apps are for a known small circle; the number is never used again.
 
 ## I18N: languages
 
-- **I18N-01 (GUIDE)** Every text a person sees comes from the texts of the server (`Texts`: `h.T("key")`, the files `Texts/de.txt` and `Texts/en.txt` of each module); German and English have exactly the same keys and the same `{placeholders}`, German is the default. *Why:* a text typed into the code is a text that is missing in the other language.
-- **I18N-02 (GUIDE)** The server answers a failure with a stable code (and an English message for logs); when it renders a page it turns the code into the person's language, and the JSON door of a service still answers code plus English message. *Why:* the server does not need to know who reads the answer of the JSON door, and a page knows it.
+- **I18N-01 (GUIDE)** Every text a person sees comes from `Texts` (`h.T("key")`, the files `Texts/de.txt` and `Texts/en.txt` of each module); German and English have the same keys and `{placeholders}`, German is the default.
+- **I18N-02 (GUIDE)** The server answers a failure with a stable code and an English message for logs; a page shows the code in the person's language, the JSON door answers code plus English message.
 
 ## KIT: the parts of the look
 
-- **KIT-01 (GUIDE)** Icons come from the one icon file of the base (the `Icon` component over one sprite): own drawings in one style, in one of its packs (`outline`, the default, or `filled`), which the app names once (`BaseAppOptions.IconPack`) and never mixes on a page; no icon font, no SVG pasted into a page. *Why:* one family of icons, one look per app, and a logo that only ever says where a link goes.
-- **KIT-02 (GUIDE)** Every part of the look has an entry in the catalogue (the page `/base/catalog`, with a living example and its C# code); a new part arrives together with its entry. *Why:* what cannot be found is built twice.
-- **KIT-03 (GUIDE)** *The owner said yes (decision 368).* Every text button in an action row (`.form-actions`, the bar of actions), in the foot of a sheet and in a split button (its main part and its alternatives) has an icon at its start, from the one icon file (KIT-01): Cancel a cross, Save a tick (more in the history). *Why:* the owner saw buttons with and buttons without an icon side by side on one page and asked for one rule.
-- **KIT-04 (GUIDE)** *The owner's mockups of 7 December 2026 (decision 389).* *The owner's mockups of 7 December 2026 (decision 389) and his decision of 11 December 2026 (decision 468, "like the background").* An app's icon on the desk is a THEMED icon: one symbol of the kit's icon set (`AppEntry.Symbol` (more in the history). *Why:* one tint and one shape read as one family and match the theme (the Pixel launcher's themed icons); an icon from another origin would break the policy or leak the person's address to it.
-- **KIT-05 (GUIDE)** *The owner's wish of 7 December 2026 (decision 397).* The state of an entry in a list (active, attention, blocked, hidden, waiting) is a `StateTag`: a soft tag with an icon, never a colour alone and never a hand-made span. *Why:* every list shows its states the same way, and the icon says what a colour cannot.
-- **KIT-06 (GUIDE)** A tag, chip, badge or pill keeps a gap of at least a word space (3 px measured) to text and other parts; the kit parts bring it themselves: every part that writes one starts with `h.Gap()` (one collapsible space), and after itself when text may follow. *Why:* the owner, 12 December 2026 "du vergisst immer Abstände" and 13 December "gefühlt das 100.
+- **KIT-01 (GUIDE)** Icons come from the one icon file of the base (`Icon` over one sprite) in one pack, `outline` (default) or `filled`, named once by `BaseAppOptions.IconPack` and never mixed on a page; no icon font, no pasted SVG.
+- **KIT-02 (GUIDE)** Every part of the look has an entry in the catalogue (`/base/catalog`, a living example and its C# code); a new part arrives with its entry. *Why:* what cannot be found is built twice.
+- **KIT-03 (GUIDE)** Every text button in an action row (`.form-actions`), in the foot of a sheet and in a split button has an icon at its start from the one icon file (KIT-01): Cancel a cross, Save a tick.
+- **KIT-04 (GUIDE)** An app's icon on the desk is a themed icon: one symbol of the kit's icon set (`AppEntry.Symbol`) in the theme's tint, one shape for every app, never a picture of another origin. *Why:* one family look; a foreign picture would break the policy or leak the address.
+- **KIT-05 (GUIDE)** The state of an entry in a list (active, attention, blocked, hidden, waiting) is a `StateTag`: a soft tag with an icon, never a colour alone and never a hand-made span.
+- **KIT-06 (GUIDE)** A tag, chip, badge or pill keeps a gap of at least a word space (3 px measured) to text and other parts; every kit part that writes one starts with `h.Gap()` (one collapsible space), and after itself when text may follow.
 
 ## TEST: tests and checking
 
@@ -175,37 +175,37 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## UI: the owner's rules for every screen
 
-- **UI-01 (GUIDE)** One look for all apps: graphite, black and white; colour only for states (green runs, yellow warning, red fault). *Why:* the owner, 8 December 2026.
-- **UI-02 (GUIDE)** The computer is dense like a desktop program, the phone is as today (an Android and iOS mix); both are drawn and checked, neither is an afterthought. *Why:* the owner, 6 and 8 December 2026.
-- **UI-03 (GUIDE)** A little airier, but never empty: air between groups, not inside them; no half-empty card. *Why:* the owner, 8 December 2026.
-- **UI-04 (GUIDE)** Spacing uses the steps 4, 8, 12, 16, 24 and 32 px only (or a token), no free value, also not in an app. *Why:* odd spacing was one of the owner's remarks of 8 December 2026.
-- **UI-05 (GUIDE)** One edge: inside a box the heading, label, field, hint and rows start at the same left edge and end at the same right edge. *Why:* a ragged edge reads as careless.
-- **UI-06 (GUIDE)** Nothing sticks out: no part reaches beyond its box or the screen, and nothing is cut off hard. *Why:* the owner's remark on "Überhänge", 8 December 2026.
-- **UI-07 (GUIDE)** No dividing lines; a zebra tint instead. *Why:* the owner, 7 December 2026.
-- **UI-08 (GUIDE)** Status tags are as they are: icon and word, all the same width, and a status looks as alike as possible wherever it stands (table, panel, card, bar, phone). *Why:* the owner, 8 and 9 December 2026.
-- **UI-09 (GUIDE)** A page has its title and at most three text sizes; monospace only for addresses and technical values, never mixed into a line of normal text. *Why:* few sizes keep a page quiet.
-- **UI-10 (GUIDE)** On a computer the menu is the text side menu on the left; on a phone it is the pill at the bottom with the names under the icons. *Why:* the owner, 8 December 2026.
-- **UI-11 (GUIDE)** Small sub-parts are tabs at the top of the page, not entries of the menu. *Why:* the owner, 8 December 2026.
-- **UI-12 (GUIDE)** The settings are one page with a title ("Settings") that lists the areas; on a wide screen the side menu swaps under the settings to "‹ app name" back to the app, the settings page and the areas by group, while a phone keeps the app's frame and the list of areas (decision 745). *Why:* the owner, 14 December 2026: on a PC the areas were not reachable from the menu; the one page of 12 December stays for the phone.
-- **UI-13 (GUIDE)** There is one way back at one fixed place: on a computer at the very top of the menu, on a phone at the left of the top bar with the title beside it; never a second arrow beside the page title. *Why:* the owner, 8 December 2026.
-- **UI-14 (GUIDE)** The person at the foot of the side menu on a computer opens a small menu with Account, Look (light, dark, auto) and Sign out; the settings are their own place of the menu. *Why:* the owner, 12 December 2026 (as on the desk); it replaces "the person button opens the settings".
-- **UI-15 (GUIDE)** The areas of the settings have a fixed order: the app's own first, then System (people, connections, installation), at the bottom Me (account, appearance, AI). *Why:* a person finds the same area in the same place in every app.
-- **UI-16 (GUIDE)** The foot of the menu holds two things, Settings and the person; the bell is at the top right on a wide screen. *Why:* the same places on computer and phone, and a phone's bar that carries one thing at a time.
-- **UI-17 (GUIDE)** Tables are like the Explorer: rows 32 to 36 px high on a computer, sortable, columns that can be resized, multi-select and a right-click menu. *Why:* the owner, 8 December 2026.
-- **UI-18 (GUIDE)** Every important property of a row is a column with text (state, target, protection, valid until, origin); nothing is said only by a dot or an icon. *Why:* the owner's "too little information", 8 December 2026.
-- **UI-19 (GUIDE)** The important actions of a row are visible on a computer (gladly all, unless they take too much room or are rarely needed), as icons in fixed columns: the same icon stands exactly above the same icon in every row, and where a row lacks an action its place stays empty, so nothing shifts. *Why:* the owner, 9 December 2026 ("Aktionen die nur manchmal da sind nicht die Reihen verschieben", "immer eigenes Kontextmenü", "die wichtigsten Buttons direkt sichtbar, in Desktop gerne alle"); it replaces the proposal of 8 December ("through the right-click menu, not icons in every row").
-- **UI-20 (GUIDE)** One toolbar above a table holds search, filters, selection and "review changes" in one row, not boxes of their own. *Why:* one place for what acts on the list.
-- **UI-21 (GUIDE)** At most one level of indent: groups as a header row with one level below; no boxes inside boxes. *Why:* deeper nesting cannot be read.
-- **UI-22 (GUIDE)** A click on a row opens the item's own page (its create and edit page, UI-31; for a small item its dialog): all its facts at the top and its actions in one row, the way back top left; a link to it always works. *Why:* the owner, 12 December 2026 (P2 of the family sheet); it replaces the rule of 8 December that opened a panel.
-- **UI-23 (GUIDE)** On a phone an entry has two lines (the name, then the most important fact), the switch at the right and the rest in a panel from below; words are never broken in the middle. *Why:* a phone has no room for columns.
-- **UI-24 (GUIDE)** Cards in one row have the same height and are filled; no loose text or button stands between cards. *Why:* half-empty cards look unfinished (UI-03).
-- **UI-25 (GUIDE)** The page's actions stand in the top bar (UI-30), not in a pill at the bottom; the bottom pill holds only the places. *Why:* the owner, 8 December 2026, replaced on 14 December 2026 ("Ja, base für alle").
-- **UI-26 (GUIDE)** There is one save per area, in the top bar, not a big button in every card. *Why:* a person cannot tell which button saves what.
-- **UI-27 (GUIDE)** Settings are one column at most about 720 px wide, the label above the field, the hint below, all on one edge (UI-05). *Why:* a long line of a form is hard to follow.
-- **UI-28 (GUIDE)** Nothing covers content: the page keeps room at the bottom as high as the pill, and no action floats over it on a phone. *Why:* the last row must be reachable.
-- **UI-29 (GUIDE)** No chart without data: a short sentence stands instead of an empty line. *Why:* an empty chart looks broken.
-- **UI-30 (GUIDE)** The top bar holds the page's actions "the Google way": title, at most ONE main action (an icon on a phone, a button with text on a computer), "⋮" for the others, then the profile (a phone: also the page's search as an icon that opens the field; a sub page: the way back first, on a computer too); at most three buttons on the right of a phone; while rows are chosen the bar turns into the selection bar (clear, "n selected", the actions as icons, the rest behind "⋮"). An app writes `new ActionBar(...)` and the frame places it. *Why:* the owner, 14 December 2026 ("Ja, base für alle"): nothing floats over the content any more.
-- **UI-31 (GUIDE)** Every kind of item has the same screens (decision 793): a list page (LIST-01, UI-17 to UI-20) and ONE page that creates and edits an item and also deletes it; it is the item page of UI-22. Its actions stand in one row ordered from positive to negative (save, then other actions, then cancel), each with its icon (KIT-03), and Delete stands apart at the far end, never next to Save. The areas of one item are tabs (UI-11). A field that does not fit the chosen type is hidden, not shown greyed out. A small item (about five fields or fewer, no areas) is created and edited in a dialog (DIALOG-01) over its list instead of an own page. *Why:* a person learns one way to find, add, change and delete anything, in every app.
+- **UI-01 (GUIDE)** One look for all apps: graphite, black and white; colour only for states (green runs, yellow warning, red fault).
+- **UI-02 (GUIDE)** The computer is dense like a desktop program, the phone is as today (an Android and iOS mix); both are drawn and checked.
+- **UI-03 (GUIDE)** A little airier, but never empty: air between groups, not inside them; no half-empty card.
+- **UI-04 (GUIDE)** Spacing uses the steps 4, 8, 12, 16, 24 and 32 px only (or a token), also in an app.
+- **UI-05 (GUIDE)** One edge: inside a box the heading, label, field, hint and rows start at the same left edge and end at the same right edge.
+- **UI-06 (GUIDE)** Nothing sticks out: no part reaches beyond its box or the screen, and nothing is cut off hard.
+- **UI-07 (GUIDE)** No dividing lines; a zebra tint instead.
+- **UI-08 (GUIDE)** A status tag is icon and word, all the same width, and looks as alike as possible wherever it stands (table, panel, card, bar, phone).
+- **UI-09 (GUIDE)** A page has its title and at most three text sizes; monospace only for addresses and technical values, never inside a line of normal text.
+- **UI-10 (GUIDE)** On a computer the menu is the text side menu on the left; on a phone it is the pill at the bottom with the names under the icons.
+- **UI-11 (GUIDE)** Small sub-parts are tabs at the top of the page, not entries of the menu.
+- **UI-12 (GUIDE)** Settings are one page titled "Settings" that lists the areas; on a wide screen the side menu swaps to "‹ app name", the settings page and the areas by group, a phone keeps the app's frame and the list of areas.
+- **UI-13 (GUIDE)** One way back at one fixed place: at the very top of the menu on a computer, at the left of the top bar with the title beside it on a phone; never a second arrow beside the title.
+- **UI-14 (GUIDE)** The person at the foot of the computer's side menu opens a small menu with Account, Look (light, dark, auto) and Sign out; the settings are their own place of the menu.
+- **UI-15 (GUIDE)** The areas of the settings have a fixed order: the app's own first, then System (people, connections, installation), at the bottom Me (account, appearance, AI).
+- **UI-16 (GUIDE)** The foot of the menu holds two things, Settings and the person; the bell is at the top right on a wide screen.
+- **UI-17 (GUIDE)** A table looks like a file explorer: rows 32 to 36 px high on a computer, sortable, resizable columns, multi-select, a right-click menu.
+- **UI-18 (GUIDE)** Every important fact of a row is a text column (state, target, protection, valid until, origin); never only a dot or an icon.
+- **UI-19 (GUIDE)** Row actions are visible on a computer (gladly all, unless they take too much room or are rarely needed), as icons in fixed columns: the same icon stands above the same icon in every row, and a missing action leaves its place empty, so nothing shifts.
+- **UI-20 (GUIDE)** One toolbar above a table holds search, filters, selection and "review changes" in one row, not in boxes of their own.
+- **UI-21 (GUIDE)** At most one level of indent: groups as a header row with one level below; no boxes inside boxes.
+- **UI-22 (GUIDE)** A click on a row opens the item's own page (its create and edit page, UI-31; for a small item its dialog): all facts at the top, the actions in one row, the way back top left; a link to it always works.
+- **UI-23 (GUIDE)** On a phone an entry has two lines (the name, then the most important fact), the switch at the right and the rest in a panel from below; words are never broken in the middle.
+- **UI-24 (GUIDE)** Cards in one row have the same height and are filled; no loose text or button stands between cards (UI-03).
+- **UI-25 (GUIDE)** The page's actions stand in the top bar (UI-30), not in a pill at the bottom; the bottom pill holds only the places.
+- **UI-26 (GUIDE)** One save per area, in the top bar, not a big button in every card.
+- **UI-27 (GUIDE)** Settings are one column at most about 720 px wide, the label above the field, the hint below, all on one edge (UI-05).
+- **UI-28 (GUIDE)** Nothing covers content: the page keeps room at the bottom as high as the pill, and no action floats over it on a phone.
+- **UI-29 (GUIDE)** No chart without data: a short sentence stands instead of an empty line.
+- **UI-30 (GUIDE)** The top bar holds the page's actions: title, at most ONE main action (an icon on a phone, a button with text on a computer), "⋮" for the others, then the profile; a phone also has the page's search as an icon that opens the field, a sub page has the way back first (on a computer too), at most three buttons on the right of a phone. While rows are chosen the bar becomes the selection bar (clear, "n selected", the actions as icons, the rest behind "⋮"). An app writes `new ActionBar(...)` and the frame places it.
+- **UI-31 (GUIDE)** Every kind of item has the same screens: a list page (LIST-01, UI-17 to UI-20) and ONE page that creates, edits and deletes an item (the item page of UI-22). Its actions stand in one row from positive to negative (save, other actions, cancel), each with its icon (KIT-03); Delete stands apart at the far end, never next to Save. Areas of one item are tabs (UI-11); a field that does not fit the chosen type is hidden, not greyed out. A small item (about five fields or fewer, no areas) is created and edited in a dialog (DIALOG-01) over its list.
 
 ## DOC: the README
 
