@@ -12,6 +12,7 @@
 # base-lift/<tag> from origin/dev, sync-base.sh --tag, one commit "Base <tag>", check-gh. Green: when origin/dev is still an ancestor, push the branch
 # to dev (a fast-forward, never forced) and delete the remote branch; when dev moved, merge origin/dev once, check again, try again. A conflict or a red run
 # is "red": the remote branch stays and the run URL is recorded. --dry-run does the clone, the skips and the sync only, pushes nothing, writes no report.
+# When check-gh cannot start the app's workflow (no workflow_dispatch, or none named build), the checks of a pull request base-lift/<tag> -> dev decide.
 # Several apps run at once (--jobs, default 2), each at nice 10.
 # Reports (outside the repository, ${LIFT_REPORT:-~/projects/handover}): lift-<tag>.md (repo | status | reason | commit on dev | run URL) and
 # lift-<tag>.rollout (only the green: "repo commit").
@@ -62,6 +63,23 @@ run_check() {
   check_rc=$?
   run_url="$(grep -oE 'GitHub run [^ )]+' <<< "$out" | tail -1 | sed 's/^GitHub run //')"
   printf '%s\n' "$out" > "$dir.check.log"
+  # many apps' workflows cannot be started by hand (no workflow_dispatch, or no workflow named build): then the checks of a pull request into dev decide
+  if [ "$check_rc" -eq 2 ] && [ -z "${LIFT_CHECK_CMD:-}" ] && grep -q "gh workflow run" <<< "$out"; then pr_check; fi
+}
+
+# the checks of a pull request base-lift/<tag> -> dev (opened once, reused after a merge of dev); sets check_rc (0 green, 1 red, 2 no checks) and run_url
+pr_check() {
+  local pr out
+  git push -q -u origin HEAD >/dev/null 2>&1 || { check_rc=2; return; }
+  pr="$(gh pr list -R "$full" --head "base-lift/$tag" --state open --json number --jq '.[0].number // empty' 2>/dev/null)"
+  [ -n "$pr" ] || pr="$(gh pr create -R "$full" --base dev --head "base-lift/$tag" --title "Base $tag" \
+    --body "The base lifted to $tag by scripts/lift-apps.sh of the base. When the checks are green the branch is fast-forwarded into dev, which closes this pull request." 2>/dev/null | grep -oE '[0-9]+$')"
+  [ -n "$pr" ] || { check_rc=2; return; }
+  run_url="$(gh pr view "$pr" -R "$full" --json url --jq .url 2>/dev/null)"
+  sleep 30      # the runs of the push register first
+  out="$(gh pr checks "$pr" -R "$full" --watch --fail-fast --interval 30 2>&1)"; check_rc=$?
+  printf '%s\n' "$out" >> "$dir.check.log"
+  if grep -q "no checks reported" <<< "$out"; then check_rc=2; elif [ "$check_rc" -ne 0 ]; then check_rc=1; fi
 }
 
 # lift_one <owner/repo> <notrailer 0|1>: writes <result dir>/<repo>.res = "repo|status|reason|commit|url"
@@ -79,6 +97,8 @@ lift_one() {
   if [ "${old%%.*}" != "$tagmajor" ]; then status=skipped; reason="base major differs ($old, tag $tag)"; finish; return; fi
   if [ "$old" = "$tagver" ]; then status=skipped; reason="already at $tag"; finish; return; fi
   git checkout -q -b "base-lift/$tag" origin/dev
+  # a lift branch of an earlier run of this tag is this script's own: it is made anew (its pull request, if any, closes with it)
+  [ "$dry" -eq 1 ] || [ -z "$(git ls-remote --heads origin "base-lift/$tag")" ] || git push -q origin --delete "base-lift/$tag" >/dev/null 2>&1
   if ! out="$(nice -n 10 "$here/sync-base.sh" "$dir" --tag "$tag" 2>&1)"; then
     if grep -q "were changed in the app" <<< "$out"; then status=blocked; reason="base files edited"; else status=red; reason="sync failed: $(tail -1 <<< "$out")"; fi
     finish; return
