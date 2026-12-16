@@ -244,6 +244,29 @@ public class GuidedSetupPersonTests
     }
 
     [Fact]
+    public async Task A_step_with_its_own_form_has_one_button_its_page_and_its_card_carry_no_done_press()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Setup = [
+                new("form", new Localized("Fill the form"), null, "/overview", false, _ => ValueTask.FromResult(false)) { Scope = SetupScope.Person, HasForm = true },
+                new("look", new Localized("Look around"), null, "/overview", false, null) { Scope = SetupScope.Person },
+            ],
+        });
+        var mia = await kit.AddPersonAsync("mia", "member");
+        // the card of a form step: only "Open"; the page opened from it: only the way back, its own form is the "weiter"
+        var card = await kit.VisitAsync("/setup/steps?step=form", mia);
+        Assert.DoesNotContain("value=\"done\"", card.Html);
+        var page = StartAppKit.Plain((await kit.VisitAsync("/overview?setup=form", mia)).Html);
+        Assert.Contains("Setup · Step 1 of 2: Fill the form", page);
+        Assert.DoesNotContain("Done, next", page);
+        // a step without a form keeps the press on both
+        Assert.Contains("value=\"done\"", (await kit.VisitAsync("/setup/steps?step=look", mia)).Html);
+        Assert.Contains("Done, next", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=look", mia)).Html));
+    }
+
+    [Fact]
     public async Task The_banner_reuses_the_view_for_30_seconds_but_a_press_shows_the_new_state_at_once()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

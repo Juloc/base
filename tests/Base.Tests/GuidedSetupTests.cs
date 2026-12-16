@@ -69,6 +69,7 @@ public class GuidedSetupTests
             Assert.Contains("lower-case", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step(key)])).Message);
         foreach (var text in new[] { new Localized(""), new Localized("Fine", " ") })
             Assert.Contains("Text", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one") with { Text = text }])).Message);
+        Assert.Contains("HasForm", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one") with { HasForm = true, Done = null }])).Message);     // nothing could ever mark it done
         foreach (var link in new[] { "people", "//example.com/x", "https://example.com/", "/a\\b" })
             Assert.Contains("Link", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one", link: link)])).Message);
     }
