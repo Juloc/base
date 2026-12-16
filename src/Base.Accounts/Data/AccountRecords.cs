@@ -21,7 +21,17 @@ public sealed record AccountOptions(string Issuer, TimeSpan? ImportValidFor = nu
 }
 
 /// <summary><c>DeviceToken</c>: the token of a device the person asked to remember (AUTH-18); it goes into its own cookie, nowhere else, and is never logged.</summary>
-public sealed record SignedIn(string User, string[] Roles, string Token, int RecoveryLeft, string? DeviceToken = null);
+/// <c>AdminNotice</c>: the person holds the admin role and signed in with a password alone, without a passkey or an authenticator (<see cref="AdminHint"/>, decision 789): the first page after the sign-in says so once, as a notice and never a block.
+public sealed record SignedIn(string User, string[] Roles, string Token, int RecoveryLeft, string? DeviceToken = null, bool AdminNotice = false);
+
+/// <summary>
+/// When an administrator is told that a password alone guards the account (decision 789): the person holds the admin role, has a password and has neither a passkey nor an authenticator. A notice on the account page and once on the first page after a sign-in, never a block.
+/// </summary>
+public static class AdminHint
+{
+    public static bool Applies(IEnumerable<string> roles, bool hasPassword, bool hasPasskey, bool hasAuthenticator) =>
+        hasPassword && !hasPasskey && !hasAuthenticator && roles.Contains(Roles.Admin, StringComparer.Ordinal);
+}
 
 /// <summary>
 /// The password was right and the person has an authenticator. Either no session yet and the code is asked for (<c>StepToken</c> goes into the cookie of the step, AUTH-06, decision 417, nowhere else, and is never logged), or the device is remembered

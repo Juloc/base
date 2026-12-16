@@ -184,7 +184,9 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
             var alone = await sessions.CreateAsync(user.Id, ip, userAgent, ct, confirmedAt: now);
             log.LogInformation("Signed in: {User} from {Ip} (password only)", user.Name, ip);
             await AuditAsync(user.Name, "login.ok", ip, "password only");
-            return new SignInBegun(null, new SignedIn(user.Name, user.Roles, alone, RecoveryCodes.Count));
+            // an administrator whose password is all there is gets a notice on the first page (decision 789): never a block
+            var notice = AdminHint.Applies(user.Roles, user.PasswordHash.Length > 0, await users.HasPasskeyAsync(user.Id, ct), hasAuthenticator: false);
+            return new SignInBegun(null, new SignedIn(user.Name, user.Roles, alone, RecoveryCodes.Count, AdminNotice: notice));
         }
         // a right password and a remembered device of THIS person (AUTH-18, decision 419): the code is not asked again; the session says so (its strength) and the history too. Only after the password is right, so nothing is told to a guesser.
         if (await devices.UseAsync(deviceToken, user.Id, now, ct))

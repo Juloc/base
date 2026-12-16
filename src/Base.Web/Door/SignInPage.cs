@@ -63,7 +63,7 @@ internal sealed class SignInPage(OpenerPaths openerPaths, ReadDoorState doorStat
         if (!result.Ok) return PageResult.Again(result.Error!);
         var next = RequestChecks.LocalOrNull(form.Get("next"));
         // the password was right and this person's remembered device came with it (AUTH-18): the session is made, the code is not asked again
-        if (result.Value.Done is { } done) return PageResult.SignedIn(next ?? "/", done.Token, done.RecoveryLeft <= 3 ? "auth.recovery_few" : null);
+        if (result.Value.Done is { } done) return PageResult.SignedIn(next ?? "/", done.Token, done.AdminNotice ? "account.admin_hint" : done.RecoveryLeft <= 3 ? "auth.recovery_few" : null);
         // an imported person (decision 757): the old password was right, so the second factor is set up in this very sign-in. The key and the recovery codes are shown once, as the answer to this post, with the form of the invitation's setup;
         // the step's token goes into its cookie, and the session comes only with the first code (SignInSetupPage)
         if (result.Value.Setup is { } setup)

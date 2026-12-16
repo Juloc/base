@@ -169,6 +169,10 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
             return true;
         }, ct);
 
+    /// <summary>Whether the person has at least one passkey.</summary>
+    public async Task<bool> HasPasskeyAsync(Guid id, CancellationToken ct = default) =>
+        await db.ScalarAsync<bool>("select exists (select 1 from passkeys where user_id = $1)", ct, id);
+
     // ---- Managing people (PeopleService decides; these are the statements) ----
 
     public async Task<IReadOnlyList<PersonRow>> ListAsync(CancellationToken ct = default) =>

@@ -84,6 +84,9 @@ internal sealed class AccountPage(ReadAccount read, Base.Web.Files.ReadFileUse r
             else
                 rows.Add(new ListRow(new Lead(Ic.Shield), new T("account.totp"), new RecoveryLeft(_recoveryLeft), new LinkButton("/account/authenticator", "account.totp_replace", ButtonKind.Outline)));
         }
+        // an administrator whose password is all there is: a notice, never a block (decision 789)
+        if (_local && AdminHint.Applies([_role], _hasPassword, _passkeys.Count > 0, !_noAuthenticator))
+            page.Add(new Card(null, new Notice("warn", new T("account.admin_hint")), new LinkButton("#passkeys", "account.admin_hint_add", ButtonKind.Outline) { IconName = Ic.Key }));
         page.Add(new HeadedCard("account.security", null, new RowList([.. rows])));
         // passkeys are for the accounts of this app: a person of the hub signs in and confirms there (AUTH-17)
         if (_local) page.Add(new PasskeysCard(_passkeys, passkeySite.Available, options.BaseApp.HasFlag(BasePageSet.Settings)));
