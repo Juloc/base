@@ -34,12 +34,11 @@ internal sealed class GuidedSetupPage(SetupFrame frame) : Page
         _current = SetupPlan.Next(_steps, _done, _state);
         _end = _current is null;
         // opening the page is beginning the setup: the banner and "Weiter" work from here on
-        if (!_state.Started) await frame.WriteAsync(_state with { Started = true }, c.Ct);
+        if (!_state.Started) await frame.UpdateAsync(st => st with { Started = true }, c.Ct);
     }
 
     public override async ValueTask<PageResult> Post(PageContext c, FormData form)
     {
-        var state = await frame.ReadAsync(c.Ct);
         var steps = frame.Steps;
         var key = form.Get("key");
         switch (form.Get("do"))
@@ -50,19 +49,18 @@ internal sealed class GuidedSetupPage(SetupFrame frame) : Page
                 // the check is asked again here: a press that came before the work was done (a stale page) moves nothing
                 var done = await frame.DoneAsync(c.Ct, key);
                 if (!done.Contains(key)) return PageResult.Redirect($"{SetupFrame.Address}?step={key}", "guide.not_done");
-                await frame.WriteAsync(state with { Started = true }, c.Ct);
+                await frame.UpdateAsync(st => st with { Started = true }, c.Ct);
                 return PageResult.Redirect(SetupFrame.Address);
             }
             case "skip":
             {
-                var next = SetupPlan.Skip(steps, state, key);
+                var next = await frame.UpdateAsync(st => SetupPlan.Skip(steps, st, key), c.Ct);
                 if (next is null) return PageResult.Fail(Error.Invalid("guide.no_skip", "This step cannot be skipped."));
-                await frame.WriteAsync(next, c.Ct);
                 return PageResult.Redirect(SetupFrame.Address);
             }
             case "dismiss":
             {
-                await frame.WriteAsync(state with { Dismissed = true }, c.Ct);
+                await frame.UpdateAsync(st => st.Hide(steps), c.Ct);
                 return PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("back")) ?? "/", "guide.hidden");
             }
             default:

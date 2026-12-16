@@ -67,6 +67,8 @@ public class GuidedSetupTests
         Assert.Contains("used twice", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one"), Step("one")])).Message);
         foreach (var key in new[] { "", "Upper", "with space", "under_score", "-dash" })
             Assert.Contains("lower-case", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step(key)])).Message);
+        foreach (var text in new[] { new Localized(""), new Localized("Fine", " ") })
+            Assert.Contains("Text", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one") with { Text = text }])).Message);
         foreach (var link in new[] { "people", "//example.com/x", "https://example.com/", "/a\\b" })
             Assert.Contains("Link", Assert.Throws<InvalidOperationException>(() => SetupPlan.Check([Step("one", link: link)])).Message);
     }
@@ -77,6 +79,18 @@ public class GuidedSetupTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var e = await Assert.ThrowsAsync<InvalidOperationException>(async () => { await using var kit = await StartAppKit.StartAsync(db, options: o => o with { Setup = [Step("same"), Step("same")] }); });
         Assert.Contains("used twice", e.Message);
+    }
+
+    /// <summary>A visit as a browser makes it when a person opens the page: it says so (a document), unlike a tool or a prefetch.</summary>
+    private static async Task<(HttpResponseMessage Response, string Html)> OpenAsync(StartAppKit kit, string url, TestPerson who, params (string Name, string Value)[] headers)
+    {
+        var req = kit.Get(url, who.Token);
+        req.Headers.Add("Sec-Fetch-Dest", "document");
+        req.Headers.Add("Sec-Fetch-Mode", "navigate");
+        req.Headers.Add("Accept-Language", "en");
+        foreach (var (name, value) in headers) req.Headers.Add(name, value);
+        var response = await kit.Client.SendAsync(req, TestContext.Current.CancellationToken);
+        return (response, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 
     private sealed class Flags { public volatile bool AlphaDone; }
@@ -110,10 +124,10 @@ public class GuidedSetupTests
         Assert.Equal(HttpStatusCode.Forbidden, noToken.StatusCode);
 
         // the administrator is sent to the setup once, from the home; the member never
-        var home = await kit.VisitAsync("/", admin);
+        var home = await OpenAsync(kit, "/", admin);
         Assert.Equal(HttpStatusCode.SeeOther, home.Response.StatusCode);
         Assert.Equal("/setup/steps", StartAppKit.Location(home.Response));
-        var again = await kit.VisitAsync("/", admin);
+        var again = await OpenAsync(kit, "/", admin);
         Assert.Equal(HttpStatusCode.OK, again.Response.StatusCode);
         Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain(again.Html));
         var memberHome = await kit.VisitAsync("/", member);
@@ -171,7 +185,7 @@ public class GuidedSetupTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         var (kit, _, admin, _) = await StartAsync(db);
         await using var _ = kit;
-        await kit.VisitAsync("/", admin);
+        await OpenAsync(kit, "/", admin);
         var shown = await kit.VisitAsync("/", admin);
         Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain(shown.Html));
         var hide = await kit.SendFormAsync("/setup/steps", admin, ("do", "dismiss"), ("back", "/"));
@@ -181,5 +195,121 @@ public class GuidedSetupTests
         // an address that is no path of this server falls back to the home
         var away = await kit.SendFormAsync("/setup/steps", admin, ("do", "dismiss"), ("back", "https://example.com/"));
         Assert.Equal("/", StartAppKit.Location(away.Response));
+    }
+
+    [Fact]
+    public void A_hidden_banner_comes_back_for_a_step_the_app_declared_later()
+    {
+        SetupStep[] before = [Step("a"), Step("b")];
+        SetupStep[] after = [Step("a"), Step("b"), Step("c")];
+        var hidden = SetupState.None.Hide(before);
+        Assert.True(hidden.HiddenFor(before));
+        Assert.False(hidden.HiddenFor(after));
+        Assert.True(SetupPlan.Parse(SetupPlan.ToJson(hidden), after).HiddenFor(before));
+        Assert.True(SetupPlan.Parse("""{"started":true,"dismissed":true}""", after).HiddenFor(after));       // written without the keys: hidden for all
+    }
+
+    [Fact]
+    public async Task A_hanging_and_a_throwing_check_do_not_stop_the_page_or_the_banner()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Setup =
+            [
+                new("hang", new Localized("Hang"), null, "/x", true, _ => new ValueTask<bool>(new TaskCompletionSource<bool>().Task)),
+                new("boom", new Localized("Boom"), null, "/x", true, _ => throw new InvalidOperationException("made up")),
+                new("fine", new Localized("Fine"), null, "/x", true, _ => ValueTask.FromResult(true)),
+            ],
+        });
+        var admin = await kit.AddPersonAsync("root", "admin");
+        await OpenAsync(kit, "/", admin);
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var home = await kit.VisitAsync("/", admin);
+        Assert.Equal(HttpStatusCode.OK, home.Response.StatusCode);
+        Assert.Contains("Setup: 1 of 3 done", StartAppKit.Plain(home.Html));
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(8), "the checks run together and none holds the page longer than its limit");
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps", admin)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_prefetch_a_tool_and_a_frame_do_not_start_the_setup_and_a_failing_write_still_shows_the_home()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, admin, _) = await StartAsync(db);
+        await using var _ = kit;
+        Task<long> Rows() => db.ScalarAsync<long>("select count(*) from instance_settings where key = 'base.setup'");
+
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/", admin)).Response.StatusCode);                                   // says nothing: no visit
+        Assert.Equal(HttpStatusCode.OK, (await OpenAsync(kit, "/", admin, ("Sec-Purpose", "prefetch;prerender"))).Response.StatusCode);
+        var frame = kit.Get("/", admin.Token);
+        frame.Headers.Add("Sec-Fetch-Dest", "iframe"); frame.Headers.Add("Sec-Fetch-Mode", "navigate"); frame.Headers.Add("Sec-Fetch-Site", "same-origin");
+        Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(frame, TestContext.Current.CancellationToken)).StatusCode);
+        Assert.Equal(0, await Rows());
+
+        // the write fails: the home page is shown, nothing is marked, the next visit tries again
+        await db.ExecAsync("create function no_setup_write() returns trigger language plpgsql as $$ begin if new.key = 'base.setup' then raise exception 'made up'; end if; return new; end $$");
+        await db.ExecAsync("create trigger no_setup_write before insert or update on instance_settings for each row execute function no_setup_write()");
+        Assert.Equal(HttpStatusCode.OK, (await OpenAsync(kit, "/", admin)).Response.StatusCode);
+        Assert.Equal(0, await Rows());
+        await db.ExecAsync("drop trigger no_setup_write on instance_settings");
+        Assert.Equal(HttpStatusCode.SeeOther, (await OpenAsync(kit, "/", admin)).Response.StatusCode);
+        Assert.Equal(1, await Rows());
+    }
+
+    [Fact]
+    public async Task A_dialog_fetch_and_a_probe_carry_no_banner()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, admin, _) = await StartAsync(db);
+        await using var _ = kit;
+        await OpenAsync(kit, "/", admin);
+        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
+        var dialog = kit.Get("/", admin.Token);
+        dialog.Headers.Add("X-Base-Dialog", "1");
+        Assert.DoesNotContain("Setup: ", StartAppKit.Plain(await (await kit.Client.SendAsync(dialog, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+        var probe = kit.Get("/", admin.Token);
+        probe.Headers.Add("X-Base-Probe", "1");
+        Assert.DoesNotContain("Setup: ", StartAppKit.Plain(await (await kit.Client.SendAsync(probe, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task Two_administrators_pressing_at_once_do_not_lose_each_others_skip()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Setup = [new("one", new Localized("One"), null, "/x", true, _ => ValueTask.FromResult(false)), new("two", new Localized("Two"), null, "/x", true, _ => ValueTask.FromResult(false)), new("three", new Localized("Three"), null, "/x", true, _ => ValueTask.FromResult(false))],
+        });
+        var a = await kit.AddPersonAsync("root", "admin");
+        var b = await kit.AddPersonAsync("ann", "admin");
+        await Task.WhenAll(kit.SendFormAsync("/setup/steps", a, ("do", "skip"), ("key", "one")), kit.SendFormAsync("/setup/steps", b, ("do", "skip"), ("key", "two")), kit.SendFormAsync("/setup/steps", a, ("do", "skip"), ("key", "three")));
+        var json = await db.ScalarAsync<string>("select value::text from instance_settings where key = 'base.setup'");
+        foreach (var key in new[] { "one", "two", "three" }) Assert.Contains($"\"{key}\"", json);
+    }
+
+    [Fact]
+    public async Task A_step_declared_after_the_banner_was_hidden_brings_it_back()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        TestPerson admin;
+        var (kit, _, first, _) = await StartAsync(db);
+        admin = first;
+        await using (kit)
+        {
+            await OpenAsync(kit, "/", admin);
+            await kit.SendFormAsync("/setup/steps", admin, ("do", "dismiss"), ("back", "/"));
+            Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
+        }
+        await using var again = await StartAppKit.StartAsync(db, options: o => o with
+        {
+            Setup =
+            [
+                new("alpha", new Localized("Alpha job"), null, "/settings", false, _ => ValueTask.FromResult(false)),
+                new("beta", new Localized("Beta job"), null, "/people", true, _ => ValueTask.FromResult(false)),
+                new("gamma", new Localized("Gamma job"), null, "/people", true, _ => ValueTask.FromResult(false)),
+            ],
+        });
+        Assert.Contains("Setup: 0 of 3 done", StartAppKit.Plain((await again.VisitAsync("/", admin)).Html));
     }
 }

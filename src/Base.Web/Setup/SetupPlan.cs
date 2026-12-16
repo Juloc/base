@@ -4,9 +4,16 @@ using System.Text.RegularExpressions;
 namespace Base.Web;
 
 /// <summary>What is stored of the guided setup (the installation setting <see cref="SetupPlan.SettingKey"/>): whether an administrator has begun it, whether the banner was hidden and which steps were put off.</summary>
-public sealed record SetupState(bool Started, bool Dismissed, IReadOnlyList<string> Skipped)
+/// <param name="DismissedKeys">The keys of the steps the app declared when the banner was hidden; null when the state was written without them (then the hiding counts for every step). A step the app declares later brings the banner back.</param>
+public sealed record SetupState(bool Started, bool Dismissed, IReadOnlyList<string> Skipped, IReadOnlyList<string>? DismissedKeys = null)
 {
     public static readonly SetupState None = new(false, false, []);
+
+    /// <summary>Whether the banner is hidden: it was hidden and the app has declared no step since that the person had not seen.</summary>
+    public bool HiddenFor(IReadOnlyList<SetupStep> steps) => Dismissed && (DismissedKeys is null || steps.All(s => DismissedKeys.Contains(s.Key)));
+
+    /// <summary>The state with the banner hidden for the steps declared now.</summary>
+    public SetupState Hide(IReadOnlyList<SetupStep> steps) => this with { Dismissed = true, DismissedKeys = [.. steps.Select(s => s.Key)] };
 }
 
 /// <summary>
@@ -34,6 +41,7 @@ public static partial class SetupPlan
             if (s.Key is null || !KeyPattern().IsMatch(s.Key)) throw new InvalidOperationException($"Setup step '{s.Key}': a key of lower-case letters, digits and dashes (at most 40).");
             if (!seen.Add(s.Key)) throw new InvalidOperationException($"Setup step '{s.Key}': the key is used twice; every step needs its own.");
             if (s.Title is null || string.IsNullOrWhiteSpace(s.Title.En)) throw new InvalidOperationException($"Setup step '{s.Key}' needs a title.");
+            if (s.Text is { } text && (string.IsNullOrWhiteSpace(text.En) || (text.De is not null && string.IsNullOrWhiteSpace(text.De)))) throw new InvalidOperationException($"Setup step '{s.Key}': Text is empty in English or German; give a text in both or leave Text null.");
             if (s.Done is null) throw new InvalidOperationException($"Setup step '{s.Key}' needs a Done check.");
             if (s.Link is null || !s.Link.StartsWith('/') || s.Link.StartsWith("//", StringComparison.Ordinal) || s.Link.Contains('\\') || s.Link.Any(char.IsControl))
                 throw new InvalidOperationException($"Setup step '{s.Key}': Link is a path of this app (one slash at the start).");
@@ -54,12 +62,15 @@ public static partial class SetupPlan
             if (root.TryGetProperty("skipped", out var list) && list.ValueKind == JsonValueKind.Array)
                 foreach (var item in list.EnumerateArray())
                     if (item.ValueKind == JsonValueKind.String && item.GetString() is { } key && !skipped.Contains(key) && steps.Any(s => s.Key == key && s.MaySkip)) skipped.Add(key);
-            return new SetupState(Flag("started"), Flag("dismissed"), skipped);
+            List<string>? seen = null;
+            if (root.TryGetProperty("dismissedKeys", out var keys) && keys.ValueKind == JsonValueKind.Array)
+                seen = [.. keys.EnumerateArray().Where(k => k.ValueKind == JsonValueKind.String).Select(k => k.GetString()!).Take(MaxSteps * 4)];
+            return new SetupState(Flag("started"), Flag("dismissed"), skipped, seen);
         }
         catch (JsonException) { return SetupState.None; }
     }
 
-    public static string ToJson(SetupState state) => JsonSerializer.Serialize(new { started = state.Started, dismissed = state.Dismissed, skipped = state.Skipped });
+    public static string ToJson(SetupState state) => JsonSerializer.Serialize(new { started = state.Started, dismissed = state.Dismissed, skipped = state.Skipped, dismissedKeys = state.DismissedKeys });
 
     /// <summary>The first step that is neither done nor skipped; null when none is left.</summary>
     public static SetupStep? Next(IReadOnlyList<SetupStep> steps, IReadOnlySet<string> done, SetupState state) =>

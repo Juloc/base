@@ -266,7 +266,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         }
 
         // the guided setup (decision 792): an administrator who opens the home of an app with steps for the first time is led into it, once
-        if (setup is not null && caller is not null && !isPart && !info.IsPublic && ctx.Request.Path == "/" && RequestChecks.IsTopLevelNavigation(ctx.Request) && await setup.FirstVisitAsync(scope, caller, ct) is { } first)
+        if (setup is not null && caller is not null && !isPart && !info.IsPublic && ctx.Request.Path == "/" && IsRealVisit(ctx.Request) && await setup.FirstVisitAsync(scope, caller, ct) is { } first)
         {
             SeeOther(ctx, scope, first, t0, t1);
             return;
@@ -522,7 +522,7 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         if (body.DesktopFrame is { } desktop) DesktopAnswer(ctx, scope, desktop);
         // the banner of the guided setup (decision 792) is asked before the writer exists: only the frame of a signed-in person, never a window of the desk or a part
         IComponent? banner = null;
-        if (setup is not null && !isPart && caller is not null && shell is not null && !body.IsBare && !body.IsDoor && body.DesktopFrame is null && !InDeskWindow(ctx))
+        if (setup is not null && !isPart && caller is not null && shell is not null && !body.IsBare && !body.IsDoor && body.DesktopFrame is null && !InDeskWindow(ctx) && !ctx.Request.Headers.ContainsKey(DialogHeader) && !ctx.Request.Headers.ContainsKey(ProbeHeader))
             banner = await setup.BannerAsync(scope, caller, ctx.Request.Path.ToString(), RequestChecks.LocalOrNull(ctx.Request.Path.ToUriComponent() + ctx.Request.QueryString.ToUriComponent()) ?? "/", ctx.RequestAborted);
         using var content = new PooledBuffer(16 * 1024);
         using var head = new PooledBuffer(2048);
@@ -730,6 +730,10 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
     }
 
     /// <summary>The request header of a fetch made by the dialog script; <c>X-Base-Probe</c> asks for a page without reading the hint.</summary>
+    /// <summary>A person opening a page: the browser says so (a document, not a prefetch, a prerender, a frame or a fetch). A request that says nothing is no visit: a tool or a link checker must not start the guided setup.</summary>
+    private static bool IsRealVisit(HttpRequest request) =>
+        RequestChecks.IsSilentCandidate(request) && request.Headers.TryGetValue("Sec-Fetch-Dest", out var dest) && dest.ToString() == "document" && !request.Headers.ContainsKey(DialogHeader) && !request.Headers.ContainsKey(ProbeHeader);
+
     internal const string DialogHeader = "X-Base-Dialog", ProbeHeader = "X-Base-Probe";
 
     /// <summary>A 302 to another server (<see cref="PageContext.Away"/>, a get): the silent sign-in through the hub (decision 758).</summary>

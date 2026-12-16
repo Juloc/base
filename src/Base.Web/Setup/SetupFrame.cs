@@ -23,21 +23,50 @@ internal sealed class SetupFrame(BaseAppOptions options, SettingsStore store, IS
     public async ValueTask<SetupState> ReadAsync(CancellationToken ct) =>
         SetupPlan.Parse((await store.GetInstanceAsync(ct)).GetValueOrDefault(SetupPlan.SettingKey), Steps);
 
-    public async ValueTask WriteAsync(SetupState state, CancellationToken ct) => await store.SetInstanceAsync(SetupPlan.SettingKey, SetupPlan.ToJson(state), ct);
+    private readonly SemaphoreSlim _lock = new(1, 1);
 
-    /// <summary>The keys of the steps whose check says done now. A check that throws counts as not done (and is logged by type only).</summary>
+    /// <summary>How long a Done check may take (a slower one counts as not done, so a hanging check never holds a page).</summary>
+    public static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Reads the state, lets <paramref name="change"/> make the new one and writes it, one at a time in this process, so two administrators who press at once do not lose each other's skip or hide. A null from <paramref name="change"/> writes nothing.
+    /// Returns what was written, or null when the change refused.
+    /// </summary>
+    public async ValueTask<SetupState?> UpdateAsync(Func<SetupState, SetupState?> change, CancellationToken ct)
+    {
+        await _lock.WaitAsync(ct);
+        try
+        {
+            var next = change(await ReadAsync(ct));
+            if (next is not null) await store.SetInstanceAsync(SetupPlan.SettingKey, SetupPlan.ToJson(next), ct);
+            return next;
+        }
+        finally { _lock.Release(); }
+    }
+
+    /// <summary>The keys of the steps whose check says done now. The checks run at the same moment, each with its own scope and at most <see cref="CheckTimeout"/>; a check that throws or is too slow counts as not done (logged by type only).</summary>
     public async ValueTask<IReadOnlySet<string>> DoneAsync(CancellationToken ct, string? onlyKey = null)
     {
-        var done = new HashSet<string>(StringComparer.Ordinal);
-        await using var call = new PlatformCall(root, ct, "127.0.0.1");
-        foreach (var step in Steps)
+        var steps = Steps.Where(s => onlyKey is null || s.Key == onlyKey).ToList();
+        var results = await Task.WhenAll(steps.Select(step => CheckAsync(step, ct)));
+        return steps.Where((_, i) => results[i]).Select(s => s.Key).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private async Task<bool> CheckAsync(SetupStep step, CancellationToken ct)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(CheckTimeout);
+        try
         {
-            if (onlyKey is not null && step.Key != onlyKey) continue;
-            try { if (await step.Done(call)) done.Add(step.Key); }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception e) { log.LogWarning("Setup step {Step}: the Done check failed ({Type}); it counts as not done.", step.Key, e.GetType().Name); }
+            await using var call = new PlatformCall(root, limit.Token, "127.0.0.1");
+            return await step.Done(call).AsTask().WaitAsync(CheckTimeout, ct);
         }
-        return done;
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            log.LogWarning("Setup step {Step}: the Done check failed or was too slow ({Type}); it counts as not done.", step.Key, e.GetType().Name);
+            return false;
+        }
     }
 
     private static bool IsAdmin(RequestScope scope) => scope.Allows(BasePermissions.Settings);
@@ -45,25 +74,51 @@ internal sealed class SetupFrame(BaseAppOptions options, SettingsStore store, IS
     public async ValueTask<string?> FirstVisitAsync(RequestScope scope, Caller caller, CancellationToken ct)
     {
         if (_settled || Steps.Count == 0 || !IsAdmin(scope)) return null;
-        var state = await ReadAsync(ct);
-        if (state.Started || state.Dismissed) { _settled = true; return null; }
-        await WriteAsync(state with { Started = true }, ct);
-        _settled = true;
-        return Address;
+        try
+        {
+            var first = false;
+            var written = await UpdateAsync(state =>
+            {
+                if (state.Started || state.Dismissed) return null;
+                first = true;
+                return state with { Started = true };
+            }, ct);
+            if (!first) { _settled = true; return null; }
+            _settled = written is not null;
+            return Address;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            log.LogWarning("Setup: the first visit could not be marked ({Type}); the home page is shown.", e.GetType().Name);
+            return null;
+        }
     }
 
     public async ValueTask<IComponent?> BannerAsync(RequestScope scope, Caller caller, string path, string here, CancellationToken ct)
     {
         if (Steps.Count == 0 || !IsAdmin(scope) || path.StartsWith(Address, StringComparison.OrdinalIgnoreCase)) return null;
-        var state = await ReadAsync(ct);
-        if (!state.Started || state.Dismissed) return null;
-        var done = await DoneAsync(ct);
-        if (SetupPlan.Finished(Steps, done, state)) return null;
-        return new El(Tag.Div, new Notice("",
+        try
+        {
+            var state = await ReadAsync(ct);
+            if (!state.Started || state.HiddenFor(Steps)) return null;
+            var done = await DoneAsync(ct);
+            if (SetupPlan.Finished(Steps, done, state)) return null;
+            return Banner(done, here);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            log.LogWarning("Setup: the banner could not be made ({Type}); the page is shown without it.", e.GetType().Name);
+            return null;
+        }
+    }
+
+    private El Banner(IReadOnlySet<string> done, string here) =>
+        new El(Tag.Div, new Notice("",
             new Say("guide.banner", ("n", SetupPlan.DoneCount(Steps, done).ToString(System.Globalization.CultureInfo.InvariantCulture)), ("m", Steps.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))),
             new El(Tag.Div,
                 new LinkButton(Address, "guide.banner_go", ButtonKind.Tonal) { IconName = Ic.Right, Mini = true },
                 new Form(Address, new HiddenField("do", DismissDo), new HiddenField("back", here), new Button("guide.banner_hide", ButtonKind.Quiet) { })
                 { Layout = "" }).Class("cluster"))).Class("setup-banner");
-    }
 }
