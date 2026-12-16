@@ -104,7 +104,7 @@ public sealed class VendorTests
     [Page("/probe-frames", PageAttribute.Public)]
     public sealed class FramesProbe : Page
     {
-        public override ValueTask Load(PageContext c) { c.FrameWidgetsOf(["https://caddy.example.com", "javascript:alert(1)", "https://caddy.example.com", "http://192.0.2.7:8080", null]); return ValueTask.CompletedTask; }
+        public override ValueTask Load(PageContext c) { c.FrameWidgetsOf(["https://caddy.example.com", "javascript:alert(1)", "https://caddy.example.com", "http://other.example:8080", null]); return ValueTask.CompletedTask; }
         public override void Define(PageBody page) { page.Title("settings.title"); }
     }
 
