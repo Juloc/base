@@ -69,7 +69,7 @@ owner/quiet notrailer
 owner/priv
 owner/nodev
 L
-export LIFT_REMOTE_BASE="file://$remote" LIFT_VISIBILITY_CMD="$tmp/vis.sh" LIFT_CHECK_CMD="$tmp/check.sh" LIFT_TEST_DIR="$tmp" XDG_CACHE_HOME="$tmp/cache" LIFT_REPORT="$tmp/report"
+export LIFT_AUTHOR_NAME=Juloc LIFT_AUTHOR_EMAIL=juloc@example.com LIFT_REMOTE_BASE="file://$remote" LIFT_VISIBILITY_CMD="$tmp/vis.sh" LIFT_CHECK_CMD="$tmp/check.sh" LIFT_TEST_DIR="$tmp" XDG_CACHE_HOME="$tmp/cache" LIFT_REPORT="$tmp/report"
 L="$repo/scripts/lift-apps.sh"
 rm="$tmp/report"
 

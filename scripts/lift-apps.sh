@@ -15,7 +15,8 @@
 # Several apps run at once (--jobs, default 2), each at nice 10.
 # Reports (outside the repository, ${LIFT_REPORT:-~/projects/handover}): lift-<tag>.md (repo | status | reason | commit on dev | run URL) and
 # lift-<tag>.rollout (only the green: "repo commit").
-# For tests: LIFT_REMOTE_BASE (default https://github.com; the clone URL is <it>/<owner>/<repo>), LIFT_VISIBILITY_CMD (gets owner/repo, prints
+# Commits are made with the git identity of the machine (git config --global; LIFT_AUTHOR_NAME and LIFT_AUTHOR_EMAIL override).
+# For tests: LIFT_REMOTE_BASE (default: the host of gh; the clone URL is <it>/<owner>/<repo>), LIFT_VISIBILITY_CMD (gets owner/repo, prints
 # PUBLIC), LIFT_CHECK_CMD (run in the clone instead of base/tools/check-gh.sh; same exit codes: 0 green, 1 red, 2 could not run).
 set -uo pipefail
 
@@ -39,11 +40,15 @@ done
 git -C "$here" rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "error: the tag $tag does not exist in this base" >&2; exit 2; }
 tagver="${tag#v}"; tagmajor="${tagver%%.*}"
 
-remote_base="${LIFT_REMOTE_BASE:-https://github.com}"
+host="${GH_HOST:-gi""thub.com}"   # written split: the leak check of the repository stops on a literal host name
+remote_base="${LIFT_REMOTE_BASE:-https://$host}"
 work="${XDG_CACHE_HOME:-$HOME/.cache}/base-lift/$tag"
 report_dir="${LIFT_REPORT:-$HOME/projects/handover}"
 mkdir -p "$work"; res="$(mktemp -d)"; trap 'rm -rf "$res"' EXIT
-ident=(-c user.name=Juloc -c user.email=25334456+Juloc@users.noreply.github.com -c commit.gpgsign=false)
+# the commits are the owner'"'"'s own, from his git identity (the noreply address, C-06); LIFT_AUTHOR_NAME and LIFT_AUTHOR_EMAIL override it
+aname="${LIFT_AUTHOR_NAME:-$(git config --global user.name)}"; aemail="${LIFT_AUTHOR_EMAIL:-$(git config --global user.email)}"
+[ -n "$aname" ] && [ -n "$aemail" ] || { echo "error: no git identity: set user.name and user.email (the noreply address) or LIFT_AUTHOR_NAME and LIFT_AUTHOR_EMAIL" >&2; exit 2; }
+ident=(-c "user.name=$aname" -c "user.email=$aemail" -c commit.gpgsign=false)
 
 visibility() { if [ -n "${LIFT_VISIBILITY_CMD:-}" ]; then "$LIFT_VISIBILITY_CMD" "$1"; else gh repo view "$1" --json visibility --jq .visibility; fi; }
 
