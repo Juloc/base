@@ -450,20 +450,17 @@ public class InstallLinkTests
     // ---- only a fresh app ----
 
     [Fact]
-    public async Task An_app_that_has_an_account_ignores_the_file_deletes_it_and_does_not_call_the_hub()
+    public async Task An_app_with_an_account_that_cannot_sign_in_yet_is_linked_for_the_first_time_and_the_person_stays()
     {
         await using var w = await World.CreateAsync(db => Task.CompletedTask);       // migrated, then a person
-        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])");
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', false, array['admin'])");
         await w.RunAsync(World.FileText(w.Hub));
         Assert.False(File.Exists(w.FilePath));
-        Assert.Empty(w.Hub.InstallRequests);
-        Assert.Equal(0, await w.ConnectionsAsync());
-        Assert.Equal(0, await w.HubSettingsAsync());
-        Assert.Contains("has an account or a connection already", w.Kit.Logs.All);
-        // even an account that cannot sign in yet counts: the app is no longer fresh
-        await w.Db.ExecAsync("update users set totp_confirmed = false");
-        await w.RunAsync(World.FileText(w.Hub));
-        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Single(w.Hub.InstallRequests);
+        Assert.Equal(1, await w.ConnectionsAsync());                                  // linked (decision 779); even an account that cannot sign in yet is a person who stays
+        Assert.Equal(1, await w.PeopleAsync());
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'connect.install'"));
+        Assert.Equal(1, await w.CountAsync("select count(*) from account_audit where event = 'install.firstlink'"));
     }
 
     [Fact]
@@ -478,8 +475,8 @@ public class InstallLinkTests
         Assert.Equal(0, await w.ConnectionsAsync());
         await w.Db.ExecAsync("delete from instance_settings");
 
-        // a connection row (to anything)
-        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://calendar.example', 'app', 'calendar', 'https://calendar.example', array['demo.read'], now())");
+        // a connection row of another kind at the hub's own address
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://hub.example', 'app', 'hub', 'https://hub.example', array['demo.read'], now())");
         await w.RunAsync(World.FileText(w.Hub));
         Assert.False(File.Exists(w.FilePath));
         Assert.Empty(w.Hub.InstallRequests);
@@ -732,14 +729,10 @@ public class InstallLinkTests
     }
 
     [Fact]
-    public async Task An_app_with_accounts_and_no_connection_to_a_hub_still_refuses_the_file_and_a_connection_without_a_key_is_not_live()
+    public async Task A_hub_address_connected_in_another_way_is_refused_and_a_connection_without_a_key_is_not_live()
     {
         await using var w = await World.CreateAsync(db => Task.CompletedTask);
         await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])");
-        await w.RunAsync(World.FileText(w.Hub));
-        Assert.Empty(w.Hub.InstallRequests);
-        Assert.Contains("this app has an account or a connection already, and none to this hub", w.Kit.Logs.All);
-        Assert.Equal(0, await w.ConnectionsAsync());
 
         // a hub of the file's origin stored in another way: refused, with its own word
         await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://hub.example', 'app', 'hub', 'https://hub.example', array['demo.read'], now())");
@@ -827,19 +820,229 @@ public class InstallLinkTests
         Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event = 'install.relink'"));
     }
 
+    // ---- the first link of an app that has people and no connection (decision 779) ----
+
+    /// <summary>A running app that was set up by hand: a local administrator with a session and a passkey, a local member, a passkey address, and no connection of any kind.</summary>
+    private static async Task<World> LocalAsync(bool address = true)
+    {
+        var w = await World.CreateAsync(db => Task.CompletedTask);
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'owner', 'x', 'x', true, array['admin'])");
+        await w.Db.ExecAsync("insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles) values (gen_random_uuid(), 'jane', 'x', 'x', true, array['member'])");
+        await w.Db.ExecAsync("insert into sessions (hash, user_id, created_at, last_seen, rotated_at, form_token) select 'session-hash-1', id, now(), now(), now(), 'f' from users where name = 'owner'");
+        await w.Db.ExecAsync("insert into passkeys (user_id, credential_id, public_key, name) select id, decode('00112233445566778899aabbccddeeff', 'hex'), decode('01', 'hex'), 'key' from users where name = 'owner'");
+        if (address) await w.Db.ExecAsync("insert into instance_settings (key, value) values ('site.address', '\"https://old-app.example\"')");
+        return w;
+    }
+
+    private static Task<string> SessionsAndPasskeysAsync(World w) =>
+        w.Db.ScalarAsync<string>("select (select coalesce(string_agg(hash || user_id, ';' order by hash), '') from sessions) || '|' || (select coalesce(string_agg(name || user_id || encode(credential_id, 'hex'), ';'), '') from passkeys)");
+
+    [Fact]
+    public async Task An_app_with_a_local_administrator_and_no_connection_is_linked_for_the_first_time_and_nobody_gets_an_account_or_a_role()
+    {
+        await using var w = await LocalAsync(address: false);
+        var (people, others) = (await PeopleStateAsync(w), await SessionsAndPasskeysAsync(w));
+        Assert.Equal(0, await w.ConnectionsAsync());
+
+        await w.RunAsync(World.FileText(w.Hub));
+
+        Assert.False(File.Exists(w.FilePath));
+        var (body, authorization) = Assert.Single(w.Hub.InstallRequests);                                         // the same exchange as the fresh path: no key, no Bearer
+        Assert.Equal($$"""{"grant":"install","code":"{{w.Hub.InstallCode}}","origin":"{{AppOrigin}}"}""", body);
+        Assert.Null(authorization);
+        var row = await w.Get<AppConnectionStore>().FindHubAsync(TestContext.Current.CancellationToken);
+        Assert.NotNull(row);
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(["signin", "ai", "tools"], row.Scopes);
+        Assert.Equal(ConnectRules.Hash(TestHub.InstallKey), row.KeyHash);
+        Assert.Null(await w.Db.ScalarAsync<Guid?>("select linked_by from app_connections"));
+        var hubKey = await w.Get<HubKeyStore>().GetAsync(TestContext.Current.CancellationToken);
+        Assert.Equal((HubOrigin, TestHub.InstallKey), (hubKey.Url, hubKey.Key));
+        Assert.Equal((HubOrigin, "installed-app", TestHub.InstallSecret, true), await Sign(w));
+
+        // the people, their roles, sessions and passkeys are as they were; the first-admin rule did not run; no address was written
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(2, await w.PeopleAsync());
+        Assert.Equal(0, await w.CountAsync("select count(*) from users where hub_sub is not null"));
+        Assert.Equal(others, await SessionsAndPasskeysAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key = 'site.address'"));
+        // one line in the history with the hub, the rights and how many local accounts stay; none of a name, a key or the code
+        var history = await w.Db.Data.QueryAsync("select user_name || ' | ' || event || ' | ' || coalesce(detail, '') from account_audit where event like 'install.%' or event = 'connect.install'", r => r.GetString(0), TestContext.Current.CancellationToken);
+        Assert.Equal(["install | install.firstlink | https://hub.example scopes=signin,ai,tools signin ai=ai.example; 2 local accounts stay"], history);
+        Assert.Contains("Linked to https://hub.example by the install link for the first time; 2 local accounts stay; the people of this app keep their accounts, and people of the hub sign in as their own accounts.", w.Kit.Logs.All);
+        Assert.DoesNotContain("first person who signs in", w.Kit.Logs.All);
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
+        Assert.DoesNotContain("owner", string.Join('\n', history));
+        // a restart does not try the file again
+        await w.Get<InstallLink>().RunAsync(TestContext.Current.CancellationToken);
+        Assert.Single(w.Hub.InstallRequests);
+    }
+
+    [Fact]
+    public async Task The_first_link_leaves_the_address_for_passkeys_as_it_stands_and_one_account_is_counted_in_the_singular()
+    {
+        await using var w = await LocalAsync();
+        await w.Db.ExecAsync("delete from users where name = 'jane'");
+        w.Hub.InstallOrigin = NewApp;                                                                                // the file's origin is another one than the stored address
+
+        await w.RunAsync(World.FileText(w.Hub, origin: NewApp));
+
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal("\"https://old-app.example\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));
+        Assert.Equal("install | install.firstlink | https://hub.example scopes=signin,ai,tools signin ai=ai.example; 1 local account stays",
+            await w.Db.ScalarAsync<string>("select user_name || ' | ' || event || ' | ' || detail from account_audit where event = 'install.firstlink'"));
+        Assert.Contains("for the first time; 1 local account stays;", w.Kit.Logs.All);
+    }
+
+    [Fact]
+    public async Task A_person_of_the_hub_who_signs_in_after_the_first_link_gets_a_new_account_and_is_never_joined_to_a_local_account_of_the_same_name()
+    {
+        await using var w = await LocalAsync();
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(1, await w.ConnectionsAsync());
+
+        // the hub says its person is "jane" and a member: the local "jane" is another person, so a new account is made, by the hub id only
+        var jane = await w.Get<HubAccounts>().SignInAsync(new HubIdentity("sub-jane", "sid-1", "jane", "member"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        Assert.True(jane.Ok);
+        Assert.NotEqual("jane", jane.Value.User);
+        Assert.Equal(3, await w.PeopleAsync());
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-jane'"));
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where name = 'jane' and hub_sub is null and 'member' = any(roles)"));      // the local one is untouched
+        // and the hub's administrator is no local administrator: the local administrator was not given a hub id
+        var admin = await w.Get<HubAccounts>().SignInAsync(new HubIdentity("sub-owner", "sid-2", "owner", "admin"), TestAccounts.Ip, "test agent", TestContext.Current.CancellationToken);
+        Assert.True(admin.Ok);
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where name = 'owner' and hub_sub is null"));
+        Assert.Equal(4, await w.PeopleAsync());
+        Assert.Equal(1, await w.CountAsync("select count(*) from users where hub_sub = 'sub-owner' and name <> 'owner'"));
+    }
+
+    [Fact]
+    public async Task A_first_link_with_a_code_the_hub_refuses_stores_no_connection_and_the_local_people_are_as_they_were()
+    {
+        await using var w = await LocalAsync();
+        var (people, others) = (await PeopleStateAsync(w), await SessionsAndPasskeysAsync(w));
+
+        await w.RunAsync(World.FileText(w.Hub, code: "jos_inst_" + new string('z', 43)));
+
+        Assert.False(File.Exists(w.FilePath));
+        Assert.Single(w.Hub.InstallRequests);                                                                       // the hub was asked, and refused
+        Assert.Contains("was not accepted by https://hub.example", w.Kit.Logs.All);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key like 'hub.%' or key like 'ai.%'"));
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(others, await SessionsAndPasskeysAsync(w));
+        Assert.Equal("\"https://old-app.example\"", await w.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'site.address'"));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event like 'install.%'"));
+        Assert.DoesNotContain("by the install link for the first time", w.Kit.Logs.All);
+    }
+
+    [Theory]
+    [InlineData(Wrong.BaseIsAnotherHub)]
+    [InlineData(Wrong.IssuerIsAnotherHub)]
+    [InlineData(Wrong.KeyKept)]
+    public async Task An_answer_that_is_not_the_hub_of_the_file_changes_nothing_in_a_first_link(Wrong wrong)
+    {
+        await using var w = await LocalAsync();
+        var (people, others) = (await PeopleStateAsync(w), await SessionsAndPasskeysAsync(w));
+        switch (wrong)
+        {
+            case Wrong.BaseIsAnotherHub: w.Hub.InstallBase = "https://elsewhere.example"; break;
+            case Wrong.IssuerIsAnotherHub: w.Hub.InstallIssuer = "https://elsewhere.example"; break;
+            case Wrong.KeyKept: w.Hub.InstallKeyKept = true; break;
+        }
+
+        await w.RunAsync(World.FileText(w.Hub));
+
+        Assert.Single(w.Hub.InstallRequests);
+        Assert.Contains("this app keeps its people and has no connection", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example", w.Kit.Logs.All);
+        Assert.Equal(0, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key like 'hub.%' or key like 'ai.%'"));
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(others, await SessionsAndPasskeysAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event like 'install.%'"));
+        await w.AssertNoSecretAnywhereAsync(TestHub.InstallKey, TestHub.InstallAiKey, TestHub.InstallSecret);
+    }
+
+    [Theory]
+    [InlineData("hub", "https://other-hub.example")]
+    [InlineData("app", "https://hub.example")]
+    public async Task A_connection_stored_while_the_exchange_runs_is_not_overwritten_by_the_first_link(string kind, string origin)
+    {
+        await using var w = await LocalAsync();
+        // while the hub answers, the administrator connects another hub (or the hub's address is connected in another way)
+        w.Route.Before = () => w.Db.ExecAsync($"insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at, key_hash) values (gen_random_uuid(), '{origin}', '{kind}', 'meanwhile', '{origin}', array['demo.read'], now(), 'abc')");
+
+        await w.RunAsync(World.FileText(w.Hub));
+
+        Assert.Single(w.Hub.InstallRequests);                                                                       // the hub was asked, its key is not held here
+        Assert.Contains("the connection of this app changed meanwhile", w.Kit.Logs.All);
+        Assert.Contains("may hold a link for https://app.example", w.Kit.Logs.All);
+        Assert.Equal($"{origin}|{kind}|meanwhile|abc", await w.Db.ScalarAsync<string>("select origin || '|' || kind || '|' || name || '|' || key_hash from app_connections"));
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(0, await w.CountAsync("select count(*) from instance_settings where key like 'hub.%' or key like 'ai.%'"));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event like 'install.%'"));
+        Assert.Equal(2, await w.PeopleAsync());
+    }
+
+    [Fact]
+    public async Task A_first_link_of_an_app_with_a_connection_to_another_hub_or_another_kind_at_the_hub_or_a_hub_in_its_settings_is_refused_and_asks_nobody()
+    {
+        await using var w = await LocalAsync();
+        var people = await PeopleStateAsync(w);
+
+        // a hub address typed into the settings (no row): its sign-in client would be written over, so it is refused
+        await w.Db.ExecAsync("insert into instance_settings (key, value) values ('hub.url', '\"https://typed.example\"')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Contains("stands in the settings of this app without a stored connection", w.Kit.Logs.All);
+        await w.Db.ExecAsync("delete from instance_settings where key = 'hub.url'");
+
+        // the hub's own address connected in another way
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://hub.example', 'app', 'hub', 'https://hub.example', array['demo.read'], now())");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Contains("connected in another way", w.Kit.Logs.All);
+        await w.Db.ExecAsync("delete from app_connections");
+
+        // another hub
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at, key_hash) values (gen_random_uuid(), 'https://other-hub.example', 'hub', 'other', 'https://other-hub.example', array['signin'], now(), 'abc')");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Empty(w.Hub.InstallRequests);
+        Assert.Contains("connected to another hub", w.Kit.Logs.All);
+
+        Assert.Equal(1, await w.ConnectionsAsync());
+        Assert.Equal(people, await PeopleStateAsync(w));
+        Assert.Equal(0, await w.CountAsync("select count(*) from account_audit where event like 'install.%'"));
+    }
+
+    [Fact]
+    public async Task A_connection_to_an_unrelated_app_does_not_stop_the_first_link_and_stays()
+    {
+        await using var w = await LocalAsync();
+        await w.Db.ExecAsync("insert into app_connections (id, origin, kind, name, base_url, scopes, linked_at) values (gen_random_uuid(), 'https://calendar.example', 'app', 'calendar', 'https://calendar.example', array['demo.read'], now())");
+        await w.RunAsync(World.FileText(w.Hub));
+        Assert.Equal(2, await w.ConnectionsAsync());
+        Assert.Equal(1, await w.CountAsync("select count(*) from app_connections where origin = 'https://calendar.example' and kind = 'app'"));
+        Assert.Equal(1, await w.CountAsync("select count(*) from app_connections where kind = 'hub'"));
+    }
+
     [Fact]
     public void The_decision_lets_the_file_act_only_on_a_fresh_app_or_a_live_connection_to_exactly_its_hub()
     {
         ConnectionRow Row(string origin, string kind = ConnectionKind.Hub, string? hash = "h") => new(Guid.NewGuid(), origin, kind, "n", origin, ["signin"], null, null, DateTimeOffset.UtcNow, null, hash, null);
         var live = new HubConnection(HubOrigin, "key");
-        Assert.Equal(InstallRules.Mode.Fresh, InstallRules.Decide(false, null, null, new HubConnection(null, null), HubOrigin));
-        Assert.Equal(InstallRules.Mode.Relink, InstallRules.Decide(true, Row(HubOrigin), Row(HubOrigin), live, HubOrigin));
-        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row(OtherHub), null, live, HubOrigin));
-        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row("https://hub.example:8443"), null, live, HubOrigin));      // another port is another hub
-        Assert.Equal(InstallRules.Mode.NoConnection, InstallRules.Decide(true, null, null, live, HubOrigin));                       // accounts or settings, no connection row
-        Assert.Equal(InstallRules.Mode.OtherKind, InstallRules.Decide(true, null, Row(HubOrigin, ConnectionKind.App), live, HubOrigin));
-        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin, hash: null), null, live, HubOrigin));       // the row holds no key
-        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(HubOrigin, null), HubOrigin));  // the settings hold no key
-        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(OtherHub, "key"), HubOrigin)); // the key is for another address
+        Assert.Equal(InstallRules.Mode.Fresh, InstallRules.Decide(false, null, null, new HubConnection(null, null), HubOrigin, false));
+        Assert.Equal(InstallRules.Mode.Relink, InstallRules.Decide(true, Row(HubOrigin), Row(HubOrigin), live, HubOrigin, false));
+        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row(OtherHub), null, live, HubOrigin, false));
+        Assert.Equal(InstallRules.Mode.OtherHub, InstallRules.Decide(true, Row("https://hub.example:8443"), null, live, HubOrigin, false));      // another port is another hub
+        Assert.Equal(InstallRules.Mode.FirstLink, InstallRules.Decide(true, null, null, live, HubOrigin, false));                       // people or data, no connection row, no hub in the settings
+        Assert.Equal(InstallRules.Mode.OtherKind, InstallRules.Decide(true, null, Row(HubOrigin, ConnectionKind.App), live, HubOrigin, false));
+        Assert.Equal(InstallRules.Mode.Settings, InstallRules.Decide(true, null, null, live, HubOrigin, true));                          // a hub or an AI connection typed into the settings, no row
+        Assert.Equal(InstallRules.Mode.OtherKind, InstallRules.Decide(true, null, Row(HubOrigin, ConnectionKind.App), live, HubOrigin, true));
+        Assert.Equal(InstallRules.Mode.Relink, InstallRules.Decide(true, Row(HubOrigin), null, live, HubOrigin, true));                  // settings stand with a live row: a re-link, as before
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin, hash: null), null, live, HubOrigin, false));       // the row holds no key
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(HubOrigin, null), HubOrigin, false));  // the settings hold no key
+        Assert.Equal(InstallRules.Mode.NotLive, InstallRules.Decide(true, Row(HubOrigin), null, new HubConnection(OtherHub, "key"), HubOrigin, false)); // the key is for another address
     }
 }
