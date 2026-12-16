@@ -40,6 +40,17 @@ public class KitParts2Tests
         Assert.Equal(3, ApplySteps.Progress(keys, 3, failed: true, rollbackKey: "r").Length);      // nothing failed past the end: no rollback
     }
 
+    [Fact]
+    public void A_step_keeps_its_long_explanation_folded_under_more_and_a_step_without_one_has_no_fold()
+    {
+        var html = Render(new ApplySteps("l", [new ApplyStep("n", ApplyState.Failed, "short", "long"), new ApplyStep("m", ApplyState.Done)]),
+            ("l", "L"), ("n", "Name"), ("short", "Short reason"), ("long", "The whole explanation"), ("m", "Other"), ("apply.more", "More"), ("apply.failed", "Failed"), ("apply.done", "Done"));
+        Assert.Contains("<span class=\"ap-note\">Short reason</span>", html);
+        Assert.Contains("<details class=\"ap-more\">", html);                          // closed: no open attribute
+        Assert.Contains("<p>The whole explanation</p>", html);
+        Assert.Equal(1, html.Split("<details").Length - 1);                               // only the step that has a detail folds
+    }
+
     [Theory]
     [InlineData(8 * 60, 8, 18, 1)]            // the start of the grid is the first row
     [InlineData(8 * 60 + 14, 8, 18, 1)]

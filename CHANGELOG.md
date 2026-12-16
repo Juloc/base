@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
+
+- **A step of an apply list stays one line high (decision 800):** `ApplyStep` has an optional `DetailKey`; the longer explanation stands folded under "Mehr dazu" below the short note, the mark and the state word stand at the first line instead of floating in the middle of a tall row. Not breaking: a step without a detail looks as before, only top-aligned.
+
 ## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
 - **An app can set its own backup retention and a folder target cleans its stale temporary files (decision 799):** new `RetentionPolicy(KeepDays, NewestKept, EveryInWindow)` and `BackupRetention.ToDelete(sets, now, policy)` (the call without a policy is unchanged); new `FolderTarget.CleanLeftoversAsync(olderThan, ct)` deletes only its own old `<name>.tmp` files, never follows a link, and returns the count.
