@@ -12,7 +12,8 @@ namespace Base.Web.Door;
 /// together with a remembered device of that person (its cookie, AUTH-18) makes the session at once.
 /// <c>next</c> (a path of this server, else the start) travels on to that page. A signed-in person goes to the start; while
 /// no account exists the page leads to the setup. While a hub is switched on and complete (and nobody is signed in) the button "Sign in with <name>" stands on top, as in 0.x (AUTH-13): a form that posts to the hub's begin door
-/// (<see cref="HubPaths.Begin"/>), with the next stop. The own form works whether the hub is there or not; a flow that failed comes back with <c>?hub_error=&lt;code&gt;</c>, and only a code that has a text is shown.
+/// (<see cref="HubPaths.Begin"/>), with the next stop. An outside OpenID Connect provider named in the environment (AUTH-19) has its button too (<see cref="OidcPaths.Begin"/>); with no hub linked a visit goes straight to it (<see cref="OidcAutoStart"/>), except for <c>?local=1</c>, a failed flow
+/// (<c>?oidc_error=&lt;code&gt;</c>) and a sign-out here, when the page is shown. The own form works whether the hub is there or not; a flow that failed comes back with <c>?hub_error=&lt;code&gt;</c>, and only a code that has a text is shown.
 /// </summary>
 // Budget: the password hash and the session write are Execute services whose logic owns its connections (the person, the recovery code, the session, the audit line: 6 trips), PERF-02.
 [Budget(Calls = 3, Trips = 6)]

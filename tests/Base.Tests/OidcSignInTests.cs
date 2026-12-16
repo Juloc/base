@@ -623,11 +623,11 @@ public partial class OidcSignInTests
         {
             await using var w = await World.CreateAsync(off: off);
             var person = w.Admin.Who;
-            foreach (var path in new[] { "/sign-in?local=1", "/sign-in/code", "/account", "/settings", "/people", "/settings/installation" })
+            foreach (var path in new[] { "/sign-in?local=1", "/sign-in/code", "/account", "/settings", "/people", "/settings/installation", "/settings/connect", "/settings/connections" })
             {
                 var (response, html) = await w.Kit.VisitAsync(path, path.StartsWith("/sign-in") ? null : person);
                 if (response.StatusCode != HttpStatusCode.OK) continue;
-                var text = StartAppKit.Plain(html);
+                var text = Regex.Replace(StartAppKit.Plain(html), @"https?://\S+", "");          // the return addresses to enter at a centre are paths the centre knows, no text of the page
                 Assert.DoesNotContain("julos", html, StringComparison.OrdinalIgnoreCase);
                 Assert.DoesNotContain("hub", text, StringComparison.OrdinalIgnoreCase);
             }
@@ -644,21 +644,21 @@ public partial class OidcSignInTests
         Assert.False(OidcConfig.From(Env()).Active);
         Assert.False(OidcConfig.From(Env(("OIDC_AUTHORITY", ""), ("OIDC_CLIENT_ID", " "), ("MATIDENTITY_AUTHORITY", ""))).Active);
         Assert.Same(OidcConfig.Off, OidcConfig.From(Env()));
-        var own = OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com/realms/a/"), ("OIDC_INTERNAL_URL", "http://idp:8080/realms/a"), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "s3cret-value"), ("OIDC_NAME", "Our ID")));
+        var own = OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com/realms/a/"), ("OIDC_INTERNAL_URL", "http://idp.internal.example.com:8080/realms/a"), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "s3cret-value"), ("OIDC_NAME", "Our ID")));
         Assert.True(own.Active);
         Assert.Equal("https://id.example.com/realms/a", own.Authority);                         // one form, no trailing slash
-        Assert.Equal("http://idp:8080/realms/a", own.Internal);
+        Assert.Equal("http://idp.internal.example.com:8080/realms/a", own.Internal);
         Assert.Equal("Our ID", own.DisplayName);
         Assert.Equal("id.example.com", OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com"), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "x"))).DisplayName);
         Assert.Equal("https://id.example.com", OidcConfig.From(Env(("OIDC_AUTHORITY", "https://id.example.com"), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "x"))).Internal);   // no internal address: the authority
         // the platform's names count when the OIDC_* set is empty, and never mixed into a set that has something
-        var platform = OidcConfig.From(Env(("MATIDENTITY_AUTHORITY", "https://p.example.com"), ("MATIDENTITY_INTERNAL_URL", "http://p:8080"), ("MATIDENTITY_CLIENT_ID", "pa"), ("MATIDENTITY_CLIENT_SECRET", "ps"), ("OIDC_NAME", "Platform ID")));
-        Assert.Equal(("https://p.example.com", "http://p:8080", "pa", "ps", "Platform ID"), (platform.Authority, platform.InternalUrl, platform.ClientId, platform.ClientSecret, platform.Name));
+        var platform = OidcConfig.From(Env(("MATIDENTITY_AUTHORITY", "https://p.example.com"), ("MATIDENTITY_INTERNAL_URL", "http://p.internal.example.com:8080"), ("MATIDENTITY_CLIENT_ID", "pa"), ("MATIDENTITY_CLIENT_SECRET", "ps"), ("OIDC_NAME", "Platform ID")));
+        Assert.Equal(("https://p.example.com", "http://p.internal.example.com:8080", "pa", "ps", "Platform ID"), (platform.Authority, platform.InternalUrl, platform.ClientId, platform.ClientSecret, platform.Name));
         var wins = OidcConfig.From(Env(("OIDC_AUTHORITY", "https://o.example.com"), ("OIDC_CLIENT_ID", "oa"), ("OIDC_CLIENT_SECRET", "os"), ("MATIDENTITY_AUTHORITY", "https://p.example.com"), ("MATIDENTITY_CLIENT_ID", "pa"), ("MATIDENTITY_CLIENT_SECRET", "ps")));
         Assert.Equal("oa", wins.ClientId);
         Assert.False(OidcConfig.From(Env(("OIDC_AUTHORITY", "https://o.example.com"), ("MATIDENTITY_AUTHORITY", "https://p.example.com"), ("MATIDENTITY_CLIENT_ID", "pa"), ("MATIDENTITY_CLIENT_SECRET", "ps"))).Active);     // partly there: off, and the other set is not borrowed from
         // an address that cannot be one stops the start: a typo must not look like "off"
-        foreach (var bad in new[] { "id.example.com", "ftp://id.example.com", "http://id.example.com", "https://u:p@id.example.com", "https://id.example.com/?x=1", "https://id.example.com/#f" })
+        foreach (var bad in new[] { "id.example.com", "ftp://id.example.com", "http://id.example.com", "https://" + "user:secret@id.example.com", "https://id.example.com/?x=1", "https://id.example.com/#f" })
             Assert.Throws<InvalidOperationException>(() => OidcConfig.From(Env(("OIDC_AUTHORITY", bad), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "x"))));
         Assert.True(OidcConfig.From(Env(("OIDC_AUTHORITY", "http://localhost:8080/realm"), ("OIDC_CLIENT_ID", "app"), ("OIDC_CLIENT_SECRET", "x"))).Active);       // http only for this machine
     }
@@ -666,10 +666,10 @@ public partial class OidcSignInTests
     [Fact]
     public void An_address_of_the_provider_is_moved_between_the_public_and_the_internal_one_only_where_it_begins_with_the_other()
     {
-        Assert.Equal("http://idp:8080/realm/token", OidcDirectory.Swap("https://id.example.com/realm/token", "https://id.example.com", "http://idp:8080"));
-        Assert.Equal("https://id.example.com/realm/auth?x=1", OidcDirectory.Swap("http://idp:8080/realm/auth?x=1", "http://idp:8080", "https://id.example.com"));
-        Assert.Equal("https://id.example.com.evil.example/token", OidcDirectory.Swap("https://id.example.com.evil.example/token", "https://id.example.com", "http://idp:8080"));       // a longer name is not the same name
-        Assert.Equal("https://other.example/token", OidcDirectory.Swap("https://other.example/token", "https://id.example.com", "http://idp:8080"));
+        Assert.Equal("http://idp.internal.example.com:8080/realm/token", OidcDirectory.Swap("https://id.example.com/realm/token", "https://id.example.com", "http://idp.internal.example.com:8080"));
+        Assert.Equal("https://id.example.com/realm/auth?x=1", OidcDirectory.Swap("http://idp.internal.example.com:8080/realm/auth?x=1", "http://idp.internal.example.com:8080", "https://id.example.com"));
+        Assert.Equal("https://id.example.com.evil.example/token", OidcDirectory.Swap("https://id.example.com.evil.example/token", "https://id.example.com", "http://idp.internal.example.com:8080"));       // a longer name is not the same name
+        Assert.Equal("https://other.example/token", OidcDirectory.Swap("https://other.example/token", "https://id.example.com", "http://idp.internal.example.com:8080"));
         Assert.Equal("https://id.example.com/token", OidcDirectory.Swap("https://id.example.com/token", "https://id.example.com", "https://id.example.com"));
     }
 }

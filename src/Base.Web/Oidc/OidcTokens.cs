@@ -104,7 +104,7 @@ public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeP
             // nonce: ties the token to the sign-in this browser started; a missing or other nonce is a replayed or foreign token
             if (p.Text("nonce") is not { } nonce || !FixedEquals(nonce, expectedNonce)) return Invalid;
             if (p.Text("sub", 255) is not { } sub) return Invalid;
-            // several audiences: the token must say it was issued to this client (OpenID Connect Core 3.1.3.7)
+            // several audiences: the token must say it was issued to this client (the ID token validation of OpenID Connect Core)
             if (p.Raw("aud") is { ValueKind: JsonValueKind.Array } aud && aud.GetArrayLength() > 1 && !FixedEquals(p.Text("azp") ?? "", config.ClientId!)) return Invalid;
             var authTime = p.Number("auth_time") is { } at && at > 0 && at < 253402300799 ? DateTimeOffset.FromUnixTimeSeconds(at) : (DateTimeOffset?)null;
             return new OidcIdToken(sub, p.Text("sid"), p.Text("preferred_username") ?? p.Text("name"), Role(p), OidcClaims.List(p.Raw("entitlements")), OidcClaims.Map(p.Raw("mat_quotas")), authTime);
