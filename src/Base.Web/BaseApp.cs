@@ -106,7 +106,7 @@ public static class BaseApp
         services.AddSingleton(sp => new Base.Web.Desk.SearchSources(sp.GetServices<Base.Web.Desk.ISearchSource>()));
         services.AddSingleton(new SettingRules([.. SettingRules.OfTheBaseFor(options.Languages), .. (options.Files is null ? [] : SettingRules.OfFiles), .. (options.Desk is null ? [] : Base.Web.Desk.DeskRules.All), .. (options.Registration is null ? [] : SettingRules.OfRegistration), .. options.Settings]));
         services.AddSingleton<SettingsStore>();
-        services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, options.Assembly);
+        services.AddServices<SessionAccess>(options.Id, PermissionTable(options.Roles), [typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, .. AppAssemblies(options)]);
         services.AddSingleton<IClientReader, WebClientReader>();
         services.AddSingleton<ProxyTrust>();
         services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
@@ -159,7 +159,7 @@ public static class BaseApp
         services.AddSingleton<AiChangeJob>();
         services.AddHostedService(sp => sp.GetRequiredService<AiChangeJob>());           // the batched notices and the purge of the archive (decision 375)
         services.AddHostedService<IdleTrim>();   // memory back after work, once the app is quiet: the hash of a sign-in needs 64 MiB (LESSONS, 0.4.7)
-        services.AddUi(options.Languages, typeof(BaseApp).Assembly, options.Assembly);
+        services.AddUi(options.Languages, [typeof(BaseApp).Assembly, .. AppAssemblies(options)]);
         if (options.IconPack is not ("outline" or "filled")) throw new ArgumentException($"The icon pack '{options.IconPack}' is not one of outline and filled.", nameof(options));
         // the shell: the app's name, its mark (the same drawing as at the door), the places of its menu and its icon pack; a place with an icon the base does not have stops the start
         services.AddSingleton(sp => new ShellInfo(options.Name, sp.GetRequiredService<DoorBrand>().Mark, WithBasePlaces(options), options.IconPack == "filled", options.Installable) { Badges = sp.GetService<IMenuBadges>(), Look = options.Look, Frame = options.Frame, Activity = sp.GetRequiredService<ActivityList>(), Dock = options.Dock, DesignedIcons = options.AppIcon is not null });
@@ -214,6 +214,20 @@ public static class BaseApp
                 if (places[k].IsArea && places[k].TagKey is null && !own.Contains(places[k]) && (places[k].Permission == BasePermissions.Settings || places[k].Permission == BasePermissions.People))
                     places[k] = places[k] with { TagKey = "shell.tag_admin" };
         return places;
+    }
+
+    /// <summary>The assemblies of the app in the order they are scanned: its part assemblies in list order, then the app's own (decision 791). A part that is the app, a base assembly or listed twice stops the start.</summary>
+    internal static System.Reflection.Assembly[] AppAssemblies(BaseAppOptions options)
+    {
+        var baseAssemblies = new[] { typeof(AccountsModule).Assembly, typeof(BaseApp).Assembly, typeof(Base.Ui.Page).Assembly, typeof(Base.Service.IService).Assembly };
+        var seen = new HashSet<System.Reflection.Assembly> { options.Assembly };
+        foreach (var part in options.PartAssemblies)
+        {
+            if (part == options.Assembly) throw new InvalidOperationException($"PartAssemblies lists {part.GetName().Name}, which is the app's own assembly: it is scanned anyway.");
+            if (baseAssemblies.Contains(part)) throw new InvalidOperationException($"PartAssemblies lists {part.GetName().Name}, which is an assembly of the base: it is scanned anyway.");
+            if (!seen.Add(part)) throw new InvalidOperationException($"PartAssemblies lists {part.GetName().Name} twice.");
+        }
+        return [.. options.PartAssemblies, options.Assembly];
     }
 
     /// <summary>Whether a page of the base belongs to a group the app left out: by the start of its route (the door is in no group).</summary>
@@ -380,7 +394,7 @@ public static class BaseApp
     {
         var options = app.Services.GetRequiredService<BaseAppOptions>();
         var info = app.Services.GetRequiredService<AppInfo>();
-        app.MapPages(t => Shown(t, options), typeof(BaseApp).Assembly, options.Assembly);
+        app.MapPages(t => Shown(t, options), [typeof(BaseApp).Assembly, .. AppAssemblies(options)]);
         CheckToolTexts(app);
         CheckLanguageNames(app);
         _ = app.Services.GetRequiredService<ToolCatalog>();      // the descriptions, the schemas: a tool with no description (Texts/tools.en.txt) stops the start here, not at the first call

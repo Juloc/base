@@ -37,6 +37,13 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
     /// </summary>
     public IReadOnlyList<string> Languages { get; init; } = ["de", "en"];
 
+    /// <summary>
+    /// Further assemblies whose parts the base finds exactly like the app's own (decision 791): their services, pages and parts, texts (<c>texts/de.txt</c>, <c>texts/en.txt</c>), embedded files (<c>assets/...</c>) and tools. The order is the base, then these in list order, then the app.
+    /// A page path, a service or a tool name or a file path that two assemblies both have, and a text key that two parts both have, stops the start with a message naming both. A text key of the app that is also a part's needs <c>#! override</c> on the line above it,
+    /// as any text that replaces an earlier one. Migrations are not scanned: the app names the migration sets of a part in <see cref="Migrations"/>. Default empty: nothing changes.
+    /// </summary>
+    public IReadOnlyList<Assembly> PartAssemblies { get; init; } = [];
+
     /// <summary>The app's own numbered SQL scripts; they run after those of the base.</summary>
     public IReadOnlyList<MigrationSet> Migrations { get; init; } = [];
 
