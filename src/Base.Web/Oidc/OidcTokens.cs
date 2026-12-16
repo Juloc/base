@@ -17,7 +17,7 @@ public sealed record OidcLogoutToken(string? Sub, string? Sid, string Jti, DateT
 /// audience (this app's client id) and lifetime are checked by the same call, with 60 seconds of skew taken from the app's clock (CODE-05). What is left is ours: <c>iat</c> not in the future, the nonce of the ID token, the claims we need, and for a logout token the type, the event,
 /// the missing nonce and a recent issue time. No cryptography is written here.
 /// </summary>
-public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeProvider clock)
+public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeProvider clock, ILogger<OidcTokens> log)
 {
     public const string LogoutEvent = "http://schemas.openid.net/event/backchannel-logout";
     private static readonly TimeSpan Skew = TimeSpan.FromSeconds(60), LogoutMaxAge = TimeSpan.FromMinutes(5);
@@ -52,10 +52,15 @@ public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeP
                         (expires is { } end ? end.ToUniversalTime() > clock.GetUtcNow().UtcDateTime - Skew : !requireExpiry) && (notBefore is null || notBefore.Value.ToUniversalTime() < clock.GetUtcNow().UtcDateTime + Skew),
                 });
             }
-            catch (Exception e) when (e is not OperationCanceledException) { return Invalid; }          // untrusted text: whatever the library says, it is not a token
+            catch (Exception e) when (e is not OperationCanceledException)          // untrusted text: whatever the library says, it is not a token
+            {
+                log.LogDebug("A token of the outside provider could not be read by the token library: {Kind}", e.GetType().Name);
+                return Invalid;
+            }
             if (result.IsValid && result.SecurityToken is JsonWebToken valid) return valid;
             // an unknown key: the provider may have rotated, read its keys once more (the directory allows this once a minute)
             if (attempt == 0 && result.Exception is SecurityTokenSignatureKeyNotFoundException or SecurityTokenInvalidSignatureException) continue;
+            log.LogDebug("A token of the outside provider was refused by the token library: {Kind}", result.Exception?.GetType().Name);          // the kind only, never the text (it may hold claims)
             return Invalid;
         }
         return Invalid;
@@ -124,7 +129,7 @@ public sealed class OidcTokens(OidcConfig config, OidcDirectory directory, TimeP
         if (!checkedToken.Ok) return checkedToken.Error!;
         var t = checkedToken.Value;
         // the type is logout+jwt; a token with no type is tolerated, one with another type (an ID token's JWT, a tool statement) is not
-        if (t.Typ is not null && !IsType(t.Typ, "logout+jwt")) return Invalid;
+        if (!string.IsNullOrEmpty(t.Typ) && !IsType(t.Typ, "logout+jwt")) return Invalid;
         var p = Read(t, out var doc);
         using (doc)
         {
