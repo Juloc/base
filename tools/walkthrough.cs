@@ -6,6 +6,7 @@
 // an installation with real data.
 //
 //   dotnet run walkthrough.cs -- <address> <output folder> [setup code]
+//   dotnet run walkthrough.cs -- --flows <address> <output folder> <flow file>...    (flows.sh; the flow tests of docs/FLOWS.md)
 //
 // An app is server pages that work without script. The tool makes its account through the door's own forms (the first-start wizard: code, Welcome, Account with the Password card, "Later" for the second factor; then an authenticator on the account page, and a sign-in in two steps with a recovery code), walks the door, every place of the menu, the paths of the pages
 // file and one unknown address at 375, 820 and 1440 px, light and dark, once with script and once with script off (PAGE-01), and reads the server time and the counts of every page from its
@@ -54,6 +55,19 @@ if (args.Length >= 1 && args[0] == "--pill-page")
     var (none, nowhere) = await FirstShellPage(["/", "/x"], _ => Task.FromResult("none"));
     Console.WriteLine($"{none} {nowhere ?? "-"}");
     return 0;
+}
+// the flow mode (flows.sh, docs/FLOWS.md): the same browser and account, but the steps of flow files instead of the walk
+var flows = new List<Flow>();
+var flowMode = args.Length > 0 && args[0] == "--flows";
+if (flowMode)
+{
+    if (args.Length < 4) { Console.Error.WriteLine("usage: walkthrough.cs --flows <address> <output folder> <flow file>..."); return 2; }
+    foreach (var file in args[3..])
+    {
+        try { flows.Add(ReadFlow(Path.GetFileNameWithoutExtension(file), File.ReadAllLines(file))); }
+        catch (Exception e) when (e is FormatException or IOException) { Console.Error.WriteLine($"flow file {file}: {e.Message}"); return 2; }
+    }
+    args = Environment.GetEnvironmentVariable("FLOW_SETUP_CODE") is { Length: > 0 } code ? [args[1], args[2], code] : [args[1], args[2]];
 }
 if (args.Length < 2) { Console.Error.WriteLine("usage: walkthrough.cs <address> <output folder> [setup code]"); return 2; }
 var address = args[0].TrimEnd('/');
@@ -213,6 +227,8 @@ try
     {
         ["source"] = "window.__shift = 0; window.__shiftInfo = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift += e.value; window.__shiftInfo.push(Math.round(e.startTime) + 'ms ' + e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => ((s.node && (s.node.nodeName + '.' + (s.node.className || ''))) || '?') + '(' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y) + ' h' + Math.round(s.previousRect.height) + '>' + Math.round(s.currentRect.height) + ')').join(',')); } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}",
     });
+
+    if (flowMode) return await RunFlowsAsync();
 
     var note = "";
 var behaviourNote = "";
@@ -808,12 +824,7 @@ var skippedBehaviours = new List<string>();
             await Eval("document.querySelector('[name=code]').form.requestSubmit()");
             await Until("document.querySelector('.codes span') !== null");
             recovery.AddRange(JsonNode.Parse(await Eval("JSON.stringify([...document.querySelectorAll('.codes span')].map((e) => e.textContent.trim()))"))!.AsArray().Select(n => (string)n!));
-            if (Environment.GetEnvironmentVariable("WALK_AFTER_SETUP") is { Length: > 0 } after)
-            {
-                using var seed = Process.Start(new ProcessStartInfo(Bash()) { ArgumentList = { "-c", after } })!;
-                await seed.WaitForExitAsync();
-                if (seed.ExitCode != 0) return "The step after the setup failed (WALK_AFTER_SETUP).";
-            }
+            if (!await AfterSetup()) return "The step after the setup failed (WALK_AFTER_SETUP).";
 
             // the door with an account: sign out through the form that ends the settings menu (decision 423), walk it, and sign in again through its two forms (decision 417): name and password, then a recovery code (the second factor was set on the account page above)
             await Open(address + "/settings");
@@ -1946,6 +1957,195 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         timings.Add(new Timing(page, totals[(totals.Count - 1) / 2], Count("calls"), Count("trips"), Count("statements"), Count("bytes"), budget, status, expect, limit));
     }
 
+    // the seed rows, once the account exists
+    async Task<bool> AfterSetup()
+    {
+        if (Environment.GetEnvironmentVariable("WALK_AFTER_SETUP") is not { Length: > 0 } after) return true;
+        using var seed = Process.Start(new ProcessStartInfo(Bash()) { ArgumentList = { "-c", after } })!;
+        await seed.WaitForExitAsync();
+        return seed.ExitCode == 0;
+    }
+
+    // ---- the flow tests (docs/FLOWS.md) ----
+
+    async Task<int> RunFlowsAsync()
+    {
+        var run = Convert.ToHexString(RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        await Open(address + startPath);
+        if (setupCode is not null && await Eval("location.pathname") == "/setup")
+        {
+            if (new Uri(address).Host is not ("localhost" or "127.0.0.1" or "[::1]")) { Console.Error.WriteLine("flows: the test account is only made on this machine (localhost)"); return 2; }
+            var (who, pass) = ("walker", Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant());
+            // the wizard of decision 802 up to its account card, then "Later" for the second factor
+            await SetupToAccountAsync(setupCode, password: true);
+            await Fill(("user", who), ("password", pass));
+            await Navigate("document.querySelector('main form button[type=submit]').click()");
+            if (await Eval("!!document.querySelector('.vals a[href^=\"/account/authenticator\"]')") != "true") { Console.Error.WriteLine("flows: the account was not made (an app that requires a second factor at the setup is not supported yet)"); return 2; }
+            await Navigate("document.querySelector('.vals a:not([href^=\"/account/authenticator\"])').click()");
+            if (!await AfterSetup()) { Console.Error.WriteLine("flows: the step after the setup failed (WALK_AFTER_SETUP)"); return 2; }
+            (values["user"], values["password"]) = (who, pass);
+        }
+
+        var failed = 0;
+        foreach (var flow in flows)
+            foreach (var (width, height) in new[] { (375, 812), (1440, 900) })
+            {
+                await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false });
+                await cdp.Send("Page.navigate", new JsonObject { ["url"] = "about:blank" });
+                values["run"] = run + "-" + width;
+                var step = 0;
+                try
+                {
+                    for (; step < flow.Steps.Count; step++) await Step(flow.Steps[step], values);
+                    Console.WriteLine($"ok   {flow.Name} at {width} px ({flow.Steps.Count} steps)");
+                }
+                catch (Exception e) when (e is TimeoutException or InvalidOperationException or JsonException or WebSocketException)
+                {
+                    failed++;
+                    // the step as the file has it, so a password in a variable is never printed
+                    var line = $"FAIL {flow.Name} at {width} px, step {step + 1} \"{flow.Steps[step].Line}\": {Short(e.Message.Split('\n')[0])}";
+                    var picture = Path.Combine(output, $"{flow.Name}-{width}.png");
+                    try { File.WriteAllBytes(picture, Convert.FromBase64String((string)(await cdp.Send("Page.captureScreenshot", new JsonObject { ["format"] = "png" }))!["data"]!)); }
+                    catch (Exception x) when (x is TimeoutException or InvalidOperationException or WebSocketException) { picture = "(no screenshot)"; }
+                    Console.WriteLine(line);
+                    File.AppendAllText(Path.Combine(output, "failures.txt"), line + " | " + picture + "\n");
+                }
+            }
+        Console.WriteLine(failed == 0 ? $"flows: green ({flows.Count} flow(s) at 375 and 1440 px)" : $"flows: red ({failed} failed; screenshots and failures.txt in {output})");
+        return failed == 0 ? 0 : 1;
+    }
+
+    async Task Step(FlowStep step, Dictionary<string, string> values)
+    {
+        // ${name}: the runner's own (run, user, password), else FLOW_name of the environment
+        string Value(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\$\{(\w+)\}", m =>
+        {
+            var key = m.Groups[1].Value;
+            return values.TryGetValue(key, out var v) ? v
+                : Environment.GetEnvironmentVariable("FLOW_" + key) ?? throw new InvalidOperationException($"${{{key}}} has no value (FLOW_{key})");
+        });
+        var name = Value(step.Name);
+        var value = Value(step.Value);
+        switch (step.Verb)
+        {
+            case "open":
+                await Open(address + name);
+                break;
+            case "fill":
+                await Fill1(name, value);
+                break;
+            case "press":
+                await Find("button", name);
+                inflight.Clear(); Touch();
+                await Click("[data-flow-target]");
+                await Settle();
+                break;
+            case "expect text":
+                if (!await Wait($"document.body && document.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
+                    throw new InvalidOperationException($"the text is not on the page {await Eval("location.pathname + location.search")}");
+                break;
+            case "expect url":
+                // the path (with the query when the step names one); * stands for one segment
+                var pattern = "^" + System.Text.RegularExpressions.Regex.Escape(name).Replace("\\*", "[^/?]+") + "$";
+                var where = name.Contains('?') ? "location.pathname + location.search" : "location.pathname";
+                if (!await Wait($"new RegExp({JsonSerializer.Serialize(pattern)}).test({where})"))
+                    throw new InvalidOperationException($"the address is {await Eval(where)}");
+                break;
+        }
+    }
+
+    // fills the field named by its label or accessible name, as a person types (a date, a list and a tick box are set as the browser's own controls do it)
+    async Task Fill1(string name, string value)
+    {
+        await Find("field", name);
+        var kind = await Eval("(() => { const e = document.querySelector('[data-flow-target]'); return e.tagName === 'SELECT' ? 'select' : e.type; })()");
+        if (kind is "checkbox" or "radio")
+        {
+            var want = value.ToLowerInvariant() switch { "yes" or "on" => "true", "no" or "off" => "false", _ => throw new InvalidOperationException("a tick box takes yes or no") };
+            if (await Eval("document.querySelector('[data-flow-target]').checked") != want) await Click("[data-flow-target]");
+            if (await Eval("document.querySelector('[data-flow-target]').checked") != want) throw new InvalidOperationException("the box did not change");
+            return;
+        }
+        var json = JsonSerializer.Serialize(value);
+        const string changed = "e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));";
+        if (kind == "select")
+        {
+            if (await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); const o = [...e.options].find((o) => o.text.trim() === {json} || o.value === {json}); if (!o) return 'no'; e.value = o.value; {changed} return 'ok'; }})()") != "ok")
+                throw new InvalidOperationException($"the list has no entry '{value}'");
+            return;
+        }
+        if (kind is "date" or "time" or "datetime-local" or "month" or "week" or "color" or "range")
+            await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); e.value = {json}; {changed} }})()");
+        else
+        {
+            await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); e.focus(); e.value = ''; {changed} }})()");
+            await cdp.Send("Input.insertText", new JsonObject { ["text"] = value });
+        }
+        if (await Eval("document.querySelector('[data-flow-target]').value") != value) throw new InvalidOperationException("the field did not take the value");
+    }
+
+    // marks the first visible field or button with that name (data-flow-target), an open dialog first; waits for it, and for a button until nothing lies over it
+    async Task Find(string kind, string name)
+    {
+        var script = $$"""
+            ((kind, wanted) => {
+              const norm = (s) => (s || '').replace(/\s+/g, ' ').replace(/\s*\*$/, '').trim();
+              const byIds = (e) => (e.getAttribute('aria-labelledby') || '').split(/\s+/).map((i) => (document.getElementById(i) || {}).textContent || '').join(' ');
+              const nameOf = (e) => norm(byIds(e)) || norm(e.getAttribute('aria-label')) || (kind === 'field'
+                ? norm([...(e.labels || [])].map((l) => l.textContent).join(' ')) || norm(e.getAttribute('placeholder')) || norm(e.title)
+                : norm(e.tagName === 'INPUT' ? e.value || e.alt : e.innerText) || norm(e.title));
+              const what = kind === 'field' ? 'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), textarea, select'
+                : 'button, a[href], summary, input[type=submit], input[type=button], input[type=reset], input[type=image], [role=button], [role=link], [role=menuitem], [role=tab]';
+              document.querySelectorAll('[data-flow-target]').forEach((e) => e.removeAttribute('data-flow-target'));
+              const seen = [...document.querySelectorAll(what)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
+              const hits = seen.filter((e) => nameOf(e).toLowerCase() === norm(wanted).toLowerCase());
+              const e = hits.find((x) => x.closest('dialog[open], [role=dialog], :popover-open')) || hits[0];
+              if (!e) return 'no visible ' + kind + ' named "' + wanted + '" on ' + location.pathname + ' (there: ' + [...new Set(seen.map(nameOf).filter(Boolean))].slice(0, 25).join(', ') + ')';
+              if (e.disabled) return 'the ' + kind + ' "' + wanted + '" is disabled';
+              e.setAttribute('data-flow-target', '');
+              if (kind === 'button') {
+                e.scrollIntoView({ block: 'center' });
+                const b = e.getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+                if (top && !e.contains(top)) return 'the button "' + wanted + '" lies under ' + top.tagName.toLowerCase() + (top.classList[0] ? '.' + top.classList[0] : '');
+              }
+              return 'ok';
+            })({{JsonSerializer.Serialize(kind)}}, {{JsonSerializer.Serialize(name)}})
+            """;
+        var found = "";
+        var began = Stopwatch.GetTimestamp();
+        do
+        {
+            // a navigation that is under way can take the page away from under the script: ask again
+            try { found = await Eval(script); } catch (InvalidOperationException e) { found = e.Message; }
+            if (found == "ok") return;
+            await Task.Delay(100);
+        }
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10));
+        throw new InvalidOperationException(found);
+    }
+
+    async Task<bool> Wait(string condition)
+    {
+        var began = Stopwatch.GetTimestamp();
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10))
+        {
+            try { if (await Eval($"!!({condition})") == "true") return true; } catch (InvalidOperationException) { }
+            await Task.Delay(100);
+        }
+        return false;
+    }
+
+    // after a press: whatever it started (a new page, a fetch) has come to rest
+    async Task Settle()
+    {
+        var began = Stopwatch.GetTimestamp();
+        await Task.Delay(200);
+        while (Stopwatch.GetElapsedTime(began) < TimeSpan.FromSeconds(10)
+            && !(inflight.IsEmpty && Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity)) > TimeSpan.FromMilliseconds(500) && await Wait("document.readyState === 'complete'")))
+            await Task.Delay(50);
+    }
+
     static string? Pick(string? text, string pattern) => text is null ? null : System.Text.RegularExpressions.Regex.Match(text, pattern) is { Success: true } m ? m.Groups[1].Value : null;
 
     string Rel(string url) => url.StartsWith(address, StringComparison.Ordinal) ? url[address.Length..] : url;
@@ -1994,6 +2194,32 @@ static (int Status, string Path) SplitStatus(string line)
     return (200, line);
 }
 
+// A flow file (docs/FLOWS.md): one step per line, "# " starts a comment. A line that is no step is refused before a browser starts.
+static Flow ReadFlow(string name, IEnumerable<string> lines)
+{
+    var steps = new List<FlowStep>();
+    var number = 0;
+    foreach (var raw in lines)
+    {
+        number++;
+        var line = raw.Trim();
+        if (line.Length == 0 || line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue;
+        var verb = new[] { "open", "fill", "press", "expect text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
+            ?? throw new FormatException($"line {number} is no step (open, fill, press, expect text, expect url): {line}");
+        var rest = line[(verb.Length + 1)..].Trim();
+        var value = "";
+        if (verb == "fill")
+        {
+            var equals = rest.IndexOf('=');
+            if (equals < 1) throw new FormatException($"line {number}: fill takes \"Field = value\": {line}");
+            (rest, value) = (rest[..equals].Trim(), rest[(equals + 1)..].Trim());
+        }
+        if (verb is "open" or "expect url" && !rest.StartsWith('/')) throw new FormatException($"line {number}: a path starts with /: {line}");
+        steps.Add(new FlowStep(verb, rest, value, line));
+    }
+    return steps.Count > 0 ? new Flow(name, steps) : throw new FormatException("the file has no step");
+}
+
 static string Short(string s) => (s.Length > 200 ? s[..200] + "..." : s).Replace('\n', ' ').Replace("|", "\\|");
 // the shell for the seed and the SQL: WALK_BASH (walkthrough.sh names its own; on Windows a bare "bash" would start WSL), else bash
 static string Bash() => Environment.GetEnvironmentVariable("WALK_BASH") is { Length: > 0 } b ? b : "bash";
@@ -2004,6 +2230,10 @@ static string PageName(string path)
     var name = new string([.. path.Trim('#', '/').Select(ch => char.IsAsciiLetterOrDigit(ch) ? char.ToLowerInvariant(ch) : '-')]).Trim('-');
     return name.Length == 0 ? "home" : name;
 }
+
+sealed record Flow(string Name, List<FlowStep> Steps);
+
+sealed record FlowStep(string Verb, string Name, string Value, string Line);
 
 sealed record PageList(string Start, bool OwnBehaviours, List<string> Paths);
 
