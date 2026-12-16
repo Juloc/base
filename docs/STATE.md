@@ -20,7 +20,7 @@ The hand-over page for the next chat. One base chief merges; app chats build mis
 - Not looked at in a browser: Remote's MarkChoice symbols in the catalogue, NAS's WakeAsk (375/wide, the poll). The walkthrough last ran for dev.7.
 - Template: new-app.sh puts a folder `dev/` (screenshots.sh) at the app root, the same name as the branch `dev`, so `git diff dev` is ambiguous in every app (found by Kita): rename it (for example into `tools/`).
 - Kita builds A1 (audio file kinds, AudioPlayer) and A2 (print sheet in kit.css, show a printed page first: it changes how every app prints) on its own branches.
-- Decision numbers: the next free one is 783 (760 stays unused: the code-drawn app icons on branch app-icons were rejected by the owner and are parked). App branches that still say 728 to 762 are renumbered at the merge.
+- Decision numbers: the next free one is 790 (780 to 789 are promised to branches in flight) (760 stays unused: the code-drawn app icons on branch app-icons were rejected by the owner and are parked). App branches that still say 728 to 762 are renumbered at the merge.
 
 ## Next, in this order
 
