@@ -5,6 +5,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.46 (on dev; the release will be 2.0.1)
+- **The rulebook is rewritten short:** `docs/RULES.md` is one result-shaped line per rule (about 28 KB, was 78 KB), every number and every MUST test kept (one test name and the count of the rest); `*Why:*` is now required for MUST rules only (`RulebookTests`); the long text is in `docs/history/RULES-2.0.1-dev.46.md`.
 
 - **The shared parts of an encrypted backup (decision 792):** new `Base.Web/Backup` (namespace `Base.Web.Backup`): `RecoveryKey` (`New`, `Format`, `Parse`, `Wrap`, `Unwrap`, `ToFile`, `FromFile`; moved from JulOS, the header line and HKDF info are a `KeyWrapFormat` argument, JulOS's is `new("JULOS-KEY-WRAP 1", "julos-key-wrap-v1")`), `EncryptedStream.EncryptAsync/DecryptAsync(stream, stream, 32-byte master key, ct)` (RFC 8188 aes128gcm, records of 64 KiB, faults are `BackupException` with `backup_corrupt`, `backup_truncated`, `backup_format`), `IBackupTarget` and `FolderTarget` (files 0600, never creates the root, only names that pass its rule), `BackupRetention.ToDelete(sets, now)`, `EncryptedStream.DecryptToFileAsync` (temporary file, renamed after success). `Base.Accounts` gets `Rfc8188` (the content coding of RFC 8188, streaming, with its section 3.1 and 3.2 vectors as tests); `WebPush.Encrypt` now sits on it and gives the same bytes (RFC 8291 vector unchanged). CODE-03's text and its `RuleFileTests` guard name the new files. Nothing breaks.
 
