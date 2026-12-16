@@ -143,6 +143,8 @@ public static class BaseApp
         services.AddSingleton<HubMessages>();            // the outbox for the hub's message door (CONTRACT-04, decision 404): an app's code queues in its own write
         services.AddSingleton<HubMessageFlusher>();
         if (options.SendsHubMessages) services.AddHostedService(sp => sp.GetRequiredService<HubMessageFlusher>());      // the sending runs only for an app that says it sends
+        services.AddSingleton(sp => new JobRuns(sp.GetRequiredService<NpgsqlDataSource>(), sp.GetRequiredService<TimeProvider>(), sp.GetService<ActivityList>()));       // jobs with steps (decision 785)
+        services.AddHostedService<JobRunsWorker>();       // removes old ended runs at the start and daily, ends runs whose gap nobody came back to (decision 785)
         services.AddSingleton(sp => new Jobs(options.UsesJobs, sp.GetRequiredService<TimeProvider>()));       // the durable job queue (decision 739): an app's code queues in its own write
         if (options.UsesJobs)
         {
@@ -382,6 +384,7 @@ public static class BaseApp
         CheckToolTexts(app);
         CheckLanguageNames(app);
         _ = app.Services.GetRequiredService<ToolCatalog>();      // the descriptions, the schemas: a tool with no description (Texts/tools.en.txt) stops the start here, not at the first call
+        app.MapJobDoor();                // GET /api/jobs/v1 in every app: a hub with the scope jobs follows the jobs with steps (decision 785, RawDoors.All)
         app.MapToolDoor();               // POST /api/mcp/v1 in every app: the tools as one person, by an access token (RawDoors.All)
         app.MapHealth(info);
         app.MapAbout(info, options);

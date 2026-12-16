@@ -227,6 +227,13 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         return new UserRow(id, name, "", "", false, 0, [role], PersonState.Active, hubSub);
     }
 
+    /// <summary>Gives an active person of the central sign-in another name, only while it is free (decision 786). Never touches a local account (no hub id) and never a blocked person. False when nothing changed: the name is taken, or the row is not such a person.</summary>
+    public async Task<bool> TryRenameHubPersonAsync(Guid id, string name, CancellationToken ct = default)
+    {
+        try { return await db.ExecAsync("update users set name = $2 where id = $1 and hub_sub is not null and state = 'active'", ct, id, name) == 1; }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return false; }
+    }
+
     /// <summary>
     /// A person who comes over from another system with the old password hash (decision 757): <paramref name="legacyHash"/> is the text <see cref="LegacyHashes.Store"/> made. The person is active (or blocked) with the flag "imported" and a placeholder authenticator key nobody can use;
     /// the first sign-in with the old password replaces the hash by Argon2id and sets the second factor up. Null when the name is taken (the unique index decides). Only <see cref="PeopleImport"/> calls it: the name, the role and the hash are checked there.

@@ -203,6 +203,46 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task A_hub_person_takes_the_plain_name_at_a_later_sign_in_once_a_local_account_of_that_name_is_gone()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var ct = TestContext.Current.CancellationToken;
+        await a.NoAuthenticatorPersonAsync("x");
+        Assert.True((await a.Hub.SignInAsync(new HubIdentity("sub-boss", "sid-0", "boss", "admin"), TestAccounts.Ip, "test agent", ct)).Ok);
+        var first = await a.Hub.SignInAsync(new HubIdentity("sub-x", "sid-1", "x", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.Equal("x-2", first.Value.User);
+
+        // (b) the local account is still there: the name stays, nothing is written
+        Assert.True((await a.Hub.SignInAsync(new HubIdentity("sub-x", "sid-2", "x", "member"), TestAccounts.Ip, "test agent", ct)).Ok);
+        Assert.Equal("x-2", (await a.Users.FindByHubSubAsync("sub-x", ct))!.Name);
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from account_audit where event = 'person.renamed'"));
+
+        // (c) the local account is never renamed
+        Assert.Equal(1L, await db.ScalarAsync<long>("select count(*) from users where name = 'x' and hub_sub is null"));
+
+        // (a) the local account is deleted: the next sign-in gives the plain name, one line says so
+        await db.ExecAsync("delete from users where name = 'x' and hub_sub is null");
+        var again = await a.Hub.SignInAsync(new HubIdentity("sub-x", "sid-3", "x", "member"), TestAccounts.Ip, "test agent", ct);
+        Assert.True(again.Ok);
+        Assert.Equal("x", again.Value.User);
+        Assert.Equal("x", (await a.Users.FindByHubSubAsync("sub-x", ct))!.Name);
+        Assert.Equal("by the central sign-in, x-2 to x", await db.ScalarAsync<string>("select detail from account_audit where event = 'person.renamed' and user_name = 'x'"));
+    }
+
+    [Fact]
+    public async Task A_local_account_is_never_renamed_by_the_rename_of_a_hub_person()
+    {
+        await using var db = await TestDb.CreateAsync();
+        var a = new TestAccounts(db);
+        var ct = TestContext.Current.CancellationToken;
+        await a.NoAuthenticatorPersonAsync("local-one");
+        var local = (await a.Users.FindByNameAsync("local-one", ct))!;
+        Assert.False(await a.Users.TryRenameHubPersonAsync(local.Id, "other", ct));
+        Assert.Equal("local-one", (await a.Users.FindByNameAsync("local-one", ct))!.Name);
+    }
+
+    [Fact]
     public async Task The_hub_decides_the_role_also_of_the_last_administrator_and_open_sessions_get_it_at_once()
     {
         await using var db = await TestDb.CreateAsync();
