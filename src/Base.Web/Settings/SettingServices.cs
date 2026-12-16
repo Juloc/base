@@ -73,7 +73,7 @@ public sealed class SaveInstallationSettings(SettingRules rules, SettingsStore s
             else await store.DeleteInstanceAsync(keys[i], c.Ct);
             if (keys[i] == ProxyTrust.SettingKey) proxies.Apply(values[i]);
             if (keys[i] == Zones.Key) zones.Apply(values[i]);
-            if (keys[i] == "lang") texts.ApplyDefault(values[i]);
+            if (keys[i] == SettingRules.DefaultLanguageKey) texts.ApplyDefault(values[i]);
             if (keys[i] == PasskeySite.SettingKey) passkeys.Apply(values[i]);
             if (keys[i] == RegistrationPolicy.SettingKey) registration.Apply(values[i]);
         }

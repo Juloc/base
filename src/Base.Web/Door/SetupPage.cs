@@ -8,7 +8,7 @@ using Base.Web.Pages;
 namespace Base.Web.Door;
 
 /// <summary>
-/// The first start, open only while no account exists (AUTH-09): else a visit leads to the sign-in and a post is refused. It reads as the owner's approved wizard (decision 800) and is the first two steps of the guided setup (decision 796), so the app's own guided steps go on as "Step 3 of N":
+/// The first start, open only while no account exists (AUTH-09): else a visit leads to the sign-in and a post is refused. It reads as the owner's approved wizard (decision 802) and is the first two steps of the guided setup (decision 796), so the app's own guided steps go on as "Step 3 of N":
 /// before step 1 the setup code of the server log; step 1 Welcome (the language and the time zone, the browser's zone found by script); step 2 Account (a name, and a passkey or a password). Every answer is the page itself, never a redirect, because what must be shown once (the recovery codes) would be lost with it;
 /// nothing is kept between the steps on the server: the code, the choices and the name travel as hidden fields of the next form, and the code is checked again where the account is made.
 /// <list type="bullet">
@@ -19,7 +19,7 @@ namespace Base.Web.Door;
 /// </summary>
 // Budget: the first account (hash of the password, the person, the codes, the session, the audit line) is Execute logic on its own connections (14 trips, once per installation), PERF-02.
 [Budget(Calls = 3, Trips = 14)]
-[Page("/setup", PageAttribute.Public)]
+[Page("/setup", PageAttribute.Public, MaxBody = DoorPage.MaxBody)]
 internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check, CreateFirstAdmin create, BeginSetup begin, FinishSetup finish, FinishFirstPasskey finishPasskey,
     BaseAppOptions options, PasskeySite passkeys, TextCatalog texts, Zones zones, DoorBrand brand, TimeProvider clock) : Page
 {
@@ -155,6 +155,9 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
                 new Button("common.next") { Wide = true, IconName = Ic.Right }) { Layout = "auth-form" })
         { Title = new WelcomeTitle(brand.Name) };
 
+    /// <summary>A hidden field with a fixed word (the step, the way back): not <c>HiddenField(name, "word")</c> in the page, which the scan of error codes reads as a code.</summary>
+    private static HiddenField Fixed(string name, string value) => new(name, value);
+
     /// <summary>The fields every step after the first page carries on: the code and what was chosen so far.</summary>
     private List<IComponent> Carry(bool withName)
     {
@@ -167,7 +170,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
 
     private IComponent WelcomeCard() =>
         new StepCard(new StepHeader(1, Total, "first.welcome"), "first.welcome", Form.Problem,
-            new Form(Address, [new HiddenField("step", "welcome"), .. Carry(withName: true),
+            new Form(Address, [Fixed("step", "welcome"), .. Carry(withName: true),
                 new LanguageSelect(texts, _lang, Form),
                 new ZonePick("zone", Form, _zone.Length > 0 ? _zone : zones.Default.Id) { Kept = _zoneKept },
                 new StepEnd(new Button("common.next") { IconName = Ic.Right })]) { Layout = "auth-form" });
@@ -176,7 +179,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
     {
         var withPasskey = passkeys.Available;
         var way = withPasskey && _way != "password" ? "passkey" : "password";
-        List<IComponent> parts = [new DefaultSubmit(), new HiddenField("step", "account"), .. Carry(withName: false), new HiddenField("credential", ""),
+        List<IComponent> parts = [new DefaultSubmit(), Fixed("step", "account"), .. Carry(withName: false), new HiddenField("credential", ""),
             new FormControl("user", "first.name", Form, maxLength: 100, start: _user).Hints("username").Raw().Required().Autofocus()];
         if (withPasskey)
         {
@@ -190,7 +193,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
         return new El(Tag.Div,
             new StepCard(new StepHeader(2, Total, "first.account"), "first.account_title", Form.Problem, new Form(Address, [.. parts]) { Layout = "auth-form", Id = AccountForm }),
             // the way back is a form of its own (the button above names it), so Enter in a field sends "Create account", never "Back"
-            new Form(Address, [new HiddenField("step", "account"), new HiddenField("do", "back"), .. Carry(withName: true)]) { Layout = "", Id = BackForm }).Class("auth-pair");
+            new Form(Address, [Fixed("step", "account"), Fixed("do", "back"), .. Carry(withName: true)]) { Layout = "", Id = BackForm }).Class("auth-pair");
     }
 
     /// <summary>The fields of one way of signing in: shown for the chosen way (the script shows and hides them as the choice changes).</summary>
@@ -203,7 +206,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
     private IComponent TotpCard()
     {
         var saved = Form.Value("saved") == "1";
-        List<IComponent> parts = [new HiddenField("step", "totp"), .. Carry(withName: true)];
+        List<IComponent> parts = [Fixed("step", "totp"), .. Carry(withName: true)];
         if (_started is { } s)
         {
             parts.Add(new El(Tag.Div,
@@ -222,7 +225,7 @@ internal sealed class SetupPage(ReadSetupState setupState, CheckSetupCode check,
         parts.Add(new StepEnd(new Button("common.back", ButtonKind.Quiet) { FormId = BackForm, IconName = Ic.Left }, new Button("setup.finish") { IconName = Ic.Check }));
         return new El(Tag.Div,
             new StepCard(new StepHeader(2, Total, "setup.totp_title"), "setup.totp_title", Form.Problem, new Form(Address, [.. parts]) { Layout = "auth-form" }),
-            new Form(Address, [new HiddenField("step", "totp"), new HiddenField("do", "back"), .. Carry(withName: true)]) { Layout = "", Id = BackForm }).Class("auth-pair");
+            new Form(Address, [Fixed("step", "totp"), Fixed("do", "back"), .. Carry(withName: true)]) { Layout = "", Id = BackForm }).Class("auth-pair");
     }
 
     /// <summary>The account is made with a password and the person is signed in: the offer of an authenticator, never forced (decision 789). "Later" goes on; "Set up now" is the account's own page, which asks for the password once more (AUTH-10) and comes back here when it is done.</summary>

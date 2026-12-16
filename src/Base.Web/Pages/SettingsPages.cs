@@ -123,7 +123,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             try { _zone = JsonSerializer.Deserialize<string>(zoneJson) ?? ""; }
             catch (JsonException) { _zone = ""; }
         }
-        if (settings.Value.TryGetValue("lang", out var langJson))
+        if (settings.Value.TryGetValue(SettingRules.DefaultLanguageKey, out var langJson))
         {
             try { _lang = JsonSerializer.Deserialize<string>(langJson) ?? ""; }
             catch (JsonException) { _lang = ""; }
@@ -137,7 +137,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
         var zone = form.Get(Zones.Key).Trim();
         var zoneChange = zone.Length == 0 ? SettingChange.Reset(Zones.Key) : SettingChange.Text(Zones.Key, zone);
         var lang = form.Get("lang").Trim();
-        var langChange = lang.Length == 0 ? SettingChange.Reset("lang") : SettingChange.Text("lang", lang);
+        var langChange = lang.Length == 0 ? SettingChange.Reset(SettingRules.DefaultLanguageKey) : SettingChange.Text(SettingRules.DefaultLanguageKey, lang);
         var site = form.Get("site").Trim();
         var siteChange = site.Length == 0 ? SettingChange.Reset(PasskeySite.SettingKey) : SettingChange.Text(PasskeySite.SettingKey, site);
         var changes = new List<SettingChange> { change, zoneChange, langChange, siteChange };
@@ -157,7 +157,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             var fields = new Dictionary<string, string>();
             if (wrong.ContainsKey(ProxyTrust.SettingKey)) fields["proxies"] = "install.proxies_bad";
             if (wrong.ContainsKey(Zones.Key)) fields[Zones.Key] = "install.zone_bad";
-            if (wrong.ContainsKey("lang")) fields["lang"] = "install.lang_bad";
+            if (wrong.ContainsKey(SettingRules.DefaultLanguageKey)) fields["lang"] = "install.lang_bad";
             if (wrong.ContainsKey(PasskeySite.SettingKey)) fields["site"] = "install.site_bad";
             if (wrong.ContainsKey(RegistrationPolicy.SettingKey)) fields[RegistrationPolicy.SettingKey] = "install.registration_bad";
             if (wrong.ContainsKey(FileRules.MaxMbKey)) fields["files_max"] = "install.files_bad";

@@ -15,7 +15,7 @@ internal sealed record SetupView(IReadOnlyList<SetupStep> Steps, IReadOnlySet<st
     /// <summary>Whether the person may see any step at all (even if none applies right now).</summary>
     public bool Any { get; init; }
 
-    /// <summary>Whether the person holds the installation's settings (an administrator): their steps are numbered after the two steps of the first start (decision 800, <see cref="SetupPlan.Numbering"/>).</summary>
+    /// <summary>Whether the person holds the installation's settings (an administrator): their steps are numbered after the two steps of the first start (decision 802, <see cref="SetupPlan.Numbering"/>).</summary>
     public bool Admin { get; init; }
 
     /// <summary>The number of this step and the total, as the person reads them ("Step 3 of 7").</summary>

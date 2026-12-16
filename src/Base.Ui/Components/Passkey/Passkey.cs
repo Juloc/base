@@ -9,11 +9,11 @@ public static class PasskeyPaths
     /// <summary>The options of the passkey that finishes an invitation (decision 788); its finish is the invitation page's own post, which shows the recovery codes once.</summary>
     public const string InviteBegin = "/api/passkey/invite/begin";
     public const string RegisterBegin = "/api/passkey/register/begin", RegisterFinish = "/api/passkey/register/finish";
-    /// <summary>The options of the passkey that makes the first account (decision 800); its finish is the setup page's own post, which shows the recovery codes once.</summary>
+    /// <summary>The options of the passkey that makes the first account (decision 802); its finish is the setup page's own post, which shows the recovery codes once.</summary>
     public const string SetupBegin = "/api/passkey/setup/begin";
 }
 
-/// <summary>What a <see cref="Passkey"/> part does: sign in with a passkey, add one to the account, create the account of an invitation with one (decision 788), or make the first account of an installation with one (decision 800). (A passkey no longer confirms a step: a press of a button does, decision 418.)</summary>
+/// <summary>What a <see cref="Passkey"/> part does: sign in with a passkey, add one to the account, create the account of an invitation with one (decision 788), or make the first account of an installation with one (decision 802). (A passkey no longer confirms a step: a press of a button does, decision 418.)</summary>
 public enum PasskeyMode { SignIn, Add, Invite, Setup }
 
 /// <summary>

@@ -29,7 +29,7 @@ public static class SetupPlan
 
     public const int MaxSteps = 30;
 
-    /// <summary>The steps of the first start that come before the app's own (decision 800): 1 Welcome (language, time zone) and 2 Account. The guided frame goes on from the next number for an administrator.</summary>
+    /// <summary>The steps of the first start that come before the app's own (decision 802): 1 Welcome (language, time zone) and 2 Account. The guided frame goes on from the next number for an administrator.</summary>
     public const int DoorSteps = 2;
 
     /// <summary>How the steps are numbered for one viewer (pure): an administrator's steps come after the two door steps and end with the end page (<c>DoorSteps + steps + 1</c>), so the app's own guided steps read "Step 3 of N"; anybody else's start at 1 and the end page is the last of their steps.</summary>

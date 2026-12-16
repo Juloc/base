@@ -3,7 +3,7 @@ using Base.Service;
 namespace Base.Ui;
 
 /// <summary>
-/// The time zone field of the welcome step (decision 800): a select of the short list of zones (<see cref="Zones.Offered"/>) with the zone the browser says it is in, found by the small script (<c>&lt;b-zonepick&gt;</c>, ZonePick.js) and chosen for the person with the line
+/// The time zone field of the welcome step (decision 802): a select of the short list of zones (<see cref="Zones.Offered"/>) with the zone the browser says it is in, found by the small script (<c>&lt;b-zonepick&gt;</c>, ZonePick.js) and chosen for the person with the line
 /// "Europe/Berlin detected. You can change it." under it. Without script nothing is detected: the select starts at <paramref name="start"/> (the installation's zone, UTC until set) and the line asks for a choice. The server takes any zone it knows (<see cref="Zones.IsKnown"/>), so a
 /// detected zone that is not in the short list is added to the select by the script and is valid. A zone that was posted and is not in the list is added here, so going back to the step keeps it.
 /// </summary>

@@ -161,7 +161,7 @@ public sealed class PasskeyService(IPasskeys keys, PasskeyStore store, UserStore
         return new InvitedByPasskey(done.Value.Done, done.Value.Recovery);
     }
 
-    // ---- register with the setup code: the first account (decision 800) ----
+    // ---- register with the setup code: the first account (decision 802) ----
 
     /// <summary>
     /// The options of the passkey that makes the first account: the setup code of the server log is the proof (AUTH-09), checked and counted as ever, so only somebody with access to the server can begin. The person is made here (active, not confirmed, no password; an earlier unfinished try is replaced) and the

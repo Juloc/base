@@ -3,7 +3,7 @@ using Base.Service;
 
 namespace Base.Accounts;
 
-/// <summary>What the second form of the setup sends: the code and the name of step 1 again, and the first code of the authenticator; the language and the time zone the welcome step chose (decision 800, optional).</summary>
+/// <summary>What the second form of the setup sends: the code and the name of step 1 again, and the first code of the authenticator; the language and the time zone the welcome step chose (decision 802, optional).</summary>
 public sealed record FinishSetupInput(string Code, string User, string Totp, string? Language = null, string? Zone = null)
 {
     internal static (FinishSetupInput Clean, Validator Check) Check(FinishSetupInput input)

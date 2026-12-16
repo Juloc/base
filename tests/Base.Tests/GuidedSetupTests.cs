@@ -148,7 +148,7 @@ public class GuidedSetupTests
         var first = await kit.VisitAsync("/setup/steps", admin);
         var text = StartAppKit.Plain(first.Html);
         Assert.Contains("Alpha job", text);
-        Assert.Contains("Step 1 of 2", text);
+        Assert.Contains("Step 3 of 5", text);
         Assert.DoesNotContain("value=\"skip\"", first.Html);                        // the first step must be done
         Assert.Contains("href=\"/settings?setup=alpha\"", first.Html);
 

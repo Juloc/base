@@ -112,7 +112,7 @@ public class GuidedSetupPersonTests
         // the administrator sees App steps first, then their own: 3 steps, and a badge says which is which
         var adminPage = (await kit.VisitAsync("/setup/steps", admin)).Html;
         var adminText = StartAppKit.Plain(adminPage);
-        Assert.Contains("Step 1 of 3", adminText);
+        Assert.Contains("Step 3 of 6", adminText);
         Assert.Contains("Plan job", adminText);
         Assert.Contains("For the whole installation", adminText);
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?step=pick", admin)).Response.StatusCode);

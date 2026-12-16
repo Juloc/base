@@ -130,7 +130,7 @@ public sealed class PageContext
 
     /// <summary>
     /// Writes THIS answer in <paramref name="language"/> (one of the app's languages, else nothing changes) and keeps it for this device as the language cookie, for a page nobody is signed in on: the welcome step of the first start, whose language choice is the first thing the person
-    /// does, so the next steps speak it (decision 800). A signed-in person's language is their own setting and wins.
+    /// does, so the next steps speak it (decision 802). A signed-in person's language is their own setting and wins.
     /// </summary>
     public void SpeakIn(string? language)
     {

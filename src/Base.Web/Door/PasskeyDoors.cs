@@ -14,7 +14,7 @@ namespace Base.Web.Door;
 /// <list type="bullet">
 /// <item><c>login/begin</c>, <c>login/finish</c>: sign in without a user name (the options with an empty list, then the answer). The answer sets the session cookie.</item>
 /// <item><c>invite/begin</c>: the options of the passkey that finishes an invitation (decision 788). No session, the link is the proof: the body names the token. There is no finish door: the invitation page's own post finishes it and shows the recovery codes once.</item>
-/// <item><c>setup/begin</c>: the options of the passkey that makes the first account (decision 800). No session, the setup code of the server log is the proof: the body names the code and the name. There is no finish door: the setup page's own post finishes it and shows the recovery codes once.</item>
+/// <item><c>setup/begin</c>: the options of the passkey that makes the first account (decision 802). No session, the setup code of the server log is the proof: the body names the code and the name. There is no finish door: the setup page's own post finishes it and shows the recovery codes once.</item>
 /// <item><c>register/begin</c>, <c>register/finish</c>: add a passkey: a plain press of the button, nobody is asked to sign in again (decision 762).</item>
 /// </list>
 /// The body of a finish is a few KiB (the attestation has no certificate chain: attestation is <c>none</c>); anything over <see cref="MaxBody"/> is refused before it is read.

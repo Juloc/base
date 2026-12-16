@@ -70,7 +70,7 @@ class BPasskey extends HTMLElement {
   }
 
   /**
-   * The first account (decision 800): the form of the step holds the radio "way" (passkey or password), the fields of each way (data-way) and the form's own "Create account". With script the fields of the chosen way show without a post; a press with the passkey chosen
+   * The first account (decision 802): the form of the step holds the radio "way" (passkey or password), the fields of each way (data-way) and the form's own "Create account". With script the fields of the chosen way show without a post; a press with the passkey chosen
    * makes the passkey first, writes the answer into the form and posts it, so the page finishes the account and shows the recovery codes once. A browser without passkeys takes that way out of the choice.
    */
   #setupWay() {

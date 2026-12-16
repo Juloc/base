@@ -27,7 +27,7 @@ public sealed class TextCatalog(IReadOnlyDictionary<string, TextSet> sets)
 
     private volatile string _fallback = Texts.Default;
 
-    /// <summary>The language of a request that names none (no choice, no cookie, no browser language the app offers): the installation's default language (decision 800, the setting <c>lang</c> of the installation), else German, the default of the family.</summary>
+    /// <summary>The language of a request that names none (no choice, no cookie, no browser language the app offers): the installation's default language (decision 802, the setting <c>lang</c> of the installation), else German, the default of the family.</summary>
     public string Fallback => _fallback;
 
     /// <summary>Takes over the stored installation setting (a JSON string); null, unreadable or a language the app does not offer means the family's default.</summary>

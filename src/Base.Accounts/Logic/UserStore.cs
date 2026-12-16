@@ -58,7 +58,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     }
 
     /// <summary>
-    /// The first account made with a passkey (the first setup, decision 800): in ONE transaction the person who began the setup (unconfirmed, no password) becomes active without an authenticator (<c>no_totp</c>; the passkey is the way in), the passkey is stored and the recovery codes
+    /// The first account made with a passkey (the first setup, decision 802): in ONE transaction the person who began the setup (unconfirmed, no password) becomes active without an authenticator (<c>no_totp</c>; the passkey is the way in), the passkey is stored and the recovery codes
     /// (their hashes) are made. The update says "while no account can sign in yet" in its own condition, so two finishes at the same moment cannot both make an administrator. False when somebody was faster or the credential id was taken.
     /// </summary>
     internal async Task<bool> ConfirmFirstWithPasskeyAsync(Guid id, PasskeyNew key, string name, IEnumerable<string> recoveryHashes, DateTimeOffset now, CancellationToken ct = default)

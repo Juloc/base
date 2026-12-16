@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace Base.Accounts;
 
 /// <summary>
-/// What the app wants done with the two answers of the first start's welcome step, when the first account is made (decision 800): the language and the time zone become the installation's defaults, and the language also the new person's own. The base's web layer registers the one
+/// What the app wants done with the two answers of the first start's welcome step, when the first account is made (decision 802): the language and the time zone become the installation's defaults, and the language also the new person's own. The base's web layer registers the one
 /// that writes the settings; an app needs none. It is called after the account exists and cannot undo it: a refusal or a failure is logged and the account stays.
 /// </summary>
 public interface IFirstStartDefaults
@@ -15,7 +15,7 @@ public interface IFirstStartDefaults
 }
 
 /// <summary>
-/// The first account of an installation, the ways of the guided first start (decision 800, AUTH-09): the code of the server log is checked (wrong ones count per address, as ever), and then the account is made either with a password, while the second factor is optional
+/// The first account of an installation, the ways of the guided first start (decision 802, AUTH-09): the code of the server log is checked (wrong ones count per address, as ever), and then the account is made either with a password, while the second factor is optional
 /// (the person can set an authenticator up afterwards, never forced, decision 789), or with a passkey whose ceremony is bound to the code and to the person who began (<see cref="PasskeyService"/>), as an invitation's is bound to its link (decision 788). The older two-step way of a
 /// password with a first code of the authenticator stays in <see cref="AccountService"/> (<c>BeginSetupAsync</c>, <c>FinishSetupAsync</c>), for an app that requires the second factor and for the emergency access.
 /// </summary>

@@ -1344,3 +1344,6 @@ install.lang = Standardsprache
 install.lang_hint = Die Sprache für Personen, die keine gewählt haben und deren Browser keine meldet, die diese App anbietet. Leer: Deutsch.
 install.lang_none = Deutsch (Standard)
 form.error.install.lang_bad = Diese Sprache bietet die App nicht an.
+catalog.step.name = Beispiel
+catalog.step.title = Dein Schritt
+catalog.step.line = Was in diesem Schritt zu tun ist, in einem Satz.

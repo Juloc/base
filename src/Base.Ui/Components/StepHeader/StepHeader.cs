@@ -3,7 +3,7 @@ using Base.Core;
 namespace Base.Ui;
 
 /// <summary>
-/// The head of one step of the guided setup (decisions 796 and 800): "Step N of M" on ONE line (it never wraps; what a step is called stands beside it and may wrap under it) and the bar of how far the setup is. The door pages of the first start and the guided frame of the app use this
+/// The head of one step of the guided setup (decisions 796 and 802): "Step N of M" on ONE line (it never wraps; what a step is called stands beside it and may wrap under it) and the bar of how far the setup is. The door pages of the first start and the guided frame of the app use this
 /// one head, so the numbers run on from step 1 to the last and the person sees one wizard. The bar's width is a class, never a style (SEC-02).
 /// </summary>
 public sealed class StepHeader(int n, int of, IComponent? label = null) : IComponent
@@ -29,7 +29,7 @@ public sealed class StepHeader(int n, int of, IComponent? label = null) : ICompo
 }
 
 /// <summary>
-/// The card of a step of the guided setup (decision 800), as the owner's approved wizard draws it: the step's head, the title, a failure that belongs to no field, then the step's own parts. Unlike <see cref="AuthCard"/> it carries no mark of the app (the first page of the start has that);
+/// The card of a step of the guided setup (decision 802), as the owner's approved wizard draws it: the step's head, the title, a failure that belongs to no field, then the step's own parts. Unlike <see cref="AuthCard"/> it carries no mark of the app (the first page of the start has that);
 /// its end row is <see cref="StepEnd"/>.
 /// </summary>
 public sealed class StepCard(StepHeader head, string titleKey, Error? problem, params IComponent[] body) : IComponent
@@ -46,7 +46,7 @@ public sealed class StepCard(StepHeader head, string titleKey, Error? problem, p
 }
 
 /// <summary>
-/// The end row of a step (decision 800): a quiet button on the left (Back, Later), the primary one on the right, ONE line at every width (the quiet one is compact, the primary one keeps its room). Put the primary button first in the form's order and the
+/// The end row of a step (decision 802): a quiet button on the left (Back, Later), the primary one on the right, ONE line at every width (the quiet one is compact, the primary one keeps its room). Put the primary button first in the form's order and the
 /// quiet one in the row with the <c>form</c> attribute of another form (<see cref="Button.FormId"/>) when Enter in a field must send the primary one.
 /// </summary>
 public sealed class StepEnd(params IComponent[] buttons) : IComponent

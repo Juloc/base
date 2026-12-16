@@ -7,7 +7,7 @@ using Base.Web;
 namespace Base.Tests;
 
 /// <summary>
-/// The first start as the wizard (decision 800, AUTH-09, AUTH-17, AUTH-06, AUTH-07; security critical): the first account with a passkey, bound to the setup code and to the person who began, working once; the first account with a password, with the second factor offered and never forced;
+/// The first start as the wizard (decision 802, AUTH-09, AUTH-17, AUTH-06, AUTH-07; security critical): the first account with a passkey, bound to the setup code and to the person who began, working once; the first account with a password, with the second factor offered and never forced;
 /// the setup closed once an account exists; the choice of the way without script; the answers of the welcome step kept as the installation's defaults; the numbering that goes on in the guided frame. Throwaway values only.
 /// </summary>
 public class FirstSetupTests
@@ -200,7 +200,7 @@ public class FirstSetupTests
         var done = await r.PostAsync(("step", "account"), ("code", TestKeys.SetupCode), ("lang", "de"), ("zone", "Europe/Berlin"), ("user", Name), ("password", TestAccounts.Password));
         Assert.Equal(HttpStatusCode.OK, done.Response.StatusCode);
         Assert.Contains("Konto angelegt", done.Html);                                       // the page after the language was chosen speaks it
-        Assert.Equal("\"de\"", await r.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'lang'"));
+        Assert.Equal("\"de\"", await r.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'default_lang'"));
         Assert.Equal("\"Europe/Berlin\"", await r.Db.ScalarAsync<string>("select value::text from instance_settings where key = 'zone'"));
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from user_settings where key = 'lang' and value::text = '\"de\"'"));
     }
@@ -211,7 +211,7 @@ public class FirstSetupTests
         await using var r = await Rig.CreateAsync(address: null, optional: true);
         var done = await r.PostAsync(("step", "account"), ("code", TestKeys.SetupCode), ("lang", "xx"), ("zone", "Mars/Olympus"), ("user", Name), ("password", TestAccounts.Password));
         Assert.Equal(HttpStatusCode.OK, done.Response.StatusCode);
-        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('lang', 'zone')"));
+        Assert.Equal(0L, await r.Db.ScalarAsync<long>("select count(*) from instance_settings where key in ('default_lang', 'zone')"));
         Assert.Equal(1L, await r.Count("users"));
     }
 

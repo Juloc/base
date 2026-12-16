@@ -662,19 +662,19 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 .steps { display: flex; gap: 6px; }
 .steps i { width: 28px; height: 4px; border-radius: 2px; background: var(--hair); }
 .steps i.on { background: var(--accent-ink); }
-/* ---- the guided first start (decision 800): every step of the wizard, in the door and in the app's own frame, has the same head and end row ---- */
-.step-head { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.step-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; row-gap: 2px; }
+/* ---- the guided first start (decision 802): every step of the wizard, in the door and in the app's own frame, has the same head and end row ---- */
+.step-head { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.step-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 12px; row-gap: 4px; }
 .step-line > b { flex: none; white-space: nowrap; font-weight: 700; }        /* "Schritt 2 von 7" is ONE line at every width; the name beside it may wrap under it */
 .step-name { flex: 0 1 auto; min-width: 0; margin-left: auto; text-align: right; color: var(--text-2); }
 .step-head .meter { margin: 0; }
 /* the end row: the quiet button on the left, the primary one on the right, one line even at 375 px (the quiet one is compact, the primary one keeps its room) */
 .step-end { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: var(--s2); }
 .step-end > .btn { flex: none; }
-.step-end > .btn.ghost { padding-inline: 10px; }
+.step-end > .btn.ghost { padding-inline: 8px; }
 .step-end > .btn.go, .step-end > .btn:last-child:not(.ghost) { margin-left: auto; }
 .step-end:has(> .btn.go:only-child) > .btn.go { margin-left: auto; }
-.step-card .field-hint { margin-top: -6px; }
+.step-card .field-hint { margin-top: -4px; }
 /* the choice of how to sign in: the fields of the chosen way show under the tiles; the quiet "Choose" button is for a browser without script (the page then posts the choice) */
 .way-fields { display: flex; flex-direction: column; gap: 16px; }
 .way-fields[hidden] { display: none; }
@@ -683,7 +683,7 @@ form:has(b-passkey.ready) .way-apply { display: none; }
 b-passkey[data-mode="setup"] { display: block; }
 b-passkey[data-mode="setup"] .field-hint { margin: 0; }
 b-zonepick, .auth-pair { display: contents; }
-.block.vals .step-end { margin-top: var(--s1, 4px); margin-bottom: 6px; }
+.block.vals .step-end { margin-top: 4px; margin-bottom: 8px; }
 .block.vals > .muted { margin: 4px 0 8px; }
 .input.code:not(:placeholder-shown) { text-align: center; font-size: 1.2rem; }      /* the typed code is big and in the middle; the placeholder stays plain text */
 .input.code:placeholder-shown { font-family: var(--font); letter-spacing: normal; }

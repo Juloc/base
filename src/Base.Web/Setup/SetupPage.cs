@@ -80,7 +80,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
     public override void Define(PageBody page)
     {
         page.Title("guided.title").Layout("narrow stack");
-        // the head of the wizard: "Step N of M" on one line, as the first start's door pages draw it; an administrator's steps go on after the door's two (decision 800)
+        // the head of the wizard: "Step N of M" on one line, as the first start's door pages draw it; an administrator's steps go on after the door's two (decision 802)
         int at, total;
         if (_end) at = total = SetupPlan.Numbering(Steps.Count, _view.Admin).Total;
         else (at, total) = _view.Number(_current!);

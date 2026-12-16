@@ -1344,3 +1344,6 @@ install.lang = Default language
 install.lang_hint = The language for a person who has not chosen one and whose browser names none this app offers. Empty: German.
 install.lang_none = German (default)
 form.error.install.lang_bad = The app does not offer this language.
+catalog.step.name = Example
+catalog.step.title = Your step
+catalog.step.line = What to do in this step, in one sentence.
