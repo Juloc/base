@@ -206,4 +206,56 @@ public class GuidedSetupPersonTests
         var after = StartAppKit.Plain((await kit.VisitAsync(SetupFrame.AfterStep("pick"), mia)).Html);
         Assert.Contains("All set", after);
     }
+
+    [Fact]
+    public void The_open_link_gets_setup_before_a_fragment_and_as_an_extra_parameter_after_a_query()
+    {
+        string Open(string link) => SetupFrame.OpenLink(App("k") with { Link = link });
+        Assert.Equal("/a?setup=k", Open("/a"));
+        Assert.Equal("/a?x=1&setup=k", Open("/a?x=1"));
+        Assert.Equal("/a?setup=k#top", Open("/a#top"));
+        Assert.Equal("/a?x=1&setup=k#top", Open("/a?x=1#top"));
+    }
+
+    [Fact]
+    public async Task Pressing_done_on_a_step_that_is_not_done_says_so_in_words_and_a_person_with_no_applying_step_gets_403()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, _, _, mia, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        var pressed = await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "pick"));
+        Assert.Equal("/setup/steps?step=pick", StartAppKit.Location(pressed.Response));
+        var hint = StartAppKit.SetCookie(pressed.Response, "startapp_hint").Value;
+        var back = await kit.Client.SendAsync(kit.Get("/setup/steps?step=pick", mia.Token, extraCookie: "startapp_hint=" + hint), TestContext.Current.CancellationToken);
+        var text = StartAppKit.Plain(await back.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.True(text.Contains("This step is not done yet.") || text.Contains("Dieser Schritt ist noch nicht erledigt."), text[..Math.Min(300, text.Length)]);
+        Assert.DoesNotContain("guide.not_done", text);
+
+        // steps exist but none applies: as for a person with no step
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        await using var none = await StartAppKit.StartAsync(db2, options: o => o with
+        {
+            Setup = [new("only", new Localized("Only job"), null, "/x", true, null) { Scope = SetupScope.Person, Applies = _ => ValueTask.FromResult(false) }],
+        });
+        var who = await none.AddPersonAsync("mia", "member");
+        Assert.Equal(HttpStatusCode.Forbidden, (await none.VisitAsync("/setup/steps", who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await none.SendFormAsync("/setup/steps", who, ("do", "skip"), ("key", "only"))).Response.StatusCode);
+        Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await none.VisitAsync("/", who)).Html));
+    }
+
+    [Fact]
+    public async Task The_banner_reuses_the_view_for_30_seconds_but_a_press_shows_the_new_state_at_once()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, flags, _, mia, _, _) = await StartAsync(db);
+        await using var _ = kit;
+        await GuidedSetupTests.OpenAsync(kit, "/", mia);
+        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "intro"));
+        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));      // our own write ended the cache
+        flags.PickApplies = false;                                                                           // a change outside the frame is seen when the 30 seconds are over
+        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(31));
+        Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));          // finished: intro done, pick does not apply
+    }
 }

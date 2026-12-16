@@ -27,5 +27,10 @@ public static partial class SetupFrame
     public static string AfterStep(string key) => $"{Address}?after={Uri.EscapeDataString(key)}";
 
     /// <summary>The link of a step with <c>setup=&lt;key&gt;</c> added, as the frame opens it.</summary>
-    internal static string OpenLink(SetupStep step) => step.Link + (step.Link.Contains('?') ? '&' : '?') + Param + "=" + Uri.EscapeDataString(step.Key);
+    internal static string OpenLink(SetupStep step)
+    {
+        var hash = step.Link.IndexOf('#');
+        var main = hash >= 0 ? step.Link[..hash] : step.Link;
+        return main + (main.Contains('?') ? '&' : '?') + Param + "=" + Uri.EscapeDataString(step.Key) + (hash >= 0 ? step.Link[hash..] : "");
+    }
 }

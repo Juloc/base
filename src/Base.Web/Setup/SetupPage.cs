@@ -22,8 +22,9 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
 
     public override async ValueTask Load(PageContext c)
     {
+        if (c.Query("after") is not null) frame.Forget(c.Caller!.UserId);       // SetupFrame.AfterStep: the checks are asked again
         _view = await frame.ViewAsync(c.Allows, c.Caller!, c.Ct);
-        if (!_view.Any) { c.Fail(Error.Forbidden()); return; }
+        if (_view.Steps.Count == 0) { c.Fail(Error.Forbidden()); return; }
         if (c.Query("step") is { Length: > 0 } key)
         {
             _current = Steps.FirstOrDefault(s => s.Key == key);
@@ -43,12 +44,12 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
         if (form.Get("do") == "dismiss")
         {
             var all = await frame.ViewAsync(c.Allows, caller, c.Ct);
-            if (!all.Any) return PageResult.Fail(Error.Forbidden());
+            if (all.Steps.Count == 0) return PageResult.Fail(Error.Forbidden());
             await frame.HideAsync(all, caller, c.Ct);
             return PageResult.Redirect(RequestChecks.LocalOrNull(form.Get("back")) ?? "/", "guide.hidden");
         }
         var view = await frame.ViewAsync(c.Allows, caller, c.Ct, only: key ?? "");
-        if (!view.Any) return PageResult.Fail(Error.Forbidden());
+        if (view.Steps.Count == 0) return PageResult.Fail(Error.Forbidden());
         switch (form.Get("do"))
         {
             case "done":
@@ -59,7 +60,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
                 else
                 {
                     // the check is asked again here: a press that came before the work was done (a stale page) moves nothing
-                    if (!view.Done.Contains(key!)) return PageResult.Redirect($"{SetupFrame.Address}?step={Uri.EscapeDataString(key!)}", "guide.not_view.Done");
+                    if (!view.Done.Contains(key!)) return PageResult.Redirect($"{SetupFrame.Address}?step={Uri.EscapeDataString(key!)}", "guide.not_done");
                     await frame.UpdateAsync(step.Scope, caller, st => st with { Started = true }, c.Ct);
                 }
                 return PageResult.Redirect(SetupFrame.Address);

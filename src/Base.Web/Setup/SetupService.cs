@@ -31,13 +31,30 @@ internal sealed record SetupPart(SetupScope Scope, IReadOnlyList<SetupStep> Step
 /// The guided setup of an app (decisions 796 and 797): reads and writes the states (the App state is one installation setting, the Person state a setting of the person, no table), asks the live checks of the steps and answers the page pipeline (<see cref="IShellSetup"/>).
 /// A singleton; it is there in every app, the steps are empty when the app declares none. Everything is asked for one viewer: an administrator sees the App steps and their own Person steps, a person only their Person steps.
 /// </summary>
-internal sealed class SetupService(BaseAppOptions options, SettingsStore store, IServiceProvider root, ILogger<SetupService> log) : IShellSetup
+internal sealed class SetupService(BaseAppOptions options, SettingsStore store, IServiceProvider root, TimeProvider time, ILogger<SetupService> log) : IShellSetup
 {
     public IReadOnlyList<SetupStep> Steps => options.Setup ?? [];
 
     private readonly SemaphoreSlim _appLock = new(1, 1), _personLock = new(1, 1);
 
-    private readonly ConcurrentDictionary<Guid, bool> _settled = new();       // a person whose scopes were all begun or hidden: the first visit asks nothing again
+    /// <summary>How long the banner and the first visit may reuse the view of a person (the live checks) before they ask again; the frame's own writes and <see cref="SetupFrame.AfterStep"/> end it at once.</summary>
+    public static readonly TimeSpan ViewCacheFor = TimeSpan.FromSeconds(30);
+
+    private readonly ConcurrentDictionary<Guid, (string Role, DateTimeOffset Until, SetupView View)> _views = new();
+
+    /// <summary>Forgets the cached view of one person (null: of everybody, for a change of an App state).</summary>
+    public void Forget(Guid? person)
+    {
+        if (person is { } id) _views.TryRemove(id, out _); else _views.Clear();
+    }
+
+    private async ValueTask<SetupView> CachedViewAsync(Func<string, bool> allows, Caller caller, CancellationToken ct)
+    {
+        if (_views.TryGetValue(caller.UserId, out var hit) && hit.Role == caller.Role && time.GetUtcNow() < hit.Until) return hit.View;
+        var view = await ViewAsync(allows, caller, ct);
+        _views[caller.UserId] = (caller.Role, time.GetUtcNow() + ViewCacheFor, view);
+        return view;
+    }
 
     /// <summary>How long a check (Applies and Done of one step) may take (a slower one counts as not done and as not applying, so a hanging check never holds a page).</summary>
     public static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(2);
@@ -66,6 +83,7 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
             if (next is null) return null;
             if (scope == SetupScope.App) await store.SetInstanceAsync(SetupPlan.SettingKey, SetupPlan.ToJson(next), ct);
             else await store.SetAsync(caller.UserId, SetupPlan.SettingKey, SetupPlan.ToJson(next), ct);
+            Forget(scope == SetupScope.App ? null : caller.UserId);
             return next;
         }
         finally { gate.Release(); }
@@ -91,27 +109,51 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
         return new SetupView(steps, done, parts) { Any = true };
     }
 
+    private sealed class Probe(bool applies) { public volatile bool Applies = applies; }
+
     private async Task<(bool Applies, bool Done)> CheckAsync(SetupStep step, Caller? person, CancellationToken ct)
     {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(CheckTimeout);
-        var applies = true;
+        var probe = new Probe(step.Applies is null);
+        var work = RunCheckAsync(step, person, limit.Token, probe);
         try
         {
-            await using var call = new SetupCall(root, limit.Token, person);
+            var result = await work.WaitAsync(CheckTimeout, ct);
+            limit.Dispose();
+            return result;
+        }
+        catch (Exception e) when (e is TimeoutException || (e is OperationCanceledException && ct.IsCancellationRequested))
+        {
+            // the check goes on in the background until it ends (it is asked to stop); its scope is disposed and its exception seen only then
+            limit.Cancel();
+            _ = work.ContinueWith(t => { _ = t.Exception; limit.Dispose(); }, TaskScheduler.Default);
+            if (e is TimeoutException)
+            {
+                log.LogWarning("Setup step {Step}: the check was too slow; it counts as not done (and as not applying when it was the Applies question).", step.Key);
+                return (probe.Applies, false);
+            }
+            throw;
+        }
+    }
+
+    private async Task<(bool Applies, bool Done)> RunCheckAsync(SetupStep step, Caller? person, CancellationToken token, Probe probe)
+    {
+        try
+        {
+            await using var call = new SetupCall(root, token, person);
             if (step.Applies is { } asks)
             {
-                applies = false;
-                applies = await asks(call).AsTask().WaitAsync(CheckTimeout, ct);
-                if (!applies) return (false, false);
+                probe.Applies = false;
+                probe.Applies = await asks(call);
+                if (!probe.Applies) return (false, false);
             }
-            return (true, step.Done is { } check && await check(call).AsTask().WaitAsync(CheckTimeout, ct));
+            return (true, step.Done is { } check && await check(call));
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception e)
         {
-            log.LogWarning("Setup step {Step}: the check failed or was too slow ({Type}); it counts as not done (and as not applying when it was the Applies question).", step.Key, e.GetType().Name);
-            return (applies, false);
+            log.LogWarning("Setup step {Step}: the check failed ({Type}); it counts as not done (and as not applying when it was the Applies question).", step.Key, e.GetType().Name);
+            return (probe.Applies, false);
         }
     }
 
@@ -146,13 +188,12 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
 
     public async ValueTask<string?> FirstVisitAsync(RequestScope scope, Caller caller, CancellationToken ct)
     {
-        if (Steps.Count == 0 || _settled.ContainsKey(caller.UserId) || caller.UserId == Guid.Empty) return null;
+        if (Steps.Count == 0 || caller.UserId == Guid.Empty) return null;
         try
         {
-            var view = await ViewAsync(scope.Allows, caller, ct);
-            if (!view.Any) { _settled[caller.UserId] = true; return null; }
+            var view = await CachedViewAsync(scope.Allows, caller, ct);       // asked at most every 30 seconds per person, so a visit of the home costs nothing once everything is begun
             var fresh = view.Parts.Where(p => !p.State.Started && !p.State.Dismissed).ToList();
-            if (fresh.Count == 0) { if (view.Parts.Count > 0) _settled[caller.UserId] = true; return null; }
+            if (fresh.Count == 0) return null;
             foreach (var part in fresh) await UpdateAsync(part.Scope, caller, st => st.Started || st.Dismissed ? null : st with { Started = true }, ct);
             return SetupFrame.Address;
         }
@@ -169,7 +210,7 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
         if (Steps.Count == 0 || path.StartsWith(SetupFrame.Address, StringComparison.OrdinalIgnoreCase)) return null;
         try
         {
-            var view = await ViewAsync(scope.Allows, caller, ct);
+            var view = await CachedViewAsync(scope.Allows, caller, ct);
             if (view.Steps.Count == 0) return null;
             // a page the frame opened (?setup=<key>): the way back and the press that finishes the step, whatever the state of the banner
             if (FromKey(here) is { } key && view.Steps.FirstOrDefault(s => s.Key == key) is { } step)
