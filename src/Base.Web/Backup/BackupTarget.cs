@@ -33,7 +33,7 @@ public interface IBackupTarget : IAsyncDisposable
 /// A folder of the file system (a second disk, a mounted share). Files are 0600; the root is never created or changed (it must be there and writable). It touches only names that pass its name rule
 /// (default: letters, digits, dot, dash and underscore, starting with a letter or digit, no <c>.tmp</c> ending); a name outside the rule is refused and never listed, so a folder shared with other files stays safe.
 /// </summary>
-public sealed partial class FolderTarget(string root, Func<string, bool>? ownsName = null) : IBackupTarget
+public sealed partial class FolderTarget(string root, Func<string, bool>? ownsName = null, TimeProvider? time = null) : IBackupTarget
 {
     private readonly Func<string, bool> _owns = ownsName ?? (_ => true);
 
@@ -136,7 +136,7 @@ public sealed partial class FolderTarget(string root, Func<string, bool>? ownsNa
         var deleted = 0;
         try
         {
-            var limit = DateTime.UtcNow - olderThan;
+            var limit = (time ?? TimeProvider.System).GetUtcNow().UtcDateTime - olderThan;
             foreach (var path in Directory.EnumerateFiles(root, "*.tmp"))
             {
                 ct.ThrowIfCancellationRequested();
