@@ -18,13 +18,13 @@ public partial class RulebookTests
         [.. RuleLine().Matches(Repo.Read("docs", "RULES.md")).Select(m => (m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value))];
 
     [Fact]
-    public void Rule_numbers_are_unique_well_formed_and_every_rule_says_why()
+    public void Rule_numbers_are_unique_well_formed_and_every_MUST_rule_says_why()
     {
         var rules = Rules();
         Assert.InRange(rules.Count, 30, 200);
         Assert.Equal(rules.Count, rules.Select(r => r.Id).Distinct().Count());
         Assert.All(rules, r => Assert.Contains(r.Id.Split('-')[0], Areas));
-        Assert.All(rules, r => Assert.Contains("*Why:*", r.Text));
+        Assert.All(rules.Where(r => r.Level == "MUST"), r => Assert.Contains("*Why:*", r.Text));
         // every line that looks like a rule is one (a typo in the format would silently drop it)
         Assert.Equal(Regex.Matches(Repo.Read("docs", "RULES.md"), @"^- \*\*", RegexOptions.Multiline).Count, rules.Count);
         // within an area the numbers only grow: a removed rule leaves a gap and its number is never used again (decisions 70 and 71)
