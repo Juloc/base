@@ -880,7 +880,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 }) { await BehaveAsync(); await BehaveDoorAsync(); }
+        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -984,6 +984,8 @@ var skippedBehaviours = new List<string>();
     {
         string? fault = null;
         void Expect(bool ok, string what) { if (!ok && fault is null) fault = what; }
+        // WALK_BEHAVE=<text>: only the behaviours whose name holds it (with WALK_ONLY set the behaviours do not run at all, unless this is set)
+        if (Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 } only && !name.Contains(only, StringComparison.Ordinal)) return;
         try { await steps(Expect); }
         catch (Exception e) when (e is TimeoutException or InvalidOperationException or JsonException or WebSocketException) { fault ??= "the step could not be done: " + Short(e.Message.Split('\n')[0]); }
         behaviours.Add((name, fault));
@@ -1538,9 +1540,9 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         }
         async Task<JsonNode?> DeskWins() => await Q("[...document.querySelectorAll('.d-work > .d-win')].map((w) => { const r = w.getBoundingClientRect(); return { app: w.dataset.app, focus: w.classList.contains('focus'), z: parseInt(w.style.zIndex, 10) || 0, left: r.left, top: r.top }; })");
         // a point inside the element where it is what the pointer would hit (not covered by another window); null when there is none
-        async Task<(double X, double Y)?> FreePoint(string selector)
+        async Task<(double X, double Y)?> FreePoint(string selector, string rows = "0.5, 0.3, 0.7, 0.85, 0.15")
         {
-            var r = await Q($"(() => {{ const el = document.querySelector({JsonSerializer.Serialize(selector)}); if (!el) return null; const b = el.getBoundingClientRect(); for (const fy of [0.5, 0.3, 0.7, 0.85, 0.15]) for (let fx = 0.05; fx < 1; fx += 0.05) {{ const x = b.left + b.width * fx, y = b.top + b.height * fy; const t = document.elementFromPoint(x, y); if (t && el.contains(t)) return [x, y]; }} return null; }})()");
+            var r = await Q($"(() => {{ const el = document.querySelector({JsonSerializer.Serialize(selector)}); if (!el) return null; const b = el.getBoundingClientRect(); for (const fy of [{rows}]) for (let fx = 0.05; fx < 1; fx += 0.05) {{ const x = b.left + b.width * fx, y = b.top + b.height * fy; const t = document.elementFromPoint(x, y); if (t && el.contains(t)) return [x, y]; }} return null; }})()");
             return r is null ? null : ((double)r[0]!, (double)r[1]!);
         }
         async Task ClickAt(double x, double y) { await Mouse("mouseMoved", x, y); await Mouse("mousePressed", x, y); await Mouse("mouseReleased", x, y); await Task.Delay(150); }
@@ -1555,11 +1557,11 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             var (gx, gy) = await Center(".d-work > .d-win[data-app=todo] .d-wbar b");
             var todo0 = before!.AsArray().First(w => (string)w!["app"]! == "todo")!;
             // the pointer jumps onto the frame of the notes window, at a place that no other window covers
-            var spot = await FreePoint(".d-work > .d-win[data-app=notes] .d-wbody iframe");
-            expect(spot is not null, "no part of the notes frame is uncovered by the other windows");
+            var spot = await FreePoint(".d-work > .d-win[data-app=notes] .d-wbody", "0.3, 0.15");       // high up, so the window dragged there stays inside the work area; the body of a window behind is its frame under a shield (the first press brings the window forward)
+            expect(spot is not null, "no part of the notes frame is uncovered by the other windows: " + await Eval("JSON.stringify([...document.querySelectorAll('.d-work > .d-win, .d-work > .d-win iframe')].map((e) => (e.dataset?.app || 'frame') + ' ' + [...Object.values(e.getBoundingClientRect().toJSON())].slice(0, 4).map(Math.round).join(',')))"));
             if (spot is null) return;
             var (tx, ty) = spot.Value;
-            expect(await Eval($"document.elementFromPoint({tx.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {ty.ToString(System.Globalization.CultureInfo.InvariantCulture)})?.tagName") == "IFRAME", "the point over the notes window is not its frame");
+            expect(await Eval($"!!document.querySelector('.d-work > .d-win[data-app=notes] iframe') && document.elementFromPoint({tx.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {ty.ToString(System.Globalization.CultureInfo.InvariantCulture)})?.closest('.d-win.live[data-app=notes]') !== null") == "true", "the point over the notes window is not on its embedded app");
             await Mouse("mouseMoved", gx, gy);
             await Mouse("mousePressed", gx, gy);
             await Mouse("mouseMoved", gx - 6, gy + 6);                 // over the slop: the drag starts
@@ -1602,8 +1604,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         await BehaveOwn("a click into an embedded app's frame makes its window the active one and brings it to the front (wide)", async expect =>
         {
             await DeskLive();
-            var inFrame = await FreePoint(".d-work > .d-win[data-app=notes] .d-wbody iframe");
-            expect(inFrame is not null, "no part of the notes frame is uncovered");
+            var inFrame = await FreePoint(".d-work > .d-win[data-app=notes] .d-wbody");
+            expect(inFrame is not null, "no part of the notes frame is uncovered: " + await Eval("JSON.stringify([...document.querySelectorAll('.d-work > .d-win, .d-work > .d-win iframe')].map((e) => (e.dataset?.app || 'frame') + ' ' + [...Object.values(e.getBoundingClientRect().toJSON())].slice(0, 4).map(Math.round).join(',')))"));
             if (inFrame is { } f)
             {
                 var w = await DeskWins();
