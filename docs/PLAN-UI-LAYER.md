@@ -79,12 +79,12 @@ Each step is small, keeps every app working and gets its own dev tag. Builders o
 4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
 5. **Named variants** for the moved parts; old calls obsolete.
 6. **Page patterns**: `ListPage`, `ItemPage`, `FormPage`/`FormDialog`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
-7. **Guard in report mode**, allow-lists written; one tag later it blocks new hits.
-8. **Apps remove their copies** at their next sync after the needed part is in base:
+7. **Guard in report mode**, allow-lists written; one tag later it blocks new hits. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.
+8. **Base clean-up**: obsolete constructors removed once no app calls them, `docs/KIT-PARTS.md` deleted.
+9. **Last, after all other rebuilds are done: the apps replace their copies of base parts** (the owner's decision), each by its app chat at its next sync:
    - finance: `GroupCard` to `FoldCard` (a group variant if needed), its `JobPanel` and `MarkChoice` to base's, `SetupBox` to `SetupStep`; its page CSS (`.an-cols`, `.tax-cols`, `.wealth-cols`, `.plan-day`, `.day-list`) to base layout options or parts;
    - julos: `start-end` to `StepEnd`, `diag-title` to a head option of `HeroCard`;
-   - the other apps shrink their allow-lists as they lift.
-9. **End**: `El.Class` closed for apps, obsolete constructors removed, `docs/KIT-PARTS.md` deleted.
+   - when every allow-list is empty, `El.Class` is closed for apps.
 
 ## Risks
 
