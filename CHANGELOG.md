@@ -7,6 +7,7 @@ what apps rely on; such changes are marked **Breaking**.
 ## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
 
 - **A step of an apply list stays one line high (decision 800):** `ApplyStep` has an optional `DetailKey`; the longer explanation stands folded under "Mehr dazu" below the short note, the mark and the state word stand at the first line instead of floating in the middle of a tall row. Not breaking: a step without a detail looks as before, only top-aligned.
+- **The `finance` icon set is the FullWorth icon (decision 801):** the light tile with the three bars and the W, dark in dark mode, in every file of `AppIcons/finance/` (the owner chose it over the designed wallet). Only an app with `AppIcon = "finance"` serves it.
 
 ## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
