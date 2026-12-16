@@ -38,7 +38,8 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 - Each part gets `Components/<Name>/<Name>.cs`, `<Name>.css` and, when needed, `<Name>.js`. Shared base rules (reset, type, layout helpers, shell) go to `Kit/src/` files of their own.
 - **Output stays one file.** A generator writes `Kit/kit.css` from an ordered list (`Kit/kit.parts`, one file name per line), the same way `KIT_DEMO_WRITE=1` writes `demo.html`. A test fails when `kit.css` differs from what the list gives. No build step in the browser (CODE-06), no new package, the copy-two-files promise of decision 355 holds. A merge conflict in `kit.css` is solved by writing it again.
 - Each part file wraps its rules in `@layer parts`, and the base files use `@layer reset, base, parts, shell`. The fight of later overrides ends: a part's whole look is in its file, dark included.
-- **No visible change during the move.** Step 1 builds a style-diff check: render the catalogue and the demo at 375 px and 1280 px, light and dark, write the computed style of every element, and compare before and after. A move is merged only with zero difference. A wanted look change is a separate step shown to the owner first.
+- **No visible change during the move.** Step 1 builds a style-diff check: render the catalogue and the demo at 375 px and 1280 px, light and dark, write the computed style of every element, and compare before and after. The cases include the real desktop (`/base/catalog/desk`): two overlapping windows, the dock and the open start menu or launcher, wide and phone, light and dark. A move is merged only with zero difference. A wanted look change is a separate step shown to the owner first.
+- **Behaviours the style diff cannot see** get their own walkthrough checks: a window dragged over another window's embedded app keeps moving (the frame does not swallow the pointer), a click into a window focuses it, keyboard focus stays in the active window, and closing a window gives focus back. No new look and no change of keyboard shortcuts in this plan: both are decided later with the owner.
 - One part per branch, starting with the simple ones (Badge, Button, Notice, Card, ListRow and its 31 `.row` rules), then the rest. Rules with mixed selectors are split to their parts.
 - Part CSS uses tokens and the spacing steps only (UI-04); a test refuses raw colours in a part file. `tokens.css` stays the one file for values.
 
@@ -73,7 +74,7 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 
 Each step is small, keeps every app working and gets its own dev tag. Builders on Sonnet, one part per branch, at most two at once.
 
-1. **Style-diff check** (the safety net) and the `kit.css` generator with the whole of today's file as one part: zero change.
+1. **Style-diff check** (the safety net, with the desktop case), the drag and focus checks of the desk, and the `kit.css` generator with the whole of today's file as one part: zero change.
 2. **Index and tokens doc**: `PARTS-INDEX.md` and `TOKENS.md` generated from what exists. AI chats gain at once.
 3. **Stable ids and isolated previews** in the catalogue; examples move into the part folders.
 4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
