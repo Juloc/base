@@ -4857,6 +4857,8 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
  * ===================================================================================================================== */
 /* icons: one stroke (2, round caps and joins, set on .icon above), a block box so that no baseline drifts, centred in every round or square holder */
 :is(.btn, .chip, .tab, .tab-pill, .badge, .nav-item, .menu-item, .capsule-item, .tabbar-item, .person-button, .chip-x, .plus, .avatar, .ico, .tile-ico, .btile, .step > .btn, .toast, .top-search, .head-more, .head-bell) > :is(.icon, svg.ic) { display: block; flex: none; margin: 0; }
+/* the rule above is stronger than the eye's own (".pw-eye .pw-off"), so both eyes showed side by side; the hidden one of a password eye stays hidden */
+.btn.pw-eye:not([aria-pressed="true"]) > .icon.pw-off, .btn.pw-eye[aria-pressed="true"] > .icon.pw-on { display: none; }
 :is(.btn, .chip, .tab, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip { display: inline-flex; align-items: center; gap: var(--s2); }
