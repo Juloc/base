@@ -35,5 +35,5 @@ esac
 git cat-file -e "$target^{tree}" 2>/dev/null || skip "the tree of $label is not here: nothing to compare with"
 before="$(count_at "$target")"; now="$(count_now)"
 [ "$before" -gt 0 ] || skip "$label has no tests to compare with"
-if [ "$now" -lt "$before" ]; then echo "fewer tests than $label: $now now, $before there (KIT-07: a test is replaced or kept, never dropped to make a check green)"; exit 1; fi
+if [ "$now" -lt "$before" ]; then echo "fewer tests than $label: $now now, $before there (KIT-07: a test is replaced or kept, never dropped to make a check green; a branch behind dev merges origin/dev first)"; exit 1; fi
 echo "tests: $now now, $before on $label"
