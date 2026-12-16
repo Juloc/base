@@ -1,0 +1,102 @@
+# Plan: the UI layer, cheap for AI chats and one place for the look
+
+Status: a plan only. Nothing here is built yet. Each step below becomes its own branch, review and dev tag.
+
+## Goal
+
+- An AI chat builds a page by giving **data and fields**, not layout. It finds every part in one short index.
+- A designer changes the look in **one place**: `tokens.css` for values, one CSS file per part for its shape. Every app follows at its next sync.
+- No app keeps its own copy of a part or its own CSS for one (CODE-07). A part that is missing is built in base.
+
+## Where we stand
+
+- `Kit/kit.css` is one file of 4934 lines with about 420 comment blocks. Parts are written first, then later layers (the airy look, dark, single decisions) override them. `.row` is defined 31 times at top level, so the last rule wins and nobody sees all of it.
+- The C# and JS of newer parts already live in `Components/<Name>/` (decision 202). Their CSS was folded into `kit.css` (decision 355) so a project copies `tokens.css` and `kit.css` and works without the server. That promise stays.
+- Assets are embedded and served under the build id (`/a/<id>/...`). A page links `tokens.css`, `kit.css`, the part scripts it uses, then `app.css` and `p/<Page>.css` of the app if they exist.
+- `El(Tag.X).Class("...")` accepts any string. Apps use it a lot: finance 50 files, julos 24, the largest app about 190 files and 76 CSS files; about 35 apps ship some CSS.
+- Copies of base parts in apps: finance `GroupCard` (base `FoldCard`), its own `JobPanel` and `MarkChoice`, `SetupBox` (base `StepCard`, `StepHeader`, `StepEnd`); julos its own setup foot row (`start-end`) and diagnose head (`diag-title`).
+- The catalogue `/base/catalog` exists (KIT-02): entries with an id, a note and the C# code; `Kit/demo.html` is its static copy, held equal by `KitDemoTests`. `docs/KIT-PARTS.md` lists parts by hand. Tokens have group comments but no reference page.
+- `Badge` and `Notice` take a free string as kind; `Button` has `ButtonKind`. Page patterns exist only as mockups (`docs/patterns/p1-list` to `p6-where`) and as `SettingsGroup`, `StepCard`.
+
+## 1. Page patterns
+
+A pattern is a base page class that owns the layout. The app passes a typed spec. Fixed structure per thing; small things in a dialog.
+
+| Pattern | The app gives | Base fixes |
+|---|---|---|
+| `ListPage<T>` | items, a row spec (name, key fact, state, lead), search and filters, the new-item address | title bar with ONE main action (UI-30), toolbar (UI-20), rows with two lines on a phone (UI-23), empty state, paging |
+| `ItemPage<T>` | facts (label, value), sections, actions | facts on top, actions in one row (UI-22), delete through a confirm dialog, edit of one field in a dialog |
+| `FormPage<T>` / `FormDialog<T>` | fields with their keys and rules | one column, one save (UI-26), problems at the field; a form of up to about five fields is a dialog, longer is a page |
+| `SettingsSection` | areas, each with fields | sidebar of areas on a wide screen (UI-12), list then section on a phone, one column of at most 720 px (UI-27), one save per area |
+| `SetupStep` | step number, title, fields | `StepCard`, `StepHeader` ("Step n of m"), `StepEnd` in one (decisions 802, 803) |
+
+- Built from the parts that exist (ListRow, Toolbar, EmptyState, ActionBar, DialogCard, Confirm, SettingsGroup, StepCard). The mockups in `docs/patterns/` are the target look; nothing new is invented.
+- When a pattern does not fit, the app chat adds an option or a variant to the pattern **in base** (C-14). It never builds the layout in the app.
+
+## 2. One folder per part, with its own CSS
+
+- Each part gets `Components/<Name>/<Name>.cs`, `<Name>.css` and, when needed, `<Name>.js`. Shared base rules (reset, type, layout helpers, shell) go to `Kit/src/` files of their own.
+- **Output stays one file.** A generator writes `Kit/kit.css` from an ordered list (`Kit/kit.parts`, one file name per line), the same way `KIT_DEMO_WRITE=1` writes `demo.html`. A test fails when `kit.css` differs from what the list gives. No build step in the browser (CODE-06), no new package, the copy-two-files promise of decision 355 holds. A merge conflict in `kit.css` is solved by writing it again.
+- Each part file wraps its rules in `@layer parts`, and the base files use `@layer reset, base, parts, shell`. The fight of later overrides ends: a part's whole look is in its file, dark included.
+- **No visible change during the move.** Step 0 builds a style-diff check: render the catalogue and the demo at 375 px and 1280 px, light and dark, write the computed style of every element, and compare before and after. A move is merged only with zero difference. A wanted look change is a separate step shown to the owner first.
+- One part per branch, starting with the simple ones (Badge, Button, Notice, Card, ListRow and its 31 `.row` rules), then the rest. Rules with mixed selectors are split to their parts.
+- Part CSS uses tokens and the spacing steps only (UI-04); a test refuses raw colours in a part file. `tokens.css` stays the one file for values.
+
+## 3. The guard
+
+- `Base.Ui` ships `UiGuard`, a plain test helper (no Roslyn analyzer: that would be a new package). Every app's test project calls it once; base's lift and `check-gh.sh` run it too.
+- It fails when an app:
+  - calls `.Class("...")` on `El` with a class base does not offer for layout (a short fixed list: `stack`, `cluster`, `grid`, ...);
+  - ships CSS other than an `app.css` that only sets tokens on `:root` (accent, brand);
+  - defines a class whose name or job matches a base part (a list in base: `GroupCard`, `JobPanel`, `MarkChoice`, ...).
+- During the move each app has `ui-allow.txt`: one line per hit with file and reason, written once from today's state. The guard fails on a new hit and on a line that no longer matches, so the list only shrinks. It starts in report mode for one dev tag, then blocks new hits.
+- The rule, in RULES.md as a MUST with its test: an app never styles a part itself; a missing part or variant is built in base on its own branch and merged the same day (CODE-07).
+- End state: `El.Class(string)` is not public for apps; layout is `El.Layout(Layout.Stack)` from an enum, so the compiler is the guard.
+
+## 4. Simpler APIs
+
+- What matters is a required parameter; the rest has good defaults. Long initializers (`{ Open = true, SubKey = null, Lead = null }`) go.
+- Named variants instead of free strings: `Badge.Ok("key")`, `Badge.Wait(...)`, `Badge.Danger(...)`; `Button.Primary("key", Ic.Plus)`, `Button.Quiet(...)`, `Button.Danger(...)`; `Notice.Warn(...)`, `Notice.Info(...)`. The kind becomes an enum inside.
+- Old constructors stay one round with `[Obsolete]` and a hint to the new call, then go. Each change bumps `VERSION` and has its `CHANGELOG.md` entry with what breaks.
+
+## 5. The catalogue, generated from code
+
+- Each part folder has `<Name>.examples.cs`: examples with a **stable id** (`badge.ok`, `list-row.with-tag-and-button`), a one-line purpose, realistic seeded data from one fixed sample set in base (names, amounts, dates), and the C# call shown as code.
+- The catalogue page, `demo.html` and the index are made from these examples. Ids never change or get reused; a test fails on a duplicate id or a removed id without a CHANGELOG line.
+- **Isolated preview** per example: `/base/catalog/<id>` renders only that part on a blank page with the kit, no database, with `?w=375|wide` and `?scheme=light|dark`; the catalogue shows the four side by side. The same pages are written as static files under `Kit/parts/` so a designer opens them without a server.
+- **Index for AI**: `docs/PARTS-INDEX.md`, generated, one line per part: id, C# call, one sentence, CSS file. It replaces the hand-made `docs/KIT-PARTS.md`; `tools/check.sh` fails when it is stale (like `RULES-INDEX.md`).
+- **Tokens**: a token page in the catalogue and `docs/TOKENS.md`, generated from the group comments of `tokens.css`: name, value light and dark, where it is used.
+- **Styles**: each catalogue entry links its part's CSS file, so the style of a part is found by its name.
+- Patterns from step 1 get catalogue entries of their own, with the same previews.
+
+## 6. Order of steps
+
+Each step is small, keeps every app working and gets its own dev tag. Builders on Sonnet, one part per branch, at most two at once.
+
+1. **Style-diff check** (the safety net) and the `kit.css` generator with the whole of today's file as one part: zero change.
+2. **Index and tokens doc**: `PARTS-INDEX.md` and `TOKENS.md` generated from what exists. AI chats gain at once.
+3. **Stable ids and isolated previews** in the catalogue; examples move into the part folders.
+4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
+5. **Named variants** for the moved parts; old calls obsolete.
+6. **Page patterns**: `ListPage`, `ItemPage`, `FormPage`/`FormDialog`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
+7. **Guard in report mode**, allow-lists written; one tag later it blocks new hits.
+8. **Apps remove their copies** at their next sync after the needed part is in base:
+   - finance: `GroupCard` to `FoldCard` (a group variant if needed), its `JobPanel` and `MarkChoice` to base's, `SetupBox` to `SetupStep`; its page CSS (`.an-cols`, `.tax-cols`, `.wealth-cols`, `.plan-day`, `.day-list`) to base layout options or parts;
+   - julos: `start-end` to `StepEnd`, `diag-title` to a head option of `HeroCard`;
+   - the other apps shrink their allow-lists as they lift.
+9. **End**: `El.Class` closed for apps, obsolete constructors removed, `docs/KIT-PARTS.md` deleted.
+
+## Risks
+
+- **Hidden look changes**: moving a rule changes the cascade. Answer: the style-diff check, one part per step, zero difference to merge.
+- **A look change reaches every app**: only with the owner's yes, shown first, never mixed into a move.
+- **Apps break on API changes**: obsolete first, removal one round later, CHANGELOG says what breaks.
+- **Patterns too rigid**: the app chat extends the pattern in base the same day instead of working around it.
+- **Long tail**: about 35 apps carry CSS, one with about 190 files of free classes. The guard keeps the number from growing; the lists shrink app by app.
+- **Merge noise in `kit.css`**: it is generated; conflicts are solved by writing it again.
+- **Two places for a part's look again**: the generator and the raw-colour test keep a part's look in its one file and the values in `tokens.css`.
+
+## Open for the owner
+
+- May an app's `app.css` set only tokens (accent, logo), or also its own layout for a few named pages?
+- Is "up to about five fields is a dialog" the right line between dialog and page?
