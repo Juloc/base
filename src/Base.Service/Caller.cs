@@ -4,9 +4,9 @@ namespace Base.Service;
 
 /// <summary>
 /// Through what a caller came (SEC-07, TOOL-02). <see cref="Browser"/>: the session cookie of a page. <see cref="Token"/>: an access token a person was given (the tool door's own token). <see cref="Hub"/>: the hub's signed statement, through the <c>ai</c> app.
-/// <see cref="Rule"/>: a rule of the hub. In every case the caller is exactly one person with that person's role.
+/// <see cref="Rule"/>: a rule of the hub. <see cref="Platform"/>: the platform's own door (decision 782), a system caller with the role admin and no person, made only by the base after the platform's API key was checked. In every other case the caller is exactly one person with that person's role.
 /// </summary>
-public enum Via { Browser, Token, Hub, Rule }
+public enum Via { Browser, Token, Hub, Rule, Platform }
 
 /// <summary>
 /// Who asks: the person behind the session, with what the page frame and the guard need. A person has exactly one role (SEC-03). Language, theme and
