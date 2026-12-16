@@ -3211,7 +3211,7 @@ html body .pillbox > nav.pill { display: flex !important; }
 .late-text { color: var(--danger); font-weight: 600; }
 .tint-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--text-3)); vertical-align: middle; }
 .wdays { flex-wrap: nowrap; gap: 6px; }
-.wdays .chip { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0; }
+.wdays .chip { flex: 1 1 0; justify-content: center; min-width: 0; max-width: 64px; padding: 0; }
 .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .crumbs li + li::before { content: "\203A"; margin: 0 8px; color: var(--text-3); }
 .crumbs a { color: var(--text-2); text-decoration: none; }
