@@ -72,6 +72,16 @@ use_source() {
   git -C "$BASE_ROOT" archive "$tag" | tar -x -C "$BASE_TMP/release"
   BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"; BASE_COMMIT="$(git -C "$BASE_ROOT" rev-list -n 1 "$tag")"
 }
+# use_tag <tag> <major>: takes exactly this tag (vX.Y.Z or vX.Y.Z-pre) as the source (sync-base.sh --tag). Refuses a tag that does not exist or is of another major.
+use_tag() {
+  local tag="$1" major="$2"
+  [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "not a tag like v2.0.1 or v2.0.1-dev.43: $tag"
+  git -C "$BASE_ROOT" rev-parse -q --verify "refs/tags/$tag" >/dev/null || fail "the tag $tag does not exist in $BASE_ROOT"
+  [ "$(base_major "$tag")" = "$major" ] || fail "the tag $tag is of major $(base_major "$tag"), the app is of major $major: --tag stays inside the app's major (--major is the deliberate move)"
+  mkdir -p "$BASE_TMP/release"
+  git -C "$BASE_ROOT" archive "$tag" | tar -x -C "$BASE_TMP/release"
+  BASE_SRC="$BASE_TMP/release"; BASE_FROM="release $tag"; BASE_COMMIT="$(git -C "$BASE_ROOT" rev-list -n 1 "$tag")"
+}
 # has_source_tag <major>|any [pre]: whether use_source release would find a tag (the same choice of tags), without failing
 has_source_tag() {
   local major="${1:-any}" re="$BASE_STABLE_RE" tags

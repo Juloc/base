@@ -327,6 +327,26 @@ moves an app of 0.x to 1.0 on a branch `migrate-1.0` of its repository (a clean 
 
 `Version` is not in `App.props`: each repository, app or the base sets it itself. A `PackageVersion` the repository names twice (its own and the base's) is reported by NuGet (NU1506), so take the own line out when the base has the package. The base's tables stay out of the repository's own with `Schema` (see "An own schema for the base").
 
+## Lifting all apps to a base tag (decision 790)
+
+After a base tag, `scripts/lift-apps.sh <tag> [--list file] [--only owner/repo] [--dry-run] [--jobs N]` carries every app of a private list to exactly that tag
+(`sync-base.sh --tag`, which refuses a missing tag and another major). The list is a file outside every repository (default `~/.config/base/apps.txt`): one
+`owner/repo` per line, `#` starts a comment, and the optional word `notrailer` after the repo leaves the `Co-Authored-By` trailer out of that app's commit:
+
+```
+# apps to lift
+example-owner/first-app
+example-owner/second-app  notrailer
+```
+
+Per app the script makes a fresh clone (`git clone --filter=blob:none`, never a local folder of the app) in `~/.cache/base-lift/<tag>/<repo>`, branches
+`base-lift/<tag>` from `origin/dev`, syncs, commits `Base <tag>` and runs the app's own `base/tools/check-gh.sh` (the full check on GitHub). Green: when `origin/dev`
+is still an ancestor, the branch is pushed to `dev` as a fast-forward (never forced) and the remote branch is deleted; when dev moved, dev is merged in once and
+checked again. Red or a conflict keeps the remote branch and names the run. Skipped with a reason: no branch `dev`, no `base/MANIFEST`, another major, already at the
+tag, a private repository. An app that edited files in `base/` is `blocked: base files edited` (the change belongs in the base first). Reports go to
+`${LIFT_REPORT:-~/projects/handover}`: `lift-<tag>.md` (repo, status, reason, commit on dev, run URL) and `lift-<tag>.rollout` (`repo commit` of the green ones).
+`--dry-run` stops after the sync and writes nothing.
+
 ## Check an app before a push
 
 ```bash

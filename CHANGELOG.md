@@ -4,7 +4,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.44 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.45 (on dev; the release will be 2.0.1)
 
 - **The second factor is optional for everyone, administrators too (decision 789, AUTH-06). Breaking:** `BaseAppOptions.PasswordOnly` is removed and replaced by `BaseAppOptions.SecondFactor` (`SecondFactorMode.Optional`, the default, or `SecondFactorMode.Required`). `Optional` behaves as `PasswordOnly = true` did, for every role: a right password alone signs a person without an authenticator in, a person with one is still asked for its code. An app that set `PasswordOnly = true` deletes the line (it is the default now); an app that wants the old default (a second factor always) sets `SecondFactor = SecondFactorMode.Required`; `AddBaseAccounts(..., passwordOnly:)` became `secondFactor:`. At the start with `Required` the rows of people without an authenticator follow as before (they cannot sign in with a password), except people who have a passkey (their way in is the passkey).
 - **An invitation offers a passkey first (decision 788, AUTH-11, AUTH-17):** where the app has an address for passkeys, the invitation page shows "Create with a passkey" (with script) and under it "Use a password instead" (always; the only way without script). The new door `POST /api/passkey/invite/begin` (`DoorProof.Origin`, body `{"token": ...}`) makes the options; the page's own post (`step=passkey`) finishes: link, person, passkey and recovery codes in one step, the session is a passkey session and the codes are the answer of that post, shown once. New `PasskeyMode.Invite` of the `Passkey` part, `PageResult.RenderSignedIn`, services `BeginInvitePasskey` and `FinishInvitePasskey`. The password way ends with the authenticator step, which has a button "Later" while the second factor is optional (`FinishInviteInput.Later`); `JoinInvite`/`PeopleService.JoinInviteAsync` are gone (they were `PasswordOnly`'s one-step invitation). The invitation page takes a body of up to 8 KiB.
@@ -14,6 +14,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.43 (on dev; the release will be 2.0.1)
 
+- **`scripts/lift-apps.sh <tag>` lifts every app of a private list to a base tag (decision 790):** a fresh clone per app, `sync-base.sh --tag` (new: exactly that tag, refuses a missing tag and another major), the app's own check on GitHub, a fast-forward into its `dev` when green, and a report. Scripts only, nothing under `src/` changes.
 - **A person of the central sign-in takes their plain name once it is free (decision 786):** at the next central sign-in of an active hub person the wanted name is worked out as at creation; when it differs (a local account of that name was deleted, so "x-2" can become "x", or the name changed at the hub) and is free, the person is renamed by one guarded update (`UserStore.TryRenameHubPersonAsync`) and the history gets `person.renamed` with the old and new name. A taken name keeps the current one, silently. A local account is never renamed. Nothing breaks.
 
 ## 2.0.1-dev.42 (on dev; the release will be 2.0.1)
