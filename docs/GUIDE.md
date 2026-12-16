@@ -69,6 +69,11 @@ await app.StartAsync();
 
 The roles and their permissions are the one table of SEC-03: a person has one role, a page and a service name a permission, `admin` holds all of them.
 
+## Parts in other assemblies (decision 791)
+
+An app that takes parts from a library of its own names the assemblies in `BaseAppOptions.PartAssemblies` (default empty: nothing changes). The base then finds the part's services (and tools), pages and small parts, texts (`texts/de.txt`, `texts/en.txt` embedded, a further language's file is optional in a part) and embedded files (`assets/...`, the `p/<Class>.css` beside a page too) exactly as in the app's own assembly. The order is the base, then the parts in list order, then the app.
+**Duplicates stop the start** with a message that names both assemblies: a page or part path (the same method twice), a service of the same full name, a tool name, a file path (so a part names its own stylesheet `parts-x.css`, not `app.css`, and brings no `icons.app.svg` of its own), and a text key of two parts. A text key of the app that is also a part's replaces it only with `#! override` on the line above, the rule of every later text. **Migrations are not scanned:** the app keeps naming the migration sets of a part in `Migrations`, as today. A part that is the app's own assembly, a base assembly or listed twice stops the start.
+
 ## A page
 
 A page loads, then renders (PAGE-02): all data is there before the first byte is written, and rendering awaits nothing. It calls a service, never SQL.
