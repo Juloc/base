@@ -7,8 +7,6 @@ on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/nightly-7bce84]      # the trial of this file, removed before the merge
 
 permissions:
   contents: read
