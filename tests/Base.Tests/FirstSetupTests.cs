@@ -248,7 +248,7 @@ public class FirstSetupTests
         var posts = new[] { Name, Name, "eve", "eve2" }.Select(n => r.PostAsync(("step", "account"), ("code", TestKeys.SetupCode), ("user", n), ("password", TestAccounts.Password))).ToArray();
         var done = await Task.WhenAll(posts);
         Assert.Equal(1, done.Count(d => d.Response.StatusCode == HttpStatusCode.OK));
-        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.Equal(HttpStatusCode.Conflict, d.Response.StatusCode));      // "the setup is done", never a 500
+        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.Contains(d.Response.StatusCode, new[] { HttpStatusCode.Conflict, HttpStatusCode.SeeOther }));      // "the setup is done" (409), or the visit that leads to the sign-in once it is closed (303), never a 500
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
         Assert.Equal(1L, await r.Count("users"));
         Assert.Equal(1L, await r.Count("sessions"));
@@ -267,7 +267,7 @@ public class FirstSetupTests
         var done = await Task.WhenAll(passkey, password);
 
         Assert.Equal(1, done.Count(d => d.Response.StatusCode == HttpStatusCode.OK));
-        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.NotEqual(HttpStatusCode.InternalServerError, d.Response.StatusCode));
+        Assert.All(done.Where(d => d.Response.StatusCode != HttpStatusCode.OK), d => Assert.Contains(d.Response.StatusCode, new[] { HttpStatusCode.Conflict, HttpStatusCode.SeeOther, HttpStatusCode.UnprocessableEntity }));
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
         Assert.Equal(1L, await r.Count("sessions"));
         // a passkey belongs to the administrator there is, and to nobody else
@@ -282,9 +282,9 @@ public class FirstSetupTests
         var users = r.Kit.App.Services.GetRequiredService<Base.Accounts.UserStore>();
         var one = await users.CreateAsync("one", "", Totp.NewSecret(), confirmed: false, [], [Roles.Admin], replacePending: false);
         var two = await users.CreateAsync("two", "", Totp.NewSecret(), confirmed: false, [], [Roles.Admin], replacePending: false);
-        var key = new PasskeyNew(new byte[] { 1, 2, 3 }, new byte[] { 4, 5, 6 }, 0, Guid.Empty, false, false);
+        var key = new PasskeyNew(Enumerable.Range(1, 32).Select(i => (byte)i).ToArray(), new byte[] { 4, 5, 6 }, 0, Guid.Empty, false, false);
         var a = users.ConfirmFirstWithPasskeyAsync(one.Id, key, "a", [], DateTimeOffset.UtcNow, () => true);
-        var b = users.ConfirmFirstWithPasskeyAsync(two.Id, key with { CredentialId = new byte[] { 7, 8, 9 } }, "b", [], DateTimeOffset.UtcNow, () => true);
+        var b = users.ConfirmFirstWithPasskeyAsync(two.Id, key with { CredentialId = Enumerable.Range(41, 32).Select(i => (byte)i).ToArray() }, "b", [], DateTimeOffset.UtcNow, () => true);
         var made = await Task.WhenAll(a, b);
         Assert.Equal(1, made.Count(x => x));
         Assert.Equal(1L, await r.Db.ScalarAsync<long>("select count(*) from users where totp_confirmed"));
