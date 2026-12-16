@@ -285,14 +285,57 @@ public class ErrorReportsTests
     }
 
     [Fact]
-    public async Task The_buffer_holds_at_most_a_set_number_of_groups_and_never_throws()
+    public async Task A_full_buffer_gives_the_place_of_its_oldest_group_to_a_new_mistake_and_never_throws()
     {
         await using var w = await World.CreateAsync(["signin", "report"]);
         var now = DateTimeOffset.UtcNow;
         for (var i = 0; i < ErrorBuffer.MaxGroups + 20; i++) w.Buffer.Add(ErrorScrub.FromStatus(500, "/g/" + i, now));
         Assert.Equal(ErrorBuffer.MaxGroups, w.Buffer.Pending);
-        w.Buffer.Request(new InvalidOperationException(), null);                                    // a full buffer takes no more groups and says nothing
+        w.Buffer.Request(new InvalidOperationException(), null);                                    // one more new mistake
         Assert.Equal(ErrorBuffer.MaxGroups, w.Buffer.Pending);
+
+        while (w.Buffer.Pending > 0) await w.Sender.FlushAsync(Ct);
+        var all = w.Hub.ErrorCalls.SelectMany(c => World.Reports(c).EnumerateArray()).ToList();
+        var paths = all.Select(r => r.GetProperty("path").GetString()).ToList();
+        Assert.Equal(ErrorBuffer.MaxGroups, all.Count);
+        Assert.DoesNotContain("/g/0", paths);                                                       // the oldest 21 went: 20 for the flood, one for the exception
+        Assert.DoesNotContain("/g/20", paths);
+        Assert.Contains("/g/21", paths);
+        Assert.Contains("/g/519", paths);                                                           // the newest of the flood is there
+        Assert.Contains(all, r => r.GetProperty("kind").GetString() == "exception");                // and so is the new mistake
+    }
+
+    [Fact]
+    public async Task Nothing_is_added_after_the_link_went_and_a_broken_connection_is_not_reported()
+    {
+        await using var w = await World.CreateAsync(["signin", "report"]);
+        w.Buffer.Request(new IOException("The client reset the request stream."), "/boom/{thing}");
+        w.Buffer.Request(new Microsoft.AspNetCore.Connections.ConnectionAbortedException("aborted"), "/boom/{thing}");
+        w.Buffer.Worker("SomeWorker", new IOException("closed"));
+        Assert.Equal(0, w.Buffer.Pending);
+
+        w.Buffer.Add(ErrorScrub.FromStatus(500, "/x", DateTimeOffset.UtcNow));
+        Assert.Equal(1, w.Buffer.Pending);
+        w.Buffer.Linked = false;                                                                    // the link went: what waits is cleared
+        Assert.Equal(0, w.Buffer.Pending);
+        w.Buffer.Add(ErrorScrub.FromStatus(500, "/y", DateTimeOffset.UtcNow));                      // an add that was on its way is refused under the same lock
+        Assert.Equal(0, w.Buffer.Pending);
+    }
+
+    [Fact]
+    public async Task A_look_at_the_link_that_throws_is_a_failed_try_so_the_groups_do_not_wait_for_ever()
+    {
+        await using var w = await World.CreateAsync(["signin", "report"]);
+        await w.GetAsync("/boom/x");
+        Assert.Equal(1, w.Buffer.Pending);
+        await w.Db.ExecAsync("drop table app_connections");                                         // the database cannot be read
+        for (var i = 1; i <= 3; i++)
+        {
+            Assert.Equal(1, w.Buffer.Pending);
+            await Assert.ThrowsAnyAsync<Exception>(() => w.Sender.FlushAsync(Ct));
+        }
+        Assert.Equal(0, w.Buffer.Pending);                                                          // the third failure drops it
+        Assert.Empty(w.Hub.ErrorCalls);
     }
 
     [Theory]

@@ -26,6 +26,12 @@ public class ErrorScrubTests
             throw new InvalidOperationException("later");
         }
 
+        public static void WithLocal()
+        {
+            void Local() => throw new InvalidOperationException("local");
+            Local();
+        }
+
         public static void InLambda() => new Action(() => throw new InvalidOperationException("lambda"))();
     }
 
@@ -178,11 +184,63 @@ public class ErrorScrubTests
     [InlineData("/store/{app}/install", "/store/{app}/install")]
     [InlineData("/", "/")]
     [InlineData("/files/{id:guid}", "/files/{id:guid}")]
-    [InlineData("/search?q=ada@example.com", null)]
-    [InlineData("store/install", null)]
-    [InlineData("", null)]
+    [InlineData("/items/{id?}", "/items/{id?}")]                       // an optional marker is part of a template, not a query
+    [InlineData("/files/{**rest}", "/files/{**rest}")]
+    [InlineData("/x/{id:regex(^a?b$)}", "/x/{id:regex(^a?b$)}")]
+    [InlineData("store/install", "/store/install")]                    // a missing leading slash is added
+    [InlineData("items/{id?}", "/items/{id?}")]
+    [InlineData("", "/")]
+    [InlineData("/search?q=ada@example.com", null)]                    // a real query string is a raw address
+    [InlineData("/items/{id?}?x=1", null)]
+    [InlineData("/a#frag", null)]
     [InlineData(null, null)]
     public void The_path_is_the_route_template_and_nothing_else(string? route, string? expected) => Assert.Equal(expected, Report(Caught(() => Thrower.Fail("x")), route).Path);
+
+    [Fact]
+    public void A_local_function_is_named_as_written_without_the_numbers_of_the_build()
+    {
+        var report = Report(Caught(Thrower.WithLocal));
+        Assert.Contains(report.Frames, f => f.StartsWith("Base.Tests.ErrorScrubTests.Thrower.WithLocal.Local:"));
+        Assert.All(report.Frames, f => { Assert.DoesNotContain("|", f); Assert.DoesNotContain("g__", f); Assert.DoesNotContain("<", f); });
+    }
+
+    [Theory]
+    [InlineData("<Run>g__Local|3_0", "Run.Local")]
+    [InlineData("<<Run>g__Local|3_0>d", "Run.Local")]
+    [InlineData("<Run>g__Local|12_34", "Run.Local")]
+    public void A_local_function_name_has_no_build_numbers(string raw, string expected) => Assert.Equal(expected, ErrorScrub.Unmangle(raw));
+
+    [Fact]
+    public void The_same_throw_site_is_scrubbed_once_and_answered_from_the_cache_with_the_same_report()
+    {
+        static void Site() => throw new InvalidOperationException("one site only used here");
+        var first = Caught(Site);
+        Assert.False(ErrorScrub.IsCached(first));
+        var a = Report(first);
+        var second = Caught(Site);
+        Assert.True(ErrorScrub.IsCached(second));
+        var b = Report(second);
+        Assert.Equal(a.Fingerprint, b.Fingerprint);
+        Assert.Equal(a.Frames, b.Frames);                                       // the lines too: the same IL offset is the same line
+        Assert.Contains(a.Frames, f => f.Contains(':'));
+        // another type from the same place is another mistake
+        Assert.NotEqual(a.Fingerprint, Report(Caught(() => throw new ArgumentException("x"))).Fingerprint);
+    }
+
+    [Fact]
+    public void A_broken_connection_with_no_frame_of_ours_is_no_mistake_of_the_app_but_one_of_our_own_is()
+    {
+        var abort = new IOException("The client reset the request stream.");
+        Assert.True(ErrorScrub.IsClientAbort(abort, Report(abort)));
+        var kestrel = new Microsoft.AspNetCore.Connections.ConnectionAbortedException("The connection was aborted.");
+        Assert.True(ErrorScrub.IsClientAbort(kestrel, Report(kestrel)));
+        var wrapped = new AggregateException(new IOException("x"));
+        Assert.True(ErrorScrub.IsClientAbort(wrapped, Report(wrapped)));
+        var own = Caught(() => throw new IOException("our own file"));          // thrown here: a frame of the test
+        Assert.False(ErrorScrub.IsClientAbort(own, Report(own)));
+        var other = new InvalidOperationException("x");
+        Assert.False(ErrorScrub.IsClientAbort(other, Report(other)));
+    }
 
     [Fact]
     public void A_worker_has_no_path_and_names_itself_in_source()

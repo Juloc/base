@@ -69,10 +69,16 @@ public sealed class ErrorSender : BackgroundService
         await _one.WaitAsync(ct);
         try
         {
-            if (await RefreshAsync(ct) is not { } hub) return 0;       // off, not linked or the right was not given: nothing is sent and nothing is kept
+            // a look at the link or a send that throws is a failed try for the groups that wait, so they never wait for ever (the third drops them); the loop logs the type
+            HubConnection? hub;
+            try { hub = await RefreshAsync(ct); }
+            catch (Exception) when (!ct.IsCancellationRequested) { _buffer.Failed(_buffer.Take(PerSend)); throw; }
+            if (hub is null) return 0;       // off, not linked or the right was not given: nothing is sent and nothing is kept
             var groups = _buffer.Take(PerSend);
             if (groups.Count == 0) return 0;
-            var outcome = await SendAsync(hub, groups, ct);
+            Outcome outcome;
+            try { outcome = await SendAsync(hub, groups, ct); }
+            catch (Exception) when (!ct.IsCancellationRequested) { _buffer.Failed(groups); throw; }
             switch (outcome)
             {
                 case Outcome.Taken:
