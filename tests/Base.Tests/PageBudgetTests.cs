@@ -256,7 +256,7 @@ public partial class PageBudgetTests
         string[] expected =
         [
             "GET /account => calls=2, trips=3, statements=10, wtrips=0, wstatements=0 " + Default,                                    // the files' space (an app that offers files: its own batch of the settings and the sum) and one page read: the recovery codes left, the devices, the history, the passkeys, whether the account is local and the devices of the phone push in ONE batch (the caller is the other trip)
-            "GET /account/password => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,                          // a form reads nothing of its own: the caller only
+            "GET /account/password => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,                          // the caller, and one read: whether the person has a password (the form changes it or adds the first, decision 788)
             "GET /account/authenticator => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 [calls=3, trips=16, kb=100]",
             "GET /account/devices/DEVICE/end => calls=1, trips=2, statements=2, wtrips=0, wstatements=0 " + Default,
             "GET /account/devices/end-others => calls=0, trips=1, statements=1, wtrips=0, wstatements=0 " + Default,
