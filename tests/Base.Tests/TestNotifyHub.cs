@@ -29,6 +29,12 @@ internal sealed class TestNotifyHub : IAsyncDisposable
     private WebApplication? _app;
     public string Url { get; private set; } = "";
     public List<Call> Calls { get; } = [];
+
+    /// <summary>The calls of <c>POST /api/apps/errors</c> (decision 784), kept apart from the messages.</summary>
+    public List<Call> ErrorCalls { get; } = [];
+
+    /// <summary>The answer to a call of the error door (its number from 1); null: 200 with <c>{ "taken": n }</c>.</summary>
+    public Func<HttpContext, int, Task<IResult>>? ErrorAnswer { get; set; }
     public int Elsewhere { get; private set; }
 
     /// <summary>The answer to a call (its number from 1); null: the normal one, every person delivered by the hub.</summary>
@@ -63,6 +69,16 @@ internal sealed class TestNotifyHub : IAsyncDisposable
             var audience = JsonDocument.Parse(body).RootElement.GetProperty("audience");
             var person = audience.TryGetProperty("person", out var p) ? p.GetString()! : "role-member-1";
             return Results.Json(new { results = new[] { new { person, delivered = "hub" } } });
+        });
+        app.MapPost("/api/apps/errors", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            int n;
+            lock (ErrorCalls) { ErrorCalls.Add(new Call(ctx.Request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString(), StringComparer.OrdinalIgnoreCase), body, ctx.Request.Method)); n = ErrorCalls.Count; }
+            if (ctx.Request.Headers.Authorization.ToString() != "Bearer " + Key) return Error(401, "invalid_key");
+            if (ErrorAnswer is { } answer) return await answer(ctx, n);
+            return Results.Json(new { taken = JsonDocument.Parse(body).RootElement.GetProperty("reports").GetArrayLength() });
         });
         app.MapGet("/elsewhere", () => { Elsewhere++; return Results.Json(new { results = Array.Empty<object>() }); });
         app.MapPost("/elsewhere", () => { Elsewhere++; return Results.Json(new { results = Array.Empty<object>() }); });

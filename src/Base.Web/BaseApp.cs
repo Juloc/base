@@ -142,6 +142,9 @@ public static class BaseApp
         services.AddBaseHub();                           // sign-in through the hub: the flow, its tokens, its stores (AUTH-13, AUTH-14); no code of it is new in 1.0
         services.AddSingleton<HubMessages>();            // the outbox for the hub's message door (CONTRACT-04, decision 404): an app's code queues in its own write
         services.AddSingleton<HubMessageFlusher>();
+        services.AddSingleton<ErrorBuffer>();            // the crashes and server errors for the hub, grouped in memory (decision 784); takes nothing while the app is off or has no hub with the right "report"
+        services.AddSingleton<ErrorSender>();
+        if (options.ErrorReports) services.AddHostedService(sp => sp.GetRequiredService<ErrorSender>());
         if (options.SendsHubMessages) services.AddHostedService(sp => sp.GetRequiredService<HubMessageFlusher>());      // the sending runs only for an app that says it sends
         services.AddSingleton(sp => new JobRuns(sp.GetRequiredService<NpgsqlDataSource>(), sp.GetRequiredService<TimeProvider>(), sp.GetService<ActivityList>()));       // jobs with steps (decision 785)
         services.AddHostedService<JobRunsWorker>();       // removes old ended runs at the start and daily, ends runs whose gap nobody came back to (decision 785)
@@ -311,6 +314,7 @@ public static class BaseApp
     {
         var proxies = app.Services.GetRequiredService<ProxyTrust>();
         app.UseWhen(ctx => proxies.IsTrusted(ctx.Connection.RemoteIpAddress), branch => branch.UseForwardedHeaders());
+        app.UseMiddleware<ErrorReportMiddleware>();       // before the boundary: it sees the statuses of 500 and more, and what the boundary cannot take (an answer that began)
         app.UseMiddleware<PagesErrorBoundary>();
         app.UseMiddleware<UnknownAddress>();
         // the hub may frame the app only while the app allows it and the hub is connected and switched on (SEC-01); the pages that apply the headers again keep that origin (SecurityHeaders.FrameKey)
@@ -442,6 +446,29 @@ internal sealed class UnknownAddress(RequestDelegate next)
     }
 }
 
+/// <summary>
+/// The catch points of the error reports (decision 784) that the boundary does not have: an exception that comes past it (the answer had begun, so it could not be replaced) and an answer with a status of 500 or more that no exception
+/// explains. An exception the boundary took was reported there and marked, so it is not reported twice. It reads the route template of the endpoint, never the path, and does nothing when nobody listens (<see cref="ErrorBuffer.On"/>).
+/// </summary>
+internal sealed class ErrorReportMiddleware(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        try { await next(ctx); }
+        catch (Exception e) when (e is not OperationCanceledException and not BadHttpRequestException)
+        {
+            ErrorBuffer.OfRequest(ctx, e);
+            throw;
+        }
+        if (ctx.Response.StatusCode >= StatusCodes.Status500InternalServerError && !ctx.Items.ContainsKey(ErrorBuffer.ReportedKey)
+            && ctx.RequestServices.GetService<ErrorBuffer>() is { On: true } buffer)
+        {
+            ctx.Items[ErrorBuffer.ReportedKey] = true;
+            buffer.Status(ctx.Response.StatusCode, ErrorBuffer.RouteOf(ctx));
+        }
+    }
+}
+
 /// <summary>Catches what nobody expected on a page: logs it (one line with the error) and answers with a page that says only that something went wrong, never with a stack trace or the message of the exception.</summary>
 internal sealed class PagesErrorBoundary(RequestDelegate next, ILogger<PagesErrorBoundary> log)
 {
@@ -458,6 +485,7 @@ internal sealed class PagesErrorBoundary(RequestDelegate next, ILogger<PagesErro
             // the ROUTE of the page ("/invite/{token}"), never the path: the path of an invitation holds its token, which the base's own log must never hold (AUTH-11, 1.0 step 6a)
             var route = (ctx.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(no page)";
             log.LogError(e, "Unexpected error in {Method} {Route}", ctx.Request.Method, route);
+            ErrorBuffer.OfRequest(ctx, e);        // for the hub, if the app is linked to one (decision 784): the type, the own frames and the route, never the message
             await ctx.RequestServices.GetRequiredService<ErrorPages>().WriteAsync(ctx, StatusCodes.Status500InternalServerError, 0, "Something went wrong on the server.");
         }
     }

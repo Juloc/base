@@ -369,7 +369,7 @@ public class ConnectAskTests
         await using var w = await World.CreateAsync();
         var consent = await w.StartAsync("hub");
         // the hub's extras: the addresses the sign-in through the hub already uses, and the roles of the app
-        Assert.Equal("ai,signin", World.Q(consent, "want"));
+        Assert.Equal("ai,signin,report", World.Q(consent, "want"));          // the right to report errors goes with every connect (decision 784)
         Assert.Equal(Asker + HubPaths.Callback, World.Q(consent, "signin_redirect"));
         Assert.Equal(Asker + HubPaths.SignedOut, World.Q(consent, "signin_post_logout"));
         Assert.Equal(Asker + HubPaths.BackChannelLogout, World.Q(consent, "signin_backchannel_logout"));
@@ -1177,7 +1177,7 @@ public class ConnectAskTests
         Assert.Contains(">vault<", page.Html);
         Assert.Null(await w.Get<AppConnections>().GetHubAsync(World.Ct));                              // not connected to a hub yet (decision 580)
         var consent = await w.StartAsync("hub", want: ["signin", "vault"]);
-        Assert.Equal("signin,vault", World.Q(consent, "want"));
+        Assert.Equal("signin,vault,report", World.Q(consent, "want"));
         var back = await w.AllowAsync(consent, "signin", "vault");
         Assert.Equal("ok", await w.OutcomeAsync(back.PathAndQuery));
         var hub = await w.Get<HubKeyStore>().GetAsync(World.Ct);

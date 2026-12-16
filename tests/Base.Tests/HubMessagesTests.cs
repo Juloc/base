@@ -491,8 +491,8 @@ public class HubMessagesTests
         await using var w = await World.CreateAsync();
         var (_, page) = await w.Kit.VisitAsync("/settings/connect", w.Admin.Who);
         Assert.Contains("name=\"want_notify\"", page);
-        Assert.Equal("signin,notify", await StartAsync(w, "notify"));        // the hub gives the right only to people who sign in through it: it is asked for together
-        Assert.Equal("ai,signin,notify", await StartAsync(w, "signin", "ai", "notify"));
+        Assert.Equal("signin,notify,report", await StartAsync(w, "notify"));        // the hub gives the right only to people who sign in through it: it is asked for together
+        Assert.Equal("ai,signin,notify,report", await StartAsync(w, "signin", "ai", "notify"));
 
         await using var off = await World.CreateAsync(sends: false);
         var (_, plain) = await off.Kit.VisitAsync("/settings/connect", off.Admin.Who);
