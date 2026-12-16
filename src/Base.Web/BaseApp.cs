@@ -113,13 +113,13 @@ public static class BaseApp
         services.AddSingleton<LiveHub>();                // the live channel (step 7d): topics in this process
         services.AddSingleton(sp => ActivityLive.Wire(new ActivityList(), sp.GetRequiredService<LiveHub>()));      // what the app runs: the ring at the person button (decision 775), told over the person's own live stream
         services.AddSingleton<LiveStreams>();
-        services.AddSingleton<Base.Web.Notifications.QuietHoursReader>();      // the quiet hours of a person for code without a request (decision 800)
+        services.AddSingleton<Base.Web.Notifications.QuietHoursReader>();      // the quiet hours of a person for code without a request (decision 783)
         services.AddSingleton<Base.Web.Notifications.Notifier>();      // what an app's code calls to tell a person something (decision 399)
         services.TryAddSingleton(_ => Base.Web.Push.PushHttp.Create());   // the phone push (decision 403): the one client that only connects to public addresses; a test puts in its own before AddBase
         services.AddSingleton<Base.Web.Push.PushSender>();
         services.AddSingleton<Base.Web.Push.PushDispatcher>();
         services.AddHostedService<Base.Web.Push.PushWorker>();
-        services.AddSingleton<Base.Web.Notifications.QuietSummary>();        // the one summary at the end of a person's quiet hours (decision 800)
+        services.AddSingleton<Base.Web.Notifications.QuietSummary>();        // the one summary at the end of a person's quiet hours (decision 783)
         services.AddHostedService<Base.Web.Notifications.QuietSummaryWorker>();
         services.AddSingleton<Notifications.INotificationSink, Base.Web.Push.PushSink>();     // the push is a sink of the notifications: the call returns at once, the sending is in the background
         services.AddSingleton<HealthState>();

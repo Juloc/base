@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Base.Tests;
 
 /// <summary>
-/// Quiet hours (decision 800, SHELL-05): the pure rule of the window (midnight, weekday, time zone, the urgent kinds), the notices that wait and are shown in the bell at once, ONE summary at the window's end that is never sent twice, and the form of the settings
+/// Quiet hours (decision 783, SHELL-05): the pure rule of the window (midnight, weekday, time zone, the urgent kinds), the notices that wait and are shown in the bell at once, ONE summary at the window's end that is never sent twice, and the form of the settings
 /// (24-hour fields, toggle chips, every wrong field at once, works without script). The push goes to a fake push service in memory: no network.
 /// </summary>
 public class QuietHoursTests

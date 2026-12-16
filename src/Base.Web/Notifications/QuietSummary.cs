@@ -12,7 +12,7 @@ namespace Base.Web.Notifications;
 public sealed record QuietSummarySent(Guid Person, int Count);
 
 /// <summary>
-/// The summary at the end of a person's quiet hours (decision 800): the notices that waited are taken in ONE statement (<see cref="NotificationStore.ClaimDueSql"/>, which releases them in the same breath), and every person who has unread ones among them gets ONE push,
+/// The summary at the end of a person's quiet hours (decision 783): the notices that waited are taken in ONE statement (<see cref="NotificationStore.ClaimDueSql"/>, which releases them in the same breath), and every person who has unread ones among them gets ONE push,
 /// "N Mitteilungen", that leads to the bell. The state is in the database (<c>held_until</c>), so it survives a restart (a window that ended while the server was down is told at the next start) and a summary is never sent twice; the price is that a crash between the claim and the push
 /// loses the push, never doubles it, and the bell has every notice anyway. Time comes from the <see cref="TimeProvider"/> (CODE-05). Without the app's address (the setting <c>site.address</c>) nothing is pushed, as for any push.
 /// </summary>

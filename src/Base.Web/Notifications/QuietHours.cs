@@ -5,7 +5,7 @@ using Base.Service;
 namespace Base.Web.Notifications;
 
 /// <summary>
-/// A person's quiet hours as they are stored (decision 800): on or off, the start and the end of the window as minutes after midnight (the end may be smaller than the start: the window then crosses midnight), and the weekdays the window STARTS on
+/// A person's quiet hours as they are stored (decision 783): on or off, the start and the end of the window as minutes after midnight (the end may be smaller than the start: the window then crosses midnight), and the weekdays the window STARTS on
 /// as a mask (bit 0 Monday to bit 6 Sunday; for a window over midnight the start day counts, so "Friday 22:00 to 07:00" ends on Saturday morning).
 /// </summary>
 public sealed record QuietSettings(bool On, int From, int To, int Days)
@@ -50,7 +50,7 @@ public sealed record QuietSettings(bool On, int From, int To, int Days)
 }
 
 /// <summary>
-/// The rule of the quiet hours (decision 800), pure: whether a moment lies inside a person's window and when that window ends, and which notices are urgent and pass at once. The time zone is the person's (their own choice, else their device's, else the installation's:
+/// The rule of the quiet hours (decision 783), pure: whether a moment lies inside a person's window and when that window ends, and which notices are urgent and pass at once. The time zone is the person's (their own choice, else their device's, else the installation's:
 /// <see cref="Zones.Of"/>); a window is wall-clock time of that zone. Inside a window a notice that is not urgent is stored (the bell shows it at once) and its push waits for the window's end, where ONE summary tells how many are waiting.
 /// </summary>
 public static class QuietHours

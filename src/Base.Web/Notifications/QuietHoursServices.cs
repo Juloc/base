@@ -9,7 +9,7 @@ namespace Base.Web.Notifications;
 /// <summary>The quiet hours of the caller as the settings card shows them, and what waits for the end of the window: how many unread notices, and when they come as one summary (<c>HH:MM</c> in the person's zone; null while none waits).</summary>
 public sealed record QuietHoursView(QuietSettings Settings, int Waiting, string? WaitingUntil);
 
-/// <summary>The quiet hours of the caller and what waits (decision 800). Only the caller's own, by the statements themselves (DATA-03). Any signed-in person.</summary>
+/// <summary>The quiet hours of the caller and what waits (decision 783). Only the caller's own, by the statements themselves (DATA-03). Any signed-in person.</summary>
 [NoTool("the quiet hours are the person's own settings page")]
 public sealed class ReadQuietHours(Zones zones) : Service<None, QuietHoursView>
 {
@@ -34,7 +34,7 @@ public sealed class ReadQuietHours(Zones zones) : Service<None, QuietHoursView>
 public sealed record SaveQuietHoursInput(bool On, string From, string To, IReadOnlyList<int> Days);
 
 /// <summary>
-/// Saves the caller's quiet hours as their own settings (decision 800). Every wrong field is named at once (FORM-02): a time that is not <c>HH:MM</c> in 24 hours, a start that equals the end, a day outside Monday to Sunday, no day at all while the hours are on.
+/// Saves the caller's quiet hours as their own settings (decision 783). Every wrong field is named at once (FORM-02): a time that is not <c>HH:MM</c> in 24 hours, a start that equals the end, a day outside Monday to Sunday, no day at all while the hours are on.
 /// The values are stored in one statement for the caller only (DATA-03). Switching the hours OFF lets what waits come at once (the next pass of the summary worker): the person asked for no more waiting.
 /// </summary>
 [NoTool("the quiet hours are the person's own settings page")]

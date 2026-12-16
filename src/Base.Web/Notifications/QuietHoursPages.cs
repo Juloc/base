@@ -6,7 +6,7 @@ using Base.Web.Pages;
 namespace Base.Web.Notifications;
 
 /// <summary>
-/// The card "Quiet hours" (decision 800, SHELL-05), the person's own: a switch, the two times as 24-hour text fields (<c>HH:MM</c>, never the browser's time control, which shows AM or PM by the device), the weekdays as seven toggle chips that share the row,
+/// The card "Quiet hours" (decision 783, SHELL-05), the person's own: a switch, the two times as 24-hour text fields (<c>HH:MM</c>, never the browser's time control, which shows AM or PM by the device), the weekdays as seven toggle chips that share the row,
 /// the line that says what still comes through (<see cref="QuietHours.UrgentKinds"/>), while notices wait the line "N notices wait until HH:MM" and the button. It is ONE form that posts to <c>/settings/notifications</c> and leads back to <paramref name="next"/>; it
 /// works without script, and every wrong field is shown at once (FORM-02). An app puts the card on its own notification settings; the page of the base shows it alone.
 /// </summary>
@@ -44,7 +44,7 @@ public sealed class QuietHoursCard(FormState state, QuietHoursView view, string 
 }
 
 /// <summary>
-/// The notification settings of the person (decision 800): the card <see cref="QuietHoursCard"/> alone, and the address it posts to. Any signed-in person may change their own settings; a wrong field leads back with every error in words at once, a save leads back to
+/// The notification settings of the person (decision 783): the card <see cref="QuietHoursCard"/> alone, and the address it posts to. Any signed-in person may change their own settings; a wrong field leads back with every error in words at once, a save leads back to
 /// <c>next</c> (a path of this server, else this page) with the hint "saved".
 /// </summary>
 [Page(QuietHoursCard.Address, Permissions.Session, MaxBody = 4096)]
