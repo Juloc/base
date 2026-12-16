@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.53 (on dev; the release will be 2.0.1)
+
+- **Quiet hours per person (decision 800):** every person sets quiet hours on the new page `/settings/notifications` (card `QuietHoursCard`, a place under "Persönlich"; the card can sit on an app's own page): a switch, from and to as 24-hour `HH:MM`, the weekdays as seven toggle chips. Inside a window a notice that is not urgent is stored and shown in the bell at once, only its push waits; at the window's end ONE summary push "N Mitteilungen" leads to the bell (`QuietSummary`, a background worker, state in the database, never sent twice). Urgent kinds pass at once: `ai.approval`, `security`, `signin` (and `kind.` below them; `QuietHours.UrgentKinds`). New migration `033_quiet_hours.sql` (`notifications.held_until`), new settings `quiet_on`, `quiet_from`, `quiet_to`, `quiet_days`. `NotificationSent` gains `HeldUntil` (null when told at once; a sink of an app that reaches a phone or mail must not send while it is set), `Notifier` takes a `QuietHoursReader` (DI only). Kit: `FormControl.Clock()` (a 24-hour text field), `Notice.IconName`, `WeekdayChips` as a field (`State`, `FieldLabelKey`, `Plain`), the chips at most 64 px wide, new texts `wdays.N`, `form.error.clock`, `same_time`, `no_day`. **Breaking only for an app that builds `Notifier` by hand or reads every row of `notifications` with `select *`.**
+
 ## 2.0.1-dev.52 (on dev; the release will be 2.0.1)
 
 - **An app can set its own backup retention and a folder target cleans its stale temporary files (decision 799):** new `RetentionPolicy(KeepDays, NewestKept, EveryInWindow)` and `BackupRetention.ToDelete(sets, now, policy)` (the call without a policy is unchanged); new `FolderTarget.CleanLeftoversAsync(olderThan, ct)` deletes only its own old `<name>.tmp` files, never follows a link, and returns the count.
