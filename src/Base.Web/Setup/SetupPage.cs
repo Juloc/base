@@ -94,7 +94,7 @@ internal sealed class GuidedSetupPage(SetupService frame) : Page
         var skipped = !isDone && _view.Merged.Skipped.Contains(step.Key);
         List<IComponent> body = [new El(Tag.H2, Of(step.Title)).Class("ct")];
         List<IComponent> marks = [];
-        if (_view.HasBothScopes) marks.Add(new Badge(step.Scope == SetupScope.App ? "guided.scope.app" : "guided.scope.person", "info"));
+        if (_view.HasBothScopes) marks.Add(new Badge("guided.scope." + (step.Scope == SetupScope.App ? "app" : "person"), "info"));
         if (isDone) marks.Add(new Badge("guided.state.done", "ok"));
         else if (skipped) marks.Add(new Badge("guided.state.skipped", "accent"));
         if (marks.Count > 0) body.Add(new El(Tag.Div, [.. marks]).Class("cluster"));

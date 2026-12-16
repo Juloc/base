@@ -33,6 +33,8 @@ internal sealed record SetupPart(SetupScope Scope, IReadOnlyList<SetupStep> Step
 /// </summary>
 internal sealed class SetupService(BaseAppOptions options, SettingsStore store, IServiceProvider root, TimeProvider time, ILogger<SetupService> log) : IShellSetup
 {
+    private const string DoDone = "done";     // the action of the step banner's form (not an error code)
+
     public IReadOnlyList<SetupStep> Steps => options.Setup ?? [];
 
     private readonly SemaphoreSlim _appLock = new(1, 1), _personLock = new(1, 1);
@@ -248,7 +250,7 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
             new El(Tag.Div, new Say("guided.frame", ("n", Num(n)), ("m", Num(m))), new SetupWords(step.Title, " ")),
             new El(Tag.Div,
                 new LinkButton($"{SetupFrame.Address}?step={Uri.EscapeDataString(step.Key)}", "guided.frame_back", ButtonKind.Quiet) { IconName = Ic.Left, Mini = true },
-                new Form(SetupFrame.Address, new HiddenField("do", "done"), new HiddenField("key", step.Key), new Button("guided.done_next", ButtonKind.Tonal) { IconName = Ic.Check })
+                new Form(SetupFrame.Address, new HiddenField("do", DoDone), new HiddenField("key", step.Key), new Button("guided.done_next", ButtonKind.Tonal) { IconName = Ic.Check })
                 { Layout = "" }).Class("cluster"))).Class("setup-banner");
 }
 
