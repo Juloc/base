@@ -64,6 +64,13 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
     public async Task<bool> ConsumeRecoveryCodeAsync(Guid id, string hash, CancellationToken ct = default) =>
         await db.ExecAsync("delete from recovery_codes where user_id = $1 and code_hash = $2", ct, id, hash) == 1;
 
+    /// <summary>
+    /// Spends a recovery code of a person who has NO password (the way in of a lost passkey, AUTH-07, AUTH-17): the code and the check that there is no password are one statement, so a password added at the same moment closes the way
+    /// and the same code works once. False: no such code, or the person has a password.
+    /// </summary>
+    public async Task<bool> ConsumeRecoveryCodeOfPasswordlessAsync(Guid id, string hash, CancellationToken ct = default) =>
+        await db.ExecAsync("delete from recovery_codes where user_id = $1 and code_hash = $2 and exists (select 1 from users where id = $1 and password_hash = '')", ct, id, hash) == 1;
+
     public async Task<int> RecoveryLeftAsync(Guid id, CancellationToken ct = default) =>
         (int)await db.ScalarAsync<long>(RecoveryLeftSql, ct, id);
 

@@ -14,15 +14,15 @@ public class InvitePasskeyTests
     private const string Begin = "/api/passkey/invite/begin";
     private const string Origin = "http://localhost";
 
-    private static async Task<string> InviteAsync(PasskeyTests.Rig r, RealPerson admin, string name)
+    internal static async Task<string> InviteAsync(PasskeyTests.Rig r, RealPerson admin, string name)
     {
         var made = await r.Kit.SendFormAsync("/people/new", admin.Who, ("name", name), ("role", "member"));
         return StartAppKit.InviteTokenOf(made.Html)!;
     }
 
-    private static Task<HttpResponseMessage> BeginAsync(PasskeyTests.Rig r, string token) => r.Send(Begin, new { token });
+    internal static Task<HttpResponseMessage> BeginAsync(PasskeyTests.Rig r, string token) => r.Send(Begin, new { token });
 
-    private static Task<(HttpResponseMessage Response, string Html)> FinishAsync(PasskeyTests.Rig r, string token, string credentialJson) =>
+    internal static Task<(HttpResponseMessage Response, string Html)> FinishAsync(PasskeyTests.Rig r, string token, string credentialJson) =>
         r.Kit.SendFormAsync($"/invite/{token}", null, ("step", "passkey"), ("credential", credentialJson));
 
     [Fact]

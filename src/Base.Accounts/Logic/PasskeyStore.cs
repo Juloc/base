@@ -66,6 +66,26 @@ public sealed class PasskeyStore(NpgsqlDataSource db)
         await db.ExecAsync("update passkeys set name = $3 where id = $1 and user_id = $2", ct, id, userId, name) == 1;
 
     /// <summary>Deletes a passkey of the person; its name (for the history), or null when there is none or it belongs to another person.</summary>
+    /// <summary>
+    /// Removes a passkey unless it is the last way in of the person: the row of the person is locked first, then the count, the way in without the passkey (a password with an authenticator, or a password alone where the second factor is optional) and the delete are one transaction, so two removals at the same moment cannot both pass the check and leave a person without a way in, and a password added at the same moment is seen
+    /// (<see cref="PasskeyService.RemoveAsync"/>). <c>Last</c>: refused for that reason; a null <c>Name</c> without it: no such passkey.
+    /// </summary>
+    public async Task<(string? Name, bool Last)> DeleteUnlessLastWayAsync(Guid userId, Guid id, bool secondFactorOptional, CancellationToken ct = default)
+    {
+        await using var conn = await db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        bool wayWithoutPasskey;
+        await using (var person = conn.Cmd(tx, "select password_hash <> '' and (not no_totp or $2) from users where id = $1 for update", userId, secondFactorOptional))
+            if (await person.ExecuteScalarAsync(ct) is not bool way) return (null, false); else wayWithoutPasskey = way;
+        long count;
+        await using (var c = conn.Cmd(tx, "select count(*) from passkeys where user_id = $1", userId)) count = (long)(await c.ExecuteScalarAsync(ct))!;
+        if (count <= 1 && !wayWithoutPasskey) return (null, true);
+        string? name;
+        await using (var del = conn.Cmd(tx, "delete from passkeys where id = $1 and user_id = $2 returning name", id, userId)) name = await del.ExecuteScalarAsync(ct) as string;
+        await tx.CommitAsync(ct);
+        return (name, false);
+    }
+
     public async Task<string?> DeleteAsync(Guid userId, Guid id, CancellationToken ct = default) =>
         await db.ScalarAsync<string>("delete from passkeys where id = $1 and user_id = $2 returning name", ct, id, userId);
 

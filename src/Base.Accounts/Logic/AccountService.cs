@@ -202,6 +202,46 @@ public sealed class AccountService(UserStore users, SessionStore sessions, Passw
     }
 
     /// <summary>
+    /// The way back for a person who has no password and lost the passkey (AUTH-07, AUTH-17): the name and one recovery code of the invitation. It works only for a person without a password; for everyone else, an unknown name and a wrong code the answer is
+    /// the same failure as any other (AUTH-08): the same words, and the same time (the dummy hash is checked first in every case), and it counts toward the lockout of the address and the person (AUTH-05). A right code is spent in the same statement that checks
+    /// there is still no password; the session it makes has the fresh window open (<c>confirmedAt</c> now), so a new passkey or a password can be added at once. The history says so.
+    /// </summary>
+    public async Task<Result<SignedIn>> LostPasskeyAsync(string? userName, string? code, string ip, string? userAgent, CancellationToken ct = default)
+    {
+        var busy = "busy:" + ip;
+        if (!limiter.TryBegin(busy, MaxLoginsInFlightPerAddress)) return Error.TooMany(5);
+        try { return await LostPasskeyCoreAsync(userName, code, ip, userAgent, ct); }
+        finally { limiter.End(busy); }
+    }
+
+    private async Task<Result<SignedIn>> LostPasskeyCoreAsync(string? userName, string? code, string ip, string? userAgent, CancellationToken ct)
+    {
+        var name = PasswordPolicy.NormalizeUserName(userName);
+        string[] keys = name is null ? ["ip:" + ip] : ["ip:" + ip, "user:" + name];
+        if (limiter.WaitSeconds(keys) is > 0 and var wait) return Error.TooMany(wait);
+        if (string.IsNullOrWhiteSpace(code) || code.Length > 40) return BadInput;
+
+        // the cost of the sign-in's password check is paid in every case, so no answer is faster than another (AUTH-08)
+        await hasher.VerifyAsync(code, await hasher.DummyHashAsync());
+        var user = name is null ? null : await users.FindByNameAsync(name, ct);
+        var ok = user is { PasswordHash.Length: 0, CanSignInLocally: true, SetupPending: false } && RecoveryCodes.LooksLikeRecoveryCode(code)
+            && await users.ConsumeRecoveryCodeOfPasswordlessAsync(user.Id, RecoveryCodes.Hash(code), ct);
+        if (!ok)
+        {
+            foreach (var k in keys) limiter.Fail(k);
+            log.LogWarning("Sign-in failed for {User} from {Ip}", name ?? "?", ip);
+            if (user is not null) await AuditAsync(user.Name, "login.failed", ip);
+            return LoginFailed;
+        }
+
+        limiter.Succeed("user:" + user!.Name);
+        var token = await sessions.CreateAsync(user.Id, ip, userAgent, ct, confirmedAt: clock.GetUtcNow());
+        log.LogWarning("Signed in: {User} from {Ip} (recovery code, no password: a lost passkey)", user.Name, ip);
+        await AuditAsync(user.Name, "signin.passkey_lost", ip);
+        return new SignedIn(user.Name, user.Roles, token, await users.RecoveryLeftAsync(user.Id, ct));
+    }
+
+    /// <summary>
     /// The first right password of an imported person in an app that signs in with a password alone (<c>BaseAppOptions.SecondFactor</c>, decision 769): no second factor is forced. The person is a normal one without an authenticator (it can be added in the account) and the session is made at once.
     /// The hash is Argon2id already (the caller re-hashed it). Somebody faster at the same moment makes this a failure like any other.
     /// </summary>

@@ -53,10 +53,10 @@ public sealed class PasskeyService(IPasskeys keys, PasskeyStore store, UserStore
     /// </summary>
     public async Task<Result> RemoveAsync(SessionIdentity who, Guid id, string ip, CancellationToken ct)
     {
-        // the last passkey of a person who could not sign in without it stays (no password; or a password that opens nothing alone while the second factor is required and they have no authenticator)
-        if ((await store.CredentialIdsAsync(who.UserId, ct)).Count <= 1 && await users.FindByIdAsync(who.UserId, ct) is { } person
-            && !(person.PasswordHash.Length > 0 && (!person.NoTotp || options.SecondFactorOptional))) return LastWay;
-        var name = await store.DeleteAsync(who.UserId, id, ct);
+        // the last passkey of a person who could not sign in without it stays (no password; or a password that opens nothing alone while the second factor is required and they have no authenticator): the check and the delete are one
+        // transaction with the row of the person locked, so two removals at the same moment cannot both pass it
+        var (name, last) = await store.DeleteUnlessLastWayAsync(who.UserId, id, options.SecondFactorOptional, ct);
+        if (last) return LastWay;
         if (name is null) return Error.NotFound();
         var ended = await sessions.DeleteByStrengthAsync(who.UserId, PasskeyRules.Passkey, who.Id, ct);
         await AuditAsync(who.UserName, "passkey.deleted", ip, $"{name}; {ended} session(s) ended");
