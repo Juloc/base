@@ -12,6 +12,9 @@
     <Project Path="samples/StartApp/StartApp.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Base.PartsFixtureA/Base.PartsFixtureA.csproj" />
+    <Project Path="tests/Base.PartsFixtureB/Base.PartsFixtureB.csproj" />
+    <Project Path="tests/Base.PartsFixtureClash/Base.PartsFixtureClash.csproj" />
     <Project Path="tests/Base.Tests/Base.Tests.csproj" />
   </Folder>
 </Solution>

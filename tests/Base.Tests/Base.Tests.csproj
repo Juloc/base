@@ -16,5 +16,9 @@
     <ProjectReference Include="..\..\src\Base.Ui\Base.Ui.csproj" />
     <ProjectReference Include="..\..\src\Base.Ocr\Base.Ocr.csproj" />
     <ProjectReference Include="..\..\samples\StartApp\StartApp.csproj" />
+    <!-- tiny assemblies of parts for the tests of BaseAppOptions.PartAssemblies (decision 791); the third clashes with the first on purpose -->
+    <ProjectReference Include="..\Base.PartsFixtureA\Base.PartsFixtureA.csproj" />
+    <ProjectReference Include="..\Base.PartsFixtureB\Base.PartsFixtureB.csproj" />
+    <ProjectReference Include="..\Base.PartsFixtureClash\Base.PartsFixtureClash.csproj" />
   </ItemGroup>
 </Project>
