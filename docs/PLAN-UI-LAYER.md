@@ -20,13 +20,13 @@ Status: a plan only. Nothing here is built yet. Each step below becomes its own 
 
 ## 1. Page patterns
 
-A pattern is a base page class that owns the layout. The app passes a typed spec. Fixed structure per thing; small things in a dialog.
+A pattern is a base page class that owns the layout. The app passes a typed spec. Fixed structure per thing. Editing is a dialog by default; a page is only for complex work that stays open long or where much is done (the owner's decision).
 
 | Pattern | The app gives | Base fixes |
 |---|---|---|
 | `ListPage<T>` | items, a row spec (name, key fact, state, lead), search and filters, the new-item address | title bar with ONE main action (UI-30), toolbar (UI-20), rows with two lines on a phone (UI-23), empty state, paging |
 | `ItemPage<T>` | facts (label, value), sections, actions | facts on top, actions in one row (UI-22), delete through a confirm dialog, edit of one field in a dialog |
-| `FormPage<T>` / `FormDialog<T>` | fields with their keys and rules | one column, one save (UI-26), problems at the field; a form of up to about five fields is a dialog, longer is a page |
+| `FormDialog<T>` / `FormPage<T>` | fields with their keys and rules, the size (small or large) | one column, one save (UI-26), problems at the field; the dialog is the default for every edit, in a small or a large size (a large one holds, for example, a whole stack definition); on a phone every edit dialog is full screen, like a window; `FormPage` only for complex, long work |
 | `SettingsSection` | areas, each with fields | sidebar of areas on a wide screen (UI-12), list then section on a phone, one column of at most 720 px (UI-27), one save per area |
 | `SetupStep` | step number, title, fields | `StepCard`, `StepHeader` ("Step n of m"), `StepEnd` in one (decisions 802, 803) |
 
@@ -47,7 +47,7 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 - `Base.Ui` ships `UiGuard`, a plain test helper (no Roslyn analyzer: that would be a new package). Every app's test project calls it once; base's lift and `check-gh.sh` run it too.
 - It fails when an app:
   - calls `.Class("...")` on `El` with a class base does not offer for layout (a short fixed list: `stack`, `cluster`, `grid`, ...);
-  - ships CSS other than an `app.css` that only sets tokens on `:root` (accent, brand);
+  - ships CSS other than an `app.css` that only sets its tokens on `:root` (accent colour and logo; the owner's decision). Every layout is an option or a part in base, so the page CSS files `p/<Page>.css` of apps go too;
   - defines a class whose name or job matches a base part (a list in base: `GroupCard`, `JobPanel`, `MarkChoice`, ...).
 - During the move each app has `ui-allow.txt`: one line per hit with file and reason, written once from today's state. The guard fails on a new hit and on a line that no longer matches, so the list only shrinks. It starts in report mode for one dev tag, then blocks new hits.
 - The rule, in RULES.md as a MUST with its test: an app never styles a part itself; a missing part or variant is built in base on its own branch and merged the same day (CODE-07).
@@ -78,10 +78,10 @@ Each step is small, keeps every app working and gets its own dev tag. Builders o
 3. **Stable ids and isolated previews** in the catalogue; examples move into the part folders.
 4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
 5. **Named variants** for the moved parts; old calls obsolete.
-6. **Page patterns**: `ListPage`, `ItemPage`, `FormPage`/`FormDialog`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
+6. **Page patterns**: `ListPage`, `ItemPage`, `FormDialog` (small and large)/`FormPage`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
 7. **Guard in report mode**, allow-lists written; one tag later it blocks new hits. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.
 8. **Base clean-up**: obsolete constructors removed once no app calls them, `docs/KIT-PARTS.md` deleted.
-9. **Last, after all other rebuilds are done: the apps replace their copies of base parts** (the owner's decision), each by its app chat at its next sync:
+9. **Last, after all other rebuilds are done: the apps replace their copies of base parts** (the owner's decision), each by its app chat once the rebuilds of steps 1 to 8 are finished in base, not at an earlier sync:
    - finance: `GroupCard` to `FoldCard` (a group variant if needed), its `JobPanel` and `MarkChoice` to base's, `SetupBox` to `SetupStep`; its page CSS (`.an-cols`, `.tax-cols`, `.wealth-cols`, `.plan-day`, `.day-list`) to base layout options or parts;
    - julos: `start-end` to `StepEnd`, `diag-title` to a head option of `HeroCard`;
    - when every allow-list is empty, `El.Class` is closed for apps.
@@ -95,8 +95,3 @@ Each step is small, keeps every app working and gets its own dev tag. Builders o
 - **Long tail**: about 35 apps carry CSS, one with about 190 files of free classes. The guard keeps the number from growing; the lists shrink app by app.
 - **Merge noise in `kit.css`**: it is generated; conflicts are solved by writing it again.
 - **Two places for a part's look again**: the generator and the raw-colour test keep a part's look in its one file and the values in `tokens.css`.
-
-## Open for the owner
-
-- May an app's `app.css` set only tokens (accent, logo), or also its own layout for a few named pages?
-- Is "up to about five fields is a dialog" the right line between dialog and page?
