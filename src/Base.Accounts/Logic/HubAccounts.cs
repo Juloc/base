@@ -47,7 +47,7 @@ public sealed class HubAccounts(UserStore users, SessionStore sessions, AuditSto
         }
         if (user.State == PersonState.Active)
         {
-            // decision 780: the plain name comes back once it is free (a local account of that name was deleted, or the name changed at the hub); a taken name keeps the current one, silently
+            // decision 786: the plain name comes back once it is free (a local account of that name was deleted, or the name changed at the hub); a taken name keeps the current one, silently
             var wanted = WantedName(who);
             if (wanted != user.Name && await users.TryRenameHubPersonAsync(user.Id, wanted, ct))
             {

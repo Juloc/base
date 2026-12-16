@@ -73,7 +73,7 @@ public class ContractPwaTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
         var ok = await JsonOf(response);
-        Assert.Equal(["app", "base", "contract", "db", "ok", "status", "time", "version"], ok.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(["app", "base", "checks", "contract", "db", "ok", "status", "time", "version"], ok.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray());
         Assert.Equal("ok", ok.GetProperty("status").GetString());
         Assert.Equal(1, ok.GetProperty("contract").GetInt32());
         Assert.True(ok.GetProperty("ok").GetBoolean());
