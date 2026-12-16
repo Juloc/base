@@ -1,40 +1,40 @@
 # The rulebook of the app family
 
-One line per rule, with a number (`AUTH-03`) that code comments cite and that is never used again. **MUST** is a security rule with its *Why* and *Test*: the check is red when it breaks. **GUIDE** is the normal way of the family, changed by a better idea without a vote. **withdrawn** is a dropped rule that keeps its number.
-The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history/RULES-2.0.1-dev.6.md`); read one rule there with `grep -n 'AUTH-03 '`. How to do things is in `docs/GUIDE.md`.
+One line per rule; its number (`AUTH-03`) is cited by code and never reused. **MUST** is security with *Why* and *Test*, **GUIDE** the normal way, **withdrawn** a dropped rule.
+Long texts: `docs/history/RULES-2.0.1-dev.46.md` (older: `RULES-2.0.1-dev.6.md`); how-to: `docs/GUIDE.md`.
 
 ## CODE: how an app is built
 
-- **CODE-01 (GUIDE)** An app works without any other app and without a hub; what another app adds is comfort, never a dependency.
-- **CODE-02 (GUIDE)** .NET and ASP.NET Core, own code by default. *Why:* every dependency is code nobody here has read.
-- **CODE-03 (MUST)** Cryptography, password hashing, WebAuthn and TLS are never written by us: only the primitives of .NET and the libraries of CODE-02, used as their standards describe; Web Push, its RFC 8188 record (`Rfc8188`, also the encrypted backup file) and the recovery key's wrap are proven by the standard's test vectors. *Why:* a mistake there is invisible until it is exploited. *Test:* `AccountLogicTests.Totp_matches_the_test_vectors_of_the_standard`, `AccountLogicTests.The_password_is_hashed_with_argon2id_and_a_salt` and 2 more (in the history)
-- **CODE-04 (GUIDE)** An expected failure (wrong input, not found, not allowed) is returned as `Result` with an `Error` that has a stable code; exceptions are for bugs and outages.
-- **CODE-05 (GUIDE)** Code takes the time from a `TimeProvider`, never from `DateTime.Now` or `DateTimeOffset.UtcNow`. *Why:* lockout, codes and sessions can be tested without waiting.
-- **CODE-06 (GUIDE)** The browser side has no build step: plain CSS and JavaScript modules served as written; no npm, no bundler, no framework, nothing loaded from another server.
-- **CODE-07 (GUIDE)** The base reaches an app as a copy in its folder `base/` (made by `scripts/new-app.sh`, renewed by `scripts/sync-base.sh`) with its version in the files. Nothing is built twice: an app first looks whether the base or another app has the part; a missing shared part is built by the app chat in the base on its own branch and merged into `dev` the same day; no copies in apps, nothing moves out of the base. *Why:* parts were built once in an app and again in the base.
-- **CODE-08 (GUIDE)** A builder, person or AI, adds only what the task names: never on its own a command palette, extra menu or entry, setting, page, dashboard, shortcut, animation, export or an option "for later"; a good idea goes in the report. *Why:* every unasked part has to be found and taken out again.
+- **CODE-01 (GUIDE)** An app works without any other app or hub.
+- **CODE-02 (GUIDE)** .NET and ASP.NET Core, own code by default.
+- **CODE-03 (MUST)** Cryptography, password hashing, WebAuthn and TLS are never written by us: only .NET primitives and the CODE-02 libraries; Web Push and RFC 8188 are proven by the standards' vectors. *Why:* a mistake is invisible until exploited. *Test:* `WebPushTests.Encryption_matches_the_test_vector_of_RFC_8291` and 3 more (in the history)
+- **CODE-04 (GUIDE)** An expected failure is a `Result` with a stable error code; exceptions are for bugs.
+- **CODE-05 (GUIDE)** Time comes from a `TimeProvider`, never `DateTime.Now`.
+- **CODE-06 (GUIDE)** No build step in the browser: no npm, bundler or framework, nothing loaded from another server.
+- **CODE-07 (GUIDE)** The base reaches an app as a copy in `base/`; nothing is built twice: a missing shared part is built in the base, never copied into an app.
+- **CODE-08 (GUIDE)** A builder adds only what the task names (no unasked menu entry, setting, page, dashboard, shortcut, animation or export); ideas go in the report.
 
 ## DATA: PostgreSQL
 
-- **DATA-01 (MUST)** Plain SQL through the helpers of `Base.Data`; values always travel as parameters, never inside the text; what belongs together is written in one transaction. *Why:* the statement that runs is the one in the code, and injection has no place to happen. *Test:* `MigratorTests.A_failing_script_leaves_nothing_behind`, `PageBudgetTests.The_list_page_keeps_its_budgets_with_10000_rows`
-- **DATA-02 (GUIDE)** The schema changes only through numbered SQL scripts (`NNN_name.sql`) applied at start, in order, each once and in its own transaction.
-- **DATA-03 (MUST)** A row that belongs to a person is read and changed only together with its owner: every statement names the `user_id` of the signed-in person. *Why:* guessing an id must never show or change another person's data, and what one person shares must stand in one place that can be read and taken back. *Test:* `StartAppPageTests.An_entry_of_another_person_is_404_for_a_read_and_for_every_write_and_stays_as_it_was`
-- **DATA-04 (GUIDE)** The table that remembers the applied scripts is called `schema_migrations`. *Why:* an app that moves onto the base keeps its database.
-- **DATA-05 (GUIDE)** Every table of stored rows has `created_at`, `updated_at` (timestamptz) and `created_by`, `updated_by` (the person, null for the system), set by the service on every write. An id is never a secret: a key that grants access (share link, invitation, token) is its own random `token` column (stored as its hash where checked). New tables follow it; old ones gain the columns where cheap. *Why:* guessing or seeing an id must never open anything.
+- **DATA-01 (MUST)** Plain SQL through the `Base.Data` helpers; values always travel as parameters, never inside the text; what belongs together is one transaction. *Why:* injection has no place to happen. *Test:* `MigratorTests.A_failing_script_leaves_nothing_behind` and 1 more (in the history)
+- **DATA-02 (GUIDE)** The schema changes only through numbered scripts (`NNN_name.sql`), applied at start, each once in its own transaction.
+- **DATA-03 (MUST)** A row of a person is read and changed only with its owner: every statement names the signed-in person's `user_id`. *Why:* guessing an id must never show another's data. *Test:* `StartAppPageTests.An_entry_of_another_person_is_404_for_a_read_and_for_every_write_and_stays_as_it_was`
+- **DATA-04 (GUIDE)** The table of applied scripts is `schema_migrations`.
+- **DATA-05 (GUIDE)** Every stored table has `created_at`, `updated_at`, `created_by`, `updated_by`; an id is never a secret: an access key (link, invitation, token) is its own random hashed `token` column.
 
 ## SVC: the backend
 
-- **SVC-01 (GUIDE)** The backend has three layers: Data (plain records, inputs check themselves with `Validator`), Logic (everything that writes, and every rule of more than one statement) and Service (the one door: one class, one operation, naming its area and permission). *Why:* the boundaries are checkable by a script (no SQL in a page), and one door means one place for the permission, the transaction and the count.
-- **SVC-02 (MUST)** A service names its danger: none (a read), routine (a write, unless it says more), dangerous or critical (a step-up implies critical). *Why:* "how careful must one be" has one answer in one place. *Test:* `ToolMarksTests.A_danger_follows_from_the_service_unless_it_declares_more`, `ToolMarksTests.A_read_with_a_danger_or_a_step_up_with_less_than_critical_stops_the_start`
+- **SVC-01 (GUIDE)** Three layers: Data (`Validator`), Logic (everything that writes), Service (the one door: one operation, naming area and permission).
+- **SVC-02 (MUST)** A service names its danger: none (a read), routine (a write), dangerous or critical (a step-up implies critical). *Why:* "how careful" has one answer. *Test:* `ToolMarksTests.A_danger_follows_from_the_service_unless_it_declares_more` and 1 more (in the history)
 
 ## TOOL: services for the owner's AI
 
-- **TOOL-01 (MUST)** A service of the areas User and Admin is callable through the tool door only when it carries `[Tool]` (an allow-list in the code), with the same check of input, caller and permission as from a page. *Why:* nothing reaches the AI by accident, and a model with too many tools chooses badly. *Test:* `ToolTransientTests.A_transient_service_is_marked_in_the_list_and_in_its_result`, `ToolMarksTests.A_service_with_no_mark_or_two_is_reported_and_does_not_stop_the_start` and 2 more (in the history)
-- **TOOL-02 (MUST)** A call through the tool door runs as exactly one person: the account a granted token belongs to, or the account linked to the person a hub statement names. *Why:* an AI must never see or change more than the person it works for. *Test:* `AccessTokenTests.Person_B_never_gets_person_As_rows_through_a_token_and_a_token_never_has_more_rights_than_its_person`, `AccessTokenTests.A_token_makes_the_caller_of_exactly_one_person_with_how_it_came_and_what_it_may` and 16 more (in the history)
-- **TOOL-03 (MUST)** A write through the tool door runs only when the hub's statement says this person approved this call with these values, or freed that tool, or said yes for this chat (mode `chat`). *Why:* text a model has read can steer it, so the person sees the exact values first. *Test:* `ToolGateTests.The_gate_decides_every_cell_of_its_table`, `ToolGateTests.The_fingerprint_of_the_arguments_really_given_is_the_one_the_gate_compares` and 34 more (in the history)
-- **TOOL-04 (MUST)** Never a tool, whatever mark they carry: a service of the areas Public, Door or System; a service with a step-up; every service of the accounts; a service marked secret; a service of danger critical (it never runs through the tool door, TOOL-03). *Why:* what opens the app or reaches beyond it must be out of reach of a model that can be steered. *Test:* `ToolMarksTests.A_never_tool_marked_Tool_stops_the_start`, `ToolGateTests.L2_a_preview_is_held_to_the_never_list_of_a_tool_and_a_secret_public_or_accounts_read_stops_the_start`
-- **TOOL-05 (MUST)** Every call through the tool door writes one line to the history: the person, the way in, the client, the tool and the result code. *Why:* what an AI did in a person's name must be traceable, without storing the person's data a second time. *Test:* `ToolDoorTests.Every_call_leaves_one_line_with_the_person_the_way_in_the_client_the_tool_and_the_result_and_never_a_value`, `ToolDoorTests.The_lines_of_the_tool_door_never_push_the_other_history_out_and_without_a_line_no_data_leaves` and 9 more (in the history)
-- **TOOL-06 (MUST)** An AI may change anything the person's rights allow, and every change it makes through the tool door is recorded, visible to the person and can be taken back (log, restorable archive, history, notice). *Why:* an AI that can only ask for every change is not worth having, and one that changes without a trace cannot be trusted. *Test:* `AiChangesTests.Before_and_after_are_stored_beside_the_history_line_in_the_transaction_of_the_write_and_a_rollback_stores_nothing`, `AiChangesTests.A_tool_delete_archives_the_row_and_nothing_is_lost_and_restore_puts_it_back_once_for_the_person_only` and 12 more (in the history)
+- **TOOL-01 (MUST)** A User or Admin service is a tool only with `[Tool]` (an allow-list), checked like a page. *Why:* nothing reaches the AI by accident. *Test:* `ToolTransientTests.A_transient_service_is_marked_in_the_list_and_in_its_result` and 3 more (in the history)
+- **TOOL-02 (MUST)** A tool-door call runs as exactly one person: the account of the granted token, or the one the hub statement names. *Why:* an AI never gets more than its person. *Test:* `AccessTokenTests.A_new_token_is_shown_once_and_only_its_hash_is_stored` and 17 more (in the history)
+- **TOOL-03 (MUST)** A tool-door write runs only when the hub says this person approved this call with these values, freed that tool, or said yes for this chat. *Why:* read text can steer a model. *Test:* `ToolGateTests.The_gate_decides_every_cell_of_its_table` and 35 more (in the history)
+- **TOOL-04 (MUST)** Never a tool: services of the areas Public, Door or System, with a step-up, of the accounts, marked secret, or of danger critical. *Why:* what opens the app is out of a model's reach. *Test:* `ToolMarksTests.A_never_tool_marked_Tool_stops_the_start` and 1 more (in the history)
+- **TOOL-05 (MUST)** Every tool-door call writes one history line: the person, the way in, the client, the tool, the result code. *Why:* an AI's acts stay traceable. *Test:* `ToolDoorTests.The_61st_request_in_a_minute_is_refused_for_that_token_only_and_the_next_minute_is_free` and 10 more (in the history)
+- **TOOL-06 (MUST)** An AI may change what the person's rights allow; every change is recorded, visible to the person and can be taken back. *Why:* an AI without a trace cannot be trusted. *Test:* `AiChangesTests.A_tool_delete_archives_the_row_and_nothing_is_lost_and_restore_puts_it_back_once_for_the_person_only` and 13 more (in the history)
 
 ## AUTH: accounts and sessions
 
@@ -72,15 +72,15 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## PAGE: pages
 
-- **PAGE-01 (GUIDE)** Every page works without script: it can be read, its links lead somewhere and its forms can be sent. Script only for the standing exceptions (the workspace, deferred parts, passkeys) and for Remote, the desktop or a place where it makes a lot of sense, named with one sentence of reason in the app's `docs/DECISIONS.md`.
-- **PAGE-02 (GUIDE)** A page loads, then renders: `Load` fetches all data before the first byte is written (it may await), `Define` builds the frame, awaits nothing and touches no data. *Why:* nothing in a page can reach the database around the permission and the transaction of a service.
+- **PAGE-01 (GUIDE)** Every page works without script: readable, links lead somewhere, forms can be sent; other script needs a reason in the app's `docs/DECISIONS.md`.
+- **PAGE-02 (GUIDE)** `Load` fetches all data before the first byte; `Define` builds the frame and touches no data.
 
 ## PERF: speed by construction
 
-- **PERF-01 (GUIDE)** A warm page answers within 30 ms on the server, a part loaded afterwards (`[Part]`) within 100 ms.
-- **PERF-02 (GUIDE)** A request has one read connection, read-only by the server, and reads the session together with the shell once and the facts of the gate once. *Why:* asking is counted and has a budget.
-- **PERF-03 (GUIDE)** The files of the look are served from memory, compressed once at start, under an address that changes with their content (`/a/<build id>/...`, cached for good).
-- **PERF-04 (GUIDE)** The HTML of a page is at most 100 kB uncompressed unless its `[Budget]` declares more with a reason; rows are streamed (a list of 200 rows allocates what a list of 2 does) and long children are deferred.
+- **PERF-01 (GUIDE)** A warm page answers within 30 ms on the server, a later part (`[Part]`) within 100 ms.
+- **PERF-02 (GUIDE)** One read connection per request; the session, the shell and the gate facts are read once.
+- **PERF-03 (GUIDE)** Files of the look are served from memory, compressed once, under `/a/<build id>/...`.
+- **PERF-04 (GUIDE)** A page's HTML is at most 100 kB uncompressed unless its `[Budget]` says more; rows are streamed.
 
 ## OPS: running an app
 
@@ -106,11 +106,11 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## SHELL: the frame of an app
 
-- **SHELL-01 (GUIDE)** Every app uses the shell of the base (`Shell`): on a phone a head and ONE floating pill at the bottom (fixed, round, frosted, never wider than the screen) that holds every place.
-- **SHELL-02 (GUIDE)** A page shows at once and does not jump: frame and title first, a late part holds its final room (`Deferred`, a skeleton of fixed height, or a box of the content's size). *Why:* a jumping page makes a finger press the wrong thing.
-- **SHELL-03 (GUIDE)** A page with `Workspace.Desktop` is framed by the desktop shell (`DeskFrame`, written through `PageBody.Desktop`) instead of the SHELL-01 frame; a phone shows it as a launcher, and without script it stays a server page.
-- **SHELL-04 (GUIDE)** A widget is a tile of one of three sizes with fixed heights: 1x1, 2x1 (two cells wide) and 2x2 (four cells); 172 px a cell on a desk, 160 on a phone. *Why:* a tile that jumps while its numbers arrive is what SHELL-02 forbids.
-- **SHELL-05 (GUIDE)** An app tells a person something only through `Notifier.SendAsync(person, NotificationDraft)`, never a table or toast of its own: it checks the draft and stores it in the person's own rows (`notifications`, the owner in every statement). *Why:* one place for the owner, the cap and the language.
+- **SHELL-01 (GUIDE)** Every app uses the base `Shell`: on a phone a head and ONE floating pill (fixed, round, frosted) that holds every place.
+- **SHELL-02 (GUIDE)** A page shows at once and does not jump: frame and title first, a late part holds its final room (`Deferred`, fixed-height skeleton).
+- **SHELL-03 (GUIDE)** A page with `Workspace.Desktop` gets the `DeskFrame` instead of the SHELL-01 frame; a phone shows a launcher.
+- **SHELL-04 (GUIDE)** A widget tile has a fixed size (1x1, 2x1, 2x2 cells; 172 px a cell on a desk, 160 on a phone).
+- **SHELL-05 (GUIDE)** An app notifies only through `Notifier.SendAsync(person, NotificationDraft)`, stored in the person's own rows (`notifications`).
 
 ## FILE: files
 
@@ -128,16 +128,16 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 ## FORM: forms
 
 - **FORM-01 (GUIDE)** Every control has a label (`FormControl`) above it; a placeholder is never the label.
-- **FORM-02 (GUIDE)** The server checks every input (`Validator`) and answers with all wrong fields at once; the `Form` component shows the page again with the values kept and each error in words at its field.
+- **FORM-02 (GUIDE)** The server checks every input (`Validator`) and answers with all wrong fields at once, each error in words at its field, values kept.
 
 ## LIST: lists
 
-- **LIST-01 (GUIDE)** More rows load by a next link after the last row (`?after=`, the `Pager`), never by page number or offset; the server clamps the size, and search and filter stay.
-- **LIST-02 (GUIDE)** An empty list says what belongs here and offers the first step (`EmptyState`); loading and failure look different.
+- **LIST-01 (GUIDE)** More rows load by a next link after the last row (`?after=`, `Pager`), never by page number; search and filter stay.
+- **LIST-02 (GUIDE)** An empty list says what belongs here and offers the first step (`EmptyState`).
 
 ## DIALOG: dialogs
 
-- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`): centred up to about 940 px on a wide screen, a sheet from below on a phone with its buttons in a foot that sticks to the window bottom and never covers the form's end; with script Escape follows the cross. *Why:* a dialog that is a page has an address, works without script and cannot outlive its page.
+- **DIALOG-01 (GUIDE)** A dialog is a page of its own address first (`DialogCard`): centred up to 940 px on a wide screen, a sheet from below on a phone.
 
 ## COLOR: colours
 
@@ -146,25 +146,25 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 ## MOBILE: phones
 
 - **MOBILE-01 (GUIDE)** Everything a finger presses is at least 44 px high and wide.
-- **MOBILE-02 (GUIDE)** A page is designed for the phone first; nothing scrolls sideways and the page is never wider than the screen. A table turns into two-line rows when its room is narrow (container query); one that must stay wide scrolls inside its own wrapper.
+- **MOBILE-02 (GUIDE)** Phone first: nothing scrolls sideways; a narrow table turns into two-line rows.
 
 ## A11Y: accessibility
 
-- **A11Y-02 (withdrawn)** The family has no rule of its own for accessibility. *Why:* the apps are for a known small circle; the number is never used again.
+- **A11Y-02 (withdrawn)** The family has no rule of its own for accessibility. *Why:* the apps are for a small known circle.
 
 ## I18N: languages
 
-- **I18N-01 (GUIDE)** Every text a person sees comes from `Texts` (`h.T("key")`, the files `Texts/de.txt` and `Texts/en.txt` of each module); German and English have the same keys and `{placeholders}`, German is the default.
-- **I18N-02 (GUIDE)** The server answers a failure with a stable code and an English message for logs; a page shows the code in the person's language, the JSON door answers code plus English message.
+- **I18N-01 (GUIDE)** Every text comes from `Texts` (`h.T("key")`, `Texts/de.txt`, `Texts/en.txt`) with the same keys and `{placeholders}` in both languages; German is the default.
+- **I18N-02 (GUIDE)** A failure is a stable code plus an English message; a page shows the code in the person's language.
 
 ## KIT: the parts of the look
 
-- **KIT-01 (GUIDE)** Icons come from the one icon file of the base (`Icon` over one sprite) in one pack, `outline` (default) or `filled`, named once by `BaseAppOptions.IconPack` and never mixed on a page; no icon font, no pasted SVG.
-- **KIT-02 (GUIDE)** Every part of the look has an entry in the catalogue (`/base/catalog`, a living example and its C# code); a new part arrives with its entry. *Why:* what cannot be found is built twice.
-- **KIT-03 (GUIDE)** Every text button in an action row (`.form-actions`), in the foot of a sheet and in a split button has an icon at its start from the one icon file (KIT-01): Cancel a cross, Save a tick.
-- **KIT-04 (GUIDE)** An app's icon on the desk is a themed icon: one symbol of the kit's icon set (`AppEntry.Symbol`) in the theme's tint, one shape for every app, never a picture of another origin. *Why:* one family look; a foreign picture would break the policy or leak the address.
-- **KIT-05 (GUIDE)** The state of an entry in a list (active, attention, blocked, hidden, waiting) is a `StateTag`: a soft tag with an icon, never a colour alone and never a hand-made span.
-- **KIT-06 (GUIDE)** A tag, chip, badge or pill keeps a gap of at least a word space (3 px measured) to text and other parts; every kit part that writes one starts with `h.Gap()` (one collapsible space), and after itself when text may follow.
+- **KIT-01 (GUIDE)** Icons come from the base's one icon file (`Icon`), one pack per app (`BaseAppOptions.IconPack`: `outline`, `filled`); no icon font or pasted SVG.
+- **KIT-02 (GUIDE)** Every part of the look has an entry in the catalogue `/base/catalog` (example and C# code).
+- **KIT-03 (GUIDE)** Text buttons in an action row (`.form-actions`), a sheet foot and a split button start with an icon (Cancel a cross, Save a tick).
+- **KIT-04 (GUIDE)** An app's icon on the desk is one kit symbol (`AppEntry.Symbol`) in the theme's tint, never a foreign picture.
+- **KIT-05 (GUIDE)** A list entry's state (active, attention, blocked, hidden, waiting) is a `StateTag`: soft tag with icon, never colour alone.
+- **KIT-06 (GUIDE)** Tags, chips, badges and pills keep a gap of at least 3 px to text and other parts (`h.Gap()`).
 
 ## TEST: tests and checking
 
@@ -175,37 +175,37 @@ The long texts are in `docs/history/RULES-2.0.1-dev.46.md` (older: `docs/history
 
 ## UI: the owner's rules for every screen
 
-- **UI-01 (GUIDE)** One look for all apps: graphite, black and white; colour only for states (green runs, yellow warning, red fault).
-- **UI-02 (GUIDE)** The computer is dense like a desktop program, the phone is as today (an Android and iOS mix); both are drawn and checked.
-- **UI-03 (GUIDE)** A little airier, but never empty: air between groups, not inside them; no half-empty card.
-- **UI-04 (GUIDE)** Spacing uses the steps 4, 8, 12, 16, 24 and 32 px only (or a token), also in an app.
-- **UI-05 (GUIDE)** One edge: inside a box the heading, label, field, hint and rows start at the same left edge and end at the same right edge.
-- **UI-06 (GUIDE)** Nothing sticks out: no part reaches beyond its box or the screen, and nothing is cut off hard.
+- **UI-01 (GUIDE)** One look: graphite, black and white; colour only for states (green, yellow, red).
+- **UI-02 (GUIDE)** Dense like a desktop program on a computer, as today on a phone; both are checked.
+- **UI-03 (GUIDE)** Airy but never empty: air between groups, not inside; no half-empty card.
+- **UI-04 (GUIDE)** Spacing uses the steps 4, 8, 12, 16, 24 and 32 px only (or a token).
+- **UI-05 (GUIDE)** One edge: heading, label, field, hint and rows share the left and right edge.
+- **UI-06 (GUIDE)** Nothing sticks out of its box or the screen.
 - **UI-07 (GUIDE)** No dividing lines; a zebra tint instead.
-- **UI-08 (GUIDE)** A status tag is icon and word, all the same width, and looks as alike as possible wherever it stands (table, panel, card, bar, phone).
-- **UI-09 (GUIDE)** A page has its title and at most three text sizes; monospace only for addresses and technical values, never inside a line of normal text.
-- **UI-10 (GUIDE)** On a computer the menu is the text side menu on the left; on a phone it is the pill at the bottom with the names under the icons.
-- **UI-11 (GUIDE)** Small sub-parts are tabs at the top of the page, not entries of the menu.
-- **UI-12 (GUIDE)** Settings are one page titled "Settings" that lists the areas; on a wide screen the side menu swaps to "‹ app name", the settings page and the areas by group, a phone keeps the app's frame and the list of areas.
-- **UI-13 (GUIDE)** One way back at one fixed place: at the very top of the menu on a computer, at the left of the top bar with the title beside it on a phone; never a second arrow beside the title.
-- **UI-14 (GUIDE)** The person at the foot of the computer's side menu opens a small menu with Account, Look (light, dark, auto) and Sign out; the settings are their own place of the menu.
-- **UI-15 (GUIDE)** The areas of the settings have a fixed order: the app's own first, then System (people, connections, installation), at the bottom Me (account, appearance, AI).
-- **UI-16 (GUIDE)** The foot of the menu holds two things, Settings and the person; the bell is at the top right on a wide screen.
-- **UI-17 (GUIDE)** A table looks like a file explorer: rows 32 to 36 px high on a computer, sortable, resizable columns, multi-select, a right-click menu.
-- **UI-18 (GUIDE)** Every important fact of a row is a text column (state, target, protection, valid until, origin); never only a dot or an icon.
-- **UI-19 (GUIDE)** Row actions are visible on a computer (gladly all, unless they take too much room or are rarely needed), as icons in fixed columns: the same icon stands above the same icon in every row, and a missing action leaves its place empty, so nothing shifts.
-- **UI-20 (GUIDE)** One toolbar above a table holds search, filters, selection and "review changes" in one row, not in boxes of their own.
-- **UI-21 (GUIDE)** At most one level of indent: groups as a header row with one level below; no boxes inside boxes.
-- **UI-22 (GUIDE)** A click on a row opens the item's own page (its create and edit page, UI-31; for a small item its dialog): all facts at the top, the actions in one row, the way back top left; a link to it always works.
-- **UI-23 (GUIDE)** On a phone an entry has two lines (the name, then the most important fact), the switch at the right and the rest in a panel from below; words are never broken in the middle.
-- **UI-24 (GUIDE)** Cards in one row have the same height and are filled; no loose text or button stands between cards (UI-03).
-- **UI-25 (GUIDE)** The page's actions stand in the top bar (UI-30), not in a pill at the bottom; the bottom pill holds only the places.
-- **UI-26 (GUIDE)** One save per area, in the top bar, not a big button in every card.
-- **UI-27 (GUIDE)** Settings are one column at most about 720 px wide, the label above the field, the hint below, all on one edge (UI-05).
-- **UI-28 (GUIDE)** Nothing covers content: the page keeps room at the bottom as high as the pill, and no action floats over it on a phone.
-- **UI-29 (GUIDE)** No chart without data: a short sentence stands instead of an empty line.
-- **UI-30 (GUIDE)** The top bar holds the page's actions: title, at most ONE main action (an icon on a phone, a button with text on a computer), "⋮" for the others, then the profile; a phone also has the page's search as an icon that opens the field, a sub page has the way back first (on a computer too), at most three buttons on the right of a phone. While rows are chosen the bar becomes the selection bar (clear, "n selected", the actions as icons, the rest behind "⋮"). An app writes `new ActionBar(...)` and the frame places it.
-- **UI-31 (GUIDE)** Every kind of item has the same screens: a list page (LIST-01, UI-17 to UI-20) and ONE page that creates, edits and deletes an item (the item page of UI-22). Its actions stand in one row from positive to negative (save, other actions, cancel), each with its icon (KIT-03); Delete stands apart at the far end, never next to Save. Areas of one item are tabs (UI-11); a field that does not fit the chosen type is hidden, not greyed out. A small item (about five fields or fewer, no areas) is created and edited in a dialog (DIALOG-01) over its list.
+- **UI-08 (GUIDE)** A status tag is icon and word, all the same width, alike everywhere.
+- **UI-09 (GUIDE)** A page has its title and at most three text sizes; monospace only for addresses and technical values.
+- **UI-10 (GUIDE)** The menu is a text side menu on a computer, the pill on a phone.
+- **UI-11 (GUIDE)** Sub-parts are tabs at the top, not menu entries.
+- **UI-12 (GUIDE)** Settings are one page listing the areas; on a wide screen the side menu swaps to "‹ app name" and the areas.
+- **UI-13 (GUIDE)** One way back at one fixed place (menu top, or top bar left on a phone).
+- **UI-14 (GUIDE)** The foot of the side menu holds only Settings and the person (Account, Look, Sign out); the bell is top right.
+- **UI-15 (GUIDE)** Settings areas: the app's own, System (people, connections, installation), Me (account, appearance, AI).
+- **UI-16 (withdrawn)** *Why:* merged into UI-14.
+- **UI-17 (GUIDE)** A table looks like a file explorer: rows 32-36 px, sortable, resizable columns, multi-select, right-click menu.
+- **UI-18 (GUIDE)** Every important fact is a text column; never only a dot or an icon.
+- **UI-19 (GUIDE)** Row actions are icons in fixed columns; a missing one leaves its place empty, so nothing shifts.
+- **UI-20 (GUIDE)** One toolbar above a table: search, filters, selection and actions in one row.
+- **UI-21 (GUIDE)** At most one level of indent; no boxes in boxes.
+- **UI-22 (GUIDE)** A click on a row opens the item's own page: facts on top, actions in one row.
+- **UI-23 (GUIDE)** On a phone an entry has two lines (name, key fact) and the rest in a panel.
+- **UI-24 (withdrawn)** *Why:* merged into UI-03.
+- **UI-25 (GUIDE)** Page actions stand in the top bar (UI-30); the bottom pill holds only places.
+- **UI-26 (GUIDE)** One save per area, in the top bar.
+- **UI-27 (GUIDE)** Settings are one column of at most about 720 px.
+- **UI-28 (GUIDE)** The page keeps room at the bottom as high as the pill.
+- **UI-29 (GUIDE)** No chart without data: a short sentence instead.
+- **UI-30 (GUIDE)** The top bar holds the title, at most ONE main action, "⋮" for the others, then the profile; chosen rows turn it into the selection bar (`new ActionBar(...)`).
+- **UI-31 (GUIDE)** Every item kind has a list page and ONE page that creates, edits and deletes it (UI-22): actions in one row from positive to negative with icons, Delete apart at the far end, areas as tabs; a small item (about five fields) is a dialog.
 
 ## DOC: the README
 
