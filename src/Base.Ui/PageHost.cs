@@ -426,6 +426,11 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             case PageResult.Kind.Show:
                 // the answer is the page as the post left it: nothing is loaded again, nothing is kept (only a step of a sign-in puts its token into its cookie)
                 if (result.StepToken is { } shown) ctx.Response.Cookies.Append(Cookies.StepName(app, request.IsHttps), shown, Cookies.StepOptions(request, result.StepLife));
+                if (result.SessionToken is { } signedIn)
+                {
+                    Cookies.WriteSession(ctx.Response, request, app, signedIn, result.Framed);          // a sign-in whose answer is a page shown once (RenderSignedIn)
+                    Cookies.ClearSignedOut(ctx.Response, request, app);
+                }
                 await RenderAsync(ctx, scope, caller, page, result.ShowStatus, null, t0, t1, Stopwatch.GetTimestamp());
                 return;
 

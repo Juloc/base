@@ -51,7 +51,7 @@ public sealed class UserStore(NpgsqlDataSource db, SecretBox box)
         return new UserRow(id, name, passwordHash, totpSecret, confirmed, 0, roles);
     }
 
-    private static async Task InsertRecoveryAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Guid id, IEnumerable<string> hashes, CancellationToken ct)
+    internal static async Task InsertRecoveryAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Guid id, IEnumerable<string> hashes, CancellationToken ct)
     {
         foreach (var h in hashes) await conn.ExecAsync(tx, "insert into recovery_codes (user_id, code_hash) values ($1, $2)", ct, id, h);
     }

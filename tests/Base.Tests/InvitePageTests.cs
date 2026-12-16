@@ -234,12 +234,19 @@ public class InvitePageTests
         var admin = await kit.AddRealPersonAsync("root", "admin");
         var token = await InviteAsync(kit, admin, "anna", "viewer");
 
-        // one step: no key, no codes, no "Step 1 of 2"
+        // step 1: the password, as before; the passkey button is not there without an address for passkeys and without script
         var (_, html) = await kit.VisitAsync($"/invite/{token}", null);
         Assert.Contains("anna was invited to Start App (role: Viewer). Choose a password.", StartAppKit.Plain(html));
-        Assert.DoesNotContain("Step 1 of 2", html);
+        Assert.DoesNotContain("b-passkey", html);
 
-        var done = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
+        // step 2: the key and the codes are shown once, and under the form of the code there is one button "Later"
+        var second = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
+        Assert.Equal(HttpStatusCode.OK, second.Response.StatusCode);
+        Assert.Contains("Later", StartAppKit.Plain(second.Html));
+        Assert.Contains("<input type=\"hidden\" name=\"later\" value=\"1\">", second.Html);
+        Assert.Equal("invited", await db.ScalarAsync<string>("select state from users where name = 'anna'"));       // nothing counts before the end
+
+        var done = await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("later", "1"));
         Assert.Equal(HttpStatusCode.SeeOther, done.Response.StatusCode);
         Assert.Equal("/", StartAppKit.Location(done.Response));
         var cookie = StartAppKit.SetCookie(done.Response, StartAppKit.Cookie).Value;
@@ -255,5 +262,23 @@ public class InvitePageTests
         Assert.False(string.IsNullOrEmpty(StartAppKit.SetCookie(signIn.Response, StartAppKit.Cookie).Value));
         // a wrong password is the same refusal as ever
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await kit.SendFormAsync("/sign-in", null, ("user", "anna"), ("password", "not the password at all"))).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task With_a_required_second_factor_the_invitation_page_has_no_later_button_and_a_forged_one_changes_nothing()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, admin) = await StartAsync(db);                                     // the tests' default is Required
+        await using var _ = kit;
+        var token = await InviteAsync(kit, admin, "bob");
+        var second = await kit.SendFormAsync($"/invite/{token}", null, ("password", TestAccounts.Password));
+        Assert.DoesNotContain("Later", StartAppKit.Plain(second.Html));
+        Assert.DoesNotContain("name=\"later\"", second.Html);
+
+        var forged = await kit.SendFormAsync($"/invite/{token}", null, ("step", "2"), ("later", "1"));
+        Assert.NotEqual(HttpStatusCode.SeeOther, forged.Response.StatusCode);
+        Assert.True(string.IsNullOrEmpty(StartAppKit.SetCookie(forged.Response, StartAppKit.Cookie).Value));
+        Assert.Equal("invited", await db.ScalarAsync<string>("select state from users where name = 'bob'"));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from sessions where user_id = (select id from users where name = 'bob')"));
     }
 }

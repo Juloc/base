@@ -249,30 +249,37 @@ public class PeopleTests
         var made = (await a.People.CreateAsync(admin, "Anna", "member", TestAccounts.Ip)).Value;
         var token = made.Invite.Token;
 
-        Assert.Equal("password.short", (await a.People.JoinInviteAsync(token, "short", TestAccounts.Ip, "agent")).Error!.Fields!["password"]);
+        Assert.Equal("password.short", (await a.People.BeginInviteAsync(token, "short", TestAccounts.Ip)).Error!.Fields!["password"]);
         Assert.Equal("invited", await db.ScalarAsync<string>("select state from users where name = 'anna'"));
+        // "later" before a password was chosen: nothing to finish
+        Assert.Equal("setup.order", (await a.People.FinishInviteAsync(token, null, TestAccounts.Ip, "agent", later: true)).Error!.Code);
 
-        var done = await a.People.JoinInviteAsync(token, TestAccounts.Password, TestAccounts.Ip, "agent");           // no code anywhere
+        Assert.True((await a.People.BeginInviteAsync(token, TestAccounts.Password, TestAccounts.Ip)).Ok);
+        var done = await a.People.FinishInviteAsync(token, null, TestAccounts.Ip, "agent", later: true);           // no code anywhere
         Assert.True(done.Ok, done.Error?.Code);
         Assert.Equal(["member"], (await a.WhoAsync(done.Value.Token)).Roles);
         var anna = (await a.Users.FindByNameAsync("anna"))!;
         Assert.True(anna.NoTotp && anna.TotpConfirmed);
         Assert.Equal("active", anna.State);
-        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = $1", anna.Id));
+        Assert.Equal(0L, await db.ScalarAsync<long>("select count(*) from recovery_codes where user_id = $1", anna.Id));       // the codes shown in step 1 go: no authenticator was set up for them
         Assert.NotNull((await a.Service.BeginLoginAsync("anna", TestAccounts.Password, TestAccounts.Ip)).Value.Done);   // and signs in by the password alone
 
         // used: the link is dead
-        Assert.Equal("invite.invalid", (await a.People.JoinInviteAsync(token, TestAccounts.Password, TestAccounts.Ip, "agent")).Error!.Code);
+        Assert.Equal("invite.invalid", (await a.People.FinishInviteAsync(token, null, TestAccounts.Ip, "agent", later: true)).Error!.Code);
         Assert.Equal("invite.invalid", (await a.People.CheckInviteAsync(token, TestAccounts.Ip)).Error!.Code);
 
-        // the default app refuses the short way: the link stays open and the person stays invited
+        // a required second factor refuses "later": the link stays open, the person stays invited, and the code stays required
         await using var db2 = await TestDb.CreateAsync();
         var strict = new TestAccounts(db2);
         var (_, strictToken, _) = await strict.SetUpAsync("jul");
         var link = (await strict.People.CreateAsync(await strict.WhoAsync(strictToken), "Bob", "member", TestAccounts.Ip)).Value.Invite.Token;
-        Assert.Equal("invite.order", (await strict.People.JoinInviteAsync(link, TestAccounts.Password, TestAccounts.Ip, "agent")).Error!.Code);
+        var begun = (await strict.People.BeginInviteAsync(link, TestAccounts.Password, TestAccounts.Ip)).Value;
+        Assert.Equal("invite.order", (await strict.People.FinishInviteAsync(link, null, TestAccounts.Ip, "agent", later: true)).Error!.Code);
         Assert.Equal("invited", await db2.ScalarAsync<string>("select state from users where name = 'bob'"));
+        Assert.Equal("totp.wrong", (await strict.People.FinishInviteAsync(link, "000000", TestAccounts.Ip, "agent")).Error!.Code);
         Assert.True((await strict.People.CheckInviteAsync(link, TestAccounts.Ip)).Ok);
+        Assert.True((await strict.People.FinishInviteAsync(link, strict.Code(begun.Secret), TestAccounts.Ip, "agent")).Ok);
+        Assert.False((await strict.Users.FindByNameAsync("bob"))!.NoTotp);
     }
 }
 
