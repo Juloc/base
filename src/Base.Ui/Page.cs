@@ -138,6 +138,21 @@ public sealed class PageContext
     }
 
     /// <summary>
+    /// Lets THIS answer frame the widgets of other apps at <paramref name="origins"/> (SEC-02, decision 804): a page that is not the desk but shows a <see cref="WidgetFrame"/> of another app (a settings page with the status of a proxy) names the
+    /// origins in its <c>Load</c>, and the content policy's <c>frame-src</c> lists them and nothing else. Each origin is checked as the desk checks its own list (<see cref="DeskFrames.Normalize"/>: https, or http on this machine, nothing after the authority), a bad one is dropped,
+    /// none at all changes nothing. Never a value of the request: the page passes what its server knows (a live link of an app). The page itself is never framed by them.
+    /// </summary>
+    public void FrameWidgetsOf(IEnumerable<string?> origins)
+    {
+        var list = DeskFrames.Clean(origins);
+        var ctx = _request.HttpContext;
+        if (list.Count == 0 || ctx.Response.HasStarted) return;
+        var all = ctx.Items.TryGetValue(Base.Service.SecurityHeaders.FrameSrcKey, out var had) && had is IReadOnlyList<string> before ? DeskFrames.Clean([.. before, .. list]) : list;
+        ctx.Items[Base.Service.SecurityHeaders.FrameSrcKey] = all;
+        Base.Service.SecurityHeaders.Apply(ctx);
+    }
+
+    /// <summary>
     /// The token of the pending second step of a sign-in (the cookie the first step set, <see cref="PageResult.NextStep"/>), or null when the request has none. It only names a step, which the server looks up by its hash and checks (its address, its age, its tries);
     /// nothing else of a request is read through it.
     /// </summary>

@@ -101,8 +101,26 @@ public sealed class VendorTests
         public override void Define(PageBody page) { page.Title("settings.title"); }
     }
 
+    [Page("/probe-frames", PageAttribute.Public)]
+    public sealed class FramesProbe : Page
+    {
+        public override ValueTask Load(PageContext c) { c.FrameWidgetsOf(["https://caddy.example.com", "javascript:alert(1)", "https://caddy.example.com", "http://192.0.2.7:8080", null]); return ValueTask.CompletedTask; }
+        public override void Define(PageBody page) { page.Title("settings.title"); }
+    }
+
     private static Task<StartAppKit> StartAsync(TestDb db) =>
-        StartAppKit.StartAsync(db, map: app => app.MapPages(t => t == typeof(PlainProbe) || t == typeof(NonceProbe), typeof(VendorTests).Assembly));
+        StartAppKit.StartAsync(db, map: app => app.MapPages(t => t == typeof(PlainProbe) || t == typeof(NonceProbe) || t == typeof(FramesProbe), typeof(VendorTests).Assembly));
+
+    [Fact]
+    public async Task A_page_that_frames_the_widget_of_another_app_names_only_the_checked_origins_in_frame_src()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        await using var kit = await StartAsync(db);
+        var (csp, _) = await GetAsync(kit, "/probe-frames");
+        Assert.EndsWith("; frame-src https://caddy.example.com", csp);          // once; a script address, an http address of another machine and a null are dropped
+        Assert.Contains("frame-ancestors 'none'", csp);
+        Assert.Equal(SecurityHeaders.Csp, (await GetAsync(kit, "/probe-plain")).Csp);          // a page that names none keeps the policy as before
+    }
 
     private static async Task<(string Csp, string Html)> GetAsync(StartAppKit kit, string url)
     {

@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.62 (on dev; the release will be 2.0.1)
+
+- **A page can frame the widget of another app (decision 804):** `PageContext.FrameWidgetsOf(origins)` in a page's `Load` puts the checked origins (the desk's own check: https, or http on this machine) into the answer's `frame-src`, so a `WidgetFrame` of another app shows on a page that is not the desk (JulOS's diagnose shows Caddy's "Proxy status"). A page that names none keeps the policy as before. Test: `VendorTests`.
+
 ## 2.0.1-dev.61 (on dev; the release will be 2.0.1)
 
 - **The end page of the guided setup is the owner's step 7 (decision 803):** "{app} is set up", the done steps with "All good", a warning "Skipped: ...", one row per skipped step with ONE small button "Set up now" (the old "Review" and "Open" pair is gone, texts `guided.review` and `guided.end.all` removed, new `guided.end.ready/fine/skipped/later/setup`) and a wide button to the app's `Start`. The quiet "Skip" row under a step header shows only for a step without `HasForm`. A page opened with `?setup=` shows its step header in a window of the desk too (`IShellSetup.BannerAsync` has the optional `stepOnly`). The door steps are not listed on the end page.
