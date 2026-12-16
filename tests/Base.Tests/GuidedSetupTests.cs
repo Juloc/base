@@ -130,12 +130,12 @@ public class GuidedSetupTests
         Assert.Equal("/setup/steps", StartAppKit.Location(home.Response));
         var again = await OpenAsync(kit, "/", admin);
         Assert.Equal(HttpStatusCode.OK, again.Response.StatusCode);
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain(again.Html));
+        Assert.Contains("Setup: Step 3 of 5", StartAppKit.Plain(again.Html));
         var memberHome = await kit.VisitAsync("/", member);
         Assert.Equal(HttpStatusCode.OK, memberHome.Response.StatusCode);
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain(memberHome.Html));
         // never on the setup page itself
-        Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", admin)).Html));
+        Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", admin)).Html));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class GuidedSetupTests
         var (kit, flags, admin, _) = await StartAsync(db);
         await using var _ = kit;
 
-        var first = await kit.VisitAsync("/setup/steps", admin);
+        var first = await kit.VisitAsync("/setup/steps?overview=1", admin);
         var text = StartAppKit.Plain(first.Html);
         Assert.Contains("Alpha job", text);
         Assert.Contains("Step 3 of 5", text);
@@ -159,15 +159,15 @@ public class GuidedSetupTests
         Assert.Equal("/setup/steps?step=alpha", StartAppKit.Location(notYet.Response));
         flags.AlphaDone = true;
         var banner = await kit.VisitAsync("/", admin);
-        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain(banner.Html));
+        Assert.Contains("Setup: Step 4 of 5", StartAppKit.Plain(banner.Html));
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", admin, ("do", "done"), ("key", "alpha"))).Response));
 
-        var second = await kit.VisitAsync("/setup/steps", admin);
+        var second = await kit.VisitAsync("/setup/steps?overview=1", admin);
         Assert.Contains("Beta job", StartAppKit.Plain(second.Html));
         Assert.Contains("value=\"skip\"", second.Html);
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", admin, ("do", "skip"), ("key", "beta"))).Response));
 
-        var end = await kit.VisitAsync("/setup/steps", admin);
+        var end = await kit.VisitAsync("/setup/steps?overview=1", admin);
         var endText = StartAppKit.Plain(end.Html);
         Assert.Contains("All set", endText);
         Assert.Contains("Beta job", endText);
@@ -188,7 +188,7 @@ public class GuidedSetupTests
         await using var _ = kit;
         await OpenAsync(kit, "/", admin);
         var shown = await kit.VisitAsync("/", admin);
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain(shown.Html));
+        Assert.Contains("Setup: Step 3 of 5", StartAppKit.Plain(shown.Html));
         var hide = await kit.SendFormAsync("/setup/steps", admin, ("do", "dismiss"), ("back", "/"));
         Assert.Equal(HttpStatusCode.SeeOther, hide.Response.StatusCode);
         Assert.Equal("/", StartAppKit.Location(hide.Response));
@@ -228,9 +228,9 @@ public class GuidedSetupTests
         var started = System.Diagnostics.Stopwatch.StartNew();
         var home = await kit.VisitAsync("/", admin);
         Assert.Equal(HttpStatusCode.OK, home.Response.StatusCode);
-        Assert.Contains("Setup: 1 of 3 done", StartAppKit.Plain(home.Html));
+        Assert.Contains("Setup: Step 3 of 6", StartAppKit.Plain(home.Html));
         Assert.True(started.Elapsed < TimeSpan.FromSeconds(8), "the checks run together and none holds the page longer than its limit");
-        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps", admin)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?overview=1", admin)).Response.StatusCode);
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public class GuidedSetupTests
         var (kit, _, admin, _) = await StartAsync(db);
         await using var _ = kit;
         await OpenAsync(kit, "/", admin);
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
+        Assert.Contains("Setup: Step 3 of 5", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
         var dialog = kit.Get("/", admin.Token);
         dialog.Headers.Add("X-Base-Dialog", "1");
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain(await (await kit.Client.SendAsync(dialog, TestContext.Current.CancellationToken)).Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
@@ -311,6 +311,6 @@ public class GuidedSetupTests
                 new("gamma", new Localized("Gamma job"), null, "/people", true, _ => ValueTask.FromResult(false)),
             ],
         });
-        Assert.Contains("Setup: 0 of 3 done", StartAppKit.Plain((await again.VisitAsync("/", admin)).Html));
+        Assert.Contains("Setup: Step 3 of 6", StartAppKit.Plain((await again.VisitAsync("/", admin)).Html));
     }
 }

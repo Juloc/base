@@ -98,25 +98,25 @@ public class GuidedSetupPersonTests
         // the member is led to the setup once from the home and sees two steps, no App step
         var home = await GuidedSetupTests.OpenAsync(kit, "/", mia);
         Assert.Equal("/setup/steps", StartAppKit.Location(home.Response));
-        var page = StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html);
+        var page = StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", mia)).Html);
         Assert.Contains("Step 1 of 2", page);
         Assert.Contains("Intro job", page);
         Assert.DoesNotContain("Plan job", page);
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        Assert.Contains("Setup: Step 1 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/setup/steps?step=plan", mia)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await kit.SendFormAsync("/setup/steps", mia, ("do", "skip"), ("key", "plan"))).Response.StatusCode);       // not their step
 
         // a viewer holds items.read only: one step
-        Assert.Contains("Step 1 of 1", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", viewer)).Html));
+        Assert.Contains("Step 1 of 1", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", viewer)).Html));
 
         // the administrator sees App steps first, then their own: 3 steps, and a badge says which is which
-        var adminPage = (await kit.VisitAsync("/setup/steps", admin)).Html;
+        var adminPage = (await kit.VisitAsync("/setup/steps?overview=1", admin)).Html;
         var adminText = StartAppKit.Plain(adminPage);
         Assert.Contains("Step 3 of 6", adminText);
         Assert.Contains("Plan job", adminText);
         Assert.Contains("For the whole installation", adminText);
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?step=pick", admin)).Response.StatusCode);
-        Assert.Contains("Setup: 0 of 3 done", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
+        Assert.Contains("Setup: Step 3 of 6", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
         Assert.Contains(null, flags.Asked);                                    // the App check ran as the system, without a person
         Assert.Contains(mia.Id, flags.Asked);                                  // the Person check ran for the person
     }
@@ -128,10 +128,10 @@ public class GuidedSetupPersonTests
         var (kit, flags, _, mia, _, _) = await StartAsync(db);
         await using var _ = kit;
         flags.PickApplies = false;
-        Assert.Contains("Step 1 of 1", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html));
+        Assert.Contains("Step 1 of 1", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", mia)).Html));
         Assert.Equal(HttpStatusCode.NotFound, (await kit.VisitAsync("/setup/steps?step=pick", mia)).Response.StatusCode);
         flags.PickApplies = true;
-        Assert.Contains("Step 1 of 2", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html));
+        Assert.Contains("Step 1 of 2", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", mia)).Html));
         Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?step=pick", mia)).Response.StatusCode);
     }
 
@@ -150,13 +150,13 @@ public class GuidedSetupPersonTests
 
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "intro"))).Response));
         // mia moves to the next step; ann and the administrator still have the first
-        Assert.Contains("Pick job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html));
-        Assert.Contains("Intro job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", ann)).Html));
-        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", ann)).Html));
+        Assert.Contains("Pick job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", mia)).Html));
+        Assert.Contains("Intro job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", ann)).Html));
+        Assert.Contains("Setup: Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        Assert.Contains("Setup: Step 1 of 2", StartAppKit.Plain((await kit.VisitAsync("/", ann)).Html));
         // a skip is the person's own too
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", ann, ("do", "skip"), ("key", "pick"))).Response));
-        Assert.Contains("Intro job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", ann)).Html));
+        Assert.Contains("Intro job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", ann)).Html));
         Assert.Contains("Pick job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?step=pick", mia)).Html));
         var miaJson = await db.ScalarAsync<string>($"select value::text from user_settings where key = 'base.setup' and user_id = '{mia.Id}'");
         var annJson = await db.ScalarAsync<string>($"select value::text from user_settings where key = 'base.setup' and user_id = '{ann.Id}'");
@@ -168,9 +168,9 @@ public class GuidedSetupPersonTests
         Assert.Equal("/setup/steps?step=pick", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "pick"))).Response));
         flags.PickDone[mia.Id] = true;
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "pick"))).Response));
-        Assert.Contains("All set", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html));
+        Assert.Contains("All set", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", mia)).Html));
         // the administrator's own list is separate again; nothing of the App state is in the people's settings
-        Assert.Contains("Plan job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", admin)).Html));
+        Assert.Contains("Plan job", StartAppKit.Plain((await kit.VisitAsync("/setup/steps?overview=1", admin)).Html));
         Assert.DoesNotContain("\"plan\"", miaJson);
     }
 
@@ -182,29 +182,69 @@ public class GuidedSetupPersonTests
         await using var _ = kit;
 
         // the step's Open link carries the key
-        Assert.Contains("href=\"/overview?setup=intro\"", (await kit.VisitAsync("/setup/steps", mia)).Html);
+        Assert.Contains("href=\"/overview?setup=intro\"", (await kit.VisitAsync("/setup/steps?overview=1", mia)).Html);
         // the page shows the banner even before the setup was begun and without it being visible elsewhere
         var opened = await kit.VisitAsync("/overview?setup=intro", mia);
         var text = StartAppKit.Plain(opened.Html);
-        Assert.Contains("Setup · Step 1 of 2: Intro job", text);
-        Assert.Contains("Back to setup", text);
-        Assert.Contains("href=\"/setup/steps?step=intro\"", opened.Html);
+        Assert.Contains("Step 1 of 2", text);
+        Assert.Contains("Intro job", text);
+        Assert.DoesNotContain("Back to setup", text);          // no grey notice and no second counter (decision 803)
+        Assert.DoesNotContain("Setup · Step", text);
+        Assert.DoesNotContain(" of 2 done", text);
         Assert.Contains("name=\"key\" value=\"intro\"", opened.Html);
         Assert.Contains("Done, next", text);
         // a key the person does not have, or a wrong one, gives the page without the banner
-        Assert.DoesNotContain("Setup · Step", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=plan", mia)).Html));
-        Assert.DoesNotContain("Setup · Step", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=NOPE", mia)).Html));
+        Assert.DoesNotContain("step-head", (await kit.VisitAsync("/overview?setup=plan", mia)).Html);
+        Assert.DoesNotContain("step-head", (await kit.VisitAsync("/overview?setup=NOPE", mia)).Html);
         // the press of the banner confirms and the next step follows
         Assert.Equal("/setup/steps", StartAppKit.Location((await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "intro"))).Response));
-        Assert.Contains("Setup · Step 2 of 2: Pick job", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=pick", mia)).Html));
+        Assert.Contains("Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/overview?setup=pick", mia)).Html));
 
-        // AfterStep: the address after the page's own form succeeded; it re-checks and shows the step again while it is not done, and the next one when it is
+        // AfterStep leads straight to the page of the next open step (decision 803): the same step again while it is not done, the next one when it is
         Assert.Equal("/setup/steps?after=pick", SetupFrame.AfterStep("pick"));
-        var again = StartAppKit.Plain((await kit.VisitAsync(SetupFrame.AfterStep("pick"), mia)).Html);
-        Assert.Contains("Pick job", again);
+        Assert.Equal("/settings?setup=pick", StartAppKit.Location((await kit.VisitAsync(SetupFrame.AfterStep("pick"), mia)).Response));
         flags.PickDone[mia.Id] = true;
-        var after = StartAppKit.Plain((await kit.VisitAsync(SetupFrame.AfterStep("pick"), mia)).Html);
-        Assert.Contains("All set", after);
+        var after = await kit.VisitAsync(SetupFrame.AfterStep("pick"), mia);
+        Assert.Equal(HttpStatusCode.OK, after.Response.StatusCode);
+        Assert.Contains("All set", StartAppKit.Plain(after.Html));
+    }
+
+    [Fact]
+    public async Task The_frame_leads_straight_to_the_page_of_the_open_step_and_a_step_page_numbers_like_the_door_without_a_second_counter()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, flags, admin, mia, _, _) = await StartAsync(db);
+        await using var _ = kit;
+
+        // the frame without ?step: a 303 to the step's page, no card
+        var go = await kit.VisitAsync("/setup/steps", mia);
+        Assert.Equal(HttpStatusCode.SeeOther, go.Response.StatusCode);
+        Assert.Equal("/overview?setup=intro", StartAppKit.Location(go.Response));
+        Assert.Equal("/settings?setup=plan", StartAppKit.Location((await kit.VisitAsync("/setup/steps", admin)).Response));
+        // the list stays at ?overview=1 and the card at ?step=
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?overview=1", mia)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await kit.VisitAsync("/setup/steps?step=intro", mia)).Response.StatusCode);
+
+        // the page of a step: "Step n of m" in the door numbering (an administrator's steps follow the two door steps), the step's title, the bar, no second counter
+        var page = await kit.VisitAsync("/settings?setup=plan", admin);
+        var text = StartAppKit.Plain(page.Html);
+        Assert.Contains("Step 3 of 6", text);
+        Assert.Contains("Plan job", text);
+        Assert.Contains("class=\"step-head\"", page.Html);
+        Assert.Contains("class=\"meter\"", page.Html);
+        Assert.DoesNotContain("Setup · Step", text);
+        Assert.DoesNotContain("Setup: Step", text);
+        Assert.DoesNotContain(" of 6 done", text);
+        // the person's own steps start at 1
+        Assert.Contains("Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/settings?setup=pick", mia)).Html));
+
+        // the banner of a page without ?setup counts the same way: the number of the open step
+        Assert.Contains("Setup: Step 3 of 6", StartAppKit.Plain((await kit.VisitAsync("/", admin)).Html));
+        await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "intro"));
+        Assert.Contains("Setup: Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        Assert.Equal("/settings?setup=pick", StartAppKit.Location((await kit.VisitAsync("/setup/steps", mia)).Response));
+        flags.PickDone[mia.Id] = true;
+        Assert.Contains("All set", StartAppKit.Plain((await kit.VisitAsync("/setup/steps", mia)).Html));           // the end page is not redirected
     }
 
     [Fact]
@@ -238,7 +278,7 @@ public class GuidedSetupPersonTests
             Setup = [new("only", new Localized("Only job"), null, "/x", true, null) { Scope = SetupScope.Person, Applies = _ => ValueTask.FromResult(false) }],
         });
         var who = await none.AddPersonAsync("mia", "member");
-        Assert.Equal(HttpStatusCode.Forbidden, (await none.VisitAsync("/setup/steps", who)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await none.VisitAsync("/setup/steps?overview=1", who)).Response.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await none.SendFormAsync("/setup/steps", who, ("do", "skip"), ("key", "only"))).Response.StatusCode);
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await none.VisitAsync("/", who)).Html));
     }
@@ -259,7 +299,7 @@ public class GuidedSetupPersonTests
         var card = await kit.VisitAsync("/setup/steps?step=form", mia);
         Assert.DoesNotContain("value=\"done\"", card.Html);
         var page = StartAppKit.Plain((await kit.VisitAsync("/overview?setup=form", mia)).Html);
-        Assert.Contains("Setup · Step 1 of 2: Fill the form", page);
+        Assert.Contains("Step 1 of 2", page);
         Assert.DoesNotContain("Done, next", page);
         // a step without a form keeps the press on both
         Assert.Contains("value=\"done\"", (await kit.VisitAsync("/setup/steps?step=look", mia)).Html);
@@ -273,11 +313,11 @@ public class GuidedSetupPersonTests
         var (kit, flags, _, mia, _, _) = await StartAsync(db);
         await using var _ = kit;
         await GuidedSetupTests.OpenAsync(kit, "/", mia);
-        Assert.Contains("Setup: 0 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        Assert.Contains("Setup: Step 1 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
         await kit.SendFormAsync("/setup/steps", mia, ("do", "done"), ("key", "intro"));
-        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));      // our own write ended the cache
+        Assert.Contains("Setup: Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));      // our own write ended the cache
         flags.PickApplies = false;                                                                           // a change outside the frame is seen when the 30 seconds are over
-        Assert.Contains("Setup: 1 of 2 done", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
+        Assert.Contains("Setup: Step 2 of 2", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));
         kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(31));
         Assert.DoesNotContain("Setup: ", StartAppKit.Plain((await kit.VisitAsync("/", mia)).Html));          // finished: intro done, pick does not apply
     }
