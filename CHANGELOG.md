@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.46 (on dev; the release will be 2.0.1)
+
+- **A guided setup for every app (decision 792):** `BaseAppOptions.Setup` (a list of `SetupStep`: key, title, text, link, `MaySkip`, a live `Done` check) gives the app the page `/setup/steps` (administrators only: step bar, skip and resume, "Done, next" asks the check again, an end card that lists the skipped steps), a first visit from the home that leads an administrator there once, and the banner "N of M done" with "Hide" over the pages of an administrator. The state is the installation setting `base.setup`, no table. Null (the default) changes nothing. A wrong declaration stops the start. New `Base.Ui.IShellSetup` seam in the page pipeline; texts `guide.*`.
+
 ## 2.0.1-dev.45 (on dev; the release will be 2.0.1)
 
 - **The second factor is optional for everyone, administrators too (decision 789, AUTH-06). Breaking:** `BaseAppOptions.PasswordOnly` is removed and replaced by `BaseAppOptions.SecondFactor` (`SecondFactorMode.Optional`, the default, or `SecondFactorMode.Required`). `Optional` behaves as `PasswordOnly = true` did, for every role: a right password alone signs a person without an authenticator in, a person with one is still asked for its code. An app that set `PasswordOnly = true` deletes the line (it is the default now); an app that wants the old default (a second factor always) sets `SecondFactor = SecondFactorMode.Required`; `AddBaseAccounts(..., passwordOnly:)` became `secondFactor:`. At the start with `Required` the rows of people without an authenticator follow as before (they cannot sign in with a password), except people who have a passkey (their way in is the passkey).
