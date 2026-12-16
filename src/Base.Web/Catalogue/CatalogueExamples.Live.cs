@@ -110,7 +110,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Parts with script", "Job with steps", "A job with steps that survives a restart (JobPanel with a StepJobView, decision 780): the steps with their state, ONE bar from the real part-progress of the steps (a step that has done 40 of 100 counts 40 %, a step that took longer weighs more), and, while the app is away, the line \"{what} – back in about N s\" with a running clock while the bar stands still. With script the panel asks the app's part by itself from its last seq (long poll, every 2 seconds again during a gap or after a lost connection) and continues exactly where the job is; when the job ended the page reads itself again: green when it is ok, the reason when it failed (the app adds its own way-back button below). The store is JobRuns (steps, progress, gap, end; all in the database) and the hub follows the same runs at GET /api/jobs/v1 with the scope jobs. The panels below are made-up states and do not poll.", typeof(JobPanel), typeof(StepJobView), typeof(JobEvent), typeof(JobStepDef))]
+    [Example("Parts with script", "Job with steps", "A job with steps that survives a restart (JobPanel with a StepJobView, decision 780): the steps with their state, ONE bar from the real part-progress of the steps (a step that has done 40 of 100 counts 40 %, a step that took longer weighs more), and, while the app is away, the line \"{what} – back in about N s\" with a running clock while the bar stands still. With script the panel asks the app's part by itself from its last seq (long poll, every 2 seconds again during a gap or after a lost connection) and continues exactly where the job is; when the job ended the page reads itself again: green when it is ok, the reason when it failed (the app adds its own way-back button below). The store is JobRuns (steps, progress, gap, end; all in the database) and the hub follows the same runs at GET /api/jobs/v1 with the scope jobs. The panels below are made-up states (Live = false) and do not poll.", typeof(JobPanel), typeof(StepJobView), typeof(JobEvent), typeof(JobStepDef))]
     private static IComponent JobWithSteps()
     {
         // show
@@ -130,10 +130,10 @@ internal static partial class CatalogueExamples
         var ok = Run(Pull(1), Done(2, "pull"), Done(3, "stop"), Done(4, "restart"), Done(5, "verify"), new(6, t, "end", Outcome: "ok"));
         var failed = Run(Pull(1), new(2, t, "step", "pull", "failed"), new(3, t, "end", Outcome: "pull_failed"));
         return new El(Tag.Div,
-            new JobPanel(running, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s." },
-            new JobPanel(gap, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s." },
-            new JobPanel(ok, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s." },
-            new JobPanel(failed, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s." }).Class("stack");
+            new JobPanel(running, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s.", Live = false },
+            new JobPanel(gap, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s.", Live = false },
+            new JobPanel(ok, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s.", Live = false },
+            new JobPanel(failed, "/base/catalog/job-demo") { StepPrefix = "catalog.job.s.", Live = false }).Class("stack");
         // in an app: var id = await runs.StartAsync("update", "Update Calendar", [new("pull", 3), new("stop"), new("restart"), new("verify")]);  await runs.ProgressAsync(id, "pull", 40, 100, "MB");  await runs.GapAsync(id, "Calendar restarts", 20);  await runs.EndAsync(id);
         // and the page: var (run, view) = (await runs.ReadViewAsync(id))!;  new JobPanel(view, "/jobs/events?job=" + id);  with the app's part answering  await runs.WriteAnswerAsync(ctx, id)  after it checked that the person may see the run
         // end

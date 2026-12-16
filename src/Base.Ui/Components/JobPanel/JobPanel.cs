@@ -38,6 +38,9 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
         DataDone = Attr.Data("done"), DataTotal = Attr.Data("total"), DataGap = Attr.Data("t-gap"), DataSoon = Attr.Data("t-soon"), DataPart = Attr.Data("t-part"), DataRun = Attr.Data("t-run"), DataOk = Attr.Data("t-ok"),
         DataWait = Attr.Data("t-wait"), DataFail = Attr.Data("t-fail"), DataSkip = Attr.Data("t-skip"), DataCheck = Attr.Data("check"), DataAlert = Attr.Data("alert");
     private readonly string _then = Local(then, nameof(then)), _retry = Local(retry, nameof(retry));
+    /// <summary>False: the panel shows the view as it is and asks nothing (a picture of a state, as in the catalogue). Default true.</summary>
+    public bool Live { get; init; } = true;
+
     private readonly StepJobView? _view;
     private readonly string? _poll;
 
@@ -116,7 +119,8 @@ public sealed class JobPanel(JobProgress? job, string then, string retry) : ICom
         var left = view.Gap is { } gap ? Math.Max(1, (int)Math.Ceiling(gap.Seconds - (DateTimeOffset.UtcNow - gap.Since).TotalSeconds)) : 0;     // what is left of the gap now: the page may be written long after the event
         if (running)
         {
-            h.Set(DataPoll, _poll!); h.Set(DataSeq, view.Seq.ToString(CultureInfo.InvariantCulture));
+            if (Live) h.Set(DataPoll, _poll!);
+            h.Set(DataSeq, view.Seq.ToString(CultureInfo.InvariantCulture));
             if (view.Gap is { } g) { h.Set(Attr.Data("gap-what"), g.What); h.Set(Attr.Data("gap-left"), left.ToString(CultureInfo.InvariantCulture)); }
         }
         h.AttrT(DataGap, "jobpanel.gap", ("what", "{what}"), ("n", "{n}")); h.AttrT(DataSoon, "jobpanel.gap_soon", ("what", "{what}"));
