@@ -26,7 +26,7 @@ function local(address, eventName, listener, foreign) {
     mine.source.addEventListener(eventName, (event) => {
       for (const each of [...live]) {
         try { each(event.data); } catch (error) {
-          if (foreign.has(each)) live.delete(each);                             // a window that is gone
+          if (foreignListeners.has(each)) live.delete(each);                    // a window that is gone (whoever opened this event name first)
           else queueMicrotask(() => { throw error; });
         }
       }
