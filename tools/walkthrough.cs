@@ -58,7 +58,8 @@ if (args.Length >= 1 && args[0] == "--pill-page")
 }
 // The document the steps of a flow work in: the page itself, or on a desk that shows places as windows (decision 503: "open /x" leads to "/" with the page in a frame)
 // the page in the front window of the desk. A frame of another origin cannot be read, so the top document stays.
-const string Fd = "(((d) => { try { return d?.querySelector('.d-work > .d-win.focus iframe, .d-work > .d-win:not(.min):last-child iframe')?.contentDocument; } catch { return null; } })(document.querySelector('b-desk')) || document)";
+// Only a window that is really in front counts: the element at the middle of its frame belongs to it (on a phone the launcher may lie over an open window); else the top document.
+const string Fd = "(((d) => { try { const f = d?.querySelector('.d-work > .d-win.focus iframe, .d-work > .d-win:not(.min):last-child iframe'); if (!f || !f.checkVisibility()) return null; const r = f.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && (at === f || f.closest('.d-win').contains(at)) ? f.contentDocument : null; } catch { return null; } })(document.querySelector('b-desk')) || document)";
 // the flow mode (flows.sh, docs/FLOWS.md): the same browser and account, but the steps of flow files instead of the walk
 var flows = new List<Flow>();
 var flowMode = args.Length > 0 && args[0] == "--flows";
