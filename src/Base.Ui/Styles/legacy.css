@@ -404,7 +404,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .choice:has(input:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* chip: a rounded rectangle with a fine edge, for categories and filters; a button, a link or plain text */
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 var(--s3); border: 1px solid var(--glass-edge); border-radius: var(--r-m); background: var(--glass); color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); text-decoration: none; white-space: nowrap; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 var(--s3); border: 1px solid var(--glass-edge); border-radius: var(--r-m); background: var(--glass); color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); text-decoration: none; white-space: normal; overflow-wrap: anywhere; text-align: start; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
 .chip .icon { width: 16px; height: 16px; }
 a.chip:hover, button.chip:hover { color: var(--text); background: var(--glass-strong); }
 .chip[aria-pressed="true"], .chip.on { border-color: color-mix(in oklab, var(--accent-ink) 45%, transparent); background: var(--accent-soft); color: var(--on-accent-soft); }
@@ -2720,7 +2720,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
-.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 34px; min-height: 0; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.08), 0 6px 16px -10px oklch(from var(--shc) l c h / 0.45); transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.08), 0 6px 16px -10px oklch(from var(--shc) l c h / 0.45); transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
 .chip::before { content: ""; position: absolute; inset: -5px 0; }
 .chip .icon { width: 16px; height: 16px; }
 a.chip:hover, button.chip:hover { background: var(--surface); color: var(--text); transform: translateY(-1px); }
