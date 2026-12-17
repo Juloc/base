@@ -131,6 +131,7 @@ var results = new List<View>();
 View? current = null;
 var scriptOn = true;
 var inflight = new ConcurrentDictionary<string, bool>();
+var openStreams = new ConcurrentDictionary<string, string>();          // the event streams of the tab that are open now (request id -> address), for the one-stream-per-tab behaviour
 long lastActivity = Stopwatch.GetTimestamp();
 var failParts = false;        // while true, a request the Fetch domain has paused is failed (the trial of a deferred part that cannot load)
 TaskCompletionSource loaded = new();
@@ -178,10 +179,11 @@ try
             case "Network.requestWillBeSent":
                 // a live feed stays open for ever: it is not part of loading
                 if ((string?)p["type"] is not ("EventSource" or "WebSocket")) inflight[(string)p["requestId"]!] = true;
+                if ((string?)p["type"] == "EventSource") openStreams[(string)p["requestId"]!] = (string?)p["request"]?["url"] ?? "";
                 Touch(); break;
-            case "Network.loadingFinished": inflight.TryRemove((string)p["requestId"]!, out _); Touch(); break;
+            case "Network.loadingFinished": inflight.TryRemove((string)p["requestId"]!, out _); openStreams.TryRemove((string)p["requestId"]!, out _); Touch(); break;
             case "Network.loadingFailed":
-                inflight.TryRemove((string)p["requestId"]!, out _); Touch();
+                inflight.TryRemove((string)p["requestId"]!, out _); openStreams.TryRemove((string)p["requestId"]!, out _); Touch();
                 if ((bool?)p["canceled"] != true && (string?)p["errorText"] is { } why && !why.Contains("ERR_ABORTED", StringComparison.Ordinal)) current?.Requests.Add(Short(why));
                 break;
             case "Network.responseReceived":
@@ -1856,6 +1858,36 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
 
         // the live region and the shared stream (the start app's list: its numbers are a region that follows /api/live/items). A page is asked once; a write of ANOTHER request (here a post by fetch, as a second tab would make it)
         // says "counts" on the stream, and the region shows the new state without a reload and without the page moving. Only one event stream is open for the address, though a feed is added to the page (stream.js shares it).
+        await BehaveOwn("a desk with eight windows of the app's own pages keeps ONE event stream per address for the whole tab, and a further request answers within 2 s (wide)", async expect =>
+        {
+            await SetView(1440, 900);
+            // over plain HTTP/1.1 a browser holds six connections per origin: a stream per window would use them all and every further request would wait for ever
+            await cdp.Send("Page.navigate", new JsonObject { ["url"] = "about:blank" }); await Task.Delay(500); openStreams.Clear();          // what earlier pages left in the list is not this tab's
+            await Open(address + "/base/catalog/desk");
+            expect(await Until("document.querySelector('.d-work > .d-win') !== null && customElements.get('b-desk') !== undefined", 6000), "the desk did not start");
+            var wanted = new[] { "buttons", "card", "chips", "avatar", "choices", "confirm", "dense-list", "chart" }.Select(id => "/base/catalog?only=" + id).ToArray();
+            // the windows are the desk's own: a click on a link of this server inside the desk opens it as a window (a link in the desk is clicked like a person does)
+            foreach (var path in wanted)
+                await Eval($"(() => {{ const a = document.createElement('a'); a.href = {JsonSerializer.Serialize(path)}; a.textContent = 'x'; document.querySelector('b-desk').append(a); a.click(); a.remove(); return 1; }})()");
+            var windows = await Eval("document.querySelectorAll(\".d-work > .d-win[data-frame] iframe, .d-work > .d-win iframe\").length");
+            expect(int.TryParse(windows, out var frames) && frames >= 7, $"the desk shows {windows} frames of its own pages, not seven or more");
+            expect(await Until("[...document.querySelectorAll('.d-work > .d-win iframe')].every((f) => { try { return f.contentDocument?.readyState === 'complete'; } catch { return false; } })", 8000), "not every window finished loading");
+            await Task.Delay(1500);
+            var streams = openStreams.Values.ToList();
+            var byAddress = streams.GroupBy(u => u).Select(g => $"{g.Key} x{g.Count()}").ToList();
+            expect(streams.Count > 0, "the tab has no event stream open at all (the pages of the desk follow none)");
+            expect(streams.GroupBy(u => u).All(g => g.Count() == 1), $"the tab holds more than one event stream per address: {string.Join(", ", byAddress)}");
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            var answer = await Eval("(async () => { const c = new AbortController(); setTimeout(() => c.abort(), 6000); try { return (await fetch('/base/catalog/desk?probe=1', { signal: c.signal, cache: 'no-store' })).status; } catch { return 'no answer'; } })()");
+            timer.Stop();
+            expect(answer == "200" && timer.ElapsedMilliseconds <= 2000, $"a further request answered {answer} after {timer.ElapsedMilliseconds} ms (frames: {frames}, streams: {string.Join(", ", byAddress)})");
+            // a window that closes takes its listeners with it: the streams stay one per address, and the last window leaving does not break the page
+            await Eval("document.querySelectorAll('.d-work > .d-win .d-wc[data-act=close]').forEach((b) => b.click()); 0");
+            await Task.Delay(800);
+            expect(openStreams.Values.GroupBy(u => u).All(g => g.Count() == 1), $"after the windows closed: {string.Join(", ", openStreams.Values.GroupBy(u => u).Select(g => $"{g.Key} x{g.Count()}"))}");
+            Console.WriteLine($"  streams: {streams.Count} ({string.Join(", ", byAddress)}), further request {timer.ElapsedMilliseconds} ms with {frames} frames");
+        });
+
         await BehaveOwn("live region: a write shows in the numbers without a reload and without a layout shift; a feed and a region share ONE event stream (wide)", async expect =>
         {
             await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "(() => { const E = window.EventSource; window.__streams = []; window.EventSource = class extends E { constructor(u, o) { super(u, o); window.__streams.push(String(u)); } }; })()" });
