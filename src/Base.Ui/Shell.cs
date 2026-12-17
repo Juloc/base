@@ -403,11 +403,11 @@ internal static class ShellFrame
         FilterLinks(ref h, toolbar);
         acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
         Bell.Write(ref h, caller.Unread, "head-bell");
+        HeadMore(ref h, info, scope, caller, headMenu, acts);
         var running = ActivityRing.Of(info, caller);
         h.Open(Tag.A); h.Class("person-button"u8); h.Set(Attr.Href, PersonHref(info, scope)); AccountName(ref h, running);
         Initial(ref h, caller.Name, running);
         h.Close(Tag.A);
-        HeadMore(ref h, info, scope, caller, headMenu, acts);
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }
@@ -520,11 +520,11 @@ internal static class ShellFrame
             break;
         }
         var account = PersonHref(info, scope);
+        HeadMore(ref h, info, scope, caller, headMenu, acts);
         var running = ActivityRing.Of(info, caller);
         h.Open(Tag.A); h.Class("person-button"u8); h.Set(Attr.Href, account); AccountName(ref h, running); if (Fits(path, account)) h.Set(Attr.AriaCurrent, "page");
         Initial(ref h, caller.Name, running);
         h.Close(Tag.A);
-        HeadMore(ref h, info, scope, caller, headMenu, acts);
         acts?.WriteSelection(ref h, SelMoreHead);
         h.Close(Tag.Header);
     }
