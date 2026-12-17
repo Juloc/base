@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // the old string kinds are tested here on purpose
 using Base.Ui;
 
 namespace Base.Tests;
@@ -22,15 +23,15 @@ public class BadgeTests
     [Fact]
     public void A_neutral_badge_is_a_label_and_has_no_icon_unless_the_caller_names_one()
     {
-        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(new Badge("t.a")));
-        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(new Badge("t.a", "tertiary")));
-        Assert.Equal(" <span class=\"badge no\">" + Icon("key") + "Active</span> ", Render(new Badge("t.a") { IconName = Ic.Key }));
-        Assert.Equal(" <span class=\"badge ok\">Active</span> ", Render(new Badge("t.a", "ok") { IconName = "" }));      // the empty name takes the icon away
+        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(Badge.Neutral("t.a")));
+        Assert.Equal(" <span class=\"badge no\">Active</span> ", Render(Badge.Neutral("t.a")));
+        Assert.Equal(" <span class=\"badge no\">" + Icon("key") + "Active</span> ", Render(new Badge("t.a", BadgeKind.Neutral) { IconName = Ic.Key }));
+        Assert.Equal(" <span class=\"badge ok\">Active</span> ", Render(new Badge("t.a", BadgeKind.Ok) { IconName = "" }));      // the empty name takes the icon away
     }
 
     [Fact]
     public void Fixed_adds_one_class_so_the_badges_of_a_column_are_even() =>
-        Assert.Equal(" <span class=\"badge ok fixed\">" + Icon("check-circle") + "Active</span> ", Render(new Badge("t.a", "ok") { Fixed = true }));
+        Assert.Equal(" <span class=\"badge ok fixed\">" + Icon("check-circle") + "Active</span> ", Render(new Badge("t.a", BadgeKind.Ok) { Fixed = true }));
 
     [Fact]
     public void Every_icon_a_badge_uses_is_in_the_sprite() =>
