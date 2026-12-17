@@ -759,7 +759,7 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .chip[aria-pressed="true"], .chip.on { background: var(--accent-soft); color: var(--on-accent-soft); box-shadow: none; border-color: transparent; }
 .chips.swipe { flex-wrap: nowrap; padding: 3px 2px; margin: -3px -2px; }
-.chips.swipe .chip { flex: none; }
+.chips.swipe .chip { flex: none; max-width: 100%; }
 @media (min-width: 600px) { .chips.swipe { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; } }
 
 /* the number trio (.trio): a number and its label under it, side by side; a box that is a link takes the colour on hover */
@@ -2305,7 +2305,7 @@ b-table { display: block; }
 .t-explorer .table-bar .list-bar { flex: 1 1 240px; max-width: 320px; }
 .t-explorer .table-bar .list-bar-search .input { min-height: var(--input-h); }
 .t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; }     /* the soft edge is the base .swipe one: Swipe.js sets more-left and more-right only where the row overflows */
-.t-explorer .table-bar .chip { flex: none; white-space: nowrap; }
+.t-explorer .table-bar .chip { flex: none; max-width: none; white-space: nowrap; }
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
 /* the status is as high as a small button from the start, and any button in it (the action, or one a deferred status brings with its text) takes that height, so nothing that arrives pushes the bar down (SHELL-02, found by Caddy); its width is TextCh, which counts the button too */
