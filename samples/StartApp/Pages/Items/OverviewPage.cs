@@ -52,7 +52,7 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     {
         if (_latest.Count == 0) return new Card("overview.latest", new EmptyState(Ic.Bookmark, "items.empty"));
         var rows = _latest.Select(i => (IComponent)new ListRow(new Lead(i.Done ? Ic.Check : Ic.Clock, i.Done ? "ok" : null), new Text(i.Title), new Moment(i.CreatedAt),
-            new Badge(ItemWords.State(i.Done), ItemWords.BadgeKind(i.Done))) { Href = "/items/" + i.Id });
+            new Badge(ItemWords.State(i.Done), ItemWords.StateBadge(i.Done))) { Href = "/items/" + i.Id });
         return new Card("overview.latest", new RowList(rows) { Variant = ListVariant.Dense }) { Flush = true, Tall = true };
     }
 

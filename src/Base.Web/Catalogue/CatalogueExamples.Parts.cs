@@ -259,8 +259,8 @@ internal static partial class CatalogueExamples
         // show
         var failed = FormState.Failed(new Dictionary<string, string> { ["_form"] = "second", ["amount"] = "500" }, new Dictionary<string, string> { ["amount"] = "out_of_range" }, focus: false);
         return new El(Tag.Div,
-            new Form(Here, new FormControl("title", "catalog.field.title", failed, start: "Kept as it was"), new Button("common.save")) { Id = "first" },
-            new Form(Here, new FormControl("amount", "catalog.field.amount", failed, ControlKind.Number).Range("0", "100"), new Button("common.save")) { Id = "second" }).Class("stack");
+            new Form(Here, new FormControl("title", "catalog.field.title", failed, start: "Kept as it was"), Button.Primary("common.save")) { Id = "first" },
+            new Form(Here, new FormControl("amount", "catalog.field.amount", failed, ControlKind.Number).Range("0", "100"), Button.Primary("common.save")) { Id = "second" }).Class("stack");
         // end
     }
 
@@ -283,7 +283,7 @@ internal static partial class CatalogueExamples
     private static IComponent FlashExample()
     {
         // show
-        return new Flash(new Notice("ok", new T("catalog.p7a.flash.text")));
+        return new Flash(Notice.Ok("catalog.p7a.flash.text"));
         // end
     }
 

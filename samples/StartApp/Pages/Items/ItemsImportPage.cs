@@ -71,7 +71,7 @@ public sealed class ItemsImportPage(CreateItems create) : Page
     private IComponent Review()
     {
         // a wrong field of this step (nothing ticked) stands above the rows, in words
-        IComponent problem = Form.Error("keep") is { } code ? new Notice("danger", new T("form.error." + code)) : new Text("");
+        IComponent problem = Form.Error("keep") is { } code ? Notice.Danger(new T("form.error." + code)) : new Text("");
         var rows = _lines.Select((l, i) => (IComponent)new KeepRow(i, l, _kept.Contains(i)));
         return new Card(null,
             new Form(Action,

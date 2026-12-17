@@ -46,7 +46,7 @@ public sealed class AppearanceCard(FormState state, string scheme, string langua
                 new FormSegmented("density", "settings.density", state, Densities, density),
                 new FormSelect("lang", "settings.language", state, LanguageChoices(h.Texts.Offered), language) { Dropdown = true },
                 new FormSelect(Zones.Key, "settings.zone", state, Zone, zone).Hint("settings.zone_hint"),
-                new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"))).Write(ref h);
+                new El(Tag.Div, Button.Primary("common.save", Ic.Check)).Class("form-actions"))).Write(ref h);
 }
 
 /// <summary>
@@ -176,8 +176,8 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
         page.Title("install.title").Layout("narrow stack");
         SettingsBack.Apply(page, shell);
         var fields = new List<IComponent>();
-        if (proxies.IgnoredForwardedSeen) fields.Add(new Notice("warn", new T("install.proxies_ignored")));       // a proxy sent forwarded headers while nothing is set: they were ignored
-        else if (proxies.Unresolved) fields.Add(new Notice("warn", new T("install.proxies_unresolved")));       // a host name is set and has not resolved (yet): its headers are ignored
+        if (proxies.IgnoredForwardedSeen) fields.Add(Notice.Warn("install.proxies_ignored"));       // a proxy sent forwarded headers while nothing is set: they were ignored
+        else if (proxies.Unresolved) fields.Add(Notice.Warn("install.proxies_unresolved"));       // a host name is set and has not resolved (yet): its headers are ignored
         fields.AddRange(new IComponent[]
         {
             new FormControl("proxies", "install.proxies", Form, ControlKind.Multiline, start: _proxies).Hint("install.proxies_hint").Raw(),
@@ -196,7 +196,7 @@ internal sealed class InstallationSettingsPage(ReadInstallationSettings read, Sa
             fields.Add(new FormControl("files_max", "install.files_max", Form, ControlKind.Number, 4, _filesMax).Range("1", FileRules.MaxMbLimit.ToString(System.Globalization.CultureInfo.InvariantCulture)).Hint("install.files_max_hint"));
             fields.Add(new FormControl("files_quota", "install.files_quota", Form, ControlKind.Number, 7, _filesQuota).Range("1", FileRules.QuotaMbLimit.ToString(System.Globalization.CultureInfo.InvariantCulture)).Hint("install.files_quota_hint"));
         }
-        fields.Add(new El(Tag.Div, new Button("common.save") { IconName = Ic.Check }).Class("form-actions"));
+        fields.Add(new El(Tag.Div, Button.Primary("common.save", Ic.Check)).Class("form-actions"));
         page.Add(new Card(null, new ProblemNotice(Form.Problem), new Form("/settings/installation", [.. fields])));
     }
 }

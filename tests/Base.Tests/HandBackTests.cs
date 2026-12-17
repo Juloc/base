@@ -23,7 +23,7 @@ public class HandBackTests
         public override void Define(PageBody page)
         {
             page.Title("settings.title");
-            page.Add(new Form("/probe-hand", new Button("settings.title")));
+            page.Add(new Form("/probe-hand", Button.Primary("settings.title")));
         }
     }
 

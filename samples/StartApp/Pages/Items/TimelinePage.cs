@@ -56,7 +56,7 @@ public sealed class TimelinePage(ReadMonthItems read, Zones zones, TimeProvider 
             Today = _today,
             Link = static (ref Html h, ItemRow r) => h.SetUrl(Attr.Href, "/items/", r.Id),
             Sub = static (ref Html h, ItemRow r) => { if (r.Note.Length > 0) h.Text(r.Note); },
-            Amount = static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.BadgeKind(r.Done)),
+            Amount = static (ref Html h, ItemRow r) => Badge.Write(ref h, ItemWords.State(r.Done), ItemWords.StateBadge(r.Done)),
             Quiet = static r => r.Done,
             Empty = new EmptyState(Ic.Calendar, "cal.empty", "cal.empty_text", _canWrite ? AddAddress(_month.From) : null, "items.new"),
         };

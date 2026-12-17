@@ -155,7 +155,7 @@ public class RedirectOutTests
         public override void Define(PageBody page)
         {
             page.Title("settings.title");
-            page.Add(new Form("/probe-out", new FormControl("to", "settings.title", Form), new Button("settings.title")));
+            page.Add(new Form("/probe-out", new FormControl("to", "settings.title", Form), Button.Primary("settings.title")));
         }
     }
 

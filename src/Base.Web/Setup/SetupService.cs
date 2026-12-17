@@ -263,7 +263,7 @@ internal sealed class SetupService(BaseAppOptions options, SettingsStore store, 
     {
         // the same numbering as the header of the step pages and the door: the number of the step that is open now (decision 803)
         var (n, m) = SetupPlan.Next(view.Steps, view.Done, view.Merged) is { } current ? view.Number(current) : view.Number(view.Steps[^1]);
-        return new El(Tag.Div, new Notice("",
+        return new El(Tag.Div, Notice.Info(
             new Say("guided.banner", ("n", Num(n)), ("m", Num(m))),
             new El(Tag.Div,
                 new LinkButton(SetupFrame.Address, "guided.banner_go", ButtonKind.Tonal) { IconName = Ic.Right, Mini = true },

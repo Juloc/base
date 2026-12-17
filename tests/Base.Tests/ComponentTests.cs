@@ -90,19 +90,19 @@ public partial class ComponentTests
     public void A_notice_has_the_markup_of_notice_of_0x_and_its_text_is_encoded()
     {
         Assert.Equal("<div class=\"notice\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#info\"></use></svg><div class=\"notice-text\">Alpha &lt;&amp;&gt;</div></div>",
-            Render(new Notice("", new T("t.a"))));
-        Assert.Equal(Render(new Notice("", new T("t.a"))), Render(new Notice("info", new T("t.a"))));
-        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\">", Render(new Notice("ok", new T("t.b"))));
-        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\">", Render(new Notice("warn", new T("t.b"))));
-        Assert.Contains("class=\"notice danger\" role=\"alert\">", Render(new Notice("danger", new Text("<b>x</b>"))));
-        Assert.Contains("&lt;b&gt;x&lt;/b&gt;", Render(new Notice("danger", new Text("<b>x</b>"))));
+            Render(Notice.Info("t.a")));
+        Assert.Equal(Render(Notice.Info("t.a")), Render(Notice.Info("t.a")));
+        Assert.Contains("class=\"notice ok\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\">", Render(Notice.Ok("t.b")));
+        Assert.Contains("class=\"notice warn\" role=\"note\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#alert\">", Render(Notice.Warn("t.b")));
+        Assert.Contains("class=\"notice danger\" role=\"alert\">", Render(Notice.Danger(new Text("<b>x</b>"))));
+        Assert.Contains("&lt;b&gt;x&lt;/b&gt;", Render(Notice.Danger(new Text("<b>x</b>"))));
     }
 
     [Fact]
     public void A_badge_is_a_span_with_the_kind_as_a_class()
     {
-        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> ", Render(new Badge("t.b", "ok")));
-        Assert.Equal(" <span class=\"badge no\">Beta</span> ", Render(new Badge("t.b")));
+        Assert.Equal(" <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> ", Render(Badge.Ok("t.b")));
+        Assert.Equal(" <span class=\"badge no\">Beta</span> ", Render(Badge.Neutral("t.b")));
     }
 
     [Fact]
@@ -166,16 +166,16 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn dgo\" type=\"submit\">Beta</button>", B(ButtonKind.Danger));
         Assert.Equal("<button class=\"btn ghost dgo\" type=\"submit\">Beta</button>", B(ButtonKind.QuietDanger));
         Assert.Equal("<button class=\"btn outline\" type=\"submit\">Beta</button>", B(ButtonKind.Outline));
-        Assert.Equal("<button class=\"btn go\" type=\"submit\">Beta</button>", Render(new Button("t.b")));          // the door's button
-        Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(new Button("t.b", primary: false)));
-        Assert.Equal("<button class=\"btn go wide\" type=\"submit\">Beta</button>", Render(new Button("t.b") { Wide = true }));
+        Assert.Equal("<button class=\"btn go\" type=\"submit\">Beta</button>", Render(Button.Primary("t.b")));          // the door's button
+        Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(Button.Tonal("t.b")));
+        Assert.Equal("<button class=\"btn go wide\" type=\"submit\">Beta</button>", Render(new Button("t.b", ButtonKind.Primary) { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
         Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
-        Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", primary: false) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
-        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "https://example.com/x" }));
-        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "//example.com/x" }));
-        Assert.Throws<ArgumentException>(() => Render(new Button("t.b") { FormAction = "javascript:alert(1)" }));
+        Assert.Equal("<button class=\"btn\" type=\"submit\" form=\"f1\" formaction=\"/items/new?more=1&amp;a=b\">Beta</button>", Render(new Button("t.b", ButtonKind.Tonal) { FormId = "f1", FormAction = "/items/new?more=1&a=b" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b", ButtonKind.Primary) { FormAction = "https://example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b", ButtonKind.Primary) { FormAction = "//example.com/x" }));
+        Assert.Throws<ArgumentException>(() => Render(new Button("t.b", ButtonKind.Primary) { FormAction = "javascript:alert(1)" }));
         // a link may open in a new tab; then it never hands the other page the window or the address, and an unsafe address is refused as ever
         Assert.Equal("<a class=\"btn ghost\" href=\"https://example.com/a?b=1&amp;c=2\" target=\"_blank\" rel=\"noopener noreferrer\">Beta</a>", Render(new LinkButton("https://example.com/a?b=1&c=2", "t.b") { NewTab = true }));
         Assert.DoesNotContain("target=", Render(new LinkButton("/x", "t.b")));

@@ -8,7 +8,7 @@ public class GapTests
 
     [Fact]
     public void Badge_write_starts_with_a_space() =>
-        Assert.StartsWith(" <span class=\"badge", HtmlWriterTests.Render((ref Html h) => Badge.Write(ref h, "t.new", "ok"), HtmlWriterTests.Texts(("t.new", "New"))));
+        Assert.StartsWith(" <span class=\"badge", HtmlWriterTests.Render((ref Html h) => Badge.Write(ref h, "t.new", BadgeKind.Ok), HtmlWriterTests.Texts(("t.new", "New"))));
 
     [Fact]
     public void StateTag_write_starts_with_a_space() =>

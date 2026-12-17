@@ -53,12 +53,12 @@ public sealed class AskPage(ReadAiState state, ReadOpenTitles titles, AskAi ask)
     {
         page.Title("ask.title").Layout("narrow stack");
         var body = new List<IComponent> { new El(Tag.P, new T("ask.intro")).Class("muted") };
-        if (!_ai.Configured) body.Add(new Notice("", new T("ai.not_available")));
-        else if (!_ai.Enabled) body.Add(new Notice("", new T("ask.switch_on"), new Text(" "), new El(Tag.A, new T("ask.switch_on_link")).Set(Attr.Href, "/settings")));
+        if (!_ai.Configured) body.Add(Notice.Info("ai.not_available"));
+        else if (!_ai.Enabled) body.Add(Notice.Info(new T("ask.switch_on"), new Text(" "), new El(Tag.A, new T("ask.switch_on_link")).Set(Attr.Href, "/settings")));
         if (_problem is not null) body.Add(new AiProblem(_problem));
         body.Add(new Form("/ask",
             new FormControl("question", "ask.question", Form, ControlKind.Multiline, MaxQuestion, _question).Placeholder("ask.example").Required(),
-            new El(Tag.Div, new Button("ask.go") { IconName = "spark" }).Class("form-actions")));
+            new El(Tag.Div, Button.Primary("ask.go", "spark")).Class("form-actions")));
         if (_answer is not null) body.Add(new El(Tag.Div, new El(Tag.P, new Text(_answer)).Class("pre")).Set(Attr.AriaLive, "polite"));
         page.Add(new Card("ask.title", [.. body]));
     }

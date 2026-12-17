@@ -13,8 +13,8 @@ public class TwoFormsTests
     {
         var buffer = new ArrayBufferWriter<byte>();
         var h = new Html(buffer, Words, "tok", posted: state);
-        new Form("/one", new FormControl("a", "a", state, start: "start-a"), new FormCheck("c", "c", state, start: true), new Button("go")) { Id = "one" }.Write(ref h);
-        new Form("/two", new FormControl("b", "b", state, start: "start-b"), new Button("go")) { Id = "two" }.Write(ref h);
+        new Form("/one", new FormControl("a", "a", state, start: "start-a"), new FormCheck("c", "c", state, start: true), Button.Primary("go")) { Id = "one" }.Write(ref h);
+        new Form("/two", new FormControl("b", "b", state, start: "start-b"), Button.Primary("go")) { Id = "two" }.Write(ref h);
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 

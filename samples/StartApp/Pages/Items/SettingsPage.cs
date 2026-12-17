@@ -44,6 +44,6 @@ public sealed class SettingsPage(ReadListSettings readList, ReadAiState readAi, 
         page.Add(new Card("settings.list",
             new Form("/settings", new FormSwitch("hideDone", "items.hide_done", Form, _hideDone, "settings.hide_done_hint")) { Id = "list-settings" }));
         // the save step is the page's action pill; its button names the form, so it works without script
-        page.Add(new ActionBar(null, null, new LinkButton("/settings", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save") { FormId = "list-settings", IconName = Ic.Check }) { Pill = true, ShowOnChangeOf = "list-settings" });
+        page.Add(new ActionBar(null, null, new LinkButton("/settings", "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button("common.save", ButtonKind.Primary) { FormId = "list-settings", IconName = Ic.Check }) { Pill = true, ShowOnChangeOf = "list-settings" });
     }
 }
