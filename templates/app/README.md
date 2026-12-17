@@ -24,7 +24,7 @@ docker compose logs app
 Open `http://localhost:8080`. At the first start the setup asks for the setup code from the log, then creates the first account
 (password, authenticator app, recovery codes). There is nothing to configure in files: the settings live in the app.
 
-For anything but this machine, put a reverse proxy with HTTPS in front and set its address in the app (Settings, Installation, trusted proxies).
+For anything but this machine, put a reverse proxy with HTTPS in front and tell the app which one it is: `BASE_PROXY_TRUSTED: caddy` (the proxy's service name or address; see the comment in `docker-compose.yml`) or the same in the app (Settings, Installation, trusted proxies). Without it the app believes `X-Forwarded-*` only from this machine, so behind a proxy in another container every request seems to come from the proxy over plain http. A proxy that connects from 127.0.0.1 needs nothing; a proxy on the host usually reaches a published port from the Docker bridge address, name that.
 
 **If nobody can sign in** (for example the hub took the administrator's role): create an empty file `emergency` in the data folder and restart the app, `docker compose exec app touch /data/emergency && docker compose restart app`. Read the emergency code in the log (`docker compose logs app`), open `/emergency` within 30 minutes and make a new administrator. The file is deleted at the start and the code works once.
 

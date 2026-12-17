@@ -7,6 +7,9 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"
+    # Behind a reverse proxy that is another service (for example Caddy), name it: the app believes X-Forwarded-* only from it. A proxy that connects from 127.0.0.1 needs nothing; a proxy on the host usually arrives from the bridge gateway address, name that.
+    # environment:
+    #   BASE_PROXY_TRUSTED: caddy
     volumes:
       - data:/data
     depends_on:
