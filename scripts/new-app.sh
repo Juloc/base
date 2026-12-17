@@ -70,9 +70,9 @@ tests="$target/tests/$ns.Tests"
 # 1. the base
 copy_base "$target"
 
-# 2. the start project under its new name. The files of its walkthrough and of its page budget go where an app keeps them (scripts/, tests/).
+# 2. the start project under its new name. The files of its walkthrough and of its page budget go where an app keeps them (scripts/, tests/). Its flow tests (flows/) stay here: they are the start app's own.
 mkdir -p "$app"
-(cd "$start" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './data/*' -not -name Dockerfile -not -name docker-compose.yml \
+(cd "$start" && find . -type f -not -path './bin/*' -not -path './obj/*' -not -path './data/*' -not -path './flows/*' -not -name Dockerfile -not -name docker-compose.yml \
     -not -name walkthrough-pages.txt -not -name walkthrough-seed.sql -not -name budget-seed.sql -print0 | xargs -0 cp --parents -t "$app/")
 for f in $(cd "$app" && find . -name "*$START_APP_NAME*" -not -path './obj/*' | sort -r); do   # deepest first: a folder is renamed after what is in it
   d="$(dirname "$f")"; b="$(basename "$f")"; mv "$app/$f" "$app/$d/${b//$START_APP_NAME/$ns}"
