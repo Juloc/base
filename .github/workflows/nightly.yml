@@ -81,13 +81,22 @@ jobs:
             'base/scripts/sync-base.sh "$0" --head --force && cd "$0" && dotnet build *.slnx -clp:ErrorsOnly' "${{ matrix.app }}"
       - name: Walkthrough
         if: ${{ !cancelled() }}
-        run: base/scripts/nightly.sh walk "$RUNNER_TEMP/report" "${{ matrix.app }}" "$PWD/${{ matrix.app }}/base/tools/walkthrough.sh"
+        run: |
+          # an app with an executable dev/demo.sh walks through it (docker-app: a made-up Docker, never the runner's real one, since the walk presses restart and clean up);
+          # a demo.sh without a --walk mode is not walked at all rather than walked against the real thing
+          cd "${{ matrix.app }}"
+          if [ -x dev/demo.sh ]; then
+            if grep -q -- '--walk' dev/demo.sh; then ../base/scripts/nightly.sh walk "$RUNNER_TEMP/report" "${{ matrix.app }}" dev/demo.sh --walk
+            else ../base/scripts/nightly.sh step "$RUNNER_TEMP/report" "${{ matrix.app }} walk NOT CHECKED" bash -c 'echo "dev/demo.sh has no --walk mode yet; not walked against the real Docker"; exit 1'; fi
+          else ../base/scripts/nightly.sh walk "$RUNNER_TEMP/report" "${{ matrix.app }}" "$PWD/base/tools/walkthrough.sh"; fi
       - name: Flows (only when the app has flows/*.flow)
         if: ${{ !cancelled() && hashFiles(format('{0}/flows/*.flow', matrix.app)) != '' }}
         run: |
           cd "${{ matrix.app }}"
+          # an app names its own way to run them: dev/demo.sh when it has one (docker-app: a made-up Docker and disk, never the runner's real Docker), else base's runner
+          if [ -x dev/demo.sh ]; then run=(dev/demo.sh --flows); else run=(base/tools/walkthrough.sh --flows); fi
           FLOW_OUT="$RUNNER_TEMP/report/${{ matrix.app }}-flows" ../base/scripts/nightly.sh step "$RUNNER_TEMP/report" "${{ matrix.app }} flows" \
-            base/tools/walkthrough.sh --flows flows/*.flow
+            "${run[@]}" flows/*.flow
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

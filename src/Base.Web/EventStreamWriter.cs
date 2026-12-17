@@ -54,7 +54,12 @@ internal static class EventStreamWriter
             using var bound = CancellationTokenSource.CreateLinkedTokenSource(ct);
             bound.CancelAfter(Min(heartbeat > WriteFloor ? heartbeat : WriteFloor, left));          // one heartbeat (never less than a couple of seconds, so a slow moment is no fault), and never past the end of the stream
             try { await WriteAsync(response, text, bound.Token); }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new IOException("The client did not read the stream in time."); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                // the bound ran out: at the end of the stream's time (a heartbeat or a frame just before the limit had almost no time left) the stream ends as too long and says so; otherwise the client did not read
+                if (!last && Stopwatch.GetElapsedTime(started) >= maxAge - TimeSpan.FromMilliseconds(50)) throw new EventStreamException(TooLong);
+                throw new IOException("The client did not read the stream in time.");
+            }
         }
 
         response.StatusCode = StatusCodes.Status200OK;
