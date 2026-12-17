@@ -423,11 +423,8 @@ b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(-
 
 /* ---------- card ---------- */
 .card { background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--r-card); padding: var(--s3) var(--s4); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }     /* frosted: a translucent fill, an accent edge, a blur behind */
-.card.flush { padding: 0; overflow: hidden; }
-.card-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
-.card.flush > :is(.card-head, .ct) { padding: var(--s3) var(--s4) 0; }     /* a flush card's title keeps its room from the round edge (JulOS) */
 .ct { flex: 1 1 auto; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
-@media (min-width: 900px) { .card { padding: var(--s4) var(--s5); } .card.flush { padding: 0; } .card.flush > :is(.card-head, .ct) { padding: var(--s4) var(--s5) 0; } }
+@media (min-width: 900px) { .card { padding: var(--s4) var(--s5); } }
 
 /* ---------- list (B2): a row is flat and dense, 11 x 12 px of padding, no border, no fill; a row gets a tint only when it is special (.late, .danger). Inside a card, or as .list.lines, the rows are lines ---------- */
 .list { display: flex; flex-direction: column; gap: 2px; }
@@ -2630,11 +2627,8 @@ body { line-height: 1.45; }
 /* ---- card: a soft shadow, no edge; the title is a small label ---- */
 .card, .panel, .empty, .timeline-card, .day { border: 0; box-shadow: var(--sh); }
 .card { border-radius: var(--r-card); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); padding: var(--pad-card, 8px 18px 10px); margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
-.card.pad { padding: 12px 18px 14px; }
 :root[data-density="normal"] .card.pad { padding: 11px 16px 13px; }     /* the card with more room follows the density too (--pad-card is the plain card) */
 :root[data-density="compact"] .card.pad { padding: 9px 14px 11px; }
-.card.flush { padding: 0; }
-.card.hero2 { padding: 16px 18px 14px; }
 .card .empty, .table-empty .empty, .day-empty .empty { box-shadow: none; }
 .ct { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .tile { border: 0; background: var(--glass); box-shadow: var(--sh); transition: box-shadow 0.3s; }
@@ -2974,7 +2968,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .els { max-width: 1500px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); columns: 3 340px; column-gap: 22px; }
 .el { break-inside: avoid; margin-bottom: 22px; }
 .plabel { margin: 0 0 8px; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-.els .el > .card, .els .el > .stack > .card { margin: 0; }
 .side.inline { display: flex; flex-direction: column; position: static; width: 230px; height: auto; border-radius: calc(24px * var(--r-k)); background: var(--glass); box-shadow: var(--sh); padding: 22px 14px; gap: 4px; }
 .side.inline .nav-foot { margin-top: auto; }
 .field > label:has(.rv) { display: flex; justify-content: space-between; }
@@ -2986,7 +2979,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
 .btn, .chip, .rn, .rm, .field > label, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .trio, .step, .mini > label > span, .capsule-item, .tabbar-item, .switch-text, .quiet, .hs, .btile, .rv, .block, .field-hint { line-height: 1.45; }
-.card.stack { gap: 0; }
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { display: block; }
 .rn { display: block; }
@@ -3142,8 +3134,6 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 :root[data-scheme="dark"] .btn.ghost.dgo, :root[data-scheme="dark"] .btn.ghost.dgo:hover, :root[data-scheme="dark"] .btn.ghost.dgo:active { box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
 
 /* ---- look-13, round 3 (the paddings, measured against "Reference parts"): a list of rows stands in a card with the card's own inner padding (a row reaches 10 px past its content, so a card with none cut the tiles and the tags at its edge); a second line wraps on a phone; a tab bar is as wide as its tabs on a wide screen; a sheet has one inset (blocks 22 px, text 24 px, as the reference's approval sheet) and two equal buttons ---- */
-.card.flush:has(> .list) { padding: 8px 18px 10px; overflow: visible; }
-.card.flush:has(> .list) > .card-head { padding: 0; }
 .row .rm { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 .row > .g { min-width: 0; }
 @media (min-width: 600px) { .tabbar, .capsule { align-self: flex-start; width: auto; min-width: 360px; } }
@@ -4972,3 +4962,27 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 /* buttons inside a notice (a step the notice asks for): room above them, and they start at the notice's own edge, under the icon, not at the text (the icon is 1.25em wide and the gap is --s3), so a phone keeps its room (1.0.2, found by caddy) */
 .notice-text > .cluster { margin-top: var(--s3); margin-left: calc(-1.25em - var(--s3)); }
 .card .notice { font-size: var(--text-xs); }
+/* ---- part: Components/Card/Card.css ---- */
+/* Card: every rule whose subject is the card (.card as the rightmost compound selector) and its head (.card-head), in the order they had in legacy.css, with their at-rule contexts.
+   Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
+   The two definitions of `.card.flush` are folded (the later value wins).
+   Stays in Styles/legacy.css on purpose:
+   - the base rules `.card { ... }` (the frosted fill, its padding with the 900 px step and the one with --pad-card, the transition) and the list `.card, .panel, .empty, .timeline-card, .day { border: 0; box-shadow }`: `.delrow`
+     (same weight, later in the sheet) must keep winning over the card's base, so they keep their place before it.
+   - the lists that name the card among others: the user-select list, `.card, .panel, .empty, .timeline-card, .day { border: 0; box-shadow }` (it gives the card its flat edge and shadow), the forced-colors border list, the no-blur lists
+     `:is(.card, .delrow, .resbox, .block, .side)`.
+   - the density rules `:root[data-density="normal"|"compact"] .card.pad`: they have the same weight as the open variant's `padding-inline: 0` (`:root .card.v-open:is(...)`, the variants of cards and lists at the end of legacy.css, VariantTests)
+     and must stay before it; the variants themselves (`.card.v-flat|v-open|v-fill` and the page defaults `:root[data-cards=...] .card:not(...)`) stay with the list variants in legacy.css.
+   - rules whose subject is something inside a card: `.card .list`, `.card .empty`, `.card .grp-rows`, `.card.hero2 > .meter-row`, `.card.pad > :is(p, form, .muted):first-child`, `.page.narrow .card .form-actions`, `.page.narrow .card .btn`, `.card-head > .ct`.
+   - `.card .notice` is in Notice.css. */
+/* ---------- card ---------- */
+.card-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s2); }
+.card.flush > :is(.card-head, .ct) { padding: var(--s3) var(--s4) 0; }     /* a flush card's title keeps its room from the round edge (JulOS) */
+@media (min-width: 900px) { .card.flush > :is(.card-head, .ct) { padding: var(--s4) var(--s5) 0; } }
+.card.pad { padding: 12px 18px 14px; }
+.card.flush { padding: 0; overflow: hidden; }
+.card.hero2 { padding: 16px 18px 14px; }
+.els .el > .card, .els .el > .stack > .card { margin: 0; }
+.card.stack { gap: 0; }
+.card.flush:has(> .list) { padding: 8px 18px 10px; overflow: visible; }
+.card.flush:has(> .list) > .card-head { padding: 0; }
