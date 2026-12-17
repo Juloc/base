@@ -47,9 +47,10 @@ internal static class EventStreamWriter
         }
 
         // every write is bounded by the time the stream has left (and by one heartbeat): a client that stops reading cannot hold a blocked write past MaxSeconds (a socket buffer that is full blocks it, and a token that nobody cancels would wait for ever)
-        async Task Put(string text)
+        // the last frame (done or error) has the floor of its own: the stream's time may be over just then (stream.too_long), and with the rest of it (a millisecond) a busy moment would drop the frame that says why the stream ends
+        async Task Put(string text, bool last = false)
         {
-            var left = maxAge - Stopwatch.GetElapsedTime(started);
+            var left = last ? WriteFloor : maxAge - Stopwatch.GetElapsedTime(started);
             using var bound = CancellationTokenSource.CreateLinkedTokenSource(ct);
             bound.CancelAfter(Min(heartbeat > WriteFloor ? heartbeat : WriteFloor, left));          // one heartbeat (never less than a couple of seconds, so a slow moment is no fault), and never past the end of the stream
             try { await WriteAsync(response, text, bound.Token); }
@@ -93,7 +94,7 @@ internal static class EventStreamWriter
                     items++;
                     if (await EndReasonAsync() is { } ended) throw new EventStreamException(ended);
                 }
-                if (stream.SendDone) await Put(FrameOf(new SseEvent("done", "{\"items\":" + items.ToString(CultureInfo.InvariantCulture) + "}")));
+                if (stream.SendDone) await Put(FrameOf(new SseEvent("done", "{\"items\":" + items.ToString(CultureInfo.InvariantCulture) + "}")), last: true);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { outcome = "aborted"; }          // the client left (while waiting, or while a frame was written)
             catch (IOException) { outcome = "aborted"; }
@@ -105,7 +106,7 @@ internal static class EventStreamWriter
                 string data;
                 try { data = stream.ErrorData is { } shape ? shape(error) : JsonSerializer.Serialize(new ErrorBody(error.Code, error.Message, error.Fields), WebJson.Default.ErrorBody); }
                 catch { data = "{\"error\":\"stream.failed\",\"message\":\"The stream failed.\"}"; }          // the app's shaping of an error never ends the stream without one
-                try { await Put(FrameOf(new SseEvent("error", data))); }
+                try { await Put(FrameOf(new SseEvent("error", data)), last: true); }
                 catch (Exception w) when (w is OperationCanceledException or IOException) { outcome = "aborted"; }
             }
         }
