@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [finance, JulOS, todo]
+        app: [finance, JulOS, todo, docker-app]
         include:
           - app: JulOS                        # several projects reference the web part; this one is the app
             project: src/JulOS
@@ -82,6 +82,12 @@ jobs:
       - name: Walkthrough
         if: ${{ !cancelled() }}
         run: base/scripts/nightly.sh walk "$RUNNER_TEMP/report" "${{ matrix.app }}" "$PWD/${{ matrix.app }}/base/tools/walkthrough.sh"
+      - name: Flows (only when the app has flows/*.flow)
+        if: ${{ !cancelled() && hashFiles(format('{0}/flows/*.flow', matrix.app)) != '' }}
+        run: |
+          cd "${{ matrix.app }}"
+          FLOW_OUT="$RUNNER_TEMP/report/${{ matrix.app }}-flows" ../base/scripts/nightly.sh step "$RUNNER_TEMP/report" "${{ matrix.app }} flows" \
+            base/tools/walkthrough.sh --flows flows/*.flow
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -107,7 +113,7 @@ jobs:
         run: |
           code=0
           scripts/nightly.sh summary "$RUNNER_TEMP/report" "base check" base "base flows" \
-            "finance build" finance "JulOS build" JulOS "todo build" todo || code=$?
+            "finance build" finance "JulOS build" JulOS "todo build" todo "docker-app build" docker-app || code=$?
           cat "$RUNNER_TEMP/report/summary.md" >>"$GITHUB_STEP_SUMMARY"
           echo "::notice title=nightly::$(head -n 1 "$RUNNER_TEMP/report/summary.md")"
           exit "$code"
