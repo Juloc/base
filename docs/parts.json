@@ -7608,7 +7608,7 @@
     {
       "name": "SettingsLayout",
       "folder": "src/Base.Ui",
-      "purpose": "The settings areas beside the area's section (UI-12): on a wide screen a list of 320 px with the section (at most 720 px) beside it, the open area marked; on a…",
+      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
       "ids": [
         "settings-layout"
       ],
@@ -7617,7 +7617,7 @@
           "id": "settings-layout",
           "title": "Settings layout",
           "group": "Frame",
-          "purpose": "The settings areas beside the area's section (UI-12): on a wide screen a list of 320 px with the section (at most 720 px) beside it, the open area marked; on a…"
+          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
         }
       ],
       "variants": [],
