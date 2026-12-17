@@ -85,6 +85,14 @@ page-head-with-two-actions
 pager
 part-that-arrives-later
 passkey-button
+pattern-dialog-large
+pattern-dialog-small
+pattern-form
+pattern-item
+pattern-list
+pattern-settings
+pattern-settings-area
+pattern-setup
 period-stepper
 pill
 post-and-swap

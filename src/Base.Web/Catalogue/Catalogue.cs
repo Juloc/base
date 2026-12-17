@@ -230,12 +230,14 @@ internal sealed class CataloguePage : Page
     private string? _only;
     private string? _scheme;
     private bool _bare;
+    private bool _shell;
 
     public override ValueTask Load(PageContext c)
     {
         _only = c.Query("only");
         // ?bare=1 with an id that is an example: that example alone, for the frames of the single view; ?scheme= only light or dark, for that answer (anything else is dropped, nothing is echoed)
         _bare = c.Query("bare") == "1" && Catalogue.Entries.Any(e => e.Id == _only);
+        _shell = c.Query("shell") == "1" && (_only?.StartsWith("pattern-", StringComparison.Ordinal) ?? false);      // SPIKE: a pattern inside the shell, for the pictures
         _scheme = c.Query("scheme") is "light" or "dark" ? c.Query("scheme") : null;
         // a demo link of a part (a sort link) comes with from=<part>: it goes back to the part's anchor (decision 545)
         if (c.Query("from") is { } from && Catalogue.Back(from, _only) is var back && back != Catalogue.Path) c.Redirect(back);
@@ -258,6 +260,16 @@ internal sealed class CataloguePage : Page
         if (Catalogue.Entries.FirstOrDefault(e => e.Id == _only) is { } entry)
         {
             if (_bare) { page.Title("catalog.title").Alone(_scheme).Add(new ExampleAlone(entry)); return; }
+            if (_shell)
+            {
+                // SPIKE: the pattern inside the shell; its actions go to the top bar as a page does it (UI-30)
+                page.TitleOf(_only!.StartsWith("pattern-settings", StringComparison.Ordinal) ? "Settings" : _only == "pattern-list" ? "Things to remember" : _only == "pattern-item" ? "Water the plants" : _only == "pattern-form" ? "New thing" : _only == "pattern-setup" ? "Setup" : entry.Title);
+                if (_only is "pattern-form" or "pattern-setup") page.Layout("narrow stack");
+                var made = entry.Make();
+                if (made is IPatternBar bar) { page.Add(bar.Bar); bar.BarMoved = true; }
+                page.Add(made);
+                return;
+            }
             page.FramesSelf();       // the single view frames its own bare answer, and only the single view (SEC-02)
         }
         Whole(page);

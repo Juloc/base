@@ -493,6 +493,9 @@ public sealed class DialogCard(string titleKey, string closeHref, IComponent[] b
 
     internal string CloseHref => closeHref;
 
+    /// <summary>SPIKE (pattern "edit dialog"): a small dialog that is full screen on a phone like a large one, not a sheet from below (the class <c>full</c>). Edit dialogs set it; a question (Confirm) does not.</summary>
+    public bool FullOnPhone { get; init; }
+
     /// <summary>Words of the page that fill places of the title ("Delete {n} entries for good?"): a title that names the thing it is about (decision 485).</summary>
     public (string Name, string Value)[]? TitleValues { get; init; }
 
@@ -502,6 +505,7 @@ public sealed class DialogCard(string titleKey, string closeHref, IComponent[] b
         if (Over) { h.Open(Tag.Div); h.Class("sheet-scrim"u8); h.Close(Tag.Div); }
         h.Open(Tag.Dialog); h.Class("sheet"u8); if (!Over) h.Class("as-page"u8);
         if (size == 's') h.Class("size-s"u8); else if (size == 'l') h.Class("size-l"u8);
+        if (FullOnPhone) h.Class("full"u8);
         h.Set(Attr.AriaLabelledBy, "sheet-title"); h.Flag(Attr.Open);
         h.Open(Tag.Div); h.Class("sheet-head"u8);
         h.Open(Tag.H1); h.Class("sheet-title"u8); h.Set(Attr.Id, "sheet-title"); if (TitleValues is { } tv) h.T(titleKey, tv); else h.T(titleKey); h.Close(Tag.H1);
