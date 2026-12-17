@@ -4995,3 +4995,26 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .btn.busy { overflow: hidden; }
 .btn.busy::after { inset: 0; margin: auto; }
 .btn.sm.icon-only { width: 34px; }
+/* ---- part: Components/States/States.css ---- */
+/* SPIKE (UI plan step 5b, pictures only, never merged): one set of states, scoped under .states-after so the catalogue can show today's looks and the proposal side by side.
+   Only existing tokens; no new colour. */
+/* loading: whatever waits dims the same way, and a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner) */
+.states-after [aria-busy="true"] { opacity: 0.6; cursor: progress; pointer-events: none; transition: opacity 0.15s ease; }
+.states-after .st-skel { display: grid; gap: var(--s2); padding: var(--s2) 0; }
+@media (prefers-reduced-motion: reduce) { .states-after .skeleton { animation: none; } }
+/* empty: one EmptyState everywhere; where it sits in a small place (chart, feed, day) the same part is a little smaller */
+.states-after .st-compact .empty { padding: var(--s4); gap: var(--s2); }
+.states-after .st-compact .empty-mark { width: 40px; height: 40px; }
+.states-after .st-compact .empty-mark .icon { width: 22px; height: 22px; }
+.states-after .st-compact .empty-title { font-size: var(--text-m, 1rem); }
+.states-after .table-empty .empty, .states-after .card .empty { border: 0; background: none; box-shadow: none; }
+/* error: a line about one thing (a field, a job, a file, a part) is always the mark and the words in the danger colour; a block about the whole page or form is the danger notice */
+.states-after :is(.field-error, .job .job-error, .drop-error, .deferred-failed, .st-line-error) { display: flex; gap: 6px; align-items: flex-start; margin: 0; padding-inline: var(--s1); font: 500 var(--text-s)/1.4 var(--font); color: var(--danger); }
+.states-after :is(.field-error, .job-error, .drop-error, .deferred-failed, .st-line-error) .icon { flex: none; margin: 1px 0 0; width: 16px; height: 16px; }
+.states-after .st-line-error { align-items: center; }
+.states-after .st-line-error .btn { margin-inline-start: auto; }
+/* disabled: one look for everything that cannot be used now: the same fade, the same cursor, no hover, the label stays readable */
+.states-after :is(.btn, .input, .select, .textarea, .dd-button, .chip, .menu-item):is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.states-after .switch:has(input:disabled), .states-after .check:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.states-after .switch input:disabled + .sw, .states-after .check input:disabled::before, .states-after .check input:disabled::after { opacity: 1; }
+.states-after .menu-item[aria-disabled="true"]:hover { background: none; }
