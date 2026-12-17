@@ -604,13 +604,23 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             banner?.Write(ref b);      // "N of M done" for an administrator (decision 792)
             var acts = inDesk ? null : PageActions.Of(bars);
             // the way back is ONE, top left (UI-13): the page's own, or under the settings the settings (decision 488)
-            if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref ?? ShellFrame.SettingsBack(shell, path), body.ActionList, null, body.KeepsTitle) { Acts = acts }.Write(ref b);
+            var beside = shell.SettingsBeside && ShellFrame.InSettings(shell, path) && !body.Children.Any(c => c is SettingsLayout);
+            if (!body.NoHead) new PageHead(body.TitleKey, body.TitleText, body.SubKey, body.SubText, body.BackHref ?? (beside ? null : ShellFrame.SettingsBack(shell, path)), body.ActionList, null, body.KeepsTitle) { Acts = acts }.Write(ref b);
             else if (acts is not null) { b.Open(Tag.Div); b.Class("page-head"u8); b.Class("acts-only"u8); acts.WriteButtons(ref b, ShellFrame.PageMorePage, "page-acts"); b.Close(Tag.Div); }
             b.Open(Tag.Div); b.Class("page"u8); b.Class(body.LayoutClasses);
-            foreach (var c in body.Children)
+            if (beside)
+            {
+                // the settings beside their areas: the page's own content is the section (the settings page itself has none: the list, then what else the page wrote); a list the page wrote itself is not written twice
+                var rest = body.Children.Where(c => c is not ActionBar and not SettingsAreas).ToList();
+                var onSettings = ShellFrame.SettingsBack(shell, path) is null;
+                ShellFrame.SettingsBeside(ref b, shell, scope, path, onSettings ? null : new Many(rest));
+                if (onSettings) foreach (var c in rest) c.Write(ref b);
+            }
+            else foreach (var c in body.Children)
             {
                 if (c is ActionBar) continue;
-                if (c is SettingsAreas areas) ShellFrame.AreaList(ref b, shell, scope, areas.Parent);
+                if (c is SettingsLayout layout) ShellFrame.SettingsBeside(ref b, shell, scope, path, layout.Section);
+                else if (c is SettingsAreas areas) ShellFrame.AreaList(ref b, shell, scope, areas.Parent);
                 else c.Write(ref b);
             }
             b.Close(Tag.Div);

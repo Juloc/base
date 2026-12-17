@@ -210,6 +210,32 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task With_SettingsBeside_the_app_menu_stays_and_the_areas_stand_beside_the_page()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { SettingsBeside = true });
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 1);
+
+        var area = await Page(kit, "/settings/appearance", member);
+        Assert.DoesNotContain("nav-settings", area);
+        Assert.Contains("href=\"/overview\"", Regex.Match(area, """<nav class="nav" aria-label.*?</nav>""", RegexOptions.Singleline).Value);       // the app's own menu
+        Assert.Contains("<div class=\"settings-layout has-section\">", area);
+        var list = Regex.Match(area, """<nav class="area-list".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Matches("""<a class="area-item" href="/settings/appearance" aria-current="page">""", list);
+        Assert.Single(Regex.Matches(list, "aria-current=\"page\""));                  // only the area that holds the page
+        Assert.Matches("""<a class="nav-item" href="/settings" data-nav="/settings" aria-current="page">""", area);      // the settings place is marked in the app's menu
+        Assert.Contains("settings-back", area);                                       // the section's way back (hidden wide)
+
+        // the settings page itself: the list and no section; a list the page wrote is not written twice
+        var settings = await Page(kit, "/settings", member);
+        Assert.DoesNotContain("nav-settings", settings);
+        Assert.DoesNotContain("has-section", settings);
+        Assert.DoesNotContain("settings-section", settings);
+        Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
+    }
+
+    [Fact]
     public void The_address_of_a_place_may_carry_a_fragment_which_the_match_of_the_current_place_ignores()
     {
         Assert.True(ShellFrame.Fits("/bookings", "/bookings#today"));

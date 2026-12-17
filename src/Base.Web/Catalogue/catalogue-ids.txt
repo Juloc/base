@@ -104,6 +104,7 @@ secret-shown-once
 settings-group
 settings-group-in-error
 settings-groups-on-one-page
+settings-layout
 settings-under-one-form
 settings-with-a-placeholder
 short-date

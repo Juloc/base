@@ -87,6 +87,21 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Frame", "Settings layout", "The settings areas beside the area's section (UI-12): on a wide screen a list of 320 px with the section (at most 720 px) beside it, the open area marked; on a phone the list alone on the settings page, and on an area page only the section with a way back. An app sets ShellInfo.SettingsBeside once and the frame lays out every page under the settings, so the app's own side menu stays; a page does not use it itself. Here the markup is shown with made-up areas.", typeof(SettingsLayout))]
+    private static IComponent SettingsLayoutExample()
+    {
+        // show
+        static IComponent Area(string icon, string title, string sub, bool current = false)
+        {
+            var a = new El(Tag.A, new El(Tag.Span, new Icon(icon)).Class("area-mark"), new El(Tag.Span, new El(Tag.B, new T(title)), new El(Tag.Span, new T(sub))).Class("area-text"), new Icon(Ic.Right)).Class("area-item").Set(Attr.Href, "/base/catalog");
+            return current ? a.Set(Attr.AriaCurrent, "page") : a;
+        }
+        var list = new El(Tag.Nav, Area(Ic.Eye, "settings.appearance", "settings.sub.appearance", true), Area(Ic.Shield, "account.title", "settings.sub.account"), Area(Ic.Sliders, "install.title", "settings.sub.install")).Class("area-list");
+        var section = new El(Tag.Div, new El(Tag.Div, new LinkButton("/base/catalog", "common.back", ButtonKind.Quiet) { IconName = Ic.Left }).Class("settings-back"), new Card("settings.appearance", new Text("settings.sub.appearance"))).Class("settings-section");
+        return new El(Tag.Div, list, section).Class("settings-layout has-section");
+        // end
+    }
+
     [Example("Frame", "Capsule and tabs", "A bar of links to states (capsule) or to pages (tabs). The page says which one is current, so it works without script and after a reload.", typeof(Capsule), typeof(Tabs), typeof(NavLink))]
     private static IComponent CapsuleTabsExample()
     {
