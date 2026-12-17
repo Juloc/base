@@ -4487,6 +4487,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .shell-main { padding-top: var(--s5); }
   .shell-main .page-head { min-height: var(--touch); padding-right: calc(var(--touch) + var(--s2)); }
   .shell-main:not(:has(.page-head)) { padding-right: calc(var(--s6) + var(--touch)); }
+  /* the guided-setup banner stands above the page head, in the bell's row: it keeps the same room at its right as the head does */
+  .shell-main > .setup-banner { margin-right: calc(var(--touch) + var(--s2)); }
 }
 /* A6: a row that swipes sideways never ends in a hard cut: a soft edge, and room at the ends so the first and the last entry are clear of it */
 .shell-tabs.many .tabs-scroll { padding-inline: var(--s5); -webkit-mask-image: linear-gradient(90deg, transparent, black var(--s5), black calc(100% - var(--s5)), transparent); mask-image: linear-gradient(90deg, transparent, black var(--s5), black calc(100% - var(--s5)), transparent); }

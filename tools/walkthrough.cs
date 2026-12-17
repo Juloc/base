@@ -1292,6 +1292,33 @@ var skippedBehaviours = new List<string>();
         });
         await SetView(1440, 900);
 
+        // the bell stands at the top right of the page on a wide screen; the guided-setup banner above the page head keeps room for it (fixed: the bell lay over the banner's right end)
+        await Behave("the bell on a wide screen does not touch the setup banner or anything in it, nor the ⋮ of the page head (900 and 1440 px)", async expect =>
+        {
+            foreach (var w in new[] { 900, 1440 })
+            {
+                await SetView(w, 900);
+                await Open(address + startPath);
+                var r = await Q("""
+                    (() => {
+                      const bell = document.querySelector('.shell-head .head-bell'), banner = document.querySelector('.shell-main > .setup-banner');
+                      if (!bell || !banner) return { bell: !!bell, banner: !!banner };
+                      const box = e => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+                      const hit = (x, y) => x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b;
+                      const bb = box(bell), inside = [banner, ...banner.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && hit(bb, box(e)); }).map(e => e.tagName + '.' + e.className);
+                      const more = [...document.querySelectorAll('.shell-main .page-head button, .shell-main .page-head [aria-haspopup]')].filter(e => hit(bb, box(e))).length;
+                      return { bell: true, banner: true, inside, more };
+                    })()
+                    """);
+                expect(r?["bell"]?.GetValue<bool>() == true, $"{w} px: the page has no bell");
+                expect(r?["banner"]?.GetValue<bool>() == true, $"{w} px: the walkthrough's instance shows no setup banner, so the overlap cannot be checked");
+                if (r?["inside"] is not JsonArray inside) continue;
+                expect(inside.Count == 0, $"{w} px: the bell lies over the setup banner ({string.Join(", ", inside.Select(x => x?.ToString()))})");
+                expect(r["more"]!.GetValue<int>() == 0, $"{w} px: the bell lies over a button of the page head (the ⋮)");
+            }
+            await SetView(1440, 900);
+        });
+
         await BehaveOwn("a click anywhere on a row opens the entry's own page (wide)", async expect =>
         {
             await Open(address + "/");
