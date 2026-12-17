@@ -13,7 +13,6 @@ base|behaviour 'category picker: typing narrows the tree, no match says so (wide
 base|behaviour 'chart: the legend keys are buttons that hide and show a layer, the scale and th|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'chart: the tip with every value follows the pointer and the keys, and goes away|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'choosing rows: the explorer shows the boxes on wide, the action pill shows the|-|fails in the desk walk of 16 Dec; not looked into yet
-base|behaviour 'closing the active window gives the focus to the window below (wide)'|-|real desk focus bug, fix on fix/desk-focus-chip-wrap; off the list when merged
 base|behaviour 'day list: select lives in the action bar, the group without a date is last (wid|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'day list: the earlier days load in place through the part, the address stays, t|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'dropdown with search: same room, filter as you type, arrows, Enter, Escape, not|-|fails in the desk walk of 16 Dec; not looked into yet
@@ -23,7 +22,6 @@ base|behaviour 'live region: a write shows in the numbers without a reload and w
 base|behaviour 'several rows: shift and a click chooses the range, a right click on a chosen ro|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'the account: change password has an eye on both password fields'|-|fails in the desk walk of 16 Dec; not looked into yet
 base|behaviour 'the bar's button sends the chosen rows to the confirmation, a dialog over the l|-|fails in the desk walk of 16 Dec; not looked into yet
-base|behaviour 'with a window active, Tab keeps the keyboard focus inside that window (wide)'|-|real desk focus bug, fix on fix/desk-focus-chip-wrap; off the list when merged
 base|console: Framing 'http://127.0.0.1/' violates the following Content Security Policy direct|notifications-panel@tablet notifications-panel@tablet-dark notifications-panel@wide notifications-panel@wide-dark notifications-toast-id-1@tablet notifications-toast-id-1@tablet-dark notifications-toast-id-1@wide notifications-toast-id-1@wide-dark|desk walk: the notification parts are refused in a frame (frame-ancestors)
 base|console: Permissions policy violation: focus-without-user-activation is not allowed in thi|account-authenticator@tablet account-authenticator@tablet-dark account-authenticator@wide account-authenticator@wide-dark account-password@tablet account-password@tablet-dark account-password@wide account-password@wide-dark people-new@tablet people-new@tablet-dark people-new@wide people-new@wide-dark settings-access-tokens-new@tablet settings-access-tokens-new@tablet-dark settings-access-tokens-new@wide settings-access-tokens-new@wide-dark|desk walk: a form page in a desk window asks for the focus without a tap
 
@@ -31,4 +29,3 @@ base|console: Permissions policy violation: focus-without-user-activation is not
 finance|the layout jumped while loading|budgets-00000000-0000-7000-8000-000000000a01@tablet budgets-00000000-0000-7000-8000-000000000a01@tablet-dark|the budgets page jumps at tablet width (0.065); for the finance chat
 
 # JulOS
-JulOS|walk aborts: System.TimeoutException|-|a call to the browser gets no answer on one page and the whole walk stops; JulOS is not checked until then
