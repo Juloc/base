@@ -522,5 +522,5 @@ internal static class ToolDoor
     /// <summary>What the call asked of the database, in the header the pages use (the walkthrough and the tests read it; the door is counted like a service endpoint).</summary>
     private static void SetCounts(HttpContext ctx, RequestScope scope, int bytes) =>
         ctx.Response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
-            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}, rtrips={scope.Renewal.Trips}");
+            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}, rtrips={scope.Renewal.Trips}, ctrips={scope.Refill.Trips}");
 }
