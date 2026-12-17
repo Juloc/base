@@ -5,14 +5,16 @@ only against a throwaway instance, never against an installation with real data.
 
 ## The file
 
-One step per line, `# ` starts a comment. The example is `samples/StartApp/flows/edit-item.flow`.
+One step per line, `# ` starts a comment. The five examples in `samples/StartApp/flows/` are create-item, edit-item, delete-undo (delete and Undo), search-filter (search and "Only open") and settings-save (a setting saved and set back).
 
 | Step | What it does |
 |---|---|
 | `open /items/new` | opens that path of the app |
 | `fill Title = Milk` | the field with this label or accessible name; `yes` or `no` for a tick box; the text or value of an entry for a list; `2026-12-31` for a date |
 | `press Save` | clicks the button or link with this name (real mouse) |
+| `press key Enter` | presses Enter in the field the last `fill` used (a search field asks); no other key yet |
 | `expect text Entry added.` | the visible text of the page holds this (case does not matter) |
+| `expect no text Milk` | the visible text of the page does not hold this (waits up to 10 seconds for it to go) |
 | `expect url /items/*` | the path is this; `*` stands for one segment; with `?` the query counts too |
 
 Names are the whole label or button text, as the person's language shows them (the test account is English unless the
@@ -22,6 +24,10 @@ Every step waits up to 10 seconds for what it needs; a button that lies under so
 `${run}` is different on every run and width (put it into what a flow creates, so an earlier run cannot satisfy it).
 `${NAME}` is the environment variable `FLOW_NAME`. When the runner made the test account itself (with no second factor),
 `${user}` and `${password}` are there too. Passwords never go into a flow file.
+
+On a desk that shows the app's own places as windows (`DeskOptions.OwnPlaces`, decision 503; the start app with `--desk-demo`) an `open /x` leads to the desk and the page is in a frame: the steps then work in the front window's page, and `expect url` reads that frame's address. A frame of another origin cannot be read; there the desk page itself stays the one the steps see.
+
+A tick box or radio button that submits when it changes (a single choice of the category picker) takes the page away under the step: a gone element counts as done and the next step waits for the new page.
 
 A field or list the app draws itself (not a native `input`, `textarea` or `select`) cannot be filled.
 
@@ -33,6 +39,8 @@ tools/walkthrough.sh --flows samples/StartApp/flows/*.flow
 
 starts the app of this repository on a throwaway database, makes the test account, loads the walkthrough's seed rows, runs
 the flows and removes everything again (Docker and Chromium needed). In an app: `base/tools/walkthrough.sh --flows ...`.
+
+Without `WALK_PROJECT` the script takes the project in `src/` that uses Base.Web and is a program (`Sdk.Web` or `OutputType` Exe), never a library such as `App.Core`; of several, the one named like the repository folder (the order of folder names, and so the locale, plays no part).
 
 ```bash
 tools/flows.sh http://127.0.0.1:8080 first.flow second.flow
