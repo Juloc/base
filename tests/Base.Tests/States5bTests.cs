@@ -69,4 +69,16 @@ public class States5bTests
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
         Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
     }
+
+    [Fact]
+    public void A_live_feed_and_a_chart_take_the_apps_own_empty_sentence_in_place_of_the_bases()
+    {
+        var own = new EmptyState(Ic.Bell, "t.empty") { Compact = true };
+        var feed = R(new LiveFeed("t.label", []) { Empty = own });
+        Assert.Contains("Nothing here", feed);
+        Assert.DoesNotContain("No feed", feed);
+        var chart = R(new Chart("c", [new ChartSeries("A")], []) { Empty = own });
+        Assert.Contains("Nothing here", chart);
+        Assert.DoesNotContain("No chart", chart);
+    }
 }

@@ -196,7 +196,7 @@ public class Parts7bTests
     {
         var empty = Render(new Chart("c2", [new("A")], []) { TitleKey = "chart.total" });
         Assert.Contains("<div class=\"ch-empty\"><div class=\"empty compact\">", empty);
-        Assert.Contains("<p class=\"empty-title\">No data yet.</p>", empty);
+        Assert.Contains("<p class=\"empty-title\">No data for this period.</p>", empty);
         Assert.DoesNotContain("ch-layer", empty);
         Assert.DoesNotContain("<table", empty);
         Assert.Throws<ArgumentException>(() => Render(new Chart("c3", [new("A"), new("B")], [new ChartPoint("x", [1])])));
@@ -249,7 +249,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(new LiveFeed("feed.empty", Items) { TitleKey = "chart.total" }, uses: uses);
-        Assert.StartsWith("<section class=\"panel feed static\" aria-label=\"Nothing yet\">", html);
+        Assert.StartsWith("<section class=\"panel feed static\" aria-label=\"Nothing has happened yet.\">", html);
         Assert.Empty(uses.Files);
         Assert.DoesNotContain("live-dot", html);
         Assert.DoesNotContain("<button", html);
@@ -269,7 +269,7 @@ public class Parts7bTests
     public void A_feed_row_may_link_its_title_and_carry_a_mark_and_a_series_may_have_a_tone()
     {
         var html = Render(new LiveFeed("feed.empty", [new FeedItem("Host <a>", Href: "/hosts/1?x=1&y=2", MarkKey: "feed.empty")]));
-        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a> <span class=\"badge no\">Nothing yet</span></div>", html);
+        Assert.Contains("<div class=\"feed-title-line\"><a href=\"/hosts/1?x=1&amp;y=2\">Host &lt;a&gt;</a> <span class=\"badge no\">Nothing has happened yet.</span></div>", html);
         Assert.Throws<ArgumentException>(() => Render(new LiveFeed("feed.empty", [new FeedItem("x", Href: "javascript:alert(1)")])));
         ChartPoint[] points = [new("a", [1, 2]), new("b", [2, 3])];
         var chart = Render(new Chart("c1", [new ChartSeries("Ok", Tone: "ok"), new ChartSeries("Bad", Tone: "danger")], points));
@@ -300,7 +300,7 @@ public class Parts7bTests
         var uses = new PageUses();
         var html = Render(new LiveFeed("feed.empty", Items) { TitleKey = "chart.total", Stream = "/events?x=1&y=2", Max = 25 }, uses: uses);
         Assert.Equal(["c/LiveFeed.js"], uses.Files);
-        Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing yet\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
+        Assert.StartsWith("<b-feed class=\"panel feed\" role=\"region\" aria-label=\"Nothing has happened yet.\" data-stream=\"/events?x=1&amp;y=2\" data-max=\"25\" data-waiting=\"{n} new\" data-pause=\"Pause\" data-resume=\"Resume\"", html);
         Assert.Contains("<span class=\"live-dot\" aria-hidden=\"true\"></span>", html);
         Assert.Contains("class=\"btn sm quiet feed-toggle\" type=\"button\" aria-pressed=\"false\"", html);
         Assert.Equal(3, Regex.Matches(html, "<li class=\"feed-row\">").Count);
@@ -309,7 +309,7 @@ public class Parts7bTests
         // no rows: the empty line shows
         var empty = Render(new LiveFeed("feed.empty", []) { Stream = "/events" });
         Assert.Contains("<div class=\"feed-empty\"><div class=\"empty compact\">", empty);
-        Assert.Contains("<p class=\"empty-title\">Nothing yet</p>", empty);          // the one EmptyState, in its compact size (decision 810)
+        Assert.Contains("<p class=\"empty-title\">Nothing has happened yet.</p>", empty);          // the one EmptyState, in its compact size (decision 810)
     }
 
     [Fact]
@@ -325,12 +325,12 @@ public class Parts7bTests
     public void A_feed_row_takes_words_for_its_title_and_its_second_line_joined_with_a_separator_of_its_own()
     {
         var row = LiveFeed.Row(Real["en"], new FeedItem(Words.Join("; ", Words.Key("feed.empty"), Words.Data("<b>x</b>")), Sub: Words.Join(" / ", Words.Key("chart.total"), Words.Data("a\"b"), Words.Key("feed.tone.ok"))));
-        Assert.Contains("<div class=\"feed-title-line\">Nothing yet; &lt;b&gt;x&lt;/b&gt;</div>", row);
+        Assert.Contains("<div class=\"feed-title-line\">Nothing has happened yet.; &lt;b&gt;x&lt;/b&gt;</div>", row);
         Assert.DoesNotContain("<b>", row);
         Assert.Contains("Total / a&quot;b / OK</div>", row);
         Assert.Contains("<div class=\"feed-sub\">", row);
         // no separator given: the one of every list of words
-        Assert.Contains("<div class=\"feed-title-line\">Nothing yet · x</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Join(Words.Separator, Words.Key("feed.empty"), Words.Data("x")))));
+        Assert.Contains("<div class=\"feed-title-line\">Nothing has happened yet. · x</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Join(Words.Separator, Words.Key("feed.empty"), Words.Data("x")))));
     }
 
     [Fact]
@@ -341,7 +341,7 @@ public class Parts7bTests
         Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem(Words.Key("feed.empty"))));
         Assert.DoesNotContain("feed-sub", LiveFeed.Row(Real["en"], new FeedItem("x")));
         Assert.Contains("<div class=\"feed-sub\">y</div>", LiveFeed.Row(Real["en"], new FeedItem("x", Sub: "y")));
-        Assert.Contains("<div class=\"feed-sub\">Nothing yet</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Data("x"), Sub: Words.Key("feed.empty"))));
+        Assert.Contains("<div class=\"feed-sub\">Nothing has happened yet.</div>", LiveFeed.Row(Real["en"], new FeedItem(Words.Data("x"), Sub: Words.Key("feed.empty"))));
     }
 
     [Fact]
@@ -542,7 +542,7 @@ public class Parts7bTests
     public void A_day_list_without_rows_is_an_empty_state_and_a_part_that_continues_may_hold_none()
     {
         Assert.Contains("<div class=\"empty compact\">", Render(Days([])));
-        Assert.Contains("<p class=\"empty-title\">Nothing here yet.</p>", Render(Days([])));
+        Assert.Contains("<p class=\"empty-title\">Nothing planned for this day.</p>", Render(Days([])));
         Assert.Contains("class=\"empty\"", Render(new DayList<Spend>([], static r => r.Day, "chart.total", static (ref Html h, Spend r) => { }) { Empty = new EmptyState(Ic.Inbox, "chart.empty"), Today = Today }));
         Assert.Contains("<div class=\"day-fragment\"><div class=\"day-days\"></div></div>", Render(new DayList<Spend>([], static r => r.Day, "chart.total", static (ref Html h, Spend r) => { }) { Fragment = true, Today = Today }));
     }

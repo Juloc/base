@@ -163,6 +163,9 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
     /// <summary>What stands at the right of the title: tabs, a link bar.</summary>
     public IComponent? Actions { get; init; }
 
+    /// <summary>What stands in place of the plot when there is no value: the app's own sentence (an <see cref="EmptyState"/> with Compact), else the base's (decision 810).</summary>
+    public IComponent? Empty { get; init; }
+
     /// <summary>How a value is written (the legend, the guide numbers, the tip). Null: whole numbers or two decimals, in the language of the request.</summary>
     public Func<double, string>? Format { get; init; }
 
@@ -224,7 +227,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         // D6 (decision 425): a chart without a place says so with the compact EmptyState, not as an empty plot with its guides (decision 810)
         if (n == 0)
         {
-            h.Open(Tag.Div); h.Class("ch-empty"u8); new EmptyState(Ic.Activity, "chart.empty") { Compact = true }.Write(ref h); h.Close(Tag.Div);
+            h.Open(Tag.Div); h.Class("ch-empty"u8); (Empty ?? new EmptyState(Ic.Activity, "chart.empty") { Compact = true }).Write(ref h); h.Close(Tag.Div);
             h.Close(Tag.Figure);
             return;
         }

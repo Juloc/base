@@ -1547,6 +1547,11 @@
           "access": "init"
         },
         {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Format",
           "type": "Func<double, string>",
           "access": "init"
@@ -5319,6 +5324,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Empty",
+          "type": "IComponent",
+          "access": "init"
+        },
         {
           "name": "Max",
           "type": "int",
