@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **An AI chat can ask the parts over MCP (UI layer step 6b):** `tools/PartsMcp` is a read-only stdio MCP server for a developer's AI client (`dotnet run --project base/tools/PartsMcp`; no package, not part of any app's server or door) with `parts_find`, `part_get` and `tokens_find`, answering from the new generated `docs/parts.json` (`PartsJsonTests`, `PARTS_INDEX_WRITE=1`) and `docs/TOKENS.md`; nothing changes for a running app.
 - **The night runs an app's own flows:** every pilot app that has `flows/*.flow` has them run with base's runner at 375 and 1440 px, in the summary as `<app> flows`; docker-app joins the pilots.
 - **The bell no longer lies over the setup banner on a wide screen:** from 900 px the guided-setup banner above the page head keeps the same room at its right as the head does (`.shell-main > .setup-banner`, `margin-right`); the phone is unchanged.
 - **The phone's pill scrolls again (decision 806):** every place is a slot at its natural width and the row swipes sideways; the current place is scrolled into view at load; the "More" slot and its popover of decision 477 are gone (text `shell.tabs_more` removed); sign out in the ⋮ menu and on `/account`, and the "+" and "⋯" above the pill, stay.
