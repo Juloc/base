@@ -274,7 +274,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   background: var(--surface); color: var(--text); font-size: var(--text-m); font-weight: 500; line-height: 1.4; box-shadow: none;
   transition: border-color var(--dur) linear, box-shadow var(--dur) linear;
 }
-.textarea { padding-block: var(--s3); min-height: 96px; resize: vertical; }
+.textarea { padding-block: var(--s3); min-height: 96px; resize: none; }
 .input::placeholder, .textarea::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; border-color: var(--accent-ink); box-shadow: var(--ring), var(--shadow-field); }
 .field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { border-color: var(--danger); }

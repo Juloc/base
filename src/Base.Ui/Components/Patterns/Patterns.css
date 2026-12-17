@@ -26,6 +26,7 @@
 .sheet-foot .btn { min-width: 0; }
 @media (max-width: 599px) {
   .sheet.full::before { display: none; }
-  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-2); }
+  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-strong); box-shadow: 0 -8px 16px -8px oklch(from var(--shc) l c h / 0.3); position: relative; }
+  .sheet.full .sheet-body { padding-bottom: var(--s4); }
   .sheet-cols { gap: var(--s4); }
 }

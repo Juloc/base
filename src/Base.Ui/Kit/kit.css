@@ -276,7 +276,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   background: var(--surface); color: var(--text); font-size: var(--text-m); font-weight: 500; line-height: 1.4; box-shadow: none;
   transition: border-color var(--dur) linear, box-shadow var(--dur) linear;
 }
-.textarea { padding-block: var(--s3); min-height: 96px; resize: vertical; }
+.textarea { padding-block: var(--s3); min-height: 96px; resize: none; }
 .input::placeholder, .textarea::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; border-color: var(--accent-ink); box-shadow: var(--ring), var(--shadow-field); }
 .field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { border-color: var(--danger); }
@@ -5030,6 +5030,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .sheet-foot .btn { min-width: 0; }
 @media (max-width: 599px) {
   .sheet.full::before { display: none; }
-  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-2); }
+  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-strong); box-shadow: 0 -8px 16px -8px oklch(from var(--shc) l c h / 0.3); position: relative; }
+  .sheet.full .sheet-body { padding-bottom: var(--s4); }
   .sheet-cols { gap: var(--s4); }
 }
