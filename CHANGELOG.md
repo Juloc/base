@@ -6,6 +6,8 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **A dialog form answered with "Really?" shows it (decision 762):** `DialogHost.js` took the form's own card of the answer again and dropped the Really card (`form#really-form`) that stands after it, so the press seemed to do nothing; it now takes the Really card when the answer has one, and "Yes, do it" runs the step. A walkthrough behaviour holds it.
+- **A linked list row is named by its title:** `ListRow` with an `Href` now has `aria-labelledby` pointing at its title (`id` unique per row), so the link's name is the title at every width, no longer the whole row text (lead letter, wide-screen columns, tags). No look change.
 - **The night runs an app's own flows:** every pilot app that has `flows/*.flow` has them run with base's runner at 375 and 1440 px, in the summary as `<app> flows`; docker-app joins the pilots.
 - **The bell no longer lies over the setup banner on a wide screen:** from 900 px the guided-setup banner above the page head keeps the same room at its right as the head does (`.shell-main > .setup-banner`, `margin-right`); the phone is unchanged.
 - **The phone's pill scrolls again (decision 806):** every place is a slot at its natural width and the row swipes sideways; the current place is scrolled into view at load; the "More" slot and its popover of decision 477 are gone (text `shell.tabs_more` removed); sign out in the ⋮ menu and on `/account`, and the "+" and "⋯" above the pill, stay.

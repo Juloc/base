@@ -45,6 +45,7 @@ public class DialogHostTests
         Assert.DoesNotContain("document.write", host);
         Assert.Contains("import { dialogUrl } from './DialogUrl.js'", host);
         Assert.Contains("dialogUrl(href, location.href)", host);       // open(): no address of another origin is fetched
-        Assert.Contains("querySelector('dialog.sheet.as-page')", host);  // only the card is taken from an answer
+        Assert.Contains("querySelectorAll('dialog.sheet.as-page')", host);  // only the card is taken from an answer
+        Assert.Contains("querySelector('dialog.sheet:has(form#really-form)')", host);  // and the Really card of decision 762 first, not the page's own card again
     }
 }
