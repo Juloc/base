@@ -25,32 +25,6 @@ public class States5bTests
     private sealed record Day(DateOnly At);
 
     [Fact]
-    public void A_disabled_chip_and_menu_item_say_so_and_have_no_address()
-    {
-        var chips = R(new Chips("t.label", new Chip("/x", "t.a"), new Chip("/y", "t.a", Disabled: true)));
-        Assert.Contains("<a class=\"chip\" href=\"/x\">Alpha</a>", chips);
-        Assert.Contains("<a class=\"chip\" aria-disabled=\"true\">Alpha</a>", chips);
-        Assert.DoesNotContain("/y", chips);
-
-        var menu = R(new Menu("t.label", MenuItem.Link("t.open", "/open"), MenuItem.Link("t.export", "/export").Off(), MenuItem.Post("t.export", "/post").Off()));
-        Assert.Contains("href=\"/open\"", menu);
-        Assert.Contains("<a class=\"menu-item\" aria-disabled=\"true\">", menu);
-        Assert.DoesNotContain("/export", menu);
-        Assert.Matches("<button class=\"menu-item\" type=\"submit\" disabled>", menu);
-    }
-
-
-    [Fact]
-    public void A_notification_panel_waits_as_a_skeleton_not_as_a_pulsing_line()
-    {
-        var buffer = new ArrayBufferWriter<byte>();
-        var h = new Html(buffer, HtmlWriterTests.Texts(("notif.loading", "Loading"), ("notif.none", "None"), ("notif.none_text", "Nothing"), ("notif.open", "Open")), "token");
-        DeskPanel.Write(ref h, 0);
-        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
-        Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
-    }
-
-    [Fact]
     public void An_empty_table_day_list_and_live_feed_write_the_EmptyState()
     {
         var table = R(new Table<Row>([], [new("t.name", static (ref Html h, Row r) => h.Text(r.Name))], "t.empty"));
@@ -69,5 +43,30 @@ public class States5bTests
 
         Assert.Contains("<div class=\"ch-empty\"><div class=\"empty compact\">", R(new Chart("c", [new ChartSeries("A")], [])));
         Assert.Contains("<div class=\"spark-empty\"><div class=\"empty compact\">", R(new Spark([])));
+    }
+
+    [Fact]
+    public void A_disabled_chip_and_menu_item_say_so_and_have_no_address()
+    {
+        var chips = R(new Chips("t.label", new Chip("/x", "t.a"), new Chip("/y", "t.a", Disabled: true)));
+        Assert.Contains("<a class=\"chip\" href=\"/x\">Alpha</a>", chips);
+        Assert.Contains("<a class=\"chip\" aria-disabled=\"true\">Alpha</a>", chips);
+        Assert.DoesNotContain("/y", chips);
+
+        var menu = R(new Menu("t.label", MenuItem.Link("t.open", "/open"), MenuItem.Link("t.export", "/export").Off(), MenuItem.Post("t.export", "/post").Off()));
+        Assert.Contains("href=\"/open\"", menu);
+        Assert.Contains("<a class=\"menu-item\" aria-disabled=\"true\">", menu);
+        Assert.DoesNotContain("/export", menu);
+        Assert.Matches("<button class=\"menu-item\" type=\"submit\" disabled>", menu);
+    }
+
+    [Fact]
+    public void A_notification_panel_waits_as_a_skeleton_not_as_a_pulsing_line()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(("notif.loading", "Loading"), ("notif.none", "None"), ("notif.none_text", "Nothing"), ("notif.open", "Open")), "token");
+        DeskPanel.Write(ref h, 0);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
     }
 }

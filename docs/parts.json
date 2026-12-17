@@ -1495,13 +1495,20 @@
     {
       "name": "Chart",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
       "ids": [
+        "state-empty",
         "chart",
         "chart-bars",
         "chart-horizontal-bars"
       ],
       "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
         {
           "id": "chart",
           "title": "Chart",
@@ -1866,7 +1873,8 @@
       "purpose": "Chips with ShowLabel write their group's label in front (for a bar with several groups), and a chip's Count stands small after its words, also for words from d…",
       "ids": [
         "chips-with-a-label-and-numbers",
-        "chips"
+        "chips",
+        "state-disabled"
       ],
       "entries": [
         {
@@ -1880,6 +1888,12 @@
           "title": "Chips",
           "group": "Lists",
           "purpose": "A row of filter chips."
+        },
+        {
+          "id": "state-disabled",
+          "title": "State disabled",
+          "group": "Messages",
+          "purpose": "Everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap, with its label still readable: buttons, fields, switc…"
         }
       ],
       "variants": [],
@@ -2857,11 +2871,18 @@
     {
       "name": "Deferred",
       "folder": "src/Base.Ui/Components/Deferred",
-      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…",
+      "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…",
       "ids": [
+        "state-loading",
         "part-that-arrives-later"
       ],
       "entries": [
+        {
+          "id": "state-loading",
+          "title": "State loading",
+          "group": "Messages",
+          "purpose": "Whatever waits looks the same: a button shows its spinner, a place that waits for content is a skeleton (never a pulsing line of text or a bare spinner), and a…"
+        },
         {
           "id": "part-that-arrives-later",
           "title": "Part that arrives later",
@@ -3362,7 +3383,8 @@
       "folder": "src/Base.Ui",
       "purpose": "What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02).",
       "ids": [
-        "empty-state"
+        "empty-state",
+        "state-empty"
       ],
       "entries": [
         {
@@ -3370,6 +3392,12 @@
           "title": "Empty state",
           "group": "Lists",
           "purpose": "What a list shows when there is nothing yet: what belongs here and the first step as a link (LIST-02)."
+        },
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
         }
       ],
       "variants": [],
@@ -3396,7 +3424,8 @@
       "folder": "src/Base.Ui",
       "purpose": "The card of an error page, here for 404, 429 and 500.",
       "ids": [
-        "error-card"
+        "error-card",
+        "state-error"
       ],
       "entries": [
         {
@@ -3404,6 +3433,12 @@
           "title": "Error card",
           "group": "Messages",
           "purpose": "The card of an error page, here for 404, 429 and 500."
+        },
+        {
+          "id": "state-error",
+          "title": "State error",
+          "group": "Messages",
+          "purpose": "A problem with one thing (a field, a job, a file, a part that did not load) is the warning mark and the words in the danger colour, with Try again on the same…"
         }
       ],
       "variants": [],
@@ -5261,11 +5296,18 @@
     {
       "name": "LiveFeed",
       "folder": "src/Base.Ui/Components/LiveFeed",
-      "purpose": "Rows with a colour dot, the newest first.",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
       "ids": [
+        "state-empty",
         "live-feed"
       ],
       "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
         {
           "id": "live-feed",
           "title": "Live feed",
@@ -5477,7 +5519,8 @@
       "folder": "src/Base.Ui/Components/Menu",
       "purpose": "A small menu at a button.",
       "ids": [
-        "menu"
+        "menu",
+        "state-disabled"
       ],
       "entries": [
         {
@@ -5485,6 +5528,12 @@
           "title": "Menu",
           "group": "Actions",
           "purpose": "A small menu at a button."
+        },
+        {
+          "id": "state-disabled",
+          "title": "State disabled",
+          "group": "Messages",
+          "purpose": "Everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap, with its label still readable: buttons, fields, switc…"
         }
       ],
       "variants": [
@@ -6068,7 +6117,8 @@
       "purpose": "A notice in the body of a dialog, above its foot, with buttons of its own, and a foot with a start and an end side.",
       "ids": [
         "dialog-with-a-notice",
-        "notices-and-badges"
+        "notices-and-badges",
+        "state-error"
       ],
       "entries": [
         {
@@ -6082,6 +6132,12 @@
           "title": "Notices and badges",
           "group": "Messages",
           "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once)."
+        },
+        {
+          "id": "state-error",
+          "title": "State error",
+          "group": "Messages",
+          "purpose": "A problem with one thing (a field, a job, a file, a part that did not load) is the warning mark and the words in the danger colour, with Try again on the same…"
         }
       ],
       "variants": [
@@ -7710,11 +7766,18 @@
     {
       "name": "Spark",
       "folder": "src/Base.Ui/Components/Spark",
-      "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
       "ids": [
+        "state-empty",
         "ring--meter-and-spark"
       ],
       "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        },
         {
           "id": "ring--meter-and-spark",
           "title": "Ring, meter and spark",
@@ -8268,7 +8331,8 @@
         "table-with-a-line-of-its-own-on-a-phone",
         "table-with-detail",
         "table-with-a-switch",
-        "explorer-table"
+        "explorer-table",
+        "state-empty"
       ],
       "entries": [
         {
@@ -8312,6 +8376,12 @@
           "title": "Explorer table",
           "group": "Lists",
           "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
+        },
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
         }
       ],
       "variants": [
