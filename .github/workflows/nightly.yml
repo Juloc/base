@@ -8,9 +8,8 @@ on:
     - cron: '0 1 * * *'
   workflow_dispatch:
   push:
-    # each night at about 01:00 UTC the coordinator pushes dev's head here, so the night runs while this file is not yet on main;
-    # claude/nightly-7bce84 is the trial of this file and goes before the merge
-    branches: [nightly-run, claude/nightly-7bce84]
+    # each night at about 01:00 UTC the coordinator pushes dev's head here, so the night runs while this file is not yet on main
+    branches: [nightly-run]
 
 permissions:
   contents: read

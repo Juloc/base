@@ -1,4 +1,5 @@
 # The baseline of known hard faults (scripts/nightly.sh says how a line reads). Taken from the trial run of 16 Dec. This list only shrinks.
+# baseline of the night, 17 Dec (scripts/nightly.sh looks for this line: what its commit did not have is red)
 # app|kind|page@view ...|why it is here
 
 # base
