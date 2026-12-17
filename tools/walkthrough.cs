@@ -2146,6 +2146,14 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             case "fill":
                 await Fill1(name, value);
                 break;
+            case "press key":
+                // the key goes to the field that has the focus (the one the last fill used); Enter in a search field asks
+                inflight.Clear(); Touch();
+                if (name != "Enter") throw new InvalidOperationException("only the key Enter is known");
+                await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyDown", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13, ["text"] = "\r" });
+                await cdp.Send("Input.dispatchKeyEvent", new JsonObject { ["type"] = "keyUp", ["key"] = "Enter", ["code"] = "Enter", ["windowsVirtualKeyCode"] = 13 });
+                await Settle();
+                break;
             case "press":
                 await Find("button", name);
                 inflight.Clear(); Touch();
@@ -2155,6 +2163,10 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             case "expect text":
                 if (!await Wait($"document.body && document.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
                     throw new InvalidOperationException($"the text is not on the page {await Eval("location.pathname + location.search")}");
+                break;
+            case "expect no text":
+                if (!await Wait($"document.body && !document.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
+                    throw new InvalidOperationException($"the text is still on the page {await Eval("location.pathname + location.search")}");
                 break;
             case "expect url":
                 // the path (with the query when the step names one); * stands for one segment
@@ -2315,8 +2327,8 @@ static Flow ReadFlow(string name, IEnumerable<string> lines)
         number++;
         var line = raw.Trim();
         if (line.Length == 0 || line == "#" || line.StartsWith("# ", StringComparison.Ordinal)) continue;
-        var verb = new[] { "open", "fill", "press", "expect text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
-            ?? throw new FormatException($"line {number} is no step (open, fill, press, expect text, expect url): {line}");
+        var verb = new[] { "open", "fill", "press key", "press", "expect text", "expect no text", "expect url" }.FirstOrDefault(v => line.StartsWith(v + " ", StringComparison.Ordinal))
+            ?? throw new FormatException($"line {number} is no step (open, fill, press, press key, expect text, expect no text, expect url): {line}");
         var rest = line[(verb.Length + 1)..].Trim();
         var value = "";
         if (verb == "fill")
