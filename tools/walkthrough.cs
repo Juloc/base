@@ -511,6 +511,19 @@ var skippedBehaviours = new List<string>();
                     }
                     if (found) clipped.push(found);
                   }
+                  // the side menu (aside.side, wide only) is a scroller on the vertical axis, so the loop above does not see a part that runs out of it to the right: nothing in it is wider than it (reported, never blocking)
+                  for (const side of document.querySelectorAll('aside.side')) {
+                    const sb = side.getBoundingClientRect();
+                    if (sb.width === 0 || clipped.length >= 8) continue;
+                    const sideOut = [];
+                    for (const e of side.querySelectorAll('*')) {
+                      if (e.closest('svg, template, [hidden], [popover]:not(:popover-open), .sr-only')) continue;
+                      const q = e.getBoundingClientRect(); if (q.width === 0 || q.height === 0) continue;
+                      if (q.right - sb.right > 1.5 || sb.left - q.left > 1.5 || e.scrollWidth - e.clientWidth > 1.5 && getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && e.matches('a, button')) sideOut.push(nameOf(e) + ' out of aside.side by ' + Math.round(Math.max(q.right - sb.right, e.scrollWidth - e.clientWidth)));
+                    }
+                    if (side.scrollWidth - side.clientWidth > 1.5) sideOut.unshift('aside.side scrolls sideways by ' + Math.round(side.scrollWidth - side.clientWidth));
+                    clipped.push(...sideOut.slice(0, 3));
+                  }
                   // look check, buttons with a text: the text stays on ONE line and the icon sits on the line of the text (a grid made the icon stand above the text once). Reported, never blocking.
                   const textBtn = [];
                   for (const e of document.body.querySelectorAll('button, a.btn, .btn, .chip')) {
