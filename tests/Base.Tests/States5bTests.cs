@@ -38,4 +38,15 @@ public class States5bTests
         Assert.DoesNotContain("/export", menu);
         Assert.Matches("<button class=\"menu-item\" type=\"submit\" disabled>", menu);
     }
+
+
+    [Fact]
+    public void A_notification_panel_waits_as_a_skeleton_not_as_a_pulsing_line()
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        var h = new Html(buffer, HtmlWriterTests.Texts(("notif.loading", "Loading"), ("notif.none", "None"), ("notif.none_text", "Nothing"), ("notif.open", "Open")), "token");
+        DeskPanel.Write(ref h, 0);
+        var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
+        Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
+    }
 }

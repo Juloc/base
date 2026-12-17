@@ -587,8 +587,8 @@ body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--p
 .empty-mark .icon { width: 28px; height: 28px; }
 .empty-title { font: 500 var(--text-l)/1.3 var(--font-head); letter-spacing: -0.015em; }
 .empty-text { color: var(--text-2); max-width: 44ch; }
-.spinner { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent-ink); animation: spin 0.7s linear infinite; }
-.loading { display: grid; place-items: center; padding: var(--s7); }
+.loading, .notice-loading { display: grid; gap: var(--s2); padding: var(--s2) 0; }     /* a place that waits for content is a skeleton, never a bare spinner or a pulsing line of text (decision 810); the old block .loading > .spinner is one bar of it */
+.loading .spinner { height: 14px; border-radius: var(--r-xs); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 .skeleton { display: block; height: 14px; border-radius: var(--r-xs); background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 .skeleton.title { height: 20px; width: 40%; }
 .skeleton.short { width: 60%; }
@@ -2916,7 +2916,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 
 /* ---- bars and tracks that must show: the empty part is a soft tint of the colour ---- */
 .steps i { background: var(--track); }
-.spinner { border-color: var(--track); border-top-color: var(--accent-ink); }
 .dial { background: conic-gradient(var(--ring-c) calc(var(--ring-p) * 1%), var(--track) 0); }
 .drop { border: 0; background: var(--accent-soft); box-shadow: none; }
 .drop.over { background: color-mix(in oklab, var(--accent-ink) 20%, transparent); }
@@ -4411,11 +4410,7 @@ a.notice-title:hover { text-decoration: underline; }
 .notice-acts { display: flex; flex: none; gap: 2px; }
 .notice-acts form, .notice-bulk form { display: contents; }
 .notice-summary { margin: 0 0 var(--s2); color: var(--text-2); font-size: var(--text-s); }
-.notice-loading { margin: 0 0 var(--s2); color: var(--text-2); font-size: var(--text-s); animation: notice-pulse 1.2s ease-in-out infinite; }
 .notice-loading[hidden] { display: none; }
-.notice-panel[aria-busy="true"] { opacity: 0.6; transition: opacity 0.15s ease; }
-@keyframes notice-pulse { 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .notice-loading { animation: none; } }
 .d-notices .notice-list { gap: var(--s2); }
 .d-notices .notice-item { background: color-mix(in oklab, var(--text) 6%, transparent); }
 .d-notices .notice-item.warn { background: var(--warn-soft); }
