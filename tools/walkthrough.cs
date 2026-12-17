@@ -123,6 +123,19 @@ var styleDir = Environment.GetEnvironmentVariable("WALK_STYLES") is { Length: > 
 var views = pictures.Count > 0
     ? new (string Name, int Width, int Height, bool Dark, int Scale)[] { ("phone-light", 375, 812, false, 2), ("phone-dark", 375, 812, true, 2), ("wide-light", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1) }
     : [("phone", 375, 812, false, 1), ("phone-dark", 375, 812, true, 1), ("tablet", 820, 1180, false, 1), ("tablet-dark", 820, 1180, true, 1), ("wide", 1440, 900, false, 1), ("wide-dark", 1440, 900, true, 1)];
+// WALK_LANG=<code> (the night's German walk): the person's language is set to it and the pages are walked in it; WALK_LONG=1 (the night's long-text walk): after each page has loaded, every visible text is
+// made about 40 % longer by script (see Lengthen); WALK_VIEWS=<name,name> keeps only these views (phone, phone-dark, tablet, tablet-dark, wide, wide-dark). In these modes only the pages are walked, with script, without the server-time
+// measuring and without the behaviours (they are written for English texts); what they look at is the same as in the normal walk, plus raw text keys and text that is cut off.
+var walkLang = Environment.GetEnvironmentVariable("WALK_LANG") is { Length: >= 2 and <= 3 } wl && wl.All(char.IsAsciiLetterLower) ? wl : null;
+var walkLong = Environment.GetEnvironmentVariable("WALK_LONG") == "1";
+var walkVariant = walkLang is not null || walkLong;
+if (Environment.GetEnvironmentVariable("WALK_VIEWS") is { Length: > 0 } viewNames)
+{
+    var keep = viewNames.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    views = views.Where(v => keep.Contains(v.Name)).ToArray();
+}
+// the text keys of the app and the base (walkthrough.sh writes them from every Texts/en.txt): a dotted word of a page that is one of them is a text that was not looked up
+var textKeys = Environment.GetEnvironmentVariable("WALK_KEYFILE") is { Length: > 0 } keyFile && File.Exists(keyFile) ? File.ReadAllLines(keyFile).Where(k => k.Contains('.')).ToHashSet(StringComparer.Ordinal) : new HashSet<string>();
 var timings = new List<Timing>();
 var measuredParts = new HashSet<string>();
 var behaviours = new List<(string Name, string? Fault)>();
@@ -230,6 +243,8 @@ try
         ["source"] = "window.__shift = 0; window.__shiftInfo = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__shift += e.value; window.__shiftInfo.push(Math.round(e.startTime) + 'ms ' + e.value.toFixed(3) + ' ' + (e.sources || []).map((s) => ((s.node && (s.node.nodeName + '.' + (s.node.className || ''))) || '?') + '(' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y) + ' h' + Math.round(s.previousRect.height) + '>' + Math.round(s.currentRect.height) + ')').join(',')); } }).observe({ type: 'layout-shift', buffered: true }); } catch (e) {}",
     });
 
+    // the door pages of nobody follow the browser's language
+    if (walkLang is not null) await cdp.Send("Network.setExtraHTTPHeaders", new JsonObject { ["headers"] = new JsonObject { ["Accept-Language"] = walkLang } });
     if (flowMode) return await RunFlowsAsync();
 
     var note = "";
@@ -269,6 +284,9 @@ var skippedBehaviours = new List<string>();
         foreach (var x in r.TextButtons.Distinct()) Fault($"look: button {x} (report only)");
         foreach (var x in r.Clipped.Distinct()) Fault($"look: {x} px (cut or drawn over a corner; report only)");
         foreach (var x in r.Touching.Distinct()) Fault($"{x} (KIT-06)");
+        foreach (var x in r.RawKeys.Distinct()) Fault($"shows the raw text key '{x}' (a text that was not looked up)");
+        if (r.WrongLanguage is { } lang) Fault($"the page is not in the language asked for (html lang={lang}, wanted {walkLang})");
+        foreach (var x in r.CutText.Distinct()) Fault($"look: text {x} (report only)");
         if (r.BadRows.Count > 0) Fault($"{r.BadRows.Count} explorer row(s) are {string.Join("/", r.BadRows.Distinct().Order())} px high, not 32 to 36 (UI-17)");
         foreach (var b in r.ButtonsWithoutIcon.Distinct()) Fault($"the button '{b}' in an action row has no icon at its start (KIT-03)");
         foreach (var x in r.Console.Distinct()) Fault("console: " + x);
@@ -388,6 +406,74 @@ var skippedBehaviours = new List<string>();
         await Rest(began, 500);
     }
 
+    // ---- the language and long-text walks (WALK_LANG, WALK_LONG): kept apart from the walk above ----
+
+    // the person's language, posted as the menu's own form posts it; a door page of nobody follows the browser's language
+    async Task SetWalkLanguage()
+    {
+        var status = await Eval("fetch('/preferences', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Base': '1' }, body: 'lang=" + walkLang + "&next=/' }).then((r) => r.status)");
+        Console.WriteLine($"language: the person's language set to {walkLang} (answer {status})");
+    }
+
+    // every visible text about 40 % longer (the German word that is half as long again, the French sentence): a word of one word is glued to its own beginning (a long compound cannot wrap), a text of several words repeats its words.
+    // Done after the page has loaded, in the browser only: no page, no text file and no server of any app knows of it, so it cannot reach a person.
+    async Task Lengthen() => await Eval("""
+        (() => {
+          const nodes = [], tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
+          for (const n of nodes) {
+            const p = n.parentElement;
+            if (!p || p.closest('script, style, template, noscript, textarea, code, pre, kbd, samp, svg, select, .sr-only, [hidden]')) continue;
+            const s = n.data.trim();
+            if (s.length < 3 || !/\p{L}{2}/u.test(s) || /^[\p{N}\s.,:;%\/+-]+$/u.test(s)) continue;
+            const extra = Math.ceil(s.length * 0.4), words = s.split(/\s+/);
+            let add = '';
+            if (words.length === 1) add = s.slice(0, extra);
+            else for (let i = 0; add.length < extra; i++) add += ' ' + words[i % words.length];
+            n.data = n.data.replace(s, s + add);
+          }
+          return nodes.length;
+        })()
+        """);
+
+    // what the walk of a language or of long texts looks at besides the normal checks: words that are text keys, the page's language, and text that is cut off or runs out of its box
+    async Task ExtraChecks(View r)
+    {
+        var e = JsonNode.Parse(await Eval("""
+            JSON.stringify((() => {
+              const skip = 'script, style, template, noscript, code, pre, kbd, samp, svg, textarea, [hidden], .sr-only';
+              const words = new Set(), tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+                if (n.parentElement && !n.parentElement.closest(skip) && /^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)+$/.test(n.data.trim())) words.add(n.data.trim());
+              }
+              for (const a of document.body.querySelectorAll('[placeholder], [title], [aria-label], [alt]'))
+                for (const k of ['placeholder', 'title', 'aria-label', 'alt']) { const v = a.getAttribute(k); if (v && /^[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)+$/.test(v.trim())) words.add(v.trim()); }
+              const nameOf = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + [...e.classList].slice(0, 2).map((c) => '.' + c).join('');
+              const cut = [];
+              for (const e of document.body.querySelectorAll('*')) {
+                if (cut.length >= 8) break;
+                if (e.closest('template, svg, [hidden], [inert], dialog:not([open]), .sr-only, [popover]:not(:popover-open), script, style') || ['INPUT', 'SELECT', 'TEXTAREA', 'OPTION'].includes(e.tagName)) continue;
+                if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim().length > 1)) continue;
+                const cs = getComputedStyle(e);
+                if (cs.visibility === 'hidden' || cs.display === 'none' || cs.display === 'contents' || e.clientWidth <= 4 || e.getBoundingClientRect().height === 0) continue;
+                const label = e.matches('button, a.btn, .btn, .chip, .badge, .schip, .tab, .pill, [role=button], summary');
+                const word = '"' + e.textContent.trim().replace(/\s+/g, ' ').slice(0, 24) + '"';
+                const ox = cs.overflowX, oy = cs.overflowY, clipX = ox === 'hidden' || ox === 'clip', clipY = oy === 'hidden' || oy === 'clip';
+                if (e.scrollWidth - e.clientWidth > 3) {          // 1 to 3 px is the overhang of an icon or a glyph, not text out of its box
+                  if (ox === 'visible') cut.push(nameOf(e) + ' ' + word + ' runs out of its box by ' + Math.round(e.scrollWidth - e.clientWidth) + ' px (' + e.scrollWidth + ' in ' + e.clientWidth + ')');
+                  else if (clipX && cs.textOverflow !== 'ellipsis') cut.push(nameOf(e) + ' ' + word + ' is cut off without an ellipsis (' + e.scrollWidth + ' in ' + e.clientWidth + ' px)');
+                  else if (clipX && label) cut.push(nameOf(e) + ' ' + word + ': the label ends in an ellipsis');
+                } else if (clipY && e.scrollHeight - e.clientHeight > 1.5 && !(cs.webkitLineClamp && cs.webkitLineClamp !== 'none') && cs.maxHeight === 'none')
+                  cut.push(nameOf(e) + ' ' + word + ' is cut off at the bottom by ' + Math.round(e.scrollHeight - e.clientHeight) + ' px');
+              }
+              return { words: [...words].slice(0, 200), cut, lang: document.documentElement.lang };
+            })())
+            """))!;
+        r.RawKeys.AddRange(e["words"]!.AsArray().Select(n => (string)n!).Where(textKeys.Contains));
+        r.CutText.AddRange(e["cut"]!.AsArray().Select(n => (string)n!));
+        if (walkLang is not null && r.Expect == 200 && (string?)e["lang"] != walkLang) r.WrongLanguage = (string?)e["lang"];
+    }
+
     async Task Visit(string page, string path, (string Name, int Width, int Height, bool Dark, int Scale) view, bool script = true, int expect = 200)
     {
         var r = new View(page, view.Name, view.Width) { Script = script, Expect = expect };
@@ -405,6 +491,7 @@ var skippedBehaviours = new List<string>();
             await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = view.Dark ? "dark" : "light" }) });
             current = r;
             r.LoadMs = await Open(address + path);
+            if (walkLong && script && !r.Failed) await Lengthen();
             var m = JsonNode.Parse(await Eval("""
                 (() => {
                   const w = window.innerWidth, d = document.documentElement;
@@ -608,6 +695,7 @@ var skippedBehaviours = new List<string>();
             r.DeferredFailed = (int)m["deferred"]!["failed"]!;
             r.DeferredNoLink = (int)m["deferred"]!["noLink"]!;
             r.DeferredAddresses.AddRange(m["deferred"]!["srcs"]!.AsArray().Select(n => (string)n!));
+            await ExtraChecks(r);
             // the picture shows the whole page: the window grows to its height first, so what is fixed to the window (the bar, the pill) stands at the end;
             // a README picture shows the window as a person sees it
             if ((pictures.Count == 0 || fullPage) && takePicture)
@@ -676,6 +764,9 @@ var skippedBehaviours = new List<string>();
                     if (!await prepare(size == "phone")) continue;
                     var prepared = Stopwatch.GetElapsedTime(began);
                     await StyleDump(Path.Combine(folder, $"{name}-{size}-{(dark ? "dark" : "light")}.txt"));
+                    // WALK_STYLE_SHOTS=1 (style-diff.sh --approved): a picture of the case beside its dump, to show a case that differs
+                    if (Environment.GetEnvironmentVariable("WALK_STYLE_SHOTS") == "1")
+                        File.WriteAllBytes(Path.Combine(folder, $"{name}-{size}-{(dark ? "dark" : "light")}.png"), Convert.FromBase64String((string)(await cdp.Send("Page.captureScreenshot", new JsonObject { ["format"] = "png", ["optimizeForSpeed"] = true }))!["data"]!));
                     Console.WriteLine($"style: {name} {size} {(dark ? "dark" : "light")} (page {prepared.TotalMilliseconds:0} ms, dump {Stopwatch.GetElapsedTime(began).TotalMilliseconds - prepared.TotalMilliseconds:0} ms)");
                 }
             }
@@ -794,7 +885,7 @@ var skippedBehaviours = new List<string>();
     async Task<string?> WalkPagesAsync()
     {
         var localhost = new Uri(address).Host is "localhost" or "127.0.0.1" or "[::1]";
-        var scripts = new[] { true, false };
+        var scripts = walkVariant ? new[] { true } : new[] { true, false };
 
         // the door before there is an account: the first setup, on an instance that has none (AUTH-09)
         await Open(address + startPath);
@@ -890,6 +981,7 @@ var skippedBehaviours = new List<string>();
             return await Eval("!!document.querySelector('.shell')") == "true";
         }
 
+        if (walkLang is not null) await SetWalkLanguage();
         // every place of the menu, then what the app lists in its pages file
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });
         await Open(address + startPath);
@@ -906,7 +998,7 @@ var skippedBehaviours = new List<string>();
         // an address nobody answers: the card of the 404, in the look of the others
         await WalkAsync("unknown-address", "/this-address-is-not-a-page", expect: 404, measure: false);
         walkedPages = pages.Where(p => p.StartsWith('/')).Distinct().ToList();
-        if (Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveDoorAsync(); }
+        if ((Environment.GetEnvironmentVariable("WALK_ONLY") is not { Length: > 0 } && !walkVariant) || Environment.GetEnvironmentVariable("WALK_BEHAVE") is { Length: > 0 }) { await BehaveAsync(); await BehaveDoorAsync(); }
         if (!pageList.OwnBehaviours) behaviourNote = "The behaviours of the start app's own pages (rows, the head over a long list, a deferred part) are not run: they belong to the base repository; an app that has such pages says so with @behaviours in scripts/walkthrough-pages.txt.";
         return null;
 
@@ -921,7 +1013,7 @@ var skippedBehaviours = new List<string>();
                 foreach (var view in views.Where(v => script || !v.Dark)) await Visit(page, path, view, script, expect);
             await cdp.Send("Emulation.setScriptExecutionDisabled", new JsonObject { ["value"] = false });
             scriptOn = true;
-            if (measure)
+            if (measure && !walkVariant)
             {
                 await Measure(page, path, expect);
                 // the parts the page loads after itself are asked for like pages, as the loader asks (the marker header), against their own 100 ms
@@ -2381,6 +2473,10 @@ sealed class View(string page, string name, int width)
     /// <summary>A tag, chip or badge with under 3 px to the text or part next to it on its line (KIT-06).</summary>
     public List<string> Touching { get; } = [];
     public List<int> BadRows { get; } = [];
+    /// <summary>Words of the page that are text keys of the app (a text shown as its key); text that is cut off or runs out of its box (WALK_LANG, WALK_LONG); the page's language when it is not the one asked for.</summary>
+    public List<string> RawKeys { get; } = [];
+    public List<string> CutText { get; } = [];
+    public string? WrongLanguage { get; set; }
     /// <summary>The deferred parts of the page (step 5): how many, how many had not arrived when the page was at rest, how many failed, how many have no plain link, and their addresses.</summary>
     public int Deferred { get; set; }
     public int DeferredPending { get; set; }

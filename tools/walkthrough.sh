@@ -22,6 +22,10 @@
 # The app is walked with script and without it (PAGE-01), with the time and the counts of every page read from its headers. In the base repository the files of the start app lie in its project
 # folder (walkthrough-pages.txt, walkthrough-seed.sql); a line of the pages file may hold "{{select ...}}" for an id from the seed.
 # WALK_ONLY=<text> walks only the pages whose name holds it (and the cases of --styles); WALK_BEHAVE=<text> runs only the behaviours whose name holds it (and runs them also with WALK_ONLY).
+# WALK_LANG=<code> (the night's German walk, WALK_LANG=de): sets the person's language through the menu's own preferences form and walks the pages in it; a text shown as its key (a word of the page that is a key of a Texts/en.txt) and a page whose
+# <html lang> is not that language are faults. WALK_LONG=1 (the night's long-text walk): after each page has loaded, every visible text is made about 40 % longer by script in the browser (a one-word text is glued to its own beginning, a longer one repeats
+# its words); nothing is changed in any app or text file, so it cannot reach a person. In both modes text that is cut off or runs out of its box is reported as "look:" (report only), a page wider than its window stays a hard fault. WALK_VIEWS=phone,wide
+# keeps only the named views (phone, phone-dark, tablet, tablet-dark, wide, wide-dark). These modes walk the pages with script only, skip the server-time measuring and the behaviours (their steps expect English), and run alone or together.
 # WALK_PROJECT names the app's project folder when the script cannot tell; WALK_CHROME the browser; WALK_BUILT=1 skips the build; WALK_DOCKER_ARGS more arguments for the docker run of the throwaway PostgreSQL (a label of the caller).
 # Exit code 0: nothing found. 1: faults (listed). 2: the walkthrough itself failed. 3: it cannot run here (no Chromium or no Docker).
 set -uo pipefail
@@ -126,6 +130,9 @@ for _ in $(seq 1 240); do
 done
 [ -n "$address" ] || { tail -n 30 "$work/app.log" >&2; echo "walkthrough: the app did not start" >&2; exit 2; }
 
+# the text keys of the app and of the base (for the check of a text shown as its key): the keys with a dot of every Texts/en.txt of the checkout
+find "$root" \( -path '*/bin' -o -path '*/obj' -o -path '*/node_modules' -o -path '*/.git' \) -prune -o -ipath '*/texts/en.txt' -print 2>/dev/null | xargs -r cat | sed -n 's/^\([a-z0-9][a-z0-9._-]*\) *=.*/\1/p' | grep -F . | sort -u >"$work/textkeys.txt"
+export WALK_KEYFILE="$(native "$work/textkeys.txt")"
 export WALK_SQL="docker exec -i $pg psql -U postgres -At -q -v ON_ERROR_STOP=1"
 [ ! -f "$extras/walkthrough-pages.txt" ] || export WALK_PAGES="$extras/walkthrough-pages.txt"
 export WALK_IN_BASE="$in_base"          # the behaviours of the start app's own pages run in the base repository, or where the pages file says @behaviours

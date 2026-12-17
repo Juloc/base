@@ -4,10 +4,14 @@
 #   scripts/nightly.sh step <report> <label> <command>...       runs the command; red when it fails
 #   scripts/nightly.sh walk <report> <label> <walkthrough.sh>   runs the walkthrough (with the desk, as check.sh does) and grades what it found
 #   scripts/nightly.sh grade <report> <label> <log> <exit>      grades a walkthrough log that is there already
+#   scripts/nightly.sh info <report> <label> <command>...       report only, never red: the command's lines that start with "report: " (and why it failed, if it did) go into summary.md
 #   scripts/nightly.sh summary <report> <label>...              writes <report>/summary.md; red when a part is red or a label has no result
 #
 # <label> starts with the name of the app ("base", "base flows"). The walkthrough reports everything; red at night are: a page wider than its window,
-# a table that scrolls the page, a layout shift over 0.05, a console error, a page that did not open and a failed behaviour.
+# a table that scrolls the page, a layout shift over 0.05, a console error, a page that did not open, a failed behaviour, and in the German walk
+# (WALK_LANG=de) a text shown as its key or a page not in German; text that is cut off or runs out of its box is "look:" and only reported.
+# A label with more words than the app's name ("base german", "base long texts") is a part walk of the same app: the known list applies to it, but what it did not
+# walk is not listed as "no longer seen".
 #
 # scripts/nightly-known.txt is the baseline: faults that wait for their fix do not turn the night red. One line per app and kind of fault:
 #   app|kind|page@view page@view ...|why it is here
@@ -17,7 +21,7 @@ set -uo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 known="${NIGHTLY_KNOWN:-$here/nightly-known.txt}"
 marker='# baseline of the night'
-hard='px wide in a window|a table is wider than the window|the layout jumped while loading|: console: |: did not open|^- behaviour '
+hard='px wide in a window|a table is wider than the window|the layout jumped while loading|: console: |: did not open|shows the raw text key|not in the language asked for|^- behaviour '
 
 # one result: <report>/<label>.part, first line "ok <label>" or "FAIL <label>", then what to read
 record() {
@@ -70,7 +74,7 @@ grade() {
     body+=$'\nknown:'
     while IFS=$'\t' read -r n kind; do body+=$'\n'"- $n place(s): $kind. $(reason "$app" "$kind")"; done < <(cut -f1 <<<"$seen" | sort | uniq -c | sed -E 's/^ *([0-9]+) /\1\t/')
   fi
-  [ -z "$gone" ] || body+=$'\nno longer seen, take it off the known list:\n'"$(awk -F'\t' '{ print "- " $2 ": " $1 }' <<<"$gone")"
+  [ -z "$gone" ] || [ "$label" != "$app" ] || body+=$'\nno longer seen, take it off the known list:\n'"$(awk -F'\t' '{ print "- " $2 ": " $1 }' <<<"$gone")"
   if [ -z "$new" ]; then record "$report" "$label" ok "$body"; else record "$report" "$label" FAIL "$body"; fi
 }
 
@@ -98,6 +102,11 @@ case "$cmd" in
     pictures="$(sed -n 's/^Pictures: \(.*\) (look at them.*/\1/p' "$log" | tail -n 1)"
     [ -z "$pictures" ] || [ ! -d "$pictures" ] || cp -r "$pictures" "$report/${label// /-}-pictures"
     grade "$report" "$label" "$log" "$code" ;;
+  info)
+    report="$1"; label="$2"; shift 2
+    mkdir -p "$report"; log="$report/${label// /-}.log"
+    if "$@" >"$log" 2>&1; then body="$(sed -n 's/^report: //p' "$log" | head -n 80)"; else body="the comparison itself failed (report only, not red):"$'\n'"$(tail -n 8 "$log")"; fi
+    record "$report" "$label" ok "${body:-nothing to report}" ;;
   grade) grade "$@" ;;
   keys) keys "$1" ;;
   summary)
@@ -117,5 +126,5 @@ case "$cmd" in
     { echo "$status"; echo "known faults left on the baseline: ${left:-0}"; for part in "$report"/*.part; do echo; echo "## $(head -n 1 "$part")"; [ "$(wc -l <"$part")" -le 1 ] || { echo; echo '```'; tail -n +2 "$part"; echo '```'; }; done; } >"$report/summary.md"
     echo "$status"
     [ "${#red[@]}" -eq 0 ] ;;
-  *) echo "usage: nightly.sh step|walk|grade|summary <report> ... | keys <log>" >&2; exit 2 ;;
+  *) echo "usage: nightly.sh step|walk|info|grade|summary <report> ... | keys <log>" >&2; exit 2 ;;
 esac

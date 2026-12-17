@@ -3,6 +3,10 @@
 # desktop (/base/catalog/desk with its windows, dock, start menu and, on a phone, launcher) at 375 and 1440 px, light and dark, for a clean checkout of <git ref> and for the working tree, and compares the two.
 #
 #   tools/style-diff.sh [<git ref>]      default origin/dev; the working tree is compared with that ref
+#   tools/style-diff.sh --approved [<report folder>]
+#                                        the night's "visible changes not yet released" (quality plan, day 3): the ref is the newest stable tag (vX.Y.Z, no -dev; the last release the owner approved). Report only, it always exits 0
+#                                        (a run that failed says so in its output). Writes <report folder>/approved-report.md (default ./style-approved): one line per differing case "page@view" with how many elements and
+#                                        the first property that differs, and one picture of the working tree's case (<case>.png, at most 40). scripts/nightly.sh info passes the "report: " lines on to summary.md.
 #
 # Prints "style-diff: 0 differences", or the number of differing elements and the first 40 lines (case, element path, property, before, after) and exits 1. Exit 2: a run itself failed. Exit 3: it cannot run here.
 # The two runs are the walkthrough's style mode (walkthrough.sh --styles; the header of walkthrough.cs says what is written and what is made equal on purpose: motion reduced, fonts loaded, the browser's clock fixed).
@@ -12,25 +16,35 @@ set -uo pipefail
 if [ -z "${DEVQ_HELD:-}" ] && command -v devq >/dev/null 2>&1; then exec devq env DEVQ_HELD=1 nice -n 10 bash "$0" "$@"; fi
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-ref="${1:-origin/dev}"
+approved=0; outdir=""
+if [ "${1:-}" = --approved ]; then
+  approved=1; outdir="${2:-$PWD/style-approved}"; mkdir -p "$outdir" && outdir="$(cd "$outdir" && pwd)"
+  ref="$(git -C "$root" tag --list 'v*' --sort=-v:refname | grep -v -- -dev | head -n 1)"
+  [ -n "$ref" ] || { echo "report: no stable tag (vX.Y.Z) in this checkout: nothing to compare with (fetch the tags)"; exit 0; }
+else
+  ref="${1:-origin/dev}"
+fi
+# the approved comparison is report only: whatever fails is said, never red
+die() { echo "style-diff: $2" >&2; [ "$approved" -eq 1 ] && { echo "report: the approved comparison could not run: $2"; exit 0; }; exit "$1"; }
 cd "$root" || exit 3
-git rev-parse --verify --quiet "$ref^{commit}" >/dev/null || { echo "style-diff: '$ref' is not a commit of this repository" >&2; exit 3; }
+git rev-parse --verify --quiet "$ref^{commit}" >/dev/null || die 3 "'$ref' is not a commit of this repository"
 
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/style-diff.XXXXXX")"
 tree="$scratch/ref"
 cleanup() { git -C "$root" worktree remove --force "$tree" >/dev/null 2>&1; git -C "$root" worktree prune >/dev/null 2>&1; rm -rf "$scratch"; }
 trap cleanup EXIT
-git worktree add --detach "$tree" "$ref" >/dev/null 2>&1 || { echo "style-diff: the worktree of '$ref' could not be made" >&2; exit 3; }
+git worktree add --detach "$tree" "$ref" >/dev/null 2>&1 || die 3 "the worktree of '$ref' could not be made"
 # the same tool measures both sides
-cp "$here/walkthrough.sh" "$here/walkthrough.cs" "$here/probe-db.sh" "$tree/tools/" || exit 3
+cp "$here/walkthrough.sh" "$here/walkthrough.cs" "$here/probe-db.sh" "$tree/tools/" || die 3 "the tool could not be copied"
 
 for side in before after; do
   if [ "$side" = before ]; then dir="$tree"; else dir="$root"; fi
   echo "style-diff: writing the style of $side ($([ "$side" = before ] && echo "$ref" || echo "the working tree"))" >&2
   # the same arguments for both: the second run needs no build of its own tool
-  bash "$dir/tools/walkthrough.sh" --styles "$scratch/$side" >"$scratch/$side.log" 2>&1 || { tail -n 25 "$scratch/$side.log" >&2; echo "style-diff: the style run of the $side side failed" >&2; exit 2; }
+  # the pictures of the cases only on the working tree's side, and only for the approved comparison
+  WALK_STYLE_SHOTS="$([ "$approved" -eq 1 ] && [ "$side" = after ] && echo 1)" bash "$dir/tools/walkthrough.sh" --styles "$scratch/$side" >"$scratch/$side.log" 2>&1 || { tail -n 25 "$scratch/$side.log" >&2; die 2 "the style run of the $side side failed"; }
   n="$(find "$scratch/$side" -name '*.txt' | wc -l)"
-  [ "$n" -gt 0 ] || { echo "style-diff: the $side run wrote no file" >&2; exit 2; }
+  [ "$n" -gt 0 ] || die 2 "the $side run wrote no file"
 done
 
 # the files of both sides: a case that exists on one side only is a difference
@@ -62,6 +76,24 @@ done
 
 if [ -n "${STYLE_KEEP:-}" ]; then mkdir -p "$STYLE_KEEP" && cp -r "$scratch/before" "$scratch/after" "$STYLE_KEEP/"; fi
 total="$(wc -l < "$report")"
+if [ "$approved" -eq 1 ]; then
+  # one line per differing case, written as page@view (the case file is <page>-<phone|wide>-<light|dark>)
+  md="$outdir/approved-report.md"; rm -f "$outdir"/*.png
+  cases="$(cut -f1 "$report" | sort -u)"
+  { echo "# Visible changes not yet released: the start app now against $ref"; echo; } > "$md"
+  if [ -z "$cases" ]; then echo "report: 0 differences against $ref: nothing visible has changed since the last release" | tee -a "$md"; exit 0; fi
+  echo "report: $(wc -l <<<"$cases") case(s) look different from $ref (page@view, elements that differ, first property; pictures of the working tree in the artifact, approved/<case>.png)" | tee -a "$md"
+  shots=0
+  while IFS= read -r c; do
+    view="$(sed -E 's/^.*-((phone|wide)-(light|dark))$/\1/' <<<"$c")"; page="${c%-$view}"
+    n="$(awk -F'\t' -v c="$c" '$1 == c { print $2 }' "$report" | sort -u | wc -l)"
+    first="$(awk -F'\t' -v c="$c" '$1 == c { print $3 " " $4 " -> " $5; exit }' "$report" | cut -c1-90)"
+    echo "report: - $page@$view: $n element(s); $first" | tee -a "$md"
+    if [ "$shots" -lt 40 ] && [ -f "$scratch/after/$c.png" ]; then cp "$scratch/after/$c.png" "$outdir/$c.png"; shots=$((shots + 1)); fi
+  done <<<"$cases"
+  cp "$report" "$outdir/approved-differences.tsv"
+  exit 0
+fi
 if [ "$total" -eq 0 ]; then echo "style-diff: 0 differences"; exit 0; fi
 elements="$(cut -f1,2 "$report" | sort -u | wc -l)"
 echo "style-diff: $total differences in $elements elements (case, element, property, before, after; the first 40)"
