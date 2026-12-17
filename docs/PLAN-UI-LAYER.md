@@ -1,6 +1,6 @@
 # Plan: the UI layer, cheap for AI chats and one place for the look
 
-Status: a plan only. Nothing here is built yet. Each step below becomes its own branch, review and dev tag.
+Status: steps 1 and 2 are built (2.0.1-dev.62 and dev.63). The quality plan of 16 December moved the guard (section 3) ahead and the rest of the rebuild to its day 4, protected by the night check. Each step is its own branch and review; base gets at most one version a day, from a green night.
 
 ## Goal
 
@@ -27,7 +27,7 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 | `ListPage<T>` | items, a row spec (name, key fact, state, lead), search and filters, the new-item address | title bar with ONE main action (UI-30), toolbar (UI-20), rows with two lines on a phone (UI-23), empty state, paging |
 | `ItemPage<T>` | facts (label, value), sections, actions | facts on top, actions in one row (UI-22), delete through a confirm dialog, edit of one field in a dialog |
 | `FormDialog<T>` / `FormPage<T>` | fields with their keys and rules, the size (small or large) | one column, one save (UI-26), problems at the field; the dialog is the default for every edit, in a small or a large size (a large one holds, for example, a whole stack definition); on a phone every edit dialog is full screen, like a window; `FormPage` only for complex, long work |
-| `SettingsSection` | areas, each with fields | sidebar of areas on a wide screen (UI-12), list then section on a phone, one column of at most 720 px (UI-27), one save per area |
+| `SettingsSection` | areas, each with fields | sidebar of areas on a wide screen (UI-12), list then section on a phone, one column of at most 720 px (UI-27), one save per area; the same inside a desk window: the areas beside the section in a wide window, list then section with a way back in a narrow one; on a phone inside the app's top-bar frame list, section, back, with no button that leads out of the app (the JulOS settings app is built on it) |
 | `SetupStep` | step number, title, fields | `StepCard`, `StepHeader` ("Step n of m"), `StepEnd` in one (decisions 802, 803) |
 
 - Built from the parts that exist (ListRow, Toolbar, EmptyState, ActionBar, DialogCard, Confirm, SettingsGroup, StepCard). The mockups in `docs/patterns/` are the target look; nothing new is invented.
@@ -70,17 +70,23 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 - **Styles**: each catalogue entry links its part's CSS file, so the style of a part is found by its name.
 - Patterns from step 1 get catalogue entries of their own, with the same previews.
 
+## The comparison tool and the design decisions
+
+- **One way for the look.** The base chat leads the design work. The ui-designer becomes the comparison tool only (side by side, data cases, error cases, variants): it reads `tokens.css`, `kit.css` and the catalogue from base and keeps no copy of them; it is not a second catalogue. The style diff and the catalogue previews of this plan are what it compares.
+- **Design decisions waiting for pictures** (kept apart from the zero-difference move): the apps' designed icons on the desk, the dock, the start menu and the search (a change of KIT-04); the variant "more colour" (a tinted app tile, a soft selection, a coloured glow at the top of a page and in the start menu); on a phone the profile icon and "⋮" side by side at the top right, the activity ring on the profile icon. First pictures at 375 px and wide, light and dark, of a few real pages (the JulOS desk, the Finance start page, the Docker stacks); the build only after the owner's yes on them.
+- **Parts to build** (each a visible change, on the owner's list before it is built): a right-click menu with all actions of a row; sort arrows with direction and sorting by several columns; a choice of page size; a code editor; an `.env` editor; a log viewer; the full-screen dialog on a phone; the profile icon instead of "⋮" on a phone. A chip whose text wraps on a phone instead of running out of it (a layout bug, not a new look).
+
 ## 6. Order of steps
 
 Each step is small, keeps every app working and gets its own dev tag. Builders on Sonnet, one part per branch, at most two at once.
 
 1. **Style-diff check** (the safety net, with the desktop case), the drag and focus checks of the desk, and the `kit.css` generator with the whole of today's file as one part: zero change.
 2. **Index and tokens doc**: `PARTS-INDEX.md` and `TOKENS.md` generated from what exists. AI chats gain at once.
-3. **Stable ids and isolated previews** in the catalogue; examples move into the part folders.
+3. **Stable ids and isolated previews** in the catalogue (the examples move into their part folders with each part in step 4).
 4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
 5. **Named variants** for the moved parts; old calls obsolete.
 6. **Page patterns**: `ListPage`, `ItemPage`, `FormDialog` (small and large)/`FormPage`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
-7. **Guard in report mode**, allow-lists written; one tag later it blocks new hits. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.
+7. **Guard**: built ahead of the rest (rule KIT-07), blocking at once: the kit's count of redefined selectors only goes down, app CSS beyond tokens and new free classes fail, today's hits are on each app's `scripts/ui-allow.txt`, and the number of tests may not drop. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.
 8. **Base clean-up**: obsolete constructors removed once no app calls them, `docs/KIT-PARTS.md` deleted.
 9. **Last, after all other rebuilds are done: the apps replace their copies of base parts** (the owner's decision), each by its app chat once the rebuilds of steps 1 to 8 are finished in base, not at an earlier sync:
    - finance: `GroupCard` to `FoldCard` (a group variant if needed), its `JobPanel` and `MarkChoice` to base's, `SetupBox` to `SetupStep`; its page CSS (`.an-cols`, `.tax-cols`, `.wealth-cols`, `.plan-day`, `.day-list`) to base layout options or parts;
