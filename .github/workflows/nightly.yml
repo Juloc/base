@@ -2,11 +2,15 @@ name: nightly
 
 # The hard check of the night (quality plan, 16 Dec): base's full check with the walkthrough at 375, 820 and 1440 px light and dark and the flow
 # tests, and the three pilot apps built and walked with base's dev head. What is red and why: the job "summary" (artifact nightly-summary).
-# GitHub starts a schedule only from the default branch, so this file has to be on main; the night then checks dev.
+# GitHub starts a schedule only from the default branch, so until this file is on main the push to nightly-run starts it and that commit is checked.
 on:
   schedule:
     - cron: '0 1 * * *'
   workflow_dispatch:
+  push:
+    # each night at about 01:00 UTC the coordinator pushes dev's head here, so the night runs while this file is not yet on main;
+    # claude/nightly-7bce84 is the trial of this file and goes before the merge
+    branches: [nightly-run, claude/nightly-7bce84]
 
 permissions:
   contents: read
@@ -22,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
           fetch-depth: 0
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -59,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
           fetch-depth: 0
           path: base
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,7 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
           fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
