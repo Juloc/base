@@ -53,7 +53,7 @@ and look at them: made-up data only (SEC-06).
 
 ## The night's check
 
-`.github/workflows/nightly.yml` runs about 01:00 UTC against `dev`: build, guards and tests, the walkthrough, the flow tests, and finance, JulOS and
-todo built and walked with base's `dev` head. `scripts/nightly.sh` grades it; hard faults that wait for their fix stand in `scripts/nightly-known.txt`,
+`.github/workflows/nightly.yml` runs about 01:00 UTC against `dev`: build, guards and tests, the walkthrough, the flow tests, and finance, JulOS,
+todo and docker-app built and walked with base's `dev` head; an app that has `flows/*.flow` has them run too (375 and 1440 px, docs/FLOWS.md), and a failed step makes the night red. `scripts/nightly.sh` grades it; hard faults that wait for their fix stand in `scripts/nightly-known.txt`,
 which only shrinks. The result: the job summary and the artifact `nightly-summary`, first line `nightly: green` or `nightly: red (which parts)`.
 
