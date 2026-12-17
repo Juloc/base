@@ -96,9 +96,9 @@ case "$cmd" in
     if "$@" >"$log" 2>&1; then record "$report" "$label" ok "$(grep -E '^(check|flows): |^ok   ' "$log" | tail -n 12)"
     else record "$report" "$label" FAIL "$(tail -n 30 "$log")"; fi ;;
   walk)
-    report="$1"; label="$2"; walk="$3"
+    report="$1"; label="$2"; walk="$3"; shift 3            # what follows the walk command are its arguments (dev/demo.sh --walk)
     mkdir -p "$report"; log="$report/${label// /-}.log"; code=0
-    WALK_APP_ARGS="${WALK_APP_ARGS:---desk-demo}" "$walk" >"$log" 2>&1 || code=$?
+    WALK_APP_ARGS="${WALK_APP_ARGS:---desk-demo}" "$walk" "$@" >"$log" 2>&1 || code=$?
     pictures="$(sed -n 's/^Pictures: \(.*\) (look at them.*/\1/p' "$log" | tail -n 1)"
     [ -z "$pictures" ] || [ ! -d "$pictures" ] || cp -r "$pictures" "$report/${label// /-}-pictures"
     grade "$report" "$label" "$log" "$code" ;;

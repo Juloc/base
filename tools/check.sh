@@ -137,6 +137,7 @@ if [ ${#failed[@]} -eq 0 ]; then
     step "layout check" scripts/test-check-layout.sh
     step "ui guard script" scripts/test-ui-guard.sh
     step "walkthrough pages" scripts/test-walkthrough-pages.sh
+    step "walkthrough project" scripts/test-walkthrough-project.sh
   elif [ -d base/src/Base.Ui ]; then
     step "page budgets" budget_test
   fi
