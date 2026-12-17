@@ -64,6 +64,18 @@ public class KitPartsTests
         Assert.Contains("max-width: 100%", rule[0].Value);
     }
 
+    // The later block of kit.css gave the fill the accent itself, so a meter's tone (ok, warn, danger) and its category colour were never seen: an overdrawn budget showed a black bar.
+    // Every rule that colours .mfill on its own takes the tone of its row (--m-c), and a chip has a danger tone for a hint that is a warning.
+    [Fact]
+    public void The_fill_of_a_meter_shows_its_tone_and_a_chip_can_be_danger()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(css, @"^\.mfill \{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Multiline))
+            if (m.Value.Contains("background:", StringComparison.Ordinal)) Assert.Contains("background: var(--m-c", m.Value);
+        Assert.Contains(".meter-row.danger { --m-c: var(--danger); }", css);
+        Assert.Matches(@"\n\.chip\.danger \{[^}]*background: var\(--danger-soft\)", css);
+    }
+
     // The airy block of kit.css sets the pill of a phone (fixed, centred, translated) after the wide rule `.pill { display: contents }` and so won over it:
     // on 1440 px the box stayed a fixed, translated box in the middle of the screen and the actions of the page (.pill-act) were positioned inside it,
     // so the round "+" floated in the middle of the content and covered lists (seen on base 2.0.0-dev.3, still on dev.10).

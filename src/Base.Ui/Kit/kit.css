@@ -736,6 +736,8 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .chip { border: 1px solid var(--line-2); border-radius: var(--r-row); background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .chip[aria-pressed="true"], .chip.on { background: var(--accent-soft); color: var(--on-accent-soft); box-shadow: none; border-color: transparent; }
+.chip.danger { background: var(--danger-soft); color: var(--on-danger-soft); border-color: transparent; }
+a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, var(--on-danger-soft)); }
 .chips.swipe { flex-wrap: nowrap; padding: 3px 2px; margin: -3px -2px; }
 .chips.swipe .chip { flex: none; max-width: 100%; }
 @media (min-width: 600px) { .chips.swipe { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; } }
@@ -2821,7 +2823,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .trio b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; }
 .trio span { color: var(--text-2); font-size: 12px; }
 .meter { position: relative; height: 6px; margin: 12px 0 2px; border-radius: calc(5px * var(--r-k)); background: var(--accent-soft); overflow: visible; }
-.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--accent); animation: grow 1s var(--spring) 0.3s backwards; }
+.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--m-c, var(--accent)); animation: grow 1s var(--spring) 0.3s backwards; }
 .mfill.warnf { background: var(--danger); }
 .meter > i:not(.mfill) { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text-3); }
 .resbox { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: calc(24px * var(--r-k)); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--sh); transition: transform 0.35s var(--spring), box-shadow 0.35s; }
