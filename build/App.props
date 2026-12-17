@@ -8,8 +8,6 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- an obsolete part of the base is a warning for one round, never an error: an app moves to the new call when it syncs (CHANGELOG), not in the same hour -->
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);CS0618</WarningsNotAsErrors>
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- Windows (a developer's PC) knows the IANA time zones ("Europe/Berlin") only through ICU; the container (Linux) reads them from tzdata and stays invariant -->

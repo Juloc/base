@@ -13,7 +13,7 @@ public sealed class Notice : IComponent
     private readonly IComponent[] _content;
 
     /// <summary>The old way: <paramref name="kind"/> is <c>danger</c>, <c>warn</c>, <c>ok</c> or empty (<c>info</c> is the same).</summary>
-    [Obsolete("Use Notice.Info(...), Notice.Ok(...), Notice.Warn(...) or Notice.Danger(...) (UI layer step 5)")]
+    // the old call: Use Notice.Info(...), Notice.Ok(...), Notice.Warn(...) or Notice.Danger(...) (UI layer step 5). Not [Obsolete] yet, since the apps treat warnings as errors; it gets the attribute once they have moved
     public Notice(string kind, params IComponent[] content) { _kind = kind; _content = content; }
 
     public Notice(NoticeKind kind, params IComponent[] content)
@@ -62,7 +62,7 @@ public sealed class Badge : IComponent
     private readonly string _kind;
 
     /// <summary>The old way: <paramref name="kind"/> is <c>ok</c>, <c>warn</c>, <c>danger</c>, <c>accent</c>, <c>tertiary</c>, one of the names of <see cref="BadgeKind"/> in lower case, or empty.</summary>
-    [Obsolete("Use Badge.Ok(key), Badge.Wait(key), Badge.Danger(key), Badge.Gone(key), Badge.No(key), Badge.Fail(key), Badge.Info(key) or Badge.Neutral(key) (UI layer step 5)")]
+    // the old call: Use Badge.Ok(key), Badge.Wait(key), Badge.Danger(key), Badge.Gone(key), Badge.No(key), Badge.Fail(key), Badge.Info(key) or Badge.Neutral(key) (UI layer step 5). Not [Obsolete] yet, since the apps treat warnings as errors; it gets the attribute once they have moved
     public Badge(string textKey, string kind = "") { _textKey = textKey; _kind = kind; }
 
     public Badge(string textKey, BadgeKind kind) { _textKey = textKey; _kind = Name(kind); }

@@ -1,4 +1,4 @@
-#pragma warning disable CS0618 // the old string calls are the reference here on purpose (UI layer step 5)
+// the old string calls are the reference here on purpose (UI layer step 5)
 using Base.Ui;
 
 namespace Base.Tests;

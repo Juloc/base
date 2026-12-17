@@ -521,7 +521,7 @@ internal static class ButtonLook
 /// </summary>
 public sealed class Button(string labelKey, ButtonKind kind) : IComponent
 {
-    [Obsolete("Use Button.Primary(key) or Button.Tonal(key) (UI layer step 5)")]
+    // the old call: Use Button.Primary(key) or Button.Tonal(key) (UI layer step 5). Not [Obsolete] yet, since the apps treat warnings as errors; it gets the attribute once they have moved
     public Button(string labelKey, bool primary = true) : this(labelKey, primary ? ButtonKind.Primary : ButtonKind.Tonal) { }
 
     /// <summary>Made with a name: the accent look (the main action of a form).</summary>
