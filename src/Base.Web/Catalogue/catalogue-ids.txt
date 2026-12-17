@@ -53,6 +53,7 @@ filter-chips-with-counts
 flash
 folding-card
 foot-bar-of-a-step-flow
+form-dialog
 form-with-fields
 grouped-list
 hero-card-with-a-number-trio
@@ -64,6 +65,7 @@ icons-of-the-machine-and-the-day
 item-bar-over-the-pages-of-one-thing
 job-panel
 job-with-steps
+large-form-dialog
 list-as-tiles
 list-of-settings-areas
 list-with-an-add-row-and-a-delete-row

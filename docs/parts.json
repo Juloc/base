@@ -4055,7 +4055,15 @@
           "purpose": "A page of several forms: each Form has an Id and posts it (hidden _form)."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "FormSize",
+          "values": [
+            "Small",
+            "Large"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
@@ -4177,6 +4185,149 @@
       ]
     },
     {
+      "name": "FormDialog<>",
+      "folder": "src/Base.Ui/Components/FormDialog",
+      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "ids": [
+        "form-dialog",
+        "large-form-dialog"
+      ],
+      "entries": [
+        {
+          "id": "form-dialog",
+          "title": "Form dialog",
+          "group": "Dialogs",
+          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
+        },
+        {
+          "id": "large-form-dialog",
+          "title": "Large form dialog",
+          "group": "Dialogs",
+          "purpose": "The same pattern in the large size (940 px) for a whole definition; the fields may stand in two columns (DialogCols)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FormSize",
+          "values": [
+            "Small",
+            "Large"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "CloseHref",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Hidden",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Model",
+          "type": "T",
+          "access": "get"
+        },
+        {
+          "name": "Over",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Size",
+          "type": "FormSize",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "IComponent[]",
+          "access": "init"
+        },
+        {
+          "name": "SubmitIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubmitKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleValues",
+          "type": "ValueTuple<string, string>[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, string action, string closeHref, T model, Func<T, IEnumerable<IComponent>> fields)"
+      ]
+    },
+    {
+      "name": "FormPage<>",
+      "folder": "src/Base.Ui/Components/FormDialog",
+      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "ids": [
+        "form-dialog"
+      ],
+      "entries": [
+        {
+          "id": "form-dialog",
+          "title": "Form dialog",
+          "group": "Dialogs",
+          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Hidden",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Model",
+          "type": "T",
+          "access": "get"
+        },
+        {
+          "name": "SubmitIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubmitKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, string action, string backHref, T model, Func<T, IEnumerable<IComponent>> fields)"
+      ]
+    },
+    {
       "name": "FormSegmented",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
@@ -4239,6 +4390,42 @@
       "constructors": [
         "(string name, string labelKey, FormState state, Choice[] choices, string start)"
       ]
+    },
+    {
+      "name": "FormSize",
+      "folder": "src/Base.Ui/Components/FormDialog",
+      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "ids": [
+        "form-dialog",
+        "large-form-dialog"
+      ],
+      "entries": [
+        {
+          "id": "form-dialog",
+          "title": "Form dialog",
+          "group": "Dialogs",
+          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
+        },
+        {
+          "id": "large-form-dialog",
+          "title": "Large form dialog",
+          "group": "Dialogs",
+          "purpose": "The same pattern in the large size (940 px) for a whole definition; the fields may stand in two columns (DialogCols)."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FormSize",
+          "values": [
+            "Small",
+            "Large"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "FormSlider",
