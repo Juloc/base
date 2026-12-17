@@ -4559,16 +4559,10 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-bars-h .ch-cursor { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 1px; border-left: 0; background: color-mix(in oklab, var(--text) 35%, transparent); }
 @media (forced-colors: active) { .ch-bar { stroke: Canvas; } }
 
-/* ---- the phone's pill (decision 477): at most five equal slots, the fifth "More" when there are more places; the labels stay inside their slot (ellipsis); the "+" and the "⋯" of the page sit ABOVE the pill at its right end, so they never cover a slot ---- */
+/* ---- the phone's pill (decisions 477 and 806): every place is a slot at its natural width and the row swipes sideways; the "+" and the "⋯" of the page sit ABOVE the pill at its right end, so they never cover a slot ---- */
 @media (max-width: 899px) {
   .pill:has(.shell-tabs):not(.inline) { width: min(calc(100vw - 24px), 440px); }
   .pill .shell-tabs { flex: 1 1 auto; }
-  .pill .tabs-scroll { overflow: visible; width: 100%; }
-  .pill .tab { flex: 1 1 58px; min-width: 0; width: auto; padding-inline: var(--s1); }
-  .pill .tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pill .tab.tab-more { border: 0; font: inherit; cursor: pointer; }
-  .pill .tab.tab-more:not([aria-current="page"]) { background: none; }     /* under "More" the current tab keeps the filled look of a current tab (Calendar e) */
-  .menu.tabs-more-menu[popover] { top: auto; left: auto; right: max(var(--s3), env(safe-area-inset-right)); bottom: calc(var(--pill-h) + var(--s3) + var(--s2) + var(--touch) + var(--s4) + env(safe-area-inset-bottom)); min-width: 200px; }
 }
 
 /* ---- decision 480: toasts, switch hints, the room under the bar ---- */

@@ -27,7 +27,7 @@ public partial class ShellTests
     [GeneratedRegex("""<a class="nav-item" href="([^"]+)"[^>]*?( aria-current="page")?>""")]
     private static partial Regex NavItems();
 
-    [GeneratedRegex("""<a class="(?:tab|menu-item)" href="([^"]+)" data-nav="[^"]*"[^>]*?( aria-current="page")?>""")]   // the places of the pill: the slots, and the ones the fifth slot "More" holds (decision 477)
+    [GeneratedRegex("""<a class="(?:tab|menu-item)" href="([^"]+)" data-nav="[^"]*"[^>]*?( aria-current="page")?>""")]   // the places of the pill: every place is a slot (decision 806)
     private static partial Regex Tabs();
 
     [Fact]
@@ -107,6 +107,29 @@ public partial class ShellTests
         Assert.Equal(["/items/new"], Current(await Page(kit, "/items/new", member)));
         // the settings are no slot of the phone's pill (they are in the ⋮ menu, decision 482): nothing in the pill is marked there
         Assert.DoesNotContain(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success);
+    }
+
+    private static Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions> WithPlaces(int extra) =>
+        o => o with { Places = [.. o.Places, .. Enumerable.Range(1, extra).Select(n => new Place("/more" + n, "nav.items", Ic.Plus, "items.read"))] };
+
+    [Theory]
+    [InlineData(1)]   // six places
+    [InlineData(4)]   // nine places
+    public async Task The_pill_of_a_phone_writes_every_place_as_a_slot_and_has_no_More_slot_and_no_popover(int extra)
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, WithPlaces(extra));
+        await using var _ = kit;
+        var html = await Page(kit, "/", member);
+        var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
+        pill = pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)];
+        var slots = Regex.Matches(pill, "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(5 + extra, slots.Length);                                  // the five places of the start app (not the settings) and the added ones
+        for (var n = 1; n <= extra; n++) Assert.Contains("/more" + n, slots);
+        Assert.Equal(slots.Length, Regex.Matches(pill, "class=\"tab\"").Count);   // nothing else is a slot
+        Assert.Contains("shell-tabs many", pill);                               // the soft edge of a row that swipes
+        foreach (var gone in new[] { "tab-more", "tabs-more", "popover", "menu-item" }) Assert.DoesNotContain(gone, pill);
+        Assert.DoesNotContain("tabs-more", html);
     }
 
     [Fact]
