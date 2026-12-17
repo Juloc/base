@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **The walkthrough finds an app's program by its repository name without case** (the origin's name first, so a worktree works), and of several programs takes the shortest name (`JulOS` before `JulOS.SignIn`).
 - **A flow's `fill` on a control that submits on change passes:** a single choice of the category picker saves at once and the page changes; the step no longer ends in a TypeError, a gone element counts as done (`tools/walkthrough.cs`, `docs/FLOWS.md`).
 - **The flow runner finds the app and works on a desk (tests only):** `walkthrough.sh` without `WALK_PROJECT` takes the web project of `src/`, not a library such as `App.Core` that sorts before it under `LC_ALL=C` (`scripts/test-walkthrough-project.sh`); on a desk that shows its own places as windows (decision 503) the steps and `expect url` work in the page of the front window (`docs/FLOWS.md`).
 - **Three more flow tests run every night (tests only, no page changes):** `delete-undo.flow`, `search-filter.flow` and `settings-save.flow` in `samples/StartApp/flows/`, next to create-item and edit-item, at 375 and 1440 px; the flow language gets two steps, `expect no text` and `press key Enter` (`docs/FLOWS.md`).
