@@ -1193,6 +1193,28 @@ var skippedBehaviours = new List<string>();
             await Until("document.querySelector('input.code') !== null");
             await DoorFields(expect, "the invitation, step 2", password: false, code: true, codes: true);
         });
+        // a post of a dialog page answered with "Really?" (decision 762): the answer holds the form's own card and the Really card after it; with script the Really card shows, and "Yes, do it" runs the step (the confirm field is taken off the delete form here, as a form without one)
+        await Behave("a dialog form whose post is answered with Really: the Really card shows, and Yes, do it runs the step", async expect =>
+        {
+            await SetView(1100, 800);
+            await Open(address + "/people/new");
+            await Fill(("name", "reallyperson"));
+            await Eval("document.querySelector('[name=name]').form.requestSubmit()");
+            await Until("/\\/invite\\/[A-Za-z0-9_-]+/.test(document.body.innerText)");
+            await Open(address + "/people");
+            var href = (string?)(await Q("[...document.querySelectorAll('a[href^=\"/people/\"]')].find(a => a.textContent.includes('reallyperson'))?.getAttribute('href') ?? null"));
+            expect(href is not null, "really: the people page has no link to the new person");
+            if (href is null) return;
+            await Open(address + href + "/delete");
+            expect(await Until("document.querySelector('dialog.sheet.as-page form') !== null", 4000), "really: the delete dialog did not show");
+            await Eval("document.querySelectorAll('dialog.sheet.as-page form [name=_confirms]').forEach(i => i.remove())");
+            await Click("dialog.sheet[open] .sheet-foot button[type=submit]", 0);
+            expect(await Until("document.querySelector('dialog.sheet form#really-form') !== null", 5000), "really: the press did not show the Really card: " + await Eval("location.pathname + ' ' + [...document.querySelectorAll('dialog')].map(d => d.className + '[' + d.innerText.replace(/\\s+/g, ' ').slice(0, 200) + ']').join('; ')"));
+            expect(await Eval("location.pathname") == href + "/delete", "really: the press left the page");
+            await Click("dialog.sheet[open] .sheet-foot button[type=submit]", 0);
+            expect(await Until("location.pathname === '/people'", 6000), $"really: Yes, do it did not run the step (address {await Eval("location.pathname")})");
+            expect(await Eval("document.body.innerText.includes('reallyperson')") == "false", "really: the person is still on the people page");
+        });
     }
 
     // ---- the fields of the door and the account pages (1.3.1): none of the eye, the code input and the download may disappear without a word ----

@@ -41,6 +41,22 @@ public partial class ComponentTests
         Assert.StartsWith("<li><div class=\"row wrap\"><span class=\"app-lead\"", row);
     }
 
+    [Fact]
+    public void A_linked_row_is_named_by_its_title_alone_and_the_ids_are_unique_per_row()
+    {
+        var list = Render(new RowList(
+            new ListRow(new AppLead("Mail", Ic.Inbox), new Text("Mail"), new Text("sub"), new Text("tag")) { Href = "/a" },
+            new ListRow(null, new Text("Same"), null) { Href = "/a" },
+            new ListRow(null, new Text("Plain"), null)));
+        var rows = System.Text.RegularExpressions.Regex.Matches(list, "<a class=\"row wrap\" href=\"/a\" aria-labelledby=\"([^\"]+)\">").Select(x => x.Groups[1].Value).ToArray();
+        Assert.Equal(2, rows.Length);
+        Assert.Equal(2, rows.Distinct().Count());
+        foreach (var id in rows) Assert.Contains($"<span class=\"rn\" id=\"{id}\">", list);        // the id belongs to the title element
+        Assert.Contains("<span class=\"rn\" id=\"" + rows[0] + "\">Mail</span>", list);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(list, "<span class=\"rn\">Plain</span>"));        // a row that is not a link has no name to give
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(list, "aria-labelledby=\"" + rows[1] + "\""));
+    }
+
     // ---- icons ----
 
     [Fact]
