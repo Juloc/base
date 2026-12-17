@@ -232,6 +232,7 @@ public partial class ShellTests
         var settings = await Page(kit, "/settings", member);
         Assert.DoesNotContain("nav-settings", settings);
         Assert.DoesNotContain("has-section", settings);
+        Assert.DoesNotContain("settings-beside", settings);                           // the list alone keeps the narrow page
         Assert.DoesNotContain("settings-section", settings);
         Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
 
