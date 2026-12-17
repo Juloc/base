@@ -281,7 +281,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; border-color: var(--accent-ink); box-shadow: var(--ring), var(--shadow-field); }
 .field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { border-color: var(--danger); }
 .field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 26%, transparent), var(--shadow-field); }
-.input:disabled, .select:disabled, .textarea:disabled, .dd-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.input:disabled, .select:disabled, .textarea:disabled, .dd-button:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 .input.code { font-family: var(--font-mono); letter-spacing: 0.12em; }
 /* a search field is a rounded field with its symbol (field() with type search) */
 .search { position: relative; display: flex; align-items: center; }
@@ -347,7 +347,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 /* ---------- switch, checkbox, segmented choice, choice tiles ---------- */
 .switch { position: relative; display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch input:disabled + .sw { opacity: 0.5; }
+.switch:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 .switch-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .switch.reverse { flex-direction: row-reverse; }
 
@@ -365,9 +365,9 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .check input:indeterminate::after, .t-check:indeterminate::after { width: 10px; height: 0; border-width: 0 0 2px; border-color: var(--accent-ink); transform: translate(-50%, -50%); clip-path: inset(0); }
 .check input:focus-visible, .t-check:focus-visible { outline: none; }
 .check input:focus-visible::before, .t-check:focus-visible::before { box-shadow: var(--ring); }
-.check input:disabled, .t-check:disabled { cursor: default; }
-.check input:disabled::before, .t-check:disabled::before, .check input:disabled::after, .t-check:disabled::after { opacity: 0.45; }
-.check:has(input:disabled) { cursor: default; }
+.check input:disabled, .t-check:disabled { cursor: not-allowed; }
+.t-check:disabled::before, .t-check:disabled::after { opacity: 0.5; }
+.check:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
 
 /* segmented choice (0.4): the chosen part is white with a light shadow on a light track. capsule (links to places) keeps its outline until the tabs are restyled. */
 /* the colour picker (0.5.1, COLOR-01): round swatches, 44 px to press; the chosen one has a ring in the text colour */
@@ -1248,7 +1248,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 }
 
 /* ---------- period stepper (0.5.1, finance; periodStepper()): ‹ Nov. 2026 › ---------- */
-.step .btn:disabled { opacity: 0.35; }
 
 /* ---------- category picker (0.5.1, finance; pickCategory()) ---------- */
 .cp { display: flex; flex-direction: column; gap: var(--s3); }
@@ -1968,7 +1967,6 @@ b-menu { display: contents; }
 /* The name of the period is the summary of a <details> (the kind menu): base.css styles .period-name for a button */
 .step > b-menu > .menu-wrap > summary.period-name { display: inline-flex; list-style: none; }
 .step span.period-name { cursor: default; }
-.step .btn[disabled] { opacity: 0.35; pointer-events: none; }
 .period-name { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 7.5em; height: 22px; padding: 0 8px; border: 0; background: none; color: var(--text); font-size: inherit; font-weight: 600; line-height: 22px; cursor: pointer; }
 .period-name .icon { width: 14px; height: 14px; color: var(--text-2); }
 .period-name:disabled { cursor: default; }
@@ -4984,7 +4982,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
    - `.btn.top-act.top-main:not(.no-icon) { box-sizing }`, `.btn.sm.icon-only` at 40 px and `--touch` (they tie with `.t-explorer .t-more .btn`), `.btn.sm` at 40 px (it ties with `.step > .btn`), `.btn.icon-only:not(.top-act)`.
    - the lists that name the button among others (`:is(.btn, .chip, ...)`, `.btn, .chip` font and line-height, `.btn .ic`, `a:not(.btn, ...)`). */
 /* ---------- button ---------- */
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }     /* the one disabled look of the kit (decision 810): half opacity, the not-allowed cursor, no hover, no tap; the label stays readable */
 .btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }
 @media (min-width: 900px) { .btn.top-act.top-main { background: var(--accent-fill); color: var(--on-accent); } }
 @media (pointer: coarse), (max-width: 899px) { .btn.sm { min-height: var(--touch); height: var(--touch); min-width: var(--touch); } }
@@ -4997,3 +4995,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .btn.busy { overflow: hidden; }
 .btn.busy::after { inset: 0; margin: auto; }
 .btn.sm.icon-only { width: 34px; }
+/* ---- part: Components/States/States.css ---- */
+/* The states of the parts (UI plan step 5b, decision 810): one look for loading, empty, error and disabled. The rules of a state that belongs to one part stand with that part; what has no part of its own stands here. */
+/* disabled: everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap; the label stays readable. Button, fields, switch and check box have it in their own rules; a chip and a menu item had none (a link without href is no tab stop, so a keyboard does not reach it either) */
+.chip:is(:disabled, [aria-disabled="true"]), .menu-item:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; pointer-events: none; }

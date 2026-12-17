@@ -1826,6 +1826,11 @@
           "access": "init"
         },
         {
+          "name": "Disabled",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Href",
           "type": "string",
           "access": "init"
@@ -1852,7 +1857,7 @@
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled)"
       ]
     },
     {
@@ -5617,6 +5622,11 @@
           "access": "init"
         },
         {
+          "name": "Disabled",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Fields",
           "type": "ValueTuple<string, string>[]",
           "access": "init"
@@ -5648,7 +5658,7 @@
         }
       ],
       "constructors": [
-        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog)"
+        "(MenuKind Kind, string TextKey, string Target, string IconName, bool Danger, bool Current, string Text, ValueTuple<string, string>[] Fields, bool Dialog, bool Disabled)"
       ]
     },
     {
