@@ -29,4 +29,3 @@ base|console: Permissions policy violation: focus-without-user-activation is not
 finance|the layout jumped while loading|budgets-00000000-0000-7000-8000-000000000a01@tablet budgets-00000000-0000-7000-8000-000000000a01@tablet-dark|the budgets page jumps at tablet width (0.065); for the finance chat
 
 # JulOS
-JulOS|walk aborts: System.TimeoutException|-|a call to the browser gets no answer on one page and the whole walk stops; JulOS is not checked until then
