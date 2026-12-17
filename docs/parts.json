@@ -4401,7 +4401,7 @@
     {
       "name": "HeadField",
       "folder": "src/Base.Ui/Components/HeadField",
-      "purpose": "A value in the head of an item that is itself a text field, tapped to edit: right-aligned bold figures on a soft ground with a bottom line, the suffix after it…",
+      "purpose": "A value in the head of an item that is itself a field, tapped to edit; FormId names the form, Note goes under the head with the hint and the error.",
       "ids": [
         "head-field"
       ],
@@ -4410,7 +4410,7 @@
           "id": "head-field",
           "title": "Head field",
           "group": "Forms",
-          "purpose": "A value in the head of an item that is itself a text field, tapped to edit: right-aligned bold figures on a soft ground with a bottom line, the suffix after it…"
+          "purpose": "A value in the head of an item that is itself a field, tapped to edit; FormId names the form, Note goes under the head with the hint and the error."
         }
       ],
       "variants": [],
