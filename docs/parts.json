@@ -4187,7 +4187,7 @@
     {
       "name": "FormDialog<>",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id.",
+      "purpose": "One form in a dialog, the default for every edit.",
       "ids": [
         "form-dialog"
       ],
@@ -4196,7 +4196,7 @@
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id."
+          "purpose": "One form in a dialog, the default for every edit."
         }
       ],
       "variants": [
@@ -4269,7 +4269,7 @@
     {
       "name": "FormPage<>",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id.",
+      "purpose": "One form in a dialog, the default for every edit.",
       "ids": [
         "form-dialog"
       ],
@@ -4278,7 +4278,7 @@
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id."
+          "purpose": "One form in a dialog, the default for every edit."
         }
       ],
       "variants": [],
@@ -4387,7 +4387,7 @@
     {
       "name": "FormSize",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id.",
+      "purpose": "One form in a dialog, the default for every edit.",
       "ids": [
         "form-dialog"
       ],
@@ -4396,7 +4396,7 @@
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "One form in a dialog, the default for every edit: the page gives the model and the fields, the pattern the column, the foot and the form id."
+          "purpose": "One form in a dialog, the default for every edit."
         }
       ],
       "variants": [
