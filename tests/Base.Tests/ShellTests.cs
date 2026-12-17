@@ -241,6 +241,7 @@ public partial class ShellTests
         var connections = await Page(kit, "/settings/connections", admin);
         var section = connections[connections.IndexOf("<div class=\"settings-section\">", StringComparison.Ordinal)..];
         Assert.Contains("href=\"/settings/connect\"", section);
+        Assert.DoesNotContain("page-back", connections); Assert.DoesNotContain("has-back", connections);                               // the base page's own way back to the settings is the section's, not a second one in the head
         Assert.Equal(2, Regex.Matches(connections, "<nav class=\"area-list\"").Count);
     }
 
