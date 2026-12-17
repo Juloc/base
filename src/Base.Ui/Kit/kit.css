@@ -468,13 +468,6 @@ a.tile:hover, button.tile:hover { border-color: var(--accent); }
   .table.cards td::before { content: attr(data-label); color: var(--text-2); font-size: var(--text-s); text-align: left; }
 }
 
-/* ---------- badge ---------- */
-.badge { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; padding: 0 6px; border-radius: calc(6px * var(--r-k)); background: var(--secondary-soft); color: var(--on-secondary-soft); font: 600 var(--text-label)/1 var(--font); white-space: nowrap; }
-.badge.accent { background: var(--accent-soft); color: var(--on-accent-soft); }
-.badge.tertiary { background: var(--tertiary-soft); color: var(--on-tertiary-soft); }
-.badge.ok { background: var(--ok-soft); color: var(--on-ok-soft); }
-.badge.warn { background: var(--warn-soft); color: var(--on-warn-soft); }
-.badge.danger { background: var(--danger-soft); color: var(--on-danger-soft); }
 
 /* ---------- notice: a message that stays in the page ---------- */
 .notice { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s3); border-radius: var(--r-l); background: var(--secondary-soft); color: var(--on-secondary-soft); font-size: var(--text-s); line-height: 1.45; }
@@ -911,7 +904,6 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .t-ghead > .t-gname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t-ghead > .grow { flex: 1 1 0; min-width: 0; }
 .t-gname { font: 700 var(--text-m)/1.2 var(--font); }
-.t-gname .badge { margin-left: var(--s2); vertical-align: middle; }     /* a mark after the name of a group (TableGroup.Head) */
 .t-gcount { margin-left: 2px; font: 600 var(--text-xs)/1 var(--font); color: var(--text-2); }
 .t-name { display: flex; align-items: center; min-height: 50px; }
 .t-text { min-width: 0; }
@@ -1063,11 +1055,6 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
   /* the state is a quiet word in the second line, not a pill (the badge keeps its kind in the colour of its text) */
   /* a row without a tick in a table that has them keeps the title in line */
   .table.rich:has(.t-acts .btn.sm:is(.tick, .done)) tr.t-row:not(:has(.t-acts .btn.sm:is(.tick, .done))) > td.c-title { padding-left: 39px; }
-  .t-sub-m .badge { min-height: 0; padding: 0; border-radius: 0; background: none; font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
-  .t-sub-m .badge.accent { color: var(--accent-ink); }
-  .t-sub-m .badge.ok { color: var(--ok); }
-  .t-sub-m .badge.warn { color: var(--on-warn-soft); }
-  .t-sub-m .badge.danger { color: var(--danger); }
   .has-select tr.t-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
 
@@ -1128,7 +1115,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* a dot before a name */
 .cat-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cat, var(--text-2)); vertical-align: middle; }
 /* the soft surface of a category and its text: a chip, a badge, an icon square (.cat-mark). The text is the colour mixed with the text colour, so it reads in both schemes */
-.cat-soft, .chip.cat-soft, .badge.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
+.cat-soft, .chip.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
 .cat-mark { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--r-m); }
 .cat-mark .icon { width: 20px; height: 20px; }
 
@@ -1864,7 +1851,6 @@ b-log { display: block; }
 @media (scripting: none) { b-feed .live-dot, b-feed .feed-toggle { display: none; } }
 b-feed .feed-toggle { flex: none; }
 .feed-toggle .icon { width: 16px; height: 16px; }
-.feed-title-line .badge { margin-left: var(--s2); vertical-align: middle; }
 .feed-title-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
 
@@ -2266,7 +2252,6 @@ b-table { display: block; }
   .t-explorer .t-check::after { width: 5px; height: 9px; border-color: var(--on-accent); }
   .t-explorer .t-check:indeterminate::after { width: 10px; height: 0; border-color: var(--on-accent); }
   .t-explorer .t-check:focus-visible { outline: none; box-shadow: var(--ring); }
-  .t-explorer .badge { min-height: 21px; padding: 0 8px; font-size: 0.71rem; }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
   .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
@@ -2386,7 +2371,6 @@ b-table { display: block; }
 .t-explorer .table.rich tr.t-child:hover > td { background: var(--surface-2) !important; }
 .t-explorer .table.rich tr.t-child:is(.opened, .selected) > td { background: var(--accent-soft) !important; }
 /* a state tag in a column of its own: the same width for every state (StateTag { Fixed = true }); in a row it is as high as the row's text */
-.t-explorer td.c-col .badge { vertical-align: middle; }
 /* the phone: two lines, the name above (one line, ends in dots, never breaks a word), the most important fact under it, the switch and "⋯" at the right */
 @container t-table (max-width: 639px) {
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
@@ -2732,28 +2716,10 @@ a.chip:active, button.chip:active { transform: scale(0.92); }
 a.chip.on:hover, button.chip.on:hover { background: var(--accent-soft); color: var(--accent-ink); transform: translateY(-1px); }
 .chip.add { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--hair-2); }
 
-/* ---- tags: one family with a coloured dot in front; they never move. wait (the colour), ok, danger, gone (amber), no (quiet), fail ---- */
-.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; min-height: 0; padding: 0 10px 0 9px; border: 0; border-radius: var(--r-btn); background-color: var(--accent-soft); background-image: none; color: var(--accent-ink); font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); transition: transform 0.3s var(--spring); }
+/* the dark sheen of the badge: the one raw colour of it, so it stays here until the part file may hold a token for it (Components/Badge/Badge.css) */
 :root[data-scheme="dark"] .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); } }
-.badge::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.badge.wait::before { animation: breathe 1.8s ease-in-out infinite; box-shadow: 0 0 8px currentColor; }
-.badge.ok { background-color: var(--ok-soft); color: var(--ok); }
-.badge.danger, .badge.fail { background-color: var(--danger-tint); color: var(--danger); }
-.badge.danger::before { box-shadow: 0 0 8px currentColor; }
-.badge.gone { background-color: var(--amber-soft); color: var(--amber); }
-.badge.no { background-color: var(--accent-soft); color: var(--text-2); box-shadow: none; }
-.badge.no::before { opacity: 0.5; }
-.badge:has(.icon)::before, .t-sub-m .badge::before, .badge.cat-soft::before { display: none; }
-/* a state tag is strong, with a slight shadow in its own colour (the owner, 9 Dec: "the colours must be stronger, maybe a minimally coloured shadow"; decision 437) */
-.badge.ok { background-color: color-mix(in oklab, var(--ok) 24%, transparent); }
-.badge.danger, .badge.fail { background-color: color-mix(in oklab, var(--danger) 22%, transparent); }
-.badge.warn { background-color: color-mix(in oklab, var(--warn) 26%, transparent); }
-.badge.gone { background-color: color-mix(in oklab, var(--amber) 24%, transparent); }
-.badge.wait, .badge.accent { background-color: color-mix(in oklab, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
-.badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: 0 2px 8px -3px color-mix(in oklab, currentColor 50%, transparent); }
-.t-sub-m .badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: none; }     /* the second line of a phone row is plain coloured text */
-.t-sub-m .badge { background-image: none; }
+
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
 .row { display: flex; align-items: center; gap: 12px; min-height: var(--row-h, 58px); margin: 0 -10px; padding: 6px 10px; border: 0; border-radius: var(--r-l); transition: background 0.25s, transform 0.3s var(--spring); }
@@ -2771,7 +2737,6 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .g { flex: 1 1 auto; min-width: 0; }
 .rn { display: block; overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 .rm { display: block; overflow: hidden; color: var(--text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-.row > .badge { flex: none; }
 .app-lead { display: block; flex: none; width: 36px; height: 36px; line-height: 0; }
 .app-lead > .ico { --i: 36px; box-shadow: none; }       /* an app as the lead of a row: the app's icon (KIT-04) in the size of a .dot, in the one shape of --ico-r; own class, so the corner rule of the tiles leaves it at the start of the tile */
 .row.late, .row.danger { background: var(--danger-soft); }
@@ -2992,7 +2957,6 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .menu-item.danger { color: var(--danger); }
 .menu-item.danger:hover { background: var(--danger-soft); }
 .act-menu > .btn.dgo, .act-menu form > .btn.dgo { color: var(--danger); }
-.t-sub-m .badge, .t-sub-m .badge.wait, .t-sub-m .badge.ok, .t-sub-m .badge.gone, .t-sub-m .badge.danger { background-color: transparent; }
 
 /* ---- check box and tick: a soft round fill at rest, the colour itself with its tick when done; quick, with a small spring ---- */
 .check input::before, .t-check::before { border: 0; background: var(--track); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
@@ -3032,7 +2996,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .pill .shell-tabs { flex: 0 1 auto; }
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
-.btn, .chip, .badge, .rn, .rm, .field > label, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .trio, .step, .mini > label > span, .capsule-item, .tabbar-item, .switch-text, .quiet, .hs, .btile, .rv, .block, .field-hint { line-height: 1.45; }
+.btn, .chip, .rn, .rm, .field > label, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .trio, .step, .mini > label > span, .capsule-item, .tabbar-item, .switch-text, .quiet, .hs, .btile, .rv, .block, .field-hint { line-height: 1.45; }
 .card.stack { gap: 0; }
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { display: block; }
@@ -3075,12 +3039,10 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
   :root:not([data-scheme="light"]) .btn:not(.go):not(.dgo):not(.ghost):not(.sm):not(.step > .btn) { background: oklch(1 0 0 / 0.06); box-shadow: 0 8px 20px -16px oklch(0 0 0 / 0.22); }
   :root:not([data-scheme="light"]) :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
   :root:not([data-scheme="light"]) .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
-  :root:not([data-scheme="light"]) .badge { filter: saturate(1.1) brightness(1.08); }
 }
 :root[data-scheme="dark"] .btn:not(.go):not(.dgo):not(.ghost):not(.sm):not(.step > .btn) { background: oklch(1 0 0 / 0.06); box-shadow: 0 8px 20px -16px oklch(0 0 0 / 0.22); }
 :root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
 :root[data-scheme="dark"] .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
-:root[data-scheme="dark"] .badge { filter: saturate(1.1) brightness(1.08); }
 .input, .select, .textarea, .dd-button, .dd-search { background: var(--field); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { background: var(--field); }
 
@@ -3092,7 +3054,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 
 /* a row's tick button shows only where the row is narrow (the table's own rule, which wins there); the old .tick (the choosing box, hidden until a table is choosing) must not be shown by the button's display; a tag in the second line of a narrow row is plain text */
 .btn.tick { display: none; }
-.t-sub-m .badge { height: auto; box-shadow: none; padding: 0; border-radius: 0; background-image: none; }
 
 /* ---- the markup of the Family Design page itself (Kit/demo.html, "Reference parts"): its icon classes, its rows of settings (.lv), its fields (.fld), a switch that is a button, a segmented choice of buttons, the approval sheet (.who, .ask, .tool, .say, .acts) ---- */
 svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -3149,7 +3110,6 @@ div.done { display: none; }     /* the approval sheet's own done block (demo.htm
 .chip.on:hover, .chip.add:hover { transform: translateY(-1px); }
 .chip.add:active { transform: scale(0.92); }
 html body .pillbox > nav.pill { display: flex !important; }
-.tool .badge { height: 22px; font-size: 11.5px; }
 .phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme="light"]) .mini .thumb { background: oklch(1 0 0 / 0.12); }
@@ -3160,14 +3120,11 @@ html body .pillbox > nav.pill { display: flex !important; }
 /* the tag of a row stands at the right at every width, a phone too: the text takes what is left and wraps inside itself */
 .row.wrap:has(> .badge) { flex-wrap: nowrap; }
 .row.wrap:has(> .badge) > .g { flex: 1 1 0; min-width: 0; }
-.row > .badge { margin-left: auto; }
 /* a row with a tag AND a button (a direct one, a PostButton's form or a row-end) breaks where its list is narrow (a phone, a narrow column): the text keeps the line beside the tile, the tag goes under the text, the button to its right; the list item is the container, so the width of the list counts, not the screen's */
 li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap > form > .btn) { container: row-tag / inline-size; }
 @container row-tag (max-width: 559px) {
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end), > form > .btn) { flex-wrap: wrap; row-gap: 8px; }
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .g { flex: 1 1 calc(100% - 60px); min-width: 0; }
-  .row.wrap:has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: 0; }
-  .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: calc(32px + 16px); }     /* 48 px: the tile (36 px) and the gap of the row (12 px), written in the steps of UI-04 */
   .row.wrap:has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > :is(.btn, .row-end, form:has(> .btn)) { margin-left: auto; }
 }
 .phone div.sheet { translate: none; scale: none; }
@@ -3243,7 +3200,6 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 /* ---- kit parts 1 (1.4, CODE-07: the parts apps wrote themselves): the head of a page of one thing, the pair of fields, the mark on a meter, the eye of a password, the chip of a state, the late text, the tint dot, the weekday chips, the breadcrumb. Soft surfaces, no lines, tags at the right ---- */
 .title-row, .big-head { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
 .title-row > .g, .big-head > .g { flex: 1 1 0; min-width: 0; }
-.title-row > .badge, .big-head > .badge { flex: none; margin-left: auto; }
 .big-head { gap: 16px; }
 .dot.big:not(.nav-badge) { width: 56px; height: 56px; border-radius: calc(18px * var(--r-k)); }
 .dot.big:not(.nav-badge) .icon { width: 26px; height: 26px; }
@@ -4294,10 +4250,8 @@ b-pillsel.pill-sel[hidden] { display: none; }
 .tabbar-item { flex: 1 1 auto; height: 36px; padding: 0 var(--s4); }
 @media (max-width: 599px) { .tabbar { display: flex; width: 100%; } }
 
-/* a tag has an icon of its kind (the colour is never the only sign, KIT-05); .fixed gives every tag of a column one width */
+/* a tag has an icon of its kind (the colour is never the only sign, KIT-05); the rest of the tag is in Components/Badge/Badge.css */
 .badge > .icon { width: 14px; height: 14px; flex: none; stroke-width: 2; }
-.badge.fixed { box-sizing: border-box; width: 9rem; max-width: 100%; justify-content: center; overflow: hidden; }     /* one width wide enough for the longest word of a state column ("Fehlgeschlagen"); a longer word is cut, never wrapped, never wider (UI-06, UI-08) */
-@container t-table (max-width: 799px) { .t-sub-m .badge.fixed { width: auto; } }     /* the second line of a phone row is plain text: no room kept for a column */
 
 /* InfoTip (decision 436, UI-RULES D7): the (i) beside a field opens its help as a popover under it, right edges together; the button is its anchor (a popover's invoker) */
 .info-tip { inset: auto; position-area: bottom span-left; margin: var(--s2) 0 0 var(--s3); max-width: min(360px, calc(100vw - var(--s6))); padding: var(--s3) var(--s4); border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); font-size: var(--text-s); line-height: 1.45; }
@@ -4841,9 +4795,6 @@ input[type="color"] { min-height: 40px; }
 }
 /* Docker F4: the native select kept its room for the chevron but a later rule's background shorthand took the glyph away; it is drawn again (a mid grey that reads on light and dark) */
 .select:not(.dd-native) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }
-/* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
-.badge.danger, .badge.fail, .badge.countdown.danger { color: var(--on-danger-soft); }
-.t-sub-m .badge.danger { color: var(--on-danger-soft); }
 
 /* Round 2b, Calendar b/c/d */
 @media (max-width: 599px) {
@@ -4899,7 +4850,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.busy::after { inset: 0; margin: auto; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
-.badge.info, .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
+.chip.info { background: var(--info-soft); color: var(--on-info-soft); }
 
 /* the phone's pill: the current place is a capsule centred inside the pill (it sat higher) */
 .pill { align-items: center; padding: 7px; box-sizing: border-box; }
@@ -4953,3 +4904,64 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .chips.wdays:not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+/* ---- part: Components/Badge/Badge.css ---- */
+/* Badge: every rule whose subject is the badge (.badge as the rightmost compound selector), in the order they had in legacy.css, with their at-rule contexts.
+   Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
+   Stays in Styles/legacy.css on purpose:
+   - selector lists where the badge is not the subject or sets no style of its own: the user-select list (.badge among the controls), the icon rules `.badge > .icon`, `.badge.countdown .icon` and
+     `:is(.btn, .chip, .badge, ...) > :is(.icon, svg.ic)`, `:is(.btn, .chip, .tab, .badge, ...):not(.nav-item) { align-items }`, `.row.wrap:has(> .badge)...` (the subject is the row) and `.nav-badge`, `.dd-badge` (other parts).
+   - the dark sheen of the badge (`:root[data-scheme="dark"] .badge` and its prefers-color-scheme twin): it holds the one raw colour of the badge, and a part file holds tokens only (RuleFileTests); it waits for a token, so the style diff stays at 0. It sits at the same place in legacy.css.
+   - the context rules written in Badge.css (`.t-explorer .badge`, `.t-sub-m .badge`, `.row > .badge`, `.tool .badge`, ...) are here because the badge is their subject; their owners (Table, Row) only own the context. */
+/* ---------- badge ---------- */
+.badge.tertiary { background: var(--tertiary-soft); color: var(--on-tertiary-soft); }
+.t-gname .badge { margin-left: var(--s2); vertical-align: middle; }     /* a mark after the name of a group (TableGroup.Head) */
+@container t-table (max-width: 639px) {
+  .t-sub-m .badge { min-height: 0; padding: 0; border-radius: 0; background: none; font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
+  .t-sub-m .badge.accent { color: var(--accent-ink); }
+  .t-sub-m .badge.ok { color: var(--ok); }
+  .t-sub-m .badge.warn { color: var(--on-warn-soft); }
+  .t-sub-m .badge.danger { color: var(--danger); }
+}
+.badge.cat-soft { border-color: transparent; background: color-mix(in oklab, var(--cat, var(--text-2)) 18%, var(--surface)); color: color-mix(in oklab, var(--cat, var(--text-2)) 48%, var(--text)); }
+.feed-title-line .badge { margin-left: var(--s2); vertical-align: middle; }
+@container t-table (min-width: 640px) {
+  .t-explorer .badge { min-height: 21px; padding: 0 8px; font-size: 0.71rem; }
+}
+.t-explorer td.c-col .badge { vertical-align: middle; }
+/* ---- tags: one family with a coloured dot in front; they never move. wait (the colour), ok, danger, gone (amber), no (quiet), fail ---- */
+.badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; min-height: 0; padding: 0 10px 0 9px; border: 0; border-radius: var(--r-btn); background-color: var(--accent-soft); background-image: none; color: var(--accent-ink); font: 600 11.5px/1.45 var(--font); letter-spacing: 0.01em; white-space: nowrap; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); transition: transform 0.3s var(--spring); }
+.badge::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.wait::before { animation: breathe 1.8s ease-in-out infinite; box-shadow: 0 0 8px currentColor; }
+.badge.danger::before { box-shadow: 0 0 8px currentColor; }
+.badge.gone { background-color: var(--amber-soft); color: var(--amber); }
+.badge.no { background-color: var(--accent-soft); color: var(--text-2); box-shadow: none; }
+.badge.no::before { opacity: 0.5; }
+.badge:has(.icon)::before, .t-sub-m .badge::before, .badge.cat-soft::before { display: none; }
+/* a state tag is strong, with a slight shadow in its own colour (the owner, 9 Dec: "the colours must be stronger, maybe a minimally coloured shadow"; decision 437) */
+.badge.ok { background-color: color-mix(in oklab, var(--ok) 24%, transparent); color: var(--ok); }
+.badge.danger, .badge.fail { background-color: color-mix(in oklab, var(--danger) 22%, transparent); }
+.badge.warn { background-color: color-mix(in oklab, var(--warn) 26%, transparent); color: var(--on-warn-soft); }
+.badge.gone { background-color: color-mix(in oklab, var(--amber) 24%, transparent); color: var(--amber); }
+.badge.wait, .badge.accent { background-color: color-mix(in oklab, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
+.badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: 0 2px 8px -3px color-mix(in oklab, currentColor 50%, transparent); }
+.t-sub-m .badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: none; }     /* the second line of a phone row is plain coloured text */
+.t-sub-m .badge.wait, .t-sub-m .badge.ok, .t-sub-m .badge.gone, .t-sub-m .badge.danger { background-color: transparent; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) .badge { filter: saturate(1.1) brightness(1.08); }
+}
+:root[data-scheme="dark"] .badge { filter: saturate(1.1) brightness(1.08); }
+.t-sub-m .badge { height: auto; box-shadow: none; padding: 0; border-radius: 0; background-image: none; background-color: transparent; }
+.tool .badge { height: 22px; font-size: 11.5px; }
+.row > .badge { flex: none; margin-left: auto; }
+@container row-tag (max-width: 559px) {
+  .row.wrap:has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: 0; }
+  .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: calc(32px + 16px); }     /* 48 px: the tile (36 px) and the gap of the row (12 px), written in the steps of UI-04 */
+}
+.title-row > .badge, .big-head > .badge { flex: none; margin-left: auto; }
+/* .fixed gives every tag of a column one width */
+.badge.fixed { box-sizing: border-box; width: 9rem; max-width: 100%; justify-content: center; overflow: hidden; }     /* one width wide enough for the longest word of a state column ("Fehlgeschlagen"); a longer word is cut, never wrapped, never wider (UI-06, UI-08) */
+@container t-table (max-width: 799px) { .t-sub-m .badge.fixed { width: auto; } }     /* the second line of a phone row is plain text: no room kept for a column */
+/* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
+.badge.danger, .badge.fail, .badge.countdown.danger { color: var(--on-danger-soft); }
+.t-sub-m .badge.danger { color: var(--on-danger-soft); }
+.badge.info { background: var(--info-soft); color: var(--on-info-soft); }

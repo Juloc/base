@@ -12,13 +12,15 @@ public class VariantTests
 
     private static string Css() => Repo.Read("src", "Base.Ui", "Kit", "kit.css");
 
-    // the rules of this slice stand at the end of kit.css, after the marker
+    // the rules of this slice stand at the end of Styles/legacy.css, after the marker; the part files that follow it in kit.css (Components/<Name>/<Name>.css, each opens with a "---- part:" line) are not this slice
     private static string Rules()
     {
         var css = Css();
         var at = css.IndexOf("the variants of cards and lists (COLOR-01, decision 387)", StringComparison.Ordinal);
         Assert.True(at > 0, "the section of the variants is in kit.css");
-        return Regex.Replace(css[css.LastIndexOf("/*", at, StringComparison.Ordinal)..], @"/\*.*?\*/", "", RegexOptions.Singleline);
+        var end = css.IndexOf("/* ---- part: ", at, StringComparison.Ordinal);
+        var from = css.LastIndexOf("/*", at, StringComparison.Ordinal);
+        return Regex.Replace(end > 0 ? css[from..end] : css[from..], @"/\*.*?\*/", "", RegexOptions.Singleline);
     }
 
     [Fact]
