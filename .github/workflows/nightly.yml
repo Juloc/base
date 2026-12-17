@@ -86,8 +86,10 @@ jobs:
         if: ${{ !cancelled() && hashFiles(format('{0}/flows/*.flow', matrix.app)) != '' }}
         run: |
           cd "${{ matrix.app }}"
+          # an app names its own way to run them: dev/demo.sh when it has one (docker-app: a made-up Docker and disk, never the runner's real Docker), else base's runner
+          if [ -x dev/demo.sh ]; then run=(dev/demo.sh --flows); else run=(base/tools/walkthrough.sh --flows); fi
           FLOW_OUT="$RUNNER_TEMP/report/${{ matrix.app }}-flows" ../base/scripts/nightly.sh step "$RUNNER_TEMP/report" "${{ matrix.app }} flows" \
-            base/tools/walkthrough.sh --flows flows/*.flow
+            "${run[@]}" flows/*.flow
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:

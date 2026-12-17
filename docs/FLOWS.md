@@ -44,3 +44,5 @@ test account first (localhost only); otherwise the flows sign in themselves.
 Each file runs at 375 px and at 1440 px, one after the other in one browser, so the sign-in stays from flow to flow.
 A failed step ends that run of the flow; the others go on. Exit code 0: all passed. 1: a step failed (a screenshot and one
 line in `failures.txt` under `~/.local/share/base-flows/<time>/`, or under `FLOW_OUT`). 2 or 3: the flows could not run.
+
+At night (`.github/workflows/nightly.yml`) a pilot app's `flows/*.flow` run with `dev/demo.sh --flows` when the app has an executable `dev/demo.sh` (an app that must not touch real things, such as docker-app with its made-up Docker), else with `base/tools/walkthrough.sh --flows`.
