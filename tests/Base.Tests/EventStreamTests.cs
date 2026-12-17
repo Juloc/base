@@ -372,6 +372,7 @@ public class EventStreamTests
         var other = await kit.AddPersonAsync("Test Other", "member");
         var held = new List<(HttpResponseMessage Response, StreamReader Lines, CancellationTokenSource Left)>();
         for (var i = 0; i < 4; i++) held.Add(await HoldAsync(kit, User(new Count(1, "hang"), member)));       // four: the default
+        for (var i = 0; i < 60 && Volatile.Read(ref probe.Started) < 4; i++) await Task.Delay(50, TestContext.Current.CancellationToken);      // the ready frame is sent before the producer's first step: on a busy machine it comes a moment later
         Assert.Equal(4, probe.Started);
 
         var fifth = await kit.Client.SendAsync(User(new Count(1, "hang"), member), TestContext.Current.CancellationToken);

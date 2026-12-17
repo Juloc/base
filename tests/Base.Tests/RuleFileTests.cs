@@ -288,7 +288,7 @@ public partial class RuleFileTests
     [Fact]
     public void Only_the_documented_environment_settings_exist()
     {
-        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "BASE_OUTSIDE_STANDIN", "ASPNETCORE_HTTP_PORTS"];
+        string[] allowed = ["BASE_DB", "BASE_DB_PASSWORD_FILE", "BASE_DATA", "BASE_SECRET_KEY", "BASE_SETUP_CODE", "BASE_OUTSIDE_STANDIN", "BASE_PROXY_TRUSTED", "ASPNETCORE_HTTP_PORTS"];
         var used = Code().SelectMany(f => Regex.Matches(File.ReadAllText(f), @"(?:cfg|Configuration|configuration)\[""([^""]+)""\]|GetEnvironmentVariable\(""([^""]+)""\)")
             .Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value)).Distinct().ToArray();
         Assert.Empty(used.Except(allowed));
