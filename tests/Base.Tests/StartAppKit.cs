@@ -44,9 +44,12 @@ internal sealed partial class StartAppKit(TestDb db) : IAsyncDisposable
     /// <summary>Collects what the app writes to its log (the door tests look at what it holds).</summary>
     public TestLogs Logs { get; } = new();
 
-    public static async Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<WebApplicationBuilder>? configure = null, string? webRoot = null, Action<WebApplication>? map = null)
+    public static async Task<StartAppKit> StartAsync(TestDb db, bool https = false, Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions>? options = null, Action<WebApplicationBuilder>? configure = null, string? webRoot = null, Action<WebApplication>? map = null, DateTimeOffset? now = null)
     {
         var kit = new StartAppKit(db);
+        // a test that plays at a set moment sets the clock before the app starts: the workers that run once at the start read the clock then (the summary of the quiet hours
+        // read the real now, after 07:00, and later claimed a notice a test had just held until 07:00 of its night)
+        if (now is { } at) kit.Accounts.Clock.Advance(at - kit.Accounts.Clock.GetUtcNow());
         kit.App = StartAppHost.Build(webRoot is null ? [] : ["--webroot", webRoot], b =>
         {
             b.Configuration["BASE_DB"] = db.ConnectionString;

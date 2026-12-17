@@ -141,7 +141,8 @@ public class QuietHoursTests
             var db = await TestDb.CreateAsync();
             await db.ExecAsync("insert into instance_settings (key, value) values ('site.address', $1::text::jsonb)", JsonSerializer.Serialize(Site));
             var fake = new FakePush();
-            var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton(new PushHttp(new HttpClient(fake))));
+            // the night of the tests begins before the app starts (the summary worker reads the clock once at the start, see StartAppKit)
+            var kit = await StartAppKit.StartAsync(db, configure: b => b.Services.AddSingleton(new PushHttp(new HttpClient(fake))), now: Utc("2026-12-16T12:00:00"));
             var rig = new Rig { Db = db, Kit = kit, Fake = fake, Ann = await kit.AddPersonAsync("Test Ann", "member", "en"), Bob = await kit.AddPersonAsync("Test Bob", "member", "de") };
             await rig.SubscribeAsync(rig.Ann);
             await rig.SubscribeAsync(rig.Bob);
