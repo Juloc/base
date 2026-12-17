@@ -11,7 +11,7 @@ public class PagePatternTests
 
     private static string Render(PageBody page) => HtmlWriterTests.Render((ref Html h) => { foreach (var c in page.Children) c.Write(ref h); }, HtmlWriterTests.Texts(
         ("t.title", "Things"), ("t.new", "New thing"), ("t.search", "Search things"), ("t.filters", "Show"), ("t.all", "All"), ("t.open", "Open"), ("t.done", "Done"),
-        ("t.empty", "Nothing yet"), ("t.empty_text", "Add the first"), ("t.state", "State"), ("t.due", "Due"), ("t.note", "Note"), ("t.mark", "Mark done"), ("common.delete", "Delete"), ("common.edit", "Edit"), ("common.next", "Next"),
+        ("t.empty", "Nothing yet"), ("t.empty_text", "Add the first"), ("t.state", "State"), ("t.of", "Of {name}"), ("t.due", "Due"), ("t.note", "Note"), ("t.mark", "Mark done"), ("common.delete", "Delete"), ("common.edit", "Edit"), ("common.next", "Next"),
         ("bar.actions", "Actions"), ("bar.selected", "selected"), ("bar.clear", "Clear selection"), ("common.search", "Search"), ("toolbar.active", "Active filters")));
 
     private static ListSpec<Thing> List(Action<ListSpecBuilder>? tune = null)
@@ -150,7 +150,7 @@ public class PagePatternTests
         return new ItemSpec
         {
             TitleKey = "t.title", BackHref = "/things",
-            Head = b.NoHead ? null : new ItemHead { Lead = new Lead(Ic.Bookmark), Name = "Water <b>the</b> plants", Sub = "Added yesterday", End = new El(Tag.Span, new Text("END-SLOT")), Under = new El(Tag.P, new Text("UNDER-SLOT")) },
+            Head = b.NoHead ? null : new ItemHead { Lead = new Lead(Ic.Bookmark), NameText = "Water <b>the</b> plants", SubText = "Added yesterday", End = new El(Tag.Span, new Text("END-SLOT")), Under = new El(Tag.P, new Text("UNDER-SLOT")) },
             Facts = [new ItemFact("t.state", Badge.Wait("t.open")), ItemFact.Of("t.due", "Today")],
             Sections = [new ItemSection("t.note", new Text("The ferns need a lot."))],
             Actions = [ItemAction.Edit("/things/1/edit"), ItemAction.Post("/things/1/done", "t.mark", Ic.Check, ButtonKind.Primary, ("next", "/things"))],
@@ -226,6 +226,41 @@ public class PagePatternTests
         Assert.Equal("Water the plants", text.TitleText);
         Assert.Throws<InvalidOperationException>(() => new ItemSpec { BackHref = "/things" }.Apply(new PageBody()));
         Assert.Throws<InvalidOperationException>(() => new ItemSpec { TitleKey = "t.title", TitleText = "x", BackHref = "/things" }.Apply(new PageBody()));
+    }
+
+    [Fact]
+    public void The_name_and_the_sub_line_of_the_head_take_any_component()
+    {
+        var page = new PageBody();
+        new ItemSpec
+        {
+            TitleKey = "t.title", BackHref = "/things",
+            Head = new ItemHead { Name = new Say("t.of", ("name", "A&B")), Sub = new El(Tag.Span, new T("t.open"), new Text(" · 3 days")) },
+        }.Apply(page);
+        var html = Render(page);
+        Assert.Contains("<span class=\"rn\">Of A&amp;B</span>", html);                          // a key with data in it, encoded
+        Assert.Contains("<span class=\"rm\"><span>Open · 3 days</span></span>", html);        // translated pieces and data together
+        Assert.Throws<InvalidOperationException>(() => new ItemSpec { TitleKey = "t.title", BackHref = "/", Head = new ItemHead() }.Apply(new PageBody()));
+    }
+
+    [Fact]
+    public void A_section_title_may_be_a_key_with_words_or_any_component()
+    {
+        var page = new PageBody();
+        new ItemSpec { TitleKey = "t.title", BackHref = "/things", Sections = [ItemSection.Titled(new Say("t.of", ("name", "Acme")), new Text("BODY"))] }.Apply(page);
+        var html = Render(page);
+        Assert.Contains("<section class=\"card pad stack\"><h2 class=\"ct\">Of Acme</h2>BODY</section>", html);     // the same card and heading as a key title
+    }
+
+    [Fact]
+    public void A_plain_section_writes_its_body_as_it_is_under_the_same_heading_with_no_card()
+    {
+        var page = new PageBody();
+        new ItemSpec { TitleKey = "t.title", BackHref = "/things", Sections = [ItemSection.Plain(new Say("t.of", ("name", "Acme")), new El(Tag.Div, new Text("OWN-CARDS")).Class("mine")), ItemSection.Plain(null, new Text("NO-TITLE"))] }.Apply(page);
+        var html = Render(page);
+        Assert.Contains("<h2 class=\"ct\">Of Acme</h2><div class=\"mine\">OWN-CARDS</div>", html);
+        Assert.Contains("NO-TITLE", html);
+        Assert.DoesNotContain("<section", html);
     }
 
     private sealed class OneThingPage : ItemPage<Thing>
