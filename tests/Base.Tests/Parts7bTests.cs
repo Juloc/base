@@ -398,6 +398,24 @@ public class Parts7bTests
     }
 
     [Fact]
+    public void A_linked_day_row_is_named_by_its_title_alone_and_the_ids_are_unique_per_row()
+    {
+        Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today, "Coffee", -4), new(3, Today.AddDays(-1), "Train", -20)];
+        var html = Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name))
+        {
+            Today = Today, Id = "d1", Link = static (ref Html h, Spend r) => h.Set(Attr.Href, "/spend/" + r.Id),
+            Sub = static (ref Html h, Spend r) => h.Text("sub"), Amount = static (ref Html h, Spend r) => h.Text(r.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        });
+        var ids = Regex.Matches(html, "<a class=\"day-row\" href=\"/spend/\\d\" aria-labelledby=\"([^\"]+)\">").Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(3, ids.Length);
+        Assert.Equal(3, ids.Distinct().Count());
+        foreach (var id in ids) Assert.Single(Regex.Matches(html, "<span class=\"day-title\" id=\"" + id + "\">"));        // the name is the title, not the mark, the line under it or the amount
+        Assert.Contains("<span class=\"day-title\" id=\"" + ids[2] + "\">Train</span>", html);
+        // a list without links names nothing
+        Assert.DoesNotContain("-r1\"", Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Today = Today, Id = "d1" }));
+    }
+
+    [Fact]
     public void Rows_without_a_day_are_one_last_group_that_says_no_date_and_the_select_button_can_be_left_to_the_action_bar()
     {
         Spend[] rows = [new(1, Today, "Coffee", -3), new(2, Today.AddDays(-1), "Train", -20), new(3, default, "Insurance", -40), new(4, default, "Gym", -30)];
@@ -460,7 +478,7 @@ public class Parts7bTests
             Link = static (ref Html h, Spend r) => h.Set(Attr.Href, "/spend/" + r.Id), Today = Today,
         };
         var html = Render(list);
-        Assert.Contains("<a class=\"day-row day-expected\" href=\"/spend/7\"><span class=\"day-lead has-mark\">S</span><span class=\"day-text\"><span class=\"day-title\">Salary</span><span class=\"day-sub\">Employer</span></span></a>", html);
+        Assert.Contains("<a class=\"day-row day-expected\" href=\"/spend/7\" aria-labelledby=\"day-20261130-r1\"><span class=\"day-lead has-mark\">S</span><span class=\"day-text\"><span class=\"day-title\" id=\"day-20261130-r1\">Salary</span><span class=\"day-sub\">Employer</span></span></a>", html);
         Assert.Contains("<div class=\"day-row\">", Render(Days(rows)));            // without a link a row is a plain block
         Assert.Contains("marks-square", Render(new DayList<Spend>(rows, static r => r.Day, "chart.total", static (ref Html h, Spend r) => h.Text(r.Name)) { Square = true, Today = Today }));
     }

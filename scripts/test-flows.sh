@@ -14,13 +14,19 @@ check "a line that is no step is refused before a browser starts (exit 2, the li
 
 out="$(FLOW_OUT="$tmp/green" "$src/tools/walkthrough.sh" --flows "$src"/samples/StartApp/flows/*.flow 2>&1)"; status=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-check "the start app's flows pass at both widths (exit 0)" bash -c '[ "$1" -eq 0 ] && grep -q "^flows: green" <<< "$2" && [ "$(grep -c "^ok " <<< "$2")" -eq 4 ]' _ "$status" "$out"
+check "the start app's flows pass at both widths (exit 0)" bash -c '[ "$1" -eq 0 ] && grep -q "^flows: green" <<< "$2" && [ "$(grep -c "^ok " <<< "$2")" -eq 10 ]' _ "$status" "$out"
 
 printf 'open /\nexpect text this text is on no page\nopen /about\n' > "$tmp/planted.flow"
 out="$(WALK_BUILT=1 FLOW_OUT="$tmp/red" "$src/tools/walkthrough.sh" --flows "$tmp/planted.flow" 2>&1)"; status=$?
 printf '%s\n' "$out" | sed 's/^/    /'
 check "a planted wrong expect fails (exit 1) and names flow, width and step" bash -c '[ "$1" -eq 1 ] && grep -qF "FAIL planted at 375 px, step 2 \"expect text this text is on no page\"" <<< "$2" && grep -qF "FAIL planted at 1440 px, step 2" <<< "$2"' _ "$status" "$out"
 check "...with a screenshot per width and a line in failures.txt" bash -c '[ -s "$1/planted-375.png" ] && [ -s "$1/planted-1440.png" ] && [ "$(wc -l < "$1/failures.txt")" -eq 2 ]' _ "$tmp/red"
+
+# a single choice of the category picker submits on change and the page goes away under the step: that is a pass, not a TypeError
+printf 'open /base/catalog?only=category-picker\nfill Rent = yes\nexpect url /base/catalog\n' > "$tmp/picker.flow"
+out="$(WALK_BUILT=1 FLOW_OUT="$tmp/picker" "$src/tools/walkthrough.sh" --flows "$tmp/picker.flow" 2>&1)"; status=$?
+printf '%s\n' "$out" | sed 's/^/    /'
+check "a control that submits on change passes the fill step (exit 0)" bash -c '[ "$1" -eq 0 ] && grep -q "^flows: green" <<< "$2"' _ "$status" "$out"
 
 if [ "${#failed[@]}" -eq 0 ]; then echo "flows test: green"; exit 0; fi
 echo "flows test: red ($(IFS=';'; echo "${failed[*]}"))"; exit 1

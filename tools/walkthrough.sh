@@ -59,13 +59,29 @@ chrome="$(find_chrome)"
 [ -n "$chrome" ] || { echo "walkthrough: no Chromium on this machine (WALK_CHROME names one)" >&2; exit 3; }
 command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1 || { echo "walkthrough: Docker is not available (the throwaway PostgreSQL needs it)" >&2; exit 3; }
 
+# The app's project among src/*/: it references the web part of the base and is a program (Sdk.Web or OutputType Exe), not a library such as App.Core
+# (the order of the folder names, which depends on the locale, plays no part); of several, the one named like the repository (its origin, then its folder; without case), else the shortest name.
+pick_project() {
+  # $1 and the rest: the names the app may go by (its origin's repository name, its folder name), compared without case; of several programs with
+  # none of those names, the one with the shortest folder name (JulOS before JulOS.SignIn), whatever the locale's order
+  local p first="" fallback="" w n
+  for p in $(printf '%s\n' src/*/ | LC_ALL=C sort); do
+    p="${p%/}"
+    grep -qs 'Base.Web' "$p"/*.csproj || continue
+    [ -n "$fallback" ] || fallback="$p"
+    grep -qsE 'Sdk="Microsoft\.NET\.Sdk\.Web"|<OutputType>Exe</OutputType>' "$p"/*.csproj || continue
+    n="$(basename "$p" | tr '[:upper:]' '[:lower:]')"
+    for w in "$@"; do [ -z "$w" ] || [ "$n" != "$(printf '%s' "$w" | tr '[:upper:]' '[:lower:]')" ] || { echo "$p"; return; }; done
+    if [ -z "$first" ] || [ "${#p}" -lt "${#first}" ]; then first="$p"; fi
+  done
+  echo "${first:-$fallback}"
+}
+
 project="${WALK_PROJECT:-}"
 if [ -z "$project" ] && [ "$in_base" -eq 1 ] && [ -f scripts/lib.sh ]; then project="$(sed -n 's/^START_APP_DIR="\(.*\)"$/\1/p' scripts/lib.sh | head -n1)"; fi
 if [ -z "$project" ]; then
-  for p in src/*/; do
-    # the app's project is the one that references the web part of the base
-    if grep -qs 'Base.Web' "$p"/*.csproj; then project="${p%/}"; break; fi
-  done
+  origin_name="$(git -C "$root" remote get-url origin 2>/dev/null | sed 's#.*/##; s#\.git$##')"
+  project="$(pick_project "$origin_name" "$(basename "$root")")"
 fi
 [ -n "$project" ] && ls "$project"/*.csproj >/dev/null 2>&1 || { echo "walkthrough: no project of the app found (WALK_PROJECT names its folder)" >&2; exit 2; }
 csproj="$(ls "$project"/*.csproj | head -n1)"
