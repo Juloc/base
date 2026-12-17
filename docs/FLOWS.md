@@ -5,14 +5,16 @@ only against a throwaway instance, never against an installation with real data.
 
 ## The file
 
-One step per line, `# ` starts a comment. The example is `samples/StartApp/flows/edit-item.flow`.
+One step per line, `# ` starts a comment. The five examples in `samples/StartApp/flows/` are create-item, edit-item, delete-undo (delete and Undo), search-filter (search and "Only open") and settings-save (a setting saved and set back).
 
 | Step | What it does |
 |---|---|
 | `open /items/new` | opens that path of the app |
 | `fill Title = Milk` | the field with this label or accessible name; `yes` or `no` for a tick box; the text or value of an entry for a list; `2026-12-31` for a date |
 | `press Save` | clicks the button or link with this name (real mouse) |
+| `press key Enter` | presses Enter in the field the last `fill` used (a search field asks); no other key yet |
 | `expect text Entry added.` | the visible text of the page holds this (case does not matter) |
+| `expect no text Milk` | the visible text of the page does not hold this (waits up to 10 seconds for it to go) |
 | `expect url /items/*` | the path is this; `*` stands for one segment; with `?` the query counts too |
 
 Names are the whole label or button text, as the person's language shows them (the test account is English unless the

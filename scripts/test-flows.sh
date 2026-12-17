@@ -14,7 +14,7 @@ check "a line that is no step is refused before a browser starts (exit 2, the li
 
 out="$(FLOW_OUT="$tmp/green" "$src/tools/walkthrough.sh" --flows "$src"/samples/StartApp/flows/*.flow 2>&1)"; status=$?
 printf '%s\n' "$out" | sed 's/^/    /'
-check "the start app's flows pass at both widths (exit 0)" bash -c '[ "$1" -eq 0 ] && grep -q "^flows: green" <<< "$2" && [ "$(grep -c "^ok " <<< "$2")" -eq 4 ]' _ "$status" "$out"
+check "the start app's flows pass at both widths (exit 0)" bash -c '[ "$1" -eq 0 ] && grep -q "^flows: green" <<< "$2" && [ "$(grep -c "^ok " <<< "$2")" -eq 10 ]' _ "$status" "$out"
 
 printf 'open /\nexpect text this text is on no page\nopen /about\n' > "$tmp/planted.flow"
 out="$(WALK_BUILT=1 FLOW_OUT="$tmp/red" "$src/tools/walkthrough.sh" --flows "$tmp/planted.flow" 2>&1)"; status=$?
