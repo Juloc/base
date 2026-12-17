@@ -75,7 +75,7 @@ jobs:
       - name: The app with base's head, built
         run: |
           base/scripts/nightly.sh step "$RUNNER_TEMP/report" "${{ matrix.app }} build" bash -c \
-            'base/scripts/sync-base.sh "$0" --head && cd "$0" && dotnet build *.slnx -clp:ErrorsOnly' "${{ matrix.app }}"
+            'base/scripts/sync-base.sh "$0" --head --force && cd "$0" && dotnet build *.slnx -clp:ErrorsOnly' "${{ matrix.app }}"
       - name: Walkthrough
         if: ${{ !cancelled() }}
         run: base/scripts/nightly.sh walk "$RUNNER_TEMP/report" "${{ matrix.app }}" "$PWD/${{ matrix.app }}/base/tools/walkthrough.sh"
