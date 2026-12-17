@@ -149,7 +149,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--r-full`: 999px
 - `--r-card`: calc(24px * var(--r-k))
 - `--r-btn`: 999px
-- `--r-field`: calc(16px * var(--r-k))
+- `--r-field`: var(--r-btn)
+- `--r-area`: calc(22px * var(--r-k))
 - `--r-row`: calc(14px * var(--r-k))
 
 ## Sizes

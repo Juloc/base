@@ -296,8 +296,8 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
 }
 .input-group { position: relative; display: flex; }
-.input-group .input { padding-right: calc(var(--control-h) + 4px); }
-.input-group .btn { position: absolute; right: 0; top: 0; min-height: var(--input-h); }
+.input-group .input { padding-right: calc(var(--control-h) + var(--s3)); }
+.input-group .btn { position: absolute; right: var(--s1); top: calc(var(--input-h) / 2); translate: 0 -50%; min-height: var(--input-h); }
 
 /* dropdown: a button with the value and a chevron; the list is ours, fixed above everything, a sheet from below on a phone */
 .dd { position: relative; }
@@ -687,7 +687,7 @@ b-zonepick, .auth-pair { display: contents; }
  * the selection bar is dark and takes its place while rows are selected. floatBar() is the same bar. ---------- */
 .action-bar, .float-bar {
   position: fixed; z-index: 30; left: var(--s3); right: var(--s3); margin-inline: auto; width: fit-content; max-width: min(560px, calc(100vw - 24px));
-  bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--s2); padding: 6px;
+  bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--s2); padding: calc(var(--s1) * 2);
   border-radius: calc(22px * var(--r-k)); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: var(--shadow-float); animation: sheet-in var(--dur-m) var(--ease-out);
 }
 .action-bar > .icon { margin-left: var(--s3); color: var(--accent-ink); }
@@ -2716,6 +2716,7 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .dot.d { color: var(--danger); background: var(--tile-danger); }
 .g { flex: 1 1 auto; min-width: 0; }
 .rn { display: block; overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+.rn + .rm { margin-top: var(--s1); }
 .rm { display: block; overflow: hidden; color: var(--text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .app-lead { display: block; flex: none; width: 36px; height: 36px; line-height: 0; }
 .app-lead > .ico { --i: 36px; box-shadow: none; }       /* an app as the lead of a row: the app's icon (KIT-04) in the size of a .dot, in the one shape of --ico-r; own class, so the corner rule of the tiles leaves it at the start of the tile */
@@ -2742,8 +2743,9 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- fields: a soft tint with no edge, the same at rest and in use; only a clear ring shows the focus ---- */
 .field { gap: 6px; }
 .field > label, .field-label { font-size: 12px; font-weight: 400; color: var(--text-2); padding-inline: 4px; }
-.input, .select, .textarea, .dd-button { min-height: 44px; padding: 0 14px; border: 0; border-radius: calc(14px * var(--r-k)); background: var(--accent-soft); box-shadow: none; font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
-.textarea { padding-block: 12px; }
+.input, .select, .textarea, .dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-field); background: var(--accent-soft); box-shadow: none; font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
+.textarea { padding-block: var(--s3); border-radius: var(--r-area); }
+.dd-button { padding-block: var(--s2); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; background: var(--accent-soft); box-shadow: var(--ring); }
 .field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { box-shadow: 0 0 0 1.5px var(--danger); }
 .field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--danger); }
@@ -3001,7 +3003,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 .pill .tab { width: auto; min-width: 58px; height: 52px; padding: 5px 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .pill .tab > span:last-child { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; font-size: 11px; line-height: 1.1; font-weight: 500; }
 .pill .shell-tabs { min-width: 0; }
-.switch-text { gap: 0; }
+.switch-text { gap: var(--s1); }
 .switch-text .field-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet.as-page { animation: rise 0.6s var(--spring) backwards; }
 @media (min-width: 600px) { .sheet.as-page { border-radius: calc(28px * var(--r-k)); animation: pop 0.45s var(--spring); } }
@@ -4458,12 +4460,12 @@ b-notify.toasts { display: flex; }
 .nav-signout { cursor: pointer; font: inherit; }
 /* a phone: the way back at the left, the title of the page beside it */
 .shell-head.has-back .shell-title { display: block; flex: 0 1 auto; min-width: 0; }
-.area-list { gap: var(--s1); padding: var(--s1); }
+.area-list { gap: var(--s1); padding: var(--s2); }
 .area-item:nth-child(even) { background: none; }
 .area-item { min-height: var(--touch); padding: var(--s2) var(--s3); gap: var(--s3); font: 400 var(--text-m)/1.3 var(--font); }
 .area-mark { width: 32px; height: 32px; border-radius: var(--r-m); }
 .area-mark .icon { width: 16px; height: 16px; }
-.area-text > b { font: 500 var(--text-m)/1.3 var(--font); }
+.area-text > b { font: 500 var(--text-m)/1.3 var(--font); margin-bottom: var(--s1); }
 .area-text { font: 400 var(--text-s)/1.3 var(--font); }
 button.area-item { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
 button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; width: 16px; height: 16px; padding: 0 var(--s2); color: var(--text-2); }     /* as wide as the icon tile of a row, so the words share one edge (A5) */
@@ -4498,8 +4500,10 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   :is(.swipe, .chips.swipe, .capsule.swipe) { padding-inline-end: var(--s5); --fade-r: var(--s5); }
 }
 /* A5, A9: one edge and three sizes inside a card: heading, label, field, hint and rows start at one left edge; the hint of a switch is as small as every hint; a notice is small text */
-.field > label, .field-label { margin-inline: 0; padding-inline: 0; }
-.field-hint, .switch-text .field-hint { padding-inline: 0; font-size: var(--text-xs); }
+.field > label, .field-label { margin-inline: 0; padding-inline: var(--s2); }
+.field-hint, .field-error { padding-inline: var(--s2); }
+.switch-text .field-hint { padding-inline: 0; font-size: var(--text-xs); }
+.field-hint { font-size: var(--text-xs); }
 /* D4: settings are one column, about 720 px wide, the cards stacked */
 .page.narrow { max-width: 720px; }
 /* D3: a card of a settings page that holds a form of its own has its buttons small, at the card's right end; the page's one save is the pill */
@@ -4761,7 +4765,7 @@ input[type="color"] { min-height: 40px; }
   .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head.keep-title:not(:has(.page-actions)) { position: static; width: auto; height: auto; margin: var(--s2) 0; overflow: visible; clip-path: none; }
 }
 /* Docker F4: the native select kept its room for the chevron but a later rule's background shorthand took the glyph away; it is drawn again (a mid grey that reads on light and dark) */
-.select:not(.dd-native) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }
+.select:not(.dd-native) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f9c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right var(--s4) center; background-size: 18px; padding-right: calc(var(--s6) + var(--s3)); }
 
 /* Round 2b, Calendar b/c/d */
 @media (max-width: 599px) {
@@ -5008,7 +5012,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
   .pat-settings.is-section > .area-list { display: none; }
 }
 @media (min-width: 900px) {
-  .pat-settings { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .pat-settings { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
   .pat-settings .pat-back { display: none; }
   .pat-settings .area-item[aria-current] { background: var(--surface-2); }
 }
@@ -5017,4 +5021,15 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
   .sheet.full:not(.as-page) { inset: 0; max-height: none; height: 100dvh; border-radius: 0; }
   .sheet.as-page.size-s.full { margin: 0 calc(var(--s3) * -1); width: auto; border: 0; border-radius: 0; min-height: calc(100dvh - var(--head-h) - var(--s2) - env(safe-area-inset-top)); padding-bottom: 0; }
   .sheet.as-page.size-s.full .sheet-foot { position: sticky; bottom: 0; z-index: 25; background: var(--surface); border-top-color: var(--hair); padding-bottom: var(--s4); }
+}
+/* round 2: room (nothing touches). The way back on an item page stands left, apart from the cards; a card's title keeps a step from what follows; the rows of the list have the room of the panel's edge */
+.pat-back { align-self: flex-start; }
+.card.stack > .ct { padding-bottom: var(--s2); }
+.t-explorer > .pad { padding-inline: var(--s3); }
+.pat-settings { gap: var(--s5); }
+.sheet-foot .btn { min-width: 0; }
+@media (max-width: 599px) {
+  .sheet.full::before { display: none; }
+  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-2); }
+  .sheet-cols { gap: var(--s4); }
 }

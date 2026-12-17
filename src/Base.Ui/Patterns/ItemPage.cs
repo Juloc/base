@@ -14,6 +14,9 @@ public sealed class ItemPage<T>(T item, Func<T, IEnumerable<Fact>> facts, string
 {
     public IReadOnlyList<ItemSection> Sections { get; init; } = [];
 
+    /// <summary>Where the way back leads (the list this item came from); the item page always has one.</summary>
+    public string BackHref { get; init; } = "/";
+
     private sealed class FactList(IEnumerable<Fact> facts) : IComponent
     {
         public void Write(ref Html h)
@@ -31,6 +34,7 @@ public sealed class ItemPage<T>(T item, Func<T, IEnumerable<Fact>> facts, string
     public void Write(ref Html h)
     {
         h.Open(Tag.Div); h.Class("stack"u8);
+        new El(Tag.Div, new LinkButton(BackHref, "common.back", ButtonKind.Quiet) { IconName = Ic.Left }).Class("pat-back").Write(ref h);
         new Card(null, new FactList(facts(item))).Write(ref h);
         foreach (var s in Sections) new Card(s.TitleKey, s.Body).Write(ref h);
         new El(Tag.Div,

@@ -8,7 +8,7 @@
   .pat-settings.is-section > .area-list { display: none; }
 }
 @media (min-width: 900px) {
-  .pat-settings { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  .pat-settings { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
   .pat-settings .pat-back { display: none; }
   .pat-settings .area-item[aria-current] { background: var(--surface-2); }
 }
@@ -17,4 +17,15 @@
   .sheet.full:not(.as-page) { inset: 0; max-height: none; height: 100dvh; border-radius: 0; }
   .sheet.as-page.size-s.full { margin: 0 calc(var(--s3) * -1); width: auto; border: 0; border-radius: 0; min-height: calc(100dvh - var(--head-h) - var(--s2) - env(safe-area-inset-top)); padding-bottom: 0; }
   .sheet.as-page.size-s.full .sheet-foot { position: sticky; bottom: 0; z-index: 25; background: var(--surface); border-top-color: var(--hair); padding-bottom: var(--s4); }
+}
+/* round 2: room (nothing touches). The way back on an item page stands left, apart from the cards; a card's title keeps a step from what follows; the rows of the list have the room of the panel's edge */
+.pat-back { align-self: flex-start; }
+.card.stack > .ct { padding-bottom: var(--s2); }
+.t-explorer > .pad { padding-inline: var(--s3); }
+.pat-settings { gap: var(--s5); }
+.sheet-foot .btn { min-width: 0; }
+@media (max-width: 599px) {
+  .sheet.full::before { display: none; }
+  .sheet.full .sheet-foot { gap: var(--s3); padding-inline: var(--s4); border-top: 1px solid var(--line-2); }
+  .sheet-cols { gap: var(--s4); }
 }

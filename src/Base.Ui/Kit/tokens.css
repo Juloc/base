@@ -187,7 +187,8 @@
   --r-full: 999px;               /* a circle or a capsule that stays round in every look */
   --r-card: calc(24px * var(--r-k));
   --r-btn: 999px;                /* buttons, chips, segmented choices, tags and the phone pill: fully round, or the look's button radius */
-  --r-field: calc(16px * var(--r-k));               /* fields and dropdown buttons */
+  --r-field: var(--r-btn);                          /* single-line fields, selects and dropdown buttons: as round as the buttons (decision of the owner, round 2 of the page patterns) */
+  --r-area: calc(22px * var(--r-k));                /* a textarea: a large radius that still looks right when it is several lines high */
   --r-row: calc(14px * var(--r-k));                 /* row buttons */
 
   /* ---- sizes ---- */

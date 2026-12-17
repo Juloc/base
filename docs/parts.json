@@ -3271,6 +3271,11 @@
       "states": [],
       "members": [
         {
+          "name": "FullOnPhone",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Over",
           "type": "bool",
           "access": "init"
@@ -3425,6 +3430,40 @@
       "members": [],
       "constructors": [
         "(TextCatalog texts, Assets assets, ShellInfo shell, AppId app)"
+      ]
+    },
+    {
+      "name": "Fact",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog).",
+      "ids": [
+        "pattern-item"
+      ],
+      "entries": [
+        {
+          "id": "pattern-item",
+          "title": "Pattern: item",
+          "group": "Frame",
+          "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string LabelKey, IComponent Value)"
       ]
     },
     {
@@ -4127,6 +4166,186 @@
       ]
     },
     {
+      "name": "FormDialog<>",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The edit dialog, small: a few fields in one column, one Save, Delete set apart at the left; open over the page it came from, full screen on a phone.",
+      "ids": [
+        "pattern-dialog-small",
+        "pattern-dialog-large"
+      ],
+      "entries": [
+        {
+          "id": "pattern-dialog-small",
+          "title": "Pattern: small edit dialog",
+          "group": "Frame",
+          "purpose": "The edit dialog, small: a few fields in one column, one Save, Delete set apart at the left; open over the page it came from, full screen on a phone."
+        },
+        {
+          "id": "pattern-dialog-large",
+          "title": "Pattern: large edit dialog",
+          "group": "Frame",
+          "purpose": "The edit dialog, large: for a whole definition; the fields stand in two columns wide and in one on a phone, where it is full screen."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "DeleteHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Large",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Over",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SaveKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string titleKey, T model, IReadOnlyList<FormField<T>> fields, string action, string closeHref)"
+      ]
+    },
+    {
+      "name": "FormField<>",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The edit dialog, small: a few fields in one column, one Save, Delete set apart at the left; open over the page it came from, full screen on a phone.",
+      "ids": [
+        "pattern-dialog-small"
+      ],
+      "entries": [
+        {
+          "id": "pattern-dialog-small",
+          "title": "Pattern: small edit dialog",
+          "group": "Frame",
+          "purpose": "The edit dialog, small: a few fields in one column, one Save, Delete set apart at the left; open over the page it came from, full screen on a phone."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ControlKind",
+          "values": [
+            "Text",
+            "Multiline",
+            "Password",
+            "Number",
+            "Date",
+            "Search",
+            "Month",
+            "Time"
+          ]
+        }
+      ],
+      "factories": [
+        "Switch"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "IsSwitch",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Kind",
+          "type": "ControlKind",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Start",
+          "type": "Func<T, string>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string LabelKey, Func<T, string> Start, ControlKind Kind, int MaxLength)"
+      ]
+    },
+    {
+      "name": "FormPage<>",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "A page with a form, only for long or complex work (a dialog is the default): one column, one Save in the top bar, problems at the field.",
+      "ids": [
+        "pattern-form"
+      ],
+      "entries": [
+        {
+          "id": "pattern-form",
+          "title": "Pattern: form page",
+          "group": "Frame",
+          "purpose": "A page with a form, only for long or complex work (a dialog is the default): one column, one Save in the top bar, problems at the field."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "ActionBar",
+          "access": "get"
+        },
+        {
+          "name": "BarMoved",
+          "type": "bool",
+          "access": "set"
+        },
+        {
+          "name": "NoteKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SaveKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "FormState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(T model, IReadOnlyList<FormField<T>> fields, string action, string backHref)"
+      ]
+    },
+    {
       "name": "FormSegmented",
       "folder": "src/Base.Ui",
       "purpose": "A native choice, a check box, a switch, a segmented choice and a slider.",
@@ -4768,6 +4987,74 @@
       ]
     },
     {
+      "name": "ItemPage<>",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog).",
+      "ids": [
+        "pattern-item"
+      ],
+      "entries": [
+        {
+          "id": "pattern-item",
+          "title": "Pattern: item",
+          "group": "Frame",
+          "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "BackHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sections",
+          "type": "IReadOnlyList<ItemSection>",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(T item, Func<T, IEnumerable<Fact>> facts, string editHref, string mainKey, string mainIcon, string mainHref, string deleteHref)"
+      ]
+    },
+    {
+      "name": "ItemSection",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog).",
+      "ids": [
+        "pattern-item"
+      ],
+      "entries": [
+        {
+          "id": "pattern-item",
+          "title": "Pattern: item",
+          "group": "Frame",
+          "purpose": "The page of one item: facts on top, more sections, then the actions in one row (edit as a dialog, the main step, delete through a confirm dialog)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string TitleKey, IComponent Body)"
+      ]
+    },
+    {
       "name": "JobEvent",
       "folder": "src/Base.Ui/Components/JobPanel",
       "purpose": "A job with steps that survives a restart (JobPanel with a StepJobView, decision 785): the steps with their state, ONE bar from the real part-progress of the st…",
@@ -5152,6 +5439,80 @@
       "constructors": [
         "(string href, string labelKey, ButtonKind kind)",
         "(string href, string labelKey, bool primary)"
+      ]
+    },
+    {
+      "name": "ListPage<>",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The list page: one main action in the top bar, a toolbar with search and filters, rows with two lines (name, key fact) and a state tag, an empty state, paging.",
+      "ids": [
+        "pattern-list"
+      ],
+      "entries": [
+        {
+          "id": "pattern-list",
+          "title": "Pattern: list",
+          "group": "Frame",
+          "purpose": "The list page: one main action in the top bar, a toolbar with search and filters, rows with two lines (name, key fact) and a state tag, an empty state, paging."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "ActionBar",
+          "access": "get"
+        },
+        {
+          "name": "BarMoved",
+          "type": "bool",
+          "access": "set"
+        },
+        {
+          "name": "EmptyIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EmptyTextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "EmptyTitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Filters",
+          "type": "Chip[]",
+          "access": "init"
+        },
+        {
+          "name": "FiltersLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "NextHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchValue",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<T> items, Func<T, RowSpec> row, string searchAction, string newHref, string newKey)"
       ]
     },
     {
@@ -7153,6 +7514,60 @@
       ]
     },
     {
+      "name": "RowSpec",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "The list page: one main action in the top bar, a toolbar with search and filters, rows with two lines (name, key fact) and a state tag, an empty state, paging.",
+      "ids": [
+        "pattern-list"
+      ],
+      "entries": [
+        {
+          "id": "pattern-list",
+          "title": "Pattern: list",
+          "group": "Frame",
+          "purpose": "The list page: one main action in the top bar, a toolbar with search and filters, rows with two lines (name, key fact) and a state tag, an empty state, paging."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KeyFact",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "Badge",
+          "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string KeyFact, Badge State, string Icon, string Tone, string Href)"
+      ]
+    },
+    {
       "name": "Say",
       "folder": "src/Base.Ui",
       "purpose": "The frame of a page is a small tree of these.",
@@ -7392,6 +7807,55 @@
       "constructors": []
     },
     {
+      "name": "SettingsArea",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "Settings: a sidebar of areas beside the section on a wide screen; on a phone first the list of areas (this picture), then one section with a way back; one colu…",
+      "ids": [
+        "pattern-settings"
+      ],
+      "entries": [
+        {
+          "id": "pattern-settings",
+          "title": "Pattern: settings",
+          "group": "Frame",
+          "purpose": "Settings: a sidebar of areas beside the section on a wide screen; on a phone first the list of areas (this picture), then one section with a way back; one colu…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Fields",
+          "type": "IReadOnlyList<IComponent>",
+          "access": "init"
+        },
+        {
+          "name": "Icon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string TitleKey, string SubKey, string Icon, IReadOnlyList<IComponent> Fields)"
+      ]
+    },
+    {
       "name": "SettingsAreas",
       "folder": "src/Base.Ui",
       "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…",
@@ -7525,6 +7989,47 @@
       ]
     },
     {
+      "name": "SettingsPattern",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "Settings: a sidebar of areas beside the section on a wide screen; on a phone first the list of areas (this picture), then one section with a way back; one colu…",
+      "ids": [
+        "pattern-settings",
+        "pattern-settings-area"
+      ],
+      "entries": [
+        {
+          "id": "pattern-settings",
+          "title": "Pattern: settings",
+          "group": "Frame",
+          "purpose": "Settings: a sidebar of areas beside the section on a wide screen; on a phone first the list of areas (this picture), then one section with a way back; one colu…"
+        },
+        {
+          "id": "pattern-settings-area",
+          "title": "Pattern: settings area",
+          "group": "Frame",
+          "purpose": "The same settings with one area open: on a phone the section with its way back and its one save."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Bar",
+          "type": "ActionBar",
+          "access": "get"
+        },
+        {
+          "name": "BarMoved",
+          "type": "bool",
+          "access": "set"
+        }
+      ],
+      "constructors": [
+        "(IReadOnlyList<SettingsArea> areas, string current, string basePath, string saveAction)"
+      ]
+    },
+    {
       "name": "SettingsSection",
       "folder": "src/Base.Web/Settings",
       "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
@@ -7576,6 +8081,35 @@
       ],
       "constructors": [
         "(string TitleKey, IReadOnlyList<SettingField> Fields)"
+      ]
+    },
+    {
+      "name": "SetupStepPattern",
+      "folder": "src/Base.Ui/Patterns",
+      "purpose": "One step of the guided setup: the card with \"Step n of m\", the title, the fields, and the end row with Back and Next.",
+      "ids": [
+        "pattern-setup"
+      ],
+      "entries": [
+        {
+          "id": "pattern-setup",
+          "title": "Pattern: setup step",
+          "group": "Frame",
+          "purpose": "One step of the guided setup: the card with \"Step n of m\", the title, the fields, and the end row with Back and Next."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Problem",
+          "type": "Error",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(int n, int of, string nameKey, string titleKey, IReadOnlyList<IComponent> fields, string action, string backHref, string nextKey)"
       ]
     },
     {

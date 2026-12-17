@@ -70,7 +70,7 @@ internal static partial class CatalogueExamples
         return new ItemPage<Memo>(m,
             x => [new("catalog.pat.f_state", StateBadge(x)), new("catalog.pat.f_due", new Text(x.Due)), new("catalog.pat.f_list", new Text(x.List)), new("catalog.pat.f_added", new Text("Yesterday"))],
             "/base/catalog", "catalog.pat.mark_done", Ic.Check, "/base/catalog", "/base/catalog")
-        { Sections = [new("catalog.pat.note", new El(Tag.P, new Text(m.Note)))] };
+        { BackHref = "/base/catalog", Sections = [new("catalog.pat.note", new El(Tag.P, new Text(m.Note)))] };
         // end
     }
 
