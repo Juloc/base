@@ -75,6 +75,7 @@ public sealed class HeadField
             var error = f._state.Error(f._name);
             if (f.HintKey is null && error is null) return;
             var id = f.Id;
+            h.Open(Tag.Div); h.Class("head-field-note"u8);      // its own place under the head, apart from what follows
             if (f.HintKey is not null) { h.Open(Tag.P); h.Class("field-hint"u8); h.Set(Attr.Id, id + "-hint"); h.T(f.HintKey); h.Close(Tag.P); }
             if (error is not null)
             {
@@ -84,6 +85,7 @@ public sealed class HeadField
                 h.Open(Tag.Span); h.T(key); h.Close(Tag.Span);
                 h.Close(Tag.P);
             }
+            h.Close(Tag.Div);
         }
     }
 }
