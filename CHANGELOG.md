@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **Badge leaves the big stylesheet (step 4 of docs/PLAN-UI-LAYER.md):** every rule whose subject is the badge is now in `src/Base.Ui/Components/Badge/Badge.css` (listed in `Styles/kit.parts` after `legacy.css`, not in a layer yet); `Kit/kit.css` is written from it. No change of look (`tools/style-diff.sh`: 0 differences).
 - **Stable catalogue ids and the isolated preview (step 3 of docs/PLAN-UI-LAYER.md):** every example keeps its id (`ExampleAttribute.Id`, default the slug of its title); `src/Base.Web/Catalogue/catalogue-ids.txt` lists them and a test fails when one disappears without a `# removed:` line or a new one is not listed, so renaming a title needs `Id = "<old id>"`. `/base/catalog?only=<id>&bare=1&scheme=light|dark` writes the example alone on a blank page (only this answer may be framed by the own origin), and the single view `?only=<id>` shows it in four frames: 375 px and 1280 px, light and dark. Nothing changes for an app.
 
 ## 2.0.1-dev.64 (on dev; the release will be 2.0.1)
