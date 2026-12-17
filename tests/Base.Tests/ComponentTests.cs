@@ -479,7 +479,9 @@ public partial class ComponentTests
     [Fact]
     public void A_table_without_rows_is_its_empty_state_and_the_pager_is_a_link_only_when_there_is_more()
     {
-        Assert.Equal("<div class=\"empty\"><p class=\"empty-text\">Nothing</p></div>", Render(new Table<Row>([], Columns, "t.empty")));
+        var plain = Render(new Table<Row>([], Columns, "t.empty"));      // no words of its own: the one EmptyState with the table's sentence as its title (decision 810)
+        Assert.StartsWith("<div class=\"empty\"><div class=\"empty-mark\">", plain);
+        Assert.Contains("<h2 class=\"empty-title\">Nothing</h2>", plain);
         var state = Render(new Table<Row>([], Columns, "t.empty") { Empty = new EmptyState(Ic.Search, "t.b") });
         Assert.StartsWith("<div class=\"empty\"><div class=\"empty-mark\">", state);
         Assert.DoesNotContain("<table", state);

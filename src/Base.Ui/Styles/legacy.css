@@ -825,7 +825,6 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .feed-sub, .feed-time, .feed-meta { font-size: var(--text-xs); color: var(--text-2); }
 .feed-time, .feed-meta { text-align: right; font-variant-numeric: tabular-nums; }
 .feed-sub { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.feed-empty { padding: var(--s4) 20px var(--s5); color: var(--text-2); font-size: var(--text-s); }
 
 /* events in place (a row or card used to light up briefly, decision 368: it does not any more) */
 /* a value that changes does not blink any more (decision 368); the class stays so an app that sets it breaks nothing, it only has no look */
@@ -859,7 +858,6 @@ a.chip:hover, button.chip:hover { background: var(--surface-1); }
 .ch-tip-row span:last-child { margin-left: auto; padding-left: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ch-tip-row.total { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in oklab, var(--bg) 25%, transparent); }
 .ch-tip-row.total span:first-child { margin-left: 0; }
-.ch-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-2); }
 @media (max-width: 599px) { .chart { padding: 14px 14px 10px; } }
 
 /* table (0.4): a white panel, a small bold grey head, 50 px rows with fine lines; real table wide, two-line rows on a phone */
@@ -4505,9 +4503,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .page.columns > .wide { grid-column: 1 / -1; }
   .page.columns > .tall { grid-row: span 2; }
 }
-/* D6: a chart or a spark without data is a short sentence, not an empty plot */
-.ch-empty { position: static; display: block; padding: var(--s4) 0; }
-.spark-empty { color: var(--text-2); font-size: var(--text-xs); }
 
 
 /* ---------- the calm phone bar (the owner's decision of 2026-12-11) ----------

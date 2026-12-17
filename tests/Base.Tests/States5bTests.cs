@@ -49,4 +49,25 @@ public class States5bTests
         var html = Encoding.UTF8.GetString(buffer.WrittenSpan);
         Assert.Contains("<div class=\"notice-loading\" role=\"status\" hidden><span class=\"sr-only\">Loading</span><span class=\"skeleton title\"", html);
     }
+
+    [Fact]
+    public void An_empty_table_day_list_and_live_feed_write_the_EmptyState()
+    {
+        var table = R(new Table<Row>([], [new("t.name", static (ref Html h, Row r) => h.Text(r.Name))], "t.empty"));
+        Assert.StartsWith("<div class=\"empty\"><div class=\"empty-mark\">", table);
+        Assert.Contains("<h2 class=\"empty-title\">Nothing here</h2>", table);
+        Assert.DoesNotContain("empty-text", table);
+
+        var days = R(new DayList<Day>([], static r => r.At, "t.days", static (ref Html h, Day r) => { }) { Today = new DateOnly(2026, 12, 1) });
+        Assert.StartsWith("<div class=\"empty compact\"><div class=\"empty-mark\">", days);
+        Assert.Contains("<p class=\"empty-title\">No day</p>", days);
+
+        var feed = R(new LiveFeed("t.label", []));
+        Assert.Contains("<div class=\"feed-empty\"><div class=\"empty compact\">", feed);
+        Assert.Contains("<p class=\"empty-title\">No feed</p>", feed);
+        Assert.DoesNotContain("<h2", feed);          // the compact size is no heading: the page's outline stays as it was
+
+        Assert.Contains("<div class=\"ch-empty\"><div class=\"empty compact\">", R(new Chart("c", [new ChartSeries("A")], [])));
+        Assert.Contains("<div class=\"spark-empty\"><div class=\"empty compact\">", R(new Spark([])));
+    }
 }

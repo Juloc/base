@@ -68,7 +68,7 @@ public sealed class LiveFeed(string labelKey, IReadOnlyList<FeedItem> rows) : IC
         h.Open(Tag.Ul); h.Class("feed-list"u8); h.Set(Attr.Role, "log"); h.Set(Attr.AriaLive, "off"); h.AttrT(Attr.AriaLabel, TitleKey ?? labelKey);
         for (var i = 0; i < rows.Count; i++) WriteRow(ref h, rows[i]);
         h.Close(Tag.Ul);
-        h.Open(Tag.P); h.Class("feed-empty"u8); if (rows.Count > 0) h.Flag(Attr.Hidden); h.T("feed.empty"); h.Close(Tag.P);
+        h.Open(Tag.Div); h.Class("feed-empty"u8); if (rows.Count > 0) h.Flag(Attr.Hidden); new EmptyState(Ic.Bell, "feed.empty") { Compact = true }.Write(ref h); h.Close(Tag.Div);
         h.Close(tag);
     }
 

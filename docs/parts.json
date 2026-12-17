@@ -3377,6 +3377,11 @@
       "states": [],
       "members": [
         {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Dialog",
           "type": "bool",
           "access": "init"

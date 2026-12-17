@@ -356,7 +356,8 @@ public partial class Parts7aTests
         Assert.DoesNotContain("aria-hidden", named);
         NoScriptHooks(plain + named);
         // no values: the two paths are empty and nothing breaks
-        Assert.Contains("class=\"spark-empty\">No data yet<", R(new Spark([])));
+        Assert.Contains("<div class=\"spark-empty\"><div class=\"empty compact\">", R(new Spark([])));
+        Assert.Contains("<p class=\"empty-title\">No data yet</p>", R(new Spark([])));
     }
 
     // ---- timeline ----

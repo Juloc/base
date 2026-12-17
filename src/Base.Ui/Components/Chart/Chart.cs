@@ -221,10 +221,10 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
             h.Close(Tag.Figcaption);
         }
 
-        // D6 (decision 425): a chart without a place says so in a short sentence, not as an empty plot with its guides
+        // D6 (decision 425): a chart without a place says so with the compact EmptyState, not as an empty plot with its guides (decision 810)
         if (n == 0)
         {
-            h.Open(Tag.P); h.Class("ch-empty"u8); h.T("chart.empty"); h.Close(Tag.P);
+            h.Open(Tag.Div); h.Class("ch-empty"u8); new EmptyState(Ic.Activity, "chart.empty") { Compact = true }.Write(ref h); h.Close(Tag.Div);
             h.Close(Tag.Figure);
             return;
         }

@@ -195,7 +195,8 @@ public class Parts7bTests
     public void A_chart_without_data_says_so_and_wrong_data_stops_at_the_writer()
     {
         var empty = Render(new Chart("c2", [new("A")], []) { TitleKey = "chart.total" });
-        Assert.Contains("<p class=\"ch-empty\">No data yet.</p>", empty);
+        Assert.Contains("<div class=\"ch-empty\"><div class=\"empty compact\">", empty);
+        Assert.Contains("<p class=\"empty-title\">No data yet.</p>", empty);
         Assert.DoesNotContain("ch-layer", empty);
         Assert.DoesNotContain("<table", empty);
         Assert.Throws<ArgumentException>(() => Render(new Chart("c3", [new("A"), new("B")], [new ChartPoint("x", [1])])));
@@ -260,7 +261,7 @@ public class Parts7bTests
         Assert.Contains("<div class=\"feed-sub\">12 files &amp; more</div>", html);
         Assert.Contains("<span class=\"feed-meta\">192.0.2.1</span>", html);
         Assert.Contains("<span class=\"feed-time\"><time datetime=\"2026-12-04T10:42:09Z\">10:42:09</time></span>", html);     // the moment is ISO, the text is the clock in the page's zone
-        Assert.Contains("<p class=\"feed-empty\" hidden>", html);                                           // rows exist: the empty line is hidden
+        Assert.Contains("<div class=\"feed-empty\" hidden>", html);                                           // rows exist: the empty line is hidden
         NoInlineStyleOrHandler(html);
     }
 
@@ -307,7 +308,8 @@ public class Parts7bTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Render(new LiveFeed("feed.empty", Items) { Stream = "/e", Max = 0 }));
         // no rows: the empty line shows
         var empty = Render(new LiveFeed("feed.empty", []) { Stream = "/events" });
-        Assert.Contains("<p class=\"feed-empty\">Nothing yet</p>", empty);
+        Assert.Contains("<div class=\"feed-empty\"><div class=\"empty compact\">", empty);
+        Assert.Contains("<p class=\"empty-title\">Nothing yet</p>", empty);          // the one EmptyState, in its compact size (decision 810)
     }
 
     [Fact]
@@ -539,7 +541,8 @@ public class Parts7bTests
     [Fact]
     public void A_day_list_without_rows_is_an_empty_state_and_a_part_that_continues_may_hold_none()
     {
-        Assert.Contains("<p class=\"empty-text\">Nothing here yet.</p>", Render(Days([])));
+        Assert.Contains("<div class=\"empty compact\">", Render(Days([])));
+        Assert.Contains("<p class=\"empty-title\">Nothing here yet.</p>", Render(Days([])));
         Assert.Contains("class=\"empty\"", Render(new DayList<Spend>([], static r => r.Day, "chart.total", static (ref Html h, Spend r) => { }) { Empty = new EmptyState(Ic.Inbox, "chart.empty"), Today = Today }));
         Assert.Contains("<div class=\"day-fragment\"><div class=\"day-days\"></div></div>", Render(new DayList<Spend>([], static r => r.Day, "chart.total", static (ref Html h, Spend r) => { }) { Fragment = true, Today = Today }));
     }
