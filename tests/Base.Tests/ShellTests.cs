@@ -221,6 +221,7 @@ public partial class ShellTests
         Assert.DoesNotContain("nav-settings", area);
         Assert.Contains("href=\"/overview\"", Regex.Match(area, """<nav class="nav" aria-label.*?</nav>""", RegexOptions.Singleline).Value);       // the app's own menu
         Assert.Contains("<div class=\"settings-layout has-section\">", area);
+        Assert.Matches("""<div class="page [^"]*settings-beside">""", area);              // the narrow page is wide beside its areas; the section keeps the narrow width
         var list = Regex.Match(area, """<nav class="area-list".*?</nav>""", RegexOptions.Singleline).Value;
         Assert.Matches("""<a class="area-item" href="/settings/appearance" aria-current="page">""", list);
         Assert.Single(Regex.Matches(list, "aria-current=\"page\""));                  // only the area that holds the page
