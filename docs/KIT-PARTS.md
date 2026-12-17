@@ -103,3 +103,10 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | question before a step that needs a sleeping machine, then live progress and the error in words; works without script | built | `WakeAsk`, `WakeAsk.Waking`, `WakeStep`, `WakeWord`, `b-wake` (`WakeAsk.js`) |
+
+## Page patterns (decision 812, 813)
+
+| Part | State | Component |
+|---|---|---|
+| list page: title, ONE main action, search and filter chips, rows as a spec or an own body, empty state, next link, bulk selection | exists | `ListPage<T>` (derive and give `Spec()`), `ListSpec<T>`, `ListBody<T>` |
+| item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
