@@ -2597,7 +2597,7 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 /* a component that is fixed to the window elsewhere stays in its box here */
 .cat-demo .float-bar, .cat-demo .action-bar { position: static; inset: auto; margin: 0; width: auto; }
 .cat-demo .sheet.as-page .sheet-foot { position: static; }
-.cat-demo .sheet.as-page { min-height: 0; margin: 0 auto; border-radius: var(--r-xl); padding-bottom: 0; }
+.cat-demo .sheet.as-page { min-height: 0; min-width: 0; max-width: 100%; margin: 0 auto; border-radius: var(--r-xl); padding-bottom: 0; }
 .cat-demo .auth-card { margin: 0; width: 100%; }
 .cat-item { min-width: 0; }
 
