@@ -2201,7 +2201,12 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         {
             var want = value.ToLowerInvariant() switch { "yes" or "on" => "true", "no" or "off" => "false", _ => throw new InvalidOperationException("a tick box takes yes or no") };
             if (await Eval($"{Fd}.querySelector('[data-flow-target]').checked") != want) await FlowClick();
-            if (await Eval($"{Fd}.querySelector('[data-flow-target]').checked") != want) throw new InvalidOperationException("the box did not change");
+            // a control that submits on change (a single choice of the category picker) takes the page away: a gone element or a page that is going counts as done, the next step waits for the new page
+            string after;
+            try { after = await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); return e ? String(e.checked) : 'gone'; }})()"); }
+            catch (InvalidOperationException) { after = "gone"; }
+            if (after != want && after != "gone") throw new InvalidOperationException("the box did not change");
+            if (after == "gone") await Settle();
             return;
         }
         var json = JsonSerializer.Serialize(value);
@@ -2219,7 +2224,10 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); e.focus(); e.value = ''; {changed} }})()");
             await cdp.Send("Input.insertText", new JsonObject { ["text"] = value });
         }
-        if (await Eval($"{Fd}.querySelector('[data-flow-target]').value") != value) throw new InvalidOperationException("the field did not take the value");
+        string now;
+        try { now = await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); return e ? 'v:' + e.value : 'gone'; }})()"); }
+        catch (InvalidOperationException) { return; }       // the page went away under the typing (a field that submits at once)
+        if (now != "gone" && now != "v:" + value) throw new InvalidOperationException("the field did not take the value");
     }
 
     // marks the first visible field or button with that name (data-flow-target), an open dialog first; waits for it, and for a button until nothing lies over it
