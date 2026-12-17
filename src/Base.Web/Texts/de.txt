@@ -155,7 +155,6 @@ catalog.notice.danger = This did not work and needs your attention.
 catalog.dialog.title = Edit entry
 catalog.dialog.save_more = Speichern und weiteres
 catalog.formdialog.title = Aufgabe bearbeiten
-catalog.formdialog.note = Notiz
 catalog.confirm.title = Delete this entry?
 catalog.confirm.question = {name} is deleted for good.
 catalog.confirm.off_title = Teilen beenden
