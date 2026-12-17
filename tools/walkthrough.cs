@@ -742,6 +742,9 @@ var skippedBehaviours = new List<string>();
             ["source"] = "(() => { const T = Date.UTC(2026, 0, 5, 10, 30, 0), R = Date; class D extends R { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } } window.Date = D; })();",
         });
         (string Size, int W, int H, bool Dark)[] sizes = [("phone", 375, 812, false), ("phone", 375, 812, true), ("wide", 1440, 900, false), ("wide", 1440, 900, true)];
+        // WALK_STYLE_VIEWS=phone-light,wide-light: only these sizes (style-diff.sh --approved takes the light two to halve the time)
+        if (Environment.GetEnvironmentVariable("WALK_STYLE_VIEWS") is { Length: > 0 } styleViews)
+            sizes = sizes.Where(z => styleViews.Split(',', StringSplitOptions.TrimEntries).Contains($"{z.Size}-{(z.Dark ? "dark" : "light")}")).ToArray();
         var who = "walker";
         var pass = Convert.ToHexString(RandomNumberGenerator.GetBytes(12)).ToLowerInvariant();
 
@@ -761,7 +764,9 @@ var skippedBehaviours = new List<string>();
                     // WALK_ONLY=<text>: only the cases whose name holds it (to look at one case again and again)
                     if (Environment.GetEnvironmentVariable("WALK_ONLY") is { Length: > 0 } only && !name.Contains(only, StringComparison.Ordinal)) continue;
                     var began = Stopwatch.GetTimestamp();
-                    if (!await prepare(size == "phone")) continue;
+                    // a case that cannot be brought up is left out (an older release has other door pages: the style-diff then shows the case as missing on that side)
+                    try { if (!await prepare(size == "phone")) continue; }
+                    catch (Exception e) when (e is TimeoutException or InvalidOperationException) { Console.WriteLine($"style: {name} {size} skipped ({Short(e.Message)})"); continue; }
                     var prepared = Stopwatch.GetElapsedTime(began);
                     await StyleDump(Path.Combine(folder, $"{name}-{size}-{(dark ? "dark" : "light")}.txt"));
                     // WALK_STYLE_SHOTS=1 (style-diff.sh --approved): a picture of the case beside its dump, to show a case that differs
@@ -802,12 +807,28 @@ var skippedBehaviours = new List<string>();
         await Cases([("door-setup-code", _ => SetupTo(0)), ("door-setup-welcome", _ => SetupTo(1)), ("door-setup-account", _ => SetupTo(2))]);
 
         // the account, through the door's own forms (as the normal walk does), no second factor
-        await SetupTo(2);
-        await Fill(("user", who), ("password", pass));
-        await Navigate("document.querySelector('main form button[type=submit]').click()");
-        if (await Eval("!!document.querySelector('.vals a[href^=\"/account/authenticator\"]')") != "true") return "The account was not made (" + Short(await Eval("document.body.innerText")) + ")";
-        await Navigate("document.querySelector('.vals a:not([href^=\"/account/authenticator\"])').click()");
-        if (await Eval("!!document.querySelector('.shell')") != "true") { await Open(address + startPath); if (await Eval("!!document.querySelector('.shell')") != "true") return "The setup did not sign the test account in."; }
+        await Open(address + "/setup");
+        if (await Eval("!!document.querySelector('input[name=user]')") == "true")
+        {
+            // the setup of an older release (until 2.0.0): one form with the code, the name and the password, then the authenticator's code (style-diff.sh --approved compares with the last release)
+            await Fill(("code", setupCode), ("user", who), ("password", pass));
+            await Navigate("document.querySelector('main form button[type=submit]').click()");
+            var oldSecret = (await Eval("(document.querySelector('code.secret') || { textContent: '' }).textContent")).Replace(" ", "").Trim();
+            if (oldSecret.Length == 0) return "The setup of this release was refused (" + Short(await Eval("document.body.innerText")) + ")";
+            await Fill(("totp", Totp.Hotp(Base32.Decode(oldSecret), TimeProvider.System.GetUtcNow().ToUnixTimeSeconds() / Totp.StepSeconds)));
+            await Eval("document.querySelector('main form input[name=saved]').checked = true");
+            await Navigate("document.querySelector('main form button[type=submit]').click()");
+            if (await Eval("!!document.querySelector('.shell')") != "true") return "The setup of this release did not sign the test account in.";
+        }
+        else
+        {
+            await SetupTo(2);
+            await Fill(("user", who), ("password", pass));
+            await Navigate("document.querySelector('main form button[type=submit]').click()");
+            if (await Eval("!!document.querySelector('.vals a[href^=\"/account/authenticator\"]')") != "true") return "The account was not made (" + Short(await Eval("document.body.innerText")) + ")";
+            await Navigate("document.querySelector('.vals a:not([href^=\"/account/authenticator\"])').click()");
+            if (await Eval("!!document.querySelector('.shell')") != "true") { await Open(address + startPath); if (await Eval("!!document.querySelector('.shell')") != "true") return "The setup did not sign the test account in."; }
+        }
 
         // part 2, signed in: the catalogue (its own pages, found by its links) and the desktop
         await cdp.Send("Emulation.setDeviceMetricsOverride", new JsonObject { ["width"] = 1440, ["height"] = 900, ["deviceScaleFactor"] = 1, ["mobile"] = false });

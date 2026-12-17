@@ -6,7 +6,7 @@
 #   tools/style-diff.sh --approved [<report folder>]
 #                                        the night's "visible changes not yet released" (quality plan, day 3): the ref is the newest stable tag (vX.Y.Z, no -dev; the last release the owner approved). Report only, it always exits 0
 #                                        (a run that failed says so in its output). Writes <report folder>/approved-report.md (default ./style-approved): one line per differing case "page@view" with how many elements and
-#                                        the first property that differs, and one picture of the working tree's case (<case>.png, at most 40). scripts/nightly.sh info passes the "report: " lines on to summary.md.
+#                                        the first property that differs, and a picture of the working tree's case (<case>.png, the 40 with most changed elements); only the light phone and wide views are dumped (half the time, about 15 minutes). scripts/nightly.sh info passes the "report: " lines on to summary.md.
 #
 # Prints "style-diff: 0 differences", or the number of differing elements and the first 40 lines (case, element path, property, before, after) and exits 1. Exit 2: a run itself failed. Exit 3: it cannot run here.
 # The two runs are the walkthrough's style mode (walkthrough.sh --styles; the header of walkthrough.cs says what is written and what is made equal on purpose: motion reduced, fonts loaded, the browser's clock fixed).
@@ -35,14 +35,14 @@ cleanup() { git -C "$root" worktree remove --force "$tree" >/dev/null 2>&1; git 
 trap cleanup EXIT
 git worktree add --detach "$tree" "$ref" >/dev/null 2>&1 || die 3 "the worktree of '$ref' could not be made"
 # the same tool measures both sides
-cp "$here/walkthrough.sh" "$here/walkthrough.cs" "$here/probe-db.sh" "$tree/tools/" || die 3 "the tool could not be copied"
+cp "$here/walkthrough.sh" "$here/walkthrough.cs" "$here/probe-db.sh" "$here/browser.sh" "$tree/tools/" || die 3 "the tool could not be copied"
 
 for side in before after; do
   if [ "$side" = before ]; then dir="$tree"; else dir="$root"; fi
   echo "style-diff: writing the style of $side ($([ "$side" = before ] && echo "$ref" || echo "the working tree"))" >&2
   # the same arguments for both: the second run needs no build of its own tool
   # the pictures of the cases only on the working tree's side, and only for the approved comparison
-  WALK_STYLE_SHOTS="$([ "$approved" -eq 1 ] && [ "$side" = after ] && echo 1)" bash "$dir/tools/walkthrough.sh" --styles "$scratch/$side" >"$scratch/$side.log" 2>&1 || { tail -n 25 "$scratch/$side.log" >&2; die 2 "the style run of the $side side failed"; }
+  WALK_STYLE_VIEWS="$([ "$approved" -eq 1 ] && echo phone-light,wide-light)" WALK_STYLE_SHOTS="$([ "$approved" -eq 1 ] && [ "$side" = after ] && echo 1)" bash "$dir/tools/walkthrough.sh" --styles "$scratch/$side" >"$scratch/$side.log" 2>&1 || { tail -n 25 "$scratch/$side.log" >&2; die 2 "the style run of the $side side failed"; }
   n="$(find "$scratch/$side" -name '*.txt' | wc -l)"
   [ "$n" -gt 0 ] || die 2 "the $side run wrote no file"
 done
@@ -77,20 +77,29 @@ done
 if [ -n "${STYLE_KEEP:-}" ]; then mkdir -p "$STYLE_KEEP" && cp -r "$scratch/before" "$scratch/after" "$STYLE_KEEP/"; fi
 total="$(wc -l < "$report")"
 if [ "$approved" -eq 1 ]; then
-  # one line per differing case, written as page@view (the case file is <page>-<phone|wide>-<light|dark>)
+  # one pass over the differences: per case (page-size-scheme) how many elements differ and the first change; then the changes seen in most cases
   md="$outdir/approved-report.md"; rm -f "$outdir"/*.png
-  cases="$(cut -f1 "$report" | sort -u)"
+  stats="$scratch/stats.tsv"
+  awk -F'\t' '
+    !(($1, $2) in e) { e[$1, $2] = 1; n[$1]++ }
+    !($1 in first) { first[$1] = $3 " " $4 " -> " $5 }
+    !(($1, $3, $4, $5) in pc) { pc[$1, $3, $4, $5] = 1; sig[$3 " " $4 " -> " $5]++ }
+    END { for (c in n) { v = ""; page = c; if (match(c, /-(phone|wide)-(light|dark)$/)) { v = substr(c, RSTART + 1); page = substr(c, 1, RSTART - 1) } printf "C\t%s\t%s\t%s\t%d\t%s\n", c, page, v, n[c], first[c] }
+          for (x in sig) printf "S\t%d\t%s\n", sig[x], x }' "$report" > "$stats"
+  count="$(grep -c '^C' "$stats")"
   { echo "# Visible changes not yet released: the start app now against $ref"; echo; } > "$md"
-  if [ -z "$cases" ]; then echo "report: 0 differences against $ref: nothing visible has changed since the last release" | tee -a "$md"; exit 0; fi
-  echo "report: $(wc -l <<<"$cases") case(s) look different from $ref (page@view, elements that differ, first property; pictures of the working tree in the artifact, approved/<case>.png)" | tee -a "$md"
-  shots=0
-  while IFS= read -r c; do
-    view="$(sed -E 's/^.*-((phone|wide)-(light|dark))$/\1/' <<<"$c")"; page="${c%-$view}"
-    n="$(awk -F'\t' -v c="$c" '$1 == c { print $2 }' "$report" | sort -u | wc -l)"
-    first="$(awk -F'\t' -v c="$c" '$1 == c { print $3 " " $4 " -> " $5; exit }' "$report" | cut -c1-90)"
-    echo "report: - $page@$view: $n element(s); $first" | tee -a "$md"
-    if [ "$shots" -lt 40 ] && [ -f "$scratch/after/$c.png" ]; then cp "$scratch/after/$c.png" "$outdir/$c.png"; shots=$((shots + 1)); fi
-  done <<<"$cases"
+  if [ "$count" -eq 0 ]; then echo "report: 0 differences against $ref: nothing visible has changed since the last release" | tee -a "$md"; exit 0; fi
+  {
+    echo "report: $count case(s) (page@view) look different from $ref; pictures of the working tree: approved/<case>.png in the artifact (the 40 with most changed elements); all cases: approved-report.md"
+    echo "report: the changes seen in most cases (cases, property, before -> after):"
+    grep '^S' "$stats" | sort -t$'\t' -k2,2nr | head -n 5 | awk -F'\t' '{ printf "report:   %d  %s\n", $2, substr($3, 1, 110) }'
+    echo "report: the cases with most changed elements (page@view: elements; first change):"
+  } | tee -a "$md"
+  grep '^C' "$stats" | sort -t$'\t' -k5,5nr | awk -F'\t' '{ printf "- %s@%s: %d element(s); %s\n", $3, $4, $5, substr($6, 1, 90) }' > "$scratch/cases.txt"
+  head -n 25 "$scratch/cases.txt" | sed 's/^/report: /'
+  [ "$count" -le 25 ] || echo "report: ... and $((count - 25)) more in approved-report.md"
+  { echo; echo "All cases:"; cat "$scratch/cases.txt"; } >> "$md"
+  grep '^C' "$stats" | sort -t$'\t' -k5,5nr | head -n 40 | while IFS=$'\t' read -r _ c _; do [ ! -f "$scratch/after/$c.png" ] || cp "$scratch/after/$c.png" "$outdir/$c.png"; done
   cp "$report" "$outdir/approved-differences.tsv"
   exit 0
 fi
