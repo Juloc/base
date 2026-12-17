@@ -26,17 +26,17 @@ public class SetupViewCacheTests
 
         var first = await kit.Client.SendAsync(kit.Get("/about", admin.Token), TestContext.Current.CancellationToken);       // fills the cache
         Assert.Equal(Own, StartAppKit.Numbers(first));
-        Assert.Matches(@"ctrips=[1-9]", StartAppKit.Counts(first));
+        Assert.True(first.Headers.Contains("X-Base-Refill"));
         var warm = await kit.Client.SendAsync(kit.Get("/about", admin.Token), TestContext.Current.CancellationToken);
         Assert.Equal(Own, StartAppKit.Numbers(warm));
-        Assert.Contains("ctrips=0", StartAppKit.Counts(warm));
+        Assert.False(warm.Headers.Contains("X-Base-Refill"));
 
         kit.Accounts.Clock.Advance(SetupService.ViewCacheFor - TimeSpan.FromSeconds(1));
-        Assert.Contains("ctrips=0", StartAppKit.Counts(await kit.Client.SendAsync(kit.Get("/about", admin.Token), TestContext.Current.CancellationToken)));       // still inside the 30 s
+        Assert.False((await kit.Client.SendAsync(kit.Get("/about", admin.Token), TestContext.Current.CancellationToken)).Headers.Contains("X-Base-Refill"));       // still inside the 30 s
 
         kit.Accounts.Clock.Advance(TimeSpan.FromSeconds(2));
         var refill = await kit.Client.SendAsync(kit.Get("/about", admin.Token), TestContext.Current.CancellationToken);        // run out: this page refills it
         Assert.Equal(Own, StartAppKit.Numbers(refill));                  // the page's own trips are the same as on a warm run
-        Assert.Matches(@"ctrips=[1-9]", StartAppKit.Counts(refill));     // the refill is shown, apart
+        Assert.True(refill.Headers.Contains("X-Base-Refill"));     // the refill is shown, apart
     }
 }

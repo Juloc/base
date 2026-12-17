@@ -45,7 +45,7 @@ public sealed class RequestScope(DataSources data, ICallerReader callers, ISessi
 
     /// <summary>
     /// What this request paid to refill a cache that is shared by many requests and ran out just now (the guided setup's view of a person, every 30 seconds at most). The page happened to find it empty, so the trips are not its own:
-    /// counted and shown (<c>ctrips</c> in <c>X-Base-Counts</c>), but not part of <see cref="Trips"/>, <see cref="Statements"/> or <see cref="ForeignConnections"/>, so a page's budget and the budget test count the same on every run.
+    /// counted and shown (the header <c>X-Base-Refill</c>, only when there was any), but not part of <see cref="Trips"/>, <see cref="Statements"/> or <see cref="ForeignConnections"/>, so a page's budget and the budget test count the same on every run.
     /// Enter it with <see cref="RequestDb.Enter"/> around the refill only (and put the previous counter back).
     /// </summary>
     public DbCounter Refill { get; } = new();

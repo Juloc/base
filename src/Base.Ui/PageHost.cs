@@ -788,9 +788,13 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
         SetCountsHeader(ctx.Response, scope, bytes);
     }
 
-    private static void SetCountsHeader(HttpResponse response, RequestScope scope, int bytes) =>
+    private static void SetCountsHeader(HttpResponse response, RequestScope scope, int bytes)
+    {
         response.Headers["X-Base-Counts"] = string.Create(CultureInfo.InvariantCulture,
-            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}, rtrips={scope.Renewal.Trips}, ctrips={scope.Refill.Trips}");
+            $"calls={scope.ServiceCalls}, trips={scope.Trips}, statements={scope.Statements}, bytes={bytes}, wtrips={scope.WriteTrips}, wstatements={scope.WriteStatements}, conns={scope.Connections}, fconns={scope.ForeignConnections}, rtrips={scope.Renewal.Trips}");
+        // what this page paid to refill a shared cache that ran out (RequestScope.Refill): told apart, only when there was any, and never in the counts above
+        if (scope.Refill.Trips > 0) response.Headers["X-Base-Refill"] = string.Create(CultureInfo.InvariantCulture, $"trips={scope.Refill.Trips}, statements={scope.Refill.Statements}");
+    }
 
     private void CheckBudget(RequestScope scope, int bytes)
     {
