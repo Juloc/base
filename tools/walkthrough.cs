@@ -1191,14 +1191,13 @@ var skippedBehaviours = new List<string>();
     {
         // the head of a phone lies over the page's text once the page scrolled (found when looking at step 5: the app name stood on top of a row). It must be a glass surface from the first byte, with no script:
         // the check reads the colour of the head while the page is scrolled and wants it mostly opaque, and takes one more picture of a long page scrolled down. Tried against the see-through head first.
-        // the pill of a phone holds every place and is swiped sideways; it starts at its first place on every page, so the places never jump from page to page (decision 444, the owner's choice of 10 Dec; it
-        // replaces 1.0.1's "the current place is scrolled into view")
+        // the pill of a phone holds every place and is swiped sideways; the dock script centres the current place in the row (decision 806, which undoes the More slot of 477; 444 had it start at the first place)
         await SetView(375, 812);
-        await Behave("the pill of a phone has at most five slots and does not scroll, on every page", async expect =>
+        await Behave("the pill of a phone holds every place, swipes sideways and shows the current place, on every page (decision 806)", async expect =>
         {
             // the start page may be a desk home without a pill (a launcher and a dock): the first page of the list that has one is looked at (decision 609)
             var candidates = new[] { startPath }.Concat(pageList.Paths.Select(l => SplitStatus(l)).Where(l => l.Status == 200 && l.Path.StartsWith('/') && !l.Path.Contains("{{", StringComparison.Ordinal)).Select(l => l.Path));
-            var (frame, _) = await FirstShellPage(candidates, async path =>
+            var (frame, found) = await FirstShellPage(candidates, async path =>
             {
                 await Open(address + path);
                 // an app with the top bar (decision 438) has no places in a pill: nothing to check (decision 462)
@@ -1208,19 +1207,59 @@ var skippedBehaviours = new List<string>();
             if (frame == "topbar") return;
             expect(frame == "pill", "no page of the start page and the pages list shows the pill of the phone, and the app has no top bar");
             if (frame != "pill") return;
+            expect(await Eval("String(document.querySelectorAll('.tab-more, .tabs-more-menu').length)") == "0", "the pill of the phone still has a More slot");
             var hrefs = (await Q("[...document.querySelectorAll('.shell-tabs a.tab')].map(a => a.getAttribute('href'))")) as JsonArray;
-            expect(hrefs is { Count: > 0 }, "the pill of the phone has no place");
-            // at most five slots (decision 477): the fifth is "More" when there are more places; the row never scrolls
-            var slots = await Eval("String(document.querySelectorAll('.shell-tabs .tab').length)");
-            expect(int.Parse(slots) <= 5, $"the pill of the phone has {slots} slots, at most five fit");
-            if (hrefs is null) return;
+            // the app has few places: to see nine, a script that runs when the page is parsed and before its deferred modules writes more slots into the row of every page, the last one the current place
+            var inject = await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = """
+                document.addEventListener('readystatechange', () => {
+                  if (document.readyState !== 'interactive' || !sessionStorage.getItem('walkNine')) return;
+                  const row = document.querySelector('.shell-tabs .tabs-scroll');
+                  if (!row) return;
+                  const first = row.querySelector('a.tab');
+                  while (row.querySelectorAll('a.tab').length < 9) { const c = first.cloneNode(true); c.removeAttribute('aria-current'); c.setAttribute('href', '/walk-more' + row.children.length); row.appendChild(c); }
+                  row.querySelectorAll('a.tab').forEach(t => t.removeAttribute('aria-current'));
+                  row.lastElementChild.setAttribute('aria-current', 'page');
+                  row.parentElement.classList.add('many');
+                });
+                """ });
+            try
+            {
+                await Eval("sessionStorage.setItem('walkNine', '1')");
+                await Open(address + found);
+                await Task.Delay(300);
+                var report = await Q("""
+                    (() => {
+                      const row = document.querySelector('.shell-tabs .tabs-scroll');
+                      const tabs = [...row.querySelectorAll('a.tab')];
+                      const cur = row.querySelector('[aria-current="page"]');
+                      const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect();
+                      const out = [...document.querySelectorAll('body *')].filter(e => !e.closest('.tabs-scroll, [popover], dialog:not([open]), [hidden], template') && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.tagName + '.' + e.className);
+                      return { count: tabs.length, scrolls: row.scrollWidth > row.clientWidth, current: cur === tabs[tabs.length - 1], inView: c.left >= r.left - 0.5 && c.right <= r.right + 0.5, page: document.documentElement.scrollWidth, view: innerWidth, row: row.scrollLeft, pill: document.querySelector('.pill').getBoundingClientRect().right, out };
+                    })()
+                    """);
+                expect(report is not null && (int)report["count"]! == 9, $"the pill shows {report?["count"]} of nine places");
+                if (report is null) return;
+                expect((bool)report["scrolls"]!, "the row of nine places does not scroll sideways");
+                expect((bool)report["current"]!, "the last place is not the current one (the test set-up)");
+                expect((bool)report["inView"]!, $"the current place (the last of nine) is not fully visible in the row after load (scrollLeft {report["row"]})");
+                expect((int)report["page"]! <= (int)report["view"]!, $"the page is wider than the phone ({report["page"]} px of {report["view"]} px) with nine places");
+                expect((double)report["pill"]! <= (int)report["view"]! + 0.5, "the pill runs out of the screen with nine places");
+                expect(((JsonArray)report["out"]!).Count == 0, "outside the screen: " + report["out"]!.ToJsonString());
+                await Shot("pill-nine-phone");
+            }
+            finally
+            {
+                await cdp.Send("Page.removeScriptToEvaluateOnNewDocument", new JsonObject { ["identifier"] = (string?)inject?["identifier"] });
+                await Eval("sessionStorage.removeItem('walkNine')");
+            }
+            // every place of the real app: the current one is in view, and the page has no sideways overflow
             var worst = "";
-            foreach (var href in hrefs.Select(h => h!.GetValue<string>()))
+            foreach (var href in (hrefs ?? []).Select(h => h!.GetValue<string>()))
             {
                 await Open(address + href);
                 await Task.Delay(150);
-                var left = await Eval("String(Math.round(document.querySelector('.shell-tabs .tabs-scroll')?.scrollLeft ?? 0))");
-                if (left != "0") worst = $"{href}: the pill is scrolled by {left} px";
+                var seen = await Eval("(() => { const row = document.querySelector('.shell-tabs .tabs-scroll'); const cur = row?.querySelector('[aria-current=\"page\"]'); if (!cur) return 'ok'; const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect(); return (c.left >= r.left - 0.5 && c.right <= r.right + 0.5 && document.documentElement.scrollWidth <= innerWidth) ? 'ok' : 'bad'; })()");
+                if (seen != "ok") worst = $"{href}: the current place is cut off or the page is wider than the phone";
             }
             expect(worst.Length == 0, worst);
             await Shot("pill-current-phone");
