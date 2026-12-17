@@ -25,6 +25,8 @@ Every step waits up to 10 seconds for what it needs; a button that lies under so
 `${NAME}` is the environment variable `FLOW_NAME`. When the runner made the test account itself (with no second factor),
 `${user}` and `${password}` are there too. Passwords never go into a flow file.
 
+On a desk that shows the app's own places as windows (`DeskOptions.OwnPlaces`, decision 503; the start app with `--desk-demo`) an `open /x` leads to the desk and the page is in a frame: the steps then work in the front window's page, and `expect url` reads that frame's address. A frame of another origin cannot be read; there the desk page itself stays the one the steps see.
+
 A field or list the app draws itself (not a native `input`, `textarea` or `select`) cannot be filled.
 
 ## Running

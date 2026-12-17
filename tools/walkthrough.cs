@@ -56,6 +56,9 @@ if (args.Length >= 1 && args[0] == "--pill-page")
     Console.WriteLine($"{none} {nowhere ?? "-"}");
     return 0;
 }
+// The document the steps of a flow work in: the page itself, or on a desk that shows places as windows (decision 503: "open /x" leads to "/" with the page in a frame)
+// the page in the front window of the desk. A frame of another origin cannot be read, so the top document stays.
+const string Fd = "(((d) => { try { return d?.querySelector('.d-work > .d-win.focus iframe, .d-work > .d-win:not(.min):last-child iframe')?.contentDocument; } catch { return null; } })(document.querySelector('b-desk')) || document)";
 // the flow mode (flows.sh, docs/FLOWS.md): the same browser and account, but the steps of flow files instead of the walk
 var flows = new List<Flow>();
 var flowMode = args.Length > 0 && args[0] == "--flows";
@@ -2127,6 +2130,17 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
         return failed == 0 ? 0 : 1;
     }
 
+    // a real click on the marked element of the flow's document (the mouse goes to where it is on the screen, a frame's own offset added)
+    async Task FlowClick()
+    {
+        for (var i = 0; i < 40 && await Eval($"{Fd}.getAnimations().some((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)") == "true"; i++) await Task.Delay(100);
+        var r = await Q($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); if (!e) return null; e.scrollIntoView({{ block: 'center' }}); const b = e.getBoundingClientRect(), f = e.ownerDocument.defaultView.frameElement?.getBoundingClientRect(); return {{ x: b.x + b.width / 2 + (f?.x ?? 0), y: b.y + b.height / 2 + (f?.y ?? 0), w: b.width, h: b.height }}; }})()");
+        if (r is null || (double)r["w"]! == 0 || (double)r["h"]! == 0) throw new InvalidOperationException("the marked element is gone or has no size");
+        foreach (var type in new[] { "mouseMoved", "mousePressed", "mouseReleased" })
+            await cdp.Send("Input.dispatchMouseEvent", new JsonObject { ["type"] = type, ["x"] = (double)r["x"]!, ["y"] = (double)r["y"]!, ["button"] = type == "mouseMoved" ? "none" : "left", ["clickCount"] = type == "mouseMoved" ? 0 : 1 });
+        await Task.Delay(150);
+    }
+
     async Task Step(FlowStep step, Dictionary<string, string> values)
     {
         // ${name}: the runner's own (run, user, password), else FLOW_name of the environment
@@ -2157,21 +2171,21 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             case "press":
                 await Find("button", name);
                 inflight.Clear(); Touch();
-                await Click("[data-flow-target]");
+                await FlowClick();
                 await Settle();
                 break;
             case "expect text":
-                if (!await Wait($"document.body && document.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
-                    throw new InvalidOperationException($"the text is not on the page {await Eval("location.pathname + location.search")}");
+                if (!await Wait($"{Fd}.body && {Fd}.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
+                    throw new InvalidOperationException($"the text is not on the page {await Eval(Fd + ".location.pathname + " + Fd + ".location.search")}");
                 break;
             case "expect no text":
-                if (!await Wait($"document.body && !document.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
-                    throw new InvalidOperationException($"the text is still on the page {await Eval("location.pathname + location.search")}");
+                if (!await Wait($"{Fd}.body && !{Fd}.body.innerText.replace(/\\s+/g, ' ').toLowerCase().includes({JsonSerializer.Serialize(name.ToLowerInvariant())})"))
+                    throw new InvalidOperationException($"the text is still on the page {await Eval(Fd + ".location.pathname + " + Fd + ".location.search")}");
                 break;
             case "expect url":
                 // the path (with the query when the step names one); * stands for one segment
                 var pattern = "^" + System.Text.RegularExpressions.Regex.Escape(name).Replace("\\*", "[^/?]+") + "$";
-                var where = name.Contains('?') ? "location.pathname + location.search" : "location.pathname";
+                var where = Fd + (name.Contains('?') ? ".location.pathname + " + Fd + ".location.search" : ".location.pathname");
                 if (!await Wait($"new RegExp({JsonSerializer.Serialize(pattern)}).test({where})"))
                     throw new InvalidOperationException($"the address is {await Eval(where)}");
                 break;
@@ -2182,30 +2196,30 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
     async Task Fill1(string name, string value)
     {
         await Find("field", name);
-        var kind = await Eval("(() => { const e = document.querySelector('[data-flow-target]'); return e.tagName === 'SELECT' ? 'select' : e.type; })()");
+        var kind = await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); return e.tagName === 'SELECT' ? 'select' : e.type; }})()");
         if (kind is "checkbox" or "radio")
         {
             var want = value.ToLowerInvariant() switch { "yes" or "on" => "true", "no" or "off" => "false", _ => throw new InvalidOperationException("a tick box takes yes or no") };
-            if (await Eval("document.querySelector('[data-flow-target]').checked") != want) await Click("[data-flow-target]");
-            if (await Eval("document.querySelector('[data-flow-target]').checked") != want) throw new InvalidOperationException("the box did not change");
+            if (await Eval($"{Fd}.querySelector('[data-flow-target]').checked") != want) await FlowClick();
+            if (await Eval($"{Fd}.querySelector('[data-flow-target]').checked") != want) throw new InvalidOperationException("the box did not change");
             return;
         }
         var json = JsonSerializer.Serialize(value);
         const string changed = "e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));";
         if (kind == "select")
         {
-            if (await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); const o = [...e.options].find((o) => o.text.trim() === {json} || o.value === {json}); if (!o) return 'no'; e.value = o.value; {changed} return 'ok'; }})()") != "ok")
+            if (await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); const o = [...e.options].find((o) => o.text.trim() === {json} || o.value === {json}); if (!o) return 'no'; e.value = o.value; {changed} return 'ok'; }})()") != "ok")
                 throw new InvalidOperationException($"the list has no entry '{value}'");
             return;
         }
         if (kind is "date" or "time" or "datetime-local" or "month" or "week" or "color" or "range")
-            await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); e.value = {json}; {changed} }})()");
+            await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); e.value = {json}; {changed} }})()");
         else
         {
-            await Eval($"(() => {{ const e = document.querySelector('[data-flow-target]'); e.focus(); e.value = ''; {changed} }})()");
+            await Eval($"(() => {{ const e = {Fd}.querySelector('[data-flow-target]'); e.focus(); e.value = ''; {changed} }})()");
             await cdp.Send("Input.insertText", new JsonObject { ["text"] = value });
         }
-        if (await Eval("document.querySelector('[data-flow-target]').value") != value) throw new InvalidOperationException("the field did not take the value");
+        if (await Eval($"{Fd}.querySelector('[data-flow-target]').value") != value) throw new InvalidOperationException("the field did not take the value");
     }
 
     // marks the first visible field or button with that name (data-flow-target), an open dialog first; waits for it, and for a button until nothing lies over it
@@ -2213,23 +2227,24 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
     {
         var script = $$"""
             ((kind, wanted) => {
+              const D = {{Fd}};
               const norm = (s) => (s || '').replace(/\s+/g, ' ').replace(/\s*\*$/, '').trim();
-              const byIds = (e) => (e.getAttribute('aria-labelledby') || '').split(/\s+/).map((i) => (document.getElementById(i) || {}).textContent || '').join(' ');
+              const byIds = (e) => (e.getAttribute('aria-labelledby') || '').split(/\s+/).map((i) => (D.getElementById(i) || {}).textContent || '').join(' ');
               const nameOf = (e) => norm(byIds(e)) || norm(e.getAttribute('aria-label')) || (kind === 'field'
                 ? norm([...(e.labels || [])].map((l) => l.textContent).join(' ')) || norm(e.getAttribute('placeholder')) || norm(e.title)
                 : norm(e.tagName === 'INPUT' ? e.value || e.alt : e.innerText) || norm(e.title));
               const what = kind === 'field' ? 'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]), textarea, select'
                 : 'button, a[href], summary, input[type=submit], input[type=button], input[type=reset], input[type=image], [role=button], [role=link], [role=menuitem], [role=tab]';
-              document.querySelectorAll('[data-flow-target]').forEach((e) => e.removeAttribute('data-flow-target'));
-              const seen = [...document.querySelectorAll(what)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
+              D.querySelectorAll('[data-flow-target]').forEach((e) => e.removeAttribute('data-flow-target'));
+              const seen = [...D.querySelectorAll(what)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'));
               const hits = seen.filter((e) => nameOf(e).toLowerCase() === norm(wanted).toLowerCase());
               const e = hits.find((x) => x.closest('dialog[open], [role=dialog], :popover-open')) || hits[0];
-              if (!e) return 'no visible ' + kind + ' named "' + wanted + '" on ' + location.pathname + ' (there: ' + [...new Set(seen.map(nameOf).filter(Boolean))].slice(0, 25).join(', ') + ')';
+              if (!e) return 'no visible ' + kind + ' named "' + wanted + '" on ' + D.location.pathname + ' (there: ' + [...new Set(seen.map(nameOf).filter(Boolean))].slice(0, 25).join(', ') + ')';
               if (e.disabled) return 'the ' + kind + ' "' + wanted + '" is disabled';
               e.setAttribute('data-flow-target', '');
               if (kind === 'button') {
                 e.scrollIntoView({ block: 'center' });
-                const b = e.getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+                const b = e.getBoundingClientRect(), top = D.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
                 if (top && !e.contains(top)) return 'the button "' + wanted + '" lies under ' + top.tagName.toLowerCase() + (top.classList[0] ? '.' + top.classList[0] : '');
               }
               return 'ok';
