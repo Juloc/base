@@ -37,6 +37,15 @@ jobs:
       - name: Walkthrough
         if: ${{ !cancelled() }}
         run: scripts/nightly.sh walk "$RUNNER_TEMP/report" base "$PWD/tools/walkthrough.sh"
+      - name: Walkthrough in German (375 and 1440 px, light)
+        if: ${{ !cancelled() }}
+        run: WALK_LANG=de WALK_VIEWS=phone,wide scripts/nightly.sh walk "$RUNNER_TEMP/report" "base german" "$PWD/tools/walkthrough.sh"
+      - name: Walkthrough with long texts (375 px, light and dark)
+        if: ${{ !cancelled() }}
+        run: WALK_LONG=1 WALK_VIEWS=phone,phone-dark scripts/nightly.sh walk "$RUNNER_TEMP/report" "base long texts" "$PWD/tools/walkthrough.sh"
+      - name: Visible changes not yet released (report only)
+        if: ${{ !cancelled() }}
+        run: scripts/nightly.sh info "$RUNNER_TEMP/report" "base visible changes not yet released" tools/style-diff.sh --approved "$RUNNER_TEMP/report/approved"
       - name: Flow tests
         if: ${{ !cancelled() }}
         run: FLOW_OUT="$RUNNER_TEMP/report/flows" scripts/nightly.sh step "$RUNNER_TEMP/report" "base flows" tools/walkthrough.sh --flows samples/StartApp/flows/*.flow
@@ -112,7 +121,7 @@ jobs:
       - name: Summary and the one status line
         run: |
           code=0
-          scripts/nightly.sh summary "$RUNNER_TEMP/report" "base check" base "base flows" \
+          scripts/nightly.sh summary "$RUNNER_TEMP/report" "base check" base "base german" "base long texts" "base flows" \
             "finance build" finance "JulOS build" JulOS "todo build" todo "docker-app build" docker-app || code=$?
           cat "$RUNNER_TEMP/report/summary.md" >>"$GITHUB_STEP_SUMMARY"
           echo "::notice title=nightly::$(head -n 1 "$RUNNER_TEMP/report/summary.md")"

@@ -56,4 +56,7 @@ and look at them: made-up data only (SEC-06).
 `.github/workflows/nightly.yml` runs about 01:00 UTC against `dev`: build, guards and tests, the walkthrough, the flow tests, and finance, JulOS,
 todo and docker-app built and walked with base's `dev` head; an app that has `flows/*.flow` has them run too (375 and 1440 px, docs/FLOWS.md), and a failed step makes the night red. `scripts/nightly.sh` grades it; hard faults that wait for their fix stand in `scripts/nightly-known.txt`,
 which only shrinks. The result: the job summary and the artifact `nightly-summary`, first line `nightly: green` or `nightly: red (which parts)`.
+Three more parts of the base job look beyond English at a normal width (quality plan, day 3): `base german` (`WALK_LANG=de`: the person's language is German; a text shown as its key or a page that is not in German is a hard fault), `base long texts`
+(`WALK_LONG=1`: after load every visible text is made about 40 % longer by script in the browser only, at 375 px light and dark; a page wider than its window is hard, text cut off or out of its box is `look:`, reported only), and `base visible changes not yet released`
+(`tools/style-diff.sh --approved`: the start app's computed styles now against the newest stable tag, the differing `page@view` cases with a picture each in the artifact; report only, never red). The first two grade like `base`, against the same known list.
 

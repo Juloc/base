@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **The night also walks in German, with long texts, and against the last release:** `WALK_LANG=de` and `WALK_LONG=1` (with `WALK_VIEWS`) in the walkthrough (raw text keys and a wrong page language are hard faults, cut-off text is `look:`), `tools/style-diff.sh --approved` lists the visible differences from the newest stable tag, and `scripts/nightly.sh info` reports it without ever turning red; tooling only, no page changes.
 - **The night runs an app's own flows:** every pilot app that has `flows/*.flow` has them run with base's runner at 375 and 1440 px, in the summary as `<app> flows`; docker-app joins the pilots.
 - **The bell no longer lies over the setup banner on a wide screen:** from 900 px the guided-setup banner above the page head keeps the same room at its right as the head does (`.shell-main > .setup-banner`, `margin-right`); the phone is unchanged.
 - **The phone's pill scrolls again (decision 806):** every place is a slot at its natural width and the row swipes sideways; the current place is scrolled into view at load; the "More" slot and its popover of decision 477 are gone (text `shell.tabs_more` removed); sign out in the ⋮ menu and on `/account`, and the "+" and "⋯" above the pill, stay.
