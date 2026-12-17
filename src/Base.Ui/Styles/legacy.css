@@ -227,7 +227,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .btn.outline.icon-only:hover { color: var(--text); background: var(--surface-1); }
 .btn.ghost.icon-only:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .btn.wide { width: 100%; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .btn > span:empty { display: none; }
 /* split button (0.4.5): the main action and an arrow with a menu, one shape with a fine seam */
 .btn-split { position: relative; display: inline-flex; align-items: stretch; }
@@ -2658,14 +2657,12 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.icon-only { padding: 0; width: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .btn.busy { color: transparent !important; }
 .btn.busy::after { content: ""; position: absolute; inset: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; background: none; transform: none; animation: spin 0.7s linear infinite; }
 .btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 /* the small button of a row of a table or a list (34 px, with the 44 px target around it, MOBILE-01): the look of a chip */
 .btn.sm { min-height: 34px; height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-btn); font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
-.btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }
 .btn.sm .icon { width: 16px; height: 16px; }
 .btn.sm.icon-only { padding: 0; width: 34px; }
 .btn.sm.icon-only .icon { width: 18px; height: 18px; }
@@ -4322,7 +4319,6 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
   .top-acts .page-more-btn { display: inline-grid; }
   :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: auto; height: auto; min-height: var(--control-h); padding: 0 18px 0 14px; border-radius: var(--r-btn); }
   .btn.top-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
-  .btn.top-act.top-main { background: var(--accent-fill); color: var(--on-accent); }
   .menu.act-menu[popover] { top: calc(var(--head-h) + var(--s1)); bottom: auto; left: auto; right: var(--s6); min-width: 200px; }
   .page-acts .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s5)); }
   .action-bar.sel-only { display: flex; }
@@ -4728,7 +4724,6 @@ input[type="color"] { min-height: 40px; }
 .t-switch-btn { position: relative; }
 .t-switch-btn::after { content: ""; position: absolute; inset: -12px -4px; }
 @media (pointer: coarse), (max-width: 899px) {
-  .btn.sm { min-height: var(--touch); height: var(--touch); min-width: var(--touch); }
   .btn.sm.icon-only { width: var(--touch); }
   .chip { min-height: var(--touch); height: var(--touch); }
   .capsule-item, .mini > label > span, .mini > button, .tabbar-item { min-height: var(--touch); height: var(--touch); }
@@ -4738,10 +4733,8 @@ input[type="color"] { min-height: 40px; }
   .t-explorer .t-more { min-height: var(--touch); }     /* the slot of the row's ⋯ keeps the height of the button the script puts into it, so a row does not grow when Table.js has run (SHELL-02) */
   .t-explorer .table-bar .chip, .t-explorer .table-bar .btn { height: var(--bar-h); min-height: var(--bar-h); }
 }
-.btn { min-height: 40px; }
-.btn:not(.sm):not(.icon-only) { height: auto; }
 .notice-title { display: inline-block; padding-block: var(--s3); margin-block: calc(-1 * var(--s3)); }
-@media (pointer: coarse), (max-width: 899px) { .btn { min-height: var(--touch); } .notice-title { min-height: var(--touch); } }
+@media (pointer: coarse), (max-width: 899px) { .notice-title { min-height: var(--touch); } }
 
 /* ---------- 5. One "⋮" per phone screen (decision 523): the page's own lines (sort, view, refresh) stand first in the bar's popover; the capsules that did the same are for a wide screen. ---------- */
 @media (max-width: 899px) { .files-bar { display: none; } }
@@ -4812,8 +4805,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
 .chip { display: inline-flex; align-items: center; gap: var(--s2); }
 .chip-x, .add-bar .plus { display: inline-grid; place-items: center; }
-/* a button with a text keeps its icon ON the line of the text (a grid stacked the icon above it); on a phone the label is hidden and the icon is centred */
-.btn.top-act:not(.no-icon) { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; white-space: nowrap; }
 
 .add-bar .plus { width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }
@@ -4821,9 +4812,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab, .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item, .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item, .capsule-item[aria-current="page"], .tabbar-item, .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
 .btn:hover, a.chip:hover, button.chip:hover, a.chip.on:hover, button.chip.on:hover, .chip.on:hover, .chip.add:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
-/* the loading spinner sits over the label, which keeps its width (color: transparent), so a button never changes its size */
-.btn.busy { overflow: hidden; }
-.btn.busy::after { inset: 0; margin: auto; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
 .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
@@ -4863,7 +4851,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 }
 /* an icon-only button is a square of its own size in every kind (a ghost's side padding made it wider than its row: the top bar ran 4 px out of a phone) */
 .btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
-.btn.sm.icon-only { width: 34px; }
 @media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search, .top-filter { width: var(--touch); height: var(--touch); } }
 
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
