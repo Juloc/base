@@ -149,8 +149,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `dialog-page` Dialog page: DialogCard — A dialog is a page of its own address: head, body and foot.
 - `confirm` Confirm: Confirm — The question before something that cannot be undone.
 - `confirm-dialog` Confirm dialog: ConfirmDialog, Muted — The question before a step that cannot be undone, when the question is made of components (a device name is a text of the page, a person's name is data): the t…
-- `form-dialog` Form dialog: FormDialog<>, FormPage<>, FormSize — The pattern for adding and editing: one form in a small dialog, the default for every edit.
-- `large-form-dialog` Large form dialog: FormDialog<>, FormSize — The same pattern in the large size (940 px) for a whole definition; the fields may stand in two columns (DialogCols).
+- `form-dialog` Form dialog: FormDialog<>, FormPage<>, FormSize — The pattern for adding and editing: one form in a dialog, the default for every edit.
 - `bottom-sheet` Bottom sheet: BottomSheet — A sheet over its page that a link opens by the address (decision 732).
 
 ## Icons and marks

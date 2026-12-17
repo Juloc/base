@@ -4187,23 +4187,16 @@
     {
       "name": "FormDialog<>",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit.",
       "ids": [
-        "form-dialog",
-        "large-form-dialog"
+        "form-dialog"
       ],
       "entries": [
         {
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
-        },
-        {
-          "id": "large-form-dialog",
-          "title": "Large form dialog",
-          "group": "Dialogs",
-          "purpose": "The same pattern in the large size (940 px) for a whole definition; the fields may stand in two columns (DialogCols)."
+          "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit."
         }
       ],
       "variants": [
@@ -4276,7 +4269,7 @@
     {
       "name": "FormPage<>",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit.",
       "ids": [
         "form-dialog"
       ],
@@ -4285,7 +4278,7 @@
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
+          "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit."
         }
       ],
       "variants": [],
@@ -4394,23 +4387,16 @@
     {
       "name": "FormSize",
       "folder": "src/Base.Ui/Components/FormDialog",
-      "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit.",
+      "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit.",
       "ids": [
-        "form-dialog",
-        "large-form-dialog"
+        "form-dialog"
       ],
       "entries": [
         {
           "id": "form-dialog",
           "title": "Form dialog",
           "group": "Dialogs",
-          "purpose": "The pattern for adding and editing: one form in a small dialog, the default for every edit."
-        },
-        {
-          "id": "large-form-dialog",
-          "title": "Large form dialog",
-          "group": "Dialogs",
-          "purpose": "The same pattern in the large size (940 px) for a whole definition; the fields may stand in two columns (DialogCols)."
+          "purpose": "The pattern for adding and editing: one form in a dialog, the default for every edit."
         }
       ],
       "variants": [
