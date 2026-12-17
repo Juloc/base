@@ -40,7 +40,7 @@ tools/walkthrough.sh --flows samples/StartApp/flows/*.flow
 starts the app of this repository on a throwaway database, makes the test account, loads the walkthrough's seed rows, runs
 the flows and removes everything again (Docker and Chromium needed). In an app: `base/tools/walkthrough.sh --flows ...`.
 
-Without `WALK_PROJECT` the script takes the project in `src/` that uses Base.Web and is a program (`Sdk.Web` or `OutputType` Exe), never a library such as `App.Core`; of several, the one named like the repository folder (the order of folder names, and so the locale, plays no part).
+Without `WALK_PROJECT` the script takes the project in `src/` that uses Base.Web and is a program (`Sdk.Web` or `OutputType` Exe), never a library such as `App.Core`; of several, the one named like the repository (the name of its origin, then of its folder, without case), else the one with the shortest name (the order of folder names, and so the locale, plays no part).
 
 ```bash
 tools/flows.sh http://127.0.0.1:8080 first.flow second.flow
