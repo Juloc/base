@@ -1,6 +1,6 @@
 # Plan: the UI layer, cheap for AI chats and one place for the look
 
-Status: steps 1 and 2 are built (2.0.1-dev.62 and dev.63). The quality plan of 16 December moved the guard (section 3) ahead and the rest of the rebuild to its day 4, protected by the night check. Each step is its own branch and review; base gets at most one version a day, from a green night.
+Status: steps 1 and 2 are built (2.0.1-dev.62 and dev.63). The quality plan of 16 December moved the guard (section 3) ahead and the rest of the rebuild to its day 4, protected by the night check. Each step is its own branch and review; base gets at most one version a day, from a green night. Since decision 812 the page patterns (step 6) come first, built by the app chats in base, and an app moves as soon as its pattern is in base dev.
 
 ## Goal
 
@@ -78,7 +78,7 @@ A pattern is a base page class that owns the layout. The app passes a typed spec
 
 ## 6. Order of steps
 
-Each step is small, keeps every app working and gets its own dev tag. Builders on Sonnet, one part per branch, at most two at once.
+Each step is small, keeps every app working and gets its own dev tag. Builders on Sonnet, one part per branch, at most three at once.
 
 1. **Style-diff check** (the safety net, with the desktop case), the drag and focus checks of the desk, and the `kit.css` generator with the whole of today's file as one part: zero change.
 2. **Index and tokens doc**: `PARTS-INDEX.md` and `TOKENS.md` generated from what exists. AI chats gain at once.
@@ -86,11 +86,11 @@ Each step is small, keeps every app working and gets its own dev tag. Builders o
 4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first. Out so far: Badge, Notice, Card, and the first rules of Button (12 of the 306 lines that name `.btn`; the rest ties with later rules of the same weight, the shared lists and the contexts of other parts, and moves when those parts do or when legacy.css is split by selector; listed in the header of `Components/Button/Button.css`). Moving part by part stops here: in a stylesheet with about 400 selectors defined more than once, most rules tie with later ones, so each further part moves only a few rules. The rest moves in one later pass that splits legacy.css by selector; steps 5 and 6 go first, since they are what the apps gain.
 5. **Named variants** for the moved parts; old calls obsolete (the `[Obsolete]` attribute only once the apps have moved: every app treats warnings as errors). Done for Badge, Notice and Button (`Badge.Ok(key)`, `Notice.Warn(...)`, `Button.Primary(key, icon)`; the string and `bool` constructors are `[Obsolete]`, the HTML is unchanged); the other moved parts follow with their step 4.
 5b. **One set of states** for the parts: loading, empty, error and disabled look and behave the same everywhere. Pictures first (before and after, 375 px, light and dark); nothing an app sees changes before the owner's yes. **Done (decision 810, 2.0.1-dev.65):** built as the approved pictures; `Components/States/States.css` holds what no part owns, the rest is in the parts' own rules; the catalogue shows one example per state.
-6. **Page patterns**: `ListPage`, `ItemPage`, `FormDialog` (small and large)/`FormPage`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
+6. **Page patterns, first (decision 812)**: `ListPage`, `ItemPage`, `FormDialog` (small and large)/`FormPage`, `SettingsSection`, `SetupStep`, and the confirm question as a sheet (decision 807), each with a catalogue entry, built to the approved pictures of the second round (b3-patterns-2). Each pattern is built by the app chat that needs it, directly in base on its own branch from base `dev` (C-14), checked by the base chief chat and merged into `dev` the same day; its first real app page moves at once as the proof. The split, one pattern per app and at most three builders at once, is kept by the coordinator. When two apps want different things of a pattern, or their branches collide, the base chief and the coordinator settle it with the owner so that it looks right in both. Never app CSS and never an override, not even for a while.
 6b. **Finding a part from an AI chat**: a `parts_find` tool over MCP that answers from `PARTS-INDEX.md` and the catalogue ids.
-7. **Guard**: built ahead of the rest (rule KIT-07), blocking at once: the kit's count of redefined selectors only goes down, app CSS beyond tokens and new free classes fail, today's hits are on each app's `scripts/ui-allow.txt`, and the number of tests may not drop. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.
+7. **Guard**: built ahead of the rest (rule KIT-07), blocking at once: the kit's count of redefined selectors only goes down, app CSS beyond tokens and new free classes fail, today's hits are on each app's `scripts/ui-allow.txt`, and the number of tests may not drop. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until their app moves (step 9).
 8. **Base clean-up**: obsolete constructors removed once no app calls them, `docs/KIT-PARTS.md` deleted.
-9. **Last, after all other rebuilds are done: the apps replace their copies of base parts** (the owner's decision), each by its app chat once the rebuilds of steps 1 to 8 are finished in base, not at an earlier sync:
+9. **An app moves as soon as its pattern or part is in base `dev`** (decision 812; the earlier "apps switch last" is dropped). Each app chat replaces its copies of base parts and its page CSS when what replaces them has landed, not at a later round:
    - finance: `GroupCard` to `FoldCard` (a group variant if needed), its `JobPanel` and `MarkChoice` to base's, `SetupBox` to `SetupStep`; its page CSS (`.an-cols`, `.tax-cols`, `.wealth-cols`, `.plan-day`, `.day-list`) to base layout options or parts;
    - julos: `start-end` to `StepEnd`, `diag-title` to a head option of `HeroCard`;
    - when every allow-list is empty, `El.Class` is closed for apps.
