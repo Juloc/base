@@ -83,7 +83,7 @@ Each step is small, keeps every app working and gets its own dev tag. Builders o
 1. **Style-diff check** (the safety net, with the desktop case), the drag and focus checks of the desk, and the `kit.css` generator with the whole of today's file as one part: zero change.
 2. **Index and tokens doc**: `PARTS-INDEX.md` and `TOKENS.md` generated from what exists. AI chats gain at once.
 3. **Stable ids and isolated previews** in the catalogue (the examples move into their part folders with each part in step 4).
-4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first.
+4. **Move the parts out of `kit.css`**, one per branch, each with zero style difference: Badge, Button, Notice, Card, ListRow first. Out so far: Badge, Notice.
 5. **Named variants** for the moved parts; old calls obsolete.
 6. **Page patterns**: `ListPage`, `ItemPage`, `FormDialog` (small and large)/`FormPage`, `SettingsSection`, `SetupStep`, each with a catalogue entry. One real app page per pattern is moved by its app chat as the proof.
 7. **Guard**: built ahead of the rest (rule KIT-07), blocking at once: the kit's count of redefined selectors only goes down, app CSS beyond tokens and new free classes fail, today's hits are on each app's `scripts/ui-allow.txt`, and the number of tests may not drop. The apps shrink their allow-lists as they lift; the copies of base parts stay listed until step 9.

@@ -467,19 +467,8 @@ a.tile:hover, button.tile:hover { border-color: var(--accent); }
 }
 
 
-/* ---------- notice: a message that stays in the page ---------- */
-.notice { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3) var(--s3); border-radius: var(--r-l); background: var(--secondary-soft); color: var(--on-secondary-soft); font-size: var(--text-s); line-height: 1.45; }
-.notice.accent { background: var(--accent-soft); color: var(--on-accent-soft); }
-.notice.tertiary { background: var(--tertiary-soft); color: var(--on-tertiary-soft); }
-.notice .icon { margin-top: 2px; }
-.notice.ok { background: var(--ok-soft); color: var(--on-ok-soft); }
-.notice.warn { background: var(--warn-soft); color: var(--on-warn-soft); }
-.notice.danger { background: var(--danger-soft); color: var(--on-danger-soft); }
-.notice-text { flex: 1 1 auto; min-width: 0; }
 .setup-head { margin-bottom: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }      /* the head of a page a guided step opened: StepHeader, then the press row (decision 803) */
 .setup-banner { margin-bottom: var(--s3); }      /* the banner of the guided setup above a page (decision 792) */
-/* buttons inside a notice (a step the notice asks for): room above them, and they start at the notice's own edge, under the icon, not at the text (the icon is 1.25em wide and the gap is --s3), so a phone keeps its room (1.0.2, found by caddy) */
-.notice-text > .cluster { margin-top: var(--s3); margin-left: calc(-1.25em - var(--s3)); }
 .sheet-body > .notice + :not(.notice) { margin-top: var(--s3); }
 
 /* ---------- dialog (0.4): big and centred on a wide screen, a sheet from below on a phone with its buttons fixed at the bottom; solid, never see-through; a faint scrim dims the page (it stays usable, DIALOG-01) ---------- */
@@ -4521,7 +4510,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* A5, A9: one edge and three sizes inside a card: heading, label, field, hint and rows start at one left edge; the hint of a switch is as small as every hint; a notice is small text */
 .field > label, .field-label { margin-inline: 0; padding-inline: 0; }
 .field-hint, .switch-text .field-hint { padding-inline: 0; font-size: var(--text-xs); }
-.card .notice { font-size: var(--text-xs); }
 /* D4: settings are one column, about 720 px wide, the cards stacked */
 .page.narrow { max-width: 720px; }
 /* D3: a card of a settings page that holds a form of its own has its buttons small, at the card's right end; the page's one save is the pill */
