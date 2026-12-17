@@ -131,7 +131,8 @@ public partial class ScriptPartsTests
     {
         var uses = new PageUses();
         var html = RenderDeferred(new Deferred("/items/counts", 80, 120), uses);
-        Assert.StartsWith("<b-deferred data-src=\"/items/counts\" data-failed=\"Could not load.\" data-retry=\"Try again\">", html);
+        Assert.StartsWith("<b-deferred data-src=\"/items/counts\" data-icons=\"", html);          // the file of the icons, for the mark of a failure (decision 810)
+        Assert.Contains("\" data-failed=\"Could not load.\" data-retry=\"Try again\">", html);
         Assert.Contains("class=\"deferred-box dh-80 dhp-120\"", html);
         Assert.Contains("<noscript><div class=\"deferred-hold dh-80 dhp-120\"><p class=\"deferred-note\">Needs script</p><a class=\"deferred-link\" href=\"/items/counts\">Show it</a></div></noscript>", html);   // without script: a quiet card of the same heights with one line and the plain link
         Assert.Equal(["c/Deferred.js"], uses.Files);

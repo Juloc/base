@@ -707,7 +707,7 @@ public class Parts7bTests
         Assert.Contains("data-accept=\".csv,.txt\" data-multiple", html);
         Assert.Contains("data-refused=\"{name}: this kind of file does not fit here.\" data-remove=\"Remove {name}\" data-size-b=\"{n} B\" data-size-k=\"{n} KB\" data-size-m=\"{n} MB\"", html);
         Assert.Contains("<ul class=\"drop-files\" hidden></ul>", html);
-        Assert.Contains("<p class=\"drop-error\" role=\"alert\" hidden></p>", html);
+        Assert.Contains("<p class=\"drop-error line-error\" role=\"alert\" hidden><svg", html);
         Assert.Contains("<button class=\"btn go drop-send\" type=\"submit\">Upload</button>", html);
         Assert.Contains("<p class=\"drop-hint\">Total</p>", html);
         NoInlineStyleOrHandler(html);

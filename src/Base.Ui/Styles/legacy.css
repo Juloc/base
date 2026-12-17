@@ -1598,7 +1598,6 @@ a.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 
 b-deferred { display: block; }
 .deferred-box { display: flex; flex-direction: column; justify-content: center; gap: var(--s3); padding: var(--s4); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--shadow-card); overflow: hidden; box-sizing: border-box; }
 .deferred-box.failed { align-items: flex-start; }
-.deferred-failed { margin: 0; font: 500 var(--text-s)/1.4 var(--font); color: var(--danger); }
 /* without script the box is of no use and the plain link takes its place (the link is inside <noscript>, which the browser draws only without script) */
 @media (scripting: none) { .deferred-box { display: none; } }
 /* the card that holds the part's room without script (in <noscript>): the same height classes as the box, quiet, one line and the link */
@@ -1788,7 +1787,7 @@ b-drop { position: relative; }
 .drop-send { margin-top: var(--s2); }
 .drop.auto-send .drop-send { display: none; }     /* data-auto (SendOnChoose): with script the form goes by itself; without script the button stays (the class is set by the script) */
 .drop-pick + .drop-input + .drop-pick { margin-inline-start: var(--s2); }
-.drop-error { margin: var(--s2) 0 0; color: var(--danger); font: 500 var(--text-s)/1.4 var(--font); }
+.drop-error { margin: var(--s2) 0 0; }
 .drop-error[hidden] { display: none; }
 .drop-files[hidden] { display: none; }
 @media (scripting: enabled) {
@@ -4840,8 +4839,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
 b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
 b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
-.job .job-error { display: flex; gap: var(--s2); align-items: flex-start; color: var(--danger); }
-.job .job-error .icon { flex: none; }
 .job .job-step { font-weight: 600; }
 
 /* ---- the weekday chips (WeekdayChips): seven of the same width on ONE row, also on a phone, at most 64 px each; the phone's scrolling row of chips does not apply to them ---- */

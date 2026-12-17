@@ -12,3 +12,7 @@
 .spark-empty .empty.compact .empty-mark { width: 24px; height: 24px; }
 .spark-empty .empty.compact .empty-mark .icon { width: 14px; height: 14px; }
 .spark-empty .empty.compact .empty-title { color: var(--text-2); font-size: var(--text-xs); }
+/* error: a problem with one thing (a job, a file, a part that did not load; a field has its own line in FormControl) is the warning mark and the words in the danger colour, with Try again on the same line where it exists; a problem with the whole form or page is the danger Notice, and the error page stays */
+.line-error { display: flex; flex-wrap: wrap; gap: 6px var(--s2); align-items: flex-start; padding-inline: var(--s1); color: var(--danger); font: 500 var(--text-s)/1.4 var(--font); }
+.line-error > .icon { flex: none; width: 16px; height: 16px; margin: 1px 0 0; }
+.line-error > .btn { align-self: center; margin-inline-start: auto; }
