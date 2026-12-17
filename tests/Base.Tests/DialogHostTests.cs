@@ -48,4 +48,13 @@ public class DialogHostTests
         Assert.Contains("querySelectorAll('dialog.sheet.as-page')", host);  // only the card is taken from an answer
         Assert.Contains("querySelector('dialog.sheet:has(form#really-form)')", host);  // and the Really card of decision 762 first, not the page's own card again
     }
+
+    [Fact]
+    public void Closing_a_dialog_whose_post_came_back_with_a_card_loads_the_page_under_it_again()
+    {
+        var host = Host;
+        Assert.Contains("if (own === host) { posted = true; show(got.card); }", host);   // a card answered a post of the dialog over the page
+        Assert.Contains("if (again) { done(to || location.href); return; }", host);      // closing then reloads the page, or goes where the closing link points
+        Assert.Contains("leaveTo = a.href; close();", host);
+    }
 }

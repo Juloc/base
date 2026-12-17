@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
 
+- **A dialog over a page whose post came back with a card (a secret shown once, the next step) loads the page under it again when it is closed** (Done, the cross, Cancel, Escape), or goes where the closing link points when that page is gone; before, Done only closed it and the list underneath did not show the new entry.
 - **A dialog form answered with "Really?" shows it (decision 762):** `DialogHost.js` took the form's own card of the answer again and dropped the Really card (`form#really-form`) that stands after it, so the press seemed to do nothing; it now takes the Really card when the answer has one, and "Yes, do it" runs the step. A walkthrough behaviour holds it.
 - **A linked list row is named by its title:** `ListRow` with an `Href` now has `aria-labelledby` pointing at its title (`id` unique per row), so the link's name is the title at every width, no longer the whole row text (lead letter, wide-screen columns, tags). No look change.
 - **Flows on a desk use a window only when it is really in front** (the element at its middle belongs to it); behind the phone's launcher the steps work in the page itself, so `expect url /` can pass.
