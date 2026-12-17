@@ -649,6 +649,12 @@ public sealed class ColorChoice(string labelKey, string hintKey, FormState state
     }
 }
 
+/// <summary>The list of the sub areas of an area (<see cref="SettingsAreas.Parent"/>) inside the section of a <see cref="SettingsLayout"/>: the frame writes it, as it writes every list of areas.</summary>
+internal sealed class SubAreas(ShellInfo info, Base.Service.RequestScope scope, string? parent) : IComponent
+{
+    public void Write(ref Html h) => ShellFrame.AreaList(ref h, info, scope, parent);
+}
+
 /// <summary>Several components written one after the other, with no element of their own (the frame hands the page's content to <see cref="SettingsLayout"/> as one section).</summary>
 internal sealed class Many(IReadOnlyList<IComponent> items) : IComponent
 {

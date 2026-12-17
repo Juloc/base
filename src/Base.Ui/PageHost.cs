@@ -611,7 +611,8 @@ internal sealed class PageRunner(ObjectFactory make, string[] ownFiles, PageAttr
             if (beside)
             {
                 // the settings beside their areas: the page's own content is the section (the settings page itself has none: the list, then what else the page wrote); a list the page wrote itself is not written twice
-                var rest = body.Children.Where(c => c is not ActionBar and not SettingsAreas).ToList();
+                // a list of sub areas (Connections' pages, decision 488) stays in the section, written by the frame like everywhere
+                var rest = body.Children.Where(c => c is not ActionBar and not SettingsAreas { Parent: null }).Select(c => c is SettingsAreas sub ? new SubAreas(shell, scope, sub.Parent) : c).ToList();
                 var onSettings = ShellFrame.SettingsBack(shell, path) is null;
                 ShellFrame.SettingsBeside(ref b, shell, scope, path, onSettings ? null : new Many(rest));
                 if (onSettings) foreach (var c in rest) c.Write(ref b);

@@ -233,6 +233,13 @@ public partial class ShellTests
         Assert.DoesNotContain("has-section", settings);
         Assert.DoesNotContain("settings-section", settings);
         Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
+
+        // an area with sub areas (Connections, decision 488) keeps their list in its section: the main list beside it and the sub list inside
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+        var connections = await Page(kit, "/settings/connections", admin);
+        var section = connections[connections.IndexOf("<div class=\"settings-section\">", StringComparison.Ordinal)..];
+        Assert.Contains("href=\"/settings/connect\"", section);
+        Assert.Equal(2, Regex.Matches(connections, "<nav class=\"area-list\"").Count);
     }
 
     [Fact]
