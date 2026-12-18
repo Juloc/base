@@ -41,6 +41,8 @@ public static class StartAppHost
             new("phone", new Localized("Open the list on your phone", "Die Liste auf dem Handy öffnen"), new Localized("Open the address of this app on your phone and add it to the home screen.", "Öffne die Adresse dieser App auf dem Handy und lege sie auf den Startbildschirm."), "/settings", true)
             { Scope = SetupScope.Person, Permission = "items.read", Applies = async call => (await call.Service<Base.Web.Settings.SettingsStore>().GetInstanceAsync(call.Ct)).ContainsKey("site.address") },
         ],
+        // the AI of the app: the wide top bar shows the spark that leads to its page
+        AiPage = "/ask",
         // the menu: the list, and the settings at the foot (and in the person menu)
         Places =
         [

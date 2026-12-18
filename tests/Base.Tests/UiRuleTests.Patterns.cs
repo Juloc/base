@@ -45,7 +45,7 @@ public partial class UiRuleTests
     }
 
     [Fact]
-    public async Task The_person_at_the_foot_of_the_menu_opens_a_small_menu_with_account_look_and_sign_out()
+    public async Task The_person_in_the_top_bar_opens_a_small_menu_with_account_look_and_sign_out()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
@@ -58,6 +58,8 @@ public partial class UiRuleTests
         Assert.Contains("href=\"/account\"", menu);
         foreach (var word in new[] { "Account", "Look", "Light", "Dark", "System", "Sign out" }) Assert.Contains(word, menu);
         Assert.DoesNotContain("<a class=\"person\"", html);                      // no longer a link to the settings
+        Assert.DoesNotContain("<button class=\"person\"", html);                 // and no longer at the foot of the side list (look 3D, Part 12)
+        Assert.Contains("notif-line", menu);                                     // the notifications are a line of this menu
     }
 
     [Fact]

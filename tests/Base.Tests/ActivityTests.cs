@@ -147,7 +147,7 @@ public class ActivityTests
         var idle = await Page();
         Assert.DoesNotContain("act-", idle);
         Assert.DoesNotContain("idle-name", idle);
-        Assert.Matches("""<button class="person" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="Account">""", idle);
+        Assert.Matches("""<button class="person-button" type="button" popovertarget="foot-menu" aria-haspopup="menu" aria-label="Account">""", idle);
 
         var list = kit.App.Services.GetRequiredService<ActivityList>();
         using (var run = list.Begin(ActivityScope.Of(member.Id), "Update Calendar"))

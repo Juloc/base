@@ -1,0 +1,37 @@
+/* The top bar of the menu frame (look 3D, LOOK-SPEC Part 12 and "Whole pages"), made of the materials: a floating RAISED plate (--plate), the search SET-IN, the avatar of the person at the right with the count of the
+   notifications on it (the bell is a line of the person menu). Only the menu frame (the top-bar frame keeps its own rules in legacy.css) and not a window of the desk. Values are tokens.
+   Phone: the way back and the small title, then the page's search, its icon actions, the "⋮" and the avatar. Wide: --bar-h tall, the title at 22 px, the set-in search "In <app>" where the page has a search, the spark of the
+   app's AI in the accent (only when the app has AI on), the avatar; the page's own actions stay in the head of the page. */
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { position: relative; display: grid; place-items: center; flex: none; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: var(--r-full); background: none; cursor: pointer; }
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .bell-count { position: absolute; top: -2px; right: -3px; z-index: 1; box-shadow: 0 0 0 2px var(--surface); }     /* the count sits on the ring of the avatar */
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { position: relative; }
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { display: none; }
+@media (min-width: 900px) {
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head { position: sticky; top: var(--s4); right: auto; z-index: 20; display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); height: var(--bar-h); min-height: var(--bar-h); margin: var(--s4) var(--s6) 0; padding: 0 var(--s3) 0 var(--s6); border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); box-shadow: var(--plate); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head.has-back > .shell-title { display: block; flex: none; max-width: 40%; margin-right: var(--s3); font: 600 22px/1.2 var(--font-head); letter-spacing: -0.02em; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:has(> .shell-title:not(:empty)) > .head-brand { display: none; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand { display: flex; flex: none; margin-right: var(--s3); font-size: 22px; font-weight: 600; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand .btile { display: none; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { display: block; flex: 1 1 0; order: 3; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.shell-title, .head-brand) { order: 1; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { order: 5; display: grid; width: calc(var(--touch) - 2px); height: calc(var(--touch) - 2px); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 42px; height: 42px; font-size: var(--text-m); }
+  body:has(.list-bar-search) .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { order: 2; display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; max-width: 380px; min-height: 46px; padding: 0 var(--s4); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); color: var(--text-3); text-decoration: none; font: 400 var(--text-m)/1.2 var(--font); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find .icon { width: 18px; height: 18px; flex: none; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { order: 4; display: inline-grid; width: var(--touch); height: var(--touch); color: var(--accent-ink); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai .icon { width: 22px; height: 22px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s4); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head { padding-right: 0; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-main:not(:has(.page-head)) { padding-right: var(--s6); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-main > .setup-banner { margin-right: 0; }
+  /* the bar carries the title: the page does not write it again (its sub line and its actions stay, as on a phone) */
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
+  .foot-menu .menu-item.phone-only { display: none; }
+}
+@media (max-width: 899px) {
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
+}

@@ -57,7 +57,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Field, search, textarea (grows with its content), dropdown button | SET-IN | `--r-field`, `--r-btn` for search |
 | Switch, check box, segment | SET-IN track; the knob, the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
 | Side list | SET-IN panel; the chosen item a RAISED white key | `--r-btn` |
-| Phone pill, top bar, dock | RAISED `--plate` on `--plate-fill`; the chosen place a key that fills its slot | `--r-btn` |
+| Phone pill, top bar, dock | RAISED `--plate` (the bar `--surface`, the pill `--plate-fill`); the chosen place a key that fills its slot (slot minus 8 px); all slots as wide as the longest name needs (`Dock.js`), a short menu spreads out | `--r-btn` |
 | Sheet, dialog | RAISED `--plate-float`; behind it the scrim (`--scrim`, `--scrim-blur`) | `--r-card` |
 | Menu, dropdown list | RAISED `--plate-float` | `--r-l` |
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
@@ -70,6 +70,6 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 - **Settings:** on a phone a list of sections; wide, the list left and the chosen section beside it (the chosen row set in). A list card has less padding above and below than a content card.
 - **Form dialog:** fields set in, segments and switches; the foot has Cancel (white raised) at the left and Save (the accent) at the right, the same height.
 - **Item page:** the head holds icon, name, date with time and the value small at the right; the page reads, Edit opens the form dialog; boxes have a heading indented to the text inside them; the note is a set-in textarea on the page; an empty receipt is a card with a tile, a sentence and an "add" button; wide, two columns under the head.
-- **Top bar:** a floating raised plate that stays when the page scrolls. Phone: back and a small title, the page's icon actions, the person. Wide: taller, the title, a set-in search field, icon buttons, the person. The page's own actions stay in the top bar as icon buttons, the rest in the menu (decision 748).
+- **Top bar** (`Components/TopBar/TopBar.css`, the menu frame): a floating raised plate that stays when the page scrolls, `--bar-h` tall wide. Phone: back and a small title, the page's search, its icon actions, the "⋮" (only when the page has more actions) and the avatar. Wide: the title, a set-in search "In <app>" (where the page has a search), the spark of the app's AI in the accent (`BaseAppOptions.AiPage`; none without AI), the avatar. The avatar opens the person menu; the notifications are a line of it and their count stands on the avatar (no bell in the bar); the person is no longer at the foot of the side list. The page's own actions stay in the top bar (decision 748) as icon buttons on a phone and in the head of the page wide, the rest in the menu.
 
 Where a pattern needs a part the kit does not have, the part is built in the base first (CODE-07), then the app moves to it.

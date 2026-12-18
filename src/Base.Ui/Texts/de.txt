@@ -508,6 +508,8 @@ months.m11 = N
 months.m12 = D
 months.label = In {n} der letzten 12 Monate erledigt
 shell.tag_admin = Admin
+shell.ask_ai = KI fragen
+shell.search_in = In {name} suchen
 shell.head_more = Menü
 bar.live = Live
 # the job panel (decision 679): the words of a long job on its page; the steps (job.step.*) are the app's
