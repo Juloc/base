@@ -2155,7 +2155,8 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
 
     async Task<int> RunFlowsAsync()
     {
-        var run = Convert.ToHexString(RandomNumberGenerator.GetBytes(3)).ToLowerInvariant();
+        // letters only: a token of digits (hex can be all digits) was taken for a reference number by an app that cleans names (finance dropped "307378" from "Flow shop 307378")
+        var run = new string(RandomNumberGenerator.GetBytes(6).Select(b => (char)('a' + b % 26)).ToArray());
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         await Open(address + startPath);
         if (setupCode is not null && await Eval("location.pathname") == "/setup")
