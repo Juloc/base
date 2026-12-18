@@ -2266,7 +2266,7 @@ b-table { display: block; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
 .t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
 @container t-table (min-width: 640px) {
-  .t-explorer .table-wrap { overflow-x: clip; padding: 0 var(--s2); }
+  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s2); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-s); }
   .t-explorer .table.rich th { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--set-in-fill-deep); box-shadow: var(--set-in); height: 40px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
