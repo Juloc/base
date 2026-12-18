@@ -210,6 +210,42 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task With_SettingsBeside_the_app_menu_stays_and_the_areas_stand_beside_the_page()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { SettingsBeside = true });
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 1);
+
+        var area = await Page(kit, "/settings/appearance", member);
+        Assert.DoesNotContain("nav-settings", area);
+        Assert.Contains("href=\"/overview\"", Regex.Match(area, """<nav class="nav" aria-label.*?</nav>""", RegexOptions.Singleline).Value);       // the app's own menu
+        Assert.Contains("<div class=\"settings-layout has-section\">", area);
+        Assert.Matches("""<div class="page [^"]*settings-beside">""", area);              // the narrow page is wide beside its areas; the section keeps the narrow width
+        var list = Regex.Match(area, """<nav class="area-list".*?</nav>""", RegexOptions.Singleline).Value;
+        Assert.Matches("""<a class="area-item" href="/settings/appearance" aria-current="page">""", list);
+        Assert.Single(Regex.Matches(list, "aria-current=\"page\""));                  // only the area that holds the page
+        Assert.Matches("""<a class="nav-item" href="/settings" data-nav="/settings" aria-current="page">""", area);      // the settings place is marked in the app's menu
+        Assert.Contains("settings-back", area);                                       // the section's way back (hidden wide)
+
+        // the settings page itself: the list and no section; a list the page wrote is not written twice
+        var settings = await Page(kit, "/settings", member);
+        Assert.DoesNotContain("nav-settings", settings);
+        Assert.DoesNotContain("has-section", settings);
+        Assert.DoesNotContain("settings-beside", settings);                           // the list alone keeps the narrow page
+        Assert.DoesNotContain("settings-section", settings);
+        Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
+
+        // an area with sub areas (Connections, decision 488) keeps their list in its section: the main list beside it and the sub list inside
+        var admin = await kit.AddPersonAsync("Test Admin", "admin");
+        var connections = await Page(kit, "/settings/connections", admin);
+        var section = connections[connections.IndexOf("<div class=\"settings-section\">", StringComparison.Ordinal)..];
+        Assert.Contains("href=\"/settings/connect\"", section);
+        Assert.DoesNotContain("page-back", connections); Assert.DoesNotContain("has-back", connections);                               // the base page's own way back to the settings is the section's, not a second one in the head
+        Assert.Equal(2, Regex.Matches(connections, "<nav class=\"area-list\"").Count);
+    }
+
+    [Fact]
     public void The_address_of_a_place_may_carry_a_fragment_which_the_match_of_the_current_place_ignores()
     {
         Assert.True(ShellFrame.Fits("/bookings", "/bookings#today"));

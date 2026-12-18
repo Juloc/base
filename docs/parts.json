@@ -7606,6 +7606,29 @@
       ]
     },
     {
+      "name": "SettingsLayout",
+      "folder": "src/Base.Ui",
+      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
+      "ids": [
+        "settings-layout"
+      ],
+      "entries": [
+        {
+          "id": "settings-layout",
+          "title": "Settings layout",
+          "group": "Frame",
+          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent section)"
+      ]
+    },
+    {
       "name": "SettingsSection",
       "folder": "src/Base.Web/Settings",
       "purpose": "Several cards under ONE form and no button of their own: the page's action pill saves it (a Button with FormId = SettingsForm.DefaultId).",
