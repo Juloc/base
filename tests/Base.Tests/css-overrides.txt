@@ -1,7 +1,7 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=307
-extra_definitions=451
+selectors_defined_more_than_once=284
+extra_definitions=426
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
 # 8x .chip
 # 6x .tabbar-item

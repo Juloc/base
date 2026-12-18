@@ -539,12 +539,9 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
 .sheet-foot { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair); }
 .sheet-foot .btn { flex: 1 1 auto; padding-inline: var(--s3); }
 .sheet-foot .btn-split { flex: 1 1 auto; }
-.sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; }
 .sheet-foot .btn-split > .split-more { flex: none; padding: 0; }
 /* the phone (0.4.7, the owner's wish): the start-side buttons keep symbol and name and stand side by side in a row of their own above cancel and the main action */
 @media (max-width: 599px) {
-  .sheet-foot:has(> .sheet-foot-start) { flex-wrap: wrap; }
-  .sheet-foot-start { flex: 1 1 100%; }
   .sheet-foot-start .btn { flex: 1 1 0; min-width: 0; }
 }
 .sheet-foot-start, .sheet-foot-end { display: flex; align-items: center; gap: var(--s2); }
@@ -560,13 +557,10 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
   .sheet { inset: 50% auto auto 50%; translate: -50% -50%; width: min(720px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); border-radius: var(--r-xl); animation-name: window-in; }
   .sheet.size-l { width: min(940px, calc(100vw - 48px)); }
   .sheet.size-s { width: min(480px, calc(100vw - 48px)); }
-  .sheet::before { display: none; }
   .sheet.moved { translate: none; }
   .sheet.blocking { inset: 0; margin: auto; height: fit-content; translate: none; }
   .sheet.blocking.moved { inset: auto; margin: 0; }
-  .sheet-head { cursor: grab; padding: var(--s5) var(--s3) var(--s2) var(--s6); }
   .sheet-head:active { cursor: grabbing; }
-  .sheet-body { padding: var(--s2) var(--s6) var(--s5); }
   .sheet-foot { padding: var(--s3) var(--s6) var(--s5); border-top-color: transparent; }
   .sheet-foot .btn { flex: none; padding-inline: var(--s5); }
   .sheet-foot .btn-split { flex: none; }     /* wide, a split button keeps its own width like the other buttons (found by caddy) */
@@ -600,7 +594,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 }
 .add-bar { display: flex; align-items: center; gap: var(--s3); height: var(--control-h); padding: 0 var(--s4); border-radius: var(--r-l); background: var(--surface-2); color: var(--text-2); font-size: var(--text-s); text-decoration: none; }
 .add-bar .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent-mark); display: grid; place-items: center; }
-.add-bar .plus .icon { width: 16px; height: 16px; stroke-width: 2.5; }
 @media (max-width: 899px) {
   .add-bar { position: fixed; z-index: 15; left: var(--s3); right: var(--s3); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); }
   body:has(.add-bar) .shell-main.shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + var(--control-h) + var(--s3) + env(safe-area-inset-bottom)); }
@@ -610,7 +603,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .menu { position: fixed; z-index: 50; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: var(--s1); background: var(--surface); border: 0; border-radius: var(--r-xl); box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); }
 .menu-item { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--control-h); padding: 0 var(--s3); border: 0; background: none; border-radius: var(--r-m); text-align: left; color: var(--text); text-decoration: none; font: 500 var(--text-s)/1.3 var(--font); letter-spacing: 0.1px; }
 .menu-item:hover, .menu-item:focus-visible { background: color-mix(in oklab, var(--text) 8%, transparent); outline: none; }
-.menu-item.danger { color: var(--danger); }
 .menu-item .icon { color: var(--text-2); }
 .menu-item[aria-checked="true"], .menu-item[aria-current="page"] { color: var(--accent-ink); font-weight: 650; }
 .menu-item[aria-checked="true"] .icon, .menu-item[aria-current="page"] .icon { color: inherit; }
@@ -1282,7 +1274,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 :root { --panel-w: 420px; --panel-gap: var(--s4); }
 .side-panel { position: fixed; z-index: 35; inset: 0; display: flex; flex-direction: column; background: var(--surface); color: var(--text); outline: none; animation: sheet-in var(--dur-l) var(--ease-out); }
 .side-panel-head { display: flex; align-items: center; gap: var(--s2); min-height: var(--head-h); padding: env(safe-area-inset-top, 0px) var(--s2) 0; }
-.side-panel-title { flex: 1 1 auto; min-width: 0; font: 700 var(--text-l)/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .side-panel .side-panel-x { display: none; }
 .side-panel-body { position: relative; flex: 1 1 auto; min-height: 0; padding: var(--s4); overflow-y: auto; overscroll-behavior: contain; }
 .side-panel-foot { padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom)); }
@@ -2135,12 +2126,11 @@ b-panel { display: contents; }
   body:has(.side-panel:not(.held)) :is(.action-bar, .float-bar, .selection-bar) { right: calc(var(--panel-w) + var(--panel-gap) + var(--s3)); }
 }
 /* the inside of a panel (decision 421, the owner's mockup): a title that may wrap, the facts as rows tinted every second one (no line), and the buttons of the foot side by side */
-.side-panel-title { white-space: normal; overflow-wrap: anywhere; font-weight: 650; letter-spacing: -0.015em; }
+.side-panel-title { flex: 1 1 auto; min-width: 0; font: 700 var(--text-l)/1.3 var(--font); overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; font-weight: 650; letter-spacing: -0.015em; }
 .side-panel-body { display: flex; flex-direction: column; gap: var(--s4); }
 .side-panel-body .facts { gap: 0; border-radius: var(--r-m); overflow: hidden; }
-.side-panel-body .facts > dt, .side-panel-body .facts > dd { display: flex; align-items: center; min-height: 32px; margin: 0; padding: 4px var(--s3); font-size: var(--text-s); }
-.side-panel-body .facts > dt { color: var(--text-2); }
-.side-panel-body .facts > dd { font-weight: 550; }
+.side-panel-body .facts > dt { display: flex; align-items: center; min-height: 32px; margin: 0; padding: 4px var(--s3); font-size: var(--text-s); color: var(--text-2); }
+.side-panel-body .facts > dd { display: flex; align-items: center; min-height: 32px; margin: 0; padding: 4px var(--s3); font-size: var(--text-s); font-weight: 550; }
 @media (min-width: 600px) { .side-panel-body .facts > :nth-child(4n+1), .side-panel-body .facts > :nth-child(4n+2) { background: var(--surface-1); } }
 @media (max-width: 599px) { .side-panel-body .facts > :nth-child(4n+1), .side-panel-body .facts > :nth-child(4n+2) { background: var(--surface-1); } .side-panel-body .facts > dt { padding-bottom: 0; } .side-panel-body .facts > dd { padding-top: 0; } }
 .side-panel-foot .cluster { gap: var(--s2); }
@@ -2496,14 +2486,11 @@ b-table { display: block; }
 .sheet.as-page { position: static; inset: auto; translate: none; width: min(720px, 100%); max-height: none; margin: var(--s4) auto; border-radius: var(--r-xl); animation: none; box-shadow: none; border: 1px solid var(--line); }
 .sheet.as-page.size-s { width: min(480px, 100%); }
 .sheet.as-page.size-l { width: min(940px, 100%); }
-.sheet.as-page::before { display: none; }
 .sheet.as-page .sheet-head { cursor: default; }
 @media (max-width: 599px) {
   .sheet.as-page, .sheet.as-page.size-s, .sheet.as-page.size-l { margin: 0 calc(var(--s3) * -1); width: auto; border: 0; border-radius: 0; padding-bottom: 0; }
   /* as tall as the room under the head, so the fixed foot sits at the bottom of the sheet and not under a gap */
   .sheet.as-page { min-height: calc(100dvh - var(--head-h) - var(--s2) - env(safe-area-inset-top)); }
-  /* the foot is sticky, not fixed (1.4.1, the owner's kit point 6): it stands in the flow after the body, so it never covers the last field however high it is (a foot of two rows, four buttons in a stack), and it keeps to the bottom of the window while the body is longer; its own padding holds the safe-area inset */
-  .sheet.as-page .sheet-foot { position: sticky; bottom: 0; z-index: 25; background: var(--surface); border-top-color: var(--hair); }
   body:has(.sheet.as-page:not(.size-s)) .shell-main { padding-bottom: 0; }
 }
 /* a small dialog (a question with two buttons: confirm, step-up) is a sheet at the bottom as high as its content, not a full page that is mostly empty; its foot is part of it */
@@ -2967,7 +2954,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 @media (min-width: 600px) {
   .sheet { border-radius: calc(28px * var(--r-k)); box-shadow: var(--shadow-float); }
   .sheet::before { display: none; }
-  .sheet-head { padding: 22px 16px 0 24px; }
+  .sheet-head { cursor: grab; padding: 22px 16px 0 24px; }
   .sheet-body { padding: 8px 24px 6px; }
   .sheet-foot { padding: 18px 24px 22px; }
   .sheet-foot .btn, .sheet-foot .btn-split { flex: none; width: 100%; padding-inline: 16px; }
@@ -2975,7 +2962,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .sheet.as-page { border-radius: calc(30px * var(--r-k)); box-shadow: var(--sh); border: 0; }
 @media (max-width: 599px) {
   .sheet.as-page, .sheet.as-page.size-s, .sheet.as-page.size-l { border-radius: calc(30px * var(--r-k)) calc(30px * var(--r-k)) 0 0; }
-  .sheet.as-page .sheet-foot { background: var(--surface); }
+/* the foot is sticky, not fixed (1.4.1, the owner's kit point 6): it stands in the flow after the body, so it never covers the last field however high it is (a foot of two rows, four buttons in a stack), and it keeps to the bottom of the window while the body is longer; its own padding holds the safe-area inset */
+    .sheet.as-page .sheet-foot { position: sticky; bottom: 0; z-index: 25; border-top-color: var(--hair); background: var(--surface); }
 }
 
 /* ---- the rest of what floats: a soft shadow, no edge ---- */
@@ -3058,7 +3046,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .side { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .pill .tab, .pill > a { font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
 .sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
-@media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); } }
 .sheet-head { padding-top: 12px; }
 .ct { flex: 0 1 auto; }
 .card-head > .ct { flex: 1 1 auto; }
@@ -3070,7 +3057,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .switch-text { gap: 0; }
 .switch-text .field-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet.as-page { animation: rise 0.6s var(--spring) backwards; }
-@media (min-width: 600px) { .sheet.as-page { border-radius: calc(28px * var(--r-k)); animation: pop 0.45s var(--spring); } }
+@media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)); animation: pop 0.45s var(--spring); } }
 .chip.add:hover, a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
 .chip.on:active { transform: scale(0.9); }
 .step > .btn.btn { background: var(--btn-fill); box-shadow: var(--shadow-btn); transform: none; }
@@ -3683,7 +3670,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
 .btn-split > .btn:first-child { min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-.sheet-foot .btn-split > .btn:first-child { min-width: min-content; }
+.sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; min-width: min-content; }
 .sheet-foot .btn-split { padding-inline: 0; }     /* the group is not a button: it had the 16 px of the buttons and stood inset from the row */
 @media (max-width: 599px) {
   .btn-split { display: flex; width: 100%; }
@@ -4597,14 +4584,12 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 @media (max-width: 599px) {
   /* the bar carries the title on a phone (it is the page's title there); the card keeps its heading for a screen reader only */
   .sheet.as-page > .sheet-head > .sheet-title { position: absolute; width: 0; height: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sheet.as-page > .sheet-head { justify-content: flex-end; padding-block: var(--s1) 0; min-height: 0; }
   /* K16, A19: the foot is ONE row: the other actions (Delete) as icon buttons first, then Cancel, the main button last; the name of an icon button stays for a screen reader */
   .sheet-foot { display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
-  .sheet-foot-start, .sheet-foot-end { display: flex; gap: var(--s2); }
-  .sheet-foot-start { flex: none; }
+  .sheet-foot-start { display: flex; gap: var(--s2); flex: none; }
   .sheet-foot-start .btn:has(> .icon) { flex: none; width: var(--touch); padding: 0; gap: 0; font-size: 0; }
   .sheet-foot-start .btn:has(> .icon) > .icon { font-size: 1rem; }
-  .sheet-foot-end { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+  .sheet-foot-end { display: flex; gap: var(--s2); flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
   .sheet-foot-end .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
 }
 /* it stands in the page: no rise from below (it was drawn again after every refusal) and no handle of a sheet */
@@ -4617,9 +4602,8 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
 /* ---- decision 490 (K16, A19): the foot of a dialog is ONE row on every width: Delete set apart at the left, then Cancel, the main button last at the right ---- */
 @media (min-width: 600px) {
   .sheet-foot { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
-  .sheet-foot-start, .sheet-foot-end { display: flex; align-items: center; gap: var(--s2); }
-  .sheet-foot-start { flex: none; margin-inline-end: auto; }
-  .sheet-foot-end { flex: 0 1 auto; flex-wrap: nowrap; margin-inline-start: auto; }
+  .sheet-foot-start { display: flex; align-items: center; gap: var(--s2); flex: none; margin-inline-end: auto; }
+  .sheet-foot-end { display: flex; align-items: center; gap: var(--s2); flex: 0 1 auto; flex-wrap: nowrap; margin-inline-start: auto; }
   .sheet-foot .btn, .sheet-foot .btn-split { flex: none; width: auto; min-width: 0; white-space: nowrap; }
 }
 
@@ -4646,7 +4630,7 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
 
 /* ---- decision 490 (round 1 follow-up): a dialog that is a page has no cross of its own on a phone and no empty band above its first field; the bar's arrow leads back ---- */
 @media (max-width: 599px) {
-  .sheet.as-page > .sheet-head { padding: 0; min-height: 0; }
+  .sheet.as-page > .sheet-head { justify-content: flex-end; padding-block: var(--s1) 0; padding: 0; min-height: 0; }
   .sheet.as-page > .sheet-head > a { display: none; }
 }
 
@@ -4740,15 +4724,6 @@ input[type="color"] { min-height: 40px; }
 .head-more-menu .menu-label { padding: var(--s2) var(--s3) 0; }
 /* A27: a phone has nothing to drag a file onto: no drop text there, only the button */
 @media (pointer: coarse), (max-width: 899px) { .drop .drop-title, .drop .drop-hint { display: none; } }
-/* 7. Caddy 3: a phone sheet's foot with start buttons keeps every button on screen. The start buttons stand in a row of their own; the end group is two columns (Cancel and the next one),
-   and the main button, last, takes the whole row when the count is odd, so its long label wraps instead of pushing Cancel under or out of the sheet. */
-@media (max-width: 599px) {
-  .sheet-foot:has(> .sheet-foot-start) { display: flex; flex-wrap: wrap; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start { display: flex; flex: 1 1 100%; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end { display: grid; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn, .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { width: 100%; min-width: 0; }
-}
 /* 7. the row-menu sheet at 375 names its row (Table.js writes the title as its first line) */
 .menu-row-name { display: none; }
 @media (max-width: 599px) { :is(.t-explorer .t-more, .row-more) .menu-wrap[open] > .menu > .menu-row-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; padding: var(--s1) var(--s3) var(--s2); color: var(--text); font-weight: 650; font-size: var(--text-m); text-transform: none; letter-spacing: 0; } }
@@ -4771,7 +4746,8 @@ input[type="color"] { min-height: 40px; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start { display: flex; flex: none; margin-inline-end: 0; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start .btn:has(.icon) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end { display: flex; flex: 1 1 auto; min-width: 0; grid-template-columns: none; gap: var(--s2); justify-content: flex-end; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn, .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; padding-inline: var(--s3); }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; padding-inline: var(--s3); }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; padding-inline: var(--s3); }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > :last-child:nth-child(odd) { grid-column: auto; }
 }
 .swipe > b-swipe { display: none; }     /* the marker of Swipe.js: no box, so no gap or last-child rule sees it */
