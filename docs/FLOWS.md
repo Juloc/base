@@ -21,7 +21,7 @@ Names are the whole label or button text, as the person's language shows them (t
 app decides otherwise); classes and ids play no part. When the page has several, the one in an open dialog wins, else the first.
 Every step waits up to 10 seconds for what it needs; a button that lies under something else is a failure.
 
-`${run}` is different on every run and width (put it into what a flow creates, so an earlier run cannot satisfy it).
+`${run}` (six letters, a dash and the width, such as `kqzmwa-1440`) is different on every run and width (put it into what a flow creates, so an earlier run cannot satisfy it).
 `${NAME}` is the environment variable `FLOW_NAME`. When the runner made the test account itself (with no second factor),
 `${user}` and `${password}` are there too. Passwords never go into a flow file.
 
