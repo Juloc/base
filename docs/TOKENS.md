@@ -176,6 +176,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--shadow-btn-up`: var(--raised)
 - `--shadow-btn-hover`: var(--raised)
 - `--shadow-btn-down`: var(--raised-down)
+- `--shadow-knob-s`: 0 1px 3px oklch(0 0 0 / 0.28)
 - `--shadow-btn-line`: var(--raised-line)
 - `--shadow-btn-go`: var(--raised-accent)
 - `--shadow-btn-danger`: var(--raised-danger)

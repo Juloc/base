@@ -217,6 +217,7 @@
   --shadow-btn-up: var(--raised);
   --shadow-btn-hover: var(--raised);
   --shadow-btn-down: var(--raised-down);                        /* pressed: one pixel down (the part moves), no shadow */
+  --shadow-knob-s: 0 1px 3px oklch(0 0 0 / 0.28);               /* the knob of a small switch in a table row */
   --shadow-btn-line: var(--raised-line);
   --shadow-btn-go: var(--raised-accent);
   --shadow-btn-danger: var(--raised-danger);

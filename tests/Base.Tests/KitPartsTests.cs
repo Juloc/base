@@ -98,7 +98,7 @@ public class KitPartsTests
         var phone = System.Text.RegularExpressions.Regex.Match(css, @"\.btn\.top-act:not\(\.no-icon\) \{(?<body>[^}]*)\}");
         Assert.True(phone.Success, "the main action is an icon button in the top bar");
         Assert.Contains("border-radius: 50%", phone.Groups["body"].Value);
-        Assert.Matches(@"\.page-acts \{ display: none; \}", css);                       // the page's own head carries them on a computer only
+        Assert.Matches(@"\.page-acts \{[^}]*display: none;[^}]*\}", css);                       // the page's own head carries them on a computer only
         Assert.Matches(@"\.action-bar\.sel-only \{ display: none; \}", css);            // the floating selection bar is not drawn on a phone
     }
 

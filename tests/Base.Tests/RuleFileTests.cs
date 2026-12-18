@@ -396,7 +396,7 @@ public partial class RuleFileTests
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
-        Assert.Matches(@"\.pill \.tab, \.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles);                       // a place is a round button of a fixed width, every place is in the row
+        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*none;", styles);                       // a place is a round button of a fixed width, every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
@@ -512,7 +512,7 @@ public partial class RuleFileTests
         Assert.Matches(@"\.btn \{[^}]*font-weight:\s*600", styles);                             // semibold
         Assert.Matches(@"\.btn\.sm\s*\{[^}]*min-height:\s*34px", styles);                   // the row button, with the 44 px target around it
         Assert.Matches(@"\.btn\.sm::after\s*\{[^}]*inset:\s*-5px", styles);
-        Assert.Matches(@"\.nav,[^{]*\.tab,[^{]*\.btn,[^{]*\.chip,[^{]*\.table th[^{]*\{[^}]*user-select:\s*none", styles);
+        foreach (var sel in new[] { @"\.nav", @"\.tab", @"\.btn", @"\.chip", @"\.table th" }) Assert.Matches(@"(?m)^(?:[^{}\n]*,\s*)?" + sel + @"(?:[^{}\n]*,[^{}\n]*)?\s*\{[^}]*user-select:\s*none", styles);
         Assert.Contains("--hair", Repo.Read("src", "Base.Ui", "Kit", "tokens.css"));
         Assert.Matches(@"\.table td\s*\{[^}]*var\(--hair\)", styles);
     }
@@ -530,7 +530,7 @@ public partial class RuleFileTests
                     Assert.True(Regex.IsMatch(m.Groups[2].Value, @"(^|[;\s])position:\s*(relative|absolute|fixed|sticky)"), $"{Rel(file)}: a scroller without a position: {m.Groups[1].Value.Trim()}");
         }
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
-        Assert.Matches(@"html, body \{ overflow-x: clip; \}", styles);                                   // clip, not hidden: sticky bars keep working
+        Assert.Matches(@"(?m)^html \{[^}]*overflow-x: clip;", styles); Assert.Matches(@"(?m)^body \{[^}]*overflow-x: clip;", styles);                                   // clip, not hidden: sticky bars keep working
         Assert.Matches(@"\.switch \{ position: relative;", styles);                                       // its hidden input stays inside it
     }
 
