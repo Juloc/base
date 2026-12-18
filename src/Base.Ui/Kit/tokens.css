@@ -69,7 +69,6 @@
   --glow: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.18) h / 0.34), oklch(from var(--accent-base) 0.7 min(c, 0.18) h / 0.25));     /* the soft light round what is active */
   --seg-track: var(--accent-soft);    /* the track of a segmented choice */
   --field: var(--set-in-fill);     /* the fill of an input: set in (the material SET-IN); the same at rest and in use, only a thin border shows the focus */
-  --knob: oklch(1 0 0);                                          /* the knob of a switch is white in both schemes */
 
   /* ---- the accent of the app. --accent is the colour itself (a very light one is darkened a little in light, a very dark one lightened in dark, so it always shows): fills, switches that are on, rings of charts,
    * brand mark; its text --on-accent is dark when the colour is light. --accent-ink is the ink of the same hue for icons, links and the focus ring. The soft surfaces carry the selection. Chroma is capped, so a strong colour gives a calm surface. ---- */
@@ -268,6 +267,12 @@
   --set-in: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip);
   --set-in-fill: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25));
   --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* the track of a switch, a segment, a check box */
+  --key-fill: light-dark(var(--surface), oklch(0.36 0 0));                          /* a white key: the chosen part of a segment, the chosen item of the side list, the tab of the pill */
+  --knob: light-dark(oklch(1 0 0), oklch(0.5 0 0));                                 /* the knob of a switch: a raised key, white (a grey in dark); on, it takes the accent */
+  --field-focus: var(--set-in), 0 0 0 1.5px var(--accent);                          /* a field in use: still set in, only a thin border in the accent */
+  --field-error: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6);    /* a field with a fault: the same border in the danger colour and a soft danger fill */
+  --field-error-focus: var(--set-in), 0 0 0 1.5px var(--danger);
+  --field-error-fill: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45));
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */

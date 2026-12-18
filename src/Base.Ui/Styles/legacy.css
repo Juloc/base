@@ -274,11 +274,11 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   background: var(--surface); color: var(--text); font-size: var(--text-m); font-weight: 500; line-height: 1.4; box-shadow: none;
   transition: border-color var(--dur) linear, box-shadow var(--dur) linear;
 }
-.textarea { padding-block: var(--s3); min-height: 96px; resize: vertical; }
+.textarea { padding-block: var(--s3); min-height: 96px; resize: none; overflow: hidden; field-sizing: content; }     /* it grows with what is written: no scrollbar, no handle */
 .input::placeholder, .textarea::placeholder { color: var(--text-2); opacity: 0.75; font-weight: 400; }
-.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; border-color: var(--accent-ink); box-shadow: var(--ring), var(--shadow-field); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; border-color: transparent; box-shadow: var(--field-focus); }
 .field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { border-color: var(--danger); }
-.field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: 0 0 0 4px color-mix(in oklab, var(--danger) 26%, transparent), var(--shadow-field); }
+.field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: var(--field-error-focus); }
 .input:disabled, .select:disabled, .textarea:disabled, .dd-button:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
 .input.code { font-family: var(--font-mono); letter-spacing: 0.12em; }
 /* a search field is a rounded field with its symbol (field() with type search) */
@@ -313,7 +313,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 }
 .dd-title { display: none; padding: var(--s1) var(--s3) var(--s2); font: 700 var(--text-m)/1.3 var(--font); }
 .dd-search { display: flex; align-items: center; gap: var(--s2); min-height: 40px; padding: 0 10px; margin-bottom: 6px; border-radius: calc(10px * var(--r-k)); background: var(--surface-1); user-select: text; -webkit-user-select: text; }
-.dd-search:focus-within { box-shadow: 0 0 0 2px var(--accent-ink); }
+.dd-search:focus-within { box-shadow: var(--field-focus); }
 .dd-search .icon { width: 16px; height: 16px; color: var(--text-2); }
 .dd-search input { flex: 1 1 auto; min-width: 0; min-height: 38px; border: 0; background: none; font: 500 var(--text-m)/1.2 var(--font); color: var(--text); outline: none; }
 .dd-options { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
@@ -353,7 +353,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 /* the check box (0.4.4): our own drawing on a real <input type="checkbox">, so the keyboard, a form and a screen reader work as before. The input is a 44 px target
  * (MOBILE-01) that takes the room of its 22 px box (the negative margin); ::before is the box, ::after the tick or, when indeterminate, the dash.
  * On it is filled with the ink of the accent (design 0.4: "check box in the accent ink"), the tick in the colour of the card. One look for .check and the table (.t-check). */
-.check input, .t-check { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: var(--touch); height: var(--touch); margin: calc((26px - var(--touch)) / 2); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; vertical-align: middle; }
+.check input, .t-check { -webkit-appearance: none; appearance: none; box-shadow: none; position: relative; flex: none; width: var(--touch); height: var(--touch); margin: calc((26px - var(--touch)) / 2); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; vertical-align: middle; }
 .check input::before, .t-check::before { content: ""; position: absolute; inset: calc((var(--touch) - 26px) / 2); border: 1.75px solid var(--line-strong); border-radius: 50%; background: transparent; transition: background var(--dur-m) var(--ease), border-color var(--dur-m) var(--ease), box-shadow var(--dur-m) var(--ease); }
 /* the tick is drawn when the box is checked: a clip that grows from the foot of the short stroke */
 .check input::after, .t-check::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; border-radius: 1px; transform: translate(-50%, -62%) rotate(45deg); clip-path: inset(100% 100% 0 0); transition: clip-path 0.22s var(--ease) 0.05s; }
@@ -362,7 +362,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .check input:checked::after, .t-check:checked::after { clip-path: inset(0); }
 .check input:indeterminate::after, .t-check:indeterminate::after { width: 10px; height: 0; border-width: 0 0 2px; border-color: var(--accent-ink); transform: translate(-50%, -50%); clip-path: inset(0); }
 .check input:focus-visible, .t-check:focus-visible { outline: none; }
-.check input:focus-visible::before, .t-check:focus-visible::before { box-shadow: var(--ring); }
+.check input:focus-visible::before, .t-check:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .check input:disabled, .t-check:disabled { cursor: not-allowed; }
 .t-check:disabled::before, .t-check:disabled::after { opacity: 0.5; }
 .check:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
@@ -723,7 +723,7 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .tabbar-item, .capsule-item { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); border: 0; border-radius: var(--r-row); background: none; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); -webkit-user-select: none; user-select: none; }
 .tabbar-item .icon { width: 18px; height: 18px; }
 .tabbar-item:hover, .capsule-item:hover { color: var(--text); background: none; }
-.tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .capsule-item[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+.tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .capsule-item[aria-current="page"] { background: var(--key-fill); color: var(--text); box-shadow: var(--raised); }
 .tabbar-item[aria-current="page"] { scroll-initial-target: nearest; }     /* a row of tabs that scrolls opens at the current one, with no script */
 .tabbar-item:focus-visible, .capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 .tabbar-count { min-width: 20px; padding: 2px 6px; border-radius: calc(8px * var(--r-k)); background: color-mix(in oklab, currentColor 12%, transparent); font-size: 11px; text-align: center; }
@@ -758,7 +758,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .tick-button { flex: none; display: grid; place-items: center; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--accent-ink); cursor: pointer; }
 .tick-button::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); transition: background var(--dur-m) var(--ease), box-shadow var(--dur-m) var(--ease); }
 .tick-button .icon { grid-area: 1 / 1; width: 18px; height: 18px; stroke-width: 2.2; color: var(--accent-ink); stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.22s var(--ease-soft); }
-@media (hover: hover) { .tick-button:hover::before { box-shadow: inset 0 0 0 1.75px var(--accent); } .tick-button:not(.done):hover .icon { stroke-dashoffset: 0; opacity: 0.35; } }
+@media (hover: hover) { .tick-button:not(.done):hover .icon { stroke-dashoffset: 0; opacity: 0.35; } }
 .tick-button.done::before { background: var(--accent-soft); box-shadow: inset 0 0 0 1.75px var(--accent), 0 0 12px -2px var(--glow); }
 .tick-button.done .icon, .tick-button.done:hover .icon { stroke-dashoffset: 0; opacity: 1; transition-delay: 0.05s; }
 .tick-button:disabled { cursor: progress; }
@@ -1130,7 +1130,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 @media (min-width: 900px) { .list-bar { top: var(--s3); padding: var(--s3); } }     /* no head on a wide screen: the bar keeps a little room to the window's edge */
 .list-bar-row { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .list-bar-search { flex: 1 1 auto; min-width: 0; }
-.list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--surface); }
+.list-bar-search .input { width: 100%; min-height: var(--input-h); background: var(--field); }
 .list-bar-row > .btn { flex: none; }
 .list-bar-slot { flex: none; display: inline-flex; align-items: center; }      /* in the row, so it costs no height (0.5.1) */
 .list-bar-slot[hidden] { display: none; }
@@ -2181,7 +2181,7 @@ b-table { display: block; }
 .table-panel.t-explorer { display: flex; flex-direction: column; overflow: visible; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); }
 .t-explorer .table-bar .list-bar { flex: 1 1 260px; min-width: 0; max-width: 360px; margin: 0; padding: 0; background: none; box-shadow: none; }
-.t-explorer .table-bar .list-bar-search .input { min-height: 34px; border: 0; border-radius: 11px; background: var(--field); box-shadow: none; font-size: var(--text-s); }
+.t-explorer .table-bar .list-bar-search .input { min-height: 34px; border: 0; border-radius: 11px; background: var(--field); box-shadow: var(--shadow-field); font-size: var(--text-s); }
 .t-explorer .table-bar .chips { flex: 0 1 auto; }
 .t-explorer .table-bar .chip { height: 30px; min-height: 0; padding: 0 var(--s3); border: 0; border-radius: var(--r-full); background: var(--surface-1); box-shadow: none; color: var(--text-2); font-size: var(--text-s); }
 .t-explorer .table-bar .chip:hover { background: var(--surface-2); color: var(--text); }
@@ -2681,14 +2681,14 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
-.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.08), 0 6px 16px -10px oklch(from var(--shc) l c h / 0.45); transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--btn-fill); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: var(--shadow-btn); transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s; }
 .chip::before { content: ""; position: absolute; inset: -5px 0; }
 .chip .icon { width: 16px; height: 16px; }
-a.chip:hover, button.chip:hover { background: var(--surface); color: var(--text); transform: translateY(-1px); }
-a.chip:active, button.chip:active { transform: scale(0.92); }
-.chip:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.chip[aria-pressed="true"], .chip.on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: none; transition: transform 0.3s var(--spring), background 0.3s; }
-a.chip.on:hover, button.chip.on:hover { background: var(--accent-soft); color: var(--accent-ink); transform: translateY(-1px); }
+a.chip:hover, button.chip:hover { background: var(--btn-fill); color: var(--text); }
+a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip[aria-pressed="true"], .chip.on { background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
+a.chip.on:hover, button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); }
 .chip.add { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--hair-2); }
 
 /* the dark sheen of the badge: the one raw colour of it, so it stays here until the part file may hold a token for it (Components/Badge/Badge.css) */
@@ -2737,12 +2737,12 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- fields: a soft tint with no edge, the same at rest and in use; only a clear ring shows the focus ---- */
 .field { gap: 6px; }
 .field > label, .field-label { font-size: 12px; font-weight: 400; color: var(--text-2); padding-inline: 4px; }
-.input, .select, .textarea, .dd-button { min-height: 44px; padding: 0 14px; border: 0; border-radius: calc(14px * var(--r-k)); background: var(--accent-soft); box-shadow: none; font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
-.textarea { padding-block: 12px; }
-.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; background: var(--accent-soft); box-shadow: var(--ring); }
-.field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { box-shadow: 0 0 0 1.5px var(--danger); }
-.field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--danger); }
-.dd-search { background: var(--accent-soft); }
+.input, .select, .textarea, .dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
+.textarea { padding-block: 12px; border-radius: var(--r-xl); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; background: var(--field); box-shadow: var(--field-focus); }
+.field.invalid .input, .field.invalid .select, .field.invalid .textarea, .field.invalid .dd-button { background: var(--field-error-fill); box-shadow: var(--field-error); }
+.field.invalid .input:focus-visible, .field.invalid .textarea:focus-visible, .field.invalid .dd-button:focus-visible { box-shadow: var(--field-error-focus); }
+.dd-search { background: var(--field); box-shadow: var(--shadow-field); }
 
 /* ---- the slider (class "rng", kit.js keeps --p, the share in percent): the filled part is the colour (without the script the bar is the soft track); the knob is white with a soft shadow of the colour and a slight dent
  * in its centre; at rest and in use it looks the same, only a soft ring in the colour shows the focus on the knob ---- */
@@ -2759,7 +2759,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 
 /* ---- stepper: a soft track with round buttons and the number between; the number rolls ---- */
 .step { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: calc(18px * var(--r-k)); background: var(--accent-soft); }
-.step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: 0 2px 6px -3px oklch(from var(--shc) l c h / 0.5); }
+.step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: var(--shadow-btn); }
 .step > .btn:hover, .step > button:hover { transform: none; background: var(--surface); }
 .step > .btn:active, .step > button:active { transform: scale(0.92); }
 .step > .btn:focus-visible, .step > button:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
@@ -2771,17 +2771,16 @@ a.row:hover > .chev { transform: translateX(3px); }
 .switch { gap: 10px; min-height: 52px; margin: 0 -10px; padding: 6px 10px; border-radius: calc(16px * var(--r-k)); }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .switch-text .field-hint { display: block; padding: 0; color: var(--text-2); font-size: 12.5px; font-weight: 400; letter-spacing: 0; }
-.sw { position: relative; flex: none; width: 54px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--accent-soft); box-shadow: inset 0 1px 3px oklch(from var(--shc) l c h / 0.15); transition: background 0.2s ease, box-shadow 0.2s; }
-.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: oklch(1 0 0); box-shadow: 0 2px 6px rgba(43, 37, 71, 0.25); transform: none; transition: transform 0.26s var(--spring), width 0.12s ease, background 0.2s, box-shadow 0.2s; }
+.sw { position: relative; flex: none; width: 54px; height: 32px; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background 0.2s ease, box-shadow 0.2s; }     /* the track is set in; the knob is the key */
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--knob); box-shadow: var(--shadow-btn); transform: none; transition: transform 0.26s var(--spring), width 0.12s ease, background 0.2s, box-shadow 0.2s; }
 .switch:active .sw::after { width: 31px; }
-.switch input:checked + .sw, .switch[aria-checked="true"] > .sw { background: var(--accent); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 6px 16px -8px oklch(from var(--shc) l c h / 0.6); animation: swpop 0.32s var(--spring); }
-.switch input:checked + .sw::after, .switch[aria-checked="true"] > .sw::after { transform: translateX(22px); box-shadow: 0 2px 6px oklch(0 0 0 / 0.28); }
+.switch input:checked + .sw::after, .switch[aria-checked="true"] > .sw::after { transform: translateX(22px); background: var(--accent); box-shadow: var(--shadow-btn-go); }     /* on: the knob is the coloured key */
 .switch:active input:checked + .sw::after, .switch[aria-checked="true"]:active > .sw::after { width: 31px; transform: translateX(18px); }
-.switch input:focus-visible + .sw, .switch:focus-visible > .sw { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
-.switch input:checked:focus-visible + .sw { box-shadow: 0 0 0 3px var(--accent-soft); }
+.switch input:focus-visible + .sw, .switch:focus-visible > .sw { outline: none; box-shadow: var(--field-focus); }
+.switch input:checked:focus-visible + .sw { box-shadow: var(--field-focus); }
 
 /* ---- segmented choice (.mini) with a thumb that slides to the chosen part: the thumb is a span in the markup and CSS moves it (:has), so it needs no script; capsule and tab bar share the track ---- */
-.mini, .tabbar, .capsule { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--accent-soft); box-shadow: none; min-width: 186px; }
+.mini, .tabbar, .capsule { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
 .mini > label { position: relative; z-index: 1; display: block; }
 .mini > label > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mini > label > span, .capsule-item, .tabbar-item { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-height: 0; padding: 0 10px; border-radius: var(--r-btn); background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; text-decoration: none; user-select: none; transition: color 0.15s; }
@@ -2789,7 +2788,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini > label > input:checked + span { color: var(--accent-ink); font-weight: 600; }
 .mini > label > span, .mini > button { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }     /* a word is never broken inside; a long set scrolls or shrinks its padding instead (2.0.1) */
 @media (max-width: 420px) { .mini > label > span, .mini > button { padding: 0 6px; gap: 4px; } }
-.mini .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: var(--r-btn); background: var(--surface); box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.1), 0 6px 14px -8px oklch(from var(--shc) l c h / 0.55); transition: transform 0.3s var(--spring); }
+.mini .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); transition: transform 0.3s var(--spring); }
 .mini:has(> label:nth-of-type(3)) .thumb { width: calc((100% - 6px) / 3); }
 .mini:has(> label:nth-of-type(4)) .thumb { width: calc((100% - 6px) / 4); }
 .mini:has(> label:nth-of-type(5)) .thumb { width: calc((100% - 6px) / 5); }
@@ -2797,8 +2796,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini:has(> label:nth-of-type(3) input:checked) .thumb { transform: translateX(200%); }
 .mini:has(> label:nth-of-type(4) input:checked) .thumb { transform: translateX(300%); }
 .mini:has(> label:nth-of-type(5) input:checked) .thumb { transform: translateX(400%); }
-.mini:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft); }
-.capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"] { background: var(--surface); color: var(--accent-ink); font-weight: 600; box-shadow: 0 1px 2px oklch(from var(--shc) l c h / 0.1), 0 6px 14px -8px oklch(from var(--shc) l c h / 0.55); }
+.mini:has(input:focus-visible) { box-shadow: var(--field-focus); }
+.capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .choice { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-btn); }
 .choice:hover { border-color: transparent; }
 .choice:has(input:checked) { border-color: transparent; box-shadow: 0 0 0 2px var(--accent), var(--shadow-btn); background: var(--accent-soft); }
@@ -2933,26 +2932,25 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .act-menu > .btn.dgo, .act-menu form > .btn.dgo { color: var(--danger); }
 
 /* ---- check box and tick: a soft round fill at rest, the colour itself with its tick when done; quick, with a small spring ---- */
-.check input::before, .t-check::before { border: 0; background: var(--track); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
+.check input::before, .t-check::before { border: 0; border-radius: var(--r-s); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
 .check input::after, .t-check::after { border-color: var(--on-accent); }
-.check input:hover::before, .t-check:hover::before { background: color-mix(in oklab, var(--accent-ink) 22%, transparent); }
-.check input:checked::before, .t-check:checked::before, .check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent-fill); box-shadow: 0 6px 14px -8px var(--fill-glow-2); }
+.check input:checked::before, .t-check:checked::before, .check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .check input:checked::before, .t-check:checked::before { animation: tick-pop 0.32s var(--spring); }
 .check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent); }
-.check input:focus-visible::before, .t-check:focus-visible::before { box-shadow: var(--ring); }
+.check input:focus-visible::before, .t-check:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 @keyframes tick-pop { 40% { scale: 1.14; } }
-.tick-button::before { box-shadow: none; background: var(--track); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
+.tick-button::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
 .tick-button .icon { color: var(--on-accent); }
-@media (hover: hover) { .tick-button:hover::before { box-shadow: none; background: color-mix(in oklab, var(--accent-ink) 22%, transparent); } .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
-.tick-button.done::before { background: var(--accent-fill); box-shadow: 0 6px 14px -8px var(--fill-glow-2); animation: tick-pop 0.32s var(--spring); }
-.tick-button:focus-visible::before { box-shadow: var(--ring); }
-.table.rich .t-acts .btn.sm:is(.tick, .done)::before { box-shadow: none; background: var(--track); }
-.table.rich .t-acts .btn.sm.done::before { background: var(--accent-fill); box-shadow: 0 6px 14px -8px var(--fill-glow-2); }
-.tick { border: 0; background: var(--track); }
-.selected .tick { border: 0; background: var(--accent-fill); box-shadow: none; }
+@media (hover: hover) { .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
+.tick-button.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
+.tick-button:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+.table.rich .t-acts .btn.sm:is(.tick, .done)::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); }
+.table.rich .t-acts .btn.sm.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); }
+.tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
+.selected .tick { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .selected .tick::after { border-color: var(--on-accent); }
 /* round 2b (A10): the chosen row's box in a table is the filled one (kept here, before the variants' section, which holds no line value) */
-b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border-color: transparent; }
+b-table .c-sel .t-check:checked::before { background: var(--accent); border-color: transparent; }
 
 
 /* ---- the examples of the catalogue and of Kit/demo.html: the page of the Family Design "Elements" (columns of parts, each with a small label), and the bar and the menu lying in the flow instead of fixed ---- */
@@ -3001,9 +2999,9 @@ b-table .c-sel .t-check:checked::before { background: var(--accent-fill); border
 @media (min-width: 600px) { .sheet.as-page { border-radius: calc(28px * var(--r-k)); animation: pop 0.45s var(--spring); } }
 .chip.add:hover, a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
 .chip.on:active { transform: scale(0.9); }
-.step > .btn.btn { background: var(--surface); box-shadow: 0 2px 6px -3px oklch(from var(--shc) l c h / 0.5); transform: none; }
-.step > .btn.btn:hover { background: var(--surface); box-shadow: 0 2px 6px -3px oklch(from var(--shc) l c h / 0.5); }
-.step > .btn.btn:active { transform: scale(0.92); }
+.step > .btn.btn { background: var(--btn-fill); box-shadow: var(--shadow-btn); transform: none; }
+.step > .btn.btn:hover { background: var(--btn-fill); box-shadow: var(--shadow-btn); }
+.step > .btn.btn:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
 .step > .btn.btn:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
 
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
@@ -3041,11 +3039,10 @@ svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic, .delrow .chev { width: 16p
 .fld > input:not([type="range"]) { display: inline-block; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: calc(14px * var(--r-k)); background: var(--field); color: var(--text); font: inherit; line-height: 1.45; outline: none; transition: box-shadow 0.25s, background 0.25s; }
 .fld > input:not([type="range"]):focus { background: var(--field); box-shadow: var(--ring); }
 button.sw { display: block; padding: 0; cursor: pointer; }
-button.sw[aria-checked="true"] { background: var(--accent); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), 0 6px 16px -8px oklch(from var(--shc) l c h / 0.6); animation: swpop 0.32s var(--spring); }
-button.sw[aria-checked="true"]::after { transform: translateX(22px); box-shadow: 0 2px 6px oklch(0 0 0 / 0.28); }
+button.sw[aria-checked="true"]::after { transform: translateX(22px); background: var(--accent); box-shadow: var(--shadow-btn-go); }
 button.sw:active::after { width: 31px; }
 button.sw[aria-checked="true"]:active::after { width: 31px; transform: translateX(18px); }
-button.sw:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+button.sw:focus-visible { outline: none; box-shadow: var(--field-focus); }
 .mini > button { position: relative; z-index: 1; display: block; height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-btn); background: none; box-shadow: none; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1.45; cursor: pointer; transition: color 0.15s; }
 .mini > button[aria-pressed="true"] { color: var(--accent-ink); font-weight: 600; }
 .mini > button:focus-visible { outline: none; }
@@ -3078,15 +3075,11 @@ div.done { display: none; }     /* the approval sheet's own done block (demo.htm
 .step > .btn, .step > button { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
 .row[tabindex]:active { background: var(--accent-soft); transform: scale(0.985); }
 .row[tabindex]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.chip.on:hover, .chip.add:hover { transform: translateY(-1px); }
-.chip.add:active { transform: scale(0.92); }
 html body .pillbox > nav.pill { display: flex !important; }
 .phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-scheme="light"]) .mini .thumb { background: oklch(1 0 0 / 0.12); }
   :root:not([data-scheme="light"]) .sheet { background: var(--lifted); }
 }
-:root[data-scheme="dark"] .mini .thumb { background: oklch(1 0 0 / 0.12); }
 :root[data-scheme="dark"] .sheet { background: var(--lifted); }
 /* the tag of a row stands at the right at every width, a phone too: the text takes what is left and wraps inside itself */
 .row.wrap:has(> .badge) { flex-wrap: nowrap; }
