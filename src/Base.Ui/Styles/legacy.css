@@ -30,7 +30,7 @@ img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* the chrome is not text to copy (above all on a phone, where a long press selects); content stays selectable */
-.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .table th, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .tile, .person, .choice { -webkit-user-select: none; user-select: none; }
+.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .tile, .person, .choice { -webkit-user-select: none; user-select: none; }
 ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,7 +146,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .nav-item .nav-badge.dot { box-shadow: 0 0 0 3px var(--accent-soft); background: var(--accent-ink); }
 
 .brand { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: var(--s1) var(--s2); color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.02em; border-radius: var(--r-full); }
-.btile { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--r-m); border: 1px solid var(--glass-edge); background: var(--accent-soft); color: var(--accent-ink); box-shadow: 0 0 18px -4px var(--glow); }
 .btile .icon { width: 18px; height: 18px; stroke-width: 2; }
 /* the mark of the shell is the app's own icon (/icon.svg: the app's file when it has one, else the one the base draws), so tab, home screen and menu look the same */
 .btile:has(> img) { background: none; overflow: hidden; }
@@ -393,7 +392,6 @@ b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(-
 
 /* ---------- list (B2): a row is flat and dense, 11 x 12 px of padding, no border, no fill; a row gets a tint only when it is special (.late, .danger). Inside a card, or as .list.lines, the rows are lines ---------- */
 .list { display: flex; flex-direction: column; gap: 2px; }
-.row.late, .row.danger { background: var(--danger-soft); }
 .row.late .rm, .row.danger .rm { color: var(--danger); }
 .card .list, .list.lines { gap: 0; }
 .row-end { display: flex; align-items: center; gap: var(--s1); flex: none; color: var(--text-2); }
@@ -404,27 +402,22 @@ b-speak { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(-
 .row.wrap > .btn { margin-left: auto; }
 .row.wrap > .row-end { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; }     /* its buttons wrap too when there are more than the row holds (0.5.1) */
 .row.done .rn { color: var(--text-2); text-decoration: line-through; }
-
-
-/* tiles: a grid of soft tiles with a symbol in a tinted round ground (quick actions); a button or a link */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: var(--s2); }
 .tile { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); min-height: 104px; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-l); background: none; color: var(--text); text-decoration: none; text-align: left; transition: border-color var(--dur) var(--ease), border-radius var(--dur-m) var(--ease); }
 a.tile:hover, button.tile:hover { border-color: var(--accent); }
 .tile-lead { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-s); background: var(--accent-soft); color: var(--on-accent-soft); }
-.tile-title, .tile-sub { display: block; }
-.tile-title { font: 600 var(--text-m)/1.3 var(--font); }
-.tile-sub { margin-top: 2px; font-size: var(--text-s); color: var(--text-2); }
+.tile-title { display: block; font: 600 var(--text-m)/1.3 var(--font); }
+.tile-sub { display: block; margin-top: 2px; font-size: var(--text-s); color: var(--text-2); }
 
 /* ---------- table: rows on wide screens; with the class "cards" each row becomes a small card on a phone (MOBILE-02) ---------- */
 .table-wrap { position: relative; overflow-x: auto; overflow-y: hidden; }     /* hidden, not auto: the rise of the rows (translateY) must not make a vertical scroll box while it runs (2.0.1) */
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-m); }
-.table th { text-align: left; font: 600 var(--text-label)/1.4 var(--font); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-2); padding: var(--s2) var(--s3); white-space: nowrap; }
+.table th { -webkit-user-select: none; user-select: none; text-align: left; font: 600 var(--text-label)/1.4 var(--font); letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-2); padding: var(--s2) var(--s3); white-space: nowrap; }
 .table td { padding: 11px var(--s3); border-top: 1px solid var(--hair); vertical-align: middle; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 599px) {
   .table.cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .table.cards, .table.cards tbody, .table.cards tr, .table.cards td { display: block; }
-  .table.cards tr { padding: 11px var(--s3); border-top: 1px solid var(--hair); }
+  .table.cards, .table.cards tbody { display: block; }
+  .table.cards tr { display: block; padding: 11px var(--s3); border-top: 1px solid var(--hair); }
   .table.cards tr:first-child { border-top: 0; }
   .table.cards td { border: 0; padding: 2px 0; display: flex; justify-content: space-between; gap: var(--s4); text-align: right; }
   .table.cards td::before { content: attr(data-label); color: var(--text-2); font-size: var(--text-s); text-align: left; }
@@ -540,7 +533,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 
 /* ---------- empty and loading ---------- */
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s6) var(--s4); text-align: center; border: 1px solid var(--glass-edge); border-radius: var(--r-card); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
-.card .empty { border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card .empty { border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 .empty-mark { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-l); background: var(--accent-soft); color: var(--on-accent-soft); }
 .empty-mark .icon { width: 28px; height: 28px; }
 .empty-title { font: 500 var(--text-l)/1.3 var(--font-head); letter-spacing: -0.015em; }
@@ -782,9 +775,9 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .feed-dot.warn { background: var(--warn); }
 .feed-dot.danger { background: var(--danger); }
 .feed-title-line { font-size: var(--text-s); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.feed-sub, .feed-time, .feed-meta { font-size: var(--text-xs); color: var(--text-2); }
+.feed-time, .feed-meta { font-size: var(--text-xs); color: var(--text-2); }
 .feed-time, .feed-meta { text-align: right; font-variant-numeric: tabular-nums; }
-.feed-sub { grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-sub { font-size: var(--text-xs); color: var(--text-2); grid-column: 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* events in place (a row or card used to light up briefly, decision 368: it does not any more) */
 /* a value that changes does not blink any more (decision 368); the class stays so an app that sets it breaks nothing, it only has no look */
@@ -819,9 +812,6 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .ch-tip-row.total { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in oklab, var(--bg) 25%, transparent); }
 .ch-tip-row.total span:first-child { margin-left: 0; }
 @media (max-width: 599px) { .chart { padding: 14px 14px 10px; } }
-
-/* table (0.4): a white panel, a small bold grey head, 50 px rows with fine lines; real table wide, two-line rows on a phone */
-.table-panel { padding: 0; }
 .table.rich { font-size: var(--text-s); }
 .table.rich th { padding: 14px 8px; font: 700 var(--text-xs)/1 var(--font); letter-spacing: 0.3px; text-align: left; }
 .table.rich th.r, .table.rich td.r { text-align: right; font-variant-numeric: tabular-nums; }
@@ -830,9 +820,9 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .table.rich :is(th, td):last-child { padding-right: 20px; }
 .table.rich tr.t-row.clickable { cursor: pointer; }
 .table.rich tr.t-row:hover > td { background: color-mix(in oklab, var(--accent) 7%, transparent); }
-.table.rich tr.t-row.opened > td, .table.rich tr.t-detail > td { background: var(--surface-1); }
+.table.rich tr.t-row.opened > td { background: var(--surface-1); }
 .table.rich tr.t-row.selected > td { background: var(--accent-soft); }
-.table.rich tr.t-detail > td { height: auto; border-top: 0; padding: 4px 20px 18px 56px; white-space: normal; }
+.table.rich tr.t-detail > td { background: var(--surface-1); height: auto; border-top: 0; padding: 4px 20px 18px 56px; white-space: normal; }
 .table.rich tr.t-detail[hidden] { display: none; }
 .table.rich tr.t-row.off > td:not(.c-active):not(.c-sel) > * { opacity: 0.45; }     /* the content, so a block behind the row keeps its colour; its actions too (the owner) */
 .table.rich tr.t-group > td { height: 50px; padding: 0 12px 0 20px; background: var(--surface-1); border-top: 0; }
@@ -854,26 +844,17 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .t-fold .icon { width: 18px; height: 18px; transition: transform var(--dur) var(--ease); }
 .t-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }
 .t-fold:focus-visible { outline: 2px solid var(--accent-ink); }
-/* the tree (0.4.5, decision 91, the owner's choice): rows are indented one --t-step per level, and the children of a row lie in a soft, rounded block that
- * begins at the children themselves (their fold button), not under the parent. A deeper level is a smaller block of its own inside it, a shade stronger,
- * with its own round corners. No lines. Drawn by pseudo-elements, because a table row has no round corners:
- *   the title cell  ::after the outer block (from --t-x1), ::before the row's own block (from --t-x);  the last cell the same two at the right end;
- *   the cells between carry the row's own colour, and at the top and bottom of a block a gap in the colour behind it (box-shadow).
- * table() sets data-level (1 = a child) and t-top / t-bot where a block of the row's level begins or ends, t-end1 where the outer block ends. */
-.table-panel { --t-step: 28px; --t-block: color-mix(in oklab, var(--accent-soft) 50%, var(--surface)); --t-block-in: color-mix(in oklab, var(--accent-soft) 85%, var(--surface)); --t-gap: 4px; --t-edge: 12px; --t-r: var(--r-m); }
 .t-ln { flex: none; align-self: stretch; width: var(--t-step); }
 .table.rich tbody { isolation: isolate; }
 .table.rich tr.t-child > td { position: relative; border-top-color: transparent; --t-own: var(--t-block); --t-behind: var(--surface); }
 .table.rich tr.t-child:not([data-level="1"]) > td { --t-own: var(--t-block-in); --t-behind: var(--t-block); }
-.table.rich td.c-title { --t-pad: 8px; }
 .table.rich td.c-title:first-child { --t-pad: 20px; }     /* the cell's own padding: 20 px at the edge, 8 px after the column of check boxes */
-.table.rich tr.t-child > td.c-title { --t-x1: calc(var(--t-pad) + (var(--depth) - var(--level) + 1) * var(--t-step) - 8px); --t-x: calc(var(--t-x1) + (min(var(--level), 2) - 1) * var(--t-step)); }
-.table.rich tr.t-child > td.c-title { background: none; }
+.table.rich tr.t-child > td.c-title { --t-x1: calc(var(--t-pad) + (var(--depth) - var(--level) + 1) * var(--t-step) - 8px); --t-x: calc(var(--t-x1) + (min(var(--level), 2) - 1) * var(--t-step)); background: none; }
 .table.rich tr.t-child > td.c-title ~ td { background: var(--t-own); }
 .table.rich tr.t-child > td:last-child { background: none !important; }
-.table.rich tr.t-child > td.c-title::before, .table.rich tr.t-child > td.c-title::after, .table.rich tr.t-child > td:last-child::before, .table.rich tr.t-child > td:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; pointer-events: none; }
-.table.rich tr.t-child > td.c-title::before { z-index: -1; left: var(--t-x); right: 0; background: var(--t-own); }
-.table.rich tr.t-child > td:last-child::after { z-index: -1; left: 0; right: var(--t-edge); background: var(--t-own); }
+.table.rich tr.t-child > td.c-title::after, .table.rich tr.t-child > td:last-child::before { content: ""; position: absolute; top: 0; bottom: 0; pointer-events: none; }
+.table.rich tr.t-child > td.c-title::before { content: ""; position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: -1; left: var(--t-x); right: 0; background: var(--t-own); }
+.table.rich tr.t-child > td:last-child::after { content: ""; position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: -1; left: 0; right: var(--t-edge); background: var(--t-own); }
 .table.rich tr.t-child > td.c-title:last-child::before { right: var(--t-edge); }
 .table.rich tr.t-child > td.c-title:last-child::after { display: none; }
 /* the outer block behind a deeper row */
@@ -898,11 +879,10 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .table.rich tr.t-child:hover > td.c-title ~ td:not(:last-child), .table.rich tr.t-child:hover > td.c-title::before, .table.rich tr.t-child:hover > td:last-child::after { background: color-mix(in oklab, var(--accent) 9%, var(--t-own)); }
 .table.rich tr.t-child.selected > td.c-title ~ td:not(:last-child), .table.rich tr.t-child.selected > td.c-title::before, .table.rich tr.t-child.selected > td:last-child::after { background: var(--accent-soft); }
 .table.rich tr.t-row:not(.t-child) + tr.t-child > td, .table.rich tr.t-child + tr.t-row:not(.t-child) > td { border-top-color: transparent; }
-.table.rich tr.t-detail { position: relative; z-index: 2; }
 .table.rich .c-sel { width: 44px; padding-right: 0; }
 .table.rich .c-act { width: 1%; text-align: right; }
-.t-acts, .t-acts-m { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
-.t-acts { flex-wrap: nowrap; }
+.t-acts-m { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.t-acts { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; flex-wrap: nowrap; }
 .t-acts > * { flex: none; }
 .t-gap { display: block; flex: none; width: 34px; height: 1px; }     /* the empty place of an action a row lacks (RowAction.Gap, UI-19): one small icon button wide and high */
 .table.rich td.c-act > b-menu > details > summary { display: none; }     /* a row menu without its "⋯" (TableMenu.Button = false): only the pointer opens it */
@@ -922,7 +902,14 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 /* which layout and which columns: by the width of the table's own panel (a container query, 0.4.5, decision 92), not of the window,
  * so a table beside another card or in a dialog is laid out for the room it has. Below 640 px rows have two lines; a column with from: 'm' | 'l' | 'xl'
  * shows only from 800, 1000 or 1200 px of the panel's width. */
-.table-panel { container: t-table / inline-size; }
+/* table (0.4): a white panel, a small bold grey head, 50 px rows with fine lines; real table wide, two-line rows on a phone */
+/* the tree (0.4.5, decision 91, the owner's choice): rows are indented one --t-step per level, and the children of a row lie in a soft, rounded block that
+ * begins at the children themselves (their fold button), not under the parent. A deeper level is a smaller block of its own inside it, a shade stronger,
+ * with its own round corners. No lines. Drawn by pseudo-elements, because a table row has no round corners:
+ *   the title cell  ::after the outer block (from --t-x1), ::before the row's own block (from --t-x);  the last cell the same two at the right end;
+ *   the cells between carry the row's own colour, and at the top and bottom of a block a gap in the colour behind it (box-shadow).
+ * table() sets data-level (1 = a child) and t-top / t-bot where a block of the row's level begins or ends, t-end1 where the outer block ends. */
+.table-panel { padding: 0; --t-step: 28px; --t-block: color-mix(in oklab, var(--accent-soft) 50%, var(--surface)); --t-block-in: color-mix(in oklab, var(--accent-soft) 85%, var(--surface)); --t-gap: 4px; --t-edge: 12px; --t-r: var(--r-m); container: t-table / inline-size; }
 @container t-table (max-width: 799px) { .table.rich .t-from-m { display: none; } }
 /* a column the person hid with the header's menu, or one hidden at first (Column.Hideable / Hidden, decision 445) */
 .table.rich .t-hid { display: none; }
@@ -930,7 +917,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 @container t-table (max-width: 1199px) { .table.rich .t-from-xl { display: none; } }
 @container t-table (max-width: 639px) {
   .table-wrap { overflow: visible; }
-  .table.rich, .table.rich tbody { display: block; }
+  .table.rich tbody { display: block; }
   .table.rich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table.rich tr { display: block; }
   .table.rich tr.t-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ck title acts act"; align-items: center; padding: 5px var(--s3); border-top: 1px solid var(--hair); }
@@ -938,7 +925,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table.rich tr.t-row:first-child, .table.rich tr.t-group + tr.t-row { border-top: 0; }
   .table.rich tr.t-row > td { display: block; height: auto; padding: 0; border: 0; background: none !important; }
   .table.rich tr.t-row:hover { background: none; }
-  .table.rich tr.t-row.opened, .table.rich tr.t-row.selected { background: var(--surface-1); }
+  .table.rich tr.t-row.opened { background: var(--surface-1); }
   /* the block of children on a phone: the rows themselves are blocks here, so the row gets the colour, the indent and the corners; a deeper level draws
    * its own block inside the row (::before), the row keeps the colour of the outer block around it */
   .table.rich tr.t-child { position: relative; isolation: isolate; margin: 0 var(--t-edge) 0 calc((var(--depth) - var(--level)) * var(--t-step) + 8px); padding-left: 6px; background: var(--t-block); border-top-color: transparent; }
@@ -950,8 +937,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table.rich tr.t-child + tr.t-row:not(.t-child) { border-top-color: transparent; }
   .table.rich tr.t-child > td::before, .table.rich tr.t-child > td::after { display: none; }
   .table.rich tr.t-child > td { box-shadow: none !important; }
-  .table.rich tr.t-child.selected { background: var(--accent-soft); }
-  .table.rich { --t-step: 14px; }     /* on a phone a level is a smaller step: the block itself shows what belongs together, and the name keeps its room */
+  .table.rich { display: block; --t-step: 14px; }     /* on a phone a level is a smaller step: the block itself shows what belongs together, and the name keeps its room */
   .table.rich tr.t-child.selected { background: var(--accent-soft); }
   .table.rich tr.t-row.selected { background: var(--accent-soft); }
   .table.rich tr.t-row.off { opacity: 1; }
@@ -978,7 +964,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .t-acts-m { display: inline-flex; }
   .table.rich tr.t-row.off > td:not(.c-active):not(.c-sel) > * { opacity: 0.45; }
   .table.rich tr.t-detail > td { padding: 4px 14px 14px; }
-  .table.rich tr.t-group > td { padding: 0 8px 0 14px; display: block; }
+  .table.rich tr.t-group > td { padding: 0 8px 0 14px; display: block; height: auto; min-height: 50px; }
   .table.rich tr.t-group:not(:first-child) > td { border-top: 8px solid var(--surface); }
   .table-tools { display: flex; justify-content: flex-end; padding: 2px 6px 0; }
   /* B2: the main action of a row is a tick box to the left of the title: 26 px, a 2 px border, filled accent with a white tick when done; the button around it is 44 px (MOBILE-01).
@@ -1006,7 +992,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 }
 
 /* ---------- dayList (0.4.5, decision 95): a white card per day, its band sticks flush under the top bar (--day-top) and gets a hairline while it rides along ---------- */
-.day-list { display: flex; flex-direction: column; overflow-anchor: none; }     /* the list keeps the place itself when rows come in above (Safari has no scroll anchoring) */
+.day-list { display: flex; flex-direction: column; overflow-anchor: none; --day-top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); }     /* the list keeps the place itself when rows come in above (Safari has no scroll anchoring) */
 .day-tools { display: flex; justify-content: flex-end; margin-bottom: var(--s2); }
 .day-days { display: flex; flex-direction: column; gap: var(--s3); }
 .day { background: var(--surface); border-radius: var(--r-l); box-shadow: var(--shadow-card); overflow: clip; }
@@ -1042,7 +1028,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .selecting .tick { display: block; }
 .selecting .day-lead > :not(.tick) { display: none; }
 .selected .tick { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 12px -2px var(--glow); }
-.selected .tick::after { clip-path: inset(0); }
 @media (forced-colors: active) {
   .day { border: 1px solid CanvasText; }
   .tick { border-color: ButtonText; background: Canvas; }
@@ -1137,7 +1122,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .drop-title { margin: 0; font: 700 var(--text-m)/1.3 var(--font); }
 .drop-hint { margin: 0 0 var(--s2); font-size: var(--text-s); color: var(--text-2); }
 .drop-files { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin: var(--s3) 0 0; padding: 0; list-style: none; text-align: left; }
-.drop-files[hidden] { display: none; }
 .drop-file { display: flex; align-items: center; gap: var(--s2); padding: 2px 2px 2px var(--s3); border-radius: var(--r-m); background: var(--surface-1); }
 .drop-file > .icon { flex: none; width: 18px; height: 18px; color: var(--text-2); }
 .drop-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
@@ -1244,7 +1228,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* the head of a page rises; the cards of a page do not move (decision 354: motion only on single elements, never whole cards) */
 .shell-main > .page-head { animation: head-rise 0.4s var(--ease-soft) 60ms backwards; }
 /* rows and table rows follow, 50 ms apart (the first eight; the rest come with their card) */
-.table.rich tr.t-row { animation: head-rise 0.45s var(--ease-soft) 250ms backwards; }
+/* Step 7d: groups, tree rows, row detail and the switch column. All of it works without script: a fold is a check box inside its label, and :has() shows or hides what it governs. Only tokens. */
+/* the tree: 0.x gave a row its --depth and --level with a style attribute; here the level is in data-level, and a row inside a group stands one step deeper */
+.table.rich tr.t-row { animation: head-rise 0.45s var(--ease-soft) 250ms backwards; --depth: 0; --level: 0; }
 .table.rich tr.t-row:nth-child(2) { animation-delay: 300ms; }
 .table.rich tr.t-row:nth-child(3) { animation-delay: 350ms; }
 .table.rich tr.t-row:nth-child(4) { animation-delay: 400ms; }
@@ -1518,7 +1504,6 @@ b-push.unsupported { display: none; }
 /* The day list drawn by the server (DayList.cs, DayList.js): the look is the 0.x look (base.css .day-*). This file adds what real markup needs: a row that is a link, the plain check boxes of choosing,
  * the "Earlier" and "Later" links and where the band sticks. What exists only with script shows through (scripting: enabled) from the first paint and holds its room (SHELL-02). */
 b-days { display: block; }
-.day-list { --day-top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); }          /* under the bar of a phone; a wide screen has none */
 @media (min-width: 900px) { .day-list { --day-top: 0px; } }
 .day-fragment { display: contents; }
 
@@ -2097,10 +2082,6 @@ b-table { display: block; }
 @container t-table (max-width: 639px) {
   @media (scripting: none) { b-table.has-select .table.rich tr.t-row > td.c-sel { display: block; } }     /* heavier than the 0.x rule that hides the column on two-line rows */
 }
-
-/* Step 7d: groups, tree rows, row detail and the switch column. All of it works without script: a fold is a check box inside its label, and :has() shows or hides what it governs. Only tokens. */
-/* the tree: 0.x gave a row its --depth and --level with a style attribute; here the level is in data-level, and a row inside a group stands one step deeper */
-.table.rich tr.t-row { --depth: 0; --level: 0; }
 .table.rich tbody.t-grp > tr.t-row { --depth: 1; }
 .table.rich tr.t-row[data-level="1"] { --level: 1; --depth: 1; }
 .table.rich tr.t-row[data-level="2"] { --level: 2; --depth: 2; }
@@ -2119,7 +2100,7 @@ b-table { display: block; }
 .table.rich tbody.t-grp:has(> tr.t-group .t-fold-in:not(:checked)) > tr:not(.t-group) { display: none; }
 .table.rich tbody.t-grp + tbody.t-grp > tr.t-group > td { border-top: 8px solid var(--surface); }
 /* the detail of a row is in the page and hidden until its fold button is checked */
-.table.rich tr.t-detail { display: none; }
+.table.rich tr.t-detail { position: relative; z-index: 2; display: none; }
 .table.rich tr.t-row:has(.t-fold-in:checked) + tr.t-detail { display: table-row; }
 .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: var(--surface-1); }
 @container t-table (max-width: 639px) {
@@ -2130,15 +2111,12 @@ b-table { display: block; }
 .t-switch-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .t-switch-btn:focus-visible .sw { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .table.rich td.c-active > form { display: flex; justify-content: flex-end; }
-.t-ghead > form { display: flex; align-items: center; }
 
 
 /* ---------- Explorer table (decision 421; the owner's mockups of 8 December 2026) ---------- */
 /* The same table with the class t-explorer (Table.Explorer): a card around the bar, the rows and the foot; rows of 34 px, every second one tinted and no line anywhere; a header that sorts (links) and, with script, a grip to widen a
  * column; the check boxes always there on a wide card; the "⋯" of the row's menu at the end of the row. Under 640 px of its own width the rows are the two lines of every table. Only tokens. */
 .table-panel.t-explorer { display: flex; flex-direction: column; overflow: visible; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); }
-.t-explorer .table-bar .list-bar { flex: 1 1 260px; min-width: 0; max-width: 360px; margin: 0; padding: 0; background: none; box-shadow: none; }
 .t-explorer .table-bar .list-bar-search .input { min-height: 34px; border: 0; border-radius: 11px; background: var(--field); box-shadow: var(--shadow-field); font-size: var(--text-s); }
 .t-explorer .table-bar .chips { flex: 0 1 auto; }
 .t-explorer .table-bar .chip { height: 30px; min-height: 0; padding: 0 var(--s3); border: 0; border-radius: var(--r-full); background: var(--surface-1); box-shadow: none; color: var(--text-2); font-size: var(--text-s); }
@@ -2164,7 +2142,6 @@ b-table { display: block; }
   .t-explorer .table.rich th { position: relative; height: 34px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: 34px; padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
-  .t-explorer .table.rich td.c-title { overflow: hidden; }
   .t-explorer .table.rich th.c-title { width: 44%; }
   .t-explorer .table.rich :is(th, td).c-sel { width: 40px; padding: 0 0 0 14px; }
   .t-explorer .table.rich :is(th, td).c-act { width: 92px; padding: 0 8px 0 0; }
@@ -2172,7 +2149,8 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
   .t-explorer .table.rich th.c-w-m { width: 12rem; }
   .t-explorer .table.rich th.c-state { width: calc(9rem + 24px); }     /* a state column (Column.State) is as wide as the fixed tag plus the cell's padding (decision 429) */
-  .t-explorer .table.rich td.c-title, .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
+  .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
+  .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: 34px; }
   .t-explorer .table.rich tr.t-row:nth-child(even) > td { background: var(--surface-1); }
   .t-explorer .table.rich tr.t-row:hover > td { background: var(--surface-2); }
@@ -2212,7 +2190,6 @@ b-table { display: block; }
   .t-explorer .table-bar { padding: var(--s3) var(--s3) var(--s1); }
   .t-explorer .table-bar .list-bar { flex-basis: 100%; max-width: none; }
   .t-explorer .t-grip { display: none; }
-  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); margin: 0 var(--s2); padding-inline: var(--s2); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
   .t-explorer .table.rich tr.t-row:hover { background: var(--surface-1); }
   .t-explorer .table-foot { padding-inline: var(--s4); }
@@ -2224,8 +2201,9 @@ b-table { display: block; }
 .t-explorer { --t-step: 16px; }
 .table-bar-head, .t-explorer .table-bar > .table-bar { display: contents; }     /* the page's own wrapper of search and chips adds no box of its own (an older page that wrote the bar itself nests one: the same) */
 /* the bar: one row on a wide card; the search, the chips (they swipe, with a soft edge where there is more) and, at the right end, the status */
-.t-explorer .table-bar { flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); }
-.t-explorer .table-bar .list-bar { flex: 1 1 240px; max-width: 320px; }
+/* K17: one height and one radius family per bar: the search, the chips and the buttons of a table's bar are as high as each other and all pills (the search was 44 px with 11 px corners, the chips 30, a button 34) */
+.t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); --bar-h: 36px; }
+.t-explorer .table-bar .list-bar { min-width: 0; margin: 0; padding: 0; background: none; box-shadow: none; flex: 1 1 240px; max-width: 320px; }
 .t-explorer .table-bar .list-bar-search .input { min-height: var(--input-h); }
 .t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; }     /* the soft edge is the base .swipe one: Swipe.js sets more-left and more-right only where the row overflows */
 .t-explorer .table-bar .chip { flex: none; max-width: none; white-space: nowrap; }
@@ -2277,8 +2255,6 @@ b-table { display: block; }
 .table.rich .switch input:checked + .sw, .table.rich .switch[aria-checked="true"] > .sw { animation: none; box-shadow: none; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
-/* small icon buttons and the "⋯" of a row */
-.t-explorer .t-acts { gap: var(--s1); }
 .t-explorer .t-more { display: inline-flex; }
 .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--r-s, 8px); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
@@ -2294,7 +2270,8 @@ b-table { display: block; }
 .t-explorer .table.rich tr.t-group .t-acts .menu-wrap > summary, .t-explorer .table.rich tr.t-group .t-acts .btn.sm { width: 28px; height: 28px; min-height: 0; padding: 0; }
 .t-explorer .table.rich tr.t-group .t-acts .icon { width: 18px; height: 18px; }
 /* fixed places of the row actions (UI-19, RowAction.Gap): in rows and group heads every icon button and every gap is one slot wide, and the head's cell ends where the rows' cell ends, so the same icon stands exactly above the same icon */
-.t-explorer .t-acts { --t-slot: 28px; }
+/* small icon buttons and the "⋯" of a row */
+.t-explorer .t-acts { gap: var(--s1); --t-slot: 28px; }
 .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > :is(.btn.sm.icon-only, .t-gap), .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm.icon-only { width: var(--t-slot); min-width: var(--t-slot); }
 .t-explorer .table.rich tr.t-group > td.c-act { padding: 0 8px 0 0; }
 .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > *, .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm { margin: 0; }
@@ -2312,7 +2289,8 @@ b-table { display: block; }
 /* the phone: two lines, the name above (one line, ends in dots, never breaks a word), the most important fact under it, the switch and "⋯" at the right */
 @container t-table (max-width: 639px) {
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
-  .t-explorer .table.rich tr.t-row, .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
+  .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
+  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); margin: 0 var(--s2); padding-inline: var(--s2); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
   .t-explorer .table.rich tr.t-row > td.c-sel { grid-area: 1 / 1; }
   .t-explorer .table.rich tr.t-row > td.c-title { grid-area: 1 / 3; }
   .t-explorer .table.rich tr.t-row > td.c-act, .t-explorer .table.rich tr.t-row .t-acts { display: contents; }
@@ -2327,8 +2305,8 @@ b-table { display: block; }
   .t-explorer .t-sub-m code, .t-explorer .t-sub-m .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .t-explorer .table.rich tr.t-group { display: flex; align-items: center; margin: var(--s4) var(--s2) 0; padding-inline: var(--s2); }
   .t-explorer .table.rich tr.t-group:first-child { margin-top: 0; }
-  .t-explorer .table.rich tr.t-group > td, .t-explorer .table.rich tr.t-group > td.c-gname { display: block; height: auto; min-height: 36px; padding: 0; border: 0; }
-  .t-explorer .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; }
+  .t-explorer .table.rich tr.t-group > td { display: block; height: auto; min-height: 36px; padding: 0; border: 0; }
+  .t-explorer .table.rich tr.t-group > td.c-gname { display: block; height: auto; min-height: 36px; padding: 0; border: 0; flex: 1 1 0; min-width: 0; }
   .t-explorer .table.rich tr.t-group > td.c-act { flex: none; width: auto; }
   .t-explorer .table.rich tr.t-group > td.c-active { flex: none; width: auto; margin-left: var(--s2); }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
@@ -2578,7 +2556,6 @@ body { line-height: 1.45; }
 .card { border-radius: var(--r-card); background: var(--glass); padding: var(--pad-card, 8px 18px 10px); margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
 :root[data-density="normal"] .card.pad { padding: 11px 16px 13px; }     /* the card with more room follows the density too (--pad-card is the plain card) */
 :root[data-density="compact"] .card.pad { padding: 9px 14px 11px; }
-.card .empty, .table-empty .empty, .day-empty .empty { box-shadow: none; }
 .ct { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .tile { border: 0; background: var(--glass); box-shadow: var(--sh); transition: box-shadow 0.3s; }
 a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
@@ -2670,7 +2647,8 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .rm { display: block; overflow: hidden; color: var(--text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .app-lead { display: block; flex: none; width: 36px; height: 36px; line-height: 0; }
 .app-lead > .ico { --i: 36px; box-shadow: none; }       /* an app as the lead of a row: the app's icon (KIT-04) in the size of a .dot, in the one shape of --ico-r; own class, so the corner rule of the tiles leaves it at the start of the tile */
-.row.late, .row.danger { background: var(--danger-soft); }
+.row.danger { background: var(--danger-soft); }
+.row.late { background: var(--danger-soft); }
 /* the entry that makes a new row: a normal row of the list with an arrow at its end; the delete row is a card of its own, red */
 .addrow, .delrow { display: flex; align-items: center; gap: 12px; min-height: 58px; border: 0; font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; user-select: none; transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; }
 .addrow { width: calc(100% + 20px); margin: 0 -10px; padding: 6px 10px; border-radius: calc(16px * var(--r-k)); background: none; color: var(--text); }
@@ -2733,7 +2711,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .rv { color: var(--accent-ink); font-weight: 600; line-height: 1.45; }
 
 /* ---- stepper: a soft track with round buttons and the number between; the number rolls ---- */
-.step { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: calc(18px * var(--r-k)); background: var(--accent-soft); }
+.step { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: calc(18px * var(--r-k)); background: var(--accent-soft); line-height: 1.45; }
 .step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: var(--shadow-btn); }
 .step > .btn:hover, .step > button:hover { transform: none; background: var(--surface); }
 .step > .btn:active, .step > button:active { transform: scale(0.92); }
@@ -2845,7 +2823,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- the side menu of a wide screen: a card the height of the page, the mark of the app, the places as soft rows ---- */
 .brand { display: flex; align-items: center; gap: 10px; min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; }
 .brand b { font-weight: 700; }
-.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--accent-ink); box-shadow: var(--raised); }
+.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--accent-ink); box-shadow: var(--raised); line-height: 1.45; }
 .btile .icon { width: 16px; height: 16px; }
 .nav { gap: 4px; }
 .nav-item { height: 42px; min-height: 0; padding: 0 12px; gap: 12px; border-radius: var(--r-btn); color: var(--text-2); font-size: inherit; font-weight: 500; transition: background 0.25s, color 0.25s; }
@@ -2901,8 +2879,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .avatar.av-image { overflow: hidden; background: var(--surface-2); }
 
 /* ---- danger: ONE style for every dangerous action, a soft red surface with red text and icon (Button kind danger, Confirm, the delete row) ---- */
-.row.danger .rn, .row.danger .dot { color: var(--danger); }
-.row.danger .dot { background: var(--tile-danger); }
+.row.danger .rn { color: var(--danger); }
+.row.danger .dot { color: var(--danger); background: var(--tile-danger); }
 a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, var(--danger) 18%, var(--surface)); }
 .menu-item.danger { color: var(--danger); }
 .menu-item.danger:hover { background: var(--danger-soft); }
@@ -2928,7 +2906,7 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .table.rich .t-acts .btn.sm.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
 .selected .tick { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
-.selected .tick::after { border-color: var(--on-accent-mark); }
+.selected .tick::after { clip-path: inset(0); border-color: var(--on-accent-mark); }
 /* round 2b (A10): the chosen row's box in a table is the filled one (kept here, before the variants' section, which holds no line value) */
 b-table .c-sel .t-check:checked::before { background: var(--accent); border-color: transparent; }
 
@@ -2946,7 +2924,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .pill .shell-tabs { flex: 0 1 auto; }
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
-.btn, .chip, .rn, .rm, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .step, .capsule-item, .tabbar-item, .switch-text, .hs, .btile, .block, .field-hint { line-height: 1.45; }
+.btn, .chip, .rn, .rm, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .capsule-item, .tabbar-item, .switch-text, .hs, .block, .field-hint { line-height: 1.45; }
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { display: block; }
 .rn { display: block; }
@@ -3634,6 +3612,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .grid-search { display: flex; gap: var(--s2); align-items: center; }
 .grid-search .search { flex: 1; min-width: 0; }
 .grid-title { margin: var(--s2) var(--s1) 0; font: 600 var(--text-s)/1.4 var(--font); color: var(--text-2); }
+/* tiles: a grid of soft tiles with a symbol in a tinted round ground (quick actions); a button or a link */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--s1); }
 .tl { display: grid; justify-items: center; align-content: start; gap: var(--s2); padding: var(--s3) var(--s1) var(--s2); border: 0; border-radius: var(--r-l); background: none; color: var(--text); font: 400 var(--text-xs)/1.3 var(--font); text-align: center; text-decoration: none; cursor: pointer; }
 .tl > span:last-child { max-width: 100%; overflow-wrap: break-word; }     /* break-word, not anywhere: the minimum width of a tile is its longest word, so a narrow grid never cuts "Calendar" in two (decision 509) */
@@ -4110,13 +4089,10 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .nav-item > .nav-tag { margin-left: auto; flex: none; }
 .area-text > b > .nav-tag { margin-left: var(--s2); vertical-align: middle; font-weight: 600; }
 .area-item { display: flex; align-items: center; gap: var(--s3); min-height: var(--touch); padding: var(--s2) var(--s3); border-radius: var(--r-l); color: var(--text); text-decoration: none; }
-.area-item:nth-child(even) { background: var(--surface-1); }
 .area-item:hover { background: var(--surface-2); }
 .area-item > .icon { margin-left: auto; color: var(--text-2); }
 .area-mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--r-m); background: var(--surface-2); color: var(--text); }
 .area-text { display: flex; flex-direction: column; min-width: 0; font: 400 var(--text-s)/1.3 var(--font); color: var(--text-2); }
-.area-text > b { color: var(--text); font: 600 var(--text-m)/1.3 var(--font); }
-@media (min-width: 900px) { .area-list { display: none; } }
 .cat-demo .area-list { display: flex; }
 
 /* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
@@ -4257,9 +4233,10 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
 /* flat: the quiet fill, no shadow; what is tinted inside it (every second row, a tile, a block) takes the next quiet fill (--tint), so it still shows */
 .card.v-flat, :root[data-cards="flat"] .card:not(.v-soft, .v-open, .v-fill, .delrow) { background: var(--surface-1); --tint: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* open: no ground at all, the title and the content only; the padding stays above and below, not at the sides */
-.card.v-open, :root[data-cards="open"] .card:not(.v-soft, .v-flat, .v-fill, .delrow) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card.v-open { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* its padding at the sides is the one the density sets on .card.pad (a heavier selector than .card.v-open), so the rule has their weight and comes after them */
-:root .card.v-open:is(.pad, .flush, .stack), :root[data-cards="open"] .card:not(.v-soft, .v-flat, .v-fill, .delrow) { padding-inline: 0; }
+:root .card.v-open:is(.pad, .flush, .stack) { padding-inline: 0; }
+:root[data-cards="open"] .card:not(.v-soft, .v-flat, .v-fill, .delrow) { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding-inline: 0; }
 /* fill: the accent as the ground; the text, its quiet kinds and the meter follow on-accent (one such card per page, the walkthrough counts) */
 .card.v-fill, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) { background: var(--accent-fill); color: var(--on-accent); --text: var(--on-accent); --text-2: color-mix(in oklab, var(--on-accent) 78%, transparent); --text-3: color-mix(in oklab, var(--on-accent) 62%, transparent); }
 .card.v-fill .meter, :root[data-cards="fill"] .card:not(.v-soft, .v-flat, .v-open, .delrow) .meter { background: color-mix(in oklab, var(--on-accent) 24%, transparent); }
@@ -4374,7 +4351,7 @@ b-notify.toasts { display: flex; }
 .area-item { min-height: var(--touch); padding: var(--s2) var(--s3); gap: var(--s3); font: 400 var(--text-m)/1.3 var(--font); }
 .area-mark { width: 32px; height: 32px; border-radius: var(--r-m); }
 .area-mark .icon { width: 16px; height: 16px; }
-.area-text > b { font: 500 var(--text-m)/1.3 var(--font); }
+.area-text > b { color: var(--text); font: 500 var(--text-m)/1.3 var(--font); }
 .area-text { font: 400 var(--text-s)/1.3 var(--font); }
 button.area-item { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
 button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; width: 16px; height: 16px; padding: 0 var(--s2); color: var(--text-2); }     /* as wide as the icon tile of a row, so the words share one edge (A5) */
@@ -4589,7 +4566,6 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
   .table.rich tr.t-group { display: flex; align-items: center; }
   .table-panel:not(.t-explorer) .table.rich tr.t-group { background: var(--surface-1); }
   .table-panel:not(.t-explorer) .table.rich tr.t-group > td { background: transparent; }
-  .table.rich tr.t-group > td { height: auto; min-height: 50px; }
   .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
   .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
   .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-hid, :empty) { display: none; }
@@ -4601,9 +4577,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 }
 /* A06: a name that is allowed to wrap (Column.Wrap, a file name) breaks anywhere at every width, so the table's smallest width is small and a table at 768 never needs to scroll or push its actions out */
 .table.rich .t-text.wrap { overflow-wrap: anywhere; white-space: normal; min-width: 0; }
-.table.rich td.c-title { min-width: 0; }
-/* K17: one height and one radius family per bar: the search, the chips and the buttons of a table's bar are as high as each other and all pills (the search was 44 px with 11 px corners, the chips 30, a button 34) */
-.t-explorer .table-bar { --bar-h: 36px; }
+.table.rich td.c-title { --t-pad: 8px; min-width: 0; }
 .t-explorer .table-bar .list-bar-search .input { min-height: var(--bar-h); height: var(--bar-h); border-radius: var(--r-full); }
 .t-explorer .table-bar .chip { height: var(--bar-h); border-radius: var(--r-full); }
 .t-explorer .table-bar .btn { height: var(--bar-h); min-height: var(--bar-h); border-radius: var(--r-full); }
