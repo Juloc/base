@@ -61,7 +61,7 @@ public sealed class FormDialog<T>(string titleKey, string action, string closeHr
         new DialogCard(titleKey, closeHref,
             [new Form(action, Children()) { Id = FormId, Layout = "stack" }],
             Start,
-            [new LinkButton(closeHref, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button(SubmitKey, ButtonKind.Primary) { FormId = FormId, IconName = SubmitIcon }],
+            [new LinkButton(closeHref, "common.cancel", ButtonKind.Neutral) { IconName = Ic.X }, new Button(SubmitKey, ButtonKind.Primary) { FormId = FormId, IconName = SubmitIcon }],
             SizeCode) { Over = Over, TitleValues = TitleValues }.Write(ref h);
 }
 

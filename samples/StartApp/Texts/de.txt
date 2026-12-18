@@ -122,3 +122,6 @@ cal.today = Heute
 cal.empty = In diesem Monat ist nichts fällig.
 cal.empty_text = Gib einem Eintrag einen Fälligkeitstag, dann erscheint er hier.
 cal.add = Eintrag für diesen Tag anlegen
+items.details = Angaben
+items.entry = Eintrag
+items.no_files = Noch keine Datei

@@ -33,16 +33,21 @@ public sealed class ItemNewPage(CreateItem create) : Page
 /// <summary>The form of an entry, shared by the page of a new one and the page of an existing one.</summary>
 internal static class ItemForm
 {
-    public static DialogCard Dialog(string titleKey, string action, string closeHref, FormState state, string saveKey, string title, string note, bool done, string? deleteHref, string due = "")
+    /// <summary>The form dialog of the base (<see cref="FormDialog{T}"/>): the fields, Cancel (white) and Save (the accent) in its foot, and Delete set apart at the left when the entry exists.</summary>
+    public static IComponent Dialog(string titleKey, string action, string closeHref, FormState state, string saveKey, string title, string note, bool done, string? deleteHref, string due = "")
     {
         const string id = "dialog-form";
-        return new DialogCard(titleKey, closeHref,
-            [new Form(action,
+        return new FormDialog<object?>(titleKey, action, closeHref, null, _ =>
+            [
                 new FormControl("title", "items.col.title", state, maxLength: 200, start: title).Required().Hints("off"),
                 new FormControl("note", "items.col.note", state, ControlKind.Multiline, maxLength: 4000, start: note).Hint("items.field.note_hint"),
                 new FormControl("due", "items.col.due", state, ControlKind.Date, start: due).Hint("items.field.due_hint"),
-                new FormCheck("done", "items.col.done", state, done)) { Id = id }],
-            deleteHref is null ? [] : [new Button("common.delete", ButtonKind.Danger) { FormId = id, FormAction = deleteHref, IconName = Ic.Trash }],
-            [new LinkButton(closeHref, "common.cancel", ButtonKind.Quiet) { IconName = Ic.X }, new Button(saveKey, ButtonKind.Primary) { FormId = id, IconName = Ic.Check }]);
+                new FormCheck("done", "items.col.done", state, done),
+            ])
+        {
+            FormId = id,
+            SubmitKey = saveKey,
+            Start = deleteHref is null ? [] : [new Button("common.delete", ButtonKind.Danger) { FormId = id, FormAction = deleteHref, IconName = Ic.Trash }],
+        };
     }
 }

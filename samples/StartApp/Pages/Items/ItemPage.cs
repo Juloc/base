@@ -31,33 +31,55 @@ public sealed class ItemPage(ReadItem read, Base.Web.Files.ListFiles files) : Pa
 
     private static string OwnerKey(Guid id) => "item:" + id;
 
-    private sealed class Facts(ItemRow item) : IComponent
+    private sealed class Stamped(DateTimeOffset at) : IComponent
     {
+        public void Write(ref Html h) => h.Stamp(at);
+    }
+
+    private sealed class DueDay(DateOnly due) : IComponent
+    {
+        public void Write(ref Html h) => h.ShortDate(due);
+    }
+
+    /// <summary>The note on the page: a set-in textarea that grows with its text. The page reads, so the field is not edited here; "Edit" in the top bar opens the form in a dialog.</summary>
+    private sealed class Note(string text) : IComponent
+    {
+        private static readonly Attr ReadOnly = Attr.Of("readonly");
+
         public void Write(ref Html h)
         {
-            h.Open(Tag.Dl); h.Class("facts"u8);
-            h.Open(Tag.Dt); h.T("items.col.state"); h.Close(Tag.Dt);
-            h.Open(Tag.Dd); Badge.Write(ref h, ItemWords.State(item.Done), ItemWords.StateBadge(item.Done)); h.Close(Tag.Dd);
-            h.Open(Tag.Dt); h.T("items.created"); h.Close(Tag.Dt);
-            h.Open(Tag.Dd); h.Stamp(item.CreatedAt); h.Close(Tag.Dd);
-            if (item.Due is { } due) { h.Open(Tag.Dt); h.T("items.col.due"); h.Close(Tag.Dt); h.Open(Tag.Dd); h.ShortDate(due); h.Close(Tag.Dd); }
-            h.Close(Tag.Dl);
+            h.Open(Tag.Textarea); h.Class("textarea"u8); h.Set(Attr.Rows, "3"); h.Flag(ReadOnly); h.AttrT(Attr.AriaLabel, "items.col.note");
+            if (text.Length > 0) h.Text(text); h.Close(Tag.Textarea);
         }
     }
+
+    /// <summary>The files of the entry. With none and the right to add, an empty box: the tile, the sentence and one button that adds (the file goes up as soon as it is chosen); else the list and the drop of <see cref="Attachments"/>.</summary>
+    private IComponent Receipts(Guid id) =>
+        _files.Count == 0 && _canWrite
+            ? new FileDrop(FilePaths.Upload, "file") { Id = "attach", TitleKey = "items.no_files", SendOnChoose = true, Hidden = [("owner", OwnerKey(id)), ("return", _here)] }
+            : new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite };
 
     public override void Define(PageBody page)
     {
         var id = _item.Id;
-        page.TitleOf(_item.Title).Back("/").KeepTitle().Layout("narrow stack");
-        if (_from is not null) page.Place(_from);       // "/items/{id}?from=/timeline" is held by the Timeline, not by the list (decision 570)     // a deep page keeps its title on a phone (Caddy 7)
-        IComponent note = _item.Note.Length > 0 ? new El(Tag.P, new Text(_item.Note)).Class("pre") : new El(Tag.P, new T("items.no_note")).Class("muted");
-        page.Add(new Card(null, note, new Facts(_item)));
-        page.Add(new Card("items.files", new Attachments(OwnerKey(id), _files, _here) { CanUpload = _canWrite }));
+        // the item page of the base (decision 812): a head with the symbol tile, the name, when it was made (with the time) and the state at the right; the facts as rows; the note and the files in boxes of their own
+        var facts = new List<ItemFact> { new("items.col.state", new Badge(ItemWords.State(_item.Done), ItemWords.StateBadge(_item.Done))), new("items.created", new Stamped(_item.CreatedAt)) };
+        if (_item.Due is { } due) facts.Add(new ItemFact("items.col.due", new DueDay(due)));
+        new ItemSpec
+        {
+            TitleKey = "items.entry",
+            BackHref = "/",
+            Place = _from,                          // "/items/{id}?from=/timeline" is held by the Timeline, not by the list (decision 570)
+            Head = new ItemHead { Lead = new Lead(Ic.Bookmark), NameText = _item.Title, Sub = new Stamped(_item.CreatedAt) },
+            Facts = facts,
+            FactsTitleKey = "items.details",
+            Sections = [ItemSection.Plain(new T("items.col.note"), new Note(_item.Note)), new ItemSection("items.files", Receipts(id))],
+        }.Apply(page);
         if (!_canWrite) return;
-        var toggle = new Form($"/items/{id}/done", new HiddenField("next", _here), new HiddenField("done", _item.Done ? "0" : "1"),
-            new Button(ItemWords.Toggle(_item.Done), _item.Done ? ButtonKind.Outline : ButtonKind.Primary) { IconName = _item.Done ? Ic.Refresh : Ic.Check }) { Layout = "" };
-        // the actions in one row (P2): the main one first, Delete set apart at the right
-        page.Add(new El(Tag.Div, new LinkButton($"/items/{id}/edit", "common.edit", ButtonKind.Outline) { IconName = Ic.Edit, Dialog = true }, toggle,
-            new PostButton($"/items/{id}/trash", "common.delete") { Kind = ButtonKind.QuietDanger, Mini = false, IconName = Ic.Trash, Fields = [("next", "/")] }).Class("cluster").Class("actions-row"));
+        // the page's actions are in the top bar (LOOK-SPEC Part 12): Edit opens the form in a dialog, the rest stands behind the three dots
+        page.Add(new ActionBar(null, null,
+            new LinkButton($"/items/{id}/edit", "common.edit", ButtonKind.Primary) { IconName = Ic.Edit, Dialog = true },
+            new PostButton($"/items/{id}/done", _item.Done ? "items.mark_open" : "items.mark_done") { Kind = ButtonKind.Quiet, Mini = false, IconName = _item.Done ? Ic.Refresh : Ic.Check, Fields = [("next", _here), ("done", _item.Done ? "0" : "1")] },
+            new PostButton($"/items/{id}/trash", "common.delete") { Kind = ButtonKind.QuietDanger, Mini = false, IconName = Ic.Trash, Fields = [("next", "/")] }));
     }
 }

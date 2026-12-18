@@ -43,6 +43,8 @@ public static class StartAppHost
         ],
         // the AI of the app: the wide top bar shows the spark that leads to its page
         AiPage = "/ask",
+        // the settings: the list of areas at the left, the chosen section beside it (UI-12)
+        SettingsBeside = true,
         // the menu: the list, and the settings at the foot (and in the person menu)
         Places =
         [
