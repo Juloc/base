@@ -789,6 +789,43 @@ var skippedBehaviours = new List<string>();
         using var w = new StreamWriter(file, false, new UTF8Encoding(false)) { NewLine = "\n" };
         for (var at = 0; at < count; at += 500) w.WriteLine(await Eval($"window.__styleLines.slice({at}, {at + 500}).join('\\n')"));
         await Eval("delete window.__styleLines; 0");
+        if (Environment.GetEnvironmentVariable("WALK_STATES") != "1") return;
+        // WALK_STATES=1: also the forced states (every interactive element at once: hover, active, focus, focus-visible, written as what differs from the rest) and the forced-colors emulation of the whole page
+        var dark = await Eval("matchMedia('(prefers-color-scheme: dark)').matches") == "true";
+        async Task Media(bool forced)
+        {
+            var features = new JsonArray(new JsonObject { ["name"] = "prefers-color-scheme", ["value"] = dark ? "dark" : "light" }, new JsonObject { ["name"] = "prefers-reduced-motion", ["value"] = "reduce" });
+            if (forced) features.Add(new JsonObject { ["name"] = "forced-colors", ["value"] = "active" });
+            await cdp.Send("Emulation.setEmulatedMedia", new JsonObject { ["features"] = features });
+            await Task.Delay(50);
+        }
+        await Media(true);
+        var fcCount = int.Parse(await Eval(StyleDumpScript));
+        using (var w2 = new StreamWriter(file + ".fc", false, new UTF8Encoding(false)) { NewLine = "\n" })
+            for (var at = 0; at < fcCount; at += 500) w2.WriteLine(await Eval($"window.__styleLines.slice({at}, {at + 500}).join('\\n')"));
+        await Eval("delete window.__styleLines; 0");
+        await Media(false);
+        var marked = int.Parse(await Eval("(() => { window.__sd = [...document.querySelectorAll('a, button, input, select, textarea, summary, label, [tabindex], [role=tab], [role=menuitem], [role=option], [aria-current], [aria-pressed], [aria-expanded], [aria-selected], [aria-checked]')].slice(0, 600); window.__sd.forEach((e, i) => e.setAttribute('data-sdump', i)); return window.__sd.length; })()"));
+        using (var w3 = new StreamWriter(file + ".states", false, new UTF8Encoding(false)) { NewLine = "\n" })
+        {
+            await cdp.Send("DOM.enable");
+            await cdp.Send("CSS.enable");
+            var doc = await cdp.Send("DOM.getDocument", new JsonObject { ["depth"] = 0 });
+            var root = doc!["root"]!["nodeId"]!.GetValue<int>();
+            var found = await cdp.Send("DOM.querySelectorAll", new JsonObject { ["nodeId"] = root, ["selector"] = "[data-sdump]" });
+            var ids = found!["nodeIds"]!.AsArray().Select(x => x!.GetValue<int>()).ToList();
+            const string Read = "(() => { const out = []; const names = window.__sdNames ??= [...getComputedStyle(document.documentElement)].sort(); const rest = window.__sdRest; const now = []; for (const [i, e] of window.__sd.entries()) { const cs = getComputedStyle(e); const v = names.map((n) => cs.getPropertyValue(n)); now.push(v); if (rest) { let d = ''; for (let k = 0; k < names.length; k++) if (v[k] !== rest[i][k]) d += '\\t' + names[k] + '=' + v[k]; if (d) out.push(i + ':' + e.localName + '.' + e.className + d); } } if (!rest) window.__sdRest = now; return out.join('\\n'); })()";
+            await Eval(Read);
+            foreach (var state in new[] { "hover", "active", "focus", "focus-visible" })
+            {
+                foreach (var id in ids) await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = id, ["forcedPseudoClasses"] = new JsonArray(state) });
+                await Eval("document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); 0");
+                w3.WriteLine("## " + state);
+                w3.WriteLine(await Eval(Read));
+                foreach (var id in ids) await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = id, ["forcedPseudoClasses"] = new JsonArray() });
+            }
+        }
+        await Eval("document.querySelectorAll('[data-sdump]').forEach((e) => e.removeAttribute('data-sdump')); delete window.__sd; delete window.__sdRest; delete window.__sdNames; 0");
     }
 
 
