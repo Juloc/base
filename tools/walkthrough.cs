@@ -805,7 +805,7 @@ var skippedBehaviours = new List<string>();
             for (var at = 0; at < fcCount; at += 500) w2.WriteLine(await Eval($"window.__styleLines.slice({at}, {at + 500}).join('\\n')"));
         await Eval("delete window.__styleLines; 0");
         await Media(false);
-        var marked = int.Parse(await Eval("(() => { window.__sd = [...document.querySelectorAll('a, button, input, select, textarea, summary, label, [tabindex], [role=tab], [role=menuitem], [role=option], [aria-current], [aria-pressed], [aria-expanded], [aria-selected], [aria-checked]')].slice(0, 5000); window.__sd.forEach((e, i) => e.setAttribute('data-sdump', i)); return window.__sd.length; })()"));
+        var marked = int.Parse(await Eval("(() => { window.__sd = [...document.querySelectorAll('a, button, input, select, textarea, summary, label, [tabindex], [role=tab], [role=menuitem], [role=option], [aria-current], [aria-pressed], [aria-expanded], [aria-selected], [aria-checked]')].filter(((seen) => (e) => { const k = e.localName + '|' + e.className + '|' + e.getAttributeNames().filter((n) => n.startsWith('aria-') || n === 'type' || n === 'disabled').join(','); seen[k] = (seen[k] || 0) + 1; return seen[k] <= 2; })({})).slice(0, 1200); window.__sd.forEach((e, i) => e.setAttribute('data-sdump', i)); return window.__sd.length; })()"));
         using (var w3 = new StreamWriter(file + ".states", false, new UTF8Encoding(false)) { NewLine = "\n" })
         {
             await cdp.Send("DOM.enable");
