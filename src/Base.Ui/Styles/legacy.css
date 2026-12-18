@@ -124,10 +124,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   -webkit-mask-image: linear-gradient(90deg, transparent, black 14px, black calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, black 14px, black calc(100% - 14px), transparent);
 }
 .tabs-scroll::-webkit-scrollbar { display: none; }
-.tabs-scroll > :first-child { margin-inline-start: auto; }
-.tabs-scroll > :last-child { margin-inline-end: auto; }     /* a few places stand in the middle, many scroll */
 /* the pill of the phone always starts at its first place, on every page, so the places never jump between pages; more places are swiped (decision 444, the owner's choice of 10 Dec) */
-.tab:active { scale: 0.92; }
 .tab > span:last-child { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tab .icon { width: 22px; height: 22px; stroke-width: 2; }
 /* the mark behind the icon of a place: none (the whole place is the capsule); kept so a part that styles it still works */
@@ -135,7 +132,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .tab-pill::before { content: none; }
 .tab-pill .icon { position: relative; }
 /* the place you are in is a capsule: a crisp line in the accent on a solid ground with a soft tint (no glow outside: the row clips it into a hard edge) */
-.tab[aria-current="page"] { color: var(--accent-ink); font-weight: 600; border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+.tab[aria-current="page"] { color: var(--accent-ink); font-weight: 600; }
 
 
 
@@ -2605,7 +2602,7 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
  * reference's own colours for lavender and follow any other colour. The rules above were written for lines and frosted edges: this part comes last on purpose (later rules win at equal weight).
  * Nothing has a border or a divider: a soft shadow does the work. Only single elements move (a button lifts, a switch knob springs), never a whole card; prefers-reduced-motion stops all of it.
  * ===================================================================== */
-:root { --tile: color-mix(in oklab, var(--accent-ink) 12%, var(--surface)); --tile-danger: color-mix(in oklab, var(--danger) 13%, var(--surface)); }
+:root { --tile: var(--tile-fill); --tile-danger: color-mix(in oklab, var(--danger) 13%, var(--surface)); }
 @keyframes breathe { 50% { opacity: 0.3; transform: scale(0.7); } }
 @keyframes swpop { 40% { transform: scale(1.06); } }
 @keyframes numin { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -2704,7 +2701,7 @@ a.row, button.row, .row.link { cursor: pointer; user-select: none; text-decorati
 a.row:hover .dot, button.row:hover .dot, .row.link:hover .dot { transform: scale(1.05); }
 a.row:active, button.row:active, .row.link:active { background: var(--accent-soft); transform: scale(0.985); }
 a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: calc(12px * var(--r-k)); background: var(--tile); color: var(--cat-0); box-shadow: none; }
+.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--cat-0); box-shadow: var(--raised); }
 .dot:not(.nav-badge) .icon { width: 16px; height: 16px; }
 .dot.f { color: var(--cat-6); background: color-mix(in oklab, var(--cat-6) 14%, var(--surface)); }
 .dot.c { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, var(--surface)); }
@@ -2851,33 +2848,35 @@ a.row:hover > .chev { transform: translateX(3px); }
 .lines path { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* ---- the pill of a phone: one floating box above the gesture bar, the places as round icon buttons, the current one the colour itself; the "+" and "⋯" of the page at its end ---- */
-.pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: var(--r-btn); background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 18px 40px -18px oklch(from var(--shc) l c h / 0.55), 0 2px 8px -4px oklch(from var(--shc) l c h / 0.2); }
+.pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: var(--r-btn); background: var(--plate-fill); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }     /* a floating plate */
 .pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; }
 /* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
 @media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { height: auto; }
-.tabs-scroll { height: auto; gap: 4px; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
+.tabs-scroll { height: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 64 px: a short menu spreads out, a long one swipes */
 .pill .tab, .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); }
-.pill .tab:active, .pill > a:active { transform: scale(0.9); }
+.pill .tab:active, .pill > a:active { transform: translateY(1px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
 .pill .tab > span:last-child, .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.pill .tab[aria-current="page"], .pill > a.on { border: 0; background: var(--accent-fill); color: var(--on-accent); box-shadow: var(--shadow-btn-go); }
-.pill .tab[aria-current="page"] .nav-badge.dot { background: var(--on-accent); box-shadow: none; }
+.pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
+.pill .tab::before, .pill > a::before { content: ""; position: absolute; inset: 0 4px; z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the slot minus 8 px */
+.pill .tab[aria-current="page"]::before, .pill > a.on::before { background: var(--key-fill); box-shadow: var(--raised); }
+.pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
 /* ---- the side menu of a wide screen: a card the height of the page, the mark of the app, the places as soft rows ---- */
 .brand { display: flex; align-items: center; gap: 10px; min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; }
 .brand b { font-weight: 700; }
-.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: calc(12px * var(--r-k)); background: var(--tile); color: var(--accent-ink); box-shadow: none; }
+.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--accent-ink); box-shadow: var(--raised); }
 .btile .icon { width: 16px; height: 16px; }
 .nav { gap: 4px; }
-.nav-item { height: 42px; min-height: 0; padding: 0 12px; gap: 12px; border-radius: calc(14px * var(--r-k)); color: var(--text-2); font-size: inherit; font-weight: 500; transition: background 0.25s, color 0.25s; }
+.nav-item { height: 42px; min-height: 0; padding: 0 12px; gap: 12px; border-radius: var(--r-btn); color: var(--text-2); font-size: inherit; font-weight: 500; transition: background 0.25s, color 0.25s; }
 .nav-item .icon { width: 16px; height: 16px; }
 .nav-item:hover { background: var(--accent-soft); color: var(--text); }
-.nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
-.nav-item[aria-current="page"]:hover { color: var(--accent-ink); }
+.nav-item[aria-current="page"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }     /* the chosen place is a white key on the set-in list */
+.nav-item[aria-current="page"]:hover { background: var(--key-fill); color: var(--accent-ink); }
 .nav-foot { border-top: 0; }
 @media (min-width: 900px) {
-  .side { border: 0; background: var(--glass); box-shadow: var(--sh); padding: 22px 14px; gap: 4px; }
+  .side { border: 0; background: var(--side-fill); box-shadow: inset -1px 0 0 var(--side-edge); padding: 22px 14px; gap: 4px; }
 }
 
 /* ---- the sheet (a dialog): a solid surface lifted on a soft glow, a small handle, the title as a question, the buttons side by side ---- */
@@ -2957,7 +2956,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .els { max-width: 1500px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); columns: 3 340px; column-gap: 22px; }
 .el { break-inside: avoid; margin-bottom: 22px; }
 .plabel { margin: 0 0 8px; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-.side.inline { display: flex; flex-direction: column; position: static; width: 230px; height: auto; border-radius: calc(24px * var(--r-k)); background: var(--glass); box-shadow: var(--sh); padding: 22px 14px; gap: 4px; }
+.side.inline { display: flex; flex-direction: column; position: static; width: 230px; height: auto; border-radius: calc(24px * var(--r-k)); background: var(--side-fill); box-shadow: var(--shadow-field); padding: 22px 14px; gap: 4px; }
 .side.inline .nav-foot { margin-top: auto; }
 .field > label:has(.rv) { display: flex; justify-content: space-between; }
 .row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }
@@ -2990,8 +2989,8 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .card-head > .ct { flex: 1 1 auto; }
 .pill .tab-pill { width: 20px; height: 20px; }
 /* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
-.pill .tab { width: auto; min-width: 58px; height: 52px; padding: 5px 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.pill .tab > span:last-child { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; font-size: 11px; line-height: 1.1; font-weight: 500; }
+.pill .tab { position: relative; isolation: isolate; width: auto; min-width: 0; height: 52px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.pill .tab > span:last-child { position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
 .pill .shell-tabs { min-width: 0; }
 .switch-text { gap: 0; }
 .switch-text .field-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3007,11 +3006,9 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme="light"]) :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  :root:not([data-scheme="light"]) .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
 }
 
 :root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
-:root[data-scheme="dark"] .pill { background: oklch(from var(--accent-base) 0.25 min(c, 0.075) h); }
 .input, .select, .textarea, .dd-button, .dd-search { background: var(--field); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { background: var(--field); }
 
@@ -3096,12 +3093,12 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 
 /* the desktop side column of the Family Design page (Kit/demo.html, "Reference parts"): its places are plain links in the column, the current one .on, the foot .foot; the frame is demo furniture of the reference's height */
 .sideframe { display: flex; width: 230px; height: 740px; overflow: hidden; border-radius: calc(24px * var(--r-k)) 0 0 calc(24px * var(--r-k)); }
-.sideframe .side { position: static; display: flex; flex: none; flex-direction: column; gap: 4px; width: 230px; height: auto; padding: 22px 14px; border: 0; border-radius: 0; background: var(--glass); box-shadow: var(--sh); }
-.side > a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: calc(14px * var(--r-k)); color: var(--text-2); font-weight: 500; line-height: 1.45; cursor: pointer; text-decoration: none; transition: background 0.25s, color 0.25s; }
+.sideframe .side { position: static; display: flex; flex: none; flex-direction: column; gap: 4px; width: 230px; height: auto; padding: 22px 14px; border: 0; border-radius: 0; background: var(--side-fill); box-shadow: inset -1px 0 0 var(--side-edge); }
+.side > a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: var(--r-btn); color: var(--text-2); font-weight: 500; line-height: 1.45; cursor: pointer; text-decoration: none; transition: background 0.25s, color 0.25s; }
 .side > a .icon, .side > a .ic { width: 16px; height: 16px; }
 .side > a:hover { background: var(--accent-soft); color: var(--text); }
-.side > a.on { background: var(--accent-soft); color: var(--accent-ink); }
-.side > a.on:hover { color: var(--accent-ink); }
+.side > a.on { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
+.side > a.on:hover { background: var(--key-fill); color: var(--accent-ink); }
 .side > a.foot { margin-top: auto; }
 
 /* ---- look-13, round 3 (the paddings, measured against "Reference parts"): a list of rows stands in a card with the card's own inner padding (a row reaches 10 px past its content, so a card with none cut the tiles and the tags at its edge); a second line wraps on a phone; a tab bar is as wide as its tabs on a wide screen; a sheet has one inset (blocks 22 px, text 24 px, as the reference's approval sheet) and two equal buttons ---- */

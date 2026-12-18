@@ -273,6 +273,12 @@
   --field-error: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6);    /* a field with a fault: the same border in the danger colour and a soft danger fill */
   --field-error-focus: var(--set-in), 0 0 0 1.5px var(--danger);
   --field-error-fill: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45));
+  --plate-fill: light-dark(var(--surface-2), oklch(0.27 0 0));                      /* a bar that floats: the pill, the top bar, the dock */
+  --side-fill: light-dark(var(--surface-2), oklch(0.19 0 0));                       /* the side list: set in */
+  --side-edge: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), transparent);     /* the fine edge at the right of the side list */
+  --tile-fill: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06) h));     /* the small symbol tile: a pale tint of the accent behind the symbol */
+  --on-tile: oklch(1 0 0);                                                          /* the symbol on a state tile */
+  --raised-tint: inset 0 0 0 1px color-mix(in oklab, currentColor 40%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, currentColor 30%, transparent), 0 3px 7px -4px color-mix(in oklab, currentColor 50%, transparent);     /* a tag and a banner: a thin border and a small raised edge, both in the colour of its text */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */
