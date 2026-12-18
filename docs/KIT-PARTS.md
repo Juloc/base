@@ -109,3 +109,10 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
+
+## Page patterns (decision 812, 813)
+
+| Part | State | Component |
+|---|---|---|
+| list page: title, ONE main action, search and filter chips, rows as a spec or an own body, empty state, next link, bulk selection | exists | `ListPage<T>` (derive and give `Spec()`), `ListSpec<T>`, `ListBody<T>` |
+| item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
