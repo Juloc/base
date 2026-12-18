@@ -1,0 +1,75 @@
+# The design language of the family (the 3D look)
+
+The one place that says how things look and why. It holds **principles, rules and the names of tokens, never numbers**: every number (a pixel, an alpha, a lightness) lives in `src/Base.Ui/Kit/tokens.css`, so this page cannot go out of date. If a rule here and a value there disagree, the value is the truth and this page is fixed in the same commit. Decided by the owner on 17 and 18 December 2026 (the preview and its steps are the reference pictures); it replaces the look chapters of [DESIGN-0.4.md](DESIGN-0.4.md) that are marked there.
+
+The guiding image: the interface looks like the new app icons, soft 3D with crisp edges and vivid colour. Less colour overall, but where there is colour it is clear.
+
+## 1. Three materials
+
+Every part is made of exactly one material and says which; **no part carries shadow values of its own**. The materials are tokens in `tokens.css`, built from a few colour pieces (`--m-*`) that carry the light/dark choice with `light-dark()`, so a material is written once and never has a scheme rule.
+
+| Material | What it is | Tokens | Use it for |
+|---|---|---|---|
+| **RAISED** | a plate that stands on the page: a light edge on top, a soft lower edge, a coloured soft shadow; in dark the same edges and a hard step below | small: `--raised`; big: `--plate`, `--plate-float`; with a colour: `--raised-accent`, `--raised-danger`, `--raised-ok`, `--raised-warn`, `--raised-bad`, `--raised-info`; pressed: `--raised-down`, `--accent-down`, `--danger-down` | everything you can press or that floats: buttons, cards, bars, the pill, dialogs, sheets, menus, toasts, the dock, tags, keys |
+| **SET-IN** | a hollow in the surface: a shade inside at the top, a light lip below | `--set-in` on `--set-in-fill` (the deeper `--set-in-fill-deep` for a track) | everything you write into or choose within: fields, search, the track of a switch, a segment and a check box, the side list |
+| **FLAT** | the page and plain text; no edge, no shadow | none | the page, text, the rows inside a card |
+
+Rules:
+
+- **One rule per material.** A part names the material (`box-shadow: var(--raised)`) and a radius or size token; if a part needs a new look, a material or a token is added here first, not a value in the part.
+- **Raised is pressed in one way:** the part moves one pixel down and takes the `-down` token of its material (no shadow). No grey press background, no scale, no tap flash (`-webkit-tap-highlight-color` is transparent everywhere).
+- **A raised thing on a raised thing is a key on a plate:** the chosen item of a side list, a segment or the pill is `--key-fill` raised on a set-in or plate ground. Two plates never touch: neighbours keep a gap.
+- **Edges are almost crisp:** the inner edges use the one blur token `--m-edge`; nothing is frosted (no blur behind a part except the scrim).
+- **Floating = more fall, not more colour:** a thing that floats over the page (menu, dialog, toast) is `--plate-float`; a thing that lies in the page is `--plate`.
+
+## 2. States
+
+- **Rest, hover, pressed, focus, disabled, error** use the material, never a new one. Hover changes nothing visible on a touch screen and at most the fill on a pointer.
+- **Focus** on a field keeps the set-in look and adds only a thin border in the accent; on a key it is `:focus-visible` with a clear outline. **Error** is the same thin border in the danger colour with the soft danger fill. No ring, no glow around a field.
+- **Disabled** fades the whole part (one token of opacity in the kit's one disabled rule) and takes no press.
+- **Busy** keeps the size of the part; the label is replaced by a spinner.
+
+## 3. Colour
+
+- All colour derives from `--accent-base` (an app's `--accent-color`, a person's `--accent-person`). Surfaces carry only a trace of its hue; the shadows are coloured from it (`--m-drop`, `--m-plate-*`).
+- **Black/white mode:** an accent with no chroma (black or white) is mirrored by the formula in `--accent`, `--accent-ink`, `--accent-soft`: a black accent is black in light and white in dark. No part checks for it; it follows from the tokens.
+- **A fill is flat** (`--accent-fill` is the colour itself); its depth is the material, not a gradient. Its text is `--on-accent`.
+- **Status colours** (`--ok`, `--warn`, `--danger`, `--info`) are the same in every app and never the accent. A state tile uses its own colour for fill **and** edges (`--tile-ok` and the other three with their `--raised-<state>`); a tag or a notice is the status colour thinned out over the surface with a thin border in the same colour and a small raised edge.
+- **The accent tile** (`--tile-fill`, ink `--accent-ink`) is the small symbol tile: a pale raised tile in the accent behind a symbol, centred.
+
+## 4. Radius, spacing, type, motion
+
+- **Radius scale** (tokens `--r-*`, scaled by `--r-k` when an app chooses a squarer look): `--r-card` for cards, sheets and dialogs (very round); `--r-l`, `--r-m`, `--r-s`, `--r-xs` for inner parts; `--r-field` for fields; `--r-btn` and `--r-full` for buttons, tags, the pill and anything fully round. A part picks a token and never a number.
+- **Spacing** is the scale `--s1` to `--s7`; a card's inner padding is `--pad-card`; the density step changes both. Equal things are spaced equally (the icons of the pill, the rows of a list).
+- **Type:** the face is `--font`; sizes are `--text-*`; headings are light and tight, labels are small. Text is `--text`, `--text-2`, `--text-3` by importance.
+- **Motion** is short (`--dur*`) and only on single parts: a key presses, a switch knob slides, a sheet rises. Nothing moves a whole card. Reduced motion stops all of it.
+
+## 5. Native elements
+
+A bare element is styled from the same materials in `Styles/elements.css`, written with `:where()` so it has no weight: button, input of every type (text, date, number, search, file, range, color), textarea, select, check box, radio, progress, meter, details and summary, table, hr, fieldset and legend, code, pre, kbd, mark, a, dialog and its backdrop, `::selection`, `:focus-visible`, scrollbars. They apply to an element **with no class**; a part with a class keeps its own rules and builds on them. A page that is not designed yet therefore already fits the look.
+
+## 6. Parts and their material
+
+| Part | Material | Radius |
+|---|---|---|
+| Button (primary, secondary, outline, danger, small, icon) | RAISED with the colours of its kind; pressed with the `-down` token | `--r-btn` |
+| Card, panel | RAISED `--plate` | `--r-card` |
+| Field, search, textarea (grows with its content), dropdown button | SET-IN | `--r-field`, `--r-btn` for search |
+| Switch, check box, segment | SET-IN track; the knob, the tick box when chosen and the chosen part are RAISED keys | `--r-btn`, `--r-xs` |
+| Side list | SET-IN panel; the chosen item a RAISED white key | `--r-btn` |
+| Phone pill, top bar, dock | RAISED `--plate` on `--plate-fill`; the chosen place a key that fills its slot | `--r-btn` |
+| Sheet, dialog | RAISED `--plate-float`; behind it the scrim (`--scrim`, `--scrim-blur`) | `--r-card` |
+| Menu, dropdown list | RAISED `--plate-float` | `--r-l` |
+| Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
+| Tag, notice (banner) | status colour thinned out, thin border in the same colour, small RAISED | `--r-btn`, `--r-l` |
+| Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
+
+## 7. Page patterns
+
+- **List** (cards per item): one card per item; icon, name and status tag on one row, centred to the icon; the kebab at the right.
+- **Settings:** on a phone a list of sections; wide, the list left and the chosen section beside it (the chosen row set in). A list card has less padding above and below than a content card.
+- **Form dialog:** fields set in, segments and switches; the foot has Cancel (white raised) at the left and Save (the accent) at the right, the same height.
+- **Item page:** the head holds icon, name, date with time and the value small at the right; the page reads, Edit opens the form dialog; boxes have a heading indented to the text inside them; the note is a set-in textarea on the page; an empty receipt is a card with a tile, a sentence and an "add" button; wide, two columns under the head.
+- **Top bar:** a floating raised plate that stays when the page scrolls. Phone: back and a small title, the page's icon actions, the person. Wide: taller, the title, a set-in search field, icon buttons, the person. The page's own actions stay in the top bar as icon buttons, the rest in the menu (decision 748).
+
+Where a pattern needs a part the kit does not have, the part is built in the base first (CODE-07), then the app moves to it.
