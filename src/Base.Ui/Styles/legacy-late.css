@@ -195,8 +195,8 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 .cat-demo { min-width: 0; }
 /* a component that is fixed to the window elsewhere stays in its box here */
 .cat-demo .float-bar { position: static; inset: auto; margin: 0; width: auto; }
-.cat-demo .action-bar { position: static; inset: auto; margin: 0; width: auto; flex-wrap: wrap; justify-content: flex-end; }     /* in the small box of a phone the buttons go to a second row; the text keeps its line (it was squeezed to one letter per line) */
-.cat-demo .action-bar .action-bar-text { flex: 1 1 12rem; }
+.cat-demo .action-bar { position: static; inset: auto; margin: 0; width: auto; }
+@media (max-width: 599px) { .cat-demo .action-bar { flex-wrap: wrap; } .cat-demo .action-bar .action-bar-text { flex: 1 1 12rem; } }     /* in the small box of a phone the buttons go to a second row; the text keeps its line (it was squeezed to one letter per line) */
 .cat-demo .sheet.as-page .sheet-foot { position: static; }
 .cat-demo .sheet.as-page { min-height: 0; margin: 0 auto; border-radius: var(--r-xl); padding-bottom: 0; }
 .cat-demo .auth-card { margin: 0; width: 100%; }

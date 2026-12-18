@@ -249,5 +249,6 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
   .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 36px; height: 36px; }
 }
-/* a table in a flush card (the security history of the account) is part of the card: no plate of its own, so no second rounded edge and shadow over the card's edge (dark) */
-.card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
+/* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
+:root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
