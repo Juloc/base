@@ -427,15 +427,15 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 /* segmented choice (0.4): the chosen part is white with a light shadow on a light track. capsule (links to places) keeps its outline until the tabs are restyled. */
 /* the colour picker (0.5.1, COLOR-01): round swatches, 44 px to press; the chosen one has a ring in the text colour */
 .swatches { display: flex; flex-wrap: wrap; gap: 2px; }
-.swatch-pick { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-m); cursor: pointer; }
+.swatch-pick { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: 50%; cursor: pointer; }
 .swatch-pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.swatch-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-m); box-shadow: var(--raised); transition: box-shadow var(--dur) var(--ease); pointer-events: none; }     /* a small raised tile in its colour; the chosen one has a clear ring */
+.swatch-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong); transition: box-shadow var(--dur) var(--ease); pointer-events: none; }     /* a small raised tile in its colour; the chosen one has a clear ring */
 .swatch-dot.app { background: var(--accent-color, var(--accent-from-hue)); }
 .swatch-dot.free { background: conic-gradient(var(--cat-8), var(--cat-1), var(--cat-7), var(--cat-2), var(--cat-4), var(--cat-0), var(--cat-6), var(--cat-3), var(--cat-8)); color: var(--text); }
 .swatch-dot.free .icon { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--surface); }
-.swatch-pick input:checked + .swatch-dot, .swatch-pick.on .swatch-dot { box-shadow: var(--raised), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch-pick input:checked + .swatch-dot, .swatch-pick.on .swatch-dot { box-shadow: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 .swatch-pick input:focus-visible + .swatch-dot { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
-.swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: var(--raised), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 
 /* ---- Mark choice (decision 680): a category colour dot, a "none" dot and a symbol button in the swatch row ---- */
 .swatch-dot.swatch-cat { background: var(--cat); }
@@ -2769,7 +2769,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
 /* chips (0.4): white, a light shadow, soft when chosen; a row of them swipes on a phone */
-.chip { -webkit-user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--btn-fill); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: var(--shadow-btn); transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s; }
+.chip { -webkit-user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: var(--btn-fill); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; user-select: none; cursor: pointer; text-decoration: none; box-shadow: var(--raised-small); transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s; }
 .chip::before { content: ""; position: absolute; inset: -5px 0; }
 .chip .icon { width: 16px; height: 16px; }
 button.chip:hover { background: var(--btn-fill); color: var(--text); }
@@ -2857,11 +2857,11 @@ a.row:hover > .chev { transform: translateX(3px); }
 }
 .rng::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background-color: transparent;
   background-image: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px);
-  box-shadow: inset 0 1px 1px oklch(1 0 0), 0 3px 10px -2px oklch(from var(--shc) l c h / 0.28), 0 1px 2px oklch(from var(--shc) l c h / 0.12); transition: box-shadow 0.2s, transform 0.2s var(--spring); }
-.rng::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px); box-shadow: 0 3px 10px -2px oklch(from var(--shc) l c h / 0.28); }
+  box-shadow: var(--raised-neutral); transition: box-shadow 0.2s, transform 0.2s var(--spring); }
+.rng::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px); box-shadow: var(--raised-neutral); }
 .rng::-moz-range-track { background: transparent; }
-.rng:focus-visible::-webkit-slider-thumb, .rng:active::-webkit-slider-thumb { box-shadow: inset 0 1px 1px oklch(1 0 0), 0 3px 10px -2px oklch(from var(--shc) l c h / 0.28), 0 0 0 6px var(--accent-soft); }
-.rng:focus-visible::-moz-range-thumb, .rng:active::-moz-range-thumb { box-shadow: 0 3px 10px -2px oklch(from var(--shc) l c h / 0.28), 0 0 0 6px var(--accent-soft); }
+.rng:focus-visible::-webkit-slider-thumb, .rng:active::-webkit-slider-thumb { box-shadow: var(--raised-neutral), 0 0 0 6px var(--accent-soft); }
+.rng:focus-visible::-moz-range-thumb, .rng:active::-moz-range-thumb { box-shadow: var(--raised-neutral), 0 0 0 6px var(--accent-soft); }
 .rv { color: var(--accent-ink); font-weight: 600; line-height: 1.45; }
 
 /* ---- stepper: a soft track with round buttons and the number between; the number rolls ---- */
@@ -2929,8 +2929,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .trio b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; display: block; }
 .trio span { color: var(--text-2); font-size: 12px; }
 .meter { position: relative; height: 10px; margin: 12px 0 2px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); overflow: visible; }     /* the track is SET-IN, the fill the accent, both fully round */
-.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--m-c, var(--accent)); animation: grow 1s var(--spring) 0.3s backwards; }
-.mfill.warnf { background: var(--danger); }
+.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--m-c, var(--accent)); box-shadow: var(--raised-accent); animation: grow 1s var(--spring) 0.3s backwards; }
+.mfill.warnf { background: var(--danger); box-shadow: var(--raised-danger); }
 .meter > i:not(.mfill) { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text-3); }
 .resbox { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: var(--r-xl); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--sh); transition: transform 0.35s var(--spring), box-shadow 0.35s; }
 .resbox .ring { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); box-shadow: 0 14px 34px -14px var(--ok); transition: transform 0.38s var(--spring), opacity 0.2s; }
@@ -3045,9 +3045,9 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 /* the tick is drawn when the box is checked: a clip that grows from the foot of the short stroke */
 .t-check::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; border-radius: 1px; transform: translate(-50%, -62%) rotate(45deg); clip-path: inset(100% 100% 0 0); transition: clip-path 0.22s var(--ease) 0.05s; border-color: var(--on-accent-mark); }
 .check input::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; border-radius: 1px; transform: translate(-50%, -62%) rotate(45deg); clip-path: inset(100% 100% 0 0); transition: clip-path 0.22s var(--ease) 0.05s; border-color: var(--on-accent-mark); }
-.check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
-.t-check:checked::before { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
-.check input:checked::before { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
+.check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); }
+.t-check:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
+.check input:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
 .check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent-mark); }
 .t-check:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .check input:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
@@ -3747,7 +3747,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 /* app icon (KIT-04, the owner's decision of 11 December 2026): a themed icon, one symbol of the icon set (or the first letter) in the tint of the theme (--ico-bg behind, --ico-fg for the symbol, tokens.css), in one shape. The shape is the one variable --ico-r: a rounded square (0.28) on a desktop, a circle (0.5) where .ico-round is set (the phone) */
 :root { --ico-r: 0.28; }
 .ico-round { --ico-r: 0.5; }
-.ico { --i: 52px; width: var(--i); height: var(--i); display: block; flex: none; border-radius: calc(var(--i) * var(--ico-r)); object-fit: cover; box-shadow: 0 1px 2px var(--sh-3), 0 8px 16px -8px var(--sh-1); }
+.ico { --i: 52px; width: var(--i); height: var(--i); display: block; flex: none; border-radius: calc(var(--i) * var(--ico-r)); object-fit: cover; box-shadow: var(--raised-small); }
 .ico.s { --i: 22px; } .ico.m { --i: 36px; } .ico.l { --i: 64px; }
 
 /* the grid of apps: the search, the favourites, the folders and the tiles. A tile is the icon over its name; a folder is a tile whose face is four icons and whose panel is a popover */
@@ -3761,7 +3761,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .tl > span:last-child { max-width: 100%; overflow-wrap: break-word; }     /* break-word, not anywhere: the minimum width of a tile is its longest word, so a narrow grid never cuts "Calendar" in two (decision 509) */
 .tl:hover, .tl:focus-visible { background: var(--surface-1); }
 .tl .ico { --i: 46px; }
-.ico.fold { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: calc(var(--i) * 0.06); padding: calc(var(--i) * 0.14); background: var(--ico-bg); box-shadow: 0 1px 2px var(--sh-3); }       /* a folder is tinted like the icons (decision 468) */
+.ico.fold { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: calc(var(--i) * 0.06); padding: calc(var(--i) * 0.14); background: var(--ico-bg); box-shadow: var(--raised-small); }       /* a folder is tinted like the icons (decision 468) */
 .ico.fold > .ico { --i: 18px; width: 100%; height: 100%; min-height: 0; border-radius: calc(var(--i) * var(--ico-r)); box-shadow: none; }
 .ico.fold > .ico.themed { font-size: 0.6rem; background: color-mix(in oklab, var(--ico-fg) 14%, var(--ico-bg)); }
 .fo { margin: auto; width: min(252px, calc(100vw - var(--s6, 2rem))); padding: var(--s3) var(--s3) var(--s2); border: 0; border-radius: var(--r-card); background: var(--glass-strong); color: var(--text); box-shadow: var(--glass-edge), var(--sh-3); }
