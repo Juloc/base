@@ -104,7 +104,8 @@ case "$cmd" in
   walk)
     report="$1"; label="$2"; walk="$3"; shift 3            # what follows the walk command are its arguments (dev/demo.sh --walk)
     mkdir -p "$report"; log="$report/${label// /-}.log"; code=0
-    WALK_APP_ARGS="${WALK_APP_ARGS:---desk-demo}" "$walk" "$@" >"$log" 2>&1 || code=$?
+    # WALK_NODESK: an app that leads visits to its desk (DeskOptions.OwnPlaces: the start app with --desk-demo, JulOS) is walked page by page, not as the desk
+    WALK_NODESK="${WALK_NODESK:-1}" WALK_APP_ARGS="${WALK_APP_ARGS:---desk-demo}" "$walk" "$@" >"$log" 2>&1 || code=$?
     pictures="$(sed -n 's/^Pictures: \(.*\) (look at them.*/\1/p' "$log" | tail -n 1)"
     [ -z "$pictures" ] || [ ! -d "$pictures" ] || cp -r "$pictures" "$report/${label// /-}-pictures"
     grade "$report" "$label" "$log" "$code" ;;
