@@ -45,5 +45,9 @@ Components/Notice/Notice.css
 Components/Card/Card.css
 Components/Button/Button.css
 Components/States/States.css
+<<<<<<< HEAD
 Components/TopBar/TopBar.css
 Components/SettingsLayout/SettingsLayout.css
+=======
+Components/HeadField/HeadField.css
+>>>>>>> origin/feat/head-field

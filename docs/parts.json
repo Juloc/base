@@ -4399,6 +4399,80 @@
       ]
     },
     {
+      "name": "HeadField",
+      "folder": "src/Base.Ui/Components/HeadField",
+      "purpose": "A value in the head that is its own field; Note holds its hint and error.",
+      "ids": [
+        "head-field"
+      ],
+      "entries": [
+        {
+          "id": "head-field",
+          "title": "Head field",
+          "group": "Forms",
+          "purpose": "A value in the head that is its own field; Note holds its hint and error."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Autocomplete",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Input",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
+          "name": "Inputmode",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Suffix",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, string start)"
+      ]
+    },
+    {
       "name": "HeroCard",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
