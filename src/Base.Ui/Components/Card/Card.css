@@ -19,5 +19,5 @@
 .card.hero2 { padding: 16px 18px 14px; }
 .els .el > .card, .els .el > .stack > .card { margin: 0; }
 .card.stack { gap: 0; }
-.card.flush:has(> .list) { padding: 8px 18px 10px; overflow: visible; }
+.card.flush:has(> .list) { padding: 8px 18px var(--s2); overflow: visible; }
 .card.flush:has(> .list) > .card-head { padding: 0; }
