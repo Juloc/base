@@ -1,15 +1,4 @@
-/* legacy-late.css: what follows the part files in the old order of legacy.css: the rules the server's markup needs, the catalogue and the airy look laid over all of it (decision 354) with the decisions after it. The order of the files is the cascade; a rule moves to its part (Components/<Name>/<Name>.css) when no equal rule between the two places can tie with it (KIT-07). */
 
-/* ---------- the rules the server's markup needs (pages) ---------- */
-/* =====================================================================
- * The few rules the server's markup needs that ui/base.css (written for the script that built the same markup in the browser) did not have.
- * Everything else about the look is base.css and tokens.css, untouched. Tokens only (COLOR-01): no colour value is written here, and nothing here is script.
- * ===================================================================== */
-
-/* ---------- the head of a phone ----------
- * 0.x let a script give the head its glass once the page had scrolled (.shell-head.scrolled). A page of the server has no such script, so the head would lie see-through over the page's text and the name of the app
- * stood on top of a row. The head is the flat surface with a soft shadow under it (no line, decision 354) from the first byte, scrolled or not: tokens only, no script (PAGE-01). */
-.shell-head { -webkit-user-select: none; user-select: none; background: var(--surface); box-shadow: var(--plate); }     /* the top bar floats as a plate and stays when the page scrolls */
 
 /* ---------- icons from the sprite ----------
  * An icon is <svg><use href="icons.svg#name">: the drawing lives in another document, which the page's rules (.icon .f, .icon.duo .f) cannot reach. The sprite
@@ -229,7 +218,6 @@ body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 
 .card { backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 0; box-shadow: var(--sh); border-radius: var(--r-card); background: var(--glass); padding: var(--pad-card, 8px 18px var(--s2)); margin: 0; transition: transform 0.35s var(--spring), box-shadow 0.35s; }
 :root[data-density="normal"] .card.pad { padding: 11px 16px 13px; }     /* the card with more room follows the density too (--pad-card is the plain card) */
 :root[data-density="compact"] .card.pad { padding: 9px 14px 11px; }
-.ct { display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .tile { -webkit-user-select: none; user-select: none; border: 0; background: var(--glass); box-shadow: var(--sh); transition: box-shadow 0.3s; }
 a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .tile:focus-visible { outline: none; box-shadow: var(--ring); }
@@ -281,7 +269,6 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
 .btn.busy { color: transparent !important; }
-.btn.busy::after { content: ""; position: absolute; inset: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; background: none; transform: none; animation: spin 0.7s linear infinite; }
 .btn.go.busy::after { border-color: var(--on-accent); border-top-color: transparent; }
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 /* the small button of a row of a table or a list (34 px, with the 44 px target around it, MOBILE-01): the look of a chip */
@@ -316,7 +303,8 @@ button.chip:hover { background: var(--btn-fill); color: var(--text); }
 a.chip:hover { background: var(--btn-fill); color: var(--text); }
 a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.chip[aria-pressed="true"], .chip.on { background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
+.chip[aria-pressed="true"] { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
+.chip.on { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
 button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
 a.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
 .chip.add { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--hair-2); }
@@ -339,8 +327,7 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .dot.f { color: var(--cat-6); background: color-mix(in oklab, var(--cat-6) 14%, var(--surface)); }
 .dot.c { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, var(--surface)); }
 .dot.d { color: var(--danger); background: var(--tile-danger); }
-.rn { display: block; overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
-.rm { display: block; overflow: hidden; color: var(--text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+.rm { display: block; overflow: hidden; color: var(--text-2); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; }
 .app-lead { display: block; flex: none; width: 36px; height: 36px; line-height: 0; }
 .app-lead > .ico { --i: 36px; box-shadow: none; }       /* an app as the lead of a row: the app's icon (KIT-04) in the size of a .dot, in the one shape of --ico-r; own class, so the corner rule of the tiles leaves it at the start of the tile */
 .row.danger { background: var(--danger-soft); }
@@ -360,15 +347,15 @@ a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline
 .delrow .rn { color: var(--danger); }
 .row > .chev { flex: none; width: 16px; height: 16px; color: var(--text-3); transition: transform 0.3s var(--spring); }
 a.row:hover > .chev { transform: translateX(3px); }
-.delrow .chev { flex: none; width: 16px; height: 16px; color: var(--text-3); transition: transform 0.3s var(--spring); }
+.delrow .chev { flex: none; color: var(--text-3); transition: transform 0.3s var(--spring); width: 16px; height: 16px; }
 .delrow:hover .chev { transform: translateX(3px); }
 
 /* ---- fields: a soft tint with no edge, the same at rest and in use; only a clear ring shows the focus ---- */
 .field { gap: 6px; }
 .field-label { font-size: 12px; font-weight: 400; color: var(--text-2); padding-inline: 4px; }
-.input, .select, .dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
-.textarea { resize: none; overflow: hidden; field-sizing: content; min-height: 44px; padding: 0 var(--s4); border: 0; background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; padding-block: 12px; border-radius: var(--r-xl); line-height: 1.45; }
-.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { outline: none; background: var(--field); box-shadow: var(--field-focus); }
+.input { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); background: var(--field); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; }
+.input:focus-visible { outline: none; background: var(--field); box-shadow: var(--field-focus); }
+.dd.open .dd-button { border-color: transparent; outline: none; background: var(--field); box-shadow: var(--field-focus); }
 .field.invalid .input { background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .dd-button { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
 .field.invalid .textarea { border-color: var(--danger); background: var(--field-error-fill); box-shadow: var(--field-error); }
@@ -376,7 +363,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 .field.invalid .dd-button:focus-visible { box-shadow: var(--field-error-focus); }
 .field.invalid .textarea:focus-visible { box-shadow: var(--field-error-focus); }
 .field.invalid .input:focus-visible { box-shadow: var(--field-error-focus); }
-.dd-search { background: var(--field); box-shadow: var(--shadow-field); }
 
 /* ---- the slider (class "rng", kit.js keeps --p, the share in percent): the filled part is the colour (without the script the bar is the soft track); the knob is white with a soft shadow of the colour and a slight dent
  * in its centre; at rest and in use it looks the same, only a soft ring in the colour shows the focus on the knob ---- */
@@ -427,7 +413,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .switch input:checked:focus-visible + .sw { box-shadow: var(--field-focus); }
 
 /* ---- segmented choice (.mini) with a thumb that slides to the chosen part: the thumb is a span in the markup and CSS moves it (:has), so it needs no script; capsule and tab bar share the track ---- */
-.mini, .tabbar, .capsule { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
+.mini, .tabbar { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
+.capsule { max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
 .mini > label { position: relative; z-index: 1; display: block; }
 .mini > label > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .capsule-item, .tabbar-item { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-height: 0; padding: 0 var(--s2); border-radius: var(--r-btn); background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; text-decoration: none; user-select: none; transition: color 0.15s; }
@@ -500,12 +487,14 @@ a.row:hover > .chev { transform: translateX(3px); }
 .lines path { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 /* ---- the pill of a phone: one floating box above the gesture bar, the places as round icon buttons, the current one the colour itself; the "+" and "⋯" of the page at its end ---- */
-.pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: var(--r-btn); background: var(--plate-fill); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }     /* a floating plate */
+/* the phone's pill: the current place is a capsule centred inside the pill (it sat higher) */
+.pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; gap: 4px; border: 0; border-radius: var(--r-btn); background: var(--plate-fill); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); align-items: center; padding: 7px; box-sizing: border-box; }     /* a floating plate */
 .pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; display: flex; }
 /* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
 @media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { -webkit-user-select: none; user-select: none; height: auto; }
-.tabs-scroll { height: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--slot, 64px), 1fr); gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 64 px (--slot: Dock.js widens all of them to the longest name): a short menu spreads out, a long one swipes */
+/* the soft edges of the row: static masks (nothing runs on scroll); the row has room at both ends (the padding of .tabs-scroll > a), so the first and the last place are clear of them */
+.tabs-scroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; height: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--slot, 64px), 1fr); gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 64 px (--slot: Dock.js widens all of them to the longest name): a short menu spreads out, a long one swipes */
 .pill .tab:active, .pill > a:active { transform: translateY(1px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
 .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -515,17 +504,16 @@ a.row:hover > .chev { transform: translateX(3px); }
 .pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
 /* ---- the side menu of a wide screen: a card the height of the page, the mark of the app, the places as soft rows ---- */
-.brand { display: flex; align-items: center; gap: var(--s2); min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.45; }
+.brand { color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); display: flex; align-items: center; gap: var(--s2); min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.45; }
 .brand b { font-weight: 700; }
 .btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--accent-ink); box-shadow: var(--raised); line-height: 1.45; }
 .btile .icon { width: 16px; height: 16px; }
 .nav { gap: 4px; }
-.nav-item { height: 42px; min-height: 0; padding: 0 12px; gap: 12px; border-radius: var(--r-btn); color: var(--text-2); font-size: inherit; font-weight: 500; transition: background 0.25s, color 0.25s; line-height: 1.45; }
 .nav-item .icon { width: 16px; height: 16px; }
 .nav-item:hover { background: var(--accent-soft); color: var(--text); }
 .nav-item[aria-current="page"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }     /* the chosen place is a white key on the set-in list */
 .nav-item[aria-current="page"]:hover { background: var(--key-fill); color: var(--accent-ink); }
-.nav-foot { border-top: 0; }
+.nav-foot { padding-top: var(--s2); border-top: 0; }
 @media (min-width: 900px) {
   .side { border: 0; background: var(--side-fill); box-shadow: inset -1px 0 0 var(--side-edge); padding: 22px 14px; gap: 4px; }
 }
@@ -533,8 +521,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* ---- the sheet (a dialog): a solid surface lifted on a soft glow, a small handle, the title as a question, the buttons side by side ---- */
 .sheet { border: 0; border-radius: calc(30px * var(--r-k)) calc(30px * var(--r-k)) 0 0; background: var(--surface); box-shadow: var(--shadow-float); }
 .sheet::before { left: 50%; top: 8px; margin-left: -16px; content: ""; position: static; display: block; flex: none; width: 40px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: var(--hair-2); opacity: 1; }
-.sheet-head { padding: var(--s2) 14px 0 22px; }
-.sheet-title { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; }
 .sheet-body { padding: 8px 22px 6px; }       /* the room under the last field: the body scrolls, so it clips what sticks out (the focus ring and the lower edge of a field were cut off, decision 417) */
 .sheet-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; padding: 18px 22px 28px; border: 0; }
 .sheet-foot-start, .sheet-foot-end { display: contents; }
@@ -562,15 +548,13 @@ a.row:hover > .chev { transform: translateX(3px); }
 .selection-bar { -webkit-user-select: none; user-select: none; border: 0; }
 .menu { -webkit-user-select: none; user-select: none; border: 0; }
 .dd-option.active { background: var(--accent-soft); }
-.nav-badge.dot { box-shadow: 0 0 0 2px var(--surface); }
 
 /* ---- bars and tracks that must show: the empty part is a soft tint of the colour ---- */
 .steps i { background: var(--track); }
-.dial { background: conic-gradient(var(--ring-c) calc(var(--ring-p) * 1%), var(--track) 0); }
 .drop { border: 0; background: var(--accent-soft); box-shadow: none; }
-.drop.over { background: color-mix(in oklab, var(--accent-ink) 20%, transparent); }
+.drop.over { border-color: var(--accent-ink); background: var(--accent-soft); background: color-mix(in oklab, var(--accent-ink) 20%, transparent); }
 .timeline-item::before { content: ""; position: absolute; left: 17px; top: 36px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--track); }
-.brand-img, .empty-mark, .state-mark, .drop-mark, .text-step-n, .timeline-node, .tile-lead, .auth-target { background: var(--tile); }
+.brand-img { background: var(--tile); }
 .tile-lead.danger { background: var(--tile-danger); color: var(--danger); }
 .avatar { background: var(--tile); color: var(--accent-ink); }
 .avatar.av-image { overflow: hidden; background: var(--surface-2); }
@@ -619,24 +603,24 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }
 .row:hover .dot { transform: scale(1.05); }
 .pill.inline .shell-tabs { display: block; flex: 0 1 auto; }
-.pill .shell-tabs { flex: 0 1 auto; }
+.pill .shell-tabs { flex: 0 1 auto; min-width: 0; align-items: center; }
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
-.btn, .rm, .kv, .bt, .block, .field-hint { line-height: 1.45; }
+.kv, .bt, .block, .field-hint { line-height: 1.45; }
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { flex: 1 1 auto; min-width: 0; display: block; }
-.rn { line-height: 1.45; display: block; }
+.rn { overflow: hidden; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; line-height: 1.45; display: block; }
 .switch.reverse { flex-direction: row; }
 .switch .sw { order: 2; }
 .switch { -webkit-user-select: none; user-select: none; justify-content: space-between; transition: background 0.25s, transform 0.3s var(--spring); }
 .switch-text > span:first-child { display: block; overflow-wrap: anywhere; }     /* the title of a switch wraps on a phone, it is never cut with dots (Pages B-01) */
 .field > .step { align-self: flex-start; }
 .step > .btn.icon-only, .step > .btn.ghost { color: var(--accent-ink); }
-.side { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.side { -webkit-user-select: none; user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
 .sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
 .sheet-head { -webkit-user-select: none; user-select: none; padding-top: 12px; }
-.ct { line-height: 1.45; flex: 0 1 auto; }
+.ct { min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.45; flex: 0 1 auto; }
 .card-head > .ct { flex: 1 1 auto; }
 .pill .tab-pill { width: 20px; height: 20px; }
 /* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
@@ -644,7 +628,8 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .pill .tab > span:last-child { white-space: nowrap; position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
 .switch-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; gap: 0; }
 @media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); border-radius: calc(28px * var(--r-k)); animation: pop 0.45s var(--spring); } }
-.chip.add:hover, a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
+a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
+.chip.add:hover { background: transparent; color: var(--text-2); transform: none; }
 .chip.on:active { transform: scale(0.9); }
 .step > .btn.btn { background: var(--btn-fill); box-shadow: var(--shadow-btn); transform: none; }
 .step > .btn.btn:hover { background: var(--btn-fill); box-shadow: var(--shadow-btn); }
@@ -657,11 +642,15 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 }
 
 :root[data-scheme="dark"] :is(.card, .delrow, .resbox, .block, .side) { backdrop-filter: none; -webkit-backdrop-filter: none; }
-.textarea, .dd-search { background: var(--field); }
+.textarea { width: 100%; color: var(--text); resize: none; overflow: hidden; field-sizing: content; min-height: 44px; padding: 0 var(--s4); border: 0; box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; padding-block: 12px; border-radius: var(--r-xl); line-height: 1.45; background: var(--field); }
 .input { line-height: 1.45; background: var(--field); }
-.dd-button { line-height: 1.45; background: var(--field); }
-.select { line-height: 1.45; background: var(--field); }
-.input:focus-visible, .select:focus-visible, .textarea:focus-visible, .dd-button:focus-visible, .dd.open .dd-button { background: var(--field); }
+.dd-button { min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
+/* the old native select, kept for markup written by hand; field({ type: 'select' }) makes a dropdown() instead */
+.select { width: 100%; color: var(--text); appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808590' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--r-btn); box-shadow: var(--shadow-field); font-size: inherit; font-weight: 400; transition: box-shadow 0.25s, background 0.25s; line-height: 1.45; background: var(--field); }
+.input:focus-visible, .dd.open .dd-button { background: var(--field); }
+.dd-button:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
+.textarea:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
+.select:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 
 /* the buttons of a sheet may wrap a long name; the handle shows on a phone, also on a sheet that is a page; the examples of the demo stand in a card like the reference's elements */
 .sheet-foot .btn { flex: none; width: 100%; min-width: 0; padding-inline: 16px; height: auto; min-height: 52px; padding-block: 8px; white-space: normal; text-align: center; line-height: 1.25; }
@@ -674,7 +663,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 
 /* ---- the markup of the Family Design page itself (Kit/demo.html, "Reference parts"): its icon classes, its rows of settings (.lv), its fields (.fld), a switch that is a button, a segmented choice of buttons, the approval sheet (.who, .ask, .tool, .say, .acts) ---- */
 svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic, .delrow .chev { width: 16px; height: 16px; }
+svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic { width: 16px; height: 16px; }
 .pill .ic { width: 20px; height: 20px; }
 .resbox .ring .ic { width: 30px; height: 30px; stroke-width: 2.4; }
 .elrow { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -1273,13 +1262,9 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
   .sheet-foot:is(:has(> :nth-child(4)), :has(> .sheet-foot-end > :nth-child(4)), :has(> .sheet-foot-start > :nth-child(1)):has(> .sheet-foot-end > :nth-child(3)), :has(> .sheet-foot-start > :nth-child(2)):has(> .sheet-foot-end > :nth-child(2)), :has(> .sheet-foot-start > :nth-child(3)):has(> .sheet-foot-end > :nth-child(1)), :has(.btn-split)) .btn-split { flex: 1 0 auto; width: auto; min-width: min-content; padding-inline: 0; }
   .btn-split > .btn:first-child, .split-pop > .btn { white-space: nowrap; }
 }
-
-/* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
-.split-pop { left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
 .btn-split.below > .split-pop { flex-direction: column; bottom: auto; top: 100%; }
 /* a button of a sheet's foot never breaks a word into letters, also in a narrow sheet: its columns are at least as wide as "Abbrechen" with its icon, so a narrow foot has one column (decision 368) */
 .sheet-foot .btn { overflow-wrap: normal; word-break: normal; min-width: min-content; }
-@media (max-width: 599px) { .sheet-foot { grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); } }
 
 /* workspace (PAGE-01): the first state a desktop, a remote picture, a terminal or a file explorer shows without script; the script takes the element over */
 .workspace { display: flex; flex-direction: column; gap: var(--s4); }
@@ -2031,11 +2016,6 @@ a.notice-title:hover { text-decoration: underline; }
 b-notify.toasts { display: flex; }
 .toast b { font-weight: 650; }
 .toast-demo .toast.hint { animation: none; width: 100%; max-width: 440px; }
-
-
-/* ---------- decision 423: one way back, the person is a link to the settings, the bell in the head, the sign-out last (UI-RULES B3 to B7, D5) ---------- */
-.person-button { color: inherit; text-decoration: none; }
-.person { -webkit-user-select: none; user-select: none; color: inherit; text-decoration: none; }
 /* the first line of the settings menu is the way back ("‹ app name"), the last the sign-out; both are rows of the menu, so they share its left edge (A5) */
 .nav-settings .nav-back { margin-bottom: var(--s2); }
 .nav-settings form { display: block; margin-top: var(--s4); }
@@ -2069,7 +2049,7 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* on a wide screen the page has no bar: the side list carries the app, the head of the page the title (and the way back) */
   /* a wide screen has no bar, but the bell stands at the top right of the page head, as on the phone (B7): the head is a slim row that holds only the bell */
     .shell-head { display: flex; justify-content: flex-end; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
-  .shell-main { padding-top: var(--s5); }
+  .shell-main { padding-inline: var(--s6); padding-bottom: var(--s6); padding-top: var(--s5); }
   .shell-main .page-head { min-height: var(--touch); padding-right: calc(var(--touch) + var(--s2)); }
   .shell-main:not(:has(.page-head)) { padding-right: calc(var(--s6) + var(--touch)); }
   /* the guided-setup banner stands above the page head, in the bell's row: it keeps the same room at its right as the head does */
@@ -2144,10 +2124,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .pill:has(.shell-tabs):not(.inline) { width: min(calc(100vw - 24px), 440px); }
   .pill .shell-tabs { flex: 1 1 auto; }
 }
-
-/* ---- decision 480: toasts, switch hints, the room under the bar ---- */
-/* a toast is a solid surface with the text colour of the page turned over (always readable, light and dark); a menu or a popover never grows past the screen (A05) */
-.toast { -webkit-user-select: none; user-select: none; opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .toast .toast-text, .toast .icon { color: inherit; }
 .menu-wrap > .menu { max-width: calc(100vw - 16px); }
 /* A13: the hint under a switch is read whole, it wraps */
@@ -2172,7 +2148,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; bac
   /* the bar carries the title on a phone (it is the page's title there); the card keeps its heading for a screen reader only */
   .sheet.as-page > .sheet-head > .sheet-title { position: absolute; width: 0; height: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* K16, A19: the foot is ONE row: the other actions (Delete) as icon buttons first, then Cancel, the main button last; the name of an icon button stays for a screen reader */
-  .sheet-foot { display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
+  .sheet-foot { grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
   .sheet-foot-start { display: flex; gap: var(--s2); flex: none; }
   .sheet-foot-start .btn:has(> .icon) { flex: none; width: var(--touch); padding: 0; gap: 0; font-size: 0; }
   .sheet-foot-start .btn:has(> .icon) > .icon { font-size: 1rem; }
@@ -2183,9 +2159,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; bac
 .sheet.as-page:not(.cat-demo *) { animation: none; }
 .sheet.as-page { animation: none; }
 .sheet.as-page::before { content: none; display: none; }
-
-/* ---- decision 482: neighbouring options never touch: a gap of 2 px above and below each (a margin, so the hover and selected fill stays inside) ---- */
-.dd-option { margin-block: calc(var(--s1) / 2); }
 
 /* ---- decision 490 (K16, A19): the foot of a dialog is ONE row on every width: Delete set apart at the left, then Cancel, the main button last at the right ---- */
 @media (min-width: 600px) {
@@ -2282,7 +2255,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 
 /* ---------- 3. Tap targets (A21, K14): at least 40 px, 44 on a touch screen or a narrow window. Dense rows of a wide table keep their small drawn icon and get the hit area from a pseudo element. ---------- */
 .btn.sm { min-height: 40px; height: 40px; min-width: 40px; }
-.chip { min-height: 40px; height: 40px; }
+.chip { min-height: 40px; height: 40px; line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
 .step > button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }     /* the month and period arrows (30 px before) */
 .step > .btn { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
 .mini > button { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; min-height: 40px; height: 40px; }
@@ -2290,7 +2263,8 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 .tabbar-item { line-height: 1.45; flex: 1 1 auto; padding: 0 var(--s4); min-height: 40px; height: 40px; font-weight: 560; }
 .t-sort { display: inline-flex; align-items: center; min-height: 40px; margin-block: calc(-1 * var(--s3)); }     /* the header link: drawn as it was, 40 px to press, no taller header */
 input[type="color"] { min-height: 40px; }
-.t-fold, .t-fold-gap { min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
+.t-fold { min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
+.t-fold-gap { flex: none; min-width: 40px; width: 40px; height: 40px; margin-right: 0; }
 .t-switch-btn::after { content: ""; position: absolute; inset: -12px -4px; }
 @media (pointer: coarse), (max-width: 899px) {
   .btn.sm.icon-only { width: var(--touch); }
@@ -2363,24 +2337,19 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.pw-eye:not([aria-pressed="true"]) > .icon.pw-off, .btn.pw-eye[aria-pressed="true"] > .icon.pw-on { display: none; }
 :is(.btn, .chip, .tab, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
-.chip { line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
 .chip-x { display: inline-grid; place-items: center; }
 
 .add-bar .plus { display: inline-grid; place-items: center; width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
-.tab, .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
+.tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
 .menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: calc(var(--s1) / 2); font-weight: 560; }
-.btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .chip.add:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
+.btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
 .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
-
-/* the phone's pill: the current place is a capsule centred inside the pill (it sat higher) */
-.pill { align-items: center; padding: 7px; box-sizing: border-box; }
 .pill .tabs-scroll { align-items: center; }
-.pill .shell-tabs { min-width: 0; align-items: center; }
 .pill .tab, .pill > a { box-sizing: border-box; align-self: center; margin: 0; }
 .pill .tab[aria-current="page"], .pill > a.on { border: 0; }
 

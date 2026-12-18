@@ -26,15 +26,15 @@
 .badge::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .badge.wait::before { animation: breathe 1.8s ease-in-out infinite; box-shadow: 0 0 8px currentColor; }
 .badge.danger::before { box-shadow: 0 0 8px currentColor; }
-.badge.gone { background-color: var(--amber-soft); color: var(--amber); }
 .badge.no { background-color: var(--accent-soft); color: var(--text-2); box-shadow: none; }
 .badge.no::before { opacity: 0.5; }
 .badge:has(.icon)::before, .t-sub-m .badge::before, .badge.cat-soft::before { display: none; }
 /* a state tag is strong, with a slight shadow in its own colour (the owner, 9 Dec: "the colours must be stronger, maybe a minimally coloured shadow"; decision 437) */
 .badge.ok { background-color: color-mix(in oklab, var(--ok) 24%, transparent); color: var(--ok); }
-.badge.danger, .badge.fail { background-color: color-mix(in oklab, var(--danger) 22%, transparent); }
+.badge.danger { background-color: color-mix(in oklab, var(--danger) 22%, transparent); }
+.badge.fail { background-color: color-mix(in oklab, var(--danger) 22%, transparent); color: var(--on-danger-soft); }
 .badge.warn { background-color: color-mix(in oklab, var(--warn) 26%, transparent); color: var(--on-warn-soft); }
-.badge.gone { background-color: color-mix(in oklab, var(--amber) 24%, transparent); color: var(--amber); }
+.badge.gone { background-color: var(--amber-soft); background-color: color-mix(in oklab, var(--amber) 24%, transparent); color: var(--amber); }
 .badge.wait, .badge.accent { background-color: color-mix(in oklab, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
 .t-sub-m .badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: none; }     /* the second line of a phone row is plain coloured text */
 .t-sub-m .badge.wait, .t-sub-m .badge.ok, .t-sub-m .badge.gone { background-color: transparent; }
@@ -50,6 +50,6 @@
 .badge.fixed { box-sizing: border-box; width: 9rem; max-width: 100%; justify-content: center; overflow: hidden; }     /* one width wide enough for the longest word of a state column ("Fehlgeschlagen"); a longer word is cut, never wrapped, never wider (UI-06, UI-08) */
 @container t-table (max-width: 799px) { .t-sub-m .badge.fixed { width: auto; } }     /* the second line of a phone row is plain text: no room kept for a column */
 /* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
-.badge.danger, .badge.fail, .badge.countdown.danger { color: var(--on-danger-soft); }
+.badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }
 .t-sub-m .badge.danger { background-color: transparent; color: var(--on-danger-soft); }
 .badge.info { background: var(--info-soft); color: var(--on-info-soft); }

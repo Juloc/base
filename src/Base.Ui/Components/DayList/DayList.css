@@ -18,7 +18,7 @@ a.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 
 .day-more .btn { max-width: 24rem; }
 
 /* choosing several rows: a plain check box in every row; the actions stand under the list */
-.day-tools { display: none; }
+.day-tools { justify-content: flex-end; margin-bottom: var(--s2); display: none; }
 [data-select-for] { display: none; }                         /* the select button of a page's action bar needs script, as the list's own */
 .day-item.sel { display: flex; align-items: center; }
 .day-item.sel > .day-row { flex: 1 1 auto; width: auto; min-width: 0; }

@@ -1,35 +1,35 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=177
-extra_definitions=213
+selectors_defined_more_than_once=134
+extra_definitions=154
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
-# 4x .chip
 # 4x .sheet.as-page
 # 4x :root
-# 3x .btn
 # 3x .btn.busy
 # 3x .btn.sm
-# 3x .capsule
 # 3x .capsule-item
-# 3x .ct
-# 3x .dd-button
-# 3x .dd-button:focus-visible
-# 3x .dd-search
-# 3x .dd.open .dd-button
+# 3x .chip
 # 3x .field-hint
 # 3x .field-label
 # 3x .input
 # 3x .input:focus-visible
-# 3x .nav-item
-# 3x .pill
-# 3x .select
-# 3x .select:focus-visible
-# 3x .sheet-head
-# 3x .side
 # 3x .step > button
 # 3x .switch
 # 3x .tabbar
 # 3x .tabbar-item
-# 3x .textarea
-# 3x .textarea:focus-visible
 # 3x @media (min-width: 600px) { .sheet-foot
+# 3x @media (min-width: 900px) { .action-bar
+# 3x @media (min-width: 900px) { .float-bar
+# 3x @media (min-width: 900px) { .selection-bar
+# 2x .action-bar
+# 2x .add-bar .plus
+# 2x .avatar
+# 2x .badge.danger
+# 2x .bars i
+# 2x .block
+# 2x .bt
+# 2x .btile .icon
+# 2x .btn
+# 2x .btn-split > .btn:first-child
+# 2x .btn-split > .split-more
+# 2x .btn.dgo
