@@ -2935,7 +2935,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 /* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
 @media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { height: auto; }
-.tabs-scroll { height: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(64px, 1fr); gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 64 px: a short menu spreads out, a long one swipes */
+.tabs-scroll { height: auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--slot, 64px), 1fr); gap: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }     /* equal slots, at least 64 px (--slot: Dock.js widens all of them to the longest name): a short menu spreads out, a long one swipes */
 .pill .tab, .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); }
 .pill .tab:active, .pill > a:active { transform: translateY(1px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
