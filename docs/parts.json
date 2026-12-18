@@ -3479,7 +3479,7 @@
     },
     {
       "name": "Facts",
-      "folder": "src/Base.Ui/Components/KitParts",
+      "folder": "src/Base.Ui/Components/ItemPage",
       "purpose": "A list of facts: the name at the left and the value at the right, as the page of a person shows them.",
       "ids": [
         "facts"
@@ -4572,6 +4572,80 @@
       ]
     },
     {
+      "name": "HeadField",
+      "folder": "src/Base.Ui/Components/HeadField",
+      "purpose": "A value in the head that is its own field; Note holds its hint and error.",
+      "ids": [
+        "head-field"
+      ],
+      "entries": [
+        {
+          "id": "head-field",
+          "title": "Head field",
+          "group": "Forms",
+          "purpose": "A value in the head that is its own field; Note holds its hint and error."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Autocomplete",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FormId",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HintKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Input",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
+          "name": "Inputmode",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLength",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Note",
+          "type": "IComponent",
+          "access": "get"
+        },
+        {
+          "name": "Required",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Suffix",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string name, string labelKey, FormState state, string start)"
+      ]
+    },
+    {
       "name": "HeroCard",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "The big card of the numbers: a tag and a line over the strip of numbers (one to four, a number may be a link) and a meter under it with a threshold mark.",
@@ -4991,6 +5065,119 @@
       ]
     },
     {
+      "name": "ItemBody",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…",
+      "ids": [
+        "item-page"
+      ],
+      "entries": [
+        {
+          "id": "item-page",
+          "title": "Item page",
+          "group": "Frame",
+          "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ItemSpec spec)"
+      ]
+    },
+    {
+      "name": "ItemPage<>",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…",
+      "ids": [
+        "item-page"
+      ],
+      "entries": [
+        {
+          "id": "item-page",
+          "title": "Item page",
+          "group": "Frame",
+          "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ItemSpec",
+      "folder": "src/Base.Ui/Components/ItemPage",
+      "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…",
+      "ids": [
+        "item-page"
+      ],
+      "entries": [
+        {
+          "id": "item-page",
+          "title": "Item page",
+          "group": "Frame",
+          "purpose": "The body of an ItemPage (decision 812): the page derives from ItemPage<T> and gives an ItemSpec: a head with an End and an Under slot, facts, sections, the act…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "IReadOnlyList<ItemAction>",
+          "access": "init"
+        },
+        {
+          "name": "BackHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Delete",
+          "type": "ItemDelete",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "IReadOnlyList<ItemFact>",
+          "access": "init"
+        },
+        {
+          "name": "Head",
+          "type": "ItemHead",
+          "access": "init"
+        },
+        {
+          "name": "Place",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sections",
+          "type": "IReadOnlyList<ItemSection>",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleText",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
       "name": "JobEvent",
       "folder": "src/Base.Ui/Components/JobPanel",
       "purpose": "A job with steps that survives a restart (JobPanel with a StepJobView, decision 785): the steps with their state, ONE bar from the real part-progress of the st…",
@@ -5378,6 +5565,50 @@
       ]
     },
     {
+      "name": "ListBody<>",
+      "folder": "src/Base.Ui/Components/ListPage",
+      "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…",
+      "ids": [
+        "list-page"
+      ],
+      "entries": [
+        {
+          "id": "list-page",
+          "title": "List page",
+          "group": "Lists",
+          "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ListSpec<T> spec)"
+      ]
+    },
+    {
+      "name": "ListPage<>",
+      "folder": "src/Base.Ui/Components/ListPage",
+      "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…",
+      "ids": [
+        "list-page"
+      ],
+      "entries": [
+        {
+          "id": "list-page",
+          "title": "List page",
+          "group": "Lists",
+          "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "ListRow",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "A row is a round tile (Lead), a name, a second line, what stands under them (Extra: a meter) and the tags at the right (a tag and a button go under the text on…",
@@ -5416,6 +5647,100 @@
       ],
       "constructors": [
         "(IComponent lead, IComponent title, IComponent sub, IComponent[] end)"
+      ]
+    },
+    {
+      "name": "ListSpec<>",
+      "folder": "src/Base.Ui/Components/ListPage",
+      "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…",
+      "ids": [
+        "list-page"
+      ],
+      "entries": [
+        {
+          "id": "list-page",
+          "title": "List page",
+          "group": "Lists",
+          "purpose": "The body of a ListPage (decision 812): the page derives from ListPage<T> and gives a ListSpec: title, ONE main action, the bar, filter chips with counts, rows…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Above",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Action",
+          "type": "ListAction",
+          "access": "init"
+        },
+        {
+          "name": "Bar",
+          "type": "ListBar",
+          "access": "init"
+        },
+        {
+          "name": "Body",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "Empty",
+          "type": "ListEmpty",
+          "access": "init"
+        },
+        {
+          "name": "Filters",
+          "type": "IReadOnlyList<CountChip>",
+          "access": "init"
+        },
+        {
+          "name": "FiltersLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "HeadHidden",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Items",
+          "type": "IReadOnlyList<T>",
+          "access": "init"
+        },
+        {
+          "name": "Next",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Rows",
+          "type": "ListRowSpec<T>",
+          "access": "init"
+        },
+        {
+          "name": "Selection",
+          "type": "TableSelection<T>",
+          "access": "init"
+        },
+        {
+          "name": "SubKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "()"
       ]
     },
     {
@@ -7776,6 +8101,29 @@
       ],
       "constructors": [
         "(string titleKey, IReadOnlyList<SettingField> fields, IReadOnlyDictionary<string, string> stored, FormState state, string action)"
+      ]
+    },
+    {
+      "name": "SettingsLayout",
+      "folder": "src/Base.Ui",
+      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
+      "ids": [
+        "settings-layout"
+      ],
+      "entries": [
+        {
+          "id": "settings-layout",
+          "title": "Settings layout",
+          "group": "Frame",
+          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent section)"
       ]
     },
     {
