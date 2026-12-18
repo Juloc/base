@@ -53,6 +53,7 @@ filter-chips-with-counts
 flash
 folding-card
 foot-bar-of-a-step-flow
+form-dialog
 form-with-fields
 grouped-list
 head-field
