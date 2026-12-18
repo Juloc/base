@@ -4263,7 +4263,7 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
   .top-acts .page-more-btn { display: inline-grid; }
   :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: auto; height: auto; min-height: var(--control-h); padding: 0 18px 0 14px; border-radius: var(--r-btn); }
   .btn.top-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
-  .menu.act-menu[popover] { top: calc(var(--head-h) + var(--s1)); bottom: auto; left: auto; right: var(--s6); min-width: 200px; }
+  .menu.act-menu[popover] { top: calc(var(--s4) + var(--bar-h) + var(--s2)); bottom: auto; left: auto; right: var(--s6); min-width: 200px; }
   .page-acts .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s5)); }
   .action-bar.sel-only { display: flex; }
   .action-bar.sel-only:not(.selecting) { display: none; }

@@ -14,7 +14,7 @@
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .head-brand .btile { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { display: block; flex: 1 1 0; order: 3; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.shell-title, .head-brand) { order: 1; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { order: 5; display: grid; width: calc(var(--touch) - 2px); height: calc(var(--touch) - 2px); }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { order: 6; display: grid; width: calc(var(--touch) - 2px); height: calc(var(--touch) - 2px); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 42px; height: 42px; font-size: var(--text-m); }
   body:has(.list-bar-search) .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { order: 2; display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; max-width: 380px; min-height: 46px; padding: 0 var(--s4); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); color: var(--text-3); text-decoration: none; font: 400 var(--text-m)/1.2 var(--font); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find .icon { width: 18px; height: 18px; flex: none; }
@@ -25,6 +25,11 @@
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head { padding-right: 0; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main:not(:has(.page-head)) { padding-right: var(--s6); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main > .setup-banner { margin-right: 0; }
+  /* the page's actions are icon buttons in the bar, between the search and the avatar (the main action as an icon with its name as a tooltip and for a screen reader, the others behind the "⋮"); the page's head does not repeat them */
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts { order: 5; display: flex; margin-left: 0; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; padding: 0; border-radius: 50%; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head > .page-acts, .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head.acts-only { display: none; }
   /* the bar carries the title: the page does not write it again (its sub line and its actions stay, as on a phone) */
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
@@ -32,6 +37,10 @@
   .foot-menu .menu-item.phone-only { display: none; }
 }
 @media (max-width: 899px) {
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; width: 40px; height: 40px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
+  /* the title has the room first: the icons stay 40 px, the title is 17 px and may wrap to a second line before it is cut */
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 0 0 0; }
 }
