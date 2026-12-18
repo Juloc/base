@@ -149,6 +149,7 @@ Process? browser = null;
 try
 {
     string? endpoint = null;
+    var said = new ConcurrentQueue<string>();        // what Chromium wrote on its error stream, the last lines shown when it opens no port
     foreach (var sandbox in new[] { true, false })
     {
         Directory.CreateDirectory(profile);
@@ -158,10 +159,11 @@ try
         // inside a container Chromium cannot build its sandbox; the walkthrough only opens the own app on this machine
         if (!sandbox) { start.ArgumentList.Add("--no-sandbox"); Console.WriteLine("note: Chromium started without its sandbox (it did not start with it)"); }
         browser = Process.Start(start) ?? throw new InvalidOperationException("Chromium did not start: " + chrome);
-        browser.ErrorDataReceived += (_, _) => { }; browser.OutputDataReceived += (_, _) => { };
+        browser.ErrorDataReceived += (_, e) => { if (e.Data is { Length: > 0 } l) { said.Enqueue(l); while (said.Count > 12) said.TryDequeue(out _); } }; browser.OutputDataReceived += (_, _) => { };
         browser.BeginErrorReadLine(); browser.BeginOutputReadLine();
         var port = Path.Combine(profile, "DevToolsActivePort");
-        for (var i = 0; i < 150 && !File.Exists(port) && !browser.HasExited; i++) await Task.Delay(100);
+        // up to 30 s: a runner busy with the build and the flows of the same job was seen to need more than the 15 s it had
+        for (var i = 0; i < 300 && !File.Exists(port) && !browser.HasExited; i++) await Task.Delay(100);
         if (File.Exists(port))
         {
             await Task.Delay(100);
@@ -172,7 +174,7 @@ try
         try { browser.Kill(true); } catch (InvalidOperationException) { }
         try { Directory.Delete(profile, true); } catch (IOException) { }
     }
-    if (endpoint is null) { Console.Error.WriteLine("Chromium did not open its DevTools port: " + chrome); return 2; }
+    if (endpoint is null) { Console.Error.WriteLine("Chromium did not open its DevTools port: " + chrome + (said.IsEmpty ? "" : "\n  it said: " + string.Join("\n  ", said))); return 2; }
 
     using var cdp = new Cdp();
     await cdp.ConnectAsync(endpoint);
@@ -234,8 +236,9 @@ try
         }
     };
     foreach (var domain in new[] { "Page", "Runtime", "Network", "Log" }) await cdp.Send(domain + ".enable");
-    // the app's worker (/sw.js) fetches a page itself once it controls the tab, past the Fetch domain of the tab: with WALK_NODESK the tab bypasses it, so every visit is marked
-    if (keepPages) await cdp.Send("Network.setBypassServiceWorker", new JsonObject { ["bypass"] = true });
+    // the app's worker (/sw.js) would fetch a page itself once it controls the tab, past the Fetch domain of the tab: with WALK_NODESK it is not registered in this tab
+    // (its registration is refused as on a browser without workers, which pwa.js allows), so every visit is marked; bypassing it instead hung the browser
+    if (keepPages) await cdp.Send("Page.addScriptToEvaluateOnNewDocument", new JsonObject { ["source"] = "if (window.ServiceWorkerContainer) ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error('no worker in the walkthrough'));" });
     await FetchOff();
     // WALK_SLOWNET=<ms>: every request takes that long more and nothing is cached, as on a cold browser on a slow line (to see what moves while files arrive)
     if (int.TryParse(Environment.GetEnvironmentVariable("WALK_SLOWNET"), out var slowMs) && slowMs > 0)
