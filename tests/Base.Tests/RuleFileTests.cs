@@ -449,6 +449,21 @@ public partial class RuleFileTests
     }
 
     [Fact]
+    public void The_dark_dialog_foot_follows_the_radius_the_dark_account_table_sits_flat_and_the_phone_action_bar_example_wraps()
+    {
+        // 1. the dark fill of a dialog's foot was a square strip that stuck out of the rounded lower corners: in both dark forms (the system scheme and the chosen one) the foot takes the dialog's radius
+        var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        Assert.True(Regex.Matches(styles, @"[^{}]*\.sheet\.as-page \.sheet-foot\s*\{[^}]*border-end-start-radius:\s*inherit;[^}]*border-end-end-radius:\s*inherit;").Select(m => m.Value).ToList() is var found && found.Any(v => v.Contains("[data-scheme=\"dark\"]")) && found.Any(v => v.Contains(":not([data-scheme=\"light\"])")),
+            "a dialog foot in dark takes the radius of the dialog (both dark forms)");
+        // 2. a table in a flush card (the security history of the account) overlapped the plate's edge in dark: its own panel is transparent, flat and square there
+        Assert.True(Regex.Matches(styles, @"[^{}]*\.card\.flush > \.panel\.table-panel\s*\{[^}]*background:\s*transparent;[^}]*box-shadow:\s*none;[^}]*border-radius:\s*0;").Select(m => m.Value).ToList() is var found2 && found2.Any(v => v.Contains("[data-scheme=\"dark\"]")) && found2.Any(v => v.Contains(":not([data-scheme=\"light\"])")),
+            "the table panel in a flush card is flat in dark (both dark forms)");
+        // 3. the action bar example of the catalogue, in its small box on a phone, wrapped its text into a one-letter column: it wraps and the text has a basis
+        Assert.Matches(@"@media \(max-width: 599px\)\s*\{[^{}]*\.cat-demo \.action-bar\s*\{\s*flex-wrap:\s*wrap;", styles);
+        Assert.Matches(@"@media \(max-width: 599px\)\s*\{[^@]*\.cat-demo \.action-bar \.action-bar-text\s*\{\s*flex:\s*1 1 12rem;", styles);
+    }
+
+    [Fact]
     public void The_look_has_motion_that_never_moves_a_card_and_respects_reduced_motion()
     {
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
