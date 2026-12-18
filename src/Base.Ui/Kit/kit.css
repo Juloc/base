@@ -2554,6 +2554,8 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
  * The origin of the app that asks is the one thing to read first; the return address under it can be long and breaks anywhere. */
 .connect-origin { margin: 0; font-family: var(--font-head, inherit); font-size: 1.6rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; word-break: break-all; }
 .connect-return { overflow-wrap: anywhere; word-break: break-all; }
+/* ---- part: Components/Catalogue/Catalogue.css ---- */
+
 
 
 /* ---------- the catalogue (/base/catalog) ---------- */
@@ -2681,6 +2683,8 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 /* nothing ever makes the page wider than the screen (0.5.1, MOBILE-02): clip, not hidden, so position: sticky keeps working */
 body { overflow-x: clip; margin: 0; min-height: 100%; color: var(--text); font: 400 var(--text-m)/1.5 var(--font); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; line-height: 1.45; }
 .icon { width: 20px; height: 20px; stroke-width: 2; }
+/* ---- part: Styles/legacy-late-2.css ---- */
+
 
 /* ---- card: a soft shadow, no edge; the title is a small label ---- */
 .panel, .empty, .timeline-card, .day { border: 0; box-shadow: var(--sh); }
@@ -3779,6 +3783,8 @@ b-grid .tl.drop, b-grid .fo.drop { background: color-mix(in oklab, var(--accent)
 .grid-ghost { position: fixed; inset: auto; left: 0; top: 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; width: 52px; height: 52px; filter: drop-shadow(0 6px 10px var(--sh-3)); }
 .grid-ghost:popover-open { display: block; }
 .grid-ghost .ico { --i: 52px; transform: scale(1.12); }
+/* ---- part: Components/DeskFrame/DeskFrame.css ---- */
+
 
 /* ---------- the desktop shell (SHELL-03, decision 389 parts 4 and 5) ----------
  * From 600 px wide a page with Workspace.Desktop is the desk (DeskFrame): the wall, the menu bar, the windows, the dock; below it the launcher of a phone (Launcher). Frosted glass (--g) for what floats, no lines: a thing is told from
@@ -4170,6 +4176,8 @@ b-search { display: block; }
 .search-group .row .ico { --i: 30px; }
 .search-open { display: block; padding: var(--s2) var(--s1) 0; color: var(--text-2); font-size: var(--text-xs); }
 .search-sources { margin-top: var(--s4); }
+/* ---- part: Components/MonthGrid/MonthGrid.css ---- */
+
 
 /* ---------- the month grid (decision 413, MonthGrid): weeks in rows, a soft tile for each day, no lines. A cell is a link when the day has entries (or can get one); the chips show on a wide screen, the count on a phone ---------- */
 .mgrid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
@@ -4204,6 +4212,8 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mg-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-label)/1 var(--font); font-variant-numeric: tabular-nums; }
   .mg-cell.today .mg-num { margin: 0; align-self: auto; }
 }
+/* ---- part: Components/Files/Files.css ---- */
+
 
 /* ---------- the page of the files (decision 413): the space and the upload side by side, the tiles with a menu at the corner of the picture ---------- */
 .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
@@ -4225,6 +4235,8 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .files-up .drop-hint { display: none; }
 .files-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
 .files-bar > .capsule { width: auto; flex: 0 1 auto; }
+/* ---- part: Styles/legacy-late-3.css ---- */
+
 
 /* ---------- decision 422: the settings menu, the action pill, even tags with icons, the list of areas ---------- */
 /* under the settings the side menu shows the areas: "back to the app" on top, a quiet title over each group (tint and space, no line: decision 387) */
@@ -4299,6 +4311,8 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
   .shell.topbar .shell-main .page-head { padding-right: 0; }
   .shell.topbar:not(.settings-mode) :is(.action-bar, .float-bar, .selection-bar) { left: 0; max-width: min(560px, calc(100vw - var(--s5))); }
 }
+/* ---- part: Components/MonthSquares/MonthSquares.css ---- */
+
 
 /* ---------- chips with a number and a label, twelve months as squares (decision 439, from the To-Do app) ---------- */
 .chips:has(> .chips-label) { align-items: center; }
@@ -4326,6 +4340,8 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 .btn.page-more-btn { border-radius: 50%; }
 .btn.page-more-btn .icon { width: 22px; height: 22px; stroke-width: 2.6; }
 .top-acts .page-more-btn { display: none; }                /* the phone's "⋮" is the head's, which holds these actions */
+/* ---- part: Styles/legacy-late-4.css ---- */
+
 /* ---------- the top bar's actions (decision of 2026-12-14, the owner: "Ja, base für alle"; PageActions) ----------
  * Phone: title, ONE main action as an icon, "⋮" (the other actions stand in the popover of the head's "⋮", above the bell, the settings and the account). Selection: the head turns into the selection bar.
  * Computer: the page's head holds the main action as a button with its text and its own "⋮" (the top bar frame: the bar does). Nothing floats over the content on a phone. */
@@ -4427,6 +4443,8 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
   .table-panel.v-table .table.rich tr.t-row, .table-panel.v-dense .table.rich tr.t-row, :root[data-lists="table"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row, :root[data-lists="dense"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row { border-top: 0; border-radius: var(--r-s); }
   .table-panel.v-table .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), .table-panel.v-dense .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), :root[data-lists="table"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even), :root[data-lists="dense"] .table-panel:not(.v-rows, .v-dense, .v-group, .v-table, .v-tiles) .table.rich tr.t-row:not(.t-child, .selected, .opened):nth-child(even) { background: var(--tint, var(--surface-1)); }
 }
+/* ---- part: Components/Notify/Notify.css ---- */
+
 
 /* ---------- notifications: the bell, the list, the toast (decision 399, SHELL-05) ---------- */
 .bell { position: relative; display: inline-grid; place-items: center; color: inherit; text-decoration: none; }
@@ -4504,6 +4522,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 @media (min-width: 900px) {
   .shell-head > :not(.head-bell), .shell-head.has-back .shell-title { display: none; }
 }
+/* ---- part: Styles/legacy-late-5.css ---- */
+
 
 /* ---------- decision 425: pages (UI-RULES A3 to A6, A9, B4, D1, D3 to D6): one title, the bell in the title's row, soft edges, one column of settings, a grid of cards ---------- */
 /* B4 on a phone: where the head carries the title (a page with the way back: settings areas and deep pages) the page does not write it again; its second line and its actions stay.
@@ -4577,6 +4597,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .shell:has(.shell-head > .shell-title:not(:empty)) .shell-main .page-head > .page-actions { margin-left: auto; }
 }
 @media (min-width: 900px) { .head-more, .head-more-menu { display: none; } }
+/* ---- part: Components/Chart/Chart-Look.css ---- */
+
 
 /* ---------- bar charts (Chart.Kind = Bars or BarsHorizontal): the bars are rects of the same layers; the scale is the highest single value ---------- */
 .ch-bar { fill-opacity: 0.85; stroke: none; }
@@ -4587,6 +4609,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-bars-h .ch-y span { position: static; transform: none; flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; width: var(--ch-y-w, 32px); overflow: hidden; }
 .ch-bars-h .ch-cursor { top: auto; bottom: auto; left: 0; right: 0; width: auto; height: 1px; border-left: 0; background: color-mix(in oklab, var(--text) 35%, transparent); }
 @media (forced-colors: active) { .ch-bar { stroke: Canvas; } }
+/* ---- part: Styles/legacy-late-6.css ---- */
+
 
 /* ---- the phone's pill (decisions 477 and 806): every place is a slot at its natural width and the row swipes sideways; the "+" and the "⋯" of the page sit ABOVE the pill at its right end, so they never cover a slot ---- */
 @media (max-width: 899px) {
@@ -4781,6 +4805,8 @@ input[type="color"] { min-height: 40px; }
 
 /* the connect form's block of what the centre gives is not for "Another app": hidden while that kind is chosen, so none of its ticks shows ticked there (2.0.1) */
 form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
+/* ---- part: Components/ItemBar/ItemBar.css ---- */
+
 
 /* ---- Item bar (decision 652) ---- */
 .item-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin-bottom: var(--s3); font-size: var(--text-s); color: var(--text-2); }
@@ -4851,11 +4877,15 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
 @media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search { width: var(--touch); height: var(--touch); }
 .top-filter { display: inline-grid; width: var(--touch); height: var(--touch); } }
+/* ---- part: Components/JobPanel/JobPanel.css ---- */
+
 
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
 b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */
 b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
 .job .job-step { font-weight: 600; }
+/* ---- part: Components/Chips/Chips.css ---- */
+
 
 /* ---- the weekday chips (WeekdayChips): seven of the same width on ONE row, also on a phone, at most 64 px each; the phone's scrolling row of chips does not apply to them ---- */
 .chips.wdays:not(.start-chips) { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; overflow: visible; }
