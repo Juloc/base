@@ -1317,6 +1317,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 @media (prefers-reduced-motion: reduce) {
   body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
 }
+/* ---- part: Components/CategoryPicker/CategoryPicker.css ---- */
+
 
 
 
@@ -1340,6 +1342,8 @@ a.cp-row { text-decoration: none; }
 .cp-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }
 /* without script the search is sent with its button; with script the tree narrows as you type, so the search button is not needed (the choosing button stays: a choice is finished by it or by choosing) */
 @media (scripting: enabled) { .cp-find { display: none; } }
+/* ---- part: Components/Chart/Chart.css ---- */
+
 
 
 /* ---------- Chart.css ---------- */
@@ -1527,11 +1531,15 @@ b-chart { display: block; }
 /* what exists only with script: the dashed cursor and the tip (they are made by Chart.js and sit on the plot, so nothing moves) */
 @media (scripting: none) { .ch-plot { cursor: default; } }
 .ch-tip { transition: none; }
+/* ---- part: Components/Color/Color.css ---- */
+
 
 
 /* ---------- Color.css ---------- */
 /* <b-color> is the field of the colour choice itself (class field); the swatches are base.css. A custom element is inline by default, so it is made a column like every field. */
 b-color { display: flex; flex-direction: column; gap: 6px; }
+/* ---- part: Components/Copy/Copy.css ---- */
+
 
 
 /* ---------- Copy.css ---------- */
@@ -1545,6 +1553,8 @@ b-copy > .copy-btn[hidden] { display: none; }
   b-copy.ready > .copy-btn[hidden] { visibility: visible; }
 }
 b-copy.copied > .copy-btn { color: var(--ok-ink, var(--accent-ink)); }
+/* ---- part: Components/Passkey/Passkey.css ---- */
+
 
 
 /* ---------- Passkey.css ---------- */
@@ -1558,6 +1568,8 @@ b-passkey > [hidden] { display: none; }
 }
 b-passkey.unsupported { display: none; }
 b-passkey > .passkey-name { width: 100%; }
+/* ---- part: Components/Push/Push.css ---- */
+
 
 
 /* ---------- Push.css ---------- */
@@ -1569,6 +1581,8 @@ b-push > [hidden] { display: none; }
   b-push > .push-msg[hidden] { display: none; }
 }
 b-push.unsupported { display: none; }
+/* ---- part: Components/DayList/DayList.css ---- */
+
 
 
 /* ---------- DayList.css ---------- */
@@ -1607,6 +1621,8 @@ a.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 
 /* an action bar that holds nothing but the select button is of no use without script */
 /* rows without a day: the label is a quiet word, there is no date to be "today" */
 .day.undated .day-label { color: var(--text-2); }
+/* ---- part: Components/Deferred/Deferred.css ---- */
+
 
 
 /* ---------- Deferred.css ---------- */
@@ -1784,6 +1800,8 @@ b-deferred { display: block; }
   .dhp-3160 { height: 3160px; }
   .dhp-3200 { height: 3200px; }
 }
+/* ---- part: Components/Dropdown/Dropdown.css ---- */
+
 
 
 /* ---------- Dropdown.css ---------- */
@@ -1792,6 +1810,8 @@ b-deferred { display: block; }
 b-dropdown { display: block; position: relative; }
 b-dropdown > .dd-native { visibility: hidden; }
 b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; }
+/* ---- part: Components/FileDrop/FileDrop.css ---- */
+
 
 
 /* ---------- FileDrop.css ---------- */
@@ -1812,6 +1832,8 @@ b-drop { position: relative; }
   .drop-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   b-drop:has(.drop-input:focus-visible) .drop-pick { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 }
+/* ---- part: Components/FoldCard/FoldCard.css ---- */
+
 
 
 /* ---------- FoldCard.css ---------- */
@@ -1822,6 +1844,8 @@ b-drop { position: relative; }
 .fold-card[open] > summary.fold-toggle > .fold-chevron { transform: none; }
 .fold-card .fold-text strong { font: 700 var(--text-m)/1.3 var(--font); }
 .fold-card > summary .fold-extra { margin-left: auto; }
+/* ---- part: Components/LiveFeed/LiveFeed.css ---- */
+
 
 
 /* ---------- LiveFeed.css ---------- */
@@ -1848,11 +1872,15 @@ b-log { display: block; }
 b-feed .feed-toggle { flex: none; }
 .feed-toggle .icon { width: 16px; height: 16px; }
 .feed-title-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* ---- part: Components/LiveRegion/LiveRegion.css ---- */
+
 
 
 /* ---------- LiveRegion.css ---------- */
 /* <b-region>: the element itself takes no room of its own, so the piece inside lays out as if the element were not there */
 b-region { display: contents; }
+/* ---- part: Components/Menu/Menu.css ---- */
+
 
 
 /* ---------- Menu.css ---------- */
@@ -1868,6 +1896,8 @@ b-menu { display: contents; }
 .menu-item[aria-current="true"] { color: var(--accent-ink); font-weight: 650; }
 .menu-item[aria-current="true"] .icon { color: inherit; }
 .menu-item { cursor: pointer; }
+/* ---- part: Components/Meter/Meter.css ---- */
+
 
 
 /* ---------- Meter.css ---------- */
@@ -1973,6 +2003,8 @@ b-menu { display: contents; }
 .meter-w-98 { width: 98%; }
 .meter-w-99 { width: 99%; }
 .meter-w-100 { width: 100%; }
+/* ---- part: Components/PeriodStepper/PeriodStepper.css ---- */
+
 
 
 /* ---------- PeriodStepper.css ---------- */
@@ -1982,6 +2014,8 @@ b-menu { display: contents; }
 .period-name { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 7.5em; height: 22px; padding: 0 8px; border: 0; background: none; color: var(--text); font-size: inherit; font-weight: 600; line-height: 22px; cursor: pointer; }
 .period-name .icon { width: 14px; height: 14px; color: var(--text-2); }
 .period-name:disabled { cursor: default; }
+/* ---- part: Components/Ring/Ring.css ---- */
+
 
 
 /* ---------- Ring.css ---------- */
@@ -2087,6 +2121,8 @@ b-menu { display: contents; }
 .dial-p-98 { --ring-p: 98; }
 .dial-p-99 { --ring-p: 99; }
 .dial-p-100 { --ring-p: 100; }
+/* ---- part: Components/SidePanel/SidePanel.css ---- */
+
 
 
 /* ---------- SidePanel.css ---------- */
@@ -2111,6 +2147,8 @@ b-panel { display: contents; }
 .side-panel-foot .cluster > :last-child { margin-left: auto; }
 /* a panel held in its box (the catalogue): where it stands in the page, with its own height */
 .side-panel.held { position: relative; inset: auto; z-index: auto; width: auto; height: 22rem; border: 1px solid var(--hair); border-radius: var(--r-l); box-shadow: none; animation: none; overflow: hidden; }
+/* ---- part: Components/SplitButton/SplitButton.css ---- */
+
 
 
 /* ---------- SplitButton.css ---------- */
@@ -2122,6 +2160,8 @@ b-panel { display: contents; }
 .btn-split > .split-wrap > summary.split-more .icon { width: 18px; height: 18px; }
 .btn-split > .split-wrap[open] > summary.split-more .icon { transform: rotate(180deg); }
 .sheet-foot .btn-split > .split-wrap > summary.split-more { flex: none; padding: 0; }
+/* ---- part: Components/Steps/Steps.css ---- */
+
 
 
 /* ---------- Steps.css ---------- */
@@ -2129,6 +2169,8 @@ b-panel { display: contents; }
 .flow-steps a.step-in { cursor: pointer; text-decoration: none; }
 .flow-steps a.step-in:hover { background: var(--surface-1); }
 .flow-steps a.step-in:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+/* ---- part: Components/Table/Table.css ---- */
+
 
 
 /* ---------- Table.css ---------- */
@@ -2383,6 +2425,8 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
   .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 36px; height: 36px; }
 }
+/* ---- part: Components/Timeline/Timeline.css ---- */
+
 
 /* ---------- Timeline.css ---------- */
 /* The title of a timeline entry is a <strong> here (0.x wrote a <b>): the same weight and room as base.css gives .timeline-top b */
@@ -2400,7 +2444,8 @@ b-table { display: block; }
 .timeline-fold > summary .fold-chevron { flex: none; width: 18px; height: 18px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
 .timeline-fold[open] > summary .fold-chevron { transform: none; }
 .timeline-fold-body { margin-top: var(--s2); padding: 8px 12px; border-radius: var(--r-s); background: var(--surface-1); font-size: var(--text-s); overflow-wrap: anywhere; }
-
+/* ---- part: Styles/legacy-late.css ---- */
+/* legacy-late.css: what follows the part files in the old order of legacy.css: the rules the server's markup needs, the catalogue and the airy look laid over all of it (decision 354) with the decisions after it. The order of the files is the cascade; a rule moves to its part (Components/<Name>/<Name>.css) when no equal rule between the two places can tie with it (KIT-07). */
 
 /* ---------- the rules the server's markup needs (pages) ---------- */
 /* =====================================================================
