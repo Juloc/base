@@ -786,7 +786,6 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 
 /* tabs: a white bar, radius 14, a light shadow, the chosen tab soft. A capsule (links to places) looks the same. */
 .tabbar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.capsule { -webkit-user-select: none; user-select: none; display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tabbar-item, .capsule-item { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); border: 0; border-radius: var(--r-row); background: none; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); -webkit-user-select: none; user-select: none; }
 .tabbar-item .icon { width: 18px; height: 18px; }
 .tabbar-item:hover { color: var(--text); background: none; }
@@ -1187,7 +1186,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .list-bar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .list-bar-chips[hidden] { display: none; }
 .list-bar-chip { padding-right: 2px; }
-.chip-x { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .chip-x::after { content: ""; position: absolute; inset: -6px; }     /* a 44 px target around the small × (MOBILE-01) */
 .chip-x .icon { width: 16px; height: 16px; stroke-width: 2.25; }
 .chip-x:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
@@ -2885,8 +2883,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .switch input:checked:focus-visible + .sw { box-shadow: var(--field-focus); }
 
 /* ---- segmented choice (.mini) with a thumb that slides to the chosen part: the thumb is a span in the markup and CSS moves it (:has), so it needs no script; capsule and tab bar share the track ---- */
-.mini, .tabbar { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
-.capsule { max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
+.mini { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
+.capsule { -webkit-user-select: none; user-select: none; align-items: center; gap: 2px; backdrop-filter: none; -webkit-backdrop-filter: none; max-width: 100%; overflow-x: auto; scrollbar-width: none; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); min-width: 186px; }
 .mini > label { position: relative; z-index: 1; display: block; }
 .mini > label > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .capsule-item, .tabbar-item { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; min-height: 0; padding: 0 var(--s2); border-radius: var(--r-btn); background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; white-space: nowrap; text-decoration: none; user-select: none; transition: color 0.15s; }
@@ -2996,13 +2994,12 @@ a.row:hover > .chev { transform: translateX(3px); }
 .sheet-body { padding: 8px 22px 6px; }       /* the room under the last field: the body scrolls, so it clips what sticks out (the focus ring and the lower edge of a field were cut off, decision 417) */
 .sheet-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 0; padding: 18px 22px 28px; border: 0; }
 .sheet-foot-start, .sheet-foot-end { display: contents; }
-.sheet-foot .btn-split { flex: none; width: 100%; min-width: 0; padding-inline: 16px; }
 @media (min-width: 600px) {
   .sheet { border-radius: calc(28px * var(--r-k)); box-shadow: var(--shadow-float); }
   .sheet::before { display: none; }
   .sheet-head { cursor: grab; padding: 22px 16px 0 24px; }
   .sheet-body { padding: 8px 24px 6px; }
-  .sheet-foot { padding: 18px 24px 22px; }
+  .sheet-foot { padding: 18px 24px 22px; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
   .sheet-foot .btn-split { flex: none; width: 100%; padding-inline: 16px; }
   .sheet-foot .btn { flex: none; width: 100%; padding-inline: 16px; }
 }
@@ -3712,7 +3709,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .rc-copy .rc-done, .rc-copy[data-done] .rc-label { display: none; }
 .rc-copy[data-done] .rc-done { display: inline; }
 .sheet-foot .btn-split > .btn:first-child { flex: 1 1 auto; min-width: min-content; }
-.sheet-foot .btn-split { padding-inline: 0; }     /* the group is not a button: it had the 16 px of the buttons and stood inset from the row */
+.sheet-foot .btn-split { flex: none; width: 100%; min-width: 0; padding-inline: 0; }     /* the group is not a button: it had the 16 px of the buttons and stood inset from the row */
 @media (max-width: 599px) {
   .btn-split { display: flex; width: 100%; }
   .btn-split > .btn:first-child { flex: 1 1 auto; }
@@ -4268,7 +4265,7 @@ b-pillsel.pill-sel[hidden] { display: none; }
 }
 
 /* page tabs (decision 422): a pill track with the active tab raised, each tab as wide as its words (a few tabs do not stretch over the page); a phone keeps the track as wide as the page and the tabs share it */
-.tabbar { display: inline-flex; grid-auto-columns: auto; min-width: 0; padding: 4px; gap: 2px; }
+.tabbar { position: relative; grid-auto-flow: column; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); display: inline-flex; grid-auto-columns: auto; min-width: 0; padding: 4px; gap: 2px; }
 @media (max-width: 599px) { .tabbar { display: flex; width: 100%; } }
 
 /* a tag has an icon of its kind (the colour is never the only sign, KIT-05); the rest of the tag is in Components/Badge/Badge.css */
@@ -4634,7 +4631,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; bac
 
 /* ---- decision 490 (K16, A19): the foot of a dialog is ONE row on every width: Delete set apart at the left, then Cancel, the main button last at the right ---- */
 @media (min-width: 600px) {
-  .sheet-foot { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
   .sheet-foot-start { display: flex; align-items: center; gap: var(--s2); flex: none; margin-inline-end: auto; }
   .sheet-foot-end { display: flex; align-items: center; gap: var(--s2); flex: 0 1 auto; flex-wrap: nowrap; margin-inline-start: auto; }
   .sheet-foot .btn { flex: none; width: auto; min-width: 0; white-space: nowrap; }
@@ -4809,7 +4805,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.pw-eye:not([aria-pressed="true"]) > .icon.pw-off, .btn.pw-eye[aria-pressed="true"] > .icon.pw-on { display: none; }
 :is(.btn, .chip, .tab, .badge, .chip-x, .plus, .avatar, .ico, .person-button, .head-bell, .top-search, .head-more):not(.nav-item) { align-items: center; }
 .chip > .icon { width: 16px; height: 16px; stroke-width: 2; }
-.chip-x { display: inline-grid; place-items: center; }
+.chip-x { position: relative; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; display: inline-grid; place-items: center; }
 
 .add-bar .plus { display: inline-grid; place-items: center; width: 30px; height: 30px; }
 .add-bar .plus .icon { width: 18px; height: 18px; stroke-width: 2.4; }

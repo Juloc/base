@@ -702,7 +702,6 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 
 /* tabs: a white bar, radius 14, a light shadow, the chosen tab soft. A capsule (links to places) looks the same. */
 .tabbar { display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.capsule { -webkit-user-select: none; user-select: none; display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tabbar-item, .capsule-item { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); border: 0; border-radius: var(--r-row); background: none; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); -webkit-user-select: none; user-select: none; }
 .tabbar-item .icon { width: 18px; height: 18px; }
 .tabbar-item:hover { color: var(--text); background: none; }
@@ -1103,7 +1102,6 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .list-bar-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .list-bar-chips[hidden] { display: none; }
 .list-bar-chip { padding-right: 2px; }
-.chip-x { position: relative; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .chip-x::after { content: ""; position: absolute; inset: -6px; }     /* a 44 px target around the small × (MOBILE-01) */
 .chip-x .icon { width: 16px; height: 16px; stroke-width: 2.25; }
 .chip-x:hover { background: color-mix(in oklab, currentColor 12%, transparent); }

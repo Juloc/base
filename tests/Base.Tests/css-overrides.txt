@@ -1,7 +1,7 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=134
-extra_definitions=154
+selectors_defined_more_than_once=131
+extra_definitions=149
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
 # 4x .sheet.as-page
 # 4x :root
@@ -15,9 +15,7 @@ extra_definitions=154
 # 3x .input:focus-visible
 # 3x .step > button
 # 3x .switch
-# 3x .tabbar
 # 3x .tabbar-item
-# 3x @media (min-width: 600px) { .sheet-foot
 # 3x @media (min-width: 900px) { .action-bar
 # 3x @media (min-width: 900px) { .float-bar
 # 3x @media (min-width: 900px) { .selection-bar
@@ -33,3 +31,5 @@ extra_definitions=154
 # 2x .btn-split > .btn:first-child
 # 2x .btn-split > .split-more
 # 2x .btn.dgo
+# 2x .btn.ghost
+# 2x .btn.ghost.dgo
