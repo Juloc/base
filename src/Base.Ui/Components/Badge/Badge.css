@@ -38,10 +38,6 @@
 .badge.wait, .badge.accent { background-color: color-mix(in oklab, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
 .t-sub-m .badge:is(.ok, .danger, .fail, .warn, .gone, .wait, .accent) { box-shadow: none; }     /* the second line of a phone row is plain coloured text */
 .t-sub-m .badge.wait, .t-sub-m .badge.ok, .t-sub-m .badge.gone, .t-sub-m .badge.danger { background-color: transparent; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-scheme="light"]) .badge { filter: saturate(1.1) brightness(1.08); }
-}
-:root[data-scheme="dark"] .badge { filter: saturate(1.1) brightness(1.08); }
 .t-sub-m .badge { height: auto; box-shadow: none; padding: 0; border-radius: 0; background-image: none; background-color: transparent; }
 .tool .badge { height: 22px; font-size: 11.5px; }
 .row > .badge { flex: none; margin-left: auto; }

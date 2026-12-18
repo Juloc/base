@@ -30,7 +30,7 @@ img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* the chrome is not text to copy (above all on a phone, where a long press selects); content stays selectable */
-.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .section-title, .table th, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .check, .tile, .person, .choice, .nav-badge { -webkit-user-select: none; user-select: none; }
+.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .section-title, .table th, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .check, .tile, .person, .choice { -webkit-user-select: none; user-select: none; }
 ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -137,7 +137,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 
 
 /* a dot or a count on a place of the menu (navBadge()): an accent dot for something new, red for a count or "!" that needs a look */
-.nav-badge { display: grid; place-items: center; flex: none; font: 700 10px/1 var(--font); white-space: nowrap; }
+.nav-badge { -webkit-user-select: none; user-select: none; display: grid; place-items: center; flex: none; font: 700 10px/1 var(--font); white-space: nowrap; }
 .nav-badge.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
 .nav-badge.count { width: max-content; min-width: 18px; height: 18px; padding: 0 5px; border-radius: calc(9px * var(--r-k)); background: var(--danger); color: var(--on-danger); }
 .tab .nav-badge { position: absolute; top: 3px; left: calc(50% + 6px); }
@@ -166,7 +166,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .avatar.av-row { width: 40px; height: 40px; font: 600 var(--text-m)/1 var(--font); }
 .avatar.av-head { width: 64px; height: 64px; font: 600 26px/1 var(--font); }
 .avatar.av-square { border-radius: 28%; }
-.avatar.av-image { overflow: hidden; background: var(--surface-2); }
 .avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .avatar .icon { width: 55%; height: 55%; }
 .avatar.av-row .icon { width: 22px; height: 22px; }
@@ -385,7 +384,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 
 /* chip: a rounded rectangle with a fine edge, for categories and filters; a button, a link or plain text */
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-h); padding: 0 var(--s3); border: 1px solid var(--glass-edge); border-radius: var(--r-m); background: var(--glass); color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); text-decoration: none; white-space: normal; overflow-wrap: anywhere; text-align: start; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
-.chip .icon { width: 16px; height: 16px; }
 a.chip:hover, button.chip:hover { color: var(--text); background: var(--glass-strong); }
 .chip[aria-pressed="true"], .chip.on { border-color: color-mix(in oklab, var(--accent-ink) 45%, transparent); background: var(--accent-soft); color: var(--on-accent-soft); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -1020,8 +1018,8 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 }
 
 @media (forced-colors: active) {
-  .panel, .number-box, .timeline-card, .tabbar, .chip { border: 1px solid CanvasText; }
-  .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .panel, .number-box, .timeline-card, .tabbar { border: 1px solid CanvasText; }
+  .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"] { outline: 2px solid Highlight; }
   .ch-layer { stroke: Canvas; }
 }
 
@@ -1083,8 +1081,10 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- forced colours: the system takes over the colours; what colour carried, a line or an outline carries ---------- */
 @media (forced-colors: active) {
   body::before { display: none; }
-  .card, .menu, .sheet, .side, .pill, .row, .tile, .chip, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .input, .textarea, .choice { border: 1px solid CanvasText; }
-  .tab[aria-current="page"] .tab-pill, .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip[aria-pressed="true"], .chip.on { outline: 2px solid Highlight; }
+  .card, .menu, .sheet, .side, .pill, .row, .tile, .empty, .float-bar, .action-bar, .selection-bar, .seg, .capsule, .dd-list, .dd-button, .input, .textarea, .choice { border: 1px solid CanvasText; }
+  .chip { border: 1px solid CanvasText; }
+  .tab[aria-current="page"] .tab-pill, .nav-item[aria-current="page"], .mini input:checked + span, .choice:has(input:checked), .dd-option[aria-selected="true"], .capsule-item[aria-current="page"], .chip.on { outline: 2px solid Highlight; }
+  .chip[aria-pressed="true"] { outline: 2px solid Highlight; }
   .sw { border: 1px solid ButtonText; }
   .nav-badge { border: 1px solid ButtonText; }
   .switch input:checked + .sw::after { background: Highlight; }
@@ -2666,12 +2666,13 @@ a.chip:hover, button.chip:hover { background: var(--btn-fill); color: var(--text
 a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip[aria-pressed="true"], .chip.on { background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
-a.chip.on:hover, button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); }
+button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
+a.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
 .chip.add { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--hair-2); }
 
 /* the dark sheen of the badge: the one raw colour of it, so it stays here until the part file may hold a token for it (Components/Badge/Badge.css) */
-:root[data-scheme="dark"] .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); }
-@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); } }
+:root[data-scheme="dark"] .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); } }
 
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
@@ -2899,7 +2900,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .brand-img, .empty-mark, .state-mark, .drop-mark, .text-step-n, .timeline-node, .avatar, .tile-lead, .auth-target { background: var(--tile); }
 .tile-lead.danger { background: var(--tile-danger); color: var(--danger); }
 .avatar { color: var(--accent-ink); }
-.avatar.av-image { background: var(--surface-2); }
+.avatar.av-image { overflow: hidden; background: var(--surface-2); }
 
 /* ---- danger: ONE style for every dangerous action, a soft red surface with red text and icon (Button kind danger, Confirm, the delete row) ---- */
 .row.danger .rn, .row.danger .dot { color: var(--danger); }
@@ -4723,7 +4724,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab, .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item, .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item, .capsule-item[aria-current="page"], .tabbar-item, .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
-.btn:hover, a.chip:hover, button.chip:hover, a.chip.on:hover, button.chip.on:hover, .chip.on:hover, .chip.add:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
+.btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .chip.add:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
 .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
