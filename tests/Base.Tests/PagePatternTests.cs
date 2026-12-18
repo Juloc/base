@@ -249,7 +249,7 @@ public class PagePatternTests
         var page = new PageBody();
         new ItemSpec { TitleKey = "t.title", BackHref = "/things", Sections = [ItemSection.Titled(new Say("t.of", ("name", "Acme")), new Text("BODY"))] }.Apply(page);
         var html = Render(page);
-        Assert.Contains("<section class=\"card pad stack\"><h2 class=\"ct\">Of Acme</h2>BODY</section>", html);     // the same card and heading as a key title
+        Assert.Contains("<h2 class=\"ct\">Of Acme</h2><section class=\"card pad stack\">BODY</section>", html);     // the same heading above the card as a key title
     }
 
     [Fact]
