@@ -32,8 +32,6 @@ b-table { display: block; }
 .table.rich tbody.t-grp > tr.t-row[data-level="2"] { --depth: 3; }
 .table.rich tbody.t-grp > tr.t-row[data-level="3"] { --depth: 4; }
 .table.rich tbody.t-grp > tr.t-row[data-level="4"] { --depth: 5; }
-/* the fold button: the label is the button, the check box covers it, and the chevron turns when it is closed */
-.t-fold { position: relative; }
 .t-fold-in { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .t-fold:has(.t-fold-in:focus-visible) { outline: 2px solid var(--accent-ink); }
 .t-fold:has(.t-fold-in:not(:checked)) .icon { transform: rotate(-90deg); }
@@ -49,7 +47,7 @@ b-table { display: block; }
   .table.rich tr.t-row:has(.t-fold-in:checked) { background: var(--surface-1); }
 }
 /* the switch of a row or a group head is a button that posts the opposite state; it is drawn as the switch of a form */
-.t-switch-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.t-switch-btn { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; position: relative; }
 .t-switch-btn:focus-visible .sw { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .table.rich td.c-active > form { display: flex; justify-content: flex-end; }
 
@@ -145,9 +143,7 @@ b-table { display: block; }
 /* K17: one height and one radius family per bar: the search, the chips and the buttons of a table's bar are as high as each other and all pills (the search was 44 px with 11 px corners, the chips 30, a button 34) */
 .t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); --bar-h: 36px; }
 .t-explorer .table-bar .list-bar { min-width: 0; margin: 0; padding: 0; background: none; box-shadow: none; flex: 1 1 240px; max-width: 320px; }
-.t-explorer .table-bar .list-bar-search .input { min-height: var(--input-h); }
 .t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; }     /* the soft edge is the base .swipe one: Swipe.js sets more-left and more-right only where the row overflows */
-.t-explorer .table-bar .chip { flex: none; max-width: none; white-space: nowrap; }
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
 /* the status is as high as a small button from the start, and any button in it (the action, or one a deferred status brings with its text) takes that height, so nothing that arrives pushes the bar down (SHELL-02, found by Caddy); its width is TextCh, which counts the button too */

@@ -12,8 +12,7 @@ b-chart { display: block; }
 @media (hover: hover) { .ch-legend button.ch-key:hover { background: var(--surface-2); } }
 .ch-legend button.ch-key[aria-pressed="false"] .ch-swatch { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ch-c); }
 .ch-layer.ch-off { display: none; }
-.ch-swatch { --ch-c: var(--accent); }
-.ch-swatch { background: var(--ch-c); }
+.ch-swatch { --ch-c: var(--accent); background: var(--ch-c); }
 .ch-sok { --ch-c: var(--ok); } .ch-swarn { --ch-c: var(--warn); } .ch-sdanger { --ch-c: var(--danger); }
 .ch-sneutral { --ch-c: light-dark(var(--line-strong), var(--text-2)); }      /* neither good nor bad: a quiet grey that reads on both screens */     /* a series with a tone (a layer of errors is danger, whatever its place) */
 .ch-s0 { --ch-c: var(--cat-0); }
@@ -185,4 +184,3 @@ b-chart { display: block; }
 @media (max-width: 599px) { .ch-axis .ch-opt { display: none; } }
 /* what exists only with script: the dashed cursor and the tip (they are made by Chart.js and sit on the plot, so nothing moves) */
 @media (scripting: none) { .ch-plot { cursor: default; } }
-.ch-tip { transition: none; }

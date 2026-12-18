@@ -13,4 +13,3 @@ b-menu { display: contents; }
 .menu-wrap > .menu form { display: block; }
 .menu-item[aria-current="true"] { color: var(--accent-ink); font-weight: 650; }
 .menu-item[aria-current="true"] .icon { color: inherit; }
-.menu-item { cursor: pointer; }

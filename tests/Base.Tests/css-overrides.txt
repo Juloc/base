@@ -1,35 +1,35 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=195
-extra_definitions=324
+selectors_defined_more_than_once=177
+extra_definitions=213
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
-# 8x .chip
-# 6x .tabbar-item
-# 6x .textarea
-# 5x .btn
-# 5x .capsule-item
-# 5x .dd-button
-# 5x .field-label
-# 5x .menu-item
-# 5x .select
-# 5x .sheet.as-page
-# 5x .switch
-# 4x .btn.sm.icon-only
-# 4x .capsule
-# 4x .ct
-# 4x .input
-# 4x .nav-item
-# 4x .pill .tab
-# 4x .sheet-foot .btn
-# 4x .sheet-head
-# 4x .switch-text
-# 4x .switch-text .field-hint
-# 4x .t-fold
-# 4x .tabbar-item[aria-current="page"]
+# 4x .chip
+# 4x .sheet.as-page
 # 4x :root
-# 4x a.chip:hover
-# 4x button.chip:hover
-# 3x .action-bar
-# 3x .add-bar .plus
-# 3x .avatar
-# 3x .brand
+# 3x .btn
+# 3x .btn.busy
+# 3x .btn.sm
+# 3x .capsule
+# 3x .capsule-item
+# 3x .ct
+# 3x .dd-button
+# 3x .dd-button:focus-visible
+# 3x .dd-search
+# 3x .dd.open .dd-button
+# 3x .field-hint
+# 3x .field-label
+# 3x .input
+# 3x .input:focus-visible
+# 3x .nav-item
+# 3x .pill
+# 3x .select
+# 3x .select:focus-visible
+# 3x .sheet-head
+# 3x .side
+# 3x .step > button
+# 3x .switch
+# 3x .tabbar
+# 3x .tabbar-item
+# 3x .textarea
+# 3x .textarea:focus-visible
+# 3x @media (min-width: 600px) { .sheet-foot
