@@ -33,7 +33,7 @@ Rules:
 
 - All colour derives from `--accent-base` (an app's `--accent-color`, a person's `--accent-person`). Surfaces carry only a trace of its hue; the shadows are coloured from it (`--m-drop`, `--m-plate-*`).
 - **Black/white mode:** an accent with no chroma (black or white) is mirrored by the formula in `--accent`, `--accent-ink`, `--accent-soft`: a black accent is black in light and white in dark. No part checks for it; it follows from the tokens.
-- **A fill is flat** (`--accent-fill` is the colour itself); its depth is the material, not a gradient. Its text is `--on-accent`.
+- **A fill is flat** (`--accent-fill` is the colour itself); its depth is the material, not a gradient. Its text is `--on-accent`; a mark on it (the tick of a check box or a done circle, a plus, a dash, a symbol) is `--on-accent-mark`: white in light and dark, also on the lighter violet of dark, and dark only when white would fall under 3:1 (a light yellow, light green, white).
 - **Status colours** (`--ok`, `--warn`, `--danger`, `--info`) are the same in every app and never the accent. A state tile uses its own colour for fill **and** edges (`--tile-ok` and the other three with their `--raised-<state>`); a tag or a notice is the status colour thinned out over the surface with a thin border in the same colour and a small raised edge.
 - **The accent tile** (`--tile-fill`, ink `--accent-ink`) is the small symbol tile: a pale raised tile in the accent behind a symbol, centred.
 

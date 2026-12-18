@@ -38,10 +38,10 @@
 }
 :where(input[type="radio"]:not([class])) { border-radius: 50%; }
 :where(input:is([type="checkbox"], [type="radio"]):not([class]):checked) { background: var(--accent); box-shadow: var(--raised-accent); }
-:where(input[type="checkbox"]:not([class]):checked)::after { content: ""; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
-:where(input[type="radio"]:not([class]):checked)::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent); }
+:where(input[type="checkbox"]:not([class]):checked)::after { content: ""; width: 6px; height: 11px; border: solid var(--on-accent-mark); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+:where(input[type="radio"]:not([class]):checked)::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent-mark); }
 :where(input[type="checkbox"]:not([class]):indeterminate) { background: var(--accent); box-shadow: var(--raised-accent); }
-:where(input[type="checkbox"]:not([class]):indeterminate)::after { content: ""; width: 10px; height: 2.4px; background: var(--on-accent); }
+:where(input[type="checkbox"]:not([class]):indeterminate)::after { content: ""; width: 10px; height: 2.4px; background: var(--on-accent-mark); }
 :where(input:is([type="checkbox"], [type="radio"]):not([class]):focus-visible) { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 
 /* progress and meter: SET-IN track, the value a raised bar in the accent */

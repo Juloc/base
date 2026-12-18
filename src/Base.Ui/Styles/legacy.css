@@ -544,7 +544,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
   .qa-card .sheet-body { padding: var(--s2) var(--s6) var(--s5); }
 }
 .add-bar { display: flex; align-items: center; gap: var(--s3); height: var(--control-h); padding: 0 var(--s4); border-radius: var(--r-l); background: var(--surface-2); color: var(--text-2); font-size: var(--text-s); text-decoration: none; }
-.add-bar .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; }
+.add-bar .plus { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent-mark); display: grid; place-items: center; }
 .add-bar .plus .icon { width: 16px; height: 16px; stroke-width: 2.5; }
 @media (max-width: 899px) {
   .add-bar { position: fixed; z-index: 15; left: var(--s3); right: var(--s3); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); }
@@ -2224,8 +2224,8 @@ b-table { display: block; }
   .t-explorer .t-check::before { content: none; }
   .t-explorer .t-check:hover { background: var(--surface-3); }
   .t-explorer .t-check:checked, .t-explorer .t-check:indeterminate { background: var(--accent-fill); }
-  .t-explorer .t-check::after { width: 5px; height: 9px; border-color: var(--on-accent); }
-  .t-explorer .t-check:indeterminate::after { width: 10px; height: 0; border-color: var(--on-accent); }
+  .t-explorer .t-check::after { width: 5px; height: 9px; border-color: var(--on-accent-mark); }
+  .t-explorer .t-check:indeterminate::after { width: 10px; height: 0; border-color: var(--on-accent-mark); }
   .t-explorer .t-check:focus-visible { outline: none; box-shadow: var(--ring); }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
@@ -2928,14 +2928,14 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 
 /* ---- check box and tick: a soft round fill at rest, the colour itself with its tick when done; quick, with a small spring ---- */
 .check input::before, .t-check::before { border: 0; border-radius: var(--r-s); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
-.check input::after, .t-check::after { border-color: var(--on-accent); }
+.check input::after, .t-check::after { border-color: var(--on-accent-mark); }
 .check input:checked::before, .t-check:checked::before, .check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .check input:checked::before, .t-check:checked::before { animation: tick-pop 0.32s var(--spring); }
-.check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent); }
+.check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent-mark); }
 .check input:focus-visible::before, .t-check:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 @keyframes tick-pop { 40% { scale: 1.14; } }
 .tick-button::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
-.tick-button .icon { color: var(--on-accent); }
+.tick-button .icon { color: var(--on-accent-mark); }
 @media (hover: hover) { .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
 .tick-button.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
 .tick-button:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
@@ -2943,7 +2943,7 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .table.rich .t-acts .btn.sm.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
 .selected .tick { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
-.selected .tick::after { border-color: var(--on-accent); }
+.selected .tick::after { border-color: var(--on-accent-mark); }
 /* round 2b (A10): the chosen row's box in a table is the filled one (kept here, before the variants' section, which holds no line value) */
 b-table .c-sel .t-check:checked::before { background: var(--accent); border-color: transparent; }
 
@@ -3691,7 +3691,7 @@ b-grid .tl.drop, b-grid .fo.drop { background: color-mix(in oklab, var(--accent)
   --lift-2: var(--shadow-float), 0 30px 70px -30px var(--scrim-block);
   --lift-3: var(--shadow-float), 0 60px 120px -34px var(--scrim-block);   /* the focused window */
 }
-span.ico { display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); }
+span.ico { display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent-mark); }
 span.ico > .icon { width: calc(var(--i) * 0.5); height: calc(var(--i) * 0.5); }
 .ico.themed { background: var(--ico-bg); color: var(--ico-fg); font: 600 calc(var(--i) * 0.4)/1 var(--font); user-select: none; }
 .ico.themed > .icon { width: calc(var(--i) * 0.54); height: calc(var(--i) * 0.54); }
@@ -4603,7 +4603,7 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
   .t-explorer .table.rich tr.t-row .t-acts > form > .btn.sm:is(.tick, .done) { width: var(--t-slot); min-width: var(--t-slot); height: var(--t-slot); min-height: var(--t-slot); }
   .table.rich .t-acts .btn.sm:is(.tick, .done)::after { content: none; }
   .table.rich .t-acts .btn.sm:is(.tick, .done)::before { content: ""; grid-area: 1 / 1; width: 22px; height: 22px; border-radius: 50%; background: var(--track); transition: background var(--dur-m) var(--ease); }
-  .table.rich .t-acts .btn.sm:is(.tick, .done) .icon { grid-area: 1 / 1; width: 15px; height: 15px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; color: var(--on-accent); transition: stroke-dashoffset 0.22s var(--ease-soft); }
+  .table.rich .t-acts .btn.sm:is(.tick, .done) .icon { grid-area: 1 / 1; width: 15px; height: 15px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; color: var(--on-accent-mark); transition: stroke-dashoffset 0.22s var(--ease-soft); }
   .table.rich .t-acts .btn.sm.done::before { background: var(--accent-fill); }
   .table.rich .t-acts .btn.sm.done .icon { stroke-dashoffset: 0; }
   .table.rich .t-acts .btn.sm.tick:hover .icon { stroke-dashoffset: 0; color: var(--accent-ink); opacity: 0.6; }
