@@ -805,7 +805,7 @@ var skippedBehaviours = new List<string>();
             for (var at = 0; at < fcCount; at += 500) w2.WriteLine(await Eval($"window.__styleLines.slice({at}, {at + 500}).join('\\n')"));
         await Eval("delete window.__styleLines; 0");
         await Media(false);
-        var marked = int.Parse(await Eval("(() => { window.__sd = [...document.querySelectorAll('a, button, input, select, textarea, summary, label, [tabindex], [role=tab], [role=menuitem], [role=option], [aria-current], [aria-pressed], [aria-expanded], [aria-selected], [aria-checked]')].filter(((seen) => (e) => { const k = e.localName + '|' + e.className + '|' + e.getAttributeNames().filter((n) => n.startsWith('aria-') || n === 'type' || n === 'disabled').join(','); seen[k] = (seen[k] || 0) + 1; return seen[k] <= 2; })({})).slice(0, 1200); window.__sd.forEach((e, i) => e.setAttribute('data-sdump', i)); return window.__sd.length; })()"));
+        var marked = int.Parse(await Eval("(() => { window.__sd = [...document.querySelectorAll('a, button, input, select, textarea, summary, label, [tabindex], [role=tab], [role=menuitem], [role=option], [aria-current], [aria-pressed], [aria-expanded], [aria-selected], [aria-checked]')].filter(((seen) => (e) => { const k = e.localName + '|' + e.className + '|' + e.getAttributeNames().filter((n) => n.startsWith('aria-') || n === 'type' || n === 'disabled').join(','); seen[k] = (seen[k] || 0) + 1; return seen[k] <= 1; })({})).slice(0, 400); window.__sd.forEach((e, i) => e.setAttribute('data-sdump', i)); return window.__sd.length; })()"));
         using (var w3 = new StreamWriter(file + ".states", false, new UTF8Encoding(false)) { NewLine = "\n" })
         {
             await cdp.Send("DOM.enable");
@@ -816,6 +816,8 @@ var skippedBehaviours = new List<string>();
             var ids = found!["nodeIds"]!.AsArray().Select(x => x!.GetValue<int>()).ToList();
             const string Read = "(() => { const out = []; const names = window.__sdNames ??= [...getComputedStyle(document.documentElement)].sort(); const rest = window.__sdRest; const now = []; for (const [i, e] of window.__sd.entries()) { const cs = getComputedStyle(e); const v = names.map((n) => cs.getPropertyValue(n)); now.push(v); if (rest) { let d = ''; for (let k = 0; k < names.length; k++) if (v[k] !== rest[i][k]) d += '\\t' + names[k] + '=' + v[k]; if (d) out.push(i + ':' + e.localName + '.' + e.className + d); } } if (!rest) window.__sdRest = now; return out.join('\\n'); })()";
             await Eval(Read);
+            try
+            {
             foreach (var state in new[] { "hover", "active", "focus", "focus-visible" })
             {
                 foreach (var id in ids) await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = id, ["forcedPseudoClasses"] = new JsonArray(state) });
@@ -824,6 +826,8 @@ var skippedBehaviours = new List<string>();
                 w3.WriteLine(await Eval(Read));
                 foreach (var id in ids) await cdp.Send("CSS.forcePseudoState", new JsonObject { ["nodeId"] = id, ["forcedPseudoClasses"] = new JsonArray() });
             }
+            }
+            catch (Exception e) when (e is TimeoutException or InvalidOperationException or NullReferenceException) { w3.WriteLine("## error " + e.GetType().Name); }
         }
         await Eval("document.querySelectorAll('[data-sdump]').forEach((e) => e.removeAttribute('data-sdump')); delete window.__sd; delete window.__sdRest; delete window.__sdNames; 0");
     }
