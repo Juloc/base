@@ -110,6 +110,7 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | list page: title, ONE main action, search and filter chips, rows as a spec or an own body, empty state, next link, bulk selection | exists | `ListPage<T>` (derive and give `Spec()`), `ListSpec<T>`, `ListBody<T>` |
 | item page: head with slots, facts, sections, actions in one row with delete last | exists | `ItemPage<T>` (derive, `Read` and `Spec(item)`), `ItemSpec`, `ItemBody` |
+
 ## Head field
 
 | Part | State | Component |
