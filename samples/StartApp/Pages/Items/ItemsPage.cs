@@ -54,6 +54,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
 
     // a row opens the entry's own page (P2, decision 486); the row's other actions are in its "⋯"
     private static readonly TableMenu<ItemRow> RowMenuWrite = new(static r => r.Id,
+        MenuItem.Post("items.tick", "/items/" + TableMenu<ItemRow>.IdMark + "/done", Ic.Check, false, ("done", "1"), ("next", TableMenu<ItemRow>.HereMark)),
         MenuItem.Link("common.edit", "/items/" + TableMenu<ItemRow>.IdMark + "/edit", Ic.Edit, dialog: true),
         MenuItem.Separator(),
         MenuItem.Post("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/trash", Ic.Trash, true, ("next", TableMenu<ItemRow>.HereMark)));
@@ -97,11 +98,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
             // several entries can be chosen and deleted together; only a person who may write is offered it
             Selection = selection,
             Empty = empty,
-            Actions = _canWrite ? (ref Html h, ItemRow r) =>
-            {
-                if (r.Done) RowAction.Post(ref h, "/items/", r.Id, "/done", "items.mark_open", Ic.Check, RowKind.Done, "done", "0", here);
-                else RowAction.Post(ref h, "/items/", r.Id, "/done", "items.tick", Ic.Check, RowKind.Main, "done", "1", here);
-            } : null,
         });
         // "New entry" stands in the bar, except where the empty state already offers it as the first step
         if (_canWrite && !firstStepShown) page.Add(new ActionBar(null, null, new LinkButton("/items/import", "items.import", ButtonKind.Quiet) { IconName = Ic.Inbox }, new LinkButton("/items/new", "items.new", ButtonKind.Primary) { IconName = Ic.Plus, Dialog = true }) { Pill = true, InHeadWide = true, SelectionForm = selection!.FormId, SelectionActions = selection.PillActions() });

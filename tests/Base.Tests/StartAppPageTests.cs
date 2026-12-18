@@ -23,8 +23,6 @@ public partial class StartAppPageTests
 
     private static async Task<Guid> OneId(TestDb db, string title) => await db.ScalarAsync<Guid>("select id from sk_items where title = $1", title);
 
-    [GeneratedRegex("""action="(/items/[0-9a-f-]{36}/done)"[^>]*>.*?<button class="btn sm tick"[^>]*name="done" value="1"[^>]*>""")]
-    private static partial Regex TickForm();
 
     [Fact]
     public async Task An_entry_is_made_changed_ticked_and_deleted_through_the_forms_alone()
@@ -70,7 +68,7 @@ public partial class StartAppPageTests
         await Send(kit, $"/items/{id}/done", member, ("done", "0"), ("next", "/?q=bread"));
         Assert.False(await db.ScalarAsync<bool>("select done from sk_items where id = $1", id));
         var rows = await Page(kit, "/", member);
-        Assert.Matches(TickForm(), rows);
+        Assert.Contains("/done", rows);                                          // the tick is a line of the row's menu now, no inline button
         var tick = await Send(kit, $"/items/{id}/done", member, ("done", "1"), ("next", "/?q=bread"));
         Assert.Equal("/?q=bread", tick.Headers.Location!.OriginalString);                          // back to the page it came from
         Assert.True(await db.ScalarAsync<bool>("select done from sk_items where id = $1", id));

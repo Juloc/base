@@ -56,11 +56,6 @@ b-table { display: block; }
 /* The same table with the class t-explorer (Table.Explorer): a card around the bar, the rows and the foot; rows of 34 px, every second one tinted and no line anywhere; a header that sorts (links) and, with script, a grip to widen a
  * column; the check boxes always there on a wide card; the "⋯" of the row's menu at the end of the row. Under 640 px of its own width the rows are the two lines of every table. Only tokens. */
 .table-panel.t-explorer { display: flex; flex-direction: column; overflow: visible; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.t-explorer .table-bar .list-bar-search .input { min-height: 34px; border: 0; border-radius: 11px; background: var(--field); box-shadow: var(--shadow-field); font-size: var(--text-s); }
-.t-explorer .table-bar .chips { flex: 0 1 auto; }
-.t-explorer .table-bar .chip { height: 30px; min-height: 0; padding: 0 var(--s3); border: 0; border-radius: var(--r-full); background: var(--surface-1); box-shadow: none; color: var(--text-2); font-size: var(--text-s); }
-.t-explorer .table-bar .chip:hover { background: var(--surface-2); color: var(--text); }
-.t-explorer .table-bar .chip.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
 .t-explorer .table-foot { display: flex; align-items: center; padding: var(--s2) var(--s3) var(--s3); color: var(--text-2); font-size: var(--text-xs); }
 .t-explorer .table-foot-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; }
 .t-explorer .table-foot-row .pager { margin: 0; }
@@ -68,9 +63,9 @@ b-table { display: block; }
 .t-explorer .table.rich tr.t-row { animation: none; }
 /* the sorting header: a link, quiet until the pointer is on it, the column in order in the ink of the accent with its arrow */
 .t-explorer .t-sort { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
-.t-explorer .t-sort .icon { width: 13px; height: 13px; flex: none; opacity: 0; stroke-width: 2.2; }
+.t-explorer .t-sort .icon { width: 14px; height: 14px; flex: none; opacity: 0.35; stroke-width: 2.2; }
 .t-explorer .t-sort:hover { color: var(--text); }
-.t-explorer .t-sort:hover .icon { opacity: 0.4; }
+.t-explorer .t-sort:hover .icon { opacity: 0.7; }
 .t-explorer th[aria-sort] .t-sort { color: var(--accent-ink); }
 .t-explorer th[aria-sort] .t-sort .icon { opacity: 1; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
@@ -78,8 +73,8 @@ b-table { display: block; }
 @container t-table (min-width: 640px) {
   .t-explorer .table-wrap { overflow-x: clip; padding: 0 var(--s2); }
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-s); }
-  .t-explorer .table.rich th { position: relative; height: 34px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
-  .t-explorer .table.rich td { height: 34px; padding: 0 12px; border-top: 0; }
+  .t-explorer .table.rich th { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--set-in-fill-deep); box-shadow: var(--set-in); height: 40px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
+  .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; }
   .t-explorer .table.rich :is(th, td).c-sel { width: 40px; padding: 0 0 0 14px; }
@@ -90,23 +85,18 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-state { width: calc(7rem + 24px); }     /* a state column (Column.State): the room of a long state word plus the cell's padding; the tag inside is as wide as its own text, not the column (a fixed-layout table cannot measure its widest tag) */
   .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
-  .t-explorer .t-name { min-height: 34px; }
+  .t-explorer .t-name { min-height: var(--t-h); }
+  .t-explorer .table.rich th:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
+  .t-explorer .table.rich th:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; }
   .t-explorer .table.rich tr.t-row:nth-child(even) > td { background: var(--surface-1); }
   .t-explorer .table.rich tr.t-row:hover > td { background: var(--surface-2); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) > td { background: var(--accent-soft); }
   .t-explorer .table.rich tr.t-row > td:first-child { border-radius: 10px 0 0 10px; }
   .t-explorer .table.rich tr.t-row > td:last-child { border-radius: 0 10px 10px 0; }
   .t-explorer .table.rich tr.t-row.off > td { color: var(--text-3); }
-  /* the check boxes are always there (the "Select" button is for a phone); the box is dense and square-ish, as in the mockup */
+  /* the check boxes are always there (the "Select" button is for a phone); the box is the kit's own set-in box with the accent raised when chosen */
   b-table.t-explorer.has-select :is(th, td).c-sel { display: table-cell; }
   .t-explorer .bulk-tools { display: none; }
-  .t-explorer .t-check { width: 18px; height: 18px; margin: 0; border-radius: 6px; background: var(--surface-4); transition: background var(--dur) var(--ease); }
-  .t-explorer .t-check::before { content: none; }
-  .t-explorer .t-check:hover { background: var(--surface-3); }
-  .t-explorer .t-check:checked, .t-explorer .t-check:indeterminate { background: var(--accent-fill); }
-  .t-explorer .t-check::after { width: 5px; height: 9px; border-color: var(--on-accent-mark); }
-  .t-explorer .t-check:indeterminate::after { width: 10px; height: 0; border-color: var(--on-accent-mark); }
-  .t-explorer .t-check:focus-visible { outline: none; box-shadow: var(--ring); }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
   .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
@@ -137,13 +127,12 @@ b-table { display: block; }
 /* ---------- Table refinement (decision 424; the owner's UI rules C1 to C7, A4 to A7) ----------
  * One bar above the rows (search, chips, "Select", the app's status), a small switch and one "⋯" in a row, a group as a header row of the same columns, one indent step of 16 px, no box inside a box, and a phone row of two lines that never
  * breaks a word. Spacing only from the steps 4, 8, 12, 16, 24 and 32 px; only tokens for colour. */
-.t-explorer { --t-step: 16px; }
+.t-explorer { --t-step: 16px; --t-h: max(40px, calc(var(--row-h) * 0.75)); }     /* a comfortable row: three quarters of the density's list row (airy 48, normal and compact 40) */
 .table-bar-head, .t-explorer .table-bar > .table-bar { display: contents; }     /* the page's own wrapper of search and chips adds no box of its own (an older page that wrote the bar itself nests one: the same) */
 /* the bar: one row on a wide card; the search, the chips (they swipe, with a soft edge where there is more) and, at the right end, the status */
 /* K17: one height and one radius family per bar: the search, the chips and the buttons of a table's bar are as high as each other and all pills (the search was 44 px with 11 px corners, the chips 30, a button 34) */
 .t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); --bar-h: 36px; }
 .t-explorer .table-bar .list-bar { min-width: 0; margin: 0; padding: 0; background: none; box-shadow: none; flex: 1 1 240px; max-width: 320px; }
-.t-explorer .table-bar .chips.swipe { position: relative; flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; max-width: 100%; margin: 0; padding: var(--s1) var(--s5) var(--s1) 0; overflow-x: auto; overflow-y: hidden; }     /* the soft edge is the base .swipe one: Swipe.js sets more-left and more-right only where the row overflows */
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
 /* the status is as high as a small button from the start, and any button in it (the action, or one a deferred status brings with its text) takes that height, so nothing that arrives pushes the bar down (SHELL-02, found by Caddy); its width is TextCh, which counts the button too */
@@ -196,7 +185,7 @@ b-table { display: block; }
 .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--r-s, 8px); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
-.t-explorer .table.rich tr.t-group > td { height: 34px; padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
+.t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
 .t-explorer .table.rich tr.t-group > td.c-gname { padding-left: var(--s3); overflow: hidden; }
 .t-explorer .table.rich tbody.t-grp + tbody.t-grp > tr.t-group > td { height: 50px; padding-top: var(--s4); border: 0; }
 .t-explorer .t-ghead { gap: 0; }
