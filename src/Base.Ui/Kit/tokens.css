@@ -280,6 +280,12 @@
   --tile-fill: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06) h));     /* the small symbol tile: a pale tint of the accent behind the symbol */
   --on-tile: oklch(1 0 0);                                                          /* the symbol on a state tile */
   --raised-tint: inset 0 0 0 1px color-mix(in oklab, currentColor 40%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, currentColor 30%, transparent), 0 3px 7px -4px color-mix(in oklab, currentColor 50%, transparent);     /* a tag and a banner: a thin border and a small raised edge, both in the colour of its text */
+  /* a banner: the same as a tag, but the border and the edges are in the colour of its STATE, not of its text */
+  --tint-info: inset 0 0 0 1px color-mix(in oklab, var(--info) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--info) 45%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--info) 50%, transparent);
+  --tint-accent: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--accent) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--accent) 50%, transparent);
+  --tint-ok: inset 0 0 0 1px color-mix(in oklab, var(--ok) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--ok) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--ok) 50%, transparent);
+  --tint-warn: inset 0 0 0 1px color-mix(in oklab, var(--warn) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--warn) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--warn) 50%, transparent);
+  --tint-bad: inset 0 0 0 1px color-mix(in oklab, var(--danger) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--danger) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--danger) 50%, transparent);
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */
