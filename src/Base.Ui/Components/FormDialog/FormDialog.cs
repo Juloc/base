@@ -47,7 +47,7 @@ public sealed class FormDialog<T>(string titleKey, string action, string closeHr
     public T Model => model;
 
     /// <summary>The size as <see cref="DialogCard"/> knows it.</summary>
-    internal char SizeCode => Size == FormSize.Large ? 'l' : 's';
+    internal char SizeCode => Size == FormSize.Large ? 'l' : 'f';
 
     /// <summary>The children of the form: what <c>fields</c> makes of the model, then the hidden fields.</summary>
     internal IComponent[] Children()

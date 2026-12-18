@@ -23,7 +23,7 @@ public class FormDialogTests
     public void A_form_dialog_holds_one_form_that_the_main_button_sends_and_cancel_leads_back()
     {
         var html = R(new FormDialog<string>("t.title", "/save", "/back", "Milk & eggs", Fields));
-        Assert.Contains("<dialog class=\"sheet as-page size-s\"", html);
+        Assert.Contains("<dialog class=\"sheet as-page size-s size-f\"", html);
         Assert.Contains("method=\"post\"", html);
         Assert.Contains("action=\"/save\"", html);
         Assert.Contains("id=\"form-dialog\"", html);
