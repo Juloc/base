@@ -8,7 +8,7 @@
 
 /* button: RAISED, the white one; pressed one pixel down with no shadow */
 :where(button:not([class]), input:is([type="button"], [type="submit"], [type="reset"]):not([class]), ::file-selector-button) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 20px; border: 0; border-radius: var(--r-btn);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--s4); border: 0; border-radius: var(--r-btn);
   background: var(--btn-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised); cursor: pointer; transition: transform 0.08s, box-shadow 0.1s;
 }
 :where(button:not([class]):active, input:is([type="button"], [type="submit"], [type="reset"]):not([class]):active) { transform: translateY(1px); box-shadow: var(--raised-down); }
@@ -38,7 +38,7 @@
 }
 :where(input[type="radio"]:not([class])) { border-radius: 50%; }
 :where(input:is([type="checkbox"], [type="radio"]):not([class]):checked) { background: var(--accent); box-shadow: var(--raised-accent); }
-:where(input[type="checkbox"]:not([class]):checked)::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid var(--on-accent); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+:where(input[type="checkbox"]:not([class]):checked)::after { content: ""; width: 6px; height: 11px; border: solid var(--on-accent); border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 :where(input[type="radio"]:not([class]):checked)::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent); }
 :where(input[type="checkbox"]:not([class]):indeterminate) { background: var(--accent); box-shadow: var(--raised-accent); }
 :where(input[type="checkbox"]:not([class]):indeterminate)::after { content: ""; width: 10px; height: 2.4px; background: var(--on-accent); }

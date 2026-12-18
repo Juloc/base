@@ -216,6 +216,7 @@
   --shadow-btn-up: var(--raised);
   --shadow-btn-hover: var(--raised);
   --shadow-btn-down: var(--raised-down);                        /* pressed: one pixel down (the part moves), no shadow */
+  --shadow-btn-line: var(--raised-line);
   --shadow-btn-go: var(--raised-accent);
   --shadow-btn-danger: var(--raised-danger);
   --shadow-fill: var(--raised-accent);                          /* a thing with the colour itself */
@@ -268,9 +269,11 @@
   --set-in-fill: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25));
   --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* the track of a switch, a segment, a check box */
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
+  --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
   /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */
   --raised-accent: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--accent) calc(l - 0.1) c h / 0.7);
   --raised-danger: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--danger) calc(l - 0.1) c h / 0.7);
+  --raised-line: var(--raised), 0 0 0 1px oklch(from var(--accent) l min(c, 0.14) h / 0.4);     /* the white button with a fine line in the accent (outline) */
   --accent-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h);
   --danger-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h);
   --tile-ok: oklch(0.62 0.16 150);     /* the tile of a state: its own colour for the fill and for the edges, never the accent */
