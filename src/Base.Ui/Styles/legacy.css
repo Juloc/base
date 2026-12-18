@@ -203,27 +203,18 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   font: 600 0.875rem/1.2 var(--font); text-decoration: none; white-space: nowrap; flex-shrink: 0;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease), box-shadow var(--dur-m) var(--ease), scale 0.15s var(--ease-soft);
 }
-.btn .icon { width: 18px; height: 18px; }
 .btn:hover { background: var(--btn-fill); }
-.btn:active { transform: translateY(1px); }
 /* the main button: a crisp line in the accent, a soft tint and a little light round it (the glow stays on the edge, it never lifts or moves the button) */
 .btn.go { background: var(--accent); color: var(--on-accent); border-color: transparent; letter-spacing: 0.02em; }
-.btn.go:hover { background: var(--accent); }
 .btn.dgo { background: var(--danger); color: var(--on-danger); border-color: transparent; }
-.btn.dgo:hover { background: var(--danger); }
 .btn.outline { background: var(--btn-fill); color: var(--text); border-color: transparent; box-shadow: var(--shadow-btn-line); }
 .btn.outline:hover { background: var(--btn-fill); }
 .btn.ghost { background: transparent; color: var(--accent-ink); border-color: transparent; padding: 0 var(--s3); }
-.btn.ghost:hover { background: var(--accent-soft); }
 .btn.ghost.dgo { color: var(--danger); background: transparent; border-color: transparent; }
-.btn.ghost.dgo:hover { background: var(--danger-soft); color: var(--on-danger-soft); }
-.btn.icon-only { padding: 0; width: var(--control-h); }
-.btn.icon-only .icon { width: 24px; height: 24px; }
 .btn.ghost.icon-only { color: var(--text-2); }
 .btn.outline.icon-only { color: var(--text-2); }
 .btn.outline.icon-only:hover { color: var(--text); }
 .btn.ghost.icon-only:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.btn.wide { width: 100%; }
 .btn > span:empty { display: none; }
 /* split button (0.4.5): the main action and an arrow with a menu, one shape with a fine seam */
 .btn-split { position: relative; display: inline-flex; align-items: stretch; }
@@ -233,29 +224,22 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .btn-split > .split-more[aria-expanded="true"] .icon { transform: rotate(180deg); }
 /* opened (0.4.7, the owner's wish): every alternative is a button of the split button's own shape, width and height, stacked directly above it, the first one nearest */
 .split-pop { position: absolute; z-index: 45; left: 0; right: 0; bottom: calc(100% + var(--s2)); display: flex; flex-direction: column-reverse; gap: var(--s2); animation: fade-in var(--dur) linear; }
-.btn-split.below > .split-pop { bottom: auto; top: calc(100% + var(--s2)); flex-direction: column; }
 .split-pop > .btn { width: 100%; box-shadow: var(--shadow-float); }
 .btn.busy { position: relative; color: transparent !important; pointer-events: none; }
 .btn.busy::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--text); border-top-color: transparent; animation: spin 0.7s linear infinite; }
-.btn.go.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
-.btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; }
-.btn.dgo.busy::after { border-color: var(--on-danger-soft); border-top-color: transparent; }
+.btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
 .btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
 
 /* row button: the small button in a row of a list or table (34 px high, bold). Tonal by default (soft accent); .strong is the accent fill, .quiet has no surface.
  * The target stays 44 px for a finger (MOBILE-01): the area around the button is part of it. */
 .btn.sm { position: relative; min-height: 34px; min-width: 34px; padding: 0 14px; border-radius: var(--r-row); border-color: transparent; background: var(--btn-fill); color: var(--text); font-size: var(--text-s); }
-.btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }
 .btn.sm:hover { background: var(--btn-fill); }
 .btn.sm.strong { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .btn.sm.strong:hover { box-shadow: var(--shadow-btn-go); }
 .btn.sm.quiet { border-color: transparent; background: none; color: var(--text-2); }
-.btn.sm.quiet:hover { background: var(--surface-2); color: var(--text); }
 .btn.sm.dgo { border-color: transparent; background: var(--danger); color: var(--on-danger); }
 .btn.sm.dgo:hover { background: var(--danger); }
 .btn.sm.icon-only { padding: 0; width: 34px; }
-.btn.sm.icon-only .icon { width: 20px; height: 20px; }
-.btn.sm.busy::after { width: 16px; height: 16px; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* ---------- field, input, dropdown, textarea ---------- */
@@ -754,11 +738,10 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .tick-button::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.75px var(--line-strong); transition: background var(--dur-m) var(--ease), box-shadow var(--dur-m) var(--ease); }
 .tick-button .icon { grid-area: 1 / 1; width: 18px; height: 18px; stroke-width: 2.2; color: var(--accent-ink); stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.22s var(--ease-soft); }
 @media (hover: hover) { .tick-button:not(.done):hover .icon { stroke-dashoffset: 0; opacity: 0.35; } }
-.tick-button.done::before { background: var(--accent-soft); box-shadow: inset 0 0 0 1.75px var(--accent), 0 0 12px -2px var(--glow); }
 .tick-button.done .icon, .tick-button.done:hover .icon { stroke-dashoffset: 0; opacity: 1; transition-delay: 0.05s; }
 .tick-button:disabled { cursor: progress; }
 .tick-button:focus-visible { outline: none; }
-.tick-button:focus-visible::before { box-shadow: inset 0 0 0 1.75px var(--accent), var(--ring); }
+.tick-button:focus-visible::before { box-shadow: inset 0 0 0 1.75px var(--accent), var(--ring); outline: 1.5px solid var(--accent); outline-offset: 2px; }
 
 /* ring with a number */
 .dial { --ring-c: var(--accent-ink); display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: conic-gradient(var(--ring-c) calc(var(--ring-p) * 1%), color-mix(in oklab, var(--text) 9%, transparent) 0); }
@@ -2644,7 +2627,8 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.dgo:active { box-shadow: var(--danger-down); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo, .btn.ghost.dgo:hover { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }     /* a ghost danger button (Delete at the start of a sheet's foot) is a danger button */
+.btn.ghost.dgo { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }     /* a ghost danger button (Delete at the start of a sheet's foot) is a danger button */
+.btn.ghost.dgo:hover { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }
 .btn.ghost.dgo:active { box-shadow: var(--danger-down); }
 .btn.icon-only { padding: 0; width: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
@@ -2663,7 +2647,6 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.sm.quiet { background: none; box-shadow: none; color: var(--text-2); }
 .btn.sm.quiet:hover { background: var(--accent-soft); color: var(--text); transform: none; }
 .btn.sm.strong { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-btn-go); }
-.btn.sm.busy::after { width: 16px; height: 16px; }
 .btn-split > .split-more { box-shadow: var(--shadow-btn-go); margin-inline-start: 2px; }
 .btn-split > .btn:first-child { margin-inline-end: 0; }
 .split-pop > .btn { box-shadow: var(--shadow-float); }
@@ -2807,7 +2790,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: baseline; padding: 9px 0; border-radius: calc(12px * var(--r-k)); transition: transform 0.3s var(--spring); }
 .kv .k { color: var(--text-2); font-size: 13px; white-space: nowrap; }     /* a long value must not crush the name into one letter per line (a token name on a phone) */
 .kv .v { font-weight: 500; text-align: right; overflow-wrap: anywhere; }
-.quiet { display: flex; align-items: center; gap: 6px; margin: 8px 2px 0; color: var(--text-3); font-size: 12px; }
+.quiet { display: flex; align-items: center; gap: 6px; margin: 8px 2px 0; color: var(--text-3); font-size: 12px; line-height: 1.45; }
 .quiet .icon { width: 16px; height: 16px; }
 .hs { display: flex; align-items: center; gap: 10px; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 2px; }
@@ -2938,7 +2921,6 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .tick-button .icon { color: var(--on-accent-mark); }
 @media (hover: hover) { .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
 .tick-button.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
-.tick-button:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .table.rich .t-acts .btn.sm:is(.tick, .done)::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); }
 .table.rich .t-acts .btn.sm.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
@@ -2962,7 +2944,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .pill .shell-tabs { flex: 0 1 auto; }
 
 /* ---- what the reference inherits and the old rules above did not: the line height of the page (1.45), and the small fixes found by the comparison with it ---- */
-.btn, .chip, .rn, .rm, .field > label, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .trio, .step, .mini > label > span, .capsule-item, .tabbar-item, .switch-text, .quiet, .hs, .btile, .rv, .block, .field-hint { line-height: 1.45; }
+.btn, .chip, .rn, .rm, .field > label, .field-label, .input, .select, .textarea, .dd-button, .kv, .bt, .ct, .brand, .nav-item, .plabel, .trio, .step, .mini > label > span, .capsule-item, .tabbar-item, .switch-text, .hs, .btile, .rv, .block, .field-hint { line-height: 1.45; }
 .row .dot { transition: transform 0.35s var(--spring); }
 .g { display: block; }
 .rn { display: block; }
@@ -3613,8 +3595,8 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 }
 /* 2: opened, the main part, the arrow and the alternatives are one opened control: the arrow turned (already), the seam closed, the ring of an open dropdown round the whole */
 .btn-split:has(> .split-wrap[open]) { border-radius: var(--r-btn); box-shadow: var(--ring); }
-.btn-split:has(> .split-wrap[open]) > .btn:first-child, .btn-split:has(> .split-wrap[open]) > .split-wrap > summary.split-more { transform: none; }
-.btn-split:has(> .split-wrap[open]) > .split-wrap > summary.split-more { margin-inline-start: 0; }
+.btn-split:has(> .split-wrap[open]) > .btn:first-child { transform: none; }
+.btn-split:has(> .split-wrap[open]) > .split-wrap > summary.split-more { transform: none; margin-inline-start: 0; }
 /* 4: four or more buttons in a sheet's foot (in the foot itself, or split between its start and its end): below 600 px one full-width button under another, in the order of the page (the main action stays where the page put it);
  * from 600 px one row that fits, or the fewest rows that do (the words wrap between words, never inside one) */
 @media (max-width: 599px) {
@@ -3630,7 +3612,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 
 /* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
 .split-pop { left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
-.btn-split.below > .split-pop { bottom: auto; top: 100%; }
+.btn-split.below > .split-pop { flex-direction: column; bottom: auto; top: 100%; }
 /* a button of a sheet's foot never breaks a word into letters, also in a narrow sheet: its columns are at least as wide as "Abbrechen" with its icon, so a narrow foot has one column (decision 368) */
 .sheet-foot .btn { overflow-wrap: normal; word-break: normal; min-width: min-content; }
 @media (max-width: 599px) { .sheet-foot { grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); } }
