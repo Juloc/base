@@ -171,7 +171,7 @@ public class NotificationTests
         var ct = TestContext.Current.CancellationToken;
 
         var none = await Get(kit, ann, "/");
-        Assert.Matches(@"<a[^>]*class=""[^""]*bell[^""]*""[^>]*href=""/notifications""|<a[^>]*href=""/notifications""[^>]*class=""[^""]*bell", none);
+        Assert.Matches(@"<a[^>]*class=""[^""]*notif-line[^""]*""[^>]*href=""/notifications""", none);     // look 3D: the bell is a line of the person menu
         Assert.DoesNotContain("bell-count", none);                                       // nothing unread: no number
 
         await Of(kit).SendAsync(ann.Id, new NotificationDraft("a", "One"), ct);

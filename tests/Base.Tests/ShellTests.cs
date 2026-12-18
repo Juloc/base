@@ -490,20 +490,23 @@ public partial class ShellTests
 
         var html = await Page(kit, "/", member);
         var head = Regex.Match(html, """<header class="shell-head.*?</header>""", RegexOptions.Singleline).Value;
+        if (!topBar)
+        {
+            // the menu frame (look 3D, Part 12): the person has its own button and menu with the bell's line; the "⋮" (when the page has more actions) holds only those
+            Assert.DoesNotContain("head-bell", head);
+            Assert.Single(Regex.Matches(head, "class=\"person-button\""));
+            if (head.Contains("<div class=\"menu head-more-menu\"", StringComparison.Ordinal))
+            {
+                var own = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
+                own = own[..own.IndexOf("</div>", StringComparison.Ordinal)];
+                Assert.DoesNotContain("href=\"/notifications\"", own);
+                Assert.DoesNotContain("href=\"/account\"", own);
+            }
+            return;
+        }
         Assert.Contains("popovertarget=\"head-more\"", head);
         var menu = head[head.IndexOf("<div class=\"menu head-more-menu\"", StringComparison.Ordinal)..];
         Assert.NotEmpty(menu);
-        if (!topBar)
-        {
-            // the menu frame (look 3D, Part 12): the "⋮" holds only the page's actions; the person has its own button and menu, the bell is a line of it
-            var end = menu.IndexOf("</div>", StringComparison.Ordinal);
-            menu = menu[..end];
-            Assert.DoesNotContain("href=\"/notifications\"", menu);
-            Assert.DoesNotContain("href=\"/account\"", menu);
-            Assert.DoesNotContain("head-bell", head);
-            Assert.Single(Regex.Matches(head, "class=\"person-button\""));
-            return;
-        }
         Assert.Equal(["/notifications", "/settings", "/account"], Regex.Matches(menu, @"<a class=""menu-item"" href=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray());
         // outside the menu the bell and the person stay (for the wide screen), and the menu does not repeat their classes
         var outside = head.Replace(menu, "");
