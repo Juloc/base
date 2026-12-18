@@ -46,8 +46,8 @@
   .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: calc(32px + 16px); }     /* 48 px: the tile (36 px) and the gap of the row (12 px), written in the steps of UI-04 */
 }
 .title-row > .badge, .big-head > .badge { flex: none; margin-left: auto; }
-/* .fixed gives every tag of a column one width */
-.badge.fixed { box-sizing: border-box; width: 9rem; max-width: 100%; justify-content: center; overflow: hidden; }     /* one width wide enough for the longest word of a state column ("Fehlgeschlagen"); a longer word is cut, never wrapped, never wider (UI-06, UI-08) */
+/* .fixed (a tag of a state column): the tag is as wide as its own text, never stretched (owner, 18 Dec); the column takes the width of its widest tag. A longer word is cut, never wrapped (UI-06, UI-08) */
+.badge.fixed { box-sizing: border-box; width: fit-content; max-width: 100%; overflow: hidden; }
 @container t-table (max-width: 799px) { .t-sub-m .badge.fixed { width: auto; } }     /* the second line of a phone row is plain text: no room kept for a column */
 /* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
 .badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }

@@ -213,9 +213,9 @@
   --shadow-float: var(--plate-float);     /* what floats: a menu, a dropdown list, a dialog, a toast */
   --shadow-card: var(--plate);     /* a panel: table, chart, folding card */
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink);     /* the focus: a clear ring, only where the focus is (:focus-visible) */
-  --shadow-btn: var(--raised);                                  /* every button shares the one raised material; a fill only changes its colours */
-  --shadow-btn-up: var(--raised);
-  --shadow-btn-hover: var(--raised);
+  --shadow-btn: var(--raised-neutral);                                  /* every button shares the one raised material; a fill only changes its colours */
+  --shadow-btn-up: var(--raised-neutral);
+  --shadow-btn-hover: var(--raised-neutral);
   --shadow-btn-down: var(--raised-down);                        /* pressed: one pixel down (the part moves), no shadow */
   --shadow-knob-s: 0 1px 3px oklch(0 0 0 / 0.28);               /* the knob of a small switch in a table row */
   --shadow-btn-line: var(--raised-line);
@@ -264,6 +264,7 @@
   --m-sink-lip: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08));
   --m-fill-top: oklch(1 0 0 / 0.22);                                                /* the light edge on a coloured fill */
   --raised: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) var(--m-bot), 0 6px 12px -7px var(--m-drop);
+  --raised-neutral: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) light-dark(oklch(0.87 0 0), oklch(0 0 0 / 0.5)), 0 6px 12px -7px light-dark(oklch(0.4 0 0 / 0.32), oklch(0 0 0 / 0.8));     /* the white button: the same plate with neutral edges and shadow, no hue of the accent */
   --raised-down: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot);
   --plate: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 14px 30px -18px var(--m-plate-fall), 0 2px 6px -3px var(--m-plate-near);
   --plate-float: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 24px 50px -18px var(--m-plate-fall);
@@ -293,7 +294,7 @@
   /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */
   --raised-accent: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--accent) calc(l - 0.1) c h / 0.7);
   --raised-danger: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--danger) calc(l - 0.1) c h / 0.7);
-  --raised-line: var(--raised), 0 0 0 1px oklch(from var(--accent) l min(c, 0.14) h / 0.4);     /* the white button with a fine line in the accent (outline) */
+  --raised-line: var(--raised-neutral), 0 0 0 1px light-dark(oklch(0.5 0 0 / 0.2), oklch(1 0 0 / 0.16));     /* the white button with a fine neutral line (outline): no hue of the accent in an edge or a line */
   --accent-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h);
   --danger-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h);
   --tile-ok: oklch(0.62 0.16 150);     /* the tile of a state: its own colour for the fill and for the edges, never the accent */

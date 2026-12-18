@@ -5,7 +5,7 @@
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { position: relative; display: grid; place-items: center; flex: none; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: var(--r-full); background: none; cursor: pointer; }
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .bell-count { position: absolute; top: -2px; right: -3px; z-index: 1; box-shadow: 0 0 0 2px var(--surface); }     /* the count sits on the ring of the avatar */
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { position: relative; }
-.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { display: none; }
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { display: none; }
 @media (min-width: 900px) {
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head { position: sticky; top: var(--s4); right: auto; z-index: 20; display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); height: var(--bar-h); min-height: var(--bar-h); margin: var(--s4) var(--s6) 0; padding: 0 var(--s3) 0 var(--s6); border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); box-shadow: var(--plate); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head.has-back > .shell-title { display: block; flex: none; max-width: 40%; margin-right: var(--s3); font: 600 22px/1.2 var(--font-head); letter-spacing: -0.02em; }
@@ -19,8 +19,6 @@
   body:has(.list-bar-search) .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { order: 2; display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; max-width: 380px; min-height: 46px; padding: 0 var(--s4); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); color: var(--text-3); text-decoration: none; font: 400 var(--text-m)/1.2 var(--font); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find .icon { width: 18px; height: 18px; flex: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { order: 4; display: inline-grid; width: var(--touch); height: var(--touch); color: var(--accent-ink); }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai .icon { width: 22px; height: 22px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s4); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head { padding-right: 0; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main:not(:has(.page-head)) { padding-right: var(--s6); }

@@ -431,12 +431,6 @@ internal static class ShellFrame
         SearchField(ref h, info);
         FilterLinks(ref h, toolbar);
         acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
-        if (info.AiPath is { } ai)
-        {
-            h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("top-ai"u8); h.Set(Attr.Href, ai); h.AttrT(Attr.AriaLabel, "shell.ask_ai"); h.AttrT(Attr.Title, "shell.ask_ai");
-            Icon.Write(ref h, Ic.Spark);
-            h.Close(Tag.A);
-        }
         HeadMore(ref h, info, scope, caller, headMenu, acts, full: false);
         var running = ActivityRing.Of(info, caller);
         h.Open(Tag.Button); h.Class("person-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, FootMenuId); h.Set(Attr.AriaHasPopup, "menu"); AccountName(ref h, running);
@@ -489,7 +483,7 @@ internal static class ShellFrame
     private static void HeadMore(ref Html h, ShellInfo info, RequestScope scope, Caller caller, MenuItem[]? pageItems = null, PageActions? acts = null, bool full = true)
     {
         // the menu frame's bar (look 3D): the person has its own button and menu, so the "⋮" holds only the page's actions and is drawn only when there are some
-        if (!full && acts is not { HasRest: true } && pageItems is null) return;
+        if (!full && acts is not { HasRest: true } && pageItems is null && info.AiPath is null) return;
         var running = ActivityRing.Of(info, caller);
         h.Open(Tag.Button); h.Class("btn"u8); h.Class("ghost"u8); h.Class("icon-only"u8); h.Class("head-more"u8); h.Set(Attr.Type, "button");
         h.Set(Attr.PopoverTarget, HeadMoreId); h.Set(Attr.AriaHasPopup, "menu");
@@ -503,7 +497,18 @@ internal static class ShellFrame
         // the page's other actions come first (a phone: the top bar's "⋮"), then its own lines (decision 523), then a line, then the bell, the settings and the account
         if (acts is { HasRest: true }) { acts.WriteRest(ref h); if (full) { h.Open(Tag.Div); h.Class("menu-sep"u8); h.Set(Attr.Role, "separator"); h.Close(Tag.Div); } }
         if (pageItems is not null) { Menu.Lines(ref h, pageItems); if (full) { h.Open(Tag.Div); h.Class("menu-sep"u8); h.Set(Attr.Role, "separator"); h.Close(Tag.Div); } }
-        if (!full) { h.Close(Tag.Div); return; }
+        if (!full)
+        {
+            // the AI of the app is a line of this menu, not a button of the bar (owner, 18 Dec)
+            if (info.AiPath is { } ai)
+            {
+                h.Open(Tag.A); h.Class("menu-item"u8); h.Class("top-ai"u8); h.Set(Attr.Href, ai); h.Set(Attr.Role, "menuitem");
+                Icon.Write(ref h, Ic.Spark);
+                h.Open(Tag.Span); h.Class("grow"u8); h.T("shell.ask_ai"); h.Close(Tag.Span);
+                h.Close(Tag.A);
+            }
+            h.Close(Tag.Div); return;
+        }
         h.Open(Tag.A); h.Class("menu-item"u8); h.Set(Attr.Href, Bell.Address); h.Set(Attr.Role, "menuitem");
         Icon.Write(ref h, Ic.Bell);
         h.Open(Tag.Span); h.Class("grow"u8); h.T("notif.bell"); h.Close(Tag.Span);

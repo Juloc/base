@@ -9,7 +9,7 @@
 /* button: RAISED, the white one; pressed one pixel down with no shadow */
 :where(button:not([class]), input:is([type="button"], [type="submit"], [type="reset"]):not([class]), ::file-selector-button) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--s4); border: 0; border-radius: var(--r-btn);
-  background: var(--btn-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised); cursor: pointer; transition: transform 0.08s, box-shadow 0.1s;
+  background: var(--btn-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised-neutral); cursor: pointer; transition: transform 0.08s, box-shadow 0.1s;
 }
 :where(button:not([class]):active, input:is([type="button"], [type="submit"], [type="reset"]):not([class]):active) { transform: translateY(1px); box-shadow: var(--raised-down); }
 :where(button:disabled, input:disabled, select:disabled, textarea:disabled) { opacity: 0.5; cursor: not-allowed; }
@@ -73,7 +73,7 @@
 :where(code:not([class]), samp) { padding: 0.1em 0.4em; border-radius: var(--r-xs); background: var(--set-in-fill); box-shadow: var(--set-in); }
 :where(pre:not([class])) { padding: var(--s3) var(--s4); border-radius: var(--r-l); background: var(--set-in-fill); box-shadow: var(--set-in); position: relative; overflow-x: auto; white-space: pre-wrap; }
 :where(pre:not([class]) > code) { padding: 0; background: none; box-shadow: none; }
-:where(kbd) { padding: 0.1em 0.5em; border-radius: var(--r-xs); background: var(--btn-fill); box-shadow: var(--raised); }
+:where(kbd) { padding: 0.1em 0.5em; border-radius: var(--r-xs); background: var(--btn-fill); box-shadow: var(--raised-neutral); }
 :where(mark) { padding: 0.05em 0.3em; border-radius: var(--r-xs); background: var(--accent-soft); color: var(--text); }
 
 /* dialog: RAISED, big, with the scrim behind (blur and a slight dim) */

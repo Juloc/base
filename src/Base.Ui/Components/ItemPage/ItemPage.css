@@ -11,8 +11,7 @@
 .item-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .item-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
 .item-box { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
-/* the heading of a box: the padding of a card, so it stands over the text inside; no top or bottom of its own */
-.item-box > .ct { display: block; padding: var(--pad-card); padding-block: var(--s2) 0; font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+/* the heading of a box: the padding of a card (CardTitle.css gives the look), so it stands over the text inside */
 /* the facts: one row per fact, the name at the left and the value at the right, a fine line between the rows */
 .item-box .facts { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
 .item-box .facts :is(dt, dd) { display: flex; align-items: center; min-height: 48px; margin: 0; }

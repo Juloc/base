@@ -11,7 +11,7 @@
 /* button: RAISED, the white one; pressed one pixel down with no shadow */
 :where(button:not([class]), input:is([type="button"], [type="submit"], [type="reset"]):not([class]), ::file-selector-button) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-h); padding: 0 var(--s4); border: 0; border-radius: var(--r-btn);
-  background: var(--btn-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised); cursor: pointer; transition: transform 0.08s, box-shadow 0.1s;
+  background: var(--btn-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised-neutral); cursor: pointer; transition: transform 0.08s, box-shadow 0.1s;
 }
 :where(button:not([class]):active, input:is([type="button"], [type="submit"], [type="reset"]):not([class]):active) { transform: translateY(1px); box-shadow: var(--raised-down); }
 :where(button:disabled, input:disabled, select:disabled, textarea:disabled) { opacity: 0.5; cursor: not-allowed; }
@@ -75,7 +75,7 @@
 :where(code:not([class]), samp) { padding: 0.1em 0.4em; border-radius: var(--r-xs); background: var(--set-in-fill); box-shadow: var(--set-in); }
 :where(pre:not([class])) { padding: var(--s3) var(--s4); border-radius: var(--r-l); background: var(--set-in-fill); box-shadow: var(--set-in); position: relative; overflow-x: auto; white-space: pre-wrap; }
 :where(pre:not([class]) > code) { padding: 0; background: none; box-shadow: none; }
-:where(kbd) { padding: 0.1em 0.5em; border-radius: var(--r-xs); background: var(--btn-fill); box-shadow: var(--raised); }
+:where(kbd) { padding: 0.1em 0.5em; border-radius: var(--r-xs); background: var(--btn-fill); box-shadow: var(--raised-neutral); }
 :where(mark) { padding: 0.05em 0.3em; border-radius: var(--r-xs); background: var(--accent-soft); color: var(--text); }
 
 /* dialog: RAISED, big, with the scrim behind (blur and a slight dim) */
@@ -296,7 +296,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 }
 /* the main button: a crisp line in the accent, a soft tint and a little light round it (the glow stays on the edge, it never lifts or moves the button) */
 .btn.go { background: var(--accent); color: var(--on-accent); border-color: transparent; letter-spacing: 0.02em; }
-.btn.dgo { background: var(--danger); color: var(--on-danger); border-color: transparent; }
+.btn.dgo { background: var(--btn-fill); color: var(--danger); border-color: transparent; }
 .btn.outline { background: var(--btn-fill); color: var(--text); border-color: transparent; box-shadow: var(--shadow-btn-line); }
 .btn.outline:hover { background: var(--btn-fill); }
 .btn.ghost { background: transparent; color: var(--accent-ink); border-color: transparent; padding: 0 var(--s3); }
@@ -327,8 +327,8 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .btn.sm.strong { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .btn.sm.strong:hover { box-shadow: var(--shadow-btn-go); }
 .btn.sm.quiet { border-color: transparent; background: none; color: var(--text-2); }
-.btn.sm.dgo { border-color: transparent; background: var(--danger); color: var(--on-danger); }
-.btn.sm.dgo:hover { background: var(--danger); }
+.btn.sm.dgo { border-color: transparent; background: var(--btn-fill); color: var(--danger); }
+.btn.sm.dgo:hover { background: var(--btn-fill); }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* ---------- field, input, dropdown, textarea ---------- */
@@ -427,16 +427,15 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 /* segmented choice (0.4): the chosen part is white with a light shadow on a light track. capsule (links to places) keeps its outline until the tabs are restyled. */
 /* the colour picker (0.5.1, COLOR-01): round swatches, 44 px to press; the chosen one has a ring in the text colour */
 .swatches { display: flex; flex-wrap: wrap; gap: 2px; }
-.swatch-pick { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: 50%; cursor: pointer; }
+.swatch-pick { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--r-m); cursor: pointer; }
 .swatch-pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.swatch-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 14%, transparent); transition: box-shadow var(--dur) var(--ease); pointer-events: none; }
+.swatch-dot { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-m); box-shadow: var(--raised); transition: box-shadow var(--dur) var(--ease); pointer-events: none; }     /* a small raised tile in its colour; the chosen one has a clear ring */
 .swatch-dot.app { background: var(--accent-color, var(--accent-from-hue)); }
 .swatch-dot.free { background: conic-gradient(var(--cat-8), var(--cat-1), var(--cat-7), var(--cat-2), var(--cat-4), var(--cat-0), var(--cat-6), var(--cat-3), var(--cat-8)); color: var(--text); }
 .swatch-dot.free .icon { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--surface); }
-.swatch-pick input:checked + .swatch-dot, .swatch-pick.on .swatch-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch-pick input:checked + .swatch-dot, .swatch-pick.on .swatch-dot { box-shadow: var(--raised), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 .swatch-pick input:focus-visible + .swatch-dot { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
-.swatch-pick:hover .swatch-dot { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 30%, transparent); }
-.swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.swatch-pick:hover input:checked + .swatch-dot, .swatch-pick.on:hover .swatch-dot { box-shadow: var(--raised), 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 
 /* ---- Mark choice (decision 680): a category colour dot, a "none" dot and a symbol button in the swatch row ---- */
 .swatch-dot.swatch-cat { background: var(--cat); }
@@ -2283,7 +2282,7 @@ b-table { display: block; }
   .t-explorer .table.rich :is(th, td).c-active { width: 84px; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
   .t-explorer .table.rich th.c-w-m { width: 12rem; }
-  .t-explorer .table.rich th.c-state { width: calc(9rem + 24px); }     /* a state column (Column.State) is as wide as the fixed tag plus the cell's padding (decision 429) */
+  .t-explorer .table.rich th.c-state { width: calc(7rem + 24px); }     /* a state column (Column.State): the room of a long state word plus the cell's padding; the tag inside is as wide as its own text, not the column (a fixed-layout table cannot measure its widest tag) */
   .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: 34px; }
@@ -2731,14 +2730,14 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.go { overflow: hidden; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-btn-go); }
 .btn.go:hover { background: var(--accent); box-shadow: var(--shadow-btn-go); }
 .btn.go:active { box-shadow: var(--accent-down); }
-.btn.dgo { overflow: hidden; background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }
-.btn.dgo:hover { background: var(--danger); box-shadow: var(--shadow-btn-danger); }
-.btn.dgo:active { box-shadow: var(--danger-down); }
+.btn.dgo { overflow: hidden; background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }     /* on a page a danger button is the white button with red text; solid red is the confirmation dialog's (ButtonPages.css) */
+.btn.dgo:hover { background: var(--btn-fill); box-shadow: var(--shadow-btn); }
+.btn.dgo:active { box-shadow: var(--shadow-btn-down); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }     /* a ghost danger button (Delete at the start of a sheet's foot) is a danger button */
-.btn.ghost.dgo:hover { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }
-.btn.ghost.dgo:active { box-shadow: var(--danger-down); }
+.btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
+.btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
+.btn.ghost.dgo:active { box-shadow: var(--shadow-btn-down); }
 .btn.icon-only { padding: 0; width: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
@@ -2763,7 +2762,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 @media (min-width: 900px) {
   .act-menu > .btn, .act-menu form > .btn { background: var(--btn-fill); }
   .act-menu > .btn.go { background: var(--accent); color: var(--on-accent); }
-  .act-menu > .btn.dgo, .act-menu form > .btn.dgo { background: var(--danger); color: var(--on-danger); }
+  .act-menu > .btn.dgo, .act-menu form > .btn.dgo { background: var(--btn-fill); color: var(--danger); }
   .act-menu > .btn.ghost, .act-menu form > .btn.ghost { background: transparent; box-shadow: none; }
 }
 
@@ -2929,7 +2928,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .trio > div, .trio > a { display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
 .trio b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; display: block; }
 .trio span { color: var(--text-2); font-size: 12px; }
-.meter { position: relative; height: 6px; margin: 12px 0 2px; border-radius: calc(5px * var(--r-k)); background: var(--accent-soft); overflow: visible; }
+.meter { position: relative; height: 10px; margin: 12px 0 2px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); overflow: visible; }     /* the track is SET-IN, the fill the accent, both fully round */
 .mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--m-c, var(--accent)); animation: grow 1s var(--spring) 0.3s backwards; }
 .mfill.warnf { background: var(--danger); }
 .meter > i:not(.mfill) { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text-3); }
@@ -3093,7 +3092,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
 .sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
 .sheet-head { -webkit-user-select: none; user-select: none; padding-top: 12px; }
-.ct { min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); display: flex; justify-content: space-between; padding: 6px 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.45; flex: 0 1 auto; }
+.ct { min-width: 0; display: flex; justify-content: space-between; padding: 0; color: var(--text-2); font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; flex: 0 1 auto; }     /* ONE heading look everywhere: sentence case, one size (look 3D, owner 18 Dec); where it stands is CardTitle.css */
 .card-head > .ct { flex: 1 1 auto; }
 .pill .tab-pill { width: 20px; height: 20px; }
 /* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
@@ -4240,7 +4239,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 
 /* ---------- decision 422: the settings menu, the action pill, even tags with icons, the list of areas ---------- */
 /* under the settings the side menu shows the areas: "back to the app" on top, a quiet title over each group (tint and space, no line: decision 387) */
-.nav-label { padding: var(--s4) var(--s3) var(--s1); color: var(--text-2); font: 600 var(--text-label)/1.3 var(--font); letter-spacing: 0.12em; text-transform: uppercase; }
+.nav-label { padding: var(--s4) var(--s3) var(--s1); color: var(--text-2); font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; }     /* the same heading look as a card's (.ct) */
 .nav-back { margin-bottom: var(--s1); color: var(--text); font-weight: 600; }
 .nav-settings { flex: 1 1 auto; }
 /* a phone has no side menu: the settings are the list of areas (.area-list) and the page of an area with its way back in the head; the pill of places has no place there, only the actions of the page */
@@ -4943,8 +4942,8 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
   .row.wrap:has(> .dot):has(> .badge):has(> :is(.btn, .row-end), > form > .btn) > .badge { margin-left: calc(32px + 16px); }     /* 48 px: the tile (36 px) and the gap of the row (12 px), written in the steps of UI-04 */
 }
 .title-row > .badge, .big-head > .badge { flex: none; margin-left: auto; }
-/* .fixed gives every tag of a column one width */
-.badge.fixed { box-sizing: border-box; width: 9rem; max-width: 100%; justify-content: center; overflow: hidden; }     /* one width wide enough for the longest word of a state column ("Fehlgeschlagen"); a longer word is cut, never wrapped, never wider (UI-06, UI-08) */
+/* .fixed (a tag of a state column): the tag is as wide as its own text, never stretched (owner, 18 Dec); the column takes the width of its widest tag. A longer word is cut, never wrapped (UI-06, UI-08) */
+.badge.fixed { box-sizing: border-box; width: fit-content; max-width: 100%; overflow: hidden; }
 @container t-table (max-width: 799px) { .t-sub-m .badge.fixed { width: auto; } }     /* the second line of a phone row is plain text: no room kept for a column */
 /* K21: small text in dark reaches 4.5:1: the danger badge and a countdown in danger read in the "on" colour of the soft danger tint (4.2 and 3.7 before) */
 .badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }
@@ -5052,7 +5051,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { position: relative; display: grid; place-items: center; flex: none; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: var(--r-full); background: none; cursor: pointer; }
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .bell-count { position: absolute; top: -2px; right: -3px; z-index: 1; box-shadow: 0 0 0 2px var(--surface); }     /* the count sits on the ring of the avatar */
 .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { position: relative; }
-.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { display: none; }
+.shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { display: none; }
 @media (min-width: 900px) {
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head { position: sticky; top: var(--s4); right: auto; z-index: 20; display: flex; align-items: center; justify-content: flex-start; gap: var(--s2); height: var(--bar-h); min-height: var(--bar-h); margin: var(--s4) var(--s6) 0; padding: 0 var(--s3) 0 var(--s6); border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); box-shadow: var(--plate); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title, .shell:not(.topbar, .in-desk) > .shell-body > .shell-head.has-back > .shell-title { display: block; flex: none; max-width: 40%; margin-right: var(--s3); font: 600 22px/1.2 var(--font-head); letter-spacing: -0.02em; }
@@ -5066,8 +5065,6 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
   body:has(.list-bar-search) .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find { order: 2; display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; max-width: 380px; min-height: 46px; padding: 0 var(--s4); border-radius: var(--r-full); background: var(--set-in-fill); box-shadow: var(--set-in); color: var(--text-3); text-decoration: none; font: 400 var(--text-m)/1.2 var(--font); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find .icon { width: 18px; height: 18px; flex: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-find > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai { order: 4; display: inline-grid; width: var(--touch); height: var(--touch); color: var(--accent-ink); }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-ai .icon { width: 22px; height: 22px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main { padding-top: var(--s4); }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head { padding-right: 0; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main:not(:has(.page-head)) { padding-right: var(--s6); }
@@ -5134,8 +5131,7 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .item-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
 .item-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
 .item-box { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
-/* the heading of a box: the padding of a card, so it stands over the text inside; no top or bottom of its own */
-.item-box > .ct { display: block; padding: var(--pad-card); padding-block: var(--s2) 0; font: 600 var(--text-s)/1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+/* the heading of a box: the padding of a card (CardTitle.css gives the look), so it stands over the text inside */
 /* the facts: one row per fact, the name at the left and the value at the right, a fine line between the rows */
 .item-box .facts { grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
 .item-box .facts :is(dt, dd) { display: flex; align-items: center; min-height: 48px; margin: 0; }
@@ -5155,3 +5151,22 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
   .sheet.size-f { width: min(720px, calc(100vw - 48px)); }
   .sheet.as-page.size-f { width: min(720px, 100%); }
 }
+/* ---- part: Components/Card/CardTitle.css ---- */
+/* The title of a card (look 3D, owner 18 Dec): ONE rule everywhere. The heading stands ABOVE its card, indented to the text inside (the card's own horizontal padding), in sentence case at the size of .ct;
+   the markup keeps the title as the first child of the card, so nothing else changes. The item page writes its headings above their boxes itself (.item-box > .ct) and gets the same indent. */
+.card:has(> .ct:first-child) { position: relative; margin-top: var(--s5); }
+.card:has(> .ct:first-child) > .ct:first-child { position: absolute; inset: auto 0 100% 0; padding: var(--pad-card); padding-block: 0 var(--s1); }
+.card.flush:has(> .ct:first-child) > .ct:first-child { padding: var(--pad-card); padding-block: 0 var(--s1); }
+.item-box > .ct { display: block; padding: var(--pad-card); padding-block: var(--s2) 0; }
+/* a card with a title and an action at the right (HeadedCard): the whole head row stands above the card */
+.card:has(> .card-head:first-child) { position: relative; margin-top: var(--s6); }
+.card.flush:has(> .card-head:first-child) > .card-head:first-child { position: absolute; inset: auto 0 100% 0; align-items: flex-end; padding: var(--pad-card); padding-block: 0 var(--s1); }
+.card.pad:has(> .ct:first-child) { padding-top: var(--s3); }     /* the title above the card no longer gives the first line room inside it */
+/* ---- part: Components/Button/ButtonPages.css ---- */
+/* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised-neutral): no hue of the accent in a border or a tint.
+   A danger button on a page is the white button with red text; solid red stands only in the confirmation dialog (a small dialog that is not a form dialog), where the question is the whole page. */
+.sheet.size-s:not(.size-f) .btn.dgo, .sheet.size-s:not(.size-f) .btn.ghost.dgo { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }
+.sheet.size-s:not(.size-f) .btn.dgo:hover, .sheet.size-s:not(.size-f) .btn.ghost.dgo:hover { background: var(--danger); color: var(--on-danger); box-shadow: var(--shadow-btn-danger); }
+.sheet.size-s:not(.size-f) .btn.dgo:active, .sheet.size-s:not(.size-f) .btn.ghost.dgo:active { box-shadow: var(--danger-down); }
+/* a button row under content has room above it */
+.card.stack > .form-actions { margin-top: var(--s3); }
