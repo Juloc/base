@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.65 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.66 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.65 (tagged 18 Dec)
 
 - **The night and `tools/check.sh` walk the pages as pages again (tests only; the start app and every pilot, JulOS too):** with `--desk-demo` the app leads every visit from the address bar to its desk (decision 503), so the wide walk saw the desk with a window and most behaviours landed on it. `WALK_NODESK=1` marks the walk's own visits with `?nodesk=1` on the way to the server only and keeps the app's worker from registering in its tab (the worker would fetch past it); the desk page and its frames stay as they are. The bell check runs without a setup banner (only the ⋮ is checked then), and the pill check takes an app with more than nine places. A flow's `${run}` is six letters now (a hex token of only digits was cleaned out of a name as a reference number).
 - **A select list can be read by name (decision 811):** new `SqlColumns` in `Base.Data`. `new SqlColumns("id, name, exists (...) as has_lines")` goes into the SQL as written; `C["name"]` is the entry's position, `C.Count` the first column after the list. A reader by name stays right when a column is added before it; a reader that still counts positions pins the length with `count:` and fails at once when the list grows without it. Nothing changes for an app that does not use it.
