@@ -140,13 +140,14 @@ public class StartAppExplorerTests
         Assert.DoesNotContain("side-panel", list);
         Assert.Contains($"href=\"/items/{mine}\"", list);
 
-        // the page: the title encoded, the note, the facts of the old panel with the day it is due, the actions in one row
+        // the page: the title encoded, the note, the facts of the old panel with the day it is due, the actions in the top bar (Edit, done, delete)
         var page = await Page(kit, "/items/" + mine, member);
         Assert.Contains("Mine &lt;b&gt;", page);
         Assert.Contains("A note", page);
         Assert.Contains("Due", page);
         Assert.Contains("24 Dec", page);
-        Assert.Contains("actions-row", page);
+        Assert.Contains("top-acts", page);
+        Assert.Contains($"/items/{mine}/edit", page);
         Assert.Matches($"action=\"/items/{mine}/trash\"[^>]*><input type=\"hidden\" name=\"_token\"", page);       // the delete is a post with the session's token (SEC-04)
 
         // another person's entry is 404 and says nothing of it (DATA-03)
