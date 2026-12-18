@@ -74,13 +74,23 @@ grade() {
   if [ -z "$new" ]; then record "$report" "$label" ok "$body"; else record "$report" "$label" FAIL "$body"; fi
 }
 
-# the known list only shrinks: a place the baseline commit (the first with the marker line) did not have is red
+# the known list only shrinks: a place the baseline commit did not have is red. The baseline of the list is the first commit with the marker line; an app that
+# joins the night later (docker-app) gets its own: the first commit that named a fault of it ("<app>|"), so its first night's faults go in once and then only shrink
 shrinks() {
-  local report="$1" root first added
+  local report="$1" root first added app own
   root="$(cd "$here/.." && pwd)"
   first="$(git -C "$root" log --reverse --format=%H -S"$marker" -- scripts/nightly-known.txt 2>/dev/null | head -n 1)"
   [ -n "$first" ] || return 0
-  added="$(places <"$known" | grep -vxF -f <(git -C "$root" show "$first:scripts/nightly-known.txt" | places) | grep . || true)"
+  added=""
+  for app in $(places <"$known" | cut -f1 | sort -u); do
+    own="$first"
+    if ! git -C "$root" show "$first:scripts/nightly-known.txt" | grep -q "^$app|"; then
+      own="$(git -C "$root" log --reverse --format=%H -S"$app|" -- scripts/nightly-known.txt 2>/dev/null | head -n 1)"
+      [ -n "$own" ] || continue        # not committed yet: the working copy's first faults of a new app are its baseline
+    fi
+    added+="$(places <"$known" | awk -F'\t' -v a="$app" '$1 == a' | grep -vxF -f <(git -C "$root" show "$own:scripts/nightly-known.txt" | places) | grep . || true)"$'\n'
+  done
+  added="$(grep . <<<"$added" || true)"
   [ -z "$added" ] || record "$report" "base known-list" FAIL "the list of known faults grew; it may only shrink:"$'\n'"$added"
 }
 

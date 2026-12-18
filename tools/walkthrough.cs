@@ -159,7 +159,7 @@ try
         // inside a container Chromium cannot build its sandbox; the walkthrough only opens the own app on this machine
         if (!sandbox) { start.ArgumentList.Add("--no-sandbox"); Console.WriteLine("note: Chromium started without its sandbox (it did not start with it)"); }
         browser = Process.Start(start) ?? throw new InvalidOperationException("Chromium did not start: " + chrome);
-        browser.ErrorDataReceived += (_, e) => { if (e.Data is { Length: > 0 } l) { said.Enqueue(l); while (said.Count > 12) said.TryDequeue(out _); } }; browser.OutputDataReceived += (_, _) => { };
+        browser.ErrorDataReceived += (_, e) => { if (e.Data is { Length: > 0 } l) { said.Enqueue(l); while (said.Count > 12) said.TryDequeue(out string? dropped); } }; browser.OutputDataReceived += (_, _) => { };
         browser.BeginErrorReadLine(); browser.BeginOutputReadLine();
         var port = Path.Combine(profile, "DevToolsActivePort");
         // up to 30 s: a runner busy with the build and the flows of the same job was seen to need more than the 15 s it had
