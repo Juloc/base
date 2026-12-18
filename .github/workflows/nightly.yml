@@ -36,7 +36,8 @@ jobs:
         run: scripts/nightly.sh step "$RUNNER_TEMP/report" "base check" tools/check.sh --quick
       - name: Walkthrough
         if: ${{ !cancelled() }}
-        run: scripts/nightly.sh walk "$RUNNER_TEMP/report" base "$PWD/tools/walkthrough.sh"
+        # WALK_NODESK: the start app shows its own places as windows (--desk-demo), and the walk wants the pages themselves (tools/walkthrough.cs)
+        run: WALK_NODESK=1 scripts/nightly.sh walk "$RUNNER_TEMP/report" base "$PWD/tools/walkthrough.sh"
       - name: Flow tests
         if: ${{ !cancelled() }}
         run: FLOW_OUT="$RUNNER_TEMP/report/flows" scripts/nightly.sh step "$RUNNER_TEMP/report" "base flows" tools/walkthrough.sh --flows samples/StartApp/flows/*.flow
