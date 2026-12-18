@@ -29,19 +29,18 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--track`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.13), oklch(from var(--accent-base)…
 - `--glow`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.18) h / 0.34), oklch(from var(--accent-base)…
 - `--seg-track`: var(--accent-soft)
-- `--field`: light-dark(var(--accent-soft), oklch(1 0 0 / 0.05))
-- `--knob`: oklch(1 0 0)
+- `--field`: var(--set-in-fill)
 
 ## Accent of the app
 
-- `--accent`: light-dark(oklch(from var(--accent-base) min(l, 0.8) c h), oklch(from var(--accent-base) max(l, 0.7…
+- `--accent`: light-dark(oklch(from var(--accent-base) calc(min(l, 0.8) * min(c, 0.02) * 50 + min(l, 1.17 - l) *…
 - `--accent-2`: oklch(from var(--accent) calc(l + 0.05) c calc(h - 6))
 - `--on-accent`: color(from var(--accent) xyz-d65 calc(clamp(0.0003, (0.1795 - y) * 1000, 1) * 0.95047) clamp(0.0003…
-- `--accent-ink`: light-dark(oklch(from var(--accent-base) 0.49 min(c, 0.14) h), oklch(from var(--accent-base) 0.82 m…
-- `--accent-fill`: linear-gradient(135deg, var(--accent-2), var(--accent))
+- `--accent-ink`: light-dark(oklch(from var(--accent-base) calc(0.49 * min(c, 0.02) * 50 + min(l, 1.17 - l) * (1 - mi…
+- `--accent-fill`: var(--accent)
 - `--ico-bg`: light-dark(oklch(from var(--accent-base) 0.92 min(c, 0.05) h), oklch(from var(--accent-base) 0.32 m…
 - `--ico-fg`: light-dark(oklch(from var(--accent-base) 0.4 min(c, 0.13) h), oklch(from var(--accent-base) 0.88 mi…
-- `--accent-soft`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / 0.11), oklch(from var(--accent-base)…
+- `--accent-soft`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.15) h / calc(0.11 * min(c, 0.02) * 50 + 0.06…
 - `--on-accent-soft`: var(--accent-ink)
 - `--secondary-soft`: var(--surface-2)
 - `--on-secondary-soft`: var(--text)
@@ -57,7 +56,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-danger`: light-dark(oklch(0.99 0.01 var(--danger-hue)), oklch(0.2 0.05 var(--danger-hue)))
 - `--danger-soft`: color-mix(in oklab, var(--danger) 13%, var(--surface))
 - `--on-danger-soft`: light-dark(oklch(0.5 0.2 var(--danger-hue)), oklch(0.8 0.13 var(--danger-hue)))
-- `--danger-glow`: light-dark(oklch(0.6 0.2 var(--danger-hue) / 0.34), oklch(0.74 0.15 var(--danger-hue) / 0.45))
 - `--danger-tint`: light-dark(oklch(0.62 0.2 var(--danger-hue) / 0.11), oklch(0.74 0.15 var(--danger-hue) / 0.13))
 - `--amber`: light-dark(oklch(0.62 0.17 68), oklch(0.84 0.17 82))
 - `--amber-soft`: light-dark(oklch(0.75 0.15 75 / 0.16), oklch(0.82 0.15 80 / 0.13))
@@ -111,8 +109,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--glass-strong`: light-dark(oklch(1 0 0 / 0.94), oklch(from var(--accent-base) 0.23 min(c, 0.022) h))
 - `--blur`: blur(20px) saturate(140%)
 - `--blur-bar`: blur(22px) saturate(150%)
-- `--scrim`: light-dark(oklch(from var(--accent-base) 0.2 min(c, 0.03) h / 0.26), oklch(0 0 0 / 0.55))
-- `--scrim-block`: light-dark(oklch(from var(--accent-base) 0.2 min(c, 0.03) h / 0.42), oklch(0 0 0 / 0.62))
+- `--scrim`: light-dark(oklch(0 0 0 / 0.12), oklch(0 0 0 / 0.3))
+- `--scrim-blur`: blur(2.5px)
+- `--scrim-block`: light-dark(oklch(0 0 0 / 0.2), oklch(0 0 0 / 0.4))
 - `--page-bg`: var(--bg)
 
 ## Type
@@ -158,6 +157,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--control-h`: var(--touch)
 - `--side-w`: 256px
 - `--head-h`: 56px
+- `--bar-h`: 72px
 - `--pill-h`: 64px
 - `--input-h`: 44px
 - `--row-h`: 64px
@@ -166,19 +166,20 @@ One line per custom property with its light value, and `dark:` when dark sets it
 ## Elevation
 
 - `--shadow-1`: none
-- `--shadow-2`: 0 4px 14px -4px var(--sh-1)
-- `--shadow-field`: none
-- `--shadow-float`: var(--sh), 0 24px 50px -22px light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.45),… · dark: var(--sh)
-- `--shadow-card`: var(--sh)
+- `--shadow-2`: var(--raised)
+- `--shadow-field`: var(--set-in)
+- `--shadow-float`: var(--plate-float)
+- `--shadow-card`: var(--plate)
 - `--ring`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
-- `--shadow-btn`: 0 1px 2px var(--sh-3), 0 8px 22px -14px var(--sh-1) · dark: 0 4px 12px -8px oklch(0 0 0 / 0.22)
-- `--shadow-btn-up`: 0 2px 4px var(--sh-3), 0 14px 28px -14px var(--sh-1) · dark: 0 4px 12px -8px oklch(0 0 0 / 0.22)
-- `--shadow-btn-hover`: 0 2px 4px oklch(from var(--shc) l c h / 0.08), 0 14px 28px -14px oklch(from var(--shc) l c h / 0.5)
-- `--shadow-btn-down`: 0 1px 2px oklch(from var(--shc) l c h / 0.1), 0 4px 10px -8px oklch(from var(--shc) l c h / 0.5)
-- `--shadow-btn-go`: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 12px 26px -12px oklch(from var(--shc) l c h / 0.65)
-- `--shadow-btn-danger`: 0 1px 2px oklch(0.6 0.2 27 / 0.1), 0 10px 22px -14px var(--danger-glow)
-- `--shadow-fill`: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 2px 6px -2px oklch(from var(--accent) l c h / 0.45), 0 14px 30… · dark: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 10px 22px -16px oklch(0 0 0 / 0.20)
-- `--shadow-3`: 0 24px 70px -26px var(--glow) · dark: 0 24px 70px -34px oklch(0 0 0 / 0.25)
+- `--shadow-btn`: var(--raised)
+- `--shadow-btn-up`: var(--raised)
+- `--shadow-btn-hover`: var(--raised)
+- `--shadow-btn-down`: var(--raised-down)
+- `--shadow-btn-line`: var(--raised-line)
+- `--shadow-btn-go`: var(--raised-accent)
+- `--shadow-btn-danger`: var(--raised-danger)
+- `--shadow-fill`: var(--raised-accent)
+- `--shadow-3`: 0 24px 70px -26px var(--glow)
 - `--knob-shadow`: oklch(0 0 0 / 0.26)
 - `--hi`: oklch(1 0 0 / 0.18)
 - `--hi-2`: oklch(1 0 0 / 0.3)
@@ -191,10 +192,60 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--ease-out`: cubic-bezier(0.05, 0.7, 0.1, 1)
 - `--ease-in`: cubic-bezier(0.3, 0, 0.8, 0.15)
 - `--ease-soft`: cubic-bezier(0.22, 0.8, 0.24, 1)
-- `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)
+- `--spring`: cubic-bezier(0.22, 0.8, 0.24, 1)
+
+## THE MATERIALS
+
 - `--shc`: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h), oklch(from var(--accent-base) 0.55 m…
 - `--hair-2`: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.12) h / 0.13), oklch(from var(--accent-base)…
-- `--sh`: 0 0 0 1px oklch(from var(--shc) l c h / 0.08), 0 12px 30px -20px oklch(from var(--shc) l c h / 0.3)… · dark: 0 0 0 1px oklch(1 0 0 / 0.07), 0 12px 30px -22px oklch(0 0 0 / 0.5)
+- `--m-edge`: 0.4px
+- `--m-top`: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.14))
+- `--m-bot`: light-dark(oklch(from var(--accent-base) 0.86 min(c, 0.03) h), oklch(0 0 0 / 0.5))
+- `--m-drop`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.55), oklch(0 0 0 / 0.8))
+- `--m-plate-top`: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.12))
+- `--m-plate-bot`: light-dark(oklch(from var(--accent-base) 0.82 min(c, 0.03) h / 0.5), transparent)
+- `--m-plate-ring`: light-dark(transparent, oklch(1 0 0 / 0.07))
+- `--m-plate-step`: light-dark(transparent, oklch(0 0 0 / 0.55))
+- `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.42), oklch(0 0 0 / 0.6))
+- `--m-plate-near`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.18), transparent)
+- `--m-sink-dark`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.1) h / 0.16), oklch(0 0 0 / 0.5))
+- `--m-sink-lip`: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08))
+- `--m-fill-top`: oklch(1 0 0 / 0.22)
+- `--raised`: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) var(--m-bot), 0 6px 12px -7px…
+- `--raised-down`: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot)
+- `--plate`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
+- `--plate-float`: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0…
+- `--set-in`: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip)
+- `--set-in-fill`: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25))
+- `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
+- `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
+- `--knob`: light-dark(oklch(1 0 0), oklch(0.5 0 0))
+- `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
+- `--field-error`: var(--set-in), 0 0 0 1px oklch(from var(--danger) l c h / 0.6)
+- `--field-error-focus`: var(--set-in), 0 0 0 1.5px var(--danger)
+- `--field-error-fill`: light-dark(oklch(0.975 0.02 27), oklch(0.3 0.07 27 / 0.45))
+- `--plate-fill`: light-dark(var(--surface-2), oklch(0.27 0 0))
+- `--side-fill`: light-dark(var(--surface-2), oklch(0.19 0 0))
+- `--side-edge`: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), transparent)
+- `--tile-fill`: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06…
+- `--on-tile`: oklch(1 0 0)
+- `--raised-tint`: inset 0 0 0 1px color-mix(in oklab, currentColor 40%, transparent), inset 0 1px var(--m-edge) var(-…
+- `--btn-fill`: light-dark(var(--surface), oklch(0.33 0 0))
+- `--raised-accent`: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--accent)…
+- `--raised-danger`: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--danger)…
+- `--raised-line`: var(--raised), 0 0 0 1px oklch(from var(--accent) l min(c, 0.14) h / 0.4)
+- `--accent-down`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--accent)…
+- `--danger-down`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--danger)…
+- `--tile-ok`: oklch(0.62 0.16 150)
+- `--tile-warn`: oklch(0.62 0.16 75)
+- `--tile-bad`: oklch(0.6 0.2 27)
+- `--tile-info`: oklch(0.62 0.16 250)
+- `--raised-ok`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-ok…
+- `--raised-warn`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-wa…
+- `--raised-bad`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-ba…
+- `--raised-info`: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-in…
+- `--sh`: var(--plate)
+- `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)
 
 ## Look steps
 
@@ -237,14 +288,23 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--shadow-btn-danger`: none
 - `[data-elevation="none"]` `--shadow-fill`: none
 - `[data-elevation="none"]` `--shadow-3`: none
+- `[data-elevation="none"]` `--raised`: none
+- `[data-elevation="none"]` `--raised-down`: none
+- `[data-elevation="none"]` `--plate`: none
+- `[data-elevation="none"]` `--plate-float`: none
+- `[data-elevation="none"]` `--set-in`: none
+- `[data-elevation="none"]` `--raised-accent`: none
+- `[data-elevation="none"]` `--raised-danger`: none
+- `[data-elevation="none"]` `--accent-down`: none
+- `[data-elevation="none"]` `--danger-down`: none
+- `[data-elevation="none"]` `--raised-ok`: none
+- `[data-elevation="none"]` `--raised-warn`: none
+- `[data-elevation="none"]` `--raised-bad`: none
+- `[data-elevation="none"]` `--raised-info`: none
 - `[data-elevation="soft"]` `--shadow-1`: none
-- `[data-elevation="strong"]` `--sh`: 0 20px 44px -16px oklch(from var(--shc) l c h / 0.55), 0 3px 10px -3px oklch(from var(--shc) l c h… · dark: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 18px 40px -18px oklch(0 0 0 / 0.6), 0 6px 14px -8px oklch(0 0…
-- `[data-elevation="strong"]` `--shadow-2`: 0 8px 20px -6px var(--sh-1)
-- `[data-elevation="strong"]` `--shadow-float`: var(--sh), 0 32px 64px -22px light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h / 0.6), o… · dark: var(--sh), 0 32px 64px -24px oklch(0 0 0 / 0.6)
-- `[data-elevation="strong"]` `--shadow-btn`: 0 2px 4px var(--sh-3), 0 12px 28px -12px var(--sh-1) · dark: 0 6px 16px -8px oklch(0 0 0 / 0.42)
-- `[data-elevation="strong"]` `--shadow-btn-up`: 0 4px 8px var(--sh-3), 0 18px 34px -12px var(--sh-1) · dark: 0 8px 20px -8px oklch(0 0 0 / 0.46)
-- `[data-elevation="strong"]` `--shadow-fill`: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 4px 10px -2px oklch(from var(--accent) l c h / 0.55), 0 18px 3… · dark: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 14px 28px -14px oklch(0 0 0 / 0.4)
-- `[data-elevation="strong"]` `--shadow-3`: 0 30px 80px -24px var(--glow) · dark: 0 30px 80px -30px oklch(0 0 0 / 0.4)
+- `[data-elevation="strong"]` `--m-drop`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.85), oklch(0 0 0 / 0.95))
+- `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))
+- `[data-elevation="strong"]` `--shadow-3`: 0 30px 80px -24px var(--glow)
 - `[data-font="inter-tight"]` `--font`: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
 - `[data-font="manrope"]` `--font`: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
 - `[data-font="plex"]` `--font`: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
