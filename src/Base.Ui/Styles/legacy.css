@@ -30,7 +30,7 @@ img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 /* the chrome is not text to copy (above all on a phone, where a long press selects); content stays selectable */
-.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .section-title, .table th, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .tile, .person, .choice { -webkit-user-select: none; user-select: none; }
+.side, .pill, .shell-tabs, .shell-head, .nav, .tab, .menu, .menu-item, .btn, .chip, .mini, .capsule, .badge, .card-head, .table th, .float-bar, .action-bar, .selection-bar, .toast, .sheet-head, .switch, .tile, .person, .choice { -webkit-user-select: none; user-select: none; }
 ::selection { background: var(--accent-soft); color: var(--on-accent-soft); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,7 +74,7 @@ img, svg { display: block; max-width: 100%; }
 /* cards side by side on a wide screen (the settings page): as many columns of at least 440 px as fit, at most two; a card is never split */
 .page.columns { display: block; columns: 440px 2; column-gap: var(--s5); }
 .page.columns > * { break-inside: avoid; margin-bottom: var(--s4); }
-.section-title { font: 600 var(--text-label)/1.3 var(--font); color: var(--text-2); letter-spacing: 0.12em; text-transform: uppercase; padding-inline: var(--s3); }     /* B2: the quiet label over a group of rows */
+.section-title { -webkit-user-select: none; user-select: none; font: 600 var(--text-label)/1.3 var(--font); color: var(--text-2); letter-spacing: 0.12em; text-transform: uppercase; padding-inline: var(--s3); }     /* B2: the quiet label over a group of rows */
 
 /* ---------- shell: side menu (wide), head, content, bottom bar (phone) ---------- */
 .shell { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -157,7 +157,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   color: var(--text-2); text-decoration: none; font: 500 var(--text-m)/1.3 var(--font); border-radius: var(--r-l); border: 0; background: none; width: 100%; text-align: left;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.nav-item:hover { background: color-mix(in oklab, var(--text) 8%, transparent); color: var(--text); }
 .nav-item[aria-current="page"] { background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 600; }
 .nav-foot { padding-top: var(--s2); border-top: 1px solid var(--glass-edge); }
 
@@ -185,8 +184,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
   }
   .side .nav { flex: 1 1 auto; }
   .side .nav-foot { flex: none; }
-  /* on a wide screen the page has no bar: the side list carries the app, the head of the page the title (and the way back) */
-  .shell-head { display: none; }
   .page-back { display: block; }
   .shell-main { padding-inline: var(--s6); padding-top: var(--s5); padding-bottom: var(--s6); }
   body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-bottom: calc(var(--s7) + 72px); }
@@ -363,7 +360,6 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 
 .capsule { position: relative; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .capsule::-webkit-scrollbar { display: none; }
-.capsule-item:hover { color: var(--text); }
 
 /* choice tiles (0.4): two to four tiles with a title and a line; the chosen one is tinted with an ink border. Radio buttons inside, so the arrow keys work. */
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--s2); }
@@ -692,13 +688,14 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 .tabbar, .capsule { display: inline-flex; align-items: center; gap: 2px; padding: 4px; max-width: 100%; border: 0; border-radius: var(--r-btn); background: var(--surface-2); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tabbar-item, .capsule-item { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-height: calc(var(--control-h) - 8px); padding: 0 var(--s4); border: 0; border-radius: var(--r-row); background: none; color: var(--text-2); font: 600 var(--text-s)/1.2 var(--font); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); -webkit-user-select: none; user-select: none; }
 .tabbar-item .icon { width: 18px; height: 18px; }
-.tabbar-item:hover, .capsule-item:hover { color: var(--text); background: none; }
+.tabbar-item:hover { color: var(--text); background: none; }
+.capsule-item:hover { color: var(--text); background: none; }
 .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .capsule-item[aria-current="page"] { background: var(--key-fill); color: var(--text); box-shadow: var(--raised); }
 .tabbar-item[aria-current="page"] { scroll-initial-target: nearest; }     /* a row of tabs that scrolls opens at the current one, with no script */
 .tabbar-item:focus-visible, .capsule-item:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 .tabbar-count { min-width: 20px; padding: 2px 6px; border-radius: calc(8px * var(--r-k)); background: color-mix(in oklab, currentColor 12%, transparent); font-size: 11px; text-align: center; }
 .tabbar.s .tabbar-item { min-height: 30px; padding: 0 var(--s3); font-size: 12px; }
-@media (max-width: 599px) { .tabbar, .capsule { display: flex; width: 100%; } }
+@media (max-width: 599px) { .capsule { display: flex; width: 100%; } }
 
 /* chips (0.4): white, a light shadow, soft when chosen; a row of them swipes on a phone */
 .chip { border: 1px solid var(--line-2); border-radius: var(--r-row); background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -2844,7 +2841,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 
 /* ---- the pill of a phone: one floating box above the gesture bar, the places as round icon buttons, the current one the colour itself; the "+" and "⋯" of the page at its end ---- */
 .pill { position: fixed; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 24px); height: auto; margin: 0; display: flex; align-items: center; gap: 4px; padding: 6px; border: 0; border-radius: var(--r-btn); background: var(--plate-fill); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }     /* a floating plate */
-.pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; }
+.pill.inline { position: relative; z-index: auto; bottom: auto; left: auto; transform: none; margin-inline: auto; width: fit-content; display: flex; }
 /* on a wide screen the pill is no box (the wide rule at the top lost to the rule above: the actions were then placed inside the fixed, translated pill and floated in the middle of the content) */
 @media (min-width: 900px) { .pill:not(.inline) { display: contents; } }
 .shell-tabs { height: auto; }
@@ -2852,7 +2849,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .pill .tab, .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); }
 .pill .tab:active, .pill > a:active { transform: translateY(1px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
-.pill .tab > span:last-child, .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
 .pill .tab::before, .pill > a::before { content: ""; position: absolute; inset: 0 4px; z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the slot minus 8 px */
 .pill .tab[aria-current="page"]::before, .pill > a.on::before { background: var(--key-fill); box-shadow: var(--raised); }
@@ -2957,7 +2954,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .field > label:has(.rv) { display: flex; justify-content: space-between; }
 .row:hover { background: color-mix(in oklab, var(--accent-ink) 6%, transparent); }
 .row:hover .dot { transform: scale(1.05); }
-.pill.inline { display: flex; }
 .pill.inline .shell-tabs { display: block; flex: 0 1 auto; }
 .pill .shell-tabs { flex: 0 1 auto; }
 
@@ -2985,7 +2981,7 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .pill .tab-pill { width: 20px; height: 20px; }
 /* the names under the icons of the phone's pill (the owner, 8 Dec: icons alone are not enough); many places swipe sideways, the row never wraps */
 .pill .tab { position: relative; isolation: isolate; width: auto; min-width: 0; height: 52px; padding: 7px 0 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-.pill .tab > span:last-child { position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
+.pill .tab > span:last-child { white-space: nowrap; position: static; width: auto; height: auto; margin: 0; overflow: hidden; max-width: 100%; text-overflow: ellipsis; clip-path: none; font-size: var(--text-label); line-height: 1.15; font-weight: 500; }
 .pill .shell-tabs { min-width: 0; }
 .switch-text { gap: 0; }
 .switch-text .field-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3115,12 +3111,11 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 /* ---- dark: the materials of tokens.css decide (light-dark() and the dark step); no scheme rule is needed for a button, a chip, a segment, a switch or a pill ---- */
 
 /* ---- kit parts 1 (1.4, CODE-07: the parts apps wrote themselves): the head of a page of one thing, the pair of fields, the mark on a meter, the eye of a password, the chip of a state, the late text, the tint dot, the weekday chips, the breadcrumb. Soft surfaces, no lines, tags at the right ---- */
-.title-row, .big-head { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
+.title-row { display: flex; align-items: center; gap: 14px; margin: 8px 0; }
 .title-row > .g, .big-head > .g { flex: 1 1 0; min-width: 0; }
-.big-head { gap: 16px; }
+.big-head { display: flex; align-items: center; margin: 8px 0; gap: 16px; }
 .dot.big:not(.nav-badge) { width: 56px; height: 56px; border-radius: calc(18px * var(--r-k)); }
 .dot.big:not(.nav-badge) .icon { width: 26px; height: 26px; }
-.big-head .page-title { font-size: var(--text-xl); }
 .back-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 0 0 -6px; padding: 0 10px 0 4px; border-radius: var(--r-btn); color: var(--text-2); font-size: 14px; font-weight: 500; text-decoration: none; transition: background 0.25s, color 0.25s; }
 .back-link .icon { width: 18px; height: 18px; }
 .back-link:hover { background: var(--accent-soft); color: var(--text); }
@@ -3243,7 +3238,8 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .meter-m-98 { left: 98%; }
 .meter-m-99 { left: 99%; }
 .meter-m-100 { left: 100%; }
-.title-row .page-title, .big-head .page-title { font-size: 26px; line-height: 1.15; }
+.title-row .page-title { font-size: 26px; line-height: 1.15; }
+.big-head .page-title { font-size: 26px; line-height: 1.15; }
 .row.wrap:has(> .schip) { flex-wrap: nowrap; }
 .row.wrap:has(> .schip) > .g { flex: 1 1 0; min-width: 0; }
 .row > .schip { flex: none; margin-left: auto; }
@@ -3935,20 +3931,16 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible
 /* the launcher of a phone (a Pixel-like home: at a glance, widgets, the favourites, the pinned apps, the search pill) */
 .launcher { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text); font: 400 var(--text-s)/1.35 var(--font); --ico-r: 0.5; padding-top: env(safe-area-inset-top); --l-dock: 72px; --l-bar: calc(80px + env(safe-area-inset-bottom)); padding-bottom: calc(var(--l-dock) + var(--l-bar)); }       /* the room of the dock and the search bar is held before the browser has read them: the home screen stands on them, so a page drawn while it is still loading does not move up when they arrive (decision 721, SHELL-02) */
 .launcher.inline { position: relative; inset: auto; height: 640px; max-width: 420px; margin: 0 auto; border-radius: 28px; }
-.l-top { display: flex; align-items: flex-start; padding: 12px 20px 0 24px; }
 .l-glance { flex: 1; min-width: 0; }
 .d-glance > b { display: block; font: 300 40px/1.05 var(--font-head); letter-spacing: -0.035em; }
 .d-glance > span { display: block; margin-top: 6px; font: 500 var(--text-m)/1.2 var(--font); }
-.l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 12px; padding: 18px 20px 0; }
 .l-widgets:empty { display: none; }
-.l-widgets { align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
+.l-widgets { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 160px; gap: 12px; padding: 18px 20px 0; align-content: start; flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the widgets take the room left and scroll in their own box only when they do not fit (decision 469) */
 .l-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }       /* the home screen as a whole does not scroll: the glance, the widgets' box, the apps, then the dock and the search bar */
-.l-top, .l-wmore, .l-fav, .l-dock, .l-bar { flex-shrink: 0; }
-.l-wmore { height: calc(6px + var(--touch)); padding: 6px 20px 0; display: flex; justify-content: center; }
+.l-top { display: flex; align-items: flex-start; padding: 12px 20px 0 24px; flex-shrink: 0; }
+.l-wmore { flex-shrink: 0; height: calc(6px + var(--touch)); padding: 6px 20px 0; display: flex; justify-content: center; }
 .l-widgets .wg { border-radius: 28px; background: var(--g-strong); box-shadow: var(--g-edge), var(--lift-1); }
-.l-fav { grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: 20px 12px 0; }
-.l-fav { align-content: start; margin-top: auto; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }       /* the apps stand fully visible above the dock at their own height; beyond five rows they scroll */
-.l-fav { --rows: 0; min-height: calc(32px + var(--rows) * (62px + 1.3 * var(--text-xs)) + max(var(--rows) - 1, 0) * 12px); }       /* the server names the rows (r1 to r5): their height is held while the tiles are still being read (decision 721) */
+.l-fav { flex-shrink: 0; grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: 20px 12px 0; align-content: start; margin-top: auto; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; --rows: 0; min-height: calc(32px + var(--rows) * (62px + 1.3 * var(--text-xs)) + max(var(--rows) - 1, 0) * 12px); }       /* the server names the rows (r1 to r5): their height is held while the tiles are still being read (decision 721) */
 .l-fav.r1 { --rows: 1; } .l-fav.r2 { --rows: 2; } .l-fav.r3 { --rows: 3; } .l-fav.r4 { --rows: 4; } .l-fav.r5 { --rows: 5; }
 .l-edge { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(22px + env(safe-area-inset-bottom)); touch-action: none; }       /* a swipe up from the bottom edge opens the open apps (Switch.js) */
 .launcher .tl { padding: 0; gap: 6px; border-radius: var(--r-m); }
@@ -3967,17 +3959,15 @@ b-home .tl.drop-after { box-shadow: 4px 0 0 var(--accent); }
 .l-remove .icon { width: 18px; height: 18px; }
 b-home.dragging .l-remove { display: flex; }
 b-home .l-remove.drop { background: color-mix(in oklab, var(--danger, var(--accent)) 30%, var(--g-strong)); }
-.l-dock { position: absolute; left: 0; right: 0; bottom: var(--l-bar); height: var(--l-dock); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px 16px; justify-items: center; }
+.l-dock { flex-shrink: 0; position: absolute; left: 0; right: 0; bottom: var(--l-bar); height: var(--l-dock); display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 12px 16px; justify-items: center; }
 .l-dock .tl { position: relative; }
 .l-dock .tl > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.l-bar { position: absolute; left: 16px; right: 16px; bottom: calc(26px + env(safe-area-inset-bottom)); height: 54px; display: flex; gap: 10px; }
-.l-pill, .l-round { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text-2); font: 400 var(--text-m)/1 var(--font); cursor: pointer; }
-.l-pill { flex: 1; padding: 0 18px; }
-.l-round { flex: none; width: 54px; justify-content: center; color: var(--text); }
+.l-bar { flex-shrink: 0; position: absolute; left: 16px; right: 16px; bottom: calc(26px + env(safe-area-inset-bottom)); height: 54px; display: flex; gap: 10px; }
+.l-pill { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); color: var(--text-2); font: 400 var(--text-m)/1 var(--font); cursor: pointer; flex: 1; padding: 0 18px; }
+.l-round { display: flex; align-items: center; gap: 12px; height: 54px; border: 0; border-radius: 27px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-1); font: 400 var(--text-m)/1 var(--font); cursor: pointer; flex: none; width: 54px; justify-content: center; color: var(--text); }
 .l-pill .icon, .l-round .icon { width: 22px; height: 22px; }
-.l-drawer, .l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; }
-.l-drawer { left: 0; right: 0; top: 64px; bottom: 0; width: auto; height: auto; padding: 10px 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
-.l-recents { left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; padding: 72px 20px 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
+.l-drawer { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 64px; bottom: 0; width: auto; height: auto; padding: 10px 16px 24px; border-radius: 32px 32px 0 0; background: var(--surface); box-shadow: var(--lift-3); }
+.l-recents { position: fixed; inset: auto; margin: 0; z-index: 40; border: 0; color: var(--text); overflow-y: auto; left: 0; right: 0; top: 0; bottom: 0; width: auto; height: auto; padding: 72px 20px 24px; background: color-mix(in oklab, var(--surface-2) 92%, transparent); }
 .l-drawer::backdrop, .l-recents::backdrop { background: var(--scrim); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .l-handle { width: 36px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--text-3); opacity: 0.6; }
 .l-drawer .tiles { grid-template-columns: repeat(4, 1fr); }
@@ -4194,7 +4184,6 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
   .shell.topbar > .shell-head > .top-gear.wide-only { display: grid; }
   .shell.topbar > .shell-head > .top-slot { display: flex; }
   .shell.topbar .side { top: calc(var(--bar-h) + var(--s5)); height: calc(100dvh - var(--bar-h) - var(--s5)); }
-  .shell.topbar .shell-body { min-height: calc(100dvh - var(--bar-h) - var(--s5)); }
   .shell.topbar .shell-main { padding-top: var(--s4); }
   .shell.topbar .shell-main .page-head { padding-right: 0; }
   .shell.topbar:not(.settings-mode) :is(.action-bar, .float-bar, .selection-bar) { left: 0; max-width: min(560px, calc(100vw - var(--s5))); }
@@ -4213,13 +4202,8 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 /* a card without a title: its first text or form keeps the room a title's own padding gives, so it does not touch the edge (decision 442, found by the Files app) */
 .card.pad > :is(p, form, .muted):first-child { margin-top: var(--s2); }
 /* the top bar's row wraps (decision 438): the body grows from nothing, so a long line that does not wrap (a hint) cannot push it under the side menu (decision 442) */
-@media (min-width: 900px) { .shell.topbar .shell-body { flex-basis: 0; min-width: 50%; } }     /* from nothing (a long line does not push it under the side menu), but never on the line of the head: half the width does not fit there (decision 461, found by the Files app) */
-
-/* ---------- the top bar's actions (decision of 2026-12-14, the owner: "Ja, base für alle"; PageActions) ----------
- * Phone: title, ONE main action as an icon, "⋮" (the other actions stand in the popover of the head's "⋮", above the bell, the settings and the account). Selection: the head turns into the selection bar.
- * Computer: the page's head holds the main action as a button with its text and its own "⋮" (the top bar frame: the bar does). Nothing floats over the content on a phone. */
-.top-acts, .page-acts { display: flex; align-items: center; gap: var(--s1); flex: none; }
-.top-acts { margin-left: auto; }
+@media (min-width: 900px) { .shell.topbar .shell-body { min-height: calc(100dvh - var(--bar-h) - var(--s5)); flex-basis: 0; min-width: 50%; } }     /* from nothing (a long line does not push it under the side menu), but never on the line of the head: half the width does not fit there (decision 461, found by the Files app) */
+.top-acts { display: flex; align-items: center; gap: var(--s1); flex: none; margin-left: auto; }
 .top-change { display: contents; }
 .top-change.unchanged { display: none; }
 .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }     /* the label is the name for a screen reader on a phone */
@@ -4231,7 +4215,10 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 .btn.page-more-btn { border-radius: 50%; }
 .btn.page-more-btn .icon { width: 22px; height: 22px; stroke-width: 2.6; }
 .top-acts .page-more-btn { display: none; }                /* the phone's "⋮" is the head's, which holds these actions */
-.page-acts { display: none; }
+/* ---------- the top bar's actions (decision of 2026-12-14, the owner: "Ja, base für alle"; PageActions) ----------
+ * Phone: title, ONE main action as an icon, "⋮" (the other actions stand in the popover of the head's "⋮", above the bell, the settings and the account). Selection: the head turns into the selection bar.
+ * Computer: the page's head holds the main action as a button with its text and its own "⋮" (the top bar frame: the bar does). Nothing floats over the content on a phone. */
+.page-acts { align-items: center; gap: var(--s1); flex: none; display: none; }
 /* the page's search on a phone (the owner's wish of 14 Dec): an icon in the bar, drawn only where the page has a search; it opens the field (the link's :target), which stays open while it holds words */
 .top-search { display: none; flex: none; margin-left: auto; }
 .top-search + .top-acts { margin-left: 0; }
@@ -4406,8 +4393,6 @@ button.area-item { width: 100%; border: 0; background: none; cursor: pointer; te
 button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; width: 16px; height: 16px; padding: 0 var(--s2); color: var(--text-2); }     /* as wide as the icon tile of a row, so the words share one edge (A5) */
 .area-list form { display: block; margin-top: var(--s2); }
 @media (min-width: 900px) {
-  /* a wide screen has no bar, but the bell stands at the top right of the page head, as on the phone (B7): the head is a slim row that holds only the bell */
-  .shell-head { display: flex; justify-content: flex-end; min-height: var(--touch); padding: var(--s2) var(--s6) 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: static; }
   .shell-head > :not(.head-bell), .shell-head.has-back .shell-title { display: none; }
   .shell-main { padding-top: var(--s2); }
 }
@@ -4422,7 +4407,9 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* the bell on a wide screen stands in the row of the page title, at its right end; the head takes no room of its own, and the title's row leaves it room */
 @media (min-width: 900px) {
   .shell-body { position: relative; }
-  .shell-head { position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
+/* on a wide screen the page has no bar: the side list carries the app, the head of the page the title (and the way back) */
+  /* a wide screen has no bar, but the bell stands at the top right of the page head, as on the phone (B7): the head is a slim row that holds only the bell */
+    .shell-head { display: flex; justify-content: flex-end; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; position: absolute; top: calc(var(--s5) + var(--s1)); right: var(--s6); min-height: 0; padding: 0; z-index: 20; }
   .shell-main { padding-top: var(--s5); }
   .shell-main .page-head { min-height: var(--touch); padding-right: calc(var(--touch) + var(--s2)); }
   .shell-main:not(:has(.page-head)) { padding-right: calc(var(--s6) + var(--touch)); }
@@ -4452,14 +4439,12 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
   .page.columns > .wide { grid-column: 1 / -1; }
   .page.columns > .tall { grid-row: span 2; }
 }
-
-
+/* the ring of a running app (decision 775): only written while something runs; an arc with progress, a slow turn without, none when idle */
+.avatar:has(> .act-ring) { position: relative; }
 /* ---------- the calm phone bar (the owner's decision of 2026-12-11) ----------
  * Below 900 px the bar of BOTH frames shows the way back, ONE title (the brand only on a page without a title), the page's slot and a "⋮" whose popover holds the bell, the settings and the account.
  * The page's own big heading and its sub text step aside (they stay for a screen reader); the actions of the page stay. A wide screen keeps the bar as it was: the "⋮" is not drawn there. */
-.head-more { position: relative; flex: none; }
-/* the ring of a running app (decision 775): only written while something runs; an arc with progress, a slow turn without, none when idle */
-.avatar:has(> .act-ring), .head-more { position: relative; }
+.head-more { flex: none; position: relative; }
 .act-ring { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); pointer-events: none; transform: rotate(-90deg); overflow: visible; }
 .head-more > .act-ring { left: 2px; top: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
 .shell.topbar .head-more > .act-ring { display: none; }
@@ -4757,7 +4742,6 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
  * (the search field the top bar's icon opened, or active filters as a row of chips), and then as a light row, not a card. */
 .top-filter { display: none; position: relative; flex: none; place-items: center; }
 @media (max-width: 899px) {
-  .top-filter { display: inline-grid; }
   .top-filter .head-dot.on-filter { top: 8px; right: 8px; background: var(--accent); }
   .list-bar-row > :is(.btn, .list-bar-slot, b-menu, .menu-wrap) { display: none; }
   .list-bar:not(:has(.list-bar-chips, .list-bar-search:target, .list-bar-search:focus-within, .list-bar-search input[value]:not([value=""]))) { display: none; }
@@ -4781,7 +4765,8 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 }
 /* an icon-only button is a square of its own size in every kind (a ghost's side padding made it wider than its row: the top bar ran 4 px out of a phone) */
 .btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
-@media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search, .top-filter { width: var(--touch); height: var(--touch); } }
+@media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search { width: var(--touch); height: var(--touch); }
+.top-filter { display: inline-grid; width: var(--touch); height: var(--touch); } }
 
 /* ---- Job panel (decision 679): the step in words, the bar under it, the way on or the way to try again (JobPanel.cs) ---- */
 b-job { display: contents; }     /* the element takes no room of its own (JobPanel.js) */

@@ -1,7 +1,7 @@
 # KIT-07: selectors of the kit that more than one rule defines in the same context (an override). The numbers may only fall.
 # Change the one rule at its place instead of adding a new one; after a cleanup write the lower numbers with CSS_COUNT_WRITE=1 (CssOverrideTests).
-selectors_defined_more_than_once=331
-extra_definitions=478
+selectors_defined_more_than_once=307
+extra_definitions=451
 # the 30 worst, as the reader's guide to where to merge first (not read by the test):
 # 8x .chip
 # 6x .tabbar-item
@@ -19,7 +19,6 @@ extra_definitions=478
 # 4x .ch-layer
 # 4x .ct
 # 4x .input
-# 4x .l-fav
 # 4x .nav-item
 # 4x .pill .tab
 # 4x .sheet-foot .btn
@@ -33,3 +32,4 @@ extra_definitions=478
 # 4x button.chip:hover
 # 4x html
 # 3x .action-bar
+# 3x .add-bar .plus
