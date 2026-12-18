@@ -168,12 +168,12 @@ img, svg { display: block; max-width: 100%; }
 .skip:focus { top: var(--s2); }
 
 .shell-head {
-  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--s2);
-  min-height: var(--head-h); padding: var(--s1) var(--s2) var(--s1) var(--s4); padding-top: calc(var(--s1) + env(safe-area-inset-top));
+  position: sticky; top: calc(var(--s2) + env(safe-area-inset-top)); z-index: 20; display: flex; align-items: center; gap: var(--s2);
+  min-height: var(--head-h); margin: calc(var(--s2) + env(safe-area-inset-top)) var(--s2) 0; padding: var(--s1) var(--s2) var(--s1) var(--s4); border-radius: var(--r-btn);
   transition: background var(--dur-m) linear, box-shadow var(--dur-m) linear;
 }
 /* once the page scrolls under it, the bar gets a fine line */
-.shell-head.scrolled { background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); box-shadow: 0 1px 0 var(--glass-edge); }
+.shell-head.scrolled { background: var(--surface); }
 .shell-head.has-back { padding-left: var(--s1); }
 .head-brand { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); letter-spacing: -0.02em; transition: opacity var(--dur) linear; }
 .head-brand .btile { width: 30px; height: 30px; border-radius: calc(9px * var(--r-k)); }
@@ -387,7 +387,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .dd.open .dd-button .icon { transform: rotate(180deg); }
 /* a part that fills the whole window above the shell (a remote session, a terminal; decision 743): no margin, no rounded corner; toasts (written later) still lie over it */
 .full-window { position: fixed; inset: 0; z-index: 60; height: auto; min-height: 0; margin: 0; border-radius: 0; }
-.dd-scrim { display: none; position: fixed; inset: 0; z-index: 79; background: var(--scrim); }
+.dd-scrim { display: none; position: fixed; inset: 0; z-index: 79; background: var(--scrim); backdrop-filter: var(--scrim-blur); -webkit-backdrop-filter: var(--scrim-blur); }
 .dd-list {
   position: fixed; z-index: 80; display: flex; flex-direction: column; padding: 6px; border-radius: calc(16px * var(--r-k)); background: var(--surface); color: var(--text);
   box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); user-select: none; -webkit-user-select: none;
@@ -549,17 +549,17 @@ a.tile:hover, button.tile:hover { border-color: var(--accent); }
 .sheet-body > .notice + :not(.notice) { margin-top: var(--s3); }
 
 /* ---------- dialog (0.4): big and centred on a wide screen, a sheet from below on a phone with its buttons fixed at the bottom; solid, never see-through; a faint scrim dims the page (it stays usable, DIALOG-01) ---------- */
-.sheet-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); pointer-events: none; animation: fade-in var(--dur-m) linear; }
+.sheet-scrim { position: fixed; inset: 0; z-index: 39; background: var(--scrim); backdrop-filter: var(--scrim-blur); -webkit-backdrop-filter: var(--scrim-blur); pointer-events: none; animation: fade-in var(--dur-m) linear; }
 .sheet {
   position: fixed; z-index: 40; inset: auto 0 0 0; margin: 0; width: 100%; max-width: none; max-height: 94dvh; padding: 0;
   display: flex; flex-direction: column; border: 0; border-radius: var(--r-xl) var(--r-xl) 0 0;
-  background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); animation: sheet-in var(--dur-l) var(--ease-out);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); animation: sheet-in var(--dur-l) var(--ease-out);
 }
 .sheet:not([open]) { display: none; }
 /* the blocking kind (0.5.1, DIALOG-01): the browser's modal dialog in the top layer; the page behind is locked and dimmed more. No transform on it
  * (centred by inset and margin), so a menu or a dropdown list put inside it is placed against the window like everywhere else. */
 .sheet.blocking { overflow: visible; }
-.sheet.blocking::backdrop { background: var(--scrim-block); animation: fade-in var(--dur-m) linear; }
+.sheet.blocking::backdrop { background: var(--scrim-block); backdrop-filter: var(--scrim-blur); -webkit-backdrop-filter: var(--scrim-blur); animation: fade-in var(--dur-m) linear; }
 html:has(.sheet.blocking[open]) { overflow: hidden; }
 .sheet::before { content: ""; position: absolute; left: 50%; top: 8px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--line-strong); opacity: 0.6; }
 .sheet-head { display: flex; align-items: center; gap: var(--s2); padding: var(--s4) var(--s2) var(--s1) var(--s4); touch-action: none; }
@@ -615,7 +615,7 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .qa-scrim { position: absolute; inset: 0; background: var(--scrim-block); animation: fade-in var(--dur-m) linear; }
 .qa-card {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 94dvh; display: flex; flex-direction: column; overflow: hidden; outline: none;
-  border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); animation: sheet-in var(--dur-l) var(--ease-out);
+  border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); animation: sheet-in var(--dur-l) var(--ease-out);
 }
 .qa-card::before { content: ""; position: absolute; left: 50%; top: 8px; width: 32px; height: 4px; margin-left: -16px; border-radius: 2px; background: var(--line-strong); opacity: 0.6; }
 .qa-card .sheet-head { cursor: default; touch-action: auto; }
@@ -633,11 +633,10 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 @media (max-width: 899px) {
   .add-bar { position: fixed; z-index: 15; left: var(--s3); right: var(--s3); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); }
   body:has(.add-bar) .shell-main.shell-main { padding-bottom: calc(var(--pill-h) + var(--s3) + var(--s5) + var(--control-h) + var(--s3) + env(safe-area-inset-bottom)); }
-  body:has(.add-bar) .toasts { bottom: calc(var(--pill-h) + var(--s3) * 3 + var(--control-h) + env(safe-area-inset-bottom)); }
 }
 
 /* ---------- menu ---------- */
-.menu { position: fixed; z-index: 50; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: var(--s1); background: var(--glass-strong); backdrop-filter: var(--blur-bar); -webkit-backdrop-filter: var(--blur-bar); border: 1px solid var(--glass-edge); border-radius: var(--r-l); box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); }
+.menu { position: fixed; z-index: 50; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: var(--s1); background: var(--surface); border: 0; border-radius: var(--r-xl); box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); }
 .menu-item { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--control-h); padding: 0 var(--s3); border: 0; background: none; border-radius: var(--r-m); text-align: left; color: var(--text); text-decoration: none; font: 500 var(--text-s)/1.3 var(--font); letter-spacing: 0.1px; }
 .menu-item:hover, .menu-item:focus-visible { background: color-mix(in oklab, var(--text) 8%, transparent); outline: none; }
 .menu-item.danger { color: var(--danger); }
@@ -649,17 +648,16 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .menu-label { padding: var(--s2) var(--s3); font: 500 var(--text-xs)/1.3 var(--font); color: var(--text-2); }
 
 /* ---------- toast: a short message that goes away by itself ---------- */
-.toasts { position: fixed; z-index: 60; left: 0; right: 0; bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding-inline: var(--s3); pointer-events: none; }
-.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s3); width: min(440px, 100%); min-height: var(--touch); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--text); color: var(--bg); border-radius: var(--r-m); box-shadow: var(--shadow-2); font-size: var(--text-s); animation: sheet-in var(--dur-m) var(--ease-out); }
+.toasts { position: fixed; z-index: 60; left: 0; right: 0; top: calc(var(--s3) + env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding-inline: var(--s3); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s3); width: min(440px, 100%); min-height: var(--touch); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--surface); color: var(--text); border-radius: var(--r-btn); box-shadow: var(--shadow-float); font-size: var(--text-s); font-weight: 600; animation: toast-down var(--dur-m) var(--ease-out); }
 .toast-text { flex: 1 1 auto; min-width: 0; padding-block: var(--s1); }
-.toast .btn { background: transparent; color: inherit; }
-.toast .btn:hover { background: color-mix(in oklab, var(--bg) 16%, transparent); }
-.toast.danger { background: var(--danger); color: var(--on-danger); }
-.toast .btn { min-height: var(--touch); }
-.toast.ok .icon:first-child { color: color-mix(in oklab, var(--ok) 55%, var(--bg)); }
-@media (min-width: 900px) { .toasts { bottom: var(--s5); left: var(--side-w); } }
+.toast .btn.toast-action { min-height: 0; height: auto; min-width: 0; padding: 0 var(--s1); border-radius: var(--r-xs); background: none; box-shadow: none; color: var(--accent-ink); font-weight: 700; }     /* the action is a text link in the accent, not a button */
+.toast::before { content: ""; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--r-xs); background: var(--tile-info); box-shadow: var(--raised-info); color: var(--on-tile); font: 700 14px/1 var(--font); }     /* the state tile before the words, its own colour for fill and edges */
+.toast.ok::before { content: "\2713"; background: var(--tile-ok); box-shadow: var(--raised-ok); }
+.toast.danger::before { content: "!"; background: var(--tile-bad); box-shadow: var(--raised-bad); }
+.toast .btn.toast-action:hover { background: none; text-decoration: underline; }
+@media (min-width: 900px) { .toasts { top: var(--s4); left: var(--side-w); } }
 /* above an action or selection bar (about 58 px high), never over it: "Eintrag angelegt" must not hide "Neuer Eintrag" */
-body:has(.action-bar, .float-bar, .selection-bar) .toasts { bottom: calc(var(--pill-h) + var(--s3) * 3 + 58px + env(safe-area-inset-bottom)); }
 
 /* ---------- empty and loading ---------- */
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s6) var(--s4); text-align: center; border: 1px solid var(--glass-edge); border-radius: var(--r-card); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
@@ -2485,7 +2483,7 @@ b-table { display: block; }
 /* ---------- the head of a phone ----------
  * 0.x let a script give the head its glass once the page had scrolled (.shell-head.scrolled). A page of the server has no such script, so the head would lie see-through over the page's text and the name of the app
  * stood on top of a row. The head is the flat surface with a soft shadow under it (no line, decision 354) from the first byte, scrolled or not: tokens only, no script (PAGE-01). */
-.shell-head { background: var(--surface); box-shadow: 0 14px 30px -24px var(--sh-1); }
+.shell-head { background: var(--surface); box-shadow: var(--plate); }     /* the top bar floats as a plate and stays when the page scrolls */
 
 /* ---------- icons from the sprite ----------
  * An icon is <svg><use href="icons.svg#name">: the drawing lives in another document, which the page's rules (.icon .f, .icon.duo .f) cannot reach. The sprite
@@ -2512,8 +2510,8 @@ b-table { display: block; }
 
 /* ---------- the line after an action ("Saved") ----------
  * A toast of 0.x goes away by a timer. Without script the stylesheet takes the line away after a few seconds, and it never takes a click from the page behind it. */
-.toast.hint { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 6s forwards; }
-.toast.hint.has-action { animation: sheet-in var(--dur-m) var(--ease-out), hint-away 0.3s linear 8s forwards; }
+.toast.hint { animation: toast-down var(--dur-m) var(--ease-out), hint-away 0.3s linear 6s forwards; }
+.toast.hint.has-action { animation: toast-down var(--dur-m) var(--ease-out), hint-away 0.3s linear 8s forwards; }
 /* the line waits while a pointer is on it or a key has focus in it (decision 484: a person who reaches for Undo is not too late); it takes no script */
 .toast.hint:hover, .toast.hint:focus-within { animation-play-state: paused; }
 .toast-action { flex: 0 0 auto; }
@@ -2964,7 +2962,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 }
 
 /* ---- the sheet (a dialog): a solid surface lifted on a soft glow, a small handle, the title as a question, the buttons side by side ---- */
-.sheet { border: 0; border-radius: calc(30px * var(--r-k)) calc(30px * var(--r-k)) 0 0; background: var(--surface); box-shadow: 0 -20px 60px -30px var(--glow); }
+.sheet { border: 0; border-radius: calc(30px * var(--r-k)) calc(30px * var(--r-k)) 0 0; background: var(--surface); box-shadow: var(--shadow-float); }
 .sheet::before { content: ""; position: static; display: block; flex: none; width: 40px; height: 4px; margin: 14px auto 0; border-radius: 2px; background: var(--hair-2); opacity: 1; }
 .sheet-head { padding: 10px 14px 0 22px; }
 .sheet-title { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; }
@@ -2973,7 +2971,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .sheet-foot-start, .sheet-foot-end { display: contents; }
 .sheet-foot .btn, .sheet-foot .btn-split { flex: none; width: 100%; min-width: 0; padding-inline: 16px; }
 @media (min-width: 600px) {
-  .sheet { border-radius: calc(28px * var(--r-k)); box-shadow: 0 30px 80px -30px var(--glow); }
+  .sheet { border-radius: calc(28px * var(--r-k)); box-shadow: var(--shadow-float); }
   .sheet::before { display: none; }
   .sheet-head { padding: 22px 16px 0 24px; }
   .sheet-body { padding: 8px 24px 6px; }
@@ -2991,8 +2989,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 .menu-item:focus-visible { box-shadow: var(--ring); }
 .menu, .dd-list, .float-bar, .selection-bar, .action-bar { border: 0; }
 .dd-option.active { background: var(--accent-soft); }
-.toast { box-shadow: var(--shadow-float); }
-.shell-head.scrolled { box-shadow: 0 14px 30px -24px var(--sh-1); }
 .nav-badge.dot { box-shadow: 0 0 0 2px var(--surface); }
 
 /* ---- bars and tracks that must show: the empty part is a soft tint of the colour ---- */
@@ -3066,8 +3062,8 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .trio b { display: block; }
 .side { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .pill .tab, .pill > a { font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
-.sheet.as-page { border: 0; box-shadow: 0 -20px 60px -30px var(--glow); }
-@media (min-width: 600px) { .sheet.as-page { box-shadow: 0 30px 80px -30px var(--glow); } }
+.sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
+@media (min-width: 600px) { .sheet.as-page { box-shadow: var(--shadow-float); } }
 .sheet-head { padding-top: 12px; }
 .ct { flex: 0 1 auto; }
 .card-head > .ct { flex: 1 1 auto; }
@@ -3157,7 +3153,7 @@ div.done { display: none; }     /* the approval sheet's own done block (demo.htm
 .row[tabindex]:active { background: var(--accent-soft); transform: scale(0.985); }
 .row[tabindex]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
 html body .pillbox > nav.pill { display: flex !important; }
-.phone div.sheet { flex-direction: row; box-shadow: 0 -20px 60px -30px var(--glow); }
+.phone div.sheet { flex-direction: row; box-shadow: var(--shadow-float); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-scheme="light"]) .sheet { background: var(--lifted); }
 }
@@ -4268,22 +4264,22 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 
 /* the top bar frame (decision 438, AppFrame.TopBar): no menu of places; one bar at the top on every width (the app, the page's slot, the bell, the gear, the person); under the settings the menu of the areas stands below it */
 .top-slot { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s2); overflow: hidden; }
-.shell.topbar > .shell-head { position: sticky; top: 0; z-index: 20; background: var(--surface); }
+.shell.topbar > .shell-head { position: sticky; z-index: 20; background: var(--surface); }
 .top-gear[aria-current="page"] { background: var(--accent-soft); color: var(--on-accent-soft); }
 .shell.topbar > .shell-head > .top-gear.wide-only { display: none; }
 .shell.topbar .shell-main { padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom)); }
 .shell.topbar .action-bar, .shell.topbar .float-bar, .shell.topbar .selection-bar { bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) {
   .shell.topbar { flex-wrap: wrap; align-content: flex-start; }
-  .shell.topbar > .shell-head { display: flex; flex: 0 0 100%; justify-content: flex-start; min-height: var(--head-h); padding: var(--s2) var(--s4); }
+  .shell.topbar > .shell-head { display: flex; flex: 0 0 calc(100% - var(--s2) * 2); justify-content: flex-start; min-height: var(--bar-h); padding: var(--s2) var(--s4); }
   .shell.topbar > .shell-head > .head-brand { display: flex; }
   .shell.topbar > .shell-head > .btn:first-child, .shell.topbar > .shell-head .shell-title { display: none; }     /* a wide screen's way back is the first line of the settings menu (B4) */
   .shell.topbar > .shell-head > :is(.head-bell, .top-gear, .person-button) { display: grid; }
   .shell.topbar > .shell-head > .top-gear.phone-only { display: none; }
   .shell.topbar > .shell-head > .top-gear.wide-only { display: grid; }
   .shell.topbar > .shell-head > .top-slot { display: flex; }
-  .shell.topbar .side { top: calc(var(--head-h) + var(--s4)); height: calc(100dvh - var(--head-h) - var(--s4)); }
-  .shell.topbar .shell-body { min-height: calc(100dvh - var(--head-h) - var(--s4)); }
+  .shell.topbar .side { top: calc(var(--bar-h) + var(--s5)); height: calc(100dvh - var(--bar-h) - var(--s5)); }
+  .shell.topbar .shell-body { min-height: calc(100dvh - var(--bar-h) - var(--s5)); }
   .shell.topbar .shell-main { padding-top: var(--s4); }
   .shell.topbar .shell-main .page-head { padding-right: 0; }
   .shell.topbar:not(.settings-mode) :is(.action-bar, .float-bar, .selection-bar) { left: 0; max-width: min(560px, calc(100vw - var(--s5))); }
@@ -4592,9 +4588,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 
 /* ---- decision 480: toasts, switch hints, the room under the bar ---- */
 /* a toast is a solid surface with the text colour of the page turned over (always readable, light and dark); a menu or a popover never grows past the screen (A05) */
-.toast { background: var(--text); color: var(--bg); opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.toast { opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .toast .toast-text, .toast .icon { color: inherit; }
-.toast.ok .icon:first-child { color: color-mix(in oklab, var(--ok) 70%, var(--bg)); }
 .menu-wrap > .menu { max-width: calc(100vw - 16px); }
 /* A13: the hint under a switch is read whole, it wraps */
 .switch-text .field-hint { overflow: visible; text-overflow: clip; white-space: normal; }
@@ -4604,8 +4599,6 @@ html { scroll-padding-top: calc(var(--s3) + env(safe-area-inset-top, 0px)); }
   html { scroll-padding-top: calc(var(--head-h) + var(--s3) + env(safe-area-inset-top, 0px)); }
   /* a phone's toast appears under the bar, never over the pill, the "+" or the button just pressed (A31, Calendar 2) */
   .toasts, body:has(.action-bar, .float-bar, .selection-bar) .toasts { top: calc(var(--head-h) + var(--s2) + env(safe-area-inset-top, 0px)); bottom: auto; }
-  .toast { animation-name: toast-down; }
-  .toast.hint { animation-name: toast-down, hint-away; }
   /* A16: the same gap under the bar on every page: the first thing of the page starts var(--s3) below it, whatever it is */
   .shell-main { padding-top: var(--s3); }
   .shell-main > :first-child, .shell-main > .page-head:first-child { margin-top: 0; }
