@@ -169,7 +169,7 @@ public partial class ShellTests
     public async Task Under_the_settings_the_app_menu_stays_and_the_areas_are_sections_of_one_page_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { SettingsBeside = false });
         await using var _ = kit;
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
         await kit.SeedItemsAsync(member.Id, 1);
@@ -264,7 +264,7 @@ public partial class ShellTests
     public async Task The_person_is_a_link_to_the_account_the_bell_is_in_the_head_and_the_settings_menu_ends_with_sign_out()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { SettingsBeside = false });
         await using var _ = kit;
 
         // the person at the foot of the menu opens a small menu (decision 487): Account, Look, Sign out; the avatar of the phone's head stays a link to the account

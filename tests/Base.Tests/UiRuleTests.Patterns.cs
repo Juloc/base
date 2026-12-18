@@ -16,7 +16,7 @@ public partial class UiRuleTests
     public async Task The_settings_are_one_page_with_the_menu_staying_and_every_sub_page_goes_back_to_it()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        await using var kit = await StartAppKit.StartAsync(db);
+        await using var kit = await StartAppKit.StartAsync(db, options: o => o with { SettingsBeside = false });
         var admin = await kit.AddPersonAsync("Test Admin", "admin", "en");
         var member = await kit.AddPersonAsync("Test Member", "member", "en");
 
@@ -74,7 +74,7 @@ public partial class UiRuleTests
         }
         var item = Repo.Read("samples", "StartApp", "Pages", "Items", "ItemPage.cs");
         Assert.Contains("items.col.due", item);                                  // all the facts of the old panel, the day it is due included
-        Assert.Contains("actions-row", item);                                    // the actions in one row
+        Assert.Contains("ActionBar", item);                                      // the actions in the top bar (Edit, done, delete)
         Assert.True(File.Exists(Repo.Path_("src", "Base.Ui", "Components", "SidePanel", "SidePanel.cs")), "the component stays for lists a person switches through often");
     }
 }

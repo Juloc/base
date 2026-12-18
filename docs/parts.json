@@ -5148,6 +5148,11 @@
           "access": "init"
         },
         {
+          "name": "FactsTitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Head",
           "type": "ItemHead",
           "access": "init"
