@@ -407,7 +407,7 @@ public partial class RuleFileTests
         Assert.DoesNotContain("pill-act", shell);                                                          // nothing of the page floats above the pill any more (decision of 2026-12-14): its actions stand in the top bar
         Assert.Contains("PopoverTarget", shell);                                                           // the "⋮" of the head is a popover: it opens without script
         var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
-        Assert.True(script.Length < 1024, "the pill's script stays under 1 kB");
+        Assert.True(script.Length < 1536, "the pill's script stays under 1.5 kB (look 3D: it also sizes the slots to the longest name)");
         Assert.DoesNotContain("addEventListener", script);                                                 // it runs once at load and listens to nothing
     }
 

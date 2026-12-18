@@ -11,16 +11,5 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
 const row = document.querySelector('.shell-tabs .tabs-scroll'), cur = row?.querySelector('[aria-current="page"]');
 if (cur && getComputedStyle(row).direction === 'ltr') row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
 
-/* Look 3D, the phone's pill: all slots are equally wide and grow with the longest name (the key is a slot minus 8 px and never touches its neighbour); a short menu spreads out (the grid's 1fr). */
-for (const tabs of document.querySelectorAll('.shell-tabs .tabs-scroll')) {
-  const lay = () => {
-    let widest = 0;
-    for (const name of tabs.querySelectorAll('.tab > span:last-child')) widest = Math.max(widest, name.scrollWidth);
-    tabs.style.setProperty('--slot', `${Math.max(64, Math.ceil(widest) + 16)}px`);
-    const here = tabs.querySelector('[aria-current="page"]');
-    if (here && getComputedStyle(tabs).direction === 'ltr') tabs.scrollLeft = here.offsetLeft - (tabs.clientWidth - here.offsetWidth) / 2;
-  };
-  lay();
-  document.fonts?.ready.then(lay);
-  addEventListener('resize', lay);
-}
+/* Look 3D: all slots of the pill are as wide as the longest name needs (at least 64 px); the key is a slot minus 8 px and never touches its neighbour. Once, after the fonts are there. */
+if (row) document.fonts.ready.then(() => { const w = Math.max(0, ...[...row.querySelectorAll('.tab > span:last-child')].map((n) => n.scrollWidth)); row.style.setProperty('--slot', `${Math.max(64, w + 16)}px`); });
