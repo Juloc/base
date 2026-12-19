@@ -95,7 +95,7 @@ b-table { display: block; }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
   .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
-  .t-explorer .t-more .menu-wrap > summary { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 8px; color: var(--text-3); }
+  .t-explorer .t-more .menu-wrap > summary { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: var(--hl-r); color: var(--text-3); }
   /* a grip at the end of a header cell, with script (Table.js): it shows when the pointer is on the header */
   .t-explorer .t-grip { position: absolute; top: 0; right: -6px; bottom: 0; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; }
   .t-explorer .t-grip::after { content: ""; position: absolute; top: 50%; left: 5px; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--text-3); opacity: 0; transition: opacity var(--dur) var(--ease); }
@@ -175,7 +175,7 @@ b-table { display: block; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
 .t-explorer .t-more { display: inline-flex; }
-.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--r-s, 8px); color: var(--text-2); }
+.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--hl-r); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
 .t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
