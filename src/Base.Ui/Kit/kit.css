@@ -3914,11 +3914,11 @@ b-desk:defined .d-wctl { display: flex; }
 .d-wc .icon { width: 16px; height: 16px; }
 .d-wc.max i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1.5px currentColor; }
 .d-wc.close:hover, .d-wc.close:focus-visible { background: var(--danger); color: var(--on-danger); }
-b-desk:defined .d-wbar { cursor: grab; }
+b-desk:defined .d-wbar { cursor: grab; touch-action: none; }      /* a finger drags the window by a long press (Drag.js), so the bar does not scroll */
 .d-wbar:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
 b-desk.dragging, b-desk.dragging * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 b-desk.dragging iframe { pointer-events: none; }
-.d-rs { position: absolute; z-index: 2; }
+.d-rs { position: absolute; z-index: 2; touch-action: none; }
 .d-rs[data-edge="n"] { top: -4px; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
 .d-rs[data-edge="s"] { bottom: -4px; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }
 .d-rs[data-edge="e"] { right: -4px; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }
@@ -3948,8 +3948,6 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-sl.quarters { grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
 .d-sl > button { padding: 0; border: 0; border-radius: 4px; background: var(--surface-3); cursor: pointer; }
 .d-sl > button:hover, .d-sl > button:focus-visible { background: var(--accent-fill); outline: none; }
-.d-dk[data-running]::after { content: ""; position: absolute; bottom: 2px; width: 6px; height: 3px; border-radius: 2px; background: var(--text-2); transition: width 0.15s ease; }
-.d-dk[data-focused]::after { width: 16px; background: var(--accent-ink); }
 /* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
 .wx-0 { --wx: 0%; } .wx-5 { --wx: 5%; } .wx-10 { --wx: 10%; } .wx-15 { --wx: 15%; } .wx-20 { --wx: 20%; }
 .wx-25 { --wx: 25%; } .wx-30 { --wx: 30%; } .wx-35 { --wx: 35%; } .wx-40 { --wx: 40%; } .wx-45 { --wx: 45%; }
@@ -3975,10 +3973,11 @@ b-desk.dragging iframe { pointer-events: none; }
 /* the taskbar (decision 500, D1): full width at the bottom, 48 px; the start button, the pinned apps and (from script) the open ones, one icon per app; the tray at the right. An app with several windows lists them above its icon (.d-wlist, Desk.js) */
 .d-dock { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; gap: 2px; padding: 0 8px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), 0 -8px 24px -14px var(--sh-1); }
 .d-dock.inline { position: relative; inset: auto; height: 48px; width: 100%; max-width: 760px; margin: 0 auto; border-radius: 14px; }
-.d-dk { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.d-dk { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-s); background: none; color: inherit; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .d-dk:hover, .d-dk:focus-visible, .d-dk.open { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
-.d-dk .ico { --i: 28px; }
-.d-dk[data-count]:not([data-count="1"])::before { content: attr(data-count); position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; padding: 0 3px; display: grid; place-items: center; border-radius: 7px; background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); }
+.d-dk .ico { --i: 30px; }
+.d-dk[data-focused] { background: var(--accent-soft); }
+.d-dk[data-focused]:hover, .d-dk[data-focused]:focus-visible { background: var(--accent-soft); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent-ink) 30%, transparent); }
 .d-item { display: grid; }
 .d-dock .d-gap { flex: 1; }
 .d-dock .d-start-btn { margin-right: 4px; }
@@ -3991,7 +3990,7 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-wlist button:hover, .d-wlist button:focus-visible { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
 .d-wlist button[aria-current] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; }
 .d-wlist button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 1024px) { .d-mb { height: 44px; min-width: 44px; } .d-person { width: 44px; } .d-dk { width: 44px; height: 44px; } }
+@media (max-width: 1024px) { .d-mb { height: 44px; min-width: 44px; } .d-person { width: 44px; } }
 
 /* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
 b-context { display: block; position: relative; }
@@ -4164,6 +4163,50 @@ b-search { display: block; }
 .search-group .row .ico { --i: 30px; }
 .search-open { display: block; padding: var(--s2) var(--s1) 0; color: var(--text-2); font-size: var(--text-xs); }
 .search-sources { margin-top: var(--s4); }
+/* ---- part: Components/TaskParts/TaskParts.css ---- */
+/* The shared parts of the desktop's taskbar (decision 817): the round close button, the anchored popover, the window-list row and the taskbar key with its strokes. Only tokens; the same key, fill, rounding, strokes and menu for a local and a remote app. */
+
+/* the round close button: a 28 px circle (a small raised key), a 44 px hit area around it; pressed it moves one pixel down and takes the -down shadow (the one press of the look) */
+.rx { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--r-full); background: var(--key-fill); color: var(--text-2); box-shadow: var(--raised-small); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rx::after { content: ""; position: absolute; inset: -8px; border-radius: var(--r-full); }
+.rx .icon { width: 14px; height: 14px; }
+.rx:hover { color: var(--text); }
+.rx:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.rx:active { transform: translateY(1px); box-shadow: var(--raised-down); }
+
+/* a panel that opens at its button: above it (a taskbar) or under it; the script puts it at the button, without script a corner above the taskbar */
+.anchored { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); overflow-y: auto; }
+.anchored:not(.placed) { right: 10px; bottom: 58px; }
+.anchored:not(.placed)[data-align="start"] { right: auto; left: 10px; }
+
+/* one row of the window list: the title (it activates), at the right the small round X (it closes only this window); the active window's row is coloured; no tick, no app head, no "⋮" */
+.wrow { display: flex; align-items: center; gap: var(--s1); min-height: 44px; padding: 0 var(--s1) 0 0; border-radius: var(--r-s); }
+.wrow-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--s2); align-self: stretch; padding: 0 var(--s2); border: 0; border-radius: var(--r-s); background: none; color: var(--text); font: 500 var(--text-s)/1.2 var(--font); text-align: left; cursor: pointer; }
+.wrow-t > span { min-width: 0; align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrow-t > em { display: none; flex: none; align-self: center; margin-left: auto; font-style: normal; font-size: var(--text-xs); color: var(--text-2); }
+.wrow.min .wrow-t > em { display: block; }
+.wrow:hover { background: color-mix(in oklab, var(--text) 7%, transparent); }
+.wrow-t:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.wrow.cur { background: var(--accent-soft); }
+.wrow.cur .wrow-t { color: var(--accent-ink); font-weight: 650; }
+
+/* the strokes under a key of the taskbar (the key itself is .d-dk in DeskFrame.css) */
+.d-strokes { position: absolute; left: 0; right: 0; bottom: 3px; display: flex; justify-content: center; align-items: center; gap: 3px; pointer-events: none; }
+.d-strokes i { display: block; width: 6px; height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--text-2) 70%, transparent); transition: width 0.15s var(--ease-soft); }
+.d-strokes i.on { width: 10px; background: var(--accent-ink); }
+.d-strokes:has(i.on:nth-child(4)) i.on { width: 7px; }
+.d-strokes:has(i.on:nth-child(5)) i.on { width: 5px; }
+.d-kn { position: absolute; top: 1px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--r-full); background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .d-strokes i { transition: none; } }
+
+/* while a drag runs nothing is selected and no ghost picture of a link starts (Drag.js) */
+.drag-on, .drag-on * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+.drag-on iframe { pointer-events: none; }
+
+/* the catalogue's examples */
+b-dragdemo.drag-box { display: block; position: relative; height: 96px; border-radius: var(--r-s); background: var(--set-in-fill); box-shadow: var(--set-in); }
+.drag-chip { position: absolute; left: 12px; top: 12px; padding: 8px 14px; border-radius: var(--r-full); background: var(--key-fill); box-shadow: var(--raised-small); cursor: grab; touch-action: none; }
+.anchor-demo { width: 260px; padding: var(--s3); border-radius: var(--r-m); background: var(--surface); box-shadow: var(--plate-float); }
 /* ---- part: Components/MonthGrid/MonthGrid.css ---- */
 
 

@@ -250,7 +250,9 @@ public class DeskWindowsTests
     {
         var script = Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Desk.js");
         Assert.Contains("customElements.define('b-desk'", script);
-        foreach (var part in new[] { "pointerdown", "pointermove", "data-frame", "X-Base", "/api/desk", "min", "max", "left", "right", "Escape", "ArrowLeft", "ArrowRight" }) Assert.Contains(part, script);
+        foreach (var part in new[] { "pointerdown", "data-frame", "X-Base", "/api/desk", "min", "max", "left", "right", "ArrowLeft", "ArrowRight" }) Assert.Contains(part, script);
+        var drag = Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Drag.js");      // the gesture (decision 817) is the shared helper's: the move, the release and Escape
+        foreach (var part in new[] { "pointermove", "pointerup", "pointercancel", "Escape", "selectstart", "dragstart" }) Assert.Contains(part, drag);
         foreach (var bad in new[] { "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function" }) Assert.DoesNotContain(bad, script);        // SEC-05
     }
 

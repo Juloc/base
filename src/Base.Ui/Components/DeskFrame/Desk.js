@@ -7,6 +7,7 @@
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
 import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
+import { dragGesture } from './Drag.js';
 
 const MAX = 20;
 const PHONE_MAX = 6;            // the programs a phone keeps alive at once
@@ -704,8 +705,12 @@ class BDesk extends HTMLElement {
     if (!win) return;
     if (!win.classList.contains('focus')) this.#focus(win);
     const handle = e.target.closest('.d-rs');
-    if (handle) { this.#start(e, win, 'resize', handle.dataset.edge); return; }
-    if (e.target.closest('.d-wbar') && !e.target.closest('button, a, summary, .menu')) this.#start(e, win, 'move', '');
+    if (handle) { if (e.pointerType !== 'touch') e.preventDefault(); this.#start(e, win, 'resize', handle.dataset.edge); return; }
+    if (e.target.closest('.d-wbar') && !e.target.closest('button, a, summary, .menu')) {
+      // a mouse: no text selection and no ghost picture from the first press; a finger: a long press drags, and the long press is not the menu host's (the helper opens the menu when the finger lets go without moving)
+      if (e.pointerType === 'touch') e.stopPropagation(); else e.preventDefault();
+      this.#start(e, win, 'move', '');
+    }
   };
 
   #key = (e) => {
@@ -788,98 +793,78 @@ class BDesk extends HTMLElement {
     return l ? 'left' : r ? 'right' : t ? 'max' : null;
   }
 
+  // a window moves or resizes: the gesture (slop, long press of a finger, Escape, one write a frame, no text selection) is the shared helper's (Drag.js); what it means is here
   #start(e, win, mode, edge) {
     if (this.#drag) return;
-    e.preventDefault();
     const rect = this.#work.getBoundingClientRect();
-    const from = { x: e.clientX, y: e.clientY };
     const was = this.#state(win);
     const bar = win.getBoundingClientRect();
     const grab = bar.width ? (e.clientX - bar.left) / bar.width : 0.5;
     let base = this.#geom(win);
+    const start = { ...base };    // where the window was: a cancelled drag puts it back
     const minW = Math.min(320, rect.width * 0.9) / rect.width;
     const minH = Math.min(200, rect.height * 0.9) / rect.height;
-    let started = false;
+    let origin = { x: e.clientX, y: e.clientY };
+    let took = false;             // a snapped or filling window has been taken out under the pointer
     let snap = null;
-    let frame = 0;                // the requestAnimationFrame of the pending write: the pointer may move many times a frame, the window is written once
-    let want = null;              // what the next frame writes: a shift in px (move) or a place (resize)
     let shift = { x: 0, y: 0 };
-
-    // move: the window is shifted by the compositor (translate), nothing is laid out again; resize changes the box, so it is written once a frame
-    const paint = () => {
-      frame = 0;
-      if (!want) return;
-      if (mode === 'move') win.style.translate = `${want.x}px ${want.y}px`;
-      else this.#place(win, want);
-      want = null;
-    };
-    const later = () => { if (!frame) frame = requestAnimationFrame(paint); };
-
-    const move = (m) => {
-      if (!started) {
-        if (Math.hypot(m.clientX - from.x, m.clientY - from.y) < SLOP) return;
-        started = true;
+    let want = null;              // the place a resize wrote last
+    const head = e.target.closest?.('.d-wbar');
+    const gesture = dragGesture(e, {
+      hold: mode === 'resize' ? 0 : undefined,
+      onStart: () => {
         this.classList.add('dragging');
         win.classList.add('moving');
-        // a snapped or filling window is taken out under the pointer, by the same share of its width where it was held
-        if (mode === 'move' && was !== 'normal') {
+      },
+      onMove: (p) => {
+        // a snapped or filling window is taken out under the pointer, by the same share of its width where it was held (at the first move: a long press alone changes nothing)
+        if (mode === 'move' && was !== 'normal' && !took) {
+          took = true;
           this.#setState(win, 'normal');
-          base = { ...base, x: clamp((m.clientX - rect.left) / rect.width - base.w * grab, 0, 1 - base.w), y: clamp((m.clientY - rect.top) / rect.height, 0, 1 - base.h) };
-          from.x = m.clientX; from.y = m.clientY;
+          base = { ...base, x: clamp((p.x - rect.left) / rect.width - base.w * grab, 0, 1 - base.w), y: clamp((p.y - rect.top) / rect.height, 0, 1 - base.h) };
+          origin = { x: p.x, y: p.y };
           this.#place(win, base);
           return;
         }
-      }
-      const dx = (m.clientX - from.x) / rect.width;
-      const dy = (m.clientY - from.y) / rect.height;
-      if (mode === 'move') {
-        const x = clamp(base.x + dx, 0, 1 - base.w), y = clamp(base.y + dy, 0, 1 - base.h);
-        shift = { x: (x - base.x) * rect.width, y: (y - base.y) * rect.height };
-        want = shift;
-        later();
-        snap = this.#zoneAt(m.clientX - rect.left, m.clientY - rect.top, rect);
-        this.#show(snap);
-        return;
-      }
-      let { x, y, w, h } = base;
-      if (edge.includes('e')) w = clamp(base.w + dx, minW, 1 - base.x);
-      if (edge.includes('s')) h = clamp(base.h + dy, minH, 1 - base.y);
-      if (edge.includes('w')) { x = clamp(base.x + dx, 0, base.x + base.w - minW); w = base.x + base.w - x; }
-      if (edge.includes('n')) { y = clamp(base.y + dy, 0, base.y + base.h - minH); h = base.y + base.h - y; }
-      want = { x, y, w, h };
-      later();
-    };
-
-    const end = (cancelled) => {
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      removeEventListener('pointercancel', cancel);
-      removeEventListener('keydown', esc, true);
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      this.classList.remove('dragging');
-      this.#show(null);
-      this.#drag = null;
-      if (!started) { win.classList.remove('moving'); return; }
-      // written back: the shift becomes the place of the window (a cancelled move goes back to where it was); a snap is set one frame later, so it glides from where the window was dropped
-      if (cancelled) { win.style.translate = ''; this.#setState(win, was); this.#place(win, this.#geomOf(base)); win.classList.remove('moving'); }
-      else if (mode === 'move') {
-        const g = { ...base, x: clamp(base.x + shift.x / rect.width, 0, 1 - base.w), y: clamp(base.y + shift.y / rect.height, 0, 1 - base.h) };
-        win.style.translate = '';
-        this.#place(win, g);
-        const to = snap;
-        requestAnimationFrame(() => { win.classList.remove('moving'); if (to) { this.#setState(win, to); this.#sync(true); } });
-      } else { if (want) this.#place(win, want); win.classList.remove('moving'); }
-      this.#sync(true);
-    };
-    const up = () => end(false);
-    const cancel = () => end(true);
-    const esc = (k) => { if (k.key === 'Escape') { k.preventDefault(); end(true); } };
-    this.#drag = { win };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', cancel);
-    addEventListener('keydown', esc, true);
+        const dx = (p.x - origin.x) / rect.width;
+        const dy = (p.y - origin.y) / rect.height;
+        if (mode === 'move') {
+          // move: the window is shifted by the compositor (translate), nothing is laid out again
+          const x = clamp(base.x + dx, 0, 1 - base.w), y = clamp(base.y + dy, 0, 1 - base.h);
+          shift = { x: (x - base.x) * rect.width, y: (y - base.y) * rect.height };
+          win.style.translate = `${shift.x}px ${shift.y}px`;
+          snap = this.#zoneAt(p.x - rect.left, p.y - rect.top, rect);
+          this.#show(snap);
+          return;
+        }
+        let { x, y, w, h } = base;
+        if (edge.includes('e')) w = clamp(base.w + dx, minW, 1 - base.x);
+        if (edge.includes('s')) h = clamp(base.h + dy, minH, 1 - base.y);
+        if (edge.includes('w')) { x = clamp(base.x + dx, 0, base.x + base.w - minW); w = base.x + base.w - x; }
+        if (edge.includes('n')) { y = clamp(base.y + dy, 0, base.y + base.h - minH); h = base.y + base.h - y; }
+        want = { x, y, w, h };
+        this.#place(win, want);      // resize changes the box: written once a frame (the helper calls this once a frame)
+      },
+      // a finger that long-pressed the title bar and let go without moving gets the window menu, as a long press of a menu host does anywhere
+      onTap: (p) => { if (mode === 'move' && head) head.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, button: 2 })); },
+      onAbort: () => { this.#drag = null; },      // a click that never became a drag
+      onEnd: (p, cancelled) => {
+        this.classList.remove('dragging');
+        this.#show(null);
+        this.#drag = null;
+        // written back: a cancelled move goes back to where it was; a snap is set one frame later, so it glides from where the window was dropped
+        if (cancelled) { win.style.translate = ''; this.#setState(win, was); this.#place(win, start); win.classList.remove('moving'); }
+        else if (mode === 'move') {
+          const g = { ...base, x: clamp(base.x + shift.x / rect.width, 0, 1 - base.w), y: clamp(base.y + shift.y / rect.height, 0, 1 - base.h) };
+          win.style.translate = '';
+          this.#place(win, g);
+          const to = snap;
+          requestAnimationFrame(() => { win.classList.remove('moving'); if (to) { this.#setState(win, to); this.#sync(true); } });
+        } else { if (want) this.#place(win, want); win.classList.remove('moving'); }
+        this.#sync(true);
+      },
+    });
+    this.#drag = { win, gesture };
   }
 
   #geomOf(g) { return { x: g.x, y: g.y, w: g.w, h: g.h }; }
