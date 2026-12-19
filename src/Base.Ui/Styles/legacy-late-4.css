@@ -12,7 +12,7 @@
 }
 .page-head.acts-only { justify-content: flex-end; }
 /* the lines of a menu: the actions as rows (the menu is the browser's popover; it opens, closes and takes Escape without script) */
-.act-menu > .btn, .act-menu form > .btn, .head-more-menu > .btn, .head-more-menu form > .btn { width: 100%; justify-content: flex-start; padding-inline: var(--s3); border-color: transparent; background: none; box-shadow: none; border-radius: var(--r-m); color: var(--text); letter-spacing: 0; }
+.act-menu > .btn, .act-menu form > .btn, .head-more-menu > .btn, .head-more-menu form > .btn { width: 100%; justify-content: flex-start; padding-inline: var(--s3); border-color: transparent; background: none; box-shadow: none; border-radius: var(--hl-r); margin-block: var(--hl-gap) 0; color: var(--text); letter-spacing: 0; }
 .act-menu > .btn:hover, .head-more-menu > .btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .head-more-menu > .btn.dgo { color: var(--danger); }
 .act-menu > .btn.dgo { color: var(--danger); }
