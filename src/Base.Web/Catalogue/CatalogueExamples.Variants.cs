@@ -121,7 +121,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Table with card rows", "The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px. HeadLook picks the header: Strip (a set-in strip), Keys (a raised key per label) or Plain (labels only).", typeof(Table<>))]
+    [Example("Lists", "Table with card rows", "The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px. The header is a set-in strip with a raised key per label.", typeof(Table<>))]
     private static IComponent TableCardRowsExample()
     {
         // show
@@ -135,7 +135,6 @@ internal static partial class CatalogueExamples
         {
             LabelKey = "catalog.p7d.table.label",
             Explorer = true,
-            HeadLook = TableHead.Keys,
             Selection = new TableSelection<Route>(Here, "route", static (ref Html h, Route r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
             Actions = static (ref Html h, Route r) => RowAction.Link(ref h, "/base/catalog#", r.Id, "", "common.edit", Ic.Edit),
         };

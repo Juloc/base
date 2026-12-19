@@ -9138,14 +9138,6 @@
             "Table",
             "Tiles"
           ]
-        },
-        {
-          "enum": "TableHead",
-          "values": [
-            "Strip",
-            "Keys",
-            "Plain"
-          ]
         }
       ],
       "factories": [],
@@ -9194,11 +9186,6 @@
         {
           "name": "Head",
           "type": "IComponent",
-          "access": "init"
-        },
-        {
-          "name": "HeadLook",
-          "type": "TableHead",
           "access": "init"
         },
         {

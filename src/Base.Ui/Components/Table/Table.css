@@ -234,9 +234,9 @@ b-table { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
 :root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
 
-/* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and three looks of the header (Table.HeadLook, class t-head-2 | t-head-3; the default is the strip) ----------
+/* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and one header look: a set-in strip with a raised key per label ----------
  * Every row is ONE small RAISED card (--key-fill on --raised, carried by the row, never by a cell) with rounded ends and an even gap; the padding of the panel keeps the shadow from being clipped. The check box, the actions and the "⋮" are cells of the card.
- * Head 1: a taller (44 px) SET-IN strip, bigger semibold labels. Head 2: the same strip, each label a small RAISED white key standing in it. Head 3: no strip, the bigger labels stand as plain text above the cards, in the columns. */
+ * The header: a taller (48 px) SET-IN strip with bigger semibold labels, each label a small RAISED white key standing in it. */
 @container t-table (min-width: 640px) {
   .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
   .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
@@ -246,12 +246,10 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
   .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px 0 -9px -9px; }     /* the box is centred in its cell (the 44 px target hangs 9 px over the 26 px box) */
   .t-explorer .t-hl { display: inline-flex; align-items: center; max-width: 100%; }
-  .t-explorer.t-head-2 .table.rich th { height: 48px; }
-  .t-explorer.t-head-2 .t-hl { height: 32px; padding: 0 var(--s3); border-radius: var(--r-s); background: var(--key-fill); box-shadow: var(--raised-neutral); font-size: var(--text-s); }
-  .t-explorer.t-head-2 .table.rich th:first-child { padding-left: var(--s2); }
-  .t-explorer.t-head-2 .table.rich th.c-sel { padding-left: var(--s4); }
-  .t-explorer.t-head-3 .table.rich thead tr { background: none; box-shadow: none; }
-  .t-explorer.t-head-3 .table.rich th { height: 36px; }
+  .t-explorer .table.rich th { height: 48px; }
+  .t-explorer .t-hl { height: 32px; padding: 0 var(--s3); border-radius: var(--r-s); background: var(--key-fill); box-shadow: var(--raised-neutral); font-size: var(--text-s); }
+  .t-explorer .table.rich th:first-child { padding-left: var(--s2); }
+  .t-explorer .table.rich th.c-sel { padding-left: var(--s4); }
 }
 @container t-table (max-width: 639px) {
   .t-explorer .table.rich tbody { padding: var(--s2) var(--s3) var(--s1); }
