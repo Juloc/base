@@ -23,24 +23,24 @@
 .fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 90px; }
 .fb-filters > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
 .fb-row .check { min-height: var(--input-h); }
-.fb-form .check input:not(:checked)::before { background: var(--key-fill); box-shadow: var(--raised); }     /* like the other controls: white and raised on the page (the set-in box is hardly seen on a dark page) */
+.fb-form .check input:not(:checked)::before { background: var(--key-fill); box-shadow: var(--set-in); }     /* a white box with the set-in edge of the table's row boxes (white raised on a white page is not seen) */
 .fb-filters > .fb-actions { margin-left: auto; }
 .btn.fb-open { display: none; flex: none; }
 /* with script every change applies at once (FilterBar.js sets data-auto): the Apply button is not needed; without script it stays */
 .fb-form[data-auto] .fb-actions button.btn, .fb-stack[data-auto] .fb-actions button.btn { display: none; }
 
 /* the range: one label "Due" above both fields, the two fields side by side with a dash; each is as wide as a day ("19.12.2026") and the calendar icon need */
-.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 266px; max-width: 360px; }
+.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 330px; min-width: 21rem; max-width: 420px; }
 .fb-stack > .fb-range { flex: none; min-width: 0; max-width: none; }
 .fb-range-pair { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.fb-range-pair .field { flex: 1 1 0; min-width: 0; }
+.fb-range-pair .field { flex: 1 1 0; min-width: 9.5rem; }
 .fb-range-pair .input, .fb-range-pair b-date { min-width: 0; width: 100%; }
 .fb-dash { flex: none; color: var(--text-2); }
-.fb-form .fb-range .bd-button { padding-inline: var(--s1); gap: 0; }
+.fb-form .fb-range .bd-value { overflow: visible; text-overflow: clip; }     /* the day is never cut: the field is as wide as a day, the gap and the icon need */
 
 /* the controls are white and raised on the page; the search and the buttons have the height of the fields */
 .fb-form :is(.dd-button, .bd-button), .fb-stack :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; padding-inline: var(--s3); }
-.fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { min-width: 0; width: 100%; }
+.fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { display: block; min-width: 0; width: 100%; }     /* block: an inline select leaves a line gap that made the field 2 px taller (its label stood higher) */
 .t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); }
 .t-explorer .table-bar .fb-form .btn { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
 .fb-form .field:focus-within:has(:focus-visible) { outline: none; }
@@ -48,7 +48,7 @@
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { box-sizing: border-box; height: var(--input-h); overflow: hidden; }
 
 /* the phone mode: the smallest widths of all controls do not fit the bar (measured; the number is the sum of the smallest widths and the gaps): the search and one button stay, the active filters show as chips */
-@container fb (max-width: 899px) {
+@container fb (max-width: 959px) {
   .fb-filters { display: none; }
   .fb-search { flex-basis: 320px; max-width: none; }
   .btn.fb-open { display: inline-flex; }
