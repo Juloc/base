@@ -396,7 +396,7 @@ public partial class RuleFileTests
         // SHELL-01 (Lavender crisp): ONE fixed box with every place, swiped sideways with no snapping, static edge fades, and nothing else (the page's actions stand in the top bar)
         var styles = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
         Assert.Matches(@"\.pill \{[^}]*position:\s*fixed[^}]*max-width:\s*calc\(100vw - 24px\)[^}]*border-radius:\s*var\(--r-btn\)", styles);   // one fixed, round box (the look's button radius), never wider than the screen
-        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*none;", styles);                       // a place is a round button of a fixed width, every place is in the row
+        Assert.Matches(@"\.pill > a \{[^}]*flex:\s*none;\s*width:\s*50px", styles); Assert.Matches(@"\.pill \.tab \{[^}]*flex:\s*1 0 var\(--slot", styles);                       // a place is a slot of at least 64 px that grows to fill the row (Dock.js fixes the width), every place is in the row
         var scroller = Regex.Match(styles, @"\.tabs-scroll\s*\{[^}]*\}").Value;
         Assert.DoesNotContain("scroll-snap", scroller);                                                    // a swipe is free
         Assert.Contains("mask-image", scroller);                                                           // the soft edges are static
@@ -407,7 +407,7 @@ public partial class RuleFileTests
         Assert.DoesNotContain("pill-act", shell);                                                          // nothing of the page floats above the pill any more (decision of 2026-12-14): its actions stand in the top bar
         Assert.Contains("PopoverTarget", shell);                                                           // the "⋮" of the head is a popover: it opens without script
         var script = Repo.Read("src", "Base.Ui", "Components", "Dock", "Dock.js");
-        Assert.True(script.Length < 1536, "the pill's script stays under 1.5 kB (look 3D: it also sizes the slots to the longest name)");
+        Assert.True(script.Length < 2400, "the pill's script stays small (look 3D: it also sizes the slots and keys to the names, as the approved phone bar)");
         Assert.DoesNotContain("addEventListener", script);                                                 // it runs once at load and listens to nothing
     }
 

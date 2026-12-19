@@ -9,7 +9,16 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
 
 /* Decision 806: the current place is centred in the swiping row (its own scrollLeft; the page stays). */
 const row = document.querySelector('.shell-tabs .tabs-scroll'), cur = row?.querySelector('[aria-current="page"]');
-if (cur && getComputedStyle(row).direction === 'ltr') row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2;
+const center = () => { if (cur && getComputedStyle(row).direction === 'ltr') row.scrollLeft = cur.offsetLeft - (row.clientWidth - cur.offsetWidth) / 2; };
+center();
 
-/* Look 3D: all slots of the pill are as wide as the longest name needs (at least 64 px); the key is a slot minus 8 px and never touches its neighbour. Once, after the fonts are there. */
-if (row) document.fonts.ready.then(() => { const w = Math.max(0, ...[...row.querySelectorAll('.tab > span:last-child')].map((n) => n.scrollWidth)); row.style.setProperty('--slot', `${Math.max(64, w + 16)}px`); });
+/* Look 3D (the approved phone bar): every slot is as wide as the names around it need (at least 58 px), a short menu spreads out to the full row; the key of a place is its slot minus 8 px, never narrower than its name
+   plus 26 px, so it never touches a neighbour. Once, after the fonts are there. */
+if (row) document.fonts.ready.then(() => {
+  const tabs = [...row.children], w = tabs.map((a) => a.querySelector(':scope > span:last-child')?.scrollWidth ?? 0), key = (i) => Math.max(54, w[i] + 26);
+  let slot = 58;
+  for (let i = 0; i + 1 < w.length; i++) slot = Math.max(slot, (key(i) + w[i + 1]) / 2 + 6, (key(i + 1) + w[i]) / 2 + 6);
+  if (slot * tabs.length <= row.clientWidth) slot = row.clientWidth / tabs.length;
+  tabs.forEach((a, i) => { a.style.flex = `0 0 ${Math.ceil(slot)}px`; a.style.setProperty('--kw', `${Math.max(key(i), Math.floor(slot - 8))}px`); });
+  center();
+});
