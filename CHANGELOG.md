@@ -4,7 +4,9 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
-## 2.0.1-dev.66 (on dev; the release will be 2.0.1)
+## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
+
+## 2.0.1-dev.66 (tagged 19 Dec)
 - **Fix: no reload loop on a desk with many windows (decision 817).** A live stream the server refuses (429) is opened again after a back-off of 5 s up to 60 s with jitter (`stream.js`, `stream-plan.js`) and never reloads the page; a page shown in a window of a same-origin desk opens no bell stream (`b-notify` skips it; the desk's page shows the notices); `b-job` reloads the page once per job at most (sessionStorage, again after a minute); `LiveOptions.PerPerson` is 24 (was 12). The 429 of a stream already carried `Retry-After`; a test now holds it. Nothing breaks.
 - **Four small Kit parts for the Jularr Downloads page (additive, nothing breaks).** `Chip` gets `Tone` (`ok`, `warn`, `danger`; the tone tokens of Notice and Badge, with an icon or words as the second sign); `Chips` gets `Wrap` (the row wraps onto more lines on a phone instead of swiping; default off, so every row swipes as before); `Badge.OfText(text, kind)` and `StateChip.OfText(text, state)` take a ready text instead of a text key (encoded when written, tones kept); `StateChip` has a fourth state `paused` (quiet, pause icon). A meter at the end of a row is `ListRow.Extra` (under the second line, inside the text column), documented and tested: no new parameter.
 - **The developer catalogue is one page per group (decision 816):** `/base/catalog?group=<slug>` shows one group of examples (`/base/catalog` the first, "Frame"); the bar of groups links to the group pages and the budget is the largest group page's (220 kB, was 610 kB for all); `?only=` and `#c-<id>` are unchanged, and the single view's way back leads to the group page. `Kit/demo.html` still holds every example.
