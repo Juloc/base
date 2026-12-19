@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>The shared parts of the desktop taskbar (decision 817): the round close button, the anchored popover, the window-list row, the taskbar key with its strokes, and the drag helper and the placing of a popover (run in node).</summary>
 public class TaskPartsTests
 {
-    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("common.close", "Close"), ("desk.close_named", "Close {name}"), ("desk.minimised", "Minimised"), ("desk.window_list", "Windows")]));
+    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("common.close", "Close"), ("desk.close_named", "Close {name}"), ("desk.minimised", "Minimised"), ("desk.window_list", "Windows"), ("desk.dock", "Dock"), ("desk.start", "Start"), ("desk.app_menu", "App menu"), ("desk.open", "Open"), ("desk.unpin", "Unpin")]));
 
     private static int Count(string html, string part) => System.Text.RegularExpressions.Regex.Matches(html, System.Text.RegularExpressions.Regex.Escape(part)).Count;
 
@@ -76,5 +76,32 @@ public class TaskPartsTests
     {
         Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Desk.js"));
         Assert.DoesNotContain("innerHTML", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Drag.js"));
+    }
+
+    // ---- the one continuous taskbar (step b) ----
+
+    [Fact]
+    public void The_taskbar_is_one_bar_start_and_search_at_the_left_the_keys_in_the_middle_and_the_tray_at_the_right()
+    {
+        AppEntry[] apps = [new("todo", "Todo", "/icon.svg", "/base/catalog"), new("notes", "Notes", "/icon.svg", "/base/catalog")];
+        var html = Render(new DeskDock(apps, "/base/catalog") { Lead = new Inline(static (ref Html h) => { h.Open(Tag.Button); h.Class("d-sk"u8); h.Close(Tag.Button); }), Tray = new Inline(static (ref Html h) => { h.Open(Tag.Span); h.Class("d-tray"u8); h.Close(Tag.Span); }) });
+        var start = html.IndexOf("d-start-btn", StringComparison.Ordinal);
+        var search = html.IndexOf("d-sk", StringComparison.Ordinal);
+        var keys = html.IndexOf("class=\"d-keys\"", StringComparison.Ordinal);
+        var tray = html.IndexOf("class=\"d-tray\"", StringComparison.Ordinal);
+        Assert.True(start >= 0 && start < search && search < keys && keys < tray, "start, search, keys, tray in this order");
+        Assert.Equal(1, Count(html, "<nav"));                                   // one bar
+        Assert.Equal(2, Count(html, "class=\"d-strokes\""));                    // every pinned key has its strokes
+        Assert.DoesNotContain("data-count", html);
+    }
+
+    [Fact]
+    public void The_calendar_under_the_notices_is_a_table_of_the_month_with_today_marked_once()
+    {
+        var html = HtmlWriterTests.Render((ref Html h) => DeskCalendar.Write(ref h), HtmlWriterTests.Texts([("desk.calendar", "Calendar"), .. Enumerable.Range(1, 12).Select(i => ("fmt.month." + i, "M" + i)), .. Enumerable.Range(1, 7).Select(i => ("fmt.weekday." + i, "D" + i))]));
+        Assert.Equal(7, Count(html, "<th "));
+        Assert.Equal(1, Count(html, "class=\"today\""));
+        Assert.Equal(1, Count(html, "aria-current=\"date\""));
+        Assert.Contains("aria-label=\"Calendar\"", html);
     }
 }

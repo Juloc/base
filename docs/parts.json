@@ -3017,6 +3017,11 @@
           "access": "init"
         },
         {
+          "name": "Lead",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Tray",
           "type": "IComponent",
           "access": "init"
@@ -3122,6 +3127,11 @@
         {
           "name": "SearchAt",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Status",
+          "type": "IComponent",
           "access": "init"
         },
         {
