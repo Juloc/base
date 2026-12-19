@@ -4666,8 +4666,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-grad .g-hi { stop-color: color-mix(in oklab, var(--ch-c) 80%, var(--chart-white)); }          /* the soft highlight at the top of a raised shape */
 .ch-grad .g-deep { stop-color: color-mix(in oklab, var(--ch-c) 86%, black); }                      /* a little deeper below */
 .ch-grad .g-lite { stop-color: color-mix(in oklab, var(--ch-c) 48%, var(--chart-white)); }         /* the light tint a soft bar starts with */
-.ch-grad .g-top { stop-color: color-mix(in oklab, var(--ch-c) 42%, transparent); }                 /* the veil under a line and in an area: starts faint ... */
-.ch-grad .g-clear { stop-color: color-mix(in oklab, var(--ch-c) 0%, transparent); }               /* ... and fades to nothing */
+.ch-grad .g-top { stop-color: oklch(from var(--ch-c) l c h / 0.36); }                 /* the veil under a line and in an area: starts faint ... */
+.ch-grad .g-clear { stop-color: oklch(from var(--ch-c) l c h / 0); }                                        /* ... and fades to nothing (the same colour with no alpha: a gradient does not go through grey) */
 .ch-lfill { stroke: none; pointer-events: none; }
 .ch-lfill.ch-off { display: none; }
 
@@ -4676,6 +4676,7 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-look-raised .ch-guide { stroke: color-mix(in oklab, var(--text) 8%, transparent); }
 .ch-look-raised .ch-bar { stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
 .ch-look-raised .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 0.95; stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1.2; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 40%, transparent)); }
+.ch-look-raised .ch-stack .ch-bar { filter: drop-shadow(0 1px 0.8px color-mix(in oklab, var(--ch-c) 30%, transparent)); }      /* stacked segments touch: a small shadow each, not a halo around the stack */
 .ch-look-raised .ch-lines .ch-layer.ch-line { stroke-width: 3.5; }
 .ch-look-raised .ch-lines .ch-dot { stroke-width: 7px; filter: none; }
 .ch-look-raised .ch-lines .ch-dot.ch-rim { stroke: var(--chart-white); stroke-width: 11px; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
@@ -4688,8 +4689,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-look-soft .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 1; stroke: none; }
 .ch-look-soft .ch-lines .ch-layer.ch-line { stroke-width: 2.5; filter: none; }
 .ch-look-soft .ch-lines .ch-dot { stroke-width: 6px; filter: none; }
-.ch-look-soft .ch-seg { stroke-width: 20; stroke-linecap: round; }
-.ch-look-soft .ch-seg.ch-track { stroke-width: 20; stroke-linecap: butt; }
+.ch-look-soft .ch-seg { stroke-width: 18; stroke-linecap: round; }
+.ch-look-soft .ch-seg.ch-track { stroke-width: 18; stroke-linecap: butt; }
 .ch-look-soft .ch-ring svg { filter: none; }
 /* ---- part: Styles/legacy-late-6.css ---- */
 

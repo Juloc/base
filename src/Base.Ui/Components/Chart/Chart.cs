@@ -298,7 +298,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         var widest = 1;
         if (horizontal) for (var i = 0; i < n; i++) widest = Math.Max(widest, points[i].Label.Length);
         else for (var g = 1; g <= 3; g++) widest = Math.Max(widest, format(top * g * 25 / 100).Length);
-        h.Open(Tag.BChart); h.Class("ch-body"u8); h.Class("ch-yw-" + Math.Clamp(widest, 2, 12)); if (bars) h.Class(horizontal ? "ch-bars-h"u8 : "ch-bars"u8); else if (lines) h.Class("ch-lines"u8);
+        h.Open(Tag.BChart); h.Class("ch-body"u8); h.Class("ch-yw-" + Math.Clamp(widest, 2, 12)); if (bars) { h.Class(horizontal ? "ch-bars-h"u8 : "ch-bars"u8); if (stacked) h.Class("ch-stack"u8); } else if (lines) h.Class("ch-lines"u8);
         h.Open(Tag.Div); h.Class("ch-plot"u8); if (Height != DefaultHeight) h.Class("ch-h-" + Height); h.Set(Attr.Role, "group"); if (TitleKey is not null) h.AttrT(Attr.AriaLabel, TitleKey); h.Set(Attr.AriaDescribedBy, summaryId);
         h.Open(Tag.Div); h.Class("ch-y"u8); h.Set(Attr.AriaHidden, "true");
         if (horizontal) for (var i = 0; i < n; i++) { h.Open(Tag.Span); h.Text(points[i].Label); h.Close(Tag.Span); }
@@ -509,8 +509,8 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
             double dash = len - gap, from = at;
             if (Look == ChartLook.Soft && len < 100)
             {
-                // round ends (stroke 20 of the stylesheet): each end reaches 4.2 further than the dash, so the dash is shorter by both and starts later; the small gap stays between the slices
-                const double cap = 4.2, between = 1.6;
+                // round ends (stroke 18 of the stylesheet): each end reaches 3.8 further than the dash, so the dash is shorter by both and starts later; the small gap stays between the slices
+                const double cap = 3.8, between = 1.4;
                 dash = Math.Max(0.01, len - between - 2 * cap); from = at + between / 2 + cap;
             }
             h.Open(Tag.Circle); h.Class("ch-seg"u8); h.Class(SeriesClass(s)); h.Set(CircleX, "50"); h.Set(CircleY, "50"); h.Set(CircleR, "38"); h.Set(PathLength, "100");
