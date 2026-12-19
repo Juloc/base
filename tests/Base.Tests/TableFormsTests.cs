@@ -43,6 +43,17 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void An_explorers_select_column_header_is_a_key_that_holds_the_select_all_box()
+    {
+        // owner, 19 Dec: the header's check box stands on the same raised key as the labels (Table.js puts the box into .t-hl); a plain table keeps its bare cell
+        TableSelection<R> selection = new("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check));
+        var explorer = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Selection = selection });
+        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"t-hl\"><span class=\"sr-only\">Select this row</span></span></th>", explorer);
+        var plain = Render(new Table<R>([A], Columns, "t.empty") { Selection = selection });
+        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"sr-only\">Select this row</span></th>", plain);
+    }
+
+    [Fact]
     public void An_explorer_writes_one_bar_with_the_head_the_select_toggle_and_the_status_and_the_groups_end_columns_exist_when_only_a_group_has_them()
     {
         // decision 424: the table writes the bar; the status stands at its right end with its one action; a group with a switch makes the switch column even when no row has one

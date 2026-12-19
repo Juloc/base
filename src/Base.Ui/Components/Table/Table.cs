@@ -284,12 +284,6 @@ public sealed class Table<TRow> : IComponent
     /// </summary>
     public bool Explorer { get; init; }
 
-    /// <summary>
-    /// The look of an explorer's header row (owner, 19 Dec): <see cref="TableHead.Strip"/> (default, a taller set-in strip with bigger labels), <see cref="TableHead.Keys"/> (the same strip, each label a small raised key) or
-    /// <see cref="TableHead.Plain"/> (no strip, bigger labels above the cards). The rows are always cards, one raised card per row.
-    /// </summary>
-    public TableHead HeadLook { get; init; } = TableHead.Strip;
-
     /// <summary>Sorting by the header (see <see cref="TableSort"/>): a column with a <see cref="Column{TRow}.SortKey"/> becomes a link. The page sorts the rows (its service asks for the key and the way); the table only draws.</summary>
     public TableSort? Sort { get; init; }
 
@@ -383,7 +377,6 @@ public sealed class Table<TRow> : IComponent
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
         if (Explorer) h.Class("t-explorer"u8);
-        if (Explorer && HeadLook == TableHead.Keys) h.Class("t-head-2"u8); else if (Explorer && HeadLook == TableHead.Plain) h.Class("t-head-3"u8);
         if (rowLink) h.Class("rowlink"u8);
         if (Detail is not null) h.Class("has-folds"u8);
         if (ShowActionsOnPhone || (RowMenu is null && Actions is not null && HasNewTabLink(columns))) h.Class("t-showq"u8);
@@ -411,7 +404,10 @@ public sealed class Table<TRow> : IComponent
         if (Selection is not null)
         {
             h.Open(Tag.Th); h.Class("c-sel"u8); h.Set(Attr.Scope, "col");
+            // an explorer's header cell is the key (Table.js puts the select-all box into it); the label stays for a reader
+            if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
             h.Open(Tag.Span); h.Class("sr-only"u8); h.T("table.select_row"); h.Close(Tag.Span);
+            if (Explorer) h.Close(Tag.Span);
             h.Close(Tag.Th);
         }
         for (var c = 0; c < columns.Length; c++)
@@ -752,9 +748,6 @@ public sealed class Table<TRow> : IComponent
 /// is the filled tick box, where <c>Main</c> is the empty one; on a wide screen it is a quiet icon button. Added in the B2 draft; the other three keep their numbers.
 /// </summary>
 public enum RowKind { Main, Quiet, Danger, Done }
-
-/// <summary>The look of an explorer table's header row (<see cref="Table{TRow}.HeadLook"/>): a set-in strip, a strip with a raised key per label, or plain labels with no strip.</summary>
-public enum TableHead { Strip, Keys, Plain }
 
 /// <summary>
 /// The small buttons of a row (<c>btn sm</c>), written straight into the action cell: a link to another page, or a small form that posts. The address is made of a fixed start, the id of the row and a
