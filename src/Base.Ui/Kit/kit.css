@@ -57,7 +57,7 @@
 /* details: FLAT with a quiet head; summary is a key to press */
 :where(details:not([class])) { padding-block: var(--s2); }
 :where(details:not([class]) > summary) { cursor: pointer; font-weight: 600; list-style-position: outside; }
-:where(details:not([class]) > summary:focus-visible) { outline-offset: 4px; border-radius: var(--r-s); }
+:where(details:not([class]) > summary:focus-visible) { outline-offset: 4px; border-radius: var(--hl-r); }
 
 /* table: FLAT, a small bold head, no lines (the rows are told apart by space) */
 :where(table:not([class])) { border-collapse: collapse; width: 100%; }
@@ -944,7 +944,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .t-name { display: flex; align-items: center; min-height: 50px; }
 .t-text { min-width: 0; }
 /* the fold button: the label is the button, the check box covers it, and the chevron turns when it is closed */
-.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: calc(8px * var(--r-k)); background: none; color: var(--text-2); cursor: pointer; position: relative; }
+.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--hl-r); background: none; color: var(--text-2); cursor: pointer; position: relative; }
 .t-fold:hover { background: var(--surface-3); }
 .t-fold .icon { width: 18px; height: 18px; transition: transform var(--dur) var(--ease); }
 .t-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }
@@ -1298,7 +1298,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .cp-row.on { background: var(--accent-soft); color: var(--on-accent-soft); }
 .cp-row.child { padding-left: var(--s6); }
 .cp-row.root .cp-name > :first-child { font-weight: 700; }
-.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--hl-r); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .cp-choose:hover, .cp-plain:hover { background: color-mix(in oklab, var(--text) 6%, transparent); }
 .cp-plain { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
 .cp-none { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
@@ -2349,7 +2349,7 @@ b-table { display: block; }
 .t-explorer th[aria-sort] .t-sort { color: inherit; }
 .t-explorer th[aria-sort] .t-sort .icon { opacity: 1; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
-.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
+.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--hl-r); }
 @container t-table (min-width: 640px) {
   .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
@@ -3802,7 +3802,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 @media (prefers-reduced-motion: reduce) { .term.wait .term-state > i, .term-cursor { animation: none; } }
 /* the list of countries: a row each with a flag, the name and the code */
 .clist { position: relative; display: grid; max-height: 340px; overflow: auto; padding: 6px; border-radius: calc(18px * var(--r-k)); background: var(--surface-1); }
-.crow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: calc(12px * var(--r-k)); cursor: pointer; transition: background 0.2s; }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--hl-r); cursor: pointer; transition: background 0.2s; }
 .crow:hover { background: var(--accent-soft); }
 .crow:has(input:checked) { background: var(--accent-soft); }
 .crow:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
@@ -3932,7 +3932,7 @@ span.ico > .icon { width: calc(var(--i) * 0.5); height: calc(var(--i) * 0.5); }
 
 /* the tray at the right of the taskbar (decision 500): the overview, the search, the bell, the clock with the date and the person; the buttons are 36 px, 44 px on a tablet (touch) */
 .d-tray { display: flex; align-items: center; gap: 2px; flex: none; }
-.d-mb { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; justify-content: center; border: 0; border-radius: 7px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.d-mb { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; justify-content: center; border: 0; border-radius: var(--hl-r); background: none; color: var(--text); font: inherit; cursor: pointer; }
 button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
 .d-mb b { font-weight: 650; }
 .d-mb .icon { width: 18px; height: 18px; }

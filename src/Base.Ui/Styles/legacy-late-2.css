@@ -1007,7 +1007,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 @media (prefers-reduced-motion: reduce) { .term.wait .term-state > i, .term-cursor { animation: none; } }
 /* the list of countries: a row each with a flag, the name and the code */
 .clist { position: relative; display: grid; max-height: 340px; overflow: auto; padding: 6px; border-radius: calc(18px * var(--r-k)); background: var(--surface-1); }
-.crow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: calc(12px * var(--r-k)); cursor: pointer; transition: background 0.2s; }
+.crow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--hl-r); cursor: pointer; transition: background 0.2s; }
 .crow:hover { background: var(--accent-soft); }
 .crow:has(input:checked) { background: var(--accent-soft); }
 .crow:has(input:focus-visible) { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }

@@ -37,7 +37,7 @@ span.ico > .icon { width: calc(var(--i) * 0.5); height: calc(var(--i) * 0.5); }
 
 /* the tray at the right of the taskbar (decision 500): the overview, the search, the bell, the clock with the date and the person; the buttons are 36 px, 44 px on a tablet (touch) */
 .d-tray { display: flex; align-items: center; gap: 2px; flex: none; }
-.d-mb { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; justify-content: center; border: 0; border-radius: 7px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.d-mb { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 9px; justify-content: center; border: 0; border-radius: var(--hl-r); background: none; color: var(--text); font: inherit; cursor: pointer; }
 button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, var(--text) 10%, transparent); outline: none; }
 .d-mb b { font-weight: 650; }
 .d-mb .icon { width: 18px; height: 18px; }

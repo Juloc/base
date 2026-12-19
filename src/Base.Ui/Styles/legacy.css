@@ -860,7 +860,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .t-name { display: flex; align-items: center; min-height: 50px; }
 .t-text { min-width: 0; }
 /* the fold button: the label is the button, the check box covers it, and the chevron turns when it is closed */
-.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: calc(8px * var(--r-k)); background: none; color: var(--text-2); cursor: pointer; position: relative; }
+.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--hl-r); background: none; color: var(--text-2); cursor: pointer; position: relative; }
 .t-fold:hover { background: var(--surface-3); }
 .t-fold .icon { width: 18px; height: 18px; transition: transform var(--dur) var(--ease); }
 .t-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }
@@ -1214,7 +1214,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .cp-row.on { background: var(--accent-soft); color: var(--on-accent-soft); }
 .cp-row.child { padding-left: var(--s6); }
 .cp-row.root .cp-name > :first-child { font-weight: 700; }
-.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--hl-r); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .cp-choose:hover, .cp-plain:hover { background: color-mix(in oklab, var(--text) 6%, transparent); }
 .cp-plain { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
 .cp-none { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }

@@ -55,7 +55,7 @@
 /* details: FLAT with a quiet head; summary is a key to press */
 :where(details:not([class])) { padding-block: var(--s2); }
 :where(details:not([class]) > summary) { cursor: pointer; font-weight: 600; list-style-position: outside; }
-:where(details:not([class]) > summary:focus-visible) { outline-offset: 4px; border-radius: var(--r-s); }
+:where(details:not([class]) > summary:focus-visible) { outline-offset: 4px; border-radius: var(--hl-r); }
 
 /* table: FLAT, a small bold head, no lines (the rows are told apart by space) */
 :where(table:not([class])) { border-collapse: collapse; width: 100%; }

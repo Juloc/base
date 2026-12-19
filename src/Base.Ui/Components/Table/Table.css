@@ -70,7 +70,7 @@ b-table { display: block; }
 .t-explorer th[aria-sort] .t-sort { color: inherit; }
 .t-explorer th[aria-sort] .t-sort .icon { opacity: 1; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
-.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
+.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--hl-r); }
 @container t-table (min-width: 640px) {
   .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
