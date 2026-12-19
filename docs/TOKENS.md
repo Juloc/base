@@ -165,6 +165,9 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--r-btn`: 999px
 - `--r-field`: calc(16px * var(--r-k))
 - `--r-row`: calc(14px * var(--r-k))
+- `--hl-r`: var(--r-btn)
+- `--hl-inset`: 6px
+- `--hl-gap`: 4px
 
 ## Sizes
 
