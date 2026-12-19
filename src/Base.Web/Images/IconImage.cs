@@ -8,13 +8,13 @@ public sealed record IconPicture(byte[] Bytes, string ContentType);
 
 /// <summary>
 /// The one way a picture becomes an app's icon (KIT-04, decision 824): the host passes the bytes it received (at most <see cref="MaxBytes"/>), libvips decodes them with the loaders of FILE-02 only (PNG, JPEG, GIF's first frame, WebP;
-/// SVG, PDF and everything else are refused, never passed through) and the result is a NEW square WebP of <see cref="Side"/> pixels, cropped to the centre (cover), with no metadata. The host stores these bytes and serves them from its own
+/// SVG, PDF and everything else are refused, never passed through) and the result is a NEW square WebP of at most <see cref="Side"/> pixels (never enlarged: a 20 px favicon stays 20 px), cropped to the centre (cover), with no metadata. The host stores these bytes and serves them from its own
 /// origin with <c>X-Content-Type-Options: nosniff</c>, and gives the path to <c>AppEntry.ImageHref</c> or <c>AppLead.Image</c>. Nothing of the original (its format, its text, its profile) reaches a browser. A fault is an
 /// <see cref="ImageRefusedException"/>. The buffer loaders of libvips stay blocked (ImageSetup): the bytes pass through a private temporary file, deleted at once.
 /// </summary>
 public static class IconImage
 {
-    /// <summary>The side of the square picture in pixels.</summary>
+    /// <summary>The most pixels of a side of the square picture.</summary>
     public const int Side = 128;
 
     /// <summary>The most bytes taken in (1 MB).</summary>
@@ -29,10 +29,11 @@ public static class IconImage
         if (bytes.Length < 8 || LooksLikeMarkup(bytes.Span)) throw new ImageRefusedException(ImageRefusal.Unreadable, "This is not a picture of an allowed type.");
         if (!ImageSetup.Ready()) throw new ImageRefusedException(ImageRefusal.Unavailable, "libvips did not load.", ImageSetup.Failure);
         var path = Path.Combine(Path.GetTempPath(), "icon-" + Guid.NewGuid().ToString("N"));
-        await File.WriteAllBytesAsync(path, bytes.ToArray(), ct);
+        var data = bytes.ToArray();
         try
         {
-            return new IconPicture(await ImageDerivatives.GatedAsync(token => Render(path, token), ct), WebpType);
+            // the file is written inside the gate, so a failed or cancelled write is cleaned up below too
+            return new IconPicture(await ImageDerivatives.GatedAsync(token => { File.WriteAllBytes(path, data); return Render(path, token); }, ct), WebpType);
         }
         finally { try { File.Delete(path); } catch (IOException) { } }
     }
@@ -57,7 +58,8 @@ public static class IconImage
             if (!ImageSetup.Allows(loader, null)) throw new ImageRefusedException(ImageRefusal.NotAllowed, "This kind of picture is not allowed.");
             if (!PictureLimits.Allows(width, height, loader)) throw new ImageRefusedException(ImageRefusal.TooLarge, "The picture is larger than the limit.");
             ct.ThrowIfCancellationRequested();
-            using var square = Image.Thumbnail(path, Side, Side, Enums.Size.Both, crop: Enums.Interesting.Centre, failOn: Enums.FailOn.Error);
+            var side = Math.Min(Side, Math.Min(width, height));      // a small picture is cropped square but never enlarged
+            using var square = Image.Thumbnail(path, side, side, Enums.Size.Down, crop: Enums.Interesting.Centre, failOn: Enums.FailOn.Error);
             square.SetProgress(new Progress<int>(), ct);
             return square.WebpsaveBuffer(q: 85, keep: Enums.ForeignKeep.None);
         }

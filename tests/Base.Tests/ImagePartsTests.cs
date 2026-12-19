@@ -27,9 +27,33 @@ public class ImagePartsTests
         Assert.False(RequestChecks.IsOwnImagePath(path));
         Assert.Throws<ArgumentException>(() => new AppIcon("/", "App", null, path));
         Assert.Throws<ArgumentException>(() => Render(new AppLead("App") { Image = path }));
-        Assert.Throws<ArgumentException>(() => Render(new AppTile(new AppEntry("a", "App", "/icon.svg", "/", ImageHref: path))));
+        // data from a store never makes the desk fail: a bad ImageHref of an entry is dropped and the symbol or letter is drawn
+        var html = Render(new AppTile(new AppEntry("a", "App", "/icon.svg", "/", Symbol: "check", ImageHref: path)));
+        Assert.DoesNotContain("<img", html);
+        Assert.DoesNotContain("has-img", html);
+        Assert.Contains("<svg", html);
         Assert.Throws<ArgumentException>(() => new Gallery(new GalleryItem(path, "Caption")));
         Assert.Throws<ArgumentException>(() => new Gallery(new GalleryItem("/ok.png", "Caption", path)));
+    }
+
+    [Fact]
+    public void An_image_href_that_is_too_long_or_has_a_colon_is_dropped_and_the_letter_is_drawn()
+    {
+        foreach (var bad in new[] { "/" + new string('a', 300) + ".png", "/a:b.png" })
+        {
+            var html = Render(new AppIcon(new AppEntry("a", "Todo", "/icon.svg", "/todo", ImageHref: bad)));
+            Assert.DoesNotContain("<img", html);
+            Assert.Contains(">T<", html);
+        }
+    }
+
+    [Fact]
+    public void The_picture_of_an_icon_has_no_background_so_the_symbol_under_it_stays_visible_until_it_paints()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Gallery", "Gallery.css"));
+        var rule = System.Text.RegularExpressions.Regex.Match(css, @"\.ico > \.ico-img \{([^}]*)\}").Groups[1].Value;
+        Assert.NotEmpty(rule);
+        Assert.DoesNotContain("background", rule);
     }
 
     [Fact]
@@ -84,12 +108,16 @@ public class ImagePartsTests
     }
 
     [Fact]
-    public async Task A_small_png_and_a_wide_jpeg_become_a_square_webp_of_the_fixed_size()
+    public async Task A_small_png_stays_small_and_a_wide_jpeg_becomes_a_square_webp_of_the_fixed_size()
     {
         using var small = Image.Black(20, 20) + 120;
         var png = await IconImage.MakeAsync(small.WriteToBuffer(".png"), Ct);
         Assert.Equal("image/webp", png.ContentType);
-        Assert.Equal((IconImage.Side, IconImage.Side), (Read(png.Bytes).Width, Read(png.Bytes).Height));
+        Assert.Equal((20, 20), (Read(png.Bytes).Width, Read(png.Bytes).Height));      // never enlarged
+
+        using var tall = Image.Black(40, 20) + 120;
+        var cropped = Read((await IconImage.MakeAsync(tall.WriteToBuffer(".png"), Ct)).Bytes);
+        Assert.Equal(cropped.Width, cropped.Height);                                  // square, cover
 
         using var wide = Image.Black(900, 300) + 90;
         var jpeg = await IconImage.MakeAsync(wide.WriteToBuffer(".jpg"), Ct);

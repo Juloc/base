@@ -19,7 +19,7 @@ public interface IAppSymbols
 /// The icon of an app (KIT-04, the owner's decision of 11 December 2026): a themed icon, one symbol of the kit's icon set (or the first letter of the name when the app has none, or the name is not a symbol of the set) in the tint of the theme,
 /// in one shape. The shape is the variable <c>--ico-r</c> of the stylesheet (a rounded square on a desktop, a circle on a phone), the tint is <c>--ico-bg</c> and <c>--ico-fg</c> of the tokens, so no markup has two forms. There is no picture of an app
 /// in the desk by default: no foreign artwork. An app MAY give <c>ImageHref</c> (decision 824): a picture that THIS server stores and serves, which the host made with <c>IconImage</c> (re-encoded, 128 px square); it is drawn
-/// as an <c>img</c> of the icon's fixed size over the symbol or letter, which stays under it as the fallback (no picture, no script, a failed load), so nothing of another origin can come in (SEC-02). The symbol is the sprite
+/// as an <c>img</c> of the icon's fixed size over the symbol or letter, which stays under it (the img has no background): it shows while the picture loads, when there is no picture or when the load fails (an empty alt draws nothing for a failed one; with script the img is also removed), so nothing of another origin can come in (SEC-02). The symbol is the sprite
 /// of this server, like every icon. The picture is decoration, the name stands next to it.
 /// </summary>
 public sealed class AppIcon : IComponent
@@ -44,7 +44,8 @@ public sealed class AppIcon : IComponent
         if (!Base.Service.RequestChecks.IsLocalPath(href)) throw new ArgumentException("An app's icon is a path of this server (KIT-04).", nameof(href));
     }
 
-    public AppIcon(AppEntry app) : this(app.IconHref, app.Name, app.Symbol, app.ImageHref) { }
+    /// <summary>The icon of an entry: an <c>ImageHref</c> that is not a path of this server (decision 824) is dropped and the symbol or letter is drawn, so data from a store never makes the desk fail.</summary>
+    public AppIcon(AppEntry app) : this(app.IconHref, app.Name, app.Symbol, Base.Service.RequestChecks.IsOwnImagePath(app.ImageHref) ? app.ImageHref : null) { }
 
     public void Write(ref Html h)
     {
