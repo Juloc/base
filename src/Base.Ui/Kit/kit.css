@@ -2318,15 +2318,15 @@ b-table { display: block; }
 .t-explorer .t-sort .icon { width: 14px; height: 14px; flex: none; opacity: 0.35; stroke-width: 2.2; }
 .t-explorer .t-sort:hover { color: var(--text); }
 .t-explorer .t-sort:hover .icon { opacity: 0.7; }
-.t-explorer th[aria-sort] .t-sort { color: var(--accent-ink); }
+.t-explorer th[aria-sort] .t-sort { color: inherit; }
 .t-explorer th[aria-sort] .t-sort .icon { opacity: 1; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
 .t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
 @container t-table (min-width: 640px) {
   .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
-  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--surface); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
-  .t-explorer .table.rich th { position: relative; height: 44px; padding: 0 12px; background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
+  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--bg); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
+  .t-explorer .table.rich th { position: relative; height: 44px; padding: 0 12px; background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; }
@@ -2497,7 +2497,7 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover):has(.t-fold-in:checked) { --t-fill: var(--surface-1); }
   .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
-  .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: none; box-shadow: var(--set-in), inset 0 0 0 100vmax var(--set-in-fill-deep); }
+  .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
   .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
   .t-explorer .table.rich :is(th, td).c-sel { padding: 0; }
@@ -2507,7 +2507,7 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-title { padding-left: var(--s1); }
   .t-explorer .table.rich th:first-child { padding-left: var(--s2); --t-lx: calc(var(--s4) - var(--s2)); }
   .t-explorer .table.rich th:last-child { padding-right: var(--s2); }
-  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 32px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: var(--key-fill); box-shadow: var(--raised-small); font-size: var(--text-s); }
+  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
   .t-explorer .t-hl:has(> .t-sort) { padding: 0; }
   .t-explorer .t-hl > .t-sort { flex: 1 1 auto; justify-content: space-between; align-self: stretch; align-items: center; min-width: 0; padding: 0 var(--s2) 0 var(--t-lx); }
   /* the select-all key stands over the row boxes: both are centred in the same column, the key keeps the even gap to the next key; the box is centred in the key */
@@ -2528,13 +2528,6 @@ b-table { display: block; }
  * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
 @media (min-width: 601px) {
   b-table.t-explorer { background: none; box-shadow: none; }
-}
-@container t-table (min-width: 640px) {
-  .t-explorer .table.rich thead { background: var(--bg); }
-  .t-explorer .table.rich th { color: var(--text); }
-  .t-explorer .t-hl { height: 36px; background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
-  .t-explorer th[aria-sort] .t-sort { color: inherit; }
-  .t-explorer .table.rich thead tr { box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
 }
 /* ---- part: Components/Timeline/Timeline.css ---- */
 

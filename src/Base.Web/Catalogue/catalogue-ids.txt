@@ -54,6 +54,7 @@ facts
 field--help-and-button-in-one-line
 file-drop
 file-rows-and-file-tiles
+filter-bar
 filter-chips-with-counts
 flash
 folding-card
