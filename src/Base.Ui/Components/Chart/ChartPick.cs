@@ -46,7 +46,7 @@ public sealed class ChartPick
     }
 
     /// <summary>The selector: the ranges, then one chip per series (<paramref name="names"/> in the order of the series; the colour of a chip is its index). <paramref name="path"/> is the page's path, <paramref name="preserve"/> the rest of its query (<c>group=charts</c>) that every link keeps.</summary>
-    public ChartSelect Select(string path, string? preserve, IReadOnlyList<string> names, IReadOnlyList<string>? ranges = null)
+    public ChartSelect Select(string path, string? preserve, IReadOnlyList<string> names, IReadOnlyList<string>? ranges = null, IReadOnlyList<int>? colours = null)
     {
         ranges ??= Ranges;
         string Href(string range, string mask)
@@ -57,7 +57,7 @@ public sealed class ChartPick
         }
         var now = Mask(-1);
         var range = ranges.Select(r => new ChartChoice(r, Href(r, now), r == Range) { LabelKey = "chart.range." + r }).ToArray();
-        var series = names.Select((n, i) => new ChartChoice(n, Href(Range, Mask(i)), _on[i]) { Colour = i }).ToArray();
+        var series = names.Select((n, i) => new ChartChoice(n, Href(Range, Mask(i)), _on[i]) { Colour = colours is not null && i < colours.Count ? colours[i] : i }).ToArray();
         return new ChartSelect(range, series);
     }
 }
