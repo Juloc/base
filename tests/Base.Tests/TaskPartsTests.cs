@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>The shared parts of the desktop taskbar (decision 817): the round close button, the anchored popover, the window-list row, the taskbar key with its strokes, and the drag helper and the placing of a popover (run in node).</summary>
 public class TaskPartsTests
 {
-    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("common.close", "Close"), ("desk.close_named", "Close {name}"), ("desk.minimised", "Minimised"), ("desk.window_list", "Windows"), ("desk.dock", "Dock"), ("desk.start", "Start"), ("desk.app_menu", "App menu"), ("desk.open", "Open"), ("desk.unpin", "Unpin")]));
+    private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts([("common.close", "Close"), ("desk.close_named", "Close {name}"), ("desk.minimised", "Minimised"), ("desk.window_list", "Windows"), ("desk.dock", "Dock"), ("desk.start", "Start"), ("desk.app_menu", "App menu"), ("desk.open", "Open"), ("desk.unpin", "Unpin"), ("desk.layouts", "Layouts"), ("desk.maximize", "Maximise"), ("desk.minimize", "Minimise"), ("desk.fullscreen", "Full screen")]));
 
     private static int Count(string html, string part) => System.Text.RegularExpressions.Regex.Matches(html, System.Text.RegularExpressions.Regex.Escape(part)).Count;
 
@@ -75,6 +75,8 @@ public class TaskPartsTests
     public void The_drag_helper_is_the_only_place_that_listens_to_the_pointer_for_a_drag_and_the_desk_uses_it()
     {
         Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Desk.js"));
+        Assert.Contains("import { dragGesture } from './Drag.js'", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskIcons.js"));
+        Assert.DoesNotContain("dragstart", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskIcons.js"));         // the icons use the helper, not the browser's own drag and drop (which has no finger)
         Assert.DoesNotContain("innerHTML", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Drag.js"));
     }
 
