@@ -4848,13 +4848,12 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
   .list-bar-chips { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 1px; margin-inline: calc(var(--s1) * -1); padding-inline: var(--s1); }
   .list-bar-chips::-webkit-scrollbar { display: none; }
   .list-bar-chips > * { flex: none; }
-  /* the section tabs (a capsule of places) and the chips of a page are a light row: plain tabs, the current one underlined, no card behind them */
-  .capsule { position: relative; display: flex; width: 100%; gap: var(--s1); padding: 0; background: none; box-shadow: none; border-radius: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--s3); }
+  /* the section tabs (a capsule of places) on a phone: a scrolling row; the track is SET-IN and the current place is the white RAISED key (the same materials as a wide screen, owner 19 Dec), no underline */
+  .capsule { position: relative; display: flex; width: 100%; gap: 2px; padding: 3px; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--set-in); min-width: 0; overflow-x: auto; scrollbar-width: none; margin-bottom: var(--s3); }
   .capsule::-webkit-scrollbar { display: none; }
   .capsule > .capsule-thumb, .capsule > .thumb { display: none; }
-  .capsule .capsule-item { flex: none; position: relative; height: 40px; padding: 0 var(--s3); background: none; box-shadow: none; border-radius: 0; color: var(--text-2); }
-  .capsule .capsule-item[aria-current="page"] { background: none; box-shadow: none; color: var(--accent-ink); }
-  .capsule .capsule-item[aria-current="page"]::after { content: ""; position: absolute; left: var(--s3); right: var(--s3); bottom: 2px; height: 3px; border-radius: var(--r-full); background: var(--accent); }
+  .capsule .capsule-item { flex: none; position: relative; height: 40px; padding: 0 var(--s3); background: none; box-shadow: none; border-radius: var(--r-btn); color: var(--text-2); }
+  .capsule .capsule-item[aria-current="page"] { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); }
   .chips:not(.start-chips) { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .chips:not(.start-chips)::-webkit-scrollbar { display: none; }
   .chips:not(.start-chips) > * { flex: none; }
