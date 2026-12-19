@@ -166,14 +166,23 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `avatar` Avatar: Avatar, AvatarSize — A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name.
 - `ring--meter-and-spark` Ring, meter and spark: Ring, Meter, Spark — A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…
 
+## Charts
+
+- `chart-area-stacked` Chart area stacked: Chart, ChartSeries, ChartPoint, ChartMath, ChartPick — Stacked areas, the default kind: smooth layers in the vivid chart colours (--chart-0 to --chart-7) in a raised card, the plot set in, soft dotted guides and a…
+- `chart-bars` Chart bars: Chart, ChartKind — Grouped vertical bars (Kind = ChartKind.Bars): one raised bar per series side by side, the scale the highest single value.
+- `chart-bars-stacked` Chart bars stacked: Chart, ChartKind — Stacked vertical bars (Kind = ChartKind.BarsStacked): one bar per place, the series on top of each other, the scale the highest sum.
+- `chart-bars-horizontal` Chart bars horizontal: Chart, ChartKind — Horizontal bars (Kind = ChartKind.BarsHorizontal) for a ranking: one row per channel with this period against the one before, raised bars on the set-in plot.
+- `chart-bars-horizontal-stacked` Chart bars horizontal stacked: Chart, ChartKind — Horizontal stacked bars (Kind = ChartKind.BarsHorizontalStacked): one row per place with the series end to end.
+- `chart-lines` Chart lines: Chart, ChartKind — Several smooth lines (Kind = ChartKind.Lines), one per series, each with a dot on its places (up to 16 places) and a soft lift; the scale is the highest single…
+- `chart-donut` Chart donut: Chart, ChartKind — A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…
+- `chart-data-selector` Chart data selector: ChartSelect, ChartChoice, ChartPick — The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.
+- `spark-and-meter` Spark and meter: Spark, Meter — The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number.
+
 ## Parts with script
 
 - `dropdown-with-search` Dropdown with search: FormSelect — A real select that works without script.
 - `part-that-arrives-later` Part that arrives later: Deferred, Part — A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…
 - `choosing-rows` Choosing rows: TableSelection<>, BulkAction — A Table with Selection: without script every row has a check box in one form beside the table, and the actions are buttons under it.
-- `chart` Chart: Chart, ChartSeries, ChartPoint — A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…
-- `chart-bars` Chart bars: Chart, ChartKind, ChartMath — The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…
-- `chart-horizontal-bars` Chart horizontal bars: Chart, ChartKind — One row per point with a bar per series (Kind = ChartKind.BarsHorizontal): the names of the rows stand at the left, the values under the bars.
 - `live-feed` Live feed: LiveFeed, FeedItem, FeedTone — Rows with a colour dot, the newest first.
 - `live-log` Live log: LiveLog — The log (LogView) with a bar: the title and the download of the whole log (DownloadHref, a plain link).
 - `live-region` Live region: LiveRegion — A piece of the page that is asked for again when the live stream names it.

@@ -120,7 +120,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(Sample(), uses: uses);
-        Assert.StartsWith("<figure class=\"panel chart\">", html);
+        Assert.StartsWith("<figure class=\"panel chart\" id=\"c1\">", html);
         Assert.Equal(["c/Chart.js"], uses.Files);
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
         Assert.Contains("class=\"ch-layer ch-s0\"", html);
@@ -739,8 +739,8 @@ public class Parts7bTests
     public void Every_part_has_an_entry_in_the_catalogue_with_its_code()
     {
         var ids = Catalogue.Entries.Select(e => e.Id).ToHashSet();
-        foreach (var id in new[] { "chart", "live-feed", "day-list", "category-picker", "side-panel", "file-drop" }) Assert.Contains(id, ids);
-        foreach (var e in Catalogue.Entries.Where(e => e.Id is "chart" or "live-feed" or "day-list" or "category-picker" or "side-panel" or "file-drop"))
+        foreach (var id in new[] { "live-feed", "day-list", "category-picker", "side-panel", "file-drop" }) Assert.Contains(id, ids);
+        foreach (var e in Catalogue.Entries.Where(e => e.Id is "live-feed" or "day-list" or "category-picker" or "side-panel" or "file-drop"))
         {
             Assert.False(string.IsNullOrWhiteSpace(e.Code), e.Title);
             Assert.Equal("Parts with script", e.Group);

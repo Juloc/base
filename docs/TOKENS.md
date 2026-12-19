@@ -83,6 +83,20 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--cat-7`: light-dark(oklch(0.84 0.19 128), oklch(0.89 0.18 128))
 - `--cat-8`: light-dark(oklch(0.68 0.19 25), oklch(0.76 0.17 25))
 - `--cat-9`: light-dark(oklch(0.70 0.11 62), oklch(0.78 0.10 65))
+
+## Chart colours
+
+- `--chart-0`: light-dark(oklch(0.60 0.19 255), oklch(0.74 0.15 255))
+- `--chart-1`: light-dark(oklch(0.62 0.20 300), oklch(0.76 0.15 300))
+- `--chart-2`: light-dark(oklch(0.62 0.21 350), oklch(0.76 0.17 350))
+- `--chart-3`: light-dark(oklch(0.62 0.20 27), oklch(0.76 0.16 27))
+- `--chart-4`: light-dark(oklch(0.65 0.17 52), oklch(0.80 0.15 55))
+- `--chart-5`: light-dark(oklch(0.65 0.14 85), oklch(0.86 0.15 90))
+- `--chart-6`: light-dark(oklch(0.62 0.17 150), oklch(0.80 0.17 150))
+- `--chart-7`: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205))
+- `--chart-white`: oklch(1 0 0)
+- `--chart-glint`: oklch(1 0 0 / 0.5)
+- `--chart-shade`: oklch(0 0 0 / 0.2)
 - `--log-bg`: light-dark(oklch(0.2 0.02 270), oklch(0.27 0.025 270))
 - `--screen-bg`: light-dark(oklch(0.18 0.02 270), oklch(0.25 0.025 270))
 - `--screen-bar`: light-dark(oklch(0.24 0.025 270), oklch(0.31 0.03 270))

@@ -15,14 +15,14 @@ b-chart { display: block; }
 .ch-swatch { --ch-c: var(--accent); background: var(--ch-c); }
 .ch-sok { --ch-c: var(--ok); } .ch-swarn { --ch-c: var(--warn); } .ch-sdanger { --ch-c: var(--danger); }
 .ch-sneutral { --ch-c: light-dark(var(--line-strong), var(--text-2)); }      /* neither good nor bad: a quiet grey that reads on both screens */     /* a series with a tone (a layer of errors is danger, whatever its place) */
-.ch-s0 { --ch-c: var(--cat-0); }
-.ch-s1 { --ch-c: var(--cat-1); }
-.ch-s2 { --ch-c: var(--cat-2); }
-.ch-s3 { --ch-c: var(--cat-3); }
-.ch-s4 { --ch-c: var(--cat-4); }
-.ch-s5 { --ch-c: var(--cat-5); }
-.ch-s6 { --ch-c: var(--cat-6); }
-.ch-s7 { --ch-c: var(--cat-7); }
+.ch-s0 { --ch-c: var(--chart-0); }
+.ch-s1 { --ch-c: var(--chart-1); }
+.ch-s2 { --ch-c: var(--chart-2); }
+.ch-s3 { --ch-c: var(--chart-3); }
+.ch-s4 { --ch-c: var(--chart-4); }
+.ch-s5 { --ch-c: var(--chart-5); }
+.ch-s6 { --ch-c: var(--chart-6); }
+.ch-s7 { --ch-c: var(--chart-7); }
 .ch-s8 { --ch-c: var(--cat-8); }
 .ch-s9 { --ch-c: var(--cat-9); }
 
