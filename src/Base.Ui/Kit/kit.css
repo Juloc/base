@@ -1865,7 +1865,7 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-top { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-top > .list-bar-search { flex: 1 1 auto; max-width: 320px; }
 .fb-top > .btn { flex: none; }
-.fb-open { display: none; flex: none; }
+.btn.fb-open { display: none; flex: none; }
 .fb-chips { display: none; }
 .fb-chips:empty { display: none; }
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
@@ -1873,7 +1873,7 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 
 /* a label always stands BESIDE its control (or is the prefix inside it), never above: a field is a row of its label and its control, the range one label before both dates on one line */
 .fb-form .field, .fb-stack .field { flex-direction: row; align-items: center; gap: var(--s2); }
-.fb-form .field > label, .fb-stack .field > label, .fb-lab { flex: none; padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; }
+.fb-form .field > label, .fb-stack .field > label, .fb-range > .fb-lab { flex: none; padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; }
 .fb-form .field > b-dropdown, .fb-stack .field > b-dropdown, .fb-form .field > b-date, .fb-stack .field > b-date { flex: 1 1 auto; min-width: 0; }
 .fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
 .fb-range { display: flex; align-items: center; gap: var(--s2); }
@@ -1911,11 +1911,13 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 /* a phone: the row is behind the button, the active filters show as chips */
 @media (max-width: 599px) {
   .fb-row { display: none; }
-  .fb-open { display: inline-flex; }
+  .btn.fb-open { display: inline-flex; }
   .fb-chips { display: flex; }
   .fb-chips:empty { display: none; }
   .fb-open > span:not(.list-bar-count) { display: inline; }
 }
+/* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
+.fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { height: var(--input-h); overflow: hidden; }
 /* ---- part: Components/FileDrop/FileDrop.css ---- */
 
 
