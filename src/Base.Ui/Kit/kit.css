@@ -2374,7 +2374,7 @@ b-table { display: block; }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
   .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
-  .t-explorer .t-more .menu-wrap > summary { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: var(--hl-r); color: var(--text-3); }
+  .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: var(--hl-r); color: var(--text-3); }
   /* a grip at the end of a header cell, with script (Table.js): it shows when the pointer is on the header */
   .t-explorer .t-grip { position: absolute; top: 0; right: -6px; bottom: 0; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; }
   .t-explorer .t-grip::after { content: ""; position: absolute; top: 50%; left: 5px; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--text-3); opacity: 0; transition: opacity var(--dur) var(--ease); }
@@ -2454,7 +2454,7 @@ b-table { display: block; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
 .t-explorer .t-more { display: inline-flex; }
-.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--hl-r); color: var(--text-2); }
+.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--hl-r); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
 .t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
@@ -2508,7 +2508,7 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-group > td.c-act { flex: none; width: auto; }
   .t-explorer .table.rich tr.t-group > td.c-active { flex: none; width: auto; margin-left: var(--s2); }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
-  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 36px; height: 36px; }
+  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 36px; height: 36px; }
 }
 /* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
@@ -5038,7 +5038,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
-.menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: calc(var(--s1) / 2); font-weight: 560; }
+.menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: var(--hl-gap) 0; font-weight: 560; }
 .btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */

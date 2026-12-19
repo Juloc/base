@@ -30,7 +30,7 @@
 .btn.top-act.top-main:not(.no-icon) { box-sizing: border-box; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
-.menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: calc(var(--s1) / 2); font-weight: 560; }
+.menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: var(--hl-gap) 0; font-weight: 560; }
 .btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
