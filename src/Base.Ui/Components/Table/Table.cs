@@ -404,7 +404,10 @@ public sealed class Table<TRow> : IComponent
         if (Selection is not null)
         {
             h.Open(Tag.Th); h.Class("c-sel"u8); h.Set(Attr.Scope, "col");
+            // an explorer's header cell is the key (Table.js puts the select-all box into it); the label stays for a reader
+            if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
             h.Open(Tag.Span); h.Class("sr-only"u8); h.T("table.select_row"); h.Close(Tag.Span);
+            if (Explorer) h.Close(Tag.Span);
             h.Close(Tag.Th);
         }
         for (var c = 0; c < columns.Length; c++)
