@@ -10,7 +10,13 @@ namespace StartApp.Items;
 /// <param name="OpenOnly">Only what is not done; null means the person's own setting <c>items.hideDone</c>.</param>
 /// <param name="Sort">The column the list is in order of: <c>title</c>, <c>state</c> or <c>created</c>; anything else (or null) is <c>created</c>. Never put into the statement: it picks one of the statements below.</param>
 /// <param name="Ascending">The way of the sort; the default is newest first.</param>
-public sealed record ItemsQuery(string? After = null, int Limit = PageRequest.DefaultLimit, string? Search = null, bool? OpenOnly = null, string? Sort = null, bool Ascending = false);
+/// <param name="DoneOnly">Only what is done (wins over <paramref name="OpenOnly"/>).</param>
+/// <param name="DueFrom">Only entries due on this day or later (an entry without a day is left out); null: no limit.</param>
+/// <param name="DueTo">Only entries due on this day or before; null: no limit.</param>
+/// <param name="OnlyDue">Only entries that have a due day.</param>
+/// <param name="Created">Any of <c>week</c> (made this week), <c>month</c> (this month), <c>older</c> (before this month); null or empty: no limit. Other values are ignored.</param>
+public sealed record ItemsQuery(string? After = null, int Limit = PageRequest.DefaultLimit, string? Search = null, bool? OpenOnly = null, string? Sort = null, bool Ascending = false,
+    bool DoneOnly = false, DateOnly? DueFrom = null, DateOnly? DueTo = null, bool OnlyDue = false, string[]? Created = null);
 
 /// <param name="Due">The day the entry is due, or null (the timeline shows an entry on it).</param>
 public sealed record ItemRow(Guid Id, string Title, string Note, bool Done, DateTimeOffset CreatedAt, DateOnly? Due = null);
@@ -39,6 +45,8 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
         from f left join lateral (
             select id, title, note, done, created_at, due from sk_items
             where user_id = $1 and deleted_at is null and ($7::boolean or {0}) and (not f.open_only or not done) and ($4::text is null or title ilike $4 escape '\')
+              and (not $8::boolean or done) and ($9::date is null or due >= $9) and ($10::date is null or due <= $10) and (not $11::boolean or due is not null)
+              and ($12::text[] is null or ('week' = any($12) and created_at >= date_trunc('week', now())) or ('month' = any($12) and created_at >= date_trunc('month', now())) or ('older' = any($12) and created_at < date_trunc('month', now())))
             order by {1} limit $3) i on true
         order by {2}
         """;
@@ -70,6 +78,11 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
     private static string? Pattern(string? search) =>
         string.IsNullOrWhiteSpace(search) ? null : "%" + search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
 
+    private static readonly string[] CreatedChoices = ["week", "month", "older"];
+
+    /// <summary>The creation filter as the statement takes it: only the known choices, null when none is left (no limit).</summary>
+    private static string[]? Created(string[]? asked) => asked?.Where(a => CreatedChoices.Contains(a)).Distinct().ToArray() is { Length: > 0 } known ? known : null;
+
     /// <summary>The cursor of the row a page ends with: the sort value (none for the creation order, which is the id) and the id.</summary>
     private static string CursorOf(string sort, ItemRow r) => sort switch
     {
@@ -93,7 +106,7 @@ public sealed class ReadItems : Service<ItemsQuery, ItemList>
         var limit = Math.Clamp(c.In.Limit, 1, PageRequest.MaxLimit);          // a limit is never trusted (LIST-01)
         var sort = Sorts.Contains(c.In.Sort) ? c.In.Sort! : "created";        // a key that is not on the list is the creation order
         var first = !TryAfter(sort, c.In.After, out var value, out var after);   // a text that is no cursor of this sort is the start of the list
-        var rows = await c.Sql.QueryAsync(Statements[(sort, c.In.Ascending)], Row, c.Ct, c.UserId, value, limit + 1, Pattern(c.In.Search), c.In.OpenOnly, after, first);
+        var rows = await c.Sql.QueryAsync(Statements[(sort, c.In.Ascending)], Row, c.Ct, c.UserId, value, limit + 1, Pattern(c.In.Search), c.In.DoneOnly ? false : c.In.OpenOnly, after, first, c.In.DoneOnly, c.In.DueFrom, c.In.DueTo, c.In.OnlyDue, Created(c.In.Created));
         var items = new List<ItemRow>(rows.Count);
         foreach (var (_, item) in rows) if (item is not null) items.Add(item);
         return new ItemList(Page<ItemRow>.From(items, limit, r => CursorOf(sort, r)), rows[0].OpenOnly);

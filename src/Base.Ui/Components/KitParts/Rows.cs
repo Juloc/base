@@ -137,12 +137,9 @@ public readonly record struct CountChip(string Href, string TextKey, int Count, 
 /// <summary>A row of filter chips that say how many each one holds ("All · 14"): links, so the choice lives in the address and works without script. <see cref="Chips"/> cannot put a number after the words of a chip.</summary>
 public sealed class FilterChips(string labelKey, params CountChip[] items) : IComponent
 {
-    /// <summary>TEMPORARY (the owner picks one, 19 Dec): the look of the chips, see <see cref="Chips.ChipLook"/>.</summary>
-    public int ChipLook { get; init; }
-
     public void Write(ref Html h)
     {
-        h.Use("c/Swipe.js"); h.Open(Tag.Div); h.Class("chips"u8); h.Class("swipe"u8); Chips.LookClass(ref h, ChipLook); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Use("c/Swipe.js"); h.Open(Tag.Div); h.Class("chips"u8); h.Class("swipe"u8); h.Class("cl-1"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var c in items)
         {
             h.Gap(); h.Open(Tag.A); h.Class("chip"u8); if (c.On) h.Class("on"u8);

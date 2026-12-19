@@ -1,0 +1,54 @@
+/* ---------- FilterBar.css ---------- */
+/* The filter bar (FilterBar.cs): three temporary looks, class fb-1 to fb-3 (the owner picks one, the others go). Only tokens and the materials: a white raised key for what is chosen or open, a set-in row,
+ * plain text for the rest (as the side menu's items). */
+.fbar { display: contents; }
+.fb-form { display: flex; flex-direction: column; gap: var(--s2); }
+.fb-open { flex: none; }
+.fb-chips:empty { display: none; }
+.fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.fb-stack { display: flex; flex-direction: column; gap: var(--s4); }
+.fb-range { display: flex; flex-direction: column; gap: 6px; }
+.fb-range-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+
+/* look 1: the pills */
+.fb-pills { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.fb-pill { display: inline-flex; align-items: center; border-radius: var(--r-btn); color: var(--text-2); }
+.fb-pill > details { position: relative; }
+.fb-sum { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h, 36px); padding: 0 var(--s3); border-radius: var(--r-btn); list-style: none; cursor: pointer; font-weight: 500; white-space: nowrap; user-select: none; }
+.fb-sum::-webkit-details-marker { display: none; }
+.fb-sum .icon { width: 14px; height: 14px; }
+.fb-sum:hover { background: var(--accent-soft); color: var(--text); }
+.fb-pill.on, .fb-pill:has(details[open]) { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); font-weight: 600; }
+.fb-pill.on .fb-sum:hover, .fb-pill:has(details[open]) .fb-sum:hover { background: none; }
+.fb-pill.on .fb-sum { padding-right: var(--s1); }
+.fb-x { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border-radius: var(--r-btn); color: inherit; }
+.fb-x:hover { background: var(--accent-soft); }
+.fb-x .icon { width: 14px; height: 14px; }
+.fb-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 260px; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); font-weight: 400; }
+.fb-pop .btn { align-self: flex-start; }
+@media (max-width: 599px) {
+  .fb-pill > details { position: static; }
+  .fb-pop { left: 0; right: 0; min-width: 0; }
+}
+
+/* look 2 and 3: the button that opens the panel (computer) or the sheet (phone) */
+.fb-2 .fb-open-sheet, .fb-3 .fb-open-sheet { display: none; }
+.fb-2 .fb-open-side { display: inline-flex; }
+@media (max-width: 599px) {
+  .fb-2 .fb-open-side { display: none; }
+  .fb-2 .fb-open-sheet, .fb-3 .fb-open-sheet { display: inline-flex; }
+  .fb-2 .fb-open-sheet > span:not(.list-bar-count), .fb-3 .fb-open-sheet > span:not(.list-bar-count) { display: inline; }
+}
+.fb-chips { display: flex; }
+
+/* look 3: one set-in row of every control */
+.fb-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.fb-row > .field, .fb-row > .fb-range { flex: 1 1 160px; min-width: 0; }
+.fb-row .fb-range { flex-basis: 300px; }
+.fb-row .fb-actions { flex: none; margin-left: auto; }
+.fb-row .check { min-height: var(--input-h, 40px); align-items: center; }
+@media (max-width: 599px) {
+  .fb-3 .fb-row { display: none; }
+  .fb-3 .fb-chips { display: flex; }
+}
+@media (min-width: 600px) { .fb-3 .fb-chips { display: none; } }

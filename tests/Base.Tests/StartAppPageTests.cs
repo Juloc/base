@@ -190,15 +190,15 @@ public partial class StartAppPageTests
         var open = await Page(kit, "/?open=1", member);
         Assert.DoesNotContain("Water plants", open);
         Assert.Contains("Call the dentist", open);
-        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"true\"", open);
+        Assert.Contains("State: Open", open);                                                      // the filter bar shows the choice as an active pill
         Assert.Contains("Water plants", await Page(kit, "/?open=0", member));
         await db.ExecAsync("insert into user_settings (user_id, key, value) values ($1, 'items.hideDone', 'true')", member.Id);
         var byDefault = await Page(kit, "/", member);
         Assert.DoesNotContain("Water plants", byDefault);
-        Assert.Matches("(?s)href=\"\\?open=1\" aria-current=\"true\"", byDefault);
+        Assert.Contains("State: Open", byDefault);
         Assert.Contains("Water plants", await Page(kit, "/?open=0", member));                     // the page's own choice wins over the setting
         // a search keeps the choice of the page
-        Assert.Contains("name=\"open\" value=\"0\"", await Page(kit, "/?open=0&q=a", member));
+        Assert.Contains("<option value=\"all\" selected>", await Page(kit, "/?open=0&q=a", member));
         // a long search is cut, and a text with odd characters is only a text
         Assert.Equal(HttpStatusCode.OK, (await kit.Client.SendAsync(kit.Get("/?q=" + new string('a', 500) + "%27%22%3Cb%3E%5C", member.Token))).StatusCode);
     }
@@ -215,7 +215,7 @@ public partial class StartAppPageTests
         Assert.Equal(50, Regex.Matches(first, "<tr class=\"t-row\"[ >]").Count);
         string Next(string html) => WebUtility.HtmlDecode(Regex.Match(html, "<a class=\"btn ghost wide\" href=\"(\\?[^\"]+)\" rel=\"next\">").Groups[1].Value);
         var next = Next(first);
-        Assert.Matches("^\\?q=Row&open=1&after=[A-Za-z0-9_-]+$", next);
+        Assert.Matches("^\\?q=Row&state=open&after=[A-Za-z0-9_-]+$", next);
         var second = await Page(kit, "/" + next, member);
         var third = await Page(kit, "/" + Next(second), member);
         Assert.Equal(50, Regex.Matches(second, "<tr class=\"t-row\"[ >]").Count);

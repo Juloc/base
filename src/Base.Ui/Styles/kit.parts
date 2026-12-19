@@ -11,6 +11,7 @@ Components/Push/Push.css
 Components/DayList/DayList.css
 Components/Deferred/Deferred.css
 Components/Dropdown/Dropdown.css
+Components/FilterBar/FilterBar.css
 Components/FileDrop/FileDrop.css
 Components/FoldCard/FoldCard.css
 Components/LiveFeed/LiveFeed.css

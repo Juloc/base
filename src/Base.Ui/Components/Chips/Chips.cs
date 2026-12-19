@@ -17,14 +17,9 @@ public sealed class Chips(string labelKey, params Chip[] items) : IComponent
     /// <summary>The label is also written as a small word in front of the chips ("Kind", "Area"), for a bar with several groups (decision 439). A screen reader reads it once, from the group.</summary>
     public bool ShowLabel { get; init; }
 
-    /// <summary>TEMPORARY (the owner picks one, 19 Dec): the look of the chips, written as the class <c>cl-1</c> to <c>cl-3</c>: 1 like the side menu (plain text, the chosen one a white raised pill), 2 on a set-in track (the chosen one a white key), 3 all white raised, the chosen one in the accent colour. 0 (default): as before.</summary>
-    public int ChipLook { get; init; }
-
-    internal static void LookClass(ref Html h, int look) { if (look == 1) h.Class("cl-1"u8); else if (look == 2) h.Class("cl-2"u8); else if (look == 3) h.Class("cl-3"u8); }
-
     public void Write(ref Html h)
     {
-        h.Use("c/Swipe.js"); h.Open(Tag.Div); h.Class("chips"u8); h.Class("swipe"u8); LookClass(ref h, ChipLook); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
+        h.Use("c/Swipe.js"); h.Open(Tag.Div); h.Class("chips"u8); h.Class("swipe"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, labelKey);
         if (ShowLabel) { h.Open(Tag.Span); h.Class("chips-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(labelKey); h.Close(Tag.Span); }
         for (var i = 0; i < items.Length; i++)
         {

@@ -14,6 +14,11 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private ItemList _list = new(new Page<ItemRow>([], null), false);
     private string _query = "";
     private bool? _openParam;
+    private string _state = "";             // ?state=all|open|done (the older ?open=1|0 still works)
+    private string _dueFrom = "", _dueTo = "";       // ?due_from= ?due_to= (a day, yyyy-mm-dd)
+    private bool _onlyDue;                  // ?due=1
+    private bool _panel;                   // ?panel=filter: the side panel of filter look 2 is open
+    private string[] _created = [];         // ?created=week&created=month&created=older
     private bool _canWrite;
     private string _here = "/";
     private (string Key, bool Descending) _sort = ("created", true);
@@ -35,22 +40,37 @@ public sealed class ItemsPage(ReadItems readList) : Page
         _query = (c.Query("q") ?? "").Trim();
         if (_query.Length > 100) _query = _query[..100];
         _openParam = c.QueryFlag("open");
+        _state = c.Query("state") is "all" or "open" or "done" ? c.Query("state")! : _openParam is { } op ? (op ? "open" : "all") : "";
+        (_dueFrom, var dueFrom) = Day(c.Query("due_from"));
+        (_dueTo, var dueTo) = Day(c.Query("due_to"));
+        _onlyDue = c.Query("due") == "1";
+        _panel = c.Query("panel") == FilterBar.PanelValue;
+        _created = [.. c.QueryAll("created").Where(v => v is "week" or "month" or "older").Distinct()];
         _here = c.Here;
         _filterLook = c.Query("filter") is "2" ? 2 : c.Query("filter") is "3" ? 3 : 1;
         _sort = TableSort.Parse(c.Query("sort"), c.Query("dir"), ReadItems.Sorts, "created", true);       // a column the list does not offer is the default
-        var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _openParam, _sort.Key, !_sort.Descending));
+        var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _state switch { "open" => true, "all" => false, _ => null }, _sort.Key, !_sort.Descending,
+            _state == "done", dueFrom, dueTo, _onlyDue, _created.Length == 0 ? null : _created));
         if (!result.Ok) { c.Fail(result.Error!); return; }
         _list = result.Value;
     }
 
-    /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
-    private string Address(bool? open, string? after, bool withSort = true) => Address(open, after, withSort, _filterLook);
+    /// <summary>A day of the address: the text kept and the date, or nothing when it is not a day (yyyy-mm-dd).</summary>
+    private static (string Text, DateOnly? Date) Day(string? text) =>
+        DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? (text!, d) : ("", null);
 
-    private string Address(bool? open, string? after, bool withSort, int filter)
+    /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
+    private string Address(string? after, bool withSort = true) => Address(after, withSort, _filterLook);
+
+    private string Address(string? after, bool withSort, int filter)
     {
-        var parts = new List<string>(7);
+        var parts = new List<string>(10);
         if (_query.Length > 0) parts.Add("q=" + Uri.EscapeDataString(_query));
-        if (open is { } o) parts.Add("open=" + (o ? "1" : "0"));
+        if (_state.Length > 0) parts.Add("state=" + _state);
+        if (_dueFrom.Length > 0) parts.Add("due_from=" + _dueFrom);
+        if (_dueTo.Length > 0) parts.Add("due_to=" + _dueTo);
+        if (_onlyDue) parts.Add("due=1");
+        foreach (var v in _created) parts.Add("created=" + v);
         if (withSort && !_sort.Equals(("created", true))) parts.Add("sort=" + _sort.Key + "&dir=" + (_sort.Descending ? "desc" : "asc"));
         if (after is not null) parts.Add("after=" + after);
         if (filter != 1) parts.Add("filter=" + filter.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -68,14 +88,14 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private IComponent LookSwitch() =>
         new El(Tag.Div, new Chips("items.look.filter", LookChip(1), LookChip(2), LookChip(3)) { ShowLabel = true }).Class("cluster");
 
-    private Chip LookChip(int n) => new(Address(_openParam, null, true, n), "items.look." + n.ToString(System.Globalization.CultureInfo.InvariantCulture), On: _filterLook == n);
+    private Chip LookChip(int n) => new(Address(null, true, n), "items.look." + n.ToString(System.Globalization.CultureInfo.InvariantCulture), On: _filterLook == n);
 
     private string EmptyText() { if (_canWrite) return "items.empty.text"; return "items.empty.read_only"; }
 
     public override void Define(PageBody page)
     {
         page.Title("items.title").Sub("items.sub");
-        var filtered = _query.Length > 0 || _list.OpenOnly;
+        var filtered = _query.Length > 0 || _list.OpenOnly || _state is "done" || _dueFrom.Length > 0 || _dueTo.Length > 0 || _onlyDue || _created.Length > 0;
         // an empty list says what belongs here and offers the first step as a link (LIST-02); a person who may not write is told there is nothing yet, with no step to take
         IComponent empty = filtered
             ? new EmptyState(Ic.Search, "items.none.title", "items.none.text")
@@ -88,13 +108,19 @@ public sealed class ItemsPage(ReadItems readList) : Page
         page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 80)));
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
-        if (_openParam is { } p) keep.Add(("open", p ? "1" : "0"));
         if (!_sort.Equals(("created", true))) { keep.Add(("sort", _sort.Key)); keep.Add(("dir", _sort.Descending ? "desc" : "asc")); }
         if (_filterLook != 1) keep.Add(("filter", _filterLook.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        var shownState = _state == "done" ? "done" : _list.OpenOnly ? "open" : "all";
+        FilterItem[] filters =
+        [
+            FilterItem.Select("state", "items.f.state", [new("all", "items.f.state.all"), new("open", "items.f.state.open"), new("done", "items.f.state.done")], shownState, "all"),
+            FilterItem.Range("due_from", "due_to", "items.f.due", _dueFrom, _dueTo),
+            FilterItem.Toggle("due", "items.f.only_due", _onlyDue),
+            FilterItem.Multi("created", "items.f.created", [new("week", "items.f.created.week", _created.Contains("week")), new("month", "items.f.created.month", _created.Contains("month")), new("older", "items.f.created.older", _created.Contains("older"))]),
+        ];
         var bar = new El(Tag.Div,
-            new Toolbar("items.search", "/") { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep },
-            new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly)) { ChipLook = _filterLook }).Class("table-bar-head");
-        var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
+            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep, Look = _filterLook, PanelOpen = _panel }).Class("table-bar-head");
+        var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(next) : null)).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;
         page.Add(new Table<ItemRow>(_list.Items.Items, Columns, "items.empty")
@@ -105,7 +131,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             Head = bar,
             KeepHeadWhenEmpty = filtered,
             Foot = shown,
-            Sort = new TableSort(_sort.Key, _sort.Descending, Address(_openParam, null, withSort: false)),
+            Sort = new TableSort(_sort.Key, _sort.Descending, Address(null, withSort: false)),
             // the row's menu, written once for all rows (script puts a "⋯" in every row and opens it on a right click or a long press; the title of a row is the way to the same actions without script)
             RowMenu = _canWrite ? RowMenuWrite : null,
             // several entries can be chosen and deleted together; only a person who may write is offered it

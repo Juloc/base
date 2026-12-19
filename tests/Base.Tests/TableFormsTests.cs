@@ -42,15 +42,11 @@ public class TableFormsTests
         Assert.DoesNotContain("<i>", html);
     }
 
-    [Theory]
-    [InlineData(0, "chips swipe\"")]
-    [InlineData(1, "chips swipe cl-1\"")]
-    [InlineData(2, "chips swipe cl-2\"")]
-    [InlineData(3, "chips swipe cl-3\"")]
-    public void Each_chip_look_writes_its_class_on_chips_and_filter_chips(int look, string cls)
+    [Fact]
+    public void Filter_chips_have_the_side_menu_look_and_plain_chips_none()
     {
-        Assert.Contains("class=\"" + cls, Render(new Chips("c.name", new Chip("/x", null, Text: "A")) { ChipLook = look }));
-        Assert.Contains("class=\"" + cls, Render(new FilterChips("c.name", new CountChip("/x", "c.name", 1, true)) { ChipLook = look }));
+        Assert.Contains("class=\"chips swipe cl-1\"", Render(new FilterChips("c.name", new CountChip("/x", "c.name", 1, true))));
+        Assert.Contains("class=\"chips swipe\"", Render(new Chips("c.name", new Chip("/x", null, Text: "A"))));
     }
 
     [Fact]

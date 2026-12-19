@@ -1952,7 +1952,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string labelKey, FormState state, CheckRow[] rows)"
       ]
@@ -4044,6 +4050,65 @@
       ]
     },
     {
+      "name": "FilterBar",
+      "folder": "src/Base.Ui/Components/FilterBar",
+      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "ids": [
+        "filter-bar"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar",
+          "title": "Filter bar",
+          "group": "Lists",
+          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Look",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "PanelOpen",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SearchLabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchPlaceholderKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchValue",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string labelKey, string path, FilterItem[] filters)"
+      ]
+    },
+    {
       "name": "FilterChips",
       "folder": "src/Base.Ui/Components/KitParts",
       "purpose": "Chips that say how many each one holds (All · 14).",
@@ -4065,6 +4130,131 @@
       "constructors": [
         "(string labelKey, CountChip[] items)"
       ]
+    },
+    {
+      "name": "FilterItem",
+      "folder": "src/Base.Ui/Components/FilterBar",
+      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "ids": [
+        "filter-bar"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar",
+          "title": "Filter bar",
+          "group": "Lists",
+          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FilterKind",
+          "values": [
+            "Select",
+            "Range",
+            "Toggle",
+            "Multi"
+          ]
+        }
+      ],
+      "factories": [
+        "Multi",
+        "Range",
+        "Select",
+        "Toggle"
+      ],
+      "states": [],
+      "members": [
+        {
+          "name": "Active",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Choices",
+          "type": "Choice[]",
+          "access": "get"
+        },
+        {
+          "name": "Kind",
+          "type": "FilterKind",
+          "access": "get"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Name2",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Neutral",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "get"
+        },
+        {
+          "name": "Rows",
+          "type": "CheckRow[]",
+          "access": "get"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "get"
+        },
+        {
+          "name": "Value2",
+          "type": "string",
+          "access": "get"
+        }
+      ],
+      "constructors": [
+        "()"
+      ]
+    },
+    {
+      "name": "FilterKind",
+      "folder": "src/Base.Ui/Components/FilterBar",
+      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "ids": [
+        "filter-bar"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar",
+          "title": "Filter bar",
+          "group": "Lists",
+          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "FilterKind",
+          "values": [
+            "Select",
+            "Range",
+            "Toggle",
+            "Multi"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "Flash",
@@ -4572,6 +4762,11 @@
         {
           "name": "Dropdown",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Id",
+          "type": "string",
           "access": "init"
         },
         {

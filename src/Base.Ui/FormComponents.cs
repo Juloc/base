@@ -349,9 +349,12 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
     /// <summary>The same with a search field in the list, for a long list (more than about ten entries). Implies <see cref="Dropdown"/>.</summary>
     public bool Search { get; init; }
 
+    /// <summary>The id of the select, when one page writes two controls of the same name (the same filter in a bar and in a sheet); default <c>f-name</c>.</summary>
+    public string? Id { get; init; }
+
     public void Write(ref Html h)
     {
-        var id = "f-" + name;
+        var id = Id ?? "f-" + name;
         var error = state.Error(name);
         var chosen = state.ValueIn(h.FormId, name, start);
         var scripted = Dropdown || Search;

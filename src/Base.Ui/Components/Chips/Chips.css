@@ -8,17 +8,8 @@
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---- TEMPORARY filter looks (owner, 19 Dec; Chips.ChipLook / FilterChips.ChipLook = 1 to 3, class cl-1 to cl-3; the owner picks one, the others go) ----
- *   cl-1  like the side menu: no track, the others plain text, the chosen one a white raised pill (.nav-item[aria-current])
- *   cl-2  a set-in track, the chosen one a white raised key on it (the capsule rule)
- *   cl-3  every chip white raised, the chosen one filled with the accent, white text
- * Only tokens and materials. */
-.chips:is(.cl-1, .cl-2) > a.chip:not(.on, .add), .chips:is(.cl-1, .cl-2) > a.chip:not(.on, .add):hover { background: none; box-shadow: none; color: var(--text-2); font-weight: 500; }
-.chips:is(.cl-1, .cl-2) > a.chip:not(.on, .add):hover { color: var(--text); }
+/* ---- the look of the filter chips (FilterChips, class cl-1; owner, 19 Dec) ----
+ * Like the side menu: no track, the others plain text, the chosen one a white raised pill (.nav-item[aria-current]). Only tokens and materials. */
+.chips.cl-1 > a.chip:not(.on, .add), .chips.cl-1 > a.chip:not(.on, .add):hover { background: none; box-shadow: none; color: var(--text-2); font-weight: 500; }
+.chips.cl-1 > a.chip:not(.on, .add):hover { color: var(--text); }
 .chips.cl-1 > a.chip.on, .chips.cl-1 > a.chip.on:hover { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
-.chips.cl-2 { width: fit-content; max-width: 100%; padding: 3px; gap: 2px; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.chips.cl-2 > a.chip { height: calc(var(--bar-h, 40px) - 6px); min-height: calc(var(--bar-h, 40px) - 6px); }
-.chips.cl-2 > a.chip.on, .chips.cl-2 > a.chip.on:hover { background: var(--key-fill); color: var(--text); font-weight: 600; box-shadow: var(--raised); }
-.t-explorer .table-bar .chips.swipe.cl-2 { flex: 0 1 auto; margin-inline: 0; padding: 3px; }
-.chips.cl-3 > a.chip:not(.add) { background: var(--btn-fill); color: var(--text); box-shadow: var(--raised-small); }
-.chips.cl-3 > a.chip.on, .chips.cl-3 > a.chip.on:hover { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: var(--raised-accent-small); }
