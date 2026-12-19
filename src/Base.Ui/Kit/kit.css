@@ -1340,7 +1340,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .table.rich tr.t-row:nth-child(8) { animation-delay: 600ms; }
 .table.rich tr.t-row:nth-child(n+9) { animation-delay: 600ms; }
 /* a chart's layers grow from the floor */
-.ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill: var(--ch-c); fill-opacity: 0.5; stroke: var(--ch-c); }
+.ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
+.ch-layer:not([fill]) { fill: var(--ch-c); }     /* a layer with a fill of its own (a gradient of the looks Raised and Soft, Chart-Look.css) keeps it */
 @media (prefers-reduced-motion: reduce) {
   body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
 }
@@ -4636,7 +4637,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-donut { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: var(--s4); align-items: center; }
 .ch-ring { position: relative; aspect-ratio: 1; width: 100%; }
 .ch-ring svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px var(--chart-shade)); }
-.ch-seg { fill: none; stroke: var(--ch-c, var(--accent)); stroke-width: 15; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
+.ch-seg { fill: none; stroke-width: 15; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
+.ch-seg:not([stroke]) { stroke: var(--ch-c, var(--accent)); }
 .ch-seg.ch-track { stroke: var(--set-in-fill-deep); filter: none; }
 .ch-ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.15; }
 .ch-ring-c strong { font: 800 var(--text-l, 22px)/1.1 var(--font); font-variant-numeric: tabular-nums; }
@@ -4646,6 +4648,37 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-legend-v .ch-key strong { font-variant-numeric: tabular-nums; }
 .ch-legend-v .ch-key-p { min-width: 3.2ch; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 599px) { .ch-donut { grid-template-columns: 1fr; justify-items: center; } .ch-ring { max-width: 200px; } .ch-legend-v { width: 100%; } }
+
+/* ---------- the looks of a chart (Chart.Look, temporary: the owner picks one): Set is the rules above; Raised and Soft change only what is below. The colours are the --chart-n tokens (a series' --ch-c), tints are mixes of them. ---------- */
+.ch-grad stop { stop-color: var(--ch-c); }
+.ch-grad .g-hi { stop-color: color-mix(in oklab, var(--ch-c) 80%, var(--chart-white)); }          /* the soft highlight at the top of a raised shape */
+.ch-grad .g-deep { stop-color: color-mix(in oklab, var(--ch-c) 86%, black); }                      /* a little deeper below */
+.ch-grad .g-lite { stop-color: color-mix(in oklab, var(--ch-c) 48%, var(--chart-white)); }         /* the light tint a soft bar starts with */
+.ch-grad .g-top { stop-color: color-mix(in oklab, var(--ch-c) 42%, transparent); }                 /* the veil under a line and in an area: starts faint ... */
+.ch-grad .g-clear { stop-color: color-mix(in oklab, var(--ch-c) 0%, transparent); }               /* ... and fades to nothing */
+.ch-lfill { stroke: none; pointer-events: none; }
+.ch-lfill.ch-off { display: none; }
+
+/* Raised (the small size of the one 3D effect): the plot lies plain on the card, every bar, layer and slice is a small raised shape, lines carry the same soft lift, dots are beads with a white rim */
+.ch-look-raised .ch-plot::before, .ch-look-soft .ch-plot::before { content: none; }
+.ch-look-raised .ch-guide { stroke: color-mix(in oklab, var(--text) 8%, transparent); }
+.ch-look-raised .ch-bar { stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
+.ch-look-raised .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 0.95; stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1.2; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 40%, transparent)); }
+.ch-look-raised .ch-lines .ch-layer.ch-line { stroke-width: 3.5; }
+.ch-look-raised .ch-lines .ch-dot { stroke-width: 7px; filter: none; }
+.ch-look-raised .ch-lines .ch-dot.ch-rim { stroke: var(--chart-white); stroke-width: 11px; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
+.ch-look-raised .ch-seg { stroke-width: 16; }
+.ch-look-raised .ch-seg.ch-track { stroke-width: 16; }
+
+/* Soft: no frame, only faint guides; bars rounded in a gradient from a light tint to the full colour, a veil under every line and area, a thicker ring with round ends and a small gap */
+.ch-look-soft .ch-guide { stroke: color-mix(in oklab, var(--text) 7%, transparent); stroke-dasharray: none; }
+.ch-look-soft .ch-bar { stroke: none; filter: none; }
+.ch-look-soft .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 1; stroke: none; }
+.ch-look-soft .ch-lines .ch-layer.ch-line { stroke-width: 2.5; filter: none; }
+.ch-look-soft .ch-lines .ch-dot { stroke-width: 6px; filter: none; }
+.ch-look-soft .ch-seg { stroke-width: 20; stroke-linecap: round; }
+.ch-look-soft .ch-seg.ch-track { stroke-width: 20; stroke-linecap: butt; }
+.ch-look-soft .ch-ring svg { filter: none; }
 /* ---- part: Styles/legacy-late-6.css ---- */
 
 

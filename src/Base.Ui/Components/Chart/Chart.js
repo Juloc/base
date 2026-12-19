@@ -78,7 +78,7 @@ class BChart extends HTMLElement {
     const k = button.dataset.k, hide = button.getAttribute('aria-pressed') === 'true';
     if (hide) this.#off.add(k); else this.#off.delete(k);
     button.setAttribute('aria-pressed', String(!hide));
-    for (const layer of this.querySelectorAll('.ch-layer[data-k]')) if (layer.dataset.k === k) layer.classList.toggle('ch-off', hide);
+    for (const layer of this.querySelectorAll('.ch-layer[data-k], .ch-lfill[data-k]')) if (layer.dataset.k === k) layer.classList.toggle('ch-off', hide);
     if (this.#kind === '') this.#restack();
     if (this.#at >= 0) this.#show(this.#at);
   }
