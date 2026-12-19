@@ -132,7 +132,6 @@ overview.look.3 = 3
 overview.chart_visits = Besuche je Monat und Kanal
 overview.chart_share = Anteil der Besuche je Kanal
 overview.chart_trend = Verlauf je Kanal
-items.look.table = Tabelle
 items.look.filter = Filter
 items.look.1 = 1
 items.look.2 = 2

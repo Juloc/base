@@ -272,27 +272,16 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
 }
 
-/* ---------- TEMPORARY table looks (owner, 19 Dec; Table.TableLook = 1 to 3, class tl-1 to tl-3; the owner picks one, the others go) ----------
- * On a wide screen there is no white panel round the table: the bar, the rows and the foot stand on the page, every row is its own raised card, and the header is a row of the same shape and width, but stronger than a row.
- *   tl-1  the header is a SET-IN row (the set-in material), bold bigger labels, no keys
- *   tl-2  the header is a raised row filled with the accent, white bold labels, a white select-all box
- *   tl-3  the header is a white raised row in the BIG size of the one 3D effect (--plate), taller, bold bigger labels in the accent ink; the rows keep the small size
- * A phone (600 px and less) keeps the card list. Only tokens. */
+/* ---------- the explorer's look (owner, 19 Dec: the one table look) ----------
+ * On a wide screen there is no white panel round the table: the bar, the rows and the foot stand on the page, every row is its own raised card, and the header is a row of the same shape and width, but stronger than a row:
+ * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
 @media (min-width: 601px) {
-  b-table.t-explorer:is(.tl-1, .tl-2, .tl-3) { background: none; box-shadow: none; }
+  b-table.t-explorer { background: none; box-shadow: none; }
 }
 @container t-table (min-width: 640px) {
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead { background: var(--bg); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich th { color: var(--text); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .t-hl { height: 36px; background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) th[aria-sort] .t-sort { color: inherit; }
-  .t-explorer.tl-1 .table.rich thead tr { box-shadow: var(--set-in), inset 0 0 0 100vmax var(--set-in-fill-deep); }
-  .t-explorer.tl-2 .table.rich thead tr { box-shadow: var(--raised-accent), inset 0 0 0 100vmax var(--accent-fill); }
-  .t-explorer.tl-2 .table.rich th, .t-explorer.tl-2 .t-hl, .t-explorer.tl-2 th[aria-sort] .t-sort { color: var(--on-accent); }
-  .t-explorer.tl-2 thead .t-check::before, .t-explorer.tl-2 thead .t-check:is(:checked, :indeterminate)::before { background: var(--on-tile); box-shadow: var(--raised-small); }
-  .t-explorer.tl-2 thead .t-check::after { border-color: var(--accent); }
-  .t-explorer.tl-3 .table.rich thead tr { box-shadow: var(--plate), inset 0 0 0 100vmax var(--key-fill); }
-  .t-explorer.tl-3 .table.rich th { height: 68px; }
-  .t-explorer.tl-3 .table.rich th, .t-explorer.tl-3 .t-hl, .t-explorer.tl-3 th[aria-sort] .t-sort { color: var(--accent-ink); }
-  .t-explorer.tl-3 .t-hl { height: 40px; font-size: var(--text-l, 1.125rem); }
+  .t-explorer .table.rich thead { background: var(--bg); }
+  .t-explorer .table.rich th { color: var(--text); }
+  .t-explorer .t-hl { height: 36px; background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
+  .t-explorer th[aria-sort] .t-sort { color: inherit; }
+  .t-explorer .table.rich thead tr { box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
 }
