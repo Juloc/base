@@ -276,5 +276,5 @@ b-table { display: block; }
  * On a wide screen there is no white panel round the table: the bar, the rows and the foot stand on the page, every row is its own raised card, and the header is a row of the same shape and width, but stronger than a row:
  * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
 @media (min-width: 601px) {
-  b-table.t-explorer { background: none; box-shadow: none; }
+  b-table.t-explorer.table-panel { background: none; box-shadow: none; }
 }
