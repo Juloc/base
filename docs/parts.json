@@ -892,6 +892,7 @@
         "Info",
         "Neutral",
         "No",
+        "OfText",
         "Ok",
         "Wait"
       ],
@@ -2007,7 +2008,7 @@
           "id": "chips",
           "title": "Chips",
           "group": "Lists",
-          "purpose": "A row of filter chips."
+          "purpose": "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping)."
         }
       ],
       "variants": [],
@@ -2053,10 +2054,15 @@
           "name": "TextKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone)"
       ]
     },
     {
@@ -2079,7 +2085,7 @@
           "id": "chips",
           "title": "Chips",
           "group": "Lists",
-          "purpose": "A row of filter chips."
+          "purpose": "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping)."
         },
         {
           "id": "state-disabled",
@@ -2094,6 +2100,11 @@
       "members": [
         {
           "name": "ShowLabel",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Wrap",
           "type": "bool",
           "access": "init"
         }
@@ -2661,7 +2672,7 @@
     {
       "name": "CountdownTag",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -2670,7 +2681,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
@@ -5581,7 +5592,7 @@
     {
       "name": "LateText",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -5590,7 +5601,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
@@ -8723,7 +8734,7 @@
     {
       "name": "StateChip",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -8732,11 +8743,13 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "OfText"
+      ],
       "states": [],
       "members": [],
       "constructors": [
@@ -10178,7 +10191,7 @@
     {
       "name": "TintDot",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -10187,7 +10200,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],

@@ -161,6 +161,50 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void A_chip_may_carry_a_tone_and_a_row_may_wrap_instead_of_swiping()
+    {
+        var html = R(new Chips("t.label", new Chip("/x", null, Text: "Torrent · no tunnel", Tone: "warn"), new Chip("/y", null, Text: "Bad", Tone: "danger"), new Chip("/z", null, Text: "Fine", Tone: "ok"), new Chip("/w", "t.a")) { Wrap = true });
+        Assert.StartsWith("<div class=\"chips wraps\" role=\"group\"", html);                // wraps: no swipe class, no swipe element, no script
+        Assert.DoesNotContain("swipe", html);
+        Assert.Contains("<a class=\"chip warn\" href=\"/x\">Torrent · no tunnel</a>", html);
+        Assert.Contains("class=\"chip danger\"", html);
+        Assert.Contains("class=\"chip ok\"", html);
+        Assert.Contains("<a class=\"chip\" href=\"/w\">", html);
+        Assert.Throws<ArgumentException>(() => R(new Chips("t.label", new Chip("/x", "t.a", Tone: "pink"))));
+        Assert.Contains("chips swipe", R(new Chips("t.label", new Chip("/x", "t.a"))));      // the default is unchanged
+    }
+
+    [Fact]
+    public void A_badge_and_a_state_chip_take_a_ready_text_and_a_state_chip_may_be_paused()
+    {
+        var badge = R(Badge.OfText("VPN · <NL>", BadgeKind.Ok));
+        Assert.Contains("class=\"badge ok\"", badge);
+        Assert.Contains("icons.svg#check-circle", badge);
+        Assert.Contains("VPN · &lt;NL&gt;</span>", badge);
+        Assert.DoesNotContain("<NL>", badge);
+        Assert.Contains("class=\"badge no\"", R(Badge.OfText("Plain")));
+        var chip = R(StateChip.OfText("VPN · NL", "ok"));
+        Assert.Contains("<span class=\"schip ok\">", chip);
+        Assert.Contains("VPN · NL</span>", chip);
+        var paused = R(new StateChip("t.b", "paused"));
+        Assert.Contains("<span class=\"schip paused\">", paused);
+        Assert.Contains("icons.svg#pause", paused);
+        Assert.Contains("Beta</span>", paused);
+        Assert.Throws<ArgumentException>(() => R(new StateChip("t.a", "sleeping")));
+    }
+
+    [Fact]
+    public void A_meter_for_a_row_goes_in_Extra_under_the_second_line_inside_the_text_column()
+    {
+        var row = R(new ListRow(null, new Text("movie.mkv"), new Text("12 GB"), Badge.Ok("t.a")) { Extra = [new Meter(40, 100) { LabelText = "Progress" }] });
+        var g = row.IndexOf("<div class=\"g\">", StringComparison.Ordinal);
+        Assert.True(g >= 0);
+        Assert.True(row.IndexOf("<span class=\"rm\">", StringComparison.Ordinal) is var rm && rm > g);
+        var meter = row.IndexOf("role=\"meter\"", StringComparison.Ordinal);
+        Assert.True(meter > rm && meter < row.IndexOf("</div> <span class=\"badge", StringComparison.Ordinal) , "the meter is inside the text column, after the second line, before the tags");
+    }
+
+    [Fact]
     public void A_chip_may_carry_a_count_and_a_group_may_show_its_label()
     {
         // decision 439

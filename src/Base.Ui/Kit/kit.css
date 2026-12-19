@@ -795,6 +795,10 @@ body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { disp
 @media (max-width: 599px) { .capsule { display: flex; width: 100%; } }
 .chip.danger { background: var(--danger-soft); color: var(--on-danger-soft); border-color: transparent; }
 a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, var(--on-danger-soft)); }
+.chip.warn { background: var(--warn-soft); color: var(--on-warn-soft); border-color: transparent; }
+a.chip.warn:hover { background: color-mix(in oklab, var(--warn-soft) 88%, var(--on-warn-soft)); }
+.chip.ok { background: var(--ok-soft); color: var(--on-ok-soft); border-color: transparent; }
+a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-ok-soft)); }
 .chips.swipe { flex-wrap: nowrap; padding: 3px 2px; margin: -3px -2px; }
 .chips.swipe .chip { flex: none; max-width: 100%; }
 @media (min-width: 600px) { .chips.swipe { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; } }
@@ -3251,6 +3255,7 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .schip > i { flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
 .schip.ok { background: var(--ok-soft); color: var(--ok); }
 .schip.fail { background: var(--danger-tint); color: var(--danger); }
+.schip.paused { background: var(--surface-2); color: var(--text-2); }
 @media (prefers-reduced-motion: reduce) { .schip > i { animation: none; } }
 .badge.countdown .icon { width: 13px; height: 13px; }
 .late-text { color: var(--danger); font-weight: 600; }
@@ -4930,6 +4935,10 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .chips.wdays:not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Chips.Wrap: the row wraps onto more lines on a phone too, instead of the scrolling row every .chips is below 600 px (ItemBar.css); a chip is as wide as its words, never wider than the row ---- */
+.chips.wraps:not(.start-chips) { flex-wrap: wrap; overflow: visible; }
+.chips.wraps:not(.start-chips) > * { flex: 0 1 auto; max-width: 100%; }
 /* ---- part: Components/Badge/Badge.css ---- */
 /* Badge: every rule whose subject is the badge (.badge as the rightmost compound selector), in the order they had in legacy.css, with their at-rule contexts.
    Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).

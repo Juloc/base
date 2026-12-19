@@ -7,7 +7,7 @@ internal static partial class CatalogueExamples
 {
     // ---- Lists ----
 
-    [Example("Lists", "Chips", "A row of filter chips. Each chip is a link, so the choice lives in the address and works without script. One choice links each chip to its own value; several choices link each chip to the state with itself switched.", typeof(Chips), typeof(Chip))]
+    [Example("Lists", "Chips", "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping). Each chip is a link, so the choice lives in the address and works without script. One choice links each chip to its own value; several choices link each chip to the state with itself switched.", typeof(Chips), typeof(Chip))]
     private static IComponent ChipsExample()
     {
         // show
@@ -22,7 +22,11 @@ internal static partial class CatalogueExamples
                 new Chip(Chips.Toggle("/base/catalog", "type", chosen, "pdf"), null, On: true, Text: "PDF"),
                 new Chip(Chips.Toggle("/base/catalog", "type", chosen, "csv"), null, On: true, Text: "CSV"),
                 new Chip(Chips.Toggle("/base/catalog", "type", chosen, "xml"), null, Text: "XML"),
-                new Chip("/base/catalog", null, Text: "+ Model", Add: true))).Class("stack");
+                new Chip("/base/catalog", null, Text: "+ Model", Add: true)),
+            new Chips("catalog.p7a.chips.label",
+                new Chip("/base/catalog", null, Text: "Torrent · no VPN tunnel", IconName: Ic.Alert, Tone: "warn"),
+                new Chip("/base/catalog", null, Text: "Usenet · connected", IconName: Ic.Check, Tone: "ok"),
+                new Chip("/base/catalog", null, Text: "Download client unreachable", IconName: Ic.XCircle, Tone: "danger")) { Wrap = true }).Class("stack");
         // end
     }
 

@@ -463,7 +463,7 @@ internal static partial class CatalogueExamples
 
     // ---- Messages ----
 
-    [Example("Messages", "Notices and badges", "A notice stays in the page, in four tones (a danger notice is announced at once). A badge is a small label with a state.", typeof(Notice), typeof(Badge))]
+    [Example("Messages", "Notices and badges", "A notice stays in the page, in four tones (a danger notice is announced at once). A badge is a small label with a state; its words are a text key or, for a word from data, a ready text (Badge.OfText).", typeof(Notice), typeof(Badge))]
     private static IComponent NoticeExample()
     {
         // show
@@ -474,7 +474,8 @@ internal static partial class CatalogueExamples
             Notice.Danger("catalog.notice.danger"),
             new El(Tag.Div,
                 Badge.Neutral("catalog.badge.open"), Badge.Ok("catalog.badge.done"), Badge.Gone("catalog.badge.late"),
-                Badge.Danger("catalog.badge.failed"), Badge.Wait("catalog.badge.new"), Badge.Fail("catalog.badge.error")).Class("cluster")).Class("stack");
+                Badge.Danger("catalog.badge.failed"), Badge.Wait("catalog.badge.new"), Badge.Fail("catalog.badge.error"),
+                Badge.OfText("VPN · NL", BadgeKind.Ok)).Class("cluster")).Class("stack");
         // end
     }
 
