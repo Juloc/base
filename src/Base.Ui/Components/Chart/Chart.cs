@@ -15,14 +15,39 @@ public readonly record struct ChartSeries(string Label, int Colour = -1, string 
     /// <summary>A series whose name is a text key: <c>ChartSeries.Keyed("stats.allowed", 1)</c>.</summary>
     public static ChartSeries Keyed(string labelKey, int colour = -1, string tone = "") => new("", colour, tone) { LabelKey = labelKey };
 
+    /// <summary>The class that sets the colour of this series (<c>ch-s0</c> to <c>ch-s9</c>, or the one of its tone); <paramref name="index"/> is its place, used when no colour is chosen.</summary>
+    internal string ClassFor(int index) => Tone switch
+    {
+        "" => "ch-s" + (Colour is >= 0 and <= 9 ? Colour : index % 10),
+        "ok" => "ch-sok",
+        "warn" => "ch-swarn",
+        "danger" => "ch-sdanger",
+        "neutral" => "ch-sneutral",
+        _ => throw new ArgumentException("A series has no tone '" + Tone + "' (empty, ok, warn, danger or neutral)."),
+    };
+
     internal void WriteName(ref Html h) => PartWords.Put(ref h, LabelKey, Label);
 
     /// <summary>The name as plain text, for the sentence of the chart.</summary>
     internal string NameIn(in Html h) => LabelKey is { } key ? h.Plain(key) : Label;
 }
 
-/// <summary>How a <see cref="Chart"/> draws its series: stacked <see cref="Area"/> layers (the default), <see cref="Bars"/> (a group of vertical bars per point, one bar per series side by side) or <see cref="BarsHorizontal"/> (one row per point, a bar per series).</summary>
-public enum ChartKind { Area, Bars, BarsHorizontal }
+/// <summary>How a <see cref="Chart"/> draws its series: stacked <see cref="Area"/> layers (the default), grouped or stacked bars (vertical or horizontal) or <see cref="Line"/>s.</summary>
+public enum ChartKind
+{
+    /// <summary>Stacked smooth layers.</summary>
+    Area,
+    /// <summary>A group of vertical bars per point, one per series side by side.</summary>
+    Bars,
+    /// <summary>One row per point, a bar per series.</summary>
+    BarsHorizontal,
+    /// <summary>Lines, one per series, each from its own value (not stacked).</summary>
+    Line,
+    /// <summary>One vertical bar per point, the series stacked on each other (scaled by the sum).</summary>
+    BarsStacked,
+    /// <summary>One row per point, the series stacked in it (scaled by the sum).</summary>
+    BarsHorizontalStacked,
+}
 
 /// <summary>One place on the x axis: its label, the title the tip shows (the label when null) and one value per series, in the order of the series.</summary>
 public readonly record struct ChartPoint(string Label, double[] Values, string? Title = null)
@@ -133,6 +158,15 @@ public static class ChartMath
         return sb.Append('Z').ToString();
     }
 
+    /// <summary>The open smooth curve through the points, for a line.</summary>
+    public static string LinePath(ReadOnlySpan<(double X, double Y)> pts)
+    {
+        var sb = new StringBuilder(32 + pts.Length * 48);
+        sb.Append('M').Append(Num(pts[0].X)).Append(' ').Append(Num(pts[0].Y));
+        foreach (var s in Curve(pts)) { sb.Append('C'); for (var i = 0; i < 6; i++) { if (i > 0) sb.Append(' '); sb.Append(Num(s[i])); } }
+        return sb.ToString();
+    }
+
     private static readonly NumberFormatInfo German = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
     /// <summary>A value as the chart writes it when the page gave no format: whole numbers without decimals, else two at most, in the language's own way (a comma in German and Indonesian). Written by hand because the app may run without globalization data.</summary>
@@ -175,6 +209,13 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
     /// <summary>The height of the plot in px: a multiple of 10 from 100 to 400 (a class of the stylesheet, since a page may not write a style).</summary>
     public int Height { get; init; } = DefaultHeight;
 
+    /// <summary>What stands under the chart: the data selector (a <see cref="Capsule"/> of links that choose the range or the series; with script <c>Chart.js</c> swaps the chart in place, without it the links load the page again).</summary>
+    public IComponent? Under { get; init; }
+
+    private bool Bars => Kind is ChartKind.Bars or ChartKind.BarsHorizontal or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
+    private bool Horizontal => Kind is ChartKind.BarsHorizontal or ChartKind.BarsHorizontalStacked;
+    private bool Stacked => Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
+
     public static bool IsHeight(int px) => px is >= MinHeight and <= MaxHeight && px % HeightStep == 0;
 
     public void Write(ref Html h)
@@ -196,7 +237,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height, Under = Under }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -210,12 +251,12 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         var whole = true;
         var topSum = 0.0;
         for (var i = 0; i < n && whole; i++) foreach (var v in points[i].Values) if (Math.Abs(v - Math.Round(v)) > 1e-9) { whole = false; break; }
-        var bars = Kind != ChartKind.Area;
-        for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (bars) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
+        var bars = Bars;
+        for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (Stacked) sum += v; else if (v > sum) sum = v; } if (sum > topSum) topSum = sum; }
         var top = ChartMath.NiceMax(topSum, whole);
 
         h.Use("c/Chart.js");
-        h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8);
+        h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8); h.Set(DataChart, id);
         if (TitleKey is not null || Actions is not null)
         {
             h.Open(Tag.Figcaption); h.Class("ch-head"u8);
@@ -248,7 +289,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         WriteSummary(ref h, format, n);
         h.Close(Tag.P);
 
-        var horizontal = Kind == ChartKind.BarsHorizontal;
+        var horizontal = Horizontal;
         // the y numbers (a horizontal chart: the names of the rows): the widest of them decides the room at the left (a class, as the script of 0.x measured it)
         var widest = 1;
         if (horizontal) for (var i = 0; i < n; i++) widest = Math.Max(widest, points[i].Label.Length);
@@ -259,9 +300,9 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         if (horizontal) for (var i = 0; i < n; i++) { h.Open(Tag.Span); h.Text(points[i].Label); h.Close(Tag.Span); }
         else for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Span); h.Class("ch-y-" + g); h.Text(format(top * g / 100)); h.Close(Tag.Span); }
         h.Close(Tag.Div);
-        h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(PreserveAspectRatio, "none"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false"); if (!bars) h.Set(DataTop, top.ToString("R", CultureInfo.InvariantCulture));
+        h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(PreserveAspectRatio, "none"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false"); if (Kind == ChartKind.Area) h.Set(DataTop, top.ToString("R", CultureInfo.InvariantCulture));
         for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Path); h.Class("ch-guide"u8); h.Set(Attr.D, horizontal ? "M" + g + " 0V100" : "M0 " + (100 - g) + "H100"); h.Close(Tag.Path); }
-        if (bars) WriteBars(ref h, top, n, horizontal); else WriteLayers(ref h, top, n);
+        if (bars) WriteBars(ref h, top, n, horizontal); else if (Kind == ChartKind.Line) WriteLines(ref h, top, n); else WriteLayers(ref h, top, n);
         h.Close(Tag.Svg);
         h.Close(Tag.Div);
 
@@ -305,20 +346,13 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
 
         WriteData(ref h, format);
         h.Close(Tag.BChart);
+        if (Under is not null) { h.Open(Tag.Div); h.Class("ch-under"u8); Under.Write(ref h); h.Close(Tag.Div); }
         h.Close(Tag.Figure);
     }
 
-    private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total"), DataKey = Attr.Data("k"), DataValues = Attr.Data("v"), DataTop = Attr.Data("top");
+    private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total"), DataKey = Attr.Data("k"), DataValues = Attr.Data("v"), DataTop = Attr.Data("top"), DataChart = Attr.Data("chart");
 
-    private string SeriesClass(int s) => series[s].Tone switch
-    {
-        "" => "ch-s" + (series[s].Colour is >= 0 and <= 9 ? series[s].Colour : s % 10),
-        "ok" => "ch-sok",
-        "warn" => "ch-swarn",
-        "danger" => "ch-sdanger",
-        "neutral" => "ch-sneutral",
-        _ => throw new ArgumentException("A series has no tone '" + series[s].Tone + "' (empty, ok, warn, danger or neutral)."),
-    };
+    private string SeriesClass(int s) => series[s].ClassFor(s);
 
     private void WriteSummary(ref Html h, Func<double, string> format, int n)
     {
@@ -353,20 +387,41 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         }
     }
 
-    /// <summary>The bars: for every point a group of bars, one per series in the order of the series; a vertical bar grows from the bottom, a horizontal one from the left. A value of nought has no bar.</summary>
+    /// <summary>The lines: one open smooth curve per series, from its own value (the scale is the highest single value).</summary>
+    private void WriteLines(ref Html h, double top, int n)
+    {
+        var line = new (double X, double Y)[n == 1 ? 2 : n];
+        for (var s = 0; s < series.Count; s++)
+        {
+            for (var i = 0; i < n; i++)
+            {
+                var y = 100 - Math.Max(0, points[i].Values[s]) / top * 100;
+                if (n == 1) { line[0] = (0, y); line[1] = (100, y); } else line[i] = (i / (double)(n - 1) * 100, y);
+            }
+            h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class("ch-line"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); h.Set(Attr.D, ChartMath.LinePath(line)); h.Close(Tag.Path);
+        }
+    }
+
+    /// <summary>The bars: for every point a group of bars, one per series in the order of the series (stacked kinds: one bar per point, the series on each other); a vertical bar grows from the bottom, a horizontal one from the left. A value of nought has no bar.</summary>
     private void WriteBars(ref Html h, double top, int n, bool horizontal)
     {
+        var stacked = Stacked;
         for (var i = 0; i < n; i++)
+        {
+            var from = 0.0;
             for (var s = 0; s < series.Count; s++)
             {
                 var length = ChartMath.BarLength(points[i].Values[s], top);
                 if (length <= 0) continue;
-                var (start, size) = ChartMath.BarSlot(i, n, s, series.Count);
+                var (start, size) = stacked ? ChartMath.BarSlot(i, n, 0, 1) : ChartMath.BarSlot(i, n, s, series.Count);
+                var at = from;
+                if (stacked) { from += length; length = Math.Min(length, 100 - at); }
                 h.Open(Tag.Rect); h.Class("ch-layer"u8); h.Class("ch-bar"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
-                if (horizontal) { h.Set(Attr.X, "0"); h.Set(Attr.Y, ChartMath.Num(start)); h.Set(Attr.Width, ChartMath.Num(length)); h.Set(Attr.Height, ChartMath.Num(size)); }
-                else { h.Set(Attr.X, ChartMath.Num(start)); h.Set(Attr.Y, ChartMath.Num(100 - length)); h.Set(Attr.Width, ChartMath.Num(size)); h.Set(Attr.Height, ChartMath.Num(length)); }
+                if (horizontal) { h.Set(Attr.X, ChartMath.Num(at)); h.Set(Attr.Y, ChartMath.Num(start)); h.Set(Attr.Width, ChartMath.Num(length)); h.Set(Attr.Height, ChartMath.Num(size)); }
+                else { h.Set(Attr.X, ChartMath.Num(start)); h.Set(Attr.Y, ChartMath.Num(100 - at - length)); h.Set(Attr.Width, ChartMath.Num(size)); h.Set(Attr.Height, ChartMath.Num(length)); }
                 h.Close(Tag.Rect);
             }
+        }
     }
 
     // every value in a table that a screen reader can read and the script of the tip reads too: already formatted, in the language of the request
@@ -375,7 +430,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         h.Open(Tag.Table); h.Class("sr-only"u8); h.Class("ch-data"u8);
         h.Open(Tag.Thead); h.Open(Tag.Tr); h.Open(Tag.Th); h.Close(Tag.Th);
         for (var s = 0; s < series.Count; s++) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Set(DataSeries, SeriesClass(s)["ch-s".Length..]); series[s].WriteName(ref h); h.Close(Tag.Th); }
-        if (series.Count > 1 && Kind == ChartKind.Area) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Flag(DataTotal); h.T("chart.total"); h.Close(Tag.Th); }
+        if (series.Count > 1 && Stacked) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Flag(DataTotal); h.T("chart.total"); h.Close(Tag.Th); }
         h.Close(Tag.Tr); h.Close(Tag.Thead);
         h.Open(Tag.Tbody);
         for (var i = 0; i < points.Count; i++)
@@ -386,7 +441,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
             else if (p.Title is not null) h.Set(DataTitle, p.Title); h.Text(p.Label); h.Close(Tag.Th);
             double sum = 0;
             foreach (var v in p.Values) { sum += v; h.Open(Tag.Td); h.Text(format(v)); h.Close(Tag.Td); }
-            if (series.Count > 1 && Kind == ChartKind.Area) { h.Open(Tag.Td); h.Text(format(sum)); h.Close(Tag.Td); }
+            if (series.Count > 1 && Stacked) { h.Open(Tag.Td); h.Text(format(sum)); h.Close(Tag.Td); }
             h.Close(Tag.Tr);
         }
         h.Close(Tag.Tbody); h.Close(Tag.Table);

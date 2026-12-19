@@ -17,10 +17,12 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     private const int LatestShown = 6;
 
     private Overview _overview = new(0, 0, 0, 0, []);
+    private int _weeks = ReadOverview.WeeksShown;
     private IReadOnlyList<ItemRow> _latest = [];
 
     public override async ValueTask Load(PageContext c)
     {
+        _weeks = c.Query("w") == "4" ? 4 : ReadOverview.WeeksShown;      // the data selector under the chart: 4 or 8 weeks (anything else is 8, nothing is echoed)
         var overview = await c.Run(read, default);
         if (!overview.Ok) { c.Fail(overview.Error!); return; }
         _overview = overview.Value;
@@ -37,16 +39,21 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
             new NumberBox(Ic.Plus, _overview.NewThisWeek, "overview.new_week"),
             new NumberBox(Ic.List, _overview.All, "items.filter.all", "/")));
 
-    /// <summary>Done at the bottom, open above it: the layers are the two states of the entries made in a week. Whole numbers only, so the scale reads 0, 1, 2 and never 1.5.</summary>
+    /// <summary>Done at the bottom, open above it: the two states of the entries made in a week, as raised stacked bars; the data selector under it shows the last 4 or 8 weeks. Whole numbers only, so the scale reads 0, 1, 2 and never 1.5.</summary>
     private IComponent Weeks()
     {
-        var points = _overview.Weeks.Select(w => new ChartPoint("", [w.Done, w.Open])
+        var points = _overview.Weeks.TakeLast(_weeks).Select(w => new ChartPoint("", [w.Done, w.Open])
         {
             TitleKey = "overview.week_of",
             Day = w.Start,
         }).ToArray();
-        return new Chart("overview-weeks", [ChartSeries.Keyed("items.state.done", 1, "ok"), ChartSeries.Keyed("items.state.open", 0)], points) { TitleKey = "overview.weeks", Height = 130 };
+        var range = new Capsule("overview.range", new NavLink("/overview?w=4", "overview.range_4", _weeks == 4), new NavLink("/overview?w=8", "overview.range_8", _weeks == 8));
+        return new Chart("overview-weeks", [ChartSeries.Keyed("items.state.done", 2, "ok"), ChartSeries.Keyed("items.state.open", 0)], points) { Kind = ChartKind.BarsStacked, TitleKey = "overview.weeks", Height = 150, Under = range };
     }
+
+    /// <summary>Done against open as a ring with the total in the middle.</summary>
+    private IComponent Share() =>
+        new Donut("overview-share", [ChartSeries.Keyed("items.state.done", 2, "ok"), ChartSeries.Keyed("items.state.open", 0)], [_overview.Done, _overview.Open]) { TitleKey = "overview.share", CentreKey = "overview.share_unit" };
 
     private IComponent Latest()
     {
@@ -67,6 +74,7 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
         page.Add(Numbers());
         page.Add(Latest());
         page.Add(Weeks());
+        page.Add(Share());
         page.Add(FilesTile());
     }
 }

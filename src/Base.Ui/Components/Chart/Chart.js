@@ -122,3 +122,27 @@ class BChart extends HTMLElement {
 }
 
 customElements.define('b-chart', BChart);
+
+// the data selector under a chart (a capsule of links, the server's own): a click loads the same page in the background and puts the chart with the same id in place of the old one; any fault opens the link as it is (PAGE-01)
+document.addEventListener('click', async (e) => {
+  const a = e.target instanceof Element ? e.target.closest('.ch-under a[href]') : null;
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const figure = a.closest('figure[data-chart]');
+  if (!figure) return;
+  e.preventDefault();
+  const id = figure.dataset.chart;
+  figure.querySelector('.ch-under')?.setAttribute('aria-busy', 'true');
+  try {
+    const res = await fetch(a.href, { credentials: 'same-origin', headers: { accept: 'text/html' } });
+    if (!res.ok || new URL(res.url).origin !== location.origin) throw new Error('no page');
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const next = [...doc.querySelectorAll('figure[data-chart]')].find((f) => f.dataset.chart === id);
+    if (!next) throw new Error('no chart');
+    for (const script of next.querySelectorAll('script')) script.remove();
+    figure.replaceWith(document.importNode(next, true));
+    history.replaceState(null, '', a.href);
+    [...document.querySelectorAll('figure[data-chart]')].find((f) => f.dataset.chart === id)?.querySelector('.ch-under a[aria-current]')?.focus({ preventScroll: true });
+  } catch {
+    location.href = a.href;
+  }
+});

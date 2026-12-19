@@ -120,7 +120,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(Sample(), uses: uses);
-        Assert.StartsWith("<figure class=\"panel chart\">", html);
+        Assert.StartsWith("<figure class=\"panel chart\" data-chart=\"", html);
         Assert.Equal(["c/Chart.js"], uses.Files);
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
         Assert.Contains("class=\"ch-layer ch-s0\"", html);
@@ -743,7 +743,7 @@ public class Parts7bTests
         foreach (var e in Catalogue.Entries.Where(e => e.Id is "chart" or "live-feed" or "day-list" or "category-picker" or "side-panel" or "file-drop"))
         {
             Assert.False(string.IsNullOrWhiteSpace(e.Code), e.Title);
-            Assert.Equal("Parts with script", e.Group);
+            Assert.Equal(e.Id == "chart" ? "Charts" : "Parts with script", e.Group);
             var html = Render(e.Make(), token: "t");                                       // the example renders
             Assert.DoesNotContain("<script", html);
             NoInlineStyleOrHandler(html);

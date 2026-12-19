@@ -19,6 +19,9 @@ category-picker
 chart
 chart-bars
 chart-horizontal-bars
+chart-lines
+chart-stacked-bars
+chart-stacked-horizontal-bars
 check-list
 chips
 chips-with-a-label-and-numbers
@@ -40,6 +43,7 @@ desktop-shell--dock--window--launcher
 dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
+donut
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
@@ -57,6 +61,7 @@ form-dialog
 form-with-fields
 grouped-list
 head-field
+heat-grid
 hero-card-with-a-number-trio
 hint
 hub-sign-in-in-a-frame-of-another-site
@@ -90,6 +95,7 @@ pager
 part-that-arrives-later
 passkey-button
 period-stepper
+pie
 pill
 post-and-swap
 post-button
@@ -116,6 +122,7 @@ side-menu
 side-panel
 small-bars
 span-chooser
+sparklines-and-meters
 speak-button
 split-button
 start-by-script

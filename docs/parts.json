@@ -1288,7 +1288,8 @@
       "folder": "src/Base.Ui",
       "purpose": "A bar of links to states (capsule) or to pages (tabs).",
       "ids": [
-        "capsule-and-tabs"
+        "capsule-and-tabs",
+        "chart"
       ],
       "entries": [
         {
@@ -1296,6 +1297,12 @@
           "title": "Capsule and tabs",
           "group": "Frame",
           "purpose": "A bar of links to states (capsule) or to pages (tabs)."
+        },
+        {
+          "id": "chart",
+          "title": "Chart",
+          "group": "Charts",
+          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…"
         }
       ],
       "variants": [],
@@ -1312,7 +1319,8 @@
       "purpose": "A card with a title and its children stacked.",
       "ids": [
         "card",
-        "list-with-an-add-row-and-a-delete-row"
+        "list-with-an-add-row-and-a-delete-row",
+        "sparklines-and-meters"
       ],
       "entries": [
         {
@@ -1326,6 +1334,12 @@
           "title": "List with an add row and a delete row",
           "group": "Lists",
           "purpose": "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a n…"
+        },
+        {
+          "id": "sparklines-and-meters",
+          "title": "Sparklines and meters",
+          "group": "Charts",
+          "purpose": "The small members of the family: a Spark (a line and its soft area in a cell or a card, in a category colour or a tone) and a Meter (a share of a total as a se…"
         }
       ],
       "variants": [
@@ -1500,7 +1514,10 @@
         "state-empty",
         "chart",
         "chart-bars",
-        "chart-horizontal-bars"
+        "chart-stacked-bars",
+        "chart-horizontal-bars",
+        "chart-stacked-horizontal-bars",
+        "chart-lines"
       ],
       "entries": [
         {
@@ -1512,20 +1529,38 @@
         {
           "id": "chart",
           "title": "Chart",
-          "group": "Parts with script",
-          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…"
+          "group": "Charts",
+          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…"
         },
         {
           "id": "chart-bars",
           "title": "Chart bars",
-          "group": "Parts with script",
-          "purpose": "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…"
+          "group": "Charts",
+          "purpose": "The same data as grouped bars (Kind = ChartKind.Bars): a group of vertical raised bars per point, one bar per series side by side, with a light edge on top and…"
+        },
+        {
+          "id": "chart-stacked-bars",
+          "title": "Chart stacked bars",
+          "group": "Charts",
+          "purpose": "One raised bar per point with the series stacked on each other (Kind = ChartKind.BarsStacked); the scale is the highest sum, so the bar's height is the total a…"
         },
         {
           "id": "chart-horizontal-bars",
           "title": "Chart horizontal bars",
-          "group": "Parts with script",
+          "group": "Charts",
           "purpose": "One row per point with a bar per series (Kind = ChartKind.BarsHorizontal): the names of the rows stand at the left, the values under the bars."
+        },
+        {
+          "id": "chart-stacked-horizontal-bars",
+          "title": "Chart stacked horizontal bars",
+          "group": "Charts",
+          "purpose": "A row per point with its series stacked in it (Kind = ChartKind.BarsHorizontalStacked): the length of a row is its total."
+        },
+        {
+          "id": "chart-lines",
+          "title": "Chart lines",
+          "group": "Charts",
+          "purpose": "Lines, one per series, each from its own value (Kind = ChartKind.Line): smooth, round and raised with a soft shadow, scaled by the highest single value."
         }
       ],
       "variants": [
@@ -1534,7 +1569,10 @@
           "values": [
             "Area",
             "Bars",
-            "BarsHorizontal"
+            "BarsHorizontal",
+            "Line",
+            "BarsStacked",
+            "BarsHorizontalStacked"
           ]
         }
       ],
@@ -1570,6 +1608,11 @@
           "name": "TitleKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -1579,23 +1622,51 @@
     {
       "name": "ChartKind",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…",
+      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…",
       "ids": [
+        "chart",
         "chart-bars",
-        "chart-horizontal-bars"
+        "chart-stacked-bars",
+        "chart-horizontal-bars",
+        "chart-stacked-horizontal-bars",
+        "chart-lines"
       ],
       "entries": [
         {
+          "id": "chart",
+          "title": "Chart",
+          "group": "Charts",
+          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…"
+        },
+        {
           "id": "chart-bars",
           "title": "Chart bars",
-          "group": "Parts with script",
-          "purpose": "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…"
+          "group": "Charts",
+          "purpose": "The same data as grouped bars (Kind = ChartKind.Bars): a group of vertical raised bars per point, one bar per series side by side, with a light edge on top and…"
+        },
+        {
+          "id": "chart-stacked-bars",
+          "title": "Chart stacked bars",
+          "group": "Charts",
+          "purpose": "One raised bar per point with the series stacked on each other (Kind = ChartKind.BarsStacked); the scale is the highest sum, so the bar's height is the total a…"
         },
         {
           "id": "chart-horizontal-bars",
           "title": "Chart horizontal bars",
-          "group": "Parts with script",
+          "group": "Charts",
           "purpose": "One row per point with a bar per series (Kind = ChartKind.BarsHorizontal): the names of the rows stand at the left, the values under the bars."
+        },
+        {
+          "id": "chart-stacked-horizontal-bars",
+          "title": "Chart stacked horizontal bars",
+          "group": "Charts",
+          "purpose": "A row per point with its series stacked in it (Kind = ChartKind.BarsHorizontalStacked): the length of a row is its total."
+        },
+        {
+          "id": "chart-lines",
+          "title": "Chart lines",
+          "group": "Charts",
+          "purpose": "Lines, one per series, each from its own value (Kind = ChartKind.Line): smooth, round and raised with a soft shadow, scaled by the highest single value."
         }
       ],
       "variants": [
@@ -1604,7 +1675,10 @@
           "values": [
             "Area",
             "Bars",
-            "BarsHorizontal"
+            "BarsHorizontal",
+            "Line",
+            "BarsStacked",
+            "BarsHorizontalStacked"
           ]
         }
       ],
@@ -1614,30 +1688,9 @@
       "constructors": []
     },
     {
-      "name": "ChartMath",
-      "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…",
-      "ids": [
-        "chart-bars"
-      ],
-      "entries": [
-        {
-          "id": "chart-bars",
-          "title": "Chart bars",
-          "group": "Parts with script",
-          "purpose": "The same chart as bars (Kind = ChartKind.Bars): a group of vertical bars per point, one bar per series side by side (months of this year against last year), dr…"
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": []
-    },
-    {
       "name": "ChartPoint",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…",
+      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…",
       "ids": [
         "chart"
       ],
@@ -1645,8 +1698,8 @@
         {
           "id": "chart",
           "title": "Chart",
-          "group": "Parts with script",
-          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…"
+          "group": "Charts",
+          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…"
         }
       ],
       "variants": [],
@@ -1691,7 +1744,7 @@
     {
       "name": "ChartSeries",
       "folder": "src/Base.Ui/Components/Chart",
-      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…",
+      "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…",
       "ids": [
         "chart"
       ],
@@ -1699,8 +1752,8 @@
         {
           "id": "chart",
           "title": "Chart",
-          "group": "Parts with script",
-          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, as the third layer here, and neutral for a series…"
+          "group": "Charts",
+          "purpose": "A stacked area chart drawn on the server: smooth layers in the category colours (or a tone: ok, warn, danger, and neutral for a series that is neither good nor…"
         }
       ],
       "variants": [],
@@ -3340,6 +3393,62 @@
       ]
     },
     {
+      "name": "Donut",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A ring of arcs, one per part, raised from the card, with the total in the middle and a legend that lists every part with its value and share (Donut).",
+      "ids": [
+        "donut",
+        "pie"
+      ],
+      "entries": [
+        {
+          "id": "donut",
+          "title": "Donut",
+          "group": "Charts",
+          "purpose": "A ring of arcs, one per part, raised from the card, with the total in the middle and a legend that lists every part with its value and share (Donut)."
+        },
+        {
+          "id": "pie",
+          "title": "Pie",
+          "group": "Charts",
+          "purpose": "The same part as a full pie (Donut with Pie = true), for a few parts where the total in the middle is not needed."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "CentreKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Format",
+          "type": "Func<double, string>",
+          "access": "init"
+        },
+        {
+          "name": "Pie",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IReadOnlyList<ChartSeries> parts, IReadOnlyList<double> values)"
+      ]
+    },
+    {
       "name": "El",
       "folder": "src/Base.Ui",
       "purpose": "A box of values to check (a name at the left, the value at the right) with a quiet line under it.",
@@ -4643,6 +4752,50 @@
       ],
       "constructors": [
         "(string name, string labelKey, FormState state, string start)"
+      ]
+    },
+    {
+      "name": "HeatGrid",
+      "folder": "src/Base.Ui/Components/Chart",
+      "purpose": "A calendar grid (HeatGrid): one small raised cell per day, weeks as columns, the seven days of a week as rows, five steps of one category colour, set into a ho…",
+      "ids": [
+        "heat-grid"
+      ],
+      "entries": [
+        {
+          "id": "heat-grid",
+          "title": "Heat grid",
+          "group": "Charts",
+          "purpose": "A calendar grid (HeatGrid): one small raised cell per day, weeks as columns, the seven days of a week as rows, five steps of one category colour, set into a ho…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Colour",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Tip",
+          "type": "Func<int, double, string>",
+          "access": "init"
+        },
+        {
+          "name": "TitleKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Under",
+          "type": "IComponent",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, IReadOnlyList<double> values)"
       ]
     },
     {
@@ -6265,7 +6418,8 @@
       "purpose": "A meter with a thin mark at a value (a limit, where the colour turns).",
       "ids": [
         "meter-with-a-threshold-mark",
-        "ring--meter-and-spark"
+        "ring--meter-and-spark",
+        "sparklines-and-meters"
       ],
       "entries": [
         {
@@ -6279,6 +6433,12 @@
           "title": "Ring, meter and spark",
           "group": "Icons and marks",
           "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…"
+        },
+        {
+          "id": "sparklines-and-meters",
+          "title": "Sparklines and meters",
+          "group": "Charts",
+          "purpose": "The small members of the family: a Spark (a line and its soft area in a cell or a card, in a category colour or a tone) and a Meter (a share of a total as a se…"
         }
       ],
       "variants": [],
@@ -8305,7 +8465,8 @@
       "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
       "ids": [
         "state-empty",
-        "ring--meter-and-spark"
+        "ring--meter-and-spark",
+        "sparklines-and-meters"
       ],
       "entries": [
         {
@@ -8319,6 +8480,12 @@
           "title": "Ring, meter and spark",
           "group": "Icons and marks",
           "purpose": "A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…"
+        },
+        {
+          "id": "sparklines-and-meters",
+          "title": "Sparklines and meters",
+          "group": "Charts",
+          "purpose": "The small members of the family: a Spark (a line and its soft area in a cell or a card, in a category colour or a tone) and a Meter (a share of a total as a se…"
         }
       ],
       "variants": [],

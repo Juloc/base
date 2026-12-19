@@ -29,7 +29,7 @@ internal static class Catalogue
     internal sealed record Entry(string Group, string Id, string Title, string Note, Type[] Covers, Func<IComponent> Make, string Code, bool Wide = false);
 
     /// <summary>The groups, in the order the page shows them.</summary>
-    public static readonly string[] Groups = ["Frame", "Actions", "Forms", "Lists", "Messages", "Dialogs", "Icons and marks", "Parts with script", "Building blocks"];
+    public static readonly string[] Groups = ["Frame", "Actions", "Forms", "Lists", "Messages", "Dialogs", "Icons and marks", "Charts", "Parts with script", "Building blocks"];
 
     /// <summary>
     /// What needs an entry: every public type of Base.Ui that is a component (it implements <see cref="IComponent"/>), and the few public types that are not components but are part of what a page is
@@ -48,6 +48,22 @@ internal static class Catalogue
     [ThreadStatic] private static bool _single;
 
     internal static void Writing(string? id, bool single) { _from = id; _single = single; }
+
+    // the choice of a data selector (a link ?c=<example>:<value>): the example reads its own value and checks it against its own list, nothing else is ever echoed
+    [ThreadStatic] private static string? _pick;
+
+    internal static void Picking(string? raw) => _pick = raw;
+
+    /// <summary>What the person chose in the data selector of the example being written (the text after <c>id:</c>), else <paramref name="fallback"/>; the example checks it against its own options.</summary>
+    internal static string Pick(string id, string fallback) => _pick is { } p && p.StartsWith(id + ":", StringComparison.Ordinal) ? p[(id.Length + 1)..] : fallback;
+
+    /// <summary>The link of one choice of the data selector of the part being written: its group page (or its single view) with <c>c=&lt;part&gt;:&lt;value&gt;</c>, back to its anchor. Without script the page loads again; with script the chart is swapped in place.</summary>
+    internal static string PickHref(string value)
+    {
+        if (_from is null) return Path;
+        var where = _single ? "only=" + _from : "group=" + GroupSlug(Entries.First(e => e.Id == _from).Group);
+        return Path + "?" + where + "&c=" + _from + ":" + value + "#c-" + _from;
+    }
 
     /// <summary>The address of the page as a demo action of the part being written names it, with <paramref name="more"/> (<c>hint=counts</c>) in its query.</summary>
     internal static string Here(string? more = null)
@@ -145,9 +161,15 @@ internal sealed class ExampleAlone(Catalogue.Entry entry) : IComponent
 }
 
 /// <summary>Writes the examples with their code, grouped; the page's one component.</summary>
-internal sealed class CatalogueView(string? only = null, string? group = null) : IComponent
+internal sealed class CatalogueView(string? only = null, string? group = null, string? pick = null) : IComponent
 {
     public void Write(ref Html h)
+    {
+        Catalogue.Picking(pick);
+        try { Body(ref h); } finally { Catalogue.Picking(null); }
+    }
+
+    private void Body(ref Html h)
     {
         // ?only=<slug>: one example alone (to look at it, to picture it); a slug that is none shows the whole page
         if (only is not null && Catalogue.Entries.FirstOrDefault(e => e.Id == only) is { } single)
@@ -237,12 +259,14 @@ internal sealed class CataloguePage : Page
     private string? _only;
     private string? _scheme;
     private string? _group;
+    private string? _pick;
     private bool _bare;
 
     public override ValueTask Load(PageContext c)
     {
         _only = c.Query("only");
         _group = c.Query("group");
+        _pick = c.Query("c");
         // ?bare=1 with an id that is an example: that example alone, for the frames of the single view; ?scheme= only light or dark, for that answer (anything else is dropped, nothing is echoed)
         _bare = c.Query("bare") == "1" && Catalogue.Entries.Any(e => e.Id == _only);
         _scheme = c.Query("scheme") is "light" or "dark" ? c.Query("scheme") : null;
@@ -272,7 +296,7 @@ internal sealed class CataloguePage : Page
         Whole(page);
     }
 
-    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group));     // the live example of the top bar's actions (decision of 2026-12-14)
+    private void Whole(PageBody page) => page.Title("catalog.title").Sub("catalog.sub").Badge("/", MenuBadge.Of(3)).Badge("/ask", MenuBadge.Dot).Add(new ActionBar(null, null, new LinkButton("/base/catalog", "catalog.btn.primary", ButtonKind.Primary) { IconName = Ic.Check }, new LinkButton("/base/catalog", "catalog.btn.quiet", ButtonKind.Quiet) { IconName = Ic.X })).Add(new CatalogueView(_only, _group, _pick));     // the live example of the top bar's actions (decision of 2026-12-14)
 }
 
 /// <summary>
