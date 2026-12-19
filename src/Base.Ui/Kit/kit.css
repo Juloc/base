@@ -1857,70 +1857,46 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .dd-option[aria-selected="true"] .dd-box { background: var(--accent); box-shadow: var(--raised-accent-small); color: var(--on-accent-mark); }
 /* ---- part: Components/FilterBar/FilterBar.css ---- */
 /* ---------- FilterBar.css ---------- */
-/* The filter bar (FilterBar.cs): three temporary looks, class fb-1 to fb-3 (the owner picks one, the others go). Only tokens and the materials: a white raised key for what is chosen or open, a set-in row,
- * plain text for the rest (as the side menu's items). */
+/* The filter bar (FilterBar.cs): the search and ONE open row of controls; on a phone the row hides behind one "Filter (n)" button that opens a bottom sheet with the same controls. Three temporary styles of the row
+ * (class fb-1 to fb-3, the owner picks one, the others go). Only tokens and the materials. */
 .fbar { display: contents; }
 .fb-form { display: flex; flex-direction: column; gap: var(--s2); }
 .t-explorer .table-bar .fb-form { flex: 1 1 100%; min-width: 0; }
 .fb-top { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-top > .list-bar-search { flex: 1 1 auto; max-width: 320px; }
 .fb-top > .btn { flex: none; }
-.fb-open { flex: none; }
+.fb-open { display: none; flex: none; }
+.fb-chips { display: none; }
 .fb-chips:empty { display: none; }
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .fb-stack { display: flex; flex-direction: column; gap: var(--s4); }
+
 /* a label always stands BESIDE its control (or is the prefix inside it), never above: a field is a row of its label and its control, the range one label before both dates on one line */
 .fb-form .field, .fb-stack .field { flex-direction: row; align-items: center; gap: var(--s2); }
 .fb-form .field > label, .fb-stack .field > label, .fb-lab { flex: none; padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; }
-.fb-form .field > b-dropdown, .fb-stack .field > b-dropdown { flex: 1 1 auto; min-width: 0; }
+.fb-form .field > b-dropdown, .fb-stack .field > b-dropdown, .fb-form .field > b-date, .fb-stack .field > b-date { flex: 1 1 auto; min-width: 0; }
+.fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
 .fb-range { display: flex; align-items: center; gap: var(--s2); }
 .fb-range-pair { display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; min-width: 0; }
 .fb-range-pair .field { flex: 1 1 0; min-width: 0; }
 .fb-range-pair .input { min-width: 0; width: 100%; }
 .fb-dash { flex: none; color: var(--text-2); }
 
-/* look 1: the pills */
-.fb-pills { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
-.fb-pill { display: inline-flex; align-items: center; border-radius: var(--r-btn); color: var(--text-2); }
-.fb-pill > details { position: relative; }
-.fb-sum { display: inline-flex; align-items: center; gap: 4px; height: var(--bar-h, 36px); padding: 0 var(--s3); border-radius: var(--r-btn); list-style: none; cursor: pointer; font-weight: 500; white-space: nowrap; user-select: none; }
-.fb-sum::-webkit-details-marker { display: none; }
-.fb-sum .icon { width: 14px; height: 14px; }
-.fb-sum:hover { background: var(--accent-soft); color: var(--text); }
-.fb-pill.on, .fb-pill:has(details[open]) { background: var(--key-fill); box-shadow: var(--raised); color: var(--accent-ink); font-weight: 600; }
-.fb-pill.on .fb-sum:hover, .fb-pill:has(details[open]) .fb-sum:hover { background: none; }
-.fb-pill.on .fb-sum { padding-right: var(--s1); }
-.fb-x { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border-radius: var(--r-btn); color: inherit; }
-.fb-x:hover { background: var(--accent-soft); }
-.fb-x .icon { width: 14px; height: 14px; }
-.fb-pop { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 260px; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); font-weight: 400; }
-.fb-pop .btn { align-self: flex-start; }
-@media (max-width: 599px) {
-  .fb-pill > details { position: static; }
-  .fb-pop { left: 0; right: 0; min-width: 0; }
-}
-
-/* look 2 and 3: the button that opens the panel (computer) or the sheet (phone) */
-.fb-2 .fb-open-sheet, .fb-3 .fb-open-sheet { display: none; }
-.fb-2 .fb-open-side { display: inline-flex; }
-@media (max-width: 599px) {
-  .fb-2 .fb-open-side { display: none; }
-  .fb-2 .fb-open-sheet, .fb-3 .fb-open-sheet { display: inline-flex; }
-  .fb-2 .fb-open-sheet > span:not(.list-bar-count), .fb-3 .fb-open-sheet > span:not(.list-bar-count) { display: inline; }
-}
-.fb-chips { display: flex; }
-
-/* look 3: one set-in row of every control */
-.fb-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.fb-row > .field, .fb-row > .fb-range { flex: 1 1 160px; min-width: 0; }
-.fb-row .fb-range { flex-basis: 300px; }
-.fb-row .fb-actions { flex: none; margin-left: auto; }
+/* the open row: every control in one row that wraps */
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.fb-row > .field, .fb-row > .fb-range { flex: 1 1 200px; min-width: 0; }
+.fb-row > .fb-range { flex-basis: 360px; }
+.fb-row > .fb-actions { flex: none; margin-left: auto; }
 .fb-row .check { min-height: var(--input-h, 40px); align-items: center; }
+
+/* a phone: the row is behind the button, the active filters show as chips */
 @media (max-width: 599px) {
-  .fb-3 .fb-row { display: none; }
-  .fb-3 .fb-chips { display: flex; }
+  .fb-row { display: none; }
+  .fb-open { display: inline-flex; }
+  .fb-chips { display: flex; }
+  .fb-chips:empty { display: none; }
+  .fb-open > span:not(.list-bar-count) { display: inline; }
 }
-@media (min-width: 600px) { .fb-3 .fb-chips { display: none; } }
 /* ---- part: Components/FileDrop/FileDrop.css ---- */
 
 

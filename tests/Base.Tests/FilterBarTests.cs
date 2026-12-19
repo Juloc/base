@@ -26,7 +26,7 @@ public class FilterBarTests
     ];
 
     private static FilterBar Bar(int look, FilterItem[] filters, string q = "") =>
-        new("s", "/", filters) { Look = look, SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")], PanelOpen = look == 2 };
+        new("s", "/", filters) { Look = look, SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")] };
 
     [Theory]
     [InlineData(1, "fbar fb-1")]
@@ -58,8 +58,7 @@ public class FilterBarTests
         Assert.Contains("<select class=\"select\" id=\"fb-created\" name=\"created\" multiple", html);
         Assert.Contains("<option value=\"week\">This week</option>", html);
         Assert.Contains("method=\"get\"", html);
-        var chosen = Render(Bar(2, Filters(week: true, to: "2026-12-31")));
-        Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;state=all&amp;created=week&amp;panel=filter\"", Render(Bar(2, Filters(week: true, to: "2026-12-31").Where(f => f.Kind != FilterKind.Range).ToArray())));
+        var chosen = Render(Bar(3, Filters(week: true, to: "2026-12-31")));
         Assert.Contains("Due: Until 2026-12-31", chosen);
         Assert.Contains("Created: This week", chosen);
     }
@@ -80,18 +79,34 @@ public class FilterBarTests
         Assert.True(two.Active);
     }
 
-    [Fact]
-    public void Look_two_writes_the_button_with_the_count_a_sheet_and_the_open_panel_look_one_writes_neither()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Every_style_has_the_same_open_row_the_phones_button_with_the_count_and_a_sheet_and_no_pills_or_panel(int look)
     {
-        var two = Render(Bar(2, Filters(only: true, week: true)));
-        Assert.Contains("fb-open-side", two);
-        Assert.Contains("href=\"#filter-sheet\"", two);
-        Assert.Contains("class=\"list-bar-count\">2<", two);
-        Assert.Contains("class=\"side-panel\"", two);
-        Assert.Contains("name=\"panel\" value=\"filter\"", two);
-        var one = Render(Bar(1, Filters()));
-        Assert.DoesNotContain("side-panel", one);
-        Assert.DoesNotContain("quick-sheet", one);
+        var html = Render(Bar(look, Filters(only: true, week: true)));
+        Assert.Contains("fb-open", html);
+        Assert.Contains("href=\"#filter-sheet\"", html);
+        Assert.Contains("class=\"list-bar-count\">2<", html);
+        Assert.Contains("class=\"fb-row\"", html);
+        Assert.Contains("id=\"fbs-state\"", html);                  // the same controls stand in the sheet
+        Assert.DoesNotContain("fb-pill", html);
+        Assert.DoesNotContain("side-panel", html);
+        Assert.DoesNotContain("panel=filter", html);
+        Assert.DoesNotContain("fb-open-side", html);
+    }
+
+    [Fact]
+    public void The_due_range_is_one_label_before_both_fields_and_no_label_is_stacked()
+    {
+        var html = Render(Bar(1, Filters(from: "2026-12-01")));
+        var at = html.IndexOf("class=\"fb-range\"", StringComparison.Ordinal);
+        var range = html[at..html.IndexOf("class=\"fb-dash\"", at, StringComparison.Ordinal)];
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(range, "field-label"));      // one visible label for the pair
+        Assert.Contains("value=\"2026-12-01\"", range);
+        Assert.Contains("<label class=\"sr-only\" for=\"fb-due_from\">From</label>", range);
+        Assert.Contains("name=\"due_to\"", html);
     }
 
     [Fact]

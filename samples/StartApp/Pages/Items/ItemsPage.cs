@@ -17,12 +17,11 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private string _state = "";             // ?state=all|open|done (the older ?open=1|0 still works)
     private string _dueFrom = "", _dueTo = "";       // ?due_from= ?due_to= (a day, yyyy-mm-dd)
     private bool _onlyDue;                  // ?due=1
-    private bool _panel;                   // ?panel=filter: the side panel of filter look 2 is open
     private string[] _created = [];         // ?created=week&created=month&created=older
     private bool _canWrite;
     private string _here = "/";
     private (string Key, bool Descending) _sort = ("created", true);
-    private int _filterLook = 1;     // ?filter=1|2|3: the look of the filters (temporary, until the owner picks one); 1 is the default
+    private int _filterLook = 1;     // ?filter=1|2|3: the style of the filter row (temporary, until the owner picks one): 1 set-in row, 2 free, 3 card row; 1 is the default
 
     // the columns that sort: the keys are the ones of the service (ReadItems.Sorts); the page asks the table for them and the service whitelists them again
     private static readonly Column<ItemRow>[] Columns =
@@ -44,7 +43,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
         (_dueFrom, var dueFrom) = Day(c.Query("due_from"));
         (_dueTo, var dueTo) = Day(c.Query("due_to"));
         _onlyDue = c.Query("due") == "1";
-        _panel = c.Query("panel") == FilterBar.PanelValue;
         _created = [.. c.QueryAll("created").Where(v => v is "week" or "month" or "older").Distinct()];
         _here = c.Here;
         _filterLook = c.Query("filter") is "2" ? 2 : c.Query("filter") is "3" ? 3 : 1;
@@ -119,7 +117,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             FilterItem.Multi("created", "items.f.created", [new("week", "items.f.created.week", _created.Contains("week")), new("month", "items.f.created.month", _created.Contains("month")), new("older", "items.f.created.older", _created.Contains("older"))]),
         ];
         var bar = new El(Tag.Div,
-            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep, Look = _filterLook, PanelOpen = _panel }).Class("table-bar-head");
+            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep, Look = _filterLook }).Class("table-bar-head");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(next) : null)).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;

@@ -4052,7 +4052,7 @@
     {
       "name": "FilterBar",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
       "ids": [
         "filter-bar"
       ],
@@ -4061,7 +4061,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
         }
       ],
       "variants": [],
@@ -4076,11 +4076,6 @@
         {
           "name": "Look",
           "type": "int",
-          "access": "init"
-        },
-        {
-          "name": "PanelOpen",
-          "type": "bool",
           "access": "init"
         },
         {
@@ -4134,7 +4129,7 @@
     {
       "name": "FilterItem",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
       "ids": [
         "filter-bar"
       ],
@@ -4143,7 +4138,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
         }
       ],
       "variants": [
@@ -4228,7 +4223,7 @@
     {
       "name": "FilterKind",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes.",
+      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
       "ids": [
         "filter-bar"
       ],
@@ -4237,7 +4232,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and a choice (a dropdown), a range of two dates, a yes or no and a list of check boxes."
+          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
         }
       ],
       "variants": [

@@ -61,20 +61,18 @@ public sealed class FilterItem
 }
 
 /// <summary>
-/// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): the search field, a choice, a range of dates, a yes or no and a list of check
-/// boxes, and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without script (PAGE-01); each link (the x of an active filter, Reset) is the
-/// address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/> with a date, <see cref="FormCheck"/>, <see cref="CheckList"/>).
-/// <see cref="Look"/> (temporary, until the owner picks one; class <c>fb-1</c> to <c>fb-3</c>): 1 a raised pill per filter that opens a small dropdown with its control, 2 one "Filter (n)" button that opens a side
-/// panel (a bottom sheet on a phone) with the controls stacked, the active ones as chips under the bar, 3 every control visible in one set-in row (on a phone behind the same button as 2).
+/// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): the search field, then ONE open row of controls (a choice, a range of dates, a
+/// yes or no, several choices in a dropdown with check boxes) and "Apply" and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without script (PAGE-01);
+/// each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/> with a date,
+/// <see cref="FormCheck"/>); every label stands beside its control or as a prefix inside it, never above it. On a phone the row hides behind one "Filter (n)" button that opens a bottom sheet with the same controls, and the
+/// active filters show as chips under the bar. <see cref="Look"/> (temporary, until the owner picks one; class <c>fb-1</c> to <c>fb-3</c>) is the style of the row: 1 a set-in row with white raised controls and the labels
+/// as prefix inside each control, 2 no row: white raised controls on the page with the labels to their left, 3 a white raised card row (the shape of a table row) with set-in controls and the labels as prefix.
 /// </summary>
 /// <param name="labelKey">The name of the bar for a screen reader (a text key).</param>
 /// <param name="path">Where the form asks: the path of the list page.</param>
 /// <param name="filters">The filters, in the order they stand.</param>
 public sealed class FilterBar(string labelKey, string path, FilterItem[] filters) : IComponent
 {
-    /// <summary>The query value that opens the side panel of look 2 (<c>?panel=filter</c>).</summary>
-    public const string PanelValue = "filter";
-
     private const string SheetId = "filter-sheet";
 
     internal string Path => path;
@@ -88,11 +86,8 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     /// <summary>The other parts of the address (a sort, the look) that every link and the form keep.</summary>
     public IReadOnlyList<(string Name, string Value)> Keep { get; init; } = [];
 
-    /// <summary>TEMPORARY: the look, 1 to 3 (see the class); anything else is 1.</summary>
+    /// <summary>TEMPORARY: the style of the row, 1 to 3 (see the class); anything else is 1.</summary>
     public int Look { get; init; } = 1;
-
-    /// <summary>Whether the side panel of look 2 is open (the page's address says so, <c>?panel=filter</c>).</summary>
-    public bool PanelOpen { get; init; }
 
     private int Shape => Look is 2 or 3 ? Look : 1;
 
@@ -147,72 +142,33 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     public void Write(ref Html h)
     {
-        h.Use("c/FilterBar.js");
         h.Open(Tag.Div); h.Class("fbar"u8); h.Class(Shape == 1 ? "fb-1"u8 : Shape == 2 ? "fb-2"u8 : "fb-3"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var (n, v) in Keep) Hidden(ref h, n, v);
-        if (Shape == 2) foreach (var f in filters) foreach (var (n, v) in f.Pairs()) Hidden(ref h, n, v);      // look 2: the bar holds only the search, so a search keeps the filters
         h.Open(Tag.Div); h.Class("fb-top"u8);
         Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
-        if (Shape == 2) OpenButton(ref h, "fb-open-side"u8, Address(more: "panel=" + PanelValue));
-        if (Shape is 2 or 3) OpenButton(ref h, "fb-open-sheet"u8, "#" + SheetId);
+        OpenButton(ref h, "#" + SheetId);
         h.Close(Tag.Div);
-        if (Shape == 1) Pills(ref h);
-        else if (Shape == 3) OpenRow(ref h);
+        OpenRow(ref h);
         h.Close(Tag.Form);
-        if (Shape is 2 or 3)
-        {
-            h.Open(Tag.Div); h.Class("fb-chips"u8); Toolbar.WriteChips(ref h, ActiveChips(ref h)); h.Close(Tag.Div);
-            new BottomSheet(SheetId, "filterbar.title", new Controls(this, "fbs-", false)).Write(ref h);
-            if (Shape == 2 && PanelOpen) new SidePanel(Address(), new Controls(this, "fbp-", true)) { TitleKey = "filterbar.title" }.Write(ref h);
-        }
+        h.Open(Tag.Div); h.Class("fb-chips"u8); Toolbar.WriteChips(ref h, ActiveChips(ref h)); h.Close(Tag.Div);
+        new BottomSheet(SheetId, "filterbar.title", new Controls(this, "fbs-")).Write(ref h);
         h.Close(Tag.Div);
     }
 
-    private void OpenButton(ref Html h, ReadOnlySpan<byte> cls, string href)
+    // the phone's button: "Filter (n)" opens the sheet; on a computer the row is open and the button is hidden
+    private void OpenButton(ref Html h, string href)
     {
         var n = ActiveCount();
-        h.Open(Tag.A); h.Class("btn"u8); h.Class("fb-open"u8); h.Class(cls); h.Set(Attr.Href, href);
+        h.Open(Tag.A); h.Class("btn"u8); h.Class("fb-open"u8); h.Set(Attr.Href, href);
         Icon.Write(ref h, Ic.Sliders);
         h.Open(Tag.Span); h.T("filterbar.title"); h.Close(Tag.Span);
         if (n > 0) { h.Open(Tag.Span); h.Class("list-bar-count"u8); h.Number(n); h.Close(Tag.Span); }
         h.Close(Tag.A);
     }
 
-    // look 1: a pill per filter; an active one is a raised white pill with its value and an x, an inactive one is plain text like a side menu item; the pill opens a small dropdown (a details element: no script needed)
-    private void Pills(ref Html h)
-    {
-        h.Open(Tag.Div); h.Class("fb-pills"u8); h.Set(Attr.Role, "group");
-        foreach (var f in filters)
-        {
-            var active = f.Active;
-            h.Gap(); h.Open(Tag.Span); h.Class("fb-pill"u8); if (active) h.Class("on"u8);
-            h.Open(Tag.Details); h.Set(Attr.NameOf, "fb-pop");
-            h.Open(Tag.Summary); h.Class("fb-sum"u8);
-            h.Open(Tag.Span); if (active) h.Text(Words(ref h, f)); else h.T(f.LabelKey); h.Close(Tag.Span);
-            Icon.Write(ref h, Ic.Down);
-            h.Close(Tag.Summary);
-            h.Open(Tag.Div); h.Class("fb-pop"u8);
-            Control(ref h, f, "fb-");
-            Button.Primary("filterbar.apply").Write(ref h);
-            h.Close(Tag.Div);
-            h.Close(Tag.Details);
-            if (active)
-            {
-                var words = Words(ref h, f);
-                h.Open(Tag.A); h.Class("fb-x"u8); h.Set(Attr.Href, Address(f));
-                Icon.Write(ref h, Ic.X);
-                h.Open(Tag.Span); h.Class("sr-only"u8); h.T("toolbar.remove", "name", words); h.Close(Tag.Span);
-                h.Close(Tag.A);
-            }
-            h.Close(Tag.Span);
-        }
-        Reset(ref h);
-        h.Close(Tag.Div);
-    }
-
-    // look 3: every control in one row, set in; it wraps; on a phone the row is hidden and the same controls are in the sheet
+    // the open row: every control in one row that wraps; on a phone the row is hidden and the same controls are in the sheet
     private void OpenRow(ref Html h)
     {
         h.Open(Tag.Div); h.Class("fb-row"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "filterbar.title");
@@ -261,15 +217,14 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         }
     }
 
-    // the controls stacked as a form: in the side panel and in the sheet (own form: the bar's form holds the search, which is kept as a hidden field)
-    private sealed class Controls(FilterBar bar, string prefix, bool panel) : IComponent
+    // the controls stacked as a form in the phone's sheet (own form: the bar's form holds the search, which is kept as a hidden field)
+    private sealed class Controls(FilterBar bar, string prefix) : IComponent
     {
         public void Write(ref Html h)
         {
             Form.Begin(ref h, bar.Path, "fb-stack", get: true);
             foreach (var (n, v) in bar.Keep) Hidden(ref h, n, v);
             if (bar.SearchValue.Length > 0) Hidden(ref h, bar.SearchName, bar.SearchValue);
-            if (panel) Hidden(ref h, "panel", PanelValue);
             foreach (var f in bar.Filters) Control(ref h, f, prefix);
             h.Open(Tag.Div); h.Class("fb-actions"u8);
             Button.Primary("filterbar.apply").Write(ref h);
