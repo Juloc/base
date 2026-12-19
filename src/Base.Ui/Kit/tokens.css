@@ -206,6 +206,9 @@
   --r-btn: 999px;                /* buttons, chips, segmented choices, tags and the phone pill: fully round, or the look's button radius */
   --r-field: calc(16px * var(--r-k));               /* fields and dropdown buttons */
   --r-row: calc(14px * var(--r-k));                 /* row buttons */
+  --hl-r: var(--r-btn);          /* every highlight background (hover, focus, pressed, selected, current, marked) is fully round: a pill, or a circle on a square key */
+  --hl-inset: 6px;               /* the room between a highlight and the edge of the menu, list or sheet it lies in */
+  --hl-gap: 4px;                 /* the room between two neighbouring highlights: they never touch */
 
   /* ---- sizes ---- */
   --touch: 44px;                 /* the smallest target for a finger (MOBILE-01) */

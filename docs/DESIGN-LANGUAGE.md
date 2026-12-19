@@ -35,6 +35,7 @@ Rules:
 
 - **Rest, hover, pressed, focus, disabled, error** use the material, never a new one. Hover changes nothing visible on a touch screen and at most the fill on a pointer.
 - **Focus** on a field keeps the set-in look and adds only a thin border in the accent; on a key it is `:focus-visible` with a clear outline. **Error** is the same thin border in the danger colour with the soft danger fill. No ring, no glow around a field.
+- **Every highlight background is fully round (pill or circle) and inset; neighbours keep a gap (`--hl-gap`), never touching.** This holds for hover, focus, pressed, selected, current and marked: a menu, dropdown or sheet item is a pill (`--hl-r`) inset by `--hl-inset` from its container and separated from the next by `--hl-gap`; an icon-only key is a circle; a calendar day is a circle, a range is one pill-shaped band per week row with room around its end keys.
 - **Disabled** fades the whole part (one token of opacity in the kit's one disabled rule) and takes no press.
 - **Busy** keeps the size of the part; the label is replaced by a spinner.
 
