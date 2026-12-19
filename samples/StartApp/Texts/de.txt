@@ -129,3 +129,6 @@ cal.add = Eintrag für diesen Tag anlegen
 items.details = Angaben
 items.entry = Eintrag
 items.no_files = Noch keine Datei
+overview.chart_visits = Besuche je Monat und Kanal
+overview.chart_share = Anteil der Besuche je Kanal
+overview.chart_trend = Verlauf je Kanal

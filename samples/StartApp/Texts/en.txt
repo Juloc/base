@@ -129,3 +129,6 @@ cal.add = Add an entry for this day
 items.details = Details
 items.entry = Entry
 items.no_files = No file yet
+overview.chart_visits = Visits by month and channel
+overview.chart_share = Share of visits by channel
+overview.chart_trend = Trend by channel

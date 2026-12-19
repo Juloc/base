@@ -60,6 +60,21 @@ public static class ChartMath
         return 4 * 10 * e;
     }
 
+    /// <summary>
+    /// The top of the scale with air above the highest value: <see cref="NiceMax"/> of the value plus 8 %, so the tallest bar or line never touches the top edge of the plot.
+    /// </summary>
+    public static double TopWithRoom(double value, bool whole) => NiceMax(value * 1.08, whole);
+
+    /// <summary>
+    /// Which points of a line or area chart get an axis label: from the first, at one even step, so the labels are evenly spaced (12 points: every 3rd; 7 points: every 2nd), at most <see cref="Chart.MaxLabels"/>.
+    /// </summary>
+    public static int[] AxisIndices(int n)
+    {
+        if (n <= 1) return n == 1 ? [0] : [];
+        var step = (n - 1 + Chart.MaxLabels - 2) / (Chart.MaxLabels - 1);
+        return Enumerable.Range(0, (n - 1) / step + 1).Select(k => k * step).ToArray();
+    }
+
     private static readonly double[] Steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
     /// <summary>
@@ -226,7 +241,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         var stacked = Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
         var lines = Kind == ChartKind.Lines;
         for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (!stacked) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
-        var top = ChartMath.NiceMax(topSum, whole);
+        var top = ChartMath.TopWithRoom(topSum, whole);
 
         h.Use("c/Chart.js");
         h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8); h.Set(Attr.Id, id);
@@ -250,15 +265,19 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         if (Kind == ChartKind.Donut) { WriteDonut(ref h, format, n); Select?.Write(ref h); h.Close(Tag.Figure); return; }
 
         // the legend: what each colour is (plain text; with script the keys become buttons that hide a layer, data-k ties a key to its layer)
-        h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
-        for (var s = 0; s < series.Count; s++)
+        // (a selector whose chips pick the series is the legend: the keys are then not written twice)
+        if (Select is not ChartSelect { PicksSeries: true })
         {
-            h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
-            h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
-            series[s].WriteName(ref h);
-            h.Close(Tag.Span);
+            h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
+            for (var s = 0; s < series.Count; s++)
+            {
+                h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
+                series[s].WriteName(ref h);
+                h.Close(Tag.Span);
+            }
+            h.Close(Tag.Div);
         }
-        h.Close(Tag.Div);
 
         var summaryId = id + "-summary";
         h.Open(Tag.P); h.Class("sr-only"u8); h.Set(Attr.Id, summaryId);
@@ -306,14 +325,14 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         }
         else
         {
-            var count = Math.Min(n, MaxLabels);
-            for (var k = 0; k < count; k++)
+            var at = ChartMath.AxisIndices(n);
+            for (var k = 0; k < at.Length; k++)
             {
-                var i = count == 1 ? 0 : (int)Math.Round((double)k * (n - 1) / (count - 1));
+                var i = at[k];
                 h.Open(Tag.Span);
                 h.Class("ch-x-" + (n == 1 ? 50 : (int)Math.Round((double)i / (n - 1) * 100)));
-                if (count > 1) { if (k == 0) h.Class("first"u8); else if (k == count - 1) h.Class("last"u8); }      // one label stands in the middle
-                if (count == MaxLabels && k % 2 == 1) h.Class("ch-opt"u8);
+                if (at.Length > 1) { if (k == 0) h.Class("first"u8); else if (i == n - 1) h.Class("last"u8); }      // one label stands in the middle
+                if (at.Length > 3 && k % 2 == 1) h.Class("ch-opt"u8);                                               // a phone drops every second one: still even
                 h.Text(points[i].Label);
                 h.Close(Tag.Span);
             }

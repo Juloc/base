@@ -4624,8 +4624,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 
 /* ---------- the data selector under a chart (ChartSelect): a set-in track, a white raised key on the chosen part ---------- */
 .ch-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: var(--s3); }
-.ch-seg-set { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); max-width: 100%; }
-.ch-opt-k { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 999px; color: var(--text-2); font: 600 var(--text-xs, 13px)/1 var(--font); text-decoration: none; white-space: nowrap; }
+.ch-seg-set { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 22px; background: var(--set-in-fill-deep); box-shadow: var(--set-in); max-width: 100%; }
+.ch-opt-k { gap: 6px; display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 999px; color: var(--text-2); font: 600 var(--text-xs, 13px)/1 var(--font); text-decoration: none; white-space: nowrap; }
 @media (hover: hover) { .ch-opt-k:hover { color: var(--text); } }
 .ch-opt-k.on { background: var(--key-fill); box-shadow: var(--raised-small); color: var(--text); }
 .ch-opt-k:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
