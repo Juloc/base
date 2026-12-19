@@ -31,7 +31,7 @@ public sealed class ChartSelect(IReadOnlyList<ChartChoice> range, IReadOnlyList<
         h.Open(Tag.Nav); h.Class("ch-seg-set"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var c in choices)
         {
-            h.Open(Tag.A); h.Class("ch-opt-k"u8); h.Set(Attr.Href, c.Href); if (c.On) { h.Class("on"u8); h.Set(Attr.AriaCurrent, "true"); }
+            h.Open(Tag.A); h.Class("ch-opt-k"u8); if (c.On) h.Class("on"u8); h.Set(Attr.Href, c.Href); if (c.On) h.Set(Attr.AriaCurrent, "true");
             if (c.Colour is >= 0 and <= 9) { h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class("ch-s" + c.Colour); h.Close(Tag.I); }
             PartWords.Put(ref h, c.LabelKey, c.Label);
             h.Close(Tag.A);

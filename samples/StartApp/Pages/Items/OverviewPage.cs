@@ -1,13 +1,14 @@
 using System.Globalization;
 using Base.Core;
 using Base.Ui;
+using Base.Web.Catalogue;
 using Base.Web.Files;
 
 namespace StartApp.Items;
 
 /// <summary>
 /// TEMPLATE: the overview of an app (docs/GUIDE.md, "Page templates"). Numbers first (each leads to the list as it shows them), then, side by side on a wide screen and one under the other on a phone
-/// (<c>columns</c>), the last eight weeks as a chart, the latest entries as rows that lead to their page, and a tile that leads to the files. Two reads, both the person's own: <see cref="ReadOverview"/>
+/// (<c>columns</c>), three charts with sample data and their selectors, the latest entries as rows that lead to their page, and a tile that leads to the files. Two reads, both the person's own: <see cref="ReadOverview"/>
 /// (one statement) and <see cref="ReadItems"/> with a small limit (the same service as the list: nothing counted twice). To copy: replace the entries by what the app keeps, keep the shape.
 /// Nothing here is slow enough for a <see cref="Deferred"/>; a number that is (a sum over a million rows) moves into a <see cref="Part"/> like <see cref="ItemCountsPart"/>.
 /// </summary>
@@ -17,10 +18,12 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     private const int LatestShown = 6;
 
     private Overview _overview = new(0, 0, 0, 0, []);
+    private Func<string, string?> _query = _ => null;
     private IReadOnlyList<ItemRow> _latest = [];
 
     public override async ValueTask Load(PageContext c)
     {
+        _query = k => c.Query(k);
         var overview = await c.Run(read, default);
         if (!overview.Ok) { c.Fail(overview.Error!); return; }
         _overview = overview.Value;
@@ -37,15 +40,15 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
             new NumberBox(Ic.Plus, _overview.NewThisWeek, "overview.new_week"),
             new NumberBox(Ic.List, _overview.All, "items.filter.all", "/")));
 
-    /// <summary>Done at the bottom, open above it: the layers are the two states of the entries made in a week. Whole numbers only, so the scale reads 0, 1, 2 and never 1.5.</summary>
-    private IComponent Weeks()
+    /// <summary>
+    /// Three charts with sample data (12 months, 30 days or 7 days, five series, from the base's <see cref="ChartSample"/>): stacked bars, a donut and lines, each with its data selector under it (range and series as links; with script the chart is swapped in place).
+    /// An app draws its own numbers here; the page reads the choice with <see cref="ChartPick"/> and gives it to the chart.
+    /// </summary>
+    private IComponent ChartCard(string id, string titleKey, ChartKind kind, int height)
     {
-        var points = _overview.Weeks.Select(w => new ChartPoint("", [w.Done, w.Open])
-        {
-            TitleKey = "overview.week_of",
-            Day = w.Start,
-        }).ToArray();
-        return new Chart("overview-weeks", [ChartSeries.Keyed("items.state.done", 1, "ok"), ChartSeries.Keyed("items.state.open", 0)], points) { TitleKey = "overview.weeks", Height = 130 };
+        var pick = ChartPick.Read(id, _query, ChartSample.Names.Count);
+        var points = ChartSample.Points(pick.Range, pick.Active, ChartSample.Today);
+        return new Chart(id, ChartSample.Series(pick.Active), points) { TitleKey = titleKey, Kind = kind, Height = height, Select = pick.Select("/overview", null, ChartSample.Names) };
     }
 
     private IComponent Latest()
@@ -66,7 +69,9 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
         // a grid (decision 425): the numbers and the chart in the left column, the latest entries as high as both beside them, the link tile over the whole row
         page.Add(Numbers());
         page.Add(Latest());
-        page.Add(Weeks());
+        page.Add(ChartCard("overview-visits", "overview.chart_visits", ChartKind.BarsStacked, 240));
+        page.Add(ChartCard("overview-share", "overview.chart_share", ChartKind.Donut, 220));
+        page.Add(ChartCard("overview-trend", "overview.chart_trend", ChartKind.Lines, 240));
         page.Add(FilesTile());
     }
 }
