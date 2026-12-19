@@ -48,4 +48,24 @@ public class ChartLookFixTests
         Assert.DoesNotContain(">8,000<", html);
     }
 
+    [Theory]
+    [InlineData(12, new[] { 0, 3, 6, 9 })]
+    [InlineData(7, new[] { 0, 2, 4, 6 })]
+    [InlineData(30, new[] { 0, 8, 16, 24 })]
+    [InlineData(5, new[] { 0, 1, 2, 3, 4 })]
+    [InlineData(1, new[] { 0 })]
+    public void Axis_labels_sit_at_an_even_step(int n, int[] expected)
+    {
+        var got = ChartMath.AxisIndices(n);
+        Assert.Equal(expected, got);
+        for (var k = 2; k < got.Length; k++) Assert.Equal(got[1] - got[0], got[k] - got[k - 1]);
+    }
+
+    [Fact]
+    public void The_axis_of_a_line_chart_of_twelve_months_labels_every_third_point()
+    {
+        var html = Render(new Chart("e", [new("A"), new("B")], Points(12)) { Kind = ChartKind.Lines });
+        foreach (var l in new[] { "P0", "P3", "P6", "P9" }) Assert.Contains(">" + l + "<", html.Substring(html.IndexOf("ch-axis", StringComparison.Ordinal)));
+        Assert.DoesNotContain("<span class=\"ch-x-100 last\">P11", html);
+    }
 }
