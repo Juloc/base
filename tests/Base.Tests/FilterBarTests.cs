@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>The filter bar: every link keeps the other parts of the address, each kind of filter writes its control and its address, and the start app's list answers each filter.</summary>
 public class FilterBarTests
 {
-    private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
+    private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("datepicker.any", "any"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
         ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.reset", "Reset"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
         ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"));
 
@@ -115,15 +115,18 @@ public class FilterBarTests
     }
 
     [Fact]
-    public void The_due_range_is_one_label_before_both_fields_and_no_label_is_stacked()
+    public void The_due_range_is_one_label_above_ONE_range_field_with_the_two_ISO_names()
     {
         var html = Render(Bar(Filters(from: "2026-12-01")));
-        var at = html.IndexOf("class=\"fb-range\"", StringComparison.Ordinal);
-        var range = html[at..html.IndexOf("class=\"fb-dash\"", at, StringComparison.Ordinal)];
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(range, "field-label"));      // one visible label for the pair
+        var at = html.IndexOf("<b-date class=\"bd\" data-icons", StringComparison.Ordinal);
+        var range = html[(at - 120)..html.IndexOf("</b-date>", at, StringComparison.Ordinal)];
+        Assert.Contains("data-range", range);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(range, "<label"));          // one visible label for the whole field
+        Assert.Contains("name=\"due_from\"", range);
+        Assert.Contains("name=\"due_to\"", range);
         Assert.Contains("value=\"2026-12-01\"", range);
-        Assert.Contains("<label class=\"sr-only\" for=\"fb-due_from\">From</label>", range);
-        Assert.Contains("name=\"due_to\"", html);
+        Assert.Contains("type=\"date\"", range);                    // without script the two native date fields stay
+        Assert.DoesNotContain("fb-range-pair", html);
     }
 
     [Fact]

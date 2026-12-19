@@ -5,7 +5,7 @@ namespace Base.Tests;
 /// <summary>The date picker (<c>b-date</c> over a real <c>input type=date</c>): the ISO value and the name stay in the input, the words come from the page's texts, the script is used; a date field of the page without the picker does not exist.</summary>
 public class DatePickerTests
 {
-    private static TextSet Texts => HtmlWriterTests.Texts(("d", "Due"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"), ("ph", "From"));
+    private static TextSet Texts => HtmlWriterTests.Texts(("d", "Due"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"), ("datepicker.any", "any"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"), ("ph", "From"));
 
     private static string Render(IComponent c, out IReadOnlyList<string> uses)
     {
@@ -38,5 +38,18 @@ public class DatePickerTests
         var text = Render(new FormControl("n", "d", FormState.Empty, ControlKind.Number), out var uses);
         Assert.DoesNotContain("b-date", text);
         Assert.DoesNotContain("c/DatePicker.js", uses);
+    }
+
+    [Fact]
+    public void A_range_is_one_picker_around_two_real_date_inputs_with_their_ISO_names_and_the_word_any()
+    {
+        var html = Render(new DateRange("due_from", "due_to", "d", "2026-12-01", "2026-12-30"), out var uses);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<b-date "));
+        Assert.Contains("data-range", html);
+        Assert.Contains("data-empty=\"any\"", html);
+        Assert.Contains("name=\"due_from\" type=\"date\" value=\"2026-12-01\"", html);
+        Assert.Contains("name=\"due_to\" type=\"date\" value=\"2026-12-30\"", html);
+        Assert.Contains("for=\"f-due_from\"", html);
+        Assert.Contains("c/DatePicker.js", uses);
     }
 }

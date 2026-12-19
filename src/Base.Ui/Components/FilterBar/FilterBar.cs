@@ -194,15 +194,8 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name }.Write(ref h);
                 break;
             case FilterKind.Range:
-                // one label above both fields, the fields side by side: "Due" over "[from] – [to]" (the two fields have their own names for a screen reader and say From and To when empty)
-                h.Open(Tag.Div); h.Class("fb-range"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, f.LabelKey);
-                h.Open(Tag.Span); h.Class("field-label"u8); h.Class("fb-lab"u8); h.T(f.LabelKey); h.Close(Tag.Span);
-                h.Open(Tag.Div); h.Class("fb-range-pair"u8);
-                new FormControl(f.Name, "filterbar.range_from", FormState.Empty, ControlKind.Date, 0, f.Value).Id(prefix + f.Name).LabelHidden().Write(ref h);
-                h.Open(Tag.Span); h.Class("fb-dash"u8); h.Set(Attr.AriaHidden, "true"); h.Text("–"); h.Close(Tag.Span);
-                new FormControl(f.Name2, "filterbar.range_to", FormState.Empty, ControlKind.Date, 0, f.Value2).Id(prefix + f.Name2).LabelHidden().Write(ref h);
-                h.Close(Tag.Div);
-                h.Close(Tag.Div);
+                // ONE field with ONE calendar (DateRange): "Due" above "[any]"; it writes the two names of the address (due_from, due_to) as ISO days; without script two date fields
+                new DateRange(f.Name, f.Name2, f.LabelKey, f.Value, f.Value2) { Id = prefix + f.Name }.Write(ref h);
                 break;
             case FilterKind.Toggle:
                 new FormCheck(f.Name, f.LabelKey, FormState.Empty, f.On).Write(ref h);

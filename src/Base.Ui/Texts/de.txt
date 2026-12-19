@@ -115,6 +115,7 @@ datepicker.prev = Voriger Monat
 datepicker.next = Nächster Monat
 datepicker.clear = Leeren
 datepicker.empty = Datum wählen
+datepicker.any = beliebig
 table.select = Auswählen
 table.done = Fertig
 table.selected = {n} ausgewählt

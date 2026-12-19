@@ -258,17 +258,8 @@ public sealed class FormControl : IComponent
         FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
     }
 
-    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataPrev = Attr.Data("prev"), DataNext = Attr.Data("next"), DataClear = Attr.Data("clear"), DataEmpty = Attr.Data("empty");
-
     /// <summary>The date picker of the base (<c>b-date</c>, <c>DatePicker.js</c>): with script it shows the day in the page's language with a calendar and keeps the ISO value in this input; without script the native field works.</summary>
-    private void DatePickerOpen(ref Html h)
-    {
-        h.Use("c/DatePicker.js");
-        h.Open(Tag.BDate); h.Class("bd"u8); h.Set(DataIcons, h.Icons.File);
-        if (h.Icons.Filled) h.Set(DataPack, "filled");
-        h.AttrT(DataPrev, "datepicker.prev"); h.AttrT(DataNext, "datepicker.next"); h.AttrT(DataClear, "datepicker.clear");
-        h.AttrT(DataEmpty, _placeholderKey ?? "datepicker.empty");
-    }
+    private void DatePickerOpen(ref Html h) => DateRange.OpenPicker(ref h, _placeholderKey ?? "datepicker.empty", false);
 
     private void Common(ref Html h, string? error, bool focus)
     {

@@ -10,4 +10,9 @@ b-date { display: block; position: relative; }
 .bd-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .bd-title { flex: 1 1 auto; text-align: center; font: 700 var(--text-m)/1.3 var(--font); text-transform: capitalize; }
 .bd-foot { display: flex; justify-content: flex-end; }
+/* a range: the two native fields stand side by side until the script makes them one field; with script the button is the one field */
+b-date[data-range] { display: flex; align-items: center; gap: var(--s2); }
+b-date[data-range] > .input { flex: 1 1 0; min-width: 0; }
+b-date[data-range] > .bd-button { flex: 1 1 auto; }
+.bd-dash { flex: none; color: var(--text-2); }
 @media (max-width: 599px) { .bd-pop { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); } }
