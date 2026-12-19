@@ -3,7 +3,10 @@
  * plain text for the rest (as the side menu's items). */
 .fbar { display: contents; }
 .fb-form { display: flex; flex-direction: column; gap: var(--s2); }
-.t-explorer .table-bar .list-bar.fb-form { flex: 1 1 100%; max-width: none; }
+.t-explorer .table-bar .fb-form { flex: 1 1 100%; min-width: 0; }
+.fb-top { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.fb-top > .list-bar-search { flex: 1 1 auto; max-width: 320px; }
+.fb-top > .btn { flex: none; }
 .fb-open { flex: none; }
 .fb-chips:empty { display: none; }
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
@@ -47,6 +50,7 @@
 .fb-row > .field, .fb-row > .fb-range { flex: 1 1 160px; min-width: 0; }
 .fb-row .fb-range { flex-basis: 300px; }
 .fb-row .fb-actions { flex: none; margin-left: auto; }
+.fb-row .field > [role="group"] { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
 .fb-row .check { min-height: var(--input-h, 40px); align-items: center; }
 @media (max-width: 599px) {
   .fb-3 .fb-row { display: none; }

@@ -149,11 +149,11 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     {
         h.Use("c/FilterBar.js");
         h.Open(Tag.Div); h.Class("fbar"u8); h.Class(Shape == 1 ? "fb-1"u8 : Shape == 2 ? "fb-2"u8 : "fb-3"u8);
-        Form.Begin(ref h, path, "list-bar fb-form", get: true);
+        Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var (n, v) in Keep) Hidden(ref h, n, v);
         if (Shape == 2) foreach (var f in filters) foreach (var (n, v) in f.Pairs()) Hidden(ref h, n, v);      // look 2: the bar holds only the search, so a search keeps the filters
-        h.Open(Tag.Div); h.Class("list-bar-row"u8);
+        h.Open(Tag.Div); h.Class("fb-top"u8);
         Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
         if (Shape == 2) OpenButton(ref h, "fb-open-side"u8, Address(more: "panel=" + PanelValue));
         if (Shape is 2 or 3) OpenButton(ref h, "fb-open-sheet"u8, "#" + SheetId);
