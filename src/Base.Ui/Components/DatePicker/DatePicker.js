@@ -98,16 +98,16 @@ class BDate extends HTMLElement {
     const head = h('tr', {}, [0, 1, 2, 3, 4, 5, 6].map((i) => h('th', { scope: 'col', text: weekday.format(addDays(new Date(Date.UTC(2024, 0, 1)), i)) })));
     const last = new Date(Date.UTC(view.getUTCFullYear(), view.getUTCMonth() + 1, 0)).getUTCDate();
     const weeks = Math.ceil((lead + last) / 7), focusIso = toIso(this.#focus);
-    const rows = [];
+    const rows = [], min = this.#input.getAttribute('min'), max = this.#input.getAttribute('max');
     for (let w = 0; w < weeks; w++) {
       const cells = [];
       for (let i = 0; i < 7; i++) {
         const day = addDays(start, w * 7 + i), iso = toIso(day), inMonth = day.getUTCMonth() === view.getUTCMonth();
         const isChosen = chosen && toIso(chosen) === iso, isToday = toIso(now) === iso;
-        const label = dayFormat().format(day);
+        const label = dayFormat().format(day), off = !!((min && iso < min) || (max && iso > max));       // min and max of the input (ISO text compares like dates)
         const button = h('button', {
           class: 'mg-day', type: 'button', 'data-iso': iso, tabindex: iso === focusIso ? '0' : '-1', 'aria-label': label,
-          'aria-pressed': isChosen ? 'true' : 'false', 'aria-current': isToday ? 'date' : null,
+          'aria-pressed': isChosen ? 'true' : 'false', 'aria-current': isToday ? 'date' : null, disabled: off,
         }, h('span', { class: 'mg-num', text: String(day.getUTCDate()) }));
         cells.push(h('td', { class: 'mg-cell' + (inMonth ? '' : ' out') + (isToday ? ' today' : '') + (isChosen ? ' sel' : '') }, button));
       }

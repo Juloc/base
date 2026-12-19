@@ -16,7 +16,7 @@ public partial class ComponentTests
     private static TextSet T(params (string, string)[] more) => HtmlWriterTests.Texts([
         ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("t.hint", "A hint"), ("t.empty", "Nothing"), ("t.label", "Label"), ("t.q", "Delete {name}?"),
         ("table.actions", "Actions"), ("bar.actions", "Actions"), ("common.back", "Back"), ("common.close", "Close"), ("common.cancel", "Cancel"), ("common.next", "Next"),
-        ("color.app", "App colour"), ("color.custom", "Own colour"), ("toast.region", "Messages"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."), .. more]);
+        ("color.app", "App colour"), ("color.custom", "Own colour"), ("toast.region", "Messages"), ("form.error.required", "Please fill this in."), ("form.error.invalid", "Not valid."), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"), .. more]);
 
     private static string Render(HtmlWriterTests.Write write, params (string, string)[] more) => HtmlWriterTests.Render(write, T(more));
 

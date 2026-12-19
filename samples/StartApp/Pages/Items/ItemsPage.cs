@@ -86,7 +86,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private IComponent LookSwitch() =>
         new El(Tag.Div, new Chips("items.look.filter", LookChip(1), LookChip(2), LookChip(3)) { ShowLabel = true }).Class("cluster");
 
-    private Chip LookChip(int n) => new(Address(null, true, n), "items.look." + n.ToString(System.Globalization.CultureInfo.InvariantCulture), On: _filterLook == n);
+    private Chip LookChip(int n) => new(Address(null, true, n), n switch { 2 => "items.look.2", 3 => "items.look.3", _ => "items.look.1" }, On: _filterLook == n);
 
     private string EmptyText() { if (_canWrite) return "items.empty.text"; return "items.empty.read_only"; }
 

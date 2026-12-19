@@ -4332,6 +4332,7 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .mgrid.pick .mg-cell.sel .mg-day { background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-accent-small); }
 .mgrid.pick .mg-cell.sel .mg-num { color: inherit; font-weight: 700; }
 @media (max-width: 599px) { .mgrid.pick .mg-day { min-height: 44px; border-radius: var(--r-s); } }
+.mgrid.pick .mg-day:disabled { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
 /* ---- part: Components/Files/Files.css ---- */
 
 
