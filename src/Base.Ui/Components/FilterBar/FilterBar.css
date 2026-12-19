@@ -23,6 +23,7 @@
 .fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 90px; }
 .fb-filters > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
 .fb-row .check { min-height: var(--input-h); }
+.fb-form .check input:not(:checked)::before { background: var(--key-fill); box-shadow: var(--raised); }     /* like the other controls: white and raised on the page (the set-in box is hardly seen on a dark page) */
 .fb-filters > .fb-actions { margin-left: auto; }
 .btn.fb-open { display: none; flex: none; }
 
