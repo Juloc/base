@@ -250,15 +250,19 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         if (Kind == ChartKind.Donut) { WriteDonut(ref h, format, n); Select?.Write(ref h); h.Close(Tag.Figure); return; }
 
         // the legend: what each colour is (plain text; with script the keys become buttons that hide a layer, data-k ties a key to its layer)
-        h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
-        for (var s = 0; s < series.Count; s++)
+        // (a selector whose chips pick the series is the legend: the keys are then not written twice)
+        if (Select is not ChartSelect { PicksSeries: true })
         {
-            h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
-            h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
-            series[s].WriteName(ref h);
-            h.Close(Tag.Span);
+            h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
+            for (var s = 0; s < series.Count; s++)
+            {
+                h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
+                series[s].WriteName(ref h);
+                h.Close(Tag.Span);
+            }
+            h.Close(Tag.Div);
         }
-        h.Close(Tag.Div);
 
         var summaryId = id + "-summary";
         h.Open(Tag.P); h.Class("sr-only"u8); h.Set(Attr.Id, summaryId);
