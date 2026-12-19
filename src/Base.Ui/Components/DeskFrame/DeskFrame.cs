@@ -324,7 +324,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>The search at the left of the taskbar, next to the start button (decision 817): a key with the word; it opens the panel of the search when the page has one (decision 398), else the start popover, whose first line is the search field.</summary>
     private void WriteLead(ref Html h)
     {
-        h.Open(Tag.Button); h.Class("d-sk"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchAt is null ? StartId : SearchPanel.Id);
+        h.Open(Tag.Button); h.Class("d-sk"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, SearchAt is null ? StartId : SearchPanel.Id); h.AttrT(Attr.AriaLabel, SearchAt is null ? "desk.search" : "search.title");
         if (SearchAt is not null) h.AttrT(Attr.Title, "desk.search_key");
         Icon.Write(ref h, Ic.Search);
         h.Open(Tag.Span); h.T(SearchAt is null ? "desk.search" : "search.title"); h.Close(Tag.Span);

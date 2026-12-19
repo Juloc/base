@@ -31,7 +31,7 @@
 .d-strokes:has(i.on:nth-child(4)) i.on { width: 7px; }
 .d-strokes:has(i.on:nth-child(5)) i.on { width: 5px; }
 .d-kn { position: absolute; top: 1px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--r-full); background: var(--accent-fill); color: var(--on-accent); font: 650 10px/1 var(--font); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .d-strokes i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .d-dock .d-strokes i { transition: none; } }
 
 /* while a drag runs nothing is selected and no ghost picture of a link starts (Drag.js) */
 .drag-on, .drag-on * { user-select: none; -webkit-user-select: none; cursor: grabbing; }

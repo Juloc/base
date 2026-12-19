@@ -3266,6 +3266,11 @@
           "name": "Live",
           "type": "bool",
           "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [

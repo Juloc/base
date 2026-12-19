@@ -108,8 +108,7 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .d-win { position: relative; display: flex; flex-direction: column; min-height: 200px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-2), 0 24px 50px -28px var(--sh-1); }
 .d-win.focus { box-shadow: var(--lift-3), var(--g-edge); }
 .d-work > .d-win.focus { z-index: 8; }
-.d-work > .d-win.st-max, .d-snap.max { left: 0; top: 0; width: 100%; height: 100%; }
-.d-work > .d-win.st-max, .d-work > .d-win.fs { border-radius: 0; }
+.d-work > .d-win.st-max, .d-snap.max { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }
 .d-work > .d-win.st-left, .d-snap.left { left: 0; top: 0; width: 50%; height: 100%; }
 .d-work > .d-win.st-right, .d-snap.right { left: 50%; top: 0; width: 50%; height: 100%; }
 .d-work > .d-win.st-tl, .d-snap.tl { left: 0; top: 0; width: 50%; height: 50%; }
@@ -122,7 +121,7 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .d-work > .d-win.st-l23, .d-snap.l23 { left: 0; top: 0; width: 66.667%; height: 100%; }
 .d-work > .d-win.st-r23, .d-snap.r23 { left: 33.333%; top: 0; width: 66.667%; height: 100%; }
 /* true full screen (Desk.js): the window covers the whole screen, the taskbar too; the browser's own full screen is asked for as well */
-.d-work > .d-win.fs { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; }
+.d-work > .d-win.fs { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 40; border-radius: 0; }
 .d-desk.has-fs .d-dock { visibility: hidden; }
 .d-win.st-min { display: none; }
 /* motion (Desk.js): a window glides into a snap place, to full size and back, and fades and shrinks to the taskbar and back; while it is dragged it moves by translate and is not eased. None under reduced motion. */
@@ -167,7 +166,6 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-win.live:not(.focus) > .d-wbody::after { content: ""; position: absolute; inset: 0; }     /* the first press on a window behind brings it to the front, not into the program */
 .d-snap { display: none; position: absolute; z-index: 15; pointer-events: none; border-radius: 14px; background: color-mix(in oklab, var(--accent-fill) 22%, transparent); box-shadow: var(--g-edge); }
 .d-snap:is(.max, .left, .right, .tl, .tr, .bl, .br, .third1, .third2, .third3, .l23, .r23) { display: block; }      /* the preview is the box the window will have: the same rules as .st-* above, no gap */
-.d-snap.max { border-radius: 0; }
 /* the picker of snap layouts under the maximise button (Desk.js): halves, thirds and quarters as small diagrams, each zone a button */
 .d-snaps { position: absolute; z-index: 21; display: grid; grid-template-columns: repeat(3, 64px); gap: var(--s2); padding: var(--s2); border-radius: 14px; background: var(--g, var(--surface-1)); box-shadow: var(--lift-3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .d-snaps[hidden] { display: none; }
@@ -179,8 +177,8 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-sl.onetwo { grid-template-columns: 1fr 2fr; }
 .d-sl.full { grid-template-columns: 1fr; }
 .d-sl > button { padding: 0; border: 0; border-radius: 4px; background: var(--surface-3); cursor: pointer; touch-action: manipulation; }
-.d-sl > button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
-.d-sl > button:hover, .d-sl > button:focus-visible { background: var(--accent-fill); outline: none; }
+.d-sl > button:hover { background: var(--accent-fill); }
+.d-sl > button:focus-visible { background: var(--accent-fill); outline: 2px solid var(--accent-ink); outline-offset: 1px; }
 /* the steps of 5 %: a class per step, because a page may not write a style (SEC-02) */
 .wx-0 { --wx: 0%; } .wx-5 { --wx: 5%; } .wx-10 { --wx: 10%; } .wx-15 { --wx: 15%; } .wx-20 { --wx: 20%; }
 .wx-25 { --wx: 25%; } .wx-30 { --wx: 30%; } .wx-35 { --wx: 35%; } .wx-40 { --wx: 40%; } .wx-45 { --wx: 45%; }
@@ -231,8 +229,8 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-calt th { padding: 2px 0 6px; color: var(--text-2); font-weight: 500; }
 .d-calt td { height: 30px; font-variant-numeric: tabular-nums; }
 .d-calt td.today { border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
-@media (max-width: 1100px) { .d-sk > span { display: none; } .d-sk { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: var(--r-s); } }
-@media (max-width: 599px) { .d-cal { display: none; } }
+@media (max-width: 1100px) { .d-dock .d-sk > span { display: none; } .d-dock .d-sk { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: var(--r-s); } }
+@media (max-width: 599px) { .d-notices .d-cal { display: none; } }
 /* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
 .d-wlist { position: absolute; z-index: 24; bottom: 62px; display: grid; gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
 .d-wlist[hidden] { display: none; }

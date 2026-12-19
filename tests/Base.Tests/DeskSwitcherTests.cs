@@ -76,8 +76,8 @@ public class DeskSwitcherTests
     {
         var script = Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "Switch.js");
         Assert.Contains("customElements.define('b-switch'", script);
-        // the keys: Alt with Tab and, because a browser never gets Alt+Tab from the system, with the key above Tab (Backquote), released by Alt; Escape cancels; the overview has its own key
-        foreach (var part in new[] { "'Tab'", "'Backquote'", "'Alt'", "'Escape'", "'KeyO'", "keyup", "pointerdown", "pointermove", "pointerup", "pointercancel", "data-frame", "data-switch" }) Assert.Contains(part, script);
+        // the keys: Alt with the key above Tab (Backquote), released by Alt (Alt+Tab is never taken, decision 821); Escape cancels; the overview has its own key
+        foreach (var part in new[] { "'Backquote'", "'Alt'", "'Escape'", "'KeyO'", "keyup", "pointerdown", "pointermove", "pointerup", "pointercancel", "data-frame", "data-switch" }) Assert.Contains(part, script);
         foreach (var bad in new[] { "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "new Function", "fetch(", "localStorage", "sessionStorage", "document.cookie", "XMLHttpRequest" }) Assert.DoesNotContain(bad, script);
     }
 
