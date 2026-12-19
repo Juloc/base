@@ -25,12 +25,12 @@
 .btn.fb-open { display: none; flex: none; }
 
 /* the range: one label "Due" above both fields, the two fields side by side with a dash; each is as wide as a day ("19.12.2026") and the calendar icon need */
-.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 272px; max-width: 360px; }
+.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 266px; max-width: 360px; }
 .fb-range-pair { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-range-pair .field { flex: 1 1 0; min-width: 0; }
 .fb-range-pair .input, .fb-range-pair b-date { min-width: 0; width: 100%; }
 .fb-dash { flex: none; color: var(--text-2); }
-.fb-range .bd-button { padding-inline: var(--s1); gap: 0; }
+.fb-form .fb-range .bd-button { padding-inline: var(--s1); gap: 0; }
 
 /* the controls are white and raised on the page; the search and the buttons have the height of the fields */
 .fb-form :is(.dd-button, .bd-button), .fb-stack :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; padding-inline: var(--s3); }
