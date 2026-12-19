@@ -14,6 +14,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private ItemList _list = new(new Page<ItemRow>([], null), false);
     private string _query = "";
     private bool? _openParam;
+    private bool _cards;     // ?rows=cards: the rows as small cards (Table.CardRows); the default is the quiet look with hairlines
     private bool _canWrite;
     private string _here = "/";
     private (string Key, bool Descending) _sort = ("created", true);
@@ -34,6 +35,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
         _query = (c.Query("q") ?? "").Trim();
         if (_query.Length > 100) _query = _query[..100];
         _openParam = c.QueryFlag("open");
+        _cards = c.Query("rows") == "cards";
         _here = c.Here;
         _sort = TableSort.Parse(c.Query("sort"), c.Query("dir"), ReadItems.Sorts, "created", true);       // a column the list does not offer is the default
         var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _openParam, _sort.Key, !_sort.Descending));
@@ -42,12 +44,13 @@ public sealed class ItemsPage(ReadItems readList) : Page
     }
 
     /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
-    private string Address(bool? open, string? after, bool withSort = true)
+    private string Address(bool? open, string? after, bool withSort = true, bool? cards = null)
     {
         var parts = new List<string>(5);
         if (_query.Length > 0) parts.Add("q=" + Uri.EscapeDataString(_query));
         if (open is { } o) parts.Add("open=" + (o ? "1" : "0"));
         if (withSort && !_sort.Equals(("created", true))) parts.Add("sort=" + _sort.Key + "&dir=" + (_sort.Descending ? "desc" : "asc"));
+        if (cards ?? _cards) parts.Add("rows=cards");
         if (after is not null) parts.Add("after=" + after);
         return parts.Count == 0 ? "/" : "?" + string.Join('&', parts);
     }
@@ -77,10 +80,12 @@ public sealed class ItemsPage(ReadItems readList) : Page
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
         if (_openParam is { } p) keep.Add(("open", p ? "1" : "0"));
+        if (_cards) keep.Add(("rows", "cards"));
         if (!_sort.Equals(("created", true))) { keep.Add(("sort", _sort.Key)); keep.Add(("dir", _sort.Descending ? "desc" : "asc")); }
         var bar = new El(Tag.Div,
             new Toolbar("items.search", "/") { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep },
-            new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly))).Class("table-bar-head");
+            new Chips("items.filter", new Chip(Address(false, null), "items.filter.all", On: !_list.OpenOnly), new Chip(Address(true, null), "items.filter.open", On: _list.OpenOnly)),
+            new Chips("items.rows", new Chip(Address(_openParam, null, cards: false), "items.rows.quiet", On: !_cards), new Chip(Address(_openParam, null, cards: true), "items.rows.cards", On: _cards))).Class("table-bar-head");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(_openParam, next) : null)).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;
@@ -88,6 +93,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
         {
             LabelKey = "items.title",
             Explorer = true,
+            CardRows = _cards,
             Key = "items",
             Head = bar,
             KeepHeadWhenEmpty = filtered,

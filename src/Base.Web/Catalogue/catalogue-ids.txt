@@ -131,6 +131,7 @@ table-as-a-tree
 table-with-a-line-of-its-own-on-a-phone
 table-with-a-long-first-line
 table-with-a-switch
+table-with-card-rows
 table-with-detail
 table-with-groups
 table-with-row-keys

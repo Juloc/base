@@ -8868,6 +8868,7 @@
         "table-with-detail",
         "table-with-a-switch",
         "explorer-table",
+        "table-with-card-rows",
         "state-empty"
       ],
       "entries": [
@@ -8914,6 +8915,12 @@
           "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…"
         },
         {
+          "id": "table-with-card-rows",
+          "title": "Table with card rows",
+          "group": "Lists",
+          "purpose": "CardRows = true: every row is a small raised card with an even gap, its check box and actions inside the card, also at 375 px."
+        },
+        {
           "id": "state-empty",
           "title": "State empty",
           "group": "Messages",
@@ -8943,6 +8950,11 @@
         {
           "name": "Active",
           "type": "TableActive<TRow>",
+          "access": "init"
+        },
+        {
+          "name": "CardRows",
+          "type": "bool",
           "access": "init"
         },
         {

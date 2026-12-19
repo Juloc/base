@@ -121,6 +121,27 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Table with card rows", "CardRows = true: every row is a small raised card with an even gap, its check box and actions inside the card, also at 375 px. Without it an explorer is quiet: a light hairline between rows, no tint, a soft hover.", typeof(Table<>))]
+    private static IComponent TableCardRowsExample()
+    {
+        // show
+        Column<Route>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)) { Link = static (ref Html h, Route r) => h.SetUrl(Attr.Href, "/base/catalog#", r.Id) },
+            new("catalog.p7d.table.target", static (ref Html h, Route r) => { h.Open(Tag.Code); h.Text(r.Target); h.Close(Tag.Code); }),
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => StateTag.Write(ref h, StateOf(r), r.On ? "catalog.p7d.table.online" : "catalog.p7d.table.off")) { From = ColumnFrom.M, State = true },
+        ];
+        return new Table<Route>(Plain, columns, "catalog.empty.title")
+        {
+            LabelKey = "catalog.p7d.table.label",
+            Explorer = true,
+            CardRows = true,
+            Selection = new TableSelection<Route>(Here, "route", static (ref Html h, Route r) => h.SetValue(Attr.Value, r.Id), new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)),
+            Actions = static (ref Html h, Route r) => RowAction.Link(ref h, "/base/catalog#", r.Id, "", "common.edit", Ic.Edit),
+        };
+        // end
+    }
+
     [Example("Lists", "Table with tinted rows", "Every second row is tinted with the quiet fill instead of a line between rows; Variant = ListVariant.Table (or Dense) on the table, or the app's default Look.Lists. On a phone each row is two lines, and a column that is not needed there drops out (PhoneHide; From = ColumnFrom.M shows a column only on a wide panel).", typeof(ListVariant))]
     private static IComponent TableZebraExample()
     {
