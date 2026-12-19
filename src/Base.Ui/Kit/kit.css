@@ -2266,13 +2266,14 @@ b-table { display: block; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
 .t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
 @container t-table (min-width: 640px) {
-  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s2); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
-  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-s); }
-  .t-explorer .table.rich th { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--set-in-fill-deep); box-shadow: var(--set-in); height: 40px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
+  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
+  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
+  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--surface); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
+  .t-explorer .table.rich th { position: relative; height: 44px; padding: 0 12px; background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; }
-  .t-explorer .table.rich :is(th, td).c-sel { width: 40px; padding: 0 0 0 14px; }
+  .t-explorer .table.rich :is(th, td).c-sel { width: 58px; padding: 0 0 0 var(--s4); }     /* the 26 px box stands 16 px from the card's edge, with 16 px before the title */
   .t-explorer .table.rich :is(th, td).c-act { width: 92px; padding: 0 8px 0 0; }
   .t-explorer .table.rich :is(th, td).c-active { width: 84px; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
@@ -2281,10 +2282,6 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: var(--t-h); }
-  .t-explorer .table.rich th:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
-  .t-explorer .table.rich th:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; }
-  .t-explorer .table.rich tr.t-row:hover > td { background: var(--surface-1); }
-  .t-explorer .table.rich tr.t-row:is(.opened, .selected) > td { background: var(--accent-soft); }
   .t-explorer .table.rich tr.t-row.off > td { color: var(--text-3); }
   /* the check boxes are always there (the "Select" button is for a phone); the box is the kit's own set-in box with the accent raised when chosen */
   b-table.t-explorer.has-select :is(th, td).c-sel { display: table-cell; }
@@ -2311,8 +2308,6 @@ b-table { display: block; }
   .t-explorer .table-bar { padding: var(--s3) var(--s3) var(--s1); }
   .t-explorer .table-bar .list-bar { flex-basis: 100%; max-width: none; }
   .t-explorer .t-grip { display: none; }
-  .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
-  .t-explorer .table.rich tr.t-row:hover { background: var(--surface-1); }
   .t-explorer .table-foot { padding-inline: var(--s4); }
 }
 
@@ -2408,7 +2403,7 @@ b-table { display: block; }
 @container t-table (max-width: 639px) {
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
   .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
-  .t-explorer .table.rich tr.t-row { border-top: 1px solid var(--hair-2); border-radius: 0; margin: 0 var(--s2); padding-inline: var(--s2); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
+  .t-explorer .table.rich tr.t-row { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-top: 0; border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; }
   .t-explorer .table.rich tr.t-row > td.c-sel { grid-area: 1 / 1; }
   .t-explorer .table.rich tr.t-row > td.c-title { grid-area: 1 / 3; }
   .t-explorer .table.rich tr.t-row > td.c-act, .t-explorer .table.rich tr.t-row .t-acts { display: contents; }
@@ -2434,27 +2429,30 @@ b-table { display: block; }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
 :root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
 
-/* ---------- Rows of an explorer table (owner, 19 Dec): QUIET by default, CARDS as an option (Table.CardRows, class t-cards) ----------
- * Quiet: no tint on every second row, no card per row, a light hairline (--hair-2) between rows, an airy row (--t-h), a soft hover; the set-in header strip stays.
- * Cards: every row is a small RAISED card (--key-fill on --raised) with an even gap; the check box, the actions and the "⋮" are cells of the card; the gap and the padding of the panel keep the shadows from being clipped. */
+/* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and three looks of the header (Table.HeadLook, class t-head-2 | t-head-3; the default is the strip) ----------
+ * Every row is ONE small RAISED card (--key-fill on --raised, carried by the row, never by a cell) with rounded ends and an even gap; the padding of the panel keeps the shadow from being clipped. The check box, the actions and the "⋮" are cells of the card.
+ * Head 1: a taller (44 px) SET-IN strip, bigger semibold labels. Head 2: the same strip, each label a small RAISED white key standing in it. Head 3: no strip, the bigger labels stand as plain text above the cards, in the columns. */
 @container t-table (min-width: 640px) {
-  .t-explorer .table.rich tr.t-row > td { border-bottom: 1px solid var(--hair-2); }
-  .t-explorer .table.rich tbody > tr.t-row:last-child > td { border-bottom-color: transparent; }
-  .t-explorer.t-cards .table-wrap { padding: 0 var(--s3) var(--s3); }
-  .t-explorer.t-cards .table.rich { border-spacing: 0 var(--s2); }
-  .t-explorer.t-cards .table.rich tr.t-row > td { border-bottom: 0; background: var(--key-fill); box-shadow: var(--raised); clip-path: inset(-20px 0); }     /* the shadow of a cell must not lay over its neighbour: only the card's two ends may bleed sideways */
-  .t-explorer.t-cards .table.rich tr.t-row > td:first-child { border-radius: var(--r-m) 0 0 var(--r-m); clip-path: inset(-20px 0 -20px -20px); }
-  .t-explorer.t-cards .table.rich tr.t-row > td:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; clip-path: inset(-20px -20px -20px 0); }
-  .t-explorer.t-cards .table.rich tr.t-row:hover > td { background: var(--surface-1); }
-  .t-explorer.t-cards .table.rich tr.t-row:is(.opened, .selected) > td { background: var(--accent-soft); }
+  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
+  .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
+  .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
+  .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+  .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
+  .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
+  .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px 0 -9px -9px; }     /* the box is centred in its cell (the 44 px target hangs 9 px over the 26 px box) */
+  .t-explorer .t-hl { display: inline-flex; align-items: center; max-width: 100%; }
+  .t-explorer.t-head-2 .table.rich th { height: 48px; }
+  .t-explorer.t-head-2 .t-hl { height: 32px; padding: 0 var(--s3); border-radius: var(--r-s); background: var(--key-fill); box-shadow: var(--raised-neutral); font-size: var(--text-s); }
+  .t-explorer.t-head-2 .table.rich th:first-child { padding-left: var(--s2); }
+  .t-explorer.t-head-2 .table.rich th.c-sel { padding-left: var(--s4); }
+  .t-explorer.t-head-3 .table.rich thead tr { background: none; box-shadow: none; }
+  .t-explorer.t-head-3 .table.rich th { height: 36px; }
 }
 @container t-table (max-width: 639px) {
-  .t-explorer .table.rich tbody > tr.t-row:first-child { border-top-color: transparent; }
-  .t-explorer.t-cards .table.rich tbody { padding: var(--s2) var(--s3) var(--s1); }
-  .t-explorer.t-cards .table.rich tr.t-row { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-top: 0; border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
-  .t-explorer.t-cards .table.rich tr.t-row:hover { background: var(--key-fill); }
-  .t-explorer.t-cards .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
+  .t-explorer .table.rich tbody { padding: var(--s2) var(--s3) var(--s1); }
 }
+.t-explorer .table.rich tr.t-row:hover { background: var(--surface-1); }
+.t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
 /* ---- part: Components/Timeline/Timeline.css ---- */
 
 

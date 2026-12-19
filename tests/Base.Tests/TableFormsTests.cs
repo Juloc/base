@@ -79,8 +79,8 @@ public class TableFormsTests
         var html = Render(new Table<R>(new TableGroups<R>(groups), columns, "t.empty") { Explorer = true });
 
         Assert.Contains("<b-table class=\"panel table-panel t-explorer\" data-resize=\"Resize\" data-cols=\"Columns\"", html);
-        Assert.Contains("<th data-col=\"1\" scope=\"col\">More</th>", html);
-        Assert.Contains("<th class=\"t-hid\" data-col=\"2\" scope=\"col\">Name</th>", html);
+        Assert.Contains("<th data-col=\"1\" scope=\"col\"><span class=\"t-hl\">More</span></th>", html);
+        Assert.Contains("<th class=\"t-hid\" data-col=\"2\" scope=\"col\"><span class=\"t-hl\">Name</span></th>", html);
         Assert.Equal(2, Count(html, "<td class=\"c-col m-hide t-hid\">yalpha|<td class=\"c-col m-hide t-hid\">ybeta"));
         Assert.Contains("<td class=\"c-gname\" colspan=\"2\">", html);       // three columns, one hidden
         Assert.DoesNotContain("<span>yalpha", html);                                  // not in the phone row's second line

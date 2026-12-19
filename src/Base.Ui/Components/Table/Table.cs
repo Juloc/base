@@ -279,16 +279,16 @@ public sealed class Table<TRow> : IComponent
     public string? LabelKey { get; init; }
 
     /// <summary>
-    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows with a light hairline between them (no tint, no card; <see cref="CardRows"/> makes them cards), a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
+    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows as small raised cards (one card per row), a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
     /// foot, and on a phone two-line rows. It is the same table, so groups, selection and row actions all work in it.
     /// </summary>
     public bool Explorer { get; init; }
 
     /// <summary>
-    /// Card rows (an explorer's option): every row is a small raised card with an even gap, its check box, actions and "⋮" inside the card; at 375 px too. Without it the rows are quiet: no card, a light hairline between
-    /// the rows, a soft hover (the default look of an explorer).
+    /// The look of an explorer's header row (owner, 19 Dec): <see cref="TableHead.Strip"/> (default, a taller set-in strip with bigger labels), <see cref="TableHead.Keys"/> (the same strip, each label a small raised key) or
+    /// <see cref="TableHead.Plain"/> (no strip, bigger labels above the cards). The rows are always cards, one raised card per row.
     /// </summary>
-    public bool CardRows { get; init; }
+    public TableHead HeadLook { get; init; } = TableHead.Strip;
 
     /// <summary>Sorting by the header (see <see cref="TableSort"/>): a column with a <see cref="Column{TRow}.SortKey"/> becomes a link. The page sorts the rows (its service asks for the key and the way); the table only draws.</summary>
     public TableSort? Sort { get; init; }
@@ -383,7 +383,7 @@ public sealed class Table<TRow> : IComponent
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
         if (Explorer) h.Class("t-explorer"u8);
-        if (CardRows) h.Class("t-cards"u8);
+        if (Explorer && HeadLook == TableHead.Keys) h.Class("t-head-2"u8); else if (Explorer && HeadLook == TableHead.Plain) h.Class("t-head-3"u8);
         if (rowLink) h.Class("rowlink"u8);
         if (Detail is not null) h.Class("has-folds"u8);
         if (ShowActionsOnPhone || (RowMenu is null && Actions is not null && HasNewTabLink(columns))) h.Class("t-showq"u8);
@@ -433,11 +433,12 @@ public sealed class Table<TRow> : IComponent
                 h.Set(Attr.Scope, "col");
                 if (current) h.Set(AriaSort, sort.Descending ? "descending" : "ascending");
                 // a plain link: the list again, in the order of this column (the other way when it is the column in order now)
+                if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
                 h.Open(Tag.A); h.Class("t-sort"u8); h.Set(Attr.Href, SortHref(sort, sortKey, current && !sort.Descending ? "desc" : "asc"));
                 h.T(col.HeaderKey); Icon.Write(ref h, Ic.Down);
-                h.Close(Tag.A);
+                h.Close(Tag.A); if (Explorer) h.Close(Tag.Span);
             }
-            else { h.Set(Attr.Scope, "col"); h.T(col.HeaderKey); }
+            else { h.Set(Attr.Scope, "col"); if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); } h.T(col.HeaderKey); if (Explorer) h.Close(Tag.Span); }
             h.Close(Tag.Th);
         }
         if (hasActs)
@@ -751,6 +752,9 @@ public sealed class Table<TRow> : IComponent
 /// is the filled tick box, where <c>Main</c> is the empty one; on a wide screen it is a quiet icon button. Added in the B2 draft; the other three keep their numbers.
 /// </summary>
 public enum RowKind { Main, Quiet, Danger, Done }
+
+/// <summary>The look of an explorer table's header row (<see cref="Table{TRow}.HeadLook"/>): a set-in strip, a strip with a raised key per label, or plain labels with no strip.</summary>
+public enum TableHead { Strip, Keys, Plain }
 
 /// <summary>
 /// The small buttons of a row (<c>btn sm</c>), written straight into the action cell: a link to another page, or a small form that posts. The address is made of a fixed start, the id of the row and a

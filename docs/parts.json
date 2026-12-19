@@ -9119,7 +9119,7 @@
           "id": "table-with-card-rows",
           "title": "Table with card rows",
           "group": "Lists",
-          "purpose": "CardRows = true: every row is a small raised card with an even gap, its check box and actions inside the card, also at 375 px."
+          "purpose": "The rows of an explorer are small raised cards with an even gap, their check box and actions inside the card, also at 375 px."
         },
         {
           "id": "state-empty",
@@ -9138,6 +9138,14 @@
             "Table",
             "Tiles"
           ]
+        },
+        {
+          "enum": "TableHead",
+          "values": [
+            "Strip",
+            "Keys",
+            "Plain"
+          ]
         }
       ],
       "factories": [],
@@ -9151,11 +9159,6 @@
         {
           "name": "Active",
           "type": "TableActive<TRow>",
-          "access": "init"
-        },
-        {
-          "name": "CardRows",
-          "type": "bool",
           "access": "init"
         },
         {
@@ -9191,6 +9194,11 @@
         {
           "name": "Head",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "HeadLook",
+          "type": "TableHead",
           "access": "init"
         },
         {
