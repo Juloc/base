@@ -46,6 +46,15 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void The_bar_is_a_get_form_with_an_apply_button_for_no_script_for_no_script()
+    {
+        var html = Render(Bar(Filters()));
+        Assert.Contains("method=\"get\"", html);
+        Assert.Contains("type=\"submit\"", html);      // without script the form still has its button
+        Assert.Contains("fb-reset", html);
+    }
+
+    [Fact]
     public void An_active_filter_shows_its_value_and_an_x_that_drops_only_it_and_keeps_the_rest()
     {
         var html = Render(Bar(Filters(state: "open", from: "2026-12-01", only: true), q: "a b"));
