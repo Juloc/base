@@ -80,7 +80,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         }
         if (SelectName is not null)
         {
-            h.Open(Tag.Input); h.Class("media-pick"u8); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
+            h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
             h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
         }
         if (Heart is { } heart) WriteHeart(ref h, heart);
