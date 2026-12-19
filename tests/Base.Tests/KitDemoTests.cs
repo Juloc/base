@@ -65,8 +65,10 @@ public class KitDemoTests
         await using var db = await TestDb.CreateAsync(migrate: false);
         await using var kit = await StartAppKit.StartAsync(db);
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
-        var response = await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token));
-        var catalogue = await StartAppKit.Html(response);
+        // the catalogue is one page per group (decision 816); the demo holds them all, so it reads every group page
+        var catalogue = "";
+        foreach (var group in Catalogue.Groups)
+            catalogue += await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?group=" + Catalogue.GroupSlug(group), viewer.Token)));
         var demos = Demos(catalogue);
         var titles = Titles(catalogue);
         foreach (var id in Examples) Assert.True(demos.ContainsKey(id), "the catalogue has no example '" + id + "'");

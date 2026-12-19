@@ -5,6 +5,7 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.66 (on dev; the release will be 2.0.1)
+- **The developer catalogue is one page per group (decision 816):** `/base/catalog?group=<slug>` shows one group of examples (`/base/catalog` the first, "Frame"); the bar of groups links to the group pages and the budget is the largest group page's (220 kB, was 610 kB for all); `?only=` and `#c-<id>` are unchanged, and the single view's way back leads to the group page. `Kit/demo.html` still holds every example.
 
 - **A green night tags the base and lifts every app (decision 815, tooling only):** `scripts/night-tag.sh` tags the night's head once its own run is green too, sets VERSION on and runs `scripts/lift-apps.sh`; `--hotfix [--only owner/repo]` tags dev's head the same day for a fix an app waits for. docs/DEVELOPMENT.md says when.
 - **Breaking for an app with a type of its own named `ItemHead`, `ListPage`, `ItemPage`, `ListBody`, `FormDialog`, `FormPage`, `HeadField` or `SettingsLayout`:** these are new public types in `Base.Ui`, so a file that imports both namespaces no longer compiles (CS0104). Name the app's own one in full (`Todo.Components.ItemHead`), give it an alias (`using ItemHead = Todo.Components.ItemHead;`), or move to the base's part.
