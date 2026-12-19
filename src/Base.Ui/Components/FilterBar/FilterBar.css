@@ -11,9 +11,15 @@
 .fb-chips:empty { display: none; }
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .fb-stack { display: flex; flex-direction: column; gap: var(--s4); }
-.fb-range { display: flex; flex-direction: column; gap: 6px; }
-.fb-range-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s2); }
+/* a label always stands BESIDE its control (or is the prefix inside it), never above: a field is a row of its label and its control, the range one label before both dates on one line */
+.fb-form .field, .fb-stack .field { flex-direction: row; align-items: center; gap: var(--s2); }
+.fb-form .field > label, .fb-stack .field > label, .fb-lab { flex: none; padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; }
+.fb-form .field > b-dropdown, .fb-stack .field > b-dropdown { flex: 1 1 auto; min-width: 0; }
+.fb-range { display: flex; align-items: center; gap: var(--s2); }
+.fb-range-pair { display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; min-width: 0; }
+.fb-range-pair .field { flex: 1 1 0; min-width: 0; }
 .fb-range-pair .input { min-width: 0; width: 100%; }
+.fb-dash { flex: none; color: var(--text-2); }
 
 /* look 1: the pills */
 .fb-pills { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
@@ -51,7 +57,6 @@
 .fb-row > .field, .fb-row > .fb-range { flex: 1 1 160px; min-width: 0; }
 .fb-row .fb-range { flex-basis: 300px; }
 .fb-row .fb-actions { flex: none; margin-left: auto; }
-.fb-row .field > [role="group"] { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
 .fb-row .check { min-height: var(--input-h, 40px); align-items: center; }
 @media (max-width: 599px) {
   .fb-3 .fb-row { display: none; }
