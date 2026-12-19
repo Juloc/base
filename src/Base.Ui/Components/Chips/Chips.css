@@ -7,3 +7,7 @@
 .chips.wdays:not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Chips.Wrap: the row wraps onto more lines on a phone too, instead of the scrolling row every .chips is below 600 px (ItemBar.css); a chip is as wide as its words, never wider than the row ---- */
+.chips.wraps:not(.start-chips) { flex-wrap: wrap; overflow: visible; }
+.chips.wraps:not(.start-chips) > * { flex: 0 1 auto; max-width: 100%; }
