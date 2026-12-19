@@ -2587,7 +2587,7 @@
           "id": "date--month-and-time-fields--and-a-choice-of-three",
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
-          "purpose": "The browser's own pickers in the look of a field: a date, a month and a time of day (ControlKind.Date, Month, Time), so a phone shows its wheel and a desktop i…"
+          "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
         }
       ],
       "variants": [
@@ -4549,7 +4549,7 @@
           "id": "date--month-and-time-fields--and-a-choice-of-three",
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
-          "purpose": "The browser's own pickers in the look of a field: a date, a month and a time of day (ControlKind.Date, Month, Time), so a phone shows its wheel and a desktop i…"
+          "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
         }
       ],
       "variants": [
@@ -10642,7 +10642,7 @@
     {
       "name": "TriState",
       "folder": "src/Base.Ui/Components/KitParts2",
-      "purpose": "The browser's own pickers in the look of a field: a date, a month and a time of day (ControlKind.Date, Month, Time), so a phone shows its wheel and a desktop i…",
+      "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time).",
       "ids": [
         "date--month-and-time-fields--and-a-choice-of-three"
       ],
@@ -10651,7 +10651,7 @@
           "id": "date--month-and-time-fields--and-a-choice-of-three",
           "title": "Date, month and time fields, and a choice of three",
           "group": "Forms",
-          "purpose": "The browser's own pickers in the look of a field: a date, a month and a time of day (ControlKind.Date, Month, Time), so a phone shows its wheel and a desktop i…"
+          "purpose": "A date, a month and a time of day (ControlKind.Date, Month, Time)."
         }
       ],
       "variants": [],

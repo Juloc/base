@@ -1,0 +1,13 @@
+/* ---------- DatePicker.css ---------- */
+/* The date picker (<b-date> around a real <input type="date">): the field shows the day as a button in the look of a field (set in, like every field) with a calendar icon; the calendar is the dropdown's own
+ * list (.dd-list: raised, floating, a sheet from below on a phone) with the month grid of MonthGrid (.mgrid.pick, MonthGrid.css). Only tokens and the materials. */
+b-date { display: block; position: relative; }
+.bd-button { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: var(--input-h); text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.bd-button .icon { flex: none; width: 18px; height: 18px; color: var(--text-2); }
+.bd-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bd-value.none { color: var(--text-2); }
+.bd-pop { padding: var(--s3); gap: var(--s2); }
+.bd-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.bd-title { flex: 1 1 auto; text-align: center; font: 700 var(--text-m)/1.3 var(--font); text-transform: capitalize; }
+.bd-foot { display: flex; justify-content: flex-end; }
+@media (max-width: 599px) { .bd-pop { padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); } }

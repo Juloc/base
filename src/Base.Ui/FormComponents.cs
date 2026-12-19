@@ -229,6 +229,7 @@ public sealed class FormControl : IComponent
         {
             if (_kind == ControlKind.Search) { h.Open(Tag.Div); h.Class("search"u8); Icon.Write(ref h, Ic.Search); }
             if (_reveal) { h.Use("kit.js"); h.Open(Tag.Div); h.Class("input-group"u8); h.Class("pw"u8); }
+            if (_kind == ControlKind.Date) DatePickerOpen(ref h);
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
             h.Set(Attr.Id, _id); h.Set(Attr.NameOf, _name);
             h.Set(Attr.Type, _kind switch { ControlKind.Password => "password", ControlKind.Number => "number", ControlKind.Date => "date", ControlKind.Month => "month", ControlKind.Time => "time", ControlKind.Search => "search", _ => "text" });
@@ -244,6 +245,7 @@ public sealed class FormControl : IComponent
                 foreach (var v in _suggestions) { h.Open(Tag.Option); h.Set(Attr.Value, v); h.Close(Tag.Option); }
                 h.Close(Tag.Datalist);
             }
+            if (_kind == ControlKind.Date) h.Close(Tag.BDate);
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
             if (_reveal)
             {
@@ -254,6 +256,18 @@ public sealed class FormControl : IComponent
             }
         }
         FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
+    }
+
+    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataPrev = Attr.Data("prev"), DataNext = Attr.Data("next"), DataClear = Attr.Data("clear"), DataEmpty = Attr.Data("empty");
+
+    /// <summary>The date picker of the base (<c>b-date</c>, <c>DatePicker.js</c>): with script it shows the day in the page's language with a calendar and keeps the ISO value in this input; without script the native field works.</summary>
+    private void DatePickerOpen(ref Html h)
+    {
+        h.Use("c/DatePicker.js");
+        h.Open(Tag.BDate); h.Class("bd"u8); h.Set(DataIcons, h.Icons.File);
+        if (h.Icons.Filled) h.Set(DataPack, "filled");
+        h.AttrT(DataPrev, "datepicker.prev"); h.AttrT(DataNext, "datepicker.next"); h.AttrT(DataClear, "datepicker.clear");
+        h.AttrT(DataEmpty, _placeholderKey ?? "datepicker.empty");
     }
 
     private void Common(ref Html h, string? error, bool focus)

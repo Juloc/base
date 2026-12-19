@@ -33,3 +33,16 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
   .mg-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--on-accent-soft); font: 700 var(--text-label)/1 var(--font); font-variant-numeric: tabular-nums; }
   .mg-cell.today .mg-num { margin: 0; align-self: auto; }
 }
+
+/* the month grid as a PICKER (DatePicker.js builds it on the page with these classes): small round keys, no chips; today is a soft tile, the chosen day the accent key */
+.mgrid.pick { border-spacing: 2px; }
+.mgrid.pick th { padding-inline: 2px; text-align: center; letter-spacing: 0; text-transform: none; }
+.mgrid.pick .mg-day { width: 100%; min-height: 40px; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--r-s); background: transparent; font: inherit; cursor: pointer; }
+.mgrid.pick .mg-day:hover { background: var(--accent-soft); }
+.mgrid.pick .mg-day:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+.mgrid.pick .mg-cell.out .mg-day { color: var(--text-3); }
+.mgrid.pick .mg-cell.today .mg-day { background: var(--accent-soft); color: var(--on-accent-soft); }
+.mgrid.pick .mg-cell.today .mg-num { display: inline; min-width: 0; height: auto; margin: 0; padding: 0; background: none; color: inherit; font-weight: 700; }
+.mgrid.pick .mg-cell.sel .mg-day { background: var(--accent); color: var(--on-accent); box-shadow: var(--raised-accent-small); }
+.mgrid.pick .mg-cell.sel .mg-num { color: inherit; font-weight: 700; }
+@media (max-width: 599px) { .mgrid.pick .mg-day { min-height: 44px; border-radius: var(--r-s); } }
