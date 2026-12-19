@@ -284,6 +284,9 @@ public sealed class Table<TRow> : IComponent
     /// </summary>
     public bool Explorer { get; init; }
 
+    /// <summary>TEMPORARY (the owner picks one, 19 Dec): the look of an explorer's rows and header on a wide screen, written as the class <c>tl-1</c> to <c>tl-3</c>: 1 header as a set-in row, 2 header as a raised row in the accent colour, 3 header as a big white raised row. 0 (default): the card with the set-in strip.</summary>
+    public int TableLook { get; init; }
+
     /// <summary>Sorting by the header (see <see cref="TableSort"/>): a column with a <see cref="Column{TRow}.SortKey"/> becomes a link. The page sorts the rows (its service asks for the key and the way); the table only draws.</summary>
     public TableSort? Sort { get; init; }
 
@@ -330,6 +333,8 @@ public sealed class Table<TRow> : IComponent
 
     private static ReadOnlySpan<byte> FromClass(ColumnFrom from) => from switch { ColumnFrom.M => "t-from-m"u8, ColumnFrom.L => "t-from-l"u8, ColumnFrom.Xl => "t-from-xl"u8, _ => default };
 
+    private void WriteLook(ref Html h) { if (TableLook == 1) h.Class("tl-1"u8); else if (TableLook == 2) h.Class("tl-2"u8); else if (TableLook == 3) h.Class("tl-3"u8); }
+
     public void Write(ref Html h)
     {
         if (_groups is null ? _rows.Count == 0 : _groups.Count == 0)
@@ -337,7 +342,7 @@ public sealed class Table<TRow> : IComponent
             // a search or filter that finds nothing keeps its bar (the search and the chips), so it can be changed or cleared (A01, round 2b); a table that is empty without a bar shows only the empty state
             if (Explorer && Head is not null && KeepHeadWhenEmpty)
             {
-                h.Open(Tag.Div); h.Class("panel"u8); h.Class("table-panel"u8); h.Class("t-explorer"u8);
+                h.Open(Tag.Div); h.Class("panel"u8); h.Class("table-panel"u8); h.Class("t-explorer"u8); WriteLook(ref h);
                 h.Open(Tag.Div); h.Class("table-bar"u8); Head.Write(ref h); h.Close(Tag.Div);
                 (Empty ?? new EmptyState(Ic.Inbox, emptyKey)).Write(ref h);
                 h.Close(Tag.Div);
@@ -376,7 +381,7 @@ public sealed class Table<TRow> : IComponent
         if (Panel is not null) h.Use("c/SidePanel.js");
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
-        if (Explorer) h.Class("t-explorer"u8);
+        if (Explorer) { h.Class("t-explorer"u8); WriteLook(ref h); }
         if (rowLink) h.Class("rowlink"u8);
         if (Detail is not null) h.Class("has-folds"u8);
         if (ShowActionsOnPhone || (RowMenu is null && Actions is not null && HasNewTabLink(columns))) h.Class("t-showq"u8);
