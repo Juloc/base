@@ -20,10 +20,13 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     private Overview _overview = new(0, 0, 0, 0, []);
     private Func<string, string?> _query = _ => null;
     private IReadOnlyList<ItemRow> _latest = [];
+    private int _look = 1;     // ?chart=1|2|3: the look of the three charts (Chart.Look): 1 set-in plot, 2 raised shapes, 3 soft gradients; 1 is the default (temporary, until the owner picks one)
+    private static readonly string[] ChartIds = ["overview-visits", "overview-share", "overview-trend"];
 
     public override async ValueTask Load(PageContext c)
     {
         _query = k => c.Query(k);
+        _look = c.Query("chart") is "2" ? 2 : c.Query("chart") is "3" ? 3 : 1;
         var overview = await c.Run(read, default);
         if (!overview.Ok) { c.Fail(overview.Error!); return; }
         _overview = overview.Value;
@@ -48,8 +51,23 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     {
         var pick = ChartPick.Read(id, _query, ChartSample.Names.Count);
         var points = ChartSample.Points(pick.Range, pick.Active, ChartSample.Today);
-        return new Chart(id, ChartSample.Series(pick.Active), points) { TitleKey = titleKey, Kind = kind, Height = height, Select = pick.Select("/overview", null, ChartSample.Names) };
+        return new Chart(id, ChartSample.Series(pick.Active), points) { TitleKey = titleKey, Kind = kind, Height = height, Look = _look == 2 ? ChartLook.Raised : _look == 3 ? ChartLook.Soft : ChartLook.Set, Select = pick.Select("/overview", _look == 1 ? null : "chart=" + _look, ChartSample.Names) };
     }
+
+    /// <summary>The address of this page with the look <paramref name="look"/> and what each chart's selector chose (<c>{id}-r</c>, <c>{id}-s</c>) kept.</summary>
+    private string LookAddress(int look)
+    {
+        List<string> parts = [];
+        if (look != 1) parts.Add("chart=" + look.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        foreach (var id in ChartIds)
+            foreach (var key in new[] { id + "-r", id + "-s" })
+                if (_query(key) is { Length: > 0 } v) parts.Add(key + "=" + Uri.EscapeDataString(v));
+        return parts.Count == 0 ? "/overview" : "/overview?" + string.Join('&', parts);
+    }
+
+    /// <summary>The switch of the look of the charts: three chips, "Look 1 | 2 | 3" (temporary).</summary>
+    private IComponent LookSwitch() =>
+        new Chips("overview.look", new Chip(LookAddress(1), "overview.look.1", On: _look == 1), new Chip(LookAddress(2), "overview.look.2", On: _look == 2), new Chip(LookAddress(3), "overview.look.3", On: _look == 3)) { ShowLabel = true };
 
     private IComponent Latest()
     {
@@ -67,6 +85,7 @@ public sealed class OverviewPage(ReadOverview read, ReadItems latest) : Page
     {
         page.Title("overview.title").Sub("overview.sub").Layout("columns");
         // a grid (decision 425): the numbers and the chart in the left column, the latest entries as high as both beside them, the link tile over the whole row
+        page.Add(LookSwitch());
         page.Add(Numbers());
         page.Add(Latest());
         page.Add(ChartCard("overview-visits", "overview.chart_visits", ChartKind.BarsStacked, 240));
