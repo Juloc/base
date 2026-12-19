@@ -1857,68 +1857,57 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .dd-option[aria-selected="true"] .dd-box { background: var(--accent); box-shadow: var(--raised-accent-small); color: var(--on-accent-mark); }
 /* ---- part: Components/FilterBar/FilterBar.css ---- */
 /* ---------- FilterBar.css ---------- */
-/* The filter bar (FilterBar.cs): the search and ONE open row of controls; on a phone the row hides behind one "Filter (n)" button that opens a bottom sheet with the same controls. Three temporary styles of the row
- * (class fb-1 to fb-3, the owner picks one, the others go). Only tokens and the materials. */
+/* The filter bar (FilterBar.cs): ONE row with the search first, then the controls and Apply / Reset; every label small above its control, white raised controls on the page (no row behind them), all on one baseline.
+ * Each control has a smallest width; when the smallest widths do not fit the bar's own width (a container query on the bar, not the window) the bar is the phone mode: the search and one "Filter (n)" button
+ * that opens a bottom sheet with the same controls. Only tokens and the materials; the one width below (the smallest widths of all controls added up) is a measured breakpoint, like a media query. */
 .fbar { display: contents; }
-.fb-form { display: flex; flex-direction: column; gap: var(--s2); }
+.fb-form { display: flex; flex-direction: column; gap: var(--s2); container: fb / inline-size; }
 .t-explorer .table-bar .fb-form { flex: 1 1 100%; min-width: 0; }
-.fb-top { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-.fb-top > .list-bar-search { flex: 1 1 auto; max-width: 320px; }
-.fb-top > .btn { flex: none; }
-.btn.fb-open { display: none; flex: none; }
 .fb-chips { display: none; }
-.fb-chips:empty { display: none; }
-.fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.fb-actions { display: flex; align-items: center; gap: var(--s2); flex: none; }
 .fb-stack { display: flex; flex-direction: column; gap: var(--s4); }
+.fb-stack .fb-actions { flex-wrap: wrap; }
 
-/* a label always stands BESIDE its control (or is the prefix inside it), never above: a field is a row of its label and its control, the range one label before both dates on one line */
-.fb-form .field, .fb-stack .field { flex-direction: row; align-items: center; gap: var(--s2); }
-.fb-form .field > label, .fb-stack .field > label, .fb-range > .fb-lab { flex: none; padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; }
-.fb-form .field > b-dropdown, .fb-stack .field > b-dropdown, .fb-form .field > b-date, .fb-stack .field > b-date { flex: 1 1 auto; min-width: 0; }
+/* the row: controls of one height on one baseline (the bottom), a label above each; it never wraps */
+.fb-row { display: flex; flex-wrap: nowrap; align-items: flex-end; gap: var(--s3); min-width: 0; }
+.fb-filters { display: contents; }
+.fb-search { display: flex; flex-direction: column; gap: var(--s1); flex: 3 1 220px; min-width: 100px; max-width: 360px; }
+.fb-search .list-bar-search { display: block; flex: none; }
+.fb-search .field-label, .fb-form .field > label, .fb-stack .field > label, .fb-range > .field-label { padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-form .field, .fb-stack .field { gap: var(--s1); }
 .fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
-.fb-range { display: flex; align-items: center; gap: var(--s2); }
-.fb-range-pair { display: flex; align-items: center; gap: var(--s2); flex: 1 1 auto; min-width: 0; }
+.fb-row > .field { flex: 1 1 150px; min-width: 110px; max-width: 220px; }
+.fb-row > .field:has(select[multiple]) { flex-basis: 170px; min-width: 120px; }
+.fb-row > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
+.fb-row .check { min-height: var(--input-h); }
+.fb-row > .fb-actions { margin-left: auto; }
+.btn.fb-open { display: none; flex: none; }
+
+/* the range: one label "Due" above both fields, the two fields side by side with a dash; each is as wide as a day ("19.12.2026") and the calendar icon need */
+.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 232px; max-width: 360px; }
+.fb-range-pair { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-range-pair .field { flex: 1 1 0; min-width: 0; }
-.fb-range-pair .input { min-width: 0; width: 100%; }
+.fb-range-pair .input, .fb-range-pair b-date { min-width: 0; width: 100%; }
 .fb-dash { flex: none; color: var(--text-2); }
 
-/* the open row: every control in one row that wraps (the sheet on a phone holds the same controls, stacked) */
-.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3); }
-.fb-row > .field, .fb-row > .fb-range { flex: 1 1 200px; min-width: 0; }
-.fb-row > .fb-range { flex-basis: 360px; }
-.fb-row > .fb-actions { flex: none; margin-left: auto; }
-.fb-row .check { min-height: 0; }
-
-/* every control is a BOX of one height: its label, then its control; the three styles only choose the material of the row and of the boxes */
-:is(.fb-row, .fb-stack) > :is(.field, .fb-range) { box-sizing: border-box; min-height: var(--input-h); padding-inline: var(--s3); border-radius: var(--r-btn); }
-:is(.fb-row, .fb-stack) > .field:focus-within:has(:focus-visible), :is(.fb-row, .fb-stack) > .fb-range:focus-within:has(:focus-visible) { outline: 1.5px solid var(--accent); outline-offset: 1px; }
-
-/* style 1, "set-in row": the row is set in, the controls are white raised boxes in it, the label is the prefix inside each box;  style 3, "card row": the row is a white raised card in the shape of a table row, the controls are set-in boxes in it, labels as prefix */
-.fb-1 .fb-row { border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
-.fb-3 .fb-row { border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
-.fb-1 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { background: var(--key-fill); box-shadow: var(--raised); }
-.fb-3 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { background: var(--set-in-fill); box-shadow: var(--set-in); }
-:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) :is(.dd-button, .bd-button) { min-height: 0; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; }
-:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .dd-button:focus-visible, :is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .bd-button:focus-visible { outline: none; box-shadow: none; }
-:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) b-dropdown > .dd-native { min-height: 0; padding: 0; }
-:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .fb-range-pair .field { align-self: stretch; }
-
-/* style 2, "free": no row; white raised controls stand on the page, the label is plain text to the left of each */
-.fb-2 .fb-row { padding: 0; gap: var(--s3) var(--s4); }
-.fb-2 :is(.fb-row, .fb-stack) :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; }
-.fb-2 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { padding-inline: 0; }
-
-/* a phone: the row is behind the button, the active filters show as chips */
-@media (max-width: 599px) {
-  .fb-row { display: none; }
-  .btn.fb-open { display: inline-flex; }
-  .fb-chips { display: flex; }
-  .fb-chips:empty { display: none; }
-  .fb-open > span:not(.list-bar-count) { display: inline; }
-}
+/* the controls are white and raised on the page; the search and the buttons have the height of the fields */
+.fb-form :is(.dd-button, .bd-button), .fb-stack :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; padding-inline: var(--s3); }
+.fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { min-width: 0; width: 100%; }
+.t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); }
+.t-explorer .table-bar .fb-form .btn { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
+.fb-form .field:focus-within:has(:focus-visible) { outline: none; }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { height: var(--input-h); overflow: hidden; }
-.fb-row > .field:has(select[multiple]) { flex-basis: 300px; }
+
+/* the phone mode: the smallest widths of all controls do not fit the bar (measured; the number is the sum of the smallest widths and the gaps): the search and one button stay, the active filters show as chips */
+@container fb (max-width: 1040px) {
+  .fb-filters { display: none; }
+  .fb-search { flex-basis: 320px; max-width: none; }
+  .btn.fb-open { display: inline-flex; }
+  .fb-open > span:not(.list-bar-count) { display: inline; }
+  .fb-chips { display: flex; }
+  .fb-chips:empty { display: none; }
+}
 /* ---- part: Components/FileDrop/FileDrop.css ---- */
 
 

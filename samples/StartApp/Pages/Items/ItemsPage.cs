@@ -21,7 +21,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private bool _canWrite;
     private string _here = "/";
     private (string Key, bool Descending) _sort = ("created", true);
-    private int _filterLook = 1;     // ?filter=1|2|3: the style of the filter row (temporary, until the owner picks one): 1 set-in row, 2 free, 3 card row; 1 is the default
 
     // the columns that sort: the keys are the ones of the service (ReadItems.Sorts); the page asks the table for them and the service whitelists them again
     private static readonly Column<ItemRow>[] Columns =
@@ -45,7 +44,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
         _onlyDue = c.Query("due") == "1";
         _created = [.. c.QueryAll("created").Where(v => v is "week" or "month" or "older").Distinct()];
         _here = c.Here;
-        _filterLook = c.Query("filter") is "2" ? 2 : c.Query("filter") is "3" ? 3 : 1;
         _sort = TableSort.Parse(c.Query("sort"), c.Query("dir"), ReadItems.Sorts, "created", true);       // a column the list does not offer is the default
         var result = await c.Run(readList, new ItemsQuery(c.Query("after"), PageRequest.DefaultLimit, _query.Length == 0 ? null : _query, _state switch { "open" => true, "all" => false, _ => null }, _sort.Key, !_sort.Descending,
             _state == "done", dueFrom, dueTo, _onlyDue, _created.Length == 0 ? null : _created));
@@ -58,9 +56,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
         DateOnly.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? (text!, d) : ("", null);
 
     /// <summary>The address of this list with its search, filter and sort kept (and a cursor, for the next page). The sort of the table's own header links is added by the table, so a link to a sort leaves <paramref name="withSort"/> off.</summary>
-    private string Address(string? after, bool withSort = true) => Address(after, withSort, _filterLook);
-
-    private string Address(string? after, bool withSort, int filter)
+    private string Address(string? after, bool withSort = true)
     {
         var parts = new List<string>(10);
         if (_query.Length > 0) parts.Add("q=" + Uri.EscapeDataString(_query));
@@ -71,7 +67,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
         foreach (var v in _created) parts.Add("created=" + v);
         if (withSort && !_sort.Equals(("created", true))) parts.Add("sort=" + _sort.Key + "&dir=" + (_sort.Descending ? "desc" : "asc"));
         if (after is not null) parts.Add("after=" + after);
-        if (filter != 1) parts.Add("filter=" + filter.ToString(System.Globalization.CultureInfo.InvariantCulture));
         return parts.Count == 0 ? "/" : "?" + string.Join('&', parts);
     }
 
@@ -81,12 +76,6 @@ public sealed class ItemsPage(ReadItems readList) : Page
         MenuItem.Link("common.edit", "/items/" + TableMenu<ItemRow>.IdMark + "/edit", Ic.Edit, dialog: true),
         MenuItem.Separator(),
         MenuItem.Post("common.delete", "/items/" + TableMenu<ItemRow>.IdMark + "/trash", Ic.Trash, true, ("next", TableMenu<ItemRow>.HereMark)));
-
-    /// <summary>The switch of the filter looks (temporary): "Filter 1 | 2 | 3", each link keeps the search, the filter and the sort.</summary>
-    private IComponent LookSwitch() =>
-        new El(Tag.Div, new Chips("items.look.filter", LookChip(1), LookChip(2), LookChip(3)) { ShowLabel = true }).Class("cluster");
-
-    private Chip LookChip(int n) => new(Address(null, true, n), n switch { 2 => "items.look.2", 3 => "items.look.3", _ => "items.look.1" }, On: _filterLook == n);
 
     private string EmptyText() { if (_canWrite) return "items.empty.text"; return "items.empty.read_only"; }
 
@@ -102,12 +91,10 @@ public sealed class ItemsPage(ReadItems readList) : Page
         var here = _here;
         // the numbers above the list arrive after the page: counting is what a list must not do in its own request. The numbers are one row of 80 px at every width, the label under the number (B2: text, no boxes, ItemsPage.css); the skeleton has the same height, so the list does not move when they arrive (SHELL-02, round 2b).
         // the numbers follow the live stream: a write says "counts" and the region asks the part again (LiveRegion), so another tab or device shows the new numbers without a reload
-        page.Add(LookSwitch());
         page.Add(new LiveRegion("counts", "/items/counts", "/api/live/items", new Deferred("/items/counts", 80)));
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
         if (!_sort.Equals(("created", true))) { keep.Add(("sort", _sort.Key)); keep.Add(("dir", _sort.Descending ? "desc" : "asc")); }
-        if (_filterLook != 1) keep.Add(("filter", _filterLook.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         var shownState = _state == "done" ? "done" : _list.OpenOnly ? "open" : "all";
         FilterItem[] filters =
         [
@@ -117,7 +104,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
             FilterItem.Multi("created", "items.f.created", [new("week", "items.f.created.week", _created.Contains("week")), new("month", "items.f.created.month", _created.Contains("month")), new("older", "items.f.created.older", _created.Contains("older"))]),
         ];
         var bar = new El(Tag.Div,
-            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep, Look = _filterLook }).Class("table-bar-head");
+            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep }).Class("table-bar-head");
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(next) : null)).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;

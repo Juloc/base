@@ -61,12 +61,12 @@ public sealed class FilterItem
 }
 
 /// <summary>
-/// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): the search field, then ONE open row of controls (a choice, a range of dates, a
-/// yes or no, several choices in a dropdown with check boxes) and "Apply" and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without script (PAGE-01);
-/// each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/> with a date,
-/// <see cref="FormCheck"/>); every label stands beside its control or as a prefix inside it, never above it. On a phone the row hides behind one "Filter (n)" button that opens a bottom sheet with the same controls, and the
-/// active filters show as chips under the bar. <see cref="Look"/> (temporary, until the owner picks one; class <c>fb-1</c> to <c>fb-3</c>) is the style of the row: 1 a set-in row with white raised controls and the labels
-/// as prefix inside each control, 2 no row: white raised controls on the page with the labels to their left, 3 a white raised card row (the shape of a table row) with set-in controls and the labels as prefix.
+/// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): ONE row that holds the search field first, then the controls (a choice, a range of
+/// two dates, a yes or no, several choices in a dropdown with check boxes) and "Apply" and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without
+/// script (PAGE-01); each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
+/// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every label stands small above its control. The controls shrink to a smallest width each; when even those do not fit the width
+/// of the bar itself (a container query on the bar, so a side panel counts too) the row becomes the phone mode: the search stays, the controls hide behind one "Filter (n)" button that opens a bottom sheet with the same
+/// controls, and the active filters show as chips under the bar.
 /// </summary>
 /// <param name="labelKey">The name of the bar for a screen reader (a text key).</param>
 /// <param name="path">Where the form asks: the path of the list page.</param>
@@ -85,11 +85,6 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     /// <summary>The other parts of the address (a sort, the look) that every link and the form keep.</summary>
     public IReadOnlyList<(string Name, string Value)> Keep { get; init; } = [];
-
-    /// <summary>TEMPORARY: the style of the row, 1 to 3 (see the class); anything else is 1.</summary>
-    public int Look { get; init; } = 1;
-
-    private int Shape => Look is 2 or 3 ? Look : 1;
 
     private int ActiveCount() { var n = 0; foreach (var f in filters) if (f.Active) n++; return n; }
 
@@ -142,22 +137,18 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Div); h.Class("fbar"u8); h.Class(Shape == 1 ? "fb-1"u8 : Shape == 2 ? "fb-2"u8 : "fb-3"u8);
+        h.Open(Tag.Div); h.Class("fbar"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var (n, v) in Keep) Hidden(ref h, n, v);
-        h.Open(Tag.Div); h.Class("fb-top"u8);
-        Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
-        OpenButton(ref h, "#" + SheetId);
-        h.Close(Tag.Div);
         OpenRow(ref h);
-        h.Close(Tag.Form);
         h.Open(Tag.Div); h.Class("fb-chips"u8); Toolbar.WriteChips(ref h, ActiveChips(ref h)); h.Close(Tag.Div);
+        h.Close(Tag.Form);
         new BottomSheet(SheetId, "filterbar.title", new Controls(this, "fbs-")).Write(ref h);
         h.Close(Tag.Div);
     }
 
-    // the phone's button: "Filter (n)" opens the sheet; on a computer the row is open and the button is hidden
+    // the phone mode's button: "Filter (n)" opens the sheet; while the controls fit the bar's width it is hidden
     private void OpenButton(ref Html h, string href)
     {
         var n = ActiveCount();
@@ -168,14 +159,21 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Close(Tag.A);
     }
 
-    // the open row: every control in one row that wraps; on a phone the row is hidden and the same controls are in the sheet
+    // the one row: the search first (its label above it like the others), the phone mode's button, then the controls and the actions; in the phone mode the controls and actions hide and the same controls are in the sheet
     private void OpenRow(ref Html h)
     {
         h.Open(Tag.Div); h.Class("fb-row"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "filterbar.title");
+        h.Open(Tag.Div); h.Class("fb-search"u8);
+        h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(SearchLabelKey); h.Close(Tag.Span);
+        Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
+        h.Close(Tag.Div);
+        OpenButton(ref h, "#" + SheetId);
+        h.Open(Tag.Div); h.Class("fb-filters"u8);
         foreach (var f in filters) Control(ref h, f, "fb-");
         h.Open(Tag.Div); h.Class("fb-actions"u8);
         Button.Primary("filterbar.apply").Write(ref h);
         Reset(ref h);
+        h.Close(Tag.Div);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
@@ -194,7 +192,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name }.Write(ref h);
                 break;
             case FilterKind.Range:
-                // one label for both fields, beside them on one line: "Due [from] – [to]" (the two fields have their own names for a screen reader and say From and To when empty)
+                // one label above both fields, the fields side by side: "Due" over "[from] – [to]" (the two fields have their own names for a screen reader and say From and To when empty)
                 h.Open(Tag.Div); h.Class("fb-range"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, f.LabelKey);
                 h.Open(Tag.Span); h.Class("field-label"u8); h.Class("fb-lab"u8); h.T(f.LabelKey); h.Close(Tag.Span);
                 h.Open(Tag.Div); h.Class("fb-range-pair"u8);

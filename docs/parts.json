@@ -4052,7 +4052,7 @@
     {
       "name": "FilterBar",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
+      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
       "ids": [
         "filter-bar"
       ],
@@ -4061,7 +4061,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
+          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
         }
       ],
       "variants": [],
@@ -4071,11 +4071,6 @@
         {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
-          "access": "init"
-        },
-        {
-          "name": "Look",
-          "type": "int",
           "access": "init"
         },
         {
@@ -4129,7 +4124,7 @@
     {
       "name": "FilterItem",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
+      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
       "ids": [
         "filter-bar"
       ],
@@ -4138,7 +4133,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
+          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
         }
       ],
       "variants": [
@@ -4223,7 +4218,7 @@
     {
       "name": "FilterKind",
       "folder": "src/Base.Ui/Components/FilterBar",
-      "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…",
+      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
       "ids": [
         "filter-bar"
       ],
@@ -4232,7 +4227,7 @@
           "id": "filter-bar",
           "title": "Filter bar",
           "group": "Lists",
-          "purpose": "The bar above a list with real filters: the search and one open row of a choice (a dropdown), a range of two dates, a yes or no and several choices in one drop…"
+          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
         }
       ],
       "variants": [

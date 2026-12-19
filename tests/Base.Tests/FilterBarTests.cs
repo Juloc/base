@@ -2,7 +2,7 @@ using Base.Ui;
 
 namespace Base.Tests;
 
-/// <summary>The filter bar: each look writes its class, every link keeps the other parts of the address, each kind of filter writes its control and its address, and the start app's list answers each filter.</summary>
+/// <summary>The filter bar: every link keeps the other parts of the address, each kind of filter writes its control and its address, and the start app's list answers each filter.</summary>
 public class FilterBarTests
 {
     private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
@@ -25,19 +25,30 @@ public class FilterBarTests
         FilterItem.Multi("created", "f.cr", [new("week", "f.wk", week)]),
     ];
 
-    private static FilterBar Bar(int look, FilterItem[] filters, string q = "") =>
-        new("s", "/", filters) { Look = look, SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")] };
+    private static FilterBar Bar(FilterItem[] filters, string q = "") =>
+        new("s", "/", filters) { SearchValue = q, Keep = [("sort", "title"), ("dir", "asc")] };
 
-    [Theory]
-    [InlineData(1, "fbar fb-1")]
-    [InlineData(2, "fbar fb-2")]
-    [InlineData(3, "fbar fb-3")]
-    public void Each_look_writes_its_class(int look, string cls) => Assert.Contains("class=\"" + cls + "\"", Render(Bar(look, Filters())));
+    [Fact]
+    public void There_is_one_look_and_the_search_is_written_inside_the_row_before_the_filters()
+    {
+        var html = Render(Bar(Filters(), q: "abc"));
+        Assert.Contains("class=\"fbar\"", html);
+        Assert.DoesNotContain("fb-1", html);
+        Assert.DoesNotContain("fb-2", html);
+        Assert.DoesNotContain("fb-3", html);
+        Assert.DoesNotContain("fb-top", html);
+        var row = html.IndexOf("class=\"fb-row\"", StringComparison.Ordinal);
+        var search = html.IndexOf("type=\"search\"", StringComparison.Ordinal);
+        var first = html.IndexOf("id=\"fb-state\"", StringComparison.Ordinal);
+        var apply = html.IndexOf("class=\"fb-actions\"", row, StringComparison.Ordinal);
+        Assert.True(row >= 0 && row < search && search < first && first < apply, "the row holds the search, then the filters, then the actions");
+        Assert.Contains("class=\"fb-search\"", html);
+    }
 
     [Fact]
     public void An_active_filter_shows_its_value_and_an_x_that_drops_only_it_and_keeps_the_rest()
     {
-        var html = Render(Bar(1, Filters(state: "open", from: "2026-12-01", only: true), q: "a b"));
+        var html = Render(Bar(Filters(state: "open", from: "2026-12-01", only: true), q: "a b"));
         Assert.Contains("State: Open", html);
         Assert.Contains("Due: From 2026-12-01", html);
         // the x of the state filter: the address without it (the neutral value is written), the search, the sort and the other filters stay
@@ -49,7 +60,7 @@ public class FilterBarTests
     [Fact]
     public void Every_kind_of_filter_writes_its_control_and_its_pairs_in_the_address()
     {
-        var html = Render(Bar(3, Filters()));
+        var html = Render(Bar(Filters()));
         Assert.Contains("<select class=\"select\" id=\"fb-state\" name=\"state\"", html);
         Assert.Contains("name=\"due_from\"", html);
         Assert.Contains("name=\"due_to\"", html);
@@ -58,7 +69,7 @@ public class FilterBarTests
         Assert.Contains("<select class=\"select\" id=\"fb-created\" name=\"created\" multiple", html);
         Assert.Contains("<option value=\"week\">This week</option>", html);
         Assert.Contains("method=\"get\"", html);
-        var chosen = Render(Bar(3, Filters(week: true, to: "2026-12-31")));
+        var chosen = Render(Bar(Filters(week: true, to: "2026-12-31")));
         Assert.Contains("Due: Until 2026-12-31", chosen);
         Assert.Contains("Created: This week", chosen);
     }
@@ -67,7 +78,7 @@ public class FilterBarTests
     public void Created_is_one_multi_select_dropdown_that_posts_the_same_name_once_per_tick()
     {
         var two = FilterItem.Multi("created", "f.cr", [new("week", "f.wk", true), new("month", "f.wk", true), new("older", "f.wk", false)]);
-        var html = Render(Bar(3, [two]));
+        var html = Render(Bar([two]));
         Assert.Contains("<b-dropdown class=\"dd\"", html);
         Assert.Contains("data-any=\"any\"", html);
         Assert.Contains("data-chosen=\"{n} chosen\"", html);
@@ -79,13 +90,10 @@ public class FilterBarTests
         Assert.True(two.Active);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(2)]
-    [InlineData(3)]
-    public void Every_style_has_the_same_open_row_the_phones_button_with_the_count_and_a_sheet_and_no_pills_or_panel(int look)
+    [Fact]
+    public void The_row_has_the_phone_modes_button_with_the_count_and_a_sheet_and_no_pills_or_panel()
     {
-        var html = Render(Bar(look, Filters(only: true, week: true)));
+        var html = Render(Bar(Filters(only: true, week: true)));
         Assert.Contains("fb-open", html);
         Assert.Contains("href=\"#filter-sheet\"", html);
         Assert.Contains("class=\"list-bar-count\">2<", html);
@@ -100,7 +108,7 @@ public class FilterBarTests
     [Fact]
     public void The_due_range_is_one_label_before_both_fields_and_no_label_is_stacked()
     {
-        var html = Render(Bar(1, Filters(from: "2026-12-01")));
+        var html = Render(Bar(Filters(from: "2026-12-01")));
         var at = html.IndexOf("class=\"fb-range\"", StringComparison.Ordinal);
         var range = html[at..html.IndexOf("class=\"fb-dash\"", at, StringComparison.Ordinal)];
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(range, "field-label"));      // one visible label for the pair
@@ -133,21 +141,16 @@ public class FilterBarTests
     }
 
     [Fact]
-    public async Task The_start_apps_switch_writes_each_style_class_and_its_links_keep_every_other_parameter()
+    public async Task The_start_app_has_no_filter_switch()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
         var kit = await StartAppKit.StartAsync(db);
         await using var _ = kit;
         var me = await kit.AddPersonAsync("Test Person", "member", "en");
-        await db.ExecAsync("insert into sk_items (id, user_id, title, note, done, created_at, due) values (gen_random_uuid(), $1, 'Alpha', '', false, now(), null)", me.Id);      // a list with no entry shows no bar
-        async Task<string> List(string url) => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, me.Token)));
-        const string rest = "q=abc&amp;state=open&amp;due_from=2026-12-15&amp;created=week&amp;created=older&amp;sort=title&amp;dir=asc";
-        var two = await List("/?q=abc&state=open&due_from=2026-12-15&created=week&created=older&sort=title&dir=asc&filter=2");
-        Assert.Contains("class=\"fbar fb-2\"", two);
-        Assert.Contains("href=\"?" + rest + "&amp;filter=3\"", two);
-        Assert.Contains("href=\"?" + rest + "&amp;filter=2\"", two);
-        Assert.Contains("href=\"?" + rest + "\"", two);                                           // style 1 is the default: no parameter
-        Assert.Contains("class=\"fbar fb-3\"", await List("/?filter=3"));
-        Assert.Contains("class=\"fbar fb-1\"", await List("/"));
+        await db.ExecAsync("insert into sk_items (id, user_id, title, note, done, created_at, due) values (gen_random_uuid(), $1, 'Alpha', '', false, now(), null)", me.Id);
+        var html = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/?filter=3", me.Token)));
+        Assert.Contains("class=\"fbar\"", html);
+        Assert.DoesNotContain("filter=2", html);
+        Assert.DoesNotContain("fb-3", html);
     }
 }
