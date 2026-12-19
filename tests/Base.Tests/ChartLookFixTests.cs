@@ -29,4 +29,23 @@ public class ChartLookFixTests
         Assert.Contains("ch-legend", Render(new Chart("c", [new("A"), new("B")], Points(4)) { Kind = ChartKind.Lines }));
     }
 
+    [Theory]
+    [InlineData(7900, true)]
+    [InlineData(318, true)]
+    [InlineData(100, true)]
+    [InlineData(33.1, false)]
+    public void The_scale_top_leaves_at_least_eight_percent_above_the_highest_value(double value, bool whole)
+    {
+        Assert.True(ChartMath.TopWithRoom(value, whole) >= value * 1.08, $"{value}");
+        Assert.Equal(4, ChartMath.TopWithRoom(0, true));
+    }
+
+    [Fact]
+    public void A_stacked_chart_writes_the_scale_with_room()
+    {
+        // two series of 3950 and 3950 stack to 7900: the top is above 8000 (the guide numbers say it)
+        var html = Render(new Chart("d", [new("A"), new("B")], [new ChartPoint("x", [3950, 3950])]) { Kind = ChartKind.BarsStacked });
+        Assert.DoesNotContain(">8,000<", html);
+    }
+
 }

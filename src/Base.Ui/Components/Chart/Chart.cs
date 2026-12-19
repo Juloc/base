@@ -60,6 +60,11 @@ public static class ChartMath
         return 4 * 10 * e;
     }
 
+    /// <summary>
+    /// The top of the scale with air above the highest value: <see cref="NiceMax"/> of the value plus 8 %, so the tallest bar or line never touches the top edge of the plot.
+    /// </summary>
+    public static double TopWithRoom(double value, bool whole) => NiceMax(value * 1.08, whole);
+
     private static readonly double[] Steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
     /// <summary>
@@ -226,7 +231,7 @@ public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, 
         var stacked = Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
         var lines = Kind == ChartKind.Lines;
         for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (!stacked) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
-        var top = ChartMath.NiceMax(topSum, whole);
+        var top = ChartMath.TopWithRoom(topSum, whole);
 
         h.Use("c/Chart.js");
         h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8); h.Set(Attr.Id, id);

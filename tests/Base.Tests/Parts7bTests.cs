@@ -187,7 +187,7 @@ public class Parts7bTests
         Assert.Equal(3, Regex.Matches(html, "<rect ").Count);               // the zero has no bar
         Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
         Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
-        Assert.Contains(horizontal ? "width=\"100\"" : "height=\"100\"", html);   // 80 is the highest value and the scale tops at 80: the longest bar fills the plot
+        Assert.Contains(horizontal ? "width=\"80\"" : "height=\"80\"", html);   // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
     }
 
