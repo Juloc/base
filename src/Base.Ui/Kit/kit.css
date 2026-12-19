@@ -1841,7 +1841,7 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
  * plain text for the rest (as the side menu's items). */
 .fbar { display: contents; }
 .fb-form { display: flex; flex-direction: column; gap: var(--s2); }
-.t-explorer .table-bar .fb-form { flex: 1 1 100%; max-width: none; }
+.t-explorer .table-bar .list-bar.fb-form { flex: 1 1 100%; max-width: none; }
 .fb-open { flex: none; }
 .fb-chips:empty { display: none; }
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
