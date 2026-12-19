@@ -1882,12 +1882,31 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-range-pair .input { min-width: 0; width: 100%; }
 .fb-dash { flex: none; color: var(--text-2); }
 
-/* the open row: every control in one row that wraps */
-.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+/* the open row: every control in one row that wraps (the sheet on a phone holds the same controls, stacked) */
+.fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3); }
 .fb-row > .field, .fb-row > .fb-range { flex: 1 1 200px; min-width: 0; }
 .fb-row > .fb-range { flex-basis: 360px; }
 .fb-row > .fb-actions { flex: none; margin-left: auto; }
-.fb-row .check { min-height: var(--input-h, 40px); align-items: center; }
+.fb-row .check { min-height: 0; }
+
+/* every control is a BOX of one height: its label, then its control; the three styles only choose the material of the row and of the boxes */
+:is(.fb-row, .fb-stack) > :is(.field, .fb-range) { box-sizing: border-box; min-height: var(--input-h); padding-inline: var(--s3); border-radius: var(--r-btn); }
+:is(.fb-row, .fb-stack) > .field:focus-within:has(:focus-visible), :is(.fb-row, .fb-stack) > .fb-range:focus-within:has(:focus-visible) { outline: 1.5px solid var(--accent); outline-offset: 1px; }
+
+/* style 1, "set-in row": the row is set in, the controls are white raised boxes in it, the label is the prefix inside each box;  style 3, "card row": the row is a white raised card in the shape of a table row, the controls are set-in boxes in it, labels as prefix */
+.fb-1 .fb-row { border-radius: var(--r-l); background: var(--set-in-fill-deep); box-shadow: var(--set-in); }
+.fb-3 .fb-row { border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
+.fb-1 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { background: var(--key-fill); box-shadow: var(--raised); }
+.fb-3 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { background: var(--set-in-fill); box-shadow: var(--set-in); }
+:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) :is(.dd-button, .bd-button) { min-height: 0; height: 100%; padding: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; }
+:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .dd-button:focus-visible, :is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .bd-button:focus-visible { outline: none; box-shadow: none; }
+:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) b-dropdown > .dd-native { min-height: 0; padding: 0; }
+:is(.fb-1, .fb-3) :is(.fb-row, .fb-stack) .fb-range-pair .field { align-self: stretch; }
+
+/* style 2, "free": no row; white raised controls stand on the page, the label is plain text to the left of each */
+.fb-2 .fb-row { padding: 0; gap: var(--s3) var(--s4); }
+.fb-2 :is(.fb-row, .fb-stack) :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; }
+.fb-2 :is(.fb-row, .fb-stack) > :is(.field, .fb-range) { padding-inline: 0; }
 
 /* a phone: the row is behind the button, the active filters show as chips */
 @media (max-width: 599px) {

@@ -131,4 +131,23 @@ public class FilterBarTests
         Assert.True(Has(await List("/?state=all&created=week&created=older"), "Alpha", "Beta", "Gamma"));
         Assert.True(Has(await List("/?state=all&created=nonsense"), "Alpha", "Beta", "Gamma"));        // a value the list does not offer filters nothing
     }
+
+    [Fact]
+    public async Task The_start_apps_switch_writes_each_style_class_and_its_links_keep_every_other_parameter()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var kit = await StartAppKit.StartAsync(db);
+        await using var _ = kit;
+        var me = await kit.AddPersonAsync("Test Person", "member", "en");
+        await db.ExecAsync("insert into sk_items (id, user_id, title, note, done, created_at, due) values (gen_random_uuid(), $1, 'Alpha', '', false, now(), null)", me.Id);      // a list with no entry shows no bar
+        async Task<string> List(string url) => await StartAppKit.Html(await kit.Client.SendAsync(kit.Get(url, me.Token)));
+        const string rest = "q=abc&amp;state=open&amp;due_from=2026-12-15&amp;created=week&amp;created=older&amp;sort=title&amp;dir=asc";
+        var two = await List("/?q=abc&state=open&due_from=2026-12-15&created=week&created=older&sort=title&dir=asc&filter=2");
+        Assert.Contains("class=\"fbar fb-2\"", two);
+        Assert.Contains("href=\"?" + rest + "&amp;filter=3\"", two);
+        Assert.Contains("href=\"?" + rest + "&amp;filter=2\"", two);
+        Assert.Contains("href=\"?" + rest + "\"", two);                                           // style 1 is the default: no parameter
+        Assert.Contains("class=\"fbar fb-3\"", await List("/?filter=3"));
+        Assert.Contains("class=\"fbar fb-1\"", await List("/"));
+    }
 }
