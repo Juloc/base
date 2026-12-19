@@ -442,6 +442,7 @@ desk.zone_br = Viertel unten rechts
 desk.zone_third1 = Linkes Drittel
 desk.zone_third2 = Mittleres Drittel
 desk.zone_third3 = Rechtes Drittel
+desk.sort_icons = Symbole sortieren
 desk.zone_l23 = Linke zwei Drittel
 desk.zone_r23 = Rechte zwei Drittel
 desk.zone_max = Ganze Arbeitsfläche

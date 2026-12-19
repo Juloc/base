@@ -299,6 +299,7 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
     private bool _live;
     private bool _widgets;
     private bool _empty;
+    private bool _many, _remote;
     private string? _open, _local;
     private bool _save;
     private IReadOnlyList<DeskIcon> _icons = [];
@@ -311,10 +312,19 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
         Query(c);
     }
 
-    private void Query(PageContext c) { _q = c.Query("q"); _live = c.Query("live") == "1"; _widgets = c.Query("widgets") == "1"; _empty = c.Query("empty") == "1"; _open = c.Query("open"); _local = DeskFrames.Normalize(c.Query("frame")) is { } o && o.StartsWith("http://", StringComparison.Ordinal) ? o : null; }
+    private void Query(PageContext c) { _q = c.Query("q"); _live = c.Query("live") == "1"; _widgets = c.Query("widgets") == "1"; _empty = c.Query("empty") == "1"; _open = c.Query("open"); _many = c.Query("many") == "1"; _remote = c.Query("remote") == "1"; _local = DeskFrames.Normalize(c.Query("frame")) is { } o && o.StartsWith("http://", StringComparison.Ordinal) ? o : null; }
 
     public override ValueTask<PageResult> Post(PageContext c, FormData form) =>
         ValueTask.FromResult(PageResult.Redirect(Path));
+
+    /// <summary><c>?many=1</c>: three more windows of Todo (a desk with several windows of one app, for the strokes and the window list); <c>?remote=1</c>: a pretend remote session with windows (<c>DeskDemo.js</c>, only for a look).</summary>
+    private IEnumerable<DeskWin> ManyMore(DeskWindow first)
+    {
+        if (!_many) yield break;
+        string[] titles = ["Todo \u00b7 school", "Todo \u00b7 a list with a very long title that has to be cut somewhere", "Todo \u00b7 holidays"];
+        for (var i = 0; i < titles.Length; i++)
+            yield return new DeskWin(Apps[0], new DeskWindow("todo", Path + "?n=" + (i + 2), 0.28 + i * 0.03, 0.3 + i * 0.04, 0.5, 0.5, "normal"), new El(Tag.Div, new El(Tag.H2, new Text(titles[i])), new Text("A window of the same app.")).Class("d-demo")) { Title = titles[i] };
+    }
 
     public override void Define(PageBody page)
     {
@@ -336,8 +346,9 @@ internal sealed class CatalogueDeskPage(BaseAppOptions options, Base.Web.Desk.Re
             Frames = _local is null ? Framed : [.. Framed, _local],       // ?frame=http://localhost:PORT: a program of this machine, for a look at windows of another origin (only this machine is taken)
             Places = new AppEntry("catalog", "Catalogue", "/icon.svg", "/base/catalog", Symbol: "folder"),       // decision 502: with DeskOptions.OwnPlaces its own pages open as windows
             Open = _open,
-            Windows = [new DeskWin(Apps[1], state.Windows[0], new El(Tag.Div, new El(Tag.H2, new Text("Next up")), dates).Class("d-demo")) { Live = _live }, new DeskWin(Apps[2], state.Windows[1], new El(Tag.Div, new El(Tag.H2, new Text("Notes")), new Text("A note about the week.")).Class("d-demo")) { Live = _live }, new DeskWin(Apps[0], state.Windows[2], new El(Tag.Div, new El(Tag.H2, new Text("Today")), tasks).Class("d-demo")) { Focus = true }],
+            Windows = [new DeskWin(Apps[1], state.Windows[0], new El(Tag.Div, new El(Tag.H2, new Text("Next up")), dates).Class("d-demo")) { Live = _live }, new DeskWin(Apps[2], state.Windows[1], new El(Tag.Div, new El(Tag.H2, new Text("Notes")), new Text("A note about the week.")).Class("d-demo")) { Live = _live }, new DeskWin(Apps[0], state.Windows[2], new El(Tag.Div, new El(Tag.H2, new Text("Today")), tasks).Class("d-demo")) { Focus = true, Title = _many ? "Todo \u00b7 shopping" : null }, .. ManyMore(state.Windows[2])],
             WidgetCatalog = _empty ? [] : WidgetsDemo.All, WidgetsOpen = _widgets,
+            Status = _remote ? new DeskDemoRemote() : null,
             Glance = new El(Tag.Div, new El(Tag.B, new Text("Mon, 7 Dec")), new El(Tag.Span, new Text("10:30 Dentist · 7 tasks open"))).Class("d-glance"),
         });
     }
@@ -359,4 +370,16 @@ internal static class WidgetsDemo
 
     private static IComponent Tasks() => new RowList(new ListRow(null, new Text("Call the dentist"), new Text("Today · 10:00")), new ListRow(null, new Text("Hand in the homework"), new Text("Today · 14:00")),
         new ListRow(null, new Text("Weekly shopping"), new Text("Today")), new ListRow(null, new Text("Check the electricity bill"), new Text("Yesterday")), new ListRow(null, new Text("Book the trip"), new Text("Friday"))) { Variant = ListVariant.Dense };
+}
+
+/// <summary>The pretend remote session of the demo desk (<c>?remote=1</c>): an element whose script tells the desk two sessions with windows and answers its own asks the way a remote host would. Only for a look at the taskbar with a remote app.</summary>
+internal sealed class DeskDemoRemote : IComponent
+{
+    public void Write(ref Html h)
+    {
+        h.Use("c/DeskDemo.js");
+        h.Open(Tag.BDeskDemo);
+        h.Set(Attr.Data("sessions"), "{\"office\":{\"name\":\"Office PC\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox\"},{\"id\":\"2\",\"app\":\"mail\",\"title\":\"Draft: trip plan\"},{\"id\":\"3\",\"app\":\"files\",\"title\":\"Projects\"}]},\"laptop\":{\"name\":\"Laptop\",\"windows\":[{\"id\":\"1\",\"app\":\"mail\",\"title\":\"Inbox (laptop)\"}]}}");
+        h.Close(Tag.BDeskDemo);
+    }
 }

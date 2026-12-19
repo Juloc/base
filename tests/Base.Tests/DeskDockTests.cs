@@ -80,8 +80,9 @@ public class DeskDockTests
     {
         var desk = Desk;
         Assert.Contains("#shows(item, win)", desk);
-        Assert.Contains("covered.has(win)", desk);                                             // an extra icon only for a window no pinned entry shows
-        Assert.Contains("list.includes(front)", desk);                                        // the front bar goes to the entry that shows the front window
+        Assert.Contains("covered.has(e.win)", desk);                                             // an extra icon only for a window no pinned entry shows
+        Assert.Contains("strokes(list, front)", desk);                                        // the strokes go to the key that shows the front window (DeskModel.strokes: list.includes(front))
+        Assert.Contains("list.includes(front)", Repo.Read("src", "Base.Ui", "Components", "DeskFrame", "DeskModel.js"));
     }
 
     [Fact]

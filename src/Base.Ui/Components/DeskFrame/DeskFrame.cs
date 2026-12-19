@@ -21,6 +21,9 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
     /// <summary>Where the window's program opens.</summary>
     public string Href => place.Href;
 
+    /// <summary>The title of the window when it is not the name of the app (the page that is shown knows it): the bar and the taskbar's list write it; none: the name of the app.</summary>
+    public string? Title { get; init; }
+
     /// <summary>The script shows the program itself (its address, <c>DeskWindow.Href</c>) in this window instead of <c>body</c>, when the host lists its origin (<see cref="DeskFrame.Frames"/>); the body is what a window without script and a program that cannot be shown have.</summary>
     public bool Live { get; init; }
 
@@ -47,13 +50,13 @@ public sealed class DeskWin(AppEntry app, DeskWindow place, IComponent body) : I
         h.Class(Step("wx-", place.X)); h.Class(Step("wy-", place.Y)); h.Class(Step("ww-", place.W)); h.Class(Step("wh-", place.H));
         h.Set(Attr.AriaLabel, app.Name);
         var filled = Symbols?.Fill([app])[0] ?? app;
-        h.Set(DataApp, app.Id); h.Set(DataHref, place.Href);
+        h.Set(DataApp, app.Id); h.Set(DataHref, place.Href); if (Title is { Length: > 0 } own) h.Set(Attr.Data("title"), own);
         if (framed && Live) { h.Flag(DataFrame); if (filled.Dock) h.Flag(DataDock); }      // data-dock: only the window of an app whose manifest opted in (decision 475)
         var a = app;
         var title = new Inline((ref Html w) =>
         {
             new AppIcon(filled).Write(ref w);
-            w.Open(Tag.B); w.Text(a.Name); w.Close(Tag.B);
+            w.Open(Tag.B); w.Text(Title is { Length: > 0 } ? Title : a.Name); w.Close(Tag.B);
             w.Open(Tag.Span); w.Class("d-grow"u8); w.Close(Tag.Span);
             // minimise, maximise and close: buttons that only the script of the desk shows (b-desk:defined), a window without script is where the desk left it
             w.Open(Tag.Span); w.Class("d-wctl"u8);
@@ -192,11 +195,11 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         if (places) { h.Set(Attr.Data("places"), Places!.Id); h.Set(Attr.Data("places-name"), Places.Name); h.Set(Attr.Data("desk-path"), action); if (DeskPlaces.OpenPath(Open, action) is { } open) h.Set(Attr.Data("open"), open); }
         h.Use("c/Desk.js");
         h.Use("c/Switch.js");
-        h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 554)
+        h.AttrT(Attr.Data("window-list"), "desk.window_list"); h.AttrT(Attr.Data("folder-name"), "grid.folder_new"); h.AttrT(Attr.Data("wall-pick"), "desk.wall_pick", ("name", "{name}"));      // the words the wall's icons say (DeskIcons.js, decision 554)
         WriteSwitch(ref h);
         WriteSnaps(ref h);
         h.Open(Tag.A); h.Class("skip"u8); h.Set(Attr.Href, "#main"); h.T("shell.skip"); h.Close(Tag.A);
-        if (WidgetCatalog.Count > 0) new ContextMenu("desk", DeskMenus.Desk(action), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
+        if (WidgetCatalog.Count > 0 || shown.Count > 0) new ContextMenu("desk", DeskMenus.Desk(action, WidgetCatalog.Count > 0), new Inline(static (ref Html _) => { })) { Class = "d-wall" }.Write(ref h);
         else { h.Open(Tag.Div); h.Class("d-wall"u8); h.Close(Tag.Div); }
         var tiles = WidgetTiles.Resolve(state, WidgetCatalog);
         h.Open(Tag.Main); h.Class("d-work"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
@@ -283,13 +286,13 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     private static readonly Attr DataSwitch = Attr.Data("switch"), DataZone = Attr.Data("zone");
 
     /// <summary>
-    /// The picker of snap layouts (like Windows 11): halves, thirds and quarters as small diagrams whose zones are buttons. Hidden; <c>Desk.js</c> shows it under the maximise button of a window when the pointer rests there and snaps the window into the zone
+    /// The picker of snap layouts (like Windows 11, and the six of the old JulOS): halves, thirds, quarters, two thirds and a third (both ways) and the whole area as small diagrams whose zones are buttons. Hidden; <c>Desk.js</c> shows it under the maximise button of a window when the pointer rests there, on a right click, a long press or the arrow down there, with the keys (Alt+Shift+L), in the window's menu and in the menu of its key, and snaps the window into the zone
     /// that is clicked. Every word is written here (an accessible name for each zone); without script it stays hidden and nothing refers to it.
     /// </summary>
     private static void WriteSnaps(ref Html h)
     {
         h.Open(Tag.Div); h.Class("d-snaps"u8); h.Flag(Attr.Hidden); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "desk.snap_layouts");
-        foreach (var (kind, zones) in new (string, string[])[] { ("halves", ["left", "right"]), ("thirds", ["third1", "third2", "third3"]), ("quarters", ["tl", "tr", "bl", "br"]) })
+        foreach (var (kind, zones) in new (string, string[])[] { ("halves", ["left", "right"]), ("thirds", ["third1", "third2", "third3"]), ("quarters", ["tl", "tr", "bl", "br"]), ("twoone", ["l23", "third3"]), ("onetwo", ["third1", "r23"]), ("full", ["max"]) })
         {
             h.Open(Tag.Div); h.Class("d-sl"u8); h.Class(kind);
             foreach (var zone in zones)
@@ -360,10 +363,17 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     }
 
     /// <summary>The window the script copies for a program that opens in one: the same markup as a window of the page, empty (nothing of a program is written from text by the script, SEC-05).</summary>
-    private static void WriteTemplate(ref Html h)
+    private void WriteTemplate(ref Html h)
     {
         h.Open(Tag.Template); h.Set(Attr.Id, TemplateId);
         new DeskWin(new AppEntry("", "", "/icon.svg", "/"), new DeskWindow("", "/", 0.1, 0.1, 0.5, 0.5, "normal"), new Inline(static (ref Html _) => { })) { Live = true }.Write(ref h, true);
+        h.Close(Tag.Template);
+        // the row of the window list and the key of an app that is open and not pinned: the script copies them and sets text and addresses by property (SEC-05, decision 819)
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-rowtpl");
+        new WindowRow("{name}").Write(ref h);
+        h.Close(Tag.Template);
+        h.Open(Tag.Template); h.Set(Attr.Id, "d-keytpl");
+        new ContextMenu("dock", DeskMenus.DockExtra(action), new TaskKey(new AppEntry("", "", "/icon.svg", "/")) { Dock = true }) { Class = "d-item" }.Write(ref h);
         h.Close(Tag.Template);
     }
 
