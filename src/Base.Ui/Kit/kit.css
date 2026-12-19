@@ -1918,6 +1918,7 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { height: var(--input-h); overflow: hidden; }
+.fb-row > .field:has(select[multiple]) { flex-basis: 300px; }
 /* ---- part: Components/FileDrop/FileDrop.css ---- */
 
 

@@ -60,3 +60,4 @@
 }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { height: var(--input-h); overflow: hidden; }
+.fb-row > .field:has(select[multiple]) { flex-basis: 300px; }
