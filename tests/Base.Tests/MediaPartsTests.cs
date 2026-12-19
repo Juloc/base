@@ -107,5 +107,5 @@ public class MediaPartsTests
 
     [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
-        Assert.All(new[] { "play", "heart", "book", "video", "music", "star", "grid", "right" }, i => Assert.True(IconSprite.Has(i), i));
+        Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right" }, i => Assert.True(IconSprite.Has(i), i));
 }

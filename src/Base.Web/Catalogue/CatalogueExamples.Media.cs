@@ -10,8 +10,8 @@ internal static partial class CatalogueExamples
         new MediaCard("The Long Harbour", "/base/catalog") { Kind = "Series", Year = "2024", Overlay = "S1 E7, 12 min left", Progress = 64, Heart = new MediaHeart("/base/catalog", true), MenuItems = MediaMenu() },
         new MediaCard("Paper Lanterns of the Northern Coast, Part Two", "/base/catalog") { Kind = "Film", Year = "2021", Heart = new MediaHeart("/base/catalog", false) },
         new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Overlay = "Volume 16", OverlayIcon = "book" },
-        new MediaCard("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", KindIcon = Ic.Music },
-        new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Grid },
+        new MediaCard("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", KindIcon = Ic.Headphones },
+        new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad },
     ];
 
     private static MenuItem[] MediaMenu() => [MenuItem.Link(null, "/base/catalog", Ic.Plus, text: "Add to list"), MenuItem.Link(null, "/base/catalog", Ic.Check, text: "Mark as seen")];
@@ -25,7 +25,7 @@ internal static partial class CatalogueExamples
             cards[0],
             cards[1],
             new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Overlay = "Volume 16", OverlayIcon = "book", SelectName = "pick", Value = "16", Selecting = true, Selected = true },
-            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Grid, Rank = 4 });
+            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad, Rank = 4 });
         // end
     }
 
@@ -45,8 +45,8 @@ internal static partial class CatalogueExamples
         return new RankList(null, new RankItem("The Long Harbour", "/base/catalog", Kind: "Series", Year: "2024"),
             new RankItem("Paper Lanterns", "/base/catalog", Kind: "Film", Year: "2021"),
             new RankItem("Volume 16", "/base/catalog", Kind: "Manga", Year: "2019", KindIcon: Ic.Book),
-            new RankItem("Quiet Hours", "/base/catalog", Kind: "Audiobook", Year: "2023", KindIcon: Ic.Music),
-            new RankItem("Signal Fires", "/base/catalog", Kind: "Game", Year: "2025", KindIcon: Ic.Grid)) { Title = "Top 10 today" };
+            new RankItem("Quiet Hours", "/base/catalog", Kind: "Audiobook", Year: "2023", KindIcon: Ic.Headphones),
+            new RankItem("Signal Fires", "/base/catalog", Kind: "Game", Year: "2025", KindIcon: Ic.Gamepad)) { Title = "Top 10 today" };
         // end
     }
 

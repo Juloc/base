@@ -65,6 +65,7 @@ A bare element is styled from the same materials in `Styles/elements.css`, writt
 | Menu, dropdown list | RAISED `--plate-float` | `--r-l` |
 | Toast | RAISED `--plate-float`, at the top; its action is a text link in the accent, not a button | `--r-btn` |
 | Tag, notice (banner) | status colour thinned out, thin border in the same colour, small RAISED | `--r-btn`, `--r-l` |
+| Media card, rank list, media hero | the poster is a RAISED plate whose edge lies over the picture; the foot line stands on `--scrim-cover` in `--on-scrim`; a poster's width is `--media-w`; the kind bar is the segment (a key on a set-in track) | `--r-card`, `--r-m`, `--r-l` |
 | Small symbol tile, avatar | RAISED tile in the accent or the state colour | `--r-m` |
 
 ## 7. Page patterns

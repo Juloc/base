@@ -116,7 +116,7 @@ public enum MediaKind { Watch, AnimeManga, Read, Listen, Play }
 public sealed class MediaKindBar(MediaKind current, string[] hrefs) : IComponent
 {
     private static readonly string[] Keys = ["media.kind.watch", "media.kind.anime", "media.kind.read", "media.kind.listen", "media.kind.play"];
-    private static readonly string[] Icons = [Ic.Video, Ic.Star, Ic.Book, Ic.Music, Ic.Grid];
+    private static readonly string[] Icons = [Ic.Video, Ic.Star, Ic.Book, Ic.Headphones, Ic.Gamepad];
 
     public void Write(ref Html h)
     {
