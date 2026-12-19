@@ -77,6 +77,10 @@ live-region
 log
 mark-choice
 mark-of-an-app
+media-card
+media-hero
+media-kind-bar
+media-row
 menu
 menu-badge
 meter-with-a-threshold-mark
@@ -148,6 +152,7 @@ title--back-link-and-big-head
 toast-with-undo
 toggle-chip
 toolbar
+top-ten-list
 twelve-months
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page

@@ -1377,3 +1377,5 @@ catalog.step.name = Example
 catalog.step.title = Your step
 catalog.step.line = What to do in this step, in one sentence.
 catalog.hf.title = Head
+catalog.media.play = Play
+catalog.media.details = Details

@@ -1,0 +1,128 @@
+namespace Base.Ui;
+
+/// <summary>
+/// A row of <see cref="MediaCard"/>s under a title, with a link at the right ("See all"). On a phone the cards scroll sideways (the kit's <c>swipe</c>, with its soft edge); from 600 px they wrap like the chips do.
+/// The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
+/// </summary>
+public sealed class MediaRow(params MediaCard[] cards) : IComponent
+{
+    public string? Title { get; init; }
+    public string? TitleKey { get; init; }
+    public string? AllHref { get; init; }
+    public string AllKey { get; init; } = "media.all";
+
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Section); h.Class("media-row"u8); h.Class("stack"u8); h.Class("s"u8);
+        if (Title is not null || TitleKey is not null || AllHref is not null)
+        {
+            h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
+            h.Open(Tag.H2); h.Class("ct"u8); if (TitleKey is not null) h.T(TitleKey); else if (Title is not null) h.Text(Title); h.Close(Tag.H2);
+            if (AllHref is not null) new LinkButton(AllHref, AllKey, ButtonKind.Quiet) { IconName = Ic.Right, Mini = true }.Write(ref h);
+            h.Close(Tag.Div);
+        }
+        h.Use("c/Swipe.js");
+        h.Open(Tag.Div); h.Class("swipe"u8); h.Class("media-scroll"u8);
+        h.Open(Tag.Ul); h.Class("media-list"u8);
+        foreach (var c in cards) { h.Open(Tag.Li); c.Write(ref h); h.Close(Tag.Li); }
+        h.Close(Tag.Ul);
+        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
+        h.Close(Tag.Div);
+        h.Close(Tag.Section);
+    }
+}
+
+/// <summary>One entry of a <see cref="RankList"/>: title, where it leads, the kind with its year and an optional poster.</summary>
+public sealed record RankItem(string Title, string Href, string? Image = null, string? Kind = null, string? Year = null, string KindIcon = Ic.Video);
+
+/// <summary>
+/// "Top 10 today": a numbered list, each line the large rank number, a small poster, the title (the line's one link) and the kind with the year. The numbers come from the order (an ordered list, so a screen reader says them too);
+/// the big digit is decoration. Two columns from 900 px.
+/// </summary>
+public sealed class RankList(string? titleKey, params RankItem[] items) : IComponent
+{
+    public string? Title { get; init; }
+
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Section); h.Class("media-ranks"u8); h.Class("stack"u8); h.Class("s"u8);
+        if (titleKey is not null || Title is not null) { h.Open(Tag.H2); h.Class("ct"u8); if (titleKey is not null) h.T(titleKey); else h.Text(Title!); h.Close(Tag.H2); }
+        h.Open(Tag.Ol); h.Class("media-rank-list"u8);
+        var n = 0;
+        foreach (var it in items)
+        {
+            n++;
+            h.Open(Tag.Li); h.Class("media-card"u8); h.Class("ranked"u8);
+            h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(n.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span);
+            h.Open(Tag.Div); h.Class("media-pic"u8);
+            if (it.Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, it.Image); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img); }
+            else Icon.Write(ref h, it.KindIcon);
+            h.Close(Tag.Div);
+            h.Open(Tag.Div); h.Class("media-body"u8);
+            h.Open(Tag.H3); h.Class("media-title"u8); h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, it.Href); h.Text(it.Title); h.Close(Tag.A); h.Close(Tag.H3);
+            if (it.Kind is not null || it.Year is not null)
+            {
+                h.Open(Tag.Div); h.Class("media-meta"u8); h.Open(Tag.Span); h.Class("media-kind"u8); Icon.Write(ref h, it.KindIcon);
+                h.Open(Tag.Span); if (it.Kind is not null) h.Text(it.Kind); if (it.Kind is not null && it.Year is not null) h.Text(" \u00b7 "); if (it.Year is not null) h.Text(it.Year); h.Close(Tag.Span);
+                h.Close(Tag.Span); h.Close(Tag.Div);
+            }
+            h.Close(Tag.Div);
+            h.Close(Tag.Li);
+        }
+        h.Close(Tag.Ol);
+        h.Close(Tag.Section);
+    }
+}
+
+/// <summary>
+/// The banner of a page: a plate (the kit's card) with the title, a short text and up to two buttons (the first the main one), and the backdrop picture beside it (above it on a phone). The picture is a raised plate like a poster,
+/// never under the text, so the words keep the page's own contrast in light and dark. Words of the data (title, text) are written escaped.
+/// </summary>
+public sealed class MediaHero(string title, string text) : IComponent
+{
+    public string? Image { get; init; }
+    public LinkButton? Primary { get; init; }
+    public LinkButton? Secondary { get; init; }
+
+    public void Write(ref Html h)
+    {
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8);
+        h.Open(Tag.Div); h.Class("media-pic"u8); h.Class("backdrop"u8);
+        if (Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img); }
+        else Icon.Write(ref h, Ic.Video, "l");
+        h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("stack"u8);
+        h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
+        h.Open(Tag.P); h.Text(text); h.Close(Tag.P);
+        if (Primary is not null || Secondary is not null)
+        {
+            h.Open(Tag.Div); h.Class("cluster"u8);
+            Primary?.Write(ref h);
+            Secondary?.Write(ref h);
+            h.Close(Tag.Div);
+        }
+        h.Close(Tag.Div);
+        h.Close(Tag.Section);
+    }
+}
+
+/// <summary>The kinds of media of a <see cref="MediaKindBar"/>, with the words (<c>media.kind.*</c>) and an icon of the sprite each.</summary>
+public enum MediaKind { Watch, AnimeManga, Read, Listen, Play }
+
+/// <summary>
+/// The bar of media kinds (Watch, Anime and manga, Read, Listen, Play) with icons: the kit's <see cref="Capsule"/> (links to places; the current one is the white key on the set-in track, and on a phone the bar scrolls sideways) with the kinds filled in.
+/// <paramref name="hrefs"/> gives the address of each kind in the order of <see cref="MediaKind"/>; <paramref name="current"/> is the one the page shows.
+/// </summary>
+public sealed class MediaKindBar(MediaKind current, string[] hrefs) : IComponent
+{
+    private static readonly string[] Keys = ["media.kind.watch", "media.kind.anime", "media.kind.read", "media.kind.listen", "media.kind.play"];
+    private static readonly string[] Icons = [Ic.Video, Ic.Star, Ic.Book, Ic.Music, Ic.Grid];
+
+    public void Write(ref Html h)
+    {
+        if (hrefs.Length != Keys.Length) throw new ArgumentException("One address for each of the five kinds.", nameof(hrefs));
+        var links = new NavLink[Keys.Length];
+        for (var i = 0; i < links.Length; i++) links[i] = new NavLink(hrefs[i], Keys[i], i == (int)current, Icons[i]);
+        new Capsule("media.kind.label", links).Write(ref h);
+    }
+}
