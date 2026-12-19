@@ -162,6 +162,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `mark-of-an-app` Mark of an app: Glyph — A drawn mark from the parts of a glyph, as the door and the shell show an app's icon.
 - `qr-code-and-steps` QR code and steps: QrCode, Qr, Steps — A QR code drawn on the server as one SVG (no script), and the marker of a setup in steps.
 - `icons-of-the-machine-and-the-day` Icons of the machine and the day: Icon — The icons the apps asked for: bot, coin, calendar, book, cpu, memory, disk and trash, drawn on the 24 grid in both packs.
+- `gallery` Gallery: Gallery, GalleryItem — Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…
 - `avatar` Avatar: Avatar, AvatarSize — A round mark for who or what a row is about: a symbol on the soft colour of a category, or the first letter of a name.
 - `ring--meter-and-spark` Ring, meter and spark: Ring, Meter, Spark — A ring with a number inside (days left, a share; its words may be a text key of the person's language with {value} and {max} in it, as a label or a spark may b…
 

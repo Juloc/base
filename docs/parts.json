@@ -209,6 +209,11 @@
           "access": "init"
         },
         {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Keywords",
           "type": "string",
           "access": "init"
@@ -225,7 +230,7 @@
         }
       ],
       "constructors": [
-        "(string Id, string Name, string IconHref, string Href, string Keywords, bool Frame, string Symbol, bool Dock)"
+        "(string Id, string Name, string IconHref, string Href, string Keywords, bool Frame, string Symbol, bool Dock, string ImageHref)"
       ]
     },
     {
@@ -321,7 +326,7 @@
       "members": [],
       "constructors": [
         "(AppEntry app)",
-        "(string href, string name, string symbol)"
+        "(string href, string name, string symbol, string imageHref)"
       ]
     },
     {
@@ -342,7 +347,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string symbol)"
       ]
@@ -4535,6 +4546,68 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "Gallery",
+      "folder": "src/Base.Ui/Components/Gallery",
+      "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
+      "ids": [
+        "gallery"
+      ],
+      "entries": [
+        {
+          "id": "gallery",
+          "title": "Gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(GalleryItem[] items)"
+      ]
+    },
+    {
+      "name": "GalleryItem",
+      "folder": "src/Base.Ui/Components/Gallery",
+      "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
+      "ids": [
+        "gallery"
+      ],
+      "entries": [
+        {
+          "id": "gallery",
+          "title": "Gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Caption",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Src, string Caption, string Href)"
+      ]
     },
     {
       "name": "Glyph",

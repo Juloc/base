@@ -55,6 +55,7 @@ folding-card
 foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
+gallery
 grouped-list
 head-field
 hero-card-with-a-number-trio
