@@ -279,10 +279,16 @@ public sealed class Table<TRow> : IComponent
     public string? LabelKey { get; init; }
 
     /// <summary>
-    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows of 34 px with a tint on every second one and no lines, a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
+    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows with a light hairline between them (no tint, no card; <see cref="CardRows"/> makes them cards), a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
     /// foot, and on a phone two-line rows. It is the same table, so groups, selection and row actions all work in it.
     /// </summary>
     public bool Explorer { get; init; }
+
+    /// <summary>
+    /// Card rows (an explorer's option): every row is a small raised card with an even gap, its check box, actions and "⋮" inside the card; at 375 px too. Without it the rows are quiet: no card, a light hairline between
+    /// the rows, a soft hover (the default look of an explorer).
+    /// </summary>
+    public bool CardRows { get; init; }
 
     /// <summary>Sorting by the header (see <see cref="TableSort"/>): a column with a <see cref="Column{TRow}.SortKey"/> becomes a link. The page sorts the rows (its service asks for the key and the way); the table only draws.</summary>
     public TableSort? Sort { get; init; }
@@ -377,6 +383,7 @@ public sealed class Table<TRow> : IComponent
         h.Open(root); h.Class("panel"u8); h.Class("table-panel"u8);
         if (Variant is { } v) h.Class(Look.ListClasses[(int)v]);
         if (Explorer) h.Class("t-explorer"u8);
+        if (CardRows) h.Class("t-cards"u8);
         if (rowLink) h.Class("rowlink"u8);
         if (Detail is not null) h.Class("has-folds"u8);
         if (ShowActionsOnPhone || (RowMenu is null && Actions is not null && HasNewTabLink(columns))) h.Class("t-showq"u8);
