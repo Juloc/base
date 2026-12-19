@@ -4913,6 +4913,20 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .badge.danger, .badge.fail, .badge.countdown.danger { color: var(--on-danger-soft); }
 .t-sub-m .badge.danger { color: var(--on-danger-soft); }
 .badge.info { background: var(--info-soft); color: var(--on-info-soft); }
+/* ---- part: Components/Chips/Chips.css ---- */
+/* Chips: the rules whose subject is the chip of Chips.cs (the older chip rules stay in Styles/legacy.css). */
+/* ---- Chip.Tone: ok, warn, danger from the tone tokens of Notice and Badge (the words and an icon say it too) ---- */
+.chip.warn { background: var(--warn-soft); color: var(--on-warn-soft); border-color: transparent; }
+a.chip.warn:hover { background: color-mix(in oklab, var(--warn-soft) 88%, var(--on-warn-soft)); }
+.chip.ok { background: var(--ok-soft); color: var(--on-ok-soft); border-color: transparent; }
+a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-ok-soft)); }
+
+/* ---- Chips.Wrap: the row wraps onto more lines on a phone too, instead of the scrolling row every .chips is below 600 px; a chip is as wide as its words, never wider than the row ---- */
+.chips.wraps:not(.start-chips) { flex-wrap: wrap; overflow: visible; }
+.chips.wraps:not(.start-chips) > * { flex: 0 1 auto; max-width: 100%; }
+/* ---- part: Components/KitParts/StateChip.css ---- */
+/* StateChip: the state paused (quiet, a pause mark); wait, ok and fail stay with .schip in Styles/legacy.css. */
+.schip.paused { background: var(--surface-2); color: var(--text-2); }
 /* ---- part: Components/Notice/Notice.css ---- */
 /* Notice: every rule whose subject is the notice (.notice or its text .notice-text), in the order they had in legacy.css, with their contexts.
    Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
