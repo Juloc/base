@@ -1884,6 +1884,8 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-form .check input:not(:checked)::before { background: var(--key-fill); box-shadow: var(--raised); }     /* like the other controls: white and raised on the page (the set-in box is hardly seen on a dark page) */
 .fb-filters > .fb-actions { margin-left: auto; }
 .btn.fb-open { display: none; flex: none; }
+/* with script every change applies at once (FilterBar.js sets data-auto): the Apply button is not needed; without script it stays */
+.fb-form[data-auto] .fb-actions button.btn, .fb-stack[data-auto] .fb-actions button.btn { display: none; }
 
 /* the range: one label "Due" above both fields, the two fields side by side with a dash; each is as wide as a day ("19.12.2026") and the calendar icon need */
 .fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 266px; max-width: 360px; }

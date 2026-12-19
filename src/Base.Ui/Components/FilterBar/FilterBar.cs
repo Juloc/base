@@ -66,7 +66,8 @@ public sealed class FilterItem
 /// script (PAGE-01); each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
 /// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every label stands small above its control. The controls shrink to a smallest width each; when even those do not fit the width
 /// of the bar itself (a container query on the bar, so a side panel counts too) the row becomes the phone mode: the search stays, the controls hide behind one "Filter (n)" button that opens a bottom sheet with the same
-/// controls, and the active filters show as chips under the bar.
+/// controls, and the active filters show as chips under the bar. With script every change applies at once (<c>FilterBar.js</c>: a choice, a date, the box, a list of choices when it closes, the search after a pause
+/// of 400 ms or Enter) and the Apply button is hidden; without script the button stays (the form is the same GET form).
 /// </summary>
 /// <param name="labelKey">The name of the bar for a screen reader (a text key).</param>
 /// <param name="path">Where the form asks: the path of the list page.</param>
@@ -137,6 +138,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     public void Write(ref Html h)
     {
+        h.Use("c/FilterBar.js");
         h.Open(Tag.Div); h.Class("fbar"u8);
         Form.Begin(ref h, path, "fb-form", get: true);
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, labelKey);
