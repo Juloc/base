@@ -56,7 +56,7 @@ internal static partial class CatalogueExamples
             TitleKey = "catalog.chart.hbars",
             Kind = ChartKind.BarsHorizontal,
             Height = 230,
-            Select = pick.Select("/base/catalog", "group=charts", ["This period", "Period before"]),
+            Select = pick.Select("/base/catalog", "group=charts", ["This period", "Period before"], colours: [0, 4]),      // a chip has the colour of its series (not its index)
         };
         // end
     }
