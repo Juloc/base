@@ -1875,15 +1875,15 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-search .field-label, .fb-form .field > label, .fb-stack .field > label, .fb-range > .field-label { padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fb-form .field, .fb-stack .field { gap: var(--s1); }
 .fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
-.fb-filters > .field { flex: 1 1 150px; min-width: 100px; max-width: 220px; }
-.fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 110px; }
+.fb-filters > .field { flex: 1 1 150px; min-width: 96px; max-width: 220px; }
+.fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 100px; }
 .fb-filters > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
 .fb-row .check { min-height: var(--input-h); }
 .fb-filters > .fb-actions { margin-left: auto; }
 .btn.fb-open { display: none; flex: none; }
 
 /* the range: one label "Due" above both fields, the two fields side by side with a dash; each is as wide as a day ("19.12.2026") and the calendar icon need */
-.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 260px; max-width: 360px; }
+.fb-range { display: flex; flex-direction: column; gap: var(--s1); flex: 2 1 280px; min-width: 250px; max-width: 360px; }
 .fb-range-pair { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-range-pair .field { flex: 1 1 0; min-width: 0; }
 .fb-range-pair .input, .fb-range-pair b-date { min-width: 0; width: 100%; }
@@ -1897,10 +1897,10 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .t-explorer .table-bar .fb-form .btn { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
 .fb-form .field:focus-within:has(:focus-visible) { outline: none; }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
-.fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { height: var(--input-h); overflow: hidden; }
+.fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { box-sizing: border-box; height: var(--input-h); overflow: hidden; }
 
 /* the phone mode: the smallest widths of all controls do not fit the bar (measured; the number is the sum of the smallest widths and the gaps): the search and one button stay, the active filters show as chips */
-@container fb (max-width: 1040px) {
+@container fb (max-width: 899px) {
   .fb-filters { display: none; }
   .fb-search { flex-basis: 320px; max-width: none; }
   .btn.fb-open { display: inline-flex; }
