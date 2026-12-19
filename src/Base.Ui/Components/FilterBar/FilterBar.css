@@ -12,7 +12,8 @@
 .fb-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 .fb-stack { display: flex; flex-direction: column; gap: var(--s4); }
 .fb-range { display: flex; flex-direction: column; gap: 6px; }
-.fb-range-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.fb-range-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s2); }
+.fb-range-pair .input { min-width: 0; width: 100%; }
 
 /* look 1: the pills */
 .fb-pills { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
