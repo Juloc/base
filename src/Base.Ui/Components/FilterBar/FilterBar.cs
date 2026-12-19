@@ -250,7 +250,11 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 new FormCheck(f.Name, f.LabelKey, FormState.Empty, f.On).Write(ref h);
                 break;
             default:
-                new CheckList(f.Name, f.LabelKey, FormState.Empty, f.Rows) { Id = prefix + f.Name }.Write(ref h);
+                // several choices: ONE field that opens a list of check boxes (the base's dropdown with Multiple); the same name once per tick, so the address is as it was with the check boxes
+                var choices = new Choice[f.Rows.Length];
+                var chosen = new List<string>(f.Rows.Length);
+                for (var i = 0; i < f.Rows.Length; i++) { choices[i] = new Choice(f.Rows[i].Value, f.Rows[i].TextKey ?? "", Text: f.Rows[i].Text); if (f.Rows[i].On) chosen.Add(f.Rows[i].Value); }
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Multiple = true, Chosen = chosen, Id = prefix + f.Name }.Write(ref h);
                 break;
         }
     }

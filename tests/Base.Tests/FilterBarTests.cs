@@ -7,7 +7,7 @@ public class FilterBarTests
 {
     private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
         ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.reset", "Reset"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
-        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"));
+        ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"));
 
     private static string Render(IComponent c)
     {
@@ -55,12 +55,29 @@ public class FilterBarTests
         Assert.Contains("name=\"due_to\"", html);
         Assert.Contains("type=\"date\"", html);
         Assert.Contains("name=\"due\" value=\"1\"", html);
-        Assert.Contains("name=\"created\" value=\"week\"", html);
+        Assert.Contains("<select class=\"select\" id=\"fb-created\" name=\"created\" multiple", html);
+        Assert.Contains("<option value=\"week\">This week</option>", html);
         Assert.Contains("method=\"get\"", html);
         var chosen = Render(Bar(2, Filters(week: true, to: "2026-12-31")));
         Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;state=all&amp;created=week&amp;panel=filter\"", Render(Bar(2, Filters(week: true, to: "2026-12-31").Where(f => f.Kind != FilterKind.Range).ToArray())));
         Assert.Contains("Due: Until 2026-12-31", chosen);
         Assert.Contains("Created: This week", chosen);
+    }
+
+    [Fact]
+    public void Created_is_one_multi_select_dropdown_that_posts_the_same_name_once_per_tick()
+    {
+        var two = FilterItem.Multi("created", "f.cr", [new("week", "f.wk", true), new("month", "f.wk", true), new("older", "f.wk", false)]);
+        var html = Render(Bar(3, [two]));
+        Assert.Contains("<b-dropdown class=\"dd\"", html);
+        Assert.Contains("data-any=\"any\"", html);
+        Assert.Contains("data-chosen=\"{n} chosen\"", html);
+        Assert.Contains("name=\"created\" multiple", html);
+        Assert.Contains("<option value=\"week\" selected>", html);
+        Assert.Contains("<option value=\"month\" selected>", html);
+        Assert.DoesNotContain("<option value=\"older\" selected>", html);
+        Assert.DoesNotContain("type=\"checkbox\" name=\"created\"", html);
+        Assert.True(two.Active);
     }
 
     [Fact]

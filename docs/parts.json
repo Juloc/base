@@ -4760,6 +4760,11 @@
       "states": [],
       "members": [
         {
+          "name": "Chosen",
+          "type": "IReadOnlyCollection<string>",
+          "access": "init"
+        },
+        {
           "name": "Dropdown",
           "type": "bool",
           "access": "init"
@@ -4767,6 +4772,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Multiple",
+          "type": "bool",
           "access": "init"
         },
         {
