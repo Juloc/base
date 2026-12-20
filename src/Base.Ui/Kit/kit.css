@@ -2361,7 +2361,7 @@ b-table { display: block; }
   .t-explorer .table-wrap { margin: 0; overflow: clip; padding: 0 var(--s2) var(--s2); border-radius: 0 0 var(--r-m) var(--r-m); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s1); font-size: var(--text-s); }
   .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--tray-fill); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
-  .t-explorer .table.rich th { position: relative; height: var(--t-h); padding: 0 var(--s3); background: none; font: 600 var(--text-m)/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
+  .t-explorer .table.rich th { position: relative; height: var(--t-h); padding: 0 12px; background: none; font: 600 var(--text-m)/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; }
