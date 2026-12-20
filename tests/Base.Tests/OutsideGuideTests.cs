@@ -139,4 +139,83 @@ public class OutsideGuideTests
         Assert.Null(view.RedirectUris);
         Assert.Null(view.HoldsCallback("http://localhost"));
     }
+
+    private const string Guide = "/settings/outside/google/setup";
+
+    [Fact]
+    public void The_apis_of_the_guide_come_from_the_scopes_and_an_unknown_scope_adds_nothing()
+    {
+        static OutsideProvider Google(string[] scopes, IEnumerable<string>? apis = null) => OutsideProviders.Google(scopes, "/x", (_, _) => Task.FromResult<OutsideIdentity?>(null), guideApis: apis);
+        Assert.Equal(["tasks.googleapis.com"], Google([Tasks, "https://www.googleapis.com/auth/tasks.readonly"]).GuideApis);
+        Assert.Equal(["calendar-json.googleapis.com", "tasks.googleapis.com"], Google(["https://www.googleapis.com/auth/calendar.events", "https://www.googleapis.com/auth/calendar", Tasks]).GuideApis);
+        Assert.Empty(Google(["https://scope.example/a", "https://www.googleapis.com/auth/userinfo.email", "openid"]).GuideApis);
+        Assert.Equal(["x.googleapis.com"], Google([Tasks], ["x.googleapis.com"]).GuideApis);                       // the app may name them itself
+        Assert.True(Google([Tasks]).HasGuide);
+        Assert.False((Google([Tasks]) with { Name = "other" }).HasGuide);
+    }
+
+    [Fact]
+    public async Task The_guide_is_for_an_administrator_and_shows_the_links_of_the_apis_and_the_callback()
+    {
+        await using var w = await World.CreateAsync(scopes: [Tasks, "https://www.googleapis.com/auth/calendar"]);
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.VisitAsync(Guide, w.Ben)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.VisitAsync("/settings/outside/other/setup", w.Anna)).Response.StatusCode);
+        var (page, html) = await w.Kit.VisitAsync(Guide, w.Anna);
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("https://console.cloud.google.com/projectcreate", html);
+        Assert.Contains("https://console.cloud.google.com/apis/library/tasks.googleapis.com", html);
+        Assert.Contains("https://console.cloud.google.com/apis/library/calendar-json.googleapis.com", html);
+        Assert.Contains("https://console.cloud.google.com/auth/branding", html);
+        Assert.Contains("https://console.cloud.google.com/auth/audience", html);
+        Assert.Contains("https://console.cloud.google.com/auth/clients/create", html);
+        Assert.Contains("http://localhost/outside/google/callback", html);
+        Assert.Contains("action=\"/settings/outside/google/client?from=guide\"", html);                                  // the drop posts to the upload, with the press of its button as the confirmation
+        Assert.Contains("name=\"_confirms\" value=\"outside.client\"", html);
+        Assert.Contains("href=\"/settings/outside\"", html);                                                              // the fallback: by hand
+        Assert.DoesNotContain("value=\"skip\"", html);                                                                    // no Skip outside the guided setup
+        Assert.DoesNotContain("tasks.googleapis.com", (await w.Kit.VisitAsync(Guide, w.Anna)).Html.Replace("apis/library/tasks.googleapis.com", "").Replace("<code>tasks.googleapis.com</code>", ""));
+    }
+
+    [Fact]
+    public async Task Opened_by_the_guided_setup_the_guide_brings_the_skip_and_keeps_the_key_in_the_drop()
+    {
+        await using var w = await World.CreateAsync();
+        var (_, html) = await w.Kit.VisitAsync(Guide + "?setup=outside-google", w.Anna);
+        Assert.Contains("value=\"skip\"", html);
+        Assert.Contains("name=\"key\" value=\"outside-google\"", html);
+        Assert.Contains("action=\"/setup/steps\"", html);
+        Assert.Contains("action=\"/settings/outside/google/client?from=guide&amp;setup=outside-google\"", html);
+        // a key that is no key is not taken
+        var (_, odd) = await w.Kit.VisitAsync(Guide + "?setup=%22%3E%3Cb%3E", w.Anna);
+        Assert.DoesNotContain("value=\"skip\"", odd);
+        // an error code that is none of ours is never echoed
+        var (_, shown) = await w.Kit.VisitAsync(Guide + "?outside_error=zzprobe9", w.Anna);
+        Assert.DoesNotContain("zzprobe9", shown);
+        Assert.DoesNotContain("notice danger", shown);
+        Assert.Contains("notice danger", (await w.Kit.VisitAsync(Guide + "?outside_error=outside.file_fields", w.Anna)).Html);
+    }
+
+    [Fact]
+    public async Task With_a_client_stored_the_guide_says_so_shows_the_short_id_and_warns_when_the_return_addresses_lack_the_callback()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.True((await w.SaveFileAsync(w.Anna, Good())).Ok);
+        var (_, ok) = await w.Kit.VisitAsync(Guide, w.Anna);
+        Assert.Contains("notice ok", ok);
+        Assert.Contains("guid…cdef.apps.googleusercontent.com", ok);
+        Assert.DoesNotContain(Id, ok);
+        Assert.DoesNotContain(Secret, ok);
+        Assert.DoesNotContain("notice warn", ok);                                                                       // the file holds the callback
+        Assert.DoesNotContain("console.cloud.google.com", ok);
+        // a file that names another address: the warning, with the address to enter
+        Assert.True((await w.SaveFileAsync(w.Anna, Good("""["https://app.example.com/outside/google/callback"]"""))).Ok);
+        var (_, warn) = await w.Kit.VisitAsync(Guide, w.Anna);
+        Assert.Contains("notice warn", warn);
+        Assert.Contains("http://localhost/outside/google/callback", warn);
+        // opened by the guided setup, the way on is the frame's
+        Assert.Contains("href=\"/setup/steps?after=outside-google\"", (await w.Kit.VisitAsync(Guide + "?setup=outside-google", w.Anna)).Html);
+        // a client entered by hand has no known return addresses: no warning
+        await w.Svc<OutsideStore>().SetClientAsync("google", "hand-id", "hand-secret", Ct);
+        Assert.DoesNotContain("notice warn", (await w.Kit.VisitAsync(Guide, w.Anna)).Html);
+    }
 }
