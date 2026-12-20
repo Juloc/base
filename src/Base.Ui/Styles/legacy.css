@@ -1238,7 +1238,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- motion (Lavender crisp) ----------
  * CSS only (CODE-06), transform and opacity only, so nothing moves the layout and nothing repaints (PERF-*). NOTHING lifts, moves or tilts a card on hover or press; a button and a place of the pill give a little when pressed (scale),
  * a switch's knob squashes, a place of the pill pops in with a spring, the head of a page and the rows of a list rise in with a stagger, bars grow, ticks draw. prefers-reduced-motion switches all of it off. */
-@keyframes head-rise { from { opacity: 0; transform: translateY(14px); } }
+/* the head and the rows rise without fading in: with a fade and a backwards fill they stood at opacity 0 until a frame was painted, so a tab in the background
+   or a picture taken early showed pale or missing buttons */
+@keyframes head-rise { from { transform: translateY(14px); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
 @keyframes pop-in { from { opacity: 0; scale: 0.7; } }
 @keyframes layer-grow { from { transform: scaleY(0); } }

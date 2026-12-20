@@ -119,7 +119,7 @@ public partial class RuleFileTests
     {
         var scripts = PartScripts().ToArray();
         Assert.True(scripts.Length >= 5, "the scripted parts are not found");
-        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js")))
+        foreach (var file in scripts.Where(f => Path.GetFileName(f) is not ("dom.js" or "pwa.js" or "stream.js" or "stream-plan.js" or "Dock.js" or "menu-at.js" or "DeskOpenFilter.js" or "DialogHost.js" or "DialogUrl.js" or "ChartStack.js" or "SwapPlan.js" or "FilterBar.js")))
         {
             var text = File.ReadAllText(file);
             Assert.Matches(@"customElements\.define\('b-[a-z]+', ", text);              // a part is a custom element: the browser starts and stops it (design 5.2)
@@ -151,7 +151,7 @@ public partial class RuleFileTests
         // and, from 2.0.1 (decision 731), the form that posts in the background and swaps named parts (Swap.js): the form's own body with its token, to this origin, the answer read as a page (never a second post)
         // and, from 2.0.1 (decision 785), the panel of a job with steps (JobPanel.js): a get of the app's own poll part of this origin, from its last seq, again after a gap
         // and, from 2.0 (decision 403), the switch of the phone push (Push.js): it posts to the three doors of the push of this origin with the header X-Base, because the browser's PushManager is script
-        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
+        Assert.Equal(["src/Base.Ui/Components/AppGrid/Grid.js", "src/Base.Ui/Components/Chart/Chart.js", "src/Base.Ui/Components/DayList/DayList.js", "src/Base.Ui/Components/Deferred/Deferred.js", "src/Base.Ui/Components/DeskFrame/Desk.js", "src/Base.Ui/Components/DeskFrame/DeskIcons.js", "src/Base.Ui/Components/DeskFrame/Widgets.js", "src/Base.Ui/Components/DeskSearch/Search.js", "src/Base.Ui/Components/DialogHost/DialogHost.js", "src/Base.Ui/Components/JobPanel/JobPanel.js", "src/Base.Ui/Components/Launcher/Home.js", "src/Base.Ui/Components/LiveRegion/LiveRegion.js", "src/Base.Ui/Components/Notify/Notify.js", "src/Base.Ui/Components/Pager/Pager.js", "src/Base.Ui/Components/Passkey/Passkey.js", "src/Base.Ui/Components/Push/Push.js", "src/Base.Ui/Components/Swap/Swap.js", "src/Base.Ui/Components/Table/Table.js", "src/Base.Ui/Components/WakeAsk/WakeAsk.js", "src/Base.Ui/Components/Zone/Zone.js"], scripts.Where(f => File.ReadAllText(f).Contains("fetch(")).Select(Rel).Order(StringComparer.Ordinal).ToArray());
         // and, from 2.0 (decision 483), the dialog over the page (DialogHost.js): a get of a dialog page and the post of its form, this origin only (DialogUrl.js), with the headers X-Base and X-Base-Dialog; only the card is taken from the answer
         // and, from 2.0.1 (decision 734), the progress of a wake (WakeAsk.js): a get of the status address the server wrote into the element (a path of this server) every 3 seconds while the dialog is open; it writes text only
         var pushScript = Repo.Read("src", "Base.Ui", "Components", "Push", "Push.js");
@@ -242,7 +242,10 @@ public partial class RuleFileTests
                 var host = m.Groups[1].Value;
                 if (host is "localhost" or "127.0.0.1" or "www.w3.org" or "aka.ms" or "goo.gl" or "schemas.openid.net" || host.EndsWith(".example", StringComparison.Ordinal) || host.EndsWith(".test", StringComparison.Ordinal) || host == "example.com" || host.EndsWith(".example.com", StringComparison.Ordinal)) continue;
                 // the one config of Google's public OAuth endpoints (OutsideProviders.Google, decision 367): public addresses of a service, not private ones, and in this one file only
-                if ((host is "accounts.google.com" or "oauth2.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
+                if ((host is "accounts.google.com" or "oauth2.googleapis.com" or "www.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
+                // and the links of the guide page to Google's public console (the scope prefix and the console), with the test that looks for them
+                if (host == "console.cloud.google.com" && Rel(file) is "src/Base.Web/Pages/OutsideGuidePages.cs" or "tests/Base.Tests/OutsideGuideTests.cs") continue;
+                if (host == "www.googleapis.com" && Rel(file) == "tests/Base.Tests/OutsideGuideTests.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
             }
         Assert.True(findings.Count == 0, "possibly private (SEC-06):\n" + string.Join("\n", findings.Distinct().Take(30)));

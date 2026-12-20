@@ -43,6 +43,8 @@ Components/ItemBar/ItemBar.css
 Components/JobPanel/JobPanel.css
 Components/Chips/Chips.css
 Components/Badge/Badge.css
+Components/Gallery/Gallery.css
+Components/KitParts/StateChip.css
 Components/Notice/Notice.css
 Components/Card/Card.css
 Components/Button/Button.css
@@ -54,3 +56,7 @@ Components/ItemPage/ItemPage.css
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css
 Components/Button/ButtonPages.css
+Components/MoreText/MoreText.css
+Components/SortableList/SortableList.css
+Components/FilterSheet/FilterSheet.css
+Components/Pager/Pager.css

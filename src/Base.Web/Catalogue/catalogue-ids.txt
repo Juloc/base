@@ -56,11 +56,13 @@ file-drop
 file-rows-and-file-tiles
 filter-bar
 filter-chips-with-counts
+filter-sheet
 flash
 folding-card
 foot-bar-of-a-step-flow
 form-dialog
 form-with-fields
+gallery
 grouped-list
 head-field
 hero-card-with-a-number-trio
@@ -93,6 +95,7 @@ number-boxes
 page-head
 page-head-with-two-actions
 pager
+pager-that-loads-in-place
 part-that-arrives-later
 passkey-button
 period-stepper
@@ -121,6 +124,7 @@ short-date
 side-menu
 side-panel
 small-bars
+sortable-list
 span-chooser
 spark-and-meter
 speak-button
@@ -145,6 +149,7 @@ table-with-row-keys
 table-with-tinted-rows
 taskbar--windows-of-an-app
 terminal-and-remote-desktop-screens
+text-cut-after-some-lines
 text-steps-and-flow-steps
 text-suggestions
 tick-button

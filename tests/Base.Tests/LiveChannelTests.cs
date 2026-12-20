@@ -84,6 +84,7 @@ public class LiveChannelTests
         var b2 = await OpenAsync(kit, member);
         var third = await OpenAsync(kit, member);
         Assert.Equal(HttpStatusCode.TooManyRequests, third.Response.StatusCode);
+        Assert.True(third.Response.Headers.RetryAfter is not null, "a refused stream says when to come back (Retry-After)");
         Assert.Equal(": ready", (await ReadBlockAsync(a.Lines)).Trim());
         Assert.Equal(": ping", (await ReadBlockAsync(a.Lines)).Trim());                   // quiet: a heartbeat
         // the stream is closed by the server after its age: the reader reaches the end
