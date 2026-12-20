@@ -23,6 +23,9 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     /// </summary>
     public bool NotInSettingsMenu { get; init; }
 
+    /// <summary>The key of a small heading above this place in the side list (and above the following places until another group starts), for example "Mine"; none for a plain list. The phone's pill ignores it.</summary>
+    public string? NavGroup { get; init; }
+
     /// <summary>
     /// The address of the settings area this one stands under (decision 488): the area is listed on that page, not in the list of the settings, and its way back leads there. "Connections" holds the pages of linking to the hub, of the apps that may use this one and of outside accounts.
     /// </summary>
@@ -384,23 +387,22 @@ internal static class ShellFrame
         if (!top && !inDesk) h.Open(Tag.Aside); if (!top && !inDesk) h.Class("side"u8);
         if (!top && !inDesk)
         {
-            // the top of the side list (look 3D, Part 12): the app, the person (avatar with the count of the notifications, opens the person menu of the head) and, where the page has a search, the set-in field; a phone does not show the side list
-            h.Open(Tag.Div); h.Class("side-head"u8);
+            // the side list (look 3D, Part 12, the Jularr draft): at the top the app (logo and name) only; in the middle the places; at the foot the app's admin place if it gives one, the settings and the person (avatar, name and the count of the notifications; opens the person menu upward); a phone does not show the side list
             Brand(ref h, info, home, "brand"u8);
-            PersonButton(ref h, caller, ActivityRing.Of(info, caller));
-            h.Close(Tag.Div);
-            SearchField(ref h, info, "side-find"u8);
             var anyFoot = false;
             // under the settings the menu swaps on a wide screen (decision 745, the owner, 14 Dec): the way back to the app, the settings page, then the areas by group; a phone has no side menu and keeps the list of areas on the settings page
             if (swap) SettingsNav(ref h, info, scope, caller, path, home, badges);
             else
             {
                 h.Open(Tag.Nav); h.Class("nav"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
+                string? navGroup = null;
                 for (var i = 0; i < info.Places.Count; i++)
                 {
                     var p = info.Places[i];
                     if (!Visible(scope, p) || p.MenuOnly || p.IsArea) continue;
                     if (p.Foot) { anyFoot = true; continue; }
+                    if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
+                    navGroup = p.NavGroup;
                     NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
                 }
                 h.Close(Tag.Nav);
@@ -410,6 +412,7 @@ internal static class ShellFrame
             if (anyFoot && !swap)          // under the settings the settings page is the first line of the swapped menu
                 for (var i = 0; i < info.Places.Count; i++)
                     if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i], info, caller));
+            PersonButton(ref h, caller, ActivityRing.Of(info, caller), "side-person"u8, withName: true);
             h.Close(Tag.Nav);
         }
         if (!top && !inDesk) h.Close(Tag.Aside);
@@ -443,22 +446,14 @@ internal static class ShellFrame
         h.Close(Tag.Header);
     }
 
-    /// <summary>The avatar of the person with the count of the notifications on it; it opens the person menu (written once, in the head). A phone shows the one in the head, a wide screen the one at the top of the side list.</summary>
-    private static void PersonButton(ref Html h, Caller caller, IReadOnlyList<ActivityView> running)
+    /// <summary>The avatar of the person with the count of the notifications on it; it opens the person menu (written once, in the head). A phone shows the one in the head, a wide screen the row at the foot of the side list (avatar, name, count).</summary>
+    private static void PersonButton(ref Html h, Caller caller, IReadOnlyList<ActivityView> running, ReadOnlySpan<byte> cls = default, bool withName = false)
     {
-        h.Open(Tag.Button); h.Class("person-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, FootMenuId); h.Set(Attr.AriaHasPopup, "menu"); AccountName(ref h, running);
+        h.Open(Tag.Button); h.Class("person-button"u8); if (!cls.IsEmpty) h.Class(cls); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, FootMenuId); h.Set(Attr.AriaHasPopup, "menu"); AccountName(ref h, running);
         Initial(ref h, caller.Name, running);
+        if (withName) { h.Open(Tag.Span); h.Class("side-person-name"u8); h.Text(caller.Name); h.Close(Tag.Span); }
         Bell.Count(ref h, caller.Unread);
         h.Close(Tag.Button);
-    }
-
-    /// <summary>The search of a wide screen (Part 12): a set-in field "In app" at the top of the side list that leads to the page's own search, drawn only where the page has one (<c>.list-bar-search</c>, the stylesheet asks with :has); no script.</summary>
-    private static void SearchField(ref Html h, ShellInfo info, ReadOnlySpan<byte> cls)
-    {
-        h.Open(Tag.A); h.Class("top-find"u8); h.Class(cls); h.Set(Attr.Href, "#list-bar-search");
-        Icon.Write(ref h, Ic.Search);
-        h.Open(Tag.Span); h.T("shell.search_in", "name", info.AppName); h.Close(Tag.Span);
-        h.Close(Tag.A);
     }
 
     /// <summary>The page's search as an icon in the top bar (a phone, decision 748): written on every page, drawn only where the page has a search (<c>.list-bar-search</c>, the stylesheet asks with :has); it opens the field (:target, no script).</summary>
