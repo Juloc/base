@@ -5272,6 +5272,7 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main > .setup-banner { margin-right: 0; }
   /* the page's actions are icon buttons in the head row, at its right (the main action as an icon with its name as a tooltip and for a screen reader, the others behind the "⋮"); the page's head does not repeat them */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts { order: 5; display: flex; margin-left: 0; }
+  .shell:not(.topbar, .in-desk):has(.actions-dock) > .shell-body > .shell-head > .top-acts { display: none; }     /* the dock at the bottom holds the page's actions (BaseAppOptions.ActionsDock, on by default); the head row keeps only the title */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; padding: 0; border-radius: 50%; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head > .page-acts, .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head.acts-only { display: none; }
