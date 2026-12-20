@@ -3158,7 +3158,7 @@
           "id": "part-that-arrives-later",
           "title": "Part that arrives later",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…"
+          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
       "variants": [],
@@ -7779,7 +7779,7 @@
     {
       "name": "Part",
       "folder": "src/Base.Data",
-      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…",
+      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…",
       "ids": [
         "part-that-arrives-later"
       ],
@@ -7788,7 +7788,7 @@
           "id": "part-that-arrives-later",
           "title": "Part that arrives later",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…"
+          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
       "variants": [],
