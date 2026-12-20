@@ -212,6 +212,11 @@ public class OutsideGuideTests
         var (_, warn) = await w.Kit.VisitAsync(Guide, w.Anna);
         Assert.Contains("notice warn", warn);
         Assert.Contains("http://localhost/outside/google/callback", warn);
+        // and the two cards that fix it come back: the client at Google and the drop of the new file
+        Assert.Contains("id=\"og-4\"", warn);
+        Assert.Contains("id=\"og-5\"", warn);
+        Assert.DoesNotContain("id=\"og-1\"", warn);
+        Assert.DoesNotContain("id=\"og-4\"", ok);
         // opened by the guided setup, the way on is the frame's
         Assert.Contains("href=\"/setup/steps?after=outside-google\"", (await w.Kit.VisitAsync(Guide + "?setup=outside-google", w.Anna)).Html);
         // a client entered by hand has no known return addresses: no warning

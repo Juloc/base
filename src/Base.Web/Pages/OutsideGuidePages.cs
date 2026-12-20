@@ -52,8 +52,10 @@ internal sealed class OutsideGuidePage(OutsideRegistry registry, ReadOutsideClie
             page.Add(new Muted(new Say("outside.guide.done.id", ("id", OutsideClientFile.Shorten(id)))));
             if (_client.HoldsCallback(_origin) == false)
             {
+                // the stored file lacks this app's callback: the two cards that fix it (add the address at Google, drop the new file) come back
                 page.Add(Notice.Warn(new Say("outside.mismatch", ("name", display))));
-                page.Add(new CopyText(_callback));
+                page.Add(ClientCard());
+                page.Add(DropCard());
             }
             // opened by the guided setup, the step has a form of its own, so the frame shows no "Done, next": the way on is here
             page.Add(Cluster(_step is { } key
@@ -67,15 +69,23 @@ internal sealed class OutsideGuidePage(OutsideRegistry registry, ReadOutsideClie
         page.Add(Section("og-2", "outside.guide.s2.title", [P("outside.guide.s2.text"), .. _provider.GuideApis.Select(api =>
             Cluster(new El(Tag.Code, new Text(api)), Out(Console + "apis/library/" + Uri.EscapeDataString(api), "outside.guide.s2.go")))]));
         page.Add(Section("og-3", "outside.guide.s3.title", P("outside.guide.s3.text"), Cluster(Out(Console + "auth/branding", "outside.guide.s3.go1"), Out(Console + "auth/audience", "outside.guide.s3.go2")), P("outside.guide.s3.why")));
-        page.Add(Section("og-4", "outside.guide.s4.title", P("outside.guide.s4.text"), Cluster(Out(Console + "auth/clients/create", "outside.guide.s4.go")), P("outside.guide.s4.redirect"), new CopyText(_callback), P("outside.guide.s4.download")));
-        var action = OutsidePaths.ClientUpload(_provider.Name) + "?from=guide" + (_step is null ? "" : "&" + SetupFrame.Param + "=" + Uri.EscapeDataString(_step));
-        page.Add(Section("og-5", "outside.guide.s5.title", P("outside.guide.s5.text"),
-            new FileDrop(action, "file") { Accept = ".json,application/json", TitleKey = "outside.guide.drop.title", HintKey = "outside.guide.drop.hint", SubmitKey = "outside.guide.drop.send",
-                Hidden = [(StepUpRule.ButtonField, "outside.client")] },              // the send button is the confirmation (decision 465)
-            Cluster(new LinkButton(OutsideClientsPage.Address, "outside.guide.by_hand", ButtonKind.Quiet))));
+        page.Add(ClientCard());
+        page.Add(DropCard());
         // opened by the guided setup: a step with its own form brings its own "Skip" (the frame shows none for it); it is the frame's skip, so the provider stays optional
         if (_step is not null)
             page.Add(new Form(SetupFrame.Address, new HiddenField("key", _step), new HiddenField("do", SkipDo), new Button("guided.skip", ButtonKind.Quiet) { IconName = Ic.Clock }) { Layout = "cluster" });
+    }
+
+    private IComponent ClientCard() =>
+        Section("og-4", "outside.guide.s4.title", P("outside.guide.s4.text"), Cluster(Out(Console + "auth/clients/create", "outside.guide.s4.go")), P("outside.guide.s4.redirect"), new CopyText(_callback), P("outside.guide.s4.download"));
+
+    private IComponent DropCard()
+    {
+        var action = OutsidePaths.ClientUpload(_provider.Name) + "?from=guide" + (_step is null ? "" : "&" + SetupFrame.Param + "=" + Uri.EscapeDataString(_step));
+        return Section("og-5", "outside.guide.s5.title", P("outside.guide.s5.text"),
+            new FileDrop(action, "file") { Accept = ".json,application/json", TitleKey = "outside.guide.drop.title", HintKey = "outside.guide.drop.hint", SubmitKey = "outside.guide.drop.send",
+                Hidden = [(StepUpRule.ButtonField, "outside.client")] },              // the send button is the confirmation (decision 465)
+            Cluster(new LinkButton(OutsideClientsPage.Address, "outside.guide.by_hand", ButtonKind.Quiet)));
     }
 
     private static IComponent P(string key) => new El(Tag.P, new T(key));
