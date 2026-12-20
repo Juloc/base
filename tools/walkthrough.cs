@@ -1363,13 +1363,14 @@ var skippedBehaviours = new List<string>();
                   let a = 1;
                   if (c === 'transparent') a = 0;
                   else { const m = c.match(/\/\s*([\d.]+%?)\s*\)/) || c.match(/rgba\([^)]*,\s*([\d.]+)\s*\)/); if (m) a = m[1].endsWith('%') ? parseFloat(m[1]) / 100 : parseFloat(m[1]); }
-                  return { alpha: a, blur: (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none', top: h.getBoundingClientRect().top, scrolled: scrollY };
+                  return { alpha: a, blur: (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none', top: h.getBoundingClientRect().top, stick: parseFloat(s.top) || 0, scrolled: scrollY };
                 })()
                 """);
             expect(head is not null, "the page has no head on a phone");
             if (head is null) return;
             expect((double)head["scrolled"]! >= 300, $"the page did not scroll (only {head["scrolled"]} px): it is not long enough to show the head over its content");
-            expect(Math.Abs((double)head["top"]!) < 1, "the head did not stay at the top of the window while scrolled");
+            // look 3D: the head is a floating plate that sticks a little below the window's edge (its own `top`, the gap above it), not flush with it
+            expect(Math.Abs((double)head["top"]! - (double)head["stick"]!) < 1 && (double)head["stick"]! < 24, $"the head did not stay at the top of the window while scrolled (it is at {head["top"]} px, its sticky offset is {head["stick"]} px)");
             expect((double)head["alpha"]! >= 0.8, $"the head is see-through over scrolled content (background alpha {head["alpha"]}), so the app name stands on the page's text");
             // B2 has no glass: the head is the solid screen colour (alpha 1), so it needs no blur
             await Shot("head-scrolled-phone");
@@ -1421,7 +1422,7 @@ var skippedBehaviours = new List<string>();
         await BehaveOwn("a link to a dialog opens it over the page with script; Escape closes it and the list stays (wide)", async expect =>
         {
             await Open(address + "/");
-            await Click("a[href='/items/new']", 0);
+            await Click(".actions-dock a[href='/items/new']", 0);
             expect(await Until("document.querySelector('dialog.sheet.blocking[open]') !== null", 4000), "the dialog did not open over the list");
             expect(await Eval("location.pathname") == "/", "the dialog changed the page's address");
             expect(await Eval("document.querySelector('dialog.sheet.blocking .sheet-title')?.textContent?.trim() ?? ''") != "", "the dialog has no title");
