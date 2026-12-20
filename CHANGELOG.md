@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
 
+- **The head of a page and the first rows of a list rise in without fading in:** they no longer stand at opacity 0 until a frame is painted, so in a tab in the background or an early picture the head's buttons are no longer pale or missing.
 - **Pictures from the app's own origin: three kit parts and a re-encoder (KIT-04 changes, decision 824; additive, nothing breaks).** `AppEntry` gets an optional last parameter `ImageHref`: the desk, dock, grid and launcher draw an `img` (128 x 128 attributes, sized by `--i`, lazy, async, empty alt) over the symbol or letter, which stays as the fallback (a failed load is taken away by `kit.js`). `AppLead` gets `Image`, the new part `Gallery(params GalleryItem[])` shows fixed-size thumbnails with plain captions (at most 24; with `Href` one keyboard-reachable link). A path that is not local (URL, `//host`, scheme, backslash, `..`) throws `ArgumentException` (`RequestChecks.IsOwnImagePath`). `Base.Web.Images.IconImage.MakeAsync(bytes)` makes the picture a host stores: at most 1 MB, PNG/JPEG/GIF/WebP only (SVG and junk refused), a new square WebP of at most 128 px. CSP unchanged. Catalogue: `Gallery` in "Icons and marks". `ImageDerivatives` shares its one libvips slot (`GatedAsync`).
 
 ## 2.0.1-dev.66 (tagged 19 Dec)
