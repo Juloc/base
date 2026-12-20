@@ -2136,11 +2136,11 @@ b-menu { display: contents; }
 .media-link:focus-visible { outline: none; }
 .media-link:focus-visible::after { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); min-width: 0; color: var(--text-2); font-size: var(--text-s); }
-.media-kind { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; flex: 1 1 0; overflow: hidden; }
+.media-kind { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; flex: 1 1 0; }
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
-.media-meta .menu-wrap { position: relative; z-index: 2; flex: none; margin-inline-end: calc(var(--s1) * -1); }
-.media-meta .menu-wrap > summary { width: var(--s5); height: var(--s5); min-height: 0; padding: 0; }
+.media-meta .menu-wrap { position: relative; z-index: 2; flex: none; }
+.media-meta .menu-wrap > summary.btn { width: var(--touch); height: var(--touch); min-width: 0; min-height: 0; padding: 0; margin-inline: calc((var(--s5) - var(--touch)) / 2); margin-block: calc((var(--s5) - var(--touch)) / 2); }     /* the hit area stays at the touch size, the line takes the 29 px of the visual (the margins are negative) */
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top strip of the cover: the availability mark at the start, the heart at the end, in one flex row with the kit's gap, so they never overlap; the mark clips its words first (its icon stays) */
 .media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2); display: flex; align-items: flex-start; gap: var(--s1); pointer-events: none; }
