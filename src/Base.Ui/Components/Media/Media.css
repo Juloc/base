@@ -37,6 +37,7 @@
 .media-list, .media-rank-list { margin: 0; padding: 0; list-style: none; }
 .media-scroll { padding-block: var(--s2); }
 .media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); }
+.media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .media-list > li { flex: 0 0 var(--media-w); min-width: 0; }
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
@@ -85,9 +86,9 @@
 .media-corner > .media-mark.have { width: var(--s2); height: var(--s2); margin: var(--s1); background: var(--ok); }
 .media-corner > .media-mark .icon { width: var(--s3); height: var(--s3); }
 .media-pic > .media-plus { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
-.media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
-.media-kind > .media-lang { flex: none; overflow: visible; }
+.media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-split .media-body { gap: var(--s2); }

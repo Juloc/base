@@ -1153,9 +1153,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 
 /* ---------- meter (0.4.8, caddy): a value of a total, a bar (.meter, with its fill .mfill) under its label; the width is a class (SEC-02) ---------- */
 .meter-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; --m-c: var(--accent); }
-.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font-size: var(--text-s); }
-.meter-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
-.meter-text { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s2); font-size: var(--text-s); }     /* the label wins: when the line is short the value wraps under it (to the end), the label is never cut */
+.meter-label { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--text); }
+.meter-text { flex: none; margin-inline-start: auto; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .meter-row .meter { margin: 0; }
 .mfill { display: block; width: 0; background: var(--m-c, var(--accent)); }
 .meter-row[class*="cat-"] { --m-c: var(--cat); }

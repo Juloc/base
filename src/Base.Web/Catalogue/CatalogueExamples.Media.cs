@@ -43,12 +43,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows.", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page).", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
         var cards = MediaSample();
-        return new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Continue watching", AllHref = "/base/catalog" };
+        return new El(Tag.Div,
+            new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Continue watching", AllHref = "/base/catalog" },
+            new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "All series", Wrap = true }).Class("stack");
         // end
     }
 

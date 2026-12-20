@@ -1237,9 +1237,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 
 /* ---------- meter (0.4.8, caddy): a value of a total, a bar (.meter, with its fill .mfill) under its label; the width is a class (SEC-02) ---------- */
 .meter-row { display: flex; flex-direction: column; gap: 6px; min-width: 0; --m-c: var(--accent); }
-.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font-size: var(--text-s); }
-.meter-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
-.meter-text { flex: none; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s1) var(--s2); font-size: var(--text-s); }     /* the label wins: when the line is short the value wraps under it (to the end), the label is never cut */
+.meter-label { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--text); }
+.meter-text { flex: none; margin-inline-start: auto; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .meter-row .meter { margin: 0; }
 .mfill { display: block; width: 0; background: var(--m-c, var(--accent)); }
 .meter-row[class*="cat-"] { --m-c: var(--cat); }
@@ -2150,6 +2150,7 @@ b-menu { display: contents; }
 .media-list, .media-rank-list { margin: 0; padding: 0; list-style: none; }
 .media-scroll { padding-block: var(--s2); }
 .media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); }
+.media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .media-list > li { flex: 0 0 var(--media-w); min-width: 0; }
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
@@ -2198,9 +2199,9 @@ b-menu { display: contents; }
 .media-corner > .media-mark.have { width: var(--s2); height: var(--s2); margin: var(--s1); background: var(--ok); }
 .media-corner > .media-mark .icon { width: var(--s3); height: var(--s3); }
 .media-pic > .media-plus { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
-.media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
-.media-kind > .media-lang { flex: none; overflow: visible; }
+.media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-split .media-body { gap: var(--s2); }

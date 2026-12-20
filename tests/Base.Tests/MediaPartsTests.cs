@@ -228,7 +228,7 @@ public class MediaPartsTests
         Assert.Contains("href=\"/play/1\" aria-label=\"Play Harbour &lt;b&gt;\"", html);
         Assert.Contains("href=\"/details/1\"", html);
         Assert.Contains("media-pill card", html);
-        Assert.Contains("Series \u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("<span>Series \u00b7 </span><span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
         Assert.Contains("media-mark busy", html);
         Assert.Contains("aria-label=\"Downloading\"", html);
         Assert.DoesNotContain("style=", html);
@@ -266,6 +266,30 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_row_in_grid_mode_wraps_with_the_same_cards_and_has_no_sideways_scroller()
+    {
+        var cards = new[] { new MediaCard("A", "/a"), new MediaCard("B", "/b") };
+        var grid = Render(new MediaRow(cards) { Title = "All", Wrap = true });
+        Assert.Contains("class=\"media-wrap\"", grid);
+        Assert.DoesNotContain("swipe", grid);
+        Assert.DoesNotContain("b-swipe", grid);
+        Assert.Equal(2, Count(grid, "<li>"));
+        Assert.Equal(2, Count(grid, "class=\"media-link\""));
+        Assert.Contains("swipe media-scroll", Render(new MediaRow(cards)));
+    }
+
+    [Fact]
+    public void The_kind_line_gives_way_kind_first_and_keeps_year_and_language_and_the_plus_is_the_accent()
+    {
+        var html = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2024", Language = "DE" });
+        Assert.Contains("<span>Anime \u00b7 </span><span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("<span>Anime</span>", Render(new MediaCard("T", "/m") { Kind = "Anime" }));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-kind > :is(.media-yr, .media-lang) { flex: none;", css);
+        Assert.Matches(@"\.media-plus > span \{[^}]*background: var\(--accent-fill\); color: var\(--on-accent\)", css);
+    }
+
+    [Fact]
     public void A_hero_with_a_picture_has_it_behind_the_words_and_one_without_is_the_plain_card()
     {
         var with = Render(new MediaHero("T", "x") { Image = "/b.jpg" });
@@ -283,7 +307,8 @@ public class MediaPartsTests
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.DoesNotContain("flex-wrap: wrap", css);
+        Assert.Equal(1, Count(css, "flex-wrap: wrap"));          // only the grid mode (Wrap) wraps
+        Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         for (var n = 0; n <= 100; n++) Assert.Contains(".meter-w-" + n + " { width: " + n + "%; }", kit);
@@ -291,6 +316,11 @@ public class MediaPartsTests
         // the fill is never empty at the start: no animation of the width, no backwards fill; a stub that scales up, and none under reduced motion
         Assert.DoesNotContain("animation: grow", kit);
         Assert.DoesNotContain("backwards", kit[kit.IndexOf(".mfill { height: 100%;", StringComparison.Ordinal)..][..300]);
+        // the label wins over the value: the head wraps (the value goes under it), the label is never cut with an ellipsis
+        var head = kit[kit.IndexOf(".meter-head {", StringComparison.Ordinal)..][..400];
+        Assert.Contains("flex-wrap: wrap", head);
+        var label = kit[kit.IndexOf(".meter-label {", StringComparison.Ordinal)..][..200];
+        Assert.DoesNotContain("text-overflow: ellipsis", label[..label.IndexOf('}')]);
         Assert.Contains("@keyframes meter-fill { from { transform: scaleX(", kit);
         Assert.Contains("@media (prefers-reduced-motion: reduce) { .mfill { animation: none; } }", kit);
         foreach (var v in new[] { 24, 50, 100 }) Assert.Contains("mfill meter-w-" + v + "\"", Render(new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }));

@@ -159,9 +159,10 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
         if (Kind is not null || Year is not null || Language is not null) Icon.Write(ref h, KindIcon);
-        // the language is a span of its own that never shrinks: on a narrow card the kind and the year give way first
-        h.Open(Tag.Span); h.Text(string.Join(" \u00b7 ", new[] { Kind, Year }.Where(x => x is not null)!)); h.Close(Tag.Span);
-        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Kind is not null || Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
+        // three spans: on a narrow card the kind word (with its dot) gives way first, then nothing else shrinks: "icon 2024 \u00b7 DE" stays
+        if (Kind is not null) { h.Open(Tag.Span); h.Text(Kind + (Year is not null || Language is not null ? " \u00b7 " : "")); h.Close(Tag.Span); }
+        if (Year is not null) { h.Open(Tag.Span); h.Class("media-yr"u8); h.Text(Year); h.Close(Tag.Span); }
+        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
         h.Close(Tag.Div);

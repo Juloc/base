@@ -6985,6 +6985,11 @@
           "name": "TitleKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Wrap",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [

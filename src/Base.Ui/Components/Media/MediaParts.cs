@@ -11,6 +11,9 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
     public string? AllHref { get; init; }
     public string AllKey { get; init; } = "media.all";
 
+    /// <summary>The cards wrap into a grid instead of one sideways row (a full list page): the same cards and gaps. The default is the one row that scrolls sideways at every width.</summary>
+    public bool Wrap { get; init; }
+
     public void Write(ref Html h)
     {
         h.Open(Tag.Section); h.Class("media-row"u8); h.Class("stack"u8); h.Class("s"u8);
@@ -21,12 +24,12 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
             if (AllHref is not null) new LinkButton(AllHref, AllKey, ButtonKind.Quiet) { IconName = Ic.Right, Mini = true }.Write(ref h);
             h.Close(Tag.Div);
         }
-        h.Use("c/Swipe.js");
-        h.Open(Tag.Div); h.Class("swipe"u8); h.Class("media-scroll"u8);
+        if (!Wrap) h.Use("c/Swipe.js");
+        h.Open(Tag.Div); if (Wrap) h.Class("media-wrap"u8); else { h.Class("swipe"u8); h.Class("media-scroll"u8); }
         h.Open(Tag.Ul); h.Class("media-list"u8);
         foreach (var c in cards) { h.Open(Tag.Li); c.Write(ref h); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
-        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
+        if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);
         h.Close(Tag.Section);
     }
