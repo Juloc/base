@@ -180,9 +180,14 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Close(Tag.Div);
     }
 
+    /// <summary>"Reset filters": a small round button with a cross, written only while something is filtered (a filter or the search); the address is the list without any of them.</summary>
     private void Reset(ref Html h)
     {
-        h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("fb-reset"u8); h.Set(Attr.Href, Address(reset: true)); h.T("filterbar.reset"); h.Close(Tag.A);
+        if (ActiveCount() == 0 && SearchValue.Length == 0) return;
+        h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("ghost"u8); h.Class("fb-reset"u8); h.Set(Attr.Href, Address(reset: true));
+        Icon.Write(ref h, Ic.X);
+        h.Open(Tag.Span); h.T("filterbar.reset"); h.Close(Tag.Span);
+        h.Close(Tag.A);
     }
 
     /// <summary>The control of one filter, in the kit's own parts; <paramref name="prefix"/> keeps the ids apart when the bar, the sheet and the panel hold the same filter.</summary>

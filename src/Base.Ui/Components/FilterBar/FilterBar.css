@@ -38,7 +38,8 @@
 .fb-form :is(.dd-button, .bd-button), .fb-stack :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; padding-inline: var(--s3); }
 .fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { display: block; min-width: 0; width: 100%; }     /* block: an inline select leaves a line gap that made the field 2 px taller (its label stood higher) */
 .t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); }
-.t-explorer .table-bar .fb-form .btn { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
+.t-explorer .table-bar .fb-form .btn:not(.sm) { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
+.fb-actions .btn.fb-reset { border-radius: var(--r-full); gap: var(--s1); }     /* "Reset filters": small, fully round, with its cross; only there while something is filtered */
 .fb-form .field:focus-within:has(:focus-visible) { outline: none; }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { box-sizing: border-box; height: var(--input-h); overflow: hidden; }

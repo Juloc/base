@@ -2818,6 +2818,35 @@
       ]
     },
     {
+      "name": "DateRange",
+      "folder": "src/Base.Ui/Components/DatePicker",
+      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "ids": [
+        "filter-bar"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar",
+          "title": "Filter bar",
+          "group": "Lists",
+          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string fromName, string toName, string labelKey, string from, string to)"
+      ]
+    },
+    {
       "name": "DayHead",
       "folder": "src/Base.Ui/Components/KitParts2",
       "purpose": "A week as seven columns with blocks (today in the colour of the accent, a line where it is now), and the strip of the days of one week with a dot for each thin…",
@@ -9436,6 +9465,11 @@
         {
           "name": "Status",
           "type": "TableStatus?",
+          "access": "init"
+        },
+        {
+          "name": "TableLook",
+          "type": "int",
           "access": "init"
         },
         {
