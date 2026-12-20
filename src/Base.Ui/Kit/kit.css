@@ -5078,7 +5078,8 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .more-toggle:not([open]) .more-off, .more-toggle[open] .more-on { display: none; }
 /* ---- part: Components/SortableList/SortableList.css ---- */
 /* SortableList: the rows of a list the person puts in order. The grip and the drag are for script (b-sortable adds .armed); the up and down buttons work without it. */
-.sortable .sort-row > .row { align-items: center; gap: var(--s3); }
+.sortable .sort-row > .row { flex-wrap: nowrap; align-items: center; gap: var(--s2); }
+.sortable .row-end { flex: none; }
 .sortable .sort-grip { display: none; flex: none; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); margin-left: calc(var(--s2) * -1); color: var(--text-2); border-radius: var(--r-row); cursor: grab; touch-action: none; }
 b-sortable.armed .sort-grip { display: flex; }
 .sortable .sort-grip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
@@ -5089,11 +5090,13 @@ b-sortable.armed .sort-grip { display: flex; }
 .sortable .switch { flex: none; min-height: 0; }
 .sortable .sort-row.dragging > .row { background: var(--surface-3); border-radius: var(--r-row); cursor: grabbing; }
 .sortable .sort-row.dragging .sort-grip { cursor: grabbing; }
+@media (max-width: 599px) { .sortable .sort-n { display: none; } }
 /* ---- part: Components/FilterSheet/FilterSheet.css ---- */
 /* FilterSheet: the groups of choices in a bottom sheet. The choices are the chips of Chips (real radio buttons and check boxes inside); the foot is the sheet's own. */
 .filter-form { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
 .filter-group { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .filter-group .chips { flex-wrap: wrap; overflow: visible; }
-.filter-foot { position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
-.filter-foot .filter-count { flex: 1 1 auto; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
+.filter-foot { flex-wrap: wrap; position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
+.filter-foot .filter-count { flex: 1 1 100%; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
 .filter-foot .btn { flex: none; }
+@media (min-width: 600px) { .filter-foot .filter-count { flex: 1 1 auto; } .filter-foot { flex-wrap: nowrap; } }

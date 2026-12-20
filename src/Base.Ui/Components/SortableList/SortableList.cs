@@ -84,6 +84,6 @@ public sealed class SortableList(string orderName, string shownName, string move
         var up = move == "up";
         var label = "sort.down";
         if (up) label = "sort.up";
-        new Button(label, ButtonKind.Quiet) { IconName = Ic.Down, IconOnly = true, Name = moveName, Value = it.Key + ":" + move, NoValidate = true, Disabled = atEnd }.WriteSlot(ref h, true, up ? "sort-up" : "sort-down");
+        new Button(label, ButtonKind.Quiet) { IconName = Ic.Down, IconOnly = true, Name = moveName, Value = it.Key + ":" + move, NoValidate = true, Disabled = atEnd }.WriteSlot(ref h, true, up ? "sort-up sm" : "sort-down sm");
     }
 }

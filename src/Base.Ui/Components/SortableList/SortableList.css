@@ -1,5 +1,6 @@
 /* SortableList: the rows of a list the person puts in order. The grip and the drag are for script (b-sortable adds .armed); the up and down buttons work without it. */
-.sortable .sort-row > .row { align-items: center; gap: var(--s3); }
+.sortable .sort-row > .row { flex-wrap: nowrap; align-items: center; gap: var(--s2); }
+.sortable .row-end { flex: none; }
 .sortable .sort-grip { display: none; flex: none; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); margin-left: calc(var(--s2) * -1); color: var(--text-2); border-radius: var(--r-row); cursor: grab; touch-action: none; }
 b-sortable.armed .sort-grip { display: flex; }
 .sortable .sort-grip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
@@ -10,3 +11,4 @@ b-sortable.armed .sort-grip { display: flex; }
 .sortable .switch { flex: none; min-height: 0; }
 .sortable .sort-row.dragging > .row { background: var(--surface-3); border-radius: var(--r-row); cursor: grabbing; }
 .sortable .sort-row.dragging .sort-grip { cursor: grabbing; }
+@media (max-width: 599px) { .sortable .sort-n { display: none; } }

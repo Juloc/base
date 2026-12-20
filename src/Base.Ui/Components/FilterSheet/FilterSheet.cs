@@ -56,7 +56,7 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
         private static void WriteRange(ref Html h, FilterRange r)
         {
             h.Open(Tag.Div); h.Class("filter-group"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, r.LabelKey);
-            h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(r.LabelKey); h.Close(Tag.Span);
+            if (r.ToName is not null) { h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(r.LabelKey); h.Close(Tag.Span); }
             var from = new FormControl(r.FromName, r.ToName is null ? r.LabelKey : "filter.from", FormState.Empty, ControlKind.Number, 0, r.From?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "").Range(Num(r.Min), Num(r.Max));
             if (r.ToName is null) { from.Write(ref h); }
             else

@@ -2,6 +2,7 @@
 .filter-form { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
 .filter-group { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .filter-group .chips { flex-wrap: wrap; overflow: visible; }
-.filter-foot { position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
-.filter-foot .filter-count { flex: 1 1 auto; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
+.filter-foot { flex-wrap: wrap; position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
+.filter-foot .filter-count { flex: 1 1 100%; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
 .filter-foot .btn { flex: none; }
+@media (min-width: 600px) { .filter-foot .filter-count { flex: 1 1 auto; } .filter-foot { flex-wrap: nowrap; } }

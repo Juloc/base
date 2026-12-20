@@ -15,7 +15,7 @@ internal static partial class CatalogueExamples
         // show
         return new El(Tag.Div,
             new El(Tag.Ul, Enumerable.Range(0, 3).Select(MoreRow).ToArray()).Class("list"),
-            new Pager("/base/catalog/more") { Part = "/base/catalog/more" }).Class("card").Class("flush");
+            new Pager("/base/catalog/more") { Part = "/base/catalog/more" });
         // end
     }
 
