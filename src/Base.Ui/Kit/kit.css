@@ -4926,6 +4926,11 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 /* ---- Chips.Wrap: the row wraps onto more lines on a phone too, instead of the scrolling row every .chips is below 600 px; a chip is as wide as its words, never wider than the row ---- */
 .chips.wraps:not(.start-chips) { flex-wrap: wrap; overflow: visible; }
 .chips.wraps:not(.start-chips) > * { flex: 0 1 auto; max-width: 100%; }
+/* ---- part: Components/Tabs/Tabs.css ---- */
+/* Tabs.Wrap: the tabs wrap onto a second line on a phone instead of swiping sideways; a tab is as wide as its words, never wider than the row. Structure only, no colour or size. */
+.tabbar.wraps { flex-wrap: wrap; overflow: visible; min-width: 0; }
+.tabbar.wraps > .tabbar-item { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .tabbar.wraps { width: 100%; } }
 /* ---- part: Components/Gallery/Gallery.css ---- */
 /* Gallery (KIT-04, decision 824): fixed-size thumbnails of pictures of THIS server, a caption of plain text under each; and the picture of an app icon (.ico-img) over its symbol or letter. */
 .ico.has-img { position: relative; overflow: hidden; }

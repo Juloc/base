@@ -3,6 +3,7 @@
 Styles/legacy.css
 Components/Badge/Badge.css
 Components/Chips/Chips.css
+Components/Tabs/Tabs.css
 Components/Gallery/Gallery.css
 Components/KitParts/StateChip.css
 Components/Notice/Notice.css
