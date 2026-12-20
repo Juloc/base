@@ -96,7 +96,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--chart-7`: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205))
 - `--chart-white`: oklch(1 0 0)
 - `--chart-glint`: oklch(1 0 0 / 0.5)
-- `--chart-shade`: oklch(0 0 0 / 0.2)
+- `--chart-shade`: oklch(0 0 0 / 0.14)
 - `--log-bg`: light-dark(oklch(0.2 0.02 270), oklch(0.27 0.025 270))
 - `--screen-bg`: light-dark(oklch(0.18 0.02 270), oklch(0.25 0.025 270))
 - `--screen-bar`: light-dark(oklch(0.24 0.025 270), oklch(0.31 0.03 270))
