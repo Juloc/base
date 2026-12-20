@@ -70,16 +70,16 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Episode card", "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge (new, seen, missing) and, for a started episode, the kit's meter under them. A row with a play address is one link (it says \"Play\" or \"Resume 12:30\" at its end); a missing episode leads nowhere. Put the rows in a RowList.", typeof(EpisodeCard), typeof(EpisodeState))]
+    [Example("Lists", "Episode card", "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge (new, seen, missing) and, for a started episode, the kit's meter under them. A row with a play address is one link (it says \"Play\" or \"Resume 12:30\" under the facts); a missing episode leads nowhere. Put the rows in a RowList.", typeof(EpisodeCard), typeof(EpisodeState))]
     private static IComponent EpisodeCardExample()
     {
         // show
         return new Card(null,
             new RowList(
-                new EpisodeCard("S1 \u00b7 F6", "The Ice Road") { Facts = "42 min \u00b7 5 Jan 2024", State = EpisodeState.Seen, PlayHref = "/base/catalog" },
-                new EpisodeCard("S1 \u00b7 F7", "A Very Long Title for the Seventh Evening on the Northern Coast") { Facts = "47 min \u00b7 12 Jan 2024", Progress = 64, ResumeAt = "30:12", PlayHref = "/base/catalog" },
-                new EpisodeCard("S1 \u00b7 F8", "Thaw") { Facts = "44 min \u00b7 19 Jan 2024", PlayHref = "/base/catalog" },
-                new EpisodeCard("S1 \u00b7 F9", "Open Water") { Facts = "45 min \u00b7 26 Jan 2024", State = EpisodeState.Missing }));
+                new EpisodeCard("S1 · F6", "The Ice Road") { Facts = "42 min · 5 Jan 2024", State = EpisodeState.Seen, PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 · F7", "A Very Long Title for the Seventh Evening on the Northern Coast") { Facts = "47 min · 12 Jan 2024", Progress = 64, ResumeAt = "30:12", PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 · F8", "Thaw") { Facts = "44 min · 19 Jan 2024", PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 · F9", "Open Water") { Facts = "45 min · 26 Jan 2024", State = EpisodeState.Missing }));
         // end
     }
 
@@ -90,7 +90,7 @@ internal static partial class CatalogueExamples
         return new Card(null,
             new RowList(
                 new ContinueReading("Paper Lanterns of the Northern Coast", "/base/catalog") { Unit = "Volume 16", Progress = 38, MenuItems = MediaMenu() },
-                new ContinueReading("The Long Harbour", "/base/catalog") { Unit = "S3 \u00b7 F1", Progress = 12, KindIcon = Ic.Video, MenuItems = MediaMenu() },
+                new ContinueReading("The Long Harbour", "/base/catalog") { Unit = "S3 · F1", Progress = 12, KindIcon = Ic.Video, MenuItems = MediaMenu() },
                 new ContinueReading("Quiet Hours", "/base/catalog") { Unit = "Chapter 4", KindIcon = Ic.Headphones }));
         // end
     }

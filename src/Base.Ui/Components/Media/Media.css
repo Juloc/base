@@ -59,7 +59,6 @@
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
 .row > .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }
 .row > .media-pic::after { border-radius: var(--r-m); }
-.row > .media-pic.backdrop { flex-basis: var(--media-w); }
 
 /* the preview: the backdrop and the words, stacked (the kit's side panel or bottom sheet holds it) */
 .media-preview > .media-pic { border-radius: var(--r-l); }

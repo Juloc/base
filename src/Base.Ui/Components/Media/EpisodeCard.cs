@@ -17,7 +17,7 @@ internal sealed class MediaStill(string? image, bool backdrop, string icon) : IC
 
 /// <summary>
 /// One episode as a line of a <see cref="RowList"/>: the kit's <see cref="ListRow"/> with the still as its lead, "S1 · F7 · title" as its name, the facts (length, air date: words of the page) as its second line, the state as a <see cref="Badge"/>
-/// at the end and the progress as the kit's <see cref="Meter"/> under the facts. With <see cref="PlayHref"/> the whole row is the one link (it plays, or resumes at <see cref="ResumeAt"/>, which shows as words at the end); without it
+/// at the end and the progress as the kit's <see cref="Meter"/> under the facts. With <see cref="PlayHref"/> the whole row is the one link (it plays, or resumes at <see cref="ResumeAt"/>, which shows as words under the facts); without it
 /// (a missing episode) the row is no link. Words of the data are written escaped.
 /// </summary>
 /// <param name="label">The number as the page writes it ("S1 · F7").</param>
@@ -36,17 +36,17 @@ public sealed class EpisodeCard(string label, string title) : IComponent
     /// <summary>Where the row leads: the player. Null for a row that leads nowhere.</summary>
     public string? PlayHref { get; init; }
 
-    /// <summary>The place to resume at ("12:30"); the end of the row then says "Resume 12:30", else "Play" when there is a <see cref="PlayHref"/>.</summary>
+    /// <summary>The place to resume at ("12:30"); the row then says "Resume 12:30", else "Play" when there is a <see cref="PlayHref"/>.</summary>
     public string? ResumeAt { get; init; }
 
     public void Write(ref Html h)
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         var state = State switch { EpisodeState.Seen => Badge.Ok("media.episode.seen"), EpisodeState.Missing => Badge.Gone("media.episode.missing"), _ => Badge.Info("media.episode.new") };
-        new ListRow(new MediaStill(Image, true, Ic.Video), new Text(label + " \u00b7 " + title), Facts is null ? null : new Text(Facts), state, new PlayWords(PlayHref is not null, ResumeAt))
+        new ListRow(new MediaStill(Image, true, Ic.Video), new Text(label + " \u00b7 " + title), Facts is null ? null : new Text(Facts), state)
         {
             Href = PlayHref,
-            Extra = Progress is { } v ? [new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }] : null,
+            Extra = [.. Progress is { } v ? new IComponent[] { new Meter(v, 100) { Bare = true, LabelKey = "media.progress" } } : [], new PlayWords(PlayHref is not null, ResumeAt)],
         }.Write(ref h);
     }
 }
@@ -66,7 +66,7 @@ internal sealed class PlayWords(bool on, string? at) : IComponent
 
 /// <summary>
 /// The way back to what a person was in the middle of (a book, a series) as a line of a <see cref="RowList"/>: the kit's <see cref="ListRow"/> with the poster as its lead, the title, the unit ("Band 16", "S3 F1") as its second line,
-/// the progress as the kit's <see cref="Meter"/>, the one link "Continue" (the row itself is no link, so the small menu beside it is a separate control) and the kit's <see cref="Menu"/> ("Mark as read", "Remove from the row").
+/// the progress as the kit's <see cref="Meter"/>, the one link "Continue" under them (the row itself is no link, so the small menu beside it is a separate control) and the kit's <see cref="Menu"/> ("Mark as read", "Remove from the row").
 /// </summary>
 public sealed class ContinueReading(string title, string href) : IComponent
 {
@@ -86,10 +86,10 @@ public sealed class ContinueReading(string title, string href) : IComponent
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         var go = new LinkButton(href, "media.continue", true) { IconName = "play", Mini = true };
-        IComponent[] end = MenuItems is { } items ? [go, new Menu("media.menu", items)] : [go];
+        IComponent[] end = MenuItems is { } items ? [new Menu("media.menu", items)] : [];
         new ListRow(new MediaStill(Image, false, KindIcon), new Text(title), Unit is null ? null : new Text(Unit), end)
         {
-            Extra = Progress is { } v ? [new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }] : null,
+            Extra = [.. Progress is { } v ? new IComponent[] { new Meter(v, 100) { Bare = true, LabelKey = "media.progress" } } : [], go],
         }.Write(ref h);
     }
 }
