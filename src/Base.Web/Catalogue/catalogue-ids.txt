@@ -32,6 +32,7 @@ choice-tiles
 choice-tiles-in-error
 choices
 choosing-rows
+code-view
 colour-choice
 confirm
 confirm-dialog
@@ -46,6 +47,7 @@ desktop-shell--dock--window--launcher
 dialog-in-two-columns
 dialog-page
 dialog-with-a-notice
+difference-of-two-texts
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state

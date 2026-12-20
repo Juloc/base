@@ -5,6 +5,7 @@ Styles/legacy.css
 Components/CategoryPicker/CategoryPicker.css
 Components/Chart/Chart.css
 Components/Color/Color.css
+Components/CodeView/CodeView.css
 Components/Copy/Copy.css
 Components/Passkey/Passkey.css
 Components/Push/Push.css
