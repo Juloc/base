@@ -49,7 +49,7 @@
 
 /* the banner: the kit's card; with a picture it is the background behind the words, darkened by the kit's cover scrim, the words white on it in both schemes */
 .media-hero { position: relative; overflow: hidden; isolation: isolate; }
-.media-hero.has-image { --text: var(--on-scrim); --text-2: var(--on-scrim); color: var(--on-scrim); }
+.media-hero.has-image :is(h2, p) { color: var(--on-scrim); }     /* the words only: the buttons keep their own colours */
 .media-hero > .media-bg { position: absolute; inset: 0; z-index: -2; }
 .media-hero > .media-bg > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .media-hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--scrim-cover); }
