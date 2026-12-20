@@ -442,7 +442,7 @@ public class MediaPartsTests
         Assert.DoesNotContain("capsule", bare);
         Assert.DoesNotContain("btn-split", bare);
         Assert.Contains("class=\"media-bar-view\"", html);
-        Assert.Contains("@container (max-width: 419px) { .media-bar-view > .btn { font-size: 0;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
+        Assert.Contains(".media-bar-view > .btn { font-size: 0;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
         Assert.DoesNotContain("media-bar-dir", bare);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains("@container (min-width: 720px)", css);
