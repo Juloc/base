@@ -207,8 +207,8 @@
 
 /* the back key of a details banner: a small round glass key inside the banner at the top left; the words leave room for it */
 .media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
-.media-hero-back > .btn { width: calc(var(--s5) + var(--s2)); height: calc(var(--s5) + var(--s2)); min-height: 0; padding: 0; border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
-.media-hero.has-back { padding-block-start: var(--s7); }
+.media-hero > .media-hero-back > a.btn.ghost.icon-only { width: calc(var(--s5) + var(--s2)); height: calc(var(--s5) + var(--s2)); min-height: 0; padding: 0; border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.card.media-hero.has-back { padding-block-start: calc(var(--s5) + var(--s2) * 3); }     /* the key (10 px from the top, 39 px high) and a gap: the words start below it */
 /* a details banner on a phone: no poster, lower, the text with all its lines */
 @media (max-width: 599px) {
   .media-hero.has-image:not(.compact) { min-height: calc(var(--media-w) * 1.75); }

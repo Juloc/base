@@ -336,6 +336,8 @@ public class MediaPartsTests
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
+        Assert.Contains(".media-hero > .media-hero-back > a.btn.ghost.icon-only {", css);     // stronger than the ghost button's own look, so the glass shows
+        Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
     }
 
     [Fact]
