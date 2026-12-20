@@ -200,6 +200,21 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void The_controls_lie_inside_the_banner_the_arrows_at_the_sides_and_pause_with_the_dots_in_one_pill()
+    {
+        var html = Render(new HeroCarousel("a", new MediaHero("x", "y"), new MediaHero("z", "w")) { Seconds = 8 });
+        var nav = html[html.IndexOf("hero-controls", StringComparison.Ordinal)..];
+        var pill = nav.IndexOf("class=\"hero-pill\"", StringComparison.Ordinal);
+        Assert.True(pill > nav.IndexOf("href=\"#a-2\"", StringComparison.Ordinal));     // the previous arrow first
+        Assert.True(nav.IndexOf("hero-pause", StringComparison.Ordinal) > pill && nav.IndexOf("hero-pause", StringComparison.Ordinal) < nav.IndexOf("hero-dots", StringComparison.Ordinal));
+        Assert.True(nav.IndexOf("hero-dots", StringComparison.Ordinal) < nav.LastIndexOf("href=\"#a-1\"", StringComparison.Ordinal));     // the next arrow after the pill
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@media (min-width: 900px) { .hero-controls > a.btn { display: grid;", css);      // arrows wide only
+        Assert.Contains("hero-fill var(--hero-interval)", css);      // the current dot still fills
+        Assert.Contains("hero-dot\" href=\"#a-2\"", html);      // the no-script links stay
+    }
+
+    [Fact]
     public void The_carousel_advances_by_nothing_unless_asked_and_never_when_less_motion_is_wanted_and_is_smooth_only_in_the_script()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));

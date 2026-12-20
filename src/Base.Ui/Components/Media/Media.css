@@ -77,14 +77,25 @@
 .hero-slides > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .hero-slides:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-card); }
 .hero-pause[hidden] { display: none; }
-.hero-controls { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+/* the controls lie inside the banner: the nav covers the carousel and lets clicks through; the arrows sit at the sides (wide only, vertically centred), pause and dots in one glass pill at the bottom centre (the dark scrim and white marks of the cover) */
+.hero-carousel { position: relative; }
+.hero-controls { position: absolute; inset: 0; pointer-events: none; }
+.hero-controls > * { pointer-events: auto; }
+.hero-controls > a.btn { display: none; position: absolute; top: 50%; translate: 0 -50%; width: calc(var(--s5) + var(--s2)); height: calc(var(--s5) + var(--s2)); min-height: 0; padding: 0; border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.hero-controls > a.btn:first-child { inset-inline-start: var(--s3); }
+.hero-controls > a.btn:last-child { inset-inline-end: var(--s3); }
+.hero-pill { position: absolute; inset-inline-start: 50%; bottom: var(--s4); translate: -50% 0; display: flex; align-items: center; gap: var(--s1); height: var(--s6); padding-inline: var(--s2); border-radius: var(--r-full); background: var(--scrim-cover); color: var(--on-scrim); }
+.hero-pill > .hero-pause { width: var(--s5); height: var(--s5); min-height: 0; padding: 0; color: inherit; }
 .hero-dots { display: flex; margin: 0; padding: 0; list-style: none; }
-.hero-dot { display: grid; place-items: center; width: var(--touch); height: var(--touch); }
-.hero-dot::before { content: ""; grid-area: 1 / 1; width: var(--s2); height: var(--s2); border-radius: var(--s1); background: var(--line-strong); }
-.hero-dot[aria-current="true"]::before { background: var(--accent); }
+.hero-dot { display: grid; place-items: center; width: var(--s5); height: var(--s6); }
+.hero-dot::before { content: ""; grid-area: 1 / 1; width: var(--s2); height: var(--s2); border-radius: var(--s1); background: var(--on-scrim); opacity: 0.5; }
+.hero-dot[aria-current="true"]::before { opacity: 1; }
+.hero-dot:focus-visible { outline: 2px solid var(--on-scrim); outline-offset: -2px; border-radius: var(--r-full); }
+.hero-carousel:has(.hero-controls) .media-hero { padding-block-end: var(--s7); }
+@media (min-width: 900px) { .hero-controls > a.btn { display: grid; place-items: center; } }
 /* waiting for the next slide (HeroCarousel.js, only with Seconds): the current dot is a longer track and fills as the time runs; the fill stops with the pause button */
-.hero-dot::after { content: ""; grid-area: 1 / 1; display: none; width: var(--s2); height: var(--s2); border-radius: var(--s1); background: var(--accent); transform-origin: left; }
-.hero-carousel.playing .hero-dot[aria-current="true"]::before { width: var(--s5); background: var(--line-strong); }
+.hero-dot::after { content: ""; grid-area: 1 / 1; display: none; width: var(--s2); height: var(--s2); border-radius: var(--s1); background: var(--on-scrim); transform-origin: left; }
+.hero-carousel.playing .hero-dot[aria-current="true"]::before { width: var(--s5); opacity: 0.5; }
 .hero-carousel.playing .hero-dot[aria-current="true"]::after { display: block; width: var(--s5); animation: hero-fill var(--hero-interval) linear forwards; }
 @keyframes hero-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 

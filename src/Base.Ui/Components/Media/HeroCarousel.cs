@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>
 /// Several <see cref="MediaHero"/> slides side by side in a scroller that snaps to a slide (CSS scroll snap): a swipe or the arrow keys on the focused scroller move it, and the arrows and the dots are plain links to <c>#id-n</c>,
 /// so every slide is reachable WITHOUT script (PAGE-01). With script (<c>HeroCarousel.js</c>) those links scroll the scroller only (the page keeps its place) and the current dot is marked. The movement is smooth only unless the person
-/// asked for less motion (<c>prefers-reduced-motion</c>); nothing advances by itself unless <see cref="Seconds"/> is set. One slide has no controls.
+/// asked for less motion (<c>prefers-reduced-motion</c>); nothing advances by itself unless <see cref="Seconds"/> is set. One slide has no controls. The controls lie inside the banner: round glass arrows at its sides (from 900 px; a phone swipes and has the dots), the pause button (only with <see cref="Seconds"/>) and the dots in one glass pill at the bottom centre; the current dot is a longer bar that fills while it waits.
 /// </summary>
 /// <param name="id">The id of the carousel (1 to 40 characters of a-z, 0-9, dash, underscore); the slides are <c>id-1</c>, <c>id-2</c> and so on.</param>
 public sealed class HeroCarousel(string id, params MediaHero[] slides) : IComponent
@@ -30,15 +30,10 @@ public sealed class HeroCarousel(string id, params MediaHero[] slides) : ICompon
         h.Close(Tag.Ul);
         if (n > 1)
         {
+            // the controls lie INSIDE the banner: the arrows at its sides (wide only), the pause button and the dots in one glass pill at the bottom centre
             h.Open(Tag.Nav); h.Class("hero-controls"u8); h.AttrT(Attr.AriaLabel, "media.hero.label");
             new LinkButton("#" + id + "-" + n, "media.hero.previous", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
-            h.Open(Tag.Ol); h.Class("hero-dots"u8);
-            for (var i = 1; i <= n; i++)
-            {
-                h.Open(Tag.Li); h.Open(Tag.A); h.Class("hero-dot"u8); h.Set(Attr.Href, "#" + id + "-" + i); h.AttrT(Attr.AriaLabel, "media.hero.show", ("n", i.ToString(System.Globalization.CultureInfo.InvariantCulture))); h.Close(Tag.A); h.Close(Tag.Li);
-            }
-            h.Close(Tag.Ol);
-            new LinkButton("#" + id + "-1", "media.hero.next", ButtonKind.Quiet) { IconName = Ic.Right, IconOnly = true }.Write(ref h);
+            h.Open(Tag.Div); h.Class("hero-pill"u8);
             if (Seconds > 0)
             {
                 h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Quiet, iconOnly: true, wide: false); h.Class("hero-pause"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
@@ -46,6 +41,14 @@ public sealed class HeroCarousel(string id, params MediaHero[] slides) : ICompon
                 Icon.Write(ref h, Ic.Pause);
                 h.Close(Tag.Button);
             }
+            h.Open(Tag.Ol); h.Class("hero-dots"u8);
+            for (var i = 1; i <= n; i++)
+            {
+                h.Open(Tag.Li); h.Open(Tag.A); h.Class("hero-dot"u8); h.Set(Attr.Href, "#" + id + "-" + i); h.AttrT(Attr.AriaLabel, "media.hero.show", ("n", i.ToString(System.Globalization.CultureInfo.InvariantCulture))); h.Close(Tag.A); h.Close(Tag.Li);
+            }
+            h.Close(Tag.Ol);
+            h.Close(Tag.Div);
+            new LinkButton("#" + id + "-1", "media.hero.next", ButtonKind.Quiet) { IconName = Ic.Right, IconOnly = true }.Write(ref h);
             h.Close(Tag.Nav);
         }
         h.Open(Tag.BHero); if (Seconds > 0 && n > 1) h.Set(Attr.Data("seconds"), Seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.BHero);
