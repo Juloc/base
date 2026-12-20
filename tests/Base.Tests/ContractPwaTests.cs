@@ -212,7 +212,7 @@ public class ContractPwaTests
         Assert.Contains("<link rel=\"icon\" type=\"image/svg+xml\" href=\"/icon.svg\">", html);
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/pwa\\.js\"></script>", html);     // no texts: no "new version" offer (decision 742)
         Assert.DoesNotContain("data-update", html);
-        Assert.Equal(6, Regex.Matches(html, "<script").Count);                          // the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
+        Assert.Equal(7, Regex.Matches(html, "<script").Count);                          // the notifications (Notify.js, SHELL-05),  a dialog page has no script but the kit file (Escape, DIALOG-01), the registration and the report of the device's zone (a person on "as this device")
         Assert.Matches("<script type=\"module\" src=\"/a/[0-9a-f]{16}/c/Zone\\.js\"", html);
         // in German the same: the module carries no words, because it shows nothing
         var german = (await kit.VisitAsync("/items/new", await kit.AddPersonAsync("gerd", "member", "de"), acceptLanguage: null)).Html;
@@ -242,7 +242,7 @@ public class ContractPwaTests
         var html = (await kit.VisitAsync("/items/new", member)).Html;
         Assert.DoesNotContain("manifest", html);
         Assert.DoesNotContain("pwa.js", html);
-        Assert.Equal(["c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
-        Assert.Equal(5, Regex.Matches(html, "<script").Count);
+        Assert.Equal(["c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js"], Regex.Matches(html, "<script type=\"module\" src=\"/a/[0-9a-f]{16}/([^\"]+)\"").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal).ToArray());          // only the report of the device's zone
+        Assert.Equal(6, Regex.Matches(html, "<script").Count);
     }
 }
