@@ -6906,23 +6906,30 @@
     {
       "name": "MediaCard",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…",
+      "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…",
       "ids": [
         "media-card",
-        "media-card-with-availability"
+        "media-card-with-availability",
+        "top-ten-row"
       ],
       "entries": [
         {
           "id": "media-card",
           "title": "Media card",
           "group": "Media",
-          "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…"
+          "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…"
         },
         {
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
           "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
         }
       ],
       "variants": [
@@ -7039,7 +7046,7 @@
     {
       "name": "MediaHeart",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…",
+      "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…",
       "ids": [
         "media-card"
       ],
@@ -7048,7 +7055,7 @@
           "id": "media-card",
           "title": "Media card",
           "group": "Media",
-          "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…"
+          "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…"
         }
       ],
       "variants": [],
@@ -7095,6 +7102,21 @@
       "states": [],
       "members": [
         {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
           "name": "Image",
           "type": "string",
           "access": "init"
@@ -7105,8 +7127,18 @@
           "access": "init"
         },
         {
+          "name": "Poster",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Primary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Rating",
+          "type": "string",
           "access": "init"
         },
         {
@@ -7186,6 +7218,80 @@
       ]
     },
     {
+      "name": "MediaListBar",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…",
+      "ids": [
+        "media-list-bar"
+      ],
+      "entries": [
+        {
+          "id": "media-list-bar",
+          "title": "Media list bar",
+          "group": "Media",
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Descending",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "DirectionHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "FilterCount",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "FilterHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Query",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SearchName",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Sort",
+          "type": "SplitChoice?",
+          "access": "init"
+        },
+        {
+          "name": "SortMore",
+          "type": "SplitChoice[]",
+          "access": "init"
+        },
+        {
+          "name": "ViewHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string action, string tabsLabelKey, NavLink[] tabs)"
+      ]
+    },
+    {
       "name": "MediaPreview",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions.",
@@ -7237,16 +7343,23 @@
     {
       "name": "MediaRow",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…",
+      "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
       "ids": [
-        "media-row"
+        "media-row",
+        "top-ten-row"
       ],
       "entries": [
         {
           "id": "media-row",
           "title": "Media row",
           "group": "Media",
-          "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…"
+          "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
         }
       ],
       "variants": [],

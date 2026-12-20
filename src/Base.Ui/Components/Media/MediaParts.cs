@@ -2,7 +2,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// A row of <see cref="MediaCard"/>s under a title, with a link at the right ("See all"). The cards are ONE row that scrolls sideways at every width (the kit's <c>swipe</c>, with its soft edge): a category never becomes two rows.
-/// The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
+/// At the right of the title stand the link and, with script, two round arrow buttons that scroll the row by a page (<c>MediaRow.js</c>; without script the row scrolls by hand and the buttons are not shown). The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
 /// </summary>
 public sealed class MediaRow(params MediaCard[] cards) : IComponent
 {
@@ -21,7 +21,10 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
             h.Open(Tag.H2); h.Class("ct"u8); if (TitleKey is not null) h.T(TitleKey); else if (Title is not null) h.Text(Title); h.Close(Tag.H2);
+            h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-row-tools"u8);
             if (AllHref is not null) new LinkButton(AllHref, AllKey, ButtonKind.Quiet) { IconName = Ic.Right, Mini = true }.Write(ref h);
+            if (!Wrap) { h.Use("c/MediaRow.js"); WriteArrow(ref h, "media.row.previous", Ic.Left, "-1"); WriteArrow(ref h, "media.row.next", Ic.Right, "1"); }
+            h.Close(Tag.Div);
             h.Close(Tag.Div);
         }
         if (!Wrap) h.Use("c/Swipe.js");
@@ -31,7 +34,17 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         h.Close(Tag.Ul);
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);
+        if (!Wrap) { h.Open(Tag.BRowScroll); h.Close(Tag.BRowScroll); }
         h.Close(Tag.Section);
+    }
+
+    // a round button that scrolls the row by a page; hidden until the script is there (without script the row scrolls by hand)
+    private static void WriteArrow(ref Html h, string key, string icon, string step)
+    {
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: true, wide: false); h.Class("media-arrow"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
+        h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key); h.Set(Attr.Data("step"), step);
+        Icon.Write(ref h, icon);
+        h.Close(Tag.Button);
     }
 }
 
@@ -80,6 +93,9 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
 /// <summary>
 /// The banner of a page: the kit's card with the title, a short text and buttons (the first the main one, the others secondary). With <see cref="Image"/> the picture is the banner's background behind the words (the kit's <c>--scrim-cover</c> darkens it so the words,
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
+/// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
+/// at the top right on a phone). The text may be empty: then there is no paragraph. A banner that is not compact is a details page's head: with a picture its scrim is strong under the text column (white words read on a bright picture) and fades out to the picture side;
+/// <see cref="Back"/> puts a small glass key with the arrow inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -87,21 +103,55 @@ public sealed class MediaHero(string title, string text) : IComponent
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
 
+    /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
+    public bool Compact { get; init; }
+
+    /// <summary>The address of a small round glass key with the left arrow (named "Back") at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none.</summary>
+    public string? Back { get; init; }
+
+    /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
+    public string? Poster { get; init; }
+
+    /// <summary>The rating shown first in the facts line behind a star ("7,9"); null for none.</summary>
+    public string? Rating { get; init; }
+
+    /// <summary>The facts of the work in one line after the rating ("Anime", "2026", "Action"), joined with a middle dot.</summary>
+    public string[] Facts { get; init; } = [];
+
     /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
     public LinkButton[] More { get; init; } = [];
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8);
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
             h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
             h.Close(Tag.Div);
         }
+        if (Back is not null)
+        {
+            h.Open(Tag.Div); h.Class("media-hero-back"u8);
+            new LinkButton(Back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
+            h.Close(Tag.Div);
+        }
+        if (Poster is not null)
+        {
+            h.Open(Tag.Div); h.Class("media-hero-poster"u8); h.Set(Attr.AriaHidden, "true");
+            h.Open(Tag.Img); h.Set(Attr.Src, Poster); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img);
+            h.Close(Tag.Div);
+        }
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
-        h.Open(Tag.P); h.Text(text); h.Close(Tag.P);
+        if (Rating is not null || Facts.Length > 0)
+        {
+            h.Open(Tag.P); h.Class("media-facts"u8);
+            if (Rating is not null) { h.Open(Tag.Span); h.Class("media-rating"u8); Icon.Write(ref h, Ic.Star); h.Open(Tag.Span); h.Text(Rating); h.Close(Tag.Span); h.Close(Tag.Span); }
+            if (Facts.Length > 0) { h.Open(Tag.Span); h.Text((Rating is not null ? " \u00b7 " : "") + string.Join(" \u00b7 ", Facts)); h.Close(Tag.Span); }
+            h.Close(Tag.P);
+        }
+        if (text.Length > 0) { h.Open(Tag.P); h.Text(text); h.Close(Tag.P); }
         if (Primary is not null || Secondary is not null || More.Length > 0)
         {
             h.Open(Tag.Div); h.Class("cluster"u8);

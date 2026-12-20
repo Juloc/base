@@ -92,6 +92,7 @@ media-card
 media-card-with-availability
 media-hero
 media-kind-bar
+media-list-bar
 media-preview
 media-row
 menu
@@ -172,6 +173,7 @@ toast-with-undo
 toggle-chip
 toolbar
 top-ten-list
+top-ten-row
 twelve-months
 two-fields--password-eye-and-a-wide-button
 two-forms-on-a-page

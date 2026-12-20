@@ -16,7 +16,7 @@ internal static partial class CatalogueExamples
 
     private static MenuItem[] MediaMenu() => [MenuItem.Link(null, "/base/catalog", Ic.Plus, text: "Add to list"), MenuItem.Link(null, "/base/catalog", Ic.Check, text: "Mark as seen")];
 
-    [Example("Media", "Media card", "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and one with a rank beside the picture. A card has no width of its own: it fills what its row or grid gives it.", typeof(MediaCard), typeof(MediaHeart))]
+    [Example("Media", "Media card", "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu at the end of that line. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and a plain one. The top ten has its own example. A card has no width of its own: a row gives it one by columns of its width (by the row's own width, so a card stays 150 to 170 px wide: 2.17 under 420 px, then 2.65, 3.15, 4.15 and on up to 8.15 cards of a sideways row, the next one peeking; a grid shows whole cards).", typeof(MediaCard), typeof(MediaHeart))]
     private static IComponent MediaCardExample()
     {
         // show
@@ -25,11 +25,11 @@ internal static partial class CatalogueExamples
             cards[0],
             cards[1],
             new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Overlay = "Volume 16", OverlayIcon = "book", SelectName = "pick", Value = "16", Selecting = true, Selected = true },
-            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad, Rank = 4 });
+            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad });
         // end
     }
 
-    [Example("Media", "Media card with availability", "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large plus in the middle of the cover for a requestable title; each is named for a screen reader. Mark and heart share one strip with the kit gap, so they never overlap. The kind line keeps the language when the card is narrow (the kind and the year give way first). A card with CoverHref has the two-part form the owner chose: the cover is a plate and a link of its own (a tap plays or requests) and under it a separate pill (the kit's card) with the title and \"kind · year · language\", whose title leads to the details. Heart and menu stay separate controls. The kind icons are book, manga and light novel.", typeof(MediaCard), typeof(MediaAvailability))]
+    [Example("Media", "Media card with availability", "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large plus in the middle of the cover for a requestable title; each is named for a screen reader. Mark and heart share one strip with the kit gap, so they never overlap. The kind line keeps the language when the card is narrow (the kind and the year give way first). A card with CoverHref has the two-part form the owner chose: the cover is a link of its own (a tap plays or requests) and the lower part of the plate has the title and \"kind · year · language\", whose title leads to the details. Heart and menu stay separate controls. The kind icons are book, manga and light novel.", typeof(MediaCard), typeof(MediaAvailability))]
     private static IComponent MediaAvailabilityExample()
     {
         // show
@@ -43,7 +43,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page).", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and the row scrolls by hand), and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows. With Wrap = true the same cards wrap into a grid with the same gaps (a full list page).", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
@@ -51,6 +51,18 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Continue watching", AllHref = "/base/catalog" },
             new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "All series", Wrap = true }).Class("stack");
+        // end
+    }
+
+    [Example("Media", "Top ten row", "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it with the digit behind the card's lower part; the digit of a 10 is smaller. The pairs scroll sideways like any row (1.7 pairs on a phone, 5 on a wide screen). The two-column RankList stays for a list page.", typeof(MediaRow), typeof(MediaCard))]
+    private static IComponent MediaTopTenExample()
+    {
+        // show
+        return new MediaRow(
+            new MediaCard("The Long Harbour", "/base/catalog") { Kind = "Series", Year = "2024", Rank = 1, CoverHref = "/base/catalog", MenuItems = MediaMenu() },
+            new MediaCard("Paper Lanterns of the Northern Coast, Part Two", "/base/catalog") { Kind = "Film", Year = "2021", Rank = 2, CoverHref = "/base/catalog" },
+            new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Rank = 9, CoverHref = "/base/catalog" },
+            new MediaCard("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", KindIcon = Ic.Headphones, Rank = 10, CoverHref = "/base/catalog" }) { Title = "Top 10 today" };
         // end
     }
 
@@ -66,16 +78,37 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none.", typeof(MediaHero))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), Poster (the cover at the right, turned a little and raised; at the top right on a phone) and an empty text (no paragraph). The details page's head: a banner that is not compact has a strong scrim under the text column and, with Back, a small glass key with the left arrow inside at the top left (the first banner here); on a phone it has no poster and is lower.", typeof(MediaHero))]
     private static IComponent MediaHeroExample()
     {
         // show
-        return new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
+        return new El(Tag.Div,
+            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
         {
-            Image = "/icon.svg",
+            Image = "/icon.svg", Back = "/base/catalog",
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
             More = [new LinkButton("/base/catalog", "catalog.media.preview", ButtonKind.Quiet)],
+        },
+            new MediaHero("Paper Lanterns of the Northern Coast", "")
+            {
+                Image = "/icon.svg", Compact = true, Poster = "/icon.svg", Rating = "7.9", Facts = ["Anime", "2026", "Action"],
+                Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
+                Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
+            }).Class("stack");
+        // end
+    }
+
+    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, the search behind a round key at their start (a link to the field, which opens over the full width without script). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
+    private static IComponent MediaListBarExample()
+    {
+        // show
+        return new MediaListBar("/base/catalog", "catalog.media.tabs",
+            new NavLink("/base/catalog", "catalog.media.tab.for_you", true), new NavLink("/base/catalog", "catalog.media.tab.trending"), new NavLink("/base/catalog", "catalog.media.tab.top"), new NavLink("/base/catalog", "catalog.media.tab.new"))
+        {
+            FilterHref = FilterSheet.Opener("catalog-media-filter"), FilterCount = 2,
+            Sort = new SplitChoice("catalog.media.sort.rating", "/base/catalog"), SortMore = [new SplitChoice("catalog.media.sort.year", "/base/catalog"), new SplitChoice("catalog.media.sort.title", "/base/catalog")],
+            DirectionHref = "/base/catalog", ViewHref = "/base/catalog",
         };
         // end
     }
@@ -130,7 +163,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8; switch it on with Seconds, 3 to 60): then, with script and unless the person asked for less motion, the next slide comes after that time, a pause button shows beside the arrows and the current dot fills while it waits. Without Seconds nothing advances and no pause button is written.", typeof(HeroCarousel))]
+    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8; switch it on with Seconds, 3 to 60): then, with script and unless the person asked for less motion, the next slide comes after that time, a pause button shows in the pill beside the dots and the current dot fills while it waits. The controls lie inside the banner: round glass arrows at its sides (from 900 px) and the pause button with the dots in one glass pill at the bottom centre. Without Seconds nothing advances and no pause button is written.", typeof(HeroCarousel))]
     private static IComponent HeroCarouselExample()
     {
         // show
