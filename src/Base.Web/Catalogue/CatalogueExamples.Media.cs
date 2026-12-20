@@ -16,7 +16,7 @@ internal static partial class CatalogueExamples
 
     private static MenuItem[] MediaMenu() => [MenuItem.Link(null, "/base/catalog", Ic.Plus, text: "Add to list"), MenuItem.Link(null, "/base/catalog", Ic.Check, text: "Mark as seen")];
 
-    [Example("Lists", "Media card", "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and one with a rank beside the picture. A card has no width of its own: it fills what its row or grid gives it.", typeof(MediaCard), typeof(MediaHeart))]
+    [Example("Media", "Media card", "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and one with a rank beside the picture. A card has no width of its own: it fills what its row or grid gives it.", typeof(MediaCard), typeof(MediaHeart))]
     private static IComponent MediaCardExample()
     {
         // show
@@ -29,7 +29,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Media row", "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap like the chips.", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap like the chips.", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
@@ -38,7 +38,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Top ten list", "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year. An ordered list, so a screen reader says the number; two columns from 900 px.", typeof(RankList), typeof(RankItem))]
+    [Example("Media", "Top ten list", "Numbered lines: the large rank number, a small poster, the title (the line's one link) and kind with year. An ordered list, so a screen reader says the number; two columns from 900 px.", typeof(RankList), typeof(RankItem))]
     private static IComponent MediaRankListExample()
     {
         // show
@@ -50,7 +50,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Media hero", "The banner of a page: the kit's plate with title, a short text and a main and a second button, and the backdrop beside it (above it on a phone), a raised plate like a poster. The words never lie on the picture.", typeof(MediaHero))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's plate with title, a short text and a main and a second button, and the backdrop beside it (above it on a phone), a raised plate like a poster. The words never lie on the picture.", typeof(MediaHero))]
     private static IComponent MediaHeroExample()
     {
         // show
@@ -62,7 +62,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Actions", "Media kind bar", "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.", typeof(MediaKindBar), typeof(MediaKind))]
+    [Example("Media", "Media kind bar", "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.", typeof(MediaKindBar), typeof(MediaKind))]
     private static IComponent MediaKindBarExample()
     {
         // show
@@ -70,7 +70,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Episode card", "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge (new, seen, missing) and, for a started episode, the kit's meter under them. A row with a play address is one link (it says \"Play\" or \"Resume 12:30\" under the facts); a missing episode leads nowhere. Put the rows in a RowList.", typeof(EpisodeCard), typeof(EpisodeState))]
+    [Example("Media", "Episode card", "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge (new, seen, missing) and, for a started episode, the kit's meter under them. A row with a play address is one link (it says \"Play\" or \"Resume 12:30\" under the facts); a missing episode leads nowhere. Put the rows in a RowList.", typeof(EpisodeCard), typeof(EpisodeState))]
     private static IComponent EpisodeCardExample()
     {
         // show
@@ -83,7 +83,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Lists", "Continue reading", "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the kit's meter, the one link \"Continue\" and the kit's small menu. The row itself is no link, so the menu is a separate control.", typeof(ContinueReading))]
+    [Example("Media", "Continue reading", "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the kit's meter, the one link \"Continue\" and the kit's small menu. The row itself is no link, so the menu is a separate control.", typeof(ContinueReading))]
     private static IComponent ContinueReadingExample()
     {
         // show
@@ -95,7 +95,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Media preview", "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions. It is the content only: Panel() puts it in the kit's side panel (docked at the right on a wide screen, a full sheet on a phone) and Sheet(id) in the kit's bottom sheet, opened by a link to #id. Both work without script. Shown here: the panel held in its box, and a link that opens the sheet.", typeof(MediaPreview))]
+    [Example("Media", "Media preview", "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions. It is the content only: Panel() puts it in the kit's side panel (docked at the right on a wide screen, a full sheet on a phone) and Sheet(id) in the kit's bottom sheet, opened by a link to #id. Both work without script. Shown here: the panel held in its box, and a link that opens the sheet.", typeof(MediaPreview))]
     private static IComponent MediaPreviewExample()
     {
         // show
@@ -112,7 +112,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself.", typeof(HeroCarousel))]
+    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself.", typeof(HeroCarousel))]
     private static IComponent HeroCarouselExample()
     {
         // show
