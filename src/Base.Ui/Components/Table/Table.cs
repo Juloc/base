@@ -284,7 +284,7 @@ public sealed class Table<TRow> : IComponent
     /// </summary>
     public bool Explorer { get; init; }
 
-    /// <summary>TEMPORARY (the owner picks one, 20 Dec): the look of an explorer table on a wide screen as ONE table, written as the class <c>tl-1</c> to <c>tl-3</c>: 1 joined card, 2 tray, 3 grouped cards. 0 (default): the rows as single cards.</summary>
+    /// <summary>TEMPORARY (the owner picks one, 20 Dec): the look of an explorer table on a wide screen as ONE table, written as the class <c>tl-1</c> to <c>tl-3</c>: all three a set-in tray with raised rows: 1 header on the tray, 2 raised header, 3 set-in header. 0 (default): the rows as single cards.</summary>
     public int TableLook { get; init; }
 
     /// <summary>Sorting by the header (see <see cref="TableSort"/>): a column with a <see cref="Column{TRow}.SortKey"/> becomes a link. The page sorts the rows (its service asks for the key and the way); the table only draws.</summary>

@@ -2557,43 +2557,31 @@ b-table { display: block; }
   b-table.t-explorer.table-panel { background: none; box-shadow: none; }
 }
 
-/* ---------- TEMPORARY table looks (owner, 20 Dec: "it must read as ONE table"; Table.TableLook = 1 to 3, class tl-1 to tl-3; the owner picks one, the others go) ----------
- * The table is one object again: the rows sit in ONE surface (the wrap), not in single pieces. Only on a wide table; the phone keeps the card list. Only tokens and materials, no value of its own.
- *   tl-1  JOINED CARD: one raised white surface, round at the outside; the header row on top in --side-fill, bold; the rows parted by thin lines, no gap, no shadow per row
- *   tl-2  TRAY: one set-in tray with white rows edge to edge, a thin line of the tray between them; the header is on the tray itself (bold, larger, no fill); only the corners of the tray are round
- *   tl-3  GROUPED CARDS: the rows stay raised (their edges) but are joined into one stack with ONE shadow for all; the header row in --side-fill is attached on top; faint column guides
- * A row's highlight (hover, chosen, open) is an inset round pill in all three: the row's fill is a shadow, a frame of the surface colour on top of it leaves the fill a pill. */
+/* ---------- TEMPORARY table looks (owner, 20 Dec: "it must read as ONE table", then "2 is the best, make 3 options again, the rows 3D"; Table.TableLook = 1 to 3, class tl-1 to tl-3; the owner picks one, the others go) ----------
+ * All three: ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header and the rows; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them.
+ * Only on a wide table; the phone keeps the card list. Only tokens and materials, no value of its own. Hover, chosen and open change the fill of the card (--t-fill), the card keeps its edges.
+ *   tl-1  header labels bold on the tray itself, no fill
+ *   tl-2  the header is a raised row of its own, filled with --side-fill, bold labels
+ *   tl-3  the header is a deeper set-in strip (--tray-fill-deep), bold labels, faint column guides in the header only */
 /* the surface is the panel itself (strip, header, rows and foot are inside it; the panel does not clip, so a dropdown or the calendar of the strip opens over the page) */
-.table-panel.t-explorer:is(.tl-1, .tl-3) { border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); }
-.table-panel.t-explorer.tl-2 { border-radius: var(--r-m); background: var(--set-in-fill); box-shadow: var(--set-in); }
+.table-panel.t-explorer:is(.tl-1, .tl-2, .tl-3) { border-radius: var(--r-m); background: var(--tray-fill); box-shadow: var(--set-in); }
 @container t-table (min-width: 640px) {
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-wrap { margin: 0; padding: 0; overflow: clip; border-radius: 0 0 var(--r-m) var(--r-m); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-bar { padding: var(--s3); border-bottom: 1px solid var(--hair-2); }     /* the strip is the top of the one surface: the rows' own padding, a hairline to the header */
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich { border-spacing: 0; }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead tr { border-radius: 0; background: none; box-shadow: none; }
-  .t-explorer:is(.tl-1, .tl-3) .table.rich tr.t-row { border-radius: 0; box-shadow: inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
-  .t-explorer:is(.tl-1, .tl-3) .table.rich tr.t-row:is(:hover, .opened, .selected) { border-radius: var(--hl-r); box-shadow: inset 0 0 0 var(--hl-gap) var(--key-fill), inset 0 0 0 100vmax var(--t-fill); }
-  .t-explorer:is(.tl-1, .tl-3) .table.rich th { height: 48px; background: var(--side-fill); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-wrap { margin: 0; padding: 0 var(--s2) var(--s2); overflow: clip; border-radius: 0 0 var(--r-m) var(--r-m); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-bar { padding: var(--s3); border-bottom: 0; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich { border-spacing: 0 var(--s1); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead { background: var(--tray-fill); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: none; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich th { height: 48px; background: none; font-size: var(--text-l); font-weight: 700; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich .t-hl { font-size: var(--text-l); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row { border-radius: var(--r-s); box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row:is(:hover, .opened, .selected) { border-radius: var(--r-s); }
 
-  /* 1: the lines between the rows are the cells' lower edge; the header has a stronger one */
-  .t-explorer.tl-1 .table.rich tr.t-row > td { border-bottom: 1px solid var(--hair-2); }
-  .t-explorer.tl-1 .table.rich tbody > tr.t-row:last-child > td { border-bottom: 0; }
-  .t-explorer.tl-1 .table.rich th { border-bottom: 1px solid var(--hair-2); }
+  /* 2: the header is a raised row like the rows, in the side menu's fill */
+  .t-explorer.tl-2 .table.rich thead tr { box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
 
-  /* 2: the tray holds the rows; between two rows 2 px of it show */
-  .t-explorer.tl-2 .table-wrap { padding: 0 2px; }
-  .t-explorer.tl-2 .table.rich { border-spacing: 0 2px; }
-  .t-explorer.tl-2 .table.rich thead { background: var(--set-in-fill); }
-  .t-explorer.tl-2 .table.rich th { height: 48px; background: none; font-size: var(--text-l); font-weight: 700; }
-  .t-explorer.tl-2 .table.rich .t-hl { font-size: var(--text-l); }
-  .t-explorer.tl-2 .table.rich tr.t-row { border-radius: 0; box-shadow: inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
-  .t-explorer.tl-2 .table.rich tbody > tr.t-row:last-child { border-radius: 0 0 calc(var(--r-m) - 2px) calc(var(--r-m) - 2px); }
-  .t-explorer.tl-2 .table.rich tr.t-row:is(:hover, .opened, .selected) { border-radius: var(--hl-r); box-shadow: inset 0 0 0 var(--hl-gap) var(--set-in-fill), inset 0 0 0 100vmax var(--t-fill); }
-
-  /* 3: every row keeps the edges of a raised plate, the stack has the one shadow of the wrap; the guides between the columns are faint */
-  .t-explorer.tl-3 .table.rich tr.t-row { box-shadow: var(--raised-down), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
-  .t-explorer.tl-3 .table.rich thead th { box-shadow: var(--raised-down); }
-  .t-explorer.tl-3 .table.rich :is(th, td):not(:first-child, .c-sel, .c-sel + *) { border-left: 1px solid var(--hair-2); }
+  /* 3: the header is a strip set deeper into the tray; faint guides between its columns */
+  .t-explorer.tl-3 .table.rich thead tr { box-shadow: var(--set-in), inset 0 0 0 100vmax var(--tray-fill-deep); }
+  .t-explorer.tl-3 .table.rich th:not(:first-child, .c-sel, .c-sel + *) { border-left: 1px solid var(--hair-2); }
 }
 /* ---- part: Components/Timeline/Timeline.css ---- */
 

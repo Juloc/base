@@ -239,6 +239,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--set-in`: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip)
 - `--set-in-fill`: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25))
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
+- `--tray-fill`: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.14…
+- `--tray-fill-deep`: light-dark(oklch(from var(--accent-base) 0.885 min(c, 0.016) h), oklch(from var(--accent-base) 0.1…
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.5 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)
