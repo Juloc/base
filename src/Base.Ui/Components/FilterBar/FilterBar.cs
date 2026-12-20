@@ -62,8 +62,8 @@ public sealed class FilterItem
 
 /// <summary>
 /// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): ONE row that holds the search field first, then the controls (a choice, a range of
-/// two dates, a yes or no, several choices in a dropdown with check boxes) and "Apply" and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without
-/// script (PAGE-01); each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
+/// two dates, a yes or no, several choices in a dropdown with check boxes) and "Apply". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without
+/// script (PAGE-01); each link (the x of an active filter) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
 /// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every control says what it is inside itself ("State: All", "Due: any", the search by its placeholder; a screen reader keeps a real, visually hidden label; the phone's sheet keeps the labels above). The controls shrink to a smallest width each; when even those do not fit the width
 /// of the bar itself (a container query on the bar, so a side panel counts too) the row becomes the phone mode: the search stays, the controls hide behind one "Filter (n)" button that opens a bottom sheet with the same
 /// controls, and the active filters show as chips under the bar. With script every change applies at once (<c>FilterBar.js</c>: a choice, a date, the box, a list of choices when it closes, the search after a pause
@@ -89,15 +89,15 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
 
     private int ActiveCount() { var n = 0; foreach (var f in filters) if (f.Active) n++; return n; }
 
-    /// <summary>The address of this list: the kept parts, the search and the filters; with <paramref name="without"/> left out (a filter taken off), or nothing but the kept parts (<paramref name="reset"/>).</summary>
-    private string Address(FilterItem? without = null, bool reset = false, string? more = null)
+    /// <summary>The address of this list: the kept parts, the search and the filters; with <paramref name="without"/> left out (a filter taken off), or without the search (<paramref name="noSearch"/>).</summary>
+    private string Address(FilterItem? without = null, bool noSearch = false, string? more = null)
     {
         var parts = new List<string>(8);
         foreach (var (n, v) in Keep) parts.Add(Esc(n, v));
-        if (!reset && SearchValue.Length > 0) parts.Add(Esc(SearchName, SearchValue));
+        if (!noSearch && SearchValue.Length > 0) parts.Add(Esc(SearchName, SearchValue));
         foreach (var f in filters)
         {
-            if (f == without || reset) { if (f.Kind == FilterKind.Select && f.Neutral.Length > 0) parts.Add(Esc(f.Name, f.Neutral)); continue; }
+            if (f == without) { if (f.Kind == FilterKind.Select && f.Neutral.Length > 0) parts.Add(Esc(f.Name, f.Neutral)); continue; }
             foreach (var (n, v) in f.Pairs()) parts.Add(Esc(n, v));
         }
         if (more is not null) parts.Add(more);
@@ -167,31 +167,32 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Open(Tag.Div); h.Class("fb-row"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "filterbar.title");
         h.Open(Tag.Div); h.Class("fb-search"u8);
         Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
+        if (SearchValue.Length > 0) Clear(ref h, Address(noSearch: true), SearchLabelKey);
         h.Close(Tag.Div);
         OpenButton(ref h, "#" + SheetId);
         h.Open(Tag.Div); h.Class("fb-filters"u8);
         foreach (var f in filters) Control(ref h, f, "fb-", inside: true);
         h.Open(Tag.Div); h.Class("fb-actions"u8);
         Button.Primary("filterbar.apply").Write(ref h);
-        Reset(ref h);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
 
-    /// <summary>"Reset filters": a small round button with a cross, written only while something is filtered (a filter or the search); the address is the list without any of them.</summary>
-    private void Reset(ref Html h)
+    /// <summary>The small round cross inside an active control (not the tick box): a link to the list without this one filter (so it works without script and with script the page loads at once); the label for a screen reader is "Clear" and the filter's name.</summary>
+    private static void Clear(ref Html h, string href, string labelKey)
     {
-        if (ActiveCount() == 0 && SearchValue.Length == 0) return;
-        h.Open(Tag.A); h.Class("btn"u8); h.Class("sm"u8); h.Class("ghost"u8); h.Class("fb-reset"u8); h.Set(Attr.Href, Address(reset: true));
+        h.Open(Tag.A); h.Class("fb-x"u8); h.Set(Attr.Href, href);
+        h.Set(Attr.AriaLabel, h.Plain("filterbar.clear").Replace("{name}", h.Plain(labelKey), StringComparison.Ordinal));
         Icon.Write(ref h, Ic.X);
-        h.Open(Tag.Span); h.T("filterbar.reset"); h.Close(Tag.Span);
         h.Close(Tag.A);
     }
 
     /// <summary>The control of one filter, in the kit's own parts; <paramref name="prefix"/> keeps the ids apart when the bar, the sheet and the panel hold the same filter.</summary>
-    private static void Control(ref Html h, FilterItem f, string prefix, bool inside = false)
+    private void Control(ref Html h, FilterItem f, string prefix, bool inside = false)
     {
+        var wrap = f.Kind != FilterKind.Toggle;
+        if (wrap) { h.Open(Tag.Div); h.Class("fb-f"u8); }
         switch (f.Kind)
         {
             case FilterKind.Select:
@@ -212,6 +213,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
                 break;
         }
+        if (wrap) { if (f.Active) Clear(ref h, Address(f), f.LabelKey); h.Close(Tag.Div); }
     }
 
     // the controls stacked as a form in the phone's sheet (own form: the bar's form holds the search, which is kept as a hidden field)
@@ -222,10 +224,9 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
             Form.Begin(ref h, bar.Path, "fb-stack", get: true);
             foreach (var (n, v) in bar.Keep) Hidden(ref h, n, v);
             if (bar.SearchValue.Length > 0) Hidden(ref h, bar.SearchName, bar.SearchValue);
-            foreach (var f in bar.Filters) Control(ref h, f, prefix);
+            foreach (var f in bar.Filters) bar.Control(ref h, f, prefix);
             h.Open(Tag.Div); h.Class("fb-actions"u8);
             Button.Primary("filterbar.apply").Write(ref h);
-            bar.Reset(ref h);
             h.Close(Tag.Div);
             h.Close(Tag.Form);
         }

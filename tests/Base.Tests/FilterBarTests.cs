@@ -6,7 +6,7 @@ namespace Base.Tests;
 public class FilterBarTests
 {
     private static TextSet Texts => HtmlWriterTests.Texts(("s", "Search"), ("datepicker.any", "any"), ("f.state", "State"), ("f.open", "Open"), ("f.all", "All"), ("f.due", "Due"), ("f.only", "Only due"), ("f.cr", "Created"), ("f.wk", "This week"),
-        ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.reset", "Reset filters"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
+        ("filterbar.title", "Filter"), ("filterbar.apply", "Apply"), ("filterbar.clear", "Clear {name}"), ("filterbar.from", "From {v}"), ("filterbar.until", "Until {v}"), ("filterbar.range_from", "From"), ("filterbar.range_to", "To"),
         ("toolbar.active", "Active"), ("toolbar.remove", "Remove {name}"), ("common.search", "Search"), ("common.close", "Close"), ("common.back", "Back"), ("dropdown.search", "Search"), ("dropdown.nothing", "Nothing"), ("dropdown.any", "any"), ("dropdown.chosen", "{n} chosen"), ("datepicker.prev", "Previous month"), ("datepicker.next", "Next month"), ("datepicker.clear", "Clear"), ("datepicker.empty", "Choose a date"));
 
     private static string Render(IComponent c)
@@ -67,15 +67,15 @@ public class FilterBarTests
     }
 
     [Fact]
-    public void Reset_filters_is_written_only_when_something_is_filtered()
+    public void An_active_control_has_its_own_x_and_the_tick_box_and_a_bar_without_filters_have_none()
     {
-        Assert.DoesNotContain("fb-reset", Render(Bar(Filters())));
-        Assert.DoesNotContain("Reset filters", Render(Bar(Filters())));
-        foreach (var html in new[] { Render(Bar(Filters(state: "open"))), Render(Bar(Filters(only: true))), Render(Bar(Filters(), q: "x")) })
-        {
-            Assert.Contains("fb-reset", html);
-            Assert.Contains("<span>Reset filters</span>", html);
-        }
+        Assert.DoesNotContain("fb-reset", Render(Bar(Filters(state: "open"))));
+        Assert.DoesNotContain("Reset filters", Render(Bar(Filters(state: "open"))));
+        Assert.DoesNotContain("fb-x", Render(Bar(Filters())));
+        Assert.DoesNotContain("fb-x", Render(Bar(Filters(only: true))));     // the tick box has no x
+        Assert.Contains("aria-label=\"Clear State\"", Render(Bar(Filters(state: "open"))));
+        Assert.Contains("aria-label=\"Clear Due\"", Render(Bar(Filters(from: "2026-12-01"))));
+        Assert.Contains("class=\"fb-x\" href=\"/?sort=title&amp;dir=asc&amp;state=all\"", Render(Bar(Filters(), q: "x")));     // the search's x: the address without the search
     }
 
     [Fact]
@@ -86,8 +86,6 @@ public class FilterBarTests
         Assert.Contains("Due: From 2026-12-01", html);
         // the x of the state filter: the address without it (the neutral value is written), the search, the sort and the other filters stay
         Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;q=a%20b&amp;state=all&amp;due_from=2026-12-01&amp;due=1\"", html);
-        // Reset: the kept parts and the neutral state, no search, no other filter
-        Assert.Contains("href=\"/?sort=title&amp;dir=asc&amp;state=all\"", html);
     }
 
     [Fact]
