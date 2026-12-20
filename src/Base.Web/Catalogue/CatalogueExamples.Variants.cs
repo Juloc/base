@@ -169,4 +169,18 @@ internal static partial class CatalogueExamples
         return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label", Explorer = true };
         // end
     }
+    [Example("Lists", "Live table: values and a list-changed notice", "A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which rows exist (LiveHub.PublishRows(topic, ids)). When that set differs from the rendered rows, a polite status line inside the card says \"The list has changed.\" with a \"Show\" link that reloads the page (a plain link to the current address, or Reload); rows are never added or removed from the stream. Without script, or while the set is the same, the notice stays hidden and a reload shows the new list. This example has no stream, so it shows the plain state.", typeof(TableLive<>))]
+    private static IComponent TableLiveExample()
+    {
+        // show
+        Column<Route>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)) { KeepWide = true },
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => h.Text(r.On ? "Online" : "Off")) { LiveKey = "state" },
+        ];
+        return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label", Explorer = true };
+        // a live table: ... { Live = new TableLive<Route>("/api/live/routes", static r => r.Id) } and on the server
+        // live.PublishCell(topic, id, "state", "Online", "ok") for a value and live.PublishRows(topic, allIds) when a row came or went
+        // end
+    }
 }

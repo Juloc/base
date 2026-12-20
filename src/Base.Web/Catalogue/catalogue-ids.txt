@@ -84,6 +84,7 @@ list-with-an-add-row-and-a-delete-row
 live-feed
 live-log
 live-region
+live-table--values-and-a-list-changed-notice
 log
 mark-choice
 mark-of-an-app

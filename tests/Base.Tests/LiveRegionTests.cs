@@ -82,6 +82,18 @@ public class LiveRegionTests
     }
 
     [Fact]
+    public void The_set_of_rows_of_a_live_table_is_told_as_a_json_array_of_ids_and_nothing_else()
+    {
+        // decision 838: the script compares it with the rendered rows; no row data travels
+        var hub = new LiveHub();
+        using var sub = hub.Subscribe("t");
+        hub.PublishRows("t", ["a", "b\"1"]);
+        Assert.True(sub.Reader.TryRead(out var e));
+        Assert.Equal(new LiveEvent("rows", "[\"a\",\"b\\u00221\"]"), e);
+        Assert.Throws<ArgumentNullException>(() => hub.PublishRows("t", null!));
+    }
+
+    [Fact]
     public void A_live_log_is_the_log_view_under_a_bar_and_names_its_stream_and_level_words_only_when_it_follows_one()
     {
         // decision 447

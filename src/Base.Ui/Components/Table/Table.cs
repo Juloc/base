@@ -179,7 +179,11 @@ public readonly record struct Column<TRow>(string HeaderKey, Cell<TRow> Write)
 /// The live stream of a table (decision 446, from the Docker app; the owner's choice for its lists: values change, ticks, search, sort, open groups and the scroll stay). <paramref name="Stream"/> is the app's stream address (the same as a
 /// <see cref="LiveRegion"/> or <see cref="LiveFeed"/> of the page: one connection per address); <paramref name="Id"/> names a row (written as <c>data-id</c>). The server sends <c>LiveHub.PublishCell(topic, row, col, text, state)</c>.
 /// </summary>
-public sealed record TableLive<TRow>(string Stream, Func<TRow, string> Id);
+public sealed record TableLive<TRow>(string Stream, Func<TRow, string> Id)
+{
+    /// <summary>The address of the "Show" link of the list-changed notice (decision 838); null: the current address, so the link reloads this page.</summary>
+    public string? Reload { get; init; }
+}
 
 /// <summary>Writes a piece of a group's head (the buttons at its right: add, a menu) straight into the writer.</summary>
 public delegate void GroupCell(ref Html h);
@@ -412,6 +416,14 @@ public sealed class Table<TRow> : IComponent
             // the button that starts choosing exists only with script (Table.css shows it only then), and holds its room from the first paint
             h.Open(Tag.Div); h.Class("bulk-tools"u8);
             h.Open(Tag.Button); h.Class("btn"u8); h.Class("sm"u8); h.Set(Attr.Type, "button"); h.Set(Attr.AriaPressed, "false"); h.Flag(DataSelect); h.T("table.select"); h.Close(Tag.Button);
+            h.Close(Tag.Div);
+        }
+        if (Live is not null)
+        {
+            // decision 838: the notice that the set of rows changed; written hidden, the script of the table shows it when the event "rows" names other ids than the rendered rows; a plain link, so it works as a reload
+            h.Open(Tag.Div); h.Class("t-changed"u8); h.Set(Attr.Role, "status"); h.Set(Attr.AriaLive, "polite"); h.Flag(Attr.Hidden);
+            h.Open(Tag.Span); h.T("table.changed"); h.Close(Tag.Span); h.Text(" ");
+            h.Open(Tag.A); h.Set(Attr.Href, Live.Reload ?? ""); h.T("table.changed_show"); h.Close(Tag.A);
             h.Close(Tag.Div);
         }
         h.Open(Tag.Div); h.Class("table-wrap"u8);

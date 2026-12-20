@@ -10184,6 +10184,45 @@
       ]
     },
     {
+      "name": "TableLive<>",
+      "folder": "src/Base.Ui/Components/Table",
+      "purpose": "A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which row…",
+      "ids": [
+        "live-table--values-and-a-list-changed-notice"
+      ],
+      "entries": [
+        {
+          "id": "live-table--values-and-a-list-changed-notice",
+          "title": "Live table: values and a list-changed notice",
+          "group": "Lists",
+          "purpose": "A table with Live follows the page's stream: the cells of the columns with a LiveKey change in place (LiveHub.PublishCell), and the server also tells which row…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
+          "name": "Reload",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Stream",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Stream, Func<TRow, string> Id)"
+      ]
+    },
+    {
       "name": "TableMenu<>",
       "folder": "src/Base.Ui/Components/Table",
       "purpose": "The table as a file explorer (decision 421, 423): a card with ONE bar on top (the search, the filter chips that swipe on a phone, \"Select\" on a phone, and at t…",
