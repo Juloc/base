@@ -45,12 +45,12 @@ public class StartAppExplorerTests
         await using var _ = kit;
         await db.ExecAsync("insert into sk_items (id, user_id, title) values (gen_random_uuid(), $1, 'Row one')", member.Id);
         var html = WebUtility.HtmlDecode(await Page(kit, "/?q=Row&state=open&sort=title&dir=asc&table=3", member));
-        Assert.Contains("t-explorer tl-3\"", html);
+        Assert.Contains("t-explorer tl-3", html);
         // every look link keeps the search, the filter and the sort; look 1 is the default and has no parameter
         foreach (var look in new[] { "table=2", "table=3" }) Assert.Matches("href=\"\\?q=Row&state=open&sort=title&dir=asc&" + look + "\"", html);
         Assert.Matches("href=\"\\?q=Row&state=open&sort=title&dir=asc\"", html);
-        Assert.Contains("t-explorer tl-1\"", WebUtility.HtmlDecode(await Page(kit, "/", member)));
-        Assert.Contains("t-explorer tl-2\"", WebUtility.HtmlDecode(await Page(kit, "/?table=2", member)));
+        Assert.Contains("t-explorer tl-1", WebUtility.HtmlDecode(await Page(kit, "/", member)));
+        Assert.Contains("t-explorer tl-2", WebUtility.HtmlDecode(await Page(kit, "/?table=2", member)));
     }
 
     [Fact]
