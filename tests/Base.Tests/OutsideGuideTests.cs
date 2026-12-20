@@ -218,4 +218,79 @@ public class OutsideGuideTests
         await w.Svc<OutsideStore>().SetClientAsync("google", "hand-id", "hand-secret", Ct);
         Assert.DoesNotContain("notice warn", (await w.Kit.VisitAsync(Guide, w.Anna)).Html);
     }
+
+    private const string Upload = "/settings/outside/google/client";
+
+    /// <summary>The drop of the guide as the browser sends it: the token first, the confirming field of the send button, then the file.</summary>
+    private static HttpRequestMessage Drop(World w, TestPerson who, string query, byte[] bytes, string fileName = "client.json", bool press = true)
+    {
+        var content = new MultipartFormDataContent("----base-test-boundary");
+        content.Add(new StringContent(who.FormToken), "_token");
+        if (press) content.Add(new StringContent("outside.client"), StepUpRule.ButtonField);
+        content.Add(new ByteArrayContent(bytes), "file", fileName);
+        var req = new HttpRequestMessage(HttpMethod.Post, Upload + query) { Content = content };
+        req.Headers.Add("Cookie", StartAppKit.Cookie + "=" + who.Token);
+        req.Headers.Add("Origin", w.Kit.Origin);
+        return req;
+    }
+
+    private static string Where(HttpResponseMessage r) => r.Headers.Location!.OriginalString;
+
+    [Fact]
+    public async Task The_upload_from_the_guide_stores_the_file_and_leads_on_in_the_guided_setup_and_a_bad_file_leads_back_with_the_code()
+    {
+        await using var w = await World.CreateAsync();
+        var bad = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide&setup=outside-google", Encoding.UTF8.GetBytes("not json")), Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, bad.StatusCode);
+        Assert.Equal("/settings/outside/google/setup?outside_error=outside.file_json&setup=outside-google", Where(bad));
+        Assert.Null(await w.StoredAsync());
+        var named = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide", Encoding.UTF8.GetBytes(Good()), "client.txt"), Ct);
+        Assert.Equal("/settings/outside/google/setup?outside_error=outside.file_type", Where(named));
+        var notUtf8 = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide", [0xff, 0xfe, 0x7b]), Ct);
+        Assert.Contains("outside.file_json", Where(notUtf8));
+        var big = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide", Encoding.UTF8.GetBytes(Good() + new string(' ', OutsideClientFile.MaxBytes))), Ct);
+        Assert.Contains("outside.file_too_big", Where(big));
+        Assert.Null(await w.StoredAsync());
+
+        var ok = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide&setup=outside-google", Encoding.UTF8.GetBytes(Good())), Ct);
+        Assert.Equal(HttpStatusCode.SeeOther, ok.StatusCode);
+        Assert.Equal("/setup/steps?after=outside-google", Where(ok));
+        Assert.Equal(Id, (await w.StoredAsync())!.ClientId);
+        Assert.DoesNotContain(Secret, await ok.Content.ReadAsStringAsync(Ct));
+        Assert.DoesNotContain(Secret, string.Join(';', ok.Headers.SelectMany(h => h.Value)));
+        // without the setup key it comes back to the guide, which says so
+        Assert.Equal("/settings/outside/google/setup", Where(await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide", Encoding.UTF8.GetBytes(Good())), Ct)));
+    }
+
+    [Fact]
+    public async Task The_upload_is_for_an_administrator_needs_the_press_and_takes_only_a_known_provider()
+    {
+        await using var w = await World.CreateAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await w.Kit.Client.SendAsync(Drop(w, w.Ben, "?from=guide", Encoding.UTF8.GetBytes(Good())), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, (await w.Kit.Client.SendAsync(w.Kit.Get(Upload, w.Anna.Token), Ct)).StatusCode);
+        Assert.Null(await w.StoredAsync());
+        // a drop whose send button did not confirm is not run
+        var unpressed = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide", Encoding.UTF8.GetBytes(Good()), press: false), Ct);
+        Assert.Null(await w.StoredAsync());
+        Assert.True(StartAppKit.IsReally(unpressed, await unpressed.Content.ReadAsStringAsync(Ct)));                   // the page asks "Really?" instead
+        var other = Drop(w, w.Anna, "?from=guide", Encoding.UTF8.GetBytes(Good()));
+        other.RequestUri = new Uri("/settings/outside/other/client?from=guide", UriKind.Relative);
+        Assert.Equal(HttpStatusCode.NotFound, (await w.Kit.Client.SendAsync(other, Ct)).StatusCode);
+        Assert.Null(await w.StoredAsync());
+    }
+
+    [Fact]
+    public async Task The_page_of_the_clients_links_to_the_guide_and_warns_when_the_return_addresses_lack_the_callback()
+    {
+        await using var w = await World.CreateAsync();
+        var (_, plain) = await w.Kit.VisitAsync("/settings/outside", w.Anna);
+        Assert.Contains("href=\"" + Guide + "\"", plain);
+        Assert.DoesNotContain("notice warn", plain);
+        Assert.True((await w.SaveFileAsync(w.Anna, Good())).Ok);
+        Assert.DoesNotContain("notice warn", (await w.Kit.VisitAsync("/settings/outside", w.Anna)).Html);
+        Assert.True((await w.SaveFileAsync(w.Anna, Good("""["https://app.example.com/outside/google/callback"]"""))).Ok);
+        var (_, warn) = await w.Kit.VisitAsync("/settings/outside", w.Anna);
+        Assert.Contains("notice warn", warn);
+        Assert.Contains("href=\"" + Guide + "\"", warn);
+    }
 }
