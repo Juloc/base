@@ -145,6 +145,7 @@ state-empty
 state-error
 state-loading
 state-tag
+state-tiles-and-a-row-of-panels
 step-card
 table
 table-as-a-tree

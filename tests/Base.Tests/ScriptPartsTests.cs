@@ -190,7 +190,7 @@ public partial class ScriptPartsTests
 
         // the list: a deferred part, an explorer table whose rows are links, open a menu (Menu.js) and a dialog over the page (DialogHost.js) and can be chosen; its own file beside it (ItemsPage.css)
         var list = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/", member.Token)));
-        Assert.Equal(["c/ActionPill.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Swipe.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
+        Assert.Equal(["c/ActionPill.js", "c/BottomSheet.js", "c/DatePicker.js", "c/Deferred.js", "c/DialogHost.js", "c/Dock.js", "c/Dropdown.js", "c/FilterBar.js", "c/LiveRegion.js", "c/Menu.js", "c/Notify.js", "c/Table.js", "c/Zone.js", "pwa.js"], Scripts(list).Order(StringComparer.Ordinal));         // pwa.js registers the worker of the installable app (step 6a): the one script a page has beyond its parts
         Assert.Equal(["tokens.css", "kit.css", "app.css", "p/ItemsPage.css"], Styles(list));       // the cascade: base, parts, the app, the page itself
         // the settings: the dropdown and the colour choice (swatches.css and Color.css are styles)
         var settings = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/settings/appearance", member.Token)));       // the look is the area "Appearance" (decision 422)
@@ -203,8 +203,8 @@ public partial class ScriptPartsTests
             var dialog = url != "/about" && !url.EndsWith(id.ToString());          // a dialog page links the kit's file for Escape (DIALOG-01, decision 371)
             var drop = url == $"/items/{id}";          // the entry's page has the attachments, and so the drop zone's file
             var date = dialog;          // the form of an entry has the due date, and so the date picker's file
-            Assert.Equal(dialog ? ["c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
-            Assert.Equal(date ? 7 : drop ? 6 : 4, Regex.Matches(html, "<script").Count);
+            Assert.Equal(dialog ? ["c/DatePicker.js", "c/DialogHost.js", "c/Dock.js", "c/Notify.js", "c/Zone.js", "kit.js", "pwa.js"] : drop ? ["c/ActionPill.js", "c/DialogHost.js", "c/Dock.js", "c/FileDrop.js", "c/Notify.js", "c/Zone.js", "pwa.js"] : ["c/Dock.js", "c/Notify.js", "c/Zone.js", "pwa.js"], Scripts(html).Order(StringComparer.Ordinal));                                      // the report of the device's zone: every page of a person on "as this device"
+            Assert.Equal(date ? 7 : drop ? 7 : 4, Regex.Matches(html, "<script").Count);
             Assert.DoesNotContain("c/Deferred", html);
         }
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=""/a/[0-9a-f]{16}/kit\.js"")", await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/sign-in", null))));      // the door has the kit's file for the eye (1.3.1) and no script of its own

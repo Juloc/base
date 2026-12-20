@@ -31,6 +31,7 @@ class BTable extends HTMLElement {
   #bar = null;
   #text = null;
   #select = null;
+  #word = null;
   #all = null;
   #label = '';
   #onClick = (e) => this.#click(e);
@@ -305,7 +306,8 @@ class BTable extends HTMLElement {
   #startChoosing() {
     this.#select = this.querySelector('[data-select]');
     if (!this.#select) return;
-    this.#label = this.#select.textContent;
+    this.#word = this.#select.querySelector('.t-select-label') ?? this.#select;
+    this.#label = this.#word.textContent;
     this.#select.addEventListener('click', () => this.#setSelecting(!this.classList.contains('selecting')));
     const head = this.querySelector('thead th.c-sel');
     if (head) {
@@ -319,7 +321,7 @@ class BTable extends HTMLElement {
   #setSelecting(on) {
     if (this.classList.contains('selecting') === on) return;
     this.classList.toggle('selecting', on);
-    this.#select.textContent = on ? word(this, 'done') : this.#label;
+    this.#word.textContent = on ? word(this, 'done') : this.#label;
     this.#select.setAttribute('aria-pressed', String(on));
     if (on) document.addEventListener('keydown', this.#onKey);
     else {

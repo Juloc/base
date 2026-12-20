@@ -14,8 +14,8 @@ internal static partial class CatalogueExamples
     {
         // show
         return new El(Tag.Div,
-            new El(Tag.Ul, Enumerable.Range(0, 3).Select(MoreRow).ToArray()).Class("list"),
-            new Pager("/base/catalog/more") { Part = "/base/catalog/more" });
+            new El(Tag.Ul, Enumerable.Range(0, 3).Select(MoreRow).ToArray()).Class("list").Set(Attr.Id, "catalog-more-list"),
+            new Pager("/base/catalog/more") { Part = "/base/catalog/more", Into = "catalog-more-list" });
         // end
     }
 
@@ -53,9 +53,11 @@ internal static partial class CatalogueExamples
             new LinkButton(FilterSheet.Opener("catalog-filters"), "catalog.general.filter.open", ButtonKind.Tonal) { IconName = Ic.Sliders },
             new FilterSheet("catalog-filters", "catalog.general.filter.title", Here,
                 new FilterGroup("status", "catalog.general.filter.status", [new("open", null, true, "Open", 12), new("paid", null, false, "Paid", 31), new("late", null, false, "Late", 3)], AnyKey: "catalog.general.filter.all"),
-                new FilterGroup("tag", "catalog.general.filter.tags", [new("home", null, true, "Home"), new("work", null, false, "Work"), new("travel", null, true, "Travel"), new("tax", null, false, "Tax"), new("health", null, false, "Health")], Multi: true))
+                new FilterGroup("tag", "catalog.general.filter.tags", [new("home", null, true, "Home"), new("work", null, false, "Work"), new("travel", null, false, "Travel", Not: true), new("tax", null, false, "Tax"), new("health", null, false, "Health")], Multi: true, Exclude: true),
+                new FilterGroup("lang", "catalog.general.filter.lang", [new("en", null, true, "English"), new("de", null, false, "German"), new("fr", null, false, "French"), new("ja", null, false, "Japanese")], Multi: true, Own: 2))
             {
                 Ranges = [new FilterRange("year_from", "year_to", "catalog.general.filter.year", 1950, 2026, 1990, 2026), new FilterRange("rating", null, "catalog.general.filter.rating", 0, 10, 6)],
+                Quick = [new Chip(Here, "catalog.general.filter.quick_late", Text: null), new Chip(Here, null, Text: "Paid this year")],
                 Keep = [("sort", "new")],
                 ResetHref = Here,
                 Count = 14,

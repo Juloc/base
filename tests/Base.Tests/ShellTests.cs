@@ -56,7 +56,7 @@ public partial class ShellTests
     public async Task The_action_bar_of_a_page_stands_in_the_top_bar_with_one_main_action()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { ActionsDock = false });
         await using var _ = kit;
         await kit.SeedItemsAsync(member.Id, 2);
 
@@ -71,7 +71,7 @@ public partial class ShellTests
     public async Task A_bar_in_pill_mode_is_written_in_the_top_bar_and_the_other_actions_are_behind_the_three_dots()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { ActionsDock = false });
         await using var _ = kit;
         await kit.SeedItemsAsync(member.Id, 2);
 
@@ -201,6 +201,7 @@ public partial class ShellTests
         var list = await Page(kit, "/settings", member);
         Assert.Contains("href=\"/settings/appearance\"", list);
         Assert.DoesNotContain("href=\"/settings/installation\"", list);
+        Assert.DoesNotContain("data-first", list);                                     // without SettingsBeside nothing goes to a first area (decision 830)
         Assert.DoesNotContain("Verwaltung", list);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Get("/settings/installation", member.Token))).StatusCode);
         var adminList = await Page(kit, "/settings", admin);
@@ -235,6 +236,10 @@ public partial class ShellTests
         Assert.DoesNotContain("settings-beside", settings);                           // the list alone keeps the narrow page
         Assert.DoesNotContain("settings-section", settings);
         Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
+        // a wide screen goes to the first area the person may open (decision 830): the server writes where, SettingsLayout.js decides by the width; an area page is not the settings page and writes nothing
+        Assert.Matches("""<div class="settings-layout" data-first="/[a-z/-]+">""", settings);
+        Assert.Contains("SettingsLayout.js", settings);
+        Assert.DoesNotContain("data-first", area);
 
         // an area with sub areas (Connections, decision 488) keeps their list in its section: the main list beside it and the sub list inside
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
@@ -243,6 +248,35 @@ public partial class ShellTests
         Assert.Contains("href=\"/settings/connect\"", section);
         Assert.DoesNotContain("page-back", connections); Assert.DoesNotContain("has-back", connections);                               // the base page's own way back to the settings is the section's, not a second one in the head
         Assert.Equal(2, Regex.Matches(connections, "<nav class=\"area-list\"").Count);
+    }
+
+    [Fact]
+    public async Task With_ActionsDock_on_by_default_the_actions_and_the_selection_bar_are_one_dock_and_without_it_the_page_head_keeps_them()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o);
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 2);
+
+        var on = await Page(kit, "/", member);
+        var dock = Regex.Match(on, """<div class="action-bar float-bar action-pill actions-dock".*?</b-pillsel>\s*</div>""", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(dock);
+        Assert.Contains("dock-acts", dock);                                  // the main action and the three dots
+        Assert.Contains("href=\"/items/new\"", dock);
+        Assert.Contains("<b-pillsel class=\"pill-sel\"", dock);                // the SAME dock holds the selection pill (count and bulk actions)
+        Assert.Contains("pill-sel-clear", dock);
+        Assert.DoesNotContain("page-acts", on);                              // not also in the page's head
+        Assert.DoesNotContain("sel-only", on);                               // no second bar
+        Assert.Contains("top-acts", on);                                     // a phone keeps the top bar
+
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (off, member2, _) = await StartAsync(db2, o => o with { ActionsDock = false });
+        await using var _2 = off;
+        await off.SeedItemsAsync(member2.Id, 2);
+        var plain = await Page(off, "/", member2);
+        Assert.DoesNotContain("actions-dock", plain);
+        Assert.Contains("page-acts", plain);
+        Assert.Contains("sel-only", plain);
     }
 
     [Fact]

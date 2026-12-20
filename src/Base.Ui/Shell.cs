@@ -23,6 +23,9 @@ public sealed record Place(string Path, string TextKey, string Icon, string Perm
     /// </summary>
     public bool NotInSettingsMenu { get; init; }
 
+    /// <summary>The key of a small heading above this place in the side list (and above the following places until another group starts), for example "Mine"; none for a plain list. The phone's pill ignores it.</summary>
+    public string? NavGroup { get; init; }
+
     /// <summary>
     /// The address of the settings area this one stands under (decision 488): the area is listed on that page, not in the list of the settings, and its way back leads there. "Connections" holds the pages of linking to the hub, of the apps that may use this one and of outside accounts.
     /// </summary>
@@ -54,6 +57,11 @@ public sealed class ShellInfo
     /// the side menu is not swapped; it stays the app's own with the settings place marked. False (the default): the menu swaps to the areas, as before.
     /// </summary>
     public bool SettingsBeside { get; init; }
+
+    /// <summary>The page's actions stand in a floating dock at the bottom of a wide screen, which also becomes the selection bar (see <c>BaseAppOptions.ActionsDock</c>). Only in the menu frame.</summary>
+    public bool ActionsDock { get; init; } = true;
+
+    internal bool DocksActions => ActionsDock && Frame == AppFrame.Menu;
 
     /// <summary>
     /// The app's badges for the places of the menu on EVERY page (<see cref="IMenuBadges"/>), asked of the app's own memory for each place the person may open; a badge a page gives itself wins. Null: only the pages' own.
@@ -252,6 +260,13 @@ internal static class ShellFrame
         h.Close(Tag.Nav);
     }
 
+    /// <summary>The first area of the settings list that the person may open (what the list shows on top), or null.</summary>
+    private static string? FirstArea(ShellInfo info, RequestScope scope)
+    {
+        foreach (var p in info.Places) if (p.IsArea && p.Parent is null && Visible(scope, p)) return p.Path;
+        return null;
+    }
+
     /// <summary>
     /// The settings laid out as <see cref="SettingsLayout"/> says (<see cref="ShellInfo.SettingsBeside"/>): the list of areas, the one holding the page marked, and when there is a <paramref name="section"/> the column with the way back
     /// (<see cref="SettingsBack"/>) and the section. Without a section the list is all there is.
@@ -259,6 +274,9 @@ internal static class ShellFrame
     internal static void SettingsBeside(ref Html h, ShellInfo info, RequestScope scope, string path, IComponent? section)
     {
         h.Open(Tag.Div); h.Class("settings-layout"u8); if (section is not null) h.Class("has-section"u8);
+        // the settings page itself on a wide screen shows its first area (decision 830): the server writes where, SettingsLayout.js decides by the width
+        if (info.SettingsBeside && section is null && SettingsBack(info, path) is null && FirstArea(info, scope) is { } first && WithoutFragment(first) != WithoutFragment(path))
+        { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
         var here = SettingsHere(info, scope, path);
         AreaList(ref h, info, scope, null, here is { IsArea: true } ? here : null);
         if (section is not null)
@@ -384,6 +402,7 @@ internal static class ShellFrame
         if (!top && !inDesk) h.Open(Tag.Aside); if (!top && !inDesk) h.Class("side"u8);
         if (!top && !inDesk)
         {
+            // the side list (look 3D, Part 12, the Jularr draft): at the top the app (logo and name) only; in the middle the places; at the foot the app's admin place if it gives one, the settings and the person (avatar, name and the count of the notifications; opens the person menu upward); a phone does not show the side list
             Brand(ref h, info, home, "brand"u8);
             var anyFoot = false;
             // under the settings the menu swaps on a wide screen (decision 745, the owner, 14 Dec): the way back to the app, the settings page, then the areas by group; a phone has no side menu and keeps the list of areas on the settings page
@@ -391,11 +410,14 @@ internal static class ShellFrame
             else
             {
                 h.Open(Tag.Nav); h.Class("nav"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
+                string? navGroup = null;
                 for (var i = 0; i < info.Places.Count; i++)
                 {
                     var p = info.Places[i];
                     if (!Visible(scope, p) || p.MenuOnly || p.IsArea) continue;
                     if (p.Foot) { anyFoot = true; continue; }
+                    if (p.NavGroup is not null && p.NavGroup != navGroup) { h.Open(Tag.Div); h.Class("nav-label"u8); h.T(p.NavGroup); h.Close(Tag.Div); }
+                    navGroup = p.NavGroup;
                     NavItem(ref h, p, i == current, BadgeOf(badges, p, info, caller));
                 }
                 h.Close(Tag.Nav);
@@ -405,6 +427,7 @@ internal static class ShellFrame
             if (anyFoot && !swap)          // under the settings the settings page is the first line of the swapped menu
                 for (var i = 0; i < info.Places.Count; i++)
                     if (info.Places[i].Foot && !info.Places[i].MenuOnly && Visible(scope, info.Places[i])) NavItem(ref h, info.Places[i], i == current, BadgeOf(badges, info.Places[i], info, caller));
+            PersonButton(ref h, caller, ActivityRing.Of(info, caller), "side-person"u8, withName: true);
             h.Close(Tag.Nav);
         }
         if (!top && !inDesk) h.Close(Tag.Aside);
@@ -428,27 +451,24 @@ internal static class ShellFrame
         h.Open(Tag.Span); h.Class("grow"u8); h.Close(Tag.Span);
         if (slot is not null) { h.Open(Tag.Div); h.Class("top-slot"u8); slot.Write(ref h); h.Close(Tag.Div); }
         SearchLink(ref h);
-        SearchField(ref h, info);
         FilterLinks(ref h, toolbar);
         acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
         HeadMore(ref h, info, scope, caller, headMenu, acts, full: false);
         var running = ActivityRing.Of(info, caller);
-        h.Open(Tag.Button); h.Class("person-button"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, FootMenuId); h.Set(Attr.AriaHasPopup, "menu"); AccountName(ref h, running);
-        Initial(ref h, caller.Name, running);
-        Bell.Count(ref h, caller.Unread);
-        h.Close(Tag.Button);
+        PersonButton(ref h, caller, running);
         acts?.WriteSelection(ref h, SelMoreHead);
         FootMenu(ref h, info, scope, caller, path, Fits(path, PersonHref(info, scope)), running);
         h.Close(Tag.Header);
     }
 
-    /// <summary>The wide bar's search (Part 12): a set-in field "In app" that leads to the page's own search, drawn only where the page has one (<c>.list-bar-search</c>, the stylesheet asks with :has) and only on a wide screen; no script.</summary>
-    private static void SearchField(ref Html h, ShellInfo info)
+    /// <summary>The avatar of the person with the count of the notifications on it; it opens the person menu (written once, in the head). A phone shows the one in the head, a wide screen the row at the foot of the side list (avatar, name, count).</summary>
+    private static void PersonButton(ref Html h, Caller caller, IReadOnlyList<ActivityView> running, ReadOnlySpan<byte> cls = default, bool withName = false)
     {
-        h.Open(Tag.A); h.Class("top-find"u8); h.Set(Attr.Href, "#list-bar-search");
-        Icon.Write(ref h, Ic.Search);
-        h.Open(Tag.Span); h.T("shell.search_in", "name", info.AppName); h.Close(Tag.Span);
-        h.Close(Tag.A);
+        h.Open(Tag.Button); h.Class("person-button"u8); if (!cls.IsEmpty) h.Class(cls); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, FootMenuId); h.Set(Attr.AriaHasPopup, "menu"); AccountName(ref h, running);
+        Initial(ref h, caller.Name, running);
+        if (withName) { h.Open(Tag.Span); h.Class("side-person-name"u8); h.Text(caller.Name); h.Close(Tag.Span); }
+        Bell.Count(ref h, caller.Unread);
+        h.Close(Tag.Button);
     }
 
     /// <summary>The page's search as an icon in the top bar (a phone, decision 748): written on every page, drawn only where the page has a search (<c>.list-bar-search</c>, the stylesheet asks with :has); it opens the field (:target, no script).</summary>
@@ -619,7 +639,10 @@ internal static class ShellFrame
         h.Close(Tag.Nav);
         h.Close(Tag.Div);
         // a computer keeps the selection bar floating at the bottom while rows are chosen (the list may have scrolled the head away); a phone has it in the top bar
-        PageActions.Of(bars)?.SelectionBar?.WriteSelectionOnly(ref h);
+        // with ActionsDock the same bar is the dock: the page's actions, turning into the selection bar while rows are chosen
+        var dock = PageActions.Of(bars);
+        if (info.DocksActions && dock is not null) dock.WriteDock(ref h, PageMorePage);
+        else dock?.SelectionBar?.WriteSelectionOnly(ref h);
 
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);

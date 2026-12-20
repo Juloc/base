@@ -242,6 +242,10 @@ public sealed class EmptyState(string icon, string titleKey, string? textKey = n
 public sealed class Card(string? titleKey, params IComponent[] children) : IComponent
 {
     public bool Flush { get; init; }
+
+    /// <summary>A part written beside the title, at the end of the card's head (a button or a link). Only with a title; the title and the action then stand in one <c>div.card-head</c> (the class the page cards use). Without it the markup is as it was.</summary>
+    public IComponent? Action { get; init; }
+
     public CardVariant? Variant { get; init; }
 
     /// <summary>On a page of the layout <c>columns</c> (a grid): the card takes the whole row (decision 425).</summary>
@@ -259,7 +263,12 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
         if (Wide) h.Class("wide"u8);
         if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
-        if (titleKey is not null) { h.Open(Tag.H2); h.Class("ct"u8); h.T(titleKey); h.Close(Tag.H2); }
+        if (titleKey is not null)
+        {
+            if (Action is not null) { h.Open(Tag.Div); h.Class("card-head"u8); }
+            h.Open(Tag.H2); h.Class("ct"u8); h.T(titleKey); h.Close(Tag.H2);
+            if (Action is { } a) { a.Write(ref h); h.Close(Tag.Div); }
+        }
         foreach (var c in children) c.Write(ref h);
         h.Close(Tag.Section);
     }
@@ -350,7 +359,7 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         h.Close(Tag.Div);
     }
 
-    private void WriteSelection(ref Html h)
+    internal void WriteSelection(ref Html h)
     {
         if (!(Pill && SelectionForm is not null)) return;
         h.Use("c/ActionPill.js");
@@ -464,15 +473,19 @@ public sealed class LinkButton(string href, string labelKey, ButtonKind kind) : 
 /// </summary>
 public sealed class Pager(string? nextHref) : IComponent
 {
-    private static readonly Attr DataPart = Attr.UrlOf("data-part");
+    private static readonly Attr DataPart = Attr.UrlOf("data-part"), DataInto = Attr.Data("into");
 
     /// <summary>The address of the part that answers the next rows; null is the plain link of the cursor.</summary>
     public string? Part { get; init; }
 
+    /// <summary>The id of the list the rows are added to, when it does not stand right before the pager (a list inside a row, a grid): 1 to 40 characters of a-z, 0-9, dash, underscore. Null is the element right before the pager.</summary>
+    public string? Into { get; init; }
+
     public void Write(ref Html h)
     {
         if (nextHref is null) return;
-        if (Part is not null) { h.Use("c/Pager.js"); h.Open(Tag.BPager); }
+        if (Into is not null && !BottomSheet.IsId(Into)) throw new ArgumentException("A list id is 1 to 40 characters of a-z, 0-9, dash, underscore.", nameof(Into));
+        if (Part is not null) { h.Use("c/Pager.js"); h.Open(Tag.BPager); if (Into is not null) h.Set(DataInto, Into); }
         h.Open(Tag.Div); h.Class("pager"u8);
         h.Open(Tag.A); h.Class("btn"u8); h.Class("ghost"u8); h.Class("wide"u8); h.Set(Attr.Href, nextHref); h.Set(Attr.Rel, "next");
         if (Part is not null) h.Set(DataPart, Part);

@@ -1,13 +1,18 @@
 namespace Base.Ui;
 
 /// <summary>One choice of a <see cref="FilterGroup"/>: the value it sends, its words (a text key or a text of the data), whether it is chosen, and how many entries it would show.</summary>
-public readonly record struct FilterOption(string Value, string? TextKey, bool On = false, string? Text = null, int? Count = null);
+public readonly record struct FilterOption(string Value, string? TextKey, bool On = false, string? Text = null, int? Count = null, bool Not = false);
 
 /// <summary>
-/// A group of choices in a <see cref="FilterSheet"/>: <paramref name="Name"/> is the field they send, <paramref name="LabelKey"/> names the group. One choice (<paramref name="Multi"/> false) is a radio group,
-/// with <paramref name="AnyKey"/> as a first choice that sends the name with an empty value ("All", <c>?status=</c>): the page reads an empty value as no filter, as it does an absent one, and the count and the reset link count it as none; several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
+/// A group of choices in a <see cref="FilterSheet"/>: <paramref name="Name"/> is the field they send, <paramref name="LabelKey"/> names the group. <paramref name="Own"/> is how many of the first options are the person's own (their languages): they stand in a row of their own before the rest.
+/// With <paramref name="Exclude"/> (several choices only) every chip has a small second box "without" that sends the value under <see cref="FilterGroup.NotName"/> (<c>genre_not</c>): a value is with (<c>genre=a</c>) or without (<c>genre_not=a</c>), and one sent both ways counts as without; <see cref="FilterOption.Not"/> is that box as it stands. One choice (<paramref name="Multi"/> false) is a radio group,
+/// with <paramref name="AnyKey"/> as a first choice that sends the name with an empty value ("All", <c>?status=</c>): the page reads an empty value as no filter, as it does an absent one (with script, <c>FilterSheet.js</c> leaves the empty fields and the "All" choice out of the address when Apply is pressed, so the address stays short), and the count and the reset link count it as none; several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
 /// </summary>
-public sealed record FilterGroup(string Name, string LabelKey, FilterOption[] Options, bool Multi = false, string? AnyKey = null);
+public sealed record FilterGroup(string Name, string LabelKey, FilterOption[] Options, bool Multi = false, string? AnyKey = null, int Own = 0, bool Exclude = false)
+{
+    /// <summary>The field the "without" boxes of a group send (<c>genre</c> gives <c>genre_not</c>).</summary>
+    public static string NotName(string name) => name + "_not";
+}
 
 /// <summary>A number range in a <see cref="FilterSheet"/> (the year from and to, a rating from): two number fields side by side (<see cref="FieldPair"/>, <see cref="FormControl"/>) named <paramref name="FromName"/> and <paramref name="ToName"/>, bounded by <paramref name="Min"/> and <paramref name="Max"/>, with the values now chosen (null: empty). A single bound (a rating from) leaves <paramref name="ToName"/> null.</summary>
 public sealed record FilterRange(string FromName, string? ToName, string LabelKey, int Min, int Max, int? From = null, int? To = null);
@@ -16,10 +21,16 @@ public sealed record FilterRange(string FromName, string? ToName, string LabelKe
 /// The filters of a list: groups of choices drawn as chips (<see cref="Chips"/>' look: real radio buttons and check boxes, so the keys and a screen reader work as they do everywhere), an "Apply" button, "Reset" and how many
 /// entries the filter shows now. It is a <see cref="BottomSheet"/> (decision 732) that a link opens by the address: <see cref="Opener"/> is the address a <see cref="ToolbarFilter"/> or a button leads to; the form is a GET form,
 /// so the choice lands in the address of the list and a reload shows the same list, with no script (PAGE-01). On a phone the sheet rises from the bottom edge, on a wide window it stands centred like a dialog.
+/// The count in the foot is the server's number for the filters as they stand when the page is written: base has no live way for a GET form (<see cref="Swap"/> posts), so it changes with Apply; an app that wants it live asks its own <see cref="Part"/> for the count.
 /// <see cref="Keep"/> carries the rest of the address (a search, a sort) as hidden fields; <see cref="ResetHref"/> is the address of the list without the filters. Write the sheet outside the toolbar's form.
 /// </summary>
 public sealed class FilterSheet(string id, string titleKey, string action, params FilterGroup[] groups) : IComponent
 {
+    /// <summary>Quick picks: a row of chips at the top, each a link to the list with a preset (the address carries the whole choice), so a preset is one tap and works without script. <see cref="QuickLabelKey"/> names the row.</summary>
+    public Chip[] Quick { get; init; } = [];
+
+    public string QuickLabelKey { get; init; } = "filter.quick";
+
     /// <summary>Number ranges, written after the groups of choices.</summary>
     public FilterRange[] Ranges { get; init; } = [];
 
@@ -41,8 +52,11 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
     {
         public void Write(ref Html h)
         {
+            h.Use("c/FilterSheet.js");
+            h.Open(Tag.BFilter);
             Form.Begin(ref h, action, "filter-form", get: true);
             for (var i = 0; i < s.Keep.Count; i++) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, s.Keep[i].Name); h.Set(Attr.Value, s.Keep[i].Value); }
+            if (s.Quick.Length > 0) new Chips(s.QuickLabelKey, s.Quick) { Wrap = true }.Write(ref h);
             foreach (var g in groups) WriteGroup(ref h, g);
             foreach (var r in s.Ranges) WriteRange(ref h, r);
             h.Open(Tag.Div); h.Class("sheet-foot"u8); h.Class("filter-foot"u8);
@@ -51,6 +65,7 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
             new Button("filter.apply", ButtonKind.Primary).Write(ref h);
             h.Close(Tag.Div);
             h.Close(Tag.Form);
+            h.Close(Tag.BFilter);
         }
 
         private static void WriteRange(ref Html h, FilterRange r)
@@ -76,7 +91,11 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
             h.Open(Tag.Div); h.Class("chips"u8); h.Class("wraps"u8);
             var none = !g.Options.Any(o => o.On);
             if (!g.Multi && g.AnyKey is not null) WriteChoice(ref h, g, new FilterOption("", g.AnyKey, none));
-            foreach (var o in g.Options) WriteChoice(ref h, g, o);
+            for (var i = 0; i < g.Options.Length; i++)
+            {
+                if (i == g.Own && i > 0) { h.Open(Tag.Span); h.Class("chip-sep"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span); }
+                WriteChoice(ref h, g, g.Options[i]);
+            }
             h.Close(Tag.Div);
             h.Close(Tag.Div);
         }
@@ -88,6 +107,15 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
             h.Open(Tag.Span); PartWords.Put(ref h, o.TextKey, o.Text); h.Close(Tag.Span);
             if (o.Count is { } c) { h.Gap(); h.Open(Tag.Span); h.Class("chip-count"u8); h.Number(c); h.Close(Tag.Span); }
             h.Close(Tag.Label);
+            if (g.Multi && g.Exclude)
+            {
+                var words = o.Text ?? h.Plain(o.TextKey ?? "");
+                h.Gap(); h.Open(Tag.Label); h.Class("chip"u8); h.Class("chip-not"u8); if (o.Not) h.Class("on"u8);
+                h.Open(Tag.Input); h.Class("sr-only"u8); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, FilterGroup.NotName(g.Name)); h.Set(Attr.Value, o.Value); if (o.Not) h.Flag(Attr.Checked); h.Close(Tag.Input);
+                Icon.Write(ref h, Ic.X);
+                h.Open(Tag.Span); h.Class("sr-only"u8); h.T("filter.without", ("name", words)); h.Close(Tag.Span);
+                h.Close(Tag.Label);
+            }
         }
     }
 }

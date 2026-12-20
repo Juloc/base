@@ -75,6 +75,17 @@ notes="$(git -C "$clone" show "$sha:CHANGELOG.md" | awk -v v="## $version " 'ind
 [ -n "$notes" ] || notes="See CHANGELOG.md."
 subject="$kind: $tag at ${sha:0:8}"
 say "tag $tag at ${sha:0:8} ($kind)"
+# name clash (tooling under decision 815): a new public type name of the base that an app declares too breaks that app's build (CS0104). Only logged: the
+# lift builds every app and leaves a clashing one red. Exit 2 (cannot run, or the commit predates the script) never stops the tag.
+clash_note=""
+if git -C "$clone" checkout -q --detach "$sha" 2>/dev/null && [ -x "$clone/scripts/name-clash.sh" ]; then
+  clash_out="$("$clone/scripts/name-clash.sh" 2>&1)"; clash_rc=$?
+  case "$clash_rc" in
+    0) say "$(tail -n1 <<<"$clash_out")" ;;
+    1) say "$clash_out"; clash_note="; $(tail -n1 <<<"$clash_out"): $(head -n -1 <<<"$clash_out" | paste -sd ';' | sed 's/;/; /g')" ;;
+    *) say "name clash: could not run ($(tail -n1 <<<"$clash_out"))" ;;
+  esac
+fi
 if [ "$dry" = 1 ]; then
   say "(dry run) would tag, publish the pre-release, set VERSION on and $( [ "$lift" = 1 ] && echo "lift ${only:-every app}" || echo "not lift")"; exit 0
 fi
@@ -121,7 +132,7 @@ if [ "$lift" = 1 ]; then
   rc=$?
   report="${LIFT_REPORT:-$HOME/projects/handover}/lift-$tag.md"
   counts="$(grep -oE '\| (green|red|blocked|skipped)' "$report" 2>/dev/null | sort | uniq -c | awk '{ printf "%s%s %s", (n++ ? ", " : ""), $1, $3 }')"
-  note "done | $tag at ${sha:0:8} ($kind), lift ${only:-all apps}: ${counts:-no report (exit $rc)}; report lift-$tag.md"
+  note "done | $tag at ${sha:0:8} ($kind), lift ${only:-all apps}: ${counts:-no report (exit $rc)}; report lift-$tag.md${clash_note}"
 else
-  note "done | $tag at ${sha:0:8} ($kind), no lift"
+  note "done | $tag at ${sha:0:8} ($kind), no lift${clash_note}"
 fi

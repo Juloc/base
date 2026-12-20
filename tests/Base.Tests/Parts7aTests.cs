@@ -326,6 +326,42 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void A_number_box_takes_a_tag_a_second_line_and_a_selected_state_and_the_old_markup_is_unchanged()
+    {
+        Assert.Equal("<div><b>5</b><span>Label</span></div>", R(new NumberBox("clock", 5, "t.label")));
+        var link = R(new NumberBox("clock", 5, "t.label", "/x") { Badge = new StateTag("ok") { Text = "Done" }, Sub = "of <9>", Selected = true });
+        Assert.Contains("<a class=\"selected\" href=\"/x\" aria-current=\"true\"><span class=\"number-tag\">", link);
+        Assert.Contains("class=\"badge ok", link);
+        Assert.Contains("<span class=\"number-sub\">of &lt;9&gt;</span></a>", link);
+        var plain = R(new NumberBox("clock", 5, "t.label") { Selected = true });
+        Assert.StartsWith("<div class=\"selected\">", plain);
+        Assert.DoesNotContain("aria-current", plain);
+    }
+
+    [Fact]
+    public void A_number_strip_of_many_boxes_is_a_tile_grid_and_one_to_four_keep_their_layouts()
+    {
+        NumberBox B() => new("clock", 1, "t.label");
+        Assert.Throws<ArgumentException>(() => R(new NumberStrip("t.label", B(), B(), B(), B(), B())));
+        Assert.Throws<ArgumentException>(() => R(new NumberStrip("t.label")));
+        Assert.StartsWith("<div class=\"trio many\"", R(new NumberStrip("t.label", B(), B(), B(), B(), B(), B()) { Many = true }));
+        Assert.StartsWith("<div class=\"trio\" role", R(new NumberStrip("t.label", B(), B(), B())));
+        Assert.StartsWith("<div class=\"trio n1\"", R(new NumberStrip("t.label", B())));
+        Assert.StartsWith("<div class=\"trio n2\"", R(new NumberStrip("t.label", B(), B())));
+        Assert.StartsWith("<div class=\"trio n4\"", R(new NumberStrip("t.label", B(), B(), B(), B())));
+    }
+
+    [Fact]
+    public void A_panel_row_gives_every_panel_its_weight_and_refuses_a_bad_one()
+    {
+        var html = R(new PanelRow((2, new Text("a")), (1, new Text("b"))));
+        Assert.Equal("<div class=\"panel-row\"><div class=\"panel-row-item w2\">a</div><div class=\"panel-row-item w1\">b</div></div>", html);
+        Assert.Throws<ArgumentOutOfRangeException>(() => R(new PanelRow((0, new Text("a")))));
+        Assert.Throws<ArgumentOutOfRangeException>(() => R(new PanelRow((7, new Text("a")))));
+        Assert.Throws<ArgumentException>(() => R(new PanelRow()));
+    }
+
+    [Fact]
     public void A_ring_takes_a_state_a_text_and_a_label_and_refuses_another_state()
     {
         var html = R(new Ring(7, 30) { State = "warn", Text = "7 <d>", Label = "7 days <left>" });

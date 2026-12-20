@@ -56,17 +56,23 @@ class BDropdown extends HTMLElement {
   #paint() {
     if (this.#multi) {                                            // "any", the names when they are few, else "n chosen"
       const names = [...this.#select.selectedOptions].map((o) => o.textContent), joined = names.join(', ');
-      this.#valueEl.replaceChildren(!names.length ? word(this, 'any') : joined.length <= 26 ? joined : word(this, 'chosen').replace('{n}', String(names.length)));
+      this.#fill(!names.length ? word(this, 'any') : joined.length <= 26 ? joined : word(this, 'chosen').replace('{n}', String(names.length)));
       this.#valueEl.classList.remove('two');
       this.#valueEl.classList.toggle('none', !names.length);
       return;
     }
     const chosen = this.#select.selectedOptions[0];
     const sub = chosen ? this.#sub(chosen) : '';
-    this.#valueEl.replaceChildren(chosen ? chosen.textContent : '');
+    this.#fill(chosen ? chosen.textContent : '');
     if (sub) this.#valueEl.append(h('span', { class: 'dd-sub', text: sub }));
     this.#valueEl.classList.toggle('two', !!sub);
     this.#valueEl.classList.toggle('none', !chosen);
+  }
+
+  // the value, with the field's name before it when the page says so ("State: All"; the label element stays for a screen reader)
+  #fill(text) {
+    const prefix = this.dataset.prefix;
+    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'dd-prefix', text: prefix + ': ' }), h('span', { class: 'dd-v', text })] : [text]));
   }
 
   #visible() { return this.#items.filter((i) => !i.el.hidden); }
