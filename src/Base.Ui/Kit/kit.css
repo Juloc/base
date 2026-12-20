@@ -1889,9 +1889,11 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-form .field > label.sr-only, .fb-stack .field > label.sr-only { position: absolute; }
 /* a control that says what it is inside ("State: All"): with script its label element is only for a screen reader (visually hidden, as .sr-only); without script it stays above the control */
 @media (scripting: enabled) { .fb-form .field > label.in-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } }
-.dd-prefix, .bd-prefix { color: var(--text-2); font-weight: 400; }
-.fb-filters > .field { flex: 1 1 150px; min-width: 90px; max-width: 220px; }
-.fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 90px; }
+.dd-prefix, .bd-prefix { flex: none; color: var(--text-2); font-weight: 400; white-space: pre; }
+.dd-value:has(> .dd-prefix), .bd-value:has(> .bd-prefix) { display: flex; }     /* the name keeps its room; the value after it is the one that ends in dots */
+.dd-v, .bd-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fb-filters > .field { flex: 1 1 150px; min-width: 8rem; max-width: 220px; }
+.fb-filters > .field:has(select[multiple]) { flex-basis: 170px; min-width: 8rem; }
 .fb-filters > .field:has(.check) { flex: none; min-width: 0; max-width: none; }
 .fb-row .check { min-height: var(--input-h); font-size: var(--text-s); line-height: 1.3; }
 .fb-form .check input:not(:checked)::before { background: var(--key-fill); box-shadow: var(--set-in); }     /* a white box with the set-in edge of the table's row boxes (white raised on a white page is not seen) */

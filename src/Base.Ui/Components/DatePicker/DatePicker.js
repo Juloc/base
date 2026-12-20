@@ -81,7 +81,7 @@ class BDate extends HTMLElement {
   // the value, with the field's name before it when the page says so ("Due: any"; the label element stays for a screen reader)
   #fill(text) {
     const prefix = this.dataset.prefix;
-    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'bd-prefix', text: prefix + ': ' })] : []), text);
+    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'bd-prefix', text: prefix + ': ' }), h('span', { class: 'bd-v', text })] : [text]));
   }
 
   #paint() {

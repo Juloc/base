@@ -72,7 +72,7 @@ class BDropdown extends HTMLElement {
   // the value, with the field's name before it when the page says so ("State: All"; the label element stays for a screen reader)
   #fill(text) {
     const prefix = this.dataset.prefix;
-    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'dd-prefix', text: prefix + ': ' })] : []), text);
+    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'dd-prefix', text: prefix + ': ' }), h('span', { class: 'dd-v', text })] : [text]));
   }
 
   #visible() { return this.#items.filter((i) => !i.el.hidden); }
