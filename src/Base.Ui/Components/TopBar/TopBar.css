@@ -42,10 +42,10 @@
   /* the title has the room first: the icons stay 40 px, the title is 17 px and may wrap to a second line before it is cut */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 0 0 0; }
-  /* a place of the app (no way back): the logo tile and the app's name lead the bar and the page writes its own title below, as in the Jularr draft; a deep page keeps the way back and its title */
+  /* a place of the app (no way back): the logo tile and the app's name lead the bar and the page writes no title of its own (owner, 20 Dec: no page title or sub line under the bar); a deep page keeps the way back and its title */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .shell-title { display: none; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .head-brand { display: flex; flex: 1 1 0; min-width: 0; font-size: 17px; font-weight: 600; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head:not(.has-back) > .head-brand > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head :is(.page-title, .page-sub) { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
-  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head:not(:has(.page-actions)) { position: static; width: auto; height: auto; margin: var(--s2) 0; overflow: visible; clip-path: none; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head:not(.has-back)) .shell-main .page-head:not(:has(.page-actions)) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 }
