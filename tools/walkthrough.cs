@@ -1965,8 +1965,12 @@ await BehaveOwn("the bar's button sends the chosen rows to the confirmation, a d
             var scale = await Eval("[...document.querySelectorAll('#c-chart .ch-y span')].map((s) => s.textContent).join('|')");
             var cells = await Eval("document.querySelectorAll('#c-chart table.ch-data td').length.toString()");
             var plot = await Eval("Math.round(document.querySelector('#c-chart .ch-plot').getBoundingClientRect().height).toString()");
+            // the keys are made buttons by the script after the load; on a busy runner a click that came before its listener was lost (one app a night, 20 Dec):
+            // the click is given once more when the first changed nothing, and the key must then be unpressed
+            const string key1 = "document.querySelectorAll('#c-chart .ch-legend button.ch-key')[1].getAttribute('aria-pressed') === 'false'";
             await Click("#c-chart .ch-legend button.ch-key", 1);
-            expect(await Eval("document.querySelectorAll('#c-chart .ch-legend button.ch-key')[1].getAttribute('aria-pressed')") == "false", "the key is not unpressed after a click");
+            if (!await Until(key1, 1500)) await Click("#c-chart .ch-legend button.ch-key", 1);
+            expect(await Until(key1, 2000), "the key is not unpressed after a click");
             expect(await Eval("getComputedStyle(document.querySelector('#c-chart .ch-layer[data-k=\"1\"]')).display") == "none", "the layer is still drawn");
             expect(await Eval("document.querySelectorAll('#c-chart .ch-layer').length - [...document.querySelectorAll('#c-chart .ch-layer')].filter((l) => getComputedStyle(l).display === 'none').length") == "3", "more than one layer is hidden");
             expect(await Eval("[...document.querySelectorAll('#c-chart .ch-y span')].map((s) => s.textContent).join('|')") == scale, "the scale changed when a layer was hidden");
