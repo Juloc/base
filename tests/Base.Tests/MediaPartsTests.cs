@@ -352,8 +352,8 @@ public class MediaPartsTests
         Assert.True(meta.IndexOf("media-kind", StringComparison.Ordinal) < meta.IndexOf("menu-wrap", StringComparison.Ordinal));
         Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // the heart is on the cover
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        foreach (var n in new[] { "3.15", "4.15", "5.15", "6.15", "7.15" }) Assert.Contains(".media-scroll > .media-list { --cols: " + n + "; }", css);      // a peek of the next card
-        foreach (var n in new[] { 3, 4, 5, 6, 7 }) Assert.Contains(".media-wrap > .media-list { --cols: " + n + "; }", css);        // a grid: whole cards
+        foreach (var n in new[] { "2.65", "3.15", "4.15", "5.15", "6.15", "7.15", "8.15" }) Assert.Contains(".media-scroll > .media-list { --cols: " + n + "; }", css);      // a peek of the next card
+        foreach (var n in new[] { 2, 3, 4, 5, 6, 7, 8 }) Assert.Contains(".media-wrap > .media-list { --cols: " + n + "; }", css);        // a grid: whole cards
         Assert.Contains("gap: var(--s3); --cols: 2.17; }", css);                      // a phone: the next card peeks in
         Assert.Contains("flex-wrap: wrap; gap: var(--s3); --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);

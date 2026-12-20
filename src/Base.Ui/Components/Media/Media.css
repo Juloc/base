@@ -41,11 +41,20 @@
 .media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); --cols: 2; }
 /* the width of a card is a number of columns of the row's own width (--cols, set by the container queries below); a phone shows a bit of the next card so the row is seen to move */
 .media-wrap { container-type: inline-size; }
-@container (min-width: 420px) { .media-scroll > .media-list { --cols: 3.15; } .media-wrap > .media-list { --cols: 3; } }
-@container (min-width: 540px) { .media-scroll > .media-list { --cols: 4.15; } .media-wrap > .media-list { --cols: 4; } }
-@container (min-width: 720px) { .media-scroll > .media-list { --cols: 5.15; } .media-wrap > .media-list { --cols: 5; } }
-@container (min-width: 900px) { .media-scroll > .media-list { --cols: 6.15; } .media-wrap > .media-list { --cols: 6; } }
-@container (min-width: 1151px) { .media-scroll > .media-list { --cols: 7.15; } .media-wrap > .media-list { --cols: 7; } }
+/* the columns follow the row's OWN width (the row is the container), so a card stays about 150 to 170 px wide at every width: a sideways row shows x.15 cards (a peek of the next), a grid whole cards */
+@container (min-width: 420px) { .media-scroll > .media-list { --cols: 2.65; } .media-wrap > .media-list { --cols: 2; } }
+@container (min-width: 480px) { .media-wrap > .media-list { --cols: 3; } }
+@container (min-width: 510px) { .media-scroll > .media-list { --cols: 3.15; } }
+@container (min-width: 645px) { .media-wrap > .media-list { --cols: 4; } }
+@container (min-width: 670px) { .media-scroll > .media-list { --cols: 4.15; } }
+@container (min-width: 810px) { .media-wrap > .media-list { --cols: 5; } }
+@container (min-width: 835px) { .media-scroll > .media-list { --cols: 5.15; } }
+@container (min-width: 975px) { .media-wrap > .media-list { --cols: 6; } }
+@container (min-width: 1000px) { .media-scroll > .media-list { --cols: 6.15; } }
+@container (min-width: 1140px) { .media-wrap > .media-list { --cols: 7; } }
+@container (min-width: 1165px) { .media-scroll > .media-list { --cols: 7.15; } }
+@container (min-width: 1305px) { .media-wrap > .media-list { --cols: 8; } }
+@container (min-width: 1330px) { .media-scroll > .media-list { --cols: 8.15; } }
 .media-list > li { flex: 0 0 calc((100cqw - var(--s3) * (var(--cols) - 1)) / var(--cols)); min-width: 0; }
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
