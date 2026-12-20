@@ -352,11 +352,12 @@ public class MediaPartsTests
         Assert.True(meta.IndexOf("media-kind", StringComparison.Ordinal) < meta.IndexOf("menu-wrap", StringComparison.Ordinal));
         Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // the heart is on the cover
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        foreach (var n in new[] { 3, 4, 5, 7 }) Assert.Contains("--cols: " + n + "; }", css);
+        foreach (var n in new[] { "3.15", "4.15", "5.15", "6.15", "7.15" }) Assert.Contains(".media-scroll > .media-list { --cols: " + n + "; }", css);      // a peek of the next card
+        foreach (var n in new[] { 3, 4, 5, 6, 7 }) Assert.Contains(".media-wrap > .media-list { --cols: " + n + "; }", css);        // a grid: whole cards
         Assert.Contains("gap: var(--s3); --cols: 2.17; }", css);                      // a phone: the next card peeks in
         Assert.Contains("flex-wrap: wrap; gap: var(--s3); --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
-        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none; }", css);             // the menu never squeezes the words
+        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none;", css);             // the menu never squeezes the words
     }
 
     [Fact]
@@ -410,13 +411,15 @@ public class MediaPartsTests
         Assert.Equal(order.OrderBy(i => i), order);
         Assert.Contains("aria-current=\"page\"", html);
         Assert.Contains("list-bar-count", html);
+        Assert.Contains("#arrow-up", html);                                          // ascending: an arrow up, not the split button's chevron
+        Assert.Contains("#arrow-down", Render(new MediaListBar("/m", "t.tabs") { DirectionHref = "/m" }));
         Assert.DoesNotContain("style=", html);
         var bare = Render(new MediaListBar("/m", "t.tabs"));
         Assert.DoesNotContain("capsule", bare);
         Assert.DoesNotContain("btn-split", bare);
         Assert.DoesNotContain("media-bar-dir", bare);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
-        Assert.Contains("@container (min-width: 960px)", css);
+        Assert.Contains("@container (min-width: 720px)", css);
         Assert.Contains(".media-bar-row { flex-flow: row nowrap; }", css);        // one row on a wide bar
     }
 

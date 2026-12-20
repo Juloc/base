@@ -7175,7 +7175,7 @@
     {
       "name": "MediaListBar",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The bar of a media list page: ONE row on a wide bar (from 960 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…",
+      "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…",
       "ids": [
         "media-list-bar"
       ],
@@ -7184,7 +7184,7 @@
           "id": "media-list-bar",
           "title": "Media list bar",
           "group": "Media",
-          "purpose": "The bar of a media list page: ONE row on a wide bar (from 960 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…"
+          "purpose": "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button…"
         }
       ],
       "variants": [],

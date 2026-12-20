@@ -99,7 +99,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 960 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons (no search field). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
+    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons (no search field). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
     private static IComponent MediaListBarExample()
     {
         // show

@@ -59,7 +59,7 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         if (DirectionHref is not null)
         {
             h.Open(Tag.Span); h.Class("media-bar-dir"u8); if (!Descending) h.Class("asc"u8);
-            new LinkButton(DirectionHref, "media.bar.direction", ButtonKind.Neutral) { IconName = Ic.Down, IconOnly = true }.Write(ref h);
+            new LinkButton(DirectionHref, "media.bar.direction", ButtonKind.Neutral) { IconName = Descending ? Ic.ArrowDown : Ic.ArrowUp, IconOnly = true }.Write(ref h);
             h.Close(Tag.Span);
         }
         if (ViewHref is not null) new LinkButton(ViewHref, "media.bar.view", ButtonKind.Neutral) { IconName = Ic.Grid }.Write(ref h);
