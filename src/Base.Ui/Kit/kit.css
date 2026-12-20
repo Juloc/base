@@ -2287,6 +2287,22 @@ b-menu { display: contents; }
 .media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 30%; }
 .media-list .ranked > .media-rank { position: absolute; z-index: 0; inset-inline-start: 0; bottom: 0; color: color-mix(in oklab, var(--accent) 38%, transparent); font: 830 calc(var(--media-w) * 0.7)/0.8 var(--font-head); letter-spacing: -0.04em; }
 .media-list .ranked > .media-rank.two { font-size: calc(var(--media-w) * 0.5); }
+
+/* the list bar: one row on a wide bar (search pill, the tabs as one track, then the buttons); a narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, and no search field */
+.media-bar { container-type: inline-size; margin: 0; }
+.media-bar-row { display: flex; flex-flow: row wrap; align-items: center; gap: var(--s2); min-width: 0; }
+.media-bar-search { display: none; flex: 0 1 200px; min-width: 0; }
+.media-bar-search .input { width: 100%; border-radius: var(--r-full); }
+.media-bar-row > .capsule { flex: 1 1 100%; min-width: 0; }
+.media-bar-tools { display: flex; flex: 1 1 100%; align-items: center; gap: var(--s2); min-width: 0; }
+.media-bar-dir.asc .icon { transform: rotate(180deg); }
+.media-bar-tools .btn-split { flex: none; }
+@container (min-width: 600px) { .media-bar-search { display: block; } .media-bar-row > .capsule { flex: 1 1 0; } }
+@container (min-width: 960px) {
+  .media-bar-row { flex-flow: row nowrap; }
+  .media-bar-row > .capsule { flex: 0 1 auto; }
+  .media-bar-tools { flex: 0 0 auto; }
+}
 /* ---- part: Components/PeriodStepper/PeriodStepper.css ---- */
 
 

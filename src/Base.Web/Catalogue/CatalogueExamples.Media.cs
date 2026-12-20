@@ -99,6 +99,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 960 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons (no search field). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
+    private static IComponent MediaListBarExample()
+    {
+        // show
+        return new MediaListBar("/base/catalog", "catalog.media.tabs",
+            new NavLink("/base/catalog", "catalog.media.tab.for_you", true), new NavLink("/base/catalog", "catalog.media.tab.trending"), new NavLink("/base/catalog", "catalog.media.tab.top"), new NavLink("/base/catalog", "catalog.media.tab.new"))
+        {
+            FilterHref = FilterSheet.Opener("catalog-media-filter"), FilterCount = 2,
+            Sort = new SplitChoice("catalog.media.sort.rating", "/base/catalog"), SortMore = [new SplitChoice("catalog.media.sort.year", "/base/catalog"), new SplitChoice("catalog.media.sort.title", "/base/catalog")],
+            DirectionHref = "/base/catalog", ViewHref = "/base/catalog",
+        };
+        // end
+    }
+
     [Example("Media", "Media kind bar", "The five kinds of media with icons as the kit's capsule: the current one is the white key on the set-in track, on a phone the bar scrolls sideways.", typeof(MediaKindBar), typeof(MediaKind))]
     private static IComponent MediaKindBarExample()
     {

@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -392,6 +392,32 @@ public class MediaPartsTests
         Assert.Contains(".media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 30%; }", css);
         Assert.Contains(".media-list .ranked > .media-rank.two {", css);
         Assert.Contains("class=\"media-rank-list\"", Render(new RankList(null, new RankItem("One", "/1"))));      // RankList stays as it was
+    }
+
+    [Fact]
+    public void The_list_bar_is_a_get_form_with_search_tabs_filter_sort_direction_and_view_in_that_order()
+    {
+        var html = Render(new MediaListBar("/m", "t.tabs", new NavLink("/m?l=a", "t.a", true), new NavLink("/m?l=b", "t.b"))
+        {
+            Query = "har\"bor", Keep = [("sort", "rating")], FilterHref = "#filter", FilterCount = 2, Sort = new SplitChoice("t.sort", "/m?s=rating"), SortMore = [new SplitChoice("t.sort2", "/m?s=year")],
+            DirectionHref = "/m?dir=asc", Descending = false, ViewHref = "#view",
+        });
+        Assert.Contains("method=\"get\"", html);
+        Assert.Contains("value=\"har&quot;bor\"", html);
+        Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"rating\">", html);
+        var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "class=\"btn-split", "media-bar-dir asc", "href=\"#view\"" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();
+        Assert.All(order, i => Assert.True(i >= 0));
+        Assert.Equal(order.OrderBy(i => i), order);
+        Assert.Contains("aria-current=\"page\"", html);
+        Assert.Contains("list-bar-count", html);
+        Assert.DoesNotContain("style=", html);
+        var bare = Render(new MediaListBar("/m", "t.tabs"));
+        Assert.DoesNotContain("capsule", bare);
+        Assert.DoesNotContain("btn-split", bare);
+        Assert.DoesNotContain("media-bar-dir", bare);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@container (min-width: 960px)", css);
+        Assert.Contains(".media-bar-row { flex-flow: row nowrap; }", css);        // one row on a wide bar
     }
 
     [Fact]

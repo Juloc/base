@@ -92,6 +92,7 @@ media-card
 media-card-with-availability
 media-hero
 media-kind-bar
+media-list-bar
 media-preview
 media-row
 menu
