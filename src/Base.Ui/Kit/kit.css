@@ -3098,7 +3098,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .pill .tab .icon, .pill > a .icon { width: 20px; height: 20px; }
 .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
-.pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--kw, calc(100% - 8px)); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot minus 8 px, never narrower than its name plus 26 px (Dock.js sets --kw) */
+.pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: max(var(--kw, 54px), calc(100% - 8px)); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot (its real width, so a short menu that spreads out keeps it) minus 8 px, never narrower than its name plus 26 px (Dock.js sets --kw as that least width) */
 .pill .tab[aria-current="page"]::before, .pill > a.on::before { background: var(--key-fill); box-shadow: var(--raised); }
 .pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
