@@ -3,6 +3,8 @@ open /items/new
 fill Title = Trash ${run}
 press Add
 press Trash ${run}
+# the page actions: a key on a wide screen holds the main one, the rest is behind the dots ("More"; on a phone "Menu")
+press More | Menu
 press Delete
 expect url /
 expect text Entry “Trash ${run}” deleted

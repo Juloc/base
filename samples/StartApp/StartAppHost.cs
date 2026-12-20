@@ -54,6 +54,8 @@ public static class StartAppHost
             new("/ask", "nav.ask", "spark", "items.read"),
             new(FilePaths.List, "nav.files", "folder", Permissions.Session),
             new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),
+            // the app's own area of the settings: it stands first among the person's areas, so a wide screen opens it (decision 830)
+            new("/settings/list", "settings.list", "list", Permissions.Session, SettingsGroup: "settings.group.person", SubKey: "settings.list_sub"),
         ],
         Roles =
         [

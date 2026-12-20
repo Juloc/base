@@ -238,7 +238,7 @@ public partial class StartAppPageTests
         var page = await Page(kit, "/settings/appearance", member);
         foreach (var part in new[] { "name=\"scheme\" value=\"dark\"", "name=\"accent\" value=\"#1e6fd9\"", "name=\"accent_custom\"", "<select class=\"select\"", "href=\"/a/" })
             Assert.Contains(part, page);
-        Assert.Contains("name=\"hideDone\"", await Page(kit, "/settings", member));
+        Assert.Contains("name=\"hideDone\"", await Page(kit, "/settings/list", member));
         Assert.Contains("swatches.css", page);                                                      // the dots of the presets are a file of their own, linked where the colour choice is
 
         // appearance (the base's card, which posts to the base's own address and leads back to the page it was on): a preset colour, dark, English
@@ -255,11 +255,11 @@ public partial class StartAppPageTests
         await Send(kit, "/settings/appearance", member, ("scheme", "light"), ("lang", "system"), ("accent", ""), ("accent_custom", "#aa11bb"), ("accent_custom_was", "#aa11bb"));
         Assert.DoesNotContain("accent", string.Join(' ', await db.Data.QueryAsync("select key from user_settings where user_id = $1", r => r.GetString(0), TestContext.Current.CancellationToken, member.Id)));
         // the list setting
-        await Send(kit, "/settings", member, ("list", "1"), ("hideDone", "1"));
+        await Send(kit, "/settings/list", member, ("list", "1"), ("hideDone", "1"));
         Assert.Contains("true", await Settings(db, member));
-        Assert.Contains("name=\"hideDone\" value=\"1\" checked", await Page(kit, "/settings", member));
-        await Send(kit, "/settings", member, ("list", "1"));                                        // an unticked box posts nothing: off
-        Assert.DoesNotContain("name=\"hideDone\" value=\"1\" checked", await Page(kit, "/settings", member));
+        Assert.Contains("name=\"hideDone\" value=\"1\" checked", await Page(kit, "/settings/list", member));
+        await Send(kit, "/settings/list", member, ("list", "1"));                                        // an unticked box posts nothing: off
+        Assert.DoesNotContain("name=\"hideDone\" value=\"1\" checked", await Page(kit, "/settings/list", member));
         // a colour that is none is refused and nothing changes
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Send(kit, "/settings/appearance", member, ("scheme", "dark"), ("lang", "en"), ("accent", "#2e7d32"), ("accent_custom", "red"), ("accent_custom_was", "#888888"))).StatusCode);
         // every signed-in person has settings, whatever the role, and only their own

@@ -32,6 +32,7 @@ items.delete_title = Eintrag löschen?
 items.delete_text = „{title}“ kommt in den Papierkorb. Du kannst es 30 Tage lang zurückholen.
 items.hide_done = Erledigte ausblenden
 settings.list = Merkliste
+settings.list_sub = Erledigte ausblenden
 settings.hide_done_hint = Gilt auf jedem Gerät, auf dem du angemeldet bist.
 hint.saved = Eintrag hinzugefügt.
 hint.item_changed = Eintrag geändert.
