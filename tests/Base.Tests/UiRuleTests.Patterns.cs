@@ -39,7 +39,7 @@ public partial class UiRuleTests
             Assert.Contains("<nav class=\"nav nav-settings\"", html);
         }
         // Save and Cancel appear only once something has changed (script): the bar carries the element that hides it until then
-        Assert.Contains("<b-changed", settings);
+        Assert.Contains("<b-changed", await BodyAsync(kit, "/settings/list", member));      // the list setting is the app's own area of the settings
         var shell = Repo.Read("src", "Base.Ui", "Shell.cs");
         Assert.Contains("SettingsNav(", shell);
     }

@@ -221,7 +221,8 @@ public class SettingsPageTests
         var inApp = (await kit.VisitAsync("/settings", member)).Html;
         Assert.Contains("class=\"area-item\" href=\"/settings/appearance\"", inApp);
         Assert.Contains("<input type=\"hidden\" name=\"next\" value=\"/settings/appearance\">", alone.Html);
-        Assert.Contains("name=\"hideDone\"", inApp);
+        Assert.Contains("class=\"area-item\" href=\"/settings/list\"", inApp);                    // the list setting is the app's own area
+        Assert.Contains("name=\"hideDone\"", (await kit.VisitAsync("/settings/list", member)).Html);
 
         string[] fields = ["scheme", "dark", "lang", "en", "accent", "", "accent_custom", "#888888", "accent_custom_was", "#888888"];
         (string, string)[] Form(string next) => [.. Enumerable.Range(0, fields.Length / 2).Select(i => (fields[i * 2], fields[i * 2 + 1])), ("next", next)];
