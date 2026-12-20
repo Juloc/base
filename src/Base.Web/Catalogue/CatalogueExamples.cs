@@ -37,13 +37,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Frame", "Card", "A card with a title and its children stacked. Flush takes the padding away, for a table or a list inside. Id gives the card an anchor, so a link inside the page (#new-link) can lead to it.", typeof(Card))]
+    [Example("Frame", "Card", "A card with a title and its children stacked. Flush takes the padding away, for a table or a list inside. Id gives the card an anchor, so a link inside the page (#new-link) can lead to it. Action is a button or a link written beside the title, at the end of the head (the last card here); without it the card is as it was.", typeof(Card))]
     private static IComponent CardExample()
     {
         // show
         return new El(Tag.Div,
             new Card("catalog.card.title", new El(Tag.P, new T("catalog.card.text")).Class("muted")) { Id = "catalog-card" },
-            new Card("catalog.card.flush", new EmptyState(Ic.Inbox, "catalog.empty.title")) { Flush = true }).Class("stack");
+            new Card("catalog.card.flush", new EmptyState(Ic.Inbox, "catalog.empty.title")) { Flush = true },
+            new Card("catalog.card.title", new El(Tag.P, new T("catalog.card.text")).Class("muted")) { Action = new LinkButton("/", "common.next", ButtonKind.Quiet) }).Class("stack");
         // end
     }
 
