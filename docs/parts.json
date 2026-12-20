@@ -6866,7 +6866,7 @@
     {
       "name": "MediaCard",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…",
+      "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…",
       "ids": [
         "media-card",
         "media-card-with-availability"
@@ -6876,7 +6876,7 @@
           "id": "media-card",
           "title": "Media card",
           "group": "Media",
-          "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…"
+          "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…"
         },
         {
           "id": "media-card-with-availability",
@@ -6999,7 +6999,7 @@
     {
       "name": "MediaHeart",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…",
+      "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…",
       "ids": [
         "media-card"
       ],
@@ -7008,7 +7008,7 @@
           "id": "media-card",
           "title": "Media card",
           "group": "Media",
-          "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…"
+          "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…"
         }
       ],
       "variants": [],

@@ -242,7 +242,8 @@ public class MediaPartsTests
         Assert.Equal(1, Count(html, "class=\"media-cover\""));
         Assert.Contains("href=\"/play/1\" aria-label=\"Play Harbour &lt;b&gt;\"", html);
         Assert.Contains("href=\"/details/1\"", html);
-        Assert.Contains("media-pill card", html);
+        Assert.Contains("class=\"media-body media-plate card\"", html);
+        Assert.Contains("class=\"media-pill\"", html);
         Assert.Contains("<span>Series \u00b7 </span><span class=\"media-yr\">2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
         Assert.Contains("media-mark busy", html);
         Assert.Contains("aria-label=\"Downloading\"", html);
@@ -250,7 +251,8 @@ public class MediaPartsTests
         var plain = Render(new MediaCard("T", "/m"));
         Assert.DoesNotContain("media-cover", plain);
         Assert.DoesNotContain("media-mark", plain);
-        Assert.DoesNotContain("media-pill", plain);
+        Assert.DoesNotContain("media-cover", plain);
+        Assert.DoesNotContain("media-split", plain);
         var have = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have });
         Assert.Contains("media-mark have", have);
         Assert.Contains("aria-label=\"In library\"", have);
@@ -338,6 +340,23 @@ public class MediaPartsTests
         Assert.Contains("min-height: calc(var(--media-w) * 3)", css);
         Assert.Contains("linear-gradient(to right, var(--scrim-cover), transparent)", css);      // wide: the scrim darkens the text side only
         Assert.Contains(":dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), transparent)", css);
+    }
+
+    [Fact]
+    public void A_card_is_one_plate_with_the_cover_on_top_and_the_menu_at_the_end_of_the_kind_line_and_the_width_is_by_columns()
+    {
+        var html = Render(new MediaCard("T", "/m") { Kind = "Anime", Year = "2023", MenuItems = [MenuItem.Link(null, "/x", text: "Add")], Heart = new MediaHeart("/like", true) });
+        Assert.Equal(1, Count(html, "class=\"media-body media-plate card\""));
+        Assert.True(html.IndexOf("class=\"media-pic\"", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));
+        var meta = html[html.IndexOf("class=\"media-meta\"", StringComparison.Ordinal)..];
+        Assert.True(meta.IndexOf("media-kind", StringComparison.Ordinal) < meta.IndexOf("menu-wrap", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // the heart is on the cover
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        foreach (var n in new[] { 3, 4, 5, 7 }) Assert.Contains("--cols: " + n + "; }", css);
+        Assert.Contains(".media-list { --cols: 2.17; }", css);                      // a phone: the next card peeks in
+        Assert.Contains(".media-wrap > .media-list { --cols: 2; }", css);           // a grid never shows half a card
+        Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
+        Assert.Contains(".media-meta .menu-wrap { flex: none; }", css);             // the menu never squeezes the words
     }
 
     [Fact]

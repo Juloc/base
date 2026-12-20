@@ -2154,7 +2154,15 @@ b-menu { display: contents; }
 .media-scroll { padding-block: var(--s2); }
 .media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); }
 .media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); }
-.media-list > li { flex: 0 0 var(--media-w); min-width: 0; }
+/* the width of a card is a number of columns of the row's own width (--cols, set by the container queries below); a phone shows a bit of the next card so the row is seen to move */
+.media-scroll, .media-wrap { container-type: inline-size; }
+.media-list { --cols: 2.17; }
+.media-list > li { flex: 0 0 calc((100cqw - var(--s3) * (var(--cols) - 1)) / var(--cols)); min-width: 0; }
+.media-wrap > .media-list { --cols: 2; }
+@container (min-width: 481px) { .media-list, .media-wrap > .media-list { --cols: 3; } }
+@container (min-width: 721px) { .media-list, .media-wrap > .media-list { --cols: 4; } }
+@container (min-width: 941px) { .media-list, .media-wrap > .media-list { --cols: 5; } }
+@container (min-width: 1151px) { .media-list, .media-wrap > .media-list { --cols: 7; } }
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
 .media-ranks > .media-rank-list { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
@@ -2225,9 +2233,6 @@ b-menu { display: contents; }
 .media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-.media-split .media-body { gap: var(--s2); }
-.media-pill { position: relative; --pad-card: var(--s2) var(--s3); display: flex; flex-direction: column; gap: var(--s1); }
-.media-pill > .media-title { margin: 0; }
 
 /* the start page's banner (Compact, Poster, Rating, Facts): about two poster widths high, the title at its size in two lines, one facts line with the star first, the poster at the right turned a little and raised (at the top right on a phone, the words beside it) */
 .media-hero.compact.has-image { min-height: calc(var(--media-w) * 1.75); }
@@ -2246,6 +2251,23 @@ b-menu { display: contents; }
   .media-hero-poster { top: 50%; inset-inline-end: 14%; width: calc(var(--media-w) * 1.2); transform: translateY(-50%) rotate(5deg); }
   .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
   .media-hero .stack .media-facts { font-size: var(--text-s); }
+}
+
+/* one plate: the card with the cover on top to its edges (a little taller than 2:3), the lower part under it; the heart a round key at the cover's corner (a favourite filled pink; on a wide screen with a mouse shown on hover and focus only) */
+.media-plate { --pad-card: 0; display: flex; flex-direction: column; gap: 0; }
+.media-plate > .media-pic { aspect-ratio: 169 / 249; border-radius: var(--r-card) var(--r-card) 0 0; }
+.media-plate > .media-pic::after { border-radius: inherit; }
+.media-plate > .media-pic > img { border-radius: inherit; }
+.media-pill { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s3) var(--s2); }
+.media-split .media-pill { position: relative; }
+.media-pill > .media-title { margin: 0; font-size: var(--text-s); font-weight: 620; }
+.media-pill > .media-meta { gap: var(--s2); }
+.media-meta .menu-wrap { flex: none; }
+.media-heart [aria-pressed="true"] { color: var(--cat-3); }
+.media-heart [aria-pressed="true"] .icon { fill: currentColor; }
+@media (min-width: 900px) and (hover: hover) {
+  .media-corner > .media-heart { opacity: 0; }
+  .media-card:is(:hover, :focus-within) .media-corner > .media-heart, .media-corner > .media-heart:has([aria-pressed="true"]) { opacity: 1; }
 }
 /* ---- part: Components/PeriodStepper/PeriodStepper.css ---- */
 
