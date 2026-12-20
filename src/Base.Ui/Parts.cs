@@ -306,9 +306,13 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
 {
     public bool Small { get; init; }
 
+    /// <summary>The tabs wrap onto a second line on a phone instead of swiping sideways, and a tab is never wider than the row (class <c>wraps</c>, no swipe class, no script). false (the default): the row swipes, as before.</summary>
+    public bool Wrap { get; init; }
+
     public void Write(ref Html h)
     {
-        h.Use("c/Swipe.js"); h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class("swipe"u8); if (Small) h.Class("s"u8); h.AttrT(Attr.AriaLabel, labelKey);
+        if (!Wrap) h.Use("c/Swipe.js");
+        h.Open(Tag.Nav); h.Class("tabbar"u8); h.Class(Wrap ? "wraps"u8 : "swipe"u8); if (Small) h.Class("s"u8); h.AttrT(Attr.AriaLabel, labelKey);
         foreach (var i in items)
         {
             h.Open(Tag.A); h.Class("tabbar-item"u8); h.Set(Attr.Href, i.Href);
@@ -317,7 +321,7 @@ public sealed class Tabs(string labelKey, params NavLink[] items) : IComponent
             h.Open(Tag.Span); h.T(i.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
         }
-        h.Open(Tag.BSwipe); h.Close(Tag.BSwipe);
+        if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Nav);
     }
 }

@@ -935,6 +935,9 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .table.rich .t-hid { display: none; }
 @container t-table (max-width: 999px) { .table.rich .t-from-l { display: none; } }
 @container t-table (max-width: 1199px) { .table.rich .t-from-xl { display: none; } }
+/* Column.Priority (opt-in): a column that folds away on a narrower table before the title is squeezed (Column.KeepWide) */
+@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }
+@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }
 @container t-table (max-width: 639px) {
   .table-wrap { overflow: visible; }
   .table.rich tbody { display: block; }

@@ -117,7 +117,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
   .table-panel:not(.t-explorer) .table.rich tr.t-group > td { background: transparent; }
   .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
   .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
-  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-hid, :empty) { display: none; }
+  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-p-m, .t-p-l, .t-hid, :empty) { display: none; }
   /* Remote: a table whose row link opens something else (or that asks for it, ShowActionsOnPhone) keeps the row's quiet buttons on a phone: there is no row page to reach them from */
   .table.rich.t-showq .t-acts .btn.quiet:not(.done) { display: inline-flex; }
   .t-explorer .table.rich.t-showq tr.t-row > td.c-act { display: block; grid-area: 1 / 4; }

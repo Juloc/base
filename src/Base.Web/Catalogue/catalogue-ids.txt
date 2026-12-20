@@ -51,6 +51,7 @@ el--text--t--say-and-sayat
 empty-state
 error-card
 explorer-table
+explorer-table-that-keeps-its-title
 facts
 field--help-and-button-in-one-line
 file-drop

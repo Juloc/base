@@ -156,4 +156,17 @@ internal static partial class CatalogueExamples
         return new Card(null, new Table<Route>(rows, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label", Variant = ListVariant.Table }) { Flush = true };
         // end
     }
+    [Example("Lists", "Explorer table that keeps its title", "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width columns stand beside it (without it the title can shrink toward nothing); Priority = ColumnPriority.Medium or Low on the other columns folds them away on a narrower panel (below 900 or 1100 px) before the title is squeezed. PhoneText gives a column its own short text in the second line of a phone row (here the address without its port; a progress column writes \"45 %\"); null writes the cell as on a wide table.", typeof(ColumnPriority))]
+    private static IComponent ExplorerKeepWideExample()
+    {
+        // show
+        Column<Route>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, Route r) => h.Text(r.Name)) { KeepWide = true },
+            new("catalog.p7d.table.target", static (ref Html h, Route r) => h.Text(r.Target)) { Width = ColumnWidth.Medium, Priority = ColumnPriority.Low, PhoneText = static r => r.Target.Split(':')[0] },
+            new("catalog.p7d.table.state", static (ref Html h, Route r) => StateTag.Write(ref h, StateOf(r), r.On ? "catalog.p7d.table.online" : "catalog.p7d.table.off")) { State = true, Priority = ColumnPriority.Medium },
+        ];
+        return new Table<Route>(Plain, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label", Explorer = true };
+        // end
+    }
 }
