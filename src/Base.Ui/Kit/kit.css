@@ -5100,3 +5100,7 @@ b-sortable.armed .sort-grip { display: flex; }
 .filter-foot .filter-count { flex: 1 1 100%; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
 .filter-foot .btn { flex: none; }
 @media (min-width: 600px) { .filter-foot .filter-count { flex: 1 1 auto; } .filter-foot { flex-wrap: nowrap; } }
+/* ---- part: Components/Pager/Pager.css ---- */
+/* Pager: the element of the pager that loads in place stands as a block, so the link inside keeps the width a plain pager has. */
+b-pager { display: block; }
+b-sortable { display: block; }

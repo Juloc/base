@@ -33,6 +33,8 @@ internal static partial class CatalogueExamples
     private static IComponent SortableListExample()
     {
         // show
+        // the page reads the post with SortableList.Read(form, "order", "shown", "move", offeredKeys) and draws the list again FROM THAT RESULT
+        // (Result.Order, Result.Shown), not from what it saved before: a pressed move (Result.Moved) shows the list again, a plain post saves it
         return new Form(Here,
             new SortableList("order", "shown", "move", "catalog.general.sort.label",
                 new SortItem("recent", null, true, "Recent files", SubText: "The last ones opened"),

@@ -37,8 +37,8 @@ class BPager extends HTMLElement {
     try {
       const address = new URL(link.dataset.part, location.href);
       if (address.origin !== location.origin) throw new Error('rows come from this server only');
-      const answer = await fetch(address, { credentials: 'same-origin', headers: { 'X-Base-Part': '1', Accept: 'text/html' }, signal: AbortSignal.timeout(LIMIT_MS) });
-      if (!answer.ok) throw new Error('status ' + answer.status);
+      const answer = await fetch(address, { credentials: 'same-origin', headers: { 'X-Base-Part': '1', Accept: 'text/html' }, signal: AbortSignal.timeout(LIMIT_MS), redirect: 'error' });
+      if (!answer.ok || new URL(answer.url).origin !== location.origin) throw new Error('status ' + answer.status);
       const piece = fragment(await answer.text());
       if (!this.isConnected) return;
       const box = piece.firstElementChild;

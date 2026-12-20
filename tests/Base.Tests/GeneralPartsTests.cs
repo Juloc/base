@@ -77,7 +77,7 @@ public class GeneralPartsTests
     {
         var uses = new PageUses();
         var html = R(new SortableList("order", "shown", "move", "t.label", new SortItem("a", "t.a", true, SubKey: "t.b"), new SortItem("b", null, false, "Own <name>")), uses);
-        Assert.StartsWith("<b-sortable data-moved=\"Moved to {n}\"><ol class=\"list sortable\" aria-label=\"Label\">", html);
+        Assert.StartsWith("<b-sortable data-moved=\"Moved to {n}\"><button class=\"sr-only\" type=\"submit\" tabindex=\"-1\" aria-hidden=\"true\"></button><ol class=\"list sortable\" aria-label=\"Label\">", html);
         Assert.Contains("<li class=\"sort-row\" data-key=\"a\">", html);
         Assert.Contains("<input type=\"hidden\" name=\"order\" value=\"a\">", html);
         Assert.Contains("<input type=\"checkbox\" role=\"switch\" name=\"shown\" value=\"a\" checked>", html);
@@ -91,6 +91,10 @@ public class GeneralPartsTests
         Assert.DoesNotMatch("<button[^>]*value=\"a:down\"[^>]*disabled", html);
         Assert.Contains("class=\"sort-grip\" aria-hidden=\"true\"", html);
         Assert.Equal(["c/SortableList.js"], uses.Files);
+        // Enter in a field sends the page's save, never a move: a nameless submit button stands before every move button
+        var firstSubmit = html.IndexOf("type=\"submit\"", StringComparison.Ordinal);
+        Assert.True(firstSubmit > 0 && firstSubmit < html.IndexOf("name=\"move\"", StringComparison.Ordinal));
+        Assert.Matches("^<b-sortable[^>]*><button class=\"sr-only\" type=\"submit\" tabindex=\"-1\" aria-hidden=\"true\"></button>", html);
         NoHooks(html);
     }
 

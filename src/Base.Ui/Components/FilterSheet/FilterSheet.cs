@@ -5,7 +5,7 @@ public readonly record struct FilterOption(string Value, string? TextKey, bool O
 
 /// <summary>
 /// A group of choices in a <see cref="FilterSheet"/>: <paramref name="Name"/> is the field they send, <paramref name="LabelKey"/> names the group. One choice (<paramref name="Multi"/> false) is a radio group,
-/// with <paramref name="AnyKey"/> as a first choice that sends nothing ("All"); several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
+/// with <paramref name="AnyKey"/> as a first choice that sends the name with an empty value ("All", <c>?status=</c>): the page reads an empty value as no filter, as it does an absent one, and the count and the reset link count it as none; several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
 /// </summary>
 public sealed record FilterGroup(string Name, string LabelKey, FilterOption[] Options, bool Multi = false, string? AnyKey = null);
 

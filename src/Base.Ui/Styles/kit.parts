@@ -14,3 +14,4 @@ Components/SettingsLayout/SettingsLayout.css
 Components/MoreText/MoreText.css
 Components/SortableList/SortableList.css
 Components/FilterSheet/FilterSheet.css
+Components/Pager/Pager.css

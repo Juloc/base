@@ -7,7 +7,9 @@ public readonly record struct SortItem(string Key, string? TextKey, bool Shown, 
 /// A list the person puts in order and switches on and off (the sections of a start page, the columns of a table). It is rows of a <see cref="RowList"/>'s look inside a form the PAGE makes: every row posts its key under
 /// <c>orderName</c> (in the order it stands), its switch posts the key under <c>shownName</c> when it is on, and its two buttons "up" and "down" are submit buttons that post <c>key:up</c> or <c>key:down</c> under
 /// <c>moveName</c>. So it works WITHOUT script (PAGE-01): a move is a post, the page reads it with <see cref="Read"/>, saves or shows the list again in the new order, and the page's own save button posts the rest. With script
-/// (<c>SortableList.js</c>) a row is also dragged by its handle, the arrow keys on the handle move it, and the buttons move the row in place without a post; the order stays in the form either way.
+/// <see cref="Result"/> is what the page shows again after a move (not what it saved earlier): it draws the list from <c>Result.Order</c> and <c>Result.Shown</c>, so a pressed move and the switches the person had already set are kept.
+/// A hidden default button stands before the move buttons, so Enter in a field of the form sends the form (the page's save), never a move.
+/// With script (<c>SortableList.js</c>) a row is also dragged by its handle, the arrow keys on the handle move it, and the buttons move the row in place without a post; the order stays in the form either way.
 /// </summary>
 public sealed class SortableList(string orderName, string shownName, string moveName, string labelKey, params SortItem[] items) : IComponent
 {
@@ -49,6 +51,8 @@ public sealed class SortableList(string orderName, string shownName, string move
     {
         h.Use("c/SortableList.js");
         h.Open(Tag.BSortable); h.AttrT(DataMoved, "sort.moved");
+        // the first submit button of a form is what Enter sends: this one posts nothing, so it is the page's save and never a move
+        h.Open(Tag.Button); h.Class("sr-only"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.Tabindex, "-1"); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Button);
         h.Open(Tag.Ol); h.Class("list"u8); h.Class("sortable"u8); h.AttrT(Attr.AriaLabel, labelKey);
         for (var i = 0; i < items.Length; i++)
         {
