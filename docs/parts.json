@@ -7049,6 +7049,30 @@
       ]
     },
     {
+      "name": "MonoText",
+      "folder": "src/Base.Ui",
+      "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",
+      "ids": [
+        "monotext"
+      ],
+      "entries": [
+        {
+          "id": "monotext",
+          "title": "MonoText",
+          "group": "Building blocks",
+          "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)",
+        "(string text)"
+      ]
+    },
+    {
       "name": "MonthChip",
       "folder": "src/Base.Ui/Components/MonthGrid",
       "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.",

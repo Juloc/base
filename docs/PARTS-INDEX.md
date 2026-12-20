@@ -206,5 +206,6 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 ## Building blocks
 
 - `el--text--t--say-and-sayat` El, Text, T, Say and SayAt: El, Text, T, Say, SayAt — The frame of a page is a small tree of these.
+- `monotext` MonoText: MonoText — Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).
 - `appearance-card` Appearance card: AppearanceCard — The settings every app has, as one card an app puts on its own settings page: light or dark, the person's own colour, the language and the time zone (a short l…
 - `ai-card` AI card: AiCard — The person's own switch for the AI through the hub, as one card an app puts on its own settings page: the switch, the limit of calls a day and how many of toda…
