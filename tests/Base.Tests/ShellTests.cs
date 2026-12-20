@@ -201,6 +201,7 @@ public partial class ShellTests
         var list = await Page(kit, "/settings", member);
         Assert.Contains("href=\"/settings/appearance\"", list);
         Assert.DoesNotContain("href=\"/settings/installation\"", list);
+        Assert.DoesNotContain("data-first", list);                                     // without SettingsBeside nothing goes to a first area (decision 830)
         Assert.DoesNotContain("Verwaltung", list);
         Assert.Equal(HttpStatusCode.Forbidden, (await kit.Client.SendAsync(kit.Get("/settings/installation", member.Token))).StatusCode);
         var adminList = await Page(kit, "/settings", admin);
@@ -235,6 +236,10 @@ public partial class ShellTests
         Assert.DoesNotContain("settings-beside", settings);                           // the list alone keeps the narrow page
         Assert.DoesNotContain("settings-section", settings);
         Assert.Single(Regex.Matches(settings, "<nav class=\"area-list\""));
+        // a wide screen goes to the first area the person may open (decision 830): the server writes where, SettingsLayout.js decides by the width; an area page is not the settings page and writes nothing
+        Assert.Matches("""<div class="settings-layout" data-first="/[a-z/-]+">""", settings);
+        Assert.Contains("SettingsLayout.js", settings);
+        Assert.DoesNotContain("data-first", area);
 
         // an area with sub areas (Connections, decision 488) keeps their list in its section: the main list beside it and the sub list inside
         var admin = await kit.AddPersonAsync("Test Admin", "admin");
