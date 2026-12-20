@@ -201,12 +201,12 @@ Long texts: `docs/history/RULES-2.0.1-dev.46.md` (older: `RULES-2.0.1-dev.6.md`)
 - **UI-22 (GUIDE)** A click on a row opens the item's own page: facts on top, actions in one row.
 - **UI-23 (GUIDE)** On a phone an entry has two lines (name, key fact) and the rest in a panel.
 - **UI-24 (withdrawn)** *Why:* merged into UI-03.
-- **UI-25 (GUIDE)** Page actions stand in the top bar (UI-30); the bottom pill holds only places.
+- **UI-25 (GUIDE)** Page actions stand in the top bar (UI-30), on a computer at the top of the page; the bottom pill holds only places.
 - **UI-26 (GUIDE)** One save per area, in the top bar.
 - **UI-27 (GUIDE)** Settings are one column of at most about 720 px.
 - **UI-28 (GUIDE)** The page keeps room at the bottom as high as the pill.
 - **UI-29 (GUIDE)** No chart without data: a short sentence instead.
-- **UI-30 (GUIDE)** The top bar holds the title, at most ONE main action, "⋮" for the others, then the profile; chosen rows turn it into the selection bar (`new ActionBar(...)`).
+- **UI-30 (GUIDE)** On a phone the top bar holds the title, at most ONE main action, "⋮" for the others, then the profile; chosen rows turn it into the selection bar (`new ActionBar(...)`).
 - **UI-31 (GUIDE)** Every item kind has a list page and ONE page that creates, edits and deletes it (UI-22): actions in one row from positive to negative with icons, Delete apart at the far end, areas as tabs, fields that do not fit the chosen type hidden; a small item (about five fields) is a dialog.
 
 ## DOC: the README
