@@ -41,15 +41,31 @@ class BPillSel extends HTMLElement {
 
 customElements.define('b-pillsel', BPillSel);
 
-// The wide dock (.actions-dock, owner 20 Dec): every button shows its icon and its name; when the names do not fit the room the dock has (its own maximum width, the content area less a margin), the script marks it
-// .short and the stylesheet falls back to icons only (the names stay for a screen reader and as tooltips). Without script the names stay. Measured again whenever the content area changes its width.
+// The wide dock (.actions-dock, owner 20 Dec): the main action, then the other actions as keys with icon and name, then the "⋮" with the rest. Room shrinks in steps: 1) all keys with names; 2) icons only (.short; the names stay as
+// tooltips and for a screen reader); 3) still too wide: the last keys move into the "⋮" one by one (it shows only while it holds something). Without script every key stays. Measured again whenever the content area changes its width.
 const fitDock = (dock) => {
-  dock.classList.remove('short');
+  const bar = dock.querySelector('.dock-acts'), more = bar?.querySelector('.page-more-btn'), menu = dock.querySelector('.menu.act-menu');
+  if (!bar) return;
+  for (const k of dock.querySelectorAll('.menu.act-menu > [data-moved]')) { k.removeAttribute('data-moved'); k.classList.add('top-act'); bar.insertBefore(k, more); }   // start again from the full bar
+  const holds = () => !!menu && [...menu.children].some((c) => !c.classList.contains('menu-label'));
+  const sync = () => { if (more) more.hidden = !holds(); };
   const main = document.querySelector('.shell-main'), max = parseFloat(getComputedStyle(dock).maxWidth) || Infinity;
   const room = Math.min(max, (main ? main.clientWidth : innerWidth) - 48);
-  const short = dock.scrollWidth > room + 1;
-  dock.classList.toggle('short', short);
+  const over = () => dock.scrollWidth > room + 1;
+  const keys = () => [...bar.children].filter((c) => c.matches('.btn.top-act:not(.top-main)'));
+  dock.classList.remove('short'); sync();
+  if (over()) {
+    dock.classList.add('short');
+    let k;
+    while (over() && (k = keys().pop())) {
+      k.classList.remove('top-act'); k.setAttribute('data-moved', '');
+      const first = menu.querySelector('.menu-label')?.nextSibling ?? menu.firstChild;
+      menu.insertBefore(k, first); sync();
+    }
+  }
+  const short = dock.classList.contains('short');
   for (const a of dock.querySelectorAll('.btn.top-act > .act-label')) { const btn = a.parentElement; if (short) btn.title = a.textContent; else if (btn.title === a.textContent) btn.removeAttribute('title'); }
+  for (const a of menu?.querySelectorAll('[data-moved] > .act-label') ?? []) { const btn = a.parentElement; if (btn.title === a.textContent) btn.removeAttribute('title'); }
 };
 const fitDocks = () => document.querySelectorAll('.actions-dock').forEach(fitDock);
 if (document.querySelector('.actions-dock')) {
