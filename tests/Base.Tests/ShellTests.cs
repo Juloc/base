@@ -246,6 +246,35 @@ public partial class ShellTests
     }
 
     [Fact]
+    public async Task With_ActionsDock_the_actions_and_the_selection_bar_are_one_dock_and_without_it_the_page_head_keeps_them()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, _) = await StartAsync(db, o => o with { ActionsDock = true });
+        await using var _ = kit;
+        await kit.SeedItemsAsync(member.Id, 2);
+
+        var on = await Page(kit, "/", member);
+        var dock = Regex.Match(on, """<div class="action-bar float-bar action-pill actions-dock".*?</b-pillsel>\s*</div>""", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(dock);
+        Assert.Contains("dock-acts", dock);                                  // the main action and the three dots
+        Assert.Contains("href=\"/items/new\"", dock);
+        Assert.Contains("<b-pillsel class=\"pill-sel\"", dock);                // the SAME dock holds the selection pill (count and bulk actions)
+        Assert.Contains("pill-sel-clear", dock);
+        Assert.DoesNotContain("page-acts", on);                              // not also in the page's head
+        Assert.DoesNotContain("sel-only", on);                               // no second bar
+        Assert.Contains("top-acts", on);                                     // a phone keeps the top bar
+
+        await using var db2 = await TestDb.CreateAsync(migrate: false);
+        var (off, member2, _) = await StartAsync(db2);
+        await using var _2 = off;
+        await off.SeedItemsAsync(member2.Id, 2);
+        var plain = await Page(off, "/", member2);
+        Assert.DoesNotContain("actions-dock", plain);
+        Assert.Contains("page-acts", plain);
+        Assert.Contains("sel-only", plain);
+    }
+
+    [Fact]
     public void The_address_of_a_place_may_carry_a_fragment_which_the_match_of_the_current_place_ignores()
     {
         Assert.True(ShellFrame.Fits("/bookings", "/bookings#today"));

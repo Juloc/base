@@ -350,7 +350,7 @@ public sealed class ActionBar(string? textKey, string? iconName, params ICompone
         h.Close(Tag.Div);
     }
 
-    private void WriteSelection(ref Html h)
+    internal void WriteSelection(ref Html h)
     {
         if (!(Pill && SelectionForm is not null)) return;
         h.Use("c/ActionPill.js");
