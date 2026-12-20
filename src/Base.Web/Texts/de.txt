@@ -1379,6 +1379,7 @@ catalog.step.line = Was in diesem Schritt zu tun ist, in einem Satz.
 catalog.hf.title = Kopf
 catalog.media.play = Abspielen
 catalog.media.details = Details
+catalog.media.preview = Vorschau öffnen
 catalog.chart.area = Besuche je Kanal
 catalog.chart.bars = Besuche je Monat und Kanal
 catalog.chart.stacked = Besuche gestapelt

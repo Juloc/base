@@ -1379,6 +1379,7 @@ catalog.step.line = What to do in this step, in one sentence.
 catalog.hf.title = Head
 catalog.media.play = Play
 catalog.media.details = Details
+catalog.media.preview = Open the preview
 catalog.chart.area = Visits by channel
 catalog.chart.bars = Visits by month and channel
 catalog.chart.stacked = Visits stacked

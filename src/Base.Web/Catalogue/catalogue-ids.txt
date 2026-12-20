@@ -35,6 +35,7 @@ colour-choice
 confirm
 confirm-dialog
 context-menu
+continue-reading
 copy-text
 country-list
 date--month-and-time-fields--and-a-choice-of-three
@@ -48,6 +49,7 @@ dialog-with-a-notice
 dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
+episode-card
 error-card
 explorer-table
 facts
@@ -64,6 +66,7 @@ form-with-fields
 grouped-list
 head-field
 hero-card-with-a-number-trio
+hero-carousel
 hint
 hub-sign-in-in-a-frame-of-another-site
 hub-sign-in-in-its-own-window
@@ -86,6 +89,7 @@ mark-of-an-app
 media-card
 media-hero
 media-kind-bar
+media-preview
 media-row
 menu
 menu-badge

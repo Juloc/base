@@ -55,3 +55,24 @@
 .media-hero .media-pic { border-radius: var(--r-l); }
 .media-hero .media-pic::after { border-radius: var(--r-l); }
 @media (min-width: 900px) { .media-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .media-hero .media-pic { order: 2; } }
+
+/* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
+.row > .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }
+.row > .media-pic::after { border-radius: var(--r-m); }
+.row > .media-pic.backdrop { flex-basis: var(--media-w); }
+
+/* the preview: the backdrop and the words, stacked (the kit's side panel or bottom sheet holds it) */
+.media-preview > .media-pic { border-radius: var(--r-l); }
+.media-preview > .media-pic::after { border-radius: var(--r-l); }
+
+/* the carousel: the slides in a scroller that snaps; padding keeps the plates' shadows inside it; the links under it work without script; no smooth scroll in the CSS (a plain link jumps; HeroCarousel.js is smooth only unless the person prefers less motion) */
+.hero-carousel { display: grid; gap: var(--s2); }
+.hero-slides { display: flex; gap: var(--s3); margin: 0; padding: var(--s2); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s2); scrollbar-width: none; }
+.hero-slides::-webkit-scrollbar { display: none; }
+.hero-slides > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.hero-slides:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-card); }
+.hero-controls { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
+.hero-dots { display: flex; margin: 0; padding: 0; list-style: none; }
+.hero-dot { display: grid; place-items: center; width: var(--touch); height: var(--touch); }
+.hero-dot::before { content: ""; width: var(--s2); height: var(--s2); border-radius: 50%; background: var(--line-strong); }
+.hero-dot[aria-current="true"]::before { background: var(--accent); }

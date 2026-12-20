@@ -69,4 +69,57 @@ internal static partial class CatalogueExamples
         return new MediaKindBar(MediaKind.Read, ["/base/catalog", "/base/catalog", "/base/catalog", "/base/catalog", "/base/catalog"]);
         // end
     }
+
+    [Example("Lists", "Episode card", "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge (new, seen, missing) and, for a started episode, the kit's meter under them. A row with a play address is one link (it says \"Play\" or \"Resume 12:30\" at its end); a missing episode leads nowhere. Put the rows in a RowList.", typeof(EpisodeCard), typeof(EpisodeState))]
+    private static IComponent EpisodeCardExample()
+    {
+        // show
+        return new Card(null,
+            new RowList(
+                new EpisodeCard("S1 \u00b7 F6", "The Ice Road") { Facts = "42 min \u00b7 5 Jan 2024", State = EpisodeState.Seen, PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 \u00b7 F7", "A Very Long Title for the Seventh Evening on the Northern Coast") { Facts = "47 min \u00b7 12 Jan 2024", Progress = 64, ResumeAt = "30:12", PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 \u00b7 F8", "Thaw") { Facts = "44 min \u00b7 19 Jan 2024", PlayHref = "/base/catalog" },
+                new EpisodeCard("S1 \u00b7 F9", "Open Water") { Facts = "45 min \u00b7 26 Jan 2024", State = EpisodeState.Missing }));
+        // end
+    }
+
+    [Example("Lists", "Continue reading", "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the kit's meter, the one link \"Continue\" and the kit's small menu. The row itself is no link, so the menu is a separate control.", typeof(ContinueReading))]
+    private static IComponent ContinueReadingExample()
+    {
+        // show
+        return new Card(null,
+            new RowList(
+                new ContinueReading("Paper Lanterns of the Northern Coast", "/base/catalog") { Unit = "Volume 16", Progress = 38, MenuItems = MediaMenu() },
+                new ContinueReading("The Long Harbour", "/base/catalog") { Unit = "S3 \u00b7 F1", Progress = 12, KindIcon = Ic.Video, MenuItems = MediaMenu() },
+                new ContinueReading("Quiet Hours", "/base/catalog") { Unit = "Chapter 4", KindIcon = Ic.Headphones }));
+        // end
+    }
+
+    [Example("Frame", "Media preview", "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions. It is the content only: Panel() puts it in the kit's side panel (docked at the right on a wide screen, a full sheet on a phone) and Sheet(id) in the kit's bottom sheet, opened by a link to #id. Both work without script. Shown here: the panel held in its box, and a link that opens the sheet.", typeof(MediaPreview))]
+    private static IComponent MediaPreviewExample()
+    {
+        // show
+        var preview = new MediaPreview("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
+        {
+            Facts = ["Series", "2024", "3 seasons"],
+            TrailerHref = "https://example.com/trailer",
+            Actions = [new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral)],
+        };
+        return new El(Tag.Div,
+            preview.Panel("/base/catalog", held: true),
+            new LinkButton(BottomSheet.Opener("media-preview-sheet"), "catalog.media.preview", ButtonKind.Tonal),
+            preview.Sheet("media-preview-sheet")).Class("stack");
+        // end
+    }
+
+    [Example("Frame", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself.", typeof(HeroCarousel))]
+    private static IComponent HeroCarouselExample()
+    {
+        // show
+        return new HeroCarousel("catalog-hero",
+            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) },
+            new MediaHero("Paper Lanterns", "Two sisters carry the lights of a festival along a coast that is slowly leaving them.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" } },
+            new MediaHero("Signal Fires", "A small game about keeping a chain of beacons alight through one long night.") { Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) });
+        // end
+    }
 }

@@ -2569,6 +2569,55 @@
       ]
     },
     {
+      "name": "ContinueReading",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the…",
+      "ids": [
+        "continue-reading"
+      ],
+      "entries": [
+        {
+          "id": "continue-reading",
+          "title": "Continue reading",
+          "group": "Lists",
+          "purpose": "The way back to what a person was in the middle of, as a line of the kit's list row: the poster as the lead, the title, the unit (\"Volume 16\", \"S3 · F1\"), the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MenuItems",
+          "type": "MenuItem[]",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Unit",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string href)"
+      ]
+    },
+    {
       "name": "ControlKind",
       "folder": "src/Base.Ui",
       "purpose": "A form the browser sends itself: post, and a hidden field with the session's token (SEC-04).",
@@ -3629,6 +3678,89 @@
       "constructors": [
         "(string icon, string titleKey, string textKey, string actionHref, string actionKey, string actionIcon)"
       ]
+    },
+    {
+      "name": "EpisodeCard",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…",
+      "ids": [
+        "episode-card"
+      ],
+      "entries": [
+        {
+          "id": "episode-card",
+          "title": "Episode card",
+          "group": "Lists",
+          "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "New",
+        "Seen",
+        "Missing"
+      ],
+      "members": [
+        {
+          "name": "Facts",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "PlayHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Progress",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "ResumeAt",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "State",
+          "type": "EpisodeState",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string label, string title)"
+      ]
+    },
+    {
+      "name": "EpisodeState",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…",
+      "ids": [
+        "episode-card"
+      ],
+      "entries": [
+        {
+          "id": "episode-card",
+          "title": "Episode card",
+          "group": "Lists",
+          "purpose": "One episode as a line of the kit's list row: the still as the lead, \"S1 · F7 · title\" as the name, length and air date as the second line, the state as a badge…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [
+        "New",
+        "Seen",
+        "Missing"
+      ],
+      "members": [],
+      "constructors": []
     },
     {
       "name": "ErrorCard",
@@ -5072,6 +5204,29 @@
       ],
       "constructors": [
         "(IComponent head, IComponent strip)"
+      ]
+    },
+    {
+      "name": "HeroCarousel",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…",
+      "ids": [
+        "hero-carousel"
+      ],
+      "entries": [
+        {
+          "id": "hero-carousel",
+          "title": "Hero carousel",
+          "group": "Frame",
+          "purpose": "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are p…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string id, MediaHero[] slides)"
       ]
     },
     {
@@ -6658,6 +6813,55 @@
       "members": [],
       "constructors": [
         "(MediaKind current, string[] hrefs)"
+      ]
+    },
+    {
+      "name": "MediaPreview",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions.",
+      "ids": [
+        "media-preview"
+      ],
+      "entries": [
+        {
+          "id": "media-preview",
+          "title": "Media preview",
+          "group": "Frame",
+          "purpose": "The preview of a work: backdrop, title, facts in one line, a short text, the trailer on another site (https only, new tab) and the page's actions."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Actions",
+          "type": "LinkButton[]",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TrailerHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string title, string text)"
       ]
     },
     {

@@ -7,7 +7,9 @@ public class MediaPartsTests
 {
     private static string Render(IComponent c) => HtmlWriterTests.Render((ref Html h) => c.Write(ref h), HtmlWriterTests.Texts(
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
-        ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go")));
+        ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
+        ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
+        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -106,6 +108,110 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void An_episode_is_one_link_row_of_the_kit_with_the_state_and_the_meter_and_escapes_its_words()
+    {
+        var html = Render(new EpisodeCard("S1 \u00b7 F7", "Ice <b>") { Image = "/s.jpg", Facts = "42 min & more", Progress = 40, ResumeAt = "12:30", PlayHref = "/play/7" });
+        Assert.Contains("class=\"row wrap\"", html);
+        Assert.Equal(1, Count(html, "<a "));
+        Assert.Equal(1, Count(html, "href=\"/play/7\""));
+        Assert.Contains("S1 \u00b7 F7 \u00b7 Ice &lt;b&gt;", html);
+        Assert.Contains("42 min &amp; more", html);
+        Assert.Contains("Resume 12:30", html);
+        Assert.Contains("role=\"meter\"", html);
+        Assert.Contains("meter-w-40", html);
+        Assert.Contains("media-pic backdrop", html);
+        Assert.Contains("Seen", Render(new EpisodeCard("a", "b") { State = EpisodeState.Seen }));
+        Assert.DoesNotContain("style=", html);
+    }
+
+    [Fact]
+    public void A_missing_episode_leads_nowhere_and_has_no_bar_unless_started()
+    {
+        var html = Render(new EpisodeCard("S1 \u00b7 F9", "Open") { State = EpisodeState.Missing });
+        Assert.DoesNotContain("<a ", html);
+        Assert.DoesNotContain("role=\"meter\"", html);
+        Assert.DoesNotContain("Play", html);
+        Assert.Contains("Missing", html);
+        Assert.Contains("Play", Render(new EpisodeCard("a", "b") { PlayHref = "/p" }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new EpisodeCard("a", "b") { Progress = 101 }));
+    }
+
+    [Fact]
+    public void Continue_reading_has_one_link_and_a_menu_that_is_a_separate_control()
+    {
+        var html = Render(new ContinueReading("Book <i>", "/read/1") { Image = "/p.jpg", Unit = "Volume 16", Progress = 38, MenuItems = [MenuItem.Link(null, "/x", text: "Mark as read")] });
+        Assert.Equal(1, Count(html, "href=\"/read/1\""));
+        Assert.Contains("Book &lt;i&gt;", html);
+        Assert.Contains("Volume 16", html);
+        Assert.Contains("Continue", html);
+        Assert.Contains("meter-w-38", html);
+        Assert.Contains("Mark as read", html);
+        Assert.Contains("aria-hidden=\"true\"", html);
+        Assert.DoesNotContain("style=", html);
+        var bare = Render(new ContinueReading("T", "/r"));
+        Assert.DoesNotContain("role=\"meter\"", bare);
+        Assert.DoesNotContain("menu", bare);
+    }
+
+    [Fact]
+    public void The_preview_escapes_its_words_opens_the_trailer_in_a_new_tab_and_refuses_a_plain_address()
+    {
+        var p = new MediaPreview("A & B", "x <i>") { Facts = ["Series", "2024"], TrailerHref = "https://example.com/t", Actions = [new LinkButton("/play", "t.go", true)] };
+        var html = Render(p);
+        Assert.Contains("A &amp; B", html);
+        Assert.Contains("x &lt;i&gt;", html);
+        Assert.Contains("Series \u00b7 2024", html);
+        Assert.Contains("target=\"_blank\"", html);
+        Assert.Contains("noopener", html);
+        Assert.DoesNotContain("style=", html);
+        Assert.Throws<ArgumentException>(() => Render(new MediaPreview("T") { TrailerHref = "http://example.com/t" }));
+        Assert.DoesNotContain("<a ", Render(new MediaPreview("T")));
+    }
+
+    [Fact]
+    public void The_preview_goes_into_the_kits_side_panel_and_bottom_sheet()
+    {
+        var p = new MediaPreview("T", "text");
+        var panel = Render(p.Panel("/back"));
+        Assert.Contains("side-panel", panel);
+        Assert.Contains("href=\"/back\"", panel);
+        Assert.Contains("media-preview", panel);
+        var sheet = Render(p.Sheet("prev"));
+        Assert.Contains("<b-sheet", sheet);
+        Assert.Contains("id=\"prev\"", sheet);
+        Assert.Contains("media-preview", sheet);
+    }
+
+    [Fact]
+    public void The_carousel_reaches_every_slide_by_links_without_script_and_wraps_the_arrows()
+    {
+        var html = Render(new HeroCarousel("hc", new MediaHero("One", "a"), new MediaHero("Two", "b"), new MediaHero("Three", "c")));
+        Assert.Equal(3, Count(html, "aria-roledescription=\"slide\""));
+        Assert.Equal(3, Count(html, "class=\"hero-dot\""));
+        foreach (var n in new[] { 1, 2, 3 }) { Assert.Contains("id=\"hc-" + n + "\"", html); Assert.Contains("class=\"hero-dot\" href=\"#hc-" + n + "\"", html); }
+        Assert.Contains("href=\"#hc-3\"", html);      // the first slide's "previous"
+        Assert.Contains("Slide 2 of 3", html);
+        Assert.Contains("tabindex=\"0\"", html);
+        Assert.Contains("<b-hero>", html);
+        Assert.DoesNotContain("style=", html);
+        Assert.DoesNotContain("hero-controls", Render(new HeroCarousel("one", new MediaHero("Only", "x"))));
+        Assert.Throws<ArgumentException>(() => Render(new HeroCarousel("Bad Id", new MediaHero("a", "b"))));
+        Assert.Throws<ArgumentException>(() => Render(new HeroCarousel("hc")));
+    }
+
+    [Fact]
+    public void The_carousel_is_smooth_only_in_the_script_and_only_unless_less_motion_is_asked_and_advances_by_nothing_itself()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.DoesNotContain("scroll-behavior: smooth", css);
+        var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "HeroCarousel.js"));
+        Assert.Contains("prefers-reduced-motion: reduce", js);
+        Assert.Contains("calm.matches ? 'auto' : 'smooth'", js);
+        Assert.DoesNotContain("setInterval", js);
+        Assert.DoesNotContain("setTimeout", js);
+    }
+
+    [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
-        Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right" }, i => Assert.True(IconSprite.Has(i), i));
+        Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x" }, i => Assert.True(IconSprite.Has(i), i));
 }
