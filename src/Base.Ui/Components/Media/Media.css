@@ -73,5 +73,18 @@
 .hero-controls { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
 .hero-dots { display: flex; margin: 0; padding: 0; list-style: none; }
 .hero-dot { display: grid; place-items: center; width: var(--touch); height: var(--touch); }
-.hero-dot::before { content: ""; width: var(--s2); height: var(--s2); border-radius: 50%; background: var(--line-strong); }
+.hero-dot::before, .hero-dot::after { content: ""; grid-area: 1 / 1; width: var(--s2); height: var(--s2); border-radius: var(--s1); background: var(--line-strong); }
 .hero-dot[aria-current="true"]::before { background: var(--accent); }
+/* waiting for the next slide (HeroCarousel.js, only with Seconds): the current dot is a longer track and fills as the time runs; the fill stops with the pause button */
+.hero-dot::after { display: none; background: var(--accent); transform-origin: left; }
+.hero-carousel.playing .hero-dot[aria-current="true"]::before { width: var(--s5); background: var(--line-strong); }
+.hero-carousel.playing .hero-dot[aria-current="true"]::after { display: block; width: var(--s5); animation: hero-fill var(--hero-interval) linear forwards; }
+@keyframes hero-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* the availability mark on a cover (a kit badge) and the two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
+.media-pic > .media-mark { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); pointer-events: none; }
+.media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.media-split .media-body { gap: var(--s2); }
+.media-pill { position: relative; --pad-card: var(--s2) var(--s3); display: flex; flex-direction: column; gap: var(--s1); }
+.media-pill > .media-title { margin: 0; }

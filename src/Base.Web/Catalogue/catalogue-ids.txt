@@ -87,6 +87,7 @@ log
 mark-choice
 mark-of-an-app
 media-card
+media-card-with-availability
 media-hero
 media-kind-bar
 media-preview

@@ -75,7 +75,7 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
 }
 
 /// <summary>
-/// The banner of a page: a plate (the kit's card) with the title, a short text and up to two buttons (the first the main one), and the backdrop picture beside it (above it on a phone). The picture is a raised plate like a poster,
+/// The banner of a page: a plate (the kit's card) with the title, a short text and buttons (the first the main one, the others secondary), and the backdrop picture beside it (above it on a phone). The picture is a raised plate like a poster,
 /// never under the text, so the words keep the page's own contrast in light and dark. Words of the data (title, text) are written escaped.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
@@ -83,6 +83,9 @@ public sealed class MediaHero(string title, string text) : IComponent
     public string? Image { get; init; }
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
+
+    /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
+    public LinkButton[] More { get; init; } = [];
 
     public void Write(ref Html h)
     {
@@ -94,11 +97,12 @@ public sealed class MediaHero(string title, string text) : IComponent
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
         h.Open(Tag.P); h.Text(text); h.Close(Tag.P);
-        if (Primary is not null || Secondary is not null)
+        if (Primary is not null || Secondary is not null || More.Length > 0)
         {
             h.Open(Tag.Div); h.Class("cluster"u8);
             Primary?.Write(ref h);
             Secondary?.Write(ref h);
+            foreach (var b in More) b.Write(ref h);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);

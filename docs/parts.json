@@ -5224,7 +5224,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Seconds",
+          "type": "int",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string id, MediaHero[] slides)"
       ]
@@ -6578,11 +6584,45 @@
       ]
     },
     {
+      "name": "MediaAvailability",
+      "folder": "src/Base.Ui/Components/Media",
+      "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available.",
+      "ids": [
+        "media-card-with-availability"
+      ],
+      "entries": [
+        {
+          "id": "media-card-with-availability",
+          "title": "Media card with availability",
+          "group": "Media",
+          "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available."
+        }
+      ],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
       "name": "MediaCard",
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…",
       "ids": [
-        "media-card"
+        "media-card",
+        "media-card-with-availability"
       ],
       "entries": [
         {
@@ -6590,12 +6630,45 @@
           "title": "Media card",
           "group": "Media",
           "purpose": "A poster card: the picture to the edge at 2:3 as a raised plate, an optional line at its foot (icon, words, progress bar), the heart at the top right (a post b…"
+        },
+        {
+          "id": "media-card-with-availability",
+          "title": "Media card with availability",
+          "group": "Media",
+          "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available."
         }
       ],
-      "variants": [],
+      "variants": [
+        {
+          "enum": "MediaAvailability",
+          "values": [
+            "None",
+            "Have",
+            "Downloading",
+            "Requested",
+            "Requestable",
+            "Missing"
+          ]
+        }
+      ],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Availability",
+          "type": "MediaAvailability",
+          "access": "init"
+        },
+        {
+          "name": "CoverHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "CoverKey",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "Heart",
           "type": "MediaHeart",
@@ -6613,6 +6686,11 @@
         },
         {
           "name": "KindIcon",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Language",
           "type": "string",
           "access": "init"
         },
@@ -6732,6 +6810,11 @@
         {
           "name": "Image",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "More",
+          "type": "LinkButton[]",
           "access": "init"
         },
         {

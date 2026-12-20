@@ -10,11 +10,16 @@ public sealed record MediaHeart(string Action, bool On, params (string Name, str
     public static bool Wanted(FormData form) => form.Get(Field) == "true";
 }
 
+/// <summary>Whether a title is in the library: shows as a small mark on the cover (<see cref="MediaCard.Availability"/>).</summary>
+public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing }
+
 /// <summary>
 /// A poster card for a medium (a film, a book, a game): the picture runs to the card's edge at the ratio 2:3 and is a raised plate (the material of DESIGN-LANGUAGE.md); under it stand up to two lines of title, then the kind with its icon and the year,
 /// and the "..." menu. The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
 /// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S1 E7, 12 min left") and <see cref="Progress"/> (whole percent) a bar under it; <see cref="Heart"/> adds the heart toggle at the top right;
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the picture (a top ten).
+/// <see cref="Availability"/> puts a mark on the cover (in the library, downloading, requested, requestable, not there). With <see cref="CoverHref"/> the card has the two-part form: the cover is a plate of its own and its own link (a tap plays or requests)
+/// and under it stands a separate pill (the kit's card) with the title and "kind · year · language", whose title is the link to the details; heart, check box and menu stay separate controls. A card with a mark cannot also have a check box.
 /// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year) are written escaped.
 /// </summary>
 public sealed class MediaCard(string title, string href) : IComponent
@@ -50,18 +55,34 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The place in a top ten (1 to 99); the number stands beside the picture.</summary>
     public int? Rank { get; init; }
 
+    /// <summary>The mark on the cover; <see cref="MediaAvailability.None"/> for none.</summary>
+    public MediaAvailability Availability { get; init; }
+
+    /// <summary>Where a tap on the cover leads (the player, a request); setting it gives the two-part form. The title keeps leading to the details (<c>href</c>).</summary>
+    public string? CoverHref { get; init; }
+
+    /// <summary>The text key of the cover link's name ({title} is filled in): <c>media.cover.play</c> or <c>media.cover.request</c>.</summary>
+    public string CoverKey { get; init; } = "media.cover.play";
+
+    /// <summary>The language of the title ("DE"), at the end of the kind line.</summary>
+    public string? Language { get; init; }
+
     public void Write(ref Html h)
     {
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
         if (Rank is { } r && (r < 1 || r > 99)) throw new ArgumentOutOfRangeException(nameof(Rank), "A rank is 1 to 99.");
-        h.Open(Tag.Div); h.Class("media-card"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8);
+        if (Availability != MediaAvailability.None && SelectName is not null) throw new InvalidOperationException("A card with an availability mark has no check box (both stand at the top left of the cover).");
+        var split = CoverHref is not null;
+        h.Open(Tag.Div); h.Class("media-card"u8); if (split) h.Class("media-split"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8);
         if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         h.Open(Tag.Div); h.Class("media-body"u8);
         WritePicture(ref h);
+        if (split) { h.Open(Tag.Div); h.Class("media-pill"u8); h.Class("card"u8); }
         h.Open(Tag.H3); h.Class("media-title"u8);
         h.Open(Tag.A); h.Class("media-link"u8); h.Set(Attr.Href, href); h.Text(title); h.Close(Tag.A);
         h.Close(Tag.H3);
         WriteMeta(ref h);
+        if (split) h.Close(Tag.Div);
         h.Close(Tag.Div);
         h.Close(Tag.Div);
     }
@@ -78,6 +99,8 @@ public sealed class MediaCard(string title, string href) : IComponent
             if (Progress is { } p) new Meter(p, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
             h.Close(Tag.Div);
         }
+        if (CoverHref is not null) { h.Open(Tag.A); h.Class("media-cover"u8); h.Set(Attr.Href, CoverHref); h.AttrT(Attr.AriaLabel, CoverKey, ("title", title)); h.Close(Tag.A); }
+        if (Availability != MediaAvailability.None) WriteMark(ref h);
         if (SelectName is not null)
         {
             h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
@@ -85,6 +108,20 @@ public sealed class MediaCard(string title, string href) : IComponent
         }
         if (Heart is { } heart) WriteHeart(ref h, heart);
         h.Close(Tag.Div);
+    }
+
+    private void WriteMark(ref Html h)
+    {
+        h.Open(Tag.Span); h.Class("media-mark"u8);
+        (Availability switch
+        {
+            MediaAvailability.Have => Badge.Ok("media.avail.have"),
+            MediaAvailability.Downloading => Badge.Wait("media.avail.downloading"),
+            MediaAvailability.Requested => Badge.Info("media.avail.requested"),
+            MediaAvailability.Requestable => Badge.Neutral("media.avail.requestable"),
+            _ => Badge.No("media.avail.missing"),
+        }).Write(ref h);
+        h.Close(Tag.Span);
     }
 
     private void WriteHeart(ref Html h, MediaHeart heart)
@@ -102,11 +139,11 @@ public sealed class MediaCard(string title, string href) : IComponent
 
     private void WriteMeta(ref Html h)
     {
-        if (Kind is null && Year is null && MenuItems is null) return;
+        if (Kind is null && Year is null && Language is null && MenuItems is null) return;
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
-        if (Kind is not null || Year is not null) Icon.Write(ref h, KindIcon);
-        h.Open(Tag.Span); if (Kind is not null) h.Text(Kind); if (Kind is not null && Year is not null) h.Text(" \u00b7 "); if (Year is not null) h.Text(Year); h.Close(Tag.Span);
+        if (Kind is not null || Year is not null || Language is not null) Icon.Write(ref h, KindIcon);
+        h.Open(Tag.Span); h.Text(string.Join(" \u00b7 ", new[] { Kind, Year, Language }.Where(x => x is not null)!)); h.Close(Tag.Span);
         h.Close(Tag.Span);
         if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
         h.Close(Tag.Div);

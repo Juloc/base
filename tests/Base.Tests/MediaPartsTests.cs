@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -200,18 +200,55 @@ public class MediaPartsTests
     }
 
     [Fact]
-    public void The_carousel_is_smooth_only_in_the_script_and_only_unless_less_motion_is_asked_and_advances_by_nothing_itself()
+    public void The_carousel_advances_by_nothing_unless_asked_and_never_when_less_motion_is_wanted_and_is_smooth_only_in_the_script()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.DoesNotContain("scroll-behavior: smooth", css);
         var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "HeroCarousel.js"));
         Assert.Contains("prefers-reduced-motion: reduce", js);
         Assert.Contains("calm.matches ? 'auto' : 'smooth'", js);
-        Assert.DoesNotContain("setInterval", js);
-        Assert.DoesNotContain("setTimeout", js);
+        Assert.Contains("if (!seconds || paused || calm.matches", js);
+        var plain = Render(new HeroCarousel("a", new MediaHero("x", "y"), new MediaHero("z", "w")));
+        Assert.DoesNotContain("data-seconds", plain);
+        Assert.DoesNotContain("hero-pause", plain);
+        var timed = Render(new HeroCarousel("a", new MediaHero("x", "y"), new MediaHero("z", "w")) { Seconds = 8 });
+        Assert.Contains("<b-hero data-seconds=\"8\">", timed);
+        Assert.Equal(1, Count(timed, "class=\"btn ghost icon-only hero-pause\""));
+        Assert.Contains("aria-pressed=\"false\"", timed);
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new HeroCarousel("a", new MediaHero("x", "y")) { Seconds = 2 }));
+    }
+
+    [Fact]
+    public void A_card_shows_its_availability_and_the_two_part_form_has_a_cover_link_and_a_pill_with_the_details_link()
+    {
+        var html = Render(new MediaCard("Harbour <b>", "/details/1") { Kind = "Series", Year = "2024", Language = "DE", Availability = MediaAvailability.Downloading, CoverHref = "/play/1" });
+        Assert.Contains("media-card media-split", html);
+        Assert.Equal(1, Count(html, "class=\"media-link\""));
+        Assert.Equal(1, Count(html, "class=\"media-cover\""));
+        Assert.Contains("href=\"/play/1\" aria-label=\"Play Harbour &lt;b&gt;\"", html);
+        Assert.Contains("href=\"/details/1\"", html);
+        Assert.Contains("media-pill card", html);
+        Assert.Contains("Series \u00b7 2024 \u00b7 DE", html);
+        Assert.Contains("class=\"media-mark\"", html);
+        Assert.Contains("Downloading", html);
+        Assert.DoesNotContain("style=", html);
+        var plain = Render(new MediaCard("T", "/m"));
+        Assert.DoesNotContain("media-cover", plain);
+        Assert.DoesNotContain("media-mark", plain);
+        Assert.DoesNotContain("media-pill", plain);
+        foreach (var a in Enum.GetValues<MediaAvailability>().Where(a => a != MediaAvailability.None)) Assert.Contains("media-mark", Render(new MediaCard("T", "/m") { Availability = a }));
+        Assert.Throws<InvalidOperationException>(() => Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, SelectName = "p" }));
+    }
+
+    [Fact]
+    public void A_hero_writes_more_buttons_after_the_second()
+    {
+        var html = Render(new MediaHero("T", "x") { Primary = new LinkButton("/a", "t.go", true), Secondary = new LinkButton("/b", "t.go", ButtonKind.Neutral), More = [new LinkButton("/c", "t.go", ButtonKind.Quiet), new LinkButton("/d", "t.go", ButtonKind.Quiet)] });
+        Assert.Equal(4, Count(html, "class=\"btn"));
+        Assert.True(html.IndexOf("href=\"/d\"", StringComparison.Ordinal) > html.IndexOf("href=\"/b\"", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Every_icon_the_media_parts_use_is_in_the_sprite() =>
-        Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x" }, i => Assert.True(IconSprite.Has(i), i));
+        Assert.All(new[] { "play", "heart", "book", "video", "gamepad", "headphones", "star", "right", "left", "external", "x", "pause", "manga", "novel" }, i => Assert.True(IconSprite.Has(i), i));
 }

@@ -29,6 +29,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Media", "Media card with availability", "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available. A card with CoverHref has the two-part form the owner chose: the cover is a plate and a link of its own (a tap plays or requests) and under it a separate pill (the kit's card) with the title and \"kind · year · language\", whose title leads to the details. Heart and menu stay separate controls. The kind icons are book, manga and light novel.", typeof(MediaCard), typeof(MediaAvailability))]
+    private static IComponent MediaAvailabilityExample()
+    {
+        // show
+        return new MediaRow(
+            new MediaCard("The Long Harbour", "/base/catalog") { Kind = "Series", Year = "2024", Language = "DE", Availability = MediaAvailability.Have, CoverHref = "/base/catalog", Heart = new MediaHeart("/base/catalog", false) },
+            new MediaCard("Paper Lanterns", "/base/catalog") { Kind = "Film", Year = "2021", Language = "EN", Availability = MediaAvailability.Downloading, Overlay = "42 %", Progress = 42, CoverHref = "/base/catalog" },
+            new MediaCard("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", KindIcon = Ic.Headphones, Availability = MediaAvailability.Requested, CoverHref = "/base/catalog" },
+            new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Manga, Availability = MediaAvailability.Requestable, CoverHref = "/base/catalog", CoverKey = "media.cover.request" },
+            new MediaCard("The Lamp Keeper", "/base/catalog") { Kind = "Light novel", Year = "2022", KindIcon = Ic.Novel, Availability = MediaAvailability.Missing },
+            new MediaCard("Quiet Pages", "/base/catalog") { Kind = "Book", Year = "2020", KindIcon = Ic.Book, Availability = MediaAvailability.Have });
+        // end
+    }
+
     [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap like the chips.", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
@@ -58,6 +72,7 @@ internal static partial class CatalogueExamples
         {
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
+            More = [new LinkButton("/base/catalog", "catalog.media.preview", ButtonKind.Quiet)],
         };
         // end
     }
@@ -112,14 +127,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself.", typeof(HeroCarousel))]
+    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8): then, with script and unless less motion is asked, the next slide comes after that time, a pause button shows and the current dot fills while it waits.", typeof(HeroCarousel))]
     private static IComponent HeroCarouselExample()
     {
         // show
         return new HeroCarousel("catalog-hero",
             new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) },
             new MediaHero("Paper Lanterns", "Two sisters carry the lights of a festival along a coast that is slowly leaving them.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" } },
-            new MediaHero("Signal Fires", "A small game about keeping a chain of beacons alight through one long night.") { Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) });
+            new MediaHero("Signal Fires", "A small game about keeping a chain of beacons alight through one long night.") { Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) }) { Seconds = 8 };
         // end
     }
 }
