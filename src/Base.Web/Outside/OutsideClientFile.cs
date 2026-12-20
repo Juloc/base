@@ -63,9 +63,17 @@ public static class OutsideClientFile
     private static string? Text(JsonElement o, string name) =>
         o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 and <= 200 } s && !s.Any(char.IsWhiteSpace) && !s.Any(char.IsControl) ? s : null;
 
-    /// <summary>Does the list hold this app's own callback address (compared as written, scheme and host without regard to case, no trailing slash)?</summary>
+    /// <summary>
+    /// Does the list hold this app's own callback address? Scheme and host without regard to case, the default port written out or left away,
+    /// the path and the query exactly (Google matches the path as written, so <c>/Outside/Google/Callback</c> is another address), a trailing slash ignored.
+    /// </summary>
     public static bool HoldsCallback(IEnumerable<string> uris, string callback) =>
-        uris.Any(u => string.Equals(u.TrimEnd('/'), callback.TrimEnd('/'), StringComparison.OrdinalIgnoreCase));
+        Key(callback) is { } want && uris.Any(u => Key(u) == want);
+
+    private static string? Key(string address) =>
+        Uri.TryCreate(address.TrimEnd('/'), UriKind.Absolute, out var u)
+            ? $"{u.Scheme.ToLowerInvariant()}://{u.Host.ToLowerInvariant()}:{u.Port}{u.GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped).TrimEnd('/')}"
+            : null;
 
     /// <summary>The id for the page: the head and the tail, so it can be recognised and not copied (<c>4821…6f3q.apps.googleusercontent.com</c>).</summary>
     public static string Shorten(string clientId)

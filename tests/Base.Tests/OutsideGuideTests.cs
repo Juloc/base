@@ -98,6 +98,10 @@ public class OutsideGuideTests
         Assert.True(OutsideClientFile.HoldsCallback(["https://other.example.com/x", "HTTPS://App.Example.com/outside/google/callback/"], "https://app.example.com/outside/google/callback"));
         Assert.False(OutsideClientFile.HoldsCallback(["https://app.example.com/outside/google/callback2", "http://app.example.com/other"], "https://app.example.com/outside/google/callback"));
         Assert.False(OutsideClientFile.HoldsCallback([], "https://app.example.com/outside/google/callback"));
+        // Google matches the path exactly: another case of the path is another address; the default port may be written out
+        Assert.False(OutsideClientFile.HoldsCallback(["https://app.example.com/Outside/Google/Callback"], "https://app.example.com/outside/google/callback"));
+        Assert.True(OutsideClientFile.HoldsCallback(["https://app.example.com:443/outside/google/callback"], "https://app.example.com/outside/google/callback"));
+        Assert.False(OutsideClientFile.HoldsCallback(["https://app.example.com:8443/outside/google/callback"], "https://app.example.com/outside/google/callback"));
         Assert.Equal("guid…cdef.apps.googleusercontent.com", OutsideClientFile.Shorten(Id));
         Assert.Equal("short", OutsideClientFile.Shorten("short"));
     }
