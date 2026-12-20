@@ -1,5 +1,5 @@
 // <b-pager>: what the pager of the base does with script (CODE-06). Without it the pager is the real link "Load more" with a cursor in its address (LIST-01).
-// The link's data-part is a Part of this server that answers the next rows as one wrapper (a ul) holding the items of the list, then the next pager. The items are added to the list that stands right before the pager,
+// The link's data-part is a Part of this server that answers the next rows as one wrapper (a ul) holding the items of the list, then the next pager. The items are added to the list that stands right before the pager (or the list whose id data-into names, for a list that is nested elsewhere),
 // the pager is replaced by the next one (or goes when there is none), and the address of the page stays. They load when the end comes near and on a click. A failure leaves the real link, which still works.
 import { fragment } from './dom.js';
 
@@ -30,7 +30,7 @@ class BPager extends HTMLElement {
 
   async #more(fallback) {
     const link = this.querySelector('a[data-part]');
-    const list = this.previousElementSibling;
+    const list = this.dataset.into ? document.getElementById(this.dataset.into) : this.previousElementSibling;
     if (!link || !list || this.#busy || !this.isConnected) return;
     this.#busy = true;
     list.setAttribute('aria-busy', 'true');

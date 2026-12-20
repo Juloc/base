@@ -13,7 +13,7 @@ public class GeneralPartsTests
     [
         ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
         ("more.more", "more"), ("more.less", "less"), ("sort.up", "Move up"), ("sort.down", "Move down"), ("sort.shown", "Shown:"), ("sort.moved", "Moved to {n}"),
-        ("filter.apply", "Apply"), ("filter.reset", "Reset"), ("filter.count", "{n} shown"), ("filter.from", "From"), ("filter.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
+        ("filter.apply", "Apply"), ("filter.reset", "Reset"), ("filter.count", "{n} shown"), ("filter.from", "From"), ("filter.quick", "Quick picks"), ("filter.without", "Without {name}"), ("filter.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
     ];
 
     private static string R(IComponent c, PageUses? uses = null)
@@ -182,5 +182,34 @@ public class GeneralPartsTests
         Assert.Matches("name=\"status\" value=\"\" checked", none);                          // nothing chosen: All is
         Assert.DoesNotContain("filter-count", none);
         Assert.DoesNotContain(">Reset<", none);
+    }
+
+    [Fact]
+    public void A_filter_sheet_has_quick_picks_without_boxes_and_a_row_of_the_persons_own()
+    {
+        var html = R(new FilterSheet("f", "t.sheet", "/list",
+            new FilterGroup("genre", "t.label", [new("a", null, true, "Action"), new("b", null, false, "Drama", Not: true)], Multi: true, Exclude: true),
+            new FilterGroup("lang", "t.label", [new("en", null, true, "English"), new("de", null, false, "German"), new("fr", null, false, "French")], Multi: true, Own: 2))
+        { Quick = [new Chip("/list?genre=a", null, Text: "Action only")] });
+        Assert.Contains("aria-label=\"Quick picks\"", html);
+        Assert.Contains("href=\"/list?genre=a\"", html);
+        Assert.True(html.IndexOf("Quick picks", StringComparison.Ordinal) < html.IndexOf("name=\"genre\"", StringComparison.Ordinal));   // the picks stand first
+        Assert.Contains("name=\"genre_not\" value=\"a\">", html);
+        Assert.Contains("name=\"genre_not\" value=\"b\" checked", html);
+        Assert.Contains("Without Drama", html);
+        Assert.DoesNotContain("lang_not", html);                                           // only a group that asks has the boxes
+        Assert.Equal("genre_not", FilterGroup.NotName("genre"));
+        // the person's own come first and a break follows them
+        Assert.Matches("value=\"de\"[^>]*>.*?chip-sep.*?value=\"fr\"", html);
+        Assert.DoesNotMatch("value=\"en\".*chip-sep.*value=\"de\"", html.Replace("value=\"de\"", "value=\"de\"")[..html.IndexOf("value=\"de\"", StringComparison.Ordinal)]);
+    }
+
+    [Fact]
+    public void A_pager_can_name_the_list_it_extends()
+    {
+        var html = R(new Pager("/l?after=1") { Part = "/l/more", Into = "rows-1" });
+        Assert.StartsWith("<b-pager data-into=\"rows-1\">", html);
+        Assert.DoesNotContain("data-into", R(new Pager("/l?after=1") { Part = "/l/more" }));
+        Assert.Throws<ArgumentException>(() => R(new Pager("/l") { Part = "/l/m", Into = "no spaces" }));
     }
 }

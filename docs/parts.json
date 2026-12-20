@@ -3918,6 +3918,11 @@
           "access": "init"
         },
         {
+          "name": "Exclude",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "LabelKey",
           "type": "string",
           "access": "init"
@@ -3936,10 +3941,15 @@
           "name": "Options",
           "type": "FilterOption[]",
           "access": "init"
+        },
+        {
+          "name": "Own",
+          "type": "int",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey)"
+        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude)"
       ]
     },
     {
@@ -3967,6 +3977,11 @@
           "access": "init"
         },
         {
+          "name": "Not",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "On",
           "type": "bool",
           "access": "init"
@@ -3988,7 +4003,7 @@
         }
       ],
       "constructors": [
-        "(string Value, string TextKey, bool On, string Text, int? Count)"
+        "(string Value, string TextKey, bool On, string Text, int? Count, bool Not)"
       ]
     },
     {
@@ -4018,6 +4033,16 @@
         {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Quick",
+          "type": "Chip[]",
+          "access": "init"
+        },
+        {
+          "name": "QuickLabelKey",
+          "type": "string",
           "access": "init"
         },
         {
@@ -7209,6 +7234,11 @@
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Into",
+          "type": "string",
+          "access": "init"
+        },
         {
           "name": "Part",
           "type": "string",
