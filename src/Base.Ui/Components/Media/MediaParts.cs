@@ -80,6 +80,8 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
 /// <summary>
 /// The banner of a page: the kit's card with the title, a short text and buttons (the first the main one, the others secondary). With <see cref="Image"/> the picture is the banner's background behind the words (the kit's <c>--scrim-cover</c> darkens it so the words,
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
+/// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
+/// at the top right on a phone). The text may be empty: then there is no paragraph.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -87,21 +89,46 @@ public sealed class MediaHero(string title, string text) : IComponent
     public LinkButton? Primary { get; init; }
     public LinkButton? Secondary { get; init; }
 
+    /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
+    public bool Compact { get; init; }
+
+    /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
+    public string? Poster { get; init; }
+
+    /// <summary>The rating shown first in the facts line behind a star ("7,9"); null for none.</summary>
+    public string? Rating { get; init; }
+
+    /// <summary>The facts of the work in one line after the rating ("Anime", "2026", "Action"), joined with a middle dot.</summary>
+    public string[] Facts { get; init; } = [];
+
     /// <summary>More buttons after the second (a banner with more than two): the first is the main one, every other is a secondary.</summary>
     public LinkButton[] More { get; init; } = [];
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8);
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
             h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
             h.Close(Tag.Div);
         }
+        if (Poster is not null)
+        {
+            h.Open(Tag.Div); h.Class("media-hero-poster"u8); h.Set(Attr.AriaHidden, "true");
+            h.Open(Tag.Img); h.Set(Attr.Src, Poster); h.Set(Attr.Alt, ""); h.Set(Attr.Of("loading"), "lazy"); h.Close(Tag.Img);
+            h.Close(Tag.Div);
+        }
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
-        h.Open(Tag.P); h.Text(text); h.Close(Tag.P);
+        if (Rating is not null || Facts.Length > 0)
+        {
+            h.Open(Tag.P); h.Class("media-facts"u8);
+            if (Rating is not null) { h.Open(Tag.Span); h.Class("media-rating"u8); Icon.Write(ref h, Ic.Star); h.Open(Tag.Span); h.Text(Rating); h.Close(Tag.Span); h.Close(Tag.Span); }
+            if (Facts.Length > 0) { h.Open(Tag.Span); h.Text((Rating is not null ? " \u00b7 " : "") + string.Join(" \u00b7 ", Facts)); h.Close(Tag.Span); }
+            h.Close(Tag.P);
+        }
+        if (text.Length > 0) { h.Open(Tag.P); h.Text(text); h.Close(Tag.P); }
         if (Primary is not null || Secondary is not null || More.Length > 0)
         {
             h.Open(Tag.Div); h.Class("cluster"u8);

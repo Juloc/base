@@ -2217,6 +2217,25 @@ b-menu { display: contents; }
 .media-split .media-body { gap: var(--s2); }
 .media-pill { position: relative; --pad-card: var(--s2) var(--s3); display: flex; flex-direction: column; gap: var(--s1); }
 .media-pill > .media-title { margin: 0; }
+
+/* the start page's banner (Compact, Poster, Rating, Facts): about two poster widths high, the title at its size in two lines, one facts line with the star first, the poster at the right turned a little and raised (at the top right on a phone, the words beside it) */
+.media-hero.compact.has-image { min-height: calc(var(--media-w) * 1.75); }
+.media-hero.compact h2 { margin: 0; font-size: var(--text-l); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.media-facts { display: flex; align-items: center; gap: var(--s1); min-width: 0; overflow: hidden; white-space: nowrap; margin: 0; font: 600 var(--text-xs)/1.3 var(--font); }
+.media-rating { display: inline-flex; align-items: center; gap: var(--s1); }
+.media-rating .icon { width: 1.15em; height: 1.15em; }
+.media-hero-poster { position: absolute; z-index: 0; top: var(--s2); inset-inline-end: var(--s3); width: calc(var(--media-w) * 0.75); aspect-ratio: 162 / 228; border-radius: var(--r-s); transform: rotate(5deg); box-shadow: var(--shadow-float); }
+.media-hero-poster > img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: inherit; }
+.media-hero-poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--raised); pointer-events: none; }
+.media-hero.compact > .stack { position: relative; z-index: 1; }
+.media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: 66%; }
+@media (min-width: 900px) {
+  .media-hero.compact.has-image { min-height: calc(var(--media-w) * 2); }
+  .media-hero.compact h2 { font-size: var(--text-xxl); line-height: 1.1; -webkit-line-clamp: 2; }
+  .media-hero-poster { top: 50%; inset-inline-end: 14%; width: calc(var(--media-w) * 1.2); transform: translateY(-50%) rotate(5deg); }
+  .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
+  .media-hero .stack .media-facts { font-size: var(--text-s); }
+}
 /* ---- part: Components/PeriodStepper/PeriodStepper.css ---- */
 
 

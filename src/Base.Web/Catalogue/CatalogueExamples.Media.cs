@@ -66,17 +66,24 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none.", typeof(MediaHero))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), Poster (the cover at the right, turned a little and raised; at the top right on a phone) and an empty text (no paragraph).", typeof(MediaHero))]
     private static IComponent MediaHeroExample()
     {
         // show
-        return new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
+        return new El(Tag.Div,
+            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
         {
             Image = "/icon.svg",
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
             More = [new LinkButton("/base/catalog", "catalog.media.preview", ButtonKind.Quiet)],
-        };
+        },
+            new MediaHero("Paper Lanterns of the Northern Coast", "")
+            {
+                Image = "/icon.svg", Compact = true, Poster = "/icon.svg", Rating = "7.9", Facts = ["Anime", "2026", "Action"],
+                Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
+                Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
+            }).Class("stack");
         // end
     }
 

@@ -290,6 +290,24 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_start_page_hero_has_a_poster_a_facts_line_with_the_star_first_and_no_paragraph_without_text()
+    {
+        var html = Render(new MediaHero("A <b>", "") { Image = "/b.jpg", Compact = true, Poster = "/p.jpg", Rating = "7.9", Facts = ["Anime", "2026", "Action"] });
+        Assert.Contains("media-hero has-image compact", html);
+        Assert.Contains("class=\"media-hero-poster\" aria-hidden=\"true\"", html);
+        Assert.Contains("src=\"/p.jpg\"", html);
+        Assert.Contains("class=\"media-rating\"", html);
+        Assert.Contains("Anime \u00b7 2026 \u00b7 Action", html);
+        Assert.True(html.IndexOf("media-rating", StringComparison.Ordinal) < html.IndexOf("Anime", StringComparison.Ordinal));
+        Assert.DoesNotContain("<p>", html);
+        Assert.Contains("A &lt;b&gt;", html);
+        var plain = Render(new MediaHero("T", "x"));
+        Assert.DoesNotContain("media-hero-poster", plain);
+        Assert.DoesNotContain("media-facts", plain);
+        Assert.DoesNotContain("compact", plain);
+    }
+
+    [Fact]
     public void A_hero_with_a_picture_has_it_behind_the_words_and_one_without_is_the_plain_card()
     {
         var with = Render(new MediaHero("T", "x") { Image = "/b.jpg" });

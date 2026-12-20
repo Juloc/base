@@ -7055,6 +7055,16 @@
       "states": [],
       "members": [
         {
+          "name": "Compact",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Facts",
+          "type": "string[]",
+          "access": "init"
+        },
+        {
           "name": "Image",
           "type": "string",
           "access": "init"
@@ -7065,8 +7075,18 @@
           "access": "init"
         },
         {
+          "name": "Poster",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Primary",
           "type": "LinkButton",
+          "access": "init"
+        },
+        {
+          "name": "Rating",
+          "type": "string",
           "access": "init"
         },
         {
