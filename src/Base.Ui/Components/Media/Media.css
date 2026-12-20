@@ -53,7 +53,14 @@
 .media-hero.has-image :is(h2, p) { color: var(--on-scrim); }     /* the words only: the buttons keep their own colours */
 .media-hero > .media-bg { position: absolute; inset: 0; z-index: -2; }
 .media-hero > .media-bg > img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.media-hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--scrim-cover); }
+.media-hero.has-image { display: flex; align-items: center; min-height: calc(var(--media-w) * 2); }     /* a banner with a picture has a height of its own (a multiple of the poster width, no new token): the picture is more than a strip behind the text */
+.media-hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--scrim-cover); }     /* a phone: the words fill the width, so the scrim lies under all of them */
+@media (min-width: 900px) {
+  .media-hero.has-image { min-height: calc(var(--media-w) * 3); }
+  .media-hero.has-image > .stack { max-width: 50%; }
+  .media-hero.has-image::before { background: linear-gradient(to right, var(--scrim-cover), transparent); }     /* wide: the scrim darkens the text side only and fades out, so the picture stays to be seen on the other side */
+  .media-hero.has-image:dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), transparent); }
+}
 
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
 .row > .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }

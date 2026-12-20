@@ -301,6 +301,10 @@ public class MediaPartsTests
         Assert.DoesNotContain("media-bg", without);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains("background: var(--scrim-cover)", css);
+        Assert.Contains("min-height: calc(var(--media-w) * 2)", css);        // a height of its own, from the poster-width token (no new token)
+        Assert.Contains("min-height: calc(var(--media-w) * 3)", css);
+        Assert.Contains("linear-gradient(to right, var(--scrim-cover), transparent)", css);      // wide: the scrim darkens the text side only
+        Assert.Contains(":dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), transparent)", css);
     }
 
     [Fact]
