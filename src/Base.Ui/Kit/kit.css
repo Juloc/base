@@ -4330,10 +4330,10 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 }
 
 /* the month grid as a PICKER (DatePicker.js builds it on the page with these classes): small round keys, no chips; today is a soft tile, the chosen day the accent key */
-.mgrid.pick { border-spacing: 0 var(--hl-gap); }
-.mgrid.pick .mg-cell { padding: calc(var(--hl-gap) / 2); }     /* the room around a day: two neighbouring highlights are --hl-gap apart, and an end key of the range lies inside its band with room on every side */
+.mgrid.pick { border-spacing: 0 var(--hl-gap); --band-end: calc(50% - min(var(--touch), 100% - var(--hl-gap)) / 2 - var(--hl-gap) / 2); }     /* the start of the band: --hl-gap/2 before the edge of a key */
+.mgrid.pick .mg-cell { position: relative; padding: calc(var(--hl-gap) / 2); }     /* the room around a day: two neighbouring highlights are --hl-gap apart, and an end key of the range lies inside its band with room on every side */
 .mgrid.pick th { padding-inline: 2px; text-align: center; letter-spacing: 0; text-transform: none; }
-.mgrid.pick .mg-day { width: 100%; max-width: var(--touch); aspect-ratio: 1; margin-inline: auto; min-height: 0; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--hl-r); background: transparent; font: inherit; cursor: pointer; }
+.mgrid.pick .mg-day { position: relative; z-index: 1; width: 100%; max-width: var(--touch); aspect-ratio: 1; margin-inline: auto; min-height: 0; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--hl-r); background: transparent; font: inherit; cursor: pointer; }
 .mgrid.pick .mg-day:hover { background: var(--accent-soft); }
 .mgrid.pick .mg-day:focus-visible { outline: 1.5px solid var(--accent); outline-offset: 0; }
 .mgrid.pick .mg-cell.out .mg-day { color: var(--text-3); }
@@ -4345,9 +4345,6 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 /* a range in the picker (DatePicker.js, data-range): the days of the range are ONE set-in band per week row, drawn behind the keys (the cell's ::before, no seams: the shadow stays inside it). The band starts exactly at the start key and ends exactly at the end key:
  * it begins --hl-gap/2 before the key's own edge (the same room it has above and below, so the round end lies concentric round the key) and never carries a day outside the range; at the ends of a week it rounds at the edge of the grid.
  * The start and the end are white raised keys with the accent as text; one day (start = end) is the key alone; the today tile inside a band is a ring */
-.mgrid.pick { --band-end: calc(50% - min(var(--touch), 100% - var(--hl-gap)) / 2 - var(--hl-gap) / 2); }
-.mgrid.pick .mg-cell { position: relative; }
-.mgrid.pick .mg-day { position: relative; z-index: 1; }
 .mgrid.pick .mg-cell:is(.in, .rs, .re):not(.rs.re)::before { content: ""; position: absolute; inset: 0; background: var(--set-in-fill-deep); box-shadow: inset 0 4px 3px -2px var(--m-sink-dark), inset 0 -4px 3px -2px var(--m-sink-lip); }
 .mgrid.pick .mg-cell.rs:not(.re)::before { left: var(--band-end); border-radius: var(--r-full) 0 0 var(--r-full); }
 .mgrid.pick .mg-cell.re:not(.rs)::before { right: var(--band-end); border-radius: 0 var(--r-full) var(--r-full) 0; }
