@@ -64,6 +64,15 @@ public class KitPartsTests
         Assert.Contains("max-width: 100%", rule[0].Value);
     }
 
+    // Leaving the dash of a half-chosen header box for empty shrank the clip of the TICK shape over 0.22 s: a check flashed ("select one, deselect it", the owner, 20 Dec).
+    // The mark of a box that is not checked has no transition.
+    [Fact]
+    public void The_mark_of_an_unchecked_box_has_no_transition_so_no_tick_flashes_when_the_dash_goes()
+    {
+        var css = Repo.Read("src", "Base.Ui", "Kit", "kit.css");
+        Assert.Contains(".t-check:not(:checked)::after, .check input:not(:checked)::after { transition: none; }", css);
+    }
+
     // The later block of kit.css gave the fill the accent itself, so a meter's tone (ok, warn, danger) and its category colour were never seen: an overdrawn budget showed a black bar.
     // Every rule that colours .mfill on its own takes the tone of its row (--m-c), and a chip has a danger tone for a hint that is a warning.
     [Fact]
