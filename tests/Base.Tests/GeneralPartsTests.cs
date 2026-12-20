@@ -152,6 +152,7 @@ public class GeneralPartsTests
             new FilterGroup("tag", "t.label", [new("home", null, true, "Home"), new("work", null, false, "Work")], Multi: true))
         { Keep = [("sort", "new")], ResetHref = "/list", Count = 14, Ranges = [new FilterRange("from", "to", "t.label", 1950, 2026, 1990), new FilterRange("min", null, "t.b", 0, 10)] });
         Assert.Contains("<b-sheet class=\"quick-sheet\" id=\"filters\"", html);
+        Assert.Contains("<b-filter><form", html);                                           // the script leaves empty fields out of the address
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("action=\"/list\"", html);
         Assert.DoesNotContain("name=\"_token\"", html);                                     // a GET form carries no session token (SEC-04 is for posts)
