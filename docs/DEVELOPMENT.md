@@ -66,3 +66,9 @@ runs `scripts/lift-apps.sh <tag>` for every app of the list (report `lift-<tag>.
 dev's head once its own test run is green and lifts every app, or with `--only owner/repo` the one app that waits for it. Use it for a fix an app
 is blocked on, not to skip the night for ordinary work. Private repositories are skipped by the lift (their check on GitHub needs a public one).
 
+**Name clashes.** A branch that adds public types to the base runs `scripts/name-clash.sh` before it merges: it greps shallow clones of the apps (private ones too, through the machine's git credentials) to see which app of the
+list declares a type of the same name (a file that imports both namespaces no longer compiles, CS0104; the new `Base.Ui.ItemHead` broke todo's own
+`ItemHead` on 19 Dec). Exit 1 names the clashes; fix one by another name in the base, or the CHANGELOG marks it Breaking and names the apps. The night-tag
+runs it too, from the previous `v*` tag to the commit it tags, and appends the clashes to its log line; it still tags (the lift leaves a clashing app red).
+Test without the network: `scripts/test-name-clash.sh`.
+
