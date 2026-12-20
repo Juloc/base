@@ -357,7 +357,9 @@ public class MediaPartsTests
         Assert.Contains("gap: var(--s3); --cols: 2.17; }", css);                      // a phone: the next card peeks in
         Assert.Contains("flex-wrap: wrap; gap: var(--s3); --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
-        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none;", css);             // the menu never squeezes the words
+        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none;", css);
+        Assert.Contains(".media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }", css);      // the kind word gives way first; year and language never clip
+        Assert.Contains("@media (max-width: 779px) { .media-row-tools > .btn.media-arrow { display: none; } }", css);             // the menu never squeezes the words
     }
 
     [Fact]
@@ -417,6 +419,8 @@ public class MediaPartsTests
         var bare = Render(new MediaListBar("/m", "t.tabs"));
         Assert.DoesNotContain("capsule", bare);
         Assert.DoesNotContain("btn-split", bare);
+        Assert.Contains("class=\"media-bar-view\"", html);
+        Assert.Contains("@container (max-width: 419px) { .media-bar-view > .btn { font-size: 0;", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
         Assert.DoesNotContain("media-bar-dir", bare);
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains("@container (min-width: 720px)", css);

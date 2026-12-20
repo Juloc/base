@@ -24,7 +24,7 @@
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
 .media-meta .menu-wrap { position: relative; z-index: 2; flex: none; margin-inline-end: calc(var(--s1) * -1); }
-.media-meta .menu-wrap > summary { width: calc(var(--s5) + var(--s1)); height: calc(var(--s5) + var(--s1)); min-height: 0; padding: 0; }
+.media-meta .menu-wrap > summary { width: var(--s5); height: var(--s5); min-height: 0; padding: 0; }
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top strip of the cover: the availability mark at the start, the heart at the end, in one flex row with the kit's gap, so they never overlap; the mark clips its words first (its icon stays) */
 .media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2); display: flex; align-items: flex-start; gap: var(--s1); pointer-events: none; }
@@ -115,6 +115,7 @@
 .media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); }
 .media-plus .icon { width: var(--s5); height: var(--s5); }
 .media-kind > :is(.media-yr, .media-lang) { flex: none; overflow: visible; }
+.media-kind > span:first-of-type { flex: 0 1 auto; min-width: 0; }     /* the kind word gives way first (an ellipsis, at last only the icon stays); the year and the language are never clipped */
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
@@ -142,10 +143,10 @@
 .media-plate > .media-pic { aspect-ratio: 169 / 249; border-radius: var(--r-card) var(--r-card) 0 0; }
 .media-plate > .media-pic::after { border-radius: inherit; }
 .media-plate > .media-pic > img { border-radius: inherit; }
-.media-pill { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s3) var(--s2); }
+.media-pill { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s2) var(--s2); }
 .media-split .media-pill { position: relative; }
 .media-pill > .media-title { margin: 0; font-size: var(--text-s); font-weight: 620; }
-.media-pill > .media-meta { gap: var(--s2); }
+.media-pill > .media-meta { gap: var(--s1); }
 .media-heart [aria-pressed="true"] { color: var(--cat-3); }
 .media-heart [aria-pressed="true"] .icon { --icon-area: currentColor; }
 @media (min-width: 900px) and (hover: hover) {
@@ -160,7 +161,7 @@
 .media-row-tools > a { font-weight: 600; font-size: var(--text-s); }
 .media-arrow { width: var(--s6); height: var(--s6); min-height: 0; padding: 0; border-radius: 50%; }
 .media-arrow[hidden] { display: none; }
-@media (max-width: 779px) { .media-arrow { display: none; } }
+@media (max-width: 779px) { .media-row-tools > .btn.media-arrow { display: none; } }
 
 /* the top ten in a row: the pair of a big digit (the accent's tint) and a full card; the digit stands at the start behind the card's lower part, the card takes 70 % of the pair; a pair is wider than a card, so fewer fit (a phone: 1.7 pairs) */
 .media-list:has(.ranked) { --cols: 1.7; }
@@ -183,6 +184,7 @@
 .media-bar-tools > * { flex: none; }
 .media-bar-tools .btn-split { display: inline-flex; width: auto; }
 .media-bar-tools .btn { padding-inline: var(--s2); }
+@container (max-width: 419px) { .media-bar-view > .btn { font-size: 0; gap: 0; } .media-bar-view > .btn > .icon { width: var(--text-l); height: var(--text-l); } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
 @container (min-width: 600px) { .media-bar-search { display: block; } .media-bar-row > .capsule { flex: 0 1 auto; } }
 @container (min-width: 720px) {
   .media-bar-row { flex-flow: row nowrap; }
