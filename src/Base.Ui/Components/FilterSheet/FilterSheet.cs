@@ -6,7 +6,7 @@ public readonly record struct FilterOption(string Value, string? TextKey, bool O
 /// <summary>
 /// A group of choices in a <see cref="FilterSheet"/>: <paramref name="Name"/> is the field they send, <paramref name="LabelKey"/> names the group. <paramref name="Own"/> is how many of the first options are the person's own (their languages): they stand in a row of their own before the rest.
 /// With <paramref name="Exclude"/> (several choices only) every chip has a small second box "without" that sends the value under <see cref="FilterGroup.NotName"/> (<c>genre_not</c>): a value is with (<c>genre=a</c>) or without (<c>genre_not=a</c>), and one sent both ways counts as without; <see cref="FilterOption.Not"/> is that box as it stands. One choice (<paramref name="Multi"/> false) is a radio group,
-/// with <paramref name="AnyKey"/> as a first choice that sends the name with an empty value ("All", <c>?status=</c>): the page reads an empty value as no filter, as it does an absent one, and the count and the reset link count it as none; several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
+/// with <paramref name="AnyKey"/> as a first choice that sends the name with an empty value ("All", <c>?status=</c>): the page reads an empty value as no filter, as it does an absent one (with script, <c>FilterSheet.js</c> leaves the empty fields and the "All" choice out of the address when Apply is pressed, so the address stays short), and the count and the reset link count it as none; several are check boxes under one name, so the address carries the name once for each (<c>?tag=a&amp;tag=b</c>).
 /// </summary>
 public sealed record FilterGroup(string Name, string LabelKey, FilterOption[] Options, bool Multi = false, string? AnyKey = null, int Own = 0, bool Exclude = false)
 {
@@ -52,6 +52,8 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
     {
         public void Write(ref Html h)
         {
+            h.Use("c/FilterSheet.js");
+            h.Open(Tag.BFilter);
             Form.Begin(ref h, action, "filter-form", get: true);
             for (var i = 0; i < s.Keep.Count; i++) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, s.Keep[i].Name); h.Set(Attr.Value, s.Keep[i].Value); }
             if (s.Quick.Length > 0) new Chips(s.QuickLabelKey, s.Quick) { Wrap = true }.Write(ref h);
@@ -63,6 +65,7 @@ public sealed class FilterSheet(string id, string titleKey, string action, param
             new Button("filter.apply", ButtonKind.Primary).Write(ref h);
             h.Close(Tag.Div);
             h.Close(Tag.Form);
+            h.Close(Tag.BFilter);
         }
 
         private static void WriteRange(ref Html h, FilterRange r)
