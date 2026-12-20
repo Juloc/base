@@ -1420,7 +1420,9 @@ var skippedBehaviours = new List<string>();
         await BehaveOwn("a link to a dialog opens it over the page with script; Escape closes it and the list stays (wide)", async expect =>
         {
             await Open(address + "/");
-            await Click("a[href='/items/new']", 0);
+            // the first one in the markup is the phone's head icon, hidden on a wide screen: click the first that is visible, with the real mouse
+            var shown = int.Parse(await Eval("String([...document.querySelectorAll(\"a[href='/items/new']\")].findIndex(a => a.checkVisibility()))"));
+            await Click("a[href='/items/new']", Math.Max(shown, 0));
             expect(await Until("document.querySelector('dialog.sheet.blocking[open]') !== null", 4000), "the dialog did not open over the list");
             expect(await Eval("location.pathname") == "/", "the dialog changed the page's address");
             expect(await Eval("document.querySelector('dialog.sheet.blocking .sheet-title')?.textContent?.trim() ?? ''") != "", "the dialog has no title");
