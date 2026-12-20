@@ -24,6 +24,7 @@ chart-bars-stacked
 chart-data-selector
 chart-donut
 chart-lines
+chart-with-legend
 check-list
 chips
 chips-with-a-label-and-numbers

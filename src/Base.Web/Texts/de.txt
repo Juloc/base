@@ -1425,6 +1425,7 @@ catalog.step.title = Dein Schritt
 catalog.step.line = Was in diesem Schritt zu tun ist, in einem Satz.
 catalog.hf.title = Kopf
 catalog.chart.area = Besuche je Kanal
+catalog.chart.legend = Besuche je Kanal, mit Legende
 catalog.chart.bars = Besuche je Monat und Kanal
 catalog.chart.stacked = Besuche gestapelt
 catalog.chart.hbars = Kanäle gegen den Zeitraum davor

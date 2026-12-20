@@ -1526,7 +1526,8 @@
         "chart-bars-horizontal",
         "chart-bars-horizontal-stacked",
         "chart-lines",
-        "chart-donut"
+        "chart-donut",
+        "chart-with-legend"
       ],
       "entries": [
         {
@@ -1576,6 +1577,12 @@
           "title": "Chart donut",
           "group": "Charts",
           "purpose": "A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…"
+        },
+        {
+          "id": "chart-with-legend",
+          "title": "Chart with legend",
+          "group": "Charts",
+          "purpose": "A chart without a selector writes its own legend: raised keys for the series."
         }
       ],
       "variants": [

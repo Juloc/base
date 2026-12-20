@@ -181,6 +181,7 @@ One line per part: `<id>` Title: the public types it covers — what it is. `/ba
 - `chart-bars-horizontal-stacked` Chart bars horizontal stacked: Chart, ChartKind — Horizontal stacked bars (Kind = ChartKind.BarsHorizontalStacked): one row per place with the series end to end.
 - `chart-lines` Chart lines: Chart, ChartKind — Several smooth lines (Kind = ChartKind.Lines), one per series, each with a dot on its places (up to 16 places) and a soft lift; the scale is the highest single…
 - `chart-donut` Chart donut: Chart, ChartKind — A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…
+- `chart-with-legend` Chart with legend: Chart — A chart without a selector writes its own legend: raised keys for the series.
 - `chart-data-selector` Chart data selector: ChartSelect, ChartChoice, ChartPick — The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links.
 - `spark-and-meter` Spark and meter: Spark, Meter — The small ones in the same look: a sparkline (a line with a soft area, in a colour) and a meter (a raised fill on a set-in track), in a card with a number.
 
