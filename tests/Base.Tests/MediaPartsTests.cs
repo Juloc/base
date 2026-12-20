@@ -288,6 +288,11 @@ public class MediaPartsTests
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
         for (var n = 0; n <= 100; n++) Assert.Contains(".meter-w-" + n + " { width: " + n + "%; }", kit);
         Assert.Contains(".mfill { height: 100%;", kit);
+        // the fill is never empty at the start: no animation of the width, no backwards fill; a stub that scales up, and none under reduced motion
+        Assert.DoesNotContain("animation: grow", kit);
+        Assert.DoesNotContain("backwards", kit[kit.IndexOf(".mfill { height: 100%;", StringComparison.Ordinal)..][..300]);
+        Assert.Contains("@keyframes meter-fill { from { transform: scaleX(", kit);
+        Assert.Contains("@media (prefers-reduced-motion: reduce) { .mfill { animation: none; } }", kit);
         foreach (var v in new[] { 24, 50, 100 }) Assert.Contains("mfill meter-w-" + v + "\"", Render(new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }));
     }
 
