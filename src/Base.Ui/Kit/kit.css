@@ -1881,7 +1881,7 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 /* the row: controls of one height (--input-h), centred on one line; it never wraps */
 .fb-row { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); min-width: 0; }
 .fb-filters { display: contents; }
-.fb-search { display: flex; flex-direction: column; gap: var(--s1); flex: 3 1 220px; min-width: 7.5rem; max-width: 360px; }
+.fb-search { position: relative; display: flex; flex-direction: column; gap: var(--s1); flex: 3 1 220px; min-width: 7.5rem; max-width: 360px; }
 /* the page's own search stays in the bar at every width (the shell hides a list search below 900 px behind the top bar's icon; the filter bar's row is where the person looks for it) */
 .fbar .fb-form .fb-search .list-bar-search { display: flex; }
 .fb-search .field-label, .fb-form .field > label:not(.check), .fb-stack .field > label:not(.check) { padding: 0; color: var(--text-2); font: 500 var(--text-s)/1.3 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1917,7 +1917,6 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 /* the x of an active control: a small round cross at the right end, over the control's own arrow or calendar icon (which hides while it is there); the same in the strip and in the sheet */
 .fb-f { position: relative; display: flex; flex-direction: column; }
 .fb-f > .field { flex: 1 1 auto; }
-.fb-search { position: relative; }
 .fb-x { position: absolute; z-index: 1; right: var(--s2); bottom: calc((var(--input-h) - var(--s4)) / 2); display: grid; place-items: center; width: var(--s4); height: var(--s4); border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); color: var(--text-2); }
 .fb-x:hover { color: var(--text); }
 .fb-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-full); }
