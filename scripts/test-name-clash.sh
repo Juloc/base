@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proves, without the network, that name-clash.sh finds an app's type of the same name as a new public type of the base: a throwaway git repo with a tag and a
-# later commit that adds public sealed class ItemHead, public record FooSpec<T> and an internal class; a stub instead of gh code search (NAME_CLASH_SEARCH_CMD).
+# later commit that adds public sealed class ItemHead, public record FooSpec<T> and an internal class; local bare repos instead of the apps (NAME_CLASH_REMOTE_BASE).
 #
 #   scripts/test-name-clash.sh
 #
@@ -25,31 +25,34 @@ g -C "$repo" add src/Base.Ui/New.cs; g -C "$repo" commit -q -m new
 N="$repo/scripts/name-clash.sh"
 printf '# apps\nowner/base\nowner/todo notrailer\nowner/finance\n' > "$tmp/apps.txt"
 
-cat > "$tmp/search.sh" <<'S'
-#!/usr/bin/env bash
-echo "$1" >> "$NC_CALLS"
-m() { printf '{"repository":{"nameWithOwner":"%s"},"path":"%s","textMatches":[{"fragment":"%s"}]}' "$1" "$2" "$3"; }
-case "$1" in
-  ItemHead) echo "[$(m owner/todo src/Todo/Components/ItemHead.cs 'public sealed class ItemHead : IComponent'),$(m owner/finance base/src/Base.Ui/ItemHead.cs 'public sealed class ItemHead'),$(m owner/stranger src/ItemHead.cs 'class ItemHead'),$(m owner/finance src/Use.cs '<ItemHead Title=\"x\" />'),$(m owner/base src/Base.Ui/ItemHead.cs 'class ItemHead')]" ;;
-  *) echo "[]" ;;
-esac
-S
-chmod +x "$tmp/search.sh"
-export NAME_CLASH_SEARCH_CMD="$tmp/search.sh" NAME_CLASH_PAUSE=0 NC_CALLS="$tmp/calls"
+# the apps: local bare repos as remotes (owner/<name>.git)
+remote="$tmp/remote"; mkdir -p "$remote/owner"
+mkapp() { # name, then "path=content" pairs
+  local name="$1" w="$tmp/seed-$1"; shift
+  git init -q --bare -b main "$remote/owner/$name.git"; rm -rf "$w"; mkdir -p "$w"
+  for kv in "$@"; do mkdir -p "$w/$(dirname "${kv%%=*}")"; printf '%s\n' "${kv#*=}" > "$w/${kv%%=*}"; done
+  g -C "$w" init -q -b main; g -C "$w" add -A; g -C "$w" commit -q -m app; g -C "$w" remote add origin "$remote/owner/$name.git"; g -C "$w" push -q origin main
+}
+mkapp todo "src/Todo/Components/ItemCells.cs=internal sealed class ItemHead : IComponent { }" "src/Use.cs=// the ItemHead component, used here: <ItemHead />" "base/src/Base.Ui/FooSpec.cs=public record FooSpec<T>(T V);"
+mkapp finance "base/src/Base.Ui/ItemHead.cs=public sealed class ItemHead { }" "src/Finance.cs=var x = new ItemHead();"
+mkapp stranger "src/ItemHead.cs=public class ItemHead { }"
+git init -q --bare -b main "$remote/owner/gone.git"   # empty: cannot be fetched at HEAD
+printf '# apps\nowner/base\nowner/todo notrailer\nowner/finance\nowner/missing\n' > "$tmp/apps.txt"
+export NAME_CLASH_REMOTE_BASE="$remote" NAME_CLASH_CACHE="$tmp/cache"
 
 echo "a clash"
 out="$("$N" --list "$tmp/apps.txt" 2>&1)"; rc=$?
 check "exit 1" test "$rc" -eq 1
-check "the one clash is named with repo and path" has "ItemHead: owner/todo src/Todo/Components/ItemHead.cs" "$out"
+check "the one clash is named with repo and path" has "ItemHead: owner/todo src/Todo/Components/ItemCells.cs" "$out"
 check "exactly one clash line" test "$(grep -c '^[A-Za-z]*: owner/' <<< "$out")" -eq 1
 check "last line counts one clash" test "$(tail -n1 <<< "$out")" = "name clash: 1 (ItemHead)"
-check "searched the two new public names only (generics stripped, internal and uncommitted ignored)" test "$(sort "$tmp/calls" | tr '\n' ' ')" = "FooSpec ItemHead "
+check "an app that cannot be fetched is listed, not a clash" has "not checked: owner/missing" "$out"
+check "the base itself and the unlisted repo are not searched" bash -c '[ ! -d "$1/owner/base" ] && [ ! -d "$1/owner/stranger" ]' _ "$tmp/cache"
+check "a name only under base/ (FooSpec) is no clash" bash -c '! grep -q "^FooSpec" <<< "$1"' _ "$out"
 
 echo "no new names"
-: > "$tmp/calls"
 out="$("$N" HEAD --list "$tmp/apps.txt" 2>&1)"; rc=$?
 check "exit 0, none (0 new names)" bash -c '[ "$1" -eq 0 ] && [ "$2" = "name clash: none (0 new names)" ]' _ "$rc" "$out"
-check "no search at all" test ! -s "$tmp/calls"
 
 echo "cannot run"
 "$N" --list "$tmp/missing.txt" >/dev/null 2>&1; check "no list: exit 2" test "$?" -eq 2

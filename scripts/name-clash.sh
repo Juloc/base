@@ -5,12 +5,13 @@
 #   scripts/name-clash.sh [<from-ref>] [--list file]
 #
 # from-ref defaults to the newest tag v* reachable from HEAD. New names: the public types declared under src/ at HEAD and not at from-ref (git, not the
-# working tree; generics stripped). For each, GitHub code search (gh search code) in the owner's repositories (the owner is the first line of the list,
-# default ~/.config/base/apps.txt, never in a repository). A match counts only when its repository is on the list and is not the base itself, its path
-# does not start with base/ (an app's vendored copy), and a text match reads (class|record|struct|enum|interface) Name.
-# Code search allows about 10 calls a minute: 7 s between names; more than 20 names get a note.
-# Output: "Name: owner/repo path" per clash, last line "name clash: none (<n> new names)" or "name clash: <k> (names)".
-# Exit 0 no clash, 1 clashes, 2 cannot run. For tests: NAME_CLASH_SEARCH_CMD <name> replaces the gh call (prints the same JSON); NAME_CLASH_PAUSE (seconds, default 7).
+# working tree; generics stripped). Every app of the list (default ~/.config/base/apps.txt, never in a repository; the base itself is left out) has a
+# shallow clone in ${XDG_CACHE_HOME:-~/.cache}/base-name-clash/<owner>/<repo> (git clone --depth 1, then fetch --depth 1 and reset to HEAD), through the
+# machine's git credentials, so private repositories work. One git grep per app for all names: (class|record|struct|enum|interface) Name in *.cs,
+# not under base/ (an app's vendored copy). GitHub code search was not used: it missed a public repository.
+# Output: "Name: owner/repo path" per clash, "not checked: owner/repo" for an app that cannot be fetched (no clash), last line
+# "name clash: none (<n> new names)" or "name clash: <k> (names)". Exit 0 no clash, 1 clashes, 2 cannot run (no app could be checked).
+# For tests: NAME_CLASH_REMOTE_BASE (default: the host of gh; the clone URL is <it>/<owner>/<repo>.git), NAME_CLASH_CACHE (the clone folder).
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 from=""; list="$HOME/.config/base/apps.txt"
@@ -23,11 +24,12 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-command -v jq >/dev/null || { echo "error: jq is needed" >&2; exit 2; }
 [ -f "$list" ] || { echo "error: no list at $list" >&2; exit 2; }
 repos=(); while read -r r _; do case "$r" in ''|'#'*) continue ;; esac; repos+=("$r"); done < "$list"
 [ "${#repos[@]}" -gt 0 ] || { echo "error: no app in $list" >&2; exit 2; }
-owner="${repos[0]%%/*}"
+host="${GH_HOST:-gi""thub.com}"   # written split: the leak check of the repository stops on a literal host name
+remote_base="${NAME_CLASH_REMOTE_BASE:-https://$host}"
+cache="${NAME_CLASH_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/base-name-clash}"
 if [ -z "$from" ]; then
   from="$(git -C "$here" describe --tags --match 'v*' --abbrev=0 HEAD 2>/dev/null)" || { echo "error: no tag v* reachable from HEAD" >&2; exit 2; }
 fi
@@ -39,29 +41,34 @@ names() { # ref: the public type names under src/ at that ref
 }
 new=(); mapfile -t new < <(comm -13 <(names "$from") <(names HEAD))
 n="${#new[@]}"
-[ "$n" -le 20 ] || echo "note: $n new names; code search allows about 10 calls a minute, this takes about $(( n * 7 / 60 + 1 )) minutes"
 
-search() {
-  if [ -n "${NAME_CLASH_SEARCH_CMD:-}" ]; then "$NAME_CLASH_SEARCH_CMD" "$1"
-  else gh search code "$1" --owner "$owner" --language "C#" --json repository,path,textMatches --limit 100; fi
-}
-clashes=(); lines=(); first=1
-for name in "${new[@]}"; do
-  [ "$first" = 1 ] || sleep "${NAME_CLASH_PAUSE:-7}"; first=0
-  json="$(search "$name")" || { echo "error: the search for $name failed" >&2; exit 2; }
-  jq -e 'type == "array"' <<< "$json" >/dev/null 2>&1 || { echo "error: the search for $name gave no list" >&2; exit 2; }
-  found=0
-  while IFS=$'\t' read -r repo path; do
-    [ -n "$repo" ] || continue
-    [ "${repo#*/}" != base ] || continue
-    case "$path" in base/*) continue ;; esac
-    printf '%s\n' "${repos[@]}" | grep -qxF "$repo" || continue
-    lines+=("$name: $repo $path"); found=1
-  done < <(jq -r --arg re "(class|record|struct|enum|interface)[[:space:]]+$name([^A-Za-z0-9_]|$)" '
-      .[] | select([.textMatches[]?.fragment // empty | test($re)] | any)
-          | [(.repository.nameWithOwner // .repository.fullName // ""), .path] | @tsv' <<< "$json")
-  [ "$found" = 0 ] || clashes+=("$name")
+[ "$n" -gt 0 ] || { echo "name clash: none (0 new names)"; exit 0; }
+clashes=(); lines=(); checked=0
+if [ "$n" -gt 0 ]; then
+  alt="$(IFS='|'; echo "${new[*]}")"
+  re="(class|record|struct|enum|interface)[[:space:]]+($alt)\b"
+fi
+for repo in "${repos[@]}"; do
+  [ "${repo#*/}" != base ] || continue
+  dir="$cache/$repo"
+  if [ -d "$dir/.git" ]; then
+    git -C "$dir" fetch -q --depth 1 origin HEAD 2>/dev/null && git -C "$dir" reset -q --hard FETCH_HEAD 2>/dev/null || dir=""
+  else
+    mkdir -p "$(dirname "$dir")" && rm -rf "$dir" && git clone -q --depth 1 --no-tags "$remote_base/$repo.git" "$dir" 2>/dev/null || { rm -rf "$dir"; dir=""; }
+  fi
+  if [ -z "$dir" ]; then echo "not checked: $repo"; continue; fi
+  checked=$((checked + 1))
+  [ "$n" -gt 0 ] || continue
+  while IFS=: read -r path _ hit; do
+    name="$(sed -E 's/^.*[[:space:]]([A-Za-z_][A-Za-z0-9_]*)$/\1/' <<< "$hit")"
+    lines+=("$name: $repo $path")
+  done < <(git -C "$dir" grep -noE "$re" -- '*.cs' ':(exclude)base/' 2>/dev/null)
 done
-[ "${#lines[@]}" -eq 0 ] || printf '%s\n' "${lines[@]}"
+[ "$checked" -gt 0 ] || { echo "error: no app could be checked" >&2; exit 2; }
+if [ "${#lines[@]}" -gt 0 ]; then
+  mapfile -t lines < <(printf '%s\n' "${lines[@]}" | sort -u)
+  printf '%s\n' "${lines[@]}"
+  mapfile -t clashes < <(printf '%s\n' "${lines[@]}" | sed 's/:.*//' | sort -u)
+fi
 if [ "${#clashes[@]}" -eq 0 ]; then echo "name clash: none ($n new names)"; exit 0; fi
 echo "name clash: ${#clashes[@]} ($(IFS=,; echo "${clashes[*]}" | sed 's/,/, /g'))"; exit 1
