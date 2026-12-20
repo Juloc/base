@@ -17,8 +17,7 @@ b-table { display: block; }
   .bulk-actions { display: none; }
   /* plain rows until "Select" is pressed: the check column is not drawn, and (on a table, not on two-line rows) the title stands at the edge, as in 0.x */
   b-table.has-select:not(.selecting) :is(th, td).c-sel { display: none; }
-  @container t-table (min-width: 640px) { b-table.has-select:not(.selecting) .table.rich :is(th, td).c-title { padding-left: var(--s4); --t-pad: 20px; } }
-  @container t-table (min-width: 640px) { b-table.t-explorer.has-select:not(.selecting) .table.rich th.c-title { padding-left: var(--s1); --t-lx: calc(var(--s4) - var(--s1)); } }     /* an explorer's header key: its label stands where the row's title stands (the cell's --s4) */
+  @container t-table (min-width: 640px) { b-table.has-select:not(.selecting, .t-explorer) .table.rich :is(th, td).c-title { padding-left: var(--s4); --t-pad: 20px; } }
 }
 /* a phone row has two lines and shows its check column only while choosing; without script it is always chosen from, so the column is drawn */
 @container t-table (max-width: 639px) {
@@ -75,10 +74,10 @@ b-table { display: block; }
   .t-explorer .table-wrap { margin: 0; overflow: clip; padding: 0 var(--s2) var(--s2); border-radius: 0 0 var(--r-m) var(--r-m); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s1); font-size: var(--text-s); }
   .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--tray-fill); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
-  .t-explorer .table.rich th { position: relative; height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1));  background: none; font: 700 var(--text-l)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
+  .t-explorer .table.rich th { position: relative; height: var(--t-h); padding: 0 var(--s3); background: none; font: 600 var(--text-m)/1.2 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
-  .t-explorer .table.rich th.c-title { width: 44%; padding-left: var(--s1); --t-pad: 12px; }
+  .t-explorer .table.rich th.c-title { width: 44%; }
   .t-explorer .table.rich :is(th, td).c-sel { box-sizing: border-box; width: calc(26px + 2 * var(--s3)); padding: 0; }     /* the 26 px box is centred in the cell (a step each side) */
   .t-explorer .table.rich :is(th, td).c-act { width: 92px; padding: 0 8px 0 0; }
   .t-explorer .table.rich :is(th, td).c-active { width: 84px; }
@@ -245,19 +244,14 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
   .t-explorer .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
-  .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
+  .t-explorer .table.rich :is(th, td):first-child:not(.c-sel) { padding-left: var(--s4); --t-pad: 16px; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
   .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px auto; }     /* the box is centred in its cell, header and rows alike (the 44 px target hangs 9 px over the 26 px box) */
-  /* the header: a raised white key per label, the small size of the one 3D effect; the key fills its column minus an even gap (the cell's 4 px each side), the label stands where the row's text stands below it (4 + 8 = the cell's 12 px), the sort arrow at the right inside the key */
-     /* --t-lx: the key's room before its label, so the label stands where a row's text stands (12 px in the cell) */
-  .t-explorer .table.rich th:first-child { padding-left: var(--s2); --t-lx: calc(var(--s4) - var(--s2)); }
-  .t-explorer .table.rich th:last-child { padding-right: var(--s2); }
-  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-l)/1.2 var(--font); }
-  .t-explorer .t-hl:has(> .t-sort) { padding: 0; }
-  .t-explorer .t-hl > .t-sort { flex: 1 1 auto; justify-content: space-between; align-self: stretch; align-items: center; min-width: 0; padding: 0 var(--s2) 0 var(--t-lx); }
-  /* the select-all key stands over the row boxes: both are centred in the same column, the key keeps the even gap to the next key; the box is centred in the key */
-  .t-explorer .table.rich th.c-sel { padding: 0 var(--s1); }
-  .t-explorer .table.rich th.c-sel .t-hl { justify-content: center; padding: 0; }
+  /* the header: one style for every label (semibold, the normal ink); the cell has the padding of the row's cell, so a label stands exactly where the row's text stands below it; the sort arrow follows its label, all the same size;
+     the select-all box is centred in its column like the row boxes (the cell has no padding there) */
+  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 100%; font: inherit; }
+  .t-explorer .t-hl > .t-sort { flex: 0 1 auto; align-self: stretch; min-width: 0; min-height: 0; margin: 0; padding: 0; font: inherit; }
+  .t-explorer .table.rich th.c-sel .t-hl { justify-content: center; }
   .t-explorer .table.rich th.c-sel .t-check { margin: 0; }
 }
 @container t-table (max-width: 639px) {
