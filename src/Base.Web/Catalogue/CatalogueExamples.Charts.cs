@@ -89,6 +89,15 @@ internal static partial class CatalogueExamples
         Demo("catalog-donut", "catalog.chart.donut", ChartKind.Donut, 220);
         // end
 
+    [Example("Charts", "Chart with legend", "A chart without a selector writes its own legend: raised keys for the series. With script a key is a button that hides or shows its layer (the scale and the table stay, the tip leaves it out); without script the legend is plain text. A selector whose chips pick series replaces this legend.", typeof(Chart))]
+    private static IComponent ChartLegendExample()
+    {
+        // show
+        int[] on = [0, 1, 2, 3];
+        return new Chart("catalog-legend", ChartSample.Series(on), ChartSample.Points("12m", on, ChartSample.Today)) { TitleKey = "catalog.chart.legend", Height = 220 };
+        // end
+    }
+
     [Example("Charts", "Chart data selector", "The selector alone (ChartSelect): a set-in track with a white raised key on the chosen part, a list of plain links. ChartPick reads the choice from the query (range and which series are on, never all off) and writes the links; with script (Chart.js) a click fetches the page and puts the new chart in place.", typeof(ChartSelect), typeof(ChartChoice), typeof(ChartPick))]
     private static IComponent ChartSelectExample()
     {

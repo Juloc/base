@@ -24,6 +24,7 @@ chart-bars-stacked
 chart-data-selector
 chart-donut
 chart-lines
+chart-with-legend
 check-list
 chips
 chips-with-a-label-and-numbers
@@ -52,6 +53,7 @@ empty-state
 episode-card
 error-card
 explorer-table
+explorer-table-that-keeps-its-title
 facts
 field--help-and-button-in-one-line
 file-drop
@@ -98,6 +100,7 @@ media-row
 menu
 menu-badge
 meter-with-a-threshold-mark
+monotext
 month-grid
 notices-and-badges
 notifications

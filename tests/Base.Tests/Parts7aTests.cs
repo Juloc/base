@@ -175,6 +175,31 @@ public partial class Parts7aTests
     }
 
     [Fact]
+    public void Tabs_may_wrap_instead_of_swiping_and_a_number_box_may_carry_a_ready_text_label()
+    {
+        NavLink[] items = [new("/a", "t.a", Current: true), new("/b", "t.b")];
+        var wrapped = R(new Tabs("t.label", items) { Wrap = true });
+        Assert.StartsWith("<nav class=\"tabbar wraps\"", wrapped);
+        Assert.DoesNotContain("swipe", wrapped);                                            // no swipe class, no swipe element
+        Assert.Contains("aria-current=\"page\"", wrapped);
+        var plain = R(new Tabs("t.label", items));
+        Assert.Contains("tabbar swipe", plain);                                              // the default is unchanged
+        Assert.Contains("swipe", plain);
+        Assert.DoesNotContain("wraps", plain);
+
+        var box = R(new NumberBox("clock", 7, "t.a"));
+        Assert.Contains("<span>Alpha &lt;&amp;&gt;</span>", box);                                          // the default writes the key
+        var named = R(NumberBox.OfText("clock", 7, "Jularr <Usenet>", "/x"));
+        Assert.Contains("<span>Jularr &lt;Usenet&gt;</span>", named);
+        Assert.DoesNotContain("<Usenet>", named);
+        Assert.Contains("<b>7</b>", named);
+        var viaInit = R(new NumberBox("clock", "1.3 GB", "t.a") { LabelText = "Name" });
+        Assert.Contains("<span>Name</span>", viaInit);                                       // the text wins over the key
+        Assert.DoesNotContain("Alpha", viaInit);
+        Assert.Contains("<span>Name</span>", R(NumberBox.OfText("clock", "9 %", "Name")));
+    }
+
+    [Fact]
     public void A_badge_and_a_state_chip_take_a_ready_text_and_a_state_chip_may_be_paused()
     {
         var badge = R(Badge.OfText("VPN · <NL>", BadgeKind.Ok));

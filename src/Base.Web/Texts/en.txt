@@ -1436,6 +1436,7 @@ catalog.media.play = Play
 catalog.media.details = Details
 catalog.media.preview = Open the preview
 catalog.chart.area = Visits by channel
+catalog.chart.legend = Visits by channel, with a legend
 catalog.chart.bars = Visits by month and channel
 catalog.chart.stacked = Visits stacked
 catalog.chart.hbars = Channels against the period before

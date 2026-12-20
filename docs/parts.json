@@ -1303,7 +1303,7 @@
     {
       "name": "Capsule",
       "folder": "src/Base.Ui",
-      "purpose": "A bar of links to states (capsule) or to pages (tabs).",
+      "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
         "capsule-and-tabs"
       ],
@@ -1312,7 +1312,7 @@
           "id": "capsule-and-tabs",
           "title": "Capsule and tabs",
           "group": "Frame",
-          "purpose": "A bar of links to states (capsule) or to pages (tabs)."
+          "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
         }
       ],
       "variants": [],
@@ -1526,7 +1526,8 @@
         "chart-bars-horizontal",
         "chart-bars-horizontal-stacked",
         "chart-lines",
-        "chart-donut"
+        "chart-donut",
+        "chart-with-legend"
       ],
       "entries": [
         {
@@ -1576,6 +1577,12 @@
           "title": "Chart donut",
           "group": "Charts",
           "purpose": "A ring (Kind = ChartKind.Donut): each series is a raised slice of its total over the places, on a set-in track, the sum in the middle and a legend with the val…"
+        },
+        {
+          "id": "chart-with-legend",
+          "title": "Chart with legend",
+          "group": "Charts",
+          "purpose": "A chart without a selector writes its own legend: raised keys for the series."
         }
       ],
       "variants": [
@@ -2308,6 +2315,14 @@
           ]
         },
         {
+          "enum": "ColumnPriority",
+          "values": [
+            "None",
+            "Medium",
+            "Low"
+          ]
+        },
+        {
           "enum": "ColumnWidth",
           "values": [
             "Auto",
@@ -2345,6 +2360,11 @@
           "access": "init"
         },
         {
+          "name": "KeepWide",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Link",
           "type": "RowLink<TRow>",
           "access": "init"
@@ -2367,6 +2387,16 @@
         {
           "name": "PhoneHide",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneText",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
+          "name": "Priority",
+          "type": "ColumnPriority",
           "access": "init"
         },
         {
@@ -2422,6 +2452,36 @@
             "M",
             "L",
             "Xl"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ColumnPriority",
+      "folder": "src/Base.Ui/Components/Table",
+      "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…",
+      "ids": [
+        "explorer-table-that-keeps-its-title"
+      ],
+      "entries": [
+        {
+          "id": "explorer-table-that-keeps-its-title",
+          "title": "Explorer table that keeps its title",
+          "group": "Lists",
+          "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ColumnPriority",
+          "values": [
+            "None",
+            "Medium",
+            "Low"
           ]
         }
       ],
@@ -3200,7 +3260,7 @@
           "id": "part-that-arrives-later",
           "title": "Part that arrives later",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…"
+          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
       "variants": [],
@@ -7736,6 +7796,30 @@
       ]
     },
     {
+      "name": "MonoText",
+      "folder": "src/Base.Ui",
+      "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",
+      "ids": [
+        "monotext"
+      ],
+      "entries": [
+        {
+          "id": "monotext",
+          "title": "MonoText",
+          "group": "Building blocks",
+          "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(IComponent content)",
+        "(string text)"
+      ]
+    },
+    {
       "name": "MonthChip",
       "folder": "src/Base.Ui/Components/MonthGrid",
       "purpose": "The month as a table: weeks in rows, seven days across, today marked, the days of the neighbouring months quiet.",
@@ -7965,7 +8049,7 @@
     {
       "name": "NavLink",
       "folder": "src/Base.Ui",
-      "purpose": "A bar of links to states (capsule) or to pages (tabs).",
+      "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
         "capsule-and-tabs"
       ],
@@ -7974,7 +8058,7 @@
           "id": "capsule-and-tabs",
           "title": "Capsule and tabs",
           "group": "Frame",
-          "purpose": "A bar of links to states (capsule) or to pages (tabs)."
+          "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
         }
       ],
       "variants": [],
@@ -8207,7 +8291,7 @@
     {
       "name": "NumberBox",
       "folder": "src/Base.Ui/Components/NumberBox",
-      "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts.",
+      "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels"
@@ -8217,7 +8301,7 @@
           "id": "number-boxes",
           "title": "Number boxes",
           "group": "Lists",
-          "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts."
+          "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…"
         },
         {
           "id": "state-tiles-and-a-row-of-panels",
@@ -8227,7 +8311,9 @@
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "OfText"
+      ],
       "states": [],
       "members": [
         {
@@ -8238,6 +8324,11 @@
         {
           "name": "Change",
           "type": "NumberChange?",
+          "access": "init"
+        },
+        {
+          "name": "LabelText",
+          "type": "string",
           "access": "init"
         },
         {
@@ -8259,7 +8350,7 @@
     {
       "name": "NumberStrip",
       "folder": "src/Base.Ui/Components/NumberBox",
-      "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts.",
+      "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…",
       "ids": [
         "number-boxes",
         "state-tiles-and-a-row-of-panels"
@@ -8269,7 +8360,7 @@
           "id": "number-boxes",
           "title": "Number boxes",
           "group": "Lists",
-          "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts."
+          "purpose": "One to four number boxes in a row: a number and a label (a text key, or a ready text with NumberBox.OfText; the icon is not drawn in the B2 look); a box with a…"
         },
         {
           "id": "state-tiles-and-a-row-of-panels",
@@ -8435,7 +8526,7 @@
     {
       "name": "Part",
       "folder": "src/Base.Data",
-      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…",
+      "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…",
       "ids": [
         "part-that-arrives-later"
       ],
@@ -8444,7 +8535,7 @@
           "id": "part-that-arrives-later",
           "title": "Part that arrives later",
           "group": "Parts with script",
-          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 80 and 120 on a phone) and, with script, fetches a Part right after the page: a class…"
+          "purpose": "A Deferred holds a skeleton of a fixed height (a multiple of 40 px, here 40: the numbers are 49 px high, so the page hardly moves when they come) and, with scr…"
         }
       ],
       "variants": [],
@@ -11146,7 +11237,7 @@
     {
       "name": "Tabs",
       "folder": "src/Base.Ui",
-      "purpose": "A bar of links to states (capsule) or to pages (tabs).",
+      "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping).",
       "ids": [
         "capsule-and-tabs"
       ],
@@ -11155,7 +11246,7 @@
           "id": "capsule-and-tabs",
           "title": "Capsule and tabs",
           "group": "Frame",
-          "purpose": "A bar of links to states (capsule) or to pages (tabs)."
+          "purpose": "A bar of links to states (capsule) or to pages (tabs; with Wrap they wrap onto a second line on a phone instead of swiping)."
         }
       ],
       "variants": [],
@@ -11164,6 +11255,11 @@
       "members": [
         {
           "name": "Small",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Wrap",
           "type": "bool",
           "access": "init"
         }

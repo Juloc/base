@@ -207,7 +207,7 @@ public sealed record BaseAppOptions(string Id, string Name, Assembly Assembly)
 
     /// <summary>
     /// The page's actions stand in a floating dock at the bottom of a wide screen (from 900 px, the menu frame): the main action and the "⋮" of every page's <c>ActionBar</c>, always visible, and the same dock turns into the selection bar (count and bulk actions)
-    /// while rows are chosen. A phone is unchanged (the top bar holds them). A page does nothing: it keeps writing its <c>ActionBar</c>. On by default (owner, 20 Dec, decision 835); off: the actions stand at the top of the page, in the head row.
+    /// while rows are chosen. A phone is unchanged (the top bar holds them). A page does nothing: it keeps writing its <c>ActionBar</c>. On by default (owner, 20 Dec, decision 837); off: the actions stand at the top of the page, in the head row.
     /// </summary>
     public bool ActionsDock { get; init; } = true;
 

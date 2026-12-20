@@ -353,4 +353,61 @@ public class TableFormsTests
         Assert.True(b200 > 50 * b2 / 2, "the 200 rows were really written");
         Assert.True(a200 <= a2 + 128, $"2 rows allocated {a2} bytes, 200 rows {a200} bytes: rows are not streamed");
     }
+    // ---- opt-in column options: KeepWide, Priority, PhoneText (nothing changes for a table that does not set them, C-04) ----
+
+    [Fact]
+    public void A_table_without_the_new_column_options_writes_none_of_their_markup_and_equals_one_that_sets_their_defaults()
+    {
+        var plain = Render(new Table<R>([A, B], Columns, "t.empty") { Explorer = true });
+        Column<R>[] explicitDefaults =
+        [
+            Columns[0] with { KeepWide = false, PhoneText = null },
+            Columns[1] with { Priority = ColumnPriority.None },
+        ];
+        Assert.Equal(plain, Render(new Table<R>([A, B], explicitDefaults, "t.empty") { Explorer = true }));
+        Assert.DoesNotContain("c-keep", plain);
+        Assert.DoesNotContain("t-p-", plain);
+        Assert.Contains("<th class=\"c-title\" scope=\"col\"><span class=\"t-hl\">Name</span></th>", plain);        // the explorer wraps the header text
+        Assert.Matches("<th class=\"[^\"]*t-from-m[^\"]*\" scope=\"col\"><span class=\"t-hl\">More</span></th>", plain);
+    }
+
+    [Fact]
+    public void KeepWide_marks_the_title_header_and_Priority_marks_the_header_and_the_cells_and_the_group_head()
+    {
+        Column<R>[] columns =
+        [
+            new("c.name", static (ref Html h, R r) => h.Text(r.Name)) { KeepWide = true },
+            new("c.more", static (ref Html h, R r) => h.Text("x")) { Priority = ColumnPriority.Low },
+            new("c.name", static (ref Html h, R r) => h.Text("y")) { From = ColumnFrom.M, Priority = ColumnPriority.Medium },
+        ];
+        var html = Render(new Table<R>(new TableGroups<R>([new("g", [A])]), columns, "t.empty") { Explorer = true });
+        Assert.Contains("<th class=\"c-title c-keep\"", html);
+        Assert.Contains("<th class=\"t-p-l\"", html);
+        Assert.Contains("<th class=\"t-from-m t-p-m\"", html);
+        Assert.Contains("<td class=\"c-col m-hide t-p-l\">x</td>", html);
+        Assert.Equal(2, Count(html, "<td class=\"(t-p-l|t-from-m t-p-m)\"></td>"));     // a group head has an empty cell for each folding column, so its name never spans a hidden one
+    }
+
+    [Fact]
+    public void The_stylesheet_keeps_the_title_at_14rem_and_folds_the_priority_columns_by_the_width_of_the_panel()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Contains(".t-explorer .table.rich th.c-keep { width: max(44%, 14rem); min-width: 14rem; }", css);
+        Assert.Contains("@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }", css);
+        Assert.Contains("@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }", css);
+    }
+
+    [Fact]
+    public void PhoneText_replaces_the_cell_in_the_second_line_only_and_null_writes_the_cell()
+    {
+        Column<R>[] columns =
+        [
+            new("c.name", static (ref Html h, R r) => h.Text(r.Name)),
+            new("c.more", static (ref Html h, R r) => h.Text("wide 45 percent")) { PhoneText = static r => r == A ? "45 % <x>" : null },
+        ];
+        var html = Render(new Table<R>([A, B], columns, "t.empty"));
+        Assert.Contains("<div class=\"t-sub-m\"><span>45 % &lt;x&gt;</span></div>", html);                 // row A: the phone text, encoded
+        Assert.Contains("<div class=\"t-sub-m\"><span>wide 45 percent</span></div>", html);                 // row B: null, the cell
+        Assert.Equal(2, Count(html, "<td class=\"c-col m-hide\">wide 45 percent</td>"));                  // the wide cell is untouched
+    }
 }

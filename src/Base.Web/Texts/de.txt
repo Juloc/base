@@ -1436,6 +1436,7 @@ catalog.media.play = Abspielen
 catalog.media.details = Details
 catalog.media.preview = Vorschau öffnen
 catalog.chart.area = Besuche je Kanal
+catalog.chart.legend = Besuche je Kanal, mit Legende
 catalog.chart.bars = Besuche je Monat und Kanal
 catalog.chart.stacked = Besuche gestapelt
 catalog.chart.hbars = Kanäle gegen den Zeitraum davor

@@ -3,7 +3,6 @@
 # app|kind|page@view ...|why it is here
 
 # base
-base|behaviour 'a link to a dialog opens it over the page with script; Escape closes it and the|-|fails in the desk walk of 16 Dec; not looked into yet
 
 # finance
 finance|the layout jumped while loading|budgets-00000000-0000-7000-8000-000000000a01@tablet budgets-00000000-0000-7000-8000-000000000a01@tablet-dark|the budgets page jumps at tablet width (0.065); for the finance chat
@@ -11,6 +10,5 @@ finance|the layout jumped while loading|budgets-00000000-0000-7000-8000-00000000
 # JulOS
 
 # docker-app (its first night as a pilot, 18 Dec; seen once the bell and pill checks reached the page itself)
-docker-app|behaviour 'the bell on a wide screen does not touch the setup banner or anything in it, no|-|at 1440 px the bell lies over the ⋮ of a page head; for docker-app to fix
 docker-app|behaviour 'the pill of a phone holds every place, swipes sideways and shows the current pl|-|its ten places do not scroll sideways in the pill; for docker-app to fix
 docker-app|the page is wider than its window|containers@phone containers@phone-dark containers@phone-noscript|the containers page is wider than a phone; for docker-app to fix

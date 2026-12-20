@@ -239,7 +239,7 @@ public class AiPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("action=\"/settings/ai\"", html);
         Assert.Contains("name=\"next\" value=\"/settings\"", html);
-        Assert.Equal("calls=2, trips=3, statements=5", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
+        Assert.Equal("calls=1, trips=2, statements=4", System.Text.RegularExpressions.Regex.Match(StartAppKit.Counts(response), "calls=\\d+, trips=\\d+, statements=\\d+").Value);
         Assert.Contains("href=\"/ask\"", html);
     }
 }

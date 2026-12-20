@@ -11,9 +11,9 @@ One step per line, `# ` starts a comment. The five examples in `samples/StartApp
 |---|---|
 | `open /items/new` | opens that path of the app |
 | `fill Title = Milk` | the field with this label or accessible name; `yes` or `no` for a tick box; the text or value of an entry for a list; `2026-12-31` for a date |
-| `press Save` | clicks the button or link with this name (real mouse) |
+| `press Save` | clicks the button or link with this name (real mouse); `press More \| Menu` takes the first of the names that is there (a name differs between a phone and a wide screen); a `*` in a name stands for any text (`press * Open`: the tile "12 Open") |
 | `press key Enter` | presses Enter in the field the last `fill` used (a search field asks); no other key yet |
-| `expect text Entry added.` | the visible text of the page holds this (case does not matter) |
+| `expect text Entry added.` | the visible text of the page holds this (case does not matter; the text of a read-only field counts) |
 | `expect no text Milk` | the visible text of the page does not hold this (waits up to 10 seconds for it to go) |
 | `expect url /items/*` | the path is this; `*` stands for one segment; with `?` the query counts too |
 

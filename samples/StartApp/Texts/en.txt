@@ -32,6 +32,7 @@ items.delete_title = Delete this entry?
 items.delete_text = “{title}” goes to the bin. You can restore it for 30 days.
 items.hide_done = Hide what is done
 settings.list = List
+settings.list_sub = Hide what is done
 settings.hide_done_hint = Applies on every device you are signed in on.
 hint.saved = Entry added.
 hint.item_changed = Entry changed.

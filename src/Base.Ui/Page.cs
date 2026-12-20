@@ -292,6 +292,9 @@ public sealed class PageBody
     internal bool IsDialog { get; private set; }
     internal bool NoHead { get; private set; }
 
+    /// <summary>The page drew itself no head with <see cref="WithoutHead"/> (it writes its own heading, or an unseen one): the shell bar then shows no title either, so nothing stands twice.</summary>
+    internal bool NoBarTitle { get; private set; }
+
     /// <summary>The place this page says it belongs to (<see cref="Place"/>); null when it says none.</summary>
     internal string? NamedPlace { get; private set; }
 
@@ -488,6 +491,7 @@ public sealed class PageBody
     public PageBody WithoutHead()
     {
         NoHead = true;
+        NoBarTitle = true;
         return this;
     }
 
