@@ -378,6 +378,23 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_ranked_card_in_a_row_is_a_full_card_with_the_digit_before_it_and_a_ten_has_the_smaller_digit()
+    {
+        var html = Render(new MediaRow(new MediaCard("A", "/a") { Rank = 3, Kind = "Anime", Year = "2023" }, new MediaCard("B", "/b") { Rank = 10 }) { Title = "Top 10" });
+        Assert.Equal(2, Count(html, "media-card ranked"));
+        Assert.Equal(2, Count(html, "class=\"media-body media-plate card\""));    // a full card each, not the small poster line
+        Assert.True(html.IndexOf("class=\"media-rank\"", StringComparison.Ordinal) < html.IndexOf("class=\"media-body", StringComparison.Ordinal));
+        Assert.Contains("class=\"media-rank two\"", html);
+        Assert.Equal(1, Count(html, "class=\"media-rank\""));
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(html, "class=\"media-rank( two)?\" aria-hidden=\"true\"").Count);     // the digits are decoration
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-list:has(.ranked) { --cols: 1.7; }", css);        // a phone: 1.7 pairs
+        Assert.Contains(".media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 30%; }", css);
+        Assert.Contains(".media-list .ranked > .media-rank.two {", css);
+        Assert.Contains("class=\"media-rank-list\"", Render(new RankList(null, new RankItem("One", "/1"))));      // RankList stays as it was
+    }
+
+    [Fact]
     public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
     {
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));

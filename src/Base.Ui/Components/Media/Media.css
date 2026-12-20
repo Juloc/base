@@ -160,3 +160,14 @@
 .media-row-tools > a { font-weight: 600; font-size: var(--text-s); }
 .media-arrow { width: var(--s6); height: var(--s6); min-height: 0; padding: 0; border-radius: 50%; }
 .media-arrow[hidden] { display: none; }
+
+/* the top ten in a row: the pair of a big digit (the accent's tint) and a full card; the digit stands at the start behind the card's lower part, the card takes 70 % of the pair; a pair is wider than a card, so fewer fit (a phone: 1.7 pairs) */
+.media-list:has(.ranked) { --cols: 1.7; }
+@container (min-width: 481px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 2.5; } }
+@container (min-width: 721px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 3.5; } }
+@container (min-width: 941px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 4.5; } }
+@container (min-width: 1151px) { .media-list:has(.ranked), .media-wrap > .media-list:has(.ranked) { --cols: 5; } }
+.media-list .media-card.ranked { display: block; }
+.media-list .ranked > .media-body { position: relative; z-index: 1; margin-inline-start: 30%; }
+.media-list .ranked > .media-rank { position: absolute; z-index: 0; inset-inline-start: 0; bottom: 0; color: color-mix(in oklab, var(--accent) 38%, transparent); font: 830 calc(var(--media-w) * 0.7)/0.8 var(--font-head); letter-spacing: -0.04em; }
+.media-list .ranked > .media-rank.two { font-size: calc(var(--media-w) * 0.5); }

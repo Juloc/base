@@ -6869,7 +6869,8 @@
       "purpose": "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the hea…",
       "ids": [
         "media-card",
-        "media-card-with-availability"
+        "media-card-with-availability",
+        "top-ten-row"
       ],
       "entries": [
         {
@@ -6883,6 +6884,12 @@
           "title": "Media card with availability",
           "group": "Media",
           "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
         }
       ],
       "variants": [
@@ -7219,7 +7226,8 @@
       "folder": "src/Base.Ui/Components/Media",
       "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
       "ids": [
-        "media-row"
+        "media-row",
+        "top-ten-row"
       ],
       "entries": [
         {
@@ -7227,6 +7235,12 @@
           "title": "Media row",
           "group": "Media",
           "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
+        },
+        {
+          "id": "top-ten-row",
+          "title": "Top ten row",
+          "group": "Media",
+          "purpose": "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it wit…"
         }
       ],
       "variants": [],

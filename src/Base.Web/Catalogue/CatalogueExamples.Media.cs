@@ -16,7 +16,7 @@ internal static partial class CatalogueExamples
 
     private static MenuItem[] MediaMenu() => [MenuItem.Link(null, "/base/catalog", Ic.Plus, text: "Add to list"), MenuItem.Link(null, "/base/catalog", Ic.Check, text: "Mark as seen")];
 
-    [Example("Media", "Media card", "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu at the end of that line. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and one with a rank beside the picture. A card has no width of its own: a row gives it one by columns of its width (7 from 1151 px, 5 from 941, 4 from 721, 3 from 481, below that 2 and a bit of the next; a grid shows 2 whole cards).", typeof(MediaCard), typeof(MediaHeart))]
+    [Example("Media", "Media card", "A poster card as ONE plate: the cover on top to the plate's edges (a little taller than 2:3), an optional line at its foot (icon, words, progress bar), the heart at the top right (a post button, aria-pressed), under it up to two lines of title, then kind with year and the menu at the end of that line. The title is the card's one link, stretched over the whole card; heart, menu and check box are separate controls. Here: a card with progress and a liked heart, one with a long title (ellipsis after two lines), one with a check box in select mode, and a plain one. The top ten has its own example. A card has no width of its own: a row gives it one by columns of its width (7 from 1151 px, 5 from 941, 4 from 721, 3 from 481, below that 2 and a bit of the next; a grid shows 2 whole cards).", typeof(MediaCard), typeof(MediaHeart))]
     private static IComponent MediaCardExample()
     {
         // show
@@ -25,7 +25,7 @@ internal static partial class CatalogueExamples
             cards[0],
             cards[1],
             new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Overlay = "Volume 16", OverlayIcon = "book", SelectName = "pick", Value = "16", Selecting = true, Selected = true },
-            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad, Rank = 4 });
+            new MediaCard("Signal Fires", "/base/catalog") { Kind = "Game", Year = "2025", KindIcon = Ic.Gamepad });
         // end
     }
 
@@ -51,6 +51,18 @@ internal static partial class CatalogueExamples
         return new El(Tag.Div,
             new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "Continue watching", AllHref = "/base/catalog" },
             new MediaRow(cards[0], cards[1], cards[2], cards[3], cards[4]) { Title = "All series", Wrap = true }).Class("stack");
+        // end
+    }
+
+    [Example("Media", "Top ten row", "A MediaRow of cards with Rank: each item is a pair, a big digit in the accent's tint at the start and a full card (cover, title, kind line, menu) beside it with the digit behind the card's lower part; the digit of a 10 is smaller. The pairs scroll sideways like any row (1.7 pairs on a phone, 5 on a wide screen). The two-column RankList stays for a list page.", typeof(MediaRow), typeof(MediaCard))]
+    private static IComponent MediaTopTenExample()
+    {
+        // show
+        return new MediaRow(
+            new MediaCard("The Long Harbour", "/base/catalog") { Kind = "Series", Year = "2024", Rank = 1, CoverHref = "/base/catalog", MenuItems = MediaMenu() },
+            new MediaCard("Paper Lanterns of the Northern Coast, Part Two", "/base/catalog") { Kind = "Film", Year = "2021", Rank = 2, CoverHref = "/base/catalog" },
+            new MediaCard("Volume 16", "/base/catalog") { Kind = "Manga", Year = "2019", KindIcon = Ic.Book, Rank = 9, CoverHref = "/base/catalog" },
+            new MediaCard("Quiet Hours", "/base/catalog") { Kind = "Audiobook", Year = "2023", KindIcon = Ic.Headphones, Rank = 10, CoverHref = "/base/catalog" }) { Title = "Top 10 today" };
         // end
     }
 

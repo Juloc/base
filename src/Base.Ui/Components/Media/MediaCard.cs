@@ -17,7 +17,7 @@ public enum MediaAvailability { None, Have, Downloading, Requested, Requestable,
 /// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on top to its edges (a little taller than 2:3) and under it up to two lines of title, then the kind with its icon and the year,
 /// and the "..." menu at the end of that line (it never squeezes the words). A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (7 on a wide screen down to 2 and a bit of the next on a phone). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
 /// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S1 E7, 12 min left") and <see cref="Progress"/> (whole percent) a bar under it; <see cref="Heart"/> adds the heart toggle at the top right;
-/// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the card (a top ten).
+/// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the card (a top ten: in a <see cref="MediaRow"/> the pair of the big digit and the full card is the row's item, the digit behind the lower part; 10 and more have a smaller digit).
 /// <see cref="Availability"/> puts a mark on the cover (in the library: a small green dot; downloading, requested, not there: a round icon mark; requestable: a large plus in the middle of the cover; each named for a screen reader). With <see cref="CoverHref"/> the card has the two-part form: the cover is its own link (a tap plays or requests)
 /// and the lower part of the plate has the title and "kind · year · language", whose title is the link to the details; heart, check box and menu stay separate controls. A card with a mark cannot also have a check box.
 /// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year) are written escaped.
@@ -74,7 +74,7 @@ public sealed class MediaCard(string title, string href) : IComponent
         if (Availability != MediaAvailability.None && SelectName is not null) throw new InvalidOperationException("A card with an availability mark has no check box (both stand at the top left of the cover).");
         var split = CoverHref is not null;
         h.Open(Tag.Div); h.Class("media-card"u8); if (split) h.Class("media-split"u8); if (Rank is not null) h.Class("ranked"u8); if (Selecting) h.Class("selecting"u8);
-        if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-rank"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
+        if (Rank is { } rank) { h.Open(Tag.Span); h.Class("media-rank"u8); if (rank > 9) h.Class("two"u8); h.Set(Attr.AriaHidden, "true"); h.Text(rank.ToString(System.Globalization.CultureInfo.InvariantCulture)); h.Close(Tag.Span); }
         // ONE plate (the kit's card): the cover on top to its edges, under it the lower part with the title and the kind line
         h.Open(Tag.Div); h.Class("media-body"u8); h.Class("media-plate"u8); h.Class("card"u8);
         WritePicture(ref h);
