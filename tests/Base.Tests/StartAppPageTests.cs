@@ -39,7 +39,7 @@ public partial class StartAppPageTests
 
         // create: the page of the form is a dialog page; the post saves and leads to the list with a hint
         var form = await Page(kit, "/items/new", member);
-        Assert.Contains("<dialog class=\"sheet as-page size-s size-f\" aria-labelledby=\"sheet-title\" open>", form);
+        Assert.Contains("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open>", form);
         Assert.Contains("action=\"/items/new\"", form);
         var created = await Send(kit, "/items/new", member, ("title", "  Buy <milk> & eggs "), ("note", "two\nlitres"));
         Assert.Equal(HttpStatusCode.SeeOther, created.StatusCode);
