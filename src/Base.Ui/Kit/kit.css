@@ -5059,3 +5059,41 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
   .settings-layout .settings-back { display: none; }
   .settings-layout .area-item[aria-current] { background: var(--surface-2); }
 }
+/* ---- part: Components/MoreText/MoreText.css ---- */
+/* MoreText: a long text cut after some lines with "more" and "less" (the browser's own details beside it; opening it lifts the cut, no script). The cut holds its room from the first paint. */
+.more-text { min-width: 0; }
+.more-clip { margin: 0; overflow-wrap: anywhere; }
+.more-clip[class*="lines-"] { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.more-clip.lines-1 { -webkit-line-clamp: 1; line-clamp: 1; }
+.more-clip.lines-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.more-clip.lines-3 { -webkit-line-clamp: 3; line-clamp: 3; }
+.more-clip.lines-4 { -webkit-line-clamp: 4; line-clamp: 4; }
+.more-clip.lines-5 { -webkit-line-clamp: 5; line-clamp: 5; }
+.more-clip.lines-6 { -webkit-line-clamp: 6; line-clamp: 6; }
+.more-text:has(> .more-toggle[open]) > .more-clip { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: unset; }
+.more-toggle > summary { display: inline-block; list-style: none; cursor: pointer; padding-block: var(--s1); font: 600 var(--text-xs)/1.4 var(--font); color: var(--accent-ink); border-radius: var(--r-row); }
+.more-toggle > summary::-webkit-details-marker { display: none; }
+.more-toggle > summary:hover { text-decoration: underline; }
+.more-toggle > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.more-toggle:not([open]) .more-off, .more-toggle[open] .more-on { display: none; }
+/* ---- part: Components/SortableList/SortableList.css ---- */
+/* SortableList: the rows of a list the person puts in order. The grip and the drag are for script (b-sortable adds .armed); the up and down buttons work without it. */
+.sortable .sort-row > .row { align-items: center; gap: var(--s3); }
+.sortable .sort-grip { display: none; flex: none; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); margin-left: calc(var(--s2) * -1); color: var(--text-2); border-radius: var(--r-row); cursor: grab; touch-action: none; }
+b-sortable.armed .sort-grip { display: flex; }
+.sortable .sort-grip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.sortable .sort-grip .icon { width: 20px; height: 20px; }
+.sortable .sort-n { flex: none; min-width: 1.5em; font: 600 var(--text-xs)/1 var(--font); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sortable .sort-row > .row > .g { flex: 1 1 auto; min-width: 0; }
+.sortable .sort-up .icon { transform: rotate(180deg); }
+.sortable .switch { flex: none; min-height: 0; }
+.sortable .sort-row.dragging > .row { background: var(--surface-3); border-radius: var(--r-row); cursor: grabbing; }
+.sortable .sort-row.dragging .sort-grip { cursor: grabbing; }
+/* ---- part: Components/FilterSheet/FilterSheet.css ---- */
+/* FilterSheet: the groups of choices in a bottom sheet. The choices are the chips of Chips (real radio buttons and check boxes inside); the foot is the sheet's own. */
+.filter-form { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.filter-group { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.filter-group .chips { flex-wrap: wrap; overflow: visible; }
+.filter-foot { position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
+.filter-foot .filter-count { flex: 1 1 auto; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
+.filter-foot .btn { flex: none; }

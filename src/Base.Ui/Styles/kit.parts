@@ -11,3 +11,6 @@ Components/Button/Button.css
 Components/States/States.css
 Components/HeadField/HeadField.css
 Components/SettingsLayout/SettingsLayout.css
+Components/MoreText/MoreText.css
+Components/SortableList/SortableList.css
+Components/FilterSheet/FilterSheet.css

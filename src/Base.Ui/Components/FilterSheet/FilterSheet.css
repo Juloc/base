@@ -1,0 +1,7 @@
+/* FilterSheet: the groups of choices in a bottom sheet. The choices are the chips of Chips (real radio buttons and check boxes inside); the foot is the sheet's own. */
+.filter-form { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.filter-group { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.filter-group .chips { flex-wrap: wrap; overflow: visible; }
+.filter-foot { position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
+.filter-foot .filter-count { flex: 1 1 auto; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
+.filter-foot .btn { flex: none; }

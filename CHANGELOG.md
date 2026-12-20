@@ -4,6 +4,10 @@ The base follows SemVer; the version stands in `VERSION` (OPS-05). An app carrie
 `scripts/check-app.sh` shows how far a copy is behind, `scripts/sync-base.sh` brings it up to date. Before 1.0.0 a minor version may change
 what apps rely on; such changes are marked **Breaking**.
 
+## 2.0.1-dev.68 (on dev; the release will be 2.0.1)
+
+- **Four general parts taken from Jularr (decision 825; additive, nothing breaks).** `Pager` gets `Part`: the next rows load in place (`Pager.js`, `<b-pager>`, one `ul` of items and the next pager from a `Part`), the real "Load more" link stays for a page without script. New `MoreText(text, lines)` (a text cut after 1 to 6 lines with more and less, a details beside it, no script), `SortableList` with `SortItem` and `SortableList.Read` (rows to put in order and switch on and off; up and down are submit buttons, so it works without script; with script drag by the grip and arrow keys), and `FilterSheet` with `FilterGroup` and `FilterOption` (groups of radio and check-box chips in a `BottomSheet`, a GET form, apply, reset and a count). `Button.Disabled`. New texts `pager.more`, `more.*`, `sort.*`, `filter.*` (en, de), new `Tag.BPager` and `Tag.BSortable`.
+
 ## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
 
 - **The walkthrough's behaviours find their example on its group page of the catalogue (tests only):** since the catalogue is one page per group (decision 816) the dropdown, chart, day list, category picker, file drop and column behaviours looked on the first group only and failed in every app's night.
