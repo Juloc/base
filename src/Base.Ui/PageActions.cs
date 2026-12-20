@@ -99,6 +99,7 @@ internal sealed class PageActions
     public void WriteDock(ref Html h, string menuId)
     {
         var acts = _main is not null || _change.Count > 0 || _rest.Count > 0;
+        h.Use("c/ActionPill.js");      // fits the dock: names beside the icons, or icons only when the names do not fit
         h.Open(Tag.Div); h.Class("action-bar"u8); h.Class("float-bar"u8); h.Class("action-pill"u8); h.Class("actions-dock"u8); if (!acts) h.Class("sel-only"u8);
         h.Set(Attr.Role, "region"); h.AttrT(Attr.AriaLabel, _textKey ?? "bar.actions");
         WriteButtons(ref h, menuId, "dock-acts");

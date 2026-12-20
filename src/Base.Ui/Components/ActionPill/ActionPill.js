@@ -41,6 +41,25 @@ class BPillSel extends HTMLElement {
 
 customElements.define('b-pillsel', BPillSel);
 
+// The wide dock (.actions-dock, owner 20 Dec): every button shows its icon and its name; when the names do not fit the room the dock has (its own maximum width, the content area less a margin), the script marks it
+// .short and the stylesheet falls back to icons only (the names stay for a screen reader and as tooltips). Without script the names stay. Measured again whenever the content area changes its width.
+const fitDock = (dock) => {
+  dock.classList.remove('short');
+  const main = document.querySelector('.shell-main'), max = parseFloat(getComputedStyle(dock).maxWidth) || Infinity;
+  const room = Math.min(max, (main ? main.clientWidth : innerWidth) - 48);
+  const short = dock.scrollWidth > room + 1;
+  dock.classList.toggle('short', short);
+  for (const a of dock.querySelectorAll('.btn.top-act > .act-label')) { const btn = a.parentElement; if (short) btn.title = a.textContent; else if (btn.title === a.textContent) btn.removeAttribute('title'); }
+};
+const fitDocks = () => document.querySelectorAll('.actions-dock').forEach(fitDock);
+if (document.querySelector('.actions-dock')) {
+  fitDocks();
+  addEventListener('resize', fitDocks);
+  document.fonts?.ready.then(fitDocks);
+  const main = document.querySelector('.shell-main');
+  if (main && 'ResizeObserver' in window) new ResizeObserver(fitDocks).observe(main);
+}
+
 // <b-changed data-select-form="id"> inside an action bar or the top bar's change group (decision 488, UI-12): the bar of Save and Cancel appears only once something in that form has changed. Without this script the bar stays, so the page keeps all its buttons (PAGE-01).
 class BChanged extends HTMLElement {
   #form = null;
