@@ -970,6 +970,9 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .table.rich .t-hid { display: none; }
 @container t-table (max-width: 999px) { .table.rich .t-from-l { display: none; } }
 @container t-table (max-width: 1199px) { .table.rich .t-from-xl { display: none; } }
+/* Column.Priority (opt-in): a column that folds away on a narrower table before the title is squeezed (Column.KeepWide) */
+@container t-table (max-width: 899px) { .table.rich .t-p-m { display: none; } }
+@container t-table (max-width: 1099px) { .table.rich .t-p-l { display: none; } }
 @container t-table (max-width: 639px) {
   .table-wrap { overflow: visible; }
   .table.rich, .table.rich tbody { display: block; }
@@ -2216,6 +2219,7 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
   .t-explorer .table.rich th.c-w-m { width: 12rem; }
   .t-explorer .table.rich th.c-state { width: calc(9rem + 24px); }     /* a state column (Column.State) is as wide as the fixed tag plus the cell's padding (decision 429) */
+  .t-explorer .table.rich th.c-keep { width: max(44%, 14rem); min-width: 14rem; }     /* Column.KeepWide (opt-in): the title never goes below 14rem; after c-w-n and c-w-m, so it wins on the title */
   .t-explorer .table.rich td.c-title, .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: 34px; }
   .t-explorer .table.rich tr.t-row:nth-child(even) > td { background: var(--surface-1); }
@@ -4680,7 +4684,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
   .table.rich tr.t-group > td { height: auto; min-height: 50px; }
   .table.rich tr.t-group > td.c-gname { flex: 1 1 0; min-width: 0; display: flex; align-items: center; }
   .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
-  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-hid, :empty) { display: none; }
+  .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-p-m, .t-p-l, .t-hid, :empty) { display: none; }
   /* Remote: a table whose row link opens something else (or that asks for it, ShowActionsOnPhone) keeps the row's quiet buttons on a phone: there is no row page to reach them from */
   .table.rich.t-showq .t-acts .btn.quiet:not(.done) { display: inline-flex; }
   .t-explorer .table.rich.t-showq tr.t-row > td.c-act { display: block; grid-area: 1 / 4; }

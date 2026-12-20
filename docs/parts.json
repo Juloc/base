@@ -2115,6 +2115,14 @@
           ]
         },
         {
+          "enum": "ColumnPriority",
+          "values": [
+            "None",
+            "Medium",
+            "Low"
+          ]
+        },
+        {
           "enum": "ColumnWidth",
           "values": [
             "Auto",
@@ -2152,6 +2160,11 @@
           "access": "init"
         },
         {
+          "name": "KeepWide",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "Link",
           "type": "RowLink<TRow>",
           "access": "init"
@@ -2174,6 +2187,16 @@
         {
           "name": "PhoneHide",
           "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "PhoneText",
+          "type": "Func<TRow, string>",
+          "access": "init"
+        },
+        {
+          "name": "Priority",
+          "type": "ColumnPriority",
           "access": "init"
         },
         {
@@ -2229,6 +2252,36 @@
             "M",
             "L",
             "Xl"
+          ]
+        }
+      ],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": []
+    },
+    {
+      "name": "ColumnPriority",
+      "folder": "src/Base.Ui/Components/Table",
+      "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…",
+      "ids": [
+        "explorer-table-that-keeps-its-title"
+      ],
+      "entries": [
+        {
+          "id": "explorer-table-that-keeps-its-title",
+          "title": "Explorer table that keeps its title",
+          "group": "Lists",
+          "purpose": "Opt-in per column, nothing changes for a table that does not set it: KeepWide on the first column keeps the title at 14rem or more however many fixed-width col…"
+        }
+      ],
+      "variants": [
+        {
+          "enum": "ColumnPriority",
+          "values": [
+            "None",
+            "Medium",
+            "Low"
           ]
         }
       ],
