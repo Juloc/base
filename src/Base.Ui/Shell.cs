@@ -58,6 +58,11 @@ public sealed class ShellInfo
     /// </summary>
     public bool SettingsBeside { get; init; }
 
+    /// <summary>The page's actions stand in a floating dock at the bottom of a wide screen, which also becomes the selection bar (see <c>BaseAppOptions.ActionsDock</c>). Only in the menu frame.</summary>
+    public bool ActionsDock { get; init; } = true;
+
+    internal bool DocksActions => ActionsDock && Frame == AppFrame.Menu;
+
     /// <summary>
     /// The app's badges for the places of the menu on EVERY page (<see cref="IMenuBadges"/>), asked of the app's own memory for each place the person may open; a badge a page gives itself wins. Null: only the pages' own.
     /// </summary>
@@ -255,6 +260,13 @@ internal static class ShellFrame
         h.Close(Tag.Nav);
     }
 
+    /// <summary>The first area of the settings list that the person may open (what the list shows on top), or null.</summary>
+    private static string? FirstArea(ShellInfo info, RequestScope scope)
+    {
+        foreach (var p in info.Places) if (p.IsArea && p.Parent is null && Visible(scope, p)) return p.Path;
+        return null;
+    }
+
     /// <summary>
     /// The settings laid out as <see cref="SettingsLayout"/> says (<see cref="ShellInfo.SettingsBeside"/>): the list of areas, the one holding the page marked, and when there is a <paramref name="section"/> the column with the way back
     /// (<see cref="SettingsBack"/>) and the section. Without a section the list is all there is.
@@ -262,6 +274,9 @@ internal static class ShellFrame
     internal static void SettingsBeside(ref Html h, ShellInfo info, RequestScope scope, string path, IComponent? section)
     {
         h.Open(Tag.Div); h.Class("settings-layout"u8); if (section is not null) h.Class("has-section"u8);
+        // the settings page itself on a wide screen shows its first area (decision 830): the server writes where, SettingsLayout.js decides by the width
+        if (info.SettingsBeside && section is null && SettingsBack(info, path) is null && FirstArea(info, scope) is { } first && WithoutFragment(first) != WithoutFragment(path))
+        { h.Set(Attr.Data("first"), first); h.Use("c/SettingsLayout.js"); }
         var here = SettingsHere(info, scope, path);
         AreaList(ref h, info, scope, null, here is { IsArea: true } ? here : null);
         if (section is not null)
@@ -624,7 +639,10 @@ internal static class ShellFrame
         h.Close(Tag.Nav);
         h.Close(Tag.Div);
         // a computer keeps the selection bar floating at the bottom while rows are chosen (the list may have scrolled the head away); a phone has it in the top bar
-        PageActions.Of(bars)?.SelectionBar?.WriteSelectionOnly(ref h);
+        // with ActionsDock the same bar is the dock: the page's actions, turning into the selection bar while rows are chosen
+        var dock = PageActions.Of(bars);
+        if (info.DocksActions && dock is not null) dock.WriteDock(ref h, PageMorePage);
+        else dock?.SelectionBar?.WriteSelectionOnly(ref h);
 
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);

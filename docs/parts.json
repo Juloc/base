@@ -4194,6 +4194,11 @@
           "access": "init"
         },
         {
+          "name": "Exclude",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "LabelKey",
           "type": "string",
           "access": "init"
@@ -4212,10 +4217,15 @@
           "name": "Options",
           "type": "FilterOption[]",
           "access": "init"
+        },
+        {
+          "name": "Own",
+          "type": "int",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey)"
+        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey, int Own, bool Exclude)"
       ]
     },
     {
@@ -4368,6 +4378,11 @@
           "access": "init"
         },
         {
+          "name": "Not",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "On",
           "type": "bool",
           "access": "init"
@@ -4389,7 +4404,7 @@
         }
       ],
       "constructors": [
-        "(string Value, string TextKey, bool On, string Text, int? Count)"
+        "(string Value, string TextKey, bool On, string Text, int? Count, bool Not)"
       ]
     },
     {
@@ -4419,6 +4434,16 @@
         {
           "name": "Keep",
           "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Quick",
+          "type": "Chip[]",
+          "access": "init"
+        },
+        {
+          "name": "QuickLabelKey",
+          "type": "string",
           "access": "init"
         },
         {
@@ -7492,7 +7517,8 @@
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts.",
       "ids": [
-        "number-boxes"
+        "number-boxes",
+        "state-tiles-and-a-row-of-panels"
       ],
       "entries": [
         {
@@ -7500,6 +7526,12 @@
           "title": "Number boxes",
           "group": "Lists",
           "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts."
+        },
+        {
+          "id": "state-tiles-and-a-row-of-panels",
+          "title": "State tiles and a row of panels",
+          "group": "Lists",
+          "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
         }
       ],
       "variants": [],
@@ -7507,8 +7539,23 @@
       "states": [],
       "members": [
         {
+          "name": "Badge",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Change",
           "type": "NumberChange?",
+          "access": "init"
+        },
+        {
+          "name": "Selected",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Sub",
+          "type": "string",
           "access": "init"
         }
       ],
@@ -7522,7 +7569,8 @@
       "folder": "src/Base.Ui/Components/NumberBox",
       "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts.",
       "ids": [
-        "number-boxes"
+        "number-boxes",
+        "state-tiles-and-a-row-of-panels"
       ],
       "entries": [
         {
@@ -7530,12 +7578,24 @@
           "title": "Number boxes",
           "group": "Lists",
           "purpose": "One to four number boxes in a row: a number and a label (the icon is not drawn in the B2 look); a box with a link leads to the list it counts."
+        },
+        {
+          "id": "state-tiles-and-a-row-of-panels",
+          "title": "State tiles and a row of panels",
+          "group": "Lists",
+          "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Many",
+          "type": "bool",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string labelKey, NumberBox[] boxes)"
       ]
@@ -7643,6 +7703,11 @@
       "states": [],
       "members": [
         {
+          "name": "Into",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Part",
           "type": "string",
           "access": "init"
@@ -7650,6 +7715,29 @@
       ],
       "constructors": [
         "(string nextHref)"
+      ]
+    },
+    {
+      "name": "PanelRow",
+      "folder": "src/Base.Ui/Components/NumberBox",
+      "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…",
+      "ids": [
+        "state-tiles-and-a-row-of-panels"
+      ],
+      "entries": [
+        {
+          "id": "state-tiles-and-a-row-of-panels",
+          "title": "State tiles and a row of panels",
+          "group": "Lists",
+          "purpose": "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ValueTuple<int, IComponent>[] panels)"
       ]
     },
     {
