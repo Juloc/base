@@ -6611,16 +6611,16 @@
       ]
     },
     {
-      "name": "Mono",
+      "name": "MonoText",
       "folder": "src/Base.Ui",
       "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller).",
       "ids": [
-        "mono"
+        "monotext"
       ],
       "entries": [
         {
-          "id": "mono",
-          "title": "Mono",
+          "id": "monotext",
+          "title": "MonoText",
           "group": "Building blocks",
           "purpose": "Fixed-width text inside a line, such as a code, an address or a key: a span with the class mono (the font of code, a little smaller)."
         }

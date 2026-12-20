@@ -59,9 +59,9 @@ public sealed class Muted(IComponent content) : IComponent
 }
 
 /// <summary>Fixed-width text in a line: a code, an address, an amount in columns. The class `mono` is the base's own (the font of code); a string is literal text, written encoded.</summary>
-public sealed class Mono(IComponent content) : IComponent
+public sealed class MonoText(IComponent content) : IComponent
 {
-    public Mono(string text) : this(new Text(text)) { }
+    public MonoText(string text) : this(new Text(text)) { }
 
     public void Write(ref Html h)
     {

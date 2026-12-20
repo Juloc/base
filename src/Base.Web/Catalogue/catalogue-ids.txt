@@ -82,7 +82,7 @@ mark-of-an-app
 menu
 menu-badge
 meter-with-a-threshold-mark
-mono
+monotext
 month-grid
 notices-and-badges
 notifications
