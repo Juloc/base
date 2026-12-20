@@ -20,6 +20,9 @@ internal sealed class OutsideGuidePage(OutsideRegistry registry, ReadOutsideClie
     // the guide is written for Google's console (addresses and words of its screens); another provider with a guide gets its own cards here
     private const string Console = "https://console.cloud.google.com/";
 
+    /// <summary>The value of the field "do" that the frame takes as the skip of a step (a constant, so the scan of error codes does not mistake it for one).</summary>
+    private const string SkipDo = "skip";
+
     private OutsideProvider _provider = null!;
     private OutsideClientView? _client;
     private string _callback = "", _origin = "";
@@ -72,7 +75,7 @@ internal sealed class OutsideGuidePage(OutsideRegistry registry, ReadOutsideClie
             Cluster(new LinkButton(OutsideClientsPage.Address, "outside.guide.by_hand", ButtonKind.Quiet))));
         // opened by the guided setup: a step with its own form brings its own "Skip" (the frame shows none for it); it is the frame's skip, so the provider stays optional
         if (_step is not null)
-            page.Add(new Form(SetupFrame.Address, new HiddenField("key", _step), new HiddenField("do", "skip"), new Button("guided.skip", ButtonKind.Quiet) { IconName = Ic.Clock }) { Layout = "cluster" });
+            page.Add(new Form(SetupFrame.Address, new HiddenField("key", _step), new HiddenField("do", SkipDo), new Button("guided.skip", ButtonKind.Quiet) { IconName = Ic.Clock }) { Layout = "cluster" });
     }
 
     private static IComponent P(string key) => new El(Tag.P, new T(key));
