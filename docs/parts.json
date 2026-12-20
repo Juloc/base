@@ -9820,11 +9820,6 @@
           "access": "init"
         },
         {
-          "name": "TableLook",
-          "type": "int",
-          "access": "init"
-        },
-        {
           "name": "Variant",
           "type": "ListVariant?",
           "access": "init"

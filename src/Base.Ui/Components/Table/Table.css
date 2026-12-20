@@ -56,7 +56,7 @@ b-table { display: block; }
 /* ---------- Explorer table (decision 421; the owner's mockups of 8 December 2026) ---------- */
 /* The same table with the class t-explorer (Table.Explorer): a card around the bar, the rows and the foot; rows of 34 px, every second one tinted and no line anywhere; a header that sorts (links) and, with script, a grip to widen a
  * column; the check boxes always there on a wide card; the "⋯" of the row's menu at the end of the row. Under 640 px of its own width the rows are the two lines of every table. Only tokens. */
-.table-panel.t-explorer { display: flex; flex-direction: column; overflow: visible; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.table-panel.t-explorer { display: flex; flex-direction: column; overflow: visible; border-radius: var(--r-m); background: var(--tray-fill); box-shadow: var(--set-in); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .t-explorer .table-foot { display: flex; align-items: center; padding: var(--s2) var(--s3) var(--s3); color: var(--text-2); font-size: var(--text-xs); }
 .t-explorer .table-foot-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 28px; }
 .t-explorer .table-foot-row .pager { margin: 0; }
@@ -72,10 +72,10 @@ b-table { display: block; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
 .t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--hl-r); }
 @container t-table (min-width: 640px) {
-  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
-  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
-  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--bg); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
-  .t-explorer .table.rich th { position: relative; height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1));  background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
+  .t-explorer .table-wrap { margin: 0; overflow: clip; padding: 0 var(--s2) var(--s2); border-radius: 0 0 var(--r-m) var(--r-m); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
+  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s1); font-size: var(--text-s); }
+  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--tray-fill); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
+  .t-explorer .table.rich th { position: relative; height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1));  background: none; font: 700 var(--text-l)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; padding-left: var(--s1); --t-pad: 12px; }
@@ -122,7 +122,7 @@ b-table { display: block; }
 .table-bar-head, .t-explorer .table-bar > .table-bar { display: contents; }     /* the page's own wrapper of search and chips adds no box of its own (an older page that wrote the bar itself nests one: the same) */
 /* the bar: one row on a wide card; the search, the chips (they swipe, with a soft edge where there is more) and, at the right end, the status */
 /* K17: one height and one radius family per bar: the search, the chips and the buttons of a table's bar are as high as each other and all pills (the search was 44 px with 11 px corners, the chips 30, a button 34) */
-.t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s2); --bar-h: 36px; }
+.t-explorer .table-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-bottom: 0; --bar-h: 36px; }
 .t-explorer .table-bar .list-bar { min-width: 0; margin: 0; padding: 0; background: none; box-shadow: none; flex: 1 1 240px; max-width: 320px; }
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
@@ -238,13 +238,13 @@ b-table { display: block; }
  * The header: a taller (48 px) SET-IN strip with bigger semibold labels, each label a small RAISED white key standing in it. */
 @container t-table (min-width: 640px) {
   /* the fill of a card and of the strip is an inset shadow as wide as the row (--t-fill), under the edges of the material: Chromium paints the background of a table ROW square at its start and round at its end, a shadow follows the row's radius at both ends */
-  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
+  .t-explorer .table.rich tr.t-row { border-radius: var(--r-s); background: none; box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
   .t-explorer .table.rich tr.t-row:hover { --t-fill: var(--surface-1); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) { --t-fill: var(--accent-soft); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover):has(.t-fold-in:checked) { --t-fill: var(--surface-1); }
   .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
-  .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
+  .t-explorer .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
   .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
   .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px auto; }     /* the box is centred in its cell, header and rows alike (the 44 px target hangs 9 px over the 26 px box) */
@@ -252,7 +252,7 @@ b-table { display: block; }
      /* --t-lx: the key's room before its label, so the label stands where a row's text stands (12 px in the cell) */
   .t-explorer .table.rich th:first-child { padding-left: var(--s2); --t-lx: calc(var(--s4) - var(--s2)); }
   .t-explorer .table.rich th:last-child { padding-right: var(--s2); }
-  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
+  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-l)/1.2 var(--font); }
   .t-explorer .t-hl:has(> .t-sort) { padding: 0; }
   .t-explorer .t-hl > .t-sort { flex: 1 1 auto; justify-content: space-between; align-self: stretch; align-items: center; min-width: 0; padding: 0 var(--s2) 0 var(--t-lx); }
   /* the select-all key stands over the row boxes: both are centred in the same column, the key keeps the even gap to the next key; the box is centred in the key */
@@ -268,36 +268,6 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
 }
 
-/* ---------- the explorer's look (owner, 19 Dec: the one table look) ----------
- * On a wide screen there is no white panel round the table: the bar, the rows and the foot stand on the page, every row is its own raised card, and the header is a row of the same shape and width, but stronger than a row:
- * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
-@media (min-width: 601px) {
-  b-table.t-explorer.table-panel { background: none; box-shadow: none; }
-}
-
-/* ---------- TEMPORARY table looks (owner, 20 Dec: "it must read as ONE table", then "2 is the best, make 3 options again, the rows 3D"; Table.TableLook = 1 to 3, class tl-1 to tl-3; the owner picks one, the others go) ----------
- * All three: ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header and the rows; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them.
- * Only on a wide table; the phone keeps the card list. Only tokens and materials, no value of its own. Hover, chosen and open change the fill of the card (--t-fill), the card keeps its edges.
- *   tl-1  header labels bold on the tray itself, no fill
- *   tl-2  the header is a raised row of its own, filled with --side-fill, bold labels
- *   tl-3  the header is a deeper set-in strip (--tray-fill-deep), bold labels, faint column guides in the header only */
-/* the surface is the panel itself (strip, header, rows and foot are inside it; the panel does not clip, so a dropdown or the calendar of the strip opens over the page) */
-.table-panel.t-explorer:is(.tl-1, .tl-2, .tl-3) { border-radius: var(--r-m); background: var(--tray-fill); box-shadow: var(--set-in); }
-@container t-table (min-width: 640px) {
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-wrap { margin: 0; padding: 0 var(--s2) var(--s2); overflow: clip; border-radius: 0 0 var(--r-m) var(--r-m); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-bar { padding: var(--s3); border-bottom: 0; }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich { border-spacing: 0 var(--s1); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead { background: var(--tray-fill); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: none; }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich th { height: 48px; background: none; font-size: var(--text-l); font-weight: 700; }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich .t-hl { font-size: var(--text-l); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row { border-radius: var(--r-s); box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
-  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row:is(:hover, .opened, .selected) { border-radius: var(--r-s); }
-
-  /* 2: the header is a raised row like the rows, in the side menu's fill */
-  .t-explorer.tl-2 .table.rich thead tr { box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
-
-  /* 3: the header is a strip set deeper into the tray; faint guides between its columns */
-  .t-explorer.tl-3 .table.rich thead tr { box-shadow: var(--set-in), inset 0 0 0 100vmax var(--tray-fill-deep); }
-  .t-explorer.tl-3 .table.rich th:not(:first-child, .c-sel, .c-sel + *) { border-left: 1px solid var(--hair-2); }
-}
+/* ---------- the explorer's look: the tray (owner, 19 Dec the one look, 20 Dec "2") ----------
+ * ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header, the rows and the foot; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them;
+ * the header is a raised row of the same shape in the side menu's background (--side-fill). A phone (600 px and less) keeps the card list. Only tokens. */

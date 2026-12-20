@@ -38,22 +38,6 @@ public class StartAppExplorerTests
     private static List<string> Titles(string html) => [.. Regex.Matches(html, "<td class=\"c-title\"><div class=\"t-name\"><span class=\"t-text\"><a href=\"/items/[0-9a-f-]{36}\">([^<]+)</a>").Select(m => WebUtility.HtmlDecode(m.Groups[1].Value))];
 
     [Fact]
-    public async Task The_table_look_switch_keeps_the_filters_and_the_table_writes_the_chosen_look()
-    {
-        await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _, _) = await StartAsync(db);
-        await using var _ = kit;
-        await db.ExecAsync("insert into sk_items (id, user_id, title) values (gen_random_uuid(), $1, 'Row one')", member.Id);
-        var html = WebUtility.HtmlDecode(await Page(kit, "/?q=Row&state=open&sort=title&dir=asc&table=3", member));
-        Assert.Contains("t-explorer tl-3", html);
-        // every look link keeps the search, the filter and the sort; look 1 is the default and has no parameter
-        foreach (var look in new[] { "table=2", "table=3" }) Assert.Matches("href=\"\\?q=Row&state=open&sort=title&dir=asc&" + look + "\"", html);
-        Assert.Matches("href=\"\\?q=Row&state=open&sort=title&dir=asc\"", html);
-        Assert.Contains("t-explorer tl-1", WebUtility.HtmlDecode(await Page(kit, "/", member)));
-        Assert.Contains("t-explorer tl-2", WebUtility.HtmlDecode(await Page(kit, "/?table=2", member)));
-    }
-
-    [Fact]
     public async Task A_sorted_list_pages_on_by_cursor_with_none_missed_and_none_twice_and_a_bad_key_is_the_default()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
