@@ -13,7 +13,7 @@ public class GeneralPartsTests
     [
         ("t.label", "Label"), ("t.a", "Alpha <&>"), ("t.b", "Beta"), ("pager.more", "Load more"), ("common.next", "Next"), ("common.close", "Close"), ("common.save", "Save"),
         ("more.more", "more"), ("more.less", "less"), ("sort.up", "Move up"), ("sort.down", "Move down"), ("sort.shown", "Shown:"), ("sort.moved", "Moved to {n}"),
-        ("filter.apply", "Apply"), ("filter.reset", "Reset"), ("filter.count", "{n} shown"), ("filter.from", "From"), ("filter.quick", "Quick picks"), ("filter.without", "Without {name}"), ("filter.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
+        ("filtersheet.apply", "Apply"), ("filtersheet.reset", "Reset"), ("filtersheet.count", "{n} shown"), ("filtersheet.from", "From"), ("filtersheet.quick", "Quick picks"), ("filtersheet.without", "Without {name}"), ("filtersheet.to", "To"), ("t.sheet", "Filters"), ("t.all", "All"),
     ];
 
     private static string R(IComponent c, PageUses? uses = null)
