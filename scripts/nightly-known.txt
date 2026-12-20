@@ -3,7 +3,6 @@
 # app|kind|page@view ...|why it is here
 
 # base
-base|behaviour 'a link to a dialog opens it over the page with script; Escape closes it and the|-|fails in the desk walk of 16 Dec; not looked into yet
 
 # finance
 finance|the layout jumped while loading|budgets-00000000-0000-7000-8000-000000000a01@tablet budgets-00000000-0000-7000-8000-000000000a01@tablet-dark|the budgets page jumps at tablet width (0.065); for the finance chat
