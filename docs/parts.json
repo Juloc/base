@@ -1568,14 +1568,6 @@
             "Lines",
             "Donut"
           ]
-        },
-        {
-          "enum": "ChartLook",
-          "values": [
-            "Set",
-            "Raised",
-            "Soft"
-          ]
         }
       ],
       "factories": [],
@@ -1604,11 +1596,6 @@
         {
           "name": "Kind",
           "type": "ChartKind",
-          "access": "init"
-        },
-        {
-          "name": "Look",
-          "type": "ChartLook",
           "access": "init"
         },
         {

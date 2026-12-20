@@ -1258,7 +1258,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .table.rich tr.t-row:nth-child(n+9) { animation-delay: 600ms; }
 /* a chart's layers grow from the floor */
 .ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
-.ch-layer:not([fill]) { fill: var(--ch-c); }     /* a layer with a fill of its own (a gradient of the looks Raised and Soft, Chart-Look.css) keeps it */
+.ch-layer { fill: var(--ch-c); }
 @media (prefers-reduced-motion: reduce) {
   body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
 }

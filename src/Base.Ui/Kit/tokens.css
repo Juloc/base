@@ -140,7 +140,7 @@
   --chart-7: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205));
   --chart-white: oklch(1 0 0);                      /* the light edge of a raised bar, the shine of a legend dot */
   --chart-glint: oklch(1 0 0 / 0.5);
-  --chart-shade: oklch(0 0 0 / 0.2);                /* the lift under a dot and a ring */
+  --chart-shade: oklch(0 0 0 / 0.14);               /* the lift under a dot and a ring */
   /* the fixed dark screens of a log, a terminal and a remote desktop (kit parts 2): dark in light, a little lighter in dark so they show against the page */
   --log-bg: light-dark(oklch(0.2 0.02 270), oklch(0.27 0.025 270));
   --screen-bg: light-dark(oklch(0.18 0.02 270), oklch(0.25 0.025 270));
