@@ -353,10 +353,10 @@ public class MediaPartsTests
         Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) < html.IndexOf("class=\"media-pill\"", StringComparison.Ordinal));     // the heart is on the cover
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         foreach (var n in new[] { 3, 4, 5, 7 }) Assert.Contains("--cols: " + n + "; }", css);
-        Assert.Contains(".media-list { --cols: 2.17; }", css);                      // a phone: the next card peeks in
-        Assert.Contains(".media-wrap > .media-list { --cols: 2; }", css);           // a grid never shows half a card
+        Assert.Contains("gap: var(--s3); --cols: 2.17; }", css);                      // a phone: the next card peeks in
+        Assert.Contains("flex-wrap: wrap; gap: var(--s3); --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
-        Assert.Contains(".media-meta .menu-wrap { flex: none; }", css);             // the menu never squeezes the words
+        Assert.Contains(".media-meta .menu-wrap { position: relative; z-index: 2; flex: none; }", css);             // the menu never squeezes the words
     }
 
     [Fact]

@@ -23,7 +23,7 @@
 .media-kind { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; }
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
-.media-meta .menu-wrap { position: relative; z-index: 2; }
+.media-meta .menu-wrap { position: relative; z-index: 2; flex: none; }
 .media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
 /* the top strip of the cover: the availability mark at the start, the heart at the end, in one flex row with the kit's gap, so they never overlap; the mark clips its words first (its icon stays) */
 .media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2); display: flex; align-items: flex-start; gap: var(--s1); pointer-events: none; }
@@ -35,18 +35,16 @@
 
 /* a row of cards: one row that scrolls sideways at every width; padding keeps the plates' shadows inside the scroller */
 .media-list, .media-rank-list { margin: 0; padding: 0; list-style: none; }
-.media-scroll { padding-block: var(--s2); }
-.media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); }
-.media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.media-scroll { padding-block: var(--s2); container-type: inline-size; }
+.media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); --cols: 2.17; }
+.media-wrap > .media-list { display: flex; flex-wrap: wrap; gap: var(--s3); --cols: 2; }
 /* the width of a card is a number of columns of the row's own width (--cols, set by the container queries below); a phone shows a bit of the next card so the row is seen to move */
-.media-scroll, .media-wrap { container-type: inline-size; }
-.media-list { --cols: 2.17; }
+.media-wrap { container-type: inline-size; }
 .media-list > li { flex: 0 0 calc((100cqw - var(--s3) * (var(--cols) - 1)) / var(--cols)); min-width: 0; }
-.media-wrap > .media-list { --cols: 2; }
-@container (min-width: 481px) { .media-list, .media-wrap > .media-list { --cols: 3; } }
-@container (min-width: 721px) { .media-list, .media-wrap > .media-list { --cols: 4; } }
-@container (min-width: 941px) { .media-list, .media-wrap > .media-list { --cols: 5; } }
-@container (min-width: 1151px) { .media-list, .media-wrap > .media-list { --cols: 7; } }
+@container (min-width: 481px) { .media-scroll > .media-list, .media-wrap > .media-list { --cols: 3; } }
+@container (min-width: 721px) { .media-scroll > .media-list, .media-wrap > .media-list { --cols: 4; } }
+@container (min-width: 941px) { .media-scroll > .media-list, .media-wrap > .media-list { --cols: 5; } }
+@container (min-width: 1151px) { .media-scroll > .media-list, .media-wrap > .media-list { --cols: 7; } }
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
 .media-ranks > .media-rank-list { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
@@ -79,14 +77,13 @@
 .media-preview > .media-pic::after { border-radius: var(--r-l); }
 
 /* the carousel: the slides in a scroller that snaps; padding keeps the plates' shadows inside it; the links under it work without script; no smooth scroll in the CSS (a plain link jumps; HeroCarousel.js is smooth only unless the person prefers less motion) */
-.hero-carousel { display: grid; gap: var(--s2); }
+.hero-carousel { display: grid; gap: var(--s2); position: relative; }
 .hero-slides { position: relative; display: flex; gap: var(--s3); margin: 0; padding: var(--s2); list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s2); scrollbar-width: none; }
 .hero-slides::-webkit-scrollbar { display: none; }
 .hero-slides > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .hero-slides:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-card); }
 .hero-pause[hidden] { display: none; }
 /* the controls lie inside the banner: the nav covers the carousel and lets clicks through; the arrows sit at the sides (wide only, vertically centred), pause and dots in one glass pill at the bottom centre (the dark scrim and white marks of the cover) */
-.hero-carousel { position: relative; }
 .hero-controls { position: absolute; inset: 0; pointer-events: none; }
 .hero-controls > * { pointer-events: auto; }
 .hero-controls > a.btn { display: none; position: absolute; top: 50%; translate: 0 -50%; width: calc(var(--s5) + var(--s2)); height: calc(var(--s5) + var(--s2)); min-height: 0; padding: 0; border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
@@ -146,7 +143,6 @@
 .media-split .media-pill { position: relative; }
 .media-pill > .media-title { margin: 0; font-size: var(--text-s); font-weight: 620; }
 .media-pill > .media-meta { gap: var(--s2); }
-.media-meta .menu-wrap { flex: none; }
 .media-heart [aria-pressed="true"] { color: var(--cat-3); }
 .media-heart [aria-pressed="true"] .icon { fill: currentColor; }
 @media (min-width: 900px) and (hover: hover) {
