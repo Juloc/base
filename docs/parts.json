@@ -1360,6 +1360,11 @@
       "states": [],
       "members": [
         {
+          "name": "Action",
+          "type": "IComponent",
+          "access": "init"
+        },
+        {
           "name": "Flush",
           "type": "bool",
           "access": "init"

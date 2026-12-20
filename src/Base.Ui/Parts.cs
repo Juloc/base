@@ -242,6 +242,10 @@ public sealed class EmptyState(string icon, string titleKey, string? textKey = n
 public sealed class Card(string? titleKey, params IComponent[] children) : IComponent
 {
     public bool Flush { get; init; }
+
+    /// <summary>A part written beside the title, at the end of the card's head (a button or a link). Only with a title; the title and the action then stand in one <c>div.card-head</c> (the class the page cards use). Without it the markup is as it was.</summary>
+    public IComponent? Action { get; init; }
+
     public CardVariant? Variant { get; init; }
 
     /// <summary>On a page of the layout <c>columns</c> (a grid): the card takes the whole row (decision 425).</summary>
@@ -259,7 +263,12 @@ public sealed class Card(string? titleKey, params IComponent[] children) : IComp
         if (Wide) h.Class("wide"u8);
         if (Tall) h.Class("tall"u8);
         if (Variant is { } v) h.Class(Look.CardClasses[(int)v]);
-        if (titleKey is not null) { h.Open(Tag.H2); h.Class("ct"u8); h.T(titleKey); h.Close(Tag.H2); }
+        if (titleKey is not null)
+        {
+            if (Action is not null) { h.Open(Tag.Div); h.Class("card-head"u8); }
+            h.Open(Tag.H2); h.Class("ct"u8); h.T(titleKey); h.Close(Tag.H2);
+            if (Action is { } a) { a.Write(ref h); h.Close(Tag.Div); }
+        }
         foreach (var c in children) c.Write(ref h);
         h.Close(Tag.Section);
     }
