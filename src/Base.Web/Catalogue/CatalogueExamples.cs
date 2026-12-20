@@ -359,6 +359,24 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "State tiles and a row of panels", "More than four number boxes (NumberStrip.Many) are tiles of equal height in a grid that fits as many as it can in one row and two columns on a phone; a box may have a tag (a Badge or a StateTag), a second line and a selected state (a link to the chosen filter says aria-current). PanelRow puts panels with weights side by side (2 next to 1), equal in height, stacked on a phone; no script.", typeof(NumberBox), typeof(NumberStrip), typeof(PanelRow))]
+    private static IComponent StateTilesExample()
+    {
+        // show
+        var tiles = new NumberStrip("number.strip",
+            new NumberBox(Ic.List, 17, "catalog.nav.all", "/base/catalog") { Selected = true, Sub = "2 added today" },
+            new NumberBox(Ic.Clock, 12, "catalog.nav.open", "/base/catalog?open=1") { Badge = new StateTag("waiting") },
+            new NumberBox(Ic.Check, 5, "catalog.nav.done", "/base/catalog?done=1") { Badge = new StateTag("ok") },
+            new NumberBox(Ic.Down, "1.3 GB", "catalog.nav.size") { Sub = "of 20 GB" },
+            new NumberBox(Ic.Clock, 3, "catalog.nav.open") { Badge = new StateTag("warn") },
+            new NumberBox(Ic.Check, 0, "catalog.nav.done")) { Many = true };
+        // two panels: the first twice as wide as the second, as high as the row
+        return new El(Tag.Div, tiles, new PanelRow(
+            (2, new Card("catalog.nav.open", new El(Tag.P, new Text("Two parts of the width.")))),
+            (1, new Card("catalog.nav.done", new El(Tag.P, new Text("One part.")))))).Class("stack");
+        // end
+    }
+
     [Example("Lists", "List with an add row and a delete row", "A list in a card: rows with a round tile (dot), a title (rn), a second line (rm) and a tag at the right, also on a phone; the entry that makes a new row is a normal row with an arrow (addrow), not a coloured link. The dangerous one is a card of its own in soft red (delrow).", typeof(Card), typeof(Icon), typeof(AddRow), typeof(DeleteRow), typeof(RowList))]
     private static IComponent AiryListExample()
     {
