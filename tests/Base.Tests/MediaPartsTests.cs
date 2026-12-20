@@ -241,6 +241,22 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void The_availability_mark_and_the_heart_share_one_strip_so_they_cannot_overlap()
+    {
+        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, Heart = new MediaHeart("/like", false) });
+        var strip = html.IndexOf("class=\"media-corner\"", StringComparison.Ordinal);
+        Assert.True(strip >= 0);
+        Assert.Equal(1, Count(html, "class=\"media-corner\""));
+        Assert.InRange(html.IndexOf("class=\"media-mark\"", StringComparison.Ordinal), strip + 1, html.Length);
+        Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) > html.IndexOf("class=\"media-mark\"", StringComparison.Ordinal));
+        Assert.DoesNotContain("media-corner", Render(new MediaCard("T", "/m")));
+        // neither is placed by itself on the cover: only the strip is, with the kit's gap between them
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
+        Assert.Matches(@"\.media-corner \{[^}]*display: flex;[^}]*gap: var\(--s1\)", css);
+    }
+
+    [Fact]
     public void A_hero_writes_more_buttons_after_the_second()
     {
         var html = Render(new MediaHero("T", "x") { Primary = new LinkButton("/a", "t.go", true), Secondary = new LinkButton("/b", "t.go", ButtonKind.Neutral), More = [new LinkButton("/c", "t.go", ButtonKind.Quiet), new LinkButton("/d", "t.go", ButtonKind.Quiet)] });

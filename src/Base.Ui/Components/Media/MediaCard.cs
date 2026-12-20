@@ -100,13 +100,19 @@ public sealed class MediaCard(string title, string href) : IComponent
             h.Close(Tag.Div);
         }
         if (CoverHref is not null) { h.Open(Tag.A); h.Class("media-cover"u8); h.Set(Attr.Href, CoverHref); h.AttrT(Attr.AriaLabel, CoverKey, ("title", title)); h.Close(Tag.A); }
-        if (Availability != MediaAvailability.None) WriteMark(ref h);
         if (SelectName is not null)
         {
             h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
             h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
         }
-        if (Heart is { } heart) WriteHeart(ref h, heart);
+        if (Availability != MediaAvailability.None || Heart is not null)
+        {
+            // the mark and the heart share one strip at the top of the cover (flex with the kit's gap), so they can never overlap: the mark gives way
+            h.Open(Tag.Div); h.Class("media-corner"u8);
+            if (Availability != MediaAvailability.None) WriteMark(ref h);
+            if (Heart is { } heart) WriteHeart(ref h, heart);
+            h.Close(Tag.Div);
+        }
         h.Close(Tag.Div);
     }
 

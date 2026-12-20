@@ -2137,9 +2137,10 @@ b-menu { display: contents; }
 .media-kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-kind .icon { flex: none; width: 1.15em; height: 1.15em; }
 .media-meta .menu-wrap { position: relative; z-index: 2; }
-.media-pic > :is(.media-heart, input) { position: absolute; z-index: 2; top: var(--s2); margin: 0; }
-.media-pic > .media-heart { inset-inline-end: var(--s2); }
-.media-pic > input { inset-inline-start: var(--s2); opacity: 0; }
+.media-pic > input { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); margin: 0; opacity: 0; }
+/* the top strip of the cover: the availability mark at the start, the heart at the end, in one flex row with the kit's gap, so they never overlap; the mark clips its words first (its icon stays) */
+.media-corner { position: absolute; z-index: 2; top: var(--s2); inset-inline: var(--s2); display: flex; align-items: flex-start; gap: var(--s1); pointer-events: none; }
+.media-corner > .media-heart { margin: 0; margin-inline-start: auto; flex: none; pointer-events: auto; }
 .media-card:is(:hover, :focus-within, .selecting) .media-pic > input, .media-pic > input:checked { opacity: 1; }
 
 /* the rank: the large number beside the picture */
@@ -2195,7 +2196,7 @@ b-menu { display: contents; }
 @keyframes hero-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* the availability mark on a cover (a kit badge) and the two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
-.media-pic > .media-mark { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); pointer-events: none; }
+.media-corner > .media-mark { flex: 0 1 auto; min-width: var(--s5); overflow: hidden; white-space: nowrap; }
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-split .media-body { gap: var(--s2); }
