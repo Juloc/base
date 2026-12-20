@@ -7217,7 +7217,7 @@
     {
       "name": "MediaRow",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…",
+      "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…",
       "ids": [
         "media-row"
       ],
@@ -7226,7 +7226,7 @@
           "id": "media-row",
           "title": "Media row",
           "group": "Media",
-          "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…"
+          "purpose": "A title (22 px), at the right the link \"See all\" and, with script, two round arrow buttons that scroll the row by a page (without script they are not shown and…"
         }
       ],
       "variants": [],

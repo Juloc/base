@@ -153,3 +153,10 @@
   .media-corner > .media-heart { opacity: 0; }
   .media-card:is(:hover, :focus-within) .media-corner > .media-heart, .media-corner > .media-heart:has([aria-pressed="true"]) { opacity: 1; }
 }
+
+/* the head of a row: the title at its size (22 px, 660), at the right the link (13 px, 600) and two round arrows that scroll the row (shown by MediaRow.js only) */
+.media-row > .cluster > h2 { margin: 0; font: 660 1.375rem/1.2 var(--font-head); }
+.media-row-tools { flex-wrap: nowrap; gap: var(--s1); }
+.media-row-tools > a { font-weight: 600; font-size: var(--text-s); }
+.media-arrow { width: var(--s6); height: var(--s6); min-height: 0; padding: 0; border-radius: 50%; }
+.media-arrow[hidden] { display: none; }

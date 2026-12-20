@@ -2,7 +2,7 @@ namespace Base.Ui;
 
 /// <summary>
 /// A row of <see cref="MediaCard"/>s under a title, with a link at the right ("See all"). The cards are ONE row that scrolls sideways at every width (the kit's <c>swipe</c>, with its soft edge): a category never becomes two rows.
-/// The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
+/// At the right of the title stand the link and, with script, two round arrow buttons that scroll the row by a page (<c>MediaRow.js</c>; without script the row scrolls by hand and the buttons are not shown). The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
 /// </summary>
 public sealed class MediaRow(params MediaCard[] cards) : IComponent
 {
@@ -21,7 +21,10 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         {
             h.Open(Tag.Div); h.Class("cluster"u8); h.Class("between"u8);
             h.Open(Tag.H2); h.Class("ct"u8); if (TitleKey is not null) h.T(TitleKey); else if (Title is not null) h.Text(Title); h.Close(Tag.H2);
+            h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-row-tools"u8);
             if (AllHref is not null) new LinkButton(AllHref, AllKey, ButtonKind.Quiet) { IconName = Ic.Right, Mini = true }.Write(ref h);
+            if (!Wrap) { h.Use("c/MediaRow.js"); WriteArrow(ref h, "media.row.previous", Ic.Left, "-1"); WriteArrow(ref h, "media.row.next", Ic.Right, "1"); }
+            h.Close(Tag.Div);
             h.Close(Tag.Div);
         }
         if (!Wrap) h.Use("c/Swipe.js");
@@ -31,7 +34,17 @@ public sealed class MediaRow(params MediaCard[] cards) : IComponent
         h.Close(Tag.Ul);
         if (!Wrap) { h.Open(Tag.BSwipe); h.Close(Tag.BSwipe); }
         h.Close(Tag.Div);
+        if (!Wrap) { h.Open(Tag.BRowScroll); h.Close(Tag.BRowScroll); }
         h.Close(Tag.Section);
+    }
+
+    // a round button that scrolls the row by a page; hidden until the script is there (without script the row scrolls by hand)
+    private static void WriteArrow(ref Html h, string key, string icon, string step)
+    {
+        h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: true, wide: false); h.Class("media-arrow"u8); h.Set(Attr.Type, "button"); h.Flag(Attr.Hidden);
+        h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key); h.Set(Attr.Data("step"), step);
+        Icon.Write(ref h, icon);
+        h.Close(Tag.Button);
     }
 }
 

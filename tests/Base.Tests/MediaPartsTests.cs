@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -357,6 +357,24 @@ public class MediaPartsTests
         Assert.Contains(".media-wrap > .media-list { --cols: 2; }", css);           // a grid never shows half a card
         Assert.Contains(".media-list > li { flex: 0 0 calc((100cqw", css);
         Assert.Contains(".media-meta .menu-wrap { flex: none; }", css);             // the menu never squeezes the words
+    }
+
+    [Fact]
+    public void A_row_head_has_the_link_and_two_arrows_that_script_shows_and_a_grid_has_none()
+    {
+        var html = Render(new MediaRow(new MediaCard("A", "/a")) { Title = "Continue", AllHref = "/all" });
+        Assert.Equal(2, Count(html, "media-arrow"));
+        Assert.Equal(2, Count(html, " hidden"));                                    // without script they stay hidden: the row scrolls by hand
+        Assert.Contains("aria-label=\"Previous cards\"", html);
+        Assert.Contains("data-step=\"-1\"", html);
+        Assert.Contains("data-step=\"1\"", html);
+        Assert.Contains("<b-rowscroll>", html);
+        Assert.True(html.IndexOf("href=\"/all\"", StringComparison.Ordinal) < html.IndexOf("media-arrow", StringComparison.Ordinal));
+        var grid = Render(new MediaRow(new MediaCard("A", "/a")) { Title = "All", Wrap = true });
+        Assert.DoesNotContain("media-arrow", grid);
+        Assert.DoesNotContain("b-rowscroll", grid);
+        var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaRow.js"));
+        Assert.Contains("calm.matches ? 'auto' : 'smooth'", js);
     }
 
     [Fact]
