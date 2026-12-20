@@ -4657,7 +4657,7 @@ button.area-item { width: 100%; border: 0; background: none; cursor: pointer; te
 button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; width: 16px; height: 16px; padding: 0 var(--s2); color: var(--text-2); }     /* as wide as the icon tile of a row, so the words share one edge (A5) */
 .area-list form { display: block; margin-top: var(--s2); }
 @media (min-width: 900px) {
-  .shell-head > :not(.head-bell), .shell-head.has-back .shell-title { display: none; }
+  .shell-head > :not(.head-bell, .menu), .shell-head.has-back .shell-title { display: none; }
 }
 /* ---- part: Styles/legacy-late-5.css ---- */
 
