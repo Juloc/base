@@ -56,7 +56,7 @@ public partial class ShellTests
     public async Task The_action_bar_of_a_page_stands_in_the_top_bar_with_one_main_action()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { ActionsDock = false });
         await using var _ = kit;
         await kit.SeedItemsAsync(member.Id, 2);
 
@@ -71,7 +71,7 @@ public partial class ShellTests
     public async Task A_bar_in_pill_mode_is_written_in_the_top_bar_and_the_other_actions_are_behind_the_three_dots()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);
-        var (kit, member, _) = await StartAsync(db);
+        var (kit, member, _) = await StartAsync(db, o => o with { ActionsDock = false });
         await using var _ = kit;
         await kit.SeedItemsAsync(member.Id, 2);
 
