@@ -33,15 +33,11 @@
 /* the rank: the large number beside the picture */
 .media-rank { align-self: flex-end; flex: none; color: var(--text-3); font: 800 var(--text-xl)/1 var(--font-head); font-variant-numeric: tabular-nums; }
 
-/* a row of cards: sideways on a phone, wrapping from 600 px like the chips; padding keeps the plates' shadows inside the scroller */
+/* a row of cards: one row that scrolls sideways at every width; padding keeps the plates' shadows inside the scroller */
 .media-list, .media-rank-list { margin: 0; padding: 0; list-style: none; }
 .media-scroll { padding-block: var(--s2); }
 .media-scroll > .media-list { display: flex; flex-wrap: nowrap; gap: var(--s3); }
 .media-list > li { flex: 0 0 var(--media-w); min-width: 0; }
-@media (min-width: 600px) {
-  .media-scroll { overflow: visible; -webkit-mask-image: none; mask-image: none; }
-  .media-scroll > .media-list { flex-wrap: wrap; }
-}
 
 /* the ranks: number, small poster, title and kind in a line; two columns from 900 px */
 .media-ranks > .media-rank-list { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
@@ -51,11 +47,12 @@
 .media-rank-list .media-rank { align-self: center; min-width: 2ch; text-align: end; }
 @media (min-width: 900px) { .media-ranks > .media-rank-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* the banner: the kit's plate with the text and the backdrop beside it (above it on a phone) */
-.media-hero { display: grid; gap: var(--s4); align-items: center; }
-.media-hero .media-pic { border-radius: var(--r-l); }
-.media-hero .media-pic::after { border-radius: var(--r-l); }
-@media (min-width: 900px) { .media-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .media-hero .media-pic { order: 2; } }
+/* the banner: the kit's card; with a picture it is the background behind the words, darkened by the kit's cover scrim, the words white on it in both schemes */
+.media-hero { position: relative; overflow: hidden; isolation: isolate; }
+.media-hero.has-image { --text: var(--on-scrim); --text-2: var(--on-scrim); color: var(--on-scrim); }
+.media-hero > .media-bg { position: absolute; inset: 0; z-index: -2; }
+.media-hero > .media-bg > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.media-hero.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--scrim-cover); }
 
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
 .row > .media-pic { flex: 0 0 calc(var(--media-w) / 2); border-radius: var(--r-m); }
@@ -71,6 +68,7 @@
 .hero-slides::-webkit-scrollbar { display: none; }
 .hero-slides > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .hero-slides:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-card); }
+.hero-pause[hidden] { display: none; }
 .hero-controls { display: flex; align-items: center; justify-content: center; gap: var(--s2); }
 .hero-dots { display: flex; margin: 0; padding: 0; list-style: none; }
 .hero-dot { display: grid; place-items: center; width: var(--touch); height: var(--touch); }
@@ -82,8 +80,14 @@
 .hero-carousel.playing .hero-dot[aria-current="true"]::after { display: block; width: var(--s5); animation: hero-fill var(--hero-interval) linear forwards; }
 @keyframes hero-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-/* the availability mark on a cover (a kit badge) and the two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
-.media-corner > .media-mark { flex: 0 1 auto; min-width: var(--s5); overflow: hidden; white-space: nowrap; }
+/* the availability on a cover: the green dot ("in the library"), a round icon mark (downloading, requested, not there) and the large plus of a requestable title; all named for a screen reader. The two-part card: the cover is a plate and a link of its own, under it a pill (the kit's card) with the title and the kind line, the title the link to the details */
+.media-corner > .media-mark { flex: none; display: grid; place-items: center; width: var(--s5); height: var(--s5); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.media-corner > .media-mark.have { width: var(--s2); height: var(--s2); margin: var(--s1); background: var(--ok); }
+.media-corner > .media-mark .icon { width: var(--s3); height: var(--s3); }
+.media-pic > .media-plus { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; }
+.media-plus > span { display: grid; place-items: center; width: var(--s7); height: var(--s7); border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.media-plus .icon { width: var(--s5); height: var(--s5); }
+.media-kind > .media-lang { flex: none; overflow: visible; }
 .media-cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .media-cover:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 .media-split .media-body { gap: var(--s2); }

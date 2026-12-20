@@ -228,32 +228,67 @@ public class MediaPartsTests
         Assert.Contains("href=\"/play/1\" aria-label=\"Play Harbour &lt;b&gt;\"", html);
         Assert.Contains("href=\"/details/1\"", html);
         Assert.Contains("media-pill card", html);
-        Assert.Contains("Series \u00b7 2024 \u00b7 DE", html);
-        Assert.Contains("class=\"media-mark\"", html);
-        Assert.Contains("Downloading", html);
+        Assert.Contains("Series \u00b7 2024</span><span class=\"media-lang\">\u00b7 DE</span>", html);
+        Assert.Contains("media-mark busy", html);
+        Assert.Contains("aria-label=\"Downloading\"", html);
         Assert.DoesNotContain("style=", html);
         var plain = Render(new MediaCard("T", "/m"));
         Assert.DoesNotContain("media-cover", plain);
         Assert.DoesNotContain("media-mark", plain);
         Assert.DoesNotContain("media-pill", plain);
-        foreach (var a in Enum.GetValues<MediaAvailability>().Where(a => a != MediaAvailability.None)) Assert.Contains("media-mark", Render(new MediaCard("T", "/m") { Availability = a }));
+        var have = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have });
+        Assert.Contains("media-mark have", have);
+        Assert.Contains("aria-label=\"In library\"", have);
+        Assert.DoesNotContain("<svg", have[have.IndexOf("media-mark", StringComparison.Ordinal)..]);     // the green dot has no word and no icon
+        var plus = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Requestable });
+        Assert.Contains("class=\"media-plus\"", plus);
+        Assert.Contains("aria-label=\"Request\"", plus);
+        Assert.DoesNotContain("media-mark", plus);
+        foreach (var a in new[] { MediaAvailability.Requested, MediaAvailability.Missing }) Assert.Contains("media-mark", Render(new MediaCard("T", "/m") { Availability = a }));
+        Assert.DoesNotContain("media-lang", Render(new MediaCard("T", "/m") { Kind = "Film" }));
         Assert.Throws<InvalidOperationException>(() => Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, SelectName = "p" }));
     }
 
     [Fact]
     public void The_availability_mark_and_the_heart_share_one_strip_so_they_cannot_overlap()
     {
-        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Have, Heart = new MediaHeart("/like", false) });
+        var html = Render(new MediaCard("T", "/m") { Availability = MediaAvailability.Downloading, Heart = new MediaHeart("/like", false) });
         var strip = html.IndexOf("class=\"media-corner\"", StringComparison.Ordinal);
         Assert.True(strip >= 0);
         Assert.Equal(1, Count(html, "class=\"media-corner\""));
-        Assert.InRange(html.IndexOf("class=\"media-mark\"", StringComparison.Ordinal), strip + 1, html.Length);
-        Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) > html.IndexOf("class=\"media-mark\"", StringComparison.Ordinal));
+        Assert.InRange(html.IndexOf("class=\"media-mark ", StringComparison.Ordinal), strip + 1, html.Length);
+        Assert.True(html.IndexOf("media-heart", StringComparison.Ordinal) > html.IndexOf("class=\"media-mark ", StringComparison.Ordinal));
         Assert.DoesNotContain("media-corner", Render(new MediaCard("T", "/m")));
         // neither is placed by itself on the cover: only the strip is, with the kit's gap between them
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.DoesNotMatch(@"\.media-pic > [^{]*\.media-(heart|mark)[^{]*\{[^}]*position: absolute", css);
         Assert.Matches(@"\.media-corner \{[^}]*display: flex;[^}]*gap: var\(--s1\)", css);
+    }
+
+    [Fact]
+    public void A_hero_with_a_picture_has_it_behind_the_words_and_one_without_is_the_plain_card()
+    {
+        var with = Render(new MediaHero("T", "x") { Image = "/b.jpg" });
+        Assert.Contains("media-hero has-image", with);
+        Assert.Contains("class=\"media-bg\" aria-hidden=\"true\"", with);
+        Assert.True(with.IndexOf("media-bg", StringComparison.Ordinal) < with.IndexOf("<h2", StringComparison.Ordinal));
+        var without = Render(new MediaHero("T", "x"));
+        Assert.DoesNotContain("has-image", without);
+        Assert.DoesNotContain("media-bg", without);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("background: var(--scrim-cover)", css);
+    }
+
+    [Fact]
+    public void The_row_is_one_row_at_every_width_and_every_meter_width_the_parts_write_has_its_rule_in_the_kit()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.DoesNotContain("flex-wrap: wrap", css);
+        Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
+        var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        for (var n = 0; n <= 100; n++) Assert.Contains(".meter-w-" + n + " { width: " + n + "%; }", kit);
+        Assert.Contains(".mfill { height: 100%;", kit);
+        foreach (var v in new[] { 24, 50, 100 }) Assert.Contains("mfill meter-w-" + v + "\"", Render(new Meter(v, 100) { Bare = true, LabelKey = "media.progress" }));
     }
 
     [Fact]

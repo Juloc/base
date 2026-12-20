@@ -29,7 +29,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media card with availability", "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available. A card with CoverHref has the two-part form the owner chose: the cover is a plate and a link of its own (a tap plays or requests) and under it a separate pill (the kit's card) with the title and \"kind · year · language\", whose title leads to the details. Heart and menu stay separate controls. The kind icons are book, manga and light novel.", typeof(MediaCard), typeof(MediaAvailability))]
+    [Example("Media", "Media card with availability", "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large plus in the middle of the cover for a requestable title; each is named for a screen reader. Mark and heart share one strip with the kit gap, so they never overlap. The kind line keeps the language when the card is narrow (the kind and the year give way first). A card with CoverHref has the two-part form the owner chose: the cover is a plate and a link of its own (a tap plays or requests) and under it a separate pill (the kit's card) with the title and \"kind · year · language\", whose title leads to the details. Heart and menu stay separate controls. The kind icons are book, manga and light novel.", typeof(MediaCard), typeof(MediaAvailability))]
     private static IComponent MediaAvailabilityExample()
     {
         // show
@@ -43,7 +43,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap like the chips.", typeof(MediaRow))]
+    [Example("Media", "Media row", "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge); a category never becomes two rows.", typeof(MediaRow))]
     private static IComponent MediaRowExample()
     {
         // show
@@ -64,12 +64,13 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media hero", "The banner of a page: the kit's plate with title, a short text and a main and a second button, and the backdrop beside it (above it on a phone), a raised plate like a poster. The words never lie on the picture.", typeof(MediaHero))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none.", typeof(MediaHero))]
     private static IComponent MediaHeroExample()
     {
         // show
         return new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
         {
+            Image = "/icon.svg",
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
             More = [new LinkButton("/base/catalog", "catalog.media.preview", ButtonKind.Quiet)],
@@ -127,12 +128,12 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8): then, with script and unless less motion is asked, the next slide comes after that time, a pause button shows and the current dot fills while it waits.", typeof(HeroCarousel))]
+    [Example("Media", "Hero carousel", "Several media heroes side by side in a scroller that snaps to a slide: a swipe or the arrow keys on the focused scroller move it, and the arrows and dots are plain links to the slides, so every slide is reachable without script. With script they scroll the scroller only and the current dot is marked. Smooth only when the person has not asked for less motion; nothing advances by itself unless Seconds is set (here 8; switch it on with Seconds, 3 to 60): then, with script and unless the person asked for less motion, the next slide comes after that time, a pause button shows beside the arrows and the current dot fills while it waits. Without Seconds nothing advances and no pause button is written.", typeof(HeroCarousel))]
     private static IComponent HeroCarouselExample()
     {
         // show
         return new HeroCarousel("catalog-hero",
-            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) },
+            new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running.") { Image = "/icon.svg", Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" }, Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) },
             new MediaHero("Paper Lanterns", "Two sisters carry the lights of a festival along a coast that is slowly leaving them.") { Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" } },
             new MediaHero("Signal Fires", "A small game about keeping a chain of beacons alight through one long night.") { Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral) }) { Seconds = 8 };
         // end

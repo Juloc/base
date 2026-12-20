@@ -6586,7 +6586,7 @@
     {
       "name": "MediaAvailability",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available.",
+      "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…",
       "ids": [
         "media-card-with-availability"
       ],
@@ -6595,7 +6595,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available."
+          "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
         }
       ],
       "variants": [
@@ -6635,7 +6635,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The mark on the cover (a kit badge): in the library, downloading, requested, requestable, not available."
+          "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
         }
       ],
       "variants": [
@@ -6791,7 +6791,7 @@
     {
       "name": "MediaHero",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The banner of a page: the kit's plate with title, a short text and a main and a second button, and the backdrop beside it (above it on a phone), a raised plate…",
+      "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary).",
       "ids": [
         "media-hero"
       ],
@@ -6800,7 +6800,7 @@
           "id": "media-hero",
           "title": "Media hero",
           "group": "Media",
-          "purpose": "The banner of a page: the kit's plate with title, a short text and a main and a second button, and the backdrop beside it (above it on a phone), a raised plate…"
+          "purpose": "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary)."
         }
       ],
       "variants": [],
@@ -6950,7 +6950,7 @@
     {
       "name": "MediaRow",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap…",
+      "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…",
       "ids": [
         "media-row"
       ],
@@ -6959,7 +6959,7 @@
           "id": "media-row",
           "title": "Media row",
           "group": "Media",
-          "purpose": "A title, the link \"See all\" at the right and a row of cards: on a phone the cards scroll sideways (the kit's swipe, with its soft edge), from 600 px they wrap…"
+          "purpose": "A title, the link \"See all\" at the right and a row of cards: the cards are ONE row that scrolls sideways at every width (the kit's swipe, with its soft edge);…"
         }
       ],
       "variants": [],

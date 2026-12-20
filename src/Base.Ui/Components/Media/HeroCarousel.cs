@@ -8,7 +8,7 @@ namespace Base.Ui;
 /// <param name="id">The id of the carousel (1 to 40 characters of a-z, 0-9, dash, underscore); the slides are <c>id-1</c>, <c>id-2</c> and so on.</param>
 public sealed class HeroCarousel(string id, params MediaHero[] slides) : IComponent
 {
-    /// <summary>Seconds on each slide before the next one comes by itself (3 to 60); 0, the default, advances nothing. Only with script and only unless the person prefers less motion: then a pause button shows and the current dot fills while it waits.</summary>
+    /// <summary>Switch it on with <c>new HeroCarousel(id, slides) { Seconds = 8 }</c>. Seconds on each slide before the next one comes by itself (3 to 60); 0, the default, advances nothing. Only with script and only unless the person prefers less motion: then a pause button shows and the current dot fills while it waits.</summary>
     public int Seconds { get; init; }
 
     public void Write(ref Html h)

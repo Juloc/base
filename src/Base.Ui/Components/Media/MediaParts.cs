@@ -1,7 +1,7 @@
 namespace Base.Ui;
 
 /// <summary>
-/// A row of <see cref="MediaCard"/>s under a title, with a link at the right ("See all"). On a phone the cards scroll sideways (the kit's <c>swipe</c>, with its soft edge); from 600 px they wrap like the chips do.
+/// A row of <see cref="MediaCard"/>s under a title, with a link at the right ("See all"). The cards are ONE row that scrolls sideways at every width (the kit's <c>swipe</c>, with its soft edge): a category never becomes two rows.
 /// The title is optional (a row without one is only the cards); it is words of the data (<see cref="Title"/>) or a text key (<see cref="TitleKey"/>); <see cref="AllHref"/> is the link, its words are <c>media.all</c> unless <see cref="AllKey"/> says otherwise.
 /// </summary>
 public sealed class MediaRow(params MediaCard[] cards) : IComponent
@@ -75,8 +75,8 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
 }
 
 /// <summary>
-/// The banner of a page: a plate (the kit's card) with the title, a short text and buttons (the first the main one, the others secondary), and the backdrop picture beside it (above it on a phone). The picture is a raised plate like a poster,
-/// never under the text, so the words keep the page's own contrast in light and dark. Words of the data (title, text) are written escaped.
+/// The banner of a page: the kit's card with the title, a short text and buttons (the first the main one, the others secondary). With <see cref="Image"/> the picture is the banner's background behind the words (the kit's <c>--scrim-cover</c> darkens it so the words,
+/// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -89,11 +89,13 @@ public sealed class MediaHero(string title, string text) : IComponent
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8);
-        h.Open(Tag.Div); h.Class("media-pic"u8); h.Class("backdrop"u8);
-        if (Image is not null) { h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img); }
-        else Icon.Write(ref h, Ic.Video, "l");
-        h.Close(Tag.Div);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8);
+        if (Image is not null)
+        {
+            h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
+            h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
+            h.Close(Tag.Div);
+        }
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
         h.Open(Tag.P); h.Text(text); h.Close(Tag.P);

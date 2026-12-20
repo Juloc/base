@@ -18,7 +18,7 @@ public enum MediaAvailability { None, Have, Downloading, Requested, Requestable,
 /// and the "..." menu. The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
 /// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S1 E7, 12 min left") and <see cref="Progress"/> (whole percent) a bar under it; <see cref="Heart"/> adds the heart toggle at the top right;
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the picture (a top ten).
-/// <see cref="Availability"/> puts a mark on the cover (in the library, downloading, requested, requestable, not there). With <see cref="CoverHref"/> the card has the two-part form: the cover is a plate of its own and its own link (a tap plays or requests)
+/// <see cref="Availability"/> puts a mark on the cover (in the library: a small green dot; downloading, requested, not there: a round icon mark; requestable: a large plus in the middle of the cover; each named for a screen reader). With <see cref="CoverHref"/> the card has the two-part form: the cover is a plate of its own and its own link (a tap plays or requests)
 /// and under it stands a separate pill (the kit's card) with the title and "kind · year · language", whose title is the link to the details; heart, check box and menu stay separate controls. A card with a mark cannot also have a check box.
 /// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year) are written escaped.
 /// </summary>
@@ -105,28 +105,38 @@ public sealed class MediaCard(string title, string href) : IComponent
             h.Open(Tag.Input); h.Set(Attr.Type, "checkbox"); h.Set(Attr.NameOf, SelectName); h.Set(Attr.Value, Value ?? ""); if (Selected) h.Flag(Attr.Checked);
             h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
         }
-        if (Availability != MediaAvailability.None || Heart is not null)
+        if (Availability == MediaAvailability.Requestable) WritePlus(ref h);
+        if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable) || Heart is not null)
         {
             // the mark and the heart share one strip at the top of the cover (flex with the kit's gap), so they can never overlap: the mark gives way
             h.Open(Tag.Div); h.Class("media-corner"u8);
-            if (Availability != MediaAvailability.None) WriteMark(ref h);
+            if (Availability is not (MediaAvailability.None or MediaAvailability.Requestable)) WriteMark(ref h);
             if (Heart is { } heart) WriteHeart(ref h, heart);
             h.Close(Tag.Div);
         }
         h.Close(Tag.Div);
     }
 
+    /// <summary>The mark of an availability on the strip of the cover: a small green dot for "in the library" (no word), a round icon mark for downloading, requested and not there; each with its name for a screen reader. "Requestable" has no mark here: its large plus stands in the middle of the cover.</summary>
     private void WriteMark(ref Html h)
     {
-        h.Open(Tag.Span); h.Class("media-mark"u8);
-        (Availability switch
+        var (cls, icon, key) = Availability switch
         {
-            MediaAvailability.Have => Badge.Ok("media.avail.have"),
-            MediaAvailability.Downloading => Badge.Wait("media.avail.downloading"),
-            MediaAvailability.Requested => Badge.Info("media.avail.requested"),
-            MediaAvailability.Requestable => Badge.Neutral("media.avail.requestable"),
-            _ => Badge.No("media.avail.missing"),
-        }).Write(ref h);
+            MediaAvailability.Have => ("have", null, "media.avail.have"),
+            MediaAvailability.Downloading => ("busy", "download", "media.avail.downloading"),
+            MediaAvailability.Requested => ("asked", Ic.Clock, "media.avail.requested"),
+            _ => ("gone", Ic.X, "media.avail.missing"),
+        };
+        h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key);
+        if (icon is not null) Icon.Write(ref h, icon);
+        h.Close(Tag.Span);
+    }
+
+    /// <summary>The large plus in the middle of the cover of a requestable title: decoration over the cover (the cover link, when there is one, is what is tapped), named for a screen reader.</summary>
+    private static void WritePlus(ref Html h)
+    {
+        h.Open(Tag.Span); h.Class("media-plus"u8); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, "media.avail.requestable");
+        h.Open(Tag.Span); Icon.Write(ref h, Ic.Plus); h.Close(Tag.Span);
         h.Close(Tag.Span);
     }
 
@@ -149,7 +159,9 @@ public sealed class MediaCard(string title, string href) : IComponent
         h.Open(Tag.Div); h.Class("media-meta"u8);
         h.Open(Tag.Span); h.Class("media-kind"u8);
         if (Kind is not null || Year is not null || Language is not null) Icon.Write(ref h, KindIcon);
-        h.Open(Tag.Span); h.Text(string.Join(" \u00b7 ", new[] { Kind, Year, Language }.Where(x => x is not null)!)); h.Close(Tag.Span);
+        // the language is a span of its own that never shrinks: on a narrow card the kind and the year give way first
+        h.Open(Tag.Span); h.Text(string.Join(" \u00b7 ", new[] { Kind, Year }.Where(x => x is not null)!)); h.Close(Tag.Span);
+        if (Language is not null) { h.Open(Tag.Span); h.Class("media-lang"u8); h.Text((Kind is not null || Year is not null ? "\u00b7 " : "") + Language); h.Close(Tag.Span); }
         h.Close(Tag.Span);
         if (MenuItems is { } items) new Menu("media.menu", items) { AlignStart = false }.Write(ref h);
         h.Close(Tag.Div);
