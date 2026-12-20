@@ -18,6 +18,7 @@ b-table { display: block; }
   /* plain rows until "Select" is pressed: the check column is not drawn, and (on a table, not on two-line rows) the title stands at the edge, as in 0.x */
   b-table.has-select:not(.selecting) :is(th, td).c-sel { display: none; }
   @container t-table (min-width: 640px) { b-table.has-select:not(.selecting) .table.rich :is(th, td).c-title { padding-left: var(--s4); --t-pad: 20px; } }
+  @container t-table (min-width: 640px) { b-table.t-explorer.has-select:not(.selecting) .table.rich th.c-title { padding-left: var(--s1); --t-lx: calc(var(--s4) - var(--s1)); } }     /* an explorer's header key: its label stands where the row's title stands (the cell's --s4) */
 }
 /* a phone row has two lines and shows its check column only while choosing; without script it is always chosen from, so the column is drawn */
 @container t-table (max-width: 639px) {
@@ -66,18 +67,19 @@ b-table { display: block; }
 .t-explorer .t-sort .icon { width: 14px; height: 14px; flex: none; opacity: 0.35; stroke-width: 2.2; }
 .t-explorer .t-sort:hover { color: var(--text); }
 .t-explorer .t-sort:hover .icon { opacity: 0.7; }
-.t-explorer th[aria-sort] .t-sort { color: var(--accent-ink); }
+.t-explorer th[aria-sort] .t-sort { color: inherit; }
 .t-explorer th[aria-sort] .t-sort .icon { opacity: 1; }
 .t-explorer th[aria-sort="ascending"] .t-sort .icon { rotate: 180deg; }
-.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 4px; }
+.t-explorer .t-sort:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--hl-r); }
 @container t-table (min-width: 640px) {
-  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s2); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
-  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-s); }
-  .t-explorer .table.rich th { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--set-in-fill-deep); box-shadow: var(--set-in); height: 40px; padding: 0 12px; font: 600 var(--text-xs)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); white-space: nowrap; user-select: none; }
+  .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
+  .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
+  .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--bg); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
+  .t-explorer .table.rich th { position: relative; height: 44px; padding: 0 12px; background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .table.rich th.c-title { width: 44%; }
-  .t-explorer .table.rich :is(th, td).c-sel { width: 40px; padding: 0 0 0 14px; }
+  .t-explorer .table.rich :is(th, td).c-sel { box-sizing: border-box; width: calc(26px + 2 * var(--s3)); padding: 0; }     /* the 26 px box is centred in the cell (a step each side) */
   .t-explorer .table.rich :is(th, td).c-act { width: 92px; padding: 0 8px 0 0; }
   .t-explorer .table.rich :is(th, td).c-active { width: 84px; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
@@ -86,13 +88,6 @@ b-table { display: block; }
   .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: var(--t-h); }
-  .t-explorer .table.rich th:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
-  .t-explorer .table.rich th:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; }
-  .t-explorer .table.rich tr.t-row:nth-child(even) > td { background: var(--surface-1); }
-  .t-explorer .table.rich tr.t-row:hover > td { background: var(--surface-2); }
-  .t-explorer .table.rich tr.t-row:is(.opened, .selected) > td { background: var(--accent-soft); }
-  .t-explorer .table.rich tr.t-row > td:first-child { border-radius: 10px 0 0 10px; }
-  .t-explorer .table.rich tr.t-row > td:last-child { border-radius: 0 10px 10px 0; }
   .t-explorer .table.rich tr.t-row.off > td { color: var(--text-3); }
   /* the check boxes are always there (the "Select" button is for a phone); the box is the kit's own set-in box with the accent raised when chosen */
   b-table.t-explorer.has-select :is(th, td).c-sel { display: table-cell; }
@@ -100,7 +95,7 @@ b-table { display: block; }
   .t-explorer .t-acts { gap: 2px; }
   .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
   .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
-  .t-explorer .t-more .menu-wrap > summary { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 8px; color: var(--text-3); }
+  .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: var(--hl-r); color: var(--text-3); }
   /* a grip at the end of a header cell, with script (Table.js): it shows when the pointer is on the header */
   .t-explorer .t-grip { position: absolute; top: 0; right: -6px; bottom: 0; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; }
   .t-explorer .t-grip::after { content: ""; position: absolute; top: 50%; left: 5px; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--text-3); opacity: 0; transition: opacity var(--dur) var(--ease); }
@@ -119,8 +114,6 @@ b-table { display: block; }
   .t-explorer .table-bar { padding: var(--s3) var(--s3) var(--s1); }
   .t-explorer .table-bar .list-bar { flex-basis: 100%; max-width: none; }
   .t-explorer .t-grip { display: none; }
-  .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
-  .t-explorer .table.rich tr.t-row:hover { background: var(--surface-1); }
   .t-explorer .table-foot { padding-inline: var(--s4); }
 }
 
@@ -182,7 +175,7 @@ b-table { display: block; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
 .t-explorer .t-more { display: inline-flex; }
-.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--r-s, 8px); color: var(--text-2); }
+.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--hl-r); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
 .t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
@@ -216,7 +209,7 @@ b-table { display: block; }
 @container t-table (max-width: 639px) {
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
   .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
-  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); margin: 0 var(--s2); padding-inline: var(--s2); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
+  .t-explorer .table.rich tr.t-row { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-top: 0; border-radius: var(--r-m); background: var(--key-fill); box-shadow: var(--raised); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; }
   .t-explorer .table.rich tr.t-row > td.c-sel { grid-area: 1 / 1; }
   .t-explorer .table.rich tr.t-row > td.c-title { grid-area: 1 / 3; }
   .t-explorer .table.rich tr.t-row > td.c-act, .t-explorer .table.rich tr.t-row .t-acts { display: contents; }
@@ -236,8 +229,52 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-group > td.c-act { flex: none; width: auto; }
   .t-explorer .table.rich tr.t-group > td.c-active { flex: none; width: auto; margin-left: var(--s2); }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
-  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: 36px; height: 36px; }
+  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 36px; height: 36px; }
 }
 /* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
 :root[data-scheme="dark"] .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; }
+
+/* ---------- Rows of an explorer table (owner, 19 Dec): CARDS, and one header look: a set-in strip with a raised key per label ----------
+ * Every row is ONE small RAISED card (--key-fill on --raised, carried by the row, never by a cell) with rounded ends and an even gap; the padding of the panel keeps the shadow from being clipped. The check box, the actions and the "⋮" are cells of the card.
+ * The header: a taller (48 px) SET-IN strip with bigger semibold labels, each label a small RAISED white key standing in it. */
+@container t-table (min-width: 640px) {
+  /* the fill of a card and of the strip is an inset shadow as wide as the row (--t-fill), under the edges of the material: Chromium paints the background of a table ROW square at its start and round at its end, a shadow follows the row's radius at both ends */
+  .t-explorer .table.rich tr.t-row { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
+  .t-explorer .table.rich tr.t-row:hover { --t-fill: var(--surface-1); }
+  .t-explorer .table.rich tr.t-row:is(.opened, .selected) { --t-fill: var(--accent-soft); }
+  .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover):has(.t-fold-in:checked) { --t-fill: var(--surface-1); }
+  .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
+  .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
+  .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
+  .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
+  .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
+  .t-explorer .table.rich :is(th, td).c-sel { padding: 0; }
+  .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px auto; }     /* the box is centred in its cell, header and rows alike (the 44 px target hangs 9 px over the 26 px box) */
+  /* the header: a raised white key per label, the small size of the one 3D effect; the key fills its column minus an even gap (the cell's 4 px each side), the label stands where the row's text stands below it (4 + 8 = the cell's 12 px), the sort arrow at the right inside the key */
+  .t-explorer .table.rich th { height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1)); }     /* --t-lx: the key's room before its label, so the label stands where a row's text stands (12 px in the cell) */
+  .t-explorer .table.rich th.c-title { padding-left: var(--s1); }
+  .t-explorer .table.rich th:first-child { padding-left: var(--s2); --t-lx: calc(var(--s4) - var(--s2)); }
+  .t-explorer .table.rich th:last-child { padding-right: var(--s2); }
+  .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
+  .t-explorer .t-hl:has(> .t-sort) { padding: 0; }
+  .t-explorer .t-hl > .t-sort { flex: 1 1 auto; justify-content: space-between; align-self: stretch; align-items: center; min-width: 0; padding: 0 var(--s2) 0 var(--t-lx); }
+  /* the select-all key stands over the row boxes: both are centred in the same column, the key keeps the even gap to the next key; the box is centred in the key */
+  .t-explorer .table.rich th.c-sel { padding: 0 var(--s1); }
+  .t-explorer .table.rich th.c-sel .t-hl { justify-content: center; padding: 0; }
+  .t-explorer .table.rich th.c-sel .t-check { margin: 0; }
+}
+@container t-table (max-width: 639px) {
+  .t-explorer .table.rich tbody { padding: var(--s2) var(--s3) var(--s1); }
+}
+@container t-table (max-width: 639px) {
+  .t-explorer .table.rich tr.t-row:hover { background: var(--surface-1); }
+  .t-explorer .table.rich tr.t-row:is(.opened, .selected) { background: var(--accent-soft); }
+}
+
+/* ---------- the explorer's look (owner, 19 Dec: the one table look) ----------
+ * On a wide screen there is no white panel round the table: the bar, the rows and the foot stand on the page, every row is its own raised card, and the header is a row of the same shape and width, but stronger than a row:
+ * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
+@media (min-width: 601px) {
+  b-table.t-explorer.table-panel { background: none; box-shadow: none; }
+}

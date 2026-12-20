@@ -286,7 +286,7 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .full-window { position: fixed; inset: 0; z-index: 60; height: auto; min-height: 0; margin: 0; border-radius: 0; }
 .dd-scrim { display: none; position: fixed; inset: 0; z-index: 79; background: var(--scrim); backdrop-filter: var(--scrim-blur); -webkit-backdrop-filter: var(--scrim-blur); }
 .dd-list {
-  position: fixed; z-index: 80; display: flex; flex-direction: column; padding: 6px; border-radius: var(--r-l); background: var(--surface); color: var(--text);
+  position: fixed; z-index: 80; display: flex; flex-direction: column; padding: var(--hl-inset); border-radius: var(--r-l); background: var(--surface); color: var(--text);
   box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); user-select: none; -webkit-user-select: none;
 }
 .dd-title { display: none; padding: var(--s1) var(--s3) var(--s2); font: 700 var(--text-m)/1.3 var(--font); }
@@ -294,9 +294,9 @@ body:has(.action-bar:not(.sel-only), .selection-bar) .shell-main { padding-botto
 .dd-search:focus-within { box-shadow: var(--field-focus); }
 .dd-search .icon { width: 16px; height: 16px; color: var(--text-2); }
 .dd-search input { flex: 1 1 auto; min-width: 0; min-height: 38px; border: 0; background: none; font: 500 var(--text-m)/1.2 var(--font); color: var(--text); outline: none; }
-.dd-options { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dd-options { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--hl-gap); overflow-y: auto; overscroll-behavior: contain; }
 /* ---- decision 482: neighbouring options never touch: a gap of 2 px above and below each (a margin, so the hover and selected fill stays inside) ---- */
-.dd-option { display: flex; align-items: center; gap: var(--s2); min-height: 42px; padding: 0 12px; border-radius: var(--r-s); cursor: pointer; font: 500 var(--text-s)/1.3 var(--font); margin-block: calc(var(--s1) / 2); }
+.dd-option { display: flex; align-items: center; gap: var(--s2); min-height: 42px; padding: 0 12px; border-radius: var(--hl-r); cursor: pointer; font: 500 var(--text-s)/1.3 var(--font); flex: none; }
 .dd-option[aria-selected="true"] { background: var(--accent-soft); color: var(--on-accent-soft); font-weight: 700; }
 .dd-option .dd-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-option .dd-hint { color: var(--text-2); font-weight: 600; }
@@ -498,8 +498,9 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 }
 
 /* ---------- menu ---------- */
-.menu { position: fixed; z-index: 50; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: var(--s1); background: var(--surface); border: 0; border-radius: var(--r-xl); box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); }
-.menu-item { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--control-h); padding: 0 var(--s3); border: 0; background: none; border-radius: var(--r-m); text-align: left; color: var(--text); text-decoration: none; font: 500 var(--text-s)/1.3 var(--font); letter-spacing: 0.1px; }
+.menu { position: fixed; z-index: 50; min-width: 220px; max-width: min(320px, calc(100vw - 16px)); padding: calc(var(--hl-inset) - var(--hl-gap)) var(--hl-inset) var(--hl-inset); background: var(--surface); border: 0; border-radius: var(--r-xl); box-shadow: var(--shadow-float); animation: window-in var(--dur) var(--ease); }
+/* a highlight is a pill inset in the menu; the margin above each item is the gap (neighbouring margins merge, so two items are one gap apart) */
+.menu-item { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: var(--control-h); margin-block: var(--hl-gap) 0; padding: 0 var(--s3); border: 0; background: none; border-radius: var(--hl-r); text-align: left; color: var(--text); text-decoration: none; font: 500 var(--text-s)/1.3 var(--font); letter-spacing: 0.1px; }
 .menu-item:hover, .menu-item:focus-visible { background: color-mix(in oklab, var(--text) 8%, transparent); outline: none; }
 .menu-item .icon { color: var(--text-2); }
 .menu-item[aria-checked="true"], .menu-item[aria-current="page"] { color: var(--accent-ink); font-weight: 650; }
@@ -805,22 +806,22 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .flash, .flash > td { animation: none; }
 
 /* chart */
-.chart { margin: 0; padding: 16px var(--s4) 12px; position: relative; }
+.chart { margin: 0; padding: 18px var(--s4) 14px; position: relative; }
 .ch-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); margin-bottom: var(--s2); }
-.ch-head b { flex: 1 1 auto; font: 700 var(--text-s)/1.2 var(--font); }
-.ch-legend { display: flex; flex-wrap: wrap; gap: 2px 4px; margin: 0 -8px var(--s3); }
-.ch-key { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 0; border-radius: calc(8px * var(--r-k)); background: none; color: var(--text-2); font: 600 var(--text-xs)/1.4 var(--font); cursor: pointer; min-height: 40px; }
+.ch-head b { flex: 1 1 auto; font: 700 var(--text-m, 16px)/1.25 var(--font); }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--s3); }
+.ch-key { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 8px; border: 0; border-radius: 999px; background: var(--key-fill); box-shadow: var(--raised-small); color: var(--text); font: 600 var(--text-xs)/1.4 var(--font); cursor: pointer; min-height: 32px; }
 .ch-key:hover { background: var(--surface-2); }
 .ch-key[aria-pressed="false"] { opacity: 0.4; }
 .ch-key:focus-visible { outline: 2px solid var(--accent-ink); }
-.ch-swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.ch-swatch { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 1px 0 var(--chart-glint), 0 1px 2px color-mix(in oklab, var(--ch-c) 55%, transparent); }
 .ch-body { padding-left: calc(var(--ch-y-w, 32px) + 6px); }     /* as wide as the widest y number (measured by chart(), 0.5.1) */
 .ch-plot { position: relative; height: var(--ch-h, 190px); touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
 .ch-plot:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; border-radius: var(--r-xs); }
 .ch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ch-guide { stroke: color-mix(in oklab, var(--text) 9%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.ch-y span { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.ch-axis { position: relative; height: 20px; margin-top: 6px; font-size: 11px; color: var(--text-2); }
+.ch-guide { stroke: color-mix(in oklab, var(--text) 11%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1 5; stroke-linecap: round; }
+.ch-y span { position: absolute; right: calc(100% + 6px); transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: 11px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.ch-axis { position: relative; height: 20px; margin-top: 6px; font-size: 11px; font-weight: 600; color: var(--text-2); }
 .ch-axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .ch-axis span.first { transform: none; }
 .ch-axis span.last { transform: translateX(-100%); }
@@ -831,7 +832,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .ch-tip-row span:last-child { margin-left: auto; padding-left: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ch-tip-row.total { margin-top: 4px; padding-top: 4px; border-top: 1px solid color-mix(in oklab, var(--bg) 25%, transparent); }
 .ch-tip-row.total span:first-child { margin-left: 0; }
-@media (max-width: 599px) { .chart { padding: 14px 14px var(--s2); } }
+@media (max-width: 599px) { .chart { padding: 14px 12px 10px; } .ch-key { min-height: 36px; } }
 .table.rich { font-size: var(--text-s); }
 .table.rich th { padding: 14px 8px; font: 700 var(--text-xs)/1 var(--font); letter-spacing: 0.3px; text-align: left; }
 .table.rich th.r, .table.rich td.r { text-align: right; font-variant-numeric: tabular-nums; }
@@ -859,7 +860,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
 .t-name { display: flex; align-items: center; min-height: 50px; }
 .t-text { min-width: 0; }
 /* the fold button: the label is the button, the check box covers it, and the chevron turns when it is closed */
-.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: calc(8px * var(--r-k)); background: none; color: var(--text-2); cursor: pointer; position: relative; }
+.t-fold { flex: none; width: 28px; height: 28px; margin-right: 6px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: var(--hl-r); background: none; color: var(--text-2); cursor: pointer; position: relative; }
 .t-fold:hover { background: var(--surface-3); }
 .t-fold .icon { width: 18px; height: 18px; transition: transform var(--dur) var(--ease); }
 .t-fold[aria-expanded="false"] .icon { transform: rotate(-90deg); }
@@ -1213,7 +1214,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .cp-row.on { background: var(--accent-soft); color: var(--on-accent-soft); }
 .cp-row.child { padding-left: var(--s6); }
 .cp-row.root .cp-name > :first-child { font-weight: 700; }
-.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cp-choose { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--hl-r); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .cp-choose:hover, .cp-plain:hover { background: color-mix(in oklab, var(--text) 6%, transparent); }
 .cp-plain { display: flex; align-items: center; gap: var(--s3); flex: 1 1 auto; min-width: 0; min-height: var(--touch); padding: 0 var(--s2); border: 0; border-radius: var(--r-row); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
 .cp-none { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
@@ -1256,7 +1257,8 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .table.rich tr.t-row:nth-child(8) { animation-delay: 600ms; }
 .table.rich tr.t-row:nth-child(n+9) { animation-delay: 600ms; }
 /* a chart's layers grow from the floor */
-.ch-layer { stroke-width: 1.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill: var(--ch-c); fill-opacity: 0.38; stroke: var(--ch-c); }
+.ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
+.ch-layer:not([fill]) { fill: var(--ch-c); }     /* a layer with a fill of its own (a gradient of the looks Raised and Soft, Chart-Look.css) keeps it */
 @media (prefers-reduced-motion: reduce) {
   body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
 }

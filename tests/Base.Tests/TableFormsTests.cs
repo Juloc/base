@@ -43,6 +43,24 @@ public class TableFormsTests
     }
 
     [Fact]
+    public void Filter_chips_have_the_side_menu_look_and_plain_chips_none()
+    {
+        Assert.Contains("class=\"chips swipe cl-1\"", Render(new FilterChips("c.name", new CountChip("/x", "c.name", 1, true))));
+        Assert.Contains("class=\"chips swipe\"", Render(new Chips("c.name", new Chip("/x", null, Text: "A"))));
+    }
+
+    [Fact]
+    public void An_explorers_select_column_header_is_a_key_that_holds_the_select_all_box()
+    {
+        // owner, 19 Dec: the header's check box stands on the same raised key as the labels (Table.js puts the box into .t-hl); a plain table keeps its bare cell
+        TableSelection<R> selection = new("/bulk", "id", static (ref Html h, R r) => h.SetValue(Attr.Value, r.Id), new BulkAction("a.del", "delete", Ic.Check));
+        var explorer = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, Selection = selection });
+        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"t-hl\"><span class=\"sr-only\">Select this row</span></span></th>", explorer);
+        var plain = Render(new Table<R>([A], Columns, "t.empty") { Selection = selection });
+        Assert.Contains("<th class=\"c-sel\" scope=\"col\"><span class=\"sr-only\">Select this row</span></th>", plain);
+    }
+
+    [Fact]
     public void An_explorer_writes_one_bar_with_the_head_the_select_toggle_and_the_status_and_the_groups_end_columns_exist_when_only_a_group_has_them()
     {
         // decision 424: the table writes the bar; the status stands at its right end with its one action; a group with a switch makes the switch column even when no row has one
@@ -79,8 +97,8 @@ public class TableFormsTests
         var html = Render(new Table<R>(new TableGroups<R>(groups), columns, "t.empty") { Explorer = true });
 
         Assert.Contains("<b-table class=\"panel table-panel t-explorer\" data-resize=\"Resize\" data-cols=\"Columns\"", html);
-        Assert.Contains("<th data-col=\"1\" scope=\"col\">More</th>", html);
-        Assert.Contains("<th class=\"t-hid\" data-col=\"2\" scope=\"col\">Name</th>", html);
+        Assert.Contains("<th data-col=\"1\" scope=\"col\"><span class=\"t-hl\">More</span></th>", html);
+        Assert.Contains("<th class=\"t-hid\" data-col=\"2\" scope=\"col\"><span class=\"t-hl\">Name</span></th>", html);
         Assert.Equal(2, Count(html, "<td class=\"c-col m-hide t-hid\">yalpha|<td class=\"c-col m-hide t-hid\">ybeta"));
         Assert.Contains("<td class=\"c-gname\" colspan=\"2\">", html);       // three columns, one hidden
         Assert.DoesNotContain("<span>yalpha", html);                                  // not in the phone row's second line

@@ -21,8 +21,14 @@ public readonly record struct ChartSeries(string Label, int Colour = -1, string 
     internal string NameIn(in Html h) => LabelKey is { } key ? h.Plain(key) : Label;
 }
 
-/// <summary>How a <see cref="Chart"/> draws its series: stacked <see cref="Area"/> layers (the default), <see cref="Bars"/> (a group of vertical bars per point, one bar per series side by side) or <see cref="BarsHorizontal"/> (one row per point, a bar per series).</summary>
-public enum ChartKind { Area, Bars, BarsHorizontal }
+/// <summary>How a <see cref="Chart"/> draws its series: stacked <see cref="Area"/> layers (the default), <see cref="Bars"/> (a group of vertical bars per point, one bar per series side by side), <see cref="BarsHorizontal"/> (one row per point, a bar per series), their stacked forms <see cref="BarsStacked"/> and <see cref="BarsHorizontalStacked"/> (one bar per point, the series on top of each other), <see cref="Lines"/> (one smooth line per series with dots) and <see cref="Donut"/> (one ring: each series is a slice of its total over all points).</summary>
+public enum ChartKind { Area, Bars, BarsHorizontal, BarsStacked, BarsHorizontalStacked, Lines, Donut }
+
+/// <summary>
+/// The look of a <see cref="Chart"/> (temporary: the owner picks one, then the others go): <see cref="Set"/> (today: a set-in plot, flat vivid marks), <see cref="Raised"/> (the plot plain on the card, every bar, slice and layer a small raised shape, lines with a soft lift and
+/// beads) and <see cref="Soft"/> (no frame, faint guides, bars and areas in a gradient from a light tint, a thicker donut with round ends). It is a class on the figure (<c>ch-look-raised</c>, <c>ch-look-soft</c>); the colours stay the chart tokens.
+/// </summary>
+public enum ChartLook { Set, Raised, Soft }
 
 /// <summary>One place on the x axis: its label, the title the tip shows (the label when null) and one value per series, in the order of the series.</summary>
 public readonly record struct ChartPoint(string Label, double[] Values, string? Title = null)
@@ -58,6 +64,21 @@ public static class ChartMath
             return 4 * step;
         }
         return 4 * 10 * e;
+    }
+
+    /// <summary>
+    /// The top of the scale with air above the highest value: <see cref="NiceMax"/> of the value plus 8 %, so the tallest bar or line never touches the top edge of the plot.
+    /// </summary>
+    public static double TopWithRoom(double value, bool whole) => NiceMax(value * 1.08, whole);
+
+    /// <summary>
+    /// Which points of a line or area chart get an axis label: from the first, at one even step, so the labels are evenly spaced (12 points: every 3rd; 7 points: every 2nd), at most <see cref="Chart.MaxLabels"/>.
+    /// </summary>
+    public static int[] AxisIndices(int n)
+    {
+        if (n <= 1) return n == 1 ? [0] : [];
+        var step = (n - 1 + Chart.MaxLabels - 2) / (Chart.MaxLabels - 1);
+        return Enumerable.Range(0, (n - 1) / step + 1).Select(k => k * step).ToArray();
     }
 
     private static readonly double[] Steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
@@ -133,6 +154,15 @@ public static class ChartMath
         return sb.Append('Z').ToString();
     }
 
+    /// <summary>The open path of a smooth line through the points (the same curve as a layer's edge).</summary>
+    public static string LinePath(ReadOnlySpan<(double X, double Y)> pts)
+    {
+        var sb = new StringBuilder(32 + pts.Length * 48);
+        sb.Append('M').Append(Num(pts[0].X)).Append(' ').Append(Num(pts[0].Y));
+        foreach (var c in Curve(pts)) { sb.Append('C'); for (var i = 0; i < 6; i++) { if (i > 0) sb.Append(' '); sb.Append(Num(c[i])); } }
+        return sb.ToString();
+    }
+
     private static readonly NumberFormatInfo German = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
 
     /// <summary>A value as the chart writes it when the page gave no format: whole numbers without decimals, else two at most, in the language's own way (a comma in German and Indonesian). Written by hand because the app may run without globalization data.</summary>
@@ -153,7 +183,7 @@ public static class ChartMath
 /// <param name="id">The id of the chart on its page (the summary is tied to the plot by it).</param>
 /// <param name="series">The layers, the first at the bottom.</param>
 /// <param name="points">The places on the x axis in order, each with one value per series.</param>
-public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnlyList<ChartPoint> points) : IComponent
+public sealed partial class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnlyList<ChartPoint> points) : IComponent
 {
     public const int MinHeight = 100, MaxHeight = 400, HeightStep = 10, DefaultHeight = 190, MaxLabels = 5, MaxBarLabels = 12;
 
@@ -171,6 +201,12 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
 
     /// <summary>How the series are drawn (default stacked areas). The bars start at zero and are scaled by the highest single value, not by the sum.</summary>
     public ChartKind Kind { get; init; } = ChartKind.Area;
+
+    /// <summary>The look (default <see cref="ChartLook.Set"/>, the one of 2.0.1): a class on the figure, so the same chart can be shown in another look.</summary>
+    public ChartLook Look { get; init; } = ChartLook.Set;
+
+    /// <summary>The data selector under the chart (<see cref="ChartSelect"/>): range and series as links, swapped in place with script.</summary>
+    public IComponent? Select { get; init; }
 
     /// <summary>The height of the plot in px: a multiple of 10 from 100 to 400 (a class of the stylesheet, since a page may not write a style).</summary>
     public int Height { get; init; } = DefaultHeight;
@@ -196,7 +232,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
                 var shortDate = new string(b[..Base.Ui.Format.ShortDate(b, day, today, spec)]);
                 made[i] = p with { Label = label, TitleValues = p.TitleValues ?? (p.TitleKey is not null ? [("date", shortDate)] : null), Day = null };
             }
-            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Height = Height }.Write(ref h);
+            new Chart(id, series, made) { TitleKey = TitleKey, Actions = Actions, Format = Format, Kind = Kind, Look = Look, Height = Height, Select = Select, Empty = Empty }.Write(ref h);
             return;
         }
         if (series.Count == 0) throw new ArgumentException("A chart has at least one series.", nameof(series));
@@ -210,12 +246,14 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         var whole = true;
         var topSum = 0.0;
         for (var i = 0; i < n && whole; i++) foreach (var v in points[i].Values) if (Math.Abs(v - Math.Round(v)) > 1e-9) { whole = false; break; }
-        var bars = Kind != ChartKind.Area;
-        for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (bars) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
-        var top = ChartMath.NiceMax(topSum, whole);
+        var bars = Kind is ChartKind.Bars or ChartKind.BarsHorizontal or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
+        var stacked = Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
+        var lines = Kind == ChartKind.Lines;
+        for (var i = 0; i < n; i++) { var sum = 0.0; foreach (var v in points[i].Values) { if (!stacked) { if (v > sum) sum = v; } else sum += v; } if (sum > topSum) topSum = sum; }
+        var top = ChartMath.TopWithRoom(topSum, whole);
 
         h.Use("c/Chart.js");
-        h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8);
+        h.Open(Tag.Figure); h.Class("panel"u8); h.Class("chart"u8); if (Look == ChartLook.Raised) h.Class("ch-look-raised"u8); else if (Look == ChartLook.Soft) h.Class("ch-look-soft"u8); h.Set(Attr.Id, id);
         if (TitleKey is not null || Actions is not null)
         {
             h.Open(Tag.Figcaption); h.Class("ch-head"u8);
@@ -228,40 +266,48 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         if (n == 0)
         {
             h.Open(Tag.Div); h.Class("ch-empty"u8); (Empty ?? new EmptyState(Ic.Activity, "chart.empty") { Compact = true }).Write(ref h); h.Close(Tag.Div);
+            Select?.Write(ref h);
             h.Close(Tag.Figure);
             return;
         }
 
+        if (Kind == ChartKind.Donut) { WriteDonut(ref h, format, n); Select?.Write(ref h); h.Close(Tag.Figure); return; }
+
         // the legend: what each colour is (plain text; with script the keys become buttons that hide a layer, data-k ties a key to its layer)
-        h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
-        for (var s = 0; s < series.Count; s++)
+        // (a selector whose chips pick the series is the legend: the keys are then not written twice)
+        if (Select is not ChartSelect { PicksSeries: true })
         {
-            h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
-            h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
-            series[s].WriteName(ref h);
-            h.Close(Tag.Span);
+            h.Open(Tag.Div); h.Class("ch-legend"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
+            for (var s = 0; s < series.Count; s++)
+            {
+                h.Open(Tag.Span); h.Class("ch-key"u8); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
+                series[s].WriteName(ref h);
+                h.Close(Tag.Span);
+            }
+            h.Close(Tag.Div);
         }
-        h.Close(Tag.Div);
 
         var summaryId = id + "-summary";
         h.Open(Tag.P); h.Class("sr-only"u8); h.Set(Attr.Id, summaryId);
         WriteSummary(ref h, format, n);
         h.Close(Tag.P);
 
-        var horizontal = Kind == ChartKind.BarsHorizontal;
+        var horizontal = Kind is ChartKind.BarsHorizontal or ChartKind.BarsHorizontalStacked;
         // the y numbers (a horizontal chart: the names of the rows): the widest of them decides the room at the left (a class, as the script of 0.x measured it)
         var widest = 1;
         if (horizontal) for (var i = 0; i < n; i++) widest = Math.Max(widest, points[i].Label.Length);
         else for (var g = 1; g <= 3; g++) widest = Math.Max(widest, format(top * g * 25 / 100).Length);
-        h.Open(Tag.BChart); h.Class("ch-body"u8); h.Class("ch-yw-" + Math.Clamp(widest, 2, 12)); if (bars) h.Class(horizontal ? "ch-bars-h"u8 : "ch-bars"u8);
+        h.Open(Tag.BChart); h.Class("ch-body"u8); h.Class("ch-yw-" + Math.Clamp(widest, 2, 12)); if (bars) { h.Class(horizontal ? "ch-bars-h"u8 : "ch-bars"u8); if (stacked) h.Class("ch-stack"u8); } else if (lines) h.Class("ch-lines"u8);
         h.Open(Tag.Div); h.Class("ch-plot"u8); if (Height != DefaultHeight) h.Class("ch-h-" + Height); h.Set(Attr.Role, "group"); if (TitleKey is not null) h.AttrT(Attr.AriaLabel, TitleKey); h.Set(Attr.AriaDescribedBy, summaryId);
         h.Open(Tag.Div); h.Class("ch-y"u8); h.Set(Attr.AriaHidden, "true");
         if (horizontal) for (var i = 0; i < n; i++) { h.Open(Tag.Span); h.Text(points[i].Label); h.Close(Tag.Span); }
         else for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Span); h.Class("ch-y-" + g); h.Text(format(top * g / 100)); h.Close(Tag.Span); }
         h.Close(Tag.Div);
-        h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(PreserveAspectRatio, "none"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false"); if (!bars) h.Set(DataTop, top.ToString("R", CultureInfo.InvariantCulture));
+        h.Open(Tag.Svg); h.Class("ch-svg"u8); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(PreserveAspectRatio, "none"); h.Set(Attr.AriaHidden, "true"); h.Set(Attr.Focusable, "false"); if (Kind == ChartKind.Area) h.Set(DataTop, top.ToString("R", CultureInfo.InvariantCulture));
+        WriteGradients(ref h, horizontal);
         for (var g = 25; g <= 75; g += 25) { h.Open(Tag.Path); h.Class("ch-guide"u8); h.Set(Attr.D, horizontal ? "M" + g + " 0V100" : "M0 " + (100 - g) + "H100"); h.Close(Tag.Path); }
-        if (bars) WriteBars(ref h, top, n, horizontal); else WriteLayers(ref h, top, n);
+        if (bars) WriteBars(ref h, top, n, horizontal, stacked); else if (lines) WriteLines(ref h, top, n); else WriteLayers(ref h, top, n);
         h.Close(Tag.Svg);
         h.Close(Tag.Div);
 
@@ -269,9 +315,11 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         h.Open(Tag.Div); h.Class("ch-axis"u8); h.Set(Attr.AriaHidden, "true");
         if (horizontal)
         {
-            // the values: nought, the three guides and the top, under the plot
+            // the values: nought, the three guides and the top, under the plot; a number of six characters or more (32,000) leaves no room between neighbours, so only 0, the middle and the top are written
+            var wideLabels = format(top).Length >= 6;
             for (var g = 0; g <= 100; g += 25)
             {
+                if (wideLabels && g is 25 or 75) continue;
                 h.Open(Tag.Span); h.Class("ch-x-" + g); if (g == 0) h.Class("first"u8); else if (g == 100) h.Class("last"u8); else if (g == 25 || g == 75) h.Class("ch-opt"u8);
                 h.Text(format(top * g / 100)); h.Close(Tag.Span);
             }
@@ -289,14 +337,14 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         }
         else
         {
-            var count = Math.Min(n, MaxLabels);
-            for (var k = 0; k < count; k++)
+            var at = ChartMath.AxisIndices(n);
+            for (var k = 0; k < at.Length; k++)
             {
-                var i = count == 1 ? 0 : (int)Math.Round((double)k * (n - 1) / (count - 1));
+                var i = at[k];
                 h.Open(Tag.Span);
                 h.Class("ch-x-" + (n == 1 ? 50 : (int)Math.Round((double)i / (n - 1) * 100)));
-                if (count > 1) { if (k == 0) h.Class("first"u8); else if (k == count - 1) h.Class("last"u8); }      // one label stands in the middle
-                if (count == MaxLabels && k % 2 == 1) h.Class("ch-opt"u8);
+                if (at.Length > 1) { if (k == 0) h.Class("first"u8); else if (i == n - 1) h.Class("last"u8); }      // one label stands in the middle
+                if (at.Length > 3 && k % 2 == 1) h.Class("ch-opt"u8);                                               // a phone drops every second one: still even
                 h.Text(points[i].Label);
                 h.Close(Tag.Span);
             }
@@ -305,8 +353,40 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
 
         WriteData(ref h, format);
         h.Close(Tag.BChart);
+        Select?.Write(ref h);
         h.Close(Tag.Figure);
     }
+
+    private string GradientId(int s) => id + "-g" + s.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The gradients of the looks Raised and Soft, one per series (a presentation attribute <c>fill</c> or <c>stroke</c> names it; the colours are classes of the stops, from the series' own colour, so a page writes no style).
+    /// Raised: a soft highlight at the top, the full colour, a little deeper below (the small size of the raised material). Soft: a light tint to the full colour (bars), a veil fading to nothing (areas, the fill under a line).
+    /// A donut ring is turned a quarter by its slices, so its gradient runs along x.
+    /// </summary>
+    private void WriteGradients(ref Html h, bool horizontal, bool ring = false)
+    {
+        if (Look == ChartLook.Set) return;
+        var bars = Kind is ChartKind.Bars or ChartKind.BarsHorizontal or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked;
+        if (Look == ChartLook.Raised && Kind == ChartKind.Lines) return;
+        h.Open(Tag.Defs);
+        for (var s = 0; s < series.Count; s++)
+        {
+            h.Open(Tag.LinearGradient); h.Set(Attr.Id, GradientId(s)); h.Class("ch-grad"u8); h.Class(SeriesClass(s));
+            var along = ring || (Look == ChartLook.Soft && horizontal && bars);
+            h.Set(GradX1, "0"); h.Set(GradY1, "0"); h.Set(GradX2, along ? "1" : "0"); h.Set(GradY2, along ? "0" : "1");
+            if (ring) { Stop(ref h, "0", Look == ChartLook.Raised ? "g-deep"u8 : "g-full"u8); Stop(ref h, "1", Look == ChartLook.Raised ? "g-hi"u8 : "g-lite"u8); }
+            else if (Look == ChartLook.Raised) { Stop(ref h, "0", "g-hi"u8); Stop(ref h, "0.45", "g-full"u8); Stop(ref h, "1", "g-deep"u8); }
+            else if (bars) { Stop(ref h, "0", horizontal ? "g-full"u8 : "g-lite"u8); Stop(ref h, "1", horizontal ? "g-lite"u8 : "g-full"u8); }
+            else { Stop(ref h, "0", "g-top"u8); Stop(ref h, "1", "g-clear"u8); }
+            h.Close(Tag.LinearGradient);
+        }
+        h.Close(Tag.Defs);
+    }
+
+    private static void Stop(ref Html h, string offset, ReadOnlySpan<byte> cls) { h.Open(Tag.Stop); h.Class(cls); h.Set(GradOffset, offset); h.Close(Tag.Stop); }
+
+    private static readonly Attr GradX1 = Attr.Of("x1"), GradY1 = Attr.Of("y1"), GradX2 = Attr.Of("x2"), GradY2 = Attr.Of("y2"), GradOffset = Attr.Of("offset"), StrokeAttr = Attr.Of("stroke");
 
     private static readonly Attr PreserveAspectRatio = Attr.Of("preserveaspectratio"), DataSeries = Attr.Data("s"), DataTitle = Attr.Data("title"), DataTotal = Attr.Data("total"), DataKey = Attr.Data("k"), DataValues = Attr.Data("v"), DataTop = Attr.Data("top");
 
@@ -349,25 +429,113 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
                 if (n == 1) { lower[0] = (0, 100 - low / top * 100); lower[1] = (100, lower[0].Y); upper[0] = (0, 100 - baseline[i] / top * 100); upper[1] = (100, upper[0].Y); }
                 else { lower[i] = (xs[i], 100 - low / top * 100); upper[i] = (xs[i], 100 - baseline[i] / top * 100); }
             }
-            h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); h.Set(DataValues, string.Join(',', Enumerable.Range(0, n).Select(i => points[i].Values[s].ToString("R", CultureInfo.InvariantCulture)))); h.Set(Attr.D, ChartMath.LayerPath(upper, lower)); h.Close(Tag.Path);
+            h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); if (Look != ChartLook.Set) h.Set(Attr.Fill, "url(#" + GradientId(s) + ")"); h.Set(DataValues, string.Join(',', Enumerable.Range(0, n).Select(i => points[i].Values[s].ToString("R", CultureInfo.InvariantCulture)))); h.Set(Attr.D, ChartMath.LayerPath(upper, lower)); h.Close(Tag.Path);
         }
     }
 
-    /// <summary>The bars: for every point a group of bars, one per series in the order of the series; a vertical bar grows from the bottom, a horizontal one from the left. A value of nought has no bar.</summary>
-    private void WriteBars(ref Html h, double top, int n, bool horizontal)
+    /// <summary>The bars: for every point a group of bars, one per series in the order of the series (stacked: one bar per point, the series on top of each other); a vertical bar grows from the bottom, a horizontal one from the left. A value of nought has no bar.</summary>
+    private void WriteBars(ref Html h, double top, int n, bool horizontal, bool stacked)
     {
         for (var i = 0; i < n; i++)
+        {
+            var from = 0.0;
             for (var s = 0; s < series.Count; s++)
             {
                 var length = ChartMath.BarLength(points[i].Values[s], top);
                 if (length <= 0) continue;
-                var (start, size) = ChartMath.BarSlot(i, n, s, series.Count);
+                var (start, size) = stacked ? ChartMath.BarSlot(i, n, 0, 1) : ChartMath.BarSlot(i, n, s, series.Count);
+                var at = from;
+                if (stacked) { length = Math.Min(length, 100 - from); from += length; }
                 h.Open(Tag.Rect); h.Class("ch-layer"u8); h.Class("ch-bar"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
-                if (horizontal) { h.Set(Attr.X, "0"); h.Set(Attr.Y, ChartMath.Num(start)); h.Set(Attr.Width, ChartMath.Num(length)); h.Set(Attr.Height, ChartMath.Num(size)); }
-                else { h.Set(Attr.X, ChartMath.Num(start)); h.Set(Attr.Y, ChartMath.Num(100 - length)); h.Set(Attr.Width, ChartMath.Num(size)); h.Set(Attr.Height, ChartMath.Num(length)); }
+                if (Look != ChartLook.Set) { h.Set(Attr.Fill, "url(#" + GradientId(s) + ")"); h.Set(Attr.Rx, stacked ? "0.6" : "1.2"); h.Set(Attr.Ry, stacked ? "1.2" : "2.2"); }      // rounded corners (in the stretched 100 x 100 of the plot: about 5 px each way)
+                if (horizontal) { h.Set(Attr.X, ChartMath.Num(at)); h.Set(Attr.Y, ChartMath.Num(start)); h.Set(Attr.Width, ChartMath.Num(length)); h.Set(Attr.Height, ChartMath.Num(size)); }
+                else { h.Set(Attr.X, ChartMath.Num(start)); h.Set(Attr.Y, ChartMath.Num(100 - at - length)); h.Set(Attr.Width, ChartMath.Num(size)); h.Set(Attr.Height, ChartMath.Num(length)); }
                 h.Close(Tag.Rect);
             }
+        }
     }
+
+    /// <summary>One smooth line per series (the highest single value sets the scale), with a dot on every point when there are at most 16 places.</summary>
+    private void WriteLines(ref Html h, double top, int n)
+    {
+        var pts = new (double X, double Y)[n == 1 ? 2 : n];
+        for (var s = 0; s < series.Count; s++)
+        {
+            for (var i = 0; i < n; i++)
+            {
+                var y = 100 - points[i].Values[s] / top * 100;
+                if (n == 1) { pts[0] = (0, y); pts[1] = (100, y); } else pts[i] = ((double)i / (n - 1) * 100, y);
+            }
+            if (Look == ChartLook.Soft)
+            {
+                // the veil under the line: the line's path closed along the bottom edge (it hides and shows with its line)
+                h.Open(Tag.Path); h.Class("ch-lfill"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); h.Set(Attr.Fill, "url(#" + GradientId(s) + ")");
+                h.Set(Attr.D, ChartMath.LinePath(pts) + "L" + ChartMath.Num(pts[^1].X) + " 100L" + ChartMath.Num(pts[0].X) + " 100Z"); h.Close(Tag.Path);
+            }
+            h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class("ch-line"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture)); h.Set(Attr.D, ChartMath.LinePath(pts)); h.Close(Tag.Path);
+            if (n > 16) continue;
+            for (var i = 0; i < n; i++)
+            {
+                if (Look == ChartLook.Raised)
+                {
+                    // the white rim of a bead: the same point, a wider white dot under the coloured one
+                    h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class("ch-dot"u8); h.Class("ch-rim"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                    h.Set(Attr.D, "M" + ChartMath.Num(n == 1 ? 50 : pts[i].X) + " " + ChartMath.Num(pts[n == 1 ? 0 : i].Y) + "h0"); h.Close(Tag.Path);
+                }
+                h.Open(Tag.Path); h.Class("ch-layer"u8); h.Class("ch-dot"u8); h.Class(SeriesClass(s)); h.Set(DataKey, s.ToString(CultureInfo.InvariantCulture));
+                h.Set(Attr.D, "M" + ChartMath.Num(n == 1 ? 50 : pts[i].X) + " " + ChartMath.Num(pts[n == 1 ? 0 : i].Y) + "h0"); h.Close(Tag.Path);
+            }
+        }
+    }
+
+    /// <summary>The ring: each series is a slice (its total over all points) as a stroke of a circle of path length 100; the middle says the sum, the legend every slice with value and share.</summary>
+    private void WriteDonut(ref Html h, Func<double, string> format, int n)
+    {
+        var totals = new double[series.Count];
+        for (var s = 0; s < series.Count; s++) for (var i = 0; i < n; i++) totals[s] += Math.Max(0, points[i].Values[s]);
+        var sum = totals.Sum();
+        h.Open(Tag.P); h.Class("sr-only"u8); h.Set(Attr.Id, id + "-summary"); WriteSummary(ref h, format, n); h.Close(Tag.P);
+        h.Open(Tag.Div); h.Class("ch-donut"u8);
+        h.Open(Tag.Div); h.Class("ch-ring"u8); h.Set(Attr.AriaHidden, "true");
+        h.Open(Tag.Svg); h.Set(Attr.Viewbox, "0 0 100 100"); h.Set(Attr.Focusable, "false");
+        WriteGradients(ref h, false, ring: true);
+        h.Open(Tag.Circle); h.Class("ch-seg"u8); h.Class("ch-track"u8); h.Set(CircleX, "50"); h.Set(CircleY, "50"); h.Set(CircleR, "38"); h.Close(Tag.Circle);
+        double at = 0;
+        for (var s = 0; s < series.Count; s++)
+        {
+            if (!(totals[s] > 0)) continue;
+            var len = totals[s] / sum * 100;
+            var gap = len < 100 ? Math.Min(1.2, len / 2) : 0;
+            double dash = len - gap, from = at;
+            if (Look == ChartLook.Soft && len < 100)
+            {
+                // round ends (stroke 18 of the stylesheet): each end reaches 3.8 further than the dash, so the dash is shorter by both and starts later; the small gap stays between the slices
+                const double cap = 3.8, between = 1.4;
+                dash = Math.Max(0.01, len - between - 2 * cap); from = at + between / 2 + cap;
+            }
+            h.Open(Tag.Circle); h.Class("ch-seg"u8); h.Class(SeriesClass(s)); h.Set(CircleX, "50"); h.Set(CircleY, "50"); h.Set(CircleR, "38"); h.Set(PathLength, "100");
+            if (Look != ChartLook.Set) h.Set(StrokeAttr, "url(#" + GradientId(s) + ")");
+            h.Set(DashArray, ChartMath.Num(dash) + " " + ChartMath.Num(100 - dash)); h.Set(DashOffset, ChartMath.Num(-from)); h.Close(Tag.Circle);
+            at += len;
+        }
+        h.Close(Tag.Svg);
+        h.Open(Tag.Div); h.Class("ch-ring-c"u8); h.Open(Tag.Strong); h.Text(format(sum)); h.Close(Tag.Strong); h.Open(Tag.Span); h.T("chart.total"); h.Close(Tag.Span); h.Close(Tag.Div);
+        h.Close(Tag.Div);
+        h.Open(Tag.Div); h.Class("ch-legend"u8); h.Class("ch-legend-v"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "chart.legend");
+        for (var s = 0; s < series.Count; s++)
+        {
+            h.Open(Tag.Span); h.Class("ch-key"u8);
+            h.Open(Tag.I); h.Class("ch-swatch"u8); h.Class(SeriesClass(s)); h.Close(Tag.I);
+            h.Open(Tag.Span); h.Class("ch-key-n"u8); series[s].WriteName(ref h); h.Close(Tag.Span);
+            h.Open(Tag.Strong); h.Text(format(totals[s])); h.Close(Tag.Strong);
+            h.Open(Tag.Span); h.Class("ch-key-p"u8); h.Text((sum > 0 ? Math.Round(totals[s] / sum * 100) : 0).ToString("0", CultureInfo.InvariantCulture) + "%"); h.Close(Tag.Span);
+            h.Close(Tag.Span);
+        }
+        h.Close(Tag.Div);
+        h.Close(Tag.Div);
+    }
+
+    private static readonly Attr CircleX = Attr.Of("cx"), CircleY = Attr.Of("cy"), CircleR = Attr.Of("r"), PathLength = Attr.Of("pathlength"), DashArray = Attr.Of("stroke-dasharray"), DashOffset = Attr.Of("stroke-dashoffset");
 
     // every value in a table that a screen reader can read and the script of the tip reads too: already formatted, in the language of the request
     private void WriteData(ref Html h, Func<double, string> format)
@@ -375,7 +543,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
         h.Open(Tag.Table); h.Class("sr-only"u8); h.Class("ch-data"u8);
         h.Open(Tag.Thead); h.Open(Tag.Tr); h.Open(Tag.Th); h.Close(Tag.Th);
         for (var s = 0; s < series.Count; s++) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Set(DataSeries, SeriesClass(s)["ch-s".Length..]); series[s].WriteName(ref h); h.Close(Tag.Th); }
-        if (series.Count > 1 && Kind == ChartKind.Area) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Flag(DataTotal); h.T("chart.total"); h.Close(Tag.Th); }
+        if (series.Count > 1 && Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked) { h.Open(Tag.Th); h.Set(Attr.Scope, "col"); h.Flag(DataTotal); h.T("chart.total"); h.Close(Tag.Th); }
         h.Close(Tag.Tr); h.Close(Tag.Thead);
         h.Open(Tag.Tbody);
         for (var i = 0; i < points.Count; i++)
@@ -386,7 +554,7 @@ public sealed class Chart(string id, IReadOnlyList<ChartSeries> series, IReadOnl
             else if (p.Title is not null) h.Set(DataTitle, p.Title); h.Text(p.Label); h.Close(Tag.Th);
             double sum = 0;
             foreach (var v in p.Values) { sum += v; h.Open(Tag.Td); h.Text(format(v)); h.Close(Tag.Td); }
-            if (series.Count > 1 && Kind == ChartKind.Area) { h.Open(Tag.Td); h.Text(format(sum)); h.Close(Tag.Td); }
+            if (series.Count > 1 && Kind is ChartKind.Area or ChartKind.BarsStacked or ChartKind.BarsHorizontalStacked) { h.Open(Tag.Td); h.Text(format(sum)); h.Close(Tag.Td); }
             h.Close(Tag.Tr);
         }
         h.Close(Tag.Tbody); h.Close(Tag.Table);

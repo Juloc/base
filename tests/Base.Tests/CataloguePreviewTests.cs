@@ -106,7 +106,7 @@ public class CataloguePreviewTests
         Assert.Contains("frame-ancestors 'none'", Csp(unknown));
         Assert.DoesNotContain("frame-src", Csp(unknown));
         var unknownHtml = await StartAppKit.Html(unknown);
-        Assert.Contains("id=\"c-buttons\"", unknownHtml);
+        Assert.Contains("class=\"cat-group\" id=\"g-frame\"", unknownHtml);                          // the first group (decision 816)
         Assert.DoesNotContain("nope", unknownHtml);                                                  // nothing of the query is echoed
         Assert.DoesNotContain("<iframe", unknownHtml);
 

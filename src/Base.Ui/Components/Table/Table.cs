@@ -279,7 +279,7 @@ public sealed class Table<TRow> : IComponent
     public string? LabelKey { get; init; }
 
     /// <summary>
-    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows of 34 px with a tint on every second one and no lines, a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
+    /// The explorer look (decision 421; the owner's mockups of 8 December 2026): rows as small raised cards (one card per row), a header that sorts, columns that the person can widen by script, a card around the toolbar, the table and its
     /// foot, and on a phone two-line rows. It is the same table, so groups, selection and row actions all work in it.
     /// </summary>
     public bool Explorer { get; init; }
@@ -404,7 +404,10 @@ public sealed class Table<TRow> : IComponent
         if (Selection is not null)
         {
             h.Open(Tag.Th); h.Class("c-sel"u8); h.Set(Attr.Scope, "col");
+            // an explorer's header cell is the key (Table.js puts the select-all box into it); the label stays for a reader
+            if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
             h.Open(Tag.Span); h.Class("sr-only"u8); h.T("table.select_row"); h.Close(Tag.Span);
+            if (Explorer) h.Close(Tag.Span);
             h.Close(Tag.Th);
         }
         for (var c = 0; c < columns.Length; c++)
@@ -426,11 +429,12 @@ public sealed class Table<TRow> : IComponent
                 h.Set(Attr.Scope, "col");
                 if (current) h.Set(AriaSort, sort.Descending ? "descending" : "ascending");
                 // a plain link: the list again, in the order of this column (the other way when it is the column in order now)
+                if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); }
                 h.Open(Tag.A); h.Class("t-sort"u8); h.Set(Attr.Href, SortHref(sort, sortKey, current && !sort.Descending ? "desc" : "asc"));
                 h.T(col.HeaderKey); Icon.Write(ref h, Ic.Down);
-                h.Close(Tag.A);
+                h.Close(Tag.A); if (Explorer) h.Close(Tag.Span);
             }
-            else { h.Set(Attr.Scope, "col"); h.T(col.HeaderKey); }
+            else { h.Set(Attr.Scope, "col"); if (Explorer) { h.Open(Tag.Span); h.Class("t-hl"u8); } h.T(col.HeaderKey); if (Explorer) h.Close(Tag.Span); }
             h.Close(Tag.Th);
         }
         if (hasActs)

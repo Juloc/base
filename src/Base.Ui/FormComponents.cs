@@ -229,6 +229,7 @@ public sealed class FormControl : IComponent
         {
             if (_kind == ControlKind.Search) { h.Open(Tag.Div); h.Class("search"u8); Icon.Write(ref h, Ic.Search); }
             if (_reveal) { h.Use("kit.js"); h.Open(Tag.Div); h.Class("input-group"u8); h.Class("pw"u8); }
+            if (_kind == ControlKind.Date) DatePickerOpen(ref h);
             h.Open(Tag.Input); h.Class("input"u8); if (_class is not null) h.Class(_class);
             h.Set(Attr.Id, _id); h.Set(Attr.NameOf, _name);
             h.Set(Attr.Type, _kind switch { ControlKind.Password => "password", ControlKind.Number => "number", ControlKind.Date => "date", ControlKind.Month => "month", ControlKind.Time => "time", ControlKind.Search => "search", _ => "text" });
@@ -244,6 +245,7 @@ public sealed class FormControl : IComponent
                 foreach (var v in _suggestions) { h.Open(Tag.Option); h.Set(Attr.Value, v); h.Close(Tag.Option); }
                 h.Close(Tag.Datalist);
             }
+            if (_kind == ControlKind.Date) h.Close(Tag.BDate);
             if (_kind == ControlKind.Search) h.Close(Tag.Div);
             if (_reveal)
             {
@@ -255,6 +257,9 @@ public sealed class FormControl : IComponent
         }
         FieldFrame.End(ref h, _id, _hintKey, error, _hintWords);
     }
+
+    /// <summary>The date picker of the base (<c>b-date</c>, <c>DatePicker.js</c>): with script it shows the day in the page's language with a calendar and keeps the ISO value in this input; without script the native field works.</summary>
+    private void DatePickerOpen(ref Html h) => DateRange.OpenPicker(ref h, _placeholderKey ?? "datepicker.empty", false);
 
     private void Common(ref Html h, string? error, bool focus)
     {
@@ -331,7 +336,7 @@ public readonly record struct Choice(string Value, string TextKey, string? IconN
 /// </summary>
 public sealed class FormSelect(string name, string labelKey, FormState state, Choice[] choices, string start = "") : IComponent
 {
-    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSearch = Attr.Data("search"), DataSearchLabel = Attr.Data("search-label"), DataNothing = Attr.Data("nothing"), DataSub = Attr.Data("sub"), DataBadge = Attr.Data("badge");
+    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataSearch = Attr.Data("search"), DataSearchLabel = Attr.Data("search-label"), DataNothing = Attr.Data("nothing"), DataSub = Attr.Data("sub"), DataBadge = Attr.Data("badge"), DataAny = Attr.Data("any"), DataChosen = Attr.Data("chosen");
 
     private string? _hintKey;
     private (string Name, string Value)[]? _hintWords;
@@ -349,9 +354,21 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
     /// <summary>The same with a search field in the list, for a long list (more than about ten entries). Implies <see cref="Dropdown"/>.</summary>
     public bool Search { get; init; }
 
+    /// <summary>
+    /// Several choices from the list (a <c>select multiple</c>; with <see cref="Dropdown"/> the base's list shows a check box per entry and stays open, the field says "any", the chosen names or "n chosen"). The ticked values are
+    /// <see cref="Chosen"/>; the post carries one value per tick under the same name (<see cref="CheckList"/> reads them as well). Without script the browser's own list box works.
+    /// </summary>
+    public bool Multiple { get; init; }
+
+    /// <summary>For <see cref="Multiple"/>: the values that are chosen (the page reads them from its own address).</summary>
+    public IReadOnlyCollection<string>? Chosen { get; init; }
+
+    /// <summary>The id of the select, when one page writes two controls of the same name (the same filter in a bar and in a sheet); default <c>f-name</c>.</summary>
+    public string? Id { get; init; }
+
     public void Write(ref Html h)
     {
-        var id = "f-" + name;
+        var id = Id ?? "f-" + name;
         var error = state.Error(name);
         var chosen = state.ValueIn(h.FormId, name, start);
         var scripted = Dropdown || Search;
@@ -364,8 +381,10 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
             if (h.Icons.Filled) h.Set(DataPack, "filled");
             if (Search) h.Flag(DataSearch);
             h.AttrT(DataSearchLabel, "dropdown.search"); h.AttrT(DataNothing, "dropdown.nothing");
+            if (Multiple) { h.AttrT(DataAny, "dropdown.any"); h.AttrT(DataChosen, "dropdown.chosen"); }
         }
         h.Open(Tag.Select); h.Class("select"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, name);
+        if (Multiple) h.Flag(Attr.Multiple);
         if (error is not null && state.ClaimFocus()) h.Flag(Attr.Autofocus);
         FieldFrame.Described(ref h, id, _hintKey, error);
         string? group = null;
@@ -377,7 +396,7 @@ public sealed class FormSelect(string name, string labelKey, FormState state, Ch
                 group = c.Group;
                 if (group is not null) { h.Open(Tag.Optgroup); h.Set(Attr.Label, group); }
             }
-            h.Open(Tag.Option); h.Set(Attr.Value, c.Value); if (c.Value == chosen) h.Flag(Attr.Selected);
+            h.Open(Tag.Option); h.Set(Attr.Value, c.Value); if (Multiple ? Chosen is not null && Chosen.Contains(c.Value) : c.Value == chosen) h.Flag(Attr.Selected);
             if (c.Sub is not null) h.Set(DataSub, c.Sub);
             if (c.Badge is not null) h.Set(DataBadge, c.Badge);
             if (c.Text is not null) h.Text(c.Text); else h.T(c.TextKey);

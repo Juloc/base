@@ -311,7 +311,7 @@ class BTable extends HTMLElement {
     if (head) {
       this.#all = h('input', { class: 't-check', type: 'checkbox', 'aria-label': word(this, 'all') });
       this.#all.addEventListener('change', () => { for (const box of this.#boxes()) box.checked = this.#all.checked; this.#changed(); });
-      head.append(this.#all);
+      (head.querySelector('.t-hl') ?? head).append(this.#all);     // an explorer's header cell is a key (Table.cs): the box stands on it
     }
     for (const box of this.#boxes()) box.addEventListener('change', () => this.#changed());
   }

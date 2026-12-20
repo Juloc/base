@@ -120,7 +120,7 @@ public class Parts7bTests
     {
         var uses = new PageUses();
         var html = Render(Sample(), uses: uses);
-        Assert.StartsWith("<figure class=\"panel chart\">", html);
+        Assert.StartsWith("<figure class=\"panel chart\" id=\"c1\">", html);
         Assert.Equal(["c/Chart.js"], uses.Files);
         Assert.Equal(3, Regex.Matches(html, "<path class=\"ch-layer ch-s").Count);
         Assert.Contains("class=\"ch-layer ch-s0\"", html);
@@ -144,15 +144,14 @@ public class Parts7bTests
     }
 
     [Fact]
-    public void A_charts_axis_has_up_to_five_labels_at_their_place_and_the_second_and_fourth_leave_a_phone()
+    public void A_charts_axis_has_up_to_five_evenly_spaced_labels_and_every_second_one_leaves_a_phone()
     {
         var html = Render(Sample(12));
         var axis = Regex.Match(html, "<div class=\"ch-axis\".*?</div>").Value;
-        Assert.Equal(5, Regex.Matches(axis, "<span").Count);
+        Assert.Equal(4, Regex.Matches(axis, "<span").Count);
         Assert.Contains("class=\"ch-x-0 first\">M1<", axis);
-        Assert.Contains("class=\"ch-x-100 last\">M12<", axis);
-        Assert.Equal(2, Regex.Matches(axis, "ch-opt").Count);
-        Assert.Equal(["M1", "M4", "M7", "M9", "M12"], Regex.Matches(axis, @">(M\d+)<").Select(m => m.Groups[1].Value).ToArray());
+        Assert.Equal(2, Regex.Matches(axis, "ch-opt").Count);               // a phone keeps M1 and M7
+        Assert.Equal(["M1", "M4", "M7", "M10"], Regex.Matches(axis, @">(M\d+)<").Select(m => m.Groups[1].Value).ToArray());
         // a short chart shows all its labels and drops none
         var few = Regex.Match(Render(Sample(3)), "<div class=\"ch-axis\".*?</div>").Value;
         Assert.Equal(3, Regex.Matches(few, "<span").Count);
@@ -187,7 +186,7 @@ public class Parts7bTests
         Assert.Equal(3, Regex.Matches(html, "<rect ").Count);               // the zero has no bar
         Assert.DoesNotContain("<path class=\"ch-layer", html);              // no area layer
         Assert.DoesNotContain("data-total", html);                          // a sum of bars means nothing
-        Assert.Contains(horizontal ? "width=\"100\"" : "height=\"100\"", html);   // 80 is the highest value and the scale tops at 80: the longest bar fills the plot
+        Assert.Contains(horizontal ? "width=\"80\"" : "height=\"80\"", html);   // 80 is the highest value, the scale tops at 100 (8 % room above it): the longest bar stays clear of the edge
         Assert.DoesNotMatch(@"<[^>]+\son[a-z]+\s*=", html);
     }
 
@@ -739,8 +738,8 @@ public class Parts7bTests
     public void Every_part_has_an_entry_in_the_catalogue_with_its_code()
     {
         var ids = Catalogue.Entries.Select(e => e.Id).ToHashSet();
-        foreach (var id in new[] { "chart", "live-feed", "day-list", "category-picker", "side-panel", "file-drop" }) Assert.Contains(id, ids);
-        foreach (var e in Catalogue.Entries.Where(e => e.Id is "chart" or "live-feed" or "day-list" or "category-picker" or "side-panel" or "file-drop"))
+        foreach (var id in new[] { "live-feed", "day-list", "category-picker", "side-panel", "file-drop" }) Assert.Contains(id, ids);
+        foreach (var e in Catalogue.Entries.Where(e => e.Id is "live-feed" or "day-list" or "category-picker" or "side-panel" or "file-drop"))
         {
             Assert.False(string.IsNullOrWhiteSpace(e.Code), e.Title);
             Assert.Equal("Parts with script", e.Group);

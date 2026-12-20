@@ -48,9 +48,29 @@ public class CatalogueTests
         Assert.Equal(HttpStatusCode.SeeOther, anonymous.StatusCode);
         Assert.StartsWith("/sign-in", anonymous.Headers.Location!.OriginalString);
 
+        // one page per group (decision 816): each holds only its group's examples and links every group; together they hold every example
         var response = await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var html = await StartAppKit.Html(response);
+        var html = "";
+        var largest = 0;
+        foreach (var group in Catalogue.Groups)
+        {
+            var page = await kit.Client.SendAsync(kit.Get("/base/catalog?group=" + Catalogue.GroupSlug(group), viewer.Token));
+            Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+            var text = await StartAppKit.Html(page);
+            foreach (var e in Catalogue.Entries) Assert.Equal(e.Group == group, text.Contains($"id=\"c-{e.Id}\""));
+            foreach (var other in Catalogue.Groups) Assert.Contains($"href=\"/base/catalog?group={Catalogue.GroupSlug(other)}\"", text);
+            Assert.Contains($"href=\"/base/catalog?group={Catalogue.GroupSlug(group)}\" aria-current=\"page\"", text);
+            Assert.Equal("calls=3, trips=3, kb=220, declared=1", page.Headers.GetValues("X-Base-Budget").Single());
+            var bytes = int.Parse(Regex.Match(StartAppKit.Counts(page), @"bytes=(\d+)").Groups[1].Value);
+            Assert.InRange(bytes, 1, 220_000);        // every group page stays under the page's budget
+            largest = Math.Max(largest, bytes);
+            html += text;
+        }
+        Console.WriteLine("catalogue: largest group page " + largest + " bytes");
+        Assert.Equal(await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?group=" + Catalogue.GroupSlug(Catalogue.Groups[0]), viewer.Token))), await StartAppKit.Html(response));   // no group: the first
+        var odd = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?group=nope%3Cb%3E", viewer.Token)));
+        Assert.Equal(await StartAppKit.Html(response), odd);                                       // an unknown group shows the first, nothing is echoed
         foreach (var e in Catalogue.Entries)
         {
             Assert.Contains($"id=\"c-{e.Id}\"", html);
@@ -79,10 +99,10 @@ public class CatalogueTests
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
-        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 610_000);
+        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 220_000);
 
         // the page tells its budget, so the walkthrough compares the counts with the page's own (TEST-04); another page has the default
-        Assert.Equal("calls=3, trips=3, kb=610, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.Equal("calls=3, trips=3, kb=220, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
         Assert.Equal("calls=3, trips=3, kb=100", (await kit.Client.SendAsync(kit.Get("/settings", viewer.Token))).Headers.GetValues("X-Base-Budget").Single());
 
         // a form of the page comes back to it with a hint, so the forms and the hint can be tried
@@ -100,18 +120,18 @@ public class CatalogueTests
         await using var kit = await StartAppKit.StartAsync(db);
         var viewer = await kit.AddPersonAsync("Test Viewer", "viewer", "en");
 
-        var whole = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog", viewer.Token)));
+        var whole = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?group=" + Catalogue.GroupSlug(Catalogue.Entries.Single(e => e.Id == "auth-card").Group), viewer.Token)));
         Assert.DoesNotContain("autofocus", whole);                                                  // an example would scroll the whole page to itself
         Assert.Contains("href=\"/base/catalog?only=auth-card\"", whole);                           // each title links to its own view
 
         var one = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card", viewer.Token)));
         Assert.Contains("id=\"c-auth-card\"", one);
         Assert.DoesNotContain("id=\"c-buttons\"", one);
-        Assert.Contains("href=\"/base/catalog#c-auth-card\"", one);
+        Assert.Contains($"href=\"/base/catalog?group={Catalogue.GroupSlug(Catalogue.Entries.Single(e => e.Id == "auth-card").Group)}#c-auth-card\"", one);      // the way back leads to the group page of the example
         Assert.Contains("The whole catalogue", one);
 
         var unknown = await StartAppKit.Html(await kit.Client.SendAsync(kit.Get("/base/catalog?only=nope", viewer.Token)));
-        Assert.Contains("id=\"c-buttons\"", unknown);                                              // an unknown name shows the whole page
+        Assert.Contains($"id=\"c-{Catalogue.Entries.First(e => e.Group == Catalogue.Groups[0]).Id}\"", unknown);      // an unknown name shows the first group
         var anonymous = await kit.Client.SendAsync(kit.Get("/base/catalog?only=auth-card"));
         Assert.Equal(HttpStatusCode.SeeOther, anonymous.StatusCode);                                // the same permission
     }

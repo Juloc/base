@@ -7,3 +7,9 @@
 .chips.wdays:not(.start-chips) > .chip:not(:has(input:checked)) { background: var(--surface-2); color: var(--text-2); font-weight: 500; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:checked) { background: var(--accent-fill); color: var(--on-accent); font-weight: 700; box-shadow: none; }
 .chips.wdays:not(.start-chips) > .chip:has(input:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- the look of the filter chips (FilterChips, class cl-1; owner, 19 Dec) ----
+ * Like the side menu: no track, the others plain text, the chosen one a white raised pill (.nav-item[aria-current]). Only tokens and materials. */
+.chips.cl-1 > a.chip:not(.on, .add), .chips.cl-1 > a.chip:not(.on, .add):hover { background: none; box-shadow: none; color: var(--text-2); font-weight: 500; }
+.chips.cl-1 > a.chip:not(.on, .add):hover { color: var(--text); }
+.chips.cl-1 > a.chip.on, .chips.cl-1 > a.chip.on:hover { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }

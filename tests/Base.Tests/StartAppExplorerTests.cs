@@ -95,8 +95,8 @@ public class StartAppExplorerTests
 
         // the header cells are plain links in the address of the list (with the search kept), the column in order says so, and the way flips on the second press
         var sorted = await Page(kit, "/?q=Row&sort=title&dir=asc", member);
-        Assert.Contains("<th class=\"c-title\" scope=\"col\" aria-sort=\"ascending\"><a class=\"t-sort\" href=\"?q=Row&amp;sort=title&amp;dir=desc\">", sorted);
-        Assert.Matches("<th class=\"c-state\" scope=\"col\"><a class=\"t-sort\" href=\"\\?q=Row&amp;sort=state&amp;dir=asc\">", sorted);
+        Assert.Contains("<th class=\"c-title\" scope=\"col\" aria-sort=\"ascending\"><span class=\"t-hl\"><a class=\"t-sort\" href=\"?q=Row&amp;sort=title&amp;dir=desc\">", sorted);
+        Assert.Matches("<th class=\"c-state\" scope=\"col\"><span class=\"t-hl\"><a class=\"t-sort\" href=\"\\?q=Row&amp;sort=state&amp;dir=asc\">", sorted);
     }
 
     [Fact]

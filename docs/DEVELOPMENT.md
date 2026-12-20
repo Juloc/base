@@ -57,3 +57,12 @@ and look at them: made-up data only (SEC-06).
 todo and docker-app built and walked with base's `dev` head; an app that has `flows/*.flow` has them run too (375 and 1440 px, docs/FLOWS.md), and a failed step makes the night red. `scripts/nightly.sh` grades it; hard faults that wait for their fix stand in `scripts/nightly-known.txt`,
 which only shrinks. The result: the job summary and the artifact `nightly-summary`, first line `nightly: green` or `nightly: red (which parts)`.
 
+**After a green night the base tags and lifts by itself (decision 815).** `scripts/night-tag.sh`, called every ten minutes from 03:00 to 13:59 by the
+owner's loop on his machine, waits for a green run of `nightly.yml` on `nightly-run` and dev's own green test run for the same commit, then tags it
+`v<VERSION>` (at most one such tag a day), publishes the pre-release with its CHANGELOG section, sets `VERSION` on to the next dev number on `dev`, and
+runs `scripts/lift-apps.sh <tag>` for every app of the list (report `lift-<tag>.md`). A red night: no tag and no lift. No deploy follows from it.
+
+**Hotfix:** a fix that breaks nothing else may get an extra tag the same day, without waiting for the night: `scripts/night-tag.sh --hotfix` tags
+dev's head once its own test run is green and lifts every app, or with `--only owner/repo` the one app that waits for it. Use it for a fix an app
+is blocked on, not to skip the night for ordinary work. Private repositories are skipped by the lift (their check on GitHub needs a public one).
+
