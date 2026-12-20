@@ -46,6 +46,19 @@ public class FilterBarTests
     }
 
     [Fact]
+    public void The_strip_says_what_each_control_is_inside_and_the_sheet_keeps_its_labels_above()
+    {
+        var html = Render(Bar(Filters()));
+        var strip = html[..html.IndexOf("filter-sheet", html.IndexOf("class=\"fb-chips\"", StringComparison.Ordinal), StringComparison.Ordinal)];
+        Assert.DoesNotContain("field-label", strip);                      // no label text above the search
+        Assert.Contains("class=\"in-label\"", strip);                     // the real label stays for a screen reader
+        Assert.Contains("data-prefix=", strip);                           // the field writes the name before its value
+        var sheet = html[strip.Length..];
+        Assert.DoesNotContain("in-label", sheet);
+        Assert.DoesNotContain("data-prefix", sheet);
+    }
+
+    [Fact]
     public void The_bar_is_a_get_form_with_an_apply_button_for_no_script_for_no_script()
     {
         var html = Render(Bar(Filters()));

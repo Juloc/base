@@ -13,10 +13,13 @@ namespace Base.Ui;
 /// <param name="to">The last day, ISO or empty.</param>
 public sealed class DateRange(string fromName, string toName, string labelKey, string from = "", string to = "") : IComponent
 {
-    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataPrev = Attr.Data("prev"), DataNext = Attr.Data("next"), DataClear = Attr.Data("clear"), DataEmpty = Attr.Data("empty"), DataRange = Attr.Data("range");
+    private static readonly Attr DataIcons = Attr.Data("icons"), DataPack = Attr.Data("pack"), DataPrev = Attr.Data("prev"), DataNext = Attr.Data("next"), DataClear = Attr.Data("clear"), DataEmpty = Attr.Data("empty"), DataRange = Attr.Data("range"), DataPrefix = Attr.Data("prefix");
 
     /// <summary>The id of the first input (the button of the script takes it, so the label names the field).</summary>
     public string? Id { get; init; }
+
+    /// <summary>The label stands inside the field ("Due: any") instead of above it: with script the field writes it before its value and the label element is only for a screen reader; without script the label stays above.</summary>
+    public bool LabelInside { get; init; }
 
     internal static void OpenPicker(ref Html h, string emptyKey, bool range)
     {
@@ -32,8 +35,9 @@ public sealed class DateRange(string fromName, string toName, string labelKey, s
     {
         var id = Id ?? "f-" + fromName;
         FieldFrame.Begin(ref h, null);
-        h.Open(Tag.Label); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
+        h.Open(Tag.Label); if (LabelInside) h.Class("in-label"u8); h.Set(Attr.For, id); h.T(labelKey); h.Close(Tag.Label);
         OpenPicker(ref h, "datepicker.any", true);
+        if (LabelInside) h.AttrT(DataPrefix, labelKey);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Id, id); h.Set(Attr.NameOf, fromName); h.Set(Attr.Type, "date"); h.Set(Attr.Value, from); h.AttrT(Attr.AriaLabel, "filterbar.range_from"); h.Close(Tag.Input);
         h.Open(Tag.Span); h.Class("bd-dash"u8); h.Set(Attr.AriaHidden, "true"); h.Text("–"); h.Close(Tag.Span);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Id, id + "-to"); h.Set(Attr.NameOf, toName); h.Set(Attr.Type, "date"); h.Set(Attr.Value, to); h.AttrT(Attr.AriaLabel, "filterbar.range_to"); h.Close(Tag.Input);

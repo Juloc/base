@@ -2867,6 +2867,11 @@
           "name": "Id",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "LabelInside",
+          "type": "bool",
+          "access": "init"
         }
       ],
       "constructors": [
@@ -4947,6 +4952,11 @@
         {
           "name": "Id",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelInside",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -9817,11 +9827,6 @@
         {
           "name": "Status",
           "type": "TableStatus?",
-          "access": "init"
-        },
-        {
-          "name": "TableLook",
-          "type": "int",
           "access": "init"
         },
         {
