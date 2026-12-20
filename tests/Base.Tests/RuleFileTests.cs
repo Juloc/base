@@ -241,7 +241,10 @@ public partial class RuleFileTests
                 var host = m.Groups[1].Value;
                 if (host is "localhost" or "127.0.0.1" or "www.w3.org" or "aka.ms" or "goo.gl" or "schemas.openid.net" || host.EndsWith(".example", StringComparison.Ordinal) || host.EndsWith(".test", StringComparison.Ordinal) || host == "example.com" || host.EndsWith(".example.com", StringComparison.Ordinal)) continue;
                 // the one config of Google's public OAuth endpoints (OutsideProviders.Google, decision 367): public addresses of a service, not private ones, and in this one file only
-                if ((host is "accounts.google.com" or "oauth2.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
+                if ((host is "accounts.google.com" or "oauth2.googleapis.com" or "www.googleapis.com") && Rel(file) == "src/Base.Web/Outside/OutsideProvider.cs") continue;
+                // and the links of the guide page to Google's public console (the scope prefix and the console), with the test that looks for them
+                if (host == "console.cloud.google.com" && Rel(file) is "src/Base.Web/Pages/OutsideGuidePages.cs" or "tests/Base.Tests/OutsideGuideTests.cs") continue;
+                if (host == "www.googleapis.com" && Rel(file) == "tests/Base.Tests/OutsideGuideTests.cs") continue;
                 findings.Add($"{Rel(file)}: server name {host}");
             }
         Assert.True(findings.Count == 0, "possibly private (SEC-06):\n" + string.Join("\n", findings.Distinct().Take(30)));
