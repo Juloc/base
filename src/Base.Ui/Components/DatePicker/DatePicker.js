@@ -78,15 +78,21 @@ class BDate extends HTMLElement {
     return `${s ? full.format(s) : '…'} – ${e ? full.format(e) : '…'}`;
   }
 
+  // the value, with the field's name before it when the page says so ("Due: any"; the label element stays for a screen reader)
+  #fill(text) {
+    const prefix = this.dataset.prefix;
+    this.#valueEl.replaceChildren(...(prefix ? [h('span', { class: 'bd-prefix', text: prefix + ': ' })] : []), text);
+  }
+
   #paint() {
     if (this.#to) {
       const s = parse(this.#input.value), e = parse(this.#to.value);
-      this.#valueEl.textContent = s || e ? this.#rangeText(s, e) : word(this, 'empty');
+      this.#fill(s || e ? this.#rangeText(s, e) : word(this, 'empty'));
       this.#valueEl.classList.toggle('none', !s && !e);
       return;
     }
     const date = parse(this.#input.value);
-    this.#valueEl.textContent = date ? dayFormat().format(date) : word(this, 'empty');
+    this.#fill(date ? dayFormat().format(date) : word(this, 'empty'));
     this.#valueEl.classList.toggle('none', !date);
   }
 

@@ -64,7 +64,7 @@ public sealed class FilterItem
 /// The bar above a list with real filters (decision of 19 Dec, from the owner: "a filter can be a combobox, a check box, a date and so on"): ONE row that holds the search field first, then the controls (a choice, a range of
 /// two dates, a yes or no, several choices in a dropdown with check boxes) and "Apply" and "Reset". It is a form with method get, so every filter lives in the address, a reload shows the same list and it works without
 /// script (PAGE-01); each link (the x of an active filter, Reset) is the address without it and keeps <see cref="Keep"/> (a sort and so on). The controls are the kit's own (<see cref="FormSelect"/>, <see cref="FormControl"/>
-/// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every label stands small above its control. The controls shrink to a smallest width each; when even those do not fit the width
+/// with a date, <see cref="FormCheck"/>), white and raised on the page (no row behind them); every control says what it is inside itself ("State: All", "Due: any", the search by its placeholder; a screen reader keeps a real, visually hidden label; the phone's sheet keeps the labels above). The controls shrink to a smallest width each; when even those do not fit the width
 /// of the bar itself (a container query on the bar, so a side panel counts too) the row becomes the phone mode: the search stays, the controls hide behind one "Filter (n)" button that opens a bottom sheet with the same
 /// controls, and the active filters show as chips under the bar. With script every change applies at once (<c>FilterBar.js</c>: a choice, a date, the box, a list of choices when it closes, the search after a pause
 /// of 400 ms or Enter) and the Apply button is hidden; without script the button stays (the form is the same GET form).
@@ -161,17 +161,16 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
         h.Close(Tag.A);
     }
 
-    // the one row: the search first (its label above it like the others), the phone mode's button, then the controls and the actions; in the phone mode the controls and actions hide and the same controls are in the sheet
+    // the one row: the search first (its placeholder says what it is), the phone mode's button, then the controls and the actions; in the phone mode the controls and actions hide and the same controls are in the sheet
     private void OpenRow(ref Html h)
     {
         h.Open(Tag.Div); h.Class("fb-row"u8); h.Set(Attr.Role, "group"); h.AttrT(Attr.AriaLabel, "filterbar.title");
         h.Open(Tag.Div); h.Class("fb-search"u8);
-        h.Open(Tag.Span); h.Class("field-label"u8); h.Set(Attr.AriaHidden, "true"); h.T(SearchLabelKey); h.Close(Tag.Span);
         Toolbar.WriteSearch(ref h, SearchName, SearchValue, SearchPlaceholderKey, SearchLabelKey);
         h.Close(Tag.Div);
         OpenButton(ref h, "#" + SheetId);
         h.Open(Tag.Div); h.Class("fb-filters"u8);
-        foreach (var f in filters) Control(ref h, f, "fb-");
+        foreach (var f in filters) Control(ref h, f, "fb-", inside: true);
         h.Open(Tag.Div); h.Class("fb-actions"u8);
         Button.Primary("filterbar.apply").Write(ref h);
         Reset(ref h);
@@ -191,16 +190,16 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
     }
 
     /// <summary>The control of one filter, in the kit's own parts; <paramref name="prefix"/> keeps the ids apart when the bar, the sheet and the panel hold the same filter.</summary>
-    private static void Control(ref Html h, FilterItem f, string prefix)
+    private static void Control(ref Html h, FilterItem f, string prefix, bool inside = false)
     {
         switch (f.Kind)
         {
             case FilterKind.Select:
-                new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name }.Write(ref h);
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, f.Choices, f.Value.Length > 0 ? f.Value : f.Neutral) { Dropdown = true, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
                 break;
             case FilterKind.Range:
                 // ONE field with ONE calendar (DateRange): "Due" above "[any]"; it writes the two names of the address (due_from, due_to) as ISO days; without script two date fields
-                new DateRange(f.Name, f.Name2, f.LabelKey, f.Value, f.Value2) { Id = prefix + f.Name }.Write(ref h);
+                new DateRange(f.Name, f.Name2, f.LabelKey, f.Value, f.Value2) { Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
                 break;
             case FilterKind.Toggle:
                 new FormCheck(f.Name, f.LabelKey, FormState.Empty, f.On).Write(ref h);
@@ -210,7 +209,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 var choices = new Choice[f.Rows.Length];
                 var chosen = new List<string>(f.Rows.Length);
                 for (var i = 0; i < f.Rows.Length; i++) { choices[i] = new Choice(f.Rows[i].Value, f.Rows[i].TextKey ?? "", Text: f.Rows[i].Text); if (f.Rows[i].On) chosen.Add(f.Rows[i].Value); }
-                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Multiple = true, Chosen = chosen, Id = prefix + f.Name }.Write(ref h);
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
                 break;
         }
     }
