@@ -293,4 +293,49 @@ public class OutsideGuideTests
         Assert.Contains("notice warn", warn);
         Assert.Contains("href=\"" + Guide + "\"", warn);
     }
+
+    /// <summary>The base builds a SetupCall for a check (its constructor is the base's own); a test builds the same one, as the system.</summary>
+    private static async Task<bool> DoneAsync(World w, SetupStep step)
+    {
+        var call = (SetupCall)Activator.CreateInstance(typeof(SetupCall), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, null, [w.Kit.App.Services, CancellationToken.None, null], null)!;
+        await using (call) return await step.Done!(call);
+    }
+
+    [Fact]
+    public async Task The_ready_step_is_declared_as_asked_and_is_done_only_with_a_client_stored()
+    {
+        var step = OutsideSetup.ClientStep("google");
+        Assert.Equal("outside-google", step.Key);
+        Assert.Equal("/settings/outside/google/setup", step.Link);
+        Assert.True(step.MaySkip);
+        Assert.True(step.HasForm);
+        Assert.Equal(SetupScope.App, step.Scope);
+        SetupPlan.Check([step]);                                                                                      // a declaration the start accepts
+        var own = OutsideSetup.ClientStep("google", new Localized("Mine", "Meins"), new Localized("Text", "Text"));
+        Assert.Equal(("Mine", "Text"), (own.Title.En, own.Text!.En));
+        Assert.Throws<ArgumentException>(() => OutsideSetup.ClientStep("other"));
+
+        await using var w = await World.CreateAsync([step]);
+        Assert.False(await DoneAsync(w, step));
+        await w.Svc<OutsideStore>().SetClientAsync("google", "hand-id", "hand-secret", Ct);                          // by hand counts
+        Assert.True(await DoneAsync(w, step));
+        await w.Svc<OutsideStore>().RemoveClientAsync("google", Ct);
+        Assert.False(await DoneAsync(w, step));
+        Assert.True((await w.SaveFileAsync(w.Anna, Good())).Ok);                                                      // by the file counts
+        Assert.True(await DoneAsync(w, step));
+    }
+
+    [Fact]
+    public async Task The_guided_setup_leads_to_the_guide_and_on_after_the_drop()
+    {
+        await using var w = await World.CreateAsync([OutsideSetup.ClientStep("google")]);
+        var first = await w.Kit.VisitAsync("/setup/steps", w.Anna);
+        Assert.Equal(HttpStatusCode.SeeOther, first.Response.StatusCode);
+        Assert.Equal("/settings/outside/google/setup?setup=outside-google", StartAppKit.Location(first.Response));
+        var ok = await w.Kit.Client.SendAsync(Drop(w, w.Anna, "?from=guide&setup=outside-google", Encoding.UTF8.GetBytes(Good())), Ct);
+        Assert.Equal("/setup/steps?after=outside-google", Where(ok));
+        var end = await w.Kit.VisitAsync("/setup/steps?after=outside-google", w.Anna);
+        Assert.NotEqual(HttpStatusCode.SeeOther, end.Response.StatusCode);                                            // nothing is left: the end page, not the guide again
+        Assert.DoesNotContain("/settings/outside/google/setup", end.Response.Headers.Location?.OriginalString ?? "");
+    }
 }
