@@ -78,14 +78,14 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), Poster (the cover at the right, turned a little and raised; at the top right on a phone) and an empty text (no paragraph).", typeof(MediaHero))]
+    [Example("Media", "Media hero", "The banner of a page: the kit's card with title, a short text and buttons (the first the main one, the others secondary). With Image the picture is the background behind the words, darkened by the kit's cover scrim so the words stay legible in both schemes; without it the banner is the plain card. Here the first has a picture (the example uses the app's icon), the second none. The start page's look: Compact (a lower banner, the title in at most two lines), Rating and Facts (one line, the star first), Poster (the cover at the right, turned a little and raised; at the top right on a phone) and an empty text (no paragraph). The details page's head: a banner that is not compact has a strong scrim under the text column and, with Back, a small glass key with the left arrow inside at the top left (the first banner here); on a phone it has no poster and is lower.", typeof(MediaHero))]
     private static IComponent MediaHeroExample()
     {
         // show
         return new El(Tag.Div,
             new MediaHero("The Long Harbour", "A ferry line, one winter and the people who keep it running. New episodes every Friday.")
         {
-            Image = "/icon.svg",
+            Image = "/icon.svg", Back = "/base/catalog",
             Primary = new LinkButton("/base/catalog", "catalog.media.play", true) { IconName = "play" },
             Secondary = new LinkButton("/base/catalog", "catalog.media.details", ButtonKind.Neutral),
             More = [new LinkButton("/base/catalog", "catalog.media.preview", ButtonKind.Quiet)],
@@ -99,7 +99,7 @@ internal static partial class CatalogueExamples
         // end
     }
 
-    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons (no search field). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
+    [Example("Media", "Media list bar", "The bar of a media list page: ONE row on a wide bar (from 720 px): the search pill, the list tabs as one segmented track (the kit's capsule), the filter button (its address opens a FilterSheet; FilterCount shows a number), the sort split button (the current field, the other fields as its choices), the direction arrow (icon only) and the view button. A narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, the search behind a round key at their start (a link to the field, which opens over the full width without script). A GET form, every control but the search is a link; a control without its property is not written.", typeof(MediaListBar))]
     private static IComponent MediaListBarExample()
     {
         // show

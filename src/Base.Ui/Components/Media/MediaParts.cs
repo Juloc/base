@@ -94,7 +94,8 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
 /// The banner of a page: the kit's card with the title, a short text and buttons (the first the main one, the others secondary). With <see cref="Image"/> the picture is the banner's background behind the words (the kit's <c>--scrim-cover</c> darkens it so the words,
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
 /// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
-/// at the top right on a phone). The text may be empty: then there is no paragraph.
+/// at the top right on a phone). The text may be empty: then there is no paragraph. A banner that is not compact is a details page's head: with a picture its scrim is strong under the text column (white words read on a bright picture) and fades out to the picture side;
+/// <see cref="Back"/> puts a small glass key with the arrow inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -104,6 +105,9 @@ public sealed class MediaHero(string title, string text) : IComponent
 
     /// <summary>A lower banner for a start page (about two poster widths high, a little lower on a phone) with the title at its size and at most two lines (three on a phone).</summary>
     public bool Compact { get; init; }
+
+    /// <summary>The address of a small round glass key with the left arrow (named "Back") at the top left INSIDE the banner, for a details page whose head is the banner (the page then writes no head of its own); null for none.</summary>
+    public string? Back { get; init; }
 
     /// <summary>The address of the poster drawn at the right of the banner (decoration, empty alt: the buttons lead on); null for none.</summary>
     public string? Poster { get; init; }
@@ -119,11 +123,17 @@ public sealed class MediaHero(string title, string text) : IComponent
 
     public void Write(ref Html h)
     {
-        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8);
+        h.Open(Tag.Section); h.Class("card"u8); h.Class("pad"u8); h.Class("media-hero"u8); if (Image is not null) h.Class("has-image"u8); if (Compact) h.Class("compact"u8); if (Back is not null) h.Class("has-back"u8);
         if (Image is not null)
         {
             h.Open(Tag.Div); h.Class("media-bg"u8); h.Set(Attr.AriaHidden, "true");
             h.Open(Tag.Img); h.Set(Attr.Src, Image); h.Set(Attr.Alt, ""); h.Close(Tag.Img);
+            h.Close(Tag.Div);
+        }
+        if (Back is not null)
+        {
+            h.Open(Tag.Div); h.Class("media-hero-back"u8);
+            new LinkButton(Back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
             h.Close(Tag.Div);
         }
         if (Poster is not null)

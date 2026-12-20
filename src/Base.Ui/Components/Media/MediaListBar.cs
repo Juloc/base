@@ -3,7 +3,7 @@ namespace Base.Ui;
 /// <summary>
 /// The bar of a media list page, ONE row on a wide screen: the search field (a pill), the list tabs as one segmented track (the kit's <see cref="Capsule"/>, the current one the white key), then the filter button (its address opens a
 /// <see cref="FilterSheet"/>; <see cref="FilterCount"/> is the number of filters on), the sort split button (the current field with its arrow; the other fields are its choices, links), the direction (an arrow, icon only) and the view button.
-/// A GET form, so the search works without script and every other control is a link. On a phone (narrow bar) there are two rows at most: the tabs (the track scrolls sideways), then the buttons; the search field is not written into the bar there (the app's search is elsewhere).
+/// A GET form, so the search works without script and every other control is a link. On a phone (narrow bar) there are two rows at most: the tabs (the track scrolls sideways), then the buttons; the search field hides behind a round search key at the start of the buttons' row (a link to the field, which shows over the full width while it is the target, has focus or holds a query).
 /// A control without its property is not written.
 /// </summary>
 /// <param name="action">Where the search form goes (GET, <c>?q=</c> by <see cref="SearchName"/>).</param>
@@ -40,13 +40,16 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         h.Set(Attr.Role, "search"); h.AttrT(Attr.AriaLabel, "media.bar.label");
         foreach (var (name, value) in Keep) { h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, name); h.Set(Attr.Value, value); }
         h.Open(Tag.Div); h.Class("media-bar-row"u8);
-        h.Open(Tag.Div); h.Class("search"u8); h.Class("media-bar-search"u8); Icon.Write(ref h, Ic.Search);
+        h.Open(Tag.Div); h.Class("search"u8); h.Class("media-bar-search"u8); h.Set(Attr.Id, "media-bar-search"); Icon.Write(ref h, Ic.Search);
         h.Open(Tag.Input); h.Class("input"u8); h.Set(Attr.Type, "search"); h.Set(Attr.NameOf, SearchName); h.Set(Attr.Value, Query ?? "");
         h.AttrT(Attr.Placeholder, "media.bar.search"); h.AttrT(Attr.AriaLabel, "media.bar.search"); h.Set(PartWords.EnterKeyHint, "search"); h.Set(Attr.Autocomplete, "off");
         h.Close(Tag.Input);
         h.Close(Tag.Div);
         if (tabs.Length > 0) new Capsule(tabsLabelKey, tabs).Write(ref h);
         h.Open(Tag.Div); h.Class("media-bar-tools"u8);
+        h.Open(Tag.Span); h.Class("media-bar-find"u8);     // a narrow bar: the key that shows the search field (the field is the :target)
+        new LinkButton("#media-bar-search", "media.bar.search", ButtonKind.Neutral) { IconName = Ic.Search, IconOnly = true }.Write(ref h);
+        h.Close(Tag.Span);
         if (FilterHref is not null)
         {
             h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Set(Attr.Href, FilterHref);

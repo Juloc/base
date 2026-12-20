@@ -2193,6 +2193,8 @@ b-menu { display: contents; }
   .media-hero.has-image > .stack { max-width: 50%; }
   .media-hero.has-image::before { background: linear-gradient(to right, var(--scrim-cover), transparent); }     /* wide: the scrim darkens the text side only and fades out, so the picture stays to be seen on the other side */
   .media-hero.has-image:dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), transparent); }
+  .media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent), linear-gradient(to right, var(--scrim-cover), transparent 75%); }     /* a details head: two layers of the scrim under the text column (white words read on a bright picture), fading out to the picture side */
+  .media-hero.has-image:not(.compact):dir(rtl)::before { background: linear-gradient(to left, var(--scrim-cover), var(--scrim-cover) 50%, transparent), linear-gradient(to left, var(--scrim-cover), transparent 75%); }
 }
 
 /* a row with a picture (EpisodeCard, ContinueReading): the kit's list row, its lead the plate of the poster or the still, small */
@@ -2302,7 +2304,9 @@ b-menu { display: contents; }
 /* the list bar: one row on a wide bar (search pill, the tabs as one track, then the buttons); a narrow bar has two rows at most: the tabs (the track scrolls sideways), then the buttons, and no search field */
 .media-bar { container-type: inline-size; margin: 0; }
 .media-bar-row { display: flex; flex-flow: row wrap; align-items: center; gap: var(--s2); min-width: 0; }
-.media-bar-search { display: none; flex: 0 1 200px; min-width: 0; }
+.media-bar-search { display: block; flex: 1 1 100%; order: -1; min-width: 0; }
+@container (max-width: 599px) { .media-bar-search:not(:target, :focus-within, :has(input[value]:not([value=""]))) { display: none; } }     /* a narrow bar: the search is a round key at the start of the buttons' row; the key links to the field (no script), which shows over the full width while it is the target, has focus or holds a query */
+.media-bar-find { display: inline-flex; }
 .media-bar-search .input { width: 100%; border-radius: var(--r-full); }
 .media-bar-row > .capsule { flex: 1 1 100%; min-width: 0; }
 .media-bar-tools { display: flex; flex: 1 1 100%; align-items: center; gap: var(--s1); min-width: 0; }
@@ -2310,11 +2314,23 @@ b-menu { display: contents; }
 .media-bar-tools .btn-split { display: inline-flex; width: auto; }
 .media-bar-tools .btn { padding-inline: var(--s2); }
 @container (max-width: 419px) { .media-bar-view > .btn { font-size: 0; gap: 0; } .media-bar-view > .btn > .icon { width: var(--text-l); height: var(--text-l); } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
-@container (min-width: 600px) { .media-bar-search { display: block; } .media-bar-row > .capsule { flex: 0 1 auto; } }
+@container (min-width: 600px) { .media-bar-search { flex: 0 1 200px; order: 0; } .media-bar-find { display: none; } .media-bar-row > .capsule { flex: 0 1 auto; } }
 @container (min-width: 720px) {
   .media-bar-row { flex-flow: row nowrap; }
   .media-bar-row > .capsule { flex: 0 1 auto; }
   .media-bar-tools { flex: 0 0 auto; }
+}
+
+/* the back key of a details banner: a small round glass key inside the banner at the top left; the words leave room for it */
+.media-hero-back { position: absolute; z-index: 2; top: var(--s2); inset-inline-start: var(--s2); }
+.media-hero-back > .btn { width: calc(var(--s5) + var(--s2)); height: calc(var(--s5) + var(--s2)); min-height: 0; padding: 0; border-radius: 50%; background: var(--scrim-cover); color: var(--on-scrim); }
+.media-hero.has-back { padding-block-start: var(--s7); }
+/* a details banner on a phone: no poster, lower, the text with all its lines */
+@media (max-width: 599px) {
+  .media-hero.has-image:not(.compact) { min-height: calc(var(--media-w) * 1.75); }
+  .media-hero:not(.compact) h2 { font-size: var(--text-l); line-height: 1.1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .media-hero:not(.compact) > .media-hero-poster { display: none; }
+  .media-hero:not(.compact) > .media-hero-poster ~ .stack > :is(h2, .media-facts) { max-width: none; }
 }
 /* ---- part: Components/PeriodStepper/PeriodStepper.css ---- */
 

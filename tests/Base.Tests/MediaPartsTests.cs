@@ -325,6 +325,20 @@ public class MediaPartsTests
     }
 
     [Fact]
+    public void A_details_hero_has_the_back_key_inside_the_banner_a_strong_scrim_and_no_poster_on_a_phone()
+    {
+        var html = Render(new MediaHero("T", "x") { Image = "/b.jpg", Poster = "/p.jpg", Back = "/list" });
+        Assert.Contains("media-hero has-image has-back", html);
+        Assert.Contains("class=\"media-hero-back\"", html);
+        Assert.Contains("href=\"/list\"", html);
+        Assert.True(html.IndexOf("media-hero-back", StringComparison.Ordinal) < html.IndexOf("<h2", StringComparison.Ordinal));
+        Assert.DoesNotContain("media-hero-back", Render(new MediaHero("T", "x")));
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
+        Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
+    }
+
+    [Fact]
     public void A_hero_with_a_picture_has_it_behind_the_words_and_one_without_is_the_plain_card()
     {
         var with = Render(new MediaHero("T", "x") { Image = "/b.jpg" });
@@ -406,6 +420,10 @@ public class MediaPartsTests
             DirectionHref = "/m?dir=asc", Descending = false, ViewHref = "#view",
         });
         Assert.Contains("method=\"get\"", html);
+        Assert.Contains("id=\"media-bar-search\"", html);
+        Assert.Contains("class=\"media-bar-find\"", html);
+        Assert.Contains("href=\"#media-bar-search\"", html);
+        Assert.True(html.IndexOf("class=\"media-bar-find\"", StringComparison.Ordinal) < html.IndexOf("href=\"#filter\"", StringComparison.Ordinal));      // the key stands before Filter
         Assert.Contains("value=\"har&quot;bor\"", html);
         Assert.Contains("<input type=\"hidden\" name=\"sort\" value=\"rating\">", html);
         var order = new[] { "type=\"search\"", "class=\"capsule swipe\"", "href=\"#filter\"", "class=\"btn-split", "media-bar-dir asc", "href=\"#view\"" }.Select(x => html.IndexOf(x, StringComparison.Ordinal)).ToArray();

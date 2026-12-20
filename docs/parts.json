@@ -7062,6 +7062,11 @@
       "states": [],
       "members": [
         {
+          "name": "Back",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Compact",
           "type": "bool",
           "access": "init"
