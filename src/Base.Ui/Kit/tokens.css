@@ -140,7 +140,7 @@
   --chart-7: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205));
   --chart-white: oklch(1 0 0);                      /* the light edge of a raised bar, the shine of a legend dot */
   --chart-glint: oklch(1 0 0 / 0.5);
-  --chart-shade: oklch(0 0 0 / 0.2);                /* the lift under a dot and a ring */
+  --chart-shade: oklch(0 0 0 / 0.14);               /* the lift under a dot and a ring */
   /* the fixed dark screens of a log, a terminal and a remote desktop (kit parts 2): dark in light, a little lighter in dark so they show against the page */
   --log-bg: light-dark(oklch(0.2 0.02 270), oklch(0.27 0.025 270));
   --screen-bg: light-dark(oklch(0.18 0.02 270), oklch(0.25 0.025 270));
@@ -290,6 +290,8 @@
   --set-in: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip);
   --set-in-fill: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25));
   --set-in-fill-deep: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3));     /* the track of a switch, a segment, a check box */
+  --tray-fill: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.145 min(c, 0.012) h));     /* a TRAY: a set-in plate that holds raised rows (the explorer table); clearly darker than the white rows, opaque so a sticky header never shows rows through it */
+  --tray-fill-deep: light-dark(oklch(from var(--accent-base) 0.885 min(c, 0.016) h), oklch(from var(--accent-base) 0.1 min(c, 0.01) h));     /* a strip set deeper into the tray (the header of the third look) */
   --key-fill: light-dark(var(--surface), oklch(0.36 0 0));                          /* a white key: the chosen part of a segment, the chosen item of the side list, the tab of the pill */
   --knob: light-dark(oklch(1 0 0), oklch(0.5 0 0));                                 /* the knob of a switch: a raised key, white (a grey in dark); on, it takes the accent */
   --field-focus: var(--set-in), 0 0 0 1.5px var(--accent);                          /* a field in use: still set in, only a thin border in the accent */

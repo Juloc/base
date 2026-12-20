@@ -209,6 +209,11 @@
           "access": "init"
         },
         {
+          "name": "ImageHref",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Keywords",
           "type": "string",
           "access": "init"
@@ -225,7 +230,7 @@
         }
       ],
       "constructors": [
-        "(string Id, string Name, string IconHref, string Href, string Keywords, bool Frame, string Symbol, bool Dock)"
+        "(string Id, string Name, string IconHref, string Href, string Keywords, bool Frame, string Symbol, bool Dock, string ImageHref)"
       ]
     },
     {
@@ -321,7 +326,7 @@
       "members": [],
       "constructors": [
         "(AppEntry app)",
-        "(string href, string name, string symbol)"
+        "(string href, string name, string symbol, string imageHref)"
       ]
     },
     {
@@ -342,7 +347,13 @@
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Image",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string name, string symbol)"
       ]
@@ -892,6 +903,7 @@
         "Info",
         "Neutral",
         "No",
+        "OfText",
         "Ok",
         "Wait"
       ],
@@ -1198,6 +1210,11 @@
       ],
       "states": [],
       "members": [
+        {
+          "name": "Disabled",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "FormAction",
           "type": "string",
@@ -1568,14 +1585,6 @@
             "Lines",
             "Donut"
           ]
-        },
-        {
-          "enum": "ChartLook",
-          "values": [
-            "Set",
-            "Raised",
-            "Soft"
-          ]
         }
       ],
       "factories": [],
@@ -1604,11 +1613,6 @@
         {
           "name": "Kind",
           "type": "ChartKind",
-          "access": "init"
-        },
-        {
-          "name": "Look",
-          "type": "ChartLook",
           "access": "init"
         },
         {
@@ -2026,7 +2030,7 @@
           "id": "chips",
           "title": "Chips",
           "group": "Lists",
-          "purpose": "A row of filter chips."
+          "purpose": "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping)."
         }
       ],
       "variants": [],
@@ -2072,10 +2076,15 @@
           "name": "TextKey",
           "type": "string",
           "access": "init"
+        },
+        {
+          "name": "Tone",
+          "type": "string",
+          "access": "init"
         }
       ],
       "constructors": [
-        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled)"
+        "(string Href, string TextKey, bool On, string Text, string IconName, bool Add, int? Count, bool Disabled, string Tone)"
       ]
     },
     {
@@ -2098,7 +2107,7 @@
           "id": "chips",
           "title": "Chips",
           "group": "Lists",
-          "purpose": "A row of filter chips."
+          "purpose": "A row of filter chips (a chip may carry a tone: ok, warn or danger; a row may wrap on a phone with Wrap instead of swiping)."
         },
         {
           "id": "state-disabled",
@@ -2113,6 +2122,11 @@
       "members": [
         {
           "name": "ShowLabel",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Wrap",
           "type": "bool",
           "access": "init"
         }
@@ -2729,7 +2743,7 @@
     {
       "name": "CountdownTag",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -2738,7 +2752,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
@@ -2877,6 +2891,35 @@
       ],
       "constructors": [
         "(string Href, string TextKey, string Text)"
+      ]
+    },
+    {
+      "name": "DateRange",
+      "folder": "src/Base.Ui/Components/DatePicker",
+      "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
+      "ids": [
+        "filter-bar"
+      ],
+      "entries": [
+        {
+          "id": "filter-bar",
+          "title": "Filter bar",
+          "group": "Lists",
+          "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Id",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string fromName, string toName, string labelKey, string from, string to)"
       ]
     },
     {
@@ -4254,6 +4297,55 @@
       ]
     },
     {
+      "name": "FilterGroup",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "ids": [
+        "filter-sheet"
+      ],
+      "entries": [
+        {
+          "id": "filter-sheet",
+          "title": "Filter sheet",
+          "group": "Dialogs",
+          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "AnyKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LabelKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Multi",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Name",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Options",
+          "type": "FilterOption[]",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Name, string LabelKey, FilterOption[] Options, bool Multi, string AnyKey)"
+      ]
+    },
+    {
       "name": "FilterItem",
       "folder": "src/Base.Ui/Components/FilterBar",
       "purpose": "The bar above a list with real filters: the search and, in the same row, a choice (a dropdown), a range of two dates, a yes or no and several choices in one dr…",
@@ -4377,6 +4469,99 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "FilterOption",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "ids": [
+        "filter-sheet"
+      ],
+      "entries": [
+        {
+          "id": "filter-sheet",
+          "title": "Filter sheet",
+          "group": "Dialogs",
+          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "On",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Value",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Value, string TextKey, bool On, string Text, int? Count)"
+      ]
+    },
+    {
+      "name": "FilterSheet",
+      "folder": "src/Base.Ui/Components/FilterSheet",
+      "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id).",
+      "ids": [
+        "filter-sheet"
+      ],
+      "entries": [
+        {
+          "id": "filter-sheet",
+          "title": "Filter sheet",
+          "group": "Dialogs",
+          "purpose": "The filters of a list in a bottom sheet that a link opens by the address (the filter button of the Toolbar leads to #id)."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Count",
+          "type": "int?",
+          "access": "init"
+        },
+        {
+          "name": "Keep",
+          "type": "IReadOnlyList<ValueTuple<string, string>>",
+          "access": "init"
+        },
+        {
+          "name": "Ranges",
+          "type": "FilterRange[]",
+          "access": "init"
+        },
+        {
+          "name": "ResetHref",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string id, string titleKey, string action, FilterGroup[] groups)"
+      ]
     },
     {
       "name": "Flash",
@@ -5051,6 +5236,68 @@
       "states": [],
       "members": [],
       "constructors": []
+    },
+    {
+      "name": "Gallery",
+      "folder": "src/Base.Ui/Components/Gallery",
+      "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
+      "ids": [
+        "gallery"
+      ],
+      "entries": [
+        {
+          "id": "gallery",
+          "title": "Gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(GalleryItem[] items)"
+      ]
+    },
+    {
+      "name": "GalleryItem",
+      "folder": "src/Base.Ui/Components/Gallery",
+      "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…",
+      "ids": [
+        "gallery"
+      ],
+      "entries": [
+        {
+          "id": "gallery",
+          "title": "Gallery",
+          "group": "Icons and marks",
+          "purpose": "Pictures of THIS server in fixed-size thumbnails (KIT-04, decision 824): each with its caption as plain text under it, cropped to cover, lazy; with a full-size…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Caption",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Href",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Src",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Src, string Caption, string Href)"
+      ]
     },
     {
       "name": "Glyph",
@@ -5950,7 +6197,7 @@
     {
       "name": "LateText",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -5959,7 +6206,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
@@ -7510,6 +7757,35 @@
       ]
     },
     {
+      "name": "MoreText",
+      "folder": "src/Base.Ui/Components/MoreText",
+      "purpose": "A long text of the data cut after a number of lines (1 to 6), with more and less.",
+      "ids": [
+        "text-cut-after-some-lines"
+      ],
+      "entries": [
+        {
+          "id": "text-cut-after-some-lines",
+          "title": "Text cut after some lines",
+          "group": "Lists",
+          "purpose": "A long text of the data cut after a number of lines (1 to 6), with more and less."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "MinLength",
+          "type": "int?",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string text, int lines)"
+      ]
+    },
+    {
       "name": "Muted",
       "folder": "src/Base.Ui",
       "purpose": "The question before a step that cannot be undone, when the question is made of components (a device name is a text of the page, a person's name is data): the t…",
@@ -7909,7 +8185,8 @@
       "folder": "src/Base.Ui",
       "purpose": "The link to the next rows of a list: a cursor in the address, never an offset.",
       "ids": [
-        "pager"
+        "pager",
+        "pager-that-loads-in-place"
       ],
       "entries": [
         {
@@ -7917,12 +8194,24 @@
           "title": "Pager",
           "group": "Frame",
           "purpose": "The link to the next rows of a list: a cursor in the address, never an offset."
+        },
+        {
+          "id": "pager-that-loads-in-place",
+          "title": "Pager that loads in place",
+          "group": "Parts with script",
+          "purpose": "The pager with a Part: the link stays the real link to the next rows (a cursor in the address, LIST-01), and with script the next rows load into the list when…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
-      "members": [],
+      "members": [
+        {
+          "name": "Part",
+          "type": "string",
+          "access": "init"
+        }
+      ],
       "constructors": [
         "(string nextHref)"
       ]
@@ -9317,6 +9606,83 @@
       ]
     },
     {
+      "name": "SortItem",
+      "folder": "src/Base.Ui/Components/SortableList",
+      "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
+      "ids": [
+        "sortable-list"
+      ],
+      "entries": [
+        {
+          "id": "sortable-list",
+          "title": "Sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order and switches on and off, inside the page's own form."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Key",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Shown",
+          "type": "bool",
+          "access": "init"
+        },
+        {
+          "name": "SubKey",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "SubText",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Text",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "TextKey",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string Key, string TextKey, bool Shown, string Text, string SubKey, string SubText)"
+      ]
+    },
+    {
+      "name": "SortableList",
+      "folder": "src/Base.Ui/Components/SortableList",
+      "purpose": "A list the person puts in order and switches on and off, inside the page's own form.",
+      "ids": [
+        "sortable-list"
+      ],
+      "entries": [
+        {
+          "id": "sortable-list",
+          "title": "Sortable list",
+          "group": "Forms",
+          "purpose": "A list the person puts in order and switches on and off, inside the page's own form."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string orderName, string shownName, string moveName, string labelKey, SortItem[] items)"
+      ]
+    },
+    {
       "name": "SpanChooser",
       "folder": "src/Base.Ui/Components/SpanChooser",
       "purpose": "A span counted back from now (24 h, 7 d, 30 d, 90 d, 1 y, all) as links in the address, beside the period stepper which steps through calendar periods.",
@@ -9588,7 +9954,7 @@
     {
       "name": "StateChip",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -9597,11 +9963,13 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],
-      "factories": [],
+      "factories": [
+        "OfText"
+      ],
       "states": [],
       "members": [],
       "constructors": [
@@ -10106,6 +10474,11 @@
         {
           "name": "Status",
           "type": "TableStatus?",
+          "access": "init"
+        },
+        {
+          "name": "TableLook",
+          "type": "int",
           "access": "init"
         },
         {
@@ -11030,7 +11403,7 @@
     {
       "name": "TintDot",
       "folder": "src/Base.Ui/Components/KitParts",
-      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…",
+      "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…",
       "ids": [
         "state-chip--countdown--late-text-and-tint-dot"
       ],
@@ -11039,7 +11412,7 @@
           "id": "state-chip--countdown--late-text-and-tint-dot",
           "title": "State chip, countdown, late text and tint dot",
           "group": "Messages",
-          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross), the tag that counts down to a moment (calm, amber within th…"
+          "purpose": "Small marks of a state: the chip of a step that is not final (a ring that turns, a check, a cross, a quiet pause mark), the tag that counts down to a moment (c…"
         }
       ],
       "variants": [],

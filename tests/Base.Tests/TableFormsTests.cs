@@ -42,6 +42,30 @@ public class TableFormsTests
         Assert.DoesNotContain("<i>", html);
     }
 
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, " tl-1")]
+    [InlineData(2, " tl-2")]
+    [InlineData(3, " tl-3")]
+    public void Each_table_look_writes_its_class_and_none_writes_none(int look, string cls)
+    {
+        var html = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, TableLook = look });
+        Assert.Contains("class=\"panel table-panel t-explorer" + cls + "\"", html);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void The_filter_strip_is_the_top_of_the_tables_own_surface_before_the_header(int look)
+    {
+        var html = Render(new Table<R>([A], Columns, "t.empty") { Explorer = true, TableLook = look, Head = new Text("STRIP") });
+        var panel = html.IndexOf("t-explorer tl-" + look, StringComparison.Ordinal);
+        var strip = html.IndexOf("STRIP", StringComparison.Ordinal);
+        var head = html.IndexOf("<thead>", StringComparison.Ordinal);
+        Assert.True(panel >= 0 && panel < strip && strip < head, "the strip stands inside the table's panel, above its header");
+    }
+
     [Fact]
     public void Filter_chips_have_the_side_menu_look_and_plain_chips_none()
     {

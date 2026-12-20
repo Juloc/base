@@ -96,7 +96,7 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--chart-7`: light-dark(oklch(0.62 0.11 205), oklch(0.82 0.11 205))
 - `--chart-white`: oklch(1 0 0)
 - `--chart-glint`: oklch(1 0 0 / 0.5)
-- `--chart-shade`: oklch(0 0 0 / 0.2)
+- `--chart-shade`: oklch(0 0 0 / 0.14)
 - `--log-bg`: light-dark(oklch(0.2 0.02 270), oklch(0.27 0.025 270))
 - `--screen-bg`: light-dark(oklch(0.18 0.02 270), oklch(0.25 0.025 270))
 - `--screen-bar`: light-dark(oklch(0.24 0.025 270), oklch(0.31 0.03 270))
@@ -242,6 +242,8 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--set-in`: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip)
 - `--set-in-fill`: light-dark(oklch(from var(--accent-base) 0.972 min(c, 0.008) h), oklch(0 0 0 / 0.25))
 - `--set-in-fill-deep`: light-dark(oklch(from var(--accent-base) 0.955 min(c, 0.01) h), oklch(0 0 0 / 0.3))
+- `--tray-fill`: light-dark(oklch(from var(--accent-base) 0.925 min(c, 0.014) h), oklch(from var(--accent-base) 0.14…
+- `--tray-fill-deep`: light-dark(oklch(from var(--accent-base) 0.885 min(c, 0.016) h), oklch(from var(--accent-base) 0.1…
 - `--key-fill`: light-dark(var(--surface), oklch(0.36 0 0))
 - `--knob`: light-dark(oklch(1 0 0), oklch(0.5 0 0))
 - `--field-focus`: var(--set-in), 0 0 0 1.5px var(--accent)

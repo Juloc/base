@@ -1322,7 +1322,9 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 /* ---------- motion (Lavender crisp) ----------
  * CSS only (CODE-06), transform and opacity only, so nothing moves the layout and nothing repaints (PERF-*). NOTHING lifts, moves or tilts a card on hover or press; a button and a place of the pill give a little when pressed (scale),
  * a switch's knob squashes, a place of the pill pops in with a spring, the head of a page and the rows of a list rise in with a stagger, bars grow, ticks draw. prefers-reduced-motion switches all of it off. */
-@keyframes head-rise { from { opacity: 0; transform: translateY(14px); } }
+/* the head and the rows rise without fading in: with a fade and a backwards fill they stood at opacity 0 until a frame was painted, so a tab in the background
+   or a picture taken early showed pale or missing buttons */
+@keyframes head-rise { from { transform: translateY(14px); } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(28px); } }
 @keyframes pop-in { from { opacity: 0; scale: 0.7; } }
 @keyframes layer-grow { from { transform: scaleY(0); } }
@@ -1342,7 +1344,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .table.rich tr.t-row:nth-child(n+9) { animation-delay: 600ms; }
 /* a chart's layers grow from the floor */
 .ch-layer { stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: 50% 100%; animation: layer-grow 0.5s var(--spring) 200ms backwards; --ch-c: var(--accent); fill-opacity: 0.5; stroke: var(--ch-c); }
-.ch-layer:not([fill]) { fill: var(--ch-c); }     /* a layer with a fill of its own (a gradient of the looks Raised and Soft, Chart-Look.css) keeps it */
+.ch-layer { fill: var(--ch-c); }
 @media (prefers-reduced-motion: reduce) {
   body::before, .tab[aria-current="page"], .ch-layer, .shell-main > .page-head, .table.rich tr.t-row { animation: none; }
 }
@@ -1904,7 +1906,8 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-form :is(.dd-button, .bd-button), .fb-stack :is(.dd-button, .bd-button) { border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); font-weight: 600; padding-inline: var(--s3); }
 .fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { display: block; min-width: 0; width: 100%; }     /* block: an inline select leaves a line gap that made the field 2 px taller (its label stood higher) */
 .t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); }
-.t-explorer .table-bar .fb-form .btn { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
+.t-explorer .table-bar .fb-form .btn:not(.sm) { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
+.fb-actions .btn.fb-reset { border-radius: var(--r-full); gap: var(--s1); }     /* "Reset filters": small, fully round, with its cross; only there while something is filtered */
 .fb-form .field:focus-within:has(:focus-visible) { outline: none; }
 /* the browser's list box of a multi-choice is tall; under the button it must hold the height of one field */
 .fb-form b-dropdown > select[multiple].dd-native, .fb-stack b-dropdown > select[multiple].dd-native { box-sizing: border-box; height: var(--input-h); overflow: hidden; }
@@ -2458,17 +2461,16 @@ b-table { display: block; }
   .t-explorer .table-wrap { overflow: clip; padding: 0 var(--s3) var(--s3); }     /* both axes clip: the wrap must not be a scroll box, else the sticky header sticks inside it */
   .t-explorer .table.rich { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0 var(--s2); font-size: var(--text-s); }
   .t-explorer .table.rich thead { position: sticky; top: calc(var(--bar-h) + var(--s4)); z-index: 3; background: var(--bg); }     /* the strip is the ROW (tr), not a cell each: one continuous set-in strip, no seam between the cells */
-  .t-explorer .table.rich th { position: relative; height: 44px; padding: 0 12px; background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
+  .t-explorer .table.rich th { position: relative; height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1));  background: none; font: 600 var(--text-m)/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--text); white-space: nowrap; user-select: none; }
   .t-explorer .table.rich td { height: var(--t-h); padding: 0 12px; border-top: 0; }
   .t-explorer .table.rich td.c-col, .t-explorer .table.rich td.c-title .t-text { overflow: hidden; text-overflow: ellipsis; }
-  .t-explorer .table.rich th.c-title { width: 44%; }
+  .t-explorer .table.rich th.c-title { width: 44%; padding-left: var(--s1); --t-pad: 12px; }
   .t-explorer .table.rich :is(th, td).c-sel { box-sizing: border-box; width: calc(26px + 2 * var(--s3)); padding: 0; }     /* the 26 px box is centred in the cell (a step each side) */
   .t-explorer .table.rich :is(th, td).c-act { width: 92px; padding: 0 8px 0 0; }
   .t-explorer .table.rich :is(th, td).c-active { width: 84px; }
   .t-explorer .table.rich th.c-w-n { width: 8rem; }     /* Column.Width (decision 431): a fixed width, also for the title; the Auto columns share the rest */
   .t-explorer .table.rich th.c-w-m { width: 12rem; }
   .t-explorer .table.rich th.c-state { width: calc(7rem + 24px); }     /* a state column (Column.State): the room of a long state word plus the cell's padding; the tag inside is as wide as its own text, not the column (a fixed-layout table cannot measure its widest tag) */
-  .t-explorer .table.rich th.c-title { padding-left: 12px; --t-pad: 12px; }
   .t-explorer .table.rich td.c-title { overflow: hidden; padding-left: 12px; --t-pad: 12px; }
   .t-explorer .t-name { min-height: var(--t-h); }
   .t-explorer .table.rich tr.t-row.off > td { color: var(--text-3); }
@@ -2495,7 +2497,6 @@ b-table { display: block; }
 /* a table beside an open panel is narrower, so the columns that say From drop out by themselves; the check column and the actions stay */
 @container t-table (max-width: 639px) {
   .t-explorer .table-bar { padding: var(--s3) var(--s3) var(--s1); }
-  .t-explorer .table-bar .list-bar { flex-basis: 100%; max-width: none; }
   .t-explorer .t-grip { display: none; }
   .t-explorer .table-foot { padding-inline: var(--s4); }
 }
@@ -2632,11 +2633,9 @@ b-table { display: block; }
   .t-explorer .table.rich thead tr { border-radius: var(--r-m); background: none; box-shadow: var(--raised), inset 0 0 0 100vmax var(--side-fill); }
   .t-explorer .table.rich :is(th, td):first-child { padding-left: var(--s4); --t-pad: 16px; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
-  .t-explorer .table.rich :is(th, td).c-sel { padding: 0; }
   .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px auto; }     /* the box is centred in its cell, header and rows alike (the 44 px target hangs 9 px over the 26 px box) */
   /* the header: a raised white key per label, the small size of the one 3D effect; the key fills its column minus an even gap (the cell's 4 px each side), the label stands where the row's text stands below it (4 + 8 = the cell's 12 px), the sort arrow at the right inside the key */
-  .t-explorer .table.rich th { height: 48px; padding: 0 var(--s1); --t-lx: calc(12px - var(--s1)); }     /* --t-lx: the key's room before its label, so the label stands where a row's text stands (12 px in the cell) */
-  .t-explorer .table.rich th.c-title { padding-left: var(--s1); }
+     /* --t-lx: the key's room before its label, so the label stands where a row's text stands (12 px in the cell) */
   .t-explorer .table.rich th:first-child { padding-left: var(--s2); --t-lx: calc(var(--s4) - var(--s2)); }
   .t-explorer .table.rich th:last-child { padding-right: var(--s2); }
   .t-explorer .t-hl { display: flex; align-items: center; box-sizing: border-box; width: 100%; max-width: 100%; height: 36px; padding: 0 var(--s2) 0 var(--t-lx); border-radius: var(--r-s); background: none; box-shadow: none; font: 700 var(--text-m)/1.2 var(--font); }
@@ -2660,6 +2659,33 @@ b-table { display: block; }
  * a raised row filled with the side menu's background (--side-fill), bold labels in the normal ink, the select-all box as on the rows. A phone (600 px and less) keeps the card list. Only tokens. */
 @media (min-width: 601px) {
   b-table.t-explorer.table-panel { background: none; box-shadow: none; }
+}
+
+/* ---------- TEMPORARY table looks (owner, 20 Dec: "it must read as ONE table", then "2 is the best, make 3 options again, the rows 3D"; Table.TableLook = 1 to 3, class tl-1 to tl-3; the owner picks one, the others go) ----------
+ * All three: ONE set-in TRAY (--tray-fill, round at the outside) holds the filter strip, the header and the rows; every row is a white RAISED card in the small size of the 3D effect (--raised-small), 4 px apart so the tray shows between them.
+ * Only on a wide table; the phone keeps the card list. Only tokens and materials, no value of its own. Hover, chosen and open change the fill of the card (--t-fill), the card keeps its edges.
+ *   tl-1  header labels bold on the tray itself, no fill
+ *   tl-2  the header is a raised row of its own, filled with --side-fill, bold labels
+ *   tl-3  the header is a deeper set-in strip (--tray-fill-deep), bold labels, faint column guides in the header only */
+/* the surface is the panel itself (strip, header, rows and foot are inside it; the panel does not clip, so a dropdown or the calendar of the strip opens over the page) */
+.table-panel.t-explorer:is(.tl-1, .tl-2, .tl-3) { border-radius: var(--r-m); background: var(--tray-fill); box-shadow: var(--set-in); }
+@container t-table (min-width: 640px) {
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-wrap { margin: 0; padding: 0 var(--s2) var(--s2); overflow: clip; border-radius: 0 0 var(--r-m) var(--r-m); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table-bar { padding: var(--s3); border-bottom: 0; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich { border-spacing: 0 var(--s1); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead { background: var(--tray-fill); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: none; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich th { height: 48px; background: none; font-size: var(--text-l); font-weight: 700; }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich .t-hl { font-size: var(--text-l); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row { border-radius: var(--r-s); box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
+  .t-explorer:is(.tl-1, .tl-2, .tl-3) .table.rich tr.t-row:is(:hover, .opened, .selected) { border-radius: var(--r-s); }
+
+  /* 2: the header is a raised row like the rows, in the side menu's fill */
+  .t-explorer.tl-2 .table.rich thead tr { box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
+
+  /* 3: the header is a strip set deeper into the tray; faint guides between its columns */
+  .t-explorer.tl-3 .table.rich thead tr { box-shadow: var(--set-in), inset 0 0 0 100vmax var(--tray-fill-deep); }
+  .t-explorer.tl-3 .table.rich th:not(:first-child, .c-sel, .c-sel + *) { border-left: 1px solid var(--hair-2); }
 }
 /* ---- part: Components/Timeline/Timeline.css ---- */
 
@@ -3264,6 +3290,8 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .t-check:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
 .check input:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
 .check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent-mark); }
+/* no transition on the mark unless the box is checked: leaving the dash (indeterminate) to empty would else shrink the clip of the TICK shape over 0.22 s, a check flashing in the header box */
+.t-check:not(:checked)::after, .check input:not(:checked)::after { transition: none; }
 .t-check:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 .check input:focus-visible::before { outline: 1.5px solid var(--accent); outline-offset: 2px; }
 @keyframes tick-pop { 40% { scale: 1.14; } }
@@ -4852,8 +4880,8 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* ---------- the chart card (the owner, 19 Dec): a raised card (.panel) with a set-in plot, soft dotted guides, clear labels and legend chips ---------- */
 .ch-plot::before { content: ""; position: absolute; inset: 0; border-radius: calc(12px * var(--r-k)); background: var(--set-in-fill); box-shadow: var(--set-in); pointer-events: none; }
 .ch-legend button.ch-key[aria-pressed="false"] { background: var(--set-in-fill-deep); box-shadow: var(--set-in); color: var(--text-2); opacity: 1; }
-.ch-bar { fill-opacity: 1; stroke: color-mix(in oklab, var(--chart-white) 55%, var(--ch-c)); stroke-width: 1; vector-effect: non-scaling-stroke; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 40%, transparent)); }
-.ch-lines .ch-layer { fill: none; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 35%, transparent)); animation: none; }
+.ch-bar { fill-opacity: 1; stroke: color-mix(in oklab, var(--chart-white) 55%, var(--ch-c)); stroke-width: 1; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px var(--chart-shade)); }
+.ch-lines .ch-layer { fill: none; stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 1px 1px var(--chart-shade)); animation: none; }
 .ch-lines .ch-dot { fill: none; stroke: var(--ch-c); stroke-width: 8px; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px var(--chart-shade)); }
 .ch-lines .ch-dot.ch-off { display: none; }
 
@@ -4870,7 +4898,7 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* ---------- the donut: a ring of raised slices on a set-in track, the sum in the middle, a legend with value and share ---------- */
 .ch-donut { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: var(--s4); align-items: center; }
 .ch-ring { position: relative; aspect-ratio: 1; width: 100%; }
-.ch-ring svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 2px var(--chart-shade)); }
+.ch-ring svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1px 1px var(--chart-shade)); }
 .ch-seg { fill: none; stroke-width: 15; transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: view-box; }
 .ch-seg:not([stroke]) { stroke: var(--ch-c, var(--accent)); }
 .ch-seg.ch-track { stroke: var(--set-in-fill-deep); filter: none; }
@@ -4882,38 +4910,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .ch-legend-v .ch-key strong { font-variant-numeric: tabular-nums; }
 .ch-legend-v .ch-key-p { min-width: 3.2ch; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
 @media (max-width: 599px) { .ch-donut { grid-template-columns: 1fr; justify-items: center; } .ch-ring { max-width: 200px; } .ch-legend-v { width: 100%; } }
-
-/* ---------- the looks of a chart (Chart.Look, temporary: the owner picks one): Set is the rules above; Raised and Soft change only what is below. The colours are the --chart-n tokens (a series' --ch-c), tints are mixes of them. ---------- */
-.ch-grad stop { stop-color: var(--ch-c); }
-.ch-grad .g-hi { stop-color: color-mix(in oklab, var(--ch-c) 80%, var(--chart-white)); }          /* the soft highlight at the top of a raised shape */
-.ch-grad .g-deep { stop-color: color-mix(in oklab, var(--ch-c) 86%, black); }                      /* a little deeper below */
-.ch-grad .g-lite { stop-color: color-mix(in oklab, var(--ch-c) 48%, var(--chart-white)); }         /* the light tint a soft bar starts with */
-.ch-grad .g-top { stop-color: oklch(from var(--ch-c) l c h / 0.36); }                 /* the veil under a line and in an area: starts faint ... */
-.ch-grad .g-clear { stop-color: oklch(from var(--ch-c) l c h / 0); }                                        /* ... and fades to nothing (the same colour with no alpha: a gradient does not go through grey) */
-.ch-lfill { stroke: none; pointer-events: none; }
-.ch-lfill.ch-off { display: none; }
-
-/* Raised (the small size of the one 3D effect): the plot lies plain on the card, every bar, layer and slice is a small raised shape, lines carry the same soft lift, dots are beads with a white rim */
-.ch-look-raised .ch-plot::before, .ch-look-soft .ch-plot::before { content: none; }
-.ch-look-raised .ch-guide { stroke: color-mix(in oklab, var(--text) 8%, transparent); }
-.ch-look-raised .ch-bar { stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
-.ch-look-raised .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 0.95; stroke: color-mix(in oklab, var(--chart-white) 45%, var(--ch-c)); stroke-width: 1.2; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 40%, transparent)); }
-.ch-look-raised .ch-stack .ch-bar { filter: drop-shadow(0 1px 0.8px color-mix(in oklab, var(--ch-c) 30%, transparent)); }      /* stacked segments touch: a small shadow each, not a halo around the stack */
-.ch-look-raised .ch-lines .ch-layer.ch-line { stroke-width: 3.5; }
-.ch-look-raised .ch-lines .ch-dot { stroke-width: 7px; filter: none; }
-.ch-look-raised .ch-lines .ch-dot.ch-rim { stroke: var(--chart-white); stroke-width: 11px; filter: drop-shadow(0 2px 1.5px color-mix(in oklab, var(--ch-c) 45%, transparent)); }
-.ch-look-raised .ch-seg { stroke-width: 16; }
-.ch-look-raised .ch-seg.ch-track { stroke-width: 16; }
-
-/* Soft: no frame, only faint guides; bars rounded in a gradient from a light tint to the full colour, a veil under every line and area, a thicker ring with round ends and a small gap */
-.ch-look-soft .ch-guide { stroke: color-mix(in oklab, var(--text) 7%, transparent); stroke-dasharray: none; }
-.ch-look-soft .ch-bar { stroke: none; filter: none; }
-.ch-look-soft .ch-svg > .ch-layer:not(.ch-bar):not(.ch-line):not(.ch-dot) { fill-opacity: 1; stroke: none; }
-.ch-look-soft .ch-lines .ch-layer.ch-line { stroke-width: 2.5; filter: none; }
-.ch-look-soft .ch-lines .ch-dot { stroke-width: 6px; filter: none; }
-.ch-look-soft .ch-seg { stroke-width: 18; stroke-linecap: round; }
-.ch-look-soft .ch-seg.ch-track { stroke-width: 18; stroke-linecap: butt; }
-.ch-look-soft .ch-ring svg { filter: none; }
 /* ---- part: Styles/legacy-late-6.css ---- */
 
 
@@ -5189,7 +5185,16 @@ b-job { display: contents; }     /* the element takes no room of its own (JobPan
 b-wake { display: contents; }     /* the element takes no room of its own (WakeAsk.js) */
 .job .job-step { font-weight: 600; }
 /* ---- part: Components/Chips/Chips.css ---- */
+/* Chips: the rules whose subject is the chip of Chips.cs (the older chip rules stay in Styles/legacy.css). */
+/* ---- Chip.Tone: ok, warn, danger from the tone tokens of Notice and Badge (the words and an icon say it too) ---- */
+.chip.warn { background: var(--warn-soft); color: var(--on-warn-soft); border-color: transparent; }
+a.chip.warn:hover { background: color-mix(in oklab, var(--warn-soft) 88%, var(--on-warn-soft)); }
+.chip.ok { background: var(--ok-soft); color: var(--on-ok-soft); border-color: transparent; }
+a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-ok-soft)); }
 
+/* ---- Chips.Wrap: the row wraps onto more lines on a phone too, instead of the scrolling row every .chips is below 600 px; a chip is as wide as its words, never wider than the row ---- */
+.chips.wraps:not(.start-chips) { flex-wrap: wrap; overflow: visible; }
+.chips.wraps:not(.start-chips) > * { flex: 0 1 auto; max-width: 100%; }
 
 /* ---- the weekday chips (WeekdayChips): seven of the same width on ONE row, also on a phone, at most 64 px each; the phone's scrolling row of chips does not apply to them ---- */
 .chips.wdays:not(.start-chips) { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; overflow: visible; }
@@ -5260,6 +5265,20 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }
 .t-sub-m .badge.danger { background-color: transparent; color: var(--on-danger-soft); }
 .badge.info { background: var(--info-soft); color: var(--on-info-soft); }
+/* ---- part: Components/Gallery/Gallery.css ---- */
+/* Gallery (KIT-04, decision 824): fixed-size thumbnails of pictures of THIS server, a caption of plain text under each; and the picture of an app icon (.ico-img) over its symbol or letter. */
+.ico.has-img { position: relative; overflow: hidden; }
+.ico > .ico-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }       /* no background: the symbol or letter under it stays visible until the picture paints (or when it never does) */
+
+.gallery { --gal-w: 9rem; --gal-h: 6.75rem; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, var(--gal-w)); gap: 0.75rem; justify-content: start; }
+.gallery > li { margin: 0; min-width: 0; }
+.gal-item { display: grid; gap: 0.375rem; width: var(--gal-w); color: var(--text); text-decoration: none; border-radius: var(--r-s); }
+a.gal-item:hover .gal-cap { text-decoration: underline; }
+.gal-img { display: block; width: var(--gal-w); height: var(--gal-h); object-fit: cover; border-radius: var(--r-s); background: var(--surface-2); }
+.gal-cap { font-size: 0.8125rem; line-height: 1.3; color: var(--text-2); overflow-wrap: anywhere; }
+/* ---- part: Components/KitParts/StateChip.css ---- */
+/* StateChip: the state paused (quiet, a pause mark); wait, ok and fail stay with .schip in Styles/legacy.css. */
+.schip.paused { background: var(--surface-2); color: var(--text-2); }
 /* ---- part: Components/Notice/Notice.css ---- */
 /* Notice: every rule whose subject is the notice (.notice or its text .notice-text), in the order they had in legacy.css, with their contexts.
    Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
@@ -5481,3 +5500,48 @@ b-wake { display: contents; }     /* the element takes no room of its own (WakeA
 .sheet.size-s:not(.size-f) .btn.dgo:active, .sheet.size-s:not(.size-f) .btn.ghost.dgo:active { box-shadow: var(--danger-down); }
 /* a button row under content has room above it */
 .card.stack > .form-actions { margin-top: var(--s3); }
+/* ---- part: Components/MoreText/MoreText.css ---- */
+/* MoreText: a long text cut after some lines with "more" and "less" (the browser's own details beside it; opening it lifts the cut, no script). The cut holds its room from the first paint. */
+.more-text { min-width: 0; }
+.more-clip { margin: 0; overflow-wrap: anywhere; }
+.more-clip[class*="lines-"] { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.more-clip.lines-1 { -webkit-line-clamp: 1; line-clamp: 1; }
+.more-clip.lines-2 { -webkit-line-clamp: 2; line-clamp: 2; }
+.more-clip.lines-3 { -webkit-line-clamp: 3; line-clamp: 3; }
+.more-clip.lines-4 { -webkit-line-clamp: 4; line-clamp: 4; }
+.more-clip.lines-5 { -webkit-line-clamp: 5; line-clamp: 5; }
+.more-clip.lines-6 { -webkit-line-clamp: 6; line-clamp: 6; }
+.more-text:has(> .more-toggle[open]) > .more-clip { display: block; overflow: visible; -webkit-line-clamp: unset; line-clamp: unset; }
+.more-toggle > summary { display: inline-block; list-style: none; cursor: pointer; padding-block: var(--s1); font: 600 var(--text-xs)/1.4 var(--font); color: var(--accent-ink); border-radius: var(--r-row); }
+.more-toggle > summary::-webkit-details-marker { display: none; }
+.more-toggle > summary:hover { text-decoration: underline; }
+.more-toggle > summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.more-toggle:not([open]) .more-off, .more-toggle[open] .more-on { display: none; }
+/* ---- part: Components/SortableList/SortableList.css ---- */
+/* SortableList: the rows of a list the person puts in order. The grip and the drag are for script (b-sortable adds .armed); the up and down buttons work without it. */
+.sortable .sort-row > .row { flex-wrap: nowrap; align-items: center; gap: var(--s2); }
+.sortable .row-end { flex: none; }
+.sortable .sort-grip { display: none; flex: none; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); margin-left: calc(var(--s2) * -1); color: var(--text-2); border-radius: var(--r-row); cursor: grab; touch-action: none; }
+b-sortable.armed .sort-grip { display: flex; }
+.sortable .sort-grip:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+.sortable .sort-grip .icon { width: 20px; height: 20px; }
+.sortable .sort-n { flex: none; min-width: 1.5em; font: 600 var(--text-xs)/1 var(--font); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sortable .sort-row > .row > .g { flex: 1 1 auto; min-width: 0; }
+.sortable .sort-up .icon { transform: rotate(180deg); }
+.sortable .switch { flex: none; min-height: 0; }
+.sortable .sort-row.dragging > .row { background: var(--surface-3); border-radius: var(--r-row); cursor: grabbing; }
+.sortable .sort-row.dragging .sort-grip { cursor: grabbing; }
+@media (max-width: 599px) { .sortable .sort-n { display: none; } }
+/* ---- part: Components/FilterSheet/FilterSheet.css ---- */
+/* FilterSheet: the groups of choices in a bottom sheet. The choices are the chips of Chips (real radio buttons and check boxes inside); the foot is the sheet's own. */
+.filter-form { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+.filter-group { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.filter-group .chips { flex-wrap: wrap; overflow: visible; }
+.filter-foot { flex-wrap: wrap; position: sticky; bottom: 0; margin-inline: calc(var(--s4) * -1); background: var(--surface); }
+.filter-foot .filter-count { flex: 1 1 100%; min-width: 0; font: 600 var(--text-xs)/1.4 var(--font); color: var(--text-2); }
+.filter-foot .btn { flex: none; }
+@media (min-width: 600px) { .filter-foot .filter-count { flex: 1 1 auto; } .filter-foot { flex-wrap: nowrap; } }
+/* ---- part: Components/Pager/Pager.css ---- */
+/* Pager: the element of the pager that loads in place stands as a block, so the link inside keeps the width a plain pager has. */
+b-pager { display: block; }
+b-sortable { display: block; }
