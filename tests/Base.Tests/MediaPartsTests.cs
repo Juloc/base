@@ -424,6 +424,8 @@ public class MediaPartsTests
         Assert.Contains("method=\"get\"", html);
         Assert.Contains("id=\"media-bar-search\"", html);
         Assert.Contains("class=\"media-bar-find\"", html);
+        Assert.Contains("media-bar-filter\"", html);
+        Assert.Contains(".media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css")));
         Assert.Contains("href=\"#media-bar-search\"", html);
         Assert.True(html.IndexOf("class=\"media-bar-find\"", StringComparison.Ordinal) < html.IndexOf("href=\"#filter\"", StringComparison.Ordinal));      // the key stands before Filter
         Assert.Contains("value=\"har&quot;bor\"", html);

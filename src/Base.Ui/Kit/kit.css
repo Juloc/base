@@ -2311,9 +2311,12 @@ b-menu { display: contents; }
 .media-bar-row > .capsule { flex: 1 1 100%; min-width: 0; }
 .media-bar-tools { display: flex; flex: 1 1 100%; align-items: center; gap: var(--s1); min-width: 0; }
 .media-bar-tools > * { flex: none; }
-.media-bar-tools .btn-split { display: inline-flex; width: auto; }
+.media-bar-tools > b-menu { flex: 0 1 auto; min-width: 0; }     /* the sort split button may shrink: its label gets an ellipsis, the arrow stays */
+.media-bar-tools .btn-split { display: inline-flex; width: auto; max-width: 100%; min-width: 0; }
+.media-bar-tools .btn-split > .btn:first-child { min-width: 0; overflow: hidden; }
+.media-bar-tools .btn-split > .btn:first-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-bar-tools .btn { padding-inline: var(--s2); }
-@container (max-width: 419px) { .media-bar-view > .btn { font-size: 0; gap: 0; } .media-bar-view > .btn > .icon { width: var(--text-l); height: var(--text-l); } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
+@container (max-width: 419px) { .media-bar-filter > span:not(.list-bar-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .media-bar-view > .btn { font-size: 0; gap: 0; } .media-bar-view > .btn > .icon { width: var(--text-l); height: var(--text-l); } }     /* a phone: the view button shows its icon only (the label stays in the link for a screen reader) */
 @container (min-width: 600px) { .media-bar-search { flex: 0 1 200px; order: 0; } .media-bar-find { display: none; } .media-bar-row > .capsule { flex: 0 1 auto; } }
 @container (min-width: 720px) {
   .media-bar-row { flex-flow: row nowrap; }

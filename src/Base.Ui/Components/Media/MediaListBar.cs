@@ -52,7 +52,7 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         h.Close(Tag.Span);
         if (FilterHref is not null)
         {
-            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Set(Attr.Href, FilterHref);
+            h.Open(Tag.A); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: false); h.Class("media-bar-filter"u8); h.Set(Attr.Href, FilterHref);
             Icon.Write(ref h, Ic.Sliders);
             h.Open(Tag.Span); h.T("media.bar.filter"); h.Close(Tag.Span);
             if (FilterCount > 0) { h.Open(Tag.Span); h.Class("list-bar-count"u8); h.Number(FilterCount); h.Close(Tag.Span); }
