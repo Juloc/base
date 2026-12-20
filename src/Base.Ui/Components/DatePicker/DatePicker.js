@@ -136,7 +136,7 @@ class BDate extends HTMLElement {
     const pop = this.#ui.pop;
     if (!isWide()) { pop.style.left = pop.style.top = pop.style.width = ''; pop.style.bottom = ''; return; }   // the sheet: the stylesheet places it
     const r = this.#button.getBoundingClientRect(), gap = 8, margin = 8;
-    const width = Math.min(Math.max(r.width, 320), innerWidth - margin * 2);
+    const width = Math.min(Math.max(r.width, 352), innerWidth - margin * 2);
     pop.style.width = width + 'px';
     pop.style.left = Math.max(margin, Math.min(r.left, innerWidth - width - margin)) + 'px';
     pop.style.top = '0'; pop.style.bottom = '';
