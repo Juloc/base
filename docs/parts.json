@@ -3007,8 +3007,18 @@
           "access": "init"
         },
         {
+          "name": "Columns",
+          "type": "IReadOnlyList<ColumnCell<TRow>>",
+          "access": "init"
+        },
+        {
           "name": "DayValue",
           "type": "DayValue<TRow>",
+          "access": "init"
+        },
+        {
+          "name": "Dense",
+          "type": "bool",
           "access": "init"
         },
         {
@@ -3078,6 +3088,11 @@
         },
         {
           "name": "Sub",
+          "type": "Cell<TRow>",
+          "access": "init"
+        },
+        {
+          "name": "SubHiddenInColumns",
           "type": "Cell<TRow>",
           "access": "init"
         },
