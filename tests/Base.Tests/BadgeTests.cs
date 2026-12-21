@@ -46,11 +46,10 @@ public class BadgeTests
         Assert.Equal(" <span class=\"badge ok\">" + Icon("check-circle") + "VPN &lt; NL</span> ", Written((ref Html h) => Badge.Text(ref h, "VPN < NL", "ok")));
 
     [Fact]
-    public void A_category_badge_with_a_text_has_the_markup_of_the_key_one_and_a_guess_is_marked()
+    public void A_category_badge_with_a_text_is_soft_and_a_guess_is_marked()
     {
-        Assert.Equal(" <span class=\"badge cat-3\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 3)));
-        Assert.Equal(Render(Badge.Category("t.a", "cat-3")).Replace("Active", "Food"), Written((ref Html h) => Badge.CategoryText(ref h, "Food", 3)));
-        Assert.Equal(" <span class=\"badge cat-2 guess\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 12, guess: true)));
+        Assert.Equal(" <span class=\"badge cat-3 cat-soft\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 3)));
+        Assert.Equal(" <span class=\"badge cat-2 cat-soft guess\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 12, guess: true)));
     }
 
     [Fact]
