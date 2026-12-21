@@ -35,24 +35,24 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
   white-space: nowrap;
   user-select: none;
   cursor: pointer;
-  box-shadow: var(--shadow-btn);
+  box-shadow: var(--raised);
   transition: transform 0.08s, box-shadow 0.1s, background 0.15s, color 0.15s;
 }
 .btn .icon { width: 16px; height: 16px; }
 .btn:hover { background: var(--btn-fill); }
-.btn:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
+.btn:active { transform: translateY(1px); box-shadow: var(--raised-down); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.btn.go { overflow: hidden; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-btn-go); }
-.btn.go:hover { background: var(--accent); box-shadow: var(--shadow-btn-go); }
-.btn.go:active { box-shadow: var(--accent-down); }
-.btn.dgo { overflow: hidden; background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }     /* on a page a danger button is the white button with red text; solid red is the confirmation dialog's (ButtonPages.css) */
-.btn.dgo:hover { background: var(--btn-fill); box-shadow: var(--shadow-btn); }
-.btn.dgo:active { box-shadow: var(--shadow-btn-down); }
+.btn.go { overflow: hidden; --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
+.btn.go:hover { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
+.btn.go:active { box-shadow: var(--raised-down); }
+.btn.dgo { overflow: hidden; background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }     /* on a page a danger button is the white button with red text; solid red is the confirmation dialog's (ButtonPages.css) */
+.btn.dgo:hover { background: var(--btn-fill); box-shadow: var(--raised); }
+.btn.dgo:active { box-shadow: var(--raised-down); }
 .btn.ghost { background: transparent; box-shadow: none; color: var(--accent-ink); }
 .btn.ghost:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
-.btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
-.btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--shadow-btn); }
-.btn.ghost.dgo:active { box-shadow: var(--shadow-btn-down); }
+.btn.ghost.dgo { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
+.btn.ghost.dgo:hover { background: var(--btn-fill); color: var(--danger); box-shadow: var(--raised); }
+.btn.ghost.dgo:active { box-shadow: var(--raised-down); }
 .btn.icon-only { padding: 0; width: 52px; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
@@ -68,8 +68,8 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }
 .btn.sm.quiet { background: none; box-shadow: none; color: var(--text-2); }
 .btn.sm.quiet:hover { background: var(--accent-soft); color: var(--text); transform: none; }
-.btn.sm.strong { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-btn-go); }
-.btn-split > .split-more { box-shadow: var(--shadow-btn-go); margin-inline-start: 2px; }
+.btn.sm.strong { --own: var(--accent); background: var(--own); color: var(--on-accent); box-shadow: var(--raised); }
+.btn-split > .split-more { box-shadow: var(--raised); margin-inline-start: 2px; }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
 .btn-split > .btn:first-child { margin-inline-end: 0; min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
@@ -89,7 +89,7 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 .chip .icon { width: 16px; height: 16px; }
 button.chip:hover { background: var(--btn-fill); color: var(--text); }
 a.chip:hover { background: var(--btn-fill); color: var(--text); }
-a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
+a.chip:active, button.chip:active { transform: translateY(1px); box-shadow: var(--raised-down); }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chip[aria-pressed="true"] { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
 .chip.on { border-color: transparent; background: var(--set-in-fill-deep); color: var(--accent-ink); box-shadow: var(--shadow-field); transition: transform 0.3s var(--spring), background 0.3s; }
@@ -110,7 +110,7 @@ a.row, button.row, .row.link { cursor: pointer; user-select: none; text-decorati
 a.row:hover .dot, button.row:hover .dot, .row.link:hover .dot { transform: scale(1.05); }
 a.row:active, button.row:active, .row.link:active { background: var(--accent-soft); transform: scale(0.985); }
 a.row:focus-visible, button.row:focus-visible, .row.link:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
-.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--cat-0); box-shadow: var(--raised); }
+.dot:not(.nav-badge) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: var(--r-m); --own: var(--tile); background: var(--own); color: var(--cat-0); box-shadow: var(--raised); }
 .dot:not(.nav-badge) .icon { width: 16px; height: 16px; }
 .dot.f { color: var(--cat-6); background: color-mix(in oklab, var(--cat-6) 14%, var(--surface)); }
 .dot.c { color: var(--ok); background: color-mix(in oklab, var(--ok) 14%, var(--surface)); }
@@ -172,16 +172,16 @@ a.row:hover > .chev { transform: translateX(3px); }
 }
 .rng::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background-color: transparent;
   background-image: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px);
-  box-shadow: var(--raised-neutral); transition: box-shadow 0.2s, transform 0.2s var(--spring); }
-.rng::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px); box-shadow: var(--raised-neutral); }
+  box-shadow: var(--raised); transition: box-shadow 0.2s, transform 0.2s var(--spring); }
+.rng::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 46%, oklch(0.95 0.003 0) 0 3px, oklch(0.975 0 0) 4.5px, oklch(1 0 0) 6.5px); box-shadow: var(--raised); }
 .rng::-moz-range-track { background: transparent; }
-.rng:focus-visible::-webkit-slider-thumb, .rng:active::-webkit-slider-thumb { box-shadow: var(--raised-neutral), 0 0 0 6px var(--accent-soft); }
-.rng:focus-visible::-moz-range-thumb, .rng:active::-moz-range-thumb { box-shadow: var(--raised-neutral), 0 0 0 6px var(--accent-soft); }
+.rng:focus-visible::-webkit-slider-thumb, .rng:active::-webkit-slider-thumb { box-shadow: var(--raised), 0 0 0 6px var(--accent-soft); }
+.rng:focus-visible::-moz-range-thumb, .rng:active::-moz-range-thumb { box-shadow: var(--raised), 0 0 0 6px var(--accent-soft); }
 .rv { color: var(--accent-ink); font-weight: 600; line-height: 1.45; }
 
 /* ---- stepper: a soft track with round buttons and the number between; the number rolls ---- */
 .step { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: calc(18px * var(--r-k)); background: var(--accent-soft); line-height: 1.45; }
-.step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--surface); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: var(--shadow-btn); }
+.step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); --own: var(--surface); background: var(--own); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: var(--raised); }
 .step > .btn:hover, .step > button:hover { transform: none; background: var(--surface); }
 .step > .btn:active, .step > button:active { transform: scale(0.92); }
 .step > .btn:focus-visible, .step > button:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
@@ -193,9 +193,9 @@ a.row:hover > .chev { transform: translateX(3px); }
 .switch { gap: var(--s2); min-height: 52px; margin: 0 -10px; padding: 6px var(--s2); border-radius: var(--r-l); }
 .switch-text .field-hint { display: block; padding: 0; color: var(--text-2); font-size: 12.5px; font-weight: 400; letter-spacing: 0; }
 .sw { position: relative; flex: none; width: 54px; height: 32px; padding: 0; border: 0; border-radius: var(--r-btn); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background 0.2s ease, box-shadow 0.2s; }     /* the track is set in; the knob is the key */
-.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--knob); box-shadow: var(--shadow-btn); transform: none; transition: transform 0.26s var(--spring), width 0.12s ease, background 0.2s, box-shadow 0.2s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; --own: var(--knob); background: var(--own); box-shadow: var(--raised); transform: none; transition: transform 0.26s var(--spring), width 0.12s ease, background 0.2s, box-shadow 0.2s; }
 .switch:active .sw::after { width: 31px; }
-.switch input:checked + .sw::after, .switch[aria-checked="true"] > .sw::after { transform: translateX(22px); background: var(--accent); box-shadow: var(--shadow-btn-go); }     /* on: the knob is the coloured key */
+.switch input:checked + .sw::after, .switch[aria-checked="true"] > .sw::after { transform: translateX(22px); --own: var(--accent); background: var(--own); box-shadow: var(--raised); }     /* on: the knob is the coloured key */
 .switch:active input:checked + .sw::after, .switch[aria-checked="true"]:active > .sw::after { width: 31px; transform: translateX(18px); }
 .switch input:focus-visible + .sw, .switch:focus-visible > .sw { outline: none; box-shadow: var(--field-focus); }
 .switch input:checked:focus-visible + .sw { box-shadow: var(--field-focus); }
@@ -210,7 +210,7 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini > label > input:checked + span { color: var(--accent-ink); font-weight: 600; }
 .mini > label > span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 var(--s2); border-radius: var(--r-btn); background: none; color: var(--text-2); font-size: 12.5px; font-weight: 500; text-decoration: none; user-select: none; transition: color 0.15s; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; line-height: 1.45; min-height: 40px; height: 40px; }
 @media (max-width: 420px) { .mini > label > span, .mini > button { padding: 0 6px; gap: 4px; } }
-.mini .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: var(--r-btn); background: var(--key-fill); box-shadow: var(--raised); transition: transform 0.3s var(--spring); }
+.mini .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 2); border-radius: var(--r-btn); --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); transition: transform 0.3s var(--spring); }
 .mini:has(> label:nth-of-type(3)) .thumb { width: calc((100% - 6px) / 3); }
 .mini:has(> label:nth-of-type(4)) .thumb { width: calc((100% - 6px) / 4); }
 .mini:has(> label:nth-of-type(5)) .thumb { width: calc((100% - 6px) / 5); }
@@ -219,12 +219,12 @@ a.row:hover > .chev { transform: translateX(3px); }
 .mini:has(> label:nth-of-type(4) input:checked) .thumb { transform: translateX(300%); }
 .mini:has(> label:nth-of-type(5) input:checked) .thumb { transform: translateX(400%); }
 .mini:has(input:focus-visible) { box-shadow: var(--field-focus); }
-.capsule-item[aria-current="page"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
-.tabbar-item[aria-selected="true"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
-.tabbar-item[aria-current="page"] { scroll-initial-target: nearest; background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
-.choice { border-color: transparent; background: var(--surface); box-shadow: var(--shadow-btn); }
+.capsule-item[aria-current="page"] { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
+.tabbar-item[aria-selected="true"] { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
+.tabbar-item[aria-current="page"] { scroll-initial-target: nearest; --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
+.choice { border-color: transparent; --own: var(--surface); background: var(--own); box-shadow: var(--raised); }
 .choice:hover { border-color: transparent; }
-.choice:has(input:checked) { border-color: transparent; box-shadow: 0 0 0 2px var(--accent), var(--shadow-btn); background: var(--accent-soft); }
+.choice:has(input:checked) { border-color: transparent; box-shadow: 0 0 0 2px var(--accent), var(--raised); background: var(--accent-soft); }
 .choice:has(input:focus-visible) { outline: none; box-shadow: var(--ring); }
 
 /* ---- values to check (.block.vals), the number trio (.trio) with its card (.hero2), the meter, the result card (.resbox) ---- */
@@ -244,8 +244,8 @@ a.row:hover > .chev { transform: translateX(3px); }
 .trio b { font-size: 22px; font-weight: 500; letter-spacing: -0.03em; display: block; }
 .trio span { color: var(--text-2); font-size: 12px; }
 .meter { position: relative; height: 10px; margin: 12px 0 2px; border-radius: var(--r-full); background: var(--set-in-fill-deep); box-shadow: var(--set-in); overflow: visible; }     /* the track is SET-IN, the fill the accent, both fully round */
-.mfill { height: 100%; max-width: 100%; border-radius: inherit; background: var(--m-c, var(--accent)); box-shadow: var(--raised-accent); animation: grow 1s var(--spring) 0.3s backwards; }
-.mfill.warnf { background: var(--danger); box-shadow: var(--raised-danger); }
+.mfill { height: 100%; max-width: 100%; border-radius: inherit; --own: var(--m-c, var(--accent)); background: var(--own); box-shadow: var(--raised); animation: grow 1s var(--spring) 0.3s backwards; }
+.mfill.warnf { --own: var(--danger); background: var(--own); box-shadow: var(--raised); }
 .meter > i:not(.mfill) { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text-3); }
 .resbox { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: var(--r-xl); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--sh); transition: transform 0.35s var(--spring), box-shadow 0.35s; }
 .resbox .ring { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); box-shadow: 0 14px 34px -14px var(--ok); transition: transform 0.38s var(--spring), opacity 0.2s; }
@@ -288,18 +288,18 @@ a.row:hover > .chev { transform: translateX(3px); }
 .pill .tab-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pill .tab[aria-current="page"], .pill > a.on { border: 0; background: none; color: var(--accent-ink); box-shadow: none; }     /* the key behind it is its ::before */
 .pill .tab::before, .pill > a::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: max(var(--kw, 54px), calc(100% - 8px)); transform: translateX(-50%); z-index: -1; border-radius: var(--r-btn); transition: box-shadow 0.08s; }     /* the key: the slot (its real width, so a short menu that spreads out keeps it) minus 8 px, never narrower than its name plus 26 px (Dock.js sets --kw as that least width) */
-.pill .tab[aria-current="page"]::before, .pill > a.on::before { background: var(--key-fill); box-shadow: var(--raised); }
+.pill .tab[aria-current="page"]::before, .pill > a.on::before { --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
 .pill .tab[aria-current="page"]:active::before, .pill > a.on:active::before { box-shadow: var(--raised-down); }
 
 /* ---- the side menu of a wide screen: a card the height of the page, the mark of the app, the places as soft rows ---- */
 .brand { color: var(--text); text-decoration: none; font: 400 var(--text-l)/1.2 var(--font-head); display: flex; align-items: center; gap: var(--s2); min-height: 0; margin: 0 8px 18px; padding: 0; border-radius: 0; font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.45; }
 .brand b { font-weight: 700; }
-.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); background: var(--tile); color: var(--accent-ink); box-shadow: var(--raised); line-height: 1.45; }
+.btile { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-m); --own: var(--tile); background: var(--own); color: var(--accent-ink); box-shadow: var(--raised); line-height: 1.45; }
 .btile .icon { width: 16px; height: 16px; }
 .nav { gap: 4px; }
 .nav-item .icon { width: 16px; height: 16px; }
 .nav-item:hover { background: var(--accent-soft); color: var(--text); }
-.nav-item[aria-current="page"] { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }     /* the chosen place is a white key on the set-in list */
+.nav-item[aria-current="page"] { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }     /* the chosen place is a white key on the set-in list */
 .nav-item[aria-current="page"]:hover { background: var(--key-fill); color: var(--accent-ink); }
 .nav-foot { padding-top: var(--s2); border-top: 0; }
 @media (min-width: 900px) {
@@ -360,9 +360,9 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 /* the tick is drawn when the box is checked: a clip that grows from the foot of the short stroke */
 .t-check::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; border-radius: 1px; transform: translate(-50%, -62%) rotate(45deg); clip-path: inset(100% 100% 0 0); transition: clip-path 0.22s var(--ease) 0.05s; border-color: var(--on-accent-mark); }
 .check input::after { content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 11px; border: solid var(--accent-ink); border-width: 0 2px 2px 0; border-radius: 1px; transform: translate(-50%, -62%) rotate(45deg); clip-path: inset(100% 100% 0 0); transition: clip-path 0.22s var(--ease) 0.05s; border-color: var(--on-accent-mark); }
-.check input:indeterminate::before, .t-check:indeterminate::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); }
-.t-check:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
-.check input:checked::before { border: 0; background: var(--accent); box-shadow: var(--raised-accent-small); animation: tick-pop 0.32s var(--spring); }
+.check input:indeterminate::before, .t-check:indeterminate::before { border: 0; --own: var(--accent); background: var(--own); box-shadow: var(--raised-small); }
+.t-check:checked::before { border: 0; --own: var(--accent); background: var(--own); box-shadow: var(--raised-small); animation: tick-pop 0.32s var(--spring); }
+.check input:checked::before { border: 0; --own: var(--accent); background: var(--own); box-shadow: var(--raised-small); animation: tick-pop 0.32s var(--spring); }
 .check input:indeterminate::after, .t-check:indeterminate::after { border-color: var(--on-accent-mark); }
 /* no transition on the mark unless the box is checked: leaving the dash (indeterminate) to empty would else shrink the clip of the TICK shape over 0.22 s, a check flashing in the header box */
 .t-check:not(:checked)::after, .check input:not(:checked)::after { transition: none; }
@@ -372,11 +372,11 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .tick-button::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%; box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
 .tick-button .icon { color: var(--on-accent-mark); }
 @media (hover: hover) { .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
-.tick-button.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); animation: tick-pop 0.32s var(--spring); }
+.tick-button.done::before { --own: var(--accent); background: var(--own); box-shadow: var(--raised); animation: tick-pop 0.32s var(--spring); }
 .table.rich .t-acts .btn.sm:is(.tick, .done)::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); }
-.table.rich .t-acts .btn.sm.done::before { background: var(--accent); box-shadow: var(--shadow-btn-go); }
+.table.rich .t-acts .btn.sm.done::before { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
 .tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
-.selected .tick { border: 0; background: var(--accent); box-shadow: var(--shadow-btn-go); }
+.selected .tick { border: 0; --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
 .selected .tick::after { clip-path: inset(0); border-color: var(--on-accent-mark); }
 /* round 2b (A10): the chosen row's box in a table is the filled one (kept here, before the variants' section, which holds no line value) */
 b-table .c-sel .t-check:checked::before { background: var(--accent); border-color: transparent; }
@@ -420,9 +420,9 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
 .chip.add:hover { background: transparent; color: var(--text-2); transform: none; }
 .chip.on:active { transform: scale(0.9); }
-.step > .btn.btn { background: var(--btn-fill); box-shadow: var(--shadow-btn); transform: none; }
-.step > .btn.btn:hover { background: var(--btn-fill); box-shadow: var(--shadow-btn); }
-.step > .btn.btn:active { transform: translateY(1px); box-shadow: var(--shadow-btn-down); }
+.step > .btn.btn { background: var(--btn-fill); box-shadow: var(--raised); transform: none; }
+.step > .btn.btn:hover { background: var(--btn-fill); box-shadow: var(--raised); }
+.step > .btn.btn:active { transform: translateY(1px); box-shadow: var(--raised-down); }
 .step > .btn.btn:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink); }
 
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
@@ -465,7 +465,7 @@ svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic { width: 16px; height: 16px
 .fld > input:not([type="range"]) { display: inline-block; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-m); background: var(--field); color: var(--text); font: inherit; line-height: 1.45; outline: none; transition: box-shadow 0.25s, background 0.25s; }
 .fld > input:not([type="range"]):focus { background: var(--field); box-shadow: var(--ring); }
 button.sw { display: block; padding: 0; cursor: pointer; }
-button.sw[aria-checked="true"]::after { transform: translateX(22px); background: var(--accent); box-shadow: var(--shadow-btn-go); }
+button.sw[aria-checked="true"]::after { transform: translateX(22px); --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
 button.sw:active::after { width: 31px; }
 button.sw[aria-checked="true"]:active::after { width: 31px; transform: translateX(18px); }
 button.sw:focus-visible { outline: none; box-shadow: var(--field-focus); }
@@ -522,7 +522,7 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .side > a { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px; border-radius: var(--r-btn); color: var(--text-2); font-weight: 500; line-height: 1.45; cursor: pointer; text-decoration: none; transition: background 0.25s, color 0.25s; }
 .side > a .icon, .side > a .ic { width: 16px; height: 16px; }
 .side > a:hover { background: var(--accent-soft); color: var(--text); }
-.side > a.on { background: var(--key-fill); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
+.side > a.on { --own: var(--key-fill); background: var(--own); color: var(--accent-ink); font-weight: 600; box-shadow: var(--raised); }
 .side > a.on:hover { background: var(--key-fill); color: var(--accent-ink); }
 .side > a.foot { margin-top: auto; }
 
@@ -536,7 +536,7 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .sheet-body p.muted { margin: 0 2px; font-size: 14px; line-height: 1.45; }
 .sheet-body .field > label, .sheet-body .field-label { margin-inline: 2px; }
 .field > .mini { align-self: stretch; }
-.sheet-foot .btn.ghost:not(.dgo):not(.icon-only) { background: var(--btn-fill); color: var(--text); box-shadow: var(--shadow-btn); }
+.sheet-foot .btn.ghost:not(.dgo):not(.icon-only) { background: var(--btn-fill); color: var(--text); box-shadow: var(--raised); }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; } }     /* the foot is the sheet's own colour in dark (it was the page's, a darker band) */
 :root[data-scheme="dark"] .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; }     /* the foot's fill follows the rounded lower corners of the dialog: it was a square strip that stuck out of them */
 .table.rich .t-acts .btn.sm:is(.tick, .done) { margin: 0; }     /* a ticked row stood 4 px wider than an open one: its button carried a 2 px margin of its own */
@@ -557,11 +557,11 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .fld-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fld-pair > * { min-width: 0; }
 .meter > i.mark { margin-left: -1px; }
-.schip { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 var(--s2); border-radius: var(--r-btn); background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.schip { --tone: var(--accent); --own: var(--tag-fill); display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px 0 var(--s2); border-radius: var(--r-btn); background: var(--own); color: var(--tag-ink); font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: var(--raised-tag); }
 .schip .icon { width: 14px; height: 14px; stroke-width: 2.2; }
 .schip > i { flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
-.schip.ok { background: var(--ok-soft); color: var(--ok); }
-.schip.fail { background: var(--danger-tint); color: var(--danger); }
+.schip.ok { --tone: var(--ok); }
+.schip.fail { --tone: var(--danger); }
 @media (prefers-reduced-motion: reduce) { .schip > i { animation: none; } }
 .badge.countdown .icon { width: 13px; height: 13px; }
 .late-text { color: var(--danger); font-weight: 600; }
@@ -1078,7 +1078,7 @@ a.ftile:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft),
 .tl > span:last-child { max-width: 100%; overflow-wrap: break-word; }     /* break-word, not anywhere: the minimum width of a tile is its longest word, so a narrow grid never cuts "Calendar" in two (decision 509) */
 .tl:hover, .tl:focus-visible { background: var(--surface-1); }
 .tl .ico { --i: 46px; }
-.ico.fold { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: calc(var(--i) * 0.06); padding: calc(var(--i) * 0.14); background: var(--ico-bg); box-shadow: var(--raised-small); }       /* a folder is tinted like the icons (decision 468) */
+.ico.fold { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: calc(var(--i) * 0.06); padding: calc(var(--i) * 0.14); --own: var(--ico-bg); background: var(--own); box-shadow: var(--raised-small); }       /* a folder is tinted like the icons (decision 468) */
 .ico.fold > .ico { --i: 18px; width: 100%; height: 100%; min-height: 0; border-radius: calc(var(--i) * var(--ico-r)); box-shadow: none; }
 .ico.fold > .ico.themed { font-size: 0.6rem; background: color-mix(in oklab, var(--ico-fg) 14%, var(--ico-bg)); }
 .fo { margin: auto; width: min(252px, calc(100vw - var(--s6, 2rem))); padding: var(--s3) var(--s3) var(--s2); border: 0; border-radius: var(--r-card); background: var(--glass-strong); color: var(--text); box-shadow: var(--glass-edge), var(--sh-3); }

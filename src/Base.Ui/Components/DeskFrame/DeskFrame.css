@@ -14,7 +14,7 @@
 }
 span.ico { display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent-mark); }
 span.ico > .icon { width: calc(var(--i) * 0.5); height: calc(var(--i) * 0.5); }
-.ico.themed { background: var(--ico-bg); color: var(--ico-fg); font: 600 calc(var(--i) * 0.4)/1 var(--font); user-select: none; }
+.ico.themed { --own: var(--ico-bg); background: var(--own); color: var(--ico-fg); font: 600 calc(var(--i) * 0.4)/1 var(--font); user-select: none; }
 .ico.themed > .icon { width: calc(var(--i) * 0.54); height: calc(var(--i) * 0.54); }
 .ico.fold > .ico.themed > .icon { width: 60%; height: 60%; }
 .ico.soft { background: var(--g-strong); color: var(--text); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), 0 1px 2px var(--sh-3); }
@@ -103,7 +103,7 @@ html:has(.wg-page), body:has(.wg-page) { background: transparent; }
 .wa-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* the windows: where the desk left them (a step of 5 % of the work area), the focused one raised. The title bar is the window's context menu. */
-.d-win { position: relative; display: flex; flex-direction: column; min-height: 200px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-2), 0 24px 50px -28px var(--sh-1); }
+.d-win { position: relative; display: flex; flex-direction: column; min-height: 200px; border-radius: 14px; --own: var(--surface); background: var(--own); box-shadow: var(--raised), 0 24px 50px -28px var(--sh-1); }
 .d-win.focus { box-shadow: var(--lift-3), var(--g-edge); }
 .d-work > .d-win.focus { z-index: 8; }
 .d-work > .d-win.st-max { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; }

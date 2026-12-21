@@ -1,8 +1,8 @@
 /* =====================================================================
  * Tokens of the look: colours, type, spacing, radii, elevation, motion. Everything else in base.css uses only these.
  *
- * THE 3D LOOK (owner, 17 and 18 Dec 2026; the principles and rules are in docs/DESIGN-LANGUAGE.md, the numbers only here): every part is made of one of three MATERIALS, RAISED (--raised, --plate, --plate-float,
- * --raised-accent and the other coloured ones), SET-IN (--set-in on --set-in-fill) or FLAT, written once in the section "THE MATERIALS" below; a part names its material and a radius token and carries no shadow
+ * THE 3D LOOK (owner, 17 and 18 Dec 2026; the principles and rules are in docs/DESIGN-LANGUAGE.md, the numbers only here): every part is made of one of three MATERIALS, RAISED (--raised, --plate, --plate-float; a raised part
+ * says its own colour in --own and the edges follow it), SET-IN (--set-in on --set-in-fill) or FLAT, written once in the section "THE MATERIALS" below; a part names its material and a radius token and carries no shadow
  * values. A neutral accent (black or white) is mirrored by the formula of --accent (black in light, white in dark). Where the Airy text below says "no lines at all, soft shadows, gradients on fills", the materials
  * now decide: edges are thin and crisp, a fill is flat, the shadows are the coloured soft ones of RAISED (dark: a step).
  *
@@ -223,20 +223,11 @@
 
   /* ---- elevation: nothing has an edge; a card, a button and a tile lie on a soft coloured shadow (--sh), what floats (a menu, a dropdown list, a dialog, a toast) has a deeper one ---- */
   --shadow-1: none;
-  --shadow-2: var(--raised);
   --shadow-field: var(--set-in);
   --shadow-float: var(--plate-float);     /* what floats: a menu, a dropdown list, a dialog, a toast */
   --shadow-card: var(--plate);     /* a panel: table, chart, folding card */
   --ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink);     /* the focus: a clear ring, only where the focus is (:focus-visible) */
-  --shadow-btn: var(--raised-neutral);                                  /* every button shares the one raised material; a fill only changes its colours */
-  --shadow-btn-up: var(--raised-neutral);
-  --shadow-btn-hover: var(--raised-neutral);
-  --shadow-btn-down: var(--raised-down);                        /* pressed: one pixel down (the part moves), no shadow */
   --shadow-knob-s: 0 1px 3px oklch(0 0 0 / 0.28);               /* the knob of a small switch in a table row */
-  --shadow-btn-line: var(--raised-line);
-  --shadow-btn-go: var(--raised-accent);
-  --shadow-btn-danger: var(--raised-danger);
-  --shadow-fill: var(--raised-accent);                          /* a thing with the colour itself */
   --shadow-3: 0 24px 70px -26px var(--glow);
   --knob-shadow: oklch(0 0 0 / 0.26);                         /* the shadow of a knob (switch, slider) */
   --hi: oklch(1 0 0 / 0.18);                                  /* the light edge on the top of a fill */
@@ -257,7 +248,7 @@
 :root[data-scheme="dark"] { color-scheme: dark; }
 
 /* ---- THE MATERIALS (docs/DESIGN-LANGUAGE.md): every part is made of one of three, and says which; no part carries shadow values of its own.
- *   RAISED  a 3D plate: a light edge on top, a soft lower edge, a coloured soft shadow (dark: the same edges and a hard step below). Small (--raised), big (--plate, --plate-float), with a colour (--raised-accent, --raised-danger, --raised-<status>).
+ *   RAISED  a 3D plate: a light edge on top, a soft lower edge, a soft shadow, all three made from the part's OWN colour (--own, its fill; see the block "RAISED, resolved per element" below), so a coloured key, a white key and a tag are one material (dark: the same edges, and a hard step below a plate). Small (--raised-small), big (--plate, --plate-float).
  *           Pressed: the part moves one pixel down and takes --raised-down (no shadow).
  *   SET-IN  a hollow in the surface: fields, search, the track of a switch, a segment and a check box, the side list (--set-in on --set-in-fill).
  *   FLAT    the page and plain text: no edge, no shadow.
@@ -266,9 +257,6 @@
   --shc: light-dark(oklch(from var(--accent-base) 0.42 min(c, 0.14) h), oklch(from var(--accent-base) 0.55 min(c, 0.2) h));
   --hair-2: light-dark(oklch(from var(--accent-base) 0.55 min(c, 0.12) h / 0.13), oklch(from var(--accent-base) 0.8 min(c, 0.1) h / 0.13));
   --m-edge: 0.4px;                                                                  /* the blur of the inner edges: almost crisp */
-  --m-top: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.14));                           /* the light edge on top of a key */
-  --m-bot: light-dark(oklch(from var(--accent-base) 0.86 min(c, 0.03) h), oklch(0 0 0 / 0.5));     /* the lower edge of a key */
-  --m-drop: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.55), oklch(0 0 0 / 0.8));     /* the soft coloured shadow of a key */
   --m-plate-top: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.12));                     /* a plate: top edge, lower edge, hairline, the dark step, the two shadows */
   --m-plate-bot: light-dark(oklch(from var(--accent-base) 0.82 min(c, 0.03) h / 0.5), transparent);
   --m-plate-ring: light-dark(transparent, oklch(1 0 0 / 0.07));
@@ -277,11 +265,6 @@
   --m-plate-near: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.18), transparent);
   --m-sink-dark: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.1) h / 0.16), oklch(0 0 0 / 0.5));     /* set-in: the shade inside at the top and the light lip below */
   --m-sink-lip: light-dark(oklch(1 0 0), oklch(1 0 0 / 0.08));
-  --m-fill-top: oklch(1 0 0 / 0.22);                                                /* the light edge on a coloured fill */
-  --raised: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) var(--m-bot), 0 6px 12px -7px var(--m-drop);
-  --raised-neutral: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) light-dark(oklch(0.87 0 0), oklch(0 0 0 / 0.5)), 0 6px 12px -7px light-dark(oklch(0.4 0 0 / 0.32), oklch(0 0 0 / 0.8));     /* the white button: the same plate with neutral edges and shadow, no hue of the accent */
-  --raised-small: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) light-dark(oklch(0.87 0 0), oklch(0 0 0 / 0.5)), 0 3px 6px -4px light-dark(oklch(0.4 0 0 / 0.3), oklch(0 0 0 / 0.75));     /* the SMALL size of the one raised material: the same edges and shadow scaled down, for tiny things (check box, chip, swatch, small icon tile) */
-  --raised-down: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot);
   --plate: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 14px 30px -18px var(--m-plate-fall), 0 2px 6px -3px var(--m-plate-near);
   --plate-float: inset 0 1.5px var(--m-edge) var(--m-plate-top), inset 0 -1.5px var(--m-edge) var(--m-plate-bot), 0 0 0 1px var(--m-plate-ring), 0 4px 0 var(--m-plate-step), 0 24px 50px -18px var(--m-plate-fall);
   --set-in: inset 0 2px 3px var(--m-sink-dark), inset 0 -1.5px var(--m-edge) var(--m-sink-lip);
@@ -299,31 +282,32 @@
   --side-edge: light-dark(oklch(from var(--accent-base) 0.9 min(c, 0.02) h), transparent);     /* the fine edge at the right of the side list */
   --tile-fill: light-dark(oklch(from var(--accent) 0.94 min(c, 0.05) h), oklch(from var(--accent) 0.34 min(c, 0.06) h));     /* the small symbol tile: a pale tint of the accent behind the symbol */
   --on-tile: oklch(1 0 0);                                                          /* the symbol on a state tile */
-  --raised-tint: inset 0 0 0 1px color-mix(in oklab, currentColor 40%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, currentColor 30%, transparent), 0 3px 7px -4px color-mix(in oklab, currentColor 50%, transparent);     /* a tag and a banner: a thin border and a small raised edge, both in the colour of its text */
-  /* a banner: the same as a tag, but the border and the edges are in the colour of its STATE, not of its text */
-  --tint-info: inset 0 0 0 1px color-mix(in oklab, var(--info) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--info) 45%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--info) 50%, transparent);
-  --tint-accent: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--accent) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--accent) 50%, transparent);
-  --tint-ok: inset 0 0 0 1px color-mix(in oklab, var(--ok) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--ok) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--ok) 50%, transparent);
-  --tint-warn: inset 0 0 0 1px color-mix(in oklab, var(--warn) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--warn) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--warn) 50%, transparent);
-  --tint-bad: inset 0 0 0 1px color-mix(in oklab, var(--danger) 45%, transparent), inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) color-mix(in oklab, var(--danger) 30%, transparent), 0 3px 7px -4px color-mix(in oklab, var(--danger) 50%, transparent);
   --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
-  --btn-fill: light-dark(var(--surface), oklch(0.33 0 0));                          /* the white button (secondary, Cancel) */
-  /* a coloured fill: the same raised material with the colours of the fill (accent, danger, and the four states) */
-  --raised-accent: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--accent) calc(l - 0.1) c h / 0.7);
-  --raised-danger: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1.5px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h), 0 8px 18px -9px oklch(from var(--danger) calc(l - 0.1) c h / 0.7);
-  --raised-accent-small: inset 0 1px var(--m-edge) var(--m-fill-top), inset 0 -1px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h), 0 3px 6px -4px oklch(from var(--accent) calc(l - 0.1) c h / 0.7);     /* the small size of --raised-accent (a checked box) */
-  --raised-line: var(--raised-neutral), 0 0 0 1px light-dark(oklch(0.5 0 0 / 0.2), oklch(1 0 0 / 0.16));     /* the white button with a fine neutral line (outline): no hue of the accent in an edge or a line */
-  --accent-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--accent) calc(l - 0.09) c h);
-  --danger-down: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.12), inset 0 -1px var(--m-edge) oklch(from var(--danger) calc(l - 0.09) c h);
+  --dot-glow: 0 0 8px currentColor;                                                 /* the soft glow of the dot in a waiting or failed tag (a named piece, not a material) */
+  --m-lift: 1;                                                                      /* how strong the fall of a raised part is (the elevation step "strong" raises it) */
   --tile-ok: oklch(0.62 0.16 150);     /* the tile of a state: its own colour for the fill and for the edges, never the accent */
   --tile-warn: oklch(0.62 0.16 75);
   --tile-bad: oklch(0.6 0.2 27);
   --tile-info: oklch(0.62 0.16 250);
-  --raised-ok: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-ok) calc(l - 0.14) c h), 0 3px 7px -4px oklch(from var(--tile-ok) calc(l - 0.17) c h / 0.6);
-  --raised-warn: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-warn) calc(l - 0.14) c h), 0 3px 7px -4px oklch(from var(--tile-warn) calc(l - 0.17) c h / 0.6);
-  --raised-bad: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-bad) calc(l - 0.14) c h), 0 3px 7px -4px oklch(from var(--tile-bad) calc(l - 0.17) c h / 0.6);
-  --raised-info: inset 0 1px var(--m-edge) oklch(1 0 0 / 0.3), inset 0 -1.5px var(--m-edge) oklch(from var(--tile-info) calc(l - 0.14) c h), 0 3px 7px -4px oklch(from var(--tile-info) calc(l - 0.17) c h / 0.6);
   --sh: var(--plate);     /* the old name of the card's shadow: every part that said --sh is a plate */
+}
+
+/* ---- RAISED, resolved per element: the part says which colour it IS (--own, its fill) and the edges come from that colour; a coloured key, a white key and a tag are the same material.
+ * A token on :root would read --own on the root once; a rule on every element (and its two pseudo-elements) reads it on the element that uses the shadow, so this block is the one place the pieces are written.
+ * A part: `--own: var(--accent-fill); background: var(--own); box-shadow: var(--raised);` and nothing else; a white part writes no --own at all (the default is the white button). ---- */
+*, *::before, *::after {
+  --own: var(--btn-fill);
+  --m-top: oklch(from var(--own) calc(l + 0.12) c h);                                /* the light edge on top: a lighter step of the fill itself (white stays white) */
+  --m-bot: oklch(from var(--own) calc(l - 0.13 + 0.03 * min(c / 0.08, 1)) c h);      /* the lower edge: a darker step of the fill */
+  --m-drop: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.3 + 0.4 * min(c / 0.08, 1) + 0.7 * (1 - l) * (1 - min(c / 0.08, 1))) * var(--m-lift)));     /* the soft shadow: coloured under a colour, neutral under white, black-ish in the dark */
+  --raised: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) var(--m-bot), 0 6px 12px -7px var(--m-drop);
+  --raised-small: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot), 0 3px 6px -4px var(--m-drop);     /* the SMALL size of the one material, for tiny things (check box, chip, swatch, small icon tile, tag) */
+  --raised-down: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot);     /* pressed: the part moves one pixel down, no shadow */
+  --raised-line: var(--raised), 0 0 0 1px light-dark(oklch(0.5 0 0 / 0.2), oklch(1 0 0 / 0.16));     /* the white button with a fine neutral line (outline) */
+  --tag-fill: light-dark(color-mix(in oklab, var(--tone, var(--accent)) 20%, var(--surface)), color-mix(in oklab, var(--tone, var(--accent)) 30%, var(--surface)));     /* a tag and a banner: its tone (--tone: a status colour or the accent) thinned out over the surface, clearly coloured */
+  --tag-ink: light-dark(oklch(from var(--tone, var(--accent)) 0.38 min(c, 0.17) h), oklch(from var(--tone, var(--accent)) 0.9 min(c, 0.12) h));     /* its text: the same tone, dark enough (light) or light enough (dark) to read at 4.5:1 */
+  --ring-tone: inset 0 0 0 1px color-mix(in oklab, var(--tone, var(--accent)) 60%, transparent);     /* the thin border of a tag or a banner, in its tone */
+  --raised-tag: var(--ring-tone), var(--raised-small);                                /* a tag and a banner: the border in its tone and a small raised edge of its own tinted fill */
 }
 
 @supports (transition-timing-function: linear(0, 1)) {
@@ -355,10 +339,11 @@
 }
 
 /* elevation: none has no shadow at all; soft is the look as it stands above; strong gives the coloured shadows more weight (the same materials, deeper falls) */
-:root[data-elevation="none"] { --sh: none; --shadow-1: none; --shadow-2: none; --shadow-field: none; --shadow-float: none; --shadow-card: none; --shadow-btn: none; --shadow-btn-up: none; --shadow-btn-hover: none; --shadow-btn-down: none; --shadow-btn-go: none; --shadow-btn-danger: none; --shadow-fill: none; --shadow-3: none; --raised: none; --raised-down: none; --plate: none; --plate-float: none; --set-in: none; --raised-accent: none; --raised-danger: none; --accent-down: none; --danger-down: none; --raised-ok: none; --raised-warn: none; --raised-bad: none; --raised-info: none; }
+:root[data-elevation="none"] { --sh: none; --shadow-1: none; --shadow-field: none; --shadow-float: none; --shadow-card: none; --shadow-3: none; --plate: none; --plate-float: none; --set-in: none; }
+:root[data-elevation="none"] :is(*, ::before, ::after) { --raised: none; --raised-small: none; --raised-down: none; --raised-line: none; --raised-tag: var(--ring-tone); }     /* a tag keeps its thin border: it is no shadow */
 :root[data-elevation="soft"] { --shadow-1: none; }
 :root[data-elevation="strong"] {
-  --m-drop: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.85), oklch(0 0 0 / 0.95));
+  --m-lift: 1.4;
   --m-plate-fall: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85));
   --shadow-3: 0 30px 80px -24px var(--glow);
 }
