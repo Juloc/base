@@ -1027,18 +1027,20 @@ const term = new Terminal({ cursorBlink: true });   // restore createElement aft
 
 ## The settings menu, the action pill and the tags (decision 422, SHELL-01, KIT-05)
 
-**Settings areas.** A place with `SettingsGroup` is an area of the settings; it is in no menu of places. On every page under your `Foot` place or an area, the side menu shows "Back to the app" and the areas the person may open instead of your places (`permission` and `Check` of a place work as always, and the page still checks its own, SEC-03):
+**Settings areas.** A place with `SettingsGroup` is an area of the settings; it is in no menu of places. On every page under your `Foot` place or an area, the side menu shows "Back" (to the place the person came from) and the areas the person may open instead of your places (`permission` and `Check` of a place work as always, and the page still checks its own, SEC-03):
 
 ```csharp
 Places =
 [
     new("/overview", "nav.overview", "activity", "items.read"),
-    new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),              // the foot place: the first entry of the settings menu
+    new("/settings", "settings.title", "sliders", Permissions.Session, Foot: true),              // the foot place: the entry "Settings" at the foot of the side menu
     new("/settings/lists", "settings.lists", "list", "items.write", SettingsGroup: "settings.group.app", SubKey: "settings.lists_sub"),   // your own area
 ],
 ```
 
-The base adds its own areas (Appearance, Account, AI, Installation, Connections, ...) in the groups "Personal" and "Installation". On a phone put `new SettingsAreas()` first on your `/settings` page: it is the tappable list of the areas, hidden from 900 px where the menu has them. Your area is a normal page: `page.Title(...)`, `SettingsBack.Apply` is for the base's own; use `page.Back("/settings")`.
+The base adds its own areas: Appearance, Notifications, Account and AI in the group "Personal", and Installation, People and Connections as the administration (decision 859). Every area shows its name with the line under it (`SubKey`, a text key of one short line; without it the entry has none) and an arrow, in the side menu and in the phone's list alike. On a phone put `new SettingsAreas()` first on your `/settings` page: it is the tappable list of the settings areas; from 900 px a script goes from it to the first area, and the menu has the rest. Your area is a normal page; the frame writes its way back (to the list it belongs to), so it names none.
+
+**Settings and administration (decision 859).** Two entries stand at the foot of the side menu above the person row: "Administration" (the base's page `/administration`, only for a person who may open at least one administration area) and your foot place ("Settings"). Each swaps the side menu to its own areas, with "Back" first (to the place the person came from, else your first place); the open one is marked and both stay visible. A phone reaches both from the links "Settings" and "Administration" in the person menu, each a list page with the same entries; an entry opens a sub page with a way back at the top. An area belongs to the administration when it says `Place.Admin = true`, stands in the group `settings.group.system` (the base's installation, people and connections) or has the tag `shell.tag_admin`; it then no longer shows under the settings. `BaseAppOptions.SettingsBeside` (decisions 808 and 830) has no effect any more: delete the line.
 
 **Top bar actions (decision 748, replaces the action pill).** `new ActionBar(null, null, discard, save) { Pill = true }`, with or without `Pill`, is written by the frame in the top bar: the first primary action is the one main action (an icon on a phone, a button with its text in the page head on a computer), every other action stands behind the three dots (a popover, works without script); nothing floats over the content. The save button of a form that stands elsewhere names it:
 
@@ -1071,7 +1073,7 @@ A bar without `Pill` is as before: on a phone folded into the pill of the places
 
 **The person menu (decision 487, UI-14).** The foot of the side menu holds the settings place and a person button that opens `#foot-menu` (a popover): Account, Look, Sign out.
 
-**Settings inside the app's menu (decision 488, UI-12).** An app's `/settings` page writes `new SettingsAreas()` (the areas as sections, personal first, then Administration); a place can stand under another one (`Place.Parent`); a page under the settings gets the way back to `/settings` from the frame; `new ActionBar(...) { Pill = true, ShowOnChangeOf = "form-id" }` shows Save and Cancel only after a change.
+**Settings inside the app's menu (decision 488, UI-12).** An app's `/settings` page writes `new SettingsAreas()` (the settings areas, personal first; the administration has its own list); a place can stand under another one (`Place.Parent`); a page under the settings gets the way back to `/settings` from the frame; `new ActionBar(...) { Pill = true, ShowOnChangeOf = "form-id" }` shows Save and Cancel only after a change.
 
 **The foot of a step flow (decision 768).** `new FootBar(text, back, main)` (`text` may be null) at the end of a step's page: the first action left ("Back"), the text between, the step's main action right. It stands fixed above the tab pill on a phone and at the foot of the content on a wide screen, the frame leaves it in place (an `ActionBar` goes into the top bar), and its spacer lets the last line scroll clear. Only for a flow whose main button must always be visible.
 

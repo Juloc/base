@@ -53,7 +53,7 @@ public class AppGridTests
         Assert.Matches(@"--ico-r:\s*0\.28", css);
         Assert.Matches(@"\.ico-round\s*\{[^}]*--ico-r:\s*0\.5", css);
         Assert.Matches(@"\.ico\s*\{[^}]*border-radius:\s*calc\(var\(--i\) \* var\(--ico-r\)\)", css);
-        Assert.Matches(@"\.ico\.themed\s*\{[^}]*background:\s*var\(--ico-bg\)[^}]*color:\s*var\(--ico-fg\)", css);
+        Assert.Matches(@"\.ico\.themed\s*\{[^}]*--own:\s*var\(--ico-bg\);\s*background:\s*var\(--own\)[^}]*color:\s*var\(--ico-fg\)", css);
         var tokens = Repo.Read("src", "Base.Ui", "Kit", "tokens.css");
         Assert.Matches(@"--ico-bg:\s*light-dark\(", tokens);
         Assert.Matches(@"--ico-fg:\s*light-dark\(", tokens);

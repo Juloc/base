@@ -9493,22 +9493,34 @@
     {
       "name": "SettingsAreas",
       "folder": "src/Base.Ui",
-      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…",
+      "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…",
       "ids": [
-        "list-of-settings-areas"
+        "list-of-settings-areas",
+        "settings-menu-entry"
       ],
       "entries": [
         {
           "id": "list-of-settings-areas",
           "title": "List of settings areas",
           "group": "Frame",
-          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas i…"
+          "purpose": "On a phone the settings are a list of areas (icon, name, a line, an arrow) and an area is a page of its own with a way back; a wide screen has the same areas,…"
+        },
+        {
+          "id": "settings-menu-entry",
+          "title": "Settings menu entry",
+          "group": "Frame",
+          "purpose": "An area in the side menu that the settings and the administration swap to (decision 859): icon, name, the line under it (Place.SubKey, two lines at most) and a…"
         }
       ],
       "variants": [],
       "factories": [],
       "states": [],
       "members": [
+        {
+          "name": "Admin",
+          "type": "bool",
+          "access": "init"
+        },
         {
           "name": "Parent",
           "type": "string",
@@ -9621,29 +9633,6 @@
       ],
       "constructors": [
         "(string titleKey, IReadOnlyList<SettingField> fields, IReadOnlyDictionary<string, string> stored, FormState state, string action)"
-      ]
-    },
-    {
-      "name": "SettingsLayout",
-      "folder": "src/Base.Ui",
-      "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back.",
-      "ids": [
-        "settings-layout"
-      ],
-      "entries": [
-        {
-          "id": "settings-layout",
-          "title": "Settings layout",
-          "group": "Frame",
-          "purpose": "The areas beside the section (UI-12); a phone shows the list, then the section with a way back."
-        }
-      ],
-      "variants": [],
-      "factories": [],
-      "states": [],
-      "members": [],
-      "constructors": [
-        "(IComponent section)"
       ]
     },
     {
