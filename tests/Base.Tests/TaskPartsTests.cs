@@ -45,7 +45,8 @@ public class TaskPartsTests
         var back = Render(new TaskKey(app) { Background = true });
         Assert.Contains("<i></i>", back);
         Assert.DoesNotContain("class=\"on\"", back);
-        Assert.Equal(0, Count(Render(new TaskKey(app)), "<i"));
+        var none = Render(new TaskKey(app));                         // the 3D picture is an <img> (decision 838), so count the stroke tags only
+        Assert.Equal(0, Count(none, "<i>") + Count(none, "<i class"));
     }
 
     [Fact]
