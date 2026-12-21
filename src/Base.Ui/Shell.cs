@@ -505,7 +505,7 @@ internal static class ShellFrame
         if (slot is not null) { h.Open(Tag.Div); h.Class("top-slot"u8); slot.Write(ref h); h.Close(Tag.Div); }
         SearchLink(ref h);
         FilterLinks(ref h, toolbar);
-        acts?.WriteButtons(ref h, PageMoreHead, "top-acts");
+        acts?.WriteButtons(ref h, PageMoreHead, "top-acts", round: true);
         HeadMore(ref h, info, scope, caller, headMenu, acts, full: false);
         var running = ActivityRing.Of(info, caller);
         PersonButton(ref h, caller, running);

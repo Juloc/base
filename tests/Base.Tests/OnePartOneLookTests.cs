@@ -7,16 +7,20 @@ namespace Base.Tests;
 /// One part, one look: the look of a shared part (shadow, background, border, radius, colour, height, padding, font, custom properties) is written once, in the part's own folder.
 /// A stylesheet outside that folder may only place the part (margin, flex or grid placement, order, width, display, position, z-index). The subject of a selector is its last compound;
 /// the alternatives of <c>:is()</c>/<c>:where()</c> and the members of a selector list are each looked at, <c>:not()</c>/<c>:has()</c> are not the subject.
-/// <c>part-looks.txt</c> holds, per part, how many rules outside its folder still set a look; the numbers may only fall (button must reach 0 and stays there).
+/// <c>part-looks.txt</c> holds, per part, how many rules outside its folder still set a look; the numbers may only fall (the button is done: it has no line and allows none).
 /// Write lower numbers with <c>PART_LOOKS_WRITE=1</c>.
 /// </summary>
 public partial class OnePartOneLookTests
 {
-    internal sealed record Part(string Name, string Class, params string[] Homes);
+    internal sealed record Part(string Name, string Class, params string[] Homes)
+    {
+        /// <summary>A part that is done: no rule outside its folder sets a look, and no list of allowed ones exists for it (the button, since the one-button step).</summary>
+        public bool Done { get; init; }
+    }
 
     internal static readonly Part[] Parts =
     [
-        new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/"),
+        new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/") { Done = true },
         new("switch", @"\.switch(?![\w-])", "Components/Switch/"),
         new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/"),
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/"),
@@ -185,8 +189,8 @@ public partial class OnePartOneLookTests
         {
             var sb = new StringBuilder();
             sb.Append("# One part, one look (OnePartOneLookTests): rules outside a part's own folder that set a look (shadow, background, border, radius, colour, height, padding, font, custom properties) on the part.\n");
-            sb.Append("# The numbers may only fall; the button must reach 0. After a cleanup write the lower numbers with PART_LOOKS_WRITE=1.\n");
-            foreach (var p in Parts) sb.Append($"{p.Name}={found[p.Name].Count}\n");
+            sb.Append("#  After a cleanup write the lower numbers with PART_LOOKS_WRITE=1.\n");
+            foreach (var p in Parts.Where(p => !p.Done)) sb.Append($"{p.Name}={found[p.Name].Count}\n");
             File.WriteAllText(File_(), sb.ToString());
             return;
         }
@@ -194,6 +198,12 @@ public partial class OnePartOneLookTests
         var problems = new List<string>();
         foreach (var p in Parts)
         {
+            if (p.Done)
+            {
+                Assert.False(Regex.IsMatch(text, "^" + p.Name + "=", RegexOptions.Multiline), $"part-looks.txt must not hold a line for {p.Name}: it has no list of allowed rules any more.");
+                if (found[p.Name].Count > 0) problems.Add($"{p.Name}: {found[p.Name].Count} rules outside {string.Join(" or ", p.Homes)} set a look, none allowed. Choose another kind or size in the markup, or change the one definition in the part's folder:\n    " + string.Join("\n    ", found[p.Name]));
+                continue;
+            }
             var m = Regex.Match(text, "^" + p.Name + @"=(\d+)\s*$", RegexOptions.Multiline);
             Assert.True(m.Success, $"part-looks.txt has no line {p.Name}=<number>");
             var allowed = int.Parse(m.Groups[1].Value); var now = found[p.Name].Count;

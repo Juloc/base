@@ -296,10 +296,6 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 }
 /* split button (0.4.5): the main action and an arrow with a menu, one shape with a fine seam */
 .btn-split { position: relative; display: inline-flex; align-items: stretch; }
-.btn-split > .btn:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
-.btn-split > .split-more { width: 40px; padding: 0; border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: var(--split-seam); }
-.btn-split > .split-more .icon { width: 18px; height: 18px; }
-.btn-split > .split-more[aria-expanded="true"] .icon { transform: rotate(180deg); }
 /* opened (0.4.7, the owner's wish): every alternative is a button of the split button's own shape, width and height, stacked directly above it, the first one nearest */
 /* the opened alternatives are one clean layer (decision 368): the colour of a sheet, with the gaps filled by padding, so nothing of the foot below (edges, shadows) shows through; they still stand directly above the split button (below it with .below), in its shape and width */
 .split-pop { position: absolute; z-index: 45; display: flex; flex-direction: column-reverse; gap: var(--s2); animation: fade-in var(--dur) linear; left: -8px; right: -8px; bottom: 100%; padding: 8px; background: var(--lifted); border-radius: calc(30px * var(--r-k)); box-shadow: var(--shadow-float); }
@@ -333,7 +329,7 @@ body:has(.action-bar:not(.sel-only, .actions-dock), .selection-bar) .shell-main 
 .input[type="search"]::-webkit-search-cancel-button { display: none; }
 .input-group { position: relative; display: flex; }
 .input-group .input { padding-right: calc(var(--control-h) + 4px); }
-.input-group .btn { position: absolute; right: 0; top: 0; min-height: var(--input-h); }
+.input-group .btn { position: absolute; right: 0; top: 0; }
 
 /* dropdown: a button with the value and a chevron; the list is ours, fixed above everything, a sheet from below on a phone */
 .dd { position: relative; }
@@ -501,7 +497,6 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
 .sheet-title { flex: 1 1 auto; min-width: 0; font: 500 var(--text-l)/1.3 var(--font-head); font-size: 24px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; }
 .sheet-body { flex: 1 1 auto; min-height: 0; padding: var(--s2) var(--s4) var(--s4); overflow-y: auto; overscroll-behavior: contain; }
 .sheet-foot { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--hair); }
-.sheet-foot .btn-split > .split-more { flex: none; padding: 0; }
 /* the phone (0.4.7, the owner's wish): the start-side buttons keep symbol and name and stand side by side in a row of their own above cancel and the main action */
 @media (max-width: 599px) {
   .sheet-foot-start .btn { flex: 1 1 auto; min-width: 0; }
@@ -524,7 +519,6 @@ html:has(.sheet.blocking[open]) { overflow: hidden; }
   .sheet.blocking.moved { inset: auto; margin: 0; }
   .sheet-head:active { cursor: grabbing; }
   .sheet-foot { padding: var(--s3) var(--s6) var(--s5); border-top-color: transparent; }
-  .sheet-foot .btn-split > .split-more { padding: 0; }
 }
 @keyframes window-in { from { opacity: 0; scale: 0.96; } }
 
@@ -577,11 +571,9 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 /* a toast is a solid surface with the text colour of the page turned over (always readable, light and dark); a menu or a popover never grows past the screen (A05) */
 .toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s3); width: min(440px, 100%); min-height: var(--touch); padding: var(--s2) var(--s2) var(--s2) var(--s4); background: var(--surface); color: var(--text); border-radius: var(--r-btn); box-shadow: var(--shadow-float); font-size: var(--text-s); font-weight: 600; animation: toast-down var(--dur-m) var(--ease-out); -webkit-user-select: none; user-select: none; opacity: 1; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .toast-text { flex: 1 1 auto; min-width: 0; padding-block: var(--s1); }
-.toast .btn.toast-action { min-height: 0; height: auto; min-width: 0; padding: 0 var(--s1); border-radius: var(--r-xs); background: none; box-shadow: none; color: var(--accent-ink); font-weight: 700; }     /* the action is a text link in the accent, not a button */
 .toast::before { content: ""; display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--r-xs); --own: var(--tile-info); background: var(--own); box-shadow: var(--raised-small); color: var(--on-tile); font: 700 14px/1 var(--font); }     /* the state tile before the words, its own colour for fill and edges */
 .toast.ok::before { content: "\2713"; --own: var(--tile-ok); background: var(--own); box-shadow: var(--raised-small); }
 .toast.danger::before { content: "!"; --own: var(--tile-bad); background: var(--own); box-shadow: var(--raised-small); }
-.toast .btn.toast-action:hover { background: none; text-decoration: underline; }
 @media (min-width: 900px) { .toasts { top: var(--s4); left: var(--side-w); } }
 /* above an action or selection bar (about 58 px high), never over it: "Eintrag angelegt" must not hide "Neuer Eintrag" */
 
@@ -628,7 +620,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 .auth-after { text-align: center; color: var(--text-2); font-size: var(--text-s); overflow-wrap: anywhere; }
 .auth-line { margin-top: 6px; color: var(--text-2); font-size: var(--text-s); }
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
-.auth-card .btn.wide { height: 48px; font-size: var(--text-m); }
 .auth-aside { display: flex; justify-content: flex-end; margin-block: -8px; }
 .auth-or { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: var(--text-xs); }
 .auth-or::before, .auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--hair); }
@@ -653,7 +644,6 @@ html:has(.quick-sheet:target) { overflow: hidden; }
 /* the end row: the quiet button on the left, the primary one on the right, one line even at 375 px (the quiet one is compact, the primary one keeps its room) */
 .step-end { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: var(--s2); }
 .step-end > .btn { flex: none; }
-.step-end > .btn.ghost { padding-inline: 8px; }
 .step-end > .btn.go, .step-end > .btn:last-child:not(.ghost) { margin-left: auto; }
 .step-end:has(> .btn.go:only-child) > .btn.go { margin-left: auto; }
 .step-card .field-hint { margin-top: -4px; }
@@ -730,14 +720,8 @@ b-zonepick, .auth-pair { display: contents; }
 }
 .action-bar > .icon { margin-left: var(--s3); color: var(--accent-ink); }
 .action-bar-text { flex: 1 1 auto; min-width: 0; padding-inline: var(--s3); font: 600 var(--text-s)/1.3 var(--font); }
-.action-bar .btn { min-height: 46px; }
 .selection-bar { position: fixed; z-index: 31; left: var(--s3); right: var(--s3); margin-inline: auto; width: fit-content; max-width: min(560px, calc(100vw - 24px)); bottom: calc(var(--pill-h) + var(--s3) * 2 + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px var(--s4); border-radius: calc(18px * var(--r-k)); background: var(--text); color: var(--bg); box-shadow: var(--shadow-float); animation: sheet-in var(--dur-m) var(--ease-out); }
 .selection-bar-text { flex: 1 1 auto; min-width: 0; margin-right: var(--s2); font: 700 var(--text-s)/1.3 var(--font); white-space: nowrap; }
-.selection-bar .btn { background: transparent; color: var(--bg); min-height: 40px; padding-inline: var(--s3); }
-.selection-bar .btn:hover { background: color-mix(in oklab, var(--bg) 16%, transparent); }
-.selection-bar .btn.dgo { color: color-mix(in oklab, var(--danger) 55%, var(--bg)); }
-.selection-bar .btn.icon-only { min-width: 40px; width: 40px; padding: 0; }
-.selection-bar .btn:focus-visible { outline-color: var(--bg); }
 body:has(.selection-bar) .action-bar, body:has(.selection-bar) .float-bar { display: none; }
 @media (min-width: 900px) { .action-bar, .float-bar, .selection-bar { bottom: var(--s5); left: calc(var(--side-w) + var(--s3)); } }
 /* the foot bar of a step flow (FootBar): the first action left, the text between, the main action right; the spacer keeps the page's last line clear of it */
@@ -1004,7 +988,7 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table.rich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table.rich tr { display: block; }
   .table.rich tr.t-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ck title acts act"; align-items: center; padding: 5px var(--s3); border-top: 1px solid var(--hair); }
-  .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "ck acts title act"; }     /* B2: a tick stands left of the title */
+  .table.rich tr.t-row:has(.t-acts .row-tick) { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "ck acts title act"; }     /* B2: a tick stands left of the title */
   .table.rich tr.t-row:first-child, .table.rich tr.t-group + tr.t-row { border-top: 0; }
   .table.rich tr.t-row > td { display: block; height: auto; padding: 0; border: 0; background: none !important; }
   .table.rich tr.t-row:hover { background: none; }
@@ -1041,8 +1025,6 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table.rich td.c-act { grid-area: acts; width: auto; }
   .table.rich td.c-active { grid-area: act; width: auto; margin-left: var(--s2); }
   /* the main action is its icon on a phone (MOBILE-02): a text button took 90 px or more of the row and cut the first line of the row (a long address) short; the text stays for a screen reader, the title says it to a long press */
-  .t-acts .btn.sm:not(.quiet):is(.icon-only, :has(> .btn-text)) { padding: 0; min-width: var(--control-h); justify-content: center; }     /* only a button whose word is a .btn-text (hidden below) or an icon-only one becomes round; a button an app writes with a plain word keeps its padding, or the word was cut */
-  .t-acts .btn.sm:not(.quiet) .btn-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .t-acts .btn.quiet, .t-acts .t-gap { display: none; }     /* on a phone only the main action of a row stays beside it (0.x: the rest in a menu; here they are reached on the row's own page, MOBILE-02) */
   .t-acts-m { display: inline-flex; }
   .table.rich tr.t-row.off > td:not(.c-active):not(.c-sel) > * { opacity: 0.45; }
@@ -1052,19 +1034,10 @@ a.chip.danger:hover { background: color-mix(in oklab, var(--danger-soft) 88%, va
   .table-tools { display: flex; justify-content: flex-end; padding: 2px 6px 0; }
   /* B2: the main action of a row is a tick box to the left of the title: 26 px, a 2 px border, filled accent with a white tick when done; the button around it is 44 px (MOBILE-01).
    * The "mark open" button of a done row (RowKind.Done) is the filled box. Only the main action and the done button stay in the row on a phone. */
-  .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) td.c-act { margin-left: -8px; margin-right: 3px; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done) { display: grid; place-items: center; width: var(--touch); min-width: var(--touch); min-height: var(--touch); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--accent-ink); box-shadow: none; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done)::after { content: none; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done)::before { content: ""; grid-area: 1 / 1; width: 26px; height: 26px; border-radius: 50%; box-shadow: var(--tick-ring); transition: background var(--dur-m) var(--ease), box-shadow var(--dur-m) var(--ease); }
-  .table.rich .t-acts .btn.sm:is(.tick, .done) .icon { grid-area: 1 / 1; width: 18px; height: 18px; stroke-width: 2.2; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 0.22s var(--ease-soft); }
-  .table.rich .t-acts .btn.sm.tick:hover, .table.rich .t-acts .btn.sm.done:hover { background: none; }
-  .table.rich .t-acts .btn.sm.tick:hover::before { box-shadow: var(--tick-ring-on); }
-  .table.rich .t-acts .btn.sm.tick:hover .icon { stroke-dashoffset: 0; opacity: 0.35; color: var(--text-2); }
-  .table.rich .t-acts .btn.sm.done::before { background: var(--accent-soft); box-shadow: var(--tick-done); }
-  .table.rich .t-acts .btn.sm.done .icon { stroke-dashoffset: 0; color: var(--on-accent-mark); }
+  .table.rich tr.t-row:has(.t-acts .row-tick) td.c-act { margin-left: -8px; margin-right: 3px; }
   /* the state is a quiet word in the second line, not a pill (the badge keeps its kind in the colour of its text) */
   /* a row without a tick in a table that has them keeps the title in line */
-  .table.rich:has(.t-acts .btn.sm:is(.tick, .done)) tr.t-row:not(:has(.t-acts .btn.sm:is(.tick, .done))) > td.c-title { padding-left: 39px; }
+  .table.rich:has(.t-acts .row-tick) tr.t-row:not(:has(.t-acts .row-tick)) > td.c-title { padding-left: 39px; }
   .has-select tr.t-row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
 
@@ -1169,7 +1142,7 @@ button.day-row:focus-visible { outline: 2px solid var(--accent-ink); outline-off
 .chip-x .icon { width: 16px; height: 16px; stroke-width: 2.25; }
 .chip-x:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
 .chip-x:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
-@media (max-width: 599px) { .list-bar-row > .btn > span:not(.list-bar-count) { display: none; } .list-bar-row > .btn { padding-inline: var(--s3); } }     /* the phone: filter buttons show their symbol (and count), the search keeps the room */
+@media (max-width: 599px) { .list-bar-row > .btn > span:not(.list-bar-count) { display: none; } }     /* the phone: filter buttons show their symbol (and count), the search keeps the room */
 
 /* ---------- steps (0.4.8, finance): where a flow stands; done steps carry a check, the current one is filled ---------- */
 .flow-steps { position: relative; display: flex; gap: var(--s2); margin: 0 0 var(--s4); padding: 4px 2px; list-style: none; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -1923,7 +1896,6 @@ b-dropdown > .dd-button { position: absolute; inset: 0; width: 100%; height: 100
 .fb-form :is(.dd-button, .bd-button, .list-bar-search .input) { font-size: var(--text-s); line-height: 1.3; }
 .fb-form b-dropdown > .dd-native, .fb-stack b-dropdown > .dd-native { display: block; min-width: 0; width: 100%; }     /* block: an inline select leaves a line gap that made the field 2 px taller (its label stood higher) */
 .t-explorer .table-bar .fb-form .list-bar-search .input { min-height: var(--input-h); height: var(--input-h); border-radius: var(--r-btn); --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); }
-.t-explorer .table-bar .fb-form .btn:not(.sm) { height: var(--input-h); min-height: var(--input-h); border-radius: var(--r-btn); }
 /* the x of an active control: a small round cross at the right end, over the control's own arrow or calendar icon (which hides while it is there); the same in the strip and in the sheet */
 .fb-f { position: relative; display: flex; flex-direction: column; }
 .fb-f > .field { flex: 1 1 auto; }
@@ -2000,7 +1972,6 @@ b-log { display: block; }
 @media (max-width: 640px) {
   .livelog .log-search { order: 9; flex: 1 1 100%; }
   .log-bar .btn.sm > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .log-bar .btn.sm { padding: 0; }
 }
 .livelog .logv { height: min(60vh, 34rem); max-height: none; border-radius: 0; }
 .livelog.no-times .ll-t { display: none; }
@@ -2016,15 +1987,12 @@ b-terminal { display: block; min-width: 0; }
 b-terminal[hidden] { display: none; }
 b-terminal .term { position: relative; }
 b-terminal .term-bar { flex-wrap: wrap; }
-b-terminal .term-bar .btn, b-terminal .term-ask .btn:not(.term-go) { flex: none; background: var(--screen-key); color: var(--screen-key-ink); box-shadow: none; }
-b-terminal .term-bar .btn:focus-visible, b-terminal .term-ask .btn:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 b-terminal .term-screen { height: min(70dvh, 720px); min-height: 14rem; overflow-x: hidden; overflow-y: auto; white-space: pre; overflow-wrap: normal; cursor: text; }
 b-terminal .term:focus-within .term-screen { box-shadow: var(--focus-in); }
 b-terminal .term-cursor { width: auto; height: auto; vertical-align: baseline; color: var(--screen-bg); }
 b-terminal .term-cursor.off { background: none; color: inherit; animation: none; }
 b-terminal .term-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 b-terminal .term-input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; overflow: hidden; font-size: 16px; }
-b-terminal .term-keys .btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 b-terminal .term-ask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2) 14px; background: var(--screen-bar); font-size: 13px; }
 b-terminal .term-ask-text { flex: 1 1 12rem; min-width: 0; }
 @media (max-width: 599px) { b-terminal .term-screen { height: min(60dvh, 520px); font-size: 12px; } }
@@ -2303,18 +2271,9 @@ b-panel { display: contents; }
 /* a panel held in its box (the catalogue): where it stands in the page, with its own height */
 .side-panel.held { position: relative; inset: auto; z-index: auto; width: auto; height: 22rem; border: 1px solid var(--hair); border-radius: var(--r-l); box-shadow: none; animation: none; overflow: hidden; }
 /* ---- part: Components/SplitButton/SplitButton.css ---- */
-
-
-
 /* ---------- SplitButton.css ---------- */
-/* A split button made of <details> (SplitButton): the arrow is the summary of a details beside the main button. base.css styles the arrow as a direct child of .btn-split; here it is one level down. */
+/* A split button made of <details> (SplitButton): the arrow is the summary of a details beside the main button. The shape (joined corners, the seam) is the button's own (Button.css, .split-main and .split-more). */
 .btn-split > .split-wrap { display: flex; }
-.btn-split > .split-wrap > summary.split-more { width: 40px; padding: 0; list-style: none; cursor: pointer; border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: var(--split-seam); }
-.btn-split > .split-wrap > summary.split-more::-webkit-details-marker { display: none; }
-.btn-split > .split-wrap > summary.split-more::marker { content: ""; }
-.btn-split > .split-wrap > summary.split-more .icon { width: 18px; height: 18px; }
-.btn-split > .split-wrap[open] > summary.split-more .icon { transform: rotate(180deg); }
-.sheet-foot .btn-split > .split-wrap > summary.split-more { flex: none; padding: 0; }
 /* ---- part: Components/ShownWhen/ShownWhen.css ---- */
 /* ShownWhen: a block shows only while a marked option is chosen (static, no script; a browser without :has shows every block). Slots a..p come from FormState.When. */
 form:not(:has(:checked[data-on~="a"])) [data-if~="a"] { display: none; }
@@ -2376,8 +2335,6 @@ b-table { display: block; }
   b-table.rowlink tr.t-row { cursor: pointer; }
   .bulk-tools { display: flex; justify-content: flex-end; padding: 2px 6px 0; }
   /* "Select" is a small quiet text button in the head of the list (B2), not a big button alone in a card; its target is still 44 px (the ::after of .btn.sm) */
-  .bulk-tools > .btn.sm { min-height: 34px; padding: 0 var(--s2); background: none; color: var(--accent-ink); font-weight: 600; }
-  .bulk-tools > .btn.sm:hover { background: var(--accent-soft); }
   .bulk-actions { display: none; }
   /* plain rows until "Select" is pressed: the check column is not drawn, and (on a table, not on two-line rows) the title stands at the edge, as in 0.x */
   b-table.has-select:not(.selecting) :is(th, td).c-sel { display: none; }
@@ -2456,9 +2413,6 @@ b-table { display: block; }
   b-table.t-explorer.has-select :is(th, td).c-sel { display: table-cell; }
   .t-explorer .bulk-tools { display: none; }
   .t-explorer .t-acts { gap: 2px; }
-  .t-explorer .t-acts .btn.sm { min-height: 26px; height: 26px; padding: 0 8px; }
-  .t-explorer .t-acts .btn.sm.icon-only, .t-explorer .t-acts .btn.sm.tick { width: 26px; padding: 0; }
-  .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: var(--hl-r); color: var(--text-3); }
   /* a grip at the end of a header cell, with script (Table.js): it shows when the pointer is on the header */
   .t-explorer .t-grip { position: absolute; top: 0; right: -6px; bottom: 0; z-index: 2; width: 12px; cursor: col-resize; touch-action: none; }
   .t-explorer .t-grip::after { content: ""; position: absolute; top: 50%; left: 5px; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--text-3); opacity: 0; transition: opacity var(--dur) var(--ease); }
@@ -2494,7 +2448,6 @@ b-table { display: block; }
 .t-explorer .t-select { display: none; flex: none; }
 .table-status { display: flex; flex: none; align-items: center; gap: var(--s3); margin-left: auto; color: var(--text-2); font-size: var(--text-s); white-space: nowrap; height: 32px; }
 /* the status is as high as a small button from the start, and any button in it (the action, or one a deferred status brings with its text) takes that height, so nothing that arrives pushes the bar down (SHELL-02, found by Caddy); its width is TextCh, which counts the button too */
-.table-status .btn { min-height: 32px; height: 32px; padding-block: 0; font-size: var(--text-s); }
 /* a Deferred in the status text is sized to the line it sits in (decision 432): no box, no padding, one short skeleton as high as the text, so no page needs a rule of its own for it */
 .table-status-text b-deferred { display: inline-block; vertical-align: middle; }
 .table-status-text .deferred-box { display: block; height: auto; padding: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -2523,7 +2476,7 @@ b-table { display: block; }
 .table-status-text .deferred-link { display: inline; padding: 0; font: inherit; }
 /* a phone: "Select" is a small icon button at the end of the search row (no line of its own, owner 20 Dec); its word stays for a reader and the title */
 @media (scripting: enabled) { @container t-table (max-width: 639px) {
-  .t-explorer .t-select { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; width: var(--input-h); height: var(--input-h); min-height: var(--input-h); padding: 0; border-radius: var(--r-btn); margin-left: 0; }
+  .t-explorer .t-select { display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; margin-left: 0; }
   .t-explorer .t-select > .t-select-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .t-explorer.t-explorer .table-bar :is(.fb-form, .list-bar) { flex: 1 1 0; }
 } }
@@ -2545,7 +2498,6 @@ b-table { display: block; }
 .table.rich .switch .switch-text { display: none; }
 .t-ghead > form { display: flex; align-items: center; }
 .t-explorer .t-more { display: inline-flex; }
-.t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 28px; height: 28px; min-height: 0; min-width: 0; padding: 0; border-radius: var(--hl-r); color: var(--text-2); }
 .t-explorer .t-more .icon { width: 18px; height: 18px; }
 /* groups: a header row of the same columns as the rows (name and count over the first columns, the group's buttons in the buttons' column, its switch in the switch column), no box, no background; the rows below stand one step of 16 px in */
 .t-explorer .table.rich tr.t-group > td { height: var(--t-h); padding: 0 var(--s3); border: 0; background: none; font-weight: 650; }
@@ -2556,14 +2508,13 @@ b-table { display: block; }
 .t-explorer .t-ghead .t-gname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t-explorer .t-gcount { flex: none; margin-left: var(--s2); color: var(--text-3); font-weight: 500; font-size: var(--text-xs); }
 .t-explorer .table.rich tr.t-group.off > td { color: var(--text-3); }
-.t-explorer .table.rich tr.t-group .t-acts .menu-wrap > summary, .t-explorer .table.rich tr.t-group .t-acts .btn.sm { width: 28px; height: 28px; min-height: 0; padding: 0; }
 .t-explorer .table.rich tr.t-group .t-acts .icon { width: 18px; height: 18px; }
 /* fixed places of the row actions (UI-19, RowAction.Gap): in rows and group heads every icon button and every gap is one slot wide, and the head's cell ends where the rows' cell ends, so the same icon stands exactly above the same icon */
 /* small icon buttons and the "⋯" of a row */
 .t-explorer .t-acts { gap: var(--s1); --t-slot: 28px; }
-.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > :is(.btn.sm.icon-only, .t-gap), .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm.icon-only { width: var(--t-slot); min-width: var(--t-slot); }
+.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > :is(.btn.tbl.icon-only, .t-gap), .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.tbl.icon-only { width: var(--t-slot); min-width: var(--t-slot); }
 .t-explorer .table.rich tr.t-group > td.c-act { padding: 0 8px 0 0; }
-.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > *, .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.sm { margin: 0; }
+.t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > *, .t-explorer .table.rich :is(tr.t-row, tr.t-group) .t-acts > form > .btn.tbl { margin: 0; }
 /* the column is as wide as its slots (a fixed table layout does not grow it): 3, 4 or 5 slots of 28 px, 4 px apart, and the cell's 8 px */
 .t-explorer .table.rich:has(.t-acts > :nth-child(3)) :is(th, td).c-act { width: 100px; }
 .t-explorer .table.rich:has(.t-acts > :nth-child(4)) :is(th, td).c-act { width: 132px; }
@@ -2579,16 +2530,16 @@ b-table { display: block; }
 @container t-table (max-width: 639px) {
   .t-explorer .table.rich tbody.t-none > tr > td { display: block; }     /* no matches on a phone: the cell takes the whole row, so the words stand in the middle */
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
-  .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
+  .t-explorer .table.rich tr.t-row:has(.t-acts .row-tick) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
   .t-explorer .table.rich tr.t-row { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-top: 0; border-radius: var(--r-m); --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; }
   .t-explorer .table.rich tr.t-row > td.c-sel { grid-area: 1 / 1; }
   .t-explorer .table.rich tr.t-row > td.c-title { grid-area: 1 / 3; }
   .t-explorer .table.rich tr.t-row > td.c-act, .t-explorer .table.rich tr.t-row .t-acts { display: contents; }
-  .t-explorer .table.rich tr.t-row .t-acts > form:has(.btn.sm:is(.tick, .done)) { grid-area: 1 / 2; }
-  .t-explorer .table.rich tr.t-row .t-acts > :not(.t-more, form:has(.btn.sm:is(.tick, .done))) { grid-area: 1 / 4; }
+  .t-explorer .table.rich tr.t-row .t-acts > form:has(.row-tick) { grid-area: 1 / 2; }
+  .t-explorer .table.rich tr.t-row .t-acts > :not(.t-more, form:has(.row-tick)) { grid-area: 1 / 4; }
   .t-explorer .table.rich tr.t-row .t-more { grid-area: 1 / 5; }
   .t-explorer .table.rich tr.t-row > td.c-active { grid-area: 1 / 6; margin-left: var(--s2); }
-  .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) td.c-act { margin: 0; }
+  .t-explorer .table.rich tr.t-row:has(.t-acts .row-tick) td.c-act { margin: 0; }
   .t-explorer .t-text, .t-explorer .t-sub-m { overflow-wrap: normal; word-break: normal; hyphens: none; }
   .t-explorer .t-sub-m > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .t-explorer .t-sub-m > span.c-state { flex: none; }     /* the state of a phone row is never cut to dots; the other parts shrink first (decision 430) */
@@ -2601,7 +2552,6 @@ b-table { display: block; }
   .t-explorer .table.rich tr.t-group > td.c-act { flex: none; width: auto; }
   .t-explorer .table.rich tr.t-group > td.c-active { flex: none; width: auto; margin-left: var(--s2); }
   .t-explorer .table.rich tr.t-group > td:empty { display: none; }
-  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary, .t-explorer .t-more .menu-wrap > summary.btn.ghost.icon-only { width: 36px; height: 36px; }
 }
 /* a table in a flush card (the security history of the account) is part of the card in dark: no plate of its own, so no second rounded edge and shadow over the card's edge */
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .card.flush > .panel.table-panel { background: transparent; box-shadow: none; border-radius: 0; } }
@@ -2728,7 +2678,7 @@ body:has(.sheet.as-page) .shell-main { padding-bottom: var(--s6); }
 /* on two-line rows 0.x showed the main action beside the row and put the rest into a menu that needs script; here the main action stays and the quiet ones are reached on the row's page */
 @container t-table (max-width: 639px) {
   .table.rich .t-acts { display: inline-flex; }
-  .table.rich .t-acts .btn.quiet:not(.done) { display: none; }
+  .table.rich .t-acts .btn.quiet { display: none; }
 }
 
 /* ---------- the colour of the person ----------
@@ -2884,12 +2834,6 @@ a.tile:hover, button.tile:hover { border: 0; box-shadow: var(--shadow-float); }
 /* ---- owner points 1, 2 and 4 (decision 368): the split button keeps its words, shows as one opened control, and a row of four or more buttons stacks on a phone ---- */
 /* 1: the main part never breaks a word into letters (its least width is its longest word) and on a phone a split button takes the whole row */
 .btn-split > .btn:first-child { margin-inline-end: 0; min-width: min-content; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-@media (min-width: 900px) {
-  .act-menu > .btn, .act-menu form > .btn { background: var(--btn-fill); }
-  .act-menu > .btn.go { background: var(--accent); color: var(--on-accent); }
-  .act-menu > .btn.dgo, .act-menu form > .btn.dgo { background: var(--btn-fill); color: var(--danger); }
-  .act-menu > .btn.ghost, .act-menu form > .btn.ghost { background: transparent; box-shadow: none; }
-}
 
 /* ---- chips: round, on a soft shadow; the chosen one a soft tint of the colour; 34 px high with a 44 px hit area ---- */
 .chips { gap: 8px; }
@@ -2991,11 +2935,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 
 /* ---- stepper: a soft track with round buttons and the number between; the number rolls ---- */
 .step { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: calc(18px * var(--r-k)); background: var(--accent-soft); line-height: 1.45; }
-.step > .btn, .step > button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); --own: var(--surface); background: var(--own); color: var(--accent-ink); font-size: 18px; font-weight: 400; letter-spacing: 0; box-shadow: var(--raised); }
-.step > .btn:hover, .step > button:hover { transform: none; background: var(--surface); }
-.step > .btn:active, .step > button:active { transform: scale(0.92); }
-.step > .btn:focus-visible, .step > button:focus-visible { box-shadow: var(--focus-soft); }
-.step > .btn .icon { width: 16px; height: 16px; }
 .step b { display: inline-block; min-width: 32px; height: 22px; overflow: hidden; text-align: center; font-weight: 600; line-height: 22px; }
 .step b > span { display: block; }
 
@@ -3130,7 +3069,7 @@ a.row:hover > .chev { transform: translateX(3px); }
   .sheet-body { padding: 8px 24px 6px; }
   .sheet-foot { padding: 18px 24px 22px; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
   .sheet-foot .btn-split { flex: none; width: 100%; padding-inline: 16px; }
-  .sheet-foot .btn { flex: none; width: 100%; padding-inline: 16px; }
+  .sheet-foot .btn { flex: none; width: 100%; }
 }
 .sheet.as-page { border-radius: calc(30px * var(--r-k)); box-shadow: var(--sh); border: 0; }
 @media (max-width: 599px) {
@@ -3163,7 +3102,6 @@ a.row:hover > .chev { transform: translateX(3px); }
 a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, var(--danger) 18%, var(--surface)); }
 .menu-item.danger { color: var(--danger); }
 .menu-item.danger:hover { background: var(--danger-soft); }
-.act-menu form > .btn.dgo { color: var(--danger); }
 
 /* ---- check box and tick: a soft round fill at rest, the colour itself with its tick when done; quick, with a small spring ---- */
 .t-check::before { content: ""; position: absolute; inset: calc((var(--touch) - 26px) / 2); border: 0; border-radius: var(--r-s); background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), scale 0.3s var(--spring); }
@@ -3184,8 +3122,6 @@ a.row.danger:hover, button.row.danger:hover { background: color-mix(in oklab, va
 .tick-button .icon { color: var(--on-accent-mark); }
 @media (hover: hover) { .tick-button:not(.done):hover .icon { color: var(--accent-ink); } }
 .tick-button.done::before { --own: var(--accent); background: var(--own); box-shadow: var(--raised); animation: tick-pop 0.32s var(--spring); }
-.table.rich .t-acts .btn.sm:is(.tick, .done)::before { box-shadow: var(--shadow-field); background: var(--set-in-fill-deep); }
-.table.rich .t-acts .btn.sm.done::before { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
 .tick { border: 0; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); }
 .selected .tick { border: 0; --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
 .selected .tick::after { clip-path: inset(0); border-color: var(--on-accent-mark); }
@@ -3215,7 +3151,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 .switch { -webkit-user-select: none; user-select: none; justify-content: space-between; transition: background 0.25s, transform 0.3s var(--spring); }
 .switch-text > span:first-child { display: block; overflow-wrap: anywhere; }     /* the title of a switch wraps on a phone, it is never cut with dots (Pages B-01) */
 .field > .step { align-self: flex-start; }
-.step > .btn.icon-only, .step > .btn.ghost { color: var(--accent-ink); }
 .side { -webkit-user-select: none; user-select: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .pill > a { display: grid; place-items: center; flex: none; width: 50px; height: 46px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-btn); color: var(--text-2); text-decoration: none; cursor: pointer; transition: color 0.25s, background 0.35s var(--spring), transform 0.3s var(--spring); font: inherit; letter-spacing: normal; flex-direction: row; gap: 0; }
 .sheet.as-page { border: 0; box-shadow: var(--shadow-float); }
@@ -3231,10 +3166,6 @@ b-table .c-sel .t-check:checked::before { background: var(--accent); border-colo
 a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--text-2); }
 .chip.add:hover { background: transparent; color: var(--text-2); transform: none; }
 .chip.on:active { transform: scale(0.9); }
-.step > .btn.btn { background: var(--btn-fill); box-shadow: var(--raised); transform: none; }
-.step > .btn.btn:hover { background: var(--btn-fill); box-shadow: var(--raised); }
-.step > .btn.btn:active { transform: translateY(1px); box-shadow: var(--raised-down); }
-.step > .btn.btn:focus-visible { box-shadow: var(--focus-soft); }
 
 /* ---- dark, as the reference redoes it: a plain button is a faint white surface on a black shadow, a card is solid (no blur), the field is a faint white, the pill a deep tone of the colour, a tag a little richer ---- */
 @media (prefers-color-scheme: dark) {
@@ -3253,13 +3184,11 @@ a.chip.add:hover, button.chip.add:hover { background: transparent; color: var(--
 .select:focus-visible { border-color: transparent; outline: none; box-shadow: var(--field-focus); background: var(--field); }
 
 /* the buttons of a sheet may wrap a long name; the handle shows on a phone, also on a sheet that is a page; the examples of the demo stand in a card like the reference's elements */
-.sheet-foot .btn { flex: none; width: 100%; min-width: 0; padding-inline: 16px; height: auto; min-height: 52px; padding-block: 8px; white-space: normal; text-align: center; line-height: 1.25; }
+.sheet-foot .btn { flex: none; width: 100%; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
 @media (max-width: 599px) { .sheet.as-page::before { display: block; } }
 .els .el > :is(form, .stack, .cluster, .chips) { padding: 12px 18px 14px; border-radius: var(--r-xl); background: var(--glass); box-shadow: var(--sh); }
 .els .el > .chips { margin: 0; }
 
-/* a row's tick button shows only where the row is narrow (the table's own rule, which wins there); the old .tick (the choosing box, hidden until a table is choosing) must not be shown by the button's display; a tag in the second line of a narrow row is plain text */
-.btn.tick { display: none; }
 
 /* ---- the markup of the Family Design page itself (Kit/demo.html, "Reference parts"): its icon classes, its rows of settings (.lv), its fields (.fld), a switch that is a button, a segmented choice of buttons, the approval sheet (.who, .ask, .tool, .say, .acts) ---- */
 svg.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -3267,7 +3196,7 @@ svg.ic.sm, .btn .ic, .chip .ic, .dot .ic, .quiet .ic { width: 16px; height: 16px
 .pill .ic { width: 20px; height: 20px; }
 .resbox .ring .ic { width: 30px; height: 30px; stroke-width: 2.4; }
 .elrow { display: flex; flex-wrap: wrap; gap: var(--s2); }
-.elrow .btn { flex: 1; min-width: 120px; padding: 0 16px; white-space: nowrap; }
+.elrow .btn { flex: 1; min-width: 120px; white-space: nowrap; }
 .pillbox { display: flex; justify-content: center; padding: 12px 0; }
 .lv { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 52px; margin: 0 -10px; padding: 6px var(--s2); border-radius: var(--r-l); transition: background 0.25s, transform 0.3s var(--spring); }
 .lv .rn, .lv .rm { line-height: 1.45; }
@@ -3300,7 +3229,7 @@ button.sw:focus-visible { outline: none; box-shadow: var(--field-focus); }
 div.sheet .block { margin-top: var(--s4); }
 .say { margin: 16px 2px 0; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-.acts .btn { min-width: 0; padding: 0; }
+.acts .btn { min-width: 0; }
 div.done { display: none; }     /* the approval sheet's own done block (demo.html); a bare .done hid the done step of FlowSteps */
 .refparts { max-width: 1500px; margin: 0 auto; padding: 0 16px; }
 .fld .rng { display: inline-block; }
@@ -3346,10 +3275,8 @@ li:has(> .row.wrap > .badge):has(> .row.wrap > :is(.btn, .row-end), > .row.wrap 
 .sheet-body p.muted { margin: 0 2px; font-size: 14px; line-height: 1.45; }
 .sheet-body .field > label, .sheet-body .field-label { margin-inline: 2px; }
 .field > .mini { align-self: stretch; }
-.sheet-foot .btn.ghost:not(.dgo):not(.icon-only) { background: var(--btn-fill); color: var(--text); box-shadow: var(--raised); }
 @media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; } }     /* the foot is the sheet's own colour in dark (it was the page's, a darker band) */
 :root[data-scheme="dark"] .sheet.as-page .sheet-foot { background: var(--lifted); border-end-start-radius: inherit; border-end-end-radius: inherit; }     /* the foot's fill follows the rounded lower corners of the dialog: it was a square strip that stuck out of them */
-.table.rich .t-acts .btn.sm:is(.tick, .done) { margin: 0; }     /* a ticked row stood 4 px wider than an open one: its button carried a 2 px margin of its own */
 .sheet-body > .block + p { margin: 16px 2px 0; }     /* the sentence under the values of a question (confirm dialogs) */
 
 /* ---- dark: the materials of tokens.css decide (light-dark() and the dark step); no scheme rule is needed for a button, a chip, a segment, a switch or a pill ---- */
@@ -3809,9 +3736,6 @@ a.ftile:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 .term-cursor { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: text-bottom; background: var(--screen-ink); }
 .term.fail .term-cursor, .term.wait .term-cursor { opacity: 0.4; }
 .term-keys { position: relative; display: flex; gap: 6px; padding: 8px var(--s2) var(--s2); overflow-x: auto; background: var(--screen-bar); scrollbar-width: none; }
-.term-keys .btn { flex: none; min-width: 44px; background: var(--screen-key); color: var(--screen-key-ink); box-shadow: none; }
-.term-keys .btn:hover { background: var(--screen-key-hover); }
-.term-keys .btn:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 .desk-screen { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--screen-desk); }
 .desk-screen > img, .desk-screen > canvas { width: 100%; height: 100%; object-fit: contain; }
 .desk-note { margin: 0; color: var(--screen-dim); font-size: 14px; font-weight: 600; }
@@ -3857,7 +3781,7 @@ a.ftile:focus-visible { outline: none; box-shadow: var(--focus-soft); }
 @media (min-width: 600px) {
   /* a foot of four or more buttons, or with a split button: one row, the buttons at their own width and at the end; what does not fit goes to the next row (a split button then takes that whole row, inside the padding); nothing sticks out of the card (decision 368) */
   .sheet-foot:is(:has(> :nth-child(4)), :has(> .sheet-foot-end > :nth-child(4)), :has(> .sheet-foot-start > :nth-child(1)):has(> .sheet-foot-end > :nth-child(3)), :has(> .sheet-foot-start > :nth-child(2)):has(> .sheet-foot-end > :nth-child(2)), :has(> .sheet-foot-start > :nth-child(3)):has(> .sheet-foot-end > :nth-child(1)), :has(.btn-split)) { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
-  .sheet-foot:is(:has(> :nth-child(4)), :has(> .sheet-foot-end > :nth-child(4)), :has(> .sheet-foot-start > :nth-child(1)):has(> .sheet-foot-end > :nth-child(3)), :has(> .sheet-foot-start > :nth-child(2)):has(> .sheet-foot-end > :nth-child(2)), :has(> .sheet-foot-start > :nth-child(3)):has(> .sheet-foot-end > :nth-child(1)), :has(.btn-split)) .btn:not(.btn-split *) { flex: 0 1 auto; width: auto; min-width: min-content; padding-inline: 14px; overflow-wrap: normal; word-break: normal; }
+  .sheet-foot:is(:has(> :nth-child(4)), :has(> .sheet-foot-end > :nth-child(4)), :has(> .sheet-foot-start > :nth-child(1)):has(> .sheet-foot-end > :nth-child(3)), :has(> .sheet-foot-start > :nth-child(2)):has(> .sheet-foot-end > :nth-child(2)), :has(> .sheet-foot-start > :nth-child(3)):has(> .sheet-foot-end > :nth-child(1)), :has(.btn-split)) .btn:not(.btn-split *) { flex: 0 1 auto; width: auto; min-width: min-content; overflow-wrap: normal; word-break: normal; }
   .sheet-foot:is(:has(> :nth-child(4)), :has(> .sheet-foot-end > :nth-child(4)), :has(> .sheet-foot-start > :nth-child(1)):has(> .sheet-foot-end > :nth-child(3)), :has(> .sheet-foot-start > :nth-child(2)):has(> .sheet-foot-end > :nth-child(2)), :has(> .sheet-foot-start > :nth-child(3)):has(> .sheet-foot-end > :nth-child(1)), :has(.btn-split)) .btn-split { flex: 1 0 auto; width: auto; min-width: min-content; padding-inline: 0; }
   .btn-split > .btn:first-child, .split-pop > .btn { white-space: nowrap; }
 }
@@ -4134,8 +4058,6 @@ b-desk.dragging iframe { pointer-events: none; }
 /* the context menu: the Menu inside <b-context> is the "⋯" at the corner of its host; with script it is hidden until the keyboard reaches it and opens at the pointer instead (ContextMenu.js) */
 b-context { display: block; position: relative; }
 b-context > b-menu > .menu-wrap { position: absolute; top: 0; right: 0; z-index: 2; }
-b-context > b-menu summary.btn { width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 50%; background: var(--g-strong); box-shadow: var(--g-edge); }
-b-context > b-menu summary.btn .icon { width: 14px; height: 14px; }
 b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible) { opacity: 0; pointer-events: none; }
 .menu-wrap > .menu.at-pointer { position: fixed; inset: auto; margin: 0; z-index: 60; }
 .d-tile .tl { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -4144,7 +4066,6 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:not(:focus-visible
 .d-item > b-menu > .menu-wrap { top: -4px; right: -4px; }
 .d-wbar > b-menu { display: contents; }
 .d-wbar > b-menu > .menu-wrap { position: relative; top: auto; right: auto; margin-right: 6px; }
-.d-wbar b-menu summary.btn { background: none; box-shadow: none; }
 .d-start { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; left: 50%; translate: -50% 0; bottom: 60px; width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 80px); padding: 22px; border-radius: 28px; }
 .d-start .tiles { grid-template-columns: repeat(6, 1fr); }
 .d-start .grid.finding > :not(.grid-search, .grid-found) { display: none; }
@@ -4382,7 +4303,6 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 .ft-link { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--r-m); }
 /* the menu button stands over the corner of the picture on a soft ground of its own, so it shows on a photo as on a plain colour */
 .ft-menu { position: absolute; top: 14px; right: 14px; }
-.ft-menu summary.btn { background: color-mix(in oklab, var(--surface) 86%, transparent); backdrop-filter: blur(6px); }
 /* more tiles to a row on a wide screen: a dense grid like a desktop's file view */
 @media (min-width: 960px) { .fgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 /* the upload field as one low row (the mark, the words and the two buttons beside each other); the files in it and a refusal take a row of their own */
@@ -4416,8 +4336,6 @@ a.mg-day:focus-visible { outline: none; box-shadow: var(--ring); }
 
 /* the action pill (ActionBar.Pill): a round soft box at the bottom centre of the content, every action in it; the folded pill of a wide screen stands there too */
 .action-pill { flex-wrap: wrap; justify-content: center; gap: var(--s1); padding: 6px; background: color-mix(in oklab, var(--surface) 97%, transparent); box-shadow: var(--shadow-float); }     /* nearly solid: a row behind it must not show through the words */
-.action-pill .btn { min-height: 46px; border-radius: var(--r-btn); }
-.action-pill .btn.ghost, .action-pill .btn.quiet { border-color: transparent; }
 b-pillsel.pill-sel { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s1); min-width: 0; }     /* more actions than room: the pill wraps to a second row, never cut or sticking out (UI-06) */
 b-pillsel.pill-sel[hidden] { display: none; }
 /* without script the pill shows the bulk actions beside its own, no count and no clear button (UI-25); the table's buttons under it are hidden then */
@@ -4445,7 +4363,6 @@ b-pillsel.pill-sel[hidden] { display: none; }
 .info-tip { inset: auto; position-area: bottom span-left; margin: var(--s2) 0 0 var(--s3); max-width: min(360px, calc(100vw - var(--s6))); padding: var(--s3) var(--s4); border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); font-size: var(--text-s); line-height: 1.45; }
 /* a form in one line (Layout = "line", UI-RULES D7): the field takes the room, and a button beside it is exactly as high as the field, so top and bottom are level */
 form.line > .field { flex: 1 1 auto; min-width: 0; }
-form.line > .btn { height: var(--input-h); min-height: 0; }
 form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 
 /* the top bar frame (decision 438, AppFrame.TopBar): no menu of places; one bar at the top on every width (the app, the page's slot, the bell, the gear, the person); under the settings the menu of the areas stands below it */
@@ -4492,11 +4409,6 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 .top-acts { display: flex; align-items: center; gap: var(--s1); flex: none; margin-left: auto; }
 .top-change { display: contents; }
 .top-change.unchanged { display: none; }
-.btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }     /* the label is the name for a screen reader on a phone */
-:is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; min-width: 0; padding: 0; border-radius: 50%; position: relative; }
-.btn.top-act:not(.no-icon) .icon { width: 22px; height: 22px; }
-.btn.page-more-btn { border-radius: 50%; }
-.btn.page-more-btn .icon { width: 22px; height: 22px; stroke-width: 2.6; }
 .top-acts .page-more-btn { display: none; }                /* the phone's "⋮" is the head's, which holds these actions */
 /* ---- part: Styles/legacy-late-4.css ---- */
 
@@ -4513,17 +4425,11 @@ form.line > .btn.icon-only { width: var(--input-h); min-width: 0; }
 }
 .page-head.acts-only { justify-content: flex-end; }
 /* the lines of a menu: the actions as rows (the menu is the browser's popover; it opens, closes and takes Escape without script) */
-.act-menu > .btn, .act-menu form > .btn, .head-more-menu > .btn, .head-more-menu form > .btn { width: 100%; justify-content: flex-start; padding-inline: var(--s3); border-color: transparent; background: none; box-shadow: none; border-radius: var(--hl-r); margin-block: var(--hl-gap) 0; color: var(--text); letter-spacing: 0; }
-.act-menu > .btn:hover, .head-more-menu > .btn:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.head-more-menu > .btn.dgo { color: var(--danger); }
-.act-menu > .btn.dgo { color: var(--danger); }
-.act-menu > .btn.go, .head-more-menu > .btn.go { color: var(--accent-ink); }
 .act-menu > .menu-label { padding: var(--s2) var(--s3) 0; }
 /* the selection bar: clear, "n selected", the actions as icons, the rest behind "⋮" */
 b-pillsel.top-sel { display: none; flex: 1 1 auto; min-width: 0; align-items: center; justify-content: flex-start; flex-wrap: nowrap; gap: var(--s1); }
 b-pillsel.top-sel:not([hidden]) { display: flex; }
 b-pillsel.top-sel .pill-sel-count { flex: 1 1 auto; min-width: 0; padding-inline: var(--s1); overflow: hidden; text-overflow: ellipsis; }
-b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; box-shadow: none; color: var(--text); }
 @media (max-width: 899px) {
   .shell-head.sel-on { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
   .shell-head.sel-on > :not(b-pillsel) { display: none !important; }
@@ -4533,8 +4439,6 @@ b-pillsel.top-sel .btn.top-act { background: none; border-color: transparent; bo
 @media (min-width: 900px) {
   .page-acts { display: flex; margin-inline-start: auto; }
   .top-acts .page-more-btn { display: inline-grid; }
-  :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon) { width: auto; height: auto; min-height: var(--control-h); padding: 0 18px 0 14px; border-radius: var(--r-btn); }
-  .btn.top-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
   .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s2)); bottom: auto; left: auto; right: var(--s6); min-width: 200px; }
   .page-acts .menu.act-menu[popover] { top: calc(var(--s5) + var(--touch) + var(--s5)); }
   .action-bar.sel-only { display: flex; }
@@ -4715,7 +4619,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 /* D3: a card of a settings page that holds a form of its own has its buttons small, at the card's right end; the page's one save is the pill */
 .page.narrow .card .form-actions { justify-content: flex-end; }
 .page.narrow .card .form-actions.reverse { justify-content: flex-start; }
-.page.narrow .card .btn:not(.icon-only) { height: 36px; min-height: 36px; min-width: 0; padding-inline: var(--s3); }
 /* D1: cards in a row are as high as the row and filled; the grid has no holes (a card may be a whole row, or two rows high) */
 .page.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); columns: auto; align-items: stretch; }
 .page.columns > * { break-inside: avoid; margin-bottom: 0; }
@@ -4831,10 +4734,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; bac
   /* K16, A19: the foot is ONE row: the other actions (Delete) as icon buttons first, then Cancel, the main button last; the name of an icon button stays for a screen reader */
   .sheet-foot { grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr)); display: flex; flex-wrap: nowrap; gap: var(--s2); padding-inline: var(--s3); }
   .sheet-foot-start { display: flex; gap: var(--s2); flex: none; }
-  .sheet-foot-start .btn:has(> .icon) { flex: none; width: var(--touch); padding: 0; gap: 0; font-size: 0; }
-  .sheet-foot-start .btn:has(> .icon) > .icon { font-size: 1rem; }
   .sheet-foot-end { display: flex; gap: var(--s2); flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
-  .sheet-foot-end .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--s2); }
+  .sheet-foot-end .btn { flex: 1 1 0; min-width: 0; }
 }
 /* it stands in the page: no rise from below (it was drawn again after every refusal) and no handle of a sheet */
 .sheet.as-page:not(.cat-demo *) { animation: none; }
@@ -4887,26 +4788,9 @@ button.person { cursor: pointer; color: inherit; font: inherit; }
 /* a page in a window of the desk (decision 507): no places to go to, so the phone head loses the brand and the person too; the way back and the page's own "..." stay */
 .shell.in-desk .head-brand, .shell.in-desk .head-bell, .shell.in-desk .person-button { display: none; }
 /* ---------- Round 2b (night 12 Dec): rows, ticks, tables, toolbars, tap targets ---------- */
-/* 1. One tick column (A07, A09, K13): a done button and an open tick are the same box on a phone (44 px, the explorer's 28 px slot rule made the done one narrower),
-   and on a wide table an open row has its tick too, the same round look at the size of a slot (before, the open tick was hidden there). */
-@container t-table (max-width: 639px) {
-  .t-explorer .table.rich tr.t-row .t-acts > form > .btn.sm:is(.tick, .done) { width: var(--touch); min-width: var(--touch); height: var(--touch); min-height: var(--touch); }
-}
-@container t-table (min-width: 640px) {
-  .table.rich .t-acts .btn.sm.tick .btn-text { display: none; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done) { display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--accent-ink); }
-  .t-explorer .table.rich tr.t-row .t-acts > form > .btn.sm:is(.tick, .done) { width: var(--t-slot); min-width: var(--t-slot); height: var(--t-slot); min-height: var(--t-slot); }
-  .table.rich .t-acts .btn.sm:is(.tick, .done)::after { content: none; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done)::before { content: ""; grid-area: 1 / 1; width: 22px; height: 22px; border-radius: 50%; background: var(--track); transition: background var(--dur-m) var(--ease); }
-  .table.rich .t-acts .btn.sm:is(.tick, .done) .icon { grid-area: 1 / 1; width: 15px; height: 15px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; color: var(--on-accent-mark); transition: stroke-dashoffset 0.22s var(--ease-soft); }
-  .table.rich .t-acts .btn.sm.done::before { background: var(--accent-fill); }
-  .table.rich .t-acts .btn.sm.done .icon { stroke-dashoffset: 0; }
-  .table.rich .t-acts .btn.sm.tick:hover .icon { stroke-dashoffset: 0; color: var(--accent-ink); opacity: 0.6; }
-  .table.rich .t-acts .btn.sm:is(.tick, .done):hover { background: none; }
-}
 /* A10: choosing rows is not ticking them off. While a table chooses, its rows' own tick or done button steps aside (one circle per row), and the box to choose with is a rounded square, so
    a chosen row never looks like a done entry; the state stays in the second line. */
-b-table.selecting .table.rich .t-acts > form:has(.btn.sm:is(.tick, .done)) { display: none; }
+b-table.selecting .table.rich .t-acts > form:has(.row-tick) { display: none; }
 b-table .c-sel .t-check::before { border-radius: 8px; }
 /* K18, A06: a title wraps to two lines and ends in dots after that (it was cut to one line at every size); a name without a space (a file name) breaks where it must */
 .table.rich td.c-title .t-text:not(.wrap), .t-explorer .table.rich td.c-title .t-text:not(.wrap) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; }
@@ -4919,7 +4803,7 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
   .table.rich tr.t-group > td:is(.c-act, .c-active) { flex: none; width: auto; padding: 0 8px 0 0; display: flex; align-items: center; }
   .table.rich tr.t-group > td:is(.t-from-m, .t-from-l, .t-from-xl, .t-p-m, .t-p-l, .t-hid, :empty) { display: none; }
   /* Remote: a table whose row link opens something else (or that asks for it, ShowActionsOnPhone) keeps the row's quiet buttons on a phone: there is no row page to reach them from */
-  .table.rich.t-showq .t-acts .btn.quiet:not(.done) { display: inline-flex; }
+  .table.rich.t-showq .t-acts .btn.quiet { display: inline-flex; }
   .t-explorer .table.rich.t-showq tr.t-row > td.c-act { display: block; grid-area: 1 / 4; }
   .t-explorer .table.rich.t-showq tr.t-row .t-acts { display: inline-flex; }
   .t-explorer .table.rich.t-showq tr.t-row .t-acts > :not(.t-more) { grid-area: auto; }
@@ -4929,14 +4813,11 @@ b-table .c-sel .t-check::before { border-radius: 8px; }
 .table.rich td.c-title { --t-pad: 8px; min-width: 0; }
 .t-explorer .table-bar .list-bar-search .input { min-height: var(--bar-h); height: var(--bar-h); border-radius: var(--r-full); }
 .t-explorer .table-bar .chip { flex: none; max-width: none; white-space: nowrap; height: var(--bar-h); border-radius: var(--r-full); }
-.t-explorer .table-bar .btn { height: var(--bar-h); min-height: var(--bar-h); border-radius: var(--r-full); }
 .t-explorer .table-bar .chip::after { content: ""; position: absolute; inset: -2px 0; }     /* a hit area of 40 px for a mouse too (A21) */
 @container t-table (max-width: 639px) { .t-explorer .table-bar { --bar-h: 40px; } }
 
 /* ---------- 3. Tap targets (A21, K14): at least 40 px, 44 on a touch screen or a narrow window. Dense rows of a wide table keep their small drawn icon and get the hit area from a pseudo element. ---------- */
 .chip { min-height: 40px; height: 40px; line-height: 1.45; display: inline-flex; align-items: center; gap: var(--s2); }
-.step > button { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }     /* the month and period arrows (30 px before) */
-.step > .btn { transition: transform 0.25s var(--spring), box-shadow 0.3s, background 0.3s, color 0.3s; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
 .mini > button { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; min-height: 40px; height: 40px; }
 .capsule-item { line-height: 1.45; min-height: 40px; height: 40px; font-weight: 560; }
 .tabbar-item { line-height: 1.45; flex: 1 1 auto; padding: 0 var(--s4); min-height: 40px; height: 40px; font-weight: 560; }
@@ -4950,9 +4831,8 @@ input[type="color"] { min-height: 40px; }
   .capsule-item, .mini > label > span, .mini > button, .tabbar-item { min-height: var(--touch); height: var(--touch); }
   .t-sort { min-height: var(--touch); margin-block: -16px; }
   .t-fold, .t-fold-gap { min-width: var(--touch); width: var(--touch); height: var(--touch); }
-  .t-explorer .t-more .btn, .t-explorer .t-more .menu-wrap > summary { width: var(--touch); height: var(--touch); }
   .t-explorer .t-more { min-height: var(--touch); }     /* the slot of the row's ⋯ keeps the height of the button the script puts into it, so a row does not grow when Table.js has run (SHELL-02) */
-  .t-explorer .table-bar .chip, .t-explorer .table-bar .btn { height: var(--bar-h); min-height: var(--bar-h); }
+  .t-explorer .table-bar .chip { height: var(--bar-h); min-height: var(--bar-h); }
 }
 @media (pointer: coarse), (max-width: 899px) { .notice-title { min-height: var(--touch); } }
 
@@ -4981,10 +4861,9 @@ input[type="color"] { min-height: 40px; }
   /* a foot with Delete, Cancel and the main button is ONE row at 375: Delete is an icon at the left (its label stays for a screen reader), the labels shrink and wrap */
   .sheet-foot:has(> .sheet-foot-start) { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--s2); }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start { display: flex; flex: none; margin-inline-end: 0; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-start .btn:has(.icon) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end { display: flex; flex: 1 1 auto; min-width: 0; grid-template-columns: none; gap: var(--s2); justify-content: flex-end; }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; padding-inline: var(--s3); }
-  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; padding-inline: var(--s3); }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn-split { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; }
+  .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > .btn { flex: 0 1 auto; width: auto; min-width: 0; white-space: normal; line-height: 1.2; }
   .sheet-foot:has(> .sheet-foot-start) > .sheet-foot-end > :last-child:nth-child(odd) { grid-column: auto; }
 }
 .swipe > b-swipe { display: none; }     /* the marker of Swipe.js: no box, so no gap or last-child rule sees it */
@@ -5006,7 +4885,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 .item-bar .ib-ic { display: inline-flex; gap: var(--s1); }
 .item-bar .ib-grow { flex: 1 1 0; }
 @media (max-width: 899px) { .item-bar .ib-i { display: none; } .item-bar .ib-name + .ib-i, .item-bar .chips + .ib-i { display: inline; white-space: normal; min-width: 0; } .item-bar .ib-facts { display: none; } }
-@media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); min-height: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
+@media (max-width: 899px), (pointer: coarse) { .item-bar .ib-ic .btn.sm.icon-only { width: var(--touch); } }     /* MOBILE-01: a finger presses a button of the bar */
 /* =====================================================================================================================
  * LOOK POLISH (the owner's look direction of 14 Dec, decision in docs/DECISIONS.md): brighter, a little airier, icons that sit in the middle, and nothing that sticks out or moves.
  * The rules here come last on purpose: they only correct what the layers above left uneven.
@@ -5025,7 +4904,7 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
 /* a state never changes a size: the same weight in every state (a bolder word is wider), a lift by shadow only (a transform sticks out of a clipped row) */
 .tab[aria-current="page"], .nav-item, .nav-item[aria-current="page"], .menu-item[aria-current], .menu-item[aria-checked="true"], .capsule-item[aria-current="page"], .tabbar-item[aria-current="page"], .tabbar-item[aria-selected="true"], .crumbs [aria-current="page"], .d-wlist button, .d-wlist button[aria-current] { font-weight: 560; }
 .menu-item { -webkit-user-select: none; user-select: none; cursor: pointer; margin-block: var(--hl-gap) 0; font-weight: 560; }
-.btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover, .sheet-foot .btn.ghost:not(.dgo):not(.icon-only):hover { transform: none; }
+.btn:hover, a.chip:hover, button.chip:hover, .chip.on:hover { transform: none; }
 
 /* an info mark (a badge or chip with .info): the clear blue of the state colours */
 .chip.info { background: var(--info-soft); color: var(--on-info-soft); }
@@ -5059,8 +4938,8 @@ form:has(input[name="kind"][value="app"]:checked) .only-hub { display: none; }
   .day-tools { margin: 0; min-height: 0; }
 }
 /* an icon-only button is a square of its own size in every kind (a ghost's side padding made it wider than its row: the top bar ran 4 px out of a phone) */
-.btn.icon-only:not(.top-act), .btn.ghost.icon-only:not(.top-act) { box-sizing: border-box; padding: 0; width: var(--control-h); min-width: 0; }
-@media (max-width: 899px) { :is(.top-acts, .page-acts, .top-sel) .btn.top-act:not(.no-icon), .head-more, .top-search { width: var(--touch); height: var(--touch); }
+/* (an icon-only button is a square of its size in every kind: Button.css) */
+@media (max-width: 899px) { .head-more, .top-search { width: var(--touch); height: var(--touch); }
 .top-filter { display: inline-grid; width: var(--touch); height: var(--touch); } }
 /* ---- part: Components/JobPanel/JobPanel.css ---- */
 
@@ -5236,11 +5115,15 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card.stack { gap: 0; }
 .card.flush:has(> .list) { padding: 8px 18px var(--s2); overflow: visible; }
 .card.flush:has(> .list) > .card-head { padding: 0; }
+/* a button row under content has room above it */
+.card.stack > .form-actions { margin-top: var(--s3); }
 /* ---- part: Components/Button/Button.css ---- */
 /* Button: the ONE definition of the look of `.btn`. Every kind, size and state is written once, here; a stylesheet outside this folder may only PLACE a button
    (margin, flex or grid placement, order, width, display, position, z-index; OnePartOneLookTests). A place that wants another look chooses another kind or size in the markup.
    Kinds (classes from ButtonKind): none = white, .go = primary, .dgo = danger, .ghost = quiet, .ghost.dgo = quiet danger (white with red text, as .dgo), .outline, .neutral (white), .sm.strong, .sm.quiet.
-   Sizes: normal, .sm (the small row button), .icon-only (a square), .wide (the full row).
+   Sizes: normal, .lg (the large one: dock, pill, sign-in), .field-h (as high as a field), .bar-h (as high as its bar), .sm (small), .cmp (compact: bars and status lines), .tbl (the table's row), .dot (a small round key of the desk); .icon-only makes
+   any of them a square, .wide the full row; .top-act is the key of a page's action bar (a round icon key on a phone, a key with its name on a computer, .dock-act in the dock, .round always the icon).
+   More kinds: .solid (the red of a confirmation), .link (a word in the accent, as the toast's action), .bare (no fill), .screen (a key on a dark screen), .chrome and .glass (a key on the desk's glass or on a picture).
    Built from three custom properties: --own (the fill, the material reads it: `box-shadow: var(--raised)`), --btn-ink (the colour of the label), --btn-edge (the shadow of the material). */
 
 /* ---------- base: the white button, normal size ---------- */
@@ -5264,35 +5147,106 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .btn.outline { --btn-edge: var(--raised-line); }
 .btn.ghost { --own: transparent; --btn-ink: var(--accent-ink); --btn-edge: none; padding: 0 var(--s3); }
 .btn.ghost.dgo { --own: var(--btn-fill); --btn-edge: var(--raised); }
-.btn.sm.strong { --own: var(--accent); --btn-ink: var(--on-accent); }
-.btn.sm.quiet { --own: transparent; --btn-ink: var(--text-2); --btn-edge: none; }
-.btn.sm.quiet.danger-ink { --btn-ink: var(--danger); }
+.btn.strong { --own: var(--accent); --btn-ink: var(--on-accent); }
+.btn.quiet { --own: transparent; --btn-ink: var(--text-2); --btn-edge: none; }
+.btn.quiet.danger-ink { --btn-ink: var(--danger); }
 .btn.ghost.icon-only, .btn.outline.icon-only { --btn-ink: var(--text-2); }
+/* solid red: the confirmation dialog, where the question is the whole page (a danger button on a page is the white button with red text) */
+.btn.solid, .btn.solid.ghost { --own: var(--danger); --btn-ink: var(--on-danger); --btn-edge: var(--raised); overflow: hidden; }
+/* a word in the accent that acts (the toast's "Undo"): no fill, no edge, no height of its own */
+.btn.link { --own: transparent; --btn-ink: var(--accent-ink); --btn-edge: none; min-height: 0; height: auto; min-width: 0; padding: 0 var(--s1); border-radius: var(--r-xs); font-weight: 700; }
+.btn.link:hover { --own: transparent; text-decoration: underline; }
+.btn.link::after { content: ""; position: absolute; inset: -12px -6px; }                         /* the target around the word is 44 px for a finger */
+/* no fill and no edge (a key in a bar that has its own plate: the selection in the head) */
+.btn.bare { --own: transparent; --btn-ink: var(--text); --btn-edge: none; }
+.btn.bare:hover { --own: color-mix(in oklab, var(--text) 8%, transparent); }
+/* on a dark screen (the terminal's keys) */
+.btn.screen { --own: var(--screen-key); --btn-ink: var(--screen-key-ink); --btn-edge: none; }
+.btn.screen[aria-pressed="true"] { --own: var(--accent-soft); --btn-ink: var(--accent-ink); }
+.btn.screen:focus-visible { outline: none; --btn-edge: var(--focus-soft); }
+/* on the desk's glass and over a picture */
+.btn.chrome { --own: var(--g-strong); --btn-edge: var(--g-edge); }
+.btn.glass { --own: color-mix(in oklab, var(--surface) 86%, transparent); backdrop-filter: blur(6px); }
 
 /* ---------- sizes and shapes ---------- */
-.btn.icon-only { height: 52px; padding: 0; width: 52px; }
+/* a square (icon-only) is as wide as the size is high: normal and small 40 (a finger 44), large 46, field-high, compact 32, table 28 */
+.btn.icon-only { height: 40px; width: 40px; min-width: 0; padding: 0; box-sizing: border-box; }
 .btn.icon-only .icon { width: 20px; height: 20px; }
 .btn.wide { width: 100%; }
 .btn.sm { min-height: 40px; height: 40px; min-width: 40px; padding: 0 14px; font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }
 .btn.sm .icon { width: 16px; height: 16px; }
-.btn.sm.icon-only { padding: 0; width: 34px; }
+.btn.sm.icon-only { padding: 0; width: 40px; }
 .btn.sm.icon-only .icon { width: 18px; height: 18px; }
-.btn.sm::after { content: ""; position: absolute; inset: -5px -2px; }       /* the target around the small button is 44 px for a finger (MOBILE-01) */
+.btn.lg { height: 46px; min-height: 46px; padding: 0 var(--s4); }                                   /* the dock, the pill, the sign-in */
+.btn.lg.icon-only { width: 46px; padding: 0; }
+.btn.field-h { height: var(--input-h); min-height: var(--input-h); }                                     /* beside a field: as high as it */
+.btn.field-h.icon-only { width: var(--input-h); padding: 0; }
+.btn.bar-h { height: var(--bar-h); min-height: var(--bar-h); }                                          /* as high as the bar it stands in (the table's bar sets --bar-h) */
+.btn.bar-h.icon-only { width: var(--bar-h); }
+.btn.cmp { height: 32px; min-height: 32px; min-width: 32px; padding: 0 var(--s3); font-size: var(--text-s); font-weight: 500; letter-spacing: 0; gap: 6px; }     /* compact: the status line, a bar */
+.btn.cmp.icon-only { width: 32px; padding: 0; }
+.btn.cmp .icon { width: 16px; height: 16px; }
+.btn.tbl { height: 28px; min-height: 28px; min-width: 28px; padding: 0 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; gap: 6px; }          /* the row of a table: a slot of 28 */
+.btn.tbl.icon-only { width: 28px; padding: 0; border-radius: var(--hl-r); }
+.btn.tbl .icon { width: 16px; height: 16px; }
+.btn.tbl.icon-only .icon { width: 18px; height: 18px; }
+.btn.icon-only.dot { height: 22px; min-height: 0; width: 22px; min-width: 0; padding: 0; border-radius: 50%; }   /* the small round key on the desk's glass (the "..." of a tile or a window) */
+.btn.icon-only.dot .icon { width: 14px; height: 14px; }
+:is(.sm, .cmp, .tbl)::after { content: ""; position: absolute; inset: -5px -2px; }                  /* the target around a small button is 44 px for a finger (MOBILE-01) */
 .btn.sm.go { overflow: visible; }
 .btn.sm.go::after, .btn.sm.dgo::after { background: none; transform: none; animation: none; }
-/* a button with a text keeps its icon ON the line of the text (a grid stacked the icon above it); on a phone the label is hidden and the icon is centred */
-.btn.top-act:not(.no-icon) { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; white-space: nowrap; }
+/* the split button: the main action and the arrow are one shape with a seam; opened, the alternatives are buttons of the same shape */
+.btn.split-main { border-start-end-radius: 0; border-end-end-radius: 0; }
+.btn.split-more { width: 40px; min-width: 0; padding: 0; border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: var(--split-seam); list-style: none; cursor: pointer; }
+.btn.split-more::-webkit-details-marker { display: none; }
+.btn.split-more::marker { content: ""; }
+.btn.split-more .icon { width: 18px; height: 18px; }
+.sheet-foot .btn.split-more { flex: none; }
+.split-wrap[open] > .btn.split-more .icon { transform: rotate(180deg); }
+/* the key of a page's action bar: on a phone a round icon (its name is for a screen reader) */
+.btn.top-act:not(.no-icon) { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; white-space: nowrap; width: 40px; height: 40px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; }     /* a button with a text keeps its icon ON the line of the text (a grid stacked it above) */
+.btn.top-act:not(.no-icon) .icon { width: 22px; height: 22px; }
+.btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn.page-more-btn { border-radius: 50%; }
+.btn.page-more-btn .icon { width: 22px; height: 22px; stroke-width: 2.6; }
+@media (min-width: 900px) {
+  /* on a computer: the key with its name (the head of the menu frame keeps the round icon: .round; the dock has its own keys: .dock-act) */
+  .btn.top-act:not(.no-icon, .round, .dock-act) { width: auto; height: auto; min-height: var(--control-h); padding: 0 18px 0 14px; border-radius: var(--r-btn); }
+  .btn.top-act:not(.no-icon, .round, .dock-act) > .act-label { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
+  .btn.top-act.round:not(.no-icon) { width: var(--touch); height: var(--touch); }
+  .btn.dock-act:not(.no-icon) { width: auto; min-width: 50px; height: 46px; min-height: 0; gap: var(--s2); padding: 0 var(--s4) 0 var(--s3); border-radius: var(--r-btn); }
+  .btn.dock-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: nowrap; }
+  .actions-dock.short .btn.dock-act:not(.no-icon) { width: 50px; padding: 0; }
+  .actions-dock.short .btn.dock-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .btn.page-more-btn.dock-act { width: 50px; height: 46px; min-height: 0; padding: 0; border-radius: var(--r-btn); }
+}
 @media (pointer: coarse), (max-width: 899px) {
   .btn { min-height: var(--touch); }
+  .btn.icon-only, .btn.sm.icon-only { width: var(--touch); height: var(--touch); }
   .btn.sm { min-height: var(--touch); height: var(--touch); min-width: var(--touch); }
-  .btn.sm.icon-only { width: var(--touch); }
+  .btn.lg { min-height: 46px; }
+  .btn.field-h { min-height: var(--input-h); }
+  .btn.lg.icon-only { width: 46px; height: 46px; }
+  .btn.field-h.icon-only { width: var(--input-h); height: var(--input-h); }
+}
+/* a button of the foot of a dialog at the start (Delete) is an icon on a phone; its words stay for a screen reader */
+@media (max-width: 599px) {
+  .btn.fold { flex: none; width: var(--touch); min-width: 0; padding: 0; gap: 0; }
+  .btn.fold > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* in a narrow table the main action of a row is its icon (a text button took 90 px of the row, MOBILE-02), the "..." is a finger's size */
+@container t-table (max-width: 639px) {
+  .btn.tbl.icon-only { width: 36px; height: 36px; min-height: 0; }
+  .btn.tbl:not(.quiet) { height: var(--touch); min-height: var(--touch); }
+  .btn.tbl:not(.quiet):is(.icon-only, :has(> .btn-text)) { padding: 0; min-width: var(--control-h); justify-content: center; }
+  .btn.tbl:not(.quiet) .btn-text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* ---------- states ---------- */
 .btn.ghost:hover { --own: var(--accent-soft); transform: none; }
 .btn.ghost.icon-only:hover { --own: color-mix(in oklab, var(--text) 8%, transparent); }
 .btn.outline.icon-only:hover { --btn-ink: var(--text); }
-.btn.sm.quiet:hover { --own: var(--accent-soft); --btn-ink: var(--text); transform: none; }
+.btn.quiet:hover { --own: var(--accent-soft); --btn-ink: var(--text); transform: none; }
 .btn:active { transform: translateY(1px); --btn-edge: var(--raised-down); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; pointer-events: none; }     /* the one disabled look of the kit (decision 810): half opacity, the not-allowed cursor, no hover, no tap; the label stays readable */
@@ -5303,6 +5257,20 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .btn.dgo.busy::after { border-color: var(--danger); border-top-color: transparent; }
 .btn.sm.busy::after { border-color: var(--on-accent-soft); border-top-color: transparent; width: 16px; height: 16px; }
 .btn.ghost.busy::after { border-color: var(--accent-ink); border-top-color: transparent; }
+/* ---- part: Components/RowTick/RowTick.css ---- */
+/* ---------- RowTick.css ---------- */
+/* The round tick of a row of a table (RowAction: the main action that is a check mark, and the button of a row that is done). It is no button to the eye: a small set-in circle that fills with the accent
+   and draws its check when the row is done. One look at every width (a slot of the row on a wide screen, 44 px for a finger in a narrow table). */
+.row-tick { position: relative; display: grid; place-items: center; flex: none; width: var(--t-slot, 28px); height: var(--t-slot, 28px); padding: 0; margin: 0; border: 0; border-radius: 50%; background: none; color: var(--accent-ink); box-shadow: none; font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-appearance: none; appearance: none; }
+.row-tick::before { content: ""; grid-area: 1 / 1; width: 22px; height: 22px; border-radius: 50%; background: var(--set-in-fill-deep); box-shadow: var(--shadow-field); transition: background var(--dur-m) var(--ease), box-shadow var(--dur-m) var(--ease); }
+.row-tick .icon { grid-area: 1 / 1; width: 15px; height: 15px; stroke-width: 2.4; stroke-dasharray: 24; stroke-dashoffset: 24; color: var(--on-accent-mark); transition: stroke-dashoffset 0.22s var(--ease-soft); }
+.row-tick:hover .icon { stroke-dashoffset: 0; color: var(--accent-ink); opacity: 0.6; }
+.row-tick.done::before { --own: var(--accent); background: var(--own); box-shadow: var(--raised); }
+.row-tick.done .icon, .row-tick.done:hover .icon { stroke-dashoffset: 0; color: var(--on-accent-mark); opacity: 1; }
+.row-tick:active::before { box-shadow: var(--raised-down); }
+.row-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row-tick:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+@container t-table (max-width: 639px) { .row-tick { width: var(--touch); height: var(--touch); } }
 /* ---- part: Components/States/States.css ---- */
 /* The states of the parts (UI plan step 5b, decision 810): one look for loading, empty, error and disabled. The rules of a state that belongs to one part stand with that part; what has no part of its own stands here. */
 /* disabled: everything that cannot be used now fades to half, shows the not-allowed cursor and takes no hover or tap; the label stays readable. Button, fields, switch and check box have it in their own rules; a chip and a menu item had none (a link without href is no tab stop, so a keyboard does not reach it either) */
@@ -5350,8 +5318,6 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
   /* the page's actions are icon buttons in the head row, at its right (the main action as an icon with its name as a tooltip and for a screen reader, the others behind the "⋮"); the page's head does not repeat them */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts { order: 5; display: flex; margin-left: 0; }
   .shell:not(.topbar, .in-desk):has(.actions-dock) > .shell-body > .shell-head > .top-acts { display: none; }     /* the dock at the bottom holds the page's actions (BaseAppOptions.ActionsDock, on by default); the head row keeps only the title */
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) { width: var(--touch); height: var(--touch); min-height: 0; padding: 0; border-radius: 50%; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .top-acts .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head > .page-acts, .shell:not(.topbar, .in-desk) > .shell-body > .shell-main .page-head.acts-only { display: none; }
   /* the head row carries the title: the page does not write it again (its sub line and its actions stay, as on a phone) */
   .shell:not(.topbar, .in-desk):has(> .shell-body > .shell-head > .shell-title:not(:empty)) .shell-main .page-head :is(.page-title, .page-sub) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -5362,7 +5328,7 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 @media (max-width: 899px) {
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button { display: grid; width: 40px; height: 40px; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .person-button > .avatar { width: 36px; height: 36px; }
-  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more, .top-acts .btn.top-act:not(.no-icon), .top-acts .page-more-btn) { width: 40px; height: 40px; }
+  .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > :is(.top-search, .head-more) { width: 40px; height: 40px; }
   /* the title has the room first: the icons stay 40 px, the title is 17 px and may wrap to a second line before it is cut */
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .shell-title:not(:empty) { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .shell:not(.topbar, .in-desk) > .shell-body > .shell-head > .grow { flex: 0 0 0; }
@@ -5491,14 +5457,6 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card:has(> .card-head:first-child) { position: relative; margin-top: var(--s6); }
 .card.flush:has(> .card-head:first-child) > .card-head:first-child { position: absolute; inset: auto 0 100% 0; align-items: flex-end; padding: var(--pad-card); padding-block: 0 var(--s1); }
 .card.pad:has(> .ct:first-child) { padding-top: var(--s3); }     /* the title above the card no longer gives the first line room inside it */
-/* ---- part: Components/Button/ButtonPages.css ---- */
-/* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised over --own): no hue of the accent in a border or a tint.
-   A danger button on a page is the white button with red text; solid red stands only in the confirmation dialog (a small dialog that is not a form dialog), where the question is the whole page. */
-.sheet.size-s:not(.size-f) .btn.dgo, .sheet.size-s:not(.size-f) .btn.ghost.dgo { --own: var(--danger); background: var(--own); color: var(--on-danger); box-shadow: var(--raised); }
-.sheet.size-s:not(.size-f) .btn.dgo:hover, .sheet.size-s:not(.size-f) .btn.ghost.dgo:hover { --own: var(--danger); background: var(--own); color: var(--on-danger); box-shadow: var(--raised); }
-.sheet.size-s:not(.size-f) .btn.dgo:active, .sheet.size-s:not(.size-f) .btn.ghost.dgo:active { box-shadow: var(--raised-down); }
-/* a button row under content has room above it */
-.card.stack > .form-actions { margin-top: var(--s3); }
 /* ---- part: Components/MoreText/MoreText.css ---- */
 /* MoreText: a long text cut after some lines with "more" and "less" (the browser's own details beside it; opening it lifts the cut, no script). The cut holds its room from the first paint. */
 .more-text { min-width: 0; }
@@ -5552,8 +5510,6 @@ b-sortable { display: block; }
    (the script marks the bar .selecting, and .action-pill.selecting > :not(.pill-sel) hides the actions). Position is the action bar's own (legacy.css); the look is the phone pill's (owner, 20 Dec: a floating 3D pill): --plate-fill, --plate, 7 px padding, 50 x 46 keys, every key is its icon and its name (the main action the accent key "+ New"; names go when they do not fit: .short, ActionPill.js), the plate a white one in light (the bar's `--surface`) and `--plate-fill` in dark, the menu opens upward. A phone keeps the top bar: the dock is not drawn. */
 .actions-dock { display: none; }
 /* the pill is a raised plate (the bar's own --plate / --plate-float) and every button in it is a raised KEY (owner, 21 Dec): the main one the accent key (.go), the others white; pressed one pixel down, no shadow */
-.action-pill .btn:not(.go):not(.dgo), .action-pill .btn:not(.go):not(.dgo):hover { background: var(--btn-fill); color: var(--text); box-shadow: var(--raised); }
-.action-pill .btn:not(.go):not(.dgo):active { transform: translateY(1px); box-shadow: var(--raised-down); }
 @media (min-width: 900px) {
   .actions-dock { display: flex; }
   .actions-dock.sel-only:not(.selecting) { display: none; }
@@ -5561,12 +5517,7 @@ b-sortable { display: block; }
   .actions-dock .dock-acts { display: flex; align-items: center; gap: 4px; }
   .action-bar.actions-dock { gap: 4px; padding: 7px; border-radius: var(--r-btn); background: light-dark(var(--surface), var(--plate-fill)); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: var(--plate); }
   .actions-dock .page-more-btn[hidden] { display: none; }     /* the "⋮" shows only while it holds something */
-  .actions-dock .page-more-btn { width: 50px; height: 46px; min-height: 0; padding: 0; border-radius: var(--r-btn); }
   /* a key is its icon and its name (the main action the accent key, "+ New"); the names show at once and go (ActionPill.js marks the dock .short) when they do not fit the room: then 50 x 46 icon keys, the names for a screen reader and the tooltip */
-  .actions-dock .btn.top-act:not(.no-icon) { width: auto; min-width: 50px; height: 46px; min-height: 0; gap: var(--s2); padding: 0 var(--s4) 0 var(--s3); border-radius: var(--r-btn); }
-  .actions-dock .btn.top-act:not(.no-icon) > .act-label { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: nowrap; }
-  .actions-dock.short .btn.top-act:not(.no-icon) { width: 50px; padding: 0; }
-  .actions-dock.short .btn.top-act:not(.no-icon) > .act-label { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   body:has(.actions-dock:not(.sel-only)) .shell-main { padding-bottom: calc(var(--s5) * 2 + var(--pill-h)); }     /* the last row scrolls clear of the dock */
   .actions-dock .menu.act-menu[popover] { inset: auto; position-area: top; margin: 0 0 var(--s2); min-width: 200px; }
 }

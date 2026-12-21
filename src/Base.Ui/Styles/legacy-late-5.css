@@ -33,7 +33,6 @@
 /* D3: a card of a settings page that holds a form of its own has its buttons small, at the card's right end; the page's one save is the pill */
 .page.narrow .card .form-actions { justify-content: flex-end; }
 .page.narrow .card .form-actions.reverse { justify-content: flex-start; }
-.page.narrow .card .btn:not(.icon-only) { height: 36px; min-height: 36px; min-width: 0; padding-inline: var(--s3); }
 /* D1: cards in a row are as high as the row and filled; the grid has no holes (a card may be a whole row, or two rows high) */
 .page.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); columns: auto; align-items: stretch; }
 .page.columns > * { break-inside: avoid; margin-bottom: 0; }

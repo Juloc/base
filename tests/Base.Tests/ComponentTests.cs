@@ -184,7 +184,7 @@ public partial class ComponentTests
         Assert.Equal("<button class=\"btn outline\" type=\"submit\">Beta</button>", B(ButtonKind.Outline));
         Assert.Equal("<button class=\"btn go\" type=\"submit\">Beta</button>", Render(Button.Primary("t.b")));          // the door's button
         Assert.Equal("<button class=\"btn\" type=\"submit\">Beta</button>", Render(Button.Tonal("t.b")));
-        Assert.Equal("<button class=\"btn go wide\" type=\"submit\">Beta</button>", Render(new Button("t.b", ButtonKind.Primary) { Wide = true }));
+        Assert.Equal("<button class=\"btn go wide lg\" type=\"submit\">Beta</button>", Render(new Button("t.b", ButtonKind.Primary) { Wide = true }));
         var withIcon = Render(new Button("t.b", ButtonKind.Danger) { IconName = Ic.Trash, FormId = "f1", Name = "go", Value = "1" });
         Assert.Equal("<button class=\"btn dgo\" type=\"submit\" form=\"f1\" name=\"go\" value=\"1\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#trash\"></use></svg>Beta</button>", withIcon);
         // a secondary button names an address of its own (formaction); the token is the form's; only a path of this server will do
@@ -242,7 +242,7 @@ public partial class ComponentTests
         Assert.StartsWith("<dialog class=\"sheet as-page\" aria-labelledby=\"sheet-title\" open><div class=\"sheet-head\"><h1 class=\"sheet-title\" id=\"sheet-title\">Alpha &lt;&amp;&gt;</h1>"
             + "<a class=\"btn ghost icon-only\" href=\"/back\" aria-label=\"Close\" title=\"Close\">", html);
         Assert.Contains("<div class=\"sheet-body\"><p>body</p></div><div class=\"sheet-foot\"><div class=\"sheet-foot-start\"><a class=\"btn ghost dgo\" href=\"/del\">Beta</a></div>"
-            + "<div class=\"sheet-foot-end\"><a class=\"btn ghost\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div><i class=\"sheet-end\" hidden></i></dialog>", html);       // the mark that the whole card was read comes last (decision 722)
+            + "<div class=\"sheet-foot-end\"><a class=\"btn\" href=\"/back\">Cancel</a><button class=\"btn go\" type=\"submit\" form=\"f\">Beta</button></div></div><i class=\"sheet-end\" hidden></i></dialog>", html);       // the mark that the whole card was read comes last (decision 722)
         Assert.DoesNotContain("sheet-foot-start", Render(new DialogCard("t.a", "/back", [], [], [])));
         Assert.Contains("sheet as-page size-s", Render(new DialogCard("t.a", "/back", [], [], [], 's')));
     }
@@ -253,7 +253,7 @@ public partial class ComponentTests
         var html = Render(new Confirm("t.a", "t.q", "name", "<Tom> & Jerry", "t.b", "/items/1/delete", "/items/1"));
         Assert.Contains("<p class=\"muted\">Delete &lt;Tom&gt; &amp; Jerry?</p>", html);
         Assert.Contains("<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">", html.Replace("<form id=\"confirm-form\" method=\"post\" action=\"/items/1/delete\">", "<form method=\"post\" action=\"/items/1/delete\" id=\"confirm-form\">"));
-        Assert.Matches("<a class=\"btn ghost\" href=\"/items/1\"><svg class=\"icon\"[^>]*><use [^>]*#x\"></use></svg>Cancel</a><button class=\"btn dgo\" type=\"submit\" form=\"confirm-form\">", html);      // the cross at the start of Cancel (KIT-03)
+        Assert.Matches("<a class=\"btn\" href=\"/items/1\"><svg class=\"icon\"[^>]*><use [^>]*#x\"></use></svg>Cancel</a><button class=\"btn dgo solid\" type=\"submit\" form=\"confirm-form\">", html);      // the cross at the start of Cancel (KIT-03)
         Assert.Contains("sheet as-page size-s", html);
     }
 
@@ -439,9 +439,9 @@ public partial class ComponentTests
         Assert.Contains("<td class=\"c-col m-hide\"> <span class=\"badge ok\"><svg class=\"icon\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/a/test/icons.svg#check-circle\"></use></svg>Beta</span> </td><td class=\"c-col r m-hide t-from-l\">7</td><td class=\"c-col m-hide t-from-xl\">x</td>", html);
         // the row buttons: a small form that posts (token, where to return) and a quiet icon button that links
         Assert.Contains($"<td class=\"c-act\"><div class=\"t-acts\"><form method=\"post\" action=\"/items/{id}/done\"><input type=\"hidden\" name=\"_token\" value=\"TOK\"><input type=\"hidden\" name=\"next\" value=\"/?q=&quot;x&quot;\">"
-            + "<button class=\"btn sm tick\" type=\"submit\" name=\"done\" value=\"1\" title=\"", html);
-        Assert.Contains("</svg><span class=\"btn-text\">", html);                                   // the main action: its text in a span, so a phone shows the icon alone and keeps the text for a screen reader
-        Assert.Contains($"<a class=\"btn sm quiet icon-only\" href=\"/items/{id}/edit\" aria-label=\"Alpha &lt;&amp;&gt;\" title=\"Alpha &lt;&amp;&gt;\">", html);
+            + "<button class=\"row-tick\" type=\"submit\" name=\"done\" value=\"1\" aria-label=\"", html);
+        Assert.DoesNotContain("btn-text", html);                                                    // the tick is the round tick of the row (a part of its own): its name is the label for a screen reader, no text beside it
+        Assert.Contains($"<a class=\"btn tbl quiet icon-only\" href=\"/items/{id}/edit\" aria-label=\"Alpha &lt;&amp;&gt;\" title=\"Alpha &lt;&amp;&gt;\">", html);
         Assert.DoesNotContain("<script", html);
         Assert.DoesNotContain(" style=", html);
     }
@@ -464,7 +464,7 @@ public partial class ComponentTests
             return System.Text.Encoding.UTF8.GetString(buffer.WrittenSpan);
         }
         var with = Write(true);
-        Assert.Contains("<div class=\"t-acts\"><span class=\"t-gap\" aria-hidden=\"true\"></span><a class=\"btn sm quiet icon-only\"", with);
+        Assert.Contains("<div class=\"t-acts\"><span class=\"t-gap\" aria-hidden=\"true\"></span><a class=\"btn tbl quiet icon-only\"", with);
         Assert.Contains("<span class=\"t-more\"></span>", with);
         var without = Write(false);
         Assert.DoesNotContain("t-more", without);
