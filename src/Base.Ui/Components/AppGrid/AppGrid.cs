@@ -215,6 +215,9 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
     /// </summary>
     public bool Manage { get; init; }
 
+    /// <summary>With <see cref="Manage"/>: the small form for a new folder under the grid. The start menu of the desk leaves it out (the owner, 21 Dec: a folder is made by dragging an icon onto another).</summary>
+    public bool NewFolder { get; init; } = true;
+
     /// <summary>
     /// The drawer of a phone (decision 469): the search, then every app by name in one flat grid, no favourites, no folders, no forms (the folders live on the home screen). The tiles name their apps, for the launcher's script
     /// that carries a held app onto the home screen. Not arranged by itself (no <c>b-grid</c>).
@@ -309,7 +312,7 @@ public sealed class AppGrid(IReadOnlyList<AppEntry> apps, DeskState state, strin
         foreach (var folder in made) folder.WritePanel(ref h);
         if (Manage)
         {
-            FolderForms.Write(ref h, action, null, apps, []);
+            if (NewFolder) FolderForms.Write(ref h, action, null, apps, []);
             // what the script copies for a folder it makes: the panel's form, empty
             h.Open(Tag.Template); h.Class("fo-tpl"u8); FolderForms.Write(ref h, action, "", apps, []); h.Close(Tag.Template);
         }

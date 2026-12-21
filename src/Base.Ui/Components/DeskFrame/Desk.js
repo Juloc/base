@@ -51,6 +51,16 @@ const round3 = (v) => Math.round(v * 1000) / 1000;
 const KEEP = 120;               // px of a window that stay on the screen when it is pushed past an edge (the owner, 21 Dec: a window may go partly out, like on Windows); the title bar never leaves the top
 const BAR = 44;
 
+// the apps this device opened last, newest first (the start menu's row "Recently used"), kept in this browser
+const RECENT = 'base.desk.recent', RECENT_MAX = 6;
+function recentApps() {
+  try { const v = JSON.parse(localStorage.getItem(RECENT) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch { return []; }
+}
+function noteRecent(id) {
+  if (!id) return;
+  try { localStorage.setItem(RECENT, JSON.stringify([id, ...recentApps().filter((x) => x !== id)].slice(0, RECENT_MAX))); } catch { /* a browser that keeps nothing shows no row */ }
+}
+
 // the person's own keys, kept in this browser: { id: { code, mods } | null } (DeskKeys.js ignores any that belongs to the browser or the system)
 function ownKeys() {
   try { const v = JSON.parse(localStorage.getItem('base.desk.keys') ?? 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
@@ -637,11 +647,22 @@ class BDesk extends HTMLElement {
   #toggled = (e) => {
     const panel = e.target;
     if (!(panel instanceof HTMLElement) || panel.id !== 'd-start') return;
+    if (e.newState === 'open') this.#fillRecent(panel);
     const input = panel.querySelector('.grid-search input[name="q"]');
     if (!input) return;
     if (e.newState === 'open') input.focus();
     else if (input.value) { input.value = ''; this.#found(panel, ''); }
   };
+
+  // the row of the apps opened last: copies of the grid's own tiles (never markup from text, SEC-05); hidden while none is known
+  #fillRecent(panel) {
+    const box = panel.querySelector('.d-recent');
+    const row = box?.querySelector('.d-recent-tiles');
+    if (!box || !row) return;
+    const tiles = recentApps().map((id) => panel.querySelector(`.grid a.tl[data-app="${CSS.escape(id)}"]`)).filter(Boolean).map((a) => { const c = a.cloneNode(true); c.removeAttribute('id'); return c; });
+    row.replaceChildren(...tiles);
+    box.hidden = tiles.length === 0;
+  }
 
   // the apps filter while typing: the tiles that match, from every row and folder, stand in one row of their own; the form still searches on the server (Enter)
   #find = (e) => {
@@ -854,6 +875,7 @@ class BDesk extends HTMLElement {
   #open(link) {
     const id = link.dataset.app;
     const href = absolute(link.getAttribute('href') ?? '');
+    noteRecent(id);
     const have = this.#windowsOf(id);
     if (have.length) { this.#focus(have.find((w) => absolute(w.dataset.href ?? '') === href) ?? have.at(-1)); return true; }
     const kept = this.#closedOwn.get(id);
@@ -941,6 +963,21 @@ class BDesk extends HTMLElement {
 
   #fullscreenChange = () => { if (!document.fullscreenElement) { for (const w of this.#all) w.classList.remove('fs'); this.classList.remove('has-fs'); } };
 
+  // "Show desktop" (the bar at the right end of the taskbar): every open window goes to the taskbar; the next press brings back those it took, in their order, when none was opened or brought back in between
+  #shown = [];
+  #showDesktop() {
+    const open = this.#all.filter((w) => this.#state(w) !== 'min');
+    if (open.length) {
+      this.#shown = open.sort((a, b) => (parseInt(a.style.zIndex, 10) || Z0) - (parseInt(b.style.zIndex, 10) || Z0));
+      for (const w of open) { this.#setState(w, 'min'); w.classList.remove('focus'); }
+      this.#sync(true);
+      return;
+    }
+    const back = this.#shown.filter((w) => w.isConnected);
+    this.#shown = [];
+    for (const w of back) this.#focus(w);
+  }
+
   #toggleMax(win) {
     this.#setState(win, this.#state(win) === 'max' ? 'normal' : 'max');
     this.#focus(win);
@@ -989,6 +1026,7 @@ class BDesk extends HTMLElement {
       if (win) this.#snapTo(win, zone.dataset.zone);
       return;
     }
+    if (e.target.closest?.('.tray-div[data-act="desktop"]')) { e.preventDefault(); this.#showDesktop(); return; }
     const rk = e.target.closest?.('.d-rkey');
     if (rk && e.button === 0) { e.preventDefault(); this.#remoteKey(rk); return; }
     const tb = e.target.closest?.('.d-keys a.d-dk[data-app]');

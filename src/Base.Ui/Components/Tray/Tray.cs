@@ -91,7 +91,8 @@ public sealed class Tray(TrayData data, string? popover = null) : IComponent
         h.Open(Tag.Span); h.Class("d-rel"u8); Bell.Count(ref h, data.Total, "d-cnt"u8); h.Close(Tag.Span);
         WriteClock(ref h, data);
         h.Close(!Compact && popover is not null ? Tag.Button : Tag.Span);
-        if (!Compact) { h.Open(Tag.Span); h.Class("tray-div"u8); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.Span); }       // the thin divider at the right end of the taskbar
+        // the thin bar at the right end of the taskbar shows the desktop (all windows to the taskbar, a second press brings them back, as on Windows; Desk.js); without the script of the desk it is only a mark
+        if (!Compact) { h.Open(Tag.Button); h.Class("tray-div"u8); h.Set(Attr.Type, "button"); h.Set(Attr.Data("act"), "desktop"); h.AttrT(Attr.AriaLabel, "desk.show_desktop"); h.AttrT(Attr.Title, "desk.show_desktop"); h.Close(Tag.Button); }
         h.Close(Tag.Span);
     }
 

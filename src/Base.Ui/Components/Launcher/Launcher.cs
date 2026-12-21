@@ -49,9 +49,10 @@ public sealed class Launcher(DeskState state, IReadOnlyList<AppEntry> apps, stri
 
         if (WidgetTiles.Count > 0 || WidgetsAvailable)
         {
-            h.Open(Tag.Div); h.Class("l-widgets"u8);
+            // the same element as the desk's widgets (Widgets.js): the editing of the home screen edits them too, a finger drags and sizes them (the owner, 21 Dec)
+            h.Open(Tag.BWidgets); h.Class("l-widgets"u8); h.Use("c/Widgets.js"); if (SaveTo is { } to) h.Set(Attr.Data("save"), to); h.AttrT(Attr.Data("done"), "desk.edit_done");
             global::Base.Ui.WidgetTiles.WriteAll(ref h, WidgetTiles, Origins, action);
-            h.Close(Tag.Div);
+            h.Close(Tag.BWidgets);
             if (WidgetsAvailable) { h.Open(Tag.Div); h.Class("l-wmore"u8); new LinkButton(action + "?widgets=1", "desk.widgets_add", ButtonKind.Quiet) { IconName = Ic.Plus }.Write(ref h); h.Close(Tag.Div); }
         }
 

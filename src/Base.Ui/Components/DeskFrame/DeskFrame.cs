@@ -239,7 +239,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Open(Tag.Main); h.Class("d-work"u8); h.Set(Attr.Id, "main"); h.Set(Attr.Tabindex, "-1");
         if (tiles.Count > 0)
         {
-            h.Open(Tag.BWidgets); h.Class("d-widgets"u8); h.Use("c/Widgets.js"); if (SaveTo is { } to) h.Set(DataSave, to);
+            h.Open(Tag.BWidgets); h.Class("d-widgets"u8); h.Use("c/Widgets.js"); if (SaveTo is { } to) h.Set(DataSave, to); h.AttrT(Attr.Data("done"), "desk.edit_done");
             WidgetTiles.WriteAll(ref h, tiles, origins, action);
             h.Close(Tag.BWidgets);
         }
@@ -247,7 +247,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
         new DeskDock(pinned, action) { StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
-        WriteStart(ref h, shown, caller.Name);
+        WriteStart(ref h, shown, caller, next);
         if (origins.Count > 0 || places) WriteTemplate(ref h);
         if (places) WritePlacesIcon(ref h, Symbols?.Fill([Places!])[0] ?? Places!);
         h.Close(Tag.BDesk);
@@ -393,12 +393,18 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Template);
     }
 
-    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown, string? personName)
+    private void WriteStart(ref Html h, IReadOnlyList<AppEntry> shown, Caller caller, string next)
     {
+        var personName = caller.Name;
         var open = Searching(Query);
         OpenPanel(ref h, StartId, "d-start", "d-shown", open);
         if (open) new LinkButton(action, "common.close", ButtonKind.Quiet) { IconName = Ic.X, IconOnly = true }.Write(ref h);
-        new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true, Manage = true, SaveTo = SaveTo }.Write(ref h);
+        new AppGrid(shown, state, Query, action) { IdPrefix = "s-", ContextMenus = true, Manage = true, NewFolder = false, SaveTo = SaveTo }.Write(ref h);
+        // the apps this device opened last (the owner, 21 Dec): Desk.js keeps them in this browser and fills the row with copies of the grid's tiles; hidden until it has one
+        h.Open(Tag.Section); h.Class("d-recent"u8); h.Flag(Attr.Hidden);
+        h.Open(Tag.H2); h.Class("grid-title"u8); h.T("desk.recents"); h.Close(Tag.H2);
+        h.Open(Tag.Div); h.Class("tiles"u8); h.Class("d-recent-tiles"u8); h.Close(Tag.Div);
+        h.Close(Tag.Section);
         // the foot of the start menu (decision 850): the search of every source and the person menu live here, not in the bar
         h.Open(Tag.Div); h.Class("d-start-foot"u8);
         if (SearchAt is not null)
@@ -413,6 +419,22 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         h.Close(Tag.Button);
         if (personName is { Length: > 0 } person)
         {
+            // the look in one press (light or dark) and sign out, beside the person (the owner, 21 Dec); the person menu keeps every choice
+            var dark = caller.Theme == "dark";
+            h.Open(Tag.Span); h.Class("d-sf-end"u8);
+            Form.Begin(ref h, ShellFrame.PreferencesPath, "");
+            h.Open(Tag.Input); h.Set(Attr.Type, "hidden"); h.Set(Attr.NameOf, "next"); h.Set(Attr.Value, next);
+            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Type, "submit"); h.Set(Attr.NameOf, "scheme"); h.Set(Attr.Value, dark ? "light" : "dark");
+            h.AttrT(Attr.AriaLabel, dark ? "settings.scheme_light" : "settings.scheme_dark"); h.AttrT(Attr.Title, dark ? "settings.scheme_light" : "settings.scheme_dark");
+            Icon.Write(ref h, dark ? Ic.Sun : Ic.Moon);
+            h.Close(Tag.Button);
+            h.Close(Tag.Form);
+            Form.Begin(ref h, "/sign-out", "");
+            h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-icon"u8); h.Set(Attr.Type, "submit"); h.AttrT(Attr.AriaLabel, "shell.sign_out"); h.AttrT(Attr.Title, "shell.sign_out");
+            Icon.Write(ref h, Ic.Logout);
+            h.Close(Tag.Button);
+            h.Close(Tag.Form);
+            h.Close(Tag.Span);
             h.Open(Tag.Button); h.Class("d-sf"u8); h.Class("d-sf-person"u8); h.Set(Attr.Type, "button"); h.Set(Attr.PopoverTarget, "person-menu"); h.Set(Attr.AriaHasPopup, "menu"); h.AttrT(Attr.AriaLabel, "shell.person_menu");
             Initial(ref h, person); h.Open(Tag.Span); h.Text(person); h.Close(Tag.Span);
             h.Close(Tag.Button);

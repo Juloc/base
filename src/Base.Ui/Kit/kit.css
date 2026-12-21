@@ -4093,11 +4093,23 @@ button.d-mb:hover, button.d-mb:focus-visible { background: color-mix(in oklab, v
 .wg-link { position: absolute; inset: 0; border-radius: inherit; padding: 14px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; }
 .wg-inline { position: absolute; inset: 0; border-radius: inherit; padding: 14px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; color: var(--text); text-decoration: none; }
 .wg-link > span { color: var(--text-2); font-size: var(--text-s); }
-.wg-grip { display: none; position: absolute; top: 8px; left: 50%; translate: -50% 0; z-index: 2; width: 44px; height: 22px; padding: 0; border: 0; border-radius: 11px; color: var(--text); background: var(--g-strong); box-shadow: var(--g-edge); cursor: grab; opacity: 0; touch-action: none; }
+.wg-grip { display: none; position: absolute; top: -10px; right: -10px; z-index: 4; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; color: var(--text); --own: var(--surface); background: var(--own); box-shadow: var(--plate); cursor: pointer; opacity: 0; touch-action: none; }
 .wg-grip .icon { width: 14px; height: 14px; }
 b-widgets:defined .wg-grip { display: grid; place-items: center; }
 .wg:hover .wg-grip, .wg-grip:focus-visible { opacity: 1; }
-.wg.dragging { opacity: 0.6; z-index: 5; }
+.wg.dragging { z-index: 7; box-shadow: var(--lift-3); cursor: grabbing; }
+/* the editing of the widgets (Widgets.js): a cover over the frame takes the drag, a round X removes, the corner sizes; the tiles stay still otherwise */
+.wg-cover { position: absolute; inset: 0; z-index: 3; border-radius: inherit; cursor: grab; touch-action: none; }
+b-widgets.editing .wg { scale: 0.97; outline: 2px solid color-mix(in oklab, var(--accent) 35%, transparent); outline-offset: 2px; transition: scale 0.15s var(--ease-soft, ease); }
+b-widgets.editing .wg.dragging { scale: 1.02; transition: none; }
+b-widgets.editing .wg-grip { display: none; }
+.d-widgets.editing { z-index: 19; }      /* the widgets being edited stand over the windows, under the taskbar */
+.wg-rm { position: absolute; z-index: 4; top: -10px; left: -10px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: pointer; touch-action: none; }
+.wg-rm::before { content: ""; position: absolute; left: 8px; top: 13px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; rotate: 45deg; box-shadow: none; }
+.wg-rm::after { content: ""; position: absolute; left: 8px; top: 13px; width: 12px; height: 2px; border-radius: 1px; background: currentColor; rotate: -45deg; }
+.wg-size { position: absolute; z-index: 4; right: -10px; bottom: -10px; width: 28px; height: 28px; border-radius: 50%; --own: var(--surface); background: var(--own); box-shadow: var(--plate); color: var(--text); cursor: nwse-resize; touch-action: none; }
+.wg-size::before { content: ""; position: absolute; right: 9px; bottom: 9px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; border-radius: 0 0 3px 0; }
+.wg-done { grid-column: 1 / -1; justify-self: end; align-self: start; pointer-events: auto; }
 .wg:has(.menu-wrap[open]) { z-index: 6; }                 /* the open menu reaches over the tiles beside it (each tile is a stacking context of its own) */
 .wg.dragging .wg-frame { pointer-events: none; }
 .wg.drop-before, .wg.drop-after { box-shadow: var(--drop-target); }
@@ -4234,22 +4246,20 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-clockkey .d-rel:empty { display: none; }
 .d-clockkey .d-cnt { position: static; box-shadow: none; }
 /* the calendar under the notices (the clock's popover): a set-in field, today tinted */
-.d-cal { margin-top: var(--s3); padding: var(--s3); border-radius: var(--r-m); background: var(--set-in-fill); box-shadow: var(--set-in); }
+.d-cal { margin: 0; padding: 20px 20px 14px; border-radius: var(--r-l); --own: var(--surface); background: var(--own); box-shadow: var(--plate); }      /* the card material of the windows and the notices (a phone does not show it) */
 .d-cal-t { margin: 0 0 var(--s2); font: 650 var(--text-s)/1.2 var(--font); }
 .d-calt { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: var(--text-xs); }
 .d-calt th { padding: 2px 0 6px; color: var(--text-2); font-weight: 500; }
 .d-calt td { height: 36px; font-variant-numeric: tabular-nums; }
-.d-calt td.today { background: radial-gradient(circle closest-side, var(--text) 94%, transparent 100%); color: var(--surface); font-weight: 700; }      /* today in a round mark (the reference) */
+.d-calt td.today { background: radial-gradient(circle closest-side, var(--accent-fill) 94%, transparent 100%); color: var(--on-accent); font-weight: 700; }      /* today in a round mark of the accent, as the day in To-Do */
 @media (max-width: 599px) { .d-notices .d-cal { display: none; } }
 /* the clock's popover on a wide screen (the owner's reference of 18 Dec): no panel of its own, single glass cards stacked above the taskbar, the notices over the calendar card with the time */
 @media (min-width: 600px) {
-  .d-notices.anchored { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 0; border-radius: 0; width: min(360px, calc(100vw - 20px)); scrollbar-width: none; }
-  .d-notices.anchored:popover-open { display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
-  .d-notices > .grid-title { display: none; }
-  .d-notices .notice-bulk { justify-content: flex-end; }
-  .d-notices .notice-bulk .btn { background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge); }
-  .d-notices .empty { padding: var(--s4); border-radius: 22px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
-  .d-cal { margin: 0; padding: 18px 20px 14px; border-radius: 22px; background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); }
+  .d-notices.anchored { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; padding: 16px; margin: 0; border-radius: 0; width: min(392px, calc(100vw - 20px)); scrollbar-width: none; }      /* the padding is room for the cards' shadows (Anchored.js puts the panel 16 px further out) */
+  .d-notices.anchored:popover-open { display: flex; flex-direction: column; gap: 12px; }
+  .d-notices.anchored .notice-list { margin-top: auto; }      /* the cards sit at the bottom, and a long list still scrolls to its first card */
+  .d-notices.anchored > .grid-title, .d-notices.anchored .notice-bulk { display: none; }      /* every card has its own X; no row of buttons over the cards */
+  .d-notices.anchored .empty { padding: var(--s4); border-radius: var(--r-l); --own: var(--surface); background: var(--own); box-shadow: var(--plate); }
 }
 .d-cal-now { display: grid; gap: 2px; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid color-mix(in oklab, var(--text) 10%, transparent); }
 .d-cal-now > b { font: 600 40px/1.1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -4258,9 +4268,9 @@ b-desk.dragging iframe { pointer-events: none; }
 .d-cal-head .d-cal-t { flex: 1; margin: 0; font-size: var(--text-m); }
 .d-cal-nav { display: flex; align-items: center; gap: 2px; }
 .d-cal-nav[hidden] { display: none; }
-.d-cal-nav button { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--s2); border: 0; border-radius: var(--r-full); background: none; color: var(--text); cursor: pointer; }
+.d-cal-nav button { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--s2); border: 0; border-radius: var(--r-full); background: none; color: var(--text-2); cursor: pointer; }
 .d-cal-nav button:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
-.d-cal-nav .d-cal-today { color: var(--accent-ink); font-weight: 600; font-size: var(--text-s); }
+.d-cal-nav .d-cal-today { color: var(--accent-ink); font-weight: 600; font-size: var(--text-s); padding: 0 var(--s3); }
 .d-cal-nav .icon { width: 16px; height: 16px; }
 /* the list of an app's windows above its icon: the titles, one button each; text only, drawn by Desk.js */
 .d-wlist { position: absolute; z-index: 24; bottom: calc(var(--bar-room) + 4px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 260px; max-width: 380px; padding: var(--s1); border-radius: var(--r-l); background: var(--surface); box-shadow: var(--plate-float); }       /* an opaque plate like the other popovers (the owner's window list): nothing shows through */
@@ -4293,6 +4303,10 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .d-sf:hover, .d-sf:focus-visible { background: color-mix(in oklab, var(--text) 8%, transparent); outline: none; }
 .d-sf .icon { width: 18px; height: 18px; }
 .d-sf .avatar { width: 26px; height: 26px; font-size: 12px; }
+.d-sf-end { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.d-sf-end form { display: contents; }
+.d-sf-icon { width: 40px; padding: 0; justify-content: center; }
+.d-recent[hidden] { display: none; }
 /* the panels the bar and the dock open: start (the app grid), notices; the person menu is the shell's own */
 .d-notices { position: fixed; inset: auto; margin: 0; z-index: 25; border: 0; color: var(--text); background: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); overflow-y: auto; right: var(--bar-m); bottom: calc(var(--bar-room) + 4px); width: min(392px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); padding: 14px; border-radius: 26px; }
 .d-shown { z-index: 25; }
@@ -4647,7 +4661,9 @@ button.tray-key:hover, button.tray-key:focus-visible { background: color-mix(in 
 .tray-batt::after { content: ""; width: 1.6px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
 .tray-batt.low { color: var(--danger); }
 .tray-batt.charging { color: var(--ok); }
-.tray-div { flex: none; width: 2px; height: 28px; margin: 0 var(--s1) 0 var(--s2); border-radius: 1px; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.tray-div { flex: none; position: relative; width: 14px; height: 36px; margin: 0 0 0 var(--s1); padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.tray-div::before { content: ""; position: absolute; left: 6px; top: 4px; width: 2px; height: 28px; border-radius: 1px; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.tray-div:hover { background: color-mix(in oklab, var(--text) 8%, transparent); }
 .tray.compact .tray-div { display: none; }
 /* ---- part: Components/Glance/Glance.css ---- */
 /* The glance parts (decision 852): the big time with the next appointment, a card of tasks and a card of a day's appointments. They sit on the base's plate (the glance on the launcher's plate, the cards in a widget tile) and carry no plate of their own. Only tokens. */
@@ -5060,9 +5076,9 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .d-notices .notice-app { display: none; }
 .d-notices .notice-items { gap: var(--s2); }
 .d-notices .notice-item, .d-notices .notice-item:first-child, .d-notices .notice-item:last-child, .d-notices .notice-item:only-child { --own: var(--surface); background: var(--own); box-shadow: var(--plate); border-radius: var(--r-l); padding: 14px 16px; }
-.d-notices .notice-item.warn { --own: var(--warn-soft); }
-.d-notices .notice-item.danger { --own: var(--danger-soft); }
-.d-notices .notice-item.ok { --own: var(--ok-soft); }
+.d-notices .notice-item.warn { background-image: linear-gradient(var(--warn-soft), var(--warn-soft)); }      /* the soft tint over the card's own fill: never see-through */
+.d-notices .notice-item.danger { background-image: linear-gradient(var(--danger-soft), var(--danger-soft)); }
+.d-notices .notice-item.ok { background-image: linear-gradient(var(--ok-soft), var(--ok-soft)); }
 .d-notices .notice-item.unread::before { display: none; }
 .d-notices .notice-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 0; }
 .d-notices .notice-from { display: block; order: -2; color: var(--text-2); font: 500 var(--text-xs)/1.2 var(--font); }
@@ -5070,10 +5086,6 @@ button.area-item > .icon:first-child { margin-left: 0; box-sizing: content-box; 
 .d-notices .notice-time::before { content: "\00b7"; margin: 0 var(--s1); }
 .d-notices .notice-title, .d-notices .notice-body { flex: 0 0 100%; }
 .d-notices .notice-title { font-size: var(--text-m); line-height: 1.25; }
-/* a wide screen: each notice is its own glass card over the wallpaper (the owner's reference of 18 Dec) */
-@media (min-width: 600px) {
-  .d-notices .notice-item, .d-notices .notice-item:first-child, .d-notices .notice-item:last-child, .d-notices .notice-item:only-child { --own: var(--g-strong); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); box-shadow: var(--g-edge), var(--lift-2); border-radius: 18px; }
-}
 /* ---- part: Styles/legacy-late-5.css ---- */
 
 
