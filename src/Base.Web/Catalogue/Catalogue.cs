@@ -422,7 +422,7 @@ internal static class WidgetsDemo
             new(3, "To-Do", Pick(l, "Tidy up", "Bad putzen"), Pick(l, "Due today \u00b7 home", "Heute f\u00e4llig \u00b7 Wohnung"), null, "info", now.AddMinutes(-20), false)];
     }
 
-    public static IComponent Number(string value, string label) => new El(Tag.Div, new El(Tag.B, new Text(value)), new El(Tag.Span, new Text(label))).Class("d-big");
+    public static IComponent Number(string value, string label) => new WidgetNumber(new Text(value), new Text(label));
 
     private static IComponent Dates() => new RowList(new ListRow(null, new Text("Dentist"), new Text("10:30")), new ListRow(null, new Text("Parents' evening"), new Text("14:00")), new ListRow(null, new Text("Training"), new Text("18:30"))) { Variant = ListVariant.Dense };
 

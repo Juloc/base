@@ -36,7 +36,7 @@ public class KitDemoTests
     private static string Normalise(string html)
     {
         html = Regex.Replace(html, @"/a/[0-9a-f]{16}/icons\.svg#|/a/test/icons\.svg#", "#");        // the sprite is inline in the demo: an external <use> does not work from a file
-        html = Regex.Replace(html, @"data-icons=""/a/[0-9a-f]{16}/icons\.svg""", "data-icons=\"icons.svg\"");        // the build id is a hash of every asset of the server: the demo names the icon file beside it, so no change of a css or script makes the page stale
+        html = Regex.Replace(html, @"data-icons=""/a/(?:[0-9a-f]{16}|test)/icons\.svg""", "data-icons=\"\"");        // a part that draws its icons by script (dom.js: data-icons + "#name") uses the inline sprite too; the demo holds no build id, so a CSS change does not make it stale
         html = html.Replace("src=\"/icon.svg\"", "src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23888'/%3E%3C/svg%3E\"");     // the app icon is an image of the server; the demo has no server, so a plain square stands in
         html = Regex.Replace(html, @"(name=""_token""[^>]*value="")[^""]*", "$1demo");
         html = Regex.Replace(html, @"(value="")[^""]{20,}(""[^>]*name=""_token"")", "$1demo$2");
