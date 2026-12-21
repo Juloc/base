@@ -93,6 +93,7 @@ live-feed
 live-log
 live-region
 live-table--list-changed
+live-terminal
 log
 main-and-side-column
 mark-choice

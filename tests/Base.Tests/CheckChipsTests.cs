@@ -23,10 +23,13 @@ public class CheckChipsTests
     }
 
     [Theory]
-    [InlineData(-1)]
-    [InlineData(10)]
-    [InlineData(99)]
-    public void A_label_colour_outside_0_to_9_falls_back_to_0(int cat) => Assert.Contains("class=\"badge cat-0 cat-soft\"", Render(Badge.OfCategory("x", cat)));
+    [InlineData(-1, 9)]
+    [InlineData(10, 0)]
+    [InlineData(99, 9)]
+    public void A_label_colour_outside_0_to_9_wraps_like_the_cell_writer(int cat, int shown)
+    {
+        Assert.Contains($"class=\"badge cat-{shown} cat-soft\"", Render(Badge.OfCategory("x", cat)));
+    }
 
     [Fact]
     public void Check_chips_write_one_box_per_item_under_one_name_with_the_ticked_ones_checked_and_the_dot()
