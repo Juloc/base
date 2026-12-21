@@ -11,7 +11,7 @@
  * Nothing has a border or a divider: space and a soft shadow (--sh) separate things. The font is Inter Tight. The token names of the Material 3 roles are kept, so no page changes.
  *
  * Since decision 356 every part in kit.css is the owner's Family Design page reproduced value by value (52 px buttons, radius 14 fields, a sliding segmented choice, the pill, the sheet); the tokens give its
- * colours for lavender and follow any other colour. New here: --shc (the colour of the shadows), --hair-2, --danger-tint, --amber, --amber-soft; --sh is chosen per scheme like the reference does.
+ * colours for lavender and follow any other colour. New here: --shc (the colour of the shadows), --hair-2, --danger-tint, --amber; --sh is chosen per scheme like the reference does.
  *
  * Dark (decision 361, 2026-12-03; 357 gave the shadows the accent, 360 left them open): the black whisper, black shadows at a low alpha with a trace of the accent (0.06) on cards only, no coloured halo; the dangerous button is red glass; light is unchanged.
  *
@@ -77,7 +77,7 @@
   --on-accent: color(from var(--accent) xyz-d65 calc(clamp(0.0003, (0.1795 - y) * 1000, 1) * 0.95047) clamp(0.0003, (0.1795 - y) * 1000, 1) calc(clamp(0.0003, (0.1795 - y) * 1000, 1) * 1.08883));     /* black or white, whichever reads better on the fill (by luminance) */
   --on-accent-mark: color(from var(--accent) xyz-d65 calc(clamp(0.0003, (0.3 - y) * 1000, 1) * 0.95047) clamp(0.0003, (0.3 - y) * 1000, 1) calc(clamp(0.0003, (0.3 - y) * 1000, 1) * 1.08883));     /* a mark on the accent fill (tick, plus, dash, symbol): white, also on a middle colour in dark (the owner: the tick is white in the violet circle), and dark only when white would fall under 3:1 (a light yellow, light green, white); text on the fill keeps --on-accent */
   --accent-ink: light-dark(oklch(from var(--accent-base) calc(0.49 * min(c, 0.02) * 50 + min(l, 1.17 - l) * (1 - min(c, 0.02) * 50)) min(c, 0.14) h), oklch(from var(--accent-base) calc(0.82 * min(c, 0.02) * 50 + max(l, 1.17 - l) * (1 - min(c, 0.02) * 50)) min(c, 0.12) h));
-  --accent-fill: var(--accent);     /* a fill is the colour itself, flat: its depth is the raised material (--raised-accent), not a gradient */
+  --accent-fill: var(--accent);     /* a fill is the colour itself, flat: its depth is the raised material (--raised over --own), not a gradient */
   /* the themed app icon (KIT-04, the owner's decision of 11 December 2026): one tint for every app, from the accent: a pale tint behind and the accent's dark shade for the symbol in light, a dark tint behind and a light shade in dark */
   --ico-bg: light-dark(oklch(from var(--accent-base) 0.92 min(c, 0.05) h), oklch(from var(--accent-base) 0.32 min(c, 0.07) h));
   --ico-fg: light-dark(oklch(from var(--accent-base) 0.4 min(c, 0.13) h), oklch(from var(--accent-base) 0.88 min(c, 0.09) h));
@@ -101,7 +101,6 @@
   --on-danger-soft: light-dark(oklch(0.5 0.2 var(--danger-hue)), oklch(0.8 0.13 var(--danger-hue)));
   --danger-tint: light-dark(oklch(0.62 0.2 var(--danger-hue) / 0.11), oklch(0.74 0.15 var(--danger-hue) / 0.13));     /* the thin red of a tag */
   --amber: light-dark(oklch(0.62 0.17 68), oklch(0.84 0.17 82));     /* the tag of something gone (the reference's amber) */
-  --amber-soft: light-dark(oklch(0.75 0.15 75 / 0.16), oklch(0.82 0.15 80 / 0.13));
   --ok: light-dark(oklch(0.52 0.18 152), oklch(0.82 0.23 152));     /* success and "connected": a fresh, saturated green (look polish, 14 Dec; it was an olive 0.47 0.12) */
   --ok-soft: light-dark(oklch(0.68 0.2 152 / 0.15), oklch(0.82 0.23 152 / 0.15));
   --on-ok-soft: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152));

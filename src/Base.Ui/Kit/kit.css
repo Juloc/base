@@ -2604,6 +2604,7 @@ b-table { display: block; }
 /* a state tag in a column of its own: the same width for every state (StateTag { Fixed = true }); in a row it is as high as the row's text */
 /* the phone: two lines, the name above (one line, ends in dots, never breaks a word), the most important fact under it, the switch and "⋯" at the right */
 @container t-table (max-width: 639px) {
+  .t-explorer .table.rich tbody.t-none > tr > td { display: block; }     /* no matches on a phone: the cell takes the whole row, so the words stand in the middle */
   /* six places in a row: the box to choose with, a tick (the app's one inline action), the title, a main action, the "⋯", the switch; an empty place has no width */
   .t-explorer .table.rich tr.t-row:has(.t-acts .btn.sm:is(.tick, .done)) { grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; padding-block: var(--s2); }
   .t-explorer .table.rich tr.t-row { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-top: 0; border-radius: var(--r-m); --own: var(--key-fill); background: var(--own); box-shadow: var(--raised); grid-template-columns: auto auto minmax(0, 1fr) auto auto auto; grid-template-areas: none; }
@@ -5537,7 +5538,7 @@ a.gal-item:hover .gal-cap { text-decoration: underline; }
 .card.flush:has(> .card-head:first-child) > .card-head:first-child { position: absolute; inset: auto 0 100% 0; align-items: flex-end; padding: var(--pad-card); padding-block: 0 var(--s1); }
 .card.pad:has(> .ct:first-child) { padding-top: var(--s3); }     /* the title above the card no longer gives the first line room inside it */
 /* ---- part: Components/Button/ButtonPages.css ---- */
-/* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised-neutral): no hue of the accent in a border or a tint.
+/* Buttons on a page (look 3D, owner 18 Dec). The white button's edge and shadow are neutral (tokens.css, --raised over --own): no hue of the accent in a border or a tint.
    A danger button on a page is the white button with red text; solid red stands only in the confirmation dialog (a small dialog that is not a form dialog), where the question is the whole page. */
 .sheet.size-s:not(.size-f) .btn.dgo, .sheet.size-s:not(.size-f) .btn.ghost.dgo { --own: var(--danger); background: var(--own); color: var(--on-danger); box-shadow: var(--raised); }
 .sheet.size-s:not(.size-f) .btn.dgo:hover, .sheet.size-s:not(.size-f) .btn.ghost.dgo:hover { --own: var(--danger); background: var(--own); color: var(--on-danger); box-shadow: var(--raised); }

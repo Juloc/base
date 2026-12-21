@@ -59,7 +59,6 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--on-danger-soft`: light-dark(oklch(0.5 0.2 var(--danger-hue)), oklch(0.8 0.13 var(--danger-hue)))
 - `--danger-tint`: light-dark(oklch(0.62 0.2 var(--danger-hue) / 0.11), oklch(0.74 0.15 var(--danger-hue) / 0.13))
 - `--amber`: light-dark(oklch(0.62 0.17 68), oklch(0.84 0.17 82))
-- `--amber-soft`: light-dark(oklch(0.75 0.15 75 / 0.16), oklch(0.82 0.15 80 / 0.13))
 - `--ok`: light-dark(oklch(0.52 0.18 152), oklch(0.82 0.23 152))
 - `--ok-soft`: light-dark(oklch(0.68 0.2 152 / 0.15), oklch(0.82 0.23 152 / 0.15))
 - `--on-ok-soft`: light-dark(oklch(0.4 0.14 152), oklch(0.9 0.15 152))

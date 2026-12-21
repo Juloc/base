@@ -7988,6 +7988,29 @@
       ]
     },
     {
+      "name": "NoMatches",
+      "folder": "src/Base.Ui",
+      "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps.",
+      "ids": [
+        "state-empty"
+      ],
+      "entries": [
+        {
+          "id": "state-empty",
+          "title": "State empty",
+          "group": "Messages",
+          "purpose": "Every empty place is the same EmptyState: an icon, one sentence, an action when it helps."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string resetHref)"
+      ]
+    },
+    {
       "name": "NoScriptRefresh",
       "folder": "src/Base.Ui/Components/JobPanel",
       "purpose": "What a long job looks like on its page: the step in words, n of m with a bar, the way on when it is done, the reason and \"try again\" when it failed, and a way…",
