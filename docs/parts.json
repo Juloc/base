@@ -5133,7 +5133,8 @@
       ],
       "variants": [],
       "factories": [
-        "Failed"
+        "Failed",
+        "New"
       ],
       "states": [],
       "members": [

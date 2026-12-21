@@ -38,6 +38,19 @@ public class ShownWhenTests
     }
 
     [Fact]
+    public void A_fresh_state_takes_conditions_and_the_shared_empty_one_refuses_them()
+    {
+        // a page's Form on a first visit is FormState.New(): its own, so a form shown for the first time can hold ShownWhen
+        var a = FormState.New();
+        var b = FormState.New();
+        Assert.NotSame(a, b);
+        Assert.NotSame(FormState.Empty, a);
+        Assert.Equal("a", a.When("how", "home"));
+        Assert.Equal("a", b.When("kind", "break"));
+        Assert.Throws<InvalidOperationException>(() => FormState.Empty.When("how", "home"));
+    }
+
+    [Fact]
     public void A_condition_needs_a_value()
     {
         Assert.Throws<ArgumentException>(() => new FormState(null, null).When("n"));

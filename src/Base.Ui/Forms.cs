@@ -27,6 +27,9 @@ public sealed class FormState
 {
     public static readonly FormState Empty = new(null, null);
 
+    /// <summary>A fresh empty state of its own (nothing entered, no errors): what a page's <see cref="Page.Form"/> is on a first visit, and what a part outside a page takes when it registers conditions (<see cref="When"/>), which the shared <see cref="Empty"/> refuses.</summary>
+    public static FormState New() => new(null, null);
+
     private readonly FormData? _entered;
     private readonly IReadOnlyDictionary<string, string>? _errors;
 
@@ -79,7 +82,7 @@ public sealed class FormState
     /// </summary>
     public string When(string name, params string[] values)
     {
-        if (ReferenceEquals(this, Empty)) throw new InvalidOperationException("FormState.Empty is shared by every page and holds no conditions: use the page's own state (or new FormState for a catalogue example).");
+        if (ReferenceEquals(this, Empty)) throw new InvalidOperationException("FormState.Empty is shared by every page and holds no conditions: use the page's own state (Page.Form) or FormState.New().");
         ArgumentException.ThrowIfNullOrEmpty(name);
         if (values is null || values.Length == 0) throw new ArgumentException("A condition needs at least one value.", nameof(values));
         var set = values.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
