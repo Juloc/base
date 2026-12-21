@@ -2295,6 +2295,45 @@
       ]
     },
     {
+      "name": "CodeView",
+      "folder": "src/Base.Ui/Components/CodeView",
+      "purpose": "A text file shown read only with line numbers: every line goes through the Html builder (encoded), the numbers are drawn by a stylesheet counter so copying the…",
+      "ids": [
+        "code-view"
+      ],
+      "entries": [
+        {
+          "id": "code-view",
+          "title": "Code view",
+          "group": "Building blocks",
+          "purpose": "A text file shown read only with line numbers: every line goes through the Html builder (encoded), the numbers are drawn by a stylesheet counter so copying the…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Language",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "MaxLines",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(string text)"
+      ]
+    },
+    {
       "name": "ColorChoice",
       "folder": "src/Base.Ui",
       "purpose": "The person's own colour without script: the app's colour, the presets, and a free choice through the browser's own colour input.",
@@ -3770,6 +3809,41 @@
       "members": [],
       "constructors": [
         "(IComponent[] first, IComponent[] second)"
+      ]
+    },
+    {
+      "name": "DiffView",
+      "folder": "src/Base.Ui/Components/DiffView",
+      "purpose": "The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to…",
+      "ids": [
+        "difference-of-two-texts"
+      ],
+      "entries": [
+        {
+          "id": "difference-of-two-texts",
+          "title": "Difference of two texts",
+          "group": "Building blocks",
+          "purpose": "The difference of two texts by lines, computed on the server (TextDiff: Myers' algorithm with a cap on lines and on changes, over it the box says too large to…"
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [
+        {
+          "name": "Context",
+          "type": "int",
+          "access": "init"
+        },
+        {
+          "name": "Title",
+          "type": "string",
+          "access": "init"
+        }
+      ],
+      "constructors": [
+        "(TextDiffResult diff)",
+        "(string before, string after)"
       ]
     },
     {
