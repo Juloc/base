@@ -11693,6 +11693,29 @@
       ]
     },
     {
+      "name": "WidgetGrid",
+      "folder": "src/Base.Ui/Components/WidgetGrid",
+      "purpose": "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.",
+      "ids": [
+        "widget-grid"
+      ],
+      "entries": [
+        {
+          "id": "widget-grid",
+          "title": "Widget grid",
+          "group": "Lists",
+          "purpose": "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(ValueTuple<int, IComponent>[] items)"
+      ]
+    },
+    {
       "name": "WidgetSize",
       "folder": "src/Base.Ui/Components/Widget",
       "purpose": "The three sizes of a widget tile on the desk and on a phone's home (SHELL-04, decision 402): 1x1 (one cell), 2x1 (two cells side by side) and 2x2 (a block of f…",

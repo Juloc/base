@@ -174,6 +174,7 @@ wake-a-sleeping-resource
 week-grid-and-weekday-strip
 week-square-year-grid
 weekday-chips
+widget-grid
 widget-tiles
 words-of-time
 workspace--first-state

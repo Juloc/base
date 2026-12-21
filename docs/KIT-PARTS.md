@@ -112,6 +112,12 @@ The big interactive parts, each server markup that works without script: `Toast`
 |---|---|---|
 | a value in the head of an item that is a text field (right-aligned figures, a suffix such as a currency sign), with its hint and error in a place of its own below the head; the input names its form with `form=` | built | `HeadField` (`.Input`, `.Note`), `.head-field` |
 
+## Start page parts
+
+| Part | State | Component |
+|---|---|---|
+| the widgets of a start page: one column on a phone, two from 900 px, Span 2 spans both, a widget that writes nothing takes no room | built | `WidgetGrid((span, widget), ...)`, `.widget-grid` |
+
 ## Page patterns (decision 812, 813)
 
 | Part | State | Component |

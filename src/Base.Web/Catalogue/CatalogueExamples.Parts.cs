@@ -295,6 +295,18 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Widget grid", "The widgets of a start page: one column on a phone, two from 900 px; Span 2 spans both; a widget that writes nothing takes no room.", typeof(WidgetGrid))]
+    private static IComponent WidgetGridExample()
+    {
+        // show
+        return new WidgetGrid(
+            (1, new Card("catalog.nav.open", new El(Tag.P, new Text("One column.")))),
+            (1, new Card("catalog.nav.done", new El(Tag.P, new Text("The other.")))),
+            (1, new El(Tag.Span)),
+            (2, new Card("catalog.nav.all", new El(Tag.P, new Text("Both columns.")))));
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {
