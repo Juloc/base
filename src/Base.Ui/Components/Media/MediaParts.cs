@@ -97,12 +97,24 @@ public sealed class RankList(string? titleKey, params RankItem[] items) : ICompo
     }
 }
 
+/// <summary>The colour of the dot in front of a <see cref="MediaTag"/>: none, or one of the family's tones (in the library, accent, waiting, busy, quiet).</summary>
+public enum MediaDot { None, Ok, Accent, Warn, Info, Quiet }
+
+/// <summary>
+/// One small glass pill of a details banner (<see cref="MediaHero.Tags"/>): <paramref name="Text"/>, optionally behind <paramref name="Lead"/> and an icon ("AniList" star "7,9"), optionally with a coloured <paramref name="Dot"/> in front ("Available 16 of 24"),
+/// optionally a link (<paramref name="Href"/>). Words of the data; they are written escaped.
+/// </summary>
+public sealed record MediaTag(string Text, string? Lead = null, string? IconName = null, MediaDot Dot = MediaDot.None, string? Href = null);
+
+/// <summary>The progress block INSIDE a details banner above the buttons: <paramref name="Title"/> in bold ("4 of 24 episodes seen"), <paramref name="Detail"/> quiet after it ("Next: S1 E5 ... - 15 min left") and a thin bar of <paramref name="Percent"/> (0 to 100).</summary>
+public sealed record MediaHeroProgress(string Title, string? Detail, int Percent);
+
 /// <summary>
 /// The banner of a page: the kit's card with the title, a short text and buttons (the first the main one, the others secondary). With <see cref="Image"/> the picture is the banner's background behind the words (the kit's <c>--scrim-cover</c> darkens it so the words,
 /// white on it in both schemes, stay legible); without a picture the banner is the plain card. Words of the data (title, text) are written escaped.
 /// The start page's look: <see cref="Compact"/> (a lower banner, the title at most two lines), <see cref="Rating"/> and <see cref="Facts"/> (one line under the title, the star first), <see cref="Poster"/> (the cover at the right, turned a little and raised;
 /// at the top right on a phone). The text may be empty: then there is no paragraph. A banner that is not compact is a details page's head: with a picture its scrim is strong under the text column (white words read on a bright picture) and fades out to the picture side;
-/// <see cref="Back"/> puts a small glass key with the arrow inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
+/// <see cref="Back"/> puts a glass pill with the arrow and the word "Back" inside the banner at the top left; on a phone (under 600 px) the poster is not drawn and the banner is lower, the text keeps all its lines.
 /// </summary>
 public sealed class MediaHero(string title, string text) : IComponent
 {
@@ -122,6 +134,12 @@ public sealed class MediaHero(string title, string text) : IComponent
     /// <summary>The rating shown first in the facts line behind a star ("7,9"); null for none.</summary>
     public string? Rating { get; init; }
 
+    /// <summary>The details form: the facts as small glass pills (<see cref="MediaTag"/>) instead of the facts line (it then replaces <see cref="Rating"/> and <see cref="Facts"/>).</summary>
+    public MediaTag[] Tags { get; init; } = [];
+
+    /// <summary>The details form: the progress block inside the banner above the buttons; null for none.</summary>
+    public MediaHeroProgress? Progress { get; init; }
+
     /// <summary>The facts of the work in one line after the rating ("Anime", "2026", "Action"), joined with a middle dot.</summary>
     public string[] Facts { get; init; } = [];
 
@@ -140,7 +158,7 @@ public sealed class MediaHero(string title, string text) : IComponent
         if (Back is not null)
         {
             h.Open(Tag.Div); h.Class("media-hero-back"u8);
-            new LinkButton(Back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left, IconOnly = true }.Write(ref h);
+            new LinkButton(Back, "common.back", ButtonKind.Quiet) { IconName = Ic.Left }.Write(ref h);
             h.Close(Tag.Div);
         }
         if (Poster is not null)
@@ -151,7 +169,8 @@ public sealed class MediaHero(string title, string text) : IComponent
         }
         h.Open(Tag.Div); h.Class("stack"u8);
         h.Open(Tag.H2); h.Class("h1"u8); h.Text(title); h.Close(Tag.H2);
-        if (Rating is not null || Facts.Length > 0)
+        if (Tags.Length > 0) WriteTags(ref h);
+        else if (Rating is not null || Facts.Length > 0)
         {
             h.Open(Tag.P); h.Class("media-facts"u8);
             if (Rating is not null) { h.Open(Tag.Span); h.Class("media-rating"u8); Icon.Write(ref h, Ic.Star); h.Open(Tag.Span); h.Text(Rating); h.Close(Tag.Span); h.Close(Tag.Span); }
@@ -159,9 +178,17 @@ public sealed class MediaHero(string title, string text) : IComponent
             h.Close(Tag.P);
         }
         if (text.Length > 0) { h.Open(Tag.P); h.Text(text); h.Close(Tag.P); }
+        if (Progress is { } pr)
+        {
+            if (pr.Percent < 0 || pr.Percent > 100) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
+            h.Open(Tag.Div); h.Class("media-hero-progress"u8);
+            h.Open(Tag.P); h.Open(Tag.B); h.Text(pr.Title); h.Close(Tag.B); if (pr.Detail is not null) { h.Open(Tag.Span); h.Text(pr.Detail); h.Close(Tag.Span); } h.Close(Tag.P);
+            new Meter(pr.Percent, 100) { Bare = true, LabelKey = "media.progress" }.Write(ref h);
+            h.Close(Tag.Div);
+        }
         if (Primary is not null || Secondary is not null || More.Length > 0)
         {
-            h.Open(Tag.Div); h.Class("cluster"u8);
+            h.Open(Tag.Div); h.Class("cluster"u8); h.Class("media-actions"u8);
             Primary?.Write(ref h);
             Secondary?.Write(ref h);
             foreach (var b in More) b.Write(ref h);
@@ -169,6 +196,22 @@ public sealed class MediaHero(string title, string text) : IComponent
         }
         h.Close(Tag.Div);
         h.Close(Tag.Section);
+    }
+
+    private void WriteTags(ref Html h)
+    {
+        h.Open(Tag.Div); h.Class("media-tags"u8);
+        foreach (var t in Tags)
+        {
+            var link = t.Href is not null;
+            h.Open(link ? Tag.A : Tag.Span); h.Class("media-tag"u8); if (link) h.Set(Attr.Href, t.Href!);
+            if (t.Dot != MediaDot.None) { h.Open(Tag.I); h.Class("media-dot"u8); h.Class(t.Dot switch { MediaDot.Ok => "ok", MediaDot.Accent => "accent", MediaDot.Warn => "warn", MediaDot.Info => "info", _ => "quiet" }); h.Set(Attr.AriaHidden, "true"); h.Close(Tag.I); }
+            if (t.Lead is not null) h.Text(t.Lead + (t.IconName is null ? " " : ""));
+            if (t.IconName is not null) Icon.Write(ref h, t.IconName);
+            h.Text(t.Text);
+            h.Close(link ? Tag.A : Tag.Span);
+        }
+        h.Close(Tag.Div);
     }
 }
 

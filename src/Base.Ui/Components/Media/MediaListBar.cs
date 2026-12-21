@@ -8,7 +8,7 @@ public enum MediaViewMode { Tiles, List }
 
 /// <summary>
 /// The "View" panel of a <see cref="MediaListBar"/>: the two large keys "Tiles" and "List" (links, so they work without script) and the size of the cards as a slider of <see cref="Steps"/> steps (1 small to 7 large).
-/// The slider is a field of the bar's GET form (<see cref="SizeField"/>, with a small button "Apply" under it, so it works without script too); the page reads it with <see cref="ReadSize"/> and gives it to <see cref="MediaRow.Size"/>, which sets the card width by a class per step.
+/// The slider is a field of the bar's GET form (<see cref="SizeField"/>, with a small button "Apply" under it, so it works without script; with script (<c>MediaView.js</c>) a change of the slider sends the form at once and the button is hidden); the page reads it with <see cref="ReadSize"/> and gives it to <see cref="MediaRow.Size"/>, which sets the card width by a class per step.
 /// </summary>
 /// <param name="Mode">The view the page shows now.</param>
 /// <param name="Size">The step the cards have now (1 to <see cref="Steps"/>); null for the row's own columns (the slider then stands in the middle, <see cref="Default"/>).</param>
@@ -138,6 +138,8 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         WriteKey(ref h, view.ListHref, "media.view.list", Ic.List, view.Mode == MediaViewMode.List);
         h.Close(Tag.Div);
         h.Open(Tag.Label); h.Class("media-view-head"u8); h.Set(Attr.For, "media-view-size"); h.T("media.view.size"); h.Close(Tag.Label);
+        h.Use("c/MediaView.js");
+        h.Open(Tag.BViewSize);
         h.Open(Tag.Div); h.Class("media-view-size"u8);
         Icon.Write(ref h, Ic.Grid, "media-view-small");
         h.Open(Tag.Input); h.Set(Attr.Id, "media-view-size"); h.Set(Attr.Type, "range"); h.Set(Attr.NameOf, MediaView.SizeField);
@@ -147,6 +149,7 @@ public sealed class MediaListBar(string action, string tabsLabelKey, params NavL
         Icon.Write(ref h, Ic.Grid, "media-view-large");
         h.Close(Tag.Div);
         h.Open(Tag.Button); ButtonLook.Classes(ref h, ButtonKind.Neutral, iconOnly: false, wide: true); h.Set(Attr.Type, "submit"); h.T("media.view.apply"); h.Close(Tag.Button);
+        h.Close(Tag.BViewSize);
         h.Close(Tag.Div);
         h.Close(Tag.Details);
         h.Close(Tag.BMenu);

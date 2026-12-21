@@ -58,6 +58,7 @@ dropdown-with-search
 el--text--t--say-and-sayat
 empty-state
 episode-card
+episode-grid
 error-card
 explorer-table
 explorer-table-that-keeps-its-title

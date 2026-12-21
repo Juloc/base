@@ -9,7 +9,7 @@ public class MediaPartsTests
         ("media.all", "See all"), ("media.like", "Like {title}"), ("media.unlike", "Unlike {title}"), ("media.menu", "More"), ("media.select", "Choose {title}"), ("media.progress", "Progress"),
         ("media.kind.label", "Kinds"), ("media.kind.watch", "Watch"), ("media.kind.anime", "Anime"), ("media.kind.read", "Read"), ("media.kind.listen", "Listen"), ("media.kind.play", "Play"), ("t.go", "Go"),
         ("media.play", "Play"), ("media.resume", "Resume {at}"), ("media.continue", "Continue"), ("media.episode.seen", "Seen"), ("media.episode.new", "New"), ("media.episode.missing", "Missing"), ("media.preview.title", "Preview"),
-        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
+        ("media.preview.trailer", "Trailer"), ("media.bar.sort", "Sort"), ("media.episode.mark", "Mark {title} as seen"), ("media.episode.unmark", "Mark {title} as not seen"), ("media.bar.sort_by", "Sort by"), ("media.view.tiles", "Tiles"), ("media.view.list", "List"), ("media.view.size", "Size"), ("media.view.apply", "Apply"), ("media.hero.label", "Highlights"), ("media.hero.slide", "Slide {n} of {m}"), ("media.hero.show", "Show {n}"), ("media.hero.previous", "Previous"), ("media.hero.next", "Next"), ("common.close", "Close"), ("media.cover.play", "Play {title}"), ("media.avail.have", "In library"), ("media.avail.downloading", "Downloading"), ("media.avail.requested", "Requested"), ("media.avail.requestable", "Request"), ("media.avail.missing", "Not available"), ("media.row.previous", "Previous cards"), ("media.bar.label", "Lists"), ("media.bar.search", "Search everything"), ("media.bar.filter", "Filter"), ("media.bar.direction", "Reverse"), ("media.bar.view", "View"), ("t.tabs", "Tabs"), ("common.more_choices", "More"), ("t.a", "For you"), ("t.b", "Trending"), ("t.sort", "Rating"), ("t.sort2", "Year"), ("t.sort3", "Title"), ("media.row.next", "Next cards"), ("media.hero.pause", "Pause"), ("media.hero.resume", "Resume"), ("common.back", "Back")));
 
     private static int Count(string html, string part) => html.Split(part).Length - 1;
 
@@ -373,10 +373,14 @@ public class MediaPartsTests
         Assert.Contains("href=\"/list\"", html);
         Assert.True(html.IndexOf("media-hero-back", StringComparison.Ordinal) < html.IndexOf("<h2", StringComparison.Ordinal));
         Assert.DoesNotContain("media-hero-back", Render(new MediaHero("T", "x")));
+        Assert.DoesNotContain("icon-only", html);                                   // a glass pill with the arrow AND the word, no round key
+        var back = html[html.IndexOf("media-hero-back", StringComparison.Ordinal)..html.IndexOf("<h2", StringComparison.Ordinal)];
+        Assert.Contains("#left", back);
+        Assert.Contains("Back", back);                                              // the word is in the pill
         var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
         Assert.Contains(".media-hero.has-image:not(.compact)::before { background: linear-gradient(to right, var(--scrim-cover), var(--scrim-cover) 50%, transparent)", css);
         Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { display: none; }", css);
-        Assert.Contains(".media-hero > .media-hero-back > a.btn.ghost.icon-only {", css);     // stronger than the ghost button's own look, so the glass shows
+        Assert.Contains(".media-hero > .media-hero-back > a.btn.ghost {", css);     // stronger than the ghost button's own look, so the glass shows
         Assert.Contains(".card.media-hero.has-back { padding-block-start:", css);
     }
 
@@ -563,7 +567,7 @@ public class MediaPartsTests
         // only the grid mode (Wrap) wraps among the rows; the kind line (a fact that does not fit leaves it whole) and a phone's details facts wrap too, nothing else
         var plain = System.Text.RegularExpressions.Regex.Replace(css, @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var wrapping = System.Text.RegularExpressions.Regex.Matches(plain, @"([^{}]+)\{[^}]*flex-wrap: wrap").Select(m => m.Groups[1].Value.Trim()).ToArray();
-        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-hero:not(.compact) .media-facts"], wrapping);
+        Assert.Equal([".media-kind", ".media-wrap > .media-list", ".media-tags", ".media-hero:not(.compact) .media-facts"], wrapping);
         Assert.Contains(".media-wrap > .media-list { display: flex; flex-wrap: wrap;", css);
         Assert.DoesNotMatch(@"\.media-scroll[^{]*\{[^}]*overflow: visible", css);
         var kit = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
@@ -588,6 +592,102 @@ public class MediaPartsTests
         var html = Render(new MediaHero("T", "x") { Primary = new LinkButton("/a", "t.go", true), Secondary = new LinkButton("/b", "t.go", ButtonKind.Neutral), More = [new LinkButton("/c", "t.go", ButtonKind.Quiet), new LinkButton("/d", "t.go", ButtonKind.Quiet)] });
         Assert.Equal(4, Count(html, "class=\"btn"));
         Assert.True(html.IndexOf("href=\"/d\"", StringComparison.Ordinal) > html.IndexOf("href=\"/b\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_details_hero_has_glass_pills_a_progress_block_inside_and_glass_buttons_with_the_poster_at_the_left()
+    {
+        var html = Render(new MediaHero("T", "x")
+        {
+            Image = "/b.jpg", Poster = "/p.jpg", Back = "/list",
+            Tags = [new MediaTag("Anime"), new MediaTag("7.9", Lead: "AniList", IconName: Ic.Star, Href: "/al"), new MediaTag("Here 16 of 24", Dot: MediaDot.Ok)],
+            Progress = new MediaHeroProgress("4 of 24 seen <b>", "Next: S1 E5", 17),
+            Primary = new LinkButton("/p", "t.go", true), Secondary = new LinkButton("/s", "t.go", ButtonKind.Neutral),
+        });
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Equal(3, Count(html, "class=\"media-tag\""));
+        Assert.Contains("<a class=\"media-tag\" href=\"/al\">AniList<svg", html);
+        Assert.Contains("</svg>7.9</a>", html);
+        Assert.Contains("<i class=\"media-dot ok\" aria-hidden=\"true\"></i>Here 16 of 24", html);
+        Assert.DoesNotContain("media-facts", html);                                   // the pills replace the facts line
+        Assert.True(html.IndexOf("media-tags", StringComparison.Ordinal) < html.IndexOf("media-hero-progress", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("media-hero-progress", StringComparison.Ordinal) < html.IndexOf("media-actions", StringComparison.Ordinal));     // the block stands above the buttons, inside the banner
+        Assert.Contains("<b>4 of 24 seen &lt;b&gt;</b><span>Next: S1 E5</span>", html);
+        Assert.Contains("meter-w-17", html);
+        Assert.Contains("class=\"cluster media-actions\"", html);
+        Assert.True(html.IndexOf("media-hero-poster", StringComparison.Ordinal) < html.IndexOf("class=\"stack\"", StringComparison.Ordinal));      // the poster before the text column: at the left
+        Assert.DoesNotContain("style=", html);
+        Assert.DoesNotContain("media-tags", Render(new MediaHero("T", "x") { Facts = ["Anime"] }));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Render(new MediaHero("T", "x") { Progress = new MediaHeroProgress("a", null, 101) }));
+        Assert.Contains(".media-hero:not(.compact):has(> .media-hero-poster) { display: grid; grid-template-columns:", css);       // wide: poster column, text column
+        Assert.Contains(".media-hero:not(.compact) > .media-hero-poster { position: static;", css);                                  // upright, not turned
+        Assert.Contains(".media-hero:not(.compact) .media-actions > .btn:not(.go) { background: var(--glass-fill);", css);            // glass keys, the main one stays the accent
+        Assert.Contains(".media-hero:not(.compact) .media-actions { display: grid; grid-template-columns: 1fr 1fr; }", css);        // a phone: two to a row
+        Assert.Contains(".media-hero:not(.compact) .media-actions > .btn.go { grid-column: 1 / -1; }", css);                        // and the main one over the full width
+    }
+
+    [Fact]
+    public void The_episode_grid_writes_tiles_with_the_title_on_one_line_a_tick_key_and_an_outlined_current_one()
+    {
+        var html = Render(new EpisodeGrid(
+            new EpisodeCard("S1 \u00b7 F4", "Ice <b>") { Image = "/s.jpg", Facts = "24 min", State = EpisodeState.Seen, PlayHref = "/play/4", SeenPost = new EpisodeSeen("/seen", ("id", "4")) },
+            new EpisodeCard("S1 \u00b7 F5", "Thaw") { Facts = "24 min", HereText = "You were here", Progress = 38, PlayHref = "/play/5", SeenPost = new EpisodeSeen("/seen", ("id", "5")) },
+            new EpisodeCard("S1 \u00b7 F6", "Gone") { State = EpisodeState.Missing }));
+        Assert.Contains("<ul class=\"episode-grid\">", html);
+        Assert.Equal(3, Count(html, "<li>"));
+        Assert.Equal(3, Count(html, "class=\"episode-tile"));
+        Assert.Contains("<strong><a class=\"episode-link\" href=\"/play/4\">S1 \u00b7 F4 \u00b7 Ice &lt;b&gt;</a></strong>", html);
+        Assert.Equal(2, Count(html, "class=\"episode-link\""));                      // a missing episode leads nowhere
+        Assert.Contains("<span>24 min</span>", html);
+        Assert.Contains("episode-tile current", html);
+        Assert.Equal(1, Count(html, "class=\"episode-here\">You were here<"));
+        Assert.Equal(1, Count(html, "class=\"episode-bar\""));                      // a thin bar only on the started one
+        Assert.Contains("meter-w-38", html);
+        Assert.Equal(2, Count(html, "class=\"btn episode-tick\""));
+        Assert.Contains("aria-pressed=\"true\"", html);                              // the seen one is filled
+        Assert.Contains("aria-pressed=\"false\"", html);
+        Assert.Contains("<input type=\"hidden\" name=\"seen\" value=\"false\">", html);      // it asks to take the mark away
+        Assert.Contains("<input type=\"hidden\" name=\"seen\" value=\"true\">", html);
+        Assert.Contains("episode-tile missing", html);
+        Assert.DoesNotContain("style=", html);
+        // the list form is as it was
+        var list = Render(new EpisodeCard("a", "b") { PlayHref = "/p" });
+        Assert.Contains("class=\"row wrap\"", list);
+        Assert.DoesNotContain("episode-tile", list);
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        Assert.Contains("@media (min-width: 900px) { .episode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }", css);
+        Assert.Contains(".episode-grid { display: grid; grid-template-columns: minmax(0, 1fr);", css);                                 // a phone: one
+        Assert.Matches(@"\.episode-text > strong \{[^}]*white-space: nowrap;", css);
+        Assert.Contains(".episode-tile.current { box-shadow: inset 0 0 0 2px var(--accent)", css);
+        Assert.Matches(@"\.episode-tick\[aria-pressed=""true""\][^{]*\{[^}]*background: var\(--accent-fill\)", css);
+        Assert.True(EpisodeSeen.Wanted(new FormData(new Microsoft.AspNetCore.Http.FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["seen"] = "true" }))));
+    }
+
+    [Fact]
+    public void The_cover_lifts_and_the_picture_zooms_on_hover_only_with_a_mouse_on_a_wide_screen_and_not_under_reduced_motion()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "Media.css"));
+        var at = css.IndexOf("@media (min-width: 900px) and (hover: hover) and (prefers-reduced-motion: no-preference) {", StringComparison.Ordinal);
+        Assert.True(at >= 0);
+        var block = css[at..css.IndexOf("\n}", at, StringComparison.Ordinal)];
+        Assert.Contains(".media-card:hover .media-plate > .media-pic { translate: 0 -3px; }", block);
+        Assert.Contains("scale: 1.045;", block);
+        Assert.Contains("clip-path:", block);                                         // the zoomed picture stays inside the plate
+        Assert.DoesNotContain("transform:", block);
+    }
+
+    [Fact]
+    public void The_size_slider_sends_the_form_with_script_and_the_apply_button_stays_without_it()
+    {
+        var html = Render(new MediaListBar("/m", "t.tabs") { View = new MediaView(MediaViewMode.Tiles, 3, "/a", "/b") });
+        Assert.Contains("<b-viewsize>", html);
+        Assert.True(html.IndexOf("<b-viewsize>", StringComparison.Ordinal) < html.IndexOf("type=\"range\"", StringComparison.Ordinal));
+        Assert.True(html.IndexOf("type=\"submit\"", StringComparison.Ordinal) < html.IndexOf("</b-viewsize>", StringComparison.Ordinal));      // the button is inside, the script hides it
+        Assert.DoesNotContain(" hidden", html[html.IndexOf("<b-viewsize>", StringComparison.Ordinal)..]);                                 // and it is not hidden by the server
+        var js = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Media", "MediaView.js"));
+        Assert.Contains("form.requestSubmit()", js);
+        Assert.Contains("customElements.define('b-viewsize'", js);
+        Assert.DoesNotContain("<script", html);
     }
 
     [Fact]
