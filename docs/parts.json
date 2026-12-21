@@ -3946,6 +3946,11 @@
           "access": "init"
         },
         {
+          "name": "Pages",
+          "type": "IReadOnlyList<string>",
+          "access": "init"
+        },
+        {
           "name": "Pinned",
           "type": "IReadOnlyList<string>",
           "access": "init"
@@ -3967,7 +3972,7 @@
         }
       ],
       "constructors": [
-        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known)"
+        "(string Dock, IReadOnlyList<string> Pinned, IReadOnlyList<string> Favourites, IReadOnlyList<DeskFolder> Folders, IReadOnlyList<DeskWidget> Widgets, IReadOnlyList<DeskWindow> Windows, IReadOnlyList<string> Sources, bool Arranged, IReadOnlyList<DeskIcon> Icons, IReadOnlyList<string> Known, IReadOnlyList<string> Pages)"
       ]
     },
     {

@@ -338,6 +338,12 @@ b-context:defined > b-menu > .menu-wrap:not([open]) > summary:focus-visible { po
 .l-widgets .wg:has(.wg-inline) .wg-skel { display: none; }       /* the host's own content is there with the page: the skeleton's tint would only grey the plate (decision 852) */
 .l-fav { flex-shrink: 0; grid-template-columns: repeat(4, 1fr); gap: 12px 0; padding: var(--s4) 12px 0; align-content: start; max-height: calc(5 * 92px + 20px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; --rows: 0; min-height: calc(32px + var(--rows) * (62px + 2.4 * var(--text-xs)) + max(var(--rows) - 1, 0) * 12px); }       /* the server names the rows (r1 to r5): their height is held while the tiles are still being read (decision 721) */
 .l-fav.r1 { --rows: 1; } .l-fav.r2 { --rows: 2; } .l-fav.r3 { --rows: 3; } .l-fav.r4 { --rows: 4; } .l-fav.r5 { --rows: 5; }
+.l-fav.l-paged { position: relative; padding-inline: 0; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }       /* the script lays the icons out in pages of four columns that scroll sideways and snap (decision 869); without it the grid is the plain one above */
+.l-fav.l-paged::-webkit-scrollbar { display: none; }
+.l-fav .l-pg { scroll-snap-align: start; }
+.l-dots { display: flex; flex-shrink: 0; justify-content: center; gap: var(--s2); height: 14px; align-items: center; }
+.l-dots > span { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in oklab, var(--text) 30%, transparent); }
+.l-dots > .on { background: var(--text); }
 .l-edge { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(22px + env(safe-area-inset-bottom)); touch-action: none; }       /* a swipe up from the bottom edge opens the open apps (Switch.js) */
 .launcher .tl { padding: 0; gap: 6px; border-radius: var(--r-m); }
 .launcher .tl .ico { --i: 56px; }

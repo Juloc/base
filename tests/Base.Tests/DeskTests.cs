@@ -133,7 +133,7 @@ public class DeskTests
     [Fact]
     public void The_normalisers_accept_a_good_value_and_write_it_again_and_refuse_junk_and_over_limits()
     {
-        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.known", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(["desk.arranged", "desk.dock", "desk.favourites", "desk.folders", "desk.icons", "desk.known", "desk.pages", "desk.pinned", "desk.sources", "desk.widgets", "desk.windows"], DeskRules.All.Select(r => r.Key).Order(StringComparer.Ordinal));
         Assert.All(DeskRules.All, r => Assert.Equal(SettingScope.Person, r.Scope));
 
         // the dock: three sides
