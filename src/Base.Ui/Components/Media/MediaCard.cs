@@ -11,16 +11,15 @@ public sealed record MediaHeart(string Action, bool On, params (string Name, str
 }
 
 /// <summary>Whether a title is in the library: shows as a small mark on the cover (<see cref="MediaCard.Availability"/>).</summary>
-public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing }
+public enum MediaAvailability { None, Have, Downloading, Requested, Requestable, Missing, Partial, Searching }
 
 /// <summary>
-/// A poster card for a medium (a film, a book, a game): ONE plate (the kit's card) with the cover on it as a plate of its own (all four corners rounded, a little taller than 2:3) and under it the title (up to two lines; one line with "..." in the two-part form), then the kind and the year ("Anime · 2023")
-/// and the language as a globe with "DE" (no kind icon). The heart and under it the "..." menu stand on the cover at the top right: a liked heart always, the others on hover and focus on a wide screen with a mouse and always on a phone. A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (7 on a wide screen down to 2 and a bit of the next on a phone). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart, the check box and the menu are separate controls above it.
-/// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S3 · F1 · 11 min left") and <see cref="Progress"/> (whole percent) a thin bar at the cover's bottom edge; <see cref="Heart"/> adds the heart toggle at the top right;
+/// A poster card for a medium (a film, a book, a game) as TWO blobs: the cover, a plate of its own with all four corners round (a little taller than 2:3), and under it, a little apart, the lower part, another plate (the kit's raised surface) with the title (one line with "...", the full title as a tooltip) and the info line (the kind as a word or, with <see cref="KindAsIcon"/>, as a small icon, then <see cref="Year"/>, <see cref="Genre"/> and the <see cref="Languages"/> as small flags; on a narrow card the genre drops out first, then the languages, then the year). The heart stands on the cover at the top right: a liked heart always, the others on hover and focus from 600 px wide and always on a phone. A card has no width of its own: <see cref="MediaRow"/> gives it one by the columns of its width (or by <see cref="MediaRow.Size"/>). The title is the one link of the card (it is stretched over the whole card, so a tap anywhere opens the detail); the heart and the check box are separate controls above it.
+/// <see cref="Overlay"/> is a line at the foot of the picture (a play icon and "S3 · F1 · 11 min left") and <see cref="Progress"/> (whole percent) a flat 3 px bar at the cover's bottom edge; <see cref="Heart"/> adds the heart toggle (a glass circle; liked: tinted in the favourite colour);
 /// <see cref="SelectName"/> adds a check box at the top left that shows on hover or focus (and always while <see cref="Selecting"/>); <see cref="Rank"/> puts the large number beside the card (a top ten: in a <see cref="MediaRow"/> the pair of the big digit and the full card is the row's item, the digit behind the lower part; 10 and more have a smaller digit).
-/// <see cref="Availability"/> puts a mark on the cover (in the library: a small green dot at the top left, and on a card with <see cref="CoverHref"/> and no overlay a round play key in the middle of the cover, always on a phone and on hover on a wide screen; downloading, requested, not there: a round icon mark; requestable: a large accent plus in the middle of the cover; each named for a screen reader). With <see cref="CoverHref"/> the card has the two-part form: the cover is its own link (a tap plays or requests)
-/// and the lower part of the plate has the title and "kind · year · language", whose title is the link to the details; heart, check box and menu stay separate controls. A card with a mark cannot also have a check box.
-/// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year) are written escaped.
+/// <see cref="Availability"/> puts a round tag at the top left of the cover, tinted like the kit's badges, with a ring round it: in the library (green, a check, a full ring), partly there (amber, a check, the ring at <see cref="AvailabilityPercent"/>), downloading (accent, an arrow that bobs, the ring at the percent), searching (blue, a magnifier, a quarter of the ring that turns) and requested (grey, a clock, no ring); each named for a screen reader. A requestable title shows a large accent plus in the middle of the cover on hover (always on a phone) and a missing one nothing.
+/// On a card with <see cref="CoverHref"/> a title that is in the library or partly there also has a round play key in the middle of the cover (always on a phone, on hover with a mouse), also when it is started: the cover is its own link (a tap plays or requests) and the lower part has the title, whose link leads to the details; heart and check box stay separate controls. A card with a tag cannot also have a check box.
+/// Without <see cref="Image"/> the picture is a quiet tile with the kind's icon. Texts of the data (title, kind, year, genre) are written escaped.
 /// </summary>
 public sealed class MediaCard(string title, string href) : IComponent
 {
@@ -58,6 +57,9 @@ public sealed class MediaCard(string title, string href) : IComponent
     /// <summary>The mark on the cover; <see cref="MediaAvailability.None"/> for none.</summary>
     public MediaAvailability Availability { get; init; }
 
+    /// <summary>Whole percent 0 to 100 for <see cref="MediaAvailability.Partial"/> (how much of the title is there: the arc of the ring) and <see cref="MediaAvailability.Downloading"/> (how far the download is); null for none (a partial one then shows half, a download an empty ring).</summary>
+    public int? AvailabilityPercent { get; init; }
+
     /// <summary>Where a tap on the cover leads (the player, a request); setting it gives the two-part form. The title keeps leading to the details (<c>href</c>).</summary>
     public string? CoverHref { get; init; }
 
@@ -86,6 +88,7 @@ public sealed class MediaCard(string title, string href) : IComponent
     {
         if (Id is not null && !(Id.Length is > 0 and <= 80 && Id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-'))) throw new ArgumentException("A card id is 1 to 80 characters of a-z, 0-9 and dash.", nameof(Id));
         if (Progress is { } p && (p < 0 || p > 100)) throw new ArgumentOutOfRangeException(nameof(Progress), "A progress is a whole percent from 0 to 100.");
+        if (AvailabilityPercent is { } ap && (ap < 0 || ap > 100)) throw new ArgumentOutOfRangeException(nameof(AvailabilityPercent), "An availability is a whole percent from 0 to 100.");
         if (Rank is { } r && (r < 1 || r > 99)) throw new ArgumentOutOfRangeException(nameof(Rank), "A rank is 1 to 99.");
         if (Availability != MediaAvailability.None && SelectName is not null) throw new InvalidOperationException("A card with an availability mark has no check box (both stand at the top left of the cover).");
         var split = CoverHref is not null;
@@ -123,8 +126,8 @@ public sealed class MediaCard(string title, string href) : IComponent
             h.AttrT(Attr.AriaLabel, "media.select", ("title", title));
         }
         if (Availability == MediaAvailability.Requestable) WritePlus(ref h);
-        else if (Availability == MediaAvailability.Have && CoverHref is not null && Overlay is null && Progress is null) WritePlay(ref h);
-        if (Availability is MediaAvailability.Have or MediaAvailability.Downloading or MediaAvailability.Requested)
+        else if (Availability is MediaAvailability.Have or MediaAvailability.Partial && CoverHref is not null) WritePlay(ref h);
+        if (Availability is MediaAvailability.Have or MediaAvailability.Partial or MediaAvailability.Downloading or MediaAvailability.Searching or MediaAvailability.Requested)
         {
             // the glass pill with its icon at the top left of the cover (requestable and missing show nothing there)
             h.Open(Tag.Div); h.Class("media-corner"u8);
@@ -148,10 +151,23 @@ public sealed class MediaCard(string title, string href) : IComponent
         var (cls, icon, key) = Availability switch
         {
             MediaAvailability.Have => ("have", Ic.Check, "media.avail.have"),
+            MediaAvailability.Partial => ("partial", Ic.Check, "media.avail.partial"),
             MediaAvailability.Downloading => ("busy", Ic.ArrowDown, "media.avail.downloading"),
+            MediaAvailability.Searching => ("searching", Ic.Search, "media.avail.searching"),
             _ => ("asked", Ic.Clock, "media.avail.requested"),
         };
-        h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Set(Attr.Role, "img"); h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key);
+        // the arc of the ring: full for "in the library", the percent for a partial one and a download, a quarter that turns while it searches; a requested title has no ring
+        var arc = Availability switch { MediaAvailability.Have => 100, MediaAvailability.Partial => AvailabilityPercent ?? 50, MediaAvailability.Downloading => AvailabilityPercent ?? 0, MediaAvailability.Searching => 25, _ => -1 };
+        h.Open(Tag.Span); h.Class("media-mark"u8); h.Class(cls); h.Set(Attr.Role, "img");
+        if (Availability == MediaAvailability.Partial) { var words = (AvailabilityPercent ?? 50).ToString(System.Globalization.CultureInfo.InvariantCulture); h.AttrT(Attr.AriaLabel, key, ("percent", words)); h.AttrT(Attr.Title, key, ("percent", words)); }
+        else { h.AttrT(Attr.AriaLabel, key); h.AttrT(Attr.Title, key); }
+        if (arc >= 0)
+        {
+            // the ring is written as markup of our own (numbers only), as the activity ring is
+            var text = "<svg class=\"media-ring\" viewBox=\"0 0 36 36\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"media-ring-track\" cx=\"18\" cy=\"18\" r=\"15\"/>"
+                + (arc > 0 ? "<circle class=\"media-ring-arc\" cx=\"18\" cy=\"18\" r=\"15\" pathLength=\"100\" stroke-dasharray=\"" + arc.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 100\" transform=\"rotate(-90 18 18)\"/>" : "") + "</svg>";
+            h.Raw(System.Text.Encoding.ASCII.GetBytes(text));
+        }
         Icon.Write(ref h, icon);
         h.Close(Tag.Span);
     }
