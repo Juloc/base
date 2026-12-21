@@ -248,13 +248,13 @@ b-table { display: block; }
  * The header: a taller (48 px) SET-IN strip with bigger semibold labels, each label a small RAISED white key standing in it. */
 @container t-table (min-width: 640px) {
   /* the fill of a card and of the strip is an inset shadow as wide as the row (--t-fill), under the edges of the material: Chromium paints the background of a table ROW square at its start and round at its end, a shadow follows the row's radius at both ends */
-  .t-explorer .table.rich tr.t-row { border-radius: var(--r-s); background: none; box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--t-fill, var(--key-fill)); }
+  .t-explorer .table.rich tr.t-row { border-radius: var(--r-s); --own: var(--t-fill, var(--key-fill)); background: none; box-shadow: var(--raised-small-filled); }
   .t-explorer .table.rich tr.t-row:hover { --t-fill: var(--surface-1); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected) { --t-fill: var(--accent-soft); }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover):has(.t-fold-in:checked) { --t-fill: var(--surface-1); }
   .t-explorer .table.rich tr.t-row > td { border-bottom: 0; background: transparent; }
   .t-explorer .table.rich tr.t-row:is(.opened, .selected, :hover) > td, .t-explorer .table.rich tr.t-row:has(.t-fold-in:checked) > td { background: transparent; }
-  .t-explorer .table.rich thead tr { border-radius: var(--r-s); background: none; box-shadow: var(--raised-small), inset 0 0 0 100vmax var(--side-fill); }
+  .t-explorer .table.rich thead tr { border-radius: var(--r-s); --own: var(--side-fill); background: none; box-shadow: var(--raised-small-filled); }
   .t-explorer .table.rich :is(th, td):first-child:not(.c-sel) { padding-left: var(--s4); --t-pad: 16px; }
   .t-explorer .table.rich tr.t-row > td:last-child { padding-right: var(--s3); }
   .t-explorer .table.rich :is(th, td).c-sel .t-check { display: block; margin: -9px auto; }     /* the box is centred in its cell, header and rows alike (the 44 px target hangs 9 px over the 26 px box) */

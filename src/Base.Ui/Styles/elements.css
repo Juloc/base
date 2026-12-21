@@ -21,8 +21,8 @@
 }
 :where(textarea:not([class])) { padding-block: var(--s3); min-height: 5em; resize: none; field-sizing: content; overflow: hidden; border-radius: var(--r-l); }
 :where(select:not([class])) { appearance: none; padding-inline-end: var(--s6); background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
-:where(input:not([class]):focus, textarea:not([class]):focus, select:not([class]):focus) { box-shadow: var(--set-in), inset 0 0 0 1.5px var(--accent); }
-:where(input:not([class]):user-invalid, textarea:not([class]):user-invalid, select:not([class]):user-invalid, [aria-invalid="true"]:not([class])) { box-shadow: var(--set-in), inset 0 0 0 1.5px var(--danger); background: var(--danger-soft); }
+:where(input:not([class]):focus, textarea:not([class]):focus, select:not([class]):focus) { box-shadow: var(--field-focus-in); }
+:where(input:not([class]):user-invalid, textarea:not([class]):user-invalid, select:not([class]):user-invalid, [aria-invalid="true"]:not([class])) { box-shadow: var(--field-error-in); background: var(--danger-soft); }
 :where(input:not([class])::placeholder, textarea:not([class])::placeholder) { color: var(--text-3); }
 :where(input[type="file"]:not([class])) { max-width: 100%; color: var(--text-2); }
 :where(::file-selector-button) { margin-inline-end: var(--s3); min-height: 36px; }

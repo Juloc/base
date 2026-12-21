@@ -243,12 +243,50 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tile-info`: oklch(0.62 0.16 250)
 - `--sh`: var(--plate)
 
+## Named pieces that are no material
+
+- `--focus-soft`: 0 0 0 3px var(--accent-soft), 0 0 0 1.5px var(--accent-ink)
+- `--focus-in`: inset 0 0 0 2px var(--accent-ink)
+- `--focus-mark`: 0 0 0 2px var(--accent-ink)
+- `--halo-soft`: 0 0 0 3px var(--accent-soft)
+- `--cut-2`: 0 0 0 2px var(--surface)
+- `--ring-accent`: 0 0 0 1px var(--accent)
+- `--ring-in-accent`: inset 0 0 0 1.5px var(--accent)
+- `--ring-cell`: inset 0 0 0 2px color-mix(in oklab, var(--accent) 60%, transparent)
+- `--ring-current`: inset 0 0 0 1.5px currentColor
+- `--ring-wait`: inset 0 0 0 2px var(--surface-4)
+- `--ring-now`: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent-ink)
+- `--hairline-2`: inset 0 0 0 1px var(--hair-2)
+- `--glass-line`: 0 0 0 1px var(--glass-edge)
+- `--glass-under`: 0 1px 0 var(--glass-edge)
+- `--bar-flat`: 0 0 0 transparent
+- `--bar-stuck`: 0 1px 0 var(--glass-edge), 0 8px 18px -12px color-mix(in oklab, var(--text) 40%, transparent)
+- `--bar-fall`: 0 14px 30px -24px var(--sh-1)
+- `--bar-now`: 0 8px 18px -10px oklch(from var(--shc) l c h / 0.6)
+- `--fall-ok`: 0 14px 34px -14px var(--ok)
+- `--fall-glow`: 0 14px 34px -16px var(--glow)
+- `--glow-soft`: 0 0 12px -2px var(--glow)
+- `--side-line`: inset -1px 0 0 var(--side-edge)
+- `--split-seam`: inset 1px 0 color-mix(in oklab, currentColor 28%, transparent)
+- `--tick-ring`: inset 0 0 0 1.75px var(--line-strong)
+- `--tick-ring-on`: inset 0 0 0 1.75px var(--accent)
+- `--tick-focus`: inset 0 0 0 1.75px var(--accent), var(--ring)
+- `--tick-done`: inset 0 0 0 1.75px var(--accent), 0 0 12px -2px var(--glow)
+- `--field-focus-in`: var(--set-in), inset 0 0 0 1.5px var(--accent)
+- `--field-error-in`: var(--set-in), inset 0 0 0 1.5px var(--danger)
+- `--set-in-band`: inset 0 4px 3px -2px var(--m-sink-dark), inset 0 -4px 3px -2px var(--m-sink-lip)
+- `--drop-start`: -4px 0 0 var(--accent)
+- `--drop-end`: 4px 0 0 var(--accent)
+- `--glass-key`: var(--g-edge), 0 1px 2px var(--sh-3)
+- `--drop-target`: 0 0 0 3px var(--accent), var(--g-edge), var(--lift-2)
+- `--dock-up`: var(--g-edge), 0 -8px 24px -14px var(--sh-1)
+
 ## RAISED
 
 - `--own`: var(--btn-fill)
 - `--m-top`: oklch(from var(--own) calc(l + 0.12) c h)
 - `--m-bot`: oklch(from var(--own) calc(l - 0.13 + 0.03 * min(c / 0.08, 1)) c h)
-- `--m-drop`: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.3 + 0.4 * min(c / 0.08,…
+- `--m-drop`: oklch(from var(--own) calc(l - 0.6 + 0.5 * min(c / 0.08, 1)) c h / calc((0.4 + 0.3 * min(c / 0.08,…
 - `--raised`: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1.5px var(--m-edge) var(--m-bot), 0 6px 12px -7px…
 - `--raised-small`: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot), 0 3px 6px -4px var…
 - `--raised-down`: inset 0 1px var(--m-edge) var(--m-top), inset 0 -1px var(--m-edge) var(--m-bot)
@@ -256,8 +294,23 @@ One line per custom property with its light value, and `dark:` when dark sets it
 - `--tag-fill`: light-dark(color-mix(in oklab, var(--tone, var(--accent)) 20%, var(--surface)), color-mix(in oklab,…
 - `--tag-ink`: light-dark(oklch(from var(--tone, var(--accent)) 0.38 min(c, 0.17) h), oklch(from var(--tone, var(-…
 - `--ring-tone`: inset 0 0 0 1px color-mix(in oklab, var(--tone, var(--accent)) 60%, transparent)
+- `--raised-halo`: var(--raised), 0 0 0 6px var(--accent-soft)
+- `--raised-chosen`: 0 0 0 2px var(--accent), var(--raised)
+- `--raised-swatch`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
+- `--raised-swatch-on`: var(--raised-small), 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
+- `--raised-small-filled`: var(--raised-small), inset 0 0 0 100vmax var(--own)
+- `--ring-own`: inset 0 0 0 1.5px var(--own)
+- `--cat-bar`: inset 3px 0 0 var(--cat, var(--accent))
+- `--cat-bar-focus`: var(--cat-bar), 0 0 0 3px var(--accent-soft)
+- `--ring-pick`: 0 0 0 calc(3px / var(--k)) var(--accent-ink), var(--lift-3)
 - `--raised-tag`: var(--ring-tone), var(--raised-small)
 - `--spring`: linear(0, 0.2 7%, 0.55 15%, 0.84 25%, 1.03 38%, 1.045 47%, 1.02 60%, 0.997 76%, 1)
+- `--t-seam-end1`: inset 0 calc(var(--t-gap) * -1) var(--surface)
+- `--t-seam-top`: inset 0 var(--t-gap) var(--t-behind)
+- `--t-seam-bot`: inset 0 calc(var(--t-gap) * -1) var(--t-behind)
+- `--t-seam-top-bot`: var(--t-seam-top), var(--t-seam-bot)
+- `--t-seam-bot-end1`: var(--t-seam-end1), inset 0 calc(var(--t-gap) * -2) var(--t-block)
+- `--t-seam-all`: inset 0 var(--t-gap) var(--t-block), var(--t-seam-bot-end1)
 
 ## Look steps
 
@@ -300,6 +353,11 @@ Set only when the page has the `data-*` attribute (or the media condition) named
 - `[data-elevation="none"]` `--raised-down`: none
 - `[data-elevation="none"]` `--raised-line`: none
 - `[data-elevation="none"]` `--raised-tag`: var(--ring-tone)
+- `[data-elevation="none"]` `--raised-halo`: 0 0 0 6px var(--accent-soft)
+- `[data-elevation="none"]` `--raised-chosen`: 0 0 0 2px var(--accent)
+- `[data-elevation="none"]` `--raised-swatch`: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong)
+- `[data-elevation="none"]` `--raised-swatch-on`: 0 0 0 2px var(--surface), 0 0 0 4px var(--text)
+- `[data-elevation="none"]` `--raised-small-filled`: inset 0 0 0 100vmax var(--own)
 - `[data-elevation="soft"]` `--shadow-1`: none
 - `[data-elevation="strong"]` `--m-lift`: 1.4
 - `[data-elevation="strong"]` `--m-plate-fall`: light-dark(oklch(from var(--accent-base) 0.45 min(c, 0.14) h / 0.7), oklch(0 0 0 / 0.85))
