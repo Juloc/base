@@ -8,7 +8,7 @@
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
 import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
 import { dragGesture } from './Drag.js';
-import { frontOf, groupEntries, strokes, resolve, closeTarget } from './DeskModel.js';
+import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace } from './DeskModel.js';
 import { ZONES, zoneAt, snapStep } from './DeskLayouts.js';
 import { resolveBindings, matchBinding, isTextTarget } from './DeskKeys.js';
 
@@ -782,8 +782,7 @@ class BDesk extends HTMLElement {
     if (mark && icon) mark.replaceWith(icon.cloneNode(true));
     const open = win.querySelector('.d-wbar a.menu-item');
     if (open) { open.setAttribute('href', apart(href)); open.setAttribute('target', '_blank'); open.setAttribute('rel', 'noopener noreferrer'); }
-    const n = this.#all.length % 6;
-    this.#place(win, { x: 0.06 + n * 0.03, y: 0.05 + n * 0.04, w: 0.6, h: 0.72 });
+    this.#place(win, startPlace(this.#all.length, this.#work.getBoundingClientRect().height));      // under the wall's icon row (decision 838)
     this.#work.append(win);
     this.#adopt(win);
     this.#focus(win);

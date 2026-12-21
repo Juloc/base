@@ -1,7 +1,7 @@
 // The taskbar's model (decision 819): the strokes of a key, the rows of the window list, what the X closes, and what is dropped as stale. Run by DeskTaskbarTests in node on a copy of DeskModel.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale } from './DeskModel.js';
+import { MAX_STROKES, keyOf, groupEntries, frontOf, strokes, rows, resolve, closeTarget, dropStale, startPlace, WALL_ROW } from './DeskModel.js';
 
 const w = (id, app, over = {}) => ({ session: '', id, app, title: 'T' + id, min: false, front: false, ...over });
 
@@ -75,4 +75,13 @@ test('entries of a session that is not live and windows a session no longer list
   const live = new Map([['s1', new Set(['1'])]]);
   assert.deepEqual(dropStale(entries, live).map((e) => e.session + '/' + e.id), ['/a', 's1/1']);
   assert.deepEqual(dropStale(entries, new Map()).map((e) => e.session + '/' + e.id), ['/a']);
+});
+
+test('a new window opens under the wall row, cascades, and stays inside the work area', () => {
+  const first = startPlace(0, 816);
+  assert.ok(Math.abs(first.y * 816 - WALL_ROW) < 1, 'the first window starts at the end of the row');
+  assert.ok(startPlace(1, 816).y > first.y && startPlace(1, 816).x > first.x);
+  assert.equal(startPlace(6, 816).y, first.y, 'the cascade starts again after six');
+  for (let n = 0; n < 12; n++) { const p = startPlace(n, 816); assert.ok(p.y + p.h <= 1, 'inside at ' + n); }
+  assert.ok(startPlace(0, 300).y <= 0.3, 'a low screen does not push it down');
 });
