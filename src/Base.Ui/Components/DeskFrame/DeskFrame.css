@@ -529,7 +529,7 @@ b-search { display: block; }
 @media (max-width: 599px) {
   .d-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .d-app.single { grid-template-rows: minmax(0, 1fr); }
-  .d-app-side { flex-direction: row; align-items: center; gap: var(--s1); margin: var(--s2) var(--s3) 0; padding: var(--s1); border-radius: var(--r-full); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .d-app-side { flex-direction: row; align-items: center; gap: var(--s1); margin: var(--s2) var(--s3) 0; padding: var(--s1); border-radius: var(--r-full); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; position: relative; }
   .d-app-side > .nav { flex-direction: row; flex: none; gap: var(--s1); }
   .d-app-side .nav-item { flex: none; width: auto; white-space: nowrap; }
   .d-view { flex: none; margin-left: auto; width: auto; }
