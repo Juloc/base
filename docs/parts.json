@@ -7744,7 +7744,7 @@
     {
       "name": "MediaAvailability",
       "folder": "src/Base.Ui/Components/Media",
-      "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…",
+      "purpose": "The availability on the cover: a small round glass pill at the top left with an icon (a check for \"in the library\", an arrow down for downloading, a clock for…",
       "ids": [
         "media-card-with-availability"
       ],
@@ -7753,7 +7753,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
+          "purpose": "The availability on the cover: a small round glass pill at the top left with an icon (a check for \"in the library\", an arrow down for downloading, a clock for…"
         }
       ],
       "variants": [
@@ -7794,7 +7794,7 @@
           "id": "media-card-with-availability",
           "title": "Media card with availability",
           "group": "Media",
-          "purpose": "The availability on the cover: a small green dot for \"in the library\" (no word), a round icon mark for downloading, requested and not available, and a large pl…"
+          "purpose": "The availability on the cover: a small round glass pill at the top left with an icon (a check for \"in the library\", an arrow down for downloading, a clock for…"
         },
         {
           "id": "top-ten-row",
@@ -7835,6 +7835,11 @@
           "access": "init"
         },
         {
+          "name": "Genre",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Heart",
           "type": "MediaHeart",
           "access": "init"
@@ -7855,6 +7860,11 @@
           "access": "init"
         },
         {
+          "name": "KindAsIcon",
+          "type": "bool",
+          "access": "init"
+        },
+        {
           "name": "KindIcon",
           "type": "string",
           "access": "init"
@@ -7862,6 +7872,16 @@
         {
           "name": "Language",
           "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "LanguageRegion",
+          "type": "string",
+          "access": "init"
+        },
+        {
+          "name": "Languages",
+          "type": "LanguageFlag[]",
           "access": "init"
         },
         {
