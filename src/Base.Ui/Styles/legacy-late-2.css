@@ -32,10 +32,6 @@ button.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-
 a.chip.on:hover { background: var(--set-in-fill-deep); color: var(--accent-ink); transform: none; }
 .chip.add { background: transparent; color: var(--text-2); box-shadow: var(--hairline-2); }
 
-/* the dark sheen of the badge: the one raw colour of it, so it stays here until the part file may hold a token for it (Components/Badge/Badge.css) */
-:root[data-scheme="dark"] .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); }
-@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); } }
-
 
 /* ---- rows of a list in a card: a round tile (.dot), the name (.rn) and its second line (.rm) in .g, a tag at the right; a row that acts is a soft tint under the finger or the mouse ---- */
 .row { display: flex; align-items: center; gap: 12px; min-height: var(--row-h, 58px); margin: 0 -10px; padding: 6px var(--s2); border: 0; border-radius: var(--r-l); transition: background 0.25s, transform 0.3s var(--spring); }

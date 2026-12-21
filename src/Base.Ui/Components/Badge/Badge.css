@@ -1,3 +1,11 @@
+/* Badge: the ONE definition of its look (layer parts.badge); outside this folder a rule may only place it (OnePartOneLookTests). Each block names the file it came from. */
+
+/* from Styles/legacy-late-2.css */
+/* the dark sheen of the badge: the one raw colour of it, so it stays here until the part file may hold a token for it (Components/Badge/Badge.css) */
+:root[data-scheme="dark"] .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-scheme="light"]) .badge { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 70%); filter: saturate(1.1) brightness(1.08); } }
+
+/* from Badge.css */
 /* Badge: every rule whose subject is the badge (.badge as the rightmost compound selector), in the order they had in legacy.css, with their at-rule contexts.
    Not in a @layer yet: a layered rule loses to every unlayered rule of legacy.css and the look would change; the layers come when legacy.css is empty (docs/PLAN-UI-LAYER.md, section 2).
    Stays in Styles/legacy.css on purpose:

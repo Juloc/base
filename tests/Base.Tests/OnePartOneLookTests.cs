@@ -23,7 +23,7 @@ public partial class OnePartOneLookTests
     [
         new("button", @"\.(btn|go|dgo)(?![\w-])", "Components/Button/") { Done = true },
         new("switch", @"\.switch(?![\w-])", "Components/Switch/") { Done = true },
-        new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/"),
+        new("badge", @"\.(badge|tag)(?![\w-])", "Components/Badge/") { Done = true },
         new("field", @"\.(select|input|field|dd|combo|combobox)(?![\w-])", "Components/Field/"),
         new("segmented", @"\.(mini|seg|tabbar|tabs)(?![\w-])", "Components/Tabs/"),
         new("pill", @"\.(pill|action-pill)(?![\w-])", "Components/Pill/", "Components/ActionPill/", "Components/Dock/"),
