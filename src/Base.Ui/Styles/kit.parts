@@ -55,6 +55,7 @@ Components/SettingsLayout/SettingsLayout.css
 Components/HeadField/HeadField.css
 Components/WidgetGrid/WidgetGrid.css
 Components/MoreLink/MoreLink.css
+Components/DayList/DayLead.css
 Components/ItemPage/ItemPage.css
 Components/FormDialog/FormDialog.css
 Components/Card/CardTitle.css

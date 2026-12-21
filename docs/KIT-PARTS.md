@@ -119,6 +119,7 @@ The big interactive parts, each server markup that works without script: `Toast`
 | the widgets of a start page: one column on a phone, two from 900 px, Span 2 spans both, a widget that writes nothing takes no room | built | `WidgetGrid((span, widget), ...)`, `.widget-grid` |
 | a quiet small link with a trailing icon under a widget ("all bookings ›") | built | `MoreLink(href, textKey, icon)`, `.more-link` |
 | an inline underlined link with an arrow inside a sentence | built | `ArrowLink(href, text)`, `.arrow-link` |
+| a short day label at the start of a row with a fixed least width (today, yesterday, "Thu 3 Dec") | built | `DayLead(day, today)`, `.day-word` (the words of `DayLabel`) |
 
 ## Page patterns (decision 812, 813)
 

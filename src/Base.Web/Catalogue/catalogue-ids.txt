@@ -40,6 +40,7 @@ context-menu
 copy-text
 country-list
 date--month-and-time-fields--and-a-choice-of-three
+day-lead
 day-list
 day-list-without-a-date
 dense-list

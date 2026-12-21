@@ -6,6 +6,7 @@ what apps rely on; such changes are marked **Breaking**.
 
 ## 2.0.1-dev.67 (on dev; the release will be 2.0.1)
 
+- **New part `DayLead` (start page, nothing breaks):** `new DayLead(day, today)`: the words of `DayLabel` as a quiet small label with a least width of 2.6 rem, for the lead of a `ListRow`. `DayLabel` and `DayList` are unchanged; `Components/DayList/DayLead.css` (new, in `kit.parts`).
 - **New part `ArrowLink` (start page, nothing breaks):** `new ArrowLink(href, text)`: an inline underlined link with an arrow after its words, for inside a sentence. Styled in `Components/MoreLink/MoreLink.css`.
 - **New part `MoreLink` (start page, nothing breaks):** `new MoreLink(href, textKey, icon = Ic.Right)`: a quiet small link with a trailing icon under a widget ("all bookings ›"). No `LinkButton` kind does this (they are buttons with a box); `Components/MoreLink/MoreLink.css` (new, in `kit.parts`).
 - **New part `WidgetGrid` (start page, nothing breaks):** `new WidgetGrid((1, a), (1, b), (2, c))`: one column on a phone, two equal columns from 900 px, an item with span 2 spans both, an item that writes nothing takes no room. `PanelRow` is unchanged (it is one row with weights); `Components/WidgetGrid/WidgetGrid.css` (new, in `kit.parts`).

@@ -323,6 +323,17 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Day lead", "A short day label at the start of a row with a fixed least width, so the texts after it line up.", typeof(DayLead))]
+    private static IComponent DayLeadExample()
+    {
+        // show
+        var today = new DateOnly(2026, 1, 5);
+        return new RowList(
+            new ListRow(new DayLead(today, today), new T("catalog.nav.open"), null),
+            new ListRow(new DayLead(today.AddDays(-9), today), new T("catalog.nav.done"), null));
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {

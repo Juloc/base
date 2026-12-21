@@ -3006,6 +3006,29 @@
       ]
     },
     {
+      "name": "DayLead",
+      "folder": "src/Base.Ui/Components/DayList",
+      "purpose": "A short day label at the start of a row with a fixed least width, so the texts after it line up.",
+      "ids": [
+        "day-lead"
+      ],
+      "entries": [
+        {
+          "id": "day-lead",
+          "title": "Day lead",
+          "group": "Lists",
+          "purpose": "A short day label at the start of a row with a fixed least width, so the texts after it line up."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(DateOnly day, DateOnly today)"
+      ]
+    },
+    {
       "name": "DayList<>",
       "folder": "src/Base.Ui/Components/DayList",
       "purpose": "Rows grouped by day, written straight into the buffer: every day is a card whose band (the day, its sum) sticks under the top bar.",
