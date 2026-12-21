@@ -38,7 +38,7 @@ internal static class AppIcons
         return m.ToArray();
     }
 
-    /// <summary>The route of the family's pictures (decision 838): GET, public like the app's own icon, an <c>img</c> source for <c>AppEntry.ImageHref</c> of this server.</summary>
+    /// <summary>The route of the family's pictures (decision 843): GET, public like the app's own icon, an <c>img</c> source for <c>AppEntry.ImageHref</c> of this server.</summary>
     public const string FamilyPattern = "/base/app-icons/{name}.svg";
 
     /// <summary>The address of a family picture of THIS server, for <c>AppEntry.ImageHref</c>; the name is an id of <c>src/Base.Web/AppIcons</c>.</summary>
