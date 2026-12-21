@@ -7,6 +7,7 @@
 // calls the few public methods below. An app in a window may ask for another window of its own origin or set its title (decision 501, D3) through ONE message listener that takes a message only from that window's own frame and exact origin
 // (DeskOpenFilter.js) and draws text only; a frame that moves in the document is loaded again, so no window is ever moved out of the work area.
 import { acceptOpen, placeAllowed } from './DeskOpenFilter.js';
+import { frameName } from './PhoneBack.js';
 import { dragGesture } from './Drag.js';
 import { frontOf, groupEntries, strokes, resolve, closeTarget, startPlace } from './DeskModel.js';
 import { ZONES, zoneAt, snapStep } from './DeskLayouts.js';
@@ -198,6 +199,7 @@ class BDesk extends HTMLElement {
     if (!body || !win.hasAttribute('data-frame') || body.querySelector('iframe') || !web(href)) return;
     const frame = document.createElement('iframe');
     frame.src = href;
+    frame.name = frameName(matchMedia(PHONE).matches);      // the phone shell's frames say so (PhoneBack.js): the page in it leaves out its own bar of places
     frame.title = win.getAttribute('aria-label') ?? '';
     frame.setAttribute('sandbox', SANDBOX);
     frame.referrerPolicy = 'no-referrer';

@@ -47,3 +47,17 @@ public class HubFramedTests
         Assert.False(await Has(kit, admin.Token, "iframe", "cross-site"));
     }
 }
+
+/// <summary>The bar of places is left out only for the phone shell's frame: the stylesheet needs the class Dock.js sets from the frame's name, and the desk names its frames only on a phone.</summary>
+public class PhoneShellFrameTests
+{
+    [Fact]
+    public void The_pill_is_hidden_only_when_the_frame_is_the_phone_shells_and_kit_js_reads_the_same_name()
+    {
+        var css = File.ReadAllText(Repo.Path_("src", "Base.Ui", "Kit", "kit.css"));
+        Assert.Contains("html.in-phone-shell .shell.hub-framed .pill { display: none; }", css);
+        Assert.DoesNotContain("}\n@media (max-width: 599px) { .shell.hub-framed .pill", css);
+        Assert.Contains("window.name === 'b-phone-shell'", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "Dock", "Dock.js")));
+        Assert.Contains("frameName(matchMedia(PHONE).matches)", File.ReadAllText(Repo.Path_("src", "Base.Ui", "Components", "DeskFrame", "Desk.js")));
+    }
+}

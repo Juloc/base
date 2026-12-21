@@ -1,7 +1,7 @@
 // The order of the phone's Back (decision 851), run by PhoneBackTests in node: PhoneBack.mjs is a copy of Components/DeskFrame/PhoneBack.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { backStep, recentsOrder } from './PhoneBack.mjs';
+import { backStep, recentsOrder, frameName, PHONE_FRAME } from './PhoneBack.mjs';
 
 test('an open panel closes first, before anything under it', () => {
   assert.equal(backStep({ panels: 1, editing: true, mode: 'sw-app', page: true }), 'panel');
@@ -40,4 +40,10 @@ test('with an app open and nothing else, Back goes: page, then (the browser has 
   assert.equal(backStep({ mode: 'sw-app', page: true }), 'page');
   assert.equal(backStep({ mode: 'sw-app' }), 'home');
   assert.equal(backStep({ mode: '' }), 'none');
+});
+
+test('only the phone shell names its frames; a computer window is unnamed whatever its width', () => {
+  assert.equal(frameName(true), PHONE_FRAME);
+  assert.equal(PHONE_FRAME, 'b-phone-shell');
+  assert.equal(frameName(false), '');
 });

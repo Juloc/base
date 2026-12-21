@@ -19,3 +19,8 @@ export function backStep({ panels = 0, editing = false, mode = '', page = false 
 export function recentsOrder(windows, rank) {
   return [...windows].sort((a, b) => rank(b) - rank(a));
 }
+
+// The name of a window's frame (decision 851): the phone shell names the frames it makes 'b-phone-shell', the computer's windows are unnamed. A page in the frame reads its own window.name (Dock.js, the script of the bar itself) and, only with this name, leaves out
+// its bottom bar of places, because the shell's three buttons are the navigation; a computer's window, however narrow, keeps its bar. The name stays with the frame through the page's own links.
+export const PHONE_FRAME = 'b-phone-shell';
+export function frameName(phone) { return phone ? PHONE_FRAME : ''; }
