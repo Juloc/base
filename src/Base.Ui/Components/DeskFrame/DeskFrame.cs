@@ -162,6 +162,12 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
     /// <summary>A small status at the right of the taskbar, before the clock (decision 817): a connection, a battery, a session; none by default.</summary>
     public IComponent? Status { get; init; }
 
+    /// <summary>The 3D picture of the start button (a path of this server, e.g. the family's <c>julos</c> picture); none, or a picture that is not a path of this server: the kit's grid symbol (decision 850).</summary>
+    public string? StartImage { get; init; }
+
+    /// <summary>false: the computer's desk shows no widget column (only the catalogue's demo says so; the phone's home keeps its tiles and the feature stays). Default true.</summary>
+    public bool WideWidgets { get; init; } = true;
+
     internal static bool Searching(string? query) => query is { } q && AppSearch.Fold(q).Length > 0;
 
     /// <summary>The first letter of a name in the round mark of the person (as the person button of SHELL-01).</summary>
@@ -204,7 +210,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         foreach (var app in shown) { h.Open(Tag.Li); h.Open(Tag.A); h.Set(Attr.Href, app.Href); h.Text(app.Name); h.Close(Tag.A); h.Close(Tag.Li); }
         h.Close(Tag.Ul);
         h.Close(Tag.Nav);
-        h.Open(Tag.BDesk); h.Class("d-desk"u8);
+        h.Open(Tag.BDesk); h.Class("d-desk"u8); if (!WideWidgets) h.Class("no-wide-widgets"u8);
         if (SaveTo is { } save) h.Set(DataSave, save);
         // the places of this app open as windows (decision 502): the script reads the id of the app and the path of this desk (it never opens that one); a deep link names the place to open
         var places = OwnPlaces && Places is not null;
@@ -228,7 +234,7 @@ public sealed class DeskFrame(DeskState state, IReadOnlyList<AppEntry> apps, str
         WriteIcons(ref h, shown, byId);
         foreach (var window in Windows) window.Write(ref h, DeskFrames.Framable(window.Href, origins) || (places && window.App.Id == Places!.Id && RequestChecks.IsLocalPath(window.Href)));
         h.Close(Tag.Main);
-        new DeskDock(pinned, action) { Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
+        new DeskDock(pinned, action) { StartImage = StartImage, Tray = new Inline((ref Html t) => WriteTray(ref t, caller, NoticeCount > 0 ? NoticeCount : caller.Unread)) }.Write(ref h);
         WriteStart(ref h, shown, caller.Name);
         if (origins.Count > 0 || places) WriteTemplate(ref h);
         if (places) WritePlacesIcon(ref h, Symbols?.Fill([Places!])[0] ?? Places!);

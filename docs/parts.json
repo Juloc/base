@@ -3341,6 +3341,11 @@
           "access": "init"
         },
         {
+          "name": "StartImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Tray",
           "type": "IComponent",
           "access": "init"
@@ -3464,8 +3469,18 @@
           "access": "init"
         },
         {
+          "name": "StartImage",
+          "type": "string",
+          "access": "init"
+        },
+        {
           "name": "Status",
           "type": "IComponent",
+          "access": "init"
+        },
+        {
+          "name": "WideWidgets",
+          "type": "bool",
           "access": "init"
         },
         {

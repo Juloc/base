@@ -183,7 +183,7 @@ public class DemoDeskTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("desktop", response.Headers.GetValues("X-Base-Workspace").Single());
         var html = await StartAppKit.Html(response);
-        foreach (var part in new[] { "class=\"d-desk\"", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
+        foreach (var part in new[] { "class=\"d-desk ", "class=\"d-tray\"", "class=\"d-dock ", "class=\"launcher", "class=\"d-win", "example.com/" })
             Assert.Contains(part, html);
         Assert.DoesNotContain("class=\"side\"", html);
         Assert.Contains("data-context=\"desk\"", html);        // the demo has widgets: the desk's menu offers to add one
@@ -193,11 +193,11 @@ public class DemoDeskTests
         Assert.Contains("frame-ancestors 'none'", csp);
         Assert.Contains("data-frame", html);
 
-        // the usual budget (the demo desk declares 120 kB for the snap picker, the taskbar's window list and a desk of its own, decision 823): no service call, at most three trips
+        // the usual budget (the demo desk declares 150 kB for the snap picker, the taskbar's window list and a desk of its own, decision 823): no service call, at most three trips
         var m = Regex.Match(StartAppKit.Counts(response), @"calls=(\d+), trips=(\d+), statements=\d+, bytes=(\d+)");
         Assert.Equal("0", m.Groups[1].Value);
         Assert.InRange(int.Parse(m.Groups[2].Value), 0, 3);
-        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 120_000);
-        Assert.Equal("calls=3, trips=3, kb=120, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
+        Assert.InRange(int.Parse(m.Groups[3].Value), 1, 150_000);
+        Assert.Equal("calls=3, trips=3, kb=150, declared=1", response.Headers.GetValues("X-Base-Budget").Single());
     }
 }
