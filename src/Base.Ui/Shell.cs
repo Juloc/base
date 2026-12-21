@@ -613,7 +613,7 @@ internal static class ShellFrame
         h.Open(Tag.Div); h.Class("pill"u8);
         // every place is a slot and the row swipes sideways (decision 477 undone by 806: no "More"); the soft edge at a cut is the row's own (CSS, only where more follows); the dock script scrolls the current one into view
         var tabs = new List<int>();
-        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea && !info.Places[i].Foot) tabs.Add(i);   // the settings (the foot place) are in the ⋮ menu of a phone, never a slot (decision 470)
+        for (var i = 0; i < info.Places.Count; i++) if (Visible(scope, info.Places[i]) && !info.Places[i].MenuOnly && !info.Places[i].IsArea && !info.Places[i].Foot) tabs.Add(i);   // the places of work; the administration and the settings (the foot) follow as the last two slots
         h.Open(Tag.Nav); h.Class("shell-tabs"u8); h.AttrT(Attr.AriaLabel, "shell.nav");
         h.Open(Tag.Div); h.Class("tabs-scroll"u8);
         foreach (var i in tabs)
@@ -623,6 +623,16 @@ internal static class ShellFrame
             h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, p.Icon); BadgeOf(badges, p, info, caller).Write(ref h); h.Close(Tag.Span);
             h.Open(Tag.Span); h.T(p.TextKey); h.Close(Tag.Span);
             h.Close(Tag.A);
+        }
+        // the last two places of the bar (owner, 21 Dec): the administration (only for whoever may open an area of it, a short name) and the settings; they stand nowhere else on a phone (no person menu holds them)
+        var inSettings = InSettings(info, path);
+        var inAdmin = inSettings && InAdmin(info, path);
+        if (HasAdmin(info, scope)) EndTab(ref h, AdministrationPath, Ic.ShieldUser, "shell.admin_tab", inAdmin);
+        foreach (var p in info.Places)
+        {
+            if (!p.Foot || p.MenuOnly || p.IsArea || !Visible(scope, p)) continue;
+            EndTab(ref h, p.Path, p.Icon, p.TextKey, inSettings && !inAdmin || Fits(path, p.Path));
+            break;
         }
         h.Close(Tag.Div);
         h.Close(Tag.Nav);
@@ -636,6 +646,14 @@ internal static class ShellFrame
         NotifyHost.Write(ref h);
         ZoneReporter.Write(ref h, caller);
         h.Close(Tag.Div);
+    }
+
+    private static void EndTab(ref Html h, string path, string icon, string textKey, bool current)
+    {
+        h.Open(Tag.A); h.Class("tab"u8); h.Set(Attr.Href, path); h.Set(Attr.DataNav, path); if (current) h.Set(Attr.AriaCurrent, "page");
+        h.Open(Tag.Span); h.Class("tab-pill"u8); Icon.Write(ref h, icon); h.Close(Tag.Span);
+        h.Open(Tag.Span); h.T(textKey); h.Close(Tag.Span);
+        h.Close(Tag.A);
     }
 
     /// <summary>The desktop shell has the same menu (the person's places, light, language, sign out), set by its own class where the menu bar puts it.</summary>

@@ -178,6 +178,29 @@ public class SettingsMenuTests
     }
 
     [Fact]
+    public async Task The_bar_of_a_phone_ends_with_the_administration_for_an_administrator_and_the_settings_and_has_them_nowhere_else()
+    {
+        await using var db = await TestDb.CreateAsync(migrate: false);
+        var (kit, member, admin) = await StartAsync(db);
+        await using var _ = kit;
+        static string[] Slots(string html)
+        {
+            var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
+            return [.. Regex.Matches(pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)], "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value)];
+        }
+        Assert.Equal(["/settings"], Slots(await Page(kit, "/overview", member))[^1..]);
+        Assert.DoesNotContain("/administration", Slots(await Page(kit, "/overview", member)));       // only for whoever may open an area of it
+        Assert.Equal(["/administration", "/settings"], Slots(await Page(kit, "/overview", admin))[^2..]);
+        var onAdmin = await Page(kit, "/administration", admin);
+        Assert.Matches("""<a class="tab" href="/administration" data-nav="/administration" aria-current="page">""", onAdmin);
+        Assert.DoesNotMatch("""<a class="tab" href="/settings" data-nav="/settings" aria-current""", onAdmin);
+        // not twice: no person menu, no "⋮" line and no link in the top bar leads to them
+        var head = Between(await Page(kit, "/overview", admin), "<header class=\"shell-head", "</header>");
+        Assert.DoesNotContain("href=\"/settings\"", head);
+        Assert.DoesNotContain("href=\"/administration\"", head);
+    }
+
+    [Fact]
     public async Task The_old_addresses_of_the_areas_still_open_and_the_list_pages_work_without_script()
     {
         await using var db = await TestDb.CreateAsync(migrate: false);

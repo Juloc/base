@@ -96,8 +96,8 @@ public partial class ShellTests
         var viewerPage = await Page(kit, "/", viewer);
         Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], NavItems().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
         Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], NavItems().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
-        Assert.Equal(["/", "/ask", "/files", "/overview", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/items/new", "/overview", "/settings", "/timeline"], Tabs().Matches(memberPage).Select(m => m.Groups[1].Value).Order().ToArray());
+        Assert.Equal(["/", "/ask", "/files", "/overview", "/settings", "/timeline"], Tabs().Matches(viewerPage).Select(m => m.Groups[1].Value).Order().ToArray());
 
         // the current place: the list holds the list and the entry's page; the settings hold themselves; the longest matching path decides
         string[] Current(string html) => NavItems().Matches(html).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray();
@@ -106,7 +106,7 @@ public partial class ShellTests
         Assert.Equal(["/"], Current(await Page(kit, "/items/" + await db.ScalarAsync<Guid>("select id from sk_items limit 1"), member)));
         Assert.Equal(["/items/new"], Current(await Page(kit, "/items/new", member)));
         // the settings are no slot of the phone's pill (they are in the ⋮ menu, decision 482): nothing in the pill is marked there
-        Assert.DoesNotContain(Tabs().Matches(await Page(kit, "/settings", member)), m => m.Groups[2].Success);
+        Assert.Equal(["/settings"], Tabs().Matches(await Page(kit, "/settings", member)).Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).ToArray());     // the settings are the last slot of the bar and the current one under them
     }
 
     private static Func<Base.Web.BaseAppOptions, Base.Web.BaseAppOptions> WithPlaces(int extra) =>
@@ -124,7 +124,8 @@ public partial class ShellTests
         var pill = html[html.IndexOf("<nav class=\"shell-tabs", StringComparison.Ordinal)..];
         pill = pill[..pill.IndexOf("</nav>", StringComparison.Ordinal)];
         var slots = Regex.Matches(pill, "<a class=\"tab\" href=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal(5 + extra, slots.Length);                                  // the five places of the start app (not the settings) and the added ones
+        Assert.Equal(6 + extra, slots.Length);                                  // the five places of the start app, the added ones and the settings as the last slot (a member has no administration)
+        Assert.Equal("/settings", slots[^1]);
         for (var n = 1; n <= extra; n++) Assert.Contains("/more" + n, slots);
         Assert.Equal(slots.Length, Regex.Matches(pill, "class=\"tab\"").Count);   // nothing else is a slot
         Assert.DoesNotContain("shell-tabs many", pill);                         // the soft edge is the row's own CSS, no class
