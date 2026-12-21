@@ -9,6 +9,7 @@ apply-steps-with-states
 attachments
 auth-card
 avatar
+badge-with-a-text
 bar-chart--donut-and-line-chart
 bottom-sheet
 buttons

@@ -131,3 +131,9 @@ The big interactive parts, each server markup that works without script: `Toast`
 | Part | State | Component |
 |---|---|---|
 | an amount the app has formatted, in a tone (plain, in, out, zero), tabular figures that never wrap, with an optional line under it at its end | built | `Money`, `MoneyTone`, `.money`, `.money-sub` |
+
+## Badge with a text, quiet mark
+
+| Part | State | Component |
+|---|---|---|
+| a badge or category badge whose text is data of the page (a guessed category is italic); a quiet inline text mark for a side column | built | `Badge.Text`, `Badge.CategoryText`, `QuietMark`, `.badge.guess`, `.quiet-mark` |

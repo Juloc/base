@@ -304,6 +304,20 @@ internal static partial class CatalogueExamples
         // end
     }
 
+    [Example("Lists", "Badge with a text", "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.", typeof(Badge), typeof(QuietMark))]
+    private static IComponent BadgeTextExample()
+    {
+        // show
+        string[] items = ["Groceries", "Fuel"];
+        Column<string>[] columns =
+        [
+            new("catalog.p7d.table.name", static (ref Html h, string s) => Badge.CategoryText(ref h, s, 3, guess: s == "Fuel")),
+            new("catalog.p7d.table.target", static (ref Html h, string s) => new QuietMark("Contract 4711 of the energy supplier " + s).Write(ref h)),
+        ];
+        return new Table<string>(items, columns, "catalog.empty.title") { LabelKey = "catalog.p7d.table.label" };
+        // end
+    }
+
     [Example("Forms", "Choice tiles", "Two to four tiles with a title and a line, one chosen: a bigger choice than the segmented one, for options that each need a sentence. Real radio buttons, so the form posts the value with no script.", typeof(ChoiceTiles), typeof(Tile))]
     private static IComponent ChoiceTilesExample()
     {

@@ -868,11 +868,18 @@
     {
       "name": "Badge",
       "folder": "src/Base.Ui",
-      "purpose": "A notice stays in the page, in four tones (a danger notice is announced at once).",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
       "ids": [
+        "badge-with-a-text",
         "notices-and-badges"
       ],
       "entries": [
+        {
+          "id": "badge-with-a-text",
+          "title": "Badge with a text",
+          "group": "Lists",
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+        },
         {
           "id": "notices-and-badges",
           "title": "Notices and badges",
@@ -8436,6 +8443,29 @@
       "members": [],
       "constructors": [
         "(string href, string labelKey)"
+      ]
+    },
+    {
+      "name": "QuietMark",
+      "folder": "src/Base.Ui/Components/Badge",
+      "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column.",
+      "ids": [
+        "badge-with-a-text"
+      ],
+      "entries": [
+        {
+          "id": "badge-with-a-text",
+          "title": "Badge with a text",
+          "group": "Lists",
+          "purpose": "A badge or a category badge with a ready text of the page (a guessed category is italic), and a quiet mark for a side column."
+        }
+      ],
+      "variants": [],
+      "factories": [],
+      "states": [],
+      "members": [],
+      "constructors": [
+        "(string text)"
       ]
     },
     {

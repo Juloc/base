@@ -5156,6 +5156,10 @@ a.chip.ok:hover { background: color-mix(in oklab, var(--ok-soft) 88%, var(--on-o
 .badge.danger, .badge.countdown.danger { color: var(--on-danger-soft); }
 .t-sub-m .badge.danger { background-color: transparent; color: var(--on-danger-soft); }
 .badge.info { background: var(--info-soft); color: var(--on-info-soft); }
+/* ---- part: Components/Badge/QuietMark.css ---- */
+/* QuietMark: a small mark in the quiet text colour, no pill; cut with an ellipsis when the column is narrow. A guessed category badge is italic. */
+.quiet-mark { display: inline-block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--text-2); font-size: var(--text-s); }
+.badge.guess { font-style: italic; }
 /* ---- part: Components/Money/Money.css ---- */
 /* Money: an amount an app has formatted. Tokens only. */
 .money { font-variant-numeric: tabular-nums; white-space: nowrap; }

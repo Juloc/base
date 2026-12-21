@@ -36,4 +36,24 @@ public class BadgeTests
     [Fact]
     public void Every_icon_a_badge_uses_is_in_the_sprite() =>
         Assert.All(new[] { "ok", "warn", "danger", "fail", "accent", "no", "info" }, k => Assert.True(IconSprite.Has(Badge.IconOf(k)!), k));
+
+    private static string Written(RefWriter w) => HtmlWriterTests.Render((ref Html h) => w(ref h), HtmlWriterTests.Texts());
+
+    private delegate void RefWriter(ref Html h);
+
+    [Fact]
+    public void A_badge_with_a_text_encodes_it_and_keeps_the_tone_and_icon_of_its_kind() =>
+        Assert.Equal(" <span class=\"badge ok\">" + Icon("check-circle") + "VPN &lt; NL</span> ", Written((ref Html h) => Badge.Text(ref h, "VPN < NL", "ok")));
+
+    [Fact]
+    public void A_category_badge_with_a_text_has_the_markup_of_the_key_one_and_a_guess_is_marked()
+    {
+        Assert.Equal(" <span class=\"badge cat-3\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 3)));
+        Assert.Equal(Render(Badge.Category("t.a", "cat-3")).Replace("Active", "Food"), Written((ref Html h) => Badge.CategoryText(ref h, "Food", 3)));
+        Assert.Equal(" <span class=\"badge cat-2 guess\">Food</span> ", Written((ref Html h) => Badge.CategoryText(ref h, "Food", 12, guess: true)));
+    }
+
+    [Fact]
+    public void A_quiet_mark_is_a_plain_span_with_its_text_encoded() =>
+        Assert.Equal("<span class=\"quiet-mark\" title=\"A &amp; B\">A &amp; B</span>", Written((ref Html h) => new QuietMark("A & B").Write(ref h)));
 }
