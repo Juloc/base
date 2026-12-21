@@ -135,16 +135,14 @@ class BWidgets extends HTMLElement {
       onStart: () => tile.classList.add('dragging'),
       onMove: (p) => {
         follow(p);
-        // the place of the tile whose middle is nearest the pointer
-        let best = -1, dist = Infinity;
-        list.forEach((o, i) => {
-          if (o === tile) return;
-          const r = o.getBoundingClientRect();
-          const d = Math.hypot(p.x - (r.left + r.width / 2), p.y - (r.top + r.height / 2));
-          if (d < dist) { dist = d; best = i; }
+        // the place of the tile the pointer is over (its inner part, so a tile that just made room is not taken back at once)
+        const best = list.findIndex((o) => {
+          if (o === tile || o.getAnimations().length) return false;
+          const r = o.getBoundingClientRect(), mx = r.width * 0.2, my = r.height * 0.2;
+          return p.x > r.left + mx && p.x < r.right - mx && p.y > r.top + my && p.y < r.bottom - my;
         });
         const at = list.indexOf(tile);
-        if (best < 0 || best === at || dist > 260) return;
+        if (best < 0 || best === at) return;
         list = list.filter((o) => o !== tile);
         list.splice(best, 0, tile);
         this.#reorder(list);
