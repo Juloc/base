@@ -150,6 +150,30 @@ public class FilterBarTests
         Assert.True(two.Active);
     }
 
+    private static Choice[] Many(int n) => [.. Enumerable.Range(1, n).Select(i => new Choice("v" + i, "f.wk", Text: "Option " + i))];
+
+    [Fact]
+    public void A_select_filter_can_be_several_choices_chosen_ones_first_and_works_as_a_plain_multiple_select_without_script()
+    {
+        var item = FilterItem.Multi("state", "f.state", [new("open", "f.open"), new("done", "f.all"), new("late", "f.wk")], ["done", "late"]);
+        Assert.True(item.Active);
+        var html = Render(Bar([item]));
+        var select = html[html.IndexOf("<select", StringComparison.Ordinal)..html.IndexOf("</select>", StringComparison.Ordinal)];
+        Assert.Contains("name=\"state\" multiple", select);                       // the native select multiple is the value of the form: one pair per chosen value in the address
+        Assert.True(select.IndexOf("value=\"done\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"late\" selected", StringComparison.Ordinal));
+        Assert.True(select.IndexOf("value=\"late\" selected", StringComparison.Ordinal) < select.IndexOf("value=\"open\"", StringComparison.Ordinal), "the chosen options stand first");
+        Assert.Contains("State: All, This week", html);                              // the strip says what is chosen
+        Assert.Contains("href=\"/?sort=title&amp;dir=asc\"", html);                  // its x is the address without it
+        Assert.Contains("href=\"/?state=done&amp;state=late\"", Render(new FilterBar("s", "/", [item, FilterItem.Range("due_from", "due_to", "f.due", "2026-12-01", "")])));   // the other filters' links repeat the parameter
+    }
+
+    [Fact]
+    public void A_list_of_several_choices_has_a_search_field_from_eight_options_on()
+    {
+        Assert.DoesNotContain("data-search ", Render(Bar([FilterItem.Multi("s", "f.state", Many(7), [])])));
+        Assert.Contains("data-search ", Render(Bar([FilterItem.Multi("s", "f.state", Many(8), [])])));
+    }
+
     [Fact]
     public void The_row_has_the_phone_modes_button_with_the_count_and_a_sheet_and_no_pills_or_panel()
     {
@@ -195,6 +219,8 @@ public class FilterBarTests
         Assert.True(Has(await List("/?state=all"), "Alpha", "Beta", "Gamma"));
         Assert.True(Has(await List("/?state=open"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=done"), "Beta"));
+        Assert.True(Has(await List("/?state=open&state=done"), "Alpha", "Beta", "Gamma"));          // several choices of one filter: both values
+        Assert.True(Has(await List("/?state=done&state=open&due=1"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=all&due=1"), "Alpha", "Gamma"));
         Assert.True(Has(await List("/?state=all&due_from=2026-12-15"), "Gamma"));
         Assert.True(Has(await List("/?state=all&due_to=2026-12-15"), "Alpha"));

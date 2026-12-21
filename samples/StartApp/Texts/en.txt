@@ -128,7 +128,6 @@ overview.chart_visits = Visits by month and channel
 overview.chart_share = Share of visits by channel
 overview.chart_trend = Trend by channel
 items.f.state = State
-items.f.state.all = All
 items.f.state.open = Open
 items.f.state.done = Done
 items.f.due = Due

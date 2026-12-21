@@ -14,7 +14,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
     private ItemList _list = new(new Page<ItemRow>([], null), false);
     private string _query = "";
     private bool? _openParam;
-    private string _state = "";             // ?state=all|open|done (the older ?open=1|0 still works)
+    private string _state = "";             // ?state=open&state=done (both: all; the older ?state=all and ?open=1|0 still work)
     private string _dueFrom = "", _dueTo = "";       // ?due_from= ?due_to= (a day, yyyy-mm-dd)
     private bool _onlyDue;                  // ?due=1
     private string[] _created = [];         // ?created=week&created=month&created=older
@@ -38,7 +38,10 @@ public sealed class ItemsPage(ReadItems readList) : Page
         _query = (c.Query("q") ?? "").Trim();
         if (_query.Length > 100) _query = _query[..100];
         _openParam = c.QueryFlag("open");
-        _state = c.Query("state") is "all" or "open" or "done" ? c.Query("state")! : _openParam is { } op ? (op ? "open" : "all") : "";
+        // ?state=open&state=done: the states that are shown (both: all of them); the older ?state=all and ?open=1|0 still work
+        var states = c.QueryAll("state").ToHashSet();
+        var open = states.Contains("open") || states.Contains("all"); var done = states.Contains("done") || states.Contains("all");
+        _state = open && done ? "all" : open ? "open" : done ? "done" : _openParam is { } op ? (op ? "open" : "all") : "";
         (_dueFrom, var dueFrom) = Day(c.Query("due_from"));
         (_dueTo, var dueTo) = Day(c.Query("due_to"));
         _onlyDue = c.Query("due") == "1";
@@ -60,7 +63,8 @@ public sealed class ItemsPage(ReadItems readList) : Page
     {
         var parts = new List<string>(10);
         if (_query.Length > 0) parts.Add("q=" + Uri.EscapeDataString(_query));
-        if (_state.Length > 0) parts.Add("state=" + _state);
+        if (_state is "all") { parts.Add("state=open"); parts.Add("state=done"); }
+        else if (_state.Length > 0) parts.Add("state=" + _state);
         if (_dueFrom.Length > 0) parts.Add("due_from=" + _dueFrom);
         if (_dueTo.Length > 0) parts.Add("due_to=" + _dueTo);
         if (_onlyDue) parts.Add("due=1");
@@ -82,7 +86,7 @@ public sealed class ItemsPage(ReadItems readList) : Page
     public override void Define(PageBody page)
     {
         page.Title("items.title").Sub("items.sub");
-        var filtered = _query.Length > 0 || _list.OpenOnly || _state is "done" || _dueFrom.Length > 0 || _dueTo.Length > 0 || _onlyDue || _created.Length > 0;
+        var filtered = _query.Length > 0 || _list.OpenOnly || _state is "done" or "all" || _dueFrom.Length > 0 || _dueTo.Length > 0 || _onlyDue || _created.Length > 0;
         // an empty list says what belongs here and offers the first step as a link (LIST-02); a person who may not write is told there is nothing yet, with no step to take.
         // With a search or filter on, the table keeps the bar and its header and says "No matches" with the way back by itself (the bar is its Head)
         IComponent empty = new EmptyState(Ic.Bookmark, "items.empty", EmptyText(), _canWrite ? "/items/new" : null, "items.new") { Dialog = true };
@@ -94,16 +98,16 @@ public sealed class ItemsPage(ReadItems readList) : Page
         // the bar of the card: a search that asks (it keeps the filter the person chose on the page and the order of the list) and the choice "open only" as two chips (links)
         List<(string, string)> keep = [];
         if (!_sort.Equals(("created", true))) { keep.Add(("sort", _sort.Key)); keep.Add(("dir", _sort.Descending ? "desc" : "asc")); }
-        var shownState = _state == "done" ? "done" : _list.OpenOnly ? "open" : "all";
+        // what the list shows now (also what the person's own setting hides): both states, or one
+        string[] shownStates = _state == "done" ? ["done"] : _state == "all" ? ["open", "done"] : _list.OpenOnly ? ["open"] : [];
         FilterItem[] filters =
         [
-            FilterItem.Select("state", "items.f.state", [new("all", "items.f.state.all"), new("open", "items.f.state.open"), new("done", "items.f.state.done")], shownState, "all"),
+            FilterItem.Multi("state", "items.f.state", [new("open", "items.f.state.open"), new("done", "items.f.state.done")], shownStates),
             FilterItem.Range("due_from", "due_to", "items.f.due", _dueFrom, _dueTo),
             FilterItem.Toggle("due", "items.f.only_due", _onlyDue),
             FilterItem.Multi("created", "items.f.created", [new("week", "items.f.created.week", _created.Contains("week")), new("month", "items.f.created.month", _created.Contains("month")), new("older", "items.f.created.older", _created.Contains("older"))]),
         ];
-        var bar = new El(Tag.Div,
-            new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep }).Class("table-bar-head");
+        var bar = new FilterBar("items.search", "/", filters) { SearchValue = _query, SearchPlaceholderKey = "items.search", Keep = keep };
         var shown = new El(Tag.Div, new Say("table.shown", ("n", _list.Items.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))), new Pager(_list.Items.Next is { } next ? Address(next) : null)).Class("table-foot-row");
         var selection = _canWrite ? new TableSelection<ItemRow>("/items/bulk", "id", static (ref Html h, ItemRow r) => h.SetValue(Attr.Value, r.Id),
             new BulkAction("common.delete", "delete", Ic.Trash, ButtonKind.QuietDanger)) { Dialog = true } : null;

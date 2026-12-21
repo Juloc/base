@@ -128,7 +128,6 @@ overview.chart_visits = Besuche je Monat und Kanal
 overview.chart_share = Anteil der Besuche je Kanal
 overview.chart_trend = Verlauf je Kanal
 items.f.state = Status
-items.f.state.all = Alle
 items.f.state.open = Offen
 items.f.state.done = Erledigt
 items.f.due = Fällig

@@ -36,6 +36,14 @@ public sealed class FilterItem
     /// <summary>Several choices (check boxes that share the name); <see cref="CheckRow.On"/> says which are chosen.</summary>
     public static FilterItem Multi(string name, string labelKey, CheckRow[] rows) => new() { Kind = FilterKind.Multi, Name = name, LabelKey = labelKey, Rows = rows };
 
+    /// <summary>Several choices from a list of <see cref="Choice"/>s (the same as the check-box rows): <paramref name="chosen"/> holds the values that are on; the address repeats the name once per value.</summary>
+    public static FilterItem Multi(string name, string labelKey, Choice[] choices, IReadOnlyCollection<string> chosen)
+    {
+        var rows = new CheckRow[choices.Length];
+        for (var i = 0; i < rows.Length; i++) rows[i] = new CheckRow(choices[i].Value, choices[i].Text is null ? choices[i].TextKey : null, chosen.Contains(choices[i].Value), choices[i].Text);
+        return Multi(name, labelKey, rows);
+    }
+
     public bool Active => Kind switch
     {
         FilterKind.Select => Value.Length > 0 && Value != Neutral,
@@ -75,6 +83,9 @@ public sealed class FilterItem
 public sealed class FilterBar(string labelKey, string path, FilterItem[] filters) : IComponent, IFilterHead
 {
     private const string SheetId = "filter-sheet";
+
+    /// <summary>From this many options a list of several choices has a search field on top.</summary>
+    internal const int SearchFrom = 8;
 
     internal string Path => path;
     internal FilterItem[] Filters => filters;
@@ -216,7 +227,7 @@ public sealed class FilterBar(string labelKey, string path, FilterItem[] filters
                 var choices = new Choice[f.Rows.Length];
                 var chosen = new List<string>(f.Rows.Length);
                 for (var i = 0; i < f.Rows.Length; i++) { choices[i] = new Choice(f.Rows[i].Value, f.Rows[i].TextKey ?? "", Text: f.Rows[i].Text); if (f.Rows[i].On) chosen.Add(f.Rows[i].Value); }
-                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
+                new FormSelect(f.Name, f.LabelKey, FormState.Empty, choices) { Dropdown = true, Search = choices.Length >= SearchFrom, Multiple = true, Chosen = chosen, Id = prefix + f.Name, LabelInside = inside }.Write(ref h);
                 break;
         }
         if (wrap) { if (f.Active) Clear(ref h, Address(f), f.LabelKey); h.Close(Tag.Div); }
